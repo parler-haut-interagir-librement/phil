@@ -1,0 +1,46 @@
+# The tests of every package once in each timezone of the version matrix of phil/dev-tools, America/Toronto and
+# Asia/Kathmandu (`composer test:timezones`): a test that holds only in UTC, or code that reads the timezone of PHP
+# where it should not, fails here. Nightly, outside the gates: three full passes are too long for each push.
+#
+# Every action is pinned to the commit of the version its comment names, and the checkout keeps no credential.
+name: timezones
+
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: timezones
+  cancel-in-progress: true
+
+jobs:
+  timezones:
+    name: Tests in each timezone of the matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The extensions of the root Dockerfile, which the tests of the monorepo need.
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          extensions: intl, mbstring, zip, pdo_mysql, pdo_pgsql, gd, sodium
+
+      - name: Install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # The command of `composer test:timezones`, with ParaTest's batches, which keep the memory of each process bounded
+      # on the full suite.
+      - name: Run the tests in each timezone
+        run: vendor/bin/phil-dev test --timezones -- --max-batch-size=500

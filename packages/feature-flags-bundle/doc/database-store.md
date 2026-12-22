@@ -18,7 +18,7 @@ deploy, on one DBAL connection.
 | `name` | `string(100)` | no | Primary key; the flag name. |
 | `definition` | `json` | no | The definition in the shape of the configuration (`FlagDefinitionFormat::write()`), `active` included. |
 | `revision` | `integer` | no | 1 at creation, incremented by each edit. |
-| `updated_at` | `datetime_immutable` | no | From the configured clock. |
+| `updated_at` | `datetime_utc_immutable` | no | From the configured clock, written in UTC. |
 
 `phil_feature_flags_state` (`FlagTables::STATES`) — the active state of any flag once it has been toggled:
 
@@ -26,7 +26,7 @@ deploy, on one DBAL connection.
 |---|---|---|---|
 | `name` | `string(100)` | no | Primary key; the flag name. |
 | `active` | `boolean` | no | The stored active state. |
-| `updated_at` | `datetime_immutable` | no | From the configured clock. |
+| `updated_at` | `datetime_utc_immutable` | no | From the configured clock, written in UTC. |
 
 The definition JSON looks like:
 
@@ -59,6 +59,21 @@ session, lock, cache and Messenger stores. Consequences:
 
 Without an ORM entity manager on that connection, create the tables from `FlagTables::configure(new Schema())`
 ([installation.md](installation.md#the-database-store-and-its-migration)).
+
+### `updated_at` in UTC
+
+Up to 0.3, `updated_at` was a `datetime_immutable`: the wall time of the clock's timezone, the timezone dropped.
+From the next version it is a `datetime_utc_immutable`, written and read in UTC. The SQL type of the column does not
+change, so no migration follows; the rows written before keep the wall time they were written in. When PHP ran in
+another timezone than UTC, convert them once, while nothing toggles or edits a flag, with the command of
+`phil/dev-tools`:
+
+```shell
+vendor/bin/phil-dev utc:convert phil_feature_flags_definition.updated_at phil_feature_flags_state.updated_at \
+    --from=America/Toronto --url="$DATABASE_URL" --force
+```
+
+`--from` is the `date.timezone` the rows were written in; without `--force`, the command only counts the rows.
 
 ## Reading once per request
 

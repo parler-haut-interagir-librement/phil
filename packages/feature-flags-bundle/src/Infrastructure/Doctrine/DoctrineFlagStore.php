@@ -43,7 +43,7 @@ final class DoctrineFlagStore implements WritableFlagStore
         $updated = $this->connection->executeStatement(
             'UPDATE '.FlagTables::STATES.' SET active = ?, updated_at = ? WHERE name = ? AND active = ?',
             [$active, $this->clock->now(), $flag->value, $expected],
-            [ParameterType::BOOLEAN, Types::DATETIME_IMMUTABLE, ParameterType::STRING, ParameterType::BOOLEAN],
+            [ParameterType::BOOLEAN, Types::DATETIME_UTC_IMMUTABLE, ParameterType::STRING, ParameterType::BOOLEAN],
         );
 
         return 1 === $updated;
@@ -58,7 +58,7 @@ final class DoctrineFlagStore implements WritableFlagStore
             $this->connection->insert(
                 FlagTables::STATES,
                 ['name' => $flag->value, 'active' => $active, 'updated_at' => $this->clock->now()],
-                ['active' => ParameterType::BOOLEAN, 'updated_at' => Types::DATETIME_IMMUTABLE],
+                ['active' => ParameterType::BOOLEAN, 'updated_at' => Types::DATETIME_UTC_IMMUTABLE],
             );
         } catch (UniqueConstraintViolationException) {
             return false;

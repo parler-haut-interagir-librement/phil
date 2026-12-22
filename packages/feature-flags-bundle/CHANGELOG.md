@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- `updated_at` of `phil_feature_flags_definition` and `phil_feature_flags_state` is written and read as
+  `datetime_utc_immutable` instead of `datetime_immutable`: the moment of a change no longer depends on the timezone of
+  PHP or of the clock (CT-05). The SQL type of the columns does not change, so no migration follows. The rows written
+  while PHP ran in another timezone than UTC keep their wall time: convert them once with
+  `phil-dev utc:convert phil_feature_flags_definition.updated_at phil_feature_flags_state.updated_at --from=<timezone>`
+  of `phil/dev-tools` 0.9, `--force` to write. See `doc/database-store.md`.
+
 ### Security
 
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
