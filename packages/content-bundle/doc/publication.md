@@ -203,8 +203,8 @@ When the kernel registers `phil/scheduled-transitions-bundle`, the bundle implem
 `ScheduledTransitionsPublicationSchedule` over that bundle's `Scheduler`, and registers `PublicationSubjects`, the
 resolver its workflow handler finds the publications by. A publication is named `news:42@fr` — the kind, the identifier
 and the locale after an `@` —; the due runs apply the transition through `phil_content_publication`, under its guards,
-and a refused publication is a failed attempt. Neither bundle requires the other: without it, the port has no
-implementation, and an application implements it over its own scheduler or does without.
+and a refused publication is stale, never tried again. Neither bundle requires the other: without it, the port has
+no implementation, and an application implements it over its own scheduler or does without.
 
 ```php
 use Phil\ContentBundle\Application\Publication\Publication;
