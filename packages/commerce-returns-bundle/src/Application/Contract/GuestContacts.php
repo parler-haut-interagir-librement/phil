@@ -11,7 +11,8 @@ namespace Phil\CommerceReturnsBundle\Application\Contract;
 interface GuestContacts
 {
     /**
-     * The email address given at checkout for the order; `null` when the order is unknown or none was given.
+     * The email address given at checkout for the order; `null` when the order is unknown or none was given. Asked again
+     * at each use of a link, which closes once the address changes.
      */
     public function emailOf(string $orderNumber): ?string;
 }

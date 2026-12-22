@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9051014ec9385760736958a532357ebeca8de47f276659629005c599a9f9c60c -->
+<!-- phil-dev source-sha256=b9430bfeb00ba3ac3aa7c4a5cda864a2b0116a7f832c04d8a669c3fb528275fb -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -65,7 +65,8 @@ autorisé. L'application l'implémente — un adaptateur par transporteur — et
 
 `Phil\CommerceReturnsBundle\Application\Contract\GuestContacts` — le courriel qu'une cliente sans compte a donné pour
 une commande. Le noyau ne garde aucun courriel : le paiement de l'application l'implémente et fait pointer le port vers
-son service quand elle active `guest_returns`.
+son service quand elle active `guest_returns`. Il est interrogé quand un lien est demandé et à chaque usage du lien, qui
+se ferme dès que le courriel change.
 
 | Méthode | Contrat |
 |---|---|

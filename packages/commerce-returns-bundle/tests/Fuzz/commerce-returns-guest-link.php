@@ -8,6 +8,7 @@ declare(strict_types=1);
  *
  * Run by `phil-dev fuzz`, which sets PHIL_DEV_AUTOLOAD and gives this file the fuzzer's `$config`.
  */
+use Phil\CommerceReturnsBundle\Application\Contract\GuestContacts;
 use Phil\CommerceReturnsBundle\Application\GuestReturnLinks;
 
 $autoload = getenv('PHIL_DEV_AUTOLOAD');
@@ -20,12 +21,19 @@ require $autoload;
 
 $links = new GuestReturnLinks(str_repeat('k', 32));
 $at = new DateTimeImmutable('@1700000000');
+$contacts = new class implements GuestContacts {
+    #[Override]
+    public function emailOf(string $orderNumber): string
+    {
+        return 'ana@example.com';
+    }
+};
 
 /** @var PhpFuzzer\Config $config */
-$config->setTarget(static function (string $input) use ($links, $at): void {
-    $number = $links->verify($input, $at);
+$config->setTarget(static function (string $input) use ($links, $contacts, $at): void {
+    $number = $links->verify($input, $contacts, $at);
 
-    if (null !== $number && $links->sign($number, new DateTimeImmutable('@'.explode('.', $input)[1])) !== $input) {
+    if (null !== $number && $links->sign($number, 'ana@example.com', new DateTimeImmutable('@'.explode('.', $input)[1])) !== $input) {
         throw new LogicException('A token that is not the one signed was taken.');
     }
 });

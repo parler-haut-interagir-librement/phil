@@ -64,6 +64,7 @@ without one.
 
 `Phil\CommerceReturnsBundle\Application\Contract\GuestContacts` — the email address a guest gave for an order. The
 core keeps no address: the application's checkout implements it and aliases the port when it enables `guest_returns`.
+It is asked when a link is requested and at each use of the link, which closes once the address changes.
 
 | Method | Contract |
 |---|---|

@@ -247,10 +247,18 @@ With `guest_returns.rate_limiter`, each order number is held to the limiter befo
 addresses for one order stops there; a factory shared with `rate_limiter` counts the links and the requests of a guest
 order in one budget, the requester of `Returns::request()` being `guest:` and the number.
 
-The token is `<number>.<expiry>.<signature>`: the number in unpadded base64url, a Unix time, and an HMAC-SHA256 of
-both under a key derived from `guest_returns.secret` with HKDF and the label `phil_commerce_returns.guest_link`. A link
-of another shape, of another secret or past its expiry gets `ReturnRefused::guestLinkInvalid()`. Changing the secret
-closes every link given.
+The token is `<number>.<expiry>.<email>.<signature>`: the number in unpadded base64url, a Unix time, the digest of the
+address, and an HMAC-SHA256 of the three under a key derived from `guest_returns.secret` with HKDF and the label
+`phil_commerce_returns.guest_link`. The digest is the SHA-256 of the address, trimmed and in lower case, under a key of
+its own — the label `phil_commerce_returns.guest_link.email` —, so that a link found in a log confirms no guessed
+address.
+
+**A link belongs to the address it was asked for.** Each use compares its digest with the address `GuestContacts` tells
+then: once the order's address is corrected, or erased, the links sent before open nothing. `GuestContacts` is asked
+only about a link signed here and not expired.
+
+A link of another shape, of another secret, of another address or past its expiry gets
+`ReturnRefused::guestLinkInvalid()`. Changing the secret closes every link given.
 
 ## Labels
 

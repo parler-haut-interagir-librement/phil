@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a726fd3d2aa37919e4325b457b42359b88e72f2312daf0f6b4b0e91b18bb340b -->
+<!-- phil-dev source-sha256=2777365c5c6193f2437875f24f21500be298ad0fe64519e03819fed68a41b4c4 -->
 # phil/commerce-returns-bundle
 
 **Les demandes de retour, de l'autorisation au remboursement, au crédit en magasin ou à l'échange, évaluées ligne par

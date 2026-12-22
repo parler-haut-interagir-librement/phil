@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=071c7ae3338633bc20333b423e2cbd58213c7bafc01457bdc69ab2d4be664fb5 -->
+<!-- phil-dev source-sha256=3d4aaaeaa185069ebfeb678615ca7091ca92f4999a126e39e577e28d88ba523b -->
 # Référence
 
 Chaque type public du module.
@@ -28,7 +28,7 @@ Chaque type public du module.
 | `Application\Settlement` | `final readonly class` | La façon dont un retour a été réglé |
 | `Application\ReturnsGateway` | `final readonly class`, le `PaymentGateway` du noyau | La méthode `exchange` |
 | `Application\GuestReturns` | `final readonly class` | Les retours sans compte : le lien ouvert par le numéro et le courriel, la commande, ses retours, une demande |
-| `Application\GuestReturnLinks` | `final readonly class` | Les jetons signés des liens des retours sans compte |
+| `Application\GuestReturnLinks` | `final readonly class` | Les jetons signés des liens des retours sans compte, chacun lié au courriel de la commande |
 | `Application\Port\Restocking` | interface | Remet des unités sur la tablette ; autoconfigurée |
 | `Application\Port\StoreCreditGranter` | interface | Accorde un crédit en magasin |
 | `Application\Contract\SetParts`, `SpecialDiscounts`, `ShipmentDates` | interfaces | Les parties d'un ensemble, les promotions spéciales, la dernière expédition d'une commande |
