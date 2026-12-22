@@ -10,6 +10,7 @@ use Phil\Resource\ResourceReference;
 use Phil\ScheduledTransitionsBundle\Domain\Exception\InvalidSchedule;
 use Phil\ScheduledTransitionsBundle\Domain\Exception\NoHandler;
 use Phil\ScheduledTransitionsBundle\Domain\Exception\SchedulerException;
+use Phil\ScheduledTransitionsBundle\Domain\Exception\StaleTransition;
 use Phil\ScheduledTransitionsBundle\Domain\Model\ScheduledTransition;
 use Phil\ScheduledTransitionsBundle\Domain\Transition\TransitionStatus;
 use Phil\ScheduledTransitionsBundle\Tests\Unit\Fixtures\Database;
@@ -19,6 +20,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ScheduledTransition::class)]
 #[CoversClass(InvalidSchedule::class)]
 #[CoversClass(NoHandler::class)]
+#[CoversClass(StaleTransition::class)]
 final class ScheduledTransitionTest extends TestCase
 {
     public function testATransitionWaitsForItsMoment(): void
@@ -65,6 +67,54 @@ final class ScheduledTransitionTest extends TestCase
         }
     }
 
+    public function testAStaleTransitionIsNeverTriedAgain(): void
+    {
+        $transition = ScheduledTransition::of(ResourceReference::of('page', '1'), 'publish', new DateTimeImmutable());
+        $transition->stale(str_repeat('é', 300));
+        self::assertSame([TransitionStatus::Stale, 1, 255, null], [$transition->status(), $transition->attempts(), mb_strlen((string) $transition->lastError()), $transition->appliedAt()]);
+        self::assertFalse($transition->isDueAt(new DateTimeImmutable('2030-01-01 UTC')));
+
+        $refused = ScheduledTransition::of(ResourceReference::of('page', '2'), 'publish', new DateTimeImmutable());
+        $refused->stale('Refused.');
+        self::assertSame('Refused.', $refused->lastError());
+
+        foreach ([static fn () => $transition->stale('Again.'), static fn () => $transition->joinBatch('launch'), static fn () => $transition->failed('x', 9)] as $change) {
+            try {
+                $change();
+                self::fail('A stale transition changed.');
+            } catch (InvalidSchedule $invalidSchedule) {
+                self::assertSame('The transition "publish" of page:1 is stale, no longer pending.', $invalidSchedule->getMessage());
+            }
+        }
+
+        $refused = StaleTransition::refused('page:1', 'publish', 'page');
+        self::assertSame('The workflow "page" no longer allows "publish" on page:1.', $refused->getMessage());
+        self::assertInstanceOf(SchedulerException::class, $refused);
+    }
+
+    public function testATransitionJoinsABatch(): void
+    {
+        $at = new DateTimeImmutable('2026-11-10 14:00 UTC');
+        $alone = ScheduledTransition::of(ResourceReference::of('page', '1'), 'publish', $at);
+        self::assertNull($alone->batch());
+        $alone->joinBatch('spring-launch');
+        self::assertSame('spring-launch', $alone->batch());
+        self::assertSame('2026.v1_b', ScheduledTransition::of(ResourceReference::of('page', '2'), 'publish', $at, '2026.v1_b')->batch());
+        self::assertSame(['0', str_repeat('a', 64)], [ScheduledTransition::batchName('0'), ScheduledTransition::batchName(str_repeat('a', 64))]);
+
+        foreach (['Launch', '-launch', '.launch', '_launch', str_repeat('a', 65), "launch\n", '', 'la unch'] as $name) {
+            try {
+                ScheduledTransition::of(ResourceReference::of('page', '1'), 'publish', $at, $name);
+                self::fail($name);
+            } catch (InvalidSchedule $invalidSchedule) {
+                self::assertSame(\sprintf('A batch is 1 to 64 lower-case letters, digits, ".", "-" or "_", starting with a letter or a digit; "%s" is not.', $name), $invalidSchedule->getMessage());
+            }
+        }
+
+        $this->expectException(InvalidSchedule::class);
+        $alone->joinBatch('Launch');
+    }
+
     public function testNamesAreChecked(): void
     {
         foreach (['Publish', '1publish', 'pub-lish', str_repeat('a', 65), "publish\n", ''] as $name) {
@@ -105,6 +155,7 @@ final class ScheduledTransitionTest extends TestCase
             'lastError' => ['last_error', 'string', 255, true, null],
             'appliedAt' => ['applied_at', 'datetime_immutable', null, true, null],
             'claimedUntil' => ['claimed_until', 'datetime_immutable', null, true, null],
+            'batch' => ['batch', 'string', 64, true, null],
         ]], [$metadata->getTableName(), $columns]);
         $indexes = [];
 
@@ -113,7 +164,7 @@ final class ScheduledTransitionTest extends TestCase
             $indexes[] = $index['columns'] ?? [];
         }
 
-        self::assertSame([['status', 'due_at'], ['resource_kind', 'resource_id']], $indexes);
+        self::assertSame([['status', 'due_at'], ['resource_kind', 'resource_id'], ['batch']], $indexes);
         self::assertSame(TransitionStatus::class, $metadata->fieldMappings['status']->enumType);
         self::assertSame(36, \strlen(ScheduledTransition::of(ResourceReference::of('page', '1'), 'publish', new DateTimeImmutable())->id));
     }

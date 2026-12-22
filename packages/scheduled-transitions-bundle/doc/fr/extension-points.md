@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3ee4e418933e0f07228de6caabfc9067161d9148b0071d19f3b94ad84ed23a3 -->
+<!-- phil-dev source-sha256=4e55de7d1ad00542973804ead85bf070b9a61ea765ff33db25ab9d845812d4aa -->
 # Points d'extension
 
 Ce qu'une application implémente, configure ou utilise. Les ressources sont des références de `phil/resource`.
@@ -15,7 +15,7 @@ l'application avant ou après `WorkflowTransitionHandler`. Voir [Gestionnaires](
 | Méthode | Contrat |
 |---|---|
 | `supports(ResourceReference $resource, string $transition): bool` | S'il applique cette transition à cette ressource |
-| `apply(ResourceReference $resource, string $transition): void` | L'applique et enregistre ; lance une exception quand il ne le peut pas, et la tentative est comptée et retentée jusqu'à `max_attempts` |
+| `apply(ResourceReference $resource, string $transition): void` | L'applique et enregistre ; lance une exception quand il ne le peut pas, et la tentative est comptée et retentée jusqu'à `max_attempts` ; lance `StaleTransition` quand elle ne s'applique plus, et elle n'est pas retentée |
 
 Une exécution qui dure plus longtemps que `claim_for` laisse une autre exécution reprendre la transition : un
 gestionnaire est écrit de sorte qu'appliquer une transition déjà appliquée laisse la ressource telle qu'elle est.
@@ -36,7 +36,8 @@ configuration automatique.
 `Phil\ScheduledTransitionsBundle\Domain\Repository\ScheduledTransitionRepository` contient les transitions planifiées ;
 c'est un alias public de `DoctrineScheduledTransitionRepository`. Un stockage propre à l'application garde `claim()`
 atomique, pour que deux exécutions n'appliquent jamais une même transition à la fois, y refuse une transition dont le
-moment a changé depuis sa lecture ou n'est pas venu, et garde `due()` borné par sa limite.
+moment a changé depuis sa lecture ou n'est pas venu, et garde `due()` borné par sa limite. Son `atomically()` exécute
+un lot dans une seule transaction, et défait tout ce qui a été enregistré quand le travail lance une exception.
 
 ## Configuration
 

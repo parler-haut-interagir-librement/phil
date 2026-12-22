@@ -41,6 +41,12 @@ final class InMemoryScheduledTransitions implements ScheduledTransitionRepositor
     }
 
     #[Override]
+    public function pendingInBatch(string $batch): array
+    {
+        return array_values(array_filter($this->transitions, static fn (ScheduledTransition $transition): bool => TransitionStatus::Pending === $transition->status() && $batch === $transition->batch()));
+    }
+
+    #[Override]
     public function due(DateTimeImmutable $now, int $limit): array
     {
         return [];
@@ -55,6 +61,12 @@ final class InMemoryScheduledTransitions implements ScheduledTransitionRepositor
     #[Override]
     public function record(ScheduledTransition $transition): void
     {
+    }
+
+    #[Override]
+    public function atomically(callable $work): void
+    {
+        $work();
     }
 
     #[Override]

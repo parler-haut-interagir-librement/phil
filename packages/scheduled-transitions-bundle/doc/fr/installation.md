@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81224e01815519ffa392166d2a2fc9e6a3963065ec7fd0350dd3ff84e6b1d38a -->
+<!-- phil-dev source-sha256=05b344d65119cfa7ac4b96574fac091a6684811a061c14e1cfdf4b2650ebee01 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -36,8 +36,9 @@ phil_scheduled_transitions:
 
 Avec DoctrineBundle, le bundle associe son entité ; les migrations de l'application créent `phil_scheduled_transition` :
 `id`, `resource_kind`, `resource_id`, `transition` (64), `due_at` (UTC), `status` (`pending`, `done`, `failed`,
-`cancelled`), `attempts`, `last_error` (255), `applied_at`, `claimed_until` (UTC, la réservation de l'exécution qui
-l'applique), indexée sur le statut et le moment, et sur la ressource.
+`cancelled`, `stale`), `attempts`, `last_error` (255), `applied_at`, `claimed_until` (UTC, la réservation de l'exécution
+qui l'applique), `batch` (64, facultatif, le lot dont fait partie la transition), indexée sur le statut et le moment,
+sur la ressource, et sur le lot.
 
 ## Collation des clés
 

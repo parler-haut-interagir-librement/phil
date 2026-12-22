@@ -8,12 +8,13 @@ use LogicException;
 use Override;
 use Phil\Resource\ResourceReference;
 use Phil\ScheduledTransitionsBundle\Application\TransitionHandler;
+use Phil\ScheduledTransitionsBundle\Domain\Exception\StaleTransition;
 use Symfony\Component\Workflow\Registry;
 
 /**
  * Applies a scheduled transition through the subject's workflow: `publish` is the workflow's own transition, with its
- * guards and its events. A transition the workflow does not allow now is a failed attempt. Without workflows, it applies
- * nothing.
+ * guards and its events. A transition the workflow does not allow now — the page already published by hand — is stale:
+ * `Workflow::can()` is asked first, and a refusal is not retried. Without workflows, it applies nothing.
  */
 final readonly class WorkflowTransitionHandler implements TransitionHandler
 {
@@ -39,6 +40,10 @@ final readonly class WorkflowTransitionHandler implements TransitionHandler
 
         if (!$subject instanceof Subject) {
             throw new LogicException(\sprintf('%s is gone.', $resource->toString()));
+        }
+
+        if (!$subject->workflow->can($subject->object, $transition)) {
+            throw StaleTransition::refused($resource->toString(), $transition, $subject->workflow->getName());
         }
 
         $subject->workflow->apply($subject->object, $transition);

@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\Resource\ResourceReference;
+use Phil\ScheduledTransitionsBundle\Application\BatchEntry;
 use Phil\ScheduledTransitionsBundle\Application\RunReport;
 use Phil\ScheduledTransitionsBundle\Application\Scheduler;
 use Phil\ScheduledTransitionsBundle\PhilScheduledTransitionsBundle;
@@ -65,6 +66,50 @@ final class ScheduledTransitionsBundleTest extends KernelTestCase
         $entityManager->clear();
         self::assertSame('draft', $entityManager->find(Page::class, 'about')?->marking);
         self::assertSame([], $scheduler->pendingFor($page));
+    }
+
+    public function testAPublicationTheWorkflowRefusesIsStale(): void
+    {
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        $entityManager->persist(new Page('about', 'published'));
+        $entityManager->flush();
+
+        $scheduler = $this->service(Scheduler::class, Scheduler::class);
+
+        $scheduler->schedule(ResourceReference::of('page', 'about'), 'publish', new DateTimeImmutable('2026-11-09 11:00 UTC'));
+        self::assertEquals(new RunReport(0, 0, 1), $scheduler->runDue());
+        self::assertEquals(new RunReport(), $scheduler->runDue());
+        self::assertSame(['status' => 'stale', 'attempts' => 1], $entityManager->getConnection()->fetchAssociative('SELECT status, attempts FROM phil_scheduled_transition'));
+    }
+
+    public function testABatchIsPublishedWholeOrNotAtAll(): void
+    {
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        $entityManager->persist(new Page('about'));
+        $entityManager->persist(new Page('contact', 'published'));
+        $entityManager->persist(new Page('news'));
+        $entityManager->flush();
+
+        $scheduler = $this->service(Scheduler::class, Scheduler::class);
+        $connection = $entityManager->getConnection();
+
+        $scheduler->scheduleBatch('launch', new DateTimeImmutable('2026-11-09 11:00 UTC'), BatchEntry::of(ResourceReference::of('page', 'about'), 'publish'), BatchEntry::of(ResourceReference::of('page', 'contact'), 'publish'));
+        $scheduler->scheduleBatch('news', new DateTimeImmutable('2026-12-01 09:00 UTC'), BatchEntry::of(ResourceReference::of('page', 'news'), 'publish'));
+        self::assertEquals(new RunReport(0, 0, 2), $scheduler->runDue());
+        self::assertSame(['draft', 'published', 'draft'], $connection->fetchFirstColumn('SELECT marking FROM page ORDER BY id'), 'the page published first is a draft again');
+        self::assertSame(['stale', 'stale', 'pending'], $connection->fetchFirstColumn('SELECT status FROM phil_scheduled_transition ORDER BY resource_id'));
+
+        self::ensureKernelShutdown();
+        self::bootKernel();
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
+        $entityManager->persist(new Page('news'));
+        $entityManager->flush();
+
+        $scheduler = $this->service(Scheduler::class, Scheduler::class);
+        $scheduler->scheduleBatch('news', new DateTimeImmutable('2026-12-01 09:00 UTC'), BatchEntry::of(ResourceReference::of('page', 'news'), 'publish'));
+        self::assertEquals(new RunReport(1, 0), $scheduler->applyBatch('news'));
+        self::assertSame(['published'], $entityManager->getConnection()->fetchFirstColumn('SELECT marking FROM page'));
     }
 
     /**

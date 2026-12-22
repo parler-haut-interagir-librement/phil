@@ -20,6 +20,13 @@ interface ScheduledTransitionRepository
     public function pendingFor(ResourceReference $resource): array;
 
     /**
+     * The pending transitions of a batch, which share its moment, in the order they were scheduled.
+     *
+     * @return list<ScheduledTransition>
+     */
+    public function pendingInBatch(string $batch): array;
+
+    /**
      * The pending transitions whose moment has come, and that no run has claimed — or whose claim has lapsed —, oldest
      * first.
      *
@@ -38,6 +45,15 @@ interface ScheduledTransitionRepository
      * store unable to save entities.
      */
     public function record(ScheduledTransition $transition): void;
+
+    /**
+     * Runs the work in one transaction, committed when it returns: when it throws, everything it saved — the outcomes
+     * recorded, the handlers' own changes — is undone, the exception thrown again, and the store may no longer be
+     * usable.
+     *
+     * @param callable(): void $work
+     */
+    public function atomically(callable $work): void;
 
     /**
      * Whether the store can still load and save entities: `false` once a failed flush has closed it, until the next

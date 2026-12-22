@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a88d7c790042d4356ea373ff44658900d16c89bcaa5a37d994cce91a8099622e -->
+<!-- phil-dev source-sha256=35cbe2d1d7cbe6ebdbc4fff7f63323184d5314f2a948b64174fe6a502aa8d5cf -->
 # Publication et versions
 
 Les brouillons atteignent les lecteurs en étant **copiés** vers l'étape en ligne. Le workflow éditorial de chaque
@@ -211,9 +211,9 @@ Quand le noyau enregistre `phil/scheduled-transitions-bundle`, le bundle l'impl�
 `ScheduledTransitionsPublicationSchedule` sur le `Scheduler` de ce bundle, et enregistre `PublicationSubjects`, le
 résolveur par lequel son gestionnaire de workflow trouve les publications. Une publication se nomme `news:42@fr` — le
 genre, l'identifiant et la locale après un `@` — ; les exécutions à l'échéance appliquent la transition par
-`phil_content_publication`, sous ses protections, et une publication refusée est une tentative échouée. Aucun des deux
-bundles n'exige l'autre : sans lui, le port n'a pas d'implémentation, et une application l'implémente sur son propre
-planificateur ou s'en passe.
+`phil_content_publication`, sous ses protections, et une publication refusée est périmée, plus jamais tentée. Aucun des
+deux bundles n'exige l'autre : sans lui, le port n'a pas d'implémentation, et une application l'implémente sur son
+propre planificateur ou s'en passe.
 
 ```php
 use Phil\ContentBundle\Application\Publication\Publication;

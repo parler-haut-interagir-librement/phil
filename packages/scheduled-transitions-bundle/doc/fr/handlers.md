@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=949d58dd2d18f9c07091f865c0f1d3318202d9bdbecc7c379c7f0a07f2cd8602 -->
+<!-- phil-dev source-sha256=070e2d75753b38980778f2bd1450ebf2fd89820a6e2275f36c1b74a078f9a2ba -->
 # Gestionnaires
 
 ## Un gestionnaire propre à l'application
@@ -43,7 +43,9 @@ final readonly class PageSubjects implements SubjectResolver
 }
 ```
 
-Une transition que le workflow n'autorise pas en ce moment, comme une page déjà publiée, est une tentative échouée.
+Une transition que le workflow n'autorise pas en ce moment, comme une page déjà publiée à la main, est périmée : le
+gestionnaire interroge d'abord `Workflow::can()`, gardes comprises, et un refus n'est pas retenté
+([scheduling.md](scheduling.md#tentatives)).
 
 ## Un contenu de `phil/content-bundle`
 
@@ -79,4 +81,4 @@ $scheduler->schedule(ResourceReference::of('news', '42@fr'), 'publish', new Date
 ```
 
 Les gardes propres au contenu s'appliquent : une publication que son workflow refuse, ou une locale sans brouillon, est
-une tentative échouée.
+périmée, et n'est plus tentée.

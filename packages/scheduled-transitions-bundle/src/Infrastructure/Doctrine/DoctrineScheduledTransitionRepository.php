@@ -47,6 +47,12 @@ final readonly class DoctrineScheduledTransitionRepository implements ScheduledT
     }
 
     #[Override]
+    public function pendingInBatch(string $batch): array
+    {
+        return $this->entityManager->getRepository(ScheduledTransition::class)->findBy(['batch' => $batch, 'status' => TransitionStatus::Pending], ['id' => 'ASC']);
+    }
+
+    #[Override]
     public function due(DateTimeImmutable $now, int $limit): array
     {
         /** @var list<ScheduledTransition> */
@@ -87,6 +93,15 @@ final readonly class DoctrineScheduledTransitionRepository implements ScheduledT
         // The row now holds the outcome: left in the unit of work, the transition would be compared again, and written
         // again, by every later flush of the run.
         $this->entityManager->detach($transition);
+    }
+
+    #[Override]
+    public function atomically(callable $work): void
+    {
+        // Doctrine rolls back and closes the entity manager when the work throws: the run then stops.
+        $this->entityManager->wrapInTransaction(static function () use ($work): void {
+            $work();
+        });
     }
 
     #[Override]

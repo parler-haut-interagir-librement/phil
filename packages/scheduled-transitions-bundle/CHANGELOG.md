@@ -6,6 +6,25 @@ All notable changes to `phil/scheduled-transitions-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Batches of transitions — the pages of a launch —, applied together in one transaction, at their moment or by hand,
+  or not at all: `Scheduler::scheduleBatch()`, `pendingInBatch()`, `applyBatch()` and `cancelBatch()`, with
+  `BatchEntry`. A transition that fails undoes the batch, whose transitions are then retried together. The
+  `phil_scheduled_transition` table gains a nullable `batch` column (64), indexed: the application's migrations add it.
+- `TransitionStatus::Stale` and `StaleTransition`: a handler throws it for a transition that no longer applies, which is
+  classed stale at once and never tried again. `RunReport` counts the stale transitions, and the command prints them.
+
+### Changed
+
+- `WorkflowTransitionHandler` asks `Workflow::can()` before applying: a transition the workflow refuses — the page
+  already published by hand — is stale instead of a failed attempt retried until `max_attempts`.
+- `phil:scheduled-transitions:run` also fails when a transition was found stale.
+- `ScheduledTransitionRepository` gains `pendingInBatch()` and `atomically()`: a store of the application's own
+  implements them.
+
 ## 0.2.3-alpha - 2026-12-18
 
 ### Security

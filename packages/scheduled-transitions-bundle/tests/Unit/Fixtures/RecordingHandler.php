@@ -6,10 +6,11 @@ namespace Phil\ScheduledTransitionsBundle\Tests\Unit\Fixtures;
 
 use Phil\Resource\ResourceReference;
 use Phil\ScheduledTransitionsBundle\Application\TransitionHandler;
+use Phil\ScheduledTransitionsBundle\Domain\Exception\StaleTransition;
 use RuntimeException;
 
 /**
- * Applies the transitions of pages, writes them down, and fails those it is told to.
+ * Applies the transitions of pages, writes them down, and fails, or finds stale, those it is told to.
  */
 final class RecordingHandler implements TransitionHandler
 {
@@ -18,6 +19,9 @@ final class RecordingHandler implements TransitionHandler
 
     /** @var list<string> */
     public array $failing = [];
+
+    /** @var list<string> */
+    public array $stale = [];
 
     /** @var (callable(string): void)|null what happens while a transition is applied, before it is written down */
     public $during;
@@ -31,6 +35,10 @@ final class RecordingHandler implements TransitionHandler
     {
         if (\in_array($resource->id, $this->failing, true)) {
             throw new RuntimeException('The page '.$resource->id.' is locked.');
+        }
+
+        if (\in_array($resource->id, $this->stale, true)) {
+            throw StaleTransition::refused($resource->toString(), $transition, 'page');
         }
 
         if (null !== $this->during) {

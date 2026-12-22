@@ -6,7 +6,9 @@ phil/scheduled-transitions-bundle plans transitions for a moment in a Symfony ap
 as `publish`, `unpublish` or `archive`, applied to a resource at a given time. It is kept in Doctrine until it is due,
 then applied by a `TransitionHandler` the application writes, or through `symfony/workflow` with its guards and events.
 A handler that throws is a failed attempt: the transition stays pending and is tried again at the next run, until its
-attempts are spent. Planning the same transition twice for a resource moves it instead of doubling it.
+attempts are spent, except one its workflow refuses, which is stale and never tried again. Planning the same transition
+twice for a resource moves it instead of doubling it. Transitions planned in a batch — the pages of a launch — are
+applied together, in one transaction, or not at all.
 
 It is for an application where editors prepare content ahead of time: an announcement that goes live at a set hour, a
 promotion that ends on its own, a page that is archived after an event. The bundle knows nothing of what publishing
@@ -23,6 +25,7 @@ port, so one schedule serves every kind of resource.
 |---|---|
 | `ScheduledTransition`, `TransitionStatus`, the repository port | Implemented and tested |
 | `Scheduler`: schedule, move, cancel, run what is due; `TransitionHandler`, `RunReport` | Implemented and tested |
+| Batches applied whole or not at all, at their moment or by hand; stale transitions | Implemented and tested |
 | `DoctrineScheduledTransitionRepository` | Implemented and tested |
 | `WorkflowTransitionHandler`, `SubjectResolver` | Implemented and tested |
 | Symfony Scheduler: the `phil_transitions` schedule; `phil:scheduled-transitions:run` | Implemented and tested |

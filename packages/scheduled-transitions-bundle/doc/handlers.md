@@ -42,7 +42,8 @@ final readonly class PageSubjects implements SubjectResolver
 }
 ```
 
-A transition the workflow does not allow now — a page already published — is a failed attempt.
+A transition the workflow does not allow now — a page already published by hand — is stale: the handler asks
+`Workflow::can()` first, guards included, and a refusal is not retried ([scheduling.md](scheduling.md#attempts)).
 
 ## A content of `phil/content-bundle`
 
@@ -77,5 +78,5 @@ final readonly class PublicationSubjects implements SubjectResolver
 $scheduler->schedule(ResourceReference::of('news', '42@fr'), 'publish', new DateTimeImmutable('2026-12-01 08:00', new DateTimeZone('America/Toronto')));
 ```
 
-The content's own guards apply: a publication its workflow refuses, or a locale with no draft, is a failed
-attempt.
+The content's own guards apply: a publication its workflow refuses, or a locale with no draft, is stale, and is not
+tried again.

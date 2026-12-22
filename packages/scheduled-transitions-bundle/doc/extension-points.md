@@ -14,7 +14,7 @@ applies it, and `before` or `after` in the tag orders the application's against 
 | Method | Contract |
 |---|---|
 | `supports(ResourceReference $resource, string $transition): bool` | Whether it applies this transition to this resource |
-| `apply(ResourceReference $resource, string $transition): void` | Applies it and saves; throws when it cannot, and the attempt is counted and retried up to `max_attempts` |
+| `apply(ResourceReference $resource, string $transition): void` | Applies it and saves; throws when it cannot, and the attempt is counted and retried up to `max_attempts`; throws `StaleTransition` when it no longer applies, and it is not retried |
 
 A run that outlives `claim_for` lets another run take the transition back: a handler is written so that applying a
 transition already applied leaves the resource as it is.
@@ -35,7 +35,8 @@ autoconfiguration.
 `Phil\ScheduledTransitionsBundle\Domain\Repository\ScheduledTransitionRepository` — the planned transitions, a public
 alias of `DoctrineScheduledTransitionRepository`. A store of the application's own keeps `claim()` atomic, so that two
 runs never apply one transition at once, refuses in it a transition whose moment moved since it was read or has not
-come, and keeps `due()` bounded by its limit.
+come, and keeps `due()` bounded by its limit. Its `atomically()` runs a batch in one transaction, undoing everything
+saved when the work throws.
 
 ## Configuration
 
