@@ -18,10 +18,19 @@ final class RecordingThrottle implements HostThrottle, ResetInterface
 
     public int $resets = 0;
 
+    /** @var array<string, float> */
+    public array $postponed = [];
+
     #[Override]
     public function wait(string $host): void
     {
         $this->hosts[] = $host;
+    }
+
+    #[Override]
+    public function postpone(string $host, float $seconds): void
+    {
+        $this->postponed[$host] = $seconds;
     }
 
     #[Override]

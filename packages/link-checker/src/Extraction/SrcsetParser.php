@@ -9,6 +9,9 @@ namespace Phil\LinkChecker\Extraction;
  * address followed by an optional descriptor (`2x`, `640w`). An address may hold commas inside it; the commas that
  * close it are dropped. A descriptor may hold commas inside parentheses.
  *
+ * A candidate whose descriptors are not valid — `0w`, `2x 640w`, a width given twice, a word — is discarded by the
+ * browser, which never requests it: it is returned marked as such.
+ *
  * One pass over the value, with no backtracking: linear in its length.
  *
  * @internal
@@ -20,9 +23,9 @@ final class SrcsetParser
     private const string SPACES_AND_COMMAS = " \t\n\r\f,";
 
     /**
-     * @return list<string>
+     * @return list<array{string, bool}> each address, and whether the browser discards its candidate
      */
-    public static function urls(string $srcset, int $max): array
+    public static function candidates(string $srcset, int $max): array
     {
         $urls = [];
         $length = \strlen($srcset);
@@ -40,13 +43,17 @@ final class SrcsetParser
             $position += $size;
             $trimmed = rtrim($url, ',');
 
+            $discarded = false;
+
             // An address that ends with a comma has no descriptor: the next candidate starts after it.
             if ($trimmed === $url) {
-                $position = self::afterDescriptor($srcset, $position, $length);
+                $end = self::afterDescriptor($srcset, $position, $length);
+                $discarded = !self::validDescriptors(substr($srcset, $position, $end - $position));
+                $position = $end;
             }
 
             // The address starts after the spaces and commas skipped: it is never empty, even trimmed.
-            $urls[] = $trimmed;
+            $urls[] = [$trimmed, $discarded];
         }
 
         return $urls;
@@ -72,5 +79,32 @@ final class SrcsetParser
         }
 
         return $length;
+    }
+
+    /**
+     * Whether the descriptors of a candidate are valid by the HTML Standard: at most one width (`640w`) or one density
+     * (`2x`), a height (`480h`) only beside a width, each a number the standard accepts.
+     */
+    private static function validDescriptors(string $descriptors): bool
+    {
+        $seen = [];
+
+        foreach (array_filter(explode(' ', strtr($descriptors, "\t\n\r\f", '    ')), static fn (string $token): bool => '' !== $token) as $token) {
+            $kind = substr($token, -1);
+            $number = substr($token, 0, -1);
+            $valid = match ($kind) {
+                'w', 'h' => 1 === preg_match('/^0*[1-9]\d*$/', $number),
+                'x' => 1 === preg_match('/^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/', $number),
+                default => false,
+            };
+
+            if (!$valid || isset($seen[$kind])) {
+                return false;
+            }
+
+            $seen[$kind] = $kind;
+        }
+
+        return (!isset($seen['x']) || !isset($seen['w'])) && (!isset($seen['h']) || isset($seen['w']));
     }
 }

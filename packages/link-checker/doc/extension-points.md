@@ -8,7 +8,7 @@ said in the changelog. They are meant to be stable from `1.0`.
 | Port | Implemented by | Does |
 |---|---|---|
 | `Contract\LinkProbe` | `HttpLinkProbe`, or a test double | checks one address, and gives the HTML of a page when asked |
-| `Contract\HostThrottle` | `IntervalThrottle`, or a shared limiter | waits until a request to a host may leave |
+| `Contract\HostThrottle` | `IntervalThrottle`, or a shared limiter | waits until a request to a host may leave; holds a host back when it asks with `Retry-After` |
 | `Contract\InternalPages` | the application | gives the HTML of a page of the site without a request |
 | `Contract\DeadLinkFixer` | a bundle or the application | repairs a broken or redirected link of a report |
 
@@ -55,13 +55,19 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 final readonly class SharedThrottle implements HostThrottle
 {
-    public function __construct(private RateLimiterFactoryInterface $limiters)
+    public function __construct(private RateLimiterFactoryInterface $limiters, private HostPauses $pauses)
     {
     }
 
     public function wait(string $host): void
     {
         $this->limiters->create($host)->reserve()->wait();
+    }
+
+    public function postpone(string $host, float $seconds): void
+    {
+        // The host asked for a pause with Retry-After: the shared store keeps it for every worker.
+        $this->pauses->hold($host, $seconds);
     }
 }
 ```

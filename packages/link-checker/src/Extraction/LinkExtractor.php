@@ -68,10 +68,10 @@ final readonly class LinkExtractor
                     continue;
                 }
 
-                $hrefs = 'srcset' === $attribute ? SrcsetParser::urls($value, $this->maxLinks + 1) : [$value];
+                $candidates = 'srcset' === $attribute ? SrcsetParser::candidates($value, $this->maxLinks + 1) : [[$value, false]];
 
-                foreach ($hrefs as $href) {
-                    $link = $this->link($href, $base, $element, $attribute);
+                foreach ($candidates as [$href, $discarded]) {
+                    $link = $this->link($href, $base, $element, $attribute, $discarded);
 
                     if (!$link instanceof Link) {
                         continue;
@@ -122,7 +122,7 @@ final readonly class LinkExtractor
         return [] !== $rel && [] === array_diff($rel, ['preconnect', 'dns-prefetch']);
     }
 
-    private function link(string $href, ?WhatWgUrl $base, Element $element, string $attribute): ?Link
+    private function link(string $href, ?WhatWgUrl $base, Element $element, string $attribute, bool $discarded): ?Link
     {
         $href = trim($href, " \t\n\r\f");
 
@@ -133,6 +133,10 @@ final readonly class LinkExtractor
         $text = $this->text($element);
         $written = $this->clean($href);
         $resolved = WhatWgUrl::parse($href, $base);
+
+        if ($discarded) {
+            return new Link($written, null, $element->localName, $attribute, $text, LinkStatus::Invalid, 'the browser discards this srcset candidate: its descriptors are not valid');
+        }
 
         if (!$resolved instanceof WhatWgUrl) {
             return new Link($written, null, $element->localName, $attribute, $text, LinkStatus::Invalid);

@@ -8,6 +8,7 @@ use Phil\LinkChecker\ContentLinks;
 use Phil\LinkChecker\Exception\InvalidOption;
 use Phil\LinkChecker\Extraction\AnchorIndex;
 use Phil\LinkChecker\Extraction\LinkExtractor;
+use Phil\LinkChecker\HostSample;
 use Phil\LinkChecker\LinkChecker;
 use Phil\LinkChecker\LinkResult;
 use Phil\LinkChecker\LinkStatus;
@@ -15,6 +16,7 @@ use Phil\LinkChecker\Memo;
 use Phil\LinkChecker\Probe\ProbeResult;
 use Phil\LinkChecker\Report\CheckedLink;
 use Phil\LinkChecker\Report\LinkReport;
+use Phil\LinkChecker\Robots\RobotsTxtPolicy;
 use Phil\LinkChecker\Tests\Support\MemoryInternalPages;
 use Phil\LinkChecker\Tests\Support\ScriptedProbe;
 use Phil\LinkChecker\UrlNormalizer;
@@ -27,6 +29,7 @@ use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(LinkChecker::class)]
 #[CoversClass(Memo::class)]
+#[CoversClass(HostSample::class)]
 #[CoversClass(AnchorIndex::class)]
 #[CoversClass(InvalidOption::class)]
 final class LinkCheckerTest extends TestCase
@@ -394,5 +397,94 @@ final class LinkCheckerTest extends TestCase
         $clock->sleep(1);
         $checker->checkContent($this->content($html));
         self::assertSame(['HEAD https://example.com/ok'], $probe->asked());
+    }
+
+    public function testAnAddressItsRobotsExcludeIsSkippedWithTheRule(): void
+    {
+        $probe = new ScriptedProbe([]);
+        $checker = new LinkChecker($probe, internalHosts: ['site.example'], robots: new RobotsTxtPolicy(['example.com' => "User-agent: *\nDisallow: /private\n", 'site.example' => "User-agent: *\nDisallow: /\n"]));
+
+        $report = $checker->checkContent($this->content('<a href="https://example.com/private/a">a</a><a href="https://example.com/open">b</a><a href="https://site.example/x">c</a>'));
+
+        self::assertSame([
+            ['https://example.com/private/a', 'skipped', null, null, 'excluded by robots.txt: Disallow: /private'],
+            ['https://example.com/open', 'alive', 200, null, null],
+            ['https://site.example/x', 'alive', 200, null, null],
+        ], $this->rows($report));
+        self::assertSame(['HEAD https://example.com/open', 'HEAD https://site.example/x'], $probe->asked());
+    }
+
+    public function testPastItsSampleAHostIsNotAskedAnymoreInTheBatch(): void
+    {
+        $probe = new ScriptedProbe([]);
+        $checker = new LinkChecker($probe, internalHosts: ['site.example'], samplePerHost: 2);
+
+        $reports = iterator_to_array($checker->check([
+            $this->content('<a href="https://example.com/1">a</a><a href="https://example.com/2">b</a><a href="https://example.com/1#x">c</a><a href="https://example.com/3">d</a><a href="https://other.example/1">e</a>'),
+            $this->content('<a href="https://example.com/4">f</a><a href="https://site.example/1">g</a><a href="https://site.example/2">h</a><a href="https://site.example/3">i</a>', 'post-2'),
+        ]), false);
+
+        self::assertSame([
+            ['https://example.com/1', 'alive', 200, null, null],
+            ['https://example.com/2', 'alive', 200, null, null],
+            ['https://example.com/1#x', 'alive', 200, null, null],
+            ['https://example.com/3', 'skipped', null, null, 'past the sample of 2 addresses of its host'],
+            ['https://other.example/1', 'alive', 200, null, null],
+        ], $this->rows($reports[0]));
+        self::assertSame('skipped', $this->rows($reports[1])[0][1]);
+        self::assertSame(['alive', 'alive', 'alive'], array_column(\array_slice($this->rows($reports[1]), 1), 1));
+        self::assertSame(['https://example.com/1', 'https://example.com/2'], \array_slice(array_map(static fn (string $asked): string => substr($asked, 5), $probe->asked()), 0, 2));
+    }
+
+    public function testTheSampleIsBounded(): void
+    {
+        self::assertSame(10_000, LinkChecker::MAX_SAMPLE);
+
+        foreach ([0, LinkChecker::MAX_SAMPLE + 1] as $size) {
+            try {
+                new LinkChecker(new ScriptedProbe([]), samplePerHost: $size);
+                self::fail('A sample of '.$size.' is refused.');
+            } catch (InvalidOption $invalidOption) {
+                self::assertEquals(InvalidOption::outOfRange('The addresses sampled per host', $size, 1, 10_000), $invalidOption);
+            }
+        }
+
+        self::assertInstanceOf(LinkChecker::class, new LinkChecker(new ScriptedProbe([]), samplePerHost: 1));
+        self::assertInstanceOf(LinkChecker::class, new LinkChecker(new ScriptedProbe([]), samplePerHost: LinkChecker::MAX_SAMPLE));
+    }
+
+    public function testAHostSampleForgetsTheOldestHostPastItsBound(): void
+    {
+        $sample = new HostSample(1, 2);
+
+        self::assertTrue($sample->admits('a', 'a/1'));
+        self::assertFalse($sample->admits('a', 'a/2'));
+        self::assertTrue($sample->admits('b', 'b/1'));
+        self::assertTrue($sample->admits('b', 'b/1'));
+        self::assertTrue($sample->admits('c', 'c/1'));
+        self::assertFalse($sample->admits('b', 'b/2'));
+        self::assertTrue($sample->admits('a', 'a/2'));
+        self::assertFalse($sample->admits('a', 'a/3'));
+    }
+
+    public function testTheReportsNameThePlanOfTheSiteThatListedTheContent(): void
+    {
+        $sitemap = Url::fromString('https://site.example/sitemap-blog.xml');
+        $checker = new LinkChecker(new ScriptedProbe([]));
+        $content = new ContentLinks('post-1', Url::fromString(self::PAGE), '<a href="https://example.com/">a</a>', $sitemap);
+
+        self::assertSame($sitemap, $checker->checkContent($content)->sitemap);
+        self::assertSame($sitemap, $checker->checkContent(new ContentLinks('post-1', Url::fromString(self::PAGE), '', $sitemap))->sitemap);
+    }
+
+    public function testASrcsetCandidateTheBrowserDiscardsIsInvalidWithItsReason(): void
+    {
+        $report = new LinkChecker(new ScriptedProbe([]))->checkContent($this->content('<img src="https://example.com/a.png" srcset="https://example.com/b.png 2x, https://example.com/c.png 2x 640w" alt="">'));
+
+        self::assertSame([
+            ['https://example.com/a.png', 'alive', 200, null, null],
+            ['https://example.com/b.png', 'alive', 200, null, null],
+            [null, 'invalid', null, null, 'the browser discards this srcset candidate: its descriptors are not valid'],
+        ], $this->rows($report));
     }
 }

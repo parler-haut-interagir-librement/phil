@@ -37,6 +37,7 @@ nomme un lien est jamais demandée : le vérificateur ne suit jamais un lien plu
 | `IntervalThrottle` et le port `HostThrottle` : un rythme par hôte, sur une horloge | Implémenté et testé |
 | `LinkChecker` : la classification, les ancres des pages internes, `InternalPages`, le cache, les lots | Implémenté et testé |
 | `LinkReport`, `CheckedLink` : le rapport en texte et en JSON | Implémenté et testé |
+| `RobotsPolicy`, `RobotsTxtPolicy`, `RobotsRules` : exclusions du robots.txt expliquées ; un échantillon par hôte | Implémenté et testé |
 | Le port `DeadLinkFixer` | Déclaré ; implémenté par un bundle ou par l'application |
 
 ## Documentation

@@ -7,6 +7,7 @@ namespace Phil\LinkChecker;
 use Generator;
 use Phil\LinkChecker\Contract\InternalPages;
 use Phil\LinkChecker\Contract\LinkProbe;
+use Phil\LinkChecker\Contract\RobotsPolicy;
 use Phil\LinkChecker\Exception\InvalidOption;
 use Phil\LinkChecker\Extraction\AnchorIndex;
 use Phil\LinkChecker\Extraction\Link;
@@ -29,12 +30,18 @@ use Symfony\Contracts\Cache\ItemInterface;
  * without a request; and when it carries a fragment, the element it names must exist in the target page, by its `id`
  * or the `name` of an `a`. Those pages are never cached: they are the site's own, and change with it.
  *
+ * An external link is not requested when the `RobotsPolicy` says a rule of its host's robots.txt excludes it, nor past
+ * the first `$samplePerHost` addresses of its host in a batch, a sample enough for an editorial review of a site that
+ * links to one host many times: both are skipped, with the reason.
+ *
  * The checker keeps nothing between two calls; a batch is a generator, which a bundle or the application feeds with the
  * contents of one message, one page of a listing, or one content.
  */
 final readonly class LinkChecker
 {
     public const int MAX_TTL = 30 * 86_400;
+
+    public const int MAX_SAMPLE = 10_000;
 
     /** The results of each kind one batch keeps in memory, past which the oldest are forgotten. */
     private const int MAX_MEMO = 10_000;
@@ -54,6 +61,8 @@ final readonly class LinkChecker
         array $internalHosts = [],
         private int $ttl = 86_400,
         private int $reviewTtl = 3_600,
+        private ?RobotsPolicy $robots = null,
+        private ?int $samplePerHost = null,
     ) {
         foreach ($internalHosts as $host) {
             if (1 !== preg_match('/^[a-z0-9.-]+$/D', $host)) {
@@ -69,6 +78,10 @@ final readonly class LinkChecker
             throw InvalidOption::outOfRange('The lifetime of a result to review', $reviewTtl, 1, $ttl);
         }
 
+        if (null !== $samplePerHost && ($samplePerHost < 1 || $samplePerHost > self::MAX_SAMPLE)) {
+            throw InvalidOption::outOfRange('The addresses sampled per host', $samplePerHost, 1, self::MAX_SAMPLE);
+        }
+
         $this->internalHosts = $internalHosts;
     }
 
@@ -78,7 +91,7 @@ final readonly class LinkChecker
             return $report;
         }
 
-        return new LinkReport($content->id, $content->page, []);
+        return new LinkReport($content->id, $content->page, [], sitemap: $content->sitemap);
     }
 
     /**
@@ -89,25 +102,26 @@ final readonly class LinkChecker
     public function check(iterable $contents): Generator
     {
         $memo = new Memo(self::MAX_MEMO);
+        $sample = null === $this->samplePerHost ? null : new HostSample($this->samplePerHost, self::MAX_MEMO);
 
         foreach ($contents as $content) {
             $extracted = $this->extractor->extract($content->html, $content->page);
             $links = [];
 
             foreach ($extracted->links as $link) {
-                $links[] = new CheckedLink($link, $this->result($link, $content, $memo));
+                $links[] = new CheckedLink($link, $this->result($link, $content, $memo, $sample));
             }
 
-            yield new LinkReport($content->id, $content->page, $links, $extracted->truncated);
+            yield new LinkReport($content->id, $content->page, $links, $extracted->truncated, $content->sitemap);
         }
     }
 
-    private function result(Link $link, ContentLinks $content, Memo $memo): LinkResult
+    private function result(Link $link, ContentLinks $content, Memo $memo, ?HostSample $sample): LinkResult
     {
         $url = $link->url;
 
         if (!$url instanceof Url) {
-            return LinkStatus::Refused === $link->status ? new LinkResult(LinkStatus::Refused, reason: 'not a public address') : new LinkResult(LinkStatus::Invalid, reason: 'not a web address');
+            return LinkStatus::Refused === $link->status ? new LinkResult(LinkStatus::Refused, reason: 'not a public address') : new LinkResult(LinkStatus::Invalid, reason: $link->reason ?? 'not a web address');
         }
 
         $fragment = $url->fragment;
@@ -120,6 +134,16 @@ final readonly class LinkChecker
         $page = $this->normalizer->withoutFragment($url);
 
         if (!\in_array($url->host, $this->internalHosts, true)) {
+            $exclusion = $this->robots?->exclusion($page);
+
+            if (null !== $exclusion) {
+                return new LinkResult(LinkStatus::Skipped, reason: 'excluded by robots.txt: '.$exclusion);
+            }
+
+            if ($sample instanceof HostSample && !$sample->admits($url->host, $key)) {
+                return new LinkResult(LinkStatus::Skipped, reason: 'past the sample of '.$this->samplePerHost.' addresses of its host');
+            }
+
             return $memo->remember('external', $key, fn (): LinkResult => $this->cached($key, $page));
         }
 

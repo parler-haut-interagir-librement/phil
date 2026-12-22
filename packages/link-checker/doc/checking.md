@@ -17,6 +17,9 @@ open around later content is reopened there, as a browser reopens it. No regular
 | `iframe` | `src` |
 | `source` | `src`, then each address of `srcset` |
 
+A `srcset` candidate whose descriptors are not valid — `0w`, `2x 640w`, a width given twice, a word — is discarded by
+the browser, which never requests it: the link is `Invalid`, with that reason, and is not requested either.
+
 The links come in document order, each with the element and the attribute that carry it and the words a reader sees:
 the text of a link — or, without text, the alternative text of its image, then its title —, the alternative text or
 the title of an image or a frame, the `rel` of a `link`. Those words and the address as written are kept on one line,
@@ -61,6 +64,21 @@ Sorted, the parameters are ordered by name; those of the same name keep their or
 The `User-Agent` is `PhilLinkChecker/0.1`, unless the `Limits` given to the probe set another one; a site that checks
 its links names itself and a way to reach it there.
 
+A 429 or a 503 that says when to come back with `Retry-After`, in seconds or as an HTTP date, postpones the next
+request to the host that answered it: the throttle's `postpone()` holds that host back, `IntervalThrottle` for
+`IntervalThrottle::MAX_POSTPONEMENT` seconds at most, and the result to review gives the delay as its reason,
+`retry after 120 s`.
+
+An external link is not requested, and is `Skipped`, when the `RobotsPolicy` given to the checker says a rule of its
+host's robots.txt excludes it — the reason quotes the rule, `excluded by robots.txt: Disallow: /private` —, or when its
+host has given the `samplePerHost` addresses of its sample already in the batch, for an editorial review of a site that
+links to one host many times. `Robots\RobotsTxtPolicy` reads the robots.txt files the application fetched, by host, as
+RFC 9309 reads them, for `PhilLinkChecker` or the crawler named; the checker fetches none itself.
+
+```php
+$checker = new LinkChecker($probe, robots: new RobotsTxtPolicy(['example.com' => $robotsTxt]), samplePerHost: 20);
+```
+
 Only the address a link names is requested. The probe never reads another site's page to find more links, and reads a
 body only for a page of the site itself, to look for an anchor.
 
@@ -76,6 +94,7 @@ body only for a page of the site itself, to look for an anchor.
 | `Invalid` | the address as written cannot be parsed | yes |
 | `Review` | any other code — 429, 403, 401, 400, 5xx, 3xx without a location —, a timeout, a TLS error, a broken connection, too many redirects | no |
 | `Refused` | the address, or a redirect, is not public | no |
+| `Skipped` | not requested by choice: excluded by robots.txt, or past the sample of its host | no |
 
 A result to review is never counted as dead: a server that limits its rate, refuses robots or is down for a while
 says nothing of the link. `LinkResult::$reason` names the failure in a few words of English — `timeout`, `TLS error`,
@@ -106,25 +125,26 @@ $report->broken();      // Dead, MissingAnchor, Invalid
 $report->toReview();    // Review
 $report->redirected();  // PermanentRedirect, TemporaryRedirect
 $report->refused();     // Refused
+$report->skipped();     // Skipped
 $report->isClean();     // no broken link
-$report->summary();     // ['checked' => 12, 'broken' => 1, 'review' => 1, 'redirected' => 2, 'refused' => 0]
+$report->summary();     // ['checked' => 12, 'broken' => 1, 'review' => 1, 'redirected' => 2, 'refused' => 0, 'skipped' => 0]
 ```
 
 As text, a summary line, then one line for each link that is not alive:
 
 ```text
-Links of article-42 (https://www.example.com/news/42): 12 checked, 1 broken, 1 to review, 2 redirected, 0 refused.
+Links of article-42 (https://www.example.com/news/42): 12 checked, 1 broken, 1 to review, 2 redirected, 0 refused, 0 skipped.
 - dead 404: https://example.org/gone (a href "Old study")
 - permanent-redirect 200: https://example.org/old (a href "Report") -> https://example.org/reports/2026
 - temporary-redirect 200: https://example.net/promo (img src "Banner") -> https://example.net/promo/fall
-- review 429: https://example.com/busy (a href "Shop")
+- review 429: https://example.com/busy (a href "Shop"), retry after 120 s
 ```
 
 As JSON, every link, alive ones included:
 
 ```json
-{"content":"article-42","page":"https://www.example.com/news/42","truncated":false,
- "summary":{"checked":12,"broken":1,"review":1,"redirected":2,"refused":0},
+{"content":"article-42","page":"https://www.example.com/news/42","sitemap":null,"truncated":false,
+ "summary":{"checked":12,"broken":1,"review":1,"redirected":2,"refused":0,"skipped":0},
  "links":[{"url":"https://example.org/gone","href":"https://example.org/gone","element":"a","attribute":"href",
            "text":"Old study","status":"dead","code":404,"target":null,"reason":null}]}
 ```

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\LinkChecker\Probe;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\LinkChecker\Contract\HostThrottle;
 use Phil\LinkChecker\Contract\LinkProbe;
@@ -19,6 +21,8 @@ use Phil\SafeHttp\ReadRule;
 use Phil\SafeHttp\SafeHttpClient;
 use Phil\SafeHttp\SafeResponse;
 use Phil\Url\Url;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\Service\ResetInterface;
@@ -32,7 +36,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * `PhilLinkChecker/0.1` unless the limits given say otherwise.
  *
  * The codes of the answers classify the link: a success is alive, or redirected — permanently when every redirect was
- * 301 or 308; 404 and 410 are dead; anything else is to review. A host name that does not resolve is dead; a timeout,
+ * 301 or 308; 404 and 410 are dead; anything else is to review. A 429 or a 503 that says when to come back with
+ * `Retry-After`, in seconds or as a date, postpones the next request to its host by the throttle, and the reason says it. A host name that does not resolve is dead; a timeout,
  * a TLS error, a broken connection or too many redirects are to review; an address phil/safe-http refuses is refused.
  */
 final readonly class HttpLinkProbe implements LinkProbe, ResetInterface
@@ -43,6 +48,9 @@ final readonly class HttpLinkProbe implements LinkProbe, ResetInterface
     private const string NO_BODY = 'application/x-phil-link-checker-no-body';
 
     private const array PERMANENT = [301, 308];
+
+    /** The IMF-fixdate of RFC 9110, always in GMT. */
+    private const string HTTP_DATE = 'D, d M Y H:i:s \G\M\T';
 
     private SafeHttpClient $client;
 
@@ -57,6 +65,7 @@ final readonly class HttpLinkProbe implements LinkProbe, ResetInterface
         Limits $limits = new Limits(userAgent: self::USER_AGENT),
         array $resolve = [],
         private HostThrottle $throttle = new IntervalThrottle(),
+        private ClockInterface $clock = new NativeClock(),
     ) {
         $this->recorder = new HopRecorder($client ?? HttpClient::create());
         $this->client = new SafeHttpClient($this->recorder, $limits, $resolve);
@@ -125,7 +134,35 @@ final readonly class HttpLinkProbe implements LinkProbe, ResetInterface
             return new LinkResult(LinkStatus::Dead, $status, $target);
         }
 
+        $delay = $this->retryAfter($response);
+
+        if (null !== $delay) {
+            $this->throttle->postpone($response->url->host, $delay);
+
+            return new LinkResult(LinkStatus::Review, $status, $target, 'retry after '.$delay.' s');
+        }
+
         return new LinkResult(LinkStatus::Review, $status, $target);
+    }
+
+    /**
+     * The seconds a 429 or a 503 asks to wait with `Retry-After`, as RFC 9110 writes it; null without a readable one.
+     */
+    private function retryAfter(SafeResponse $response): ?int
+    {
+        $value = trim((string) $response->header('retry-after'));
+
+        if (!\in_array($response->status, [429, 503], true) || '' === $value) {
+            return null;
+        }
+
+        if (1 === preg_match('/^\d{1,9}$/', $value)) {
+            return (int) $value;
+        }
+
+        $date = DateTimeImmutable::createFromFormat(self::HTTP_DATE, $value, new DateTimeZone('UTC'));
+
+        return false === $date ? null : max(0, $date->getTimestamp() - $this->clock->now()->getTimestamp());
     }
 
     /**

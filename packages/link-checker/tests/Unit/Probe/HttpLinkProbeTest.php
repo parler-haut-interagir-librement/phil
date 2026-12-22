@@ -19,6 +19,7 @@ use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -68,7 +69,7 @@ final class HttpLinkProbeTest extends TestCase
 
         return $limits instanceof Limits
             ? new HttpLinkProbe($client, $limits, self::RESOLVE, $this->throttle)
-            : new HttpLinkProbe($client, resolve: self::RESOLVE, throttle: $this->throttle);
+            : new HttpLinkProbe($client, resolve: self::RESOLVE, throttle: $this->throttle, clock: new MockClock('2026-12-22 10:00:00 UTC'));
     }
 
     /**
@@ -378,6 +379,10 @@ final class HttpLinkProbeTest extends TestCase
             public function wait(string $host): void
             {
             }
+
+            public function postpone(string $host, float $seconds): void
+            {
+            }
         });
         $plain->reset();
         self::assertSame(1, $this->throttle->resets);
@@ -426,5 +431,37 @@ final class HttpLinkProbeTest extends TestCase
         $probe = new HttpLinkProbe();
         $probe->reset();
         self::assertInstanceOf(HttpLinkProbe::class, $probe);
+    }
+
+    /**
+     * @return iterable<string, array{int, string, int|null}>
+     */
+    public static function retryAfters(): iterable
+    {
+        yield '429 in seconds' => [429, '120', 120];
+        yield '503 in seconds' => [503, ' 30 ', 30];
+        yield '429 as a date' => [429, 'Tue, 22 Dec 2026 10:01:30 GMT', 90];
+        yield 'a date passed' => [429, 'Tue, 22 Dec 2026 09:00:00 GMT', 0];
+        yield 'a date that cannot be read' => [429, 'tomorrow', null];
+        yield 'too many digits' => [429, '1234567890', null];
+        yield 'a negative delay' => [429, '-5', null];
+        yield 'a 500 is not asked to wait' => [500, '120', null];
+        yield 'empty' => [429, '', null];
+    }
+
+    #[DataProvider('retryAfters')]
+    public function testARetryAfterPostponesTheHost(int $code, string $retryAfter, ?int $delay): void
+    {
+        $result = $this->probe([$this->answer($code, ['Retry-After' => $retryAfter])])->probe(Url::fromString('https://example.com/busy'));
+
+        self::assertEquals(new LinkResult(LinkStatus::Review, $code, null, null === $delay ? null : 'retry after '.$delay.' s'), $result->result);
+        self::assertSame(null === $delay ? [] : ['example.com' => (float) $delay], $this->throttle->postponed);
+    }
+
+    public function testTheHostPostponedIsTheOneThatAnsweredAfterTheRedirects(): void
+    {
+        $this->probe([$this->answer(302, ['Location' => 'https://www.example.com/x']), $this->answer(429, ['Retry-After' => '5'])])->probe(Url::fromString('https://example.com/old'));
+
+        self::assertSame(['www.example.com' => 5.0], $this->throttle->postponed);
     }
 }

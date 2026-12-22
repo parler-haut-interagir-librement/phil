@@ -22,6 +22,9 @@ use Phil\Url\Url;
  * Every other path that leads to the page — `/` and `/fr/` for a home page — names the same canonical address: a path
  * that names another, or none, splits the page in two for search engines. A rendering that answers with a redirect or
  * an error is left to `http-status`.
+ *
+ * When the address of a rendering carries parameters, an information says what becomes of each in the canonical
+ * address: kept, a filter search engines index apart, or dropped, a variant they gather under the canonical page.
  */
 final readonly class Canonical implements SeoRule
 {
@@ -84,11 +87,50 @@ final readonly class Canonical implements SeoRule
         }
 
         foreach ($found as $url) {
+            yield from $this->parameters($rendering, $url, $path);
+
             if (!$url->equals($expected)) {
                 yield $primary
                     ? new Finding(self::NAME, Severity::Error, new Message('canonical.mismatch', ['found' => $url->toString(), 'expected' => $expected->toString()]), $path)
                     : new Finding(self::NAME, Severity::Error, new Message('canonical.variant-mismatch', ['path' => $path, 'found' => $url->toString(), 'expected' => $expected->toString()]), $path);
             }
         }
+    }
+
+    /**
+     * @return iterable<Finding>
+     */
+    private function parameters(Rendering $rendering, Url $canonical, string $path): iterable
+    {
+        $kept = $this->names($canonical->query);
+
+        foreach ($this->names($rendering->page->url->query) as $name) {
+            $parameters = ['path' => $path, 'parameter' => Excerpt::of($name), 'canonical' => $canonical->toString()];
+
+            yield new Finding(self::NAME, Severity::Info, \in_array($name, $kept, true)
+                ? new Message('canonical.parameter-kept', $parameters)
+                : new Message('canonical.parameter-dropped', $parameters), $path);
+        }
+    }
+
+    /**
+     * The names of the parameters of a query string, decoded, each once; `filter[]` and `filter[0]` are one, as PHP
+     * reads them.
+     *
+     * @return list<string>
+     */
+    private function names(?string $query): array
+    {
+        $names = [];
+
+        foreach (explode('&', $query ?? '') as $pair) {
+            $name = preg_replace('/\[[^\]]*\]$/D', '', urldecode(explode('=', $pair)[0])) ?? '';
+
+            if ('' !== $name && !\in_array($name, $names, true)) {
+                $names[] = $name;
+            }
+        }
+
+        return $names;
     }
 }

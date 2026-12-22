@@ -15,7 +15,7 @@ return [
             // The srcset parser is asked for one address past the limit, so that a srcset longer than the links left
             // marks the content truncated: two past it mark it the same, as the loop stops at the limit either way.
             'IncrementInteger' => [
-                'ignoreSourceCodeByRegex' => ['.*SrcsetParser::urls\\(\\$value, \\$this->maxLinks \\+ 1\\).*'],
+                'ignoreSourceCodeByRegex' => ['.*SrcsetParser::candidates\\(\\$value, \\$this->maxLinks \\+ 1\\).*'],
             ],
             // The last catch keeps a request phil/safe-http refuses for another reason a link to review, should a
             // version of it add one: the client gives the probe no header and no body, so none of today's

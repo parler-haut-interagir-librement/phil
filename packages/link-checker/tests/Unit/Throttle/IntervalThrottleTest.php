@@ -193,4 +193,54 @@ final class IntervalThrottleTest extends TestCase
 
         new IntervalThrottle($interval, new MockClock(), $hosts);
     }
+
+    public function testAPostponedHostIsWaitedForAtMostTheLongestPostponement(): void
+    {
+        $clock = new MockClock('2026-11-21 10:00:00');
+        $start = new MockClock('2026-11-21 10:00:00');
+        $throttle = new IntervalThrottle(1.0, $clock);
+
+        $throttle->postpone('a.example', 30.0);
+        $throttle->wait('b.example');
+        self::assertSame(0.0, $this->elapsed($clock, $start));
+
+        $throttle->wait('a.example');
+        self::assertSame(30.0, $this->elapsed($clock, $start));
+
+        $throttle->postpone('a.example', 10_000.0);
+        $throttle->wait('a.example');
+        self::assertSame(30.0 + IntervalThrottle::MAX_POSTPONEMENT, $this->elapsed($clock, $start));
+    }
+
+    public function testAShorterPostponementKeepsTheLaterTurn(): void
+    {
+        $clock = new MockClock('2026-11-21 10:00:00');
+        $start = new MockClock('2026-11-21 10:00:00');
+        $throttle = new IntervalThrottle(5.0, $clock);
+
+        $throttle->wait('a.example');
+        $throttle->postpone('a.example', 2.0);
+        $throttle->postpone('a.example', -3.0);
+        $throttle->wait('a.example');
+
+        self::assertSame(5.0, $this->elapsed($clock, $start));
+
+        $throttle->postpone('b.example', -3.0);
+        $throttle->wait('b.example');
+
+        self::assertSame(5.0, $this->elapsed($clock, $start));
+    }
+
+    public function testAPostponedHostCountsAmongTheHostsRemembered(): void
+    {
+        $clock = new MockClock('2026-11-21 10:00:00');
+        $start = new MockClock('2026-11-21 10:00:00');
+        $throttle = new IntervalThrottle(0.0, $clock, 1);
+
+        $throttle->postpone('a.example', 10.0);
+        $throttle->postpone('b.example', 10.0);
+        $throttle->wait('a.example');
+
+        self::assertSame(0.0, $this->elapsed($clock, $start));
+    }
 }

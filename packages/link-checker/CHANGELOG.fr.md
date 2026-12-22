@@ -7,6 +7,22 @@ Tous les changements notables de `phil/link-checker` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+### Ajouté
+
+- Un 429 ou un 503 qui dit quand revenir par `Retry-After`, en secondes ou en date, reporte la demande suivante à son
+  hôte : `HostThrottle` gagne `postpone()`, qu’`IntervalThrottle` respecte pendant `MAX_POSTPONEMENT` secondes au plus,
+  et la raison du résultat à revoir donne le délai. La sonde prend une horloge pour les dates.
+- Une variante de `srcset` que le navigateur écarte, ses descripteurs invalides (`0w`, `2x 640w`, un mot), est signalée
+  invalide avec cette raison au lieu d’être demandée.
+- `ContentLinks` et `LinkReport` portent le plan du site qui a listé la page, `$sitemap`, écrit dans les rapports texte
+  et JSON.
+- Le statut `Skipped`, pour une adresse non demandée par choix : une règle du robots.txt de son hôte l’exclut, par le
+  nouveau port `RobotsPolicy` et son `Robots\RobotsTxtPolicy` (RFC 9309, `Robots\RobotsRules`), la raison citant la
+  règle ; ou son hôte a déjà donné les `$samplePerHost` adresses de son échantillon dans le lot. `LinkReport` les liste
+  par `skipped()` et les compte dans son résumé.
+
 ## 0.1.4-alpha - 2026-12-18
 
 ### Modifié

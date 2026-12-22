@@ -9,6 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Ajouté
+
+- La règle `robots-txt`, parmi les règles par défaut après `indexing` quand le robots.txt de chaque vitrine ou canal
+  est donné par le nouveau port `ChannelRobots` : un rendu indexable qu’une règle du robots.txt tient à l’écart des
+  robots d’exploration est une erreur, dans son canal s’il en a un ; un rendu non indexable mais tenu à l’écart est un
+  avertissement, puisque les robots ne peuvent pas lire son `noindex`. Le pont `Bridge\LinkChecker\RobotsTxtChannels`
+  lit ces fichiers par `phil/link-checker`.
+- La règle `canonical` dit, en information, le sort de chaque paramètre de l’adresse d’un rendu dans l’adresse
+  canonique qu’il nomme : gardé ou retiré.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et

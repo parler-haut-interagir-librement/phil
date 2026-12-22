@@ -124,6 +124,20 @@ Messenger dont le message ne porte que l'identifiant de la page.
 Si une page est indexable dans chaque vitrine ou canal où l'application la sert, demandé une fois par canal par
 `PageCheckFactory` ; null quand le canal suit ce que la page a été publiée comme.
 
+### `ChannelRobots`
+
+La règle du robots.txt d’une vitrine ou d’un canal qui tient les robots d’exploration à l’écart d’une adresse, telle
+qu’écrite ; null si aucune ne le fait. `Bridge\LinkChecker\RobotsTxtChannels` lit les fichiers que l’application
+donne, par canal (la clé `RobotsTxtChannels::DEFAULT_CHANNEL` pour une page servie dans un seul canal), avec les
+`RobotsRules` de `phil/link-checker`, pour les groupes de `*` ou du robot nommé.
+
+```php
+$rules = DefaultRules::create(robots: new RobotsTxtChannels([
+    RobotsTxtChannels::DEFAULT_CHANNEL => $robotsTxt,
+    'wholesale' => $wholesaleRobotsTxt,
+]));
+```
+
 ### `ReportRenderer`
 
 Écrit un rapport dans un format. `TextRenderer`, `JsonRenderer` et `HtmlRenderer` sont fournis ; celui du HTML porte les
