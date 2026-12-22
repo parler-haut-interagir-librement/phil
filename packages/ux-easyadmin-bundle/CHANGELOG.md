@@ -6,6 +6,15 @@ All notable changes to `phil/ux-easyadmin-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Changed
+
+- `assets/styles/phil-ux-easyadmin.css`: rebuilt on the tokens of `phil/ux-css` 0.8, whose hues all have tones `15` and
+  `99`. The look does not change.
+
 ## 0.1.4-alpha - 2026-12-16
 
 ### Security

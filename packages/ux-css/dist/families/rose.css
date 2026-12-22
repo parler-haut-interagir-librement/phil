@@ -1,7 +1,7 @@
 /*
  * phil-ux — the rose family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the rose of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-rose-05: oklch(0.05 0.018 12);
         --phil-rose-10: oklch(0.10 0.034 12);
+        --phil-rose-15: oklch(0.15 0.056 12);
         --phil-rose-20: oklch(0.20 0.077 12);
         --phil-rose-30: oklch(0.30 0.116 12);
         --phil-rose-40: oklch(0.40 0.155 10);
@@ -20,5 +21,6 @@
         --phil-rose-80: oklch(0.80 0.116 12);
         --phil-rose-90: oklch(0.90 0.053 10);
         --phil-rose-95: oklch(0.95 0.025 13);
+        --phil-rose-99: oklch(0.99 0.004 13);
     }
 }

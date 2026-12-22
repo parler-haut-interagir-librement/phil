@@ -1,7 +1,7 @@
 /*
  * phil-ux — the pink family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the pink of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-pink-05: oklch(0.05 0.018 4);
         --phil-pink-10: oklch(0.10 0.034 4);
+        --phil-pink-15: oklch(0.15 0.055 4);
         --phil-pink-20: oklch(0.20 0.076 4);
         --phil-pink-30: oklch(0.30 0.114 4);
         --phil-pink-40: oklch(0.40 0.150 3);
@@ -20,5 +21,6 @@
         --phil-pink-80: oklch(0.80 0.137 347);
         --phil-pink-90: oklch(0.90 0.060 343);
         --phil-pink-95: oklch(0.95 0.026 342);
+        --phil-pink-99: oklch(0.99 0.005 342);
     }
 }

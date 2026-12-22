@@ -1,7 +1,7 @@
 /*
  * phil-ux — the mauve family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the mauve of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-mauve-05: oklch(0.05 0.002 326);
         --phil-mauve-10: oklch(0.10 0.005 326);
+        --phil-mauve-15: oklch(0.15 0.011 324);
         --phil-mauve-20: oklch(0.20 0.017 323);
         --phil-mauve-30: oklch(0.30 0.025 322);
         --phil-mauve-40: oklch(0.40 0.029 323);
@@ -20,5 +21,6 @@
         --phil-mauve-80: oklch(0.80 0.014 325);
         --phil-mauve-90: oklch(0.90 0.007 326);
         --phil-mauve-95: oklch(0.95 0.003 326);
+        --phil-mauve-99: oklch(0.99 0.001 326);
     }
 }

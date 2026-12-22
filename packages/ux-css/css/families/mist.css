@@ -1,7 +1,7 @@
 /*
  * phil-ux — the mist family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the mist of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-mist-05: oklch(0.05 0.001 229);
         --phil-mist-10: oklch(0.10 0.002 229);
+        --phil-mist-15: oklch(0.15 0.004 227);
         --phil-mist-20: oklch(0.20 0.006 225);
         --phil-mist-30: oklch(0.30 0.011 217);
         --phil-mist-40: oklch(0.40 0.015 215);
@@ -20,5 +21,6 @@
         --phil-mist-80: oklch(0.80 0.010 217);
         --phil-mist-90: oklch(0.90 0.005 217);
         --phil-mist-95: oklch(0.95 0.003 203);
+        --phil-mist-99: oklch(0.99 0.001 203);
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37c0d03d0f9df4700e55f6c0cd3c88bb0514c46a2606e675162b62e37b9742c1 -->
+<!-- phil-dev source-sha256=0bda158b8ec8494adaab1435fca8474301ecb2e4d38508108b4049d192e128ea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,18 +15,20 @@ La prochaine version est la 0.8.0-alpha.
 
 - `css/families/` : 25 familles de plus, une feuille chacune, qu'un site importe au besoin — les familles de Tailwind
   CSS sauf les six que la palette a déjà, qui gardent leurs teintes, et `brown`, `camo`, `choco`, `jungle` et `sand`
-  d'Open Props. Chacune a les onze tons de la palette, numérotés selon leur clarté OKLCH, dans sRGB, et tient la règle
+  d'Open Props. Chacune a les treize tons de la palette, numérotés selon leur clarté OKLCH, dans sRGB, et tient la règle
   de contraste avec la palette et toutes les autres familles ; la teinte et le chroma suivent sa source, créditée dans
   la feuille (licence MIT). Copiées dans `dist/families/` par `bin/build.php`.
 - `css/social.css` : les couleurs des marques, `--phil-social-<genre>` pour chaque genre international d'adresse de
-  `phil/url`, d'après Open Props et la charte de chaque plateforme ; un élément marqué `data-url-type`, comme l'écrit
-  `link_tag()` de `phil/url-bundle`, peint le `svg` de son icône dans la couleur de la marque, avec un halo là où la
-  marque seule tombe sous 3:1 sur la surface, et dans la couleur du texte en couleurs forcées. Décoratif : le texte du
-  lien garde sa couleur. Copiée dans `dist/social.css`.
+  `phil/url`, d'après Open Props, Simple Icons pour Instagram (`#FF0069`) et la charte de chaque plateforme ; un élément
+  marqué `data-url-type`, comme l'écrit `link_tag()` de `phil/url-bundle`, peint le `svg` de son icône dans la couleur
+  de la marque, avec un halo là où la marque seule tombe sous 3:1 sur la surface, et dans la couleur du texte en
+  couleurs forcées. Décoratif : le texte du lien garde sa couleur. Copiée dans `dist/social.css`.
 - `css/layers/base.css` : l'élément `time`, sans classe, prend des chiffres tabulaires : ses chiffres gardent leur
   largeur quand un script le réécrit dans le fuseau du lecteur, comme le fait la recette `Time` de `phil/ux-kit-bundle`.
 - `css/layers/components.css` : un bouton marqué `aria-busy="true"` montre l'indicateur de chargement d'`isLoading` sans
   classe, comme l'écrit la recette `Button` de `phil/ux-kit-bundle`.
+- `css/tokens/palette.css` : les tons `15` et `99` de `brand`, `red`, `green`, `amber`, `blue` et `violet`, que seul
+  `neutral` avait : chaque teinte a treize tons.
 
 ### Modifié
 

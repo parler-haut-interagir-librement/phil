@@ -34,7 +34,7 @@ final class SocialTest extends TestCase
      */
     private const array OPEN_PROPS = [
         'facebook' => '#0866FF', 'youtube' => '#FF0000', 'twitch' => '#9146FF', 'pinterest' => '#E60023',
-        'reddit' => '#FF4500', 'discord' => '#5865F2', 'spotify' => '#1ED760', 'tiktok' => '#FE2C55', 'instagram' => '#D32DBF',
+        'reddit' => '#FF4500', 'discord' => '#5865F2', 'spotify' => '#1ED760', 'tiktok' => '#FE2C55',
     ];
 
     public function testEachKindOfAddressHasTheColourOfItsBrandInOklchInSrgb(): void
@@ -61,6 +61,31 @@ final class SocialTest extends TestCase
         }
 
         self::assertStringContainsString('Open Props (MIT License', $css);
+    }
+
+    public function testInstagramTakesTheColourMetaGivesItAfterSimpleIcons(): void
+    {
+        $css = $this->read();
+
+        self::assertMatchesRegularExpression('/--phil-social-instagram: oklch\([^)]+\); \/\* #FF0069, [^*]*Simple Icons/', $css);
+        self::assertStringContainsString('Simple Icons (CC0-1.0', $css);
+    }
+
+    public function testEachColourIsTheHexadecimalValueWrittenBesideIt(): void
+    {
+        preg_match_all('/--phil-social-([a-z]+): (oklch\([^)]+\)); \/\* #([0-9A-F]{6}),/', $this->read(), $colours, \PREG_SET_ORDER);
+
+        self::assertSame(self::KINDS, array_column($colours, 1));
+
+        foreach ($colours as [, $kind, $value, $hex]) {
+            $linear = Oklch::fromCss($value)->toLinearSrgb();
+
+            foreach (sscanf($hex, '%2x%2x%2x') ?? [] as $index => $channel) {
+                self::assertIsInt($channel);
+                // Three decimals of OKLCH move a channel by up to four steps of 255.
+                self::assertEqualsWithDelta($channel, $this->encoded($linear[$index]), 4.0, $kind.' #'.$hex);
+            }
+        }
     }
 
     public function testAnIconStaysVisibleOnTheSurfaceOfEachScheme(): void
@@ -122,6 +147,16 @@ final class SocialTest extends TestCase
     public function testTheDistributedSheetIsTheSource(): void
     {
         self::assertFileEquals(self::CSS.'social.css', __DIR__.'/../../../dist/social.css', 'dist/social.css is stale: run php bin/build.php in the package');
+    }
+
+    /**
+     * A channel of linear sRGB on the scale of 0 to 255 of a hexadecimal colour.
+     */
+    private function encoded(float $linear): float
+    {
+        $clipped = max(0.0, min(1.0, $linear));
+
+        return 255 * ($clipped <= 0.0031308 ? 12.92 * $clipped : 1.055 * $clipped ** (1 / 2.4) - 0.055);
     }
 
     private function sheet(): TokenSheet

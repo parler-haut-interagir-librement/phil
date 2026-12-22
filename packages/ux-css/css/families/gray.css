@@ -1,7 +1,7 @@
 /*
  * phil-ux — the gray family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the gray of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-gray-05: oklch(0.05 0.010 262);
         --phil-gray-10: oklch(0.10 0.019 262);
+        --phil-gray-15: oklch(0.15 0.026 263);
         --phil-gray-20: oklch(0.20 0.033 264);
         --phil-gray-30: oklch(0.30 0.033 258);
         --phil-gray-40: oklch(0.40 0.032 259);
@@ -20,5 +21,6 @@
         --phil-gray-80: oklch(0.80 0.015 260);
         --phil-gray-90: oklch(0.90 0.007 261);
         --phil-gray-95: oklch(0.95 0.004 265);
+        --phil-gray-99: oklch(0.99 0.001 265);
     }
 }

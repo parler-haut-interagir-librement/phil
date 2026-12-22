@@ -1,7 +1,7 @@
 /*
  * phil-ux — the jungle family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the jungle of Open Props at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-jungle-05: oklch(0.05 0.010 122);
         --phil-jungle-10: oklch(0.10 0.021 122);
+        --phil-jungle-15: oklch(0.15 0.034 122);
         --phil-jungle-20: oklch(0.20 0.047 122);
         --phil-jungle-30: oklch(0.30 0.071 122);
         --phil-jungle-40: oklch(0.40 0.094 123);
@@ -20,5 +21,6 @@
         --phil-jungle-80: oklch(0.80 0.150 121);
         --phil-jungle-90: oklch(0.90 0.125 120);
         --phil-jungle-95: oklch(0.95 0.106 119);
+        --phil-jungle-99: oklch(0.99 0.021 119);
     }
 }

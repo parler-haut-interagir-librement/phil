@@ -1,7 +1,7 @@
 /*
  * phil-ux — the stone family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the stone of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-stone-05: oklch(0.05 0.001 49);
         --phil-stone-10: oklch(0.10 0.002 49);
+        --phil-stone-15: oklch(0.15 0.004 52);
         --phil-stone-20: oklch(0.20 0.005 54);
         --phil-stone-30: oklch(0.30 0.007 44);
         --phil-stone-40: oklch(0.40 0.010 70);
@@ -20,5 +21,6 @@
         --phil-stone-80: oklch(0.80 0.007 56);
         --phil-stone-90: oklch(0.90 0.003 52);
         --phil-stone-95: oklch(0.95 0.001 82);
+        --phil-stone-99: oklch(0.99 0.000 82);
     }
 }

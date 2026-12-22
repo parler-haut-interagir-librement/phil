@@ -1,7 +1,7 @@
 /*
  * phil-ux — the choco family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the choco of Open Props at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-choco-05: oklch(0.05 0.009 54);
         --phil-choco-10: oklch(0.10 0.016 54);
+        --phil-choco-15: oklch(0.15 0.027 54);
         --phil-choco-20: oklch(0.20 0.037 54);
         --phil-choco-30: oklch(0.30 0.058 54);
         --phil-choco-40: oklch(0.40 0.087 53);
@@ -20,5 +21,6 @@
         --phil-choco-80: oklch(0.80 0.102 59);
         --phil-choco-90: oklch(0.90 0.065 72);
         --phil-choco-95: oklch(0.95 0.047 86);
+        --phil-choco-99: oklch(0.99 0.009 86);
     }
 }

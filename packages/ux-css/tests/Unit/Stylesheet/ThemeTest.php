@@ -37,7 +37,7 @@ final class ThemeTest extends TestCase
     {
         $tones = $this->sheet()->tones();
 
-        self::assertCount(79, $tones, 'seven hues of eleven tones, and the dark surface and the near-white of the neutrals');
+        self::assertCount(7 * 13, $tones, 'seven hues of thirteen tones');
 
         foreach ($tones as $tone) {
             self::assertSame($tone->number, (int) round($tone->color->lightness * 100), $tone->name());
