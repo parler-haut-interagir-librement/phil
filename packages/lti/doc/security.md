@@ -28,7 +28,9 @@ and Role Provisioning Services — are called through `SafeHttpServiceClient`, o
 every address resolved and refused when it is private or reserved, no proxy of the environment, no redirect followed by
 default, the `Authorization` header never sent off the origin of the address, the silence of the host, the whole
 duration and the bytes of the answer bounded — 4 MiB by default. A message of a failure names the address, never a
-header's value. The target of a launch must be on the tool's origin; the redirect address
+header's value. The access token of a platform goes only to the origins of the addresses the launch gave for the service
+and to that of the token endpoint: a next page or a line item on another host or port, as an answer may name one, is
+refused before a token is asked for. The target of a launch must be on the tool's origin; the redirect address
 of an authentication request must be one the tool registered, compared whole.
 
 ## Keys

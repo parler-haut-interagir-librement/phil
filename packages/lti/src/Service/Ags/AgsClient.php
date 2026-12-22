@@ -43,7 +43,7 @@ final readonly class AgsClient
             $url = UrlQuery::with($url, $query, $this->allowLocalhost);
         }
 
-        $response = $this->call->send($platform, [$this->readScope($endpoint)], 'GET', $url, MediaType::LINE_ITEM_CONTAINER);
+        $response = $this->call->send($platform, [$this->readScope($endpoint)], 'GET', $url, $this->granted($endpoint), MediaType::LINE_ITEM_CONTAINER);
         $items = ServiceCall::json($response);
 
         if (!array_is_list($items)) {
@@ -64,7 +64,7 @@ final readonly class AgsClient
      */
     public function lineItem(PlatformRegistration $platform, AgsEndpoint $endpoint, Url $lineItem): LineItem
     {
-        return LineItem::fromArray(ServiceCall::json($this->call->send($platform, [$this->readScope($endpoint)], 'GET', $lineItem, MediaType::LINE_ITEM)), $this->allowLocalhost);
+        return LineItem::fromArray(ServiceCall::json($this->call->send($platform, [$this->readScope($endpoint)], 'GET', $lineItem, $this->granted($endpoint), MediaType::LINE_ITEM)), $this->allowLocalhost);
     }
 
     /**
@@ -76,7 +76,7 @@ final readonly class AgsClient
         $body = $lineItem->toArray();
         unset($body['id']);
 
-        return LineItem::fromArray(ServiceCall::json($this->call->send($platform, [Scope::LINE_ITEM], 'POST', $this->container($endpoint), MediaType::LINE_ITEM, $body, MediaType::LINE_ITEM)), $this->allowLocalhost);
+        return LineItem::fromArray(ServiceCall::json($this->call->send($platform, [Scope::LINE_ITEM], 'POST', $this->container($endpoint), $this->granted($endpoint), MediaType::LINE_ITEM, $body, MediaType::LINE_ITEM)), $this->allowLocalhost);
     }
 
     /**
@@ -87,7 +87,7 @@ final readonly class AgsClient
         $this->require($endpoint, Scope::LINE_ITEM);
         $id = $lineItem->id ?? throw InvalidRequest::because('A line item is changed by its address.');
 
-        return LineItem::fromArray(ServiceCall::json($this->call->send($platform, [Scope::LINE_ITEM], 'PUT', $id, MediaType::LINE_ITEM, $lineItem->toArray(), MediaType::LINE_ITEM)), $this->allowLocalhost);
+        return LineItem::fromArray(ServiceCall::json($this->call->send($platform, [Scope::LINE_ITEM], 'PUT', $id, $this->granted($endpoint), MediaType::LINE_ITEM, $lineItem->toArray(), MediaType::LINE_ITEM)), $this->allowLocalhost);
     }
 
     /**
@@ -96,7 +96,7 @@ final readonly class AgsClient
     public function deleteLineItem(PlatformRegistration $platform, AgsEndpoint $endpoint, Url $lineItem): void
     {
         $this->require($endpoint, Scope::LINE_ITEM);
-        $this->call->send($platform, [Scope::LINE_ITEM], 'DELETE', $lineItem, '*/*');
+        $this->call->send($platform, [Scope::LINE_ITEM], 'DELETE', $lineItem, $this->granted($endpoint), '*/*');
     }
 
     /**
@@ -108,7 +108,7 @@ final readonly class AgsClient
     {
         $this->require($endpoint, Scope::SCORE);
         $target = $lineItem ?? $endpoint->lineItem ?? throw InvalidRequest::because('The launch names no line item to score, and none is given.');
-        $this->call->send($platform, [Scope::SCORE], 'POST', UrlPath::append($target, 'scores', $this->allowLocalhost), 'application/json', $score->toArray(), MediaType::SCORE);
+        $this->call->send($platform, [Scope::SCORE], 'POST', UrlPath::append($target, 'scores', $this->allowLocalhost), $this->granted($endpoint), 'application/json', $score->toArray(), MediaType::SCORE);
     }
 
     /**
@@ -127,13 +127,21 @@ final readonly class AgsClient
             $url = UrlQuery::with($url, ['user_id' => $userId], $this->allowLocalhost);
         }
 
-        $items = ServiceCall::json($this->call->send($platform, [Scope::RESULT_READ_ONLY], 'GET', $url, MediaType::RESULT_CONTAINER));
+        $items = ServiceCall::json($this->call->send($platform, [Scope::RESULT_READ_ONLY], 'GET', $url, $this->granted($endpoint), MediaType::RESULT_CONTAINER));
 
         if (!array_is_list($items)) {
             throw InvalidData::because('The results of a line item are a list.');
         }
 
         return array_map(fn (mixed $item): Result => Result::fromArray(\is_array($item) ? $item : [], $this->allowLocalhost), $items);
+    }
+
+    /**
+     * @return list<Url|null>
+     */
+    private function granted(AgsEndpoint $endpoint): array
+    {
+        return [$endpoint->lineItems, $endpoint->lineItem];
     }
 
     private function container(AgsEndpoint $endpoint): Url

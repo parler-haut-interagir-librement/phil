@@ -28,7 +28,7 @@ Every public type of the package, with its role. A type marked internal is not p
 | `Phil\Lti\DeepLinking\ResourceLinkItem` | `final readonly class` | A resource link of the tool for the platform to place: launched later as a resource link launch, at its address or the tool's default, with its custom parameters and, when asked, a line item. |
 | `Phil\Lti\Exception\AccessDenied` | `final class` | A call to a service of the platform without a valid access token, or with one that lacks the scope the call needs. |
 | `Phil\Lti\Exception\InvalidData` | `final class` | A document of a service — a line item, a score, a result, a membership page, a content item — whose shape or values the specification does not allow. |
-| `Phil\Lti\Exception\InvalidRequest` | `final class` | A login initiation, an authentication request or a launch whose parameters are missing, malformed or do not match what was registered or remembered. |
+| `Phil\Lti\Exception\InvalidRequest` | `final class` | A login initiation, an authentication request or a launch whose parameters are missing, malformed or do not match what was registered or remembered; a call to a service that the launch does not grant. |
 | `Phil\Lti\Exception\InvalidToken` | `final class` | A JSON Web Token, or one of its claims, that is malformed, unsigned by the expected key, expired, replayed or addressed to someone else. The message says which check failed; it never repeats the token. |
 | `Phil\Lti\Exception\LtiException` | `interface` | Every exception of the package: catch it to handle any failure of a launch, a message or a service call. |
 | `Phil\Lti\Exception\ServiceFailed` | `final class` | A call to a service of the other side — its key set, its token endpoint, its grades or its roster — that could not be made, or that answered with an error. |
@@ -151,7 +151,7 @@ Every public type of the package, with its role. A type marked internal is not p
 |---|---|
 | `LtiException` | The interface of every exception of the package. |
 | `InvalidToken` | A token, or a claim, is malformed, unsigned by the expected key, expired, replayed or for someone else. |
-| `InvalidRequest` | A login initiation, an authentication request or a launch is missing a parameter or does not match. |
+| `InvalidRequest` | A login initiation, an authentication request or a launch is missing a parameter or does not match; a call to a service is out of the scopes or the origins of the launch. |
 | `InvalidData` | A document of a service — a line item, a score, a membership — is not what the specification allows. |
 | `UnknownRegistration` | A platform, a tool or a deployment is not registered. |
 | `ServiceFailed` | A key set or a service cannot be reached, or answers an error; `status()` gives the HTTP status. |

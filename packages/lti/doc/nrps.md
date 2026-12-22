@@ -18,9 +18,10 @@ foreach ($nrps->members($platform, $launch->message->nrps, role: 'Learner', limi
 ```
 
 `members()` reads page after page, the next found in the `Link` header of each answer, and stops with a `ServiceFailed`
-past 100 pages; `page()` reads one page and gives its `next` and its `differences`, for a tool that reads larger contexts
-in steps or keeps up with the changes. Each page holds 1,000 members at most. The token asks for the scope
-`MEMBERSHIP_READ_ONLY`.
+past 100 pages; `page()` reads one page and gives its `next` and its `differences`, for a tool that reads larger
+contexts in steps or keeps up with the changes. A next page on another origin than the claim's address or the token
+endpoint is refused with an `InvalidRequest`: the token never goes there. Each page holds 1,000 members at most. The
+token asks for the scope `MEMBERSHIP_READ_ONLY`.
 
 ## On the platform
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8eeae39c72c11522fa32abe8ddbf99890afad0dfff6a03f437277120052ee442 -->
+<!-- phil-dev source-sha256=b21b70eb8720bae26538f13534c96b548e1e790ba807a4bcc273a6065f620232 -->
 # Names and Role Provisioning
 
 Le Names and Role Provisioning Service liste les membres d'un contexte — leur identifiant, leurs rôles, leur statut, et
@@ -21,7 +21,9 @@ foreach ($nrps->members($platform, $launch->message->nrps, role: 'Learner', limi
 
 `members()` lit page après page, la suivante trouvée dans l'en-tête `Link` de chaque réponse, et s'arrête sur une
 `ServiceFailed` au-delà de 100 pages ; `page()` lit une page et donne son `next` et ses `differences`, pour un outil qui
-lit de plus grands contextes par étapes ou qui suit les changements. Chaque page contient 1 000 membres au plus. Le
+lit de plus grands contextes par étapes ou qui suit les changements. Une page suivante sur une autre origine que
+l'adresse du claim ou le point de terminaison des jetons est refusée avec une `InvalidRequest` : le jeton n'y va jamais.
+Chaque page contient 1 000 membres au plus. Le
 jeton demande la portée `MEMBERSHIP_READ_ONLY`.
 
 ## Du côté de la plateforme
