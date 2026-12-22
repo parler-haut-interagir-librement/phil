@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ca5a0875286364e29ef4d05b0dfeb66ba5524a0eb871fc89b5248515c73e84b -->
+<!-- phil-dev source-sha256=0da75fc92ad08efab50997be2e778742cfa3617284267b2f0ef155e6b3b3c7a3 -->
 # Réponses
 
 `Submissions::submit($questionnaire, $input, $respondent, $subject)` reçoit une réponse. Le serveur la juge quoi que le
@@ -16,6 +16,11 @@ navigateur ait montré :
 Un refus lance `SurveyRefused`, dont la `reason` est une clé que les gabarits traduisent : `closed`,
 `already_answered`, `member_required`, `subject_required`, `results_private`, `addenda_closed`, `unknown_receipt` et
 `untrusted_request`.
+
+Le deuxième clic sur le même formulaire est refusé comme `already_answered` avant toute autre vérification, quoi qu'il
+contienne et même une fois le questionnaire fermé : la page dit que les premières réponses ont été reçues et sont
+gardées, sans les montrer. Un visiteur anonyme n'est pas connu : rien ne distingue son deuxième clic d'une deuxième
+réponse.
 
 Le `Receipt` contient la fin atteinte, si la réponse a été conservée, son identifiant, la redirection, les variables
 calculées, le quota qui l'a écartée le cas échéant, et le jeton d'addendum quand le questionnaire accepte des addenda.

@@ -17,6 +17,11 @@ final class PermissionDenied extends RuntimeException implements OrganizationsEx
         return new self(\sprintf('The permission "%s" is required.', $permission));
     }
 
+    public static function roleNotHeld(): self
+    {
+        return new self('A member acts only in a role they hold.');
+    }
+
     public static function widerRoles(): self
     {
         return new self('A member grants, changes or removes only roles whose permissions they hold themselves.');

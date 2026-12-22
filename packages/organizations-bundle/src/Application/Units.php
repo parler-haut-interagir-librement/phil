@@ -74,20 +74,28 @@ final readonly class Units
     {
         $unitName = OrganizationName::fromString($name);
 
+        return $this->work->run(fn (EventRecorder $events): Unit => $this->add($organizationId, $this->parent($organizationId, $actor, $parentId), $unitName, $actor, $events));
+    }
+
+    /**
+     * The active unit of this name directly under the parent, created when there is none: two imports that name the same
+     * unit at the same time get the same one. Names compare byte for byte; where several bear the name already, the first
+     * by path is given. An archived unit is left alone, and another is created beside it.
+     *
+     * @param UnitId|null $parentId the unit it is under; a root when null
+     *
+     * @throws PermissionDenied    when the actor may not create a unit there, whether or not it exists
+     * @throws InvalidOrganization when the organization holds the most units, or the unit would be too deep
+     */
+    public function findOrCreate(OrganizationId $organizationId, MemberId $actor, string $name, ?UnitId $parentId = null): Unit
+    {
+        $unitName = OrganizationName::fromString($name);
+
         return $this->work->run(function (EventRecorder $events) use ($organizationId, $actor, $unitName, $parentId): Unit {
-            $organization = $this->organization($organizationId, $actor);
-            $parent = $parentId instanceof UnitId ? $this->inOrganization($parentId, $organization) : null;
-            $this->manage($organization, $parent, $actor);
+            $parent = $this->parent($organizationId, $actor, $parentId);
 
-            if ($this->units->countUnits($organizationId) >= Unit::MAX_PER_ORGANIZATION) {
-                throw InvalidOrganization::because(\sprintf('An organization holds at most %d units.', Unit::MAX_PER_ORGANIZATION));
-            }
-
-            $unit = Unit::create(UnitId::generate(), $organizationId, $unitName, $parent, $this->clock->now());
-            $this->units->saveUnit($unit);
-            $events->record(new UnitCreated($organizationId->value, $unit->id->value, $parentId?->value, $actor->value));
-
-            return $unit;
+            return $this->units->activeChildNamed($organizationId, $parentId, $unitName)
+                ?? $this->add($organizationId, $parent, $unitName, $actor, $events);
         });
     }
 
@@ -275,6 +283,31 @@ final readonly class Units
             $this->units->deleteUnitMembership($unitId, $member);
             $events->record(new UnitMemberRemoved($organization->id->value, $unitId->value, $member->value, $membership->roles->names, $leaves ? null : $actor->value));
         });
+    }
+
+    /**
+     * The parent of a unit to create, its organization locked, once the actor is known to manage it.
+     */
+    private function parent(OrganizationId $organizationId, MemberId $actor, ?UnitId $parentId): ?Unit
+    {
+        $organization = $this->organization($organizationId, $actor);
+        $parent = $parentId instanceof UnitId ? $this->inOrganization($parentId, $organization) : null;
+        $this->manage($organization, $parent, $actor);
+
+        return $parent;
+    }
+
+    private function add(OrganizationId $organizationId, ?Unit $parent, OrganizationName $name, MemberId $actor, EventRecorder $events): Unit
+    {
+        if ($this->units->countUnits($organizationId) >= Unit::MAX_PER_ORGANIZATION) {
+            throw InvalidOrganization::because(\sprintf('An organization holds at most %d units.', Unit::MAX_PER_ORGANIZATION));
+        }
+
+        $unit = Unit::create(UnitId::generate(), $organizationId, $name, $parent, $this->clock->now());
+        $this->units->saveUnit($unit);
+        $events->record(new UnitCreated($organizationId->value, $unit->id->value, $parent?->id->value, $actor->value));
+
+        return $unit;
     }
 
     /**

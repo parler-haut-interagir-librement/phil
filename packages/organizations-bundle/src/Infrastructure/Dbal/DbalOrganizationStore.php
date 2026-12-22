@@ -27,6 +27,7 @@ use Phil\OrganizationsBundle\Domain\ValueObject\EmailDomain;
 use Phil\OrganizationsBundle\Domain\ValueObject\InvitationId;
 use Phil\OrganizationsBundle\Domain\ValueObject\MemberId;
 use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationId;
+use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationName;
 use Phil\OrganizationsBundle\Domain\ValueObject\TeamId;
 use Phil\OrganizationsBundle\Domain\ValueObject\UnitId;
 use Phil\OrganizationsBundle\Domain\ValueObject\UnitPath;
@@ -458,6 +459,23 @@ final readonly class DbalOrganizationStore implements OrganizationStore, UnitSto
             : ['organization_id = ? AND parent_id IS NULL', [$organizationId->value]];
 
         return $this->selectUnits('WHERE '.$condition.($withArchived ? '' : ' AND archived_at IS NULL').' ORDER BY path', $parameters);
+    }
+
+    #[Override]
+    public function activeChildNamed(OrganizationId $organizationId, ?UnitId $parentId, OrganizationName $name): ?Unit
+    {
+        [$condition, $parameters] = $parentId instanceof UnitId
+            ? ['parent_id = ?', [$organizationId->value, $name->value, $parentId->value]]
+            : ['parent_id IS NULL', [$organizationId->value, $name->value]];
+        // Inside a transaction of the application, MySQL answers a plain read from a snapshot that may be older than the
+        // lock of the organization; a locking read sees what is committed. Elsewhere it would only lock the gaps of the
+        // index, and two organizations would deadlock.
+        $nested = $this->connection->getTransactionNestingLevel() > 1;
+        $lock = $nested && !$this->connection->getDatabasePlatform() instanceof SQLitePlatform ? ' FOR UPDATE' : '';
+        $named = $this->selectUnits('WHERE organization_id = ? AND name = ? AND '.$condition.' AND archived_at IS NULL ORDER BY path'.$lock, $parameters);
+
+        // The collation of the names may ignore case or accents.
+        return array_find($named, static fn (Unit $unit): bool => $unit->name->value === $name->value);
     }
 
     #[Override]

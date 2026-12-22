@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e770c8c275259e85d012336af9711c54911686aa49cfae19688754673cbe76d0 -->
+<!-- phil-dev source-sha256=ce1dd25e86f64388c9568f7e102a3a02947a3d0807f6fe6db24534af66d1d459 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/organizations-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+### Ajouté
+
+- `Units::findOrCreate()` : l'unité active d'un nom sous un parent, créée quand il n'y en a pas. Deux imports qui nomment
+  le même sous-comité au même moment reçoivent la même unité.
+- `ActiveOrganization` : l'organisation dans laquelle un membre agit d'une page à l'autre, et le rôle qu'il a choisi pour
+  elle, gardés dans la session. Ses permissions sont relues chaque fois, et le choix est oublié dès qu'il a quitté
+  l'organisation ou perdu le rôle. `is_granted('organization:billing.pay')`, sans sujet, porte sur elle.
+- `OrganizationAccess::permissions()` prend un rôle, pour ne donner que les permissions de ce rôle.
+
+### Modifié
+
+- **Rupture.** `UnitStore` gagne `activeChildNamed()`, qu'un stockage de l'application implémente.
 
 ## 0.4.0-alpha - 2026-12-22
 

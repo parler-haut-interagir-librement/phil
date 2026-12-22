@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abdb27d61563af8114ea157c4a271a1c0f1eaaaa237785746902df98e09977d4 -->
+<!-- phil-dev source-sha256=ab273c1c4b2ebb6b3ea30141200cceaa62fb5e7d08e50e597c6bf5677817d6b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/elections-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Corrigé
+
+- Un membre qui envoie son bulletin deux fois apprend toujours qu'il a voté, par `AlreadyVoted` : `Ballots::vote()`
+  disait le scrutin fermé quand le deuxième clic arrivait après la fermeture, ou les choix invalides quand ils l'étaient.
 
 ## 0.1.1-alpha - 2026-12-22
 

@@ -1,5 +1,11 @@
-<!-- phil-dev source-sha256=35db879df5b73ee505a50abd957788de4b2ae13024cd5649cdf59359565247cc -->
+<!-- phil-dev source-sha256=5de3744ee94a3a8926beda14caa8dfebdf51f23c1183b3b4ef3b8e59259f1c1e -->
 # Mise à niveau
+
+## De la 0.4 à la 0.5
+
+Un stockage de l'application qui implémente `UnitStore` ajoute `activeChildNamed()`, que `Units::findOrCreate()` appelle
+une fois l'organisation verrouillée : la première unité active, par chemin, qui porte exactement le nom directement sous
+le parent.
 
 ## De la 0.2 à la 0.3
 

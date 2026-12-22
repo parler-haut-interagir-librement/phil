@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb60d181434d9605b157738d87ff2c809cf627367027f117b4a732317e26c3bd -->
+<!-- phil-dev source-sha256=c9bb1128ea50426fa5dd05110fdefcd9cc3f2b19c4edb86c61e7fe21aa88845c -->
 # Modération et expiration
 
 ## Modération avant ou après publication
@@ -56,3 +56,22 @@ expiration ou de `$at`, selon la date la plus tardive : une prolongation hâtive
 tardive part d'aujourd'hui. Une annonce expirée est publiée de nouveau. Chaque prolongation compte dans le
 `maxExtensions` du genre ; au-delà, `extend()` lance `ForbiddenTransition`, et l'auteur rédige une nouvelle annonce. Le
 rappel redevient dû avant la nouvelle expiration.
+
+## Modifications et relances
+
+Les membres répondent à ce qu'ils lisent : une annonce qui change des jours plus tard trompe ceux qui ont déjà répondu.
+L'auteur réécrit donc une annonce publiée avec `editByAuthor()` pendant les `editHours` du genre, 24 par défaut,
+comptées à partir de sa publication ; ensuite, la méthode lance `ForbiddenTransition`, et seule l'équipe la réécrit, par
+`edit()`. L'auteur peut toujours modifier un brouillon et une annonce rejetée. `isEditableByAuthorAt($policy, $at)` dit
+à une page s'il faut montrer le bouton :
+
+```php
+$listing = $listing->isEditableByAuthorAt($policy, $now)
+    ? $listing->editByAuthor($policy, $title, $criteria, $location, $minimumAge, $now)
+    : $listing->relaunch($policy, $now);
+```
+
+`relaunch($policy, $at)` publie de nouveau une annonce publiée ou expirée : `publishedAt` devient `$at`, l'expiration
+est à une durée `lifetimeDays` entière — ou reste où elle était si elle est plus tardive —, le rappel redevient dû et
+les heures de modification recommencent. Une relance compte dans le `maxExtensions` comme une prolongation, pour
+qu'aucune annonce ne vive sans fin.

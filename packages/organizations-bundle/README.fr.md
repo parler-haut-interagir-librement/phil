@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f085406208e99e94d42e234ea51542f52eda31e13368840bfc1ab25859b3ff6c -->
+<!-- phil-dev source-sha256=f679b2b5cc609f0480c493bc4c23c19cb9cc545a56ebc447f2f28795f72be78f -->
 # phil/organizations-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/organizations-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/organizations-bundle)
@@ -61,6 +61,7 @@ recettes du kit PHIL UX.
 | Adhésion par un domaine de courriel vérifié, désactivée par défaut | Implémenté et testé |
 | Action au nom d'une organisation, véritable auteur consigné | Implémenté et testé |
 | Événements de domaine émis après la validation, identifiants seulement | Implémenté et testé |
+| Organisation et rôle actifs dans la session, droits relus chaque fois | Implémenté et testé |
 | `OrganizationVoter` pour les permissions et les rôles | Implémenté et testé |
 | Magasin Doctrine DBAL sur SQLite, MySQL et PostgreSQL, collation binaire sur les colonnes de clé, écouteur de schéma ; magasin en mémoire | Implémenté et testé |
 | Commandes pour lister, afficher, vérifier les propriétaires et purger les invitations | Implémenté et testé |

@@ -7,6 +7,8 @@ namespace Phil\OrganizationsBundle\Infrastructure\DependencyInjection;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Phil\AccessBundle\Application\Contract\ModelContributor;
 use Phil\AccessLinks\TokenHasher;
+use Phil\OrganizationsBundle\Application\ActiveOrganization;
+use Phil\OrganizationsBundle\Application\Contract\ActiveChoiceStore;
 use Phil\OrganizationsBundle\Application\Contract\MemberOfUser;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Application\Contract\UnitStore;
@@ -52,6 +54,7 @@ use Phil\OrganizationsBundle\Infrastructure\Privacy\OrganizationsPrivacy;
 use Phil\OrganizationsBundle\Infrastructure\Reporting\ReportingUnitDirectory;
 use Phil\OrganizationsBundle\Infrastructure\Security\OrganizationVoter;
 use Phil\OrganizationsBundle\Infrastructure\Security\UserIdentifierMember;
+use Phil\OrganizationsBundle\Infrastructure\Session\SessionActiveChoice;
 use Phil\OrganizationsBundle\Infrastructure\Twig\KitComponents;
 use Phil\OrganizationsBundle\Infrastructure\Twig\OrganizationsExtension;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
@@ -63,6 +66,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -240,9 +244,18 @@ final readonly class OrganizationsServices
             $container->setAlias(MemberOfUser::class, $config['member_of_user']);
         }
 
+        if (class_exists(RequestStack::class)) {
+            $container->register(SessionActiveChoice::class, SessionActiveChoice::class)
+                ->setArguments([new Reference('request_stack')]);
+            $container->setAlias(ActiveChoiceStore::class, SessionActiveChoice::class);
+            $container->register(ActiveOrganization::class, ActiveOrganization::class)
+                ->setArguments([new Reference(OrganizationStore::class), new Reference(OrganizationAccess::class), new Reference(ActiveChoiceStore::class)])
+                ->setPublic(true);
+        }
+
         if (interface_exists(VoterInterface::class)) {
             $container->register(OrganizationVoter::class, OrganizationVoter::class)
-                ->setArguments([new Reference(OrganizationAccess::class), new Reference(MemberOfUser::class), new Reference(UnitAccess::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+                ->setArguments([new Reference(OrganizationAccess::class), new Reference(MemberOfUser::class), new Reference(UnitAccess::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(ActiveOrganization::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
                 ->addTag('security.voter');
         }
     }

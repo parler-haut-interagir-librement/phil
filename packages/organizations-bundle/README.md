@@ -57,6 +57,7 @@ application draws its screens with the recipes of the PHIL UX kit.
 | Joining by a verified email domain, off by default | Implemented and tested |
 | Acting on behalf of an organization, the real author recorded | Implemented and tested |
 | Domain events dispatched after commit, identifiers only | Implemented and tested |
+| Active organization and role in the session, rights read again each time | Implemented and tested |
 | `OrganizationVoter` for permissions and roles | Implemented and tested |
 | Doctrine DBAL store on SQLite, MySQL and PostgreSQL, binary collation on key columns, schema listener; store in memory | Implemented and tested |
 | Commands to list, show, check the owners and purge invitations | Implemented and tested |

@@ -119,9 +119,9 @@ final readonly class SurveyController
 
         return match (true) {
             $questionnaire->kind->needsSubject() && null === $subject => SurveyRefused::SUBJECT_REQUIRED,
+            $this->submissions->hasAnswered($questionnaire, $respondent, $subject) => SurveyRefused::ALREADY_ANSWERED,
             !$this->submissions->isOpen($questionnaire, $subject) => SurveyRefused::CLOSED,
             $questionnaire->needsMember() && null === $respondent => SurveyRefused::MEMBER_REQUIRED,
-            $this->submissions->hasAnswered($questionnaire, $respondent, $subject) => SurveyRefused::ALREADY_ANSWERED,
             default => null,
         };
     }

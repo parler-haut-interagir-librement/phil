@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e704941f9a136e3d1a6d24d7e29ef5052acebdc28bb778edb63f6911fa5c1ab -->
+<!-- phil-dev source-sha256=cc6bf691e48647ecffe7e5e5ae623075d06cdffe8359c4322c0eec552c273d10 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -14,10 +14,10 @@
 | `Phil\Listings\Criterion` | `final readonly class` | Un critère : `choice()`, `range()`, `flag()`, `meets()` |
 | `Phil\Listings\Criteria` | `final readonly class` | Les critères par nom : `of()`, `meets()`, `get()`, `all()`, `MAX_COUNT` |
 | `Phil\Listings\Moderation` | enum | `before_publication`, `after_publication` |
-| `Phil\Listings\KindPolicy` | `final readonly class` | Les règles bornées d'un genre : `of()`, `expiryFrom()`, `extendedFrom()`, `reminderFrom()` |
+| `Phil\Listings\KindPolicy` | `final readonly class` | Les règles bornées d'un genre : `of()`, `expiryFrom()`, `extendedFrom()`, `reminderFrom()`, `editableUntil()` |
 | `Phil\Listings\KindPolicies` | `final readonly class` | Les politiques par genre : `get()`, `has()`, `kinds()` |
 | `Phil\Listings\ListingStatus` | enum | `draft`, `pending_review`, `published`, `rejected`, `hidden`, `expired`, `closed`, `removed` |
-| `Phil\Listings\Listing` | `final readonly class` | Une annonce et ses transitions pures : `draft()`, `restore()`, `submit()`, `approve()`, `reject()`, `remove()`, `report()`, `edit()`, `extend()`, `close()`, `at()`, `markReminded()`, `isVisibleAt()`, `needsReminderAt()`, `admitsAge()`, `locationFor()` |
+| `Phil\Listings\Listing` | `final readonly class` | Une annonce et ses transitions pures : `draft()`, `restore()`, `submit()`, `approve()`, `reject()`, `remove()`, `report()`, `edit()`, `editByAuthor()`, `isEditableByAuthorAt()`, `extend()`, `relaunch()`, `close()`, `at()`, `markReminded()`, `isVisibleAt()`, `needsReminderAt()`, `admitsAge()`, `locationFor()` |
 | `Phil\Listings\ResponseStatus` | enum | `pending`, `accepted`, `declined`, `withdrawn` |
 | `Phil\Listings\Response` | `final readonly class` | Une réponse et ses transitions pures : `pending()`, `restore()`, `accept()`, `decline()`, `withdraw()`, `isOpen()`, `permitsContact()` |
 | `Phil\Listings\Refusal` | enum | Pourquoi une réponse est refusée : `not_open`, `responses_closed`, `own_listing`, `blocked`, `age_unknown`, `too_young`, `already_responded`, `full`, `other_listing` |

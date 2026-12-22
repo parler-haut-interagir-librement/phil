@@ -130,6 +130,25 @@ final class SubmissionsTest extends TestCase
         self::assertSame('2026-11-21 19:30:00 UTC', $response->submittedAt->format('Y-m-d H:i:s e'));
     }
 
+    public function testAFormSentTwiceIsToldTheFirstWasKeptWhateverItHolds(): void
+    {
+        $questionnaire = Samples::questionnaire(['window' => ['closes_at' => '2026-11-21T20:00:00+00:00']]);
+        $this->stage->submissions->submit($questionnaire, ['age' => 'minor'], 'member:ann');
+
+        foreach (['2026-11-21 19:45:00 UTC', '2026-11-22 08:00:00 UTC'] as $moment) {
+            $this->stage->clock->modify($moment);
+
+            try {
+                $this->stage->submissions->submit($questionnaire, ['age' => 'no such choice'], 'member:ann');
+                self::fail('A second response is refused.');
+            } catch (SurveyRefused $surveyRefused) {
+                self::assertSame(SurveyRefused::ALREADY_ANSWERED, $surveyRefused->reason);
+            }
+        }
+
+        self::assertSame(1, $this->stage->responses->count('games'));
+    }
+
     public function testAMemberAnswersOnce(): void
     {
         $questionnaire = Samples::questionnaire();

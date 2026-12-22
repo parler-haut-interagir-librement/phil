@@ -14,6 +14,10 @@ browser showed:
 A refusal throws `SurveyRefused`, whose `reason` is a key the templates translate: `closed`, `already_answered`,
 `member_required`, `subject_required`, `results_private`, `addenda_closed`, `unknown_receipt` and `untrusted_request`.
 
+The second click on the same form is refused as `already_answered` before anything else is checked, whatever it holds and
+even once the questionnaire is closed: the page says that the first answers were received and are kept, without showing
+them. An anonymous visitor is not known, so nothing tells their second click from a second response.
+
 The `Receipt` holds the ending reached, whether the response was kept, its identifier, the redirect, the computed
 variables, the quota that screened it out if any, and the addendum token when the questionnaire takes addenda.
 

@@ -33,6 +33,23 @@ $units->restore($sales->id, $actor);
 - **Restore.** The unit and the units below it archived at the same moment as it come back; a unit archived before
   stays archived. A unit whose parent is archived is not restored until its parent is.
 
+### Importing units
+
+An import that meets a unit by its name asks for it instead of creating it:
+
+```php
+$committee = $units->findOrCreate($acme->id, $actor, 'Committees');
+$welcome = $units->findOrCreate($acme->id, $actor, 'Welcome', $committee->id);
+```
+
+The search and the creation run under the lock of the organization: two lists imported at the same time that name the same
+subcommittee get the same unit, and `UnitCreated` is dispatched once. A unit of the same name under another parent, or in
+another organization, is another unit. Names compare byte for byte: `Welcome` is not `welcome`. An archived unit is left
+alone, and a new one is created beside it. The actor needs the right to create a unit there even when it exists.
+
+On MySQL, call it outside a transaction the application began: inside one, the unit another import created meanwhile is
+found, but the reads that follow in that transaction may not see it yet.
+
 ### Limits
 
 A unit is at most **16 levels** deep, a root being at 1, and an organization holds at most **10 000 units**, archived

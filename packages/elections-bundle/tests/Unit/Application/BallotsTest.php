@@ -169,4 +169,23 @@ final class BallotsTest extends TestCase
             $world->ballots->change('eve', $election->id(), [$candidacies[1]->id()]);
         });
     }
+
+    public function testAFormSentTwiceIsToldTheVoteWasTaken(): void
+    {
+        $world = new World();
+        [$election, [$ann]] = $world->voting();
+        $receipt = $world->ballots->vote('eve', $election->id(), [$ann->id()])->receipt;
+        self::assertNotNull($receipt);
+        $again = static fn (): CastVote => $world->ballots->vote('eve', $election->id(), ['not-on-the-ballot']);
+
+        self::assertThrown(AlreadyVoted::class, null, $again);
+
+        $world->clock->modify('2026-12-15 18:00:00 UTC');
+        self::assertThrown(AlreadyVoted::class, null, $again);
+
+        $world->cycle->advance($election->id());
+        self::assertThrown(AlreadyVoted::class, null, $again);
+        self::assertSame(1, $world->ballots->turnout($election->id()));
+        self::assertEquals(Ballot::of([$ann->id()]), $world->polls->ballotOfReceipt((string) $election->pollId(), $receipt));
+    }
 }

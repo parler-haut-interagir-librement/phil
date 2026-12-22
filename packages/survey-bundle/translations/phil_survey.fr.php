@@ -28,7 +28,7 @@ return [
     'survey.no' => 'Non',
     'survey.profile' => 'Votre profil : %profile%',
     'survey.refused.closed' => 'Ce questionnaire n’est pas ouvert en ce moment.',
-    'survey.refused.already_answered' => 'Vous avez déjà répondu à ce questionnaire.',
+    'survey.refused.already_answered' => 'Vos réponses ont déjà été reçues : elles sont gardées telles que vous les avez envoyées, et rien n’a été ajouté.',
     'survey.refused.member_required' => 'Connectez-vous pour répondre à ce questionnaire.',
     'survey.refused.subject_required' => 'Ce questionnaire se remplit depuis la page de ce dont il traite.',
     'survey.refused.results_private' => 'Les résultats de ce questionnaire ne sont pas affichés.',

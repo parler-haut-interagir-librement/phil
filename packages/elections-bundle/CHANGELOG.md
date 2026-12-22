@@ -6,6 +6,15 @@ All notable changes to `phil/elections-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Fixed
+
+- A member who sends their ballot twice is always told that they voted, by `AlreadyVoted`: `Ballots::vote()` said the
+  ballot was closed when the second click came after the close, or that the choices were wrong when they were.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Security

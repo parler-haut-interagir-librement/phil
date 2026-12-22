@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1850bc64b0ce6fe81e0e18470ace6b7e595555fc56e910e7abea1e356621818 -->
+<!-- phil-dev source-sha256=645a617a595fe31440a81bfed84c7f41516a9379fc98a04d46310cd3cd39f8c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,16 @@ Tous les changements notables de `phil/listings` sont consignés dans ce fichier
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `KindPolicy` prend `editHours`, 24 par défaut : combien de temps l'auteur peut réécrire une annonce une fois publiée,
+  null pour aucune limite. `Listing::editByAuthor()` l'y tient, `isEditableByAuthorAt()` dit à la page s'il faut montrer
+  le bouton, et `edit()` reste à l'équipe, quel que soit l'âge de l'annonce.
+- `Listing::relaunch()` : l'auteur publie de nouveau l'annonce pour toute la durée de vie de son genre, et peut la
+  modifier encore. Cela compte comme une prolongation.
 
 ### Modifié
 

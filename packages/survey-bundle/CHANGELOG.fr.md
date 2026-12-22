@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=750b42a54b6922391db1160a569a227d3eab34a6bfe5141a85ad0c39140b815b -->
+<!-- phil-dev source-sha256=bac5fff052e18e7dc1e82cb3094a436579cdd97985f509f5254c3b2841e2702a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/survey-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.6-alpha.
+
+### Corrigé
+
+- Un répondant qui envoie le formulaire deux fois apprend que ses réponses ont été reçues et gardées, et que rien n'a été
+  ajouté : le deuxième clic montrait les erreurs de ses réponses, ou un questionnaire fermé quand il l'était depuis.
 
 ## 0.3.5-alpha - 2026-12-22
 

@@ -36,7 +36,7 @@ Every public type of the package, with its role.
 | `Application\Organizations` | Creates, finds, lists, renames, archives and restores organizations; records their verified domain. |
 | `Application\Members` | Adds members, changes their roles, removes them; a member leaves; the last owner kept. |
 | `Application\Teams` | Creates, renames and deletes teams; adds members, changes their team roles, removes them. |
-| `Application\Units` | Creates, renames, moves, archives and restores units; adds members, changes their unit roles, removes them. |
+| `Application\Units` | Creates, finds or creates by name, renames, moves, archives and restores units; adds members, changes their unit roles, removes them. |
 | `Application\UnitTree` | The questions of other modules: a unit, its ancestors, children, descendants and members, the units of a member. |
 | `Application\UnitAccess` | What a member may do in a unit, the unit roles above it included: `can()`, `hasRole()`, `permissions()`. |
 | `Application\Invitations` | Creates, previews, accepts, revokes, lists and purges invitations. |
@@ -44,6 +44,7 @@ Every public type of the package, with its role.
 | `Application\InvitationPolicy` | The lifetimes and uses of invitations. |
 | `Application\DomainJoin` | Joining an organization by its verified email domain. |
 | `Application\OnBehalf`, `OnBehalfContext` | Acting on behalf of an organization, the real author recorded. |
+| `Application\ActiveOrganization`, `ActiveContext`, `ActiveChoice` | The organization a member acts in and the role they chose, the rights read again each time. |
 | `Application\OrganizationAccess` | What a member may do in an organization: `can()`, `hasRole()`, `permissions()`. |
 | `Application\RoleCatalog` | The roles and their permissions, of organizations, teams or units; `covers()`, the bound on grants. |
 | `Application\Permission` | The built-in permissions. |
@@ -54,6 +55,7 @@ Every public type of the package, with its role.
 | `Application\Contract\OrganizationStore` | Where organizations, members, teams and invitations are kept. |
 | `Application\Contract\UnitStore` | Where units and their members are kept, beside the organizations. |
 | `Application\Contract\MemberOfUser` | The member a signed-in user is. |
+| `Application\Contract\ActiveChoiceStore` | Where the active organization is kept between two requests. |
 | `Application\Exception\*` | `UnknownOrganization`, `UnknownTeam`, `UnknownUnit`, `UnknownInvitation`, `UnknownRole`, `NotAMember`, `AlreadyMember`, `LastOwner`, `PermissionDenied`, `OrganizationArchived`, `SlugTaken`, `UnitArchived`, `UnitCycle`, `InvitationNotUsable` and its `reason`, `DomainJoinRefused`. |
 
 ## Infrastructure
@@ -66,6 +68,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Doctrine\OrganizationSchemaListener` | Adds the tables to the schema the ORM generates. |
 | `Infrastructure\Memory\InMemoryOrganizationStore` | The store in memory, reset between requests. |
 | `Infrastructure\Security\OrganizationVoter` | `organization:<permission>`, `organization_role:<role>`, `unit:<permission>` and `unit_role:<role>`. |
+| `Infrastructure\Session\SessionActiveChoice` | The active organization in the session. |
 | `Infrastructure\Http\UnitAdminController` | The administration pages of the units. |
 | `Infrastructure\Twig\KitComponents`, `OrganizationsExtension` | The names of the recipes of the kit, and `phil_organizations_kit()`. |
 | `Infrastructure\DependencyInjection\UnitServicesPass`, `KitSubdirectoryPass` | The units left out of a store that keeps none, the pages of an application without Twig; the components subdirectory of the Toolkit. |

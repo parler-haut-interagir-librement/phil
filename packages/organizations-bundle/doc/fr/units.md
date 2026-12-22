@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd96f7f98c174b48b6b10e6a791343b5558444adee72b6b25177c2d018d6542e -->
+<!-- phil-dev source-sha256=be55170bb0c454f91297765e73c35291c3261dea301c6d4b150554887e162454 -->
 # Unités
 
 Une organisation détient des **unités** — départements, services, succursales, classes — en arbre : une unité est une
@@ -34,6 +34,24 @@ $units->restore($sales->id, $actor);
   renommée ni déplacée, et ses membres ne changent pas, sauf un membre qui la quitte. `UnitArchived` le dit.
 - **Restaurer.** L'unité et les unités en dessous archivées au même instant qu'elle reviennent ; une unité archivée
   avant reste archivée. Une unité dont le parent est archivé n'est restaurée qu'une fois son parent restauré.
+
+### Importer des unités
+
+Un import qui rencontre une unité par son nom la demande au lieu de la créer :
+
+```php
+$committee = $units->findOrCreate($acme->id, $actor, 'Committees');
+$welcome = $units->findOrCreate($acme->id, $actor, 'Welcome', $committee->id);
+```
+
+La recherche et la création se font sous le verrou de l'organisation : deux listes importées au même moment qui nomment
+le même sous-comité reçoivent la même unité, et `UnitCreated` est diffusé une seule fois. Une unité du même nom sous un
+autre parent, ou dans une autre organisation, est une autre unité. Les noms se comparent octet par octet : `Welcome`
+n'est pas `welcome`. Une unité archivée est laissée telle quelle, et une nouvelle est créée à côté. L'acteur doit avoir
+le droit de créer une unité à cet endroit, même quand elle existe.
+
+Sur MySQL, l'appeler hors d'une transaction ouverte par l'application : à l'intérieur, l'unité qu'un autre import vient
+de créer est trouvée, mais les lectures suivantes de cette transaction peuvent ne pas la voir encore.
 
 ### Les limites
 

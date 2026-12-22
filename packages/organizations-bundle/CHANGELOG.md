@@ -6,6 +6,23 @@ All notable changes to `phil/organizations-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+### Added
+
+- `Units::findOrCreate()`: the active unit of a name under a parent, created when there is none. Two imports that name the
+  same subcommittee at the same time get the same unit.
+- `ActiveOrganization`: the organization a member acts in from one page to the next, and the role they chose for it, kept
+  in the session. Their permissions are read again each time, and the choice is forgotten once they left the organization
+  or lost the role. `is_granted('organization:billing.pay')`, without a subject, asks about it.
+- `OrganizationAccess::permissions()` takes a role, to give the permissions of that role only.
+
+### Changed
+
+- **Break.** `UnitStore` gains `activeChildNamed()`, which a store of the application implements.
+
 ## 0.4.0-alpha - 2026-12-22
 
 ### Changed

@@ -57,6 +57,7 @@
         "symfony/framework-bundle": "^8.2",
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
+        "symfony/process": "^8.2",
         "symfony/routing": "^8.2.2",
         "symfony/security-core": "^8.2.2",
         "symfony/security-csrf": "^8.2",
@@ -80,6 +81,7 @@
         "phil/reporting-bundle": "To name each unit and place it under its parent in the training reports",
         "phil/ux-kit-bundle": "For the recipes the administration pages of the units draw — Badge, Button, Input, Select, Table, Tree —, through the Symfony UX Toolkit",
         "symfony/console": "For phil:organizations:list, show, check-owners and purge-invitations",
+        "symfony/http-foundation": "To keep the active organization of a member in the session",
         "symfony/security-core": "For the voter of the organization permissions and roles",
         "symfony/security-csrf": "With Twig, routing and Symfony Security, for the administration pages of the units",
         "twig/twig": "With the CSRF protection, routing and Symfony Security, for the administration pages of the units"

@@ -6,6 +6,15 @@ All notable changes to `phil/survey-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.6-alpha.
+
+### Fixed
+
+- A respondent who sends the form twice is told that their answers were received and kept, and that nothing was added:
+  the second click showed the errors of its answers, or that the questionnaire was closed when it had closed since.
+
 ## 0.3.5-alpha - 2026-12-22
 
 ### Security

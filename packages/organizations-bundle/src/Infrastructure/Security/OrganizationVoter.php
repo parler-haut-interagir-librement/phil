@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\OrganizationsBundle\Infrastructure\Security;
 
 use Override;
+use Phil\OrganizationsBundle\Application\ActiveContext;
+use Phil\OrganizationsBundle\Application\ActiveOrganization;
 use Phil\OrganizationsBundle\Application\Contract\MemberOfUser;
 use Phil\OrganizationsBundle\Application\OrganizationAccess;
 use Phil\OrganizationsBundle\Application\UnitAccess;
@@ -28,13 +30,16 @@ use Symfony\Component\Security\Core\User\UserInterface;
  * {% if is_granted('organization_role:owner', organization) %}
  * $this->denyAccessUnlessGranted('unit:unit.manage', $unit);
  * {% if is_granted('unit_role:manager', unit) %}
+ * {% if is_granted('organization:billing.pay') %}
  * ```
+ *
+ * Without a subject, an organization attribute is about the active organization of the session, in the role chosen for it.
  *
  * A permission follows the roles of the catalogue and the read-only rule of an archived organization; a unit permission
  * follows the unit roles held in the unit or above it, as `UnitAccess` reads them. A role is held or not, a unit role
  * in the unit or above it. Anyone who is not a member, or not signed in, is denied.
  *
- * @extends Voter<string, Organization|OrganizationId|Unit|UnitId|string>
+ * @extends Voter<string, Organization|OrganizationId|Unit|UnitId|string|null>
  */
 final class OrganizationVoter extends Voter
 {
@@ -50,6 +55,7 @@ final class OrganizationVoter extends Voter
         private readonly OrganizationAccess $access,
         private readonly MemberOfUser $members,
         private readonly ?UnitAccess $units = null,
+        private readonly ?ActiveOrganization $active = null,
     ) {
     }
 
@@ -62,7 +68,7 @@ final class OrganizationVoter extends Voter
     #[Override]
     public function supportsType(string $subjectType): bool
     {
-        return \in_array($subjectType, [Organization::class, OrganizationId::class, Unit::class, UnitId::class, 'string'], true);
+        return \in_array($subjectType, [Organization::class, OrganizationId::class, Unit::class, UnitId::class, 'string', 'null'], true);
     }
 
     #[Override]
@@ -72,7 +78,7 @@ final class OrganizationVoter extends Voter
             return $subject instanceof Unit || $subject instanceof UnitId || \is_string($subject);
         }
 
-        return $this->supportsAttribute($attribute) && ($subject instanceof Organization || $subject instanceof OrganizationId || \is_string($subject));
+        return $this->supportsAttribute($attribute) && (null === $subject || $subject instanceof Organization || $subject instanceof OrganizationId || \is_string($subject));
     }
 
     #[Override]
@@ -83,6 +89,10 @@ final class OrganizationVoter extends Voter
 
         if ($this->isUnitAttribute($attribute)) {
             return $this->voteOnUnit($attribute, $subject, $member, $vote);
+        }
+
+        if (null === $subject) {
+            return $this->voteOnActive($attribute, $member, $vote);
         }
 
         $organization = $this->organization($subject);
@@ -97,6 +107,24 @@ final class OrganizationVoter extends Voter
             ? $this->access->hasRole($organization, $member, substr($attribute, \strlen(self::ROLE_PREFIX)))
             : $this->access->can($organization, $member, substr($attribute, \strlen(self::PERMISSION_PREFIX)));
         $vote?->addReason(\sprintf('The member %s "%s" in the organization.', $granted ? 'holds' : 'does not hold', $attribute));
+
+        return $granted;
+    }
+
+    private function voteOnActive(string $attribute, ?MemberId $member, ?Vote $vote): bool
+    {
+        $context = $member instanceof MemberId ? $this->active?->current($member) : null;
+
+        if (!$context instanceof ActiveContext) {
+            $vote?->addReason('No active organization.');
+
+            return false;
+        }
+
+        $granted = str_starts_with($attribute, self::ROLE_PREFIX)
+            ? $context->hasRole(substr($attribute, \strlen(self::ROLE_PREFIX)))
+            : $context->can(substr($attribute, \strlen(self::PERMISSION_PREFIX)));
+        $vote?->addReason(\sprintf('The member %s "%s" in the active organization.', $granted ? 'holds' : 'does not hold', $attribute));
 
         return $granted;
     }

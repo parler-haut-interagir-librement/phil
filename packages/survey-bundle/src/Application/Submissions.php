@@ -97,6 +97,11 @@ final readonly class Submissions
             throw SurveyRefused::subjectRequired();
         }
 
+        // Before the window and the answers are checked: a form sent twice is told the first one was kept.
+        if ($this->hasAnswered($questionnaire, $respondent, $subject)) {
+            throw SurveyRefused::alreadyAnswered();
+        }
+
         if (!$this->isOpen($questionnaire, $subject)) {
             throw SurveyRefused::closed();
         }

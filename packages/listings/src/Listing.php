@@ -160,7 +160,41 @@ final readonly class Listing
     }
 
     /**
-     * The author rewrites the listing. A published listing of a kind moderated before publication goes back to
+     * The author rewrites their listing, while {@see self::isEditableByAuthorAt()} says they may. Otherwise as
+     * {@see self::edit()}.
+     *
+     * @throws ForbiddenTransition
+     * @throws InvalidListing
+     */
+    public function editByAuthor(KindPolicy $policy, Title $title, Criteria $criteria, Location $location, ?int $minimumAge, DateTimeImmutable $at): self
+    {
+        $edited = $this->edit($policy, $title, $criteria, $location, $minimumAge);
+
+        if (!$this->isEditableByAuthorAt($policy, $at)) {
+            throw ForbiddenTransition::because(\sprintf('The author of a listing of the kind "%s" edits it for %s hours after its publication; relaunch it to edit it again.', $this->kind->value, $policy->editHours));
+        }
+
+        return $edited;
+    }
+
+    /**
+     * Whether the author may still rewrite the listing: always before its first publication and after a rejection,
+     * then for the kind's hours to edit, counted from its publication or its last relaunch. An edit sent back to the
+     * moderators does not stop the count.
+     */
+    public function isEditableByAuthorAt(KindPolicy $policy, DateTimeImmutable $at): bool
+    {
+        $until = $this->publishedAt instanceof DateTimeImmutable ? $policy->editableUntil($this->publishedAt) : null;
+
+        return match ($this->status) {
+            ListingStatus::Draft, ListingStatus::Rejected => true,
+            ListingStatus::PendingReview, ListingStatus::Published, ListingStatus::Expired => !$until instanceof DateTimeImmutable || $at < $until,
+            ListingStatus::Hidden, ListingStatus::Closed, ListingStatus::Removed => false,
+        };
+    }
+
+    /**
+     * The team rewrites the listing, whatever its age; the author does by {@see self::editByAuthor()}. A published listing of a kind moderated before publication goes back to
      * the moderators; any other keeps its status.
      *
      * @throws ForbiddenTransition
@@ -186,14 +220,28 @@ final readonly class Listing
     public function extend(KindPolicy $policy, DateTimeImmutable $at): self
     {
         $this->expect($policy, 'extended', ListingStatus::Published, ListingStatus::Expired);
-
-        if ($this->extensions >= $policy->maxExtensions) {
-            throw ForbiddenTransition::because(\sprintf('A listing of the kind "%s" is extended at most %d times.', $this->kind->value, $policy->maxExtensions));
-        }
+        $this->expectExtension($policy);
 
         $from = max($this->expiresAt ?? $at, $at);
 
         return new self($this->id, $this->kind, $this->author, $this->title, $this->criteria, $this->location, $this->minimumAge, ListingStatus::Published, $this->createdAt, $this->publishedAt, $policy->extendedFrom($from), $this->extensions + 1, null, $this->reporters, $this->moderationReason);
+    }
+
+    /**
+     * The author relaunches a published or expired listing: it is published anew from `$at`, for the kind's whole
+     * lifetime, and may be edited again. An expiry further ahead is kept. A relaunch counts as an extension, so that no
+     * listing lives forever.
+     *
+     * @throws ForbiddenTransition
+     */
+    public function relaunch(KindPolicy $policy, DateTimeImmutable $at): self
+    {
+        $this->expect($policy, 'relaunched', ListingStatus::Published, ListingStatus::Expired);
+        $this->expectExtension($policy);
+
+        $expiry = $policy->expiryFrom($at);
+
+        return new self($this->id, $this->kind, $this->author, $this->title, $this->criteria, $this->location, $this->minimumAge, ListingStatus::Published, $this->createdAt, $at, max($this->expiresAt ?? $expiry, $expiry), $this->extensions + 1, null, $this->reporters, $this->moderationReason);
     }
 
     /**
@@ -286,6 +334,13 @@ final readonly class Listing
 
         if (!\in_array($this->status, $from, true)) {
             throw ForbiddenTransition::because(\sprintf('A listing that is %s cannot be %s.', $this->status->value, $transition));
+        }
+    }
+
+    private function expectExtension(KindPolicy $policy): void
+    {
+        if ($this->extensions >= $policy->maxExtensions) {
+            throw ForbiddenTransition::because(\sprintf('A listing of the kind "%s" is extended at most %d times.', $this->kind->value, $policy->maxExtensions));
         }
     }
 

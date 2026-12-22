@@ -8,6 +8,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `KindPolicy` takes `editHours`, 24 by default: how long the author may rewrite a listing once it is published, null for
+  no limit. `Listing::editByAuthor()` holds them to it, `isEditableByAuthorAt()` tells the page whether to show the
+  button, and `edit()` stays for the team, whatever the listing's age.
+- `Listing::relaunch()`: the author publishes the listing anew for its kind's whole lifetime, and may edit it again. It
+  counts as an extension.
+
 ### Changed
 
 - Requires `phil/ddd` 0.1, the vocabulary shared by the libraries and bundles that model a domain. `InvalidListing`,

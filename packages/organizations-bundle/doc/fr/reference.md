@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=568be6345b19110de65ec88249b4355b575a1836744608e21ebec737ddf8f4f6 -->
+<!-- phil-dev source-sha256=0ec71fcdd3b427c25c12a10cec8e833ee3fe77868976c182be5730fcefdd3a86 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -37,7 +37,7 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Organizations` | Crée, trouve, liste, renomme, archive et restaure des organisations ; consigne leur domaine vérifié. |
 | `Application\Members` | Ajoute des membres, change leurs rôles, les retire ; un membre part ; le dernier propriétaire est protégé. |
 | `Application\Teams` | Crée, renomme et supprime des équipes ; ajoute des membres, change leurs rôles d'équipe, les retire. |
-| `Application\Units` | Crée, renomme, déplace, archive et restaure des unités ; ajoute des membres, change leurs rôles d'unité, les retire. |
+| `Application\Units` | Crée, trouve ou crée par nom, renomme, déplace, archive et restaure des unités ; ajoute des membres, change leurs rôles d'unité, les retire. |
 | `Application\UnitTree` | Les questions des autres modules : une unité, ses ancêtres, ses enfants, ses descendants et ses membres, les unités d'un membre. |
 | `Application\UnitAccess` | Ce qu'un membre peut faire dans une unité, les rôles d'unité au-dessus d'elle compris : `can()`, `hasRole()`, `permissions()`. |
 | `Application\Invitations` | Crée, prévisualise, accepte, révoque, liste et purge des invitations. |
@@ -45,6 +45,7 @@ Chaque type public du paquet, avec son rôle.
 | `Application\InvitationPolicy` | Les durées de vie et les utilisations des invitations. |
 | `Application\DomainJoin` | Adhérer à une organisation par son domaine de courriel vérifié. |
 | `Application\OnBehalf`, `OnBehalfContext` | Agir au nom d'une organisation, le véritable auteur étant consigné. |
+| `Application\ActiveOrganization`, `ActiveContext`, `ActiveChoice` | L'organisation dans laquelle un membre agit et le rôle qu'il a choisi, les droits relus chaque fois. |
 | `Application\OrganizationAccess` | Ce qu'un membre peut faire dans une organisation : `can()`, `hasRole()`, `permissions()`. |
 | `Application\RoleCatalog` | Les rôles et leurs permissions, d'organisations, d'équipes ou d'unités ; `covers()`, la borne des octrois. |
 | `Application\Permission` | Les permissions intégrées. |
@@ -55,6 +56,7 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Contract\OrganizationStore` | Où sont conservés les organisations, les membres, les équipes et les invitations. |
 | `Application\Contract\UnitStore` | Où sont conservés les unités et leurs membres, à côté des organisations. |
 | `Application\Contract\MemberOfUser` | Le membre que représente un utilisateur connecté. |
+| `Application\Contract\ActiveChoiceStore` | Où l'organisation active est gardée entre deux requêtes. |
 | `Application\Exception\*` | `UnknownOrganization`, `UnknownTeam`, `UnknownUnit`, `UnknownInvitation`, `UnknownRole`, `NotAMember`, `AlreadyMember`, `LastOwner`, `PermissionDenied`, `OrganizationArchived`, `SlugTaken`, `UnitArchived`, `UnitCycle`, `InvitationNotUsable` et sa `reason`, `DomainJoinRefused`. |
 
 ## Infrastructure
@@ -67,6 +69,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Doctrine\OrganizationSchemaListener` | Ajoute les tables au schéma que génère l'ORM. |
 | `Infrastructure\Memory\InMemoryOrganizationStore` | Le magasin en mémoire, réinitialisé entre les requêtes. |
 | `Infrastructure\Security\OrganizationVoter` | `organization:<permission>`, `organization_role:<role>`, `unit:<permission>` et `unit_role:<role>`. |
+| `Infrastructure\Session\SessionActiveChoice` | L'organisation active dans la session. |
 | `Infrastructure\Http\UnitAdminController` | Les pages d'administration des unités. |
 | `Infrastructure\Twig\KitComponents`, `OrganizationsExtension` | Les noms des recettes du kit, et `phil_organizations_kit()`. |
 | `Infrastructure\DependencyInjection\UnitServicesPass`, `KitSubdirectoryPass` | Les unités laissées de côté d'un magasin qui n'en conserve aucune, les pages d'une application sans Twig ; le sous-répertoire des composants du Toolkit. |

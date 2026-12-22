@@ -20,7 +20,7 @@ moderator or the scheduler. `report()` alone takes the reporting member, to coun
 | `location` | `Location` | Online, or an area with an optional exact place. |
 | `minimumAge` | `?int` | The older of the listing's and the kind's; null for none. |
 | `status` | `ListingStatus` | See below. |
-| `createdAt`, `publishedAt`, `expiresAt`, `remindedAt` | instants | `publishedAt` is the first publication. |
+| `createdAt`, `publishedAt`, `expiresAt`, `remindedAt` | instants | `publishedAt` is the first publication, or the last relaunch. |
 | `extensions` | `int` | How many times it was extended. |
 | `reporters` | `list<MemberId>` | The distinct members who reported it since its last publication or restoration. |
 | `moderationReason` | `?ModerationReason` | Why it was rejected or removed. |
@@ -52,10 +52,10 @@ it and the kind's. A kind open to members from 13 lets a listing ask for 18; a l
 |---|---|---|
 | `draft` | no | `submit()`, `edit()`, `close()` |
 | `pending_review` | no | `approve()`, `reject()`, `remove()`, `edit()`, `close()` |
-| `published` | until `expiresAt` | `report()`, `edit()`, `extend()`, `close()`, `remove()`, `at()` |
+| `published` | until `expiresAt` | `report()`, `edit()`, `extend()`, `relaunch()`, `close()`, `remove()`, `at()` |
 | `rejected` | no | `edit()`, `submit()`, `close()` |
 | `hidden` | no | `approve()` (restores it), `remove()`, `close()` |
-| `expired` | no | `extend()`, `edit()`, `remove()`, `close()` |
+| `expired` | no | `extend()`, `relaunch()`, `edit()`, `remove()`, `close()` |
 | `closed` | no | nothing |
 | `removed` | no | nothing |
 
@@ -74,10 +74,12 @@ store that keeps its statuses current or a scheduler that sweeps them.
 - `reject($policy, $reason)` — a pending listing is rejected, with its reason.
 - `remove($policy, $reason)` — a pending, published, hidden or expired listing is removed for good.
 - `report($policy, $reporter, $at)` — see [Moderation and expiry](moderation-and-expiry.md).
-- `edit($policy, $title, $criteria, $location, $minimumAge)` — the author rewrites a draft, a pending, rejected,
+- `edit($policy, $title, $criteria, $location, $minimumAge)` — the team rewrites a draft, a pending, rejected,
   published or expired listing. A published listing of a kind moderated before publication goes back to
   `pending_review`, keeping its expiry; any other keeps its status.
-- `extend($policy, $at)` and `markReminded($at)` — see [Moderation and expiry](moderation-and-expiry.md).
+- `editByAuthor($policy, $title, $criteria, $location, $minimumAge, $at)` — the author does the same, during the hours of
+  the kind; see [Moderation and expiry](moderation-and-expiry.md#edits-and-relaunches).
+- `extend($policy, $at)`, `relaunch($policy, $at)` and `markReminded($at)` — see [Moderation and expiry](moderation-and-expiry.md).
 - `close($policy)` — the author closes any listing that is not closed or removed already.
 
 ## Storing a listing
