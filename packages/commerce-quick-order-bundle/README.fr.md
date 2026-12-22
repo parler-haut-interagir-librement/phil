@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=ed0bd91d103ce14112f0112d8abc0b63d5e6b7557ec1c36d113af3185e453f3f -->
+<!-- phil-dev source-sha256=1c52dcf61bad30f8792387e6b1201a7c7aeaa25f907ad2a5fc9ba75e20486e6a -->
 # phil/commerce-quick-order-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-quick-order-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-quick-order-bundle)
 
-**Commande rapide pour le noyau du commerce : coller ou lire beaucoup de lignes d'un coup, voir ce que
-chacune fera, puis remplir le panier.**
+**Laissez vos acheteurs réguliers commander en quelques secondes : coller ou lire des SKU, GTIN ou ISBN, voir chaque
+ligne avant le panier, garder des listes d'achats, racheter une commande passée.**
 
 phil/commerce-quick-order-bundle remplit un panier de `phil/commerce-bundle` à partir de beaucoup de lignes d'un coup :
 une liste collée depuis un tableur, des codes lus par un lecteur de codes-barres, une liste d'achat nommée, ou une

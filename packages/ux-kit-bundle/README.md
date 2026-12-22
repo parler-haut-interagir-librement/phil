@@ -2,7 +2,7 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
 
-**PHIL UX kit for the Symfony UX Toolkit: recipes styled with phil-ux, with Stimulus controllers of their own,
+**Accessible components for the Symfony UX Toolkit: Twig recipes styled with phil-ux, responsive images included,
 installed with `ux:install --kit`.**
 
 The kit is a directory of recipes laid out as the Symfony UX Toolkit expects, its `manifest.json` at the root. Each

@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=804ff696ddab229f2e01f6a386f31c7cb3823469a19073fcd3333b883d569756 -->
+<!-- phil-dev source-sha256=35ad9a6efa9c49835f42be8ea6962440296649cd28a30407754c890d6758fd41 -->
 # phil/wiki-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/wiki-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/wiki-bundle)
 
-**Faire écrire une communauté ensemble : pages aux révisions complètes comparées mot à mot, liens [[ ]], rétroliens,
-catégories, arbre libre, verrous par bloc.**
+**Faire écrire une communauté ensemble : révisions comparées mot à mot, liens [[ ]], rétroliens, catégories, arbre
+libre, protection des pages, pages Twig.**
 
 phil/wiki-bundle donne un wiki à une application Symfony. Les membres créent des pages dans un wiki que l'application
 nomme — un cours, un groupe, un espace — et chaque enregistrement garde la page entière comme une nouvelle révision.

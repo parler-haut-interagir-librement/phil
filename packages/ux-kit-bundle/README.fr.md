@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=bab8871a86c6fae65190f3afa889419d719397217b271ac75c28e6be92e181a3 -->
+<!-- phil-dev source-sha256=44f55ebd2c87245a54f63c2fd8c81cbdd7d736e9270b3874c50d00b4ae4ff063 -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
 
-**Le kit PHIL UX pour le Symfony UX Toolkit : des recettes habillées par phil-ux, avec leurs propres contrôleurs
-Stimulus, installées avec `ux:install --kit`.**
+**Des composants accessibles pour le Symfony UX Toolkit : des recettes Twig habillées par phil-ux, images adaptatives
+comprises, installées avec `ux:install --kit`.**
 
 Le kit est un dossier de recettes disposé comme le Symfony UX Toolkit l'attend, son `manifest.json` à la racine. Chaque
 recette est un composant Twig — et son contrôleur Stimulus quand il bouge —, que `ux:install` copie dans l'application,

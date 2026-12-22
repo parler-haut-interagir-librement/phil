@@ -1,11 +1,10 @@
-<!-- phil-dev source-sha256=af5377134b7275f4c068f6647f18c15fcb643503b37fe5d34f675a6f599663a3 -->
+<!-- phil-dev source-sha256=e534ae5ab652e721f59eb8d05d905362ca18c692312bd20a26b766c4d6072c5d -->
 # phil/accessibility-info-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-info-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-info-bundle)
 
-**phil/accessibility-info dans Symfony : la page publique d'accessibilité d'un lieu ou d'un événement, les manques
-montrés à ses organisateurs, et les besoins d'accès déclarés par les participants, scellés et lus par les seuls
-organisateurs.**
+**Dites aux visiteurs ce que votre lieu ou votre événement offre avant leur venue : page publique d'accessibilité,
+manques montrés aux organisateurs, besoins d'accès gardés scellés.**
 
 phil/accessibility-info-bundle intègre `phil/accessibility-info` à Symfony. La bibliothèque seule convient à une
 application sans Symfony.

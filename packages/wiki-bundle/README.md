@@ -2,8 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/wiki-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/wiki-bundle)
 
-**Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a
-free tree, block locks.**
+**Let a community write together: revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, page
+protection, Twig pages.**
 
 phil/wiki-bundle gives a Symfony application a wiki. Members create pages in a wiki the application names — a course,
 a group, a space — and every save keeps the whole page as a new revision. Two revisions compare block by block, then

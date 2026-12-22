@@ -2,7 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-quick-order-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-quick-order-bundle)
 
-**Quick ordering for the commerce core: paste or scan many lines at once, see what each will do, then fill the cart.**
+**Let regular buyers order in seconds: paste or scan SKUs, GTINs or ISBNs, preview every line before the cart, keep
+shopping lists, buy a past order again.**
 
 phil/commerce-quick-order-bundle fills a cart of `phil/commerce-bundle` from many lines at once: a list pasted from a
 spreadsheet, codes read by a barcode scanner, a named shopping list, or a past order bought again. It is made for the

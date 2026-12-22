@@ -1,6 +1,6 @@
 {
     "name": "phil/commerce-quick-order-bundle",
-    "description": "Quick ordering for the commerce core: paste SKUs, GTINs or ISBNs from a spreadsheet or scan them, preview every line before it reaches the cart, set or add quantities, keep named shopping lists per account and buy a past order again.",
+    "description": "Let regular buyers order in seconds: paste or scan SKUs, GTINs or ISBNs, preview every line before the cart, keep shopping lists, buy a past order again.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

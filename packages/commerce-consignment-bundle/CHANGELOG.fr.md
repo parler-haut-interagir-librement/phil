@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=547078fec0d1d5ddeeaec0f935697c846d818eea09420ff8a5a0aa6eb65414cc -->
+<!-- phil-dev source-sha256=f568f67920a12e34fdb05a48d4bfcb7591dc7e7fcbc0fcc3f09c82e211918cdf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/commerce-returns-bundle` 0.4, la version mineure sortie en même temps,
+  et aucune plus ancienne.
 
 ### Sécurité
 

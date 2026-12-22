@@ -2,8 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bookmarks-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bookmarks-bundle)
 
-**Let members save what they want to come back to, in Symfony: private bookmarks on any content, lists shared by secret
-link, notes, dated reminders.**
+**Let members save what they want to come back to, in Symfony: private bookmarks, lists shared by secret link, notes,
+reminders, browser bookmark files.**
 
 phil/bookmarks-bundle gives a Symfony application the "save for later" of a learning platform or a community: a member
 bookmarks a lesson, a forum thread, a wiki page, a question — any target the application names by a type and an

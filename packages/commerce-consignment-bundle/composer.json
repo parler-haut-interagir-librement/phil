@@ -40,7 +40,7 @@
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/event-manager": "^2.0",
         "doctrine/persistence": "^4.1",
-        "phil/commerce-returns-bundle": "^0.3@dev",
+        "phil/commerce-returns-bundle": "^0.4@dev",
         "phil/invoicing-bundle": "^0.2@dev",
         "phil/tax": "^0.1@dev",
         "phpunit/phpunit": "^13.4",

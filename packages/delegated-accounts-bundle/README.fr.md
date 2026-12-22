@@ -1,11 +1,10 @@
-<!-- phil-dev source-sha256=c0aacf4f450ffa34ff3921dd3e7470664214b2b7875a32adab18b2cb826dc2ee -->
+<!-- phil-dev source-sha256=3541a1d12a7da25b774ac1f58c091680e2f330a473280e0ab6b88c015feaee81 -->
 # phil/delegated-accounts-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/delegated-accounts-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/delegated-accounts-bundle)
 
-**Intègre phil/delegated-accounts à Symfony : les délégations et les comptes pour lesquels agit chaque session gardés
-avec Doctrine DBAL, la revendication `act` de phil/identity-provider-bundle tirée d'elles, et une purge des vieilles
-sessions.**
+**Laissez quelqu'un agir pour un autre sans partager de mot de passe, dans Symfony : qui peut agir pour qui, le compte
+pour lequel agit chaque session, une commande de purge.**
 
 Un parent gère le compte de son enfant ; une bénévole vend des billets à l'accueil pour la soirée. La bibliothèque
 `phil/delegated-accounts` décide qui peut agir pour qui, avec quels droits exacts, à quel moment. Ce bundle lui donne
