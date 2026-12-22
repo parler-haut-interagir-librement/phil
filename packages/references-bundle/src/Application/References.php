@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReferencesBundle\Application;
 
+use Phil\ReferencesBundle\Domain\Enum\ReferenceStrength;
 use Phil\ReferencesBundle\Domain\Exception\StillReferenced;
 use Phil\ReferencesBundle\Domain\Repository\UsageRepository;
 use Phil\ReferencesBundle\Domain\ValueObject\Usage;
@@ -27,7 +28,8 @@ final readonly class References
     }
 
     /**
-     * Records what a source links to now; returns `false` when no collector knows it.
+     * Records what a source links to now; returns `false` when no collector knows it. The source is taken at its word:
+     * a stale copy would remove the usages it does not know of.
      */
     public function refresh(object $source): bool
     {
@@ -38,7 +40,7 @@ final readonly class References
         }
 
         $reference = $collector->sourceOf($source);
-        $this->usages->replace($reference, array_map(static fn (Link $link): Usage => Usage::of($reference, $link->field, $link->target), iterator_to_array($collector->collect($source), false)));
+        $this->usages->replace($reference, array_map(static fn (Link $link): Usage => Usage::of($reference, $link->field, $link->target, $link->strength), iterator_to_array($collector->collect($source), false)));
 
         return true;
     }
@@ -100,7 +102,7 @@ final readonly class References
     }
 
     /**
-     * Refuses the deletion of a resource still used, by any source but those going away with it.
+     * Refuses the deletion of a resource a strong reference still uses, from any source but those going away with it.
      *
      * @param array<array-key, ResourceReference> $leaving sources deleted at the same time
      *
@@ -110,7 +112,7 @@ final readonly class References
     {
         $gone = array_flip(array_map(static fn (ResourceReference $source): string => $source->toString(), $leaving));
 
-        $usages = array_values(array_filter($this->usages->usagesOf($target), static fn (Usage $usage): bool => !isset($gone[$usage->source->toString()])));
+        $usages = array_values(array_filter($this->usages->usagesOf($target), static fn (Usage $usage): bool => ReferenceStrength::Strong === $usage->strength && !isset($gone[$usage->source->toString()])));
 
         if ([] !== $usages) {
             throw StillReferenced::by($target, $usages);
@@ -118,7 +120,7 @@ final readonly class References
     }
 
     /**
-     * The usages whose target is gone, for the kinds a `ReferenceTarget` knows.
+     * The usages, strong or weak, whose target is gone, for the kinds a `ReferenceTarget` knows.
      *
      * @return list<Usage>
      */

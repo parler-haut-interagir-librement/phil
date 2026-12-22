@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 class Page
 {
     /**
-     * @param list<array{type: string, image?: string}> $blocks
+     * @param list<array{type: string, image?: string, related?: string}> $blocks
      */
     public function __construct(
         #[ORM\Id]
@@ -23,6 +23,8 @@ class Page
         public string $id,
         #[ORM\Column(type: Types::JSON)]
         public array $blocks = [],
+        #[ORM\Column(length: 100)]
+        public string $title = '',
     ) {
     }
 }

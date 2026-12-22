@@ -8,6 +8,7 @@ use Phil\ReferencesBundle\Application\Link;
 use Phil\ReferencesBundle\Application\ReferenceCollector;
 use Phil\ReferencesBundle\Application\References;
 use Phil\ReferencesBundle\Application\ReferenceTarget;
+use Phil\ReferencesBundle\Domain\Enum\ReferenceStrength;
 use Phil\ReferencesBundle\Domain\Exception\StillReferenced;
 use Phil\ReferencesBundle\Domain\ValueObject\Usage;
 use Phil\ReferencesBundle\Tests\Unit\Fixtures\Document;
@@ -38,6 +39,9 @@ final class ReferencesTest extends TestCase
         self::assertSame([], $references->usagesOf(ResourceReference::of('image', '9')));
 
         self::assertTrue($references->forget($page));
+        self::assertSame([], $usages->bySource);
+        $references->refresh($page);
+        $references->forgetSource(ResourceReference::of('page', '1'));
         self::assertSame([], $usages->bySource);
         self::assertFalse($references->refresh(new stdClass()));
         self::assertFalse($references->forget(new stdClass()));
@@ -74,6 +78,30 @@ final class ReferencesTest extends TestCase
         self::assertNull($references->referenceOf(new Document('page', '9')));
     }
 
+    public function testOnlyStrongReferencesRefuseADeletion(): void
+    {
+        $usages = new InMemoryUsages();
+        $references = $this->references($usages);
+        $page = ResourceReference::of('page', '1');
+        $image = ResourceReference::of('image', '9');
+        $weak = Usage::of($page, 'related', $image, ReferenceStrength::Weak);
+        $strong = Usage::of($page, 'hero', $image);
+
+        $usages->replace($page, [$weak]);
+        $references->assertUnused($image);
+        self::assertSame([$weak], $references->usagesOf($image), 'a weak usage is still shown');
+        self::assertSame([$weak], $references->broken());
+
+        $usages->replace($page, [$weak, $strong]);
+
+        try {
+            $references->assertUnused($image);
+            self::fail('A resource a strong reference needs was deleted.');
+        } catch (StillReferenced $stillReferenced) {
+            self::assertSame([$strong], $stillReferenced->usages);
+        }
+    }
+
     public function testBrokenLinksAreThoseWhoseTargetIsGone(): void
     {
         $usages = new InMemoryUsages();
@@ -104,12 +132,13 @@ final class ReferencesTest extends TestCase
             public function collect(object $source): iterable
             {
                 yield from [new Link('hero', ResourceReference::of('image', '1'))];
-                yield from [new Link('footer', ResourceReference::of('image', '2'))];
+                yield from [new Link('footer', ResourceReference::of('image', '2'), ReferenceStrength::Weak)];
             }
         };
         new References($usages, [$collector], [])->refresh(new stdClass());
 
         self::assertSame(['page:1 hero image:1', 'page:1 footer image:2'], $this->described($usages->from('page:1')));
+        self::assertSame([ReferenceStrength::Strong, ReferenceStrength::Weak], array_column($usages->from('page:1'), 'strength'));
     }
 
     /**

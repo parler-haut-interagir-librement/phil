@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff767cb96b8a9eb6b296137b4e5168dbbab19a1ef2c2d1ab27dcf8a3cc784aa5 -->
+<!-- phil-dev source-sha256=82d5f179e9fdb4fa93c69b4b6d6241353974b3dae8a1a30db2cb5ec99158f84e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,29 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha. La table d'usages gagne une colonne : voyez
+[Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- `ReferenceStrength` : un `Link` et un `Usage` sont forts, la valeur par défaut, ou faibles. Seules les références
+  fortes refusent la suppression de leur cible. `phil_reference_usage` garde la force dans sa colonne `strength`.
+- `doctrine/event-manager` 2.1 est une dépendance déclarée ; Doctrine ORM l'installait déjà.
+- `phil:references:check` marque `(weak)` un lien faible rompu.
 
 ### Modifié
 
-- Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6), and of each development
-  requirement (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+- `phil:references:check` n'échoue que lorsqu'un lien fort est rompu.
+- `ReferenceTrackingListener` prend un `StoredSources` comme deuxième argument, avant `$blockDeletion` ; le bundle lui
+  donne `FreshStoredSources`. Une source mise à jour coûte une lecture de plus.
+- Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6) et de chaque dépendance de
+  développement (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+
+### Corrigé
+
+- Une source enregistrée depuis une copie périmée ne perd plus les usages que quelqu'un d'autre a ajoutés depuis sa
+  lecture, et ne ramène pas ceux qu'il a retirés : une source mise à jour est collectée telle que la base la contient,
+  alors que l'image d'une page pouvait être supprimée pendant que la page la montrait encore.
 
 ## 0.2.0-alpha - 2026-11-18
 

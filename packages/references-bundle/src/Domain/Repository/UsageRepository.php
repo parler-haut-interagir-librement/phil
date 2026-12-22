@@ -10,7 +10,8 @@ use Phil\Resource\ResourceReference;
 interface UsageRepository
 {
     /**
-     * Replaces everything a source uses with these usages.
+     * Replaces everything a source uses with these usages, each with its strength; of the same usage given twice, the
+     * strong one is kept.
      *
      * @param list<Usage> $usages
      */

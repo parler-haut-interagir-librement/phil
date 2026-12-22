@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Phil\ReferencesBundle\Application\Link;
 use Phil\ReferencesBundle\Application\ReferenceCollector;
 use Phil\ReferencesBundle\Application\ReferenceTarget;
+use Phil\ReferencesBundle\Domain\Enum\ReferenceStrength;
 use Phil\ReferencesBundle\Tests\Functional\App\Entity\Image;
 use Phil\ReferencesBundle\Tests\Functional\App\Entity\Page;
 use Phil\Resource\ResourceReference;
@@ -41,6 +42,10 @@ final readonly class PageReferences implements ReferenceCollector, ReferenceTarg
         foreach ($source->blocks as $index => $block) {
             if (isset($block['image'])) {
                 yield new Link('blocks.'.$index.'.image', ResourceReference::of('image', $block['image']));
+            }
+
+            if (isset($block['related'])) {
+                yield new Link('blocks.'.$index.'.related', ResourceReference::of('image', $block['related']), ReferenceStrength::Weak);
             }
         }
     }
