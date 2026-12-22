@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31d1ca4662630679bfa196fc913f3afd6286201d2cc4085f29b30fb15842cedd -->
+<!-- phil-dev source-sha256=32dc602585b43f5b82006b060d85a416f248e7ed3d135b99b4fd9b2d1d24ab1c -->
 # Tests
 
 ## Comment le bundle est testé
@@ -67,7 +67,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent le type DBAL des identifiants, en convertissant de 1 à 1 000
+Les bancs d'essai de `tests/Benchmark` mesurent le type DBAL des identifiants, en convertissant de 1 à 1 000
 valeurs hydratées sur une colonne binaire et sur une colonne UUID native. Lancez-les depuis la racine du monodépôt :
 
 ```bash

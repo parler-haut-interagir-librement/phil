@@ -28,6 +28,7 @@
         "psr/clock": "^1.0"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
     "suggest": {

@@ -6,6 +6,7 @@ namespace Phil\TasksBundle\Tests\Benchmark;
 
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
+use Phil\Bench\Attribute\Groups;
 use Phil\TasksBundle\Application\Boards;
 use Phil\TasksBundle\Application\Tasks;
 use Phil\TasksBundle\Application\TaskViews;
@@ -19,9 +20,8 @@ use Symfony\Component\Clock\MockClock;
  * What a team's pages read and write most, over the DBAL store on SQLite in memory: a board of 500 tasks in four
  * columns read whole, the open tasks of a member assigned to 50 of them, and a task moved to the top of another
  * column, which renumbers both columns.
- *
- * @Groups({"tasks-bundle"})
  */
+#[Groups('tasks-bundle')]
 final class TasksBundleBench
 {
     private readonly Tasks $tasks;

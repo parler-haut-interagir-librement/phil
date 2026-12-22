@@ -7,6 +7,10 @@ namespace Phil\DirectoryBundle\Tests\Benchmark;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\DirectoryBundle\Application\Actor;
 use Phil\DirectoryBundle\Application\Directory;
@@ -20,13 +24,10 @@ use RuntimeException;
  *
  * Ten larp sites, and larps each played at one of them. The entity manager is cleared before each read, as a new
  * request starts with an empty identity map.
- *
- * @BeforeMethods("setUp")
- *
- * @Revs(5)
- *
- * @Iterations(5)
  */
+#[BeforeMethods('setUp')]
+#[Revs(5)]
+#[Iterations(5)]
 final class DirectoryBench
 {
     private readonly BenchKernel $kernel;
@@ -92,9 +93,8 @@ final class DirectoryBench
 
     /**
      * The page of a larp site: the larps played there, looked up among the live rows of the larps.
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchRelatedOfASite(): void
     {
         $this->entityManager->clear();
@@ -103,9 +103,8 @@ final class DirectoryBench
 
     /**
      * The page of a larp: the site it is played at, read by its identifier.
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchRelatedOfALarp(): void
     {
         $this->entityManager->clear();
@@ -114,9 +113,8 @@ final class DirectoryBench
 
     /**
      * Every published larp, as the list of the genre reads them.
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchPublished(): void
     {
         $this->entityManager->clear();

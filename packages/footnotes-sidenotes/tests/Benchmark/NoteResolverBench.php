@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\FootnotesSidenotes\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\FootnotesSidenotes\Html\NotesRenderer;
 use Phil\FootnotesSidenotes\NoteResolver;
 use Phil\FootnotesSidenotes\Placement;
@@ -17,13 +21,10 @@ use Phil\Ujo\Html\HtmlRenderer;
 /**
  * A book is hundreds of notes in thousands of blocks, resolved each time a page or a PDF is produced: the walk and the
  * rewriting of the rendered HTML must grow with the document, not with its square.
- *
- * @Groups({"footnotes-sidenotes"})
- *
- * @Revs(1)
- *
- * @Iterations(3)
  */
+#[Groups('footnotes-sidenotes')]
+#[Revs(1)]
+#[Iterations(3)]
 final class NoteResolverBench
 {
     private readonly NoteResolver $resolver;
@@ -46,9 +47,8 @@ final class NoteResolverBench
 
     /**
      * @param array{notes: int} $params
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchResolve(array $params): void
     {
         $this->resolver->resolve($this->books[$params['notes']][0]);
@@ -56,9 +56,8 @@ final class NoteResolverBench
 
     /**
      * @param array{notes: int} $params
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchRenderEndnotes(array $params): void
     {
         $this->renderer->render($this->books[$params['notes']][0], $this->books[$params['notes']][1], Placement::EndOfDocument, 'book');
@@ -66,9 +65,8 @@ final class NoteResolverBench
 
     /**
      * @param array{notes: int} $params
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchRenderPageFoot(array $params): void
     {
         $this->renderer->render($this->books[$params['notes']][0], $this->books[$params['notes']][1], Placement::PageFoot, 'book');
@@ -76,9 +74,8 @@ final class NoteResolverBench
 
     /**
      * @param array{notes: int} $params
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchPlainText(array $params): void
     {
         new NotesPlainText()->convert($this->books[$params['notes']][0], $this->books[$params['notes']][1]);

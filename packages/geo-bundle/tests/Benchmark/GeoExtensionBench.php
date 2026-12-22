@@ -6,6 +6,9 @@ namespace Phil\GeoBundle\Tests\Benchmark;
 
 use Generator;
 use NumberFormatter;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\Geo\Coordinates;
 use Phil\Geo\Distance;
 use Phil\GeoBundle\Infrastructure\Twig\GeoExtension;
@@ -13,11 +16,9 @@ use Phil\GeoBundle\Infrastructure\Twig\GeoExtension;
 /**
  * A list of places near the visitor formats one distance per place with `|format_distance`, and every call builds an
  * ICU number formatter: the cost of a list of N places grows with N formatter constructions.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"geo"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('geo')]
 final class GeoExtensionBench
 {
     private readonly GeoExtension $extension;
@@ -46,9 +47,7 @@ final class GeoExtensionBench
         }
     }
 
-    /**
-     * @ParamProviders("lists")
-     */
+    #[ParamProviders('lists')]
     public function benchFormatDistance(): void
     {
         foreach ($this->distances as $distance) {
@@ -56,9 +55,7 @@ final class GeoExtensionBench
         }
     }
 
-    /**
-     * @ParamProviders("lists")
-     */
+    #[ParamProviders('lists')]
     public function benchFormatDistanceImperial(): void
     {
         foreach ($this->distances as $distance) {
@@ -68,9 +65,8 @@ final class GeoExtensionBench
 
     /**
      * The same list formatted by one shared formatter: the reference that shows what the construction per call costs.
-     *
-     * @ParamProviders("lists")
      */
+    #[ParamProviders('lists')]
     public function benchSharedFormatterReference(): void
     {
         $formatter = new NumberFormatter('fr_CA', NumberFormatter::DECIMAL);

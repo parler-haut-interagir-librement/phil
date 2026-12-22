@@ -34,6 +34,7 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
+        "phil/bench": "^0.1@dev",
         "phil/follow-bundle": "^0.2@dev",
         "phil/notifications-bundle": "^0.7@dev",
         "phil/privacy-bundle": "^0.6@dev",

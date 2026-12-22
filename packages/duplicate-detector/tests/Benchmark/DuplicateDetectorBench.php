@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\DuplicateDetector\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\DuplicateDetector\Blocking\FieldValue;
 use Phil\DuplicateDetector\DuplicateDetector;
 use Phil\DuplicateDetector\Level;
@@ -20,9 +23,8 @@ use Phil\DuplicateDetector\Thresholds;
 /**
  * The work of an import and of a form: a scan of 5 000 people blocked by postal code, 500 codes of 10 people, and by
  * e-mail address, and the candidates of one person among the 200 a search returned.
- *
- * @Groups({"duplicate-detector"})
  */
+#[Groups('duplicate-detector')]
 final readonly class DuplicateDetectorBench
 {
     private DuplicateDetector $detector;
@@ -59,21 +61,15 @@ final readonly class DuplicateDetectorBench
         $this->people = $people;
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchScanOfFiveThousand(): void
     {
         $this->detector->scan($this->people);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchCandidatesAmongTwoHundred(): void
     {
         $this->detector->candidatesFor($this->people[0], \array_slice($this->people, 1, 200));

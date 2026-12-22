@@ -11,6 +11,8 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -27,9 +29,8 @@ use Symfony\Component\Validator\Validation;
 /**
  * The quantity guard is asked first for every product line on every change of the cart, and reads the SKU's rules
  * through Symfony's validator each time.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class QuantityGuardBench
 {
     private readonly EntityManager $entityManager;
@@ -83,9 +84,8 @@ final class QuantityGuardBench
 
     /**
      * Every line of the cart checked, its rules read from the database.
-     *
-     * @ParamProviders("carts")
      */
+    #[ParamProviders('carts')]
     public function benchCart(): void
     {
         foreach ($this->cart as $sellable) {

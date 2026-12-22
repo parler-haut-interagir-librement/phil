@@ -6,6 +6,9 @@ namespace Phil\Recurrence\Tests\Benchmark;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Recurrence\Recurrence;
 use Phil\Recurrence\RecurrenceDates;
 use Phil\Recurrence\RecurrenceRule;
@@ -13,9 +16,8 @@ use Phil\Recurrence\RecurrenceRule;
 /**
  * Every import of an `.ics` file reads the `RDATE` and `EXDATE` lines of its events, and every calendar view merges the
  * added dates into the occurrences of its window: a full line of dates, and a window of a series with many added dates.
- *
- * @Groups({"recurrence"})
  */
+#[Groups('recurrence')]
 final readonly class RecurrenceDatesBench
 {
     private string $line;
@@ -37,21 +39,15 @@ final readonly class RecurrenceDatesBench
         $this->through = new DateTimeImmutable('2027-11-30 23:59', $zone);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchFullLineRead(): void
     {
         RecurrenceDates::parse($this->line);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchMonthWindowWithAddedDates(): void
     {
         $this->recurrence->between($this->from, $this->through);

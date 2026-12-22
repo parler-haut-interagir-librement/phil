@@ -35,7 +35,7 @@ vendor/bin/phpunit packages/doctrine-behaviours/tests/Integration
 
 ## Benchmarks
 
-The phpbench subjects under `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
+The subjects under `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
 
 ```sh
 composer bench -- packages/doctrine-behaviours/tests/Benchmark

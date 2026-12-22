@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\InstantMessenger\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Enums\Collection\EnumSet;
 use Phil\InstantMessenger\KnownMessenger;
 use Phil\InstantMessenger\Messengers;
@@ -24,12 +26,10 @@ final readonly class MessengersBench
     }
 
     /**
-     * @ParamProviders("inputs")
-     *
-     * @Revs(200)
-     *
      * @param array{input: string} $params
      */
+    #[ParamProviders('inputs')]
+    #[Revs(200)]
     public function benchDetect(array $params): void
     {
         Messengers::detect($params['input'], $this->all);

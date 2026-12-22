@@ -12,6 +12,9 @@ use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
 use Generator;
 use Override;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceSubscriptionBundle\Application\Contract\OrganizationMembership;
 use Phil\CommerceSubscriptionBundle\Application\FeatureAccess;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Offer;
@@ -30,9 +33,8 @@ use Phil\Money\Money;
  * A feature check guards pages and API calls; the first check of each request reads the subscriber's subscriptions
  * and their offers, the next ones hit the memoised list. A member of an organization reads the organization's
  * subscriptions in the same query, and their seat on an offer that counts seats.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final readonly class FeatureAccessBench
 {
     private EntityManager $entityManager;
@@ -91,9 +93,8 @@ final readonly class FeatureAccessBench
 
     /**
      * A later check of the same request: the features are memoised.
-     *
-     * @ParamProviders("subscribers")
      */
+    #[ParamProviders('subscribers')]
     public function benchGrantsWarm(): void
     {
         $this->access->grants('account-42', 'seats:0');
@@ -101,11 +102,9 @@ final readonly class FeatureAccessBench
 
     /**
      * The first check of a request: a fresh unit of work, the subscriptions read, then each one's offer.
-     *
-     * @ParamProviders("subscribers")
-     *
-     * @Revs(20)
      */
+    #[ParamProviders('subscribers')]
+    #[Revs(20)]
     public function benchGrantsCold(): void
     {
         $this->entityManager->clear();
@@ -116,11 +115,9 @@ final readonly class FeatureAccessBench
     /**
      * The first check of a member: their subscriptions and the organization's in one query, the offers in another, and
      * their seat.
-     *
-     * @ParamProviders("subscribers")
-     *
-     * @Revs(20)
      */
+    #[ParamProviders('subscribers')]
+    #[Revs(20)]
     public function benchGrantsColdThroughAnOrganization(): void
     {
         $this->entityManager->clear();

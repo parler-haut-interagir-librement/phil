@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b920cffbcaba325ae7bda5d337e65f378048151fead8fd92c63c67b3b7ef137e -->
+<!-- phil-dev source-sha256=dc1d3b29b735303ad2a008514344a1fe3a9b041f306892c1a9e70d5564a984ff -->
 # Tests
 
 ## Comment le bundle est testé
@@ -63,7 +63,7 @@ chargement (voir [installation.md](installation.md)).
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent le vérificateur de chaîne sur des segments intacts d'au plus
+Les bancs d'essai de `tests/Benchmark` mesurent le vérificateur de chaîne sur des segments intacts d'au plus
 50 000 lignes, dont le segment d'un site, et sur des segments réécrits avec jusqu'à 1 000 ancres perdues
 (`ChainVerifierBench`); une page du journal lue sur la table de 50 000 lignes, la première et après 49 950 lignes,
 entière et pour un seul acteur (`LogReaderBench`) : une page après un curseur coûte autant que la première; et un lot

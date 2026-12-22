@@ -30,6 +30,7 @@
         "symfony/translation-contracts": "^3.8"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phil/typography": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",

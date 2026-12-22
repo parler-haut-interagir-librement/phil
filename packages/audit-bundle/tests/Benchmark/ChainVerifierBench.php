@@ -12,16 +12,19 @@ use Phil\AuditBundle\Domain\Chain\ChainVerifier;
 use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\RowKind;
 use Phil\AuditBundle\Domain\Chain\SiteSegment;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 
 /**
  * Verification recomputes the hash of every row of a segment, which can hold millions of rows, and checks every
  * anchor against the chain: the growth must stay linear in the rows — the segment of one site, whose every row is
  * checked for its tenant, too —, and the lost anchor and restore paths must not turn quadratic in the anchors.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"audit"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('audit')]
 final class ChainVerifierBench
 {
     private const string SEGMENT = 'orders';
@@ -80,25 +83,17 @@ final class ChainVerifierBench
         $this->anchors[] = new Anchor(self::SEGMENT, $last->recordedAt->modify('+1 day'), $this->rows[0]->hash, $last->hash);
     }
 
-    /**
-     * @ParamProviders("segments")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('segments')]
+    #[Revs(3)]
+    #[Iterations(3)]
     public function benchIntactSegment(): void
     {
         $this->verifier->verify($this->segment, $this->rows, $this->anchors);
     }
 
-    /**
-     * @ParamProviders("anchorCounts")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('anchorCounts')]
+    #[Revs(3)]
+    #[Iterations(3)]
     public function benchLostAnchors(): void
     {
         $this->verifier->verify($this->segment, $this->rows, $this->anchors);

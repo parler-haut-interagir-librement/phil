@@ -158,7 +158,7 @@ equal state (`attempts`, `cumulativeWaitSeconds`, `lastAttemptAt` with its micro
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `OrderModifier::add()` and `Order::total()` on carts of 5, 20
+The benchmarks in `tests/Benchmark/` measure `OrderModifier::add()` and `Order::total()` on carts of 5, 20
 and 100 lines, and the hydration of the lines column by `OrderLinesType`. From the monorepo root:
 
 ```bash

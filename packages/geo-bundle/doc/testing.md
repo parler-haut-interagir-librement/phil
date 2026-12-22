@@ -26,7 +26,7 @@ node --import ./packages/geo-bundle/tests/js/register.mjs --test packages/geo-bu
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark` measure the hot paths at several sizes. From the root of the monorepo:
+The benchmarks in `tests/Benchmark` measure the hot paths at several sizes. From the root of the monorepo:
 
 ```sh
 composer bench -- packages/geo-bundle/tests/Benchmark

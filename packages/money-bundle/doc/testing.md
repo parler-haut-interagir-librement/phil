@@ -37,7 +37,7 @@ Mutation testing kills every mutant of `src/`.
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `format_money` over listings of one to five hundred prices, with the kept formatter and with a new one per price. From the monorepo root:
+The benchmarks in `tests/Benchmark/` measure `format_money` over listings of one to five hundred prices, with the kept formatter and with a new one per price. From the monorepo root:
 
 ```sh
 composer bench -- packages/money-bundle/tests/Benchmark

@@ -49,7 +49,7 @@ vendor/bin/phpunit packages/calendar-bundle/tests
 
 ## Benchmarks
 
-The phpbench subjects under `tests/Benchmark` measure the hot paths at several sizes — among them a member's month of
+The subjects under `tests/Benchmark` measure the hot paths at several sizes — among them a member's month of
 100 and 500 events, and a month of 1,000 and 5,000 rules that never match, which the budget holds to the same time.
 From the monorepo root:
 

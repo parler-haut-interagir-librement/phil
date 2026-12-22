@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be1e97212ad8878314ff0313d81dd8573b376c2ae7c3d2d4609eb9447fe36165 -->
+<!-- phil-dev source-sha256=93d38cf0fe727cd1b2170f7fed0e61a002339bb02ab311d8e0b162ba7680d595 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -21,5 +21,5 @@ le plafond, l'authentification renforcée et le renouvellement.
 vendor/bin/phpunit packages/identity-client-bundle/tests
 ```
 
-`tests/Benchmark` mesure les chemins critiques avec PHPBench, `tests/Worker/worker.php` une page en mode *worker* de
+`tests/Benchmark` mesure les chemins critiques avec phil/bench, `tests/Worker/worker.php` une page en mode *worker* de
 FrankenPHP, et `tests/Fuzz/return-to.php` soumet à la politique `return_to` des entrées que personne n'a écrites.

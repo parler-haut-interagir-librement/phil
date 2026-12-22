@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\Url\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Url\Exception\UrlException;
 use Phil\Url\Url;
 
@@ -12,9 +15,8 @@ use Phil\Url\Url;
  * Every `url_display` and `url_type` filter parses its address again, and each messaging service parses a typed
  * handle as a link: an IDNA conversion and a few regular expressions per call, and a spoof check per display. The
  * addresses are those of an import: plain and international hosts, uppercase, default ports, dot segments, tracking.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class UrlBench
 {
     private Url $url;
@@ -37,12 +39,10 @@ final class UrlBench
     }
 
     /**
-     * @ParamProviders("addresses")
-     *
-     * @Revs(500)
-     *
      * @param array{text: string} $params
      */
+    #[ParamProviders('addresses')]
+    #[Revs(500)]
     public function benchFromString(array $params): void
     {
         try {
@@ -51,11 +51,8 @@ final class UrlBench
         }
     }
 
-    /**
-     * @ParamProviders("addresses")
-     *
-     * @Revs(500)
-     */
+    #[ParamProviders('addresses')]
+    #[Revs(500)]
     public function benchDisplay(): void
     {
         $this->url->display();
@@ -64,12 +61,10 @@ final class UrlBench
     /**
      * An import of links typed by people: every one is normalised, then cleaned of its tracking parameters.
      *
-     * @ParamProviders("addresses")
-     *
-     * @Revs(500)
-     *
      * @param array{text: string} $params
      */
+    #[ParamProviders('addresses')]
+    #[Revs(500)]
     public function benchImport(array $params): void
     {
         try {

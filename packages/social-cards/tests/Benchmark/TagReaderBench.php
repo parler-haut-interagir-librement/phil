@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Phil\SocialCards\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\SocialCards\Preview\TagReader;
 
 /**
  * The tags of a linked page are read each time its preview is not cached: a head of a few tags, a head of hundreds,
  * and a page of 512 KiB without a head to cut at, which must cost time in proportion to its length.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class TagReaderBench
 {
     private readonly TagReader $reader;
@@ -37,13 +40,9 @@ final class TagReaderBench
         };
     }
 
-    /**
-     * @ParamProviders("pages")
-     *
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('pages')]
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchRead(): void
     {
         $this->reader->read($this->html, 'https://example.com/page');

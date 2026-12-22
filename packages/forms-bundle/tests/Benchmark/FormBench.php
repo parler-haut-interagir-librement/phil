@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\FormsBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\FormsBundle\Domain\Field\FieldType;
 use Phil\FormsBundle\Domain\Model\Form;
 use Phil\FormsBundle\Domain\ValueObject\Field;
@@ -13,11 +16,9 @@ use Phil\FormsBundle\Tests\Unit\Fixtures\Forms;
 /**
  * `Form::fields()` rebuilds and revalidates every field from its JSON on each call, and one submission calls it about
  * five times: twice to build the Symfony form, once in `accept()`, twice in the email notification.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"forms"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('forms')]
 final class FormBench
 {
     private Form $form;
@@ -64,17 +65,13 @@ final class FormBench
         $this->form = Form::create('long-form', 'Long form', \array_slice($fields, 0, $params['fields']));
     }
 
-    /**
-     * @ParamProviders("forms")
-     */
+    #[ParamProviders('forms')]
     public function benchFields(): void
     {
         $this->form->fields();
     }
 
-    /**
-     * @ParamProviders("forms")
-     */
+    #[ParamProviders('forms')]
     public function benchAccept(): void
     {
         $this->form->accept($this->submitted);
@@ -83,9 +80,8 @@ final class FormBench
     /**
      * The calls of one submission: the Symfony form built (two reads of the fields), the entry accepted, the email
      * notification rendered (two reads).
-     *
-     * @ParamProviders("forms")
      */
+    #[ParamProviders('forms')]
     public function benchSubmission(): void
     {
         $this->form->fields();

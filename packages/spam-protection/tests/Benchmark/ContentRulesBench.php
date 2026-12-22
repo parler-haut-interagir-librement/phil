@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Phil\SpamProtection\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\SpamProtection\Content\ContentRules;
 
 /**
  * Every protected form submission runs its free text through the content rules: an ASCII transliteration, a word
  * split and a letter count over text the visitor chose, up to the length bound.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class ContentRulesBench
 {
     private const string PARAGRAPH = 'Bonjour, je voudrais réserver une table pour huit personnes le vendredi soir. Pouvez-vous me confirmer la disponibilité et le menu ? Voir https://www.example.com/menu pour les détails. Merci beaucoup ! ';
@@ -41,11 +43,8 @@ final class ContentRulesBench
         $this->text = mb_substr(str_repeat($unit, intdiv($params['characters'], mb_strlen($unit)) + 1), 0, $params['characters']);
     }
 
-    /**
-     * @ParamProviders("texts")
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('texts')]
+    #[Revs(20)]
     public function benchInspect(): void
     {
         $this->rules->inspect($this->text);

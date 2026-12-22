@@ -6,6 +6,10 @@ namespace Phil\CommerceLogisticsBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceLogisticsBundle\Application\Costing;
 use Phil\CommerceLogisticsBundle\Domain\Cost\CostingMethod;
 use Phil\CommerceLogisticsBundle\Domain\Cost\CostShare;
@@ -19,9 +23,8 @@ use Phil\Money\Money;
  * the lines of a receipt by one `Money::allocate()`, linear in the lines.
  *
  * The in-memory repository finds layers by scanning them, where Doctrine runs one indexed query per SKU and location.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class CostingBench
 {
     private InMemoryLogistics $repository;
@@ -65,27 +68,20 @@ final class CostingBench
     /**
      * One shipment takes every unit of the level but one; each iteration starts from the layers of `setUp()`.
      *
-     * @Revs(1)
-     *
-     * @Iterations(20)
-     *
-     * @ParamProviders("levels")
-     *
      * @param array{method: string, layers: int} $params
      */
+    #[Revs(1)]
+    #[Iterations(20)]
+    #[ParamProviders('levels')]
     public function benchIssue(array $params): void
     {
         $units = 10 * $params['layers'] - 1;
         $this->costing->issue('DICE', 'warehouse', $units, $units + 1, 'BENCH-1', $this->at);
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     *
-     * @ParamProviders("levels")
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
+    #[ParamProviders('levels')]
     public function benchLandedCost(): void
     {
         CostShare::landed(Money::of(99_999, $this->cad), $this->lines, 'PO-1');

@@ -37,6 +37,7 @@
         "ext-gd": "*",
         "liip/imagine-bundle": "^2.19",
         "phil/almanac": "^0.2@dev",
+        "phil/bench": "^0.1@dev",
         "phil/qr-code-bundle": "^0.1@dev",
         "phil/structured-data": "^0.2@dev",
         "php-webdriver/webdriver": "^1.16",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a2fd4ffecee1a9ee2413aa242d0db56dffcd4ae3ae0b149c426a0880d1039a2 -->
+<!-- phil-dev source-sha256=454002ac24a9b0fd2a2d6d02e75dcc983c3840e30918b03aee921512803d2f74 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -509,6 +509,7 @@ règles que suit un changement.
 | [`phil/data-table-bundle`](https://github.com/parler-haut-interagir-librement/data-table-bundle) | Des tableaux de données en Live Component : tri, filtres, pagination, actions par ligne et en lot, édition sur place, et le même état dans l'adresse sans JavaScript. |
 | [`phil/sites-console-bundle`](https://github.com/parler-haut-interagir-librement/sites-console-bundle) | Exploitez de nombreux sites Symfony depuis une seule console : versions et santé tirées par requêtes signées, alertes, réglages poussés une fois, mises à jour par lots qui s'arrêtent à l'échec. |
 | [`phil/tasks-bundle`](https://github.com/parler-haut-interagir-librement/tasks-bundle) | Menez le travail d'une équipe sur des tableaux kanban dans Symfony : limites de travail en cours, tâches partagées faites quand chaque responsable l'est, listes de vérification, répétitions, liens vers tout. |
+| [`phil/bench`](https://github.com/parler-haut-interagir-librement/bench) | Sachez à quelle vitesse tourne vraiment votre code PHP : bancs d'essai déclarés par des attributs natifs, un processus par mesure, échauffement, mémoire de pointe, essais instables repris. |
 
 Tous les paquets sont en `0.x` : leur API peut encore changer d'une version mineure à l'autre, comme le consigne leur
 CHANGELOG. D'autres paquets rejoignent la vitrine par petits groupes quotidiens.

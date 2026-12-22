@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\RateLimitBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
 use Phil\RateLimitBundle\Application\KeyResolvers;
 use Phil\RateLimitBundle\Application\Limiters;
 use Phil\RateLimitBundle\Application\RateLimitEnforcer;
@@ -29,11 +31,9 @@ use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
  * default, and one consumption of Symfony's `#[RateLimit]` through the bundle, each over a sliding window of
  * symfony/rate-limiter on a memory storage — the cost of the bundle, the storage's own I/O aside —, and the headers
  * written on the response.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"rate-limit"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('rate-limit')]
 final class RateLimitListenerBench
 {
     private RateLimitListener $listener;

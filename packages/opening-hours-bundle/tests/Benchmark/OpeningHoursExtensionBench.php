@@ -7,6 +7,9 @@ namespace Phil\OpeningHoursBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use Generator;
 use IntlDateFormatter;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\OpeningHours\HoursText;
 use Phil\OpeningHours\OpeningHours;
 use Phil\OpeningHoursBundle\Infrastructure\Twig\OpeningHoursExtension;
@@ -15,9 +18,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * Every table of hours writes its days and times through ICU, once per place of a listing; the uncached subject
  * builds a formatter per text, which is what the formatters kept by `Intl` save.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class OpeningHoursExtensionBench
 {
     private readonly OpeningHoursExtension $extension;
@@ -45,9 +47,7 @@ final class OpeningHoursExtensionBench
         $this->extension->week($place, 'fr_CA');
     }
 
-    /**
-     * @ParamProviders("listings")
-     */
+    #[ParamProviders('listings')]
     public function benchWeek(): void
     {
         foreach ($this->places as $place) {
@@ -57,11 +57,9 @@ final class OpeningHoursExtensionBench
 
     /**
      * The same texts with a new formatter for each, as before formatters were kept.
-     *
-     * @ParamProviders("listings")
-     *
-     * @Revs(10)
      */
+    #[ParamProviders('listings')]
+    #[Revs(10)]
     public function benchWeekUncached(): void
     {
         foreach ($this->places as $place) {

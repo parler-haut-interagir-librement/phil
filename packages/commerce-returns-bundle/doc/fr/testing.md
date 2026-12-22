@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5eae33e7bb0df65b661e546ca8ffdb03e040f87ba90a92379450f2e509838cbf -->
+<!-- phil-dev source-sha256=dc7916f7ec43fb521c533c53d4faeda72872cef2cab1dfc6e4c83bf594e5c131 -->
 # Tests
 
 ## Comment le module est testé
@@ -54,7 +54,7 @@ Ses graines se trouvent sous `tests/Fuzz/corpus/commerce-returns-guest-link`.
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
 monodépôt :
 
 ```sh

@@ -6,6 +6,10 @@ namespace Phil\CommerceReturnsBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
@@ -25,9 +29,8 @@ use Phil\Money\Money;
  * A return request checks every line asked against what the returns still holding units of the order hold, read
  * once per request from their stored form; an order returned piece by piece pays for all of
  * them at each new request.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class ReturnsBench
 {
     private readonly InMemoryReturns $returns;
@@ -78,13 +81,10 @@ final class ReturnsBench
 
     /**
      * Each rev forgets the request of the one before, so every rev sees the same holding returns.
-     *
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     *
-     * @ParamProviders("orders")
      */
+    #[Revs(5)]
+    #[Iterations(5)]
+    #[ParamProviders('orders')]
     public function benchRequest(): void
     {
         $this->returns->returns = $this->holding;

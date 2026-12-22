@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 
 /**
  * A tenant reference is parsed on every request, when the active tenant is read back from the session, and on every
  * Messenger message that carries one: three Unicode regexes per call.
- *
- * @Groups({"tenancy"})
  */
+#[Groups('tenancy')]
 final class TenantIdBench
 {
     /**
-     * @ParamProviders("references")
-     *
      * @param array{reference: string} $params
      */
+    #[ParamProviders('references')]
     public function benchFromString(array $params): void
     {
         TenantId::fromString($params['reference']);

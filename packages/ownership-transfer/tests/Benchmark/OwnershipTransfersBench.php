@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\OwnershipTransfer\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
 use Phil\OwnershipTransfer\InMemoryOwnerRegistry;
 use Phil\OwnershipTransfer\InMemoryOwnershipTransferStore;
 use Phil\OwnershipTransfer\NamedAdministrators;
@@ -14,9 +15,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * What the pages ask most, over the in-memory store, so that the library's own work shows: the offers waiting for a
  * member, shown on each page it visits, among a thousand offers; and an offer made then accepted, the whole round trip.
- *
- * @Groups({"ownership-transfer"})
  */
+#[Groups('ownership-transfer')]
 final class OwnershipTransfersBench
 {
     private readonly OwnershipTransfers $transfers;

@@ -28,7 +28,7 @@ vendor/bin/phpunit packages/scheduled-transitions-bundle/tests
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark` measure the hot paths at several sizes. From the root of the monorepo:
+The benchmarks in `tests/Benchmark` measure the hot paths at several sizes. From the root of the monorepo:
 
 ```sh
 composer bench -- packages/scheduled-transitions-bundle/tests/Benchmark

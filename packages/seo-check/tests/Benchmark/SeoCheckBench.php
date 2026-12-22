@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\SeoCheck\Tests\Benchmark;
 
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\SeoCheck\CheckedPage;
 use Phil\SeoCheck\RenderedPage;
 use Phil\SeoCheck\SeoChecker;
@@ -13,9 +16,8 @@ use Phil\Url\Url;
  * A page is checked each time it is published, while its author waits for the report: a long article of some 600
  * links, 100 images, 300 headings and the translations of ten languages, at its address and at a second path, is read
  * once and checked by every default rule. The time must stay in proportion to the size of the page.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class SeoCheckBench
 {
     private readonly SeoChecker $checker;
@@ -54,11 +56,8 @@ final class SeoCheckBench
         ]);
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchCheck(): void
     {
         $this->checker->check($this->page);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0776030eb9aa745c0c2c26021c710255d6edcce1a53d515783e5947a7546c23f -->
+<!-- phil-dev source-sha256=a3910cd55cf71f4387f05a66946edf76bab3718f4b4b554b68f36d6117881d66 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -14,7 +14,7 @@ vendor/bin/phpunit packages/instant-messenger/tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `Messengers::detect()` sur chaque service connu, pour des
+Les bancs d'essai de `tests/Benchmark/` mesurent `Messengers::detect()` sur chaque service connu, pour des
 entrées lues par le premier service, par un service suivant ou par aucun. À la racine du monodépôt :
 
 ```sh

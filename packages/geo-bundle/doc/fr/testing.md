@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e84fb27c0c8f6875d468e0ac27e3631e5511ac01d2080618e90728af8ec719ad -->
+<!-- phil-dev source-sha256=80b8dd7d959d97574347caed4fc44d23fa40ed18eb992c32fd85a296f25fa9a0 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -28,7 +28,7 @@ node --import ./packages/geo-bundle/tests/js/register.mjs --test packages/geo-bu
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À la racine du
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À la racine du
 monodépôt :
 
 ```sh

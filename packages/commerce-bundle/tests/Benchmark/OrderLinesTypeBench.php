@@ -6,6 +6,8 @@ namespace Phil\CommerceBundle\Tests\Benchmark;
 
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -16,9 +18,8 @@ use Phil\Money\Money;
 /**
  * Every hydration of an order or a receipt decodes its lines column and rebuilds each line through its validating
  * constructors, including a currency lookup per line.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class OrderLinesTypeBench
 {
     private readonly OrderLinesType $type;
@@ -50,9 +51,7 @@ final class OrderLinesTypeBench
         $this->json = $this->type->convertToDatabaseValue($lines, $this->platform);
     }
 
-    /**
-     * @ParamProviders("orders")
-     */
+    #[ParamProviders('orders')]
     public function benchConvertToPHPValue(): void
     {
         $this->type->convertToPHPValue($this->json, $this->platform);

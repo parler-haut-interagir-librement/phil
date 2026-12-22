@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\MonitoringBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\AfterMethods;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\MonitoringBundle\Infrastructure\Http\MaintenanceListener;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheMaintenanceStore;
 use Phil\MonitoringBundle\Infrastructure\Store\FileMaintenanceStore;
@@ -19,17 +24,12 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  * The maintenance listener runs on every request: what an open site pays for it is the read of its store — a stat of
  * the flag file, or a get on a pool — and what a site under maintenance pays to turn a visitor away, the allow-lists
  * asked and the plain-text answer built.
- *
- * @BeforeMethods("setUp")
- *
- * @AfterMethods("tearDown")
- *
- * @Revs(1000)
- *
- * @Iterations(5)
- *
- * @Groups({"monitoring"})
  */
+#[BeforeMethods('setUp')]
+#[AfterMethods('tearDown')]
+#[Revs(1000)]
+#[Iterations(5)]
+#[Groups('monitoring')]
 final readonly class MaintenanceListenerBench
 {
     private MaintenanceListener $openFile;

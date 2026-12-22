@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\PagedMedia\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
+use Phil\Bench\Attribute\Warmup;
 use Phil\PagedMedia\Pdf\Document;
 use Phil\PagedMedia\Pdf\Form\CheckBox;
 use Phil\PagedMedia\Pdf\Form\ChoiceField;
@@ -32,37 +35,25 @@ final readonly class DocumentBench
         }
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     *
-     * @Warmup(1)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
+    #[Warmup(1)]
     public function benchReceipt(): void
     {
         $this->receipt->render();
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     *
-     * @Warmup(1)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
+    #[Warmup(1)]
     public function benchInteractiveForm(): void
     {
         $this->form->render();
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     *
-     * @Warmup(1)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
+    #[Warmup(1)]
     public function benchFlattenedForm(): void
     {
         $this->form->render(flattenForm: true);

@@ -32,6 +32,7 @@
     "require-dev": {
         "ext-dom": "*",
         "ext-gd": "*",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
     "suggest": {

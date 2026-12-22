@@ -6,6 +6,8 @@ namespace Phil\TermsBundle\Tests\Benchmark;
 
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
 use Phil\TermsBundle\Application\AcceptanceChecker;
 use Phil\TermsBundle\Application\Policies;
 use Phil\TermsBundle\Application\Terms;
@@ -31,11 +33,9 @@ use Symfony\Component\Routing\RouteCollection;
  * What the gate adds to every request of a signed-in member in order with three required policies, on SQLite in
  * memory with 10,000 acceptances: the versions read once per request, then one question per policy; and a visitor,
  * who costs nothing.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"terms"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('terms')]
 final class AcceptanceGateBench
 {
     private AcceptanceGate $gate;

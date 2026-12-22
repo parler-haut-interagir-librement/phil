@@ -27,6 +27,7 @@
     "require-dev": {
         "ext-ctype": "*",
         "ext-dom": "*",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
     "minimum-stability": "dev",

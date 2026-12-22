@@ -13,7 +13,7 @@ vendor/bin/phpunit packages/search-loupe/tests
 
 ## Benchmarks
 
-The phpbench subjects in `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
+The subjects in `tests/Benchmark` measure the hot paths at several sizes. From the monorepo root:
 
 ```sh
 composer bench -- packages/search-loupe/tests/Benchmark

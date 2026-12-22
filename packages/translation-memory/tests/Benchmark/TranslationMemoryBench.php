@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\TranslationMemory\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\Memory\InMemoryStore;
 use Phil\TranslationMemory\Memory\MemoryUnit;
@@ -15,9 +19,8 @@ use Phil\TranslationMemory\Memory\TranslationMemory;
  * Each segment a translator opens is looked up in the memory: the units of a close length are sorted by trigrams and
  * the best fifty scored by their distance. Memories of 100, 1 000 and 10 000 units, and the distance of long segments
  * near and far from each other, are measured.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class TranslationMemoryBench
 {
     private TranslationMemory $memory;
@@ -53,37 +56,25 @@ final class TranslationMemoryBench
         $this->far = str_repeat('A dragon sleeps under the high hill! ', intdiv($params['length'], 37) + 1);
     }
 
-    /**
-     * @ParamProviders("memories")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('memories')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchLookup(): void
     {
         $this->memory->lookup('The goblin number 7 hides behind the new door of the tower.', $this->english, $this->french);
     }
 
-    /**
-     * @ParamProviders("lengths")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('lengths')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchScoreNear(): void
     {
         Similarity::score($this->near, $this->near.'x', 0.7);
     }
 
-    /**
-     * @ParamProviders("lengths")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('lengths')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchScoreFar(): void
     {
         Similarity::score($this->near, $this->far, 0.7);

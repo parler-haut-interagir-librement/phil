@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\FormLogic\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\FormLogic\Contract\Expression;
 use Phil\FormLogic\Evaluation\Evaluator;
 use Phil\FormLogic\JsonLogic\JsonLogicReader;
@@ -15,9 +19,8 @@ use Phil\FormLogic\Logic\Judge;
  * The logic runs on each submitted answer and on each form shown: a rule is read, then evaluated. Each shape is
  * measured at the default limit of a thousand nodes and below it: a time that grows with the nodes, never with their
  * square, is the bound the reader's limits promise. The judge runs a form of a hundred conditions and computations.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class EvaluatorBench
 {
     private string $json = '';
@@ -79,25 +82,17 @@ final class EvaluatorBench
         yield '100 steps' => ['shape' => 'flat', 'nodes' => 5];
     }
 
-    /**
-     * @ParamProviders("rules")
-     *
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('rules')]
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchRead(): void
     {
         new JsonLogicReader()->read($this->json);
     }
 
-    /**
-     * @ParamProviders("rules")
-     *
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('rules')]
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchEvaluate(): void
     {
         if ($this->expression instanceof Expression) {
@@ -105,13 +100,9 @@ final class EvaluatorBench
         }
     }
 
-    /**
-     * @ParamProviders("form")
-     *
-     * @Revs(50)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('form')]
+    #[Revs(50)]
+    #[Iterations(3)]
     public function benchJudge(): void
     {
         if ($this->logic instanceof FormLogic) {

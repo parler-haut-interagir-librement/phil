@@ -44,6 +44,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "easycorp/easyadmin-bundle": "^5.11.2",
         "phil/audit-bundle": "^0.4@dev",
+        "phil/bench": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/resource": "^0.1@dev",
         "phil/scheduled-transitions-bundle": "^0.3@dev",

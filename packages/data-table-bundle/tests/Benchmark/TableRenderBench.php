@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\DataTableBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\DataTableBundle\Application\Definition\Column;
 use Phil\DataTableBundle\Application\Definition\Editing;
 use Phil\DataTableBundle\Application\Definition\TableBuilder;
@@ -23,9 +26,8 @@ use Twig\Environment;
 /**
  * The cost of one render: 100 rows of 10 columns laid out in PHP, then the same table drawn by the whole component
  * through a booted kernel, as a worker draws it request after request.
- *
- * @Groups({"data-table"})
  */
+#[Groups('data-table')]
 final readonly class TableRenderBench
 {
     private OpenTable $open;
@@ -67,21 +69,15 @@ final readonly class TableRenderBench
         $this->twig = $twig;
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchViewOf100Rows(): void
     {
         $this->kit->views->view($this->open, new TableState());
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchComponent(): void
     {
         $this->twig->render('bench.html.twig');

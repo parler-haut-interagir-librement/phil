@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\QrAttendance\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Checkin\CheckpointId;
 use Phil\Checkin\Credential;
 use Phil\Checkin\CredentialCode;
@@ -19,9 +22,8 @@ use Psr\Clock\ClockInterface;
 /**
  * The paths a door and a room take: a ticket signed, a ticket read against a revocation list of 10 000 entries, and a
  * room code written and read.
- *
- * @Groups({"qr-attendance"})
  */
+#[Groups('qr-attendance')]
 final readonly class QrAttendanceBench
 {
     private SignedTicketIssuer $issuer;
@@ -56,41 +58,29 @@ final readonly class QrAttendanceBench
         $this->roomCode = $this->rooms->current($this->room)->value;
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchSignATicket(): void
     {
         $this->issuer->issue($this->credential);
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchReadATicket(): void
     {
         $this->resolver->resolve($this->code);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchWriteARoomCode(): void
     {
         $this->rooms->current($this->room);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchReadARoomCode(): void
     {
         $this->rooms->verify($this->roomCode);

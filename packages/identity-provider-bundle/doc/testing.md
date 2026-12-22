@@ -28,7 +28,7 @@ again on MySQL 8.4 with `PHIL_TEST_MYSQL_URL` and on PostgreSQL 17 with `PHIL_TE
 token request and every userinfo call:
 
 ```sh
-vendor-bin/phpbench/vendor/bin/phpbench run packages/identity-provider-bundle/tests/Benchmark --report=phil
+composer bench -- packages/identity-provider-bundle/tests/Benchmark
 ```
 
 ## The OpenID conformance suite

@@ -6,6 +6,9 @@ namespace Phil\MediaBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\MediaBundle\Application\UrlSigner;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
@@ -20,11 +23,9 @@ use Symfony\Component\Routing\RequestContext;
 /**
  * Galleries and product lists call `media_url()` once per image, often several times for a `srcset`, and each call
  * generates a route, computes an HMAC and builds a query string.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"media"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('media')]
 final class MediaUrlBench
 {
     private readonly MediaExtension $forever;
@@ -68,9 +69,8 @@ final class MediaUrlBench
 
     /**
      * One original URL per image, expiring after an hour.
-     *
-     * @ParamProviders("galleries")
      */
+    #[ParamProviders('galleries')]
     public function benchOriginalExpiring(): void
     {
         foreach ($this->media as $media) {
@@ -80,9 +80,8 @@ final class MediaUrlBench
 
     /**
      * A three-width `srcset` per image in AVIF, valid forever.
-     *
-     * @ParamProviders("galleries")
      */
+    #[ParamProviders('galleries')]
     public function benchSrcsetForever(): void
     {
         foreach ($this->media as $media) {
@@ -94,9 +93,8 @@ final class MediaUrlBench
 
     /**
      * The HMAC alone, once per image: the share of the signature in a URL.
-     *
-     * @ParamProviders("galleries")
      */
+    #[ParamProviders('galleries')]
     public function benchSignatureOnly(): void
     {
         foreach ($this->media as $media) {

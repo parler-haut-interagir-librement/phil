@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\CommentsBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommentsBundle\Application\UjoPassages;
 use Phil\CommentsBundle\Domain\Anchoring\Passage;
 use Phil\CommentsBundle\Domain\Anchoring\Reanchoring;
@@ -16,9 +20,8 @@ use Phil\Ujo\Document;
  * Every save of a document moves each of its threads: a passage found again in a document of a hundred blocks must
  * cost well under a millisecond, and a text of hostile shape — a field of a hundred thousand characters where the
  * passage occurs at every place, overlapping, or nowhere — a time bounded by its length.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class AnchoringBench
 {
     private Anchor $anchor;
@@ -52,25 +55,17 @@ final class AnchoringBench
         };
     }
 
-    /**
-     * @ParamProviders("shapes")
-     *
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('shapes')]
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchLocate(): void
     {
         Reanchoring::locate($this->anchor, $this->passages);
     }
 
-    /**
-     * @ParamProviders("document")
-     *
-     * @Revs(100)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('document')]
+    #[Revs(100)]
+    #[Iterations(3)]
     public function benchPassagesOfADocument(): void
     {
         UjoPassages::of($this->document);

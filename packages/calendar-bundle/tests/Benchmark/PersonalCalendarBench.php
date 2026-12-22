@@ -7,6 +7,10 @@ namespace Phil\CalendarBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CalendarBundle\Application\Calendar;
 use Phil\CalendarBundle\Application\CalendarChoices;
 use Phil\CalendarBundle\Application\ExpansionBudget;
@@ -24,9 +28,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * A member's own calendar reads the month once and matches each occurrence against their choices; a calendar of rules
  * that never match is held by the budget of the request, whatever its size.
- *
- * @Groups({"calendar"})
  */
+#[Groups('calendar')]
 final class PersonalCalendarBench
 {
     /**
@@ -78,28 +81,22 @@ final class PersonalCalendarBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(2)
-     *
-     * @Iterations(5)
-     *
      * @param array{events: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(2)]
+    #[Iterations(5)]
     public function benchPersonalMonth(array $params): void
     {
         $this->personal[$params['events']]->occurrences($this->member, $this->from, $this->through);
     }
 
     /**
-     * @ParamProviders("hostile")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     *
      * @param array{rules: int} $params
      */
+    #[ParamProviders('hostile')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchHostileMonthWithinTheBudget(array $params): void
     {
         new Calendar($this->hostile[$params['rules']], null, new ExpansionBudget())->occurrences($this->from, $this->through);

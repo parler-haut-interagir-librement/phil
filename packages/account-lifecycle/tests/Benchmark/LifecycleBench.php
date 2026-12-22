@@ -12,13 +12,15 @@ use Phil\AccountLifecycle\Lifecycle;
 use Phil\AccountLifecycle\LifecyclePolicy;
 use Phil\AccountLifecycle\LifecycleState;
 use Phil\AccountLifecycle\Stage;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 
 /**
  * The work of a sign-in and of a run: the decision on an active account, on an account warned under a policy of 8
  * reminders, and the verification of a keep-alive token signed under the last of 32 keys.
- *
- * @Groups({"account-lifecycle"})
  */
+#[Groups('account-lifecycle')]
 final readonly class LifecycleBench
 {
     private Lifecycle $lifecycle;
@@ -54,31 +56,22 @@ final readonly class LifecycleBench
         $this->token = new KeepAliveTokens([$keys[31]])->issue('member-2', $this->warned->warnedAt);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchDecideAnActiveAccount(): void
     {
         $this->lifecycle->decide($this->active, null, false, $this->now);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchDecideAWarnedAccountWithEightReminders(): void
     {
         $this->eightReminders->decide($this->inactive, $this->warned, false, $this->now);
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchVerifyATokenUnderTheLastOf32Keys(): void
     {
         $this->tokens->verify($this->token);

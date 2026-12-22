@@ -11,6 +11,11 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Resource\ResourceReference;
 use Phil\ScheduledTransitionsBundle\Application\Scheduler;
 use Phil\ScheduledTransitionsBundle\Domain\Model\ScheduledTransition;
@@ -36,15 +41,11 @@ use Symfony\Component\Workflow\Workflow;
  * entity manager: that constant share is in the times, so that every revolution runs a full batch.
  *
  * The growth is the cost to watch, so the batches stop at 250: one revolution of 500 takes seconds.
- *
- * @BeforeMethods("setUp")
- *
- * @Revs(1)
- *
- * @Iterations(5)
- *
- * @Groups({"scheduler"})
  */
+#[BeforeMethods('setUp')]
+#[Revs(1)]
+#[Iterations(5)]
+#[Groups('scheduler')]
 final readonly class SchedulerBench
 {
     private EntityManager $entityManager;
@@ -113,10 +114,9 @@ final readonly class SchedulerBench
     /**
      * The run with a handler that does nothing but note the transition: the scheduler's own cost per transition.
      *
-     * @ParamProviders("batches")
-     *
      * @param array{transitions: int} $params
      */
+    #[ParamProviders('batches')]
     public function benchRunDue(array $params): void
     {
         $this->reset();
@@ -126,10 +126,9 @@ final readonly class SchedulerBench
     /**
      * The run through a Symfony workflow, each page loaded by Doctrine and flushed once published.
      *
-     * @ParamProviders("batches")
-     *
      * @param array{transitions: int} $params
      */
+    #[ParamProviders('batches')]
     public function benchRunDueThroughWorkflow(array $params): void
     {
         $this->reset();

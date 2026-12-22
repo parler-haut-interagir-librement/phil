@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\WellKnownBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\WellKnownBundle\Application\StaticWebFingerResolver;
 use Phil\WellKnownBundle\Application\WebFinger;
 use Phil\WellKnownBundle\Infrastructure\Http\Document\StaticDocument;
@@ -18,11 +20,9 @@ use Symfony\Component\HttpFoundation\Request;
  * its cache headers and its ETag.
  *
  * The resolver holds 1,000 accounts of the configuration, built once, as a container does in a worker.
- *
- * @Revs(1000)
- *
- * @Iterations(5)
  */
+#[Revs(1000)]
+#[Iterations(5)]
 final readonly class WebFingerBench
 {
     private WellKnownController $controller;

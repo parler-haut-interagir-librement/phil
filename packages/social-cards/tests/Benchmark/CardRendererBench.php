@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\SocialCards\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\SocialCards\Card\CardContent;
 use Phil\SocialCards\Card\CardFont;
 use Phil\SocialCards\Card\CardImage;
@@ -19,9 +23,8 @@ use Phil\SocialCards\Tests\Support\Images;
  * A card is drawn once per title, out of the request when Messenger is there, during it otherwise: a short title, a
  * long one fitted by halving its size, and one cut at its smallest size, plain or over a background image with a logo;
  * by GD, and by ImageMagick where `ext-imagick` is installed.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class CardRendererBench
 {
     private const array TITLES = [
@@ -58,13 +61,9 @@ final class CardRendererBench
         $this->content = new CardContent(self::TITLES[$params['title']], 'The subtitle of the card', 'en');
     }
 
-    /**
-     * @ParamProviders("cards")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('cards')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchRender(): void
     {
         $this->renderer->render($this->template, $this->content);

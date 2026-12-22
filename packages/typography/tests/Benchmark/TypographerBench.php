@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Phil\Typography\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Typography\Typographer;
 
 /**
  * The typographer runs on the HTML of each page published, in the language of the page: every fixer reads every text
  * of the fragment. Fragments of 1, 10 and 100 KB in English and French, with hyphenation, and a fragment of quotes and
  * dots left open must cost time in proportion to their length.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class TypographerBench
 {
     private Typographer $typographer;
@@ -38,37 +41,25 @@ final class TypographerBench
         $this->html = str_repeat($unit, max(1, intdiv($params['bytes'], \strlen($unit))));
     }
 
-    /**
-     * @ParamProviders("fragments")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('fragments')]
+    #[Revs(3)]
+    #[Iterations(3)]
     public function benchFix(): void
     {
         $this->typographer->fix($this->html);
     }
 
-    /**
-     * @ParamProviders("texts")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('texts')]
+    #[Revs(3)]
+    #[Iterations(3)]
     public function benchFixText(): void
     {
         $this->typographer->fixText($this->html);
     }
 
-    /**
-     * @ParamProviders("french")
-     *
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('french')]
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchBuildFrench(): void
     {
         Typographer::for('fr');

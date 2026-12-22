@@ -42,7 +42,7 @@ composer test:browser
 
 ## Benchmarks
 
-The phpbench subjects in `tests/Benchmark` measure the hot paths at several sizes: the database index, with facets,
+The subjects in `tests/Benchmark` measure the hot paths at several sizes: the database index, with facets,
 and the expander of synonyms, at the first search of a request and the next ones. From the monorepo root:
 
 ```sh

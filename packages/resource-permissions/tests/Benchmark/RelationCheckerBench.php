@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\ResourcePermissions\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Resource\ResourceReference;
 use Phil\ResourcePermissions\InMemoryTupleStore;
 use Phil\ResourcePermissions\Model\Model;
@@ -19,9 +23,8 @@ use Symfony\Component\Clock\MockClock;
  * A check runs on every item a page shows, so its cost must grow with the depth of the tree and of the groups, never
  * with the number of tuples. A document sits at the bottom of a chain of folders, each with a few direct viewers, and
  * the member reaches the root through nested groups; the listing gathers the documents of a member.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class RelationCheckerBench
 {
     private ?RelationChecker $checker = null;
@@ -91,25 +94,17 @@ final class RelationCheckerBench
         }
     }
 
-    /**
-     * @ParamProviders("depths")
-     *
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[ParamProviders('depths')]
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchCheck(): void
     {
         $this->checker?->check($this->member, 'viewer', $this->document);
     }
 
-    /**
-     * @ParamProviders("depths")
-     *
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     */
+    #[ParamProviders('depths')]
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchList(): void
     {
         $this->checker?->objects($this->member, 'viewer', 'doc', 100);

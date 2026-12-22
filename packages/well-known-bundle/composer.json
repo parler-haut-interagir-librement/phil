@@ -34,6 +34,7 @@
         "symfony/routing": "^8.2.2"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phil/monitoring-bundle": "^0.5@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",

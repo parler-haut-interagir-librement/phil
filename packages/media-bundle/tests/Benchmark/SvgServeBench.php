@@ -7,6 +7,9 @@ namespace Phil\MediaBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use Generator;
 use LogicException;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
@@ -21,11 +24,9 @@ use Symfony\Component\Clock\MockClock;
  * An SVG image is purified again the first time `MediaController` serves it, then read back from the storage: the cost
  * of that first response, for a logo of a few elements and for an illustration of a few thousand paths, against the
  * responses after it.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"media"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('media')]
 final class SvgServeBench
 {
     private readonly MediaLibrary $library;
@@ -60,9 +61,8 @@ final class SvgServeBench
 
     /**
      * The first response: the image purified.
-     *
-     * @ParamProviders("images")
      */
+    #[ParamProviders('images')]
     public function benchFirstResponse(): void
     {
         $this->purifier->purify($this->svg);
@@ -70,9 +70,8 @@ final class SvgServeBench
 
     /**
      * The responses after it: the purified image read back.
-     *
-     * @ParamProviders("images")
      */
+    #[ParamProviders('images')]
     public function benchLaterResponses(): void
     {
         $this->library->purifiedSvg($this->media ?? throw new LogicException('setUp() uploads the image.'));

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c16bc45560651a3d5277c0fce8103bafed514d9ce5cb3482b3afabe41dee367c -->
+<!-- phil-dev source-sha256=4380d315054f9b67d4b2b46df590bf88989ab4569e57e7a0631ce81ca23f4c68 -->
 # Guide du réviseur
 
 Pour la personne qui revoit la sécurité du bundle avant son utilisation en production. Lisez d'abord le
@@ -59,7 +59,7 @@ composer test:next                     # the tests on the next PHP, in Docker
 composer phpstan                       # PHPStan at the maximum level
 composer fuzz                          # the fuzz targets, among them jwt and authorization-request
 composer infection                     # mutation testing
-vendor-bin/phpbench/vendor/bin/phpbench run packages/identity-provider-bundle/tests/Benchmark --report=phil
+composer bench -- packages/identity-provider-bundle/tests/Benchmark
 ```
 
 Les cibles de fuzzing et leurs germes sont listées dans [Tests](testing.md#fuzzing).

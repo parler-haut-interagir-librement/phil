@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=027ee08808d4768942c0e918bd96241c1dc133542e9573cb0ae58c21dfcbab49 -->
+<!-- phil-dev source-sha256=d3eca629df1c626e8420bad54b0edb58b2c61f466b4cadef16b4361e71afcf7b -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -15,7 +15,7 @@ vendor/bin/phpunit packages/opening-hours/tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `nextOpening()` pour des lieux ouverts et toujours fermés,
+Les bancs d'essai de `tests/Benchmark/` mesurent `nextOpening()` pour des lieux ouverts et toujours fermés,
 avec jusqu'à cent périodes spéciales. Depuis la racine du monodépôt :
 
 ```sh

@@ -8,6 +8,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
+use Phil\Bench\Attribute\Groups;
 use Phil\BookmarksBundle\Application\Bookmarks;
 use Phil\BookmarksBundle\Domain\ValueObject\Target;
 use Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository;
@@ -18,9 +19,8 @@ use Symfony\Component\Clock\MockClock;
  * The reads a page of buttons makes on each request, over the Doctrine store on SQLite in memory: a member's bookmarks
  * among the 50 targets of a page of two types, out of 10,000 bookmarks of 100 members, and the first page of 50 of the
  * member's bookmarks.
- *
- * @Groups({"bookmarks-bundle"})
  */
+#[Groups('bookmarks-bundle')]
 final readonly class BookmarksBundleBench
 {
     private Bookmarks $bookmarks;

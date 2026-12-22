@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d192a3fe066fdf4b0888d057641ef704475661ce2524ff8201d648c349c52194 -->
+<!-- phil-dev source-sha256=3aa6f8949fc67c503a6785c9cee0fd92534ca711a319740ad934d19015334b32 -->
 # Tests
 
 | Aspect | Ce qui est couvert |
@@ -44,7 +44,7 @@ composer test:browser
 
 ## Bancs d'essai
 
-Les sujets phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles : l'index de la base de données, avec facettes, et l'expanseur de
+Les sujets de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles : l'index de la base de données, avec facettes, et l'expanseur de
 synonymes, à la première recherche d'une requête et aux suivantes. À partir de la racine du monodépôt :
 
 ```sh

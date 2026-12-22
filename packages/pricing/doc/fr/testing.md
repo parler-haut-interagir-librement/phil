@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe38b055e77e303f926fbba480cd2923f326a3f951654e6427f40e588c0ce8b3 -->
+<!-- phil-dev source-sha256=821e3fd6204ddf2d10db8c6268ccd05de788e689948a974ce23c1e9fb9c791fa -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -60,7 +60,7 @@ tué.
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent un sommaire de mille à deux mille lignes, une cascade de trois
+Les bancs d'essai de `tests/Benchmark/` mesurent un sommaire de mille à deux mille lignes, une cascade de trois
 remises sur chaque ligne, un prix pour une marge terminé par tranches sur chaque coût, et une liste de prix de gros avec
 un palier, un prix suggéré terminé par tranches et sa comparaison sur chaque coût. Depuis la racine du monodépôt :
 

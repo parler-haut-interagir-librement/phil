@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef27f31964454f46210fe05fe702d7903578c5e7c5aa0bd62bbe3f2897decd69 -->
+<!-- phil-dev source-sha256=ebb6e1c52227af7c6cbe6fad11218f9f116dc8182f8b93f465d744f4db275f26 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -76,7 +76,7 @@ node --test tests/js     # from packages/media-bundle
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
 monodépôt :
 
 ```sh

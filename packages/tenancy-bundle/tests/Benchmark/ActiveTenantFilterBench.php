@@ -10,6 +10,8 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\Doctrine\ActiveTenantFilter;
 use Phil\TenancyBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\InheritanceRoot;
@@ -21,9 +23,8 @@ use Phil\TenancyBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\UnscopedSubcla
  * Doctrine asks the filter for a constraint on every entity of every SQL it generates, persister loads and lazy
  * loads included: each call reflects the class, instantiates its attribute and, for an unscoped root, reflects every
  * subclass too.
- *
- * @Groups({"tenancy", "doctrine"})
  */
+#[Groups('tenancy', 'doctrine')]
 final readonly class ActiveTenantFilterBench
 {
     private ActiveTenantFilter $filter;
@@ -73,10 +74,9 @@ final readonly class ActiveTenantFilterBench
     /**
      * One SQL statement: the filter is asked once per entity it reads, half of them scoped.
      *
-     * @ParamProviders("statements")
-     *
      * @param array{entities: int} $params
      */
+    #[ParamProviders('statements')]
     public function benchStatement(array $params): void
     {
         for ($i = 0; $i < $params['entities']; ++$i) {
@@ -85,10 +85,9 @@ final readonly class ActiveTenantFilterBench
     }
 
     /**
-     * @ParamProviders("hierarchies")
-     *
      * @param array{subclasses: int} $params
      */
+    #[ParamProviders('hierarchies')]
     public function benchUnscopedRoot(array $params): void
     {
         $this->filter->addFilterConstraint($this->hierarchies[$params['subclasses']], 't0');

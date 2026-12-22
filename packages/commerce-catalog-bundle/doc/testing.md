@@ -67,7 +67,7 @@ composer fuzz -- chosen-price successor
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `PriceBookPrices::priceFor()`, with the books already read and
+The benchmarks in `tests/Benchmark/` measure `PriceBookPrices::priceFor()`, with the books already read and
 on the first line of a request, on books of 10 to 500 SKUs. From the monorepo root:
 
 ```bash

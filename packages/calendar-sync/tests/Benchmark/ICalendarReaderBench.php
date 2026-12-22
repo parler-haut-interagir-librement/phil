@@ -7,6 +7,10 @@ namespace Phil\CalendarSync\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CalendarSync\BusyPeriods;
 use Phil\CalendarSync\ICalendar\ICalendarReader;
 use Phil\CalendarSync\SyncWindow;
@@ -14,9 +18,8 @@ use Phil\CalendarSync\SyncWindow;
 /**
  * A worker refreshes the busy times of every linked calendar on a schedule: each refresh reads a whole feed — events,
  * weekly rules with dates taken away, long descriptions skipped — and joins its periods.
- *
- * @Groups({"calendar-sync"})
  */
+#[Groups('calendar-sync')]
 final readonly class ICalendarReaderBench
 {
     /** @var array<int, string> by the number of events */
@@ -59,14 +62,11 @@ final readonly class ICalendarReaderBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(5)
-     *
      * @param array{events: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(3)]
+    #[Iterations(5)]
     public function benchRead(array $params): void
     {
         BusyPeriods::merge(ICalendarReader::busy($this->feeds[$params['events']], $this->window, $this->zone), $this->window);

@@ -49,7 +49,7 @@ composer fuzz -- url-trusted-redirects
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `Url::fromString()`, `display()` and an import — reading then `withoutTracking()` — on short, typical, uppercase, tracked, international and long addresses, default ports among them, and on a refused one; [the figures](links-and-redirects.md#measuring-the-normalisation). From the monorepo root:
+The benchmarks in `tests/Benchmark/` measure `Url::fromString()`, `display()` and an import — reading then `withoutTracking()` — on short, typical, uppercase, tracked, international and long addresses, default ports among them, and on a refused one; [the figures](links-and-redirects.md#measuring-the-normalisation). From the monorepo root:
 
 ```sh
 composer bench -- packages/url/tests/Benchmark

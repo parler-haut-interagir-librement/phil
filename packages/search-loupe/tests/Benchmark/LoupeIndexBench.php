@@ -7,6 +7,11 @@ namespace Phil\SearchLoupe\Tests\Benchmark;
 use FilesystemIterator;
 use Generator;
 use Loupe\Loupe\LoupeFactory;
+use Phil\Bench\Attribute\AfterMethods;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\SearchBundle\Domain\ValueObject\Document;
 use Phil\SearchLoupe\LoupeIndex;
 use RecursiveDirectoryIterator;
@@ -18,11 +23,9 @@ use SplFileInfo;
  * configuration and adds the document; a document that brings a field the index does not know yet opens Loupe anew
  * with the wider configuration: in memory, every document it holds is written again; on disk, they are copied into a
  * new directory.
- *
- * @BeforeMethods("setUp")
- *
- * @AfterMethods("tearDown")
  */
+#[BeforeMethods('setUp')]
+#[AfterMethods('tearDown')]
 final class LoupeIndexBench
 {
     private const array WORDS = ['soirée', 'partie', 'table', 'joueurs', 'règles', 'carte', 'dés', 'campagne', 'monde', 'histoire', 'personnage', 'aventure', 'ville', 'groupe', 'samedi', 'club', 'jeux', 'rôle'];
@@ -81,11 +84,9 @@ final class LoupeIndexBench
 
     /**
      * One flush of one entity whose fields the index already knows: the per-flush cost.
-     *
-     * @ParamProviders({"storages", "sizes"})
-     *
-     * @Revs(20)
      */
+    #[ParamProviders('storages', 'sizes')]
+    #[Revs(20)]
     public function benchIndexKnownFields(): void
     {
         $this->index->index($this->document($this->flush++));
@@ -93,13 +94,10 @@ final class LoupeIndexBench
 
     /**
      * One flush of one entity that brings a new filter: Loupe is opened anew and indexes again what it holds.
-     *
-     * @ParamProviders("widenings")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
      */
+    #[ParamProviders('widenings')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchIndexNewField(): void
     {
         $id = $this->flush++;

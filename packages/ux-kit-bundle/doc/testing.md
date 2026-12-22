@@ -144,7 +144,7 @@ edges differently, which the tolerance absorbs, but not a change of fonts: the l
 
 ## Benchmark
 
-`tests/Benchmark/GalleryBench.php` measures, with PHPBench, the rendering through TwigComponent of a gallery of 100
+`tests/Benchmark/GalleryBench.php` measures, with phil/bench, the rendering through TwigComponent of a gallery of 100
 images, each with a `srcset` of three widths: in a grid, each opening a lightbox, deferred, and with the AVIF and WebP
 sources of `Picture`. The template is compiled before the measures.
 

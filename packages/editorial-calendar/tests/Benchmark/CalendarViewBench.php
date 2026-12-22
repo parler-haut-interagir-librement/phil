@@ -6,6 +6,8 @@ namespace Phil\EditorialCalendar\Tests\Benchmark;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\EditorialCalendar\AuthorId;
 use Phil\EditorialCalendar\EditorialCalendar;
 use Phil\EditorialCalendar\ICalendar\ICalendarWriter;
@@ -42,31 +44,22 @@ final readonly class CalendarViewBench
         $this->calendar = EditorialCalendar::of($items, $batches);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchMonth(): void
     {
         new CalendarView()->month($this->calendar, new DateTimeImmutable('2026-06-15Z'), new DateTimeZone('America/Toronto'));
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchReview(): void
     {
         new Review(new ReviewRules(3_600, 86_400))->issues($this->calendar, new DateTimeImmutable('2026-06-01Z'), new DateTimeImmutable('2026-07-01Z'));
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchICalendar(): void
     {
         new ICalendarWriter('example.org')->write($this->calendar, new DateTimeImmutable('2026-01-01Z'), new DateTimeImmutable('2027-01-01Z'), new DateTimeImmutable('2026-11-13Z'));

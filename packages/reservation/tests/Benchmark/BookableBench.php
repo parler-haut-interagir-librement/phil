@@ -7,6 +7,10 @@ namespace Phil\Reservation\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Reservation\Availability\WeeklyAvailability;
 use Phil\Reservation\Bookable;
 use Phil\Reservation\Booking;
@@ -19,9 +23,8 @@ use Phil\Reservation\Rule\SlotGrid;
 /**
  * Every booking form checks a request, and every booking page lists the free slots of a week, among the bookings of
  * the period: the cost must stay near linear in their number.
- *
- * @Groups({"reservation"})
  */
+#[Groups('reservation')]
 final class BookableBench
 {
     private readonly Bookable $table;
@@ -67,13 +70,10 @@ final class BookableBench
 
     /**
      * @param array{count: int} $params
-     *
-     * @ParamProviders({"counts"})
-     *
-     * @Revs(50)
-     *
-     * @Iterations(5)
      */
+    #[ParamProviders('counts')]
+    #[Revs(50)]
+    #[Iterations(5)]
     public function benchCheck(array $params): void
     {
         $asked = new Interval(new DateTimeImmutable('2026-11-11 19:00', $this->zone), new DateTimeImmutable('2026-11-11 21:00', $this->zone));
@@ -82,13 +82,10 @@ final class BookableBench
 
     /**
      * @param array{count: int} $params
-     *
-     * @ParamProviders({"counts"})
-     *
-     * @Revs(10)
-     *
-     * @Iterations(5)
      */
+    #[ParamProviders('counts')]
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchSlotsOfAWeek(array $params): void
     {
         $week = new Interval(new DateTimeImmutable('2026-11-09 00:00', $this->zone), new DateTimeImmutable('2026-11-16 00:00', $this->zone));

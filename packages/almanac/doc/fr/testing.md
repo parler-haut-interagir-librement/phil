@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c371af4a4e56ed39ab8d369fbf56efc1d913e4be530e918c95b3a0f48912572 -->
+<!-- phil-dev source-sha256=a59fad22872c51ddc5dbb190f046d6e63d43b1cd59c3ddc2a68368d7158273cd -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -31,7 +31,7 @@ composer fuzz -- rule-parser --budget=60
 
 ## Bancs d'essai
 
-Les sujets phpbench sous `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
+Les sujets sous `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
 monodépôt :
 
 ```sh

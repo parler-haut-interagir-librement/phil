@@ -74,7 +74,7 @@ To measure on your machine, in the `bench-ext` image of `phil/dev-tools`, from t
 
 ```sh
 PHIL_DEV_BENCH_EXT_PIE="switon/ammonia" vendor/bin/phil-dev bench:worker phil/markup --ext --build
-vendor/bin/phpbench run packages/markup/tests/Benchmark/PurifierBench.php --report=phil
+composer bench -- packages/markup/tests/Benchmark/PurifierBench.php
 ```
 
 ## Installing the extension

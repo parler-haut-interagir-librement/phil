@@ -32,6 +32,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
+        "phil/bench": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/outbox": "^0.3@dev",
         "phil/outbox-bundle": "^0.3@dev",

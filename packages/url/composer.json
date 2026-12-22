@@ -27,6 +27,7 @@
         "symfony/polyfill-intl-idn": "^1.43"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
     "suggest": {

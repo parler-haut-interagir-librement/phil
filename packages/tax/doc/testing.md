@@ -34,7 +34,7 @@ Mutation testing holds the library to the bar of a domain layer: every mutant of
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `calculate()` and `extract()` over carts of one to two hundred lines, with one to three rates. From the monorepo root:
+The benchmarks in `tests/Benchmark/` measure `calculate()` and `extract()` over carts of one to two hundred lines, with one to three rates. From the monorepo root:
 
 ```sh
 composer bench -- packages/tax/tests/Benchmark

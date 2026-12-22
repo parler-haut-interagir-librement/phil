@@ -7,15 +7,18 @@ namespace Phil\Recurrence\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Recurrence\Recurrence;
 use Phil\Recurrence\RecurrenceRule;
 
 /**
  * Every calendar view and every poll of an `.ics` feed asks a rule for the occurrences of a short window, often years
  * after the rule started; the cost of that window must not grow with the age of the series.
- *
- * @Groups({"recurrence"})
  */
+#[Groups('recurrence')]
 final class RecurrenceBench
 {
     private const array RULES = [
@@ -47,14 +50,11 @@ final class RecurrenceBench
     }
 
     /**
-     * @ParamProviders({"rules", "ages"})
-     *
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     *
      * @param array{rule: string, age: int} $params
      */
+    #[ParamProviders('rules', 'ages')]
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchMonthWindow(array $params): void
     {
         $this->recurrences[$params['rule'].' '.$params['age']]->between($this->from, $this->through);

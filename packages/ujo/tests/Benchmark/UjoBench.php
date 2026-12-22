@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\Ujo\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Ujo\Document;
 use Phil\Ujo\Ujo;
 
@@ -14,9 +18,8 @@ use Phil\Ujo\Ujo;
  * common type, and hostile paragraphs — inline tags nested as deep as the sanitizer allows, and thousands of them in
  * a row —, are read, checked and rendered. A document is
  * rendered as the normalizer returned it, which is not checked again.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class UjoBench
 {
     private readonly Ujo $ujo;
@@ -53,37 +56,25 @@ final class UjoBench
         $this->unchecked = Document::fromArray($document);
     }
 
-    /**
-     * @ParamProviders("documents")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('documents')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchDecode(): void
     {
         $this->ujo->decode($this->json);
     }
 
-    /**
-     * @ParamProviders("documents")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('documents')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchValidate(): void
     {
         $this->ujo->normalize($this->unchecked);
     }
 
-    /**
-     * @ParamProviders("documents")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('documents')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchRender(): void
     {
         $this->ujo->toHtml($this->document);

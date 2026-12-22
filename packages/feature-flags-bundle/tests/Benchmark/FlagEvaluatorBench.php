@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\FeatureFlagsBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\FeatureFlagsBundle\Application\Flag\FlagEvaluator;
 use Phil\FeatureFlagsBundle\Domain\Edit\RevisedDefinition;
 use Phil\FeatureFlagsBundle\Domain\Flag\Bucket;
@@ -70,10 +71,9 @@ final class FlagEvaluatorBench
     /**
      * Each flag asked once in a fresh request: every evaluation runs its rules.
      *
-     * @ParamProviders("flagCounts")
-     *
      * @param array{count: int} $params
      */
+    #[ParamProviders('flagCounts')]
     public function benchFirstEvaluation(array $params): void
     {
         $this->evaluator->reset();
@@ -86,10 +86,9 @@ final class FlagEvaluatorBench
     /**
      * The same flags asked again later in the request: every evaluation is a memo hit.
      *
-     * @ParamProviders("flagCounts")
-     *
      * @param array{count: int} $params
      */
+    #[ParamProviders('flagCounts')]
     public function benchMemoizedEvaluation(array $params): void
     {
         for ($index = 0; $index < $params['count']; ++$index) {
