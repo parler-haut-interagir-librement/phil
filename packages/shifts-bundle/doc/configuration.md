@@ -61,13 +61,13 @@ roles of their token. A `CurrentPerson` of the application may give others, read
 
 | Service | Registered |
 |---|---|
-| The repositories, the transaction, `Conflicts`, `FairAllocator`, `Minors`, `Absences`, `Requirements`, `Attestations`, `Rosters`, `SwapBoard`, `ShiftsVoter` | always |
+| The repositories, the transaction, `Conflicts`, `FairAllocator`, `Minors`, `Absences`, `Requirements`, `Attestations`, `Hours`, `Rosters`, `SwapBoard`, `ShiftsVoter` | always |
 | The schema listener | with the ORM |
 | `ShiftType` | with Symfony Forms |
 | The controllers, the CSRF guard, the person signed in | with `pages` and TwigBundle |
 | The components `PhilShifts:ShiftCard` and `PhilShifts:MyShifts` | with `pages`, TwigBundle and Symfony UX Twig Component |
 | The handler of `AllocateInterest` | with Messenger |
-| `phil:shifts:import` and `phil:shifts:attestations` | with Console |
+| `phil:shifts:import`, `phil:shifts:attestations` and `phil:shifts:completions` | with Console |
 | The exporter and the eraser | with phil/privacy-bundle |
 
 Every service keeps no state between requests, so that the bundle runs in a worker.

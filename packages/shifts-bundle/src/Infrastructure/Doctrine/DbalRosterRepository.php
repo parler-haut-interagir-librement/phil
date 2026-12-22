@@ -93,6 +93,8 @@ final readonly class DbalRosterRepository implements RosterRepository
     {
         $this->connection->transactional(function () use ($shiftId): void {
             $this->connection->delete(ShiftsTables::SWAPS, ['shift_id' => $shiftId]);
+            $this->connection->delete(ShiftsTables::PUNCHES, ['shift_id' => $shiftId]);
+            $this->connection->delete(ShiftsTables::COMPLETIONS, ['shift_id' => $shiftId]);
             $this->connection->delete(ShiftsTables::PLACES, ['shift_id' => $shiftId]);
             $this->connection->delete(ShiftsTables::SHIFTS, ['shift_id' => $shiftId]);
         });

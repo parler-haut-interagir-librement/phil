@@ -14,6 +14,7 @@ use Phil\ShiftsBundle\Application\Absences;
 use Phil\ShiftsBundle\Application\Attestations;
 use Phil\ShiftsBundle\Application\Contract\CurrentPerson;
 use Phil\ShiftsBundle\Application\Contract\Transaction;
+use Phil\ShiftsBundle\Application\Hours;
 use Phil\ShiftsBundle\Application\Message\AllocateInterest;
 use Phil\ShiftsBundle\Application\Minors;
 use Phil\ShiftsBundle\Application\Rosters;
@@ -21,13 +22,16 @@ use Phil\ShiftsBundle\Application\SwapBoard;
 use Phil\ShiftsBundle\Domain\Repository\AbsenceRepository;
 use Phil\ShiftsBundle\Domain\Repository\ClearanceRepository;
 use Phil\ShiftsBundle\Domain\Repository\GuardianRepository;
+use Phil\ShiftsBundle\Domain\Repository\PunchRepository;
 use Phil\ShiftsBundle\Domain\Repository\RosterRepository;
 use Phil\ShiftsBundle\Domain\Repository\SwapRepository;
 use Phil\ShiftsBundle\Infrastructure\Console\AttestationsCommand;
+use Phil\ShiftsBundle\Infrastructure\Console\CompletionsCommand;
 use Phil\ShiftsBundle\Infrastructure\Console\ImportPlanCommand;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalAbsenceRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalClearanceRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalGuardianRepository;
+use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalPunchRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalRosterRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalSwapRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalTransaction;
@@ -96,6 +100,8 @@ final class ShiftsServices
         $container->setAlias(AbsenceRepository::class, DbalAbsenceRepository::class)->setPublic(true);
         $container->register(DbalClearanceRepository::class, DbalClearanceRepository::class)->setArguments([$dbal]);
         $container->setAlias(ClearanceRepository::class, DbalClearanceRepository::class)->setPublic(true);
+        $container->register(DbalPunchRepository::class, DbalPunchRepository::class)->setArguments([$dbal]);
+        $container->setAlias(PunchRepository::class, DbalPunchRepository::class)->setPublic(true);
         $container->register(DbalTransaction::class, DbalTransaction::class)->setArguments([$dbal]);
         $container->setAlias(Transaction::class, DbalTransaction::class);
 
@@ -121,6 +127,9 @@ final class ShiftsServices
             ->setArguments([$attestations['required'], $attestations['roles_with_minors'], $attestations['check_months'], $attestations['notice_days']]);
         $container->register(Attestations::class, Attestations::class)
             ->setArguments([new Reference(ClearanceRepository::class), $clock, new Reference(Requirements::class), $events])
+            ->setPublic(true);
+        $container->register(Hours::class, Hours::class)
+            ->setArguments([new Reference(PunchRepository::class), new Reference(RosterRepository::class), $clock, $config['time_zone'], $events])
             ->setPublic(true);
         $container->register(Rosters::class, Rosters::class)
             ->setArguments([new Reference(RosterRepository::class), $clock, new Reference(Conflicts::class), new Reference(InterestAllocator::class), $events, new Reference(Minors::class), new Reference(Absences::class), new Reference(Attestations::class)])
@@ -183,11 +192,12 @@ final class ShiftsServices
         if (class_exists(Command::class)) {
             $container->register(ImportPlanCommand::class, ImportPlanCommand::class)->setArguments([new Reference(Rosters::class)])->addTag('console.command');
             $container->register(AttestationsCommand::class, AttestationsCommand::class)->setArguments([new Reference(Attestations::class)])->addTag('console.command');
+            $container->register(CompletionsCommand::class, CompletionsCommand::class)->setArguments([new Reference(Hours::class)])->addTag('console.command');
         }
 
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(ShiftsPrivacy::class, ShiftsPrivacy::class)
-                ->setArguments([new Reference(RosterRepository::class), new Reference(SwapRepository::class), new Reference(GuardianRepository::class), new Reference(AbsenceRepository::class), new Reference(ClearanceRepository::class)])
+                ->setArguments([new Reference(RosterRepository::class), new Reference(SwapRepository::class), new Reference(GuardianRepository::class), new Reference(AbsenceRepository::class), new Reference(ClearanceRepository::class), new Reference(PunchRepository::class)])
                 ->addTag('phil_privacy.exporter')
                 ->addTag('phil_privacy.eraser');
         }

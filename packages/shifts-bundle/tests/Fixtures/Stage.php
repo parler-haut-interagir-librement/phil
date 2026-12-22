@@ -16,12 +16,14 @@ use Phil\Shifts\Shift\Shift;
 use Phil\Shifts\Shift\ShiftKind;
 use Phil\ShiftsBundle\Application\Absences;
 use Phil\ShiftsBundle\Application\Attestations;
+use Phil\ShiftsBundle\Application\Hours;
 use Phil\ShiftsBundle\Application\Minors;
 use Phil\ShiftsBundle\Application\Rosters;
 use Phil\ShiftsBundle\Application\SwapBoard;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalAbsenceRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalClearanceRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalGuardianRepository;
+use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalPunchRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalRosterRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalSwapRepository;
 use Phil\ShiftsBundle\Infrastructure\Doctrine\DbalTransaction;
@@ -32,7 +34,7 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The bundle's services on a SQLite database in memory, its tables created, a clock the tests move — the Friday before
  * a Saturday of a convention, 2026-11-27 at 10:00 UTC —, a dispatcher that keeps the events, the birth dates the tests
- * give, the threshold of absences and the requirements of the roles they ask for.
+ * give, the threshold of absences, the requirements of the roles and the time zone they ask for.
  */
 final class Stage implements EventDispatcherInterface
 {
@@ -62,6 +64,10 @@ final class Stage implements EventDispatcherInterface
 
     public readonly Attestations $attestations;
 
+    public readonly DbalPunchRepository $punchRepository;
+
+    public readonly Hours $hours;
+
     /** @var list<object> */
     public array $events = [];
 
@@ -86,6 +92,8 @@ final class Stage implements EventDispatcherInterface
         $this->absences = new Absences($this->absenceRepository, $this->rosterRepository, $this->clock, $absenceThreshold);
         $this->clearanceRepository = new DbalClearanceRepository($this->connection);
         $this->attestations = new Attestations($this->clearanceRepository, $this->clock, $requirements, $this);
+        $this->punchRepository = new DbalPunchRepository($this->connection);
+        $this->hours = new Hours($this->punchRepository, $this->rosterRepository, $this->clock, $timeZone, $this);
         $this->rosters = new Rosters($this->rosterRepository, $this->clock, new Conflicts($restMinutes), new FairAllocator(), $this, $this->minors, $this->absences, $this->attestations);
         $this->swaps = new SwapBoard($this->swapRepository, $this->rosterRepository, $this->rosters, new DbalTransaction($this->connection), $this->clock, new Conflicts($restMinutes), $this);
     }

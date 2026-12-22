@@ -4,7 +4,7 @@
 
 | Type | Role |
 |---|---|
-| `Shift` | A shift: identifier, title, kind, window, minutes, places, mode, reserve, role, critical, weight, swap approval, location, description; `weightedMinutes()`, `overlaps()`, `isOpenAt()`, `isOverAt()`, `admits()`. |
+| `Shift` | A shift: identifier, title, kind, window, minutes, places, mode, reserve, role, critical, weight, swap approval, location, description; `weightedMinutes()`, `weigh()`, `overlaps()`, `isOpenAt()`, `isOverAt()`, `admits()`. |
 | `ShiftKind` | `Fixed`, `Task`, `Duration`. |
 | `AssignmentMode` | `SelfSignUp`, `Assigned`, `Interest`. |
 | `Identifier` | The rules of the identifiers of shifts and offers, of volunteers, of roles and of the texts. |
@@ -38,6 +38,12 @@
 | Type | Role |
 |---|---|
 | `ServedHours` | The minutes served and weighted on the shifts that are over; `of()`, and the minutes each volunteer holds, `held()`. |
+| `LocalTime` | A wall-clock time in a time zone as an instant: `resolve()`, `isRepeated()`, `occurrenceOf()`, `format()`, `date()`, `time()`. |
+| `Occurrence` | `Earlier`, `Later`: which instant a repeated time names. |
+| `Punch` | A stretch a volunteer served, clocked in and out; `at()`, `minutes()`, `covered()`. |
+| `HoursReport` | A volunteer's report of hours; `of()`. |
+| `ReportLine` | A shift in a report: its service date, its minutes scheduled, punched, served and weighted, its punches. |
+| `Completions` | The `ShiftCompleted` of a shift over; `of()`. |
 
 ## `Phil\Shifts\Event`
 
@@ -52,6 +58,7 @@
 | `PlaceTransferred` | A place passed through the swap board; the volunteer who gave it in `fromVolunteerId`. |
 | `SwapOffered` | A place put on the swap board; the offer in `offerId`. |
 | `SwapTaken` | An offer taken, waiting for a coordinator; the offer in `offerId`. |
+| `ShiftCompleted` | A shift served to its end; the minutes served and weighted in `minutes` and `weightedMinutes`. |
 
 ## `Phil\Shifts\Clearance`
 

@@ -15,6 +15,7 @@
 | `Minors` | The volunteers who are minors and their guardians: `isEnabled()`, `isMinor()`, `mayJoin()`, `assertMayJoin()`, `record()`, `consent()`, `withdrawConsent()`, `contactOf()`, `forget()`. |
 | `Absences` | The unannounced absences: `record()`, `hasStarted()`, `forgive()`, `count()`, `isBlocked()`, `assertMayJoinFreely()`, `lift()`, `ofVolunteer()`, `absentFrom()`. |
 | `Attestations` | The attestations and background checks the roles ask: `requirements()`, `record()`, `revoke()`, `recordCheck()`, `attestationsOf()`, `checkOf()`, `missing()`, `mayJoin()`, `assertMayJoin()`, `notify()`, `purge()`, `forget()`. |
+| `Hours` | The punches, the report and the completions: `punch()`, `forget()`, `ofShift()`, `report()`, `complete()`. |
 | `Contract\BirthDates` | The birth dates the application knows of its volunteers. |
 | `Contract\CurrentPerson` | The person signed in and their roles. |
 | `Contract\Transaction` | Writes run all at once or not at all. |
@@ -37,6 +38,7 @@
 | `Repository\GuardianRepository` | The contacts of the guardians. |
 | `Repository\AbsenceRepository` | The unannounced absences. |
 | `Repository\ClearanceRepository` | The attestations and the background checks, with their notices and their purge. |
+| `Repository\PunchRepository` | The punches, and the shifts whose completion was dispatched. |
 
 ## `Phil\ShiftsBundle\Infrastructure`
 
@@ -44,7 +46,7 @@
 |---|---|
 | `Doctrine\ShiftsTables` | The tables; `configure()`. |
 | `Doctrine\ShiftsSchemaListener` | Adds the tables to the schema the ORM generates. |
-| `Doctrine\DbalRosterRepository`, `Doctrine\DbalSwapRepository`, `Doctrine\DbalGuardianRepository`, `Doctrine\DbalAbsenceRepository`, `Doctrine\DbalClearanceRepository` | The repositories through Doctrine DBAL. |
+| `Doctrine\DbalRosterRepository`, `Doctrine\DbalSwapRepository`, `Doctrine\DbalGuardianRepository`, `Doctrine\DbalAbsenceRepository`, `Doctrine\DbalClearanceRepository`, `Doctrine\DbalPunchRepository` | The repositories through Doctrine DBAL. |
 | `Doctrine\DbalTransaction` | A transaction of the bundle's connection. |
 | `Doctrine\Json` | Internal: the JSON of the stored columns. |
 | `Form\ShiftType` | The form of a shift; `data()`, `shift()`. |
@@ -57,6 +59,7 @@
 | `Twig\Components\MyShiftsComponent` | `<twig:PhilShifts:MyShifts>`. |
 | `Console\ImportPlanCommand` | `phil:shifts:import <file> [--update]`. |
 | `Console\AttestationsCommand` | `phil:shifts:attestations`: the notices, then the purge. |
+| `Console\CompletionsCommand` | `phil:shifts:completions`: the `ShiftCompleted` of the shifts ended. |
 | `Privacy\ShiftsPrivacy` | The export and the erasure of phil/privacy-bundle, module `shifts`. |
 | `DependencyInjection\ShiftsServices`, `DependencyInjection\CsrfProtectionPass` | The services, and the check of CSRF, Security and Forms. |
 

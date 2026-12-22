@@ -20,6 +20,13 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // In Punch::covered(), a stretch that adds no second leaves the minutes and the instant reached as they
+            // were: `>=` reads the same.
+            'GreaterThan' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*if \\(\\$to > \\$from\\) \\{.*',
+                ],
+            ],
             // The default rest between two shifts is none: the constructor of Conflicts and overlaps() both raise a
             // negative rest to zero, so a default of -1 reads the same.
             'DecrementInteger' => [

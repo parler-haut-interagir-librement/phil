@@ -26,11 +26,12 @@ application gives, joins once the contact of a parent or guardian is recorded wi
 the **unannounced absences**; past a configured threshold, a volunteer no longer signs up by themselves until an
 organiser lifts the block. A role may ask **attestations** — first aid — and, when it works with minors, a **background
 check**, of which only the date and the result are kept: without them, nobody joins its shifts, even by a coordinator;
-`phil:shifts:attestations` notices what expires soon and purges what expired.
+`phil:shifts:attestations` notices what expires soon and purges what expired. A coordinator records the **punches** of
+the volunteers, after midnight and across the repeated hour; `Hours` gives a volunteer's **report of hours**, and
+`phil:shifts:completions` dispatches a `ShiftCompleted` for each shift served, which Tilttek rewards.
 
-A volunteer's shifts, offers, guardian's contact, absences and attestations are **exported and erased** through the
-contracts of phil/privacy-bundle. A Flex recipe
-registers the bundle, its configuration and its routes.
+A volunteer's shifts, offers, guardian's contact, absences, attestations and punches are **exported and erased**
+through the contracts of phil/privacy-bundle. A Flex recipe registers the bundle, its configuration and its routes.
 
 ## Status
 
@@ -43,9 +44,10 @@ registers the bundle, its configuration and its routes.
 | The voters, the CSRF tokens, the events, the command `phil:shifts:import` | Implemented and tested |
 | The guardians of volunteers who are minors, the unannounced absences and their threshold | Implemented and tested |
 | The attestations and background checks a role asks, their notices and their purge | Implemented and tested |
+| The punches, the report of hours and `phil:shifts:completions` | Implemented and tested |
 | The export and the erasure of phil/privacy-bundle | Implemented and tested |
 | The Flex recipe | Prepared in `recipe/0.1` |
-| Reminders before a shift, a personal iCalendar feed | Not written |
+| Reminders before a shift, a personal iCalendar feed, a page to record punches | Not written |
 
 ## Documentation
 
@@ -56,6 +58,7 @@ registers the bundle, its configuration and its routes.
 | [Pages and components](doc/pages-and-components.md) | The volunteers' and coordinators' pages, the form, the components, accessibility. |
 | [Minors and absences](doc/minors-and-absences.md) | The consent of a guardian for a volunteer who is a minor, the unannounced absences and their threshold. |
 | [Attestations](doc/attestations.md) | The attestations and background checks a role asks, the daily notices and purge. |
+| [Hours](doc/hours.md) | The punches, the report of hours and the completed shifts. |
 | [Storage and privacy](doc/storage-and-privacy.md) | The tables, the revisions, the migration, the events, Messenger, and a volunteer's data. |
 | [Extension points](doc/extension-points.md) | The services an application replaces, and what is stable. |
 | [Testing](doc/testing.md) | The tests and the application they run in. |

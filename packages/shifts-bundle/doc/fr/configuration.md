@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30dcc4890eb1136bac4d0e40e925d7822d9484b5066d938eca318b9563882ff0 -->
+<!-- phil-dev source-sha256=c22d25d9a6fd928c85b9824f013b77129f46ac437e4390bb03348d7d63685ee1 -->
 # Configuration
 
 ```yaml
@@ -63,13 +63,13 @@ les rôles de son jeton. Un `CurrentPerson` de l'application peut en donner d'au
 
 | Service | Enregistré |
 |---|---|
-| Les dépôts, la transaction, `Conflicts`, `FairAllocator`, `Minors`, `Absences`, `Requirements`, `Attestations`, `Rosters`, `SwapBoard`, `ShiftsVoter` | toujours |
+| Les dépôts, la transaction, `Conflicts`, `FairAllocator`, `Minors`, `Absences`, `Requirements`, `Attestations`, `Hours`, `Rosters`, `SwapBoard`, `ShiftsVoter` | toujours |
 | L'écouteur de schéma | avec l'ORM |
 | `ShiftType` | avec Symfony Forms |
 | Les contrôleurs, la garde CSRF, la personne connectée | avec `pages` et TwigBundle |
 | Les composants `PhilShifts:ShiftCard` et `PhilShifts:MyShifts` | avec `pages`, TwigBundle et Symfony UX Twig Component |
 | Le *handler* de `AllocateInterest` | avec Messenger |
-| `phil:shifts:import` et `phil:shifts:attestations` | avec Console |
+| `phil:shifts:import`, `phil:shifts:attestations` et `phil:shifts:completions` | avec Console |
 | L'exportateur et l'effaceur | avec phil/privacy-bundle |
 
 Aucun service ne garde d'état entre les requêtes, de sorte que le bundle fonctionne dans un *worker*.

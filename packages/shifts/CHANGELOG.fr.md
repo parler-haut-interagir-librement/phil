@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d9c950d545847c5bdcb39dbe365ab3838658a4ef849db464df564534fbc68a2 -->
+<!-- phil-dev source-sha256=c2487786ca4801e5558670e1ce5c96de4352135ae8cf7b40b6b50c8a74f528f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/shifts` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `Hours\LocalTime` et `Hours\Occurrence` : une heure d'horloge dans un fuseau en instant UTC ; de l'heure répétée au
+  recul de l'heure, l'occurrence la plus tôt ou la plus tard, et laquelle est un instant ; une heure de la plage sautée
+  à l'avance de l'heure refusée.
+- `Hours\Punch` : une période servie par un bénévole, de l'arrivée au départ, ses minutes celles écoulées ;
+  `Punch::at()` rattache les heures d'une horloge au quart, après minuit au matin qui suit le début d'un quart de nuit ;
+  `covered()` compte une fois les pointages qui se chevauchent.
+- `Hours\HoursReport` et `Hours\ReportLine` : le relevé d'heures d'un bénévole, par jour où chaque quart a commencé
+  dans le fuseau, les minutes prévues, pointées, servies et pondérées, les jours demandés, et à part les pointages sur
+  aucun quart tenu.
+- `Event\ShiftCompleted` et `Hours\Completions` : un quart servi jusqu'à sa fin, avec les minutes servies et pondérées,
+  pour `tilttek/points`.
+- `Shift::weigh()` : des minutes pondérées par le poids du quart.
 
 ## 0.3.0-alpha - 2026-12-18
 

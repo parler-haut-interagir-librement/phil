@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f15618905a9c689c8778f21b9ab8290582b9d3172d0691ca1c66b1833fa10f8 -->
+<!-- phil-dev source-sha256=fd936bc6626a274328fc54f7488bd485a9f5b3051dd84b3abc15ee85be558ce7 -->
 # Référence
 
 ## `Phil\ShiftsBundle`
@@ -16,6 +16,7 @@
 | `Minors` | Les bénévoles mineurs et leurs tuteurs : `isEnabled()`, `isMinor()`, `mayJoin()`, `assertMayJoin()`, `record()`, `consent()`, `withdrawConsent()`, `contactOf()`, `forget()`. |
 | `Absences` | Les absences non annoncées : `record()`, `hasStarted()`, `forgive()`, `count()`, `isBlocked()`, `assertMayJoinFreely()`, `lift()`, `ofVolunteer()`, `absentFrom()`. |
 | `Attestations` | Les attestations et vérifications des antécédents que demandent les rôles : `requirements()`, `record()`, `revoke()`, `recordCheck()`, `attestationsOf()`, `checkOf()`, `missing()`, `mayJoin()`, `assertMayJoin()`, `notify()`, `purge()`, `forget()`. |
+| `Hours` | Les pointages, le relevé et les quarts accomplis : `punch()`, `forget()`, `ofShift()`, `report()`, `complete()`. |
 | `Contract\BirthDates` | Les dates de naissance que l'application connaît de ses bénévoles. |
 | `Contract\CurrentPerson` | La personne connectée et ses rôles. |
 | `Contract\Transaction` | Des écritures exécutées toutes ensemble ou pas du tout. |
@@ -38,6 +39,7 @@
 | `Repository\GuardianRepository` | Les contacts des tuteurs. |
 | `Repository\AbsenceRepository` | Les absences non annoncées. |
 | `Repository\ClearanceRepository` | Les attestations et les vérifications des antécédents, avec leurs avis et leur purge. |
+| `Repository\PunchRepository` | Les pointages, et les quarts dont l'accomplissement a été diffusé. |
 
 ## `Phil\ShiftsBundle\Infrastructure`
 
@@ -45,7 +47,7 @@
 |---|---|
 | `Doctrine\ShiftsTables` | Les tables ; `configure()`. |
 | `Doctrine\ShiftsSchemaListener` | Ajoute les tables au schéma que génère l'ORM. |
-| `Doctrine\DbalRosterRepository`, `Doctrine\DbalSwapRepository`, `Doctrine\DbalGuardianRepository`, `Doctrine\DbalAbsenceRepository`, `Doctrine\DbalClearanceRepository` | Les dépôts par Doctrine DBAL. |
+| `Doctrine\DbalRosterRepository`, `Doctrine\DbalSwapRepository`, `Doctrine\DbalGuardianRepository`, `Doctrine\DbalAbsenceRepository`, `Doctrine\DbalClearanceRepository`, `Doctrine\DbalPunchRepository` | Les dépôts par Doctrine DBAL. |
 | `Doctrine\DbalTransaction` | Une transaction de la connexion du bundle. |
 | `Doctrine\Json` | Interne : le JSON des colonnes stockées. |
 | `Form\ShiftType` | Le formulaire d'un quart ; `data()`, `shift()`. |
@@ -58,6 +60,7 @@
 | `Twig\Components\MyShiftsComponent` | `<twig:PhilShifts:MyShifts>`. |
 | `Console\ImportPlanCommand` | `phil:shifts:import <file> [--update]`. |
 | `Console\AttestationsCommand` | `phil:shifts:attestations` : les avis, puis la purge. |
+| `Console\CompletionsCommand` | `phil:shifts:completions` : les `ShiftCompleted` des quarts terminés. |
 | `Privacy\ShiftsPrivacy` | L'export et l'effacement de phil/privacy-bundle, module `shifts`. |
 | `DependencyInjection\ShiftsServices`, `DependencyInjection\CsrfProtectionPass` | Les services, et la vérification de CSRF, de Security et de Forms. |
 
