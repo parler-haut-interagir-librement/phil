@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3924c9c07e48eb478a22732faba88b1907c1c228de54b9d33fed469428ab9b6 -->
+<!-- phil-dev source-sha256=ee6d79ae33d761fc996744e985a2d9767ca607abca1bbc2f1963d3727a7cd1a0 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -17,7 +17,7 @@ vendor/bin/phpunit packages/reservation/tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent la vérification d'une demande et la liste des créneaux d'une
+Les bancs d'essai de `tests/Benchmark` mesurent la vérification d'une demande et la liste des créneaux d'une
 semaine parmi des centaines de réservations. À partir de la racine du monodépôt :
 
 ```sh

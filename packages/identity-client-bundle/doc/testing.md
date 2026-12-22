@@ -19,5 +19,5 @@ keys, and a token endpoint that rotates refresh tokens and revokes the family on
 vendor/bin/phpunit packages/identity-client-bundle/tests
 ```
 
-`tests/Benchmark` measures the hot paths with PHPBench, `tests/Worker/worker.php` a page in the worker mode of FrankenPHP,
+`tests/Benchmark` measures the hot paths with phil/bench, `tests/Worker/worker.php` a page in the worker mode of FrankenPHP,
 and `tests/Fuzz/return-to.php` feeds the `return_to` policy inputs nobody wrote.

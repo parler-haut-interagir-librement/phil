@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\EmailAddress\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\EmailAddress\DisposableDomains;
 use Phil\EmailAddress\Dns\StaticResolver;
 use Phil\EmailAddress\EmailValidator;
@@ -15,9 +19,8 @@ use Phil\EmailAddress\TopLevelDomains;
  * Every form that takes an address validates it, and an import validates thousands: the syntax, the top-level domain,
  * the lists and the suggestion, without the DNS, must cost a few microseconds, and the longest domain far from every known one no more
  * than a known one.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class EmailValidatorBench
 {
     private readonly EmailValidator $validator;
@@ -54,13 +57,9 @@ final class EmailValidatorBench
         $this->address = $params['address'];
     }
 
-    /**
-     * @ParamProviders("addresses")
-     *
-     * @Revs(100)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('addresses')]
+    #[Revs(100)]
+    #[Iterations(3)]
     public function benchValidate(): void
     {
         $this->validator->validate($this->address);

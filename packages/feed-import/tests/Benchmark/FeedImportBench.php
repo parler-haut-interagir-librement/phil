@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\FeedImport\Tests\Benchmark;
 
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\FeedImport\Feed\FeedReader;
 use Phil\FeedImport\Html\EntryHtml;
 use Phil\Markup\Adapter\SanitizerPurifier;
@@ -13,9 +16,8 @@ use Phil\Url\Url;
  * Every scheduled refresh reads a whole feed again, and a new feed purifies each of its entries: a feed of 200 entries,
  * each with a paragraph of links and an image in its content, is read, then the HTML of each entry is made safe. The
  * time must stay in proportion to the size of the feed.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class FeedImportBench
 {
     private readonly FeedReader $reader;
@@ -45,21 +47,15 @@ final class FeedImportBench
         $this->xml = '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>News</title><link>/</link>'.$items.'</channel></rss>';
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchReadAFeed(): void
     {
         $this->reader->read($this->xml, $this->base);
     }
 
-    /**
-     * @Revs(2)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(2)]
+    #[Iterations(3)]
     public function benchReadAndPurifyAFeed(): void
     {
         foreach ($this->reader->read($this->xml, $this->base)->entries as $entry) {

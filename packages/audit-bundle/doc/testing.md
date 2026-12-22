@@ -61,7 +61,7 @@ time (see [installation.md](installation.md)).
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark` measure the chain verifier on intact segments of up to 50 000 rows, a
+The benchmarks in `tests/Benchmark` measure the chain verifier on intact segments of up to 50 000 rows, a
 site's segment among them, and on rewritten segments with up to 1 000 lost anchors (`ChainVerifierBench`); a page of
 the log read on the table of 50 000 rows, first and after 49 950 rows, whole and for one actor (`LogReaderBench`): a
 page after a cursor costs what the first one does; and a batch of 500 facts fed from the table as JSON Lines, first

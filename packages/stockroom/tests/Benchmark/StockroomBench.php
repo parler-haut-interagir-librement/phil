@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\Stockroom\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Stockroom\Deployments;
 use Phil\Stockroom\LoadListReader;
 use Phil\Stockroom\Memory\InMemoryBalances;
@@ -19,9 +23,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The hot paths of a stockroom: a load list of so many lines read from text, then deployed and checked at the return,
  * each line's item spread over a few containers.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class StockroomBench
 {
     private Stockroom $stockroom;
@@ -79,13 +82,9 @@ final class StockroomBench
         yield '500 lines' => ['lines' => 500];
     }
 
-    /**
-     * @ParamProviders("provideLines")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('provideLines')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchReadDeployAndCheckIn(): void
     {
         $this->deployments->plan('event', $this->reader->read($this->text));
@@ -93,13 +92,9 @@ final class StockroomBench
         $this->deployments->checkIn('event', $this->counted, true);
     }
 
-    /**
-     * @ParamProviders("provideLines")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('provideLines')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchIssueAndGiveBack(): void
     {
         $this->stockroom->issue('id-1', Place::holder('loan'), 10);

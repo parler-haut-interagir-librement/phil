@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\Contact\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Contact\ContactCard;
 use Phil\Contact\Email;
 use Phil\Contact\PhoneLine;
@@ -19,9 +23,8 @@ use Phil\Url\TypedUrl;
 /**
  * Every line of a vCard goes through the folding loop, and an address book export writes one card per contact, so the
  * cost of one card is multiplied by the size of the directory.
- *
- * @Groups({"contact"})
  */
+#[Groups('contact')]
 final class VCardBench
 {
     /**
@@ -61,28 +64,22 @@ final class VCardBench
     }
 
     /**
-     * @ParamProviders("cards")
-     *
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     *
      * @param array{card: string} $params
      */
+    #[ParamProviders('cards')]
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchOneCard(array $params): void
     {
         VCard::of($this->cards[$params['card']]);
     }
 
     /**
-     * @ParamProviders("directories")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     *
      * @param array{cards: int} $params
      */
+    #[ParamProviders('directories')]
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchDirectoryExport(array $params): void
     {
         foreach (\array_slice($this->directory, 0, $params['cards']) as $card) {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\ConsoleBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
 use Phil\ConsoleBundle\Application\EnvironmentGuard;
 use Phil\ConsoleBundle\Domain\TimestampFormat;
 use Phil\ConsoleBundle\Domain\ValueObject\ConsoleSettings;
@@ -24,11 +26,9 @@ use Symfony\Component\Console\Output\NullOutput;
 /**
  * What the bundle adds to a command: the listener before and after a guarded command that runs, without and with
  * timestamps, and the stamping of a hundred lines written at once.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"console"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('console')]
 final class ConsoleListenerBench
 {
     private ConsoleListener $listener;

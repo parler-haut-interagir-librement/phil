@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f55c0765d7e453a4da3a6bfb39073c8b6d6475fb85689cd431f2c84ad04812d1 -->
+<!-- phil-dev source-sha256=db3d7af0b9471c32565d9b246e33feecb2eed677d7e0ade168a865d667773bbe -->
 # Tests
 
 ## Comment le bundle est testé
@@ -162,7 +162,7 @@ Testez contre le vrai stockage qu'un état enregistré disparaît après sa dur�
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `OrderModifier::add()` et `Order::total()` sur des paniers
+Les bancs d'essai de `tests/Benchmark/` mesurent `OrderModifier::add()` et `Order::total()` sur des paniers
 de 5, 20 et 100 lignes, et l'hydratation de la colonne des lignes par `OrderLinesType`. Depuis la racine du
 monodépôt :
 

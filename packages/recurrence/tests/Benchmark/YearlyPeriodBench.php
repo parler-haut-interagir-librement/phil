@@ -7,15 +7,18 @@ namespace Phil\Recurrence\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Recurrence\Recurrence;
 use Phil\Recurrence\RecurrenceRule;
 
 /**
  * A yearly rule by weekday lays out the whole year, 365 or 366 days, for every period it walks, then keeps its weekdays
  * and positions; a year view or a feed that spans several years pays that once per year.
- *
- * @Groups({"recurrence"})
  */
+#[Groups('recurrence')]
 final class YearlyPeriodBench
 {
     private const array RULES = [
@@ -42,14 +45,11 @@ final class YearlyPeriodBench
     }
 
     /**
-     * @ParamProviders({"rules", "spans"})
-     *
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     *
      * @param array{rule: string, years: int} $params
      */
+    #[ParamProviders('rules', 'spans')]
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchYears(array $params): void
     {
         $this->recurrences[$params['rule']]->between($this->from, $this->from->modify(\sprintf('+%d years -1 second', $params['years'])), 10_000);

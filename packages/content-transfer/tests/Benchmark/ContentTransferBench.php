@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentTransfer\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Groups;
 use Phil\ContentTransfer\Contract\TargetSiteInterface;
 use Phil\ContentTransfer\Importer;
 use Phil\ContentTransfer\Incoming;
@@ -21,9 +22,8 @@ use Phil\ContentTransfer\TransferPackage;
  * A section of a site moved at once: a thousand pages, each linking the next five in a body of some 4 KiB. Measured:
  * reading the package, previewing and carrying out the import on a target that keeps nothing, and the links of one
  * body rewritten.
- *
- * @Groups({"content-transfer"})
  */
+#[Groups('content-transfer')]
 final readonly class ContentTransferBench
 {
     private string $json;

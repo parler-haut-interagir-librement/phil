@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78834db0594c28646c2e6e6d0cbf66095b3cbf60825e2b8da9bb77631b0ccf88 -->
+<!-- phil-dev source-sha256=16b68cd921b3c24650ec730f303aea378214ad68198679eeb3bb434b2591d8a4 -->
 # Tests
 
 ## Les tests du paquet
@@ -30,7 +30,7 @@ repassent sur MySQL 8.4 avec `PHIL_TEST_MYSQL_URL` et sur PostgreSQL 17 avec `PH
 de chaque requête de jeton et de chaque appel à userinfo :
 
 ```sh
-vendor-bin/phpbench/vendor/bin/phpbench run packages/identity-provider-bundle/tests/Benchmark --report=phil
+composer bench -- packages/identity-provider-bundle/tests/Benchmark
 ```
 
 ## La suite de conformité OpenID

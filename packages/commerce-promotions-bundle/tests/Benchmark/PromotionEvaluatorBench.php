@@ -6,6 +6,9 @@ namespace Phil\CommercePromotionsBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -22,9 +25,8 @@ use Phil\Money\Money;
  * The promotion processor evaluates every active promotion against every line on each cart change, so the cost
  * grows with both the cart and the number of running promotions; each fourth promotion is a bundle of two groups, and
  * each promotion after the first is ordered after the one before.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final readonly class PromotionEvaluatorBench
 {
     private PromotionEvaluator $evaluator;
@@ -84,11 +86,8 @@ final readonly class PromotionEvaluatorBench
         $this->order->enterCode('save10');
     }
 
-    /**
-     * @ParamProviders("carts")
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('carts')]
+    #[Revs(20)]
     public function benchEvaluate(): void
     {
         $this->evaluator->evaluate($this->order, $this->at);

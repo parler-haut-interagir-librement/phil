@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FieldLayoutBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
 use Phil\FieldLayout\ArrayLayoutReader;
 use Phil\FieldLayoutBundle\Application\LayoutContext;
 use Phil\FieldLayoutBundle\Application\Layouts;
@@ -19,9 +20,8 @@ use Symfony\Component\Yaml\Yaml;
  * The paths of an edit page: a layout of a hundred placements — five tabs, a third shown under a condition, a third
  * locked under one — read from its YAML text, read again from the cache of a worker, its form built and rendered to a
  * view, and its form built and submitted.
- *
- * @Groups({"field-layout-bundle"})
  */
+#[Groups('field-layout-bundle')]
 final readonly class FieldLayoutTypeBench
 {
     private FileLayoutSource $files;

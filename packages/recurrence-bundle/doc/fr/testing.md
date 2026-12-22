@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9049c49d6162d6838b4ac704d00d1b33a8f24c0ea80e309bb7e8b30b2ebfc35e -->
+<!-- phil-dev source-sha256=ee6bb5f83db980391b9df8baeb0628727ab5fda1f1eff65d01c82d37e30f9bb5 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -19,7 +19,7 @@ node --import ./tests/js/register.mjs --test tests/js   # from packages/recurren
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À partir de la
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À partir de la
 racine du monodépôt :
 
 ```sh

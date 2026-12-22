@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\RecurrenceBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Recurrence\RecurrenceRule;
 use Phil\RecurrenceBundle\Application\RuleDescription;
 use Phil\RecurrenceBundle\Tests\Unit\Fixtures\Translations;
@@ -12,9 +16,8 @@ use Phil\RecurrenceBundle\Tests\Unit\Fixtures\Translations;
 /**
  * The `rrule_text` filter writes a rule in words for every event of a list, building ICU formatters for its day and
  * month names and translating several messages each time.
- *
- * @Groups({"recurrence"})
  */
+#[Groups('recurrence')]
 final class RuleDescriptionBench
 {
     private const array RULES = [
@@ -43,28 +46,22 @@ final class RuleDescriptionBench
     }
 
     /**
-     * @ParamProviders("rules")
-     *
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     *
      * @param array{rule: string} $params
      */
+    #[ParamProviders('rules')]
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchDescribe(array $params): void
     {
         $this->description->describe($this->rules[$params['rule']], 'fr');
     }
 
     /**
-     * @ParamProviders("lists")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     *
      * @param array{events: int} $params
      */
+    #[ParamProviders('lists')]
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchList(array $params): void
     {
         $rules = array_values($this->rules);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=050bde9058fde967b12622cf6eb84d9239fcbb0dbcfd9964f14f25e98f7c0004 -->
+<!-- phil-dev source-sha256=7c92203be4331cab446eb7f7298a514201281eadd51483ca92efc1d1c6d00d3d -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -51,7 +51,7 @@ vendor/bin/phpunit packages/calendar-bundle/tests
 
 ## Bancs d'essai
 
-Les sujets phpbench sous `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles — entre autres le mois
+Les sujets sous `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles — entre autres le mois
 d'un membre de 100 et de 500 événements, et un mois de 1 000 et de 5 000 règles qui ne correspondent jamais, que le
 budget tient au même temps. Depuis la racine du monodépôt :
 

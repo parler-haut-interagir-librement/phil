@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30fb4a928a37f81228607fc1e2740a141bd734b1e83e96b228bbcef4e6eb6c0d -->
+<!-- phil-dev source-sha256=e9aa66428bd455975e0790e92e646c40ecca0d54c42a1e33bc232c274e4d9b96 -->
 # Tests
 
 ## Les tests du bundle
@@ -39,7 +39,7 @@ Les tests de mutation tuent chaque mutant de `src/`.
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `format_money` sur des listes de un à cinq cents prix, avec le
+Les bancs d'essai de `tests/Benchmark/` mesurent `format_money` sur des listes de un à cinq cents prix, avec le
 formateur conservé et avec un nouveau formateur par prix. Depuis la racine du monodépôt :
 
 ```sh

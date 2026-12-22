@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\MatchmakingBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
 use Phil\Listings\Criteria;
 use Phil\Listings\Criterion;
 use Phil\Listings\KindPolicies;
@@ -26,9 +27,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * A search over a thousand visible listings in one area, on stores in memory, so that the bundle's own work shows:
  * the criteria, the place and the age of each listing read, up to the bound of one search.
- *
- * @Groups({"matchmaking"})
  */
+#[Groups('matchmaking')]
 final readonly class MatchmakingBench
 {
     private Matchmaking $matchmaking;

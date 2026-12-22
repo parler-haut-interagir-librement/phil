@@ -27,6 +27,7 @@
         "doctrine/collections": "^3.1",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
+        "phil/bench": "^0.1@dev",
         "phil/tenancy-bundle": "^0.3@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "phpunit/phpunit": "^13.4",

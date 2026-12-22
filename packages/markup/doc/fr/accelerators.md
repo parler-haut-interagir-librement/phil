@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e60152e4e873860f7a1d3f0502cd1faa876b6e1efb3b6add7248c7c2c4170cfe -->
+<!-- phil-dev source-sha256=635edd739333072549e758873a7f4861fe1d7d45a8555b732f2d260bcbdbb59a -->
 # Accélérateurs
 
 La bibliothèque fonctionne en PHP simple. Une extension de PHP, quand elle est chargée, assainit plus vite : `ammonia`,
@@ -78,7 +78,7 @@ Pour mesurer sur votre machine, dans l'image `bench-ext` de `phil/dev-tools`, de
 
 ```sh
 PHIL_DEV_BENCH_EXT_PIE="switon/ammonia" vendor/bin/phil-dev bench:worker phil/markup --ext --build
-vendor/bin/phpbench run packages/markup/tests/Benchmark/PurifierBench.php --report=phil
+composer bench -- packages/markup/tests/Benchmark/PurifierBench.php
 ```
 
 ## Installer l'extension

@@ -8,6 +8,7 @@ use Generator;
 use Phil\AnalyticsBundle\Domain\Source\ReferrerClassifier;
 use Phil\AnalyticsBundle\Domain\ValueObject\HostList;
 use Phil\AnalyticsBundle\Domain\ValueObject\Origin;
+use Phil\Bench\Attribute\ParamProviders;
 
 /**
  * Every collection request classifies its referrer against the spam, search and social lists, and a real spam list
@@ -48,30 +49,27 @@ final class ReferrerClassifierBench
     }
 
     /**
-     * @ParamProviders({"listSizes", "hosts"})
-     *
      * @param array{size: int, host: string} $params
      */
+    #[ParamProviders('listSizes', 'hosts')]
     public function benchLiteralListMatches(array $params): void
     {
         $this->lists['literal/'.$params['size']]->matches($params['host']);
     }
 
     /**
-     * @ParamProviders({"templatedListSizes", "hosts"})
-     *
      * @param array{size: int, host: string} $params
      */
+    #[ParamProviders('templatedListSizes', 'hosts')]
     public function benchTemplatedListMatches(array $params): void
     {
         $this->lists['templated/'.$params['size']]->matches($params['host']);
     }
 
     /**
-     * @ParamProviders({"listSizes", "referrers"})
-     *
      * @param array{size: int, referer: string} $params
      */
+    #[ParamProviders('listSizes', 'referrers')]
     public function benchClassify(array $params): void
     {
         $this->classifiers['literal/'.$params['size']]->classify($params['referer'], $this->own);

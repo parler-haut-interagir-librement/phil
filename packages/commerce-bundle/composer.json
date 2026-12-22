@@ -40,6 +40,7 @@
         "ext-zlib": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",

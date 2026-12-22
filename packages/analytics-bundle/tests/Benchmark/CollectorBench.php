@@ -21,6 +21,7 @@ use Phil\AnalyticsBundle\Infrastructure\Collection\NoOutboundLinks;
 use Phil\AnalyticsBundle\Infrastructure\Collection\UnknownCountryResolver;
 use Phil\AnalyticsBundle\Infrastructure\Collection\UserAgentCrawlerDetector;
 use Phil\AnalyticsBundle\Tests\Unit\Fixture\InMemoryCounters;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\IpAnonymizer\FixedSalt;
 use Phil\IpAnonymizer\Salt;
 use Symfony\Component\Clock\MockClock;
@@ -74,10 +75,9 @@ final class CollectorBench
     }
 
     /**
-     * @ParamProviders({"siteCounts"})
-     *
      * @param array{sites: int} $params
      */
+    #[ParamProviders('siteCounts')]
     public function benchAPageView(array $params): void
     {
         $this->collectors[$params['sites']]->collect(new CollectionRequest(

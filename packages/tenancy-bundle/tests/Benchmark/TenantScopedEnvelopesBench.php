@@ -8,6 +8,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Persistence\ObjectRepository;
 use LogicException;
+use Phil\Bench\Attribute\Groups;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantEncryptedColumns;
@@ -20,9 +21,8 @@ use Symfony\Component\KeyManagement\Test\InMemoryDataKeyStore;
  * Every value written to an encrypted column goes through the decorator: the scope is looked up among the columns read
  * once from the mapping, then, for a column of a tenant, prefixed with the hash of the active tenant. Measured against
  * the store-backed encrypter alone, on a mapping without tenant columns.
- *
- * @Groups({"tenancy"})
  */
+#[Groups('tenancy')]
 final readonly class TenantScopedEnvelopesBench
 {
     private StoredEnvelopeEncrypter $inner;

@@ -6,6 +6,10 @@ namespace Phil\TaxonomyBundle\Tests\Benchmark;
 
 use Doctrine\ORM\EntityManager;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\TaxonomyBundle\Application\Taxonomy;
 use Phil\TaxonomyBundle\Infrastructure\Doctrine\DoctrineTaxonomyRepository;
 use Phil\TaxonomyBundle\Infrastructure\Form\CategoryType;
@@ -18,9 +22,8 @@ use Symfony\Component\Form\Forms;
  * Every form that holds a category field reads the whole tree, names it in the request's language and flattens it
  * into choices; every category menu or page reads the same tree. The entity manager is cleared before each rev, as a
  * new request starts with nothing loaded.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final readonly class CategoryTreeBench
 {
     private EntityManager $entityManager;
@@ -45,13 +48,9 @@ final readonly class CategoryTreeBench
         $this->entityManager->clear();
     }
 
-    /**
-     * @ParamProviders({"sizes", "shapes"})
-     *
-     * @Revs(3)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('sizes', 'shapes')]
+    #[Revs(3)]
+    #[Iterations(3)]
     public function benchTree(): void
     {
         $this->entityManager->clear();
@@ -60,13 +59,10 @@ final readonly class CategoryTreeBench
 
     /**
      * The choices and their labels, as rendering the form resolves them.
-     *
-     * @ParamProviders({"sizes", "shapes"})
-     *
-     * @Revs(3)
-     *
-     * @Iterations(3)
      */
+    #[ParamProviders('sizes', 'shapes')]
+    #[Revs(3)]
+    #[Iterations(3)]
     public function benchCategoryField(): void
     {
         $this->entityManager->clear();

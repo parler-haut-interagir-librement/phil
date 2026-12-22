@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\VerificationMarks\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
 use Phil\VerificationMarks\InMemoryVerificationMarksStore;
 use Phil\VerificationMarks\Kind;
 use Phil\VerificationMarks\NamedVerifiers;
@@ -16,9 +17,8 @@ use Symfony\Component\Clock\MockClock;
  * What the pages ask most, over the in-memory store, so that the library's own work shows: the marks shown beside a
  * name, whether an account is automated, and a large page searched for its link back — a home page of 200 links, the
  * link back last.
- *
- * @Groups({"verification-marks"})
  */
+#[Groups('verification-marks')]
 final readonly class VerificationMarksBench
 {
     private VerificationMarks $marks;

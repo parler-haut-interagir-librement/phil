@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\ContentBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\ContentBundle\Infrastructure\Http\ContentUrlGenerator;
 use Phil\ContentBundle\Infrastructure\Http\ResourceRoutes;
 use Phil\ContentBundle\Infrastructure\Sitemap\ContentUrlProvider;
@@ -21,13 +25,10 @@ use Symfony\Component\Routing\RouteCollection;
  * generates an absolute URL with its alternates: its cost grows with the site, on each build of the sitemap.
  *
  * The entity manager is cleared before each build, as a new request starts with an empty identity map.
- *
- * @BeforeMethods("setUp")
- *
- * @Revs(3)
- *
- * @Iterations(5)
  */
+#[BeforeMethods('setUp')]
+#[Revs(3)]
+#[Iterations(5)]
 final readonly class ContentUrlProviderBench
 {
     private ContentDatabase $database;
@@ -64,9 +65,8 @@ final readonly class ContentUrlProviderBench
 
     /**
      * Every article in French and in English, each with the other as its alternate.
-     *
-     * @ParamProviders("sizes")
      */
+    #[ParamProviders('sizes')]
     public function benchProvide(): void
     {
         $this->database->entityManager->clear();

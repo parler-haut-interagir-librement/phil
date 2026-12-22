@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\PageProtection\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\ContentAccess\Entitlement\Grant;
 use Phil\ContentAccess\Entitlement\InMemoryEntitlements;
 use Phil\ContentAccess\Viewer;
@@ -21,9 +24,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The decisions a request takes: a page without protection, a protected page, and a page included by 255 others over 8
  * levels, 64 of them protected with a cascade.
- *
- * @Groups({"page-protection"})
  */
+#[Groups('page-protection')]
 final readonly class PageProtectionBench
 {
     private ProtectionDecider $decider;
@@ -64,31 +66,22 @@ final readonly class PageProtectionBench
         $this->viewer = Viewer::member('member-1');
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchAPageWithoutProtection(): void
     {
         $this->decider->decide('page:open', Gesture::Edit, $this->viewer);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchAProtectedPage(): void
     {
         $this->decider->decide('page:protected', Gesture::Edit, $this->viewer);
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchAPageIncludedByTwoHundredFiftyFiveOthers(): void
     {
         $this->decider->decide('page:included', Gesture::Edit, $this->viewer);

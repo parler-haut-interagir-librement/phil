@@ -7,6 +7,11 @@ namespace Phil\MediaBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
@@ -16,11 +21,9 @@ use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
  * A gallery, or a page of image emojis, reads its media by identifier: one `get()` each is one query each, where
  * `getMany()` reads them in one. SQLite in memory leaves out the network: a real database adds a round trip per query,
  * which widens the gap.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"media"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('media')]
 final class BatchReadBench
 {
     private EntityManager $entityManager;
@@ -58,13 +61,10 @@ final class BatchReadBench
 
     /**
      * One `get()` per medium, the identity map cleared first, as on a new request.
-     *
-     * @ParamProviders("pages")
-     *
-     * @Revs(20)
-     *
-     * @Iterations(5)
      */
+    #[ParamProviders('pages')]
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchOneByOne(): void
     {
         $this->entityManager->clear();
@@ -76,13 +76,10 @@ final class BatchReadBench
 
     /**
      * One `getMany()` for the whole page, the identity map cleared first.
-     *
-     * @ParamProviders("pages")
-     *
-     * @Revs(20)
-     *
-     * @Iterations(5)
      */
+    #[ParamProviders('pages')]
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchGetMany(): void
     {
         $this->entityManager->clear();

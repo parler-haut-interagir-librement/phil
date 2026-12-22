@@ -33,6 +33,7 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
+        "phil/bench": "^0.1@dev",
         "phil/reputation": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",

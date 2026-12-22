@@ -6,6 +6,9 @@ namespace Phil\TrustLevelsBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 use Phil\TrustLevels\Activity;
 use Phil\TrustLevels\TrustLadder;
@@ -20,9 +23,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The paths a request and a scheduled run take, over the Doctrine store on SQLite in memory: whether a member may hide
  * a content, one evaluation that changes nothing, and a run over 1,000 members.
- *
- * @Groups({"trust-levels-bundle"})
  */
+#[Groups('trust-levels-bundle')]
 final readonly class TrustLevelsBundleBench
 {
     private TrustLevelsTrustedHiders $hiders;
@@ -60,31 +62,22 @@ final readonly class TrustLevelsBundleBench
         $this->member = MemberId::of('member-500');
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchCanHide(): void
     {
         $this->hiders->canHide($this->member);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchEvaluate(): void
     {
         $this->evaluations->evaluate('member-500');
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchEvaluateAll(): void
     {
         $this->evaluations->evaluateAll();

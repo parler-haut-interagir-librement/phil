@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\Spaces\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Spaces\InMemorySpaceStore;
 use Phil\Spaces\ModuleDefinition;
 use Phil\Spaces\ModuleRegistry;
@@ -17,9 +20,8 @@ use Phil\Spaces\Tab;
 /**
  * The paths a request takes: the page of a space reads its view — tabs, a permission, a setting — on every visit, the
  * state is decoded from its column, and the registry is built when a worker starts, here with 64 modules.
- *
- * @Groups({"spaces"})
  */
+#[Groups('spaces')]
 final readonly class SpacesBench
 {
     private Spaces $spaces;
@@ -58,11 +60,8 @@ final readonly class SpacesBench
         $this->json = SpaceStateCodec::encode($this->spaces->state($this->space));
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchPageOfASpace(): bool
     {
         $view = $this->spaces->view($this->space);
@@ -70,21 +69,15 @@ final readonly class SpacesBench
         return [] !== $view->tabs() && $view->allows(['member'], 'm63.read') && 30 === $view->setting('m63', 'per_page');
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchDecodeAState(): void
     {
         SpaceStateCodec::decode($this->json);
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchBuildTheRegistry(): void
     {
         new ModuleRegistry($this->definitions);

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\WikiBundle\Tests\Benchmark;
 
 use Override;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Ujo\Block;
 use Phil\Ujo\Document;
 use Phil\WikiBundle\Application\Content;
@@ -21,9 +24,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The paths a page takes on each request or save, over a memory store: the links of a page of 200 paragraphs read at
  * each save, its rendered HTML with 200 links turned into anchors, and its text matched against 2,000 titles.
- *
- * @Groups({"wiki-bundle"})
  */
+#[Groups('wiki-bundle')]
 final readonly class WikiBundleBench
 {
     private Content $content;
@@ -82,31 +84,22 @@ final readonly class WikiBundleBench
         });
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchTheLinksOfAPage(): void
     {
         $this->content->links($this->document);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchRenderingTheLinks(): void
     {
         $this->renderer->render($this->html, 'wiki');
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchMatchingTheTitles(): void
     {
         $this->matcher->find($this->text);

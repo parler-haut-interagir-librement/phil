@@ -7,6 +7,10 @@ namespace Phil\CommerceSyndicationBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceSyndicationBundle\Application\Inbox;
 use Phil\CommerceSyndicationBundle\Application\Publisher;
 use Phil\CommerceSyndicationBundle\Domain\Model\OutgoingMessage;
@@ -27,9 +31,8 @@ use Phil\StandardWebhooks\WebhookTimestamp;
  *
  * The repositories are Doctrine's on SQLite in memory; each rev starts from a cleared entity manager, as a request
  * does, so nothing is flushed and the same message is new at every rev.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class InboxBench
 {
     private readonly EntityManager $entityManager;
@@ -92,14 +95,11 @@ final class InboxBench
     }
 
     /**
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     *
-     * @ParamProviders("messages")
-     *
      * @param array{type: string, lines: int} $params
      */
+    #[Revs(5)]
+    #[Iterations(5)]
+    #[ParamProviders('messages')]
     public function benchReceive(array $params): void
     {
         $this->entityManager->clear();

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b97686bee6d9150906bc967dd9b1dd4e75e9fec18dcbb756aa167a55e90a01fa -->
+<!-- phil-dev source-sha256=37228dbb8985f78958351ed9653246e6de89a8920d8b29bd0e0246c121478222 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -18,7 +18,7 @@ vendor/bin/phpunit packages/opening-hours-bundle/tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `opening_hours_week` sur des listes d'un à deux cents lieux,
+Les bancs d'essai de `tests/Benchmark/` mesurent `opening_hours_week` sur des listes d'un à deux cents lieux,
 en comparaison avec un formateur construit pour chaque texte. Depuis la racine du monodépôt :
 
 ```sh

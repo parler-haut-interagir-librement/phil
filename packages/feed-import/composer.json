@@ -26,6 +26,7 @@
         "symfony/http-client-contracts": "^3.8"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/http-client": "^8.2.2"

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea653aa6ceb37df62282f0bbb13a21aeaa0db5cf758b420e3b4e830781c54936 -->
+<!-- phil-dev source-sha256=f5bcfe64b77334ec1ae4e7a7914bc49f7f549e2414376a84e1e9697e249c0afd -->
 # Tests
 
 ## Comment le module est testé
@@ -38,7 +38,7 @@ Dans le monodépôt, Infection maintient le module à 100 % des mutants couverts
 
 ## Bancs d'essai
 
-Le banc d'essai phpbench de `tests/Benchmark/` mesure `PromotionEvaluator::evaluate()` sur des paniers de 5 à 100
+Le banc d'essai de `tests/Benchmark/` mesure `PromotionEvaluator::evaluate()` sur des paniers de 5 à 100
 lignes contre 3 à 30 promotions, un lot toutes les quatre, chacune ordonnée après la précédente. Depuis la racine du
 monodépôt :
 

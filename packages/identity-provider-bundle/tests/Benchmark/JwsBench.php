@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderBundle\Tests\Benchmark;
 
 use Generator;
 use Jose\Component\Core\JWK;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\IdentityProviderBundle\Application\Jose\Jws;
 use Phil\IdentityProviderBundle\Application\Jose\PrivateKey;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
@@ -54,20 +55,18 @@ final readonly class JwsBench
     }
 
     /**
-     * @ParamProviders("algorithms")
-     *
      * @param array{algorithm: string} $parameters
      */
+    #[ParamProviders('algorithms')]
     public function benchSign(array $parameters): void
     {
         Jws::encode(self::CLAIMS, $this->keys[$parameters['algorithm']]);
     }
 
     /**
-     * @ParamProviders("algorithms")
-     *
      * @param array{algorithm: string} $parameters
      */
+    #[ParamProviders('algorithms')]
     public function benchVerify(array $parameters): void
     {
         $key = $this->public[$parameters['algorithm']];

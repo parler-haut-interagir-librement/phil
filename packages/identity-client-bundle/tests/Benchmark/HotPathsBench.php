@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\IdentityClientBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\IdentityClientBundle\Application\Elevation\AssuranceLevel;
 use Phil\IdentityClientBundle\Application\Elevation\AssuranceLevels;
 use Phil\IdentityClientBundle\Infrastructure\Security\AssuranceEvaluator;
@@ -20,9 +23,8 @@ use Symfony\Component\Security\Http\Event\CheckRefreshedUserEvent;
 
 /**
  * What runs on every request of a session, and what a visitor can make the application parse.
- *
- * @Groups({"identity-client"})
  */
+#[Groups('identity-client')]
 final readonly class HotPathsBench
 {
     private DeclaredOriginsReturnToPolicy $policy;
@@ -61,41 +63,29 @@ final readonly class HotPathsBench
         );
     }
 
-    /**
-     * @Revs(2000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(2000)]
+    #[Iterations(5)]
     public function benchLocalReturnTo(): void
     {
         $this->policy->resolve('/account/orders?tab=open&page=3');
     }
 
-    /**
-     * @Revs(2000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(2000)]
+    #[Iterations(5)]
     public function benchRefusedReturnTo(): void
     {
         $this->policy->resolve('https://evil.example.test/'.str_repeat('a', 2000));
     }
 
-    /**
-     * @Revs(10000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(10000)]
+    #[Iterations(5)]
     public function benchAssuranceCheck(): void
     {
         $this->evaluator->isSatisfied($this->level, $this->token);
     }
 
-    /**
-     * @Revs(10000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(10000)]
+    #[Iterations(5)]
     public function benchSessionCap(): void
     {
         ($this->cap)($this->event);
@@ -103,11 +93,9 @@ final readonly class HotPathsBench
 
     /**
      * The required level and the replay floor, read from an in-memory pool: what the listener adds to a request.
-     *
-     * @Revs(10000)
-     *
-     * @Iterations(5)
      */
+    #[Revs(10000)]
+    #[Iterations(5)]
     public function benchSessionRequirements(): void
     {
         ($this->requirements)($this->event);

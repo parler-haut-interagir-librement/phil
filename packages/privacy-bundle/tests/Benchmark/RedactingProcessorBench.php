@@ -8,6 +8,9 @@ use DateTimeImmutable;
 use Generator;
 use Monolog\Level;
 use Monolog\LogRecord;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\PrivacyBundle\Infrastructure\Monolog\RedactingProcessor;
 use RuntimeException;
 
@@ -15,11 +18,9 @@ use RuntimeException;
  * The processor runs on every log record of every channel: each string of the message, the context and the extra
  * fields, at any depth, goes through the URL redactor (one regex per token path prefix, plus two) and the command
  * line redactor.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"privacy", "log-redaction"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('privacy', 'log-redaction')]
 final class RedactingProcessorBench
 {
     private const array DENYLIST = ['password', 'token', 'secret', 'authorization', 'cookie', 'set-cookie', 'api_key', 'query_string', '*token*', '*secret*', '*password*', 'seed*'];
@@ -96,20 +97,18 @@ final class RedactingProcessorBench
     }
 
     /**
-     * @ParamProviders("records")
-     *
      * @param array{record: string} $params
      */
+    #[ParamProviders('records')]
     public function benchInvoke(array $params): void
     {
         ($this->processor)($this->records[$params['record']]);
     }
 
     /**
-     * @ParamProviders("prefixCounts")
-     *
      * @param array{prefixes: int} $params
      */
+    #[ParamProviders('prefixCounts')]
     public function benchInvokeByTokenPathPrefixCount(array $params): void
     {
         ($this->byPrefixCount[$params['prefixes']])($this->records['typical']);

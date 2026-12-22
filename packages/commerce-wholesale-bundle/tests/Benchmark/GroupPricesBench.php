@@ -11,6 +11,8 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -23,9 +25,8 @@ use Phil\Money\Money;
 /**
  * The group price resolver is asked for every product line on every cart recompute, and looks the buyer's group up
  * each time.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class GroupPricesBench
 {
     private readonly EntityManager $entityManager;
@@ -74,9 +75,8 @@ final class GroupPricesBench
 
     /**
      * Every line of the cart priced, the group already in the unit of work.
-     *
-     * @ParamProviders("carts")
      */
+    #[ParamProviders('carts')]
     public function benchCartWarm(): void
     {
         foreach ($this->cart as $sellable) {
@@ -86,9 +86,8 @@ final class GroupPricesBench
 
     /**
      * Every line of the cart priced in a fresh unit of work: the first line loads the group.
-     *
-     * @ParamProviders("carts")
      */
+    #[ParamProviders('carts')]
     public function benchCartCold(): void
     {
         $this->entityManager->clear();

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\ShortLinkBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\ShortLinkBundle\Application\Visitor\KnownVisitorClassifier;
 use Phil\ShortLinkBundle\Domain\Enum\VisitorClass;
 
@@ -26,11 +28,9 @@ final class KnownVisitorClassifierBench
 
     /**
      * @param array{agent: string, purpose: ?string} $params
-     *
-     * @ParamProviders("visits")
-     *
-     * @Revs(1000)
      */
+    #[ParamProviders('visits')]
+    #[Revs(1000)]
     public function benchClassify(array $params): void
     {
         $this->class = $this->classifier->classify($params['agent'], $params['purpose']);

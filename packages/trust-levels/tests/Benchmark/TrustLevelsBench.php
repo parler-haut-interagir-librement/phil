@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\TrustLevels\Tests\Benchmark;
 
 use DateTimeImmutable;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\TrustLevels\Activity;
 use Phil\TrustLevels\InMemoryPseudonymStore;
 use Phil\TrustLevels\InMemoryTrustStore;
@@ -17,9 +20,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The paths a request takes: a privilege checked on every page, an evaluation after each contribution, a pseudonym
  * worn, and a ladder read from configuration when a worker starts.
- *
- * @Groups({"trust-levels"})
  */
+#[Groups('trust-levels')]
 final class TrustLevelsBench
 {
     private readonly TrustLevels $trust;
@@ -39,41 +41,29 @@ final class TrustLevelsBench
         $this->trust->evaluate('member-0', $this->activity);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchAllows(): void
     {
         $this->trust->allows('member-0', Privilege::HIDE_CONTENT);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchEvaluateANewMember(): void
     {
         $this->trust->evaluate('member-'.++$this->member, $this->activity);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchMask(): void
     {
         $this->pseudonyms->mask('member-0', 'course:intro');
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchReadALadder(): void
     {
         TrustLadder::fromArray([

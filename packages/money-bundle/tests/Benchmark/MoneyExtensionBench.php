@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\MoneyBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\MoneyBundle\Infrastructure\Twig\MoneyExtension;
@@ -12,9 +15,8 @@ use Phil\MoneyBundle\Infrastructure\Twig\MoneyExtension;
 /**
  * `format_money` runs once per price of a listing; the cold subject builds a new extension, hence a new ICU formatter,
  * for each price, which is what the per-locale cache of the extension saves.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class MoneyExtensionBench
 {
     private readonly MoneyExtension $extension;
@@ -44,10 +46,9 @@ final class MoneyExtensionBench
     }
 
     /**
-     * @ParamProviders("listings")
-     *
      * @param array{prices: int, locale: string} $params
      */
+    #[ParamProviders('listings')]
     public function benchFormatMoney(array $params): void
     {
         foreach ($this->prices as $price) {
@@ -56,12 +57,10 @@ final class MoneyExtensionBench
     }
 
     /**
-     * @ParamProviders("listings")
-     *
-     * @Revs(10)
-     *
      * @param array{prices: int, locale: string} $params
      */
+    #[ParamProviders('listings')]
+    #[Revs(10)]
     public function benchFormatMoneyCold(array $params): void
     {
         foreach ($this->prices as $price) {

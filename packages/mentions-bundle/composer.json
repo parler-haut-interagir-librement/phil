@@ -38,6 +38,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
+        "phil/bench": "^0.1@dev",
         "phil/block-editor-bundle": "^0.1@dev",
         "phil/comments-bundle": "^0.4@dev",
         "phil/settings-bundle": "^0.4@dev",

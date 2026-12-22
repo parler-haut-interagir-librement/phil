@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\UxKitBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\AfterMethods;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\UxKitBundle\Tests\Functional\App\TestKernel;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -15,11 +20,9 @@ use Twig\TemplateWrapper;
  * through the `Image` recipe, its origin checked, its srcset and sizes computed. In a grid, in a grid whose images
  * each open a lightbox, deferred with `content-visibility`, and with the AVIF and WebP sources of `Picture`. The
  * template is compiled once, in the cache of the kernel, before the measures: what is measured is the rendering.
- *
- * @BeforeMethods("setUp")
- *
- * @AfterMethods("tearDown")
  */
+#[BeforeMethods('setUp')]
+#[AfterMethods('tearDown')]
 final class GalleryBench
 {
     private const int IMAGES = 100;
@@ -96,13 +99,9 @@ final class GalleryBench
         yield 'picture' => ['gallery' => 'picture'];
     }
 
-    /**
-     * @ParamProviders("provideGalleries")
-     *
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[ParamProviders('provideGalleries')]
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchRenderAGalleryOfAHundredImages(): void
     {
         $this->html = $this->template?->render(['images' => $this->images]) ?? '';

@@ -6,6 +6,9 @@ namespace Phil\CommerceCatalogBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -20,9 +23,8 @@ use Phil\Money\Money;
 /**
  * The price books are asked for every product line on every cart change; the first call of a request also reads
  * every active book and indexes its tiers by SKU.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class PriceBookPricesBench
 {
     private readonly PriceBookPrices $prices;
@@ -68,9 +70,8 @@ final class PriceBookPricesBench
 
     /**
      * One line priced once the books are read: the wholesale book wins after the store book is skipped.
-     *
-     * @ParamProviders("catalogs")
      */
+    #[ParamProviders('catalogs')]
     public function benchPriceForWarm(): void
     {
         $this->prices->priceFor($this->sellable, $this->context);
@@ -78,11 +79,9 @@ final class PriceBookPricesBench
 
     /**
      * The first line of a request: every active book read and its tiers indexed, then the line priced.
-     *
-     * @ParamProviders("catalogs")
-     *
-     * @Revs(20)
      */
+    #[ParamProviders('catalogs')]
+    #[Revs(20)]
     public function benchPriceForCold(): void
     {
         $this->prices->reset();

@@ -7,6 +7,10 @@ namespace Phil\CalendarBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CalendarBundle\Application\Calendar;
 use Phil\CalendarBundle\Application\View\CalendarView;
 use Phil\CalendarBundle\Application\View\CalendarViews;
@@ -18,9 +22,8 @@ use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryVenues;
 /**
  * Every Live Component render lays a view out in PHP from the occurrences of its period, expanded from each event's
  * rule: the month grid in lanes, the week by the hour, the list by days.
- *
- * @Groups({"calendar"})
  */
+#[Groups('calendar')]
 final class CalendarViewsBench
 {
     /**
@@ -41,14 +44,11 @@ final class CalendarViewsBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(5)
-     *
      * @param array{events: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(1)]
+    #[Iterations(5)]
     public function benchMonth(array $params): void
     {
         $views = $this->views[$params['events']];
@@ -56,14 +56,11 @@ final class CalendarViewsBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(2)
-     *
-     * @Iterations(5)
-     *
      * @param array{events: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(2)]
+    #[Iterations(5)]
     public function benchWeek(array $params): void
     {
         $views = $this->views[$params['events']];
@@ -71,14 +68,11 @@ final class CalendarViewsBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(2)
-     *
-     * @Iterations(5)
-     *
      * @param array{events: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(2)]
+    #[Iterations(5)]
     public function benchWeekSharedByTags(array $params): void
     {
         $views = $this->views[$params['events']];
@@ -86,14 +80,11 @@ final class CalendarViewsBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(2)
-     *
-     * @Iterations(5)
-     *
      * @param array{events: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(2)]
+    #[Iterations(5)]
     public function benchList(array $params): void
     {
         $views = $this->views[$params['events']];

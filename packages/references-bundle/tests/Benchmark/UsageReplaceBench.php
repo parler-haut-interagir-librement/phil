@@ -7,6 +7,9 @@ namespace Phil\ReferencesBundle\Tests\Benchmark;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\ReferencesBundle\Domain\ValueObject\Usage;
 use Phil\ReferencesBundle\Infrastructure\Doctrine\DbalUsageRepository;
 use Phil\ReferencesBundle\Infrastructure\Doctrine\UsageTable;
@@ -15,9 +18,8 @@ use Phil\Resource\ResourceReference;
 /**
  * Every flush of a source that holds links replaces its usages: one read of the stored keys, then a delete per usage
  * gone and an insert per usage new, in one transaction. A page with many blocks pays it on every save.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class UsageReplaceBench
 {
     private readonly DbalUsageRepository $usages;
@@ -68,11 +70,8 @@ final class UsageReplaceBench
         $this->usages->replace($this->source, $this->versions[0]);
     }
 
-    /**
-     * @ParamProviders({"sizes", "changes"})
-     *
-     * @Revs(20)
-     */
+    #[ParamProviders('sizes', 'changes')]
+    #[Revs(20)]
     public function benchReplace(): void
     {
         $this->usages->replace($this->source, $this->versions[++$this->rev % 2]);

@@ -17,15 +17,18 @@ use Phil\AuditBundle\Domain\Contract\FeedCheckpoints;
 use Phil\AuditBundle\Infrastructure\Doctrine\AuditTable;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditRowRepository;
 use Phil\AuditBundle\Infrastructure\Export\JsonLinesFactExporter;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 
 /**
  * The feed reads from its place on the `(segment, sequence)` key and writes each batch as JSON lines: a batch of 500
  * rows from deep in a segment of 50 000 must cost what the first batch does.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"audit"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('audit')]
 final class FeedBench
 {
     private const int ROWS = 50_000;
@@ -70,13 +73,9 @@ final class FeedBench
         );
     }
 
-    /**
-     * @ParamProviders("places")
-     *
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[ParamProviders('places')]
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchBatch(): void
     {
         $this->feed?->feedSegment('orders', 500);

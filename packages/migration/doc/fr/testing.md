@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e16be1ad7b5bb9efe99b8778dd9e226c146be31acb1504588ff3ef8ed887117 -->
+<!-- phil-dev source-sha256=4029840b6de86f60e779c4eb4dc9e8a6d4ec441af5d1eb80ea39d62d514c0935 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -14,7 +14,7 @@ vendor/bin/phpunit packages/migration/tests
 
 ## Bancs d'essai
 
-Les sujets phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
+Les sujets de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
 monodépôt :
 
 ```sh

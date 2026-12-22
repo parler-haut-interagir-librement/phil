@@ -57,7 +57,7 @@ composer test:next                     # the tests on the next PHP, in Docker
 composer phpstan                       # PHPStan at the maximum level
 composer fuzz                          # the fuzz targets, among them jwt and authorization-request
 composer infection                     # mutation testing
-vendor-bin/phpbench/vendor/bin/phpbench run packages/identity-provider-bundle/tests/Benchmark --report=phil
+composer bench -- packages/identity-provider-bundle/tests/Benchmark
 ```
 
 The fuzz targets and their seeds are listed in [Testing](testing.md#fuzzing).

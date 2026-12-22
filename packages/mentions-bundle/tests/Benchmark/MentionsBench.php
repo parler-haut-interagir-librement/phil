@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\MentionsBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\MentionsBundle\Application\Extraction\TextMentions;
 use Phil\MentionsBundle\Application\Extraction\UjoMentions;
 use Phil\MentionsBundle\Application\Rendering\MentionLinker;
@@ -17,9 +21,8 @@ use Phil\Ujo\Document;
  * Every saved comment is read for mentions, and every comment shown is linked: a short comment must cost a few
  * microseconds, and a text of hostile shape at the length limit — a hundred thousand characters of `@`, of backticks,
  * of unclosed fences — a time bounded by its length.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class MentionsBench
 {
     private readonly TextMentions $text;
@@ -55,37 +58,25 @@ final class MentionsBench
         ));
     }
 
-    /**
-     * @ParamProviders("texts")
-     *
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('texts')]
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchMarkdown(): void
     {
         $this->text->find($this->input, true);
     }
 
-    /**
-     * @ParamProviders("texts")
-     *
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('texts')]
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchLink(): void
     {
         $this->linker->link(htmlspecialchars($this->input, \ENT_QUOTES));
     }
 
-    /**
-     * @ParamProviders("comment")
-     *
-     * @Revs(100)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('comment')]
+    #[Revs(100)]
+    #[Iterations(3)]
     public function benchDocument(): void
     {
         UjoMentions::find($this->document);

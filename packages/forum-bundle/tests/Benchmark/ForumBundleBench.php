@@ -8,6 +8,9 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\ForumBundle\Application\Board;
 use Phil\ForumBundle\Application\ForumPages;
 use Phil\ForumBundle\Application\Forums;
@@ -28,9 +31,8 @@ use Symfony\Component\Clock\MockClock;
  * The paths a request takes, over the Doctrine store on SQLite in memory: the Hot listing of a forum of 1,000 threads,
  * a thread of 200 replies sorted by votes, and a reply posted under the posting rules. The setup clears the entity
  * manager after each thread and reply, as the end of a request does.
- *
- * @Groups({"forum-bundle"})
  */
+#[Groups('forum-bundle')]
 final readonly class ForumBundleBench
 {
     private ForumPages $pages;
@@ -84,33 +86,24 @@ final readonly class ForumBundleBench
         }
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchHotListing(): void
     {
         $this->pages->threads('general', ThreadSort::Hot, 'member-3');
         $this->entityManager->clear();
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchThreadByVotes(): void
     {
         $this->pages->page($this->busy, 'member-3', PostSort::Votes);
         $this->entityManager->clear();
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchReply(): void
     {
         $this->replies->reply($this->busy, 'member-99', 'One more.');

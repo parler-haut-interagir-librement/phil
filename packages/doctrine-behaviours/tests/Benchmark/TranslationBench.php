@@ -6,6 +6,9 @@ namespace Phil\DoctrineBehaviours\Tests\Benchmark;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Database;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Recipe;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\MutableBlame;
@@ -17,9 +20,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The translations of a list of 100 records read along a chain of three locales, one query for the list; and the
  * translation of one record. Half the records have a French row, all have an English one.
- *
- * @Groups({"doctrine"})
  */
+#[Groups('doctrine')]
 final readonly class TranslationBench
 {
     private const int RECORDS = 100;
@@ -54,21 +56,15 @@ final readonly class TranslationBench
         $this->recipes = $recipes;
     }
 
-    /**
-     * @Revs(50)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(50)]
+    #[Iterations(5)]
     public function benchPreloadAList(): void
     {
         $this->translations->preload($this->recipes, $this->chain);
     }
 
-    /**
-     * @Revs(200)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(200)]
+    #[Iterations(5)]
     public function benchFindOne(): void
     {
         $this->translations->find($this->recipes[0], $this->chain);

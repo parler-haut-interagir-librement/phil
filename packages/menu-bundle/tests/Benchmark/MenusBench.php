@@ -7,6 +7,7 @@ namespace Phil\MenuBundle\Tests\Benchmark;
 use Closure;
 use Generator;
 use Override;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\MenuBundle\Application\MenuBuilder;
 use Phil\MenuBundle\Application\MenuContext;
 use Phil\MenuBundle\Application\MenuDecorator;
@@ -42,10 +43,9 @@ final class MenusBench
     }
 
     /**
-     * @ParamProviders({"sizes", "decoratorCounts"})
-     *
      * @param array{size: string, decorators: int} $params
      */
+    #[ParamProviders('sizes', 'decoratorCounts')]
     public function benchGet(array $params): void
     {
         $this->menus[$params['size'].'/'.$params['decorators']]->get('main', $this->context);

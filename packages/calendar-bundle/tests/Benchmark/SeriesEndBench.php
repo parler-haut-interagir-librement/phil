@@ -7,6 +7,10 @@ namespace Phil\CalendarBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\Recurrence\RecurrenceRule;
 
@@ -14,9 +18,8 @@ use Phil\Recurrence\RecurrenceRule;
  * The end of a series is worked out again on every save that changes an event's schedule, for the repository to find
  * the events of a period; a rule with a large count is read to its last occurrence. The event stops repeating before
  * each rule is given again, for every revolution to work the end out rather than find it kept.
- *
- * @Groups({"calendar"})
  */
+#[Groups('calendar')]
 final class SeriesEndBench
 {
     private readonly Event $event;
@@ -37,14 +40,11 @@ final class SeriesEndBench
     }
 
     /**
-     * @ParamProviders("rules")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(5)
-     *
      * @param array{rule: string} $params
      */
+    #[ParamProviders('rules')]
+    #[Revs(3)]
+    #[Iterations(5)]
     public function benchRepeat(array $params): void
     {
         $this->event->repeat(null);

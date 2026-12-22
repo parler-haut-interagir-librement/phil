@@ -6,6 +6,8 @@ namespace Phil\GroupsBundle\Tests\Benchmark;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\GroupsBundle\Application\GroupModules;
 use Phil\GroupsBundle\Application\GroupPages;
 use Phil\GroupsBundle\Application\Groups;
@@ -22,9 +24,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The paths the page of a group takes on each request, over memory stores: the page itself for a member, and the
  * upcoming occurrences of a group that holds the most meetings it may, each weekly, over three months.
- *
- * @Groups({"groups-bundle"})
  */
+#[\Phil\Bench\Attribute\Groups('groups-bundle')]
 final readonly class GroupsBundleBench
 {
     private GroupPages $pages;
@@ -63,21 +64,15 @@ final readonly class GroupsBundleBench
         $this->from = new DateTimeImmutable('2026-12-01', $zone);
     }
 
-    /**
-     * @Revs(100)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(100)]
+    #[Iterations(5)]
     public function benchPage(): void
     {
         $this->pages->page('club', 'member-250');
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchUpcoming(): void
     {
         $this->meetings->upcoming($this->groupId, 'member-250', $this->from, $this->from->modify('+3 months'), 20);

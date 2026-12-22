@@ -6,6 +6,10 @@ namespace Phil\ProductFeeds\Tests\Benchmark;
 
 use Generator;
 use Override;
+use Phil\Bench\Attribute\AfterMethods;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\ProductFeeds\Availability;
@@ -18,11 +22,9 @@ use Phil\Url\Url;
 
 /**
  * A scheduled feed writes the whole catalogue: the time per item, and a memory that stays flat whatever its length.
- *
- * @BeforeMethods("setUp")
- *
- * @AfterMethods("tearDown")
  */
+#[BeforeMethods('setUp')]
+#[AfterMethods('tearDown')]
 final class FeedPublisherBench
 {
     private string $path = '';
@@ -55,11 +57,9 @@ final class FeedPublisherBench
 
     /**
      * @param array{items: int, format: string} $params
-     *
-     * @ParamProviders("catalogues")
-     *
-     * @Revs(5)
      */
+    #[ParamProviders('catalogues')]
+    #[Revs(5)]
     public function benchPublish(array $params): void
     {
         new FeedPublisher()->publish($this->source, $this->channel, FeedFormat::from($params['format'])->serializer(), $this->path);

@@ -16,6 +16,7 @@ use Phil\AbandonedCartBundle\Domain\SenderIdentity;
 use Phil\AbandonedCartBundle\Infrastructure\Memory\InMemoryConsentLedger;
 use Phil\AbandonedCartBundle\Infrastructure\Memory\InMemoryWatchedCarts;
 use Phil\AbandonedCartBundle\Tests\Unit\Fixture\InMemoryOrders;
+use Phil\Bench\Attribute\Groups;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
@@ -24,9 +25,8 @@ use Symfony\Component\Lock\Store\InMemoryStore;
  * What a store asks most, on stores in memory and a sender that sends nothing, so that the library's own work shows:
  * the watch of each change of a busy cart, and a sweep of a thousand carts due, each read again with its consent and
  * given its two tokens.
- *
- * @Groups({"abandoned-cart"})
  */
+#[Groups('abandoned-cart')]
 final readonly class AbandonedCartsBench
 {
     private DateTimeImmutable $at;

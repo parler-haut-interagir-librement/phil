@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Phil\Highlight\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Highlight\Highlighter;
 
 /**
  * Each code block of a page is highlighted on the server when it is published. Sources of 1, 10 and 100 KB in the
  * common languages, and sources made of strings and comments left open, must cost time in proportion to their length.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class HighlighterBench
 {
     private const array SOURCES = [
@@ -56,25 +59,17 @@ final class HighlighterBench
         $this->code = str_repeat($unit, max(1, intdiv($params['bytes'], \strlen($unit))));
     }
 
-    /**
-     * @ParamProviders("sources")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('sources')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchToHtml(): void
     {
         $this->highlighter->toHtml($this->code, $this->language);
     }
 
-    /**
-     * @ParamProviders("languages")
-     *
-     * @Revs(20)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('languages')]
+    #[Revs(20)]
+    #[Iterations(3)]
     public function benchDefault(): void
     {
         Highlighter::default();

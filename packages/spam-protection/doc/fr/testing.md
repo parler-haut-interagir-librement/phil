@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49db2d09de7b5d710665e8aa23f7199bcc0abb6eb3949d21797847cd03a54c29 -->
+<!-- phil-dev source-sha256=c5f6b3fb7df420d7810e4b2e13b4d05b484f75b599758eadfa9a5740f995bcd2 -->
 # Tests
 
 `tests/Unit` couvre les jetons et leur altération, les bornes de durée, le comptage des bits de la preuve, les règles
@@ -11,7 +11,7 @@ vendor/bin/phpunit packages/spam-protection/tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent les règles de contenu sur des textes jusqu'à la borne de
+Les bancs d'essai de `tests/Benchmark/` mesurent les règles de contenu sur des textes jusqu'à la borne de
 longueur et au-delà, ainsi que le vérificateur de preuve de travail à 12, 16 et 20 bits. Depuis la racine du
 monodépôt :
 

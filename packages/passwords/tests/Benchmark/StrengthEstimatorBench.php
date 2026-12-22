@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Passwords\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\Passwords\Strength\StrengthEstimator;
 
 /**
@@ -22,10 +23,9 @@ final readonly class StrengthEstimatorBench
     }
 
     /**
-     * @ParamProviders("passwords")
-     *
      * @param array{password: string} $params
      */
+    #[ParamProviders('passwords')]
     public function benchEstimate(array $params): void
     {
         $this->estimator->estimate($params['password'], ['jean.dupont@example.com', 'Jean Dupont']);

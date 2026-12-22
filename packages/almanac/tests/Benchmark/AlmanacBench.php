@@ -10,13 +10,16 @@ use Generator;
 use Phil\Almanac\Almanac;
 use Phil\Almanac\Definition;
 use Phil\Almanac\Rule\RuleParser;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 
 /**
  * Every calendar render and every `almanac_dates()` call computes the dates of its period again, four years per
  * definition; astronomical rules — moon phases, Chinese New Year — dominate.
- *
- * @Groups({"almanac"})
  */
+#[Groups('almanac')]
 final class AlmanacBench
 {
     private const array RULES = [
@@ -62,14 +65,11 @@ final class AlmanacBench
     }
 
     /**
-     * @ParamProviders("almanacs")
-     *
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     *
      * @param array{almanac: string} $params
      */
+    #[ParamProviders('almanacs')]
+    #[Revs(10)]
+    #[Iterations(5)]
     public function benchMonth(array $params): void
     {
         $this->almanacs[$params['almanac']]->between($this->from, $this->until);

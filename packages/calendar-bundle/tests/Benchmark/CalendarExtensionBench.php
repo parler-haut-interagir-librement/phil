@@ -7,6 +7,10 @@ namespace Phil\CalendarBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CalendarBundle\Application\Calendar;
 use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\CalendarBundle\Domain\ValueObject\Occurrence;
@@ -16,9 +20,8 @@ use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryEvents;
 /**
  * The month and week templates write the time of every item with `calendar_time`, the list writes each occurrence
  * with `occurrence_when`, and headers use `calendar_format`; a busy month makes hundreds of calls per render.
- *
- * @Groups({"calendar"})
  */
+#[Groups('calendar')]
 final class CalendarExtensionBench
 {
     private readonly CalendarExtension $extension;
@@ -42,14 +45,11 @@ final class CalendarExtensionBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(5)
-     *
      * @param array{items: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(3)]
+    #[Iterations(5)]
     public function benchTime(array $params): void
     {
         foreach (\array_slice($this->occurrences, 0, $params['items']) as $occurrence) {
@@ -58,14 +58,11 @@ final class CalendarExtensionBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(5)
-     *
      * @param array{items: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(3)]
+    #[Iterations(5)]
     public function benchWhen(array $params): void
     {
         foreach (\array_slice($this->occurrences, 0, $params['items']) as $occurrence) {
@@ -74,14 +71,11 @@ final class CalendarExtensionBench
     }
 
     /**
-     * @ParamProviders("counts")
-     *
-     * @Revs(3)
-     *
-     * @Iterations(5)
-     *
      * @param array{items: int} $params
      */
+    #[ParamProviders('counts')]
+    #[Revs(3)]
+    #[Iterations(5)]
     public function benchPattern(array $params): void
     {
         foreach (\array_slice($this->occurrences, 0, $params['items']) as $occurrence) {

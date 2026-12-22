@@ -16,7 +16,7 @@ vendor/bin/phpunit packages/reservation/tests
 
 ## Benchmarks
 
-The phpbench subjects under `tests/Benchmark` measure checking a request and listing the slots of a week among
+The subjects under `tests/Benchmark` measure checking a request and listing the slots of a week among
 hundreds of bookings. From the monorepo root:
 
 ```sh

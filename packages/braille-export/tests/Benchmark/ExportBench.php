@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BrailleExport\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
 use Phil\BrailleExport\Book\Book;
 use Phil\BrailleExport\BrailleExporter;
 use Phil\BrailleExport\Contraction;
@@ -18,9 +19,8 @@ use Phil\BrailleExport\Translation\UncontractedTranslator;
 /**
  * A chapter of 200 paragraphs of French, about 90 braille pages of 40 by 25: translated, laid out, then written as BRF
  * and as PEF.
- *
- * @Groups({"braille-export"})
  */
+#[Groups('braille-export')]
 final readonly class ExportBench
 {
     private BrailleExporter $exporter;

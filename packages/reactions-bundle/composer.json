@@ -45,6 +45,7 @@
     "require-dev": {
         "ext-dom": "*",
         "doctrine/doctrine-bundle": "^3.4",
+        "phil/bench": "^0.1@dev",
         "phil/media-bundle": "^0.7@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/settings-bundle": "^0.4@dev",

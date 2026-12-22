@@ -9,6 +9,8 @@ use Phil\AccessCodes\CodeFormat;
 use Phil\AccessCodes\CodeHasher;
 use Phil\AccessCodes\CreatedBatch;
 use Phil\AccessCodes\InMemoryCodeStore;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
@@ -32,11 +34,8 @@ final readonly class BatchGenerationBench
         $this->hasher = new CodeHasher(self::KEY, str_repeat('o', 32));
     }
 
-    /**
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchCreateABatchOf100000Codes(): CreatedBatch
     {
         $codes = new AccessCodes(
@@ -52,11 +51,9 @@ final readonly class BatchGenerationBench
 
     /**
      * @return list<string>
-     *
-     * @Revs(1000)
-     *
-     * @Iterations(5)
      */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchReadAndHashATypedCode(): array
     {
         return $this->hasher->candidates($this->format->parse('7kq2-m9xd-h4tb-h'));

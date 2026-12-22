@@ -44,6 +44,7 @@
         "ext-dom": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
+        "phil/bench": "^0.1@dev",
         "phil/data-table-export": "^0.2@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/settings-bundle": "^0.4@dev",

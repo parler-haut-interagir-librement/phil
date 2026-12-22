@@ -44,6 +44,7 @@
         "web-token/jwt-library": "^4.3.1"
     },
     "require-dev": {
+        "phil/bench": "^0.1@dev",
         "phil/saml-sp": "^0.2@dev",
         "phil/saml-sp-bundle": "^0.2@dev",
         "phpbench/phpbench": "^1.7",

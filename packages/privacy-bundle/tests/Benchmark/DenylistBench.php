@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace Phil\PrivacyBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\PrivacyBundle\Domain\Redaction\Denylist;
 
 /**
  * The denylist is asked about every context and extra key of every log record, and about every long option name of
  * a logged command line: it normalises the key, then scans the prefix, suffix and fragment patterns.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"privacy", "log-redaction"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('privacy', 'log-redaction')]
 final class DenylistBench
 {
     /**
@@ -47,10 +48,9 @@ final class DenylistBench
     }
 
     /**
-     * @ParamProviders({"lists", "keys"})
-     *
      * @param array{list: string, key: string} $params
      */
+    #[ParamProviders('lists', 'keys')]
     public function benchDenies(array $params): bool
     {
         return $this->lists[$params['list']]->denies($params['key']);

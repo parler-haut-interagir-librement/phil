@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d977310a0e4e66699b13a298e11e0aa9",
+    "content-hash": "9f8b4ec253068efeafe930015d91cada",
     "packages": [],
     "packages-dev": [
         {
@@ -4930,6 +4930,72 @@
             "published-time": "2022-02-21T01:04:30+00:00"
         },
         {
+            "name": "phil/bench",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/bench",
+                "reference": "7cf869af286b4510536ad815e90303d01ff05f8c"
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": ">=8.5",
+                "symfony/clock": "^8.2",
+                "symfony/console": "^8.2",
+                "symfony/finder": "^8.2",
+                "symfony/process": "^8.2"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4",
+                "symfony/filesystem": "^8.2"
+            },
+            "suggest": {
+                "phpunit/phpunit": "To check the budget of a benchmark in a test, with the trait PHPUnit\\BenchmarkBudgets"
+            },
+            "bin": [
+                "bin/phil-bench"
+            ],
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Phil\\Bench\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Phil\\Bench\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Philippe Gamache",
+                    "email": "philippe@ph-il.ca",
+                    "homepage": "https://github.com/ph-il",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Know how fast your PHP code really is: benchmarks declared with native attributes, one process per measurement, warm-up, peak memory, unstable runs redone.",
+            "homepage": "https://ph-il.ca",
+            "keywords": [
+                "benchmark",
+                "microbenchmark",
+                "performance",
+                "profiling"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "phil/dev-tools",
             "version": "0.7.0-alpha",
             "source": {
@@ -5033,7 +5099,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/enums",
-                "reference": "5118754d98d29949d653cbfb6afa06fbaba2f753"
+                "reference": "9bce9b0a4d94db6137f9cd6fc63fdd0172d2558f"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -5041,6 +5107,7 @@
                 "symfony/polyfill-php86": "^1.43"
             },
             "require-dev": {
+                "phil/bench": "^0.1@dev",
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^13.4"
             },
@@ -5093,7 +5160,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/url",
-                "reference": "e83a55cda55d82812c3149bab0e01b0046aeb588"
+                "reference": "5d17e0e6269e95407802abb1b56e42badbeb56f2"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -5103,6 +5170,7 @@
                 "symfony/polyfill-intl-idn": "^1.43"
             },
             "require-dev": {
+                "phil/bench": "^0.1@dev",
                 "phpunit/phpunit": "^13.4"
             },
             "suggest": {
@@ -5214,7 +5282,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit-bundle",
-                "reference": "f96100d7611c45e71f83d0a72c5bdd1e5cabf483"
+                "reference": "c7226d2260169c688c77fc1c48e7764157cdc757"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -5233,6 +5301,7 @@
                 "ext-gd": "*",
                 "liip/imagine-bundle": "^2.19",
                 "phil/almanac": "^0.2@dev",
+                "phil/bench": "^0.1@dev",
                 "phil/qr-code-bundle": "^0.1@dev",
                 "phil/structured-data": "^0.2@dev",
                 "php-webdriver/webdriver": "^1.16",
@@ -5295,7 +5364,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "PHIL UX kit for the Symfony UX Toolkit: recipes styled with phil-ux, plus responsive image recipes, installed with ux:install --kit.",
+            "description": "Accessible components for the Symfony UX Toolkit: Twig recipes styled with phil-ux, responsive images included, installed with ux:install --kit.",
             "homepage": "https://ph-il.ca",
             "keywords": [
                 "accessibility",
@@ -17731,6 +17800,7 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
+        "phil/bench": 20,
         "phil/dev-tools": 15,
         "phil/ux-css": 20,
         "phil/ux-kit-bundle": 20,

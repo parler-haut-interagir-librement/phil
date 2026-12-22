@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace Phil\PrivacyBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\PrivacyBundle\Domain\Redaction\CommandLineRedactor;
 use Phil\PrivacyBundle\Domain\Redaction\Denylist;
 
 /**
  * Every logged string goes through the command line pattern, whose value alternation can backtrack, and the value of
  * an option that is not denied is read again recursively. Long lines show whether the cost stays linear.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"privacy", "log-redaction"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('privacy', 'log-redaction')]
 final class CommandLineRedactorBench
 {
     private readonly CommandLineRedactor $redactor;
@@ -61,20 +62,18 @@ final class CommandLineRedactorBench
     }
 
     /**
-     * @ParamProviders("texts")
-     *
      * @param array{text: string} $params
      */
+    #[ParamProviders('texts')]
     public function benchRedact(array $params): void
     {
         $this->redactor->redact($this->texts[$params['text']]);
     }
 
     /**
-     * @ParamProviders("texts")
-     *
      * @param array{text: string} $params
      */
+    #[ParamProviders('texts')]
     public function benchRedactWithShortOptions(array $params): void
     {
         $this->withShortOptions->redact($this->texts[$params['text']]);

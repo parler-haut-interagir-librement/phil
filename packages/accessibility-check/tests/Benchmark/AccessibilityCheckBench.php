@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\AccessibilityCheck\Tests\Benchmark;
 
 use Phil\AccessibilityCheck\AccessibilityChecker;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Ujo\Block;
 use Phil\Ujo\Document;
 
@@ -12,9 +15,8 @@ use Phil\Ujo\Document;
  * A content is checked each time an author publishes it, while the author waits: a document of 50 pages, about 25 000
  * words in 1 500 paragraphs, 300 headings, 100 images, 50 tables and some 600 links, is checked as HTML and as a UJO
  * document, whose fields are each parsed apart. The time must stay in proportion to the size of the document.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class AccessibilityCheckBench
 {
     private readonly AccessibilityChecker $checker;
@@ -60,21 +62,15 @@ final class AccessibilityCheckBench
         $this->document = new Document($blocks);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchHtml(): void
     {
         $this->checker->checkHtml($this->html);
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchUjo(): void
     {
         $this->checker->checkUjo($this->document);

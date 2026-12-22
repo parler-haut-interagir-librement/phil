@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Money\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 
@@ -24,20 +25,18 @@ final readonly class MoneyBench
     }
 
     /**
-     * @ParamProviders("decimals")
-     *
      * @param array{amount: string} $params
      */
+    #[ParamProviders('decimals')]
     public function benchOfDecimal(array $params): void
     {
         Money::ofDecimal($params['amount'], $this->currency);
     }
 
     /**
-     * @ParamProviders("ratios")
-     *
      * @param array{ratios: list<int>} $params
      */
+    #[ParamProviders('ratios')]
     public function benchAllocate(array $params): void
     {
         $this->amount->allocate(...$params['ratios']);

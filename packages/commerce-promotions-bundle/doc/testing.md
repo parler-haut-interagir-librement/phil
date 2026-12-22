@@ -37,7 +37,7 @@ In the monorepo, Infection holds the module at 100 % of covered mutants.
 
 ## Benchmarks
 
-The phpbench benchmark in `tests/Benchmark/` measures `PromotionEvaluator::evaluate()` on carts of 5 to 100 lines
+The benchmark in `tests/Benchmark/` measures `PromotionEvaluator::evaluate()` on carts of 5 to 100 lines
 against 3 to 30 promotions, a bundle every fourth one, each ordered after the one before. From the monorepo root:
 
 ```bash

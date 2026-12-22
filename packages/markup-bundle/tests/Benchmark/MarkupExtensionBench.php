@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\MarkupBundle\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\Markup\Adapter\DefaultCompiler;
 use Phil\Markup\Adapter\SanitizerPurifier;
 use Phil\Markup\Level;
@@ -17,13 +21,10 @@ use Phil\MarkupBundle\Infrastructure\Twig\MarkupExtension;
 /**
  * The Twig filters compile and purify, or read into UJO, on every render, nothing cached: a forum thread or a list page calls them once
  * per post, so their cost is multiplied by the posts a page shows.
- *
- * @BeforeMethods("setUp")
- *
- * @Revs(20)
- *
- * @Iterations(5)
  */
+#[BeforeMethods('setUp')]
+#[Revs(20)]
+#[Iterations(5)]
 final class MarkupExtensionBench
 {
     private const string MARKDOWN = "Hello **there**, see [the rules](https://example.com/rules).\n\n- one\n- two *and* three\n\n> A quote from `Ada`.\n\n";
@@ -58,10 +59,9 @@ final class MarkupExtensionBench
     /**
      * `{{ source|markup_html(format, 'forum') }}`: compile, then purify.
      *
-     * @ParamProviders("posts")
-     *
      * @param array{format: string, paragraphs: int} $params
      */
+    #[ParamProviders('posts')]
     public function benchMarkup(array $params): void
     {
         $this->extension->markup($this->source, $params['format'], 'forum');
@@ -69,9 +69,8 @@ final class MarkupExtensionBench
 
     /**
      * `{{ post.body|markup_purify }}`: the stored HTML purified again.
-     *
-     * @ParamProviders("posts")
      */
+    #[ParamProviders('posts')]
     public function benchPurify(): void
     {
         $this->extension->purify($this->html);
@@ -80,10 +79,9 @@ final class MarkupExtensionBench
     /**
      * `{{ source|markup_ujo(format) }}`: read into UJO, then written as JSON.
      *
-     * @ParamProviders("posts")
-     *
      * @param array{format: string, paragraphs: int} $params
      */
+    #[ParamProviders('posts')]
     public function benchUjo(array $params): void
     {
         $this->extension->ujo($this->source, $params['format']);

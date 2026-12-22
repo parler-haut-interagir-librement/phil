@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f7ba423172d84d080333a74b265d56441339b4e17470e6db168e0834249637f -->
+<!-- phil-dev source-sha256=78c359475cfbcfa6d2b0eec7c5cea0b902259f2628c08af307b5f04133ab8800 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -150,7 +150,7 @@ depuis une application qui requiert un noyau HTTP, comme la racine du monodépô
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
 monodépôt :
 
 ```sh

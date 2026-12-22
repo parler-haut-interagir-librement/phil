@@ -507,6 +507,7 @@ rules a change follows.
 | [`phil/data-table-bundle`](https://github.com/parler-haut-interagir-librement/data-table-bundle) | Data tables as a Live Component: sorting, filters, pagination, row and bulk actions, inline editing, and the same state in the address without JavaScript. |
 | [`phil/sites-console-bundle`](https://github.com/parler-haut-interagir-librement/sites-console-bundle) | Operate many Symfony sites from one console: versions and health pulled by signed requests, alerts, settings pushed once, batched updates that stop on failure. |
 | [`phil/tasks-bundle`](https://github.com/parler-haut-interagir-librement/tasks-bundle) | Run a team's work on kanban boards in Symfony: work-in-progress limits, shared tasks done when every assignee is, checklists, repeats, links to anything. |
+| [`phil/bench`](https://github.com/parler-haut-interagir-librement/bench) | Know how fast your PHP code really is: benchmarks declared with native attributes, one process per measurement, warm-up, peak memory, unstable runs redone. |
 
 Every package is at `0.x`: its API may still change between minor versions, as its CHANGELOG records. More packages
 join the showcase by small daily groups.

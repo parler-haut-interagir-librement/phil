@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e6d3139c07bfae890a62abb6847ecc45456c04a83fd9e6c0b0418eff128184b -->
+<!-- phil-dev source-sha256=e52d0cffb62113e2b5a205f9888ab2d3b2b602505d78a7cc569b4df04794b21a -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -150,7 +150,7 @@ aucun texte.
 
 ## Banc
 
-`tests/Benchmark/GalleryBench.php` mesure, avec PHPBench, le rendu par TwigComponent d'une galerie de 100 images, chacune
+`tests/Benchmark/GalleryBench.php` mesure, avec phil/bench, le rendu par TwigComponent d'une galerie de 100 images, chacune
 avec un `srcset` de trois largeurs : en grille, chacune ouvrant une visionneuse, différée, et avec les sources AVIF et
 WebP de `Picture`. Le gabarit est compilé avant les mesures.
 

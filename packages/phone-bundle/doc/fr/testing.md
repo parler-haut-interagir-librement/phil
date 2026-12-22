@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44fb348f742435b5732c112a007ce41b8ed3230bad76f060b1e9231fbb903518 -->
+<!-- phil-dev source-sha256=5e5b9aa7b2ad1678f4b63abe16acbdfebf70f99f1df660253b49ac11f72f0fc8 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -17,7 +17,7 @@ vendor/bin/phpunit packages/phone-bundle/tests
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine
 du monodépôt :
 
 ```sh

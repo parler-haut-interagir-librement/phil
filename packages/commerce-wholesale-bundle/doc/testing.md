@@ -33,7 +33,7 @@ vendor/bin/phpunit --no-configuration tests
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `GroupPrices::priceFor()` over every line of carts of 5, 20
+The benchmarks in `tests/Benchmark/` measure `GroupPrices::priceFor()` over every line of carts of 5, 20
 and 100 lines, on SQLite in memory, with the group already loaded and in a fresh unit of work, and
 `QuantityGuard::priceFor()` over the same carts, each line's rules read through the validator — about 50 µs a line on
 a laptop. From the monorepo root:

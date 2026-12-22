@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\TextDiff\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\TextDiff\TextDiff;
 use Phil\Ujo\Block;
 use Phil\Ujo\Document;
@@ -13,9 +17,8 @@ use Phil\Ujo\Document;
  * Two versions are compared each time an editor opens the history of a page. Texts of 1, 10 and 50 KB with a few edits
  * cost time in proportion to their length, two identical texts of 60 KB little more than cutting them into words; texts rewritten through stop at the bound of edits; a Chinese text, written
  * without spaces, is compared character by character; documents of 100 and 1 000 blocks are compared block by block.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class TextDiffBench
 {
     private readonly TextDiff $diff;
@@ -63,25 +66,17 @@ final class TextDiffBench
         $this->newDocument = $this->document($params['size'], 10);
     }
 
-    /**
-     * @ParamProviders("texts")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('texts')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchWords(): void
     {
         $this->html = $this->diff->toHtml($this->diff->words($this->old, $this->new));
     }
 
-    /**
-     * @ParamProviders("documents")
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('documents')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchDocuments(): void
     {
         $this->diff->documents($this->oldDocument, $this->newDocument);

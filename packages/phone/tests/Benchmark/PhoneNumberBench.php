@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace Phil\Phone\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\ParamProviders;
 use Phil\Phone\Metadata\Territories;
 use Phil\Phone\PhoneNumber;
 
 /**
  * Every form field, validator and Twig `|phone` call parses a number and asks whether it is valid; for the +1 country
  * code that walks up to 25 territory plans with regexes, so the later a territory comes in the list, the more it costs.
- *
- * @BeforeMethods("setUp")
- *
- * @Groups({"phone"})
  */
+#[BeforeMethods('setUp')]
+#[Groups('phone')]
 final class PhoneNumberBench
 {
     /**
@@ -45,10 +46,9 @@ final class PhoneNumberBench
     }
 
     /**
-     * @ParamProviders("numbers")
-     *
      * @param array{input: string, region: ?string} $params
      */
+    #[ParamProviders('numbers')]
     public function benchParse(array $params): void
     {
         PhoneNumber::parse($params['input'], $params['region']);
@@ -57,10 +57,9 @@ final class PhoneNumberBench
     /**
      * What a validator does: parse, then check the number against its country's plan.
      *
-     * @ParamProviders("numbers")
-     *
      * @param array{input: string, region: ?string} $params
      */
+    #[ParamProviders('numbers')]
     public function benchParseAndIsValid(array $params): void
     {
         PhoneNumber::parse($params['input'], $params['region'])->isValid();
@@ -70,10 +69,9 @@ final class PhoneNumberBench
      * `region()` and `type()` on a number not asked yet, a copy of the parsed one: the first walks the plans, the
      * second reads what the number kept.
      *
-     * @ParamProviders("numbers")
-     *
      * @param array{input: string, region: ?string} $params
      */
+    #[ParamProviders('numbers')]
     public function benchRegionAndType(array $params): void
     {
         $number = clone $this->parsed[$params['input']];

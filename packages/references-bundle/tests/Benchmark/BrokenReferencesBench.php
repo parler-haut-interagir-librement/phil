@@ -9,6 +9,10 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Generator;
 use Override;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\ReferencesBundle\Application\References;
 use Phil\ReferencesBundle\Application\ReferenceTarget;
 use Phil\ReferencesBundle\Domain\ValueObject\Usage;
@@ -21,9 +25,8 @@ use Phil\Resource\ResourceReference;
  * each one that is gone: its cost grows with the targets in use and the share of them that are broken.
  *
  * The target answers from a set in memory, so that the numbers hold the check and its queries, not the existence test.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class BrokenReferencesBench
 {
     private readonly Connection $connection;
@@ -105,13 +108,9 @@ final class BrokenReferencesBench
         }]);
     }
 
-    /**
-     * @ParamProviders({"sizes", "shares"})
-     *
-     * @Revs(1)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('sizes', 'shares')]
+    #[Revs(1)]
+    #[Iterations(3)]
     public function benchBroken(): void
     {
         $this->references->broken();

@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\MimeReader\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\MimeReader\MimeReader;
 
 /**
@@ -12,9 +16,8 @@ use Phil\MimeReader\MimeReader;
  * nested message with an attachment, and messages of hostile shape — a megabyte of text, thousands of parts, nesting
  * deeper than the limit, a boundary never closed — must each cost a time bounded by the limits, growing with the
  * octets, never with their square.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class MimeReaderBench
 {
     private readonly MimeReader $reader;
@@ -45,13 +48,9 @@ final class MimeReaderBench
         };
     }
 
-    /**
-     * @ParamProviders("messages")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('messages')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchRead(): void
     {
         $message = $this->reader->read($this->message);

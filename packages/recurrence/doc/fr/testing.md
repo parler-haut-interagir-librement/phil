@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6384d056904dc2336d99e42928851742ba9018e88eb3d9688db6e00a1a4c629 -->
+<!-- phil-dev source-sha256=d68d94433838db3039c545d5258266d5480d7cf7b1919444381e94bf2199252e -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -26,7 +26,7 @@ composer fuzz -- recurrence-dates
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À partir de la
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. À partir de la
 racine du monodépôt :
 
 ```sh

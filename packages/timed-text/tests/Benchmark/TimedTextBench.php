@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\TimedText\Tests\Benchmark;
 
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\TimedText\Cue;
 use Phil\TimedText\CueText;
 use Phil\TimedText\Track;
@@ -14,9 +18,8 @@ use Phil\TimedText\TranscriptFormat;
  * A transcript is read when an episode is published or a caption file uploaded, and written at each download of
  * another format. A three-hour episode, one cue every three seconds — 3 600 cues with two speakers —, must be read and
  * written in each format in a few tens of milliseconds, and shifted or split in a few.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class TimedTextBench
 {
     private const int HOURS = 3;
@@ -48,37 +51,25 @@ final class TimedTextBench
         $this->document = $this->format->writer()->write($this->track);
     }
 
-    /**
-     * @ParamProviders("formats")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('formats')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchRead(): void
     {
         $this->format->reader()->read($this->document);
     }
 
-    /**
-     * @ParamProviders("formats")
-     *
-     * @Revs(5)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('formats')]
+    #[Revs(5)]
+    #[Iterations(3)]
     public function benchWrite(): void
     {
         $this->format->writer()->write($this->track);
     }
 
-    /**
-     * @ParamProviders("webVtt")
-     *
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[ParamProviders('webVtt')]
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchShiftAndSplit(): void
     {
         $this->track->shifted(-1_500)->splitAt(5_400_000, true);

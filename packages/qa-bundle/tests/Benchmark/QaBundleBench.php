@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\QaBundle\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\QaBundle\Application\Answers;
 use Phil\QaBundle\Application\Posts;
 use Phil\QaBundle\Application\QaPages;
@@ -19,9 +22,8 @@ use Symfony\Component\Clock\MockClock;
 /**
  * The paths a page takes on each request, over a memory store: the page of a question that holds the most answers it
  * may, sorted by votes, and the Hot listing of a section of 1,000 questions.
- *
- * @Groups({"qa-bundle"})
  */
+#[Groups('qa-bundle')]
 final readonly class QaBundleBench
 {
     private QaPages $pages;
@@ -61,21 +63,15 @@ final readonly class QaBundleBench
         }
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchTheFullestPage(): void
     {
         $this->pages->page($this->questionId);
     }
 
-    /**
-     * @Revs(20)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(20)]
+    #[Iterations(5)]
     public function benchTheHotListing(): void
     {
         $this->pages->questions('section', QuestionSort::Hot);

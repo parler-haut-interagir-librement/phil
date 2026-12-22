@@ -38,6 +38,7 @@
     "require-dev": {
         "doctrine/dbal": "^4.6",
         "phil/audit-bundle": "^0.4@dev",
+        "phil/bench": "^0.1@dev",
         "phil/content-access": "^0.1@dev",
         "phil/edit-lock-bundle": "^0.3@dev",
         "phil/page-protection": "^0.1@dev",

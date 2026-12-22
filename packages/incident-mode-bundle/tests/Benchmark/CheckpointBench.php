@@ -6,6 +6,8 @@ namespace Phil\IncidentModeBundle\Tests\Benchmark;
 
 use Doctrine\DBAL\DriverManager;
 use Generator;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\IncidentMode\Actor;
 use Phil\IncidentMode\Dbal\DbalActivationStore;
 use Phil\IncidentMode\Dbal\IncidentTables;
@@ -61,11 +63,9 @@ final class CheckpointBench
 
     /**
      * @param array{case: string} $params
-     *
-     * @ParamProviders("cases")
-     *
-     * @Revs(500)
      */
+    #[ParamProviders('cases')]
+    #[Revs(500)]
     public function benchSignUpCheckpoint(array $params): void
     {
         $this->suspension = $this->checkpoints[$params['case']]->suspension(Restriction::SIGNUPS);
@@ -73,11 +73,9 @@ final class CheckpointBench
 
     /**
      * @param array{case: string} $params
-     *
-     * @ParamProviders("cases")
-     *
-     * @Revs(500)
      */
+    #[ParamProviders('cases')]
+    #[Revs(500)]
     public function benchBanner(array $params): void
     {
         $this->suspensions = $this->checkpoints[$params['case']]->suspensions();

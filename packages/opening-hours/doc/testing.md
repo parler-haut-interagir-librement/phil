@@ -14,7 +14,7 @@ vendor/bin/phpunit packages/opening-hours/tests
 
 ## Benchmarks
 
-The phpbench benchmarks in `tests/Benchmark/` measure `nextOpening()` for open and always-closed places with up to a hundred special periods. From the monorepo root:
+The benchmarks in `tests/Benchmark/` measure `nextOpening()` for open and always-closed places with up to a hundred special periods. From the monorepo root:
 
 ```sh
 composer bench -- packages/opening-hours/tests/Benchmark

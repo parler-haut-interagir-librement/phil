@@ -6,6 +6,9 @@ namespace Phil\Invitations\Tests\Benchmark;
 
 use Phil\AccessLinks\LinkFormat;
 use Phil\AccessLinks\TokenHasher;
+use Phil\Bench\Attribute\Groups;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\Invitations\Acceptor;
 use Phil\Invitations\EmailAddress;
 use Phil\Invitations\InMemoryInvitationStore;
@@ -16,9 +19,8 @@ use Symfony\Component\Clock\MockClock;
 
 /**
  * The paths a request takes: an address read, an invitation sent, and a shared link opened and accepted.
- *
- * @Groups({"invitations"})
  */
+#[Groups('invitations')]
 final class InvitationsBench
 {
     private readonly Invitations $invitations;
@@ -39,31 +41,22 @@ final class InvitationsBench
         $this->token = $this->invitations->share('course:intro', 'member-0')->token;
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchReadAnAddress(): void
     {
         EmailAddress::of('Élise.Martin+club@Bücher.example');
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(1000)]
+    #[Iterations(5)]
     public function benchOpenALink(): void
     {
         $this->invitations->open($this->token);
     }
 
-    /**
-     * @Revs(1000)
-     *
-     * @Iterations(1)
-     */
+    #[Revs(1000)]
+    #[Iterations(1)]
     public function benchAcceptASharedLink(): void
     {
         $this->invitations->accept($this->token, new Acceptor('member-'.++$this->member));

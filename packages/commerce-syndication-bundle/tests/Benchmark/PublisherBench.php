@@ -7,6 +7,10 @@ namespace Phil\CommerceSyndicationBundle\Tests\Benchmark;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use Generator;
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\ParamProviders;
+use Phil\Bench\Attribute\Revs;
 use Phil\CommerceSyndicationBundle\Application\Publisher;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\DoctrineSyndicationRepository;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Database;
@@ -21,9 +25,8 @@ use Phil\Money\Money;
  * The repositories are Doctrine's on SQLite in memory; each rev starts from a cleared entity manager, as a request
  * does. Half the resellers are fed the SKU, last in their list; its price has not changed since the last
  * publication, so no new price is recorded.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final readonly class PublisherBench
 {
     private EntityManager $entityManager;
@@ -65,13 +68,9 @@ final readonly class PublisherBench
         $this->entityManager->clear();
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(5)
-     *
-     * @ParamProviders("feeds")
-     */
+    #[Revs(10)]
+    #[Iterations(5)]
+    #[ParamProviders('feeds')]
     public function benchPublish(): void
     {
         $this->entityManager->clear();

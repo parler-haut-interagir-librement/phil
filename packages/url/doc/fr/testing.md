@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6030d1435707b93b829fb395be0ae975b2d439a497795106ce0ad3ed7319343 -->
+<!-- phil-dev source-sha256=64ff230b023ded7c7c2802b8a5e2ba42376946e141448a00413175fc9bba11b7 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -51,7 +51,7 @@ composer fuzz -- url-trusted-redirects
 
 ## Bancs d'essai
 
-Les bancs d'essai phpbench de `tests/Benchmark/` mesurent `Url::fromString()`, `display()` et une importation — la lecture
+Les bancs d'essai de `tests/Benchmark/` mesurent `Url::fromString()`, `display()` et une importation — la lecture
 puis `withoutTracking()` — sur des adresses courtes, typiques, en majuscules, pistées, internationales et longues, ports
 par défaut compris, et sur une adresse refusée ; [les chiffres](links-and-redirects.md#mesure-de-la-normalisation). Depuis la racine du monodépôt :
 

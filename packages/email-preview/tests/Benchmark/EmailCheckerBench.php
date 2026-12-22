@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\EmailPreview\Tests\Benchmark;
 
+use Phil\Bench\Attribute\BeforeMethods;
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\EmailPreview\CheckedEmail;
 use Phil\EmailPreview\EmailChecker;
 use Phil\EmailPreview\Sending;
@@ -12,9 +15,8 @@ use Phil\EmailPreview\Sending;
  * Each preview is checked while an editor waits: a long newsletter — 200 articles, each in its table with an image and
  * two links, some 300 KB of HTML, three times what Gmail shows — is parsed once and read by the six default rules. The
  * time must stay in proportion to the size of the email.
- *
- * @BeforeMethods("setUp")
  */
+#[BeforeMethods('setUp')]
 final class EmailCheckerBench
 {
     private readonly EmailChecker $checker;
@@ -50,11 +52,8 @@ final class EmailCheckerBench
         $this->text = $text;
     }
 
-    /**
-     * @Revs(5)
-     *
-     * @Iterations(5)
-     */
+    #[Revs(5)]
+    #[Iterations(5)]
     public function benchCheckALongNewsletter(): void
     {
         $this->checker->check(new CheckedEmail('Our news of the month', $this->html, $this->text, $this->sending));

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\TranslationMemory\Tests\Benchmark;
 
+use Phil\Bench\Attribute\Iterations;
+use Phil\Bench\Attribute\Revs;
 use Phil\TranslationMemory\Check\Checked;
 use Phil\TranslationMemory\Check\Plurals;
 use Phil\TranslationMemory\LanguageTag;
@@ -27,11 +29,8 @@ final readonly class PluralsBench
         $this->polish = LanguageTag::of('pl');
     }
 
-    /**
-     * @Revs(10)
-     *
-     * @Iterations(3)
-     */
+    #[Revs(10)]
+    #[Iterations(3)]
     public function benchCheckAHundredSegments(): void
     {
         for ($i = 0; $i < 100; ++$i) {

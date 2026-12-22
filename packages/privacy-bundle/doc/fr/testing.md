@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee969e5e212e69d99dd1cf292aa494f3b1d5f638fb8ba91dabc82d65cc0eff16 -->
+<!-- phil-dev source-sha256=cbb9e2cb8b910de0106b5d7fef7c4d24ccedd0dcf1b5f5e9afc2a141ad27fa11 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -73,7 +73,7 @@ installé pour vérifier que chaque paquet importé est déclaré et que chaque 
 
 ## Bancs d'essai
 
-Les bancs phpbench de `tests/Benchmark` mesurent le chemin du caviardage des journaux : le processeur Monolog sur des
+Les bancs de `tests/Benchmark` mesurent le chemin du caviardage des journaux : le processeur Monolog sur des
 enregistrements de trois tailles, la recherche dans la liste de refus, et le caviardeur de ligne de commande sur des
 lignes jusqu'à 20 Ko ; et le lecteur du témoin de consentement, qu'exécute chaque requête. Lancez-les depuis la racine
 du monodépôt :
