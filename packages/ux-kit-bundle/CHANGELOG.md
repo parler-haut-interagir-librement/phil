@@ -83,6 +83,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
   which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
   `CVE-2026-156286`.
+- The origin of a `srcset` and `phil:ux-kit:migrate-images` cut at the spaces of HTML alone, named, whatever the
+  locale: in a process that had set a UTF-8 locale on macOS, `\s` read the second byte of `à` as a space, so that
+  `/à//tracker.example.com/a.jpg` held an address of another host and was refused, and an unquoted value holding `à` was
+  cut and its image left without a proposal. The no-break space is no space of HTML either.
 
 ## 0.9.1-alpha - 2026-12-18
 

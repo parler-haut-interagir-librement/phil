@@ -35,9 +35,13 @@ return [
             'CastArray' => [
                 'ignoreSourceCodeByRegex' => ['foreach \\(\\(array\\) \\$input->getArgument\\(\'paths\'\\) as \\$path\\) \\{'],
             ],
-            // A template the command has just listed reads: the cast only types the failure that cannot happen.
+            // A template the command has just listed reads: the cast only types the failure that cannot happen. A
+            // blanking returns null only when PCRE fails, which the next match reads as an empty template, cast or not.
             'CastString' => [
-                'ignoreSourceCodeByRegex' => ['\\$template = \\(string\\) file_get_contents\\(\\$file\\);'],
+                'ignoreSourceCodeByRegex' => [
+                    '\\$template = \\(string\\) file_get_contents\\(\\$file\\);',
+                    '\\$masked = \\(string\\) preg_replace_callback\\(.+, \\$this->blank\\(\\.\\.\\.\\), \\$(template|masked)\\);',
+                ],
             ],
         ],
     ],

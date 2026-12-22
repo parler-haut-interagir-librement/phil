@@ -78,13 +78,14 @@ final readonly class ImageOrigin
      * The origin of a `srcset`, that of its worst piece: refused when one is, external when one is, local when all are;
      * refused without a piece. The set is cut at every space and every comma, which is stricter than HTML: a descriptor,
      * `2x`, reads as a path of the page, and the part of an inline image after a comma too, but no address of another
-     * host can hide behind a comma.
+     * host can hide behind a comma. The spaces are those of HTML, named: once `setlocale()` was called, `\s` may read the
+     * second byte of `à` as one.
      *
      * @return self::LOCAL|self::EXTERNAL|self::REFUSED
      */
     public function ofSet(string $set, ?string $origin = null): string
     {
-        $pieces = preg_split('/[\s,]+/', $set, -1, \PREG_SPLIT_NO_EMPTY);
+        $pieces = preg_split('/[\t\n\f\r ,]+/', $set, -1, \PREG_SPLIT_NO_EMPTY);
         $origins = array_map(fn (string $piece): string => $this->of($piece, $origin), \is_array($pieces) ? $pieces : []);
 
         return match (true) {

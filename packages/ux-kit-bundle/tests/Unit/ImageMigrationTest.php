@@ -423,4 +423,35 @@ final class ImageMigrationTest extends TestCase
         self::assertSame([], new ImageMigration()->find('<p>An <imgx> and <twig:Image src="/a.png" alt="A" :width="1" :height="1" /></p>'));
         self::assertSame('<p>Nothing</p>', new ImageMigration()->apply('<p>Nothing</p>', []));
     }
+
+    public function testAnAttributeIsGivenOneEqualsSignSpacedOrNot(): void
+    {
+        $migration = new ImageMigration();
+
+        self::assertSame('<twig:Image src="/a.png" alt="A" :width="1" :height="1" />', $migration->find("<img src = /a.png alt\t=\n\"A\" width=1 height=1>")[0]->proposal);
+        self::assertNull($migration->find('<img src="/a.png" alt=="A" width="1" height="1">')[0]->proposal);
+        self::assertNull($migration->find('<img src="/a.png" alt="A" width= ="1" height="1">')[0]->proposal);
+    }
+
+    public function testAnElementIsReadWholeWhateverTheLocale(): void
+    {
+        $migration = new ImageMigration();
+
+        if (false === setlocale(\LC_CTYPE, 'fr_FR.UTF-8', 'en_US.UTF-8', 'C.UTF-8')) {
+            self::markTestSkipped('No UTF-8 locale on this system.');
+        }
+
+        try {
+            // The second byte of `à` is 0xA0, a space in the tables of some locales: it would end an unquoted value,
+            // and the rest of the character would stand where an attribute is awaited.
+            $findings = $migration->find('<picture><source srcset=/à.webp type=image/webp><img src=/à.png alt=à width=1 height=1></picture ><img src=/b.png alt=à width="1\u{A0}" height=1>');
+
+            self::assertCount(2, $findings);
+            self::assertSame('<twig:Picture src="/à.png" alt="à" :width="1" :height="1" :sources="[{srcset: \'/à.webp\', type: \'image/webp\'}]" />', $findings[0]->proposal);
+            self::assertNull($findings[1]->proposal);
+        } finally {
+            // Back to `C`, the locale PCRE assumes.
+            setlocale(\LC_CTYPE, 'C');
+        }
+    }
 }

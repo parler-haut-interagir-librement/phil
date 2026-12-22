@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cbf0bc3af7fe9d0dbb6a37ddc3034e39d857e27d97f55c0d2f7f2395b6dc9c73 -->
+<!-- phil-dev source-sha256=0db436219ec18a88b0e6af09ce6709aa4184352fde229cc8a1a51d25dfa6ab88 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -87,6 +87,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`.
+- L'origine d'un `srcset` et `phil:ux-kit:migrate-images` coupent aux seules espaces de HTML, nommées, quelle que soit
+  la locale : dans un processus qui avait réglé une locale UTF-8 sous macOS, `\s` lisait le deuxième octet de `à` comme
+  une espace, si bien que `/à//tracker.example.com/a.jpg` contenait l'adresse d'un autre hôte et était refusé, et qu'une
+  valeur sans guillemets contenant `à` était coupée et son image laissée sans proposition. L'espace insécable n'est pas
+  non plus une espace de HTML.
 
 ## 0.9.1-alpha - 2026-12-18
 
