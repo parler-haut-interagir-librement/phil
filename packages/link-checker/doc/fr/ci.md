@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=728a5c6028230ff3980009c4e8af57b7d9eaf74fa20b08e66955bdebbabc2529 -->
-<!-- phil-dev source-sha256=x -->
 # Intégration continue
 
 phil/link-checker vérifie les liens des contenus qu'un site sert, à l'exécution, depuis le site lui-même. Les liens des

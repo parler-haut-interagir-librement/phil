@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ecf64668eeacd48389aa68b0891bc46b056bf4010b38d046479d5e6aaf9f3da -->
+<!-- phil-dev source-sha256=961b017edb0e010a73333c4e14d0ed91c28b63abfbaed55254b7983eb6e0cb12 -->
 # Référence
 
 ## Types publics

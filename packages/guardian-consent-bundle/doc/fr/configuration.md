@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf4100d3dcf4d21001da0e2e662be06a440643fb372954cb269687cb1a83d80b -->
+<!-- phil-dev source-sha256=be95f8623bfb2fce111bdaf9cd58e5d9f994c75882fba6e9548f5de01a7da190 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_guardian_consent` :

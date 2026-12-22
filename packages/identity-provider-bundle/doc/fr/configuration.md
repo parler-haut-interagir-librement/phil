@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27140430453c52b533b7507c8ac2265c2eee3b7a6dd808397a6cc3e8e2eff5f4 -->
+<!-- phil-dev source-sha256=6354e1b2e592f9d771bcf88bbb891e6e6c5a938f91682a642f3ce210c83c3bc7 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_identity_provider`. Chaque option a une valeur par défaut, sauf les

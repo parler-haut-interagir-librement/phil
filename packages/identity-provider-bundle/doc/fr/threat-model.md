@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64db3031d8613db11db545dc8d8b09902409880b140490fffbc867a1bd77e7c9 -->
+<!-- phil-dev source-sha256=0184de89b2c5d0cd611eaa3e94184ae5f71f467c7a5ca64c75950cdb5c8a72af -->
 # Modèle de menaces
 
 Ce dont le bundle se défend, comment, et ce qu'il laisse à l'application. Une revue de sécurité par quelqu'un qui n'a pas

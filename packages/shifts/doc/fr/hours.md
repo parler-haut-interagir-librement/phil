@@ -23,7 +23,7 @@ $toronto = new DateTimeZone('America/Toronto');
 LocalTime::resolve('2026-11-01', '01:45', $toronto);                     // 05:45 UTC
 LocalTime::resolve('2026-11-01', '01:45', $toronto, Occurrence::Later);  // 06:45 UTC
 LocalTime::isRepeated('2026-11-01', '01:45', $toronto);                  // true
-LocalTime::resolve('2026-03-08', '02:30', $toronto);                     // InvalidShift : sautée
+LocalTime::resolve('2026-03-08', '02:30', $toronto);                     // InvalidShift: skipped
 ```
 
 `LocalTime::occurrenceOf()` dit de quelle occurrence est un instant, et `LocalTime::format()` l'écrit avec son
@@ -45,11 +45,11 @@ quart peut en avoir plusieurs, autour d'une pause.
 ```php
 use Phil\Shifts\Hours\Punch;
 
-// Un relais pendant le recul de l'heure : 1 h 15 avant, 1 h 45 après, 90 minutes servies.
+// A relay during the fall back: 1:15 before it, 1:45 after it, 90 minutes served.
 $punch = Punch::at($relay, 'ada', $toronto, '01:15', '01:45', Occurrence::Earlier, Occurrence::Later);
 $punch->minutes(); // 90
 
-// La coordonnatrice corrige la fin pour le premier 1 h 45 : 30 minutes.
+// The coordinator corrects the end to the first 1:45: 30 minutes.
 Punch::at($relay, 'ada', $toronto, '01:15', '01:45')->minutes(); // 30
 ```
 

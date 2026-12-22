@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=4976493b855891575647c2ec3224aeb45b304004eb639fb9e371713b27673cc4 -->
-<!-- phil-dev source-sha256=x -->
 # Installation
 
 ## Prérequis

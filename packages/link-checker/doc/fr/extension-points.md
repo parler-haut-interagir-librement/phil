@@ -1,5 +1,4 @@
-<!-- phil-dev source-sha256=4121407367d476f62bdc13d558c773f7a37bb558930c5fdc09fc1664b57b27af -->
-<!-- phil-dev source-sha256=x -->
+<!-- phil-dev source-sha256=bbae74d4e6a648ba5535a9b1977ea6ce7f2a8f2b2e413f163bd495dddff50b3b -->
 # Points d'extension
 
 La bibliothèque est dans ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une

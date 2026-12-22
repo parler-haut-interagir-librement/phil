@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=a86fcc3bde9033258ebbb03d13540cde9fdbbb97b9e927e0c0e361d123bb01c2 -->
-<!-- phil-dev source-sha256=x -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_commerce_storefront` :

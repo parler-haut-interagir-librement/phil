@@ -1,5 +1,4 @@
 <!-- phil-dev source-sha256=b185c2904bf50e173fe7bf8d22090290708d3f64073c4c5964991366ca3e1aed -->
-<!-- phil-dev source-sha256=x -->
 # Autres émetteurs
 
 Une attestation émise ailleurs est signée avec la clé de son émetteur, que l'application ne configure pas. Avec

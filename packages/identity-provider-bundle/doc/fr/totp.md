@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b76f77ade5b5743b78afa0999fd5c1a81d739b80335d8ac2a0335bc079a19db1 -->
+<!-- phil-dev source-sha256=a93656f9b84baa7603a1b4952ba7984f200358caeccf2b2c5699d5b033545599 -->
 # Application d'authentification et codes de récupération
 
 ## L'application d'authentification
@@ -27,9 +27,9 @@ concernés se connectent avec un code de récupération ou une clé d'accès.
 La clé vient du composant KeyManagement, par exemple une clé locale gardée dans le coffre de secrets :
 
 ```yaml
-# config/packages/key_management.yaml, la clé faite par
+# config/packages/key_management.yaml, the key made by
 #   php -r 'echo sodium_bin2base64(sodium_crypto_aead_xchacha20poly1305_ietf_keygen(), SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);'
-# et gardée par bin/console secrets:set IDENTITY_KMS_KEY
+# and kept by bin/console secrets:set IDENTITY_KMS_KEY
 key_management: 'sodium://?keys[identity]=%env(IDENTITY_KMS_KEY)%'
 
 # config/packages/phil_identity_provider.yaml
