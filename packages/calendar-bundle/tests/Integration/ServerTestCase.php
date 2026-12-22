@@ -148,6 +148,7 @@ abstract class ServerTestCase extends TestCase
         $club = $calendar->schedule($draft);
         $calendar->moveOccurrence($club, new DateTimeImmutable('2026-11-24 19:00', $zone), new DateTimeImmutable('2026-12-08 20:00', $zone), new DateTimeImmutable('2026-12-08 22:00', $zone));
         $calendar->cancelOccurrence($club, new DateTimeImmutable('2026-11-17 19:00', $zone));
+
         $club->reschedule(new DateTimeImmutable('2026-11-10 19:00', $zone), new DateTimeImmutable('2026-11-10 22:00', $zone));
 
         $events->save($club);
