@@ -26,16 +26,25 @@ final class CheckRouteAccessCommandTest extends TestCase
 {
     private string $directory;
 
+    private string $workingDirectory;
+
     #[Override]
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir().'/phil-route-access-check-'.bin2hex(random_bytes(6));
         new Filesystem()->mkdir($this->directory);
+
+        // The default baseline is relative: a mutant that falls back to it must not write in the repository.
+        $workingDirectory = getcwd();
+        self::assertIsString($workingDirectory);
+        $this->workingDirectory = $workingDirectory;
+        chdir($this->directory);
     }
 
     #[Override]
     protected function tearDown(): void
     {
+        chdir($this->workingDirectory);
         new Filesystem()->remove($this->directory);
     }
 
@@ -103,16 +112,8 @@ final class CheckRouteAccessCommandTest extends TestCase
         self::assertSame(Command::SUCCESS, $this->tester(baseline: $file)->execute(['--generate-baseline' => null]));
         self::assertFileExists($file);
 
-        $cwd = getcwd();
-        self::assertIsString($cwd);
-        chdir($this->directory);
-
-        try {
-            self::assertSame(Command::SUCCESS, $this->tester()->execute(['--generate-baseline' => null]));
-            self::assertFileExists($this->directory.'/route-access-baseline.json');
-        } finally {
-            chdir($cwd);
-        }
+        self::assertSame(Command::SUCCESS, $this->tester()->execute(['--generate-baseline' => null]));
+        self::assertFileExists($this->directory.'/route-access-baseline.json');
     }
 
     public function testStrictFailsOnWarnings(): void
