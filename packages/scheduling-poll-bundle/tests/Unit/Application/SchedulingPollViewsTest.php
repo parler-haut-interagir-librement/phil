@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SchedulingPollBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\PollBundle\Domain\Status\ResultsVisibility;
 use Phil\Resource\ResourceReference;
 use Phil\SchedulingPollBundle\Application\Exception\NotOrganizer;
@@ -256,5 +257,12 @@ final class SchedulingPollViewsTest extends TestCase
         self::assertInstanceOf(AnswerSheet::class, $sheet);
 
         return $sheet;
+    }
+
+    public function testADateEndingAtMidnightStaysOnItsDayWhereTheClocksChangeAtMidnight(): void
+    {
+        $zone = new DateTimeZone('America/Havana');
+
+        self::assertFalse(new SlotLine('slot', new DateTimeImmutable('2026-03-07 22:00', $zone), new DateTimeImmutable('2026-03-08', $zone))->spansDays());
     }
 }

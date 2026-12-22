@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Automations\Engine;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Automations\Catalogue\Catalogue;
 use Phil\Automations\Contract\CompensableAction;
@@ -193,7 +194,7 @@ final readonly class AutomationEngine
 
             $now = $this->clock->now();
             $wait = min(self::LAST_RETRY_SECONDS, self::FIRST_RETRY_SECONDS << min($run->attempt, 10));
-            $this->wait($run->waitingUntil($now->modify(\sprintf('+%d seconds', $wait)), $cursor, $run->attempt + 1, $now), $wait);
+            $this->wait($run->waitingUntil($now->add(new DateInterval(\sprintf('PT%dS', $wait))), $cursor, $run->attempt + 1, $now), $wait);
 
             return null;
         }
@@ -212,7 +213,7 @@ final readonly class AutomationEngine
             return $this->end($run, RunState::Completed);
         }
 
-        $this->wait($run->waitingUntil($now->modify(\sprintf('+%d seconds', $step->seconds)), $next, 0, $now), $step->seconds);
+        $this->wait($run->waitingUntil($now->add(new DateInterval(\sprintf('PT%dS', $step->seconds))), $next, 0, $now), $step->seconds);
 
         return null;
     }
@@ -297,6 +298,6 @@ final readonly class AutomationEngine
 
     private function leaseEnd(DateTimeImmutable $now): DateTimeImmutable
     {
-        return $now->modify(\sprintf('+%d seconds', max(1, $this->leaseSeconds)));
+        return $now->add(new DateInterval(\sprintf('PT%dS', max(1, $this->leaseSeconds))));
     }
 }

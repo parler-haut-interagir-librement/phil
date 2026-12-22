@@ -6,6 +6,15 @@ All notable changes to `phil/incident-mode` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Fixed
+
+- An incident lasts the time set around a change of time, when the clock runs in a timezone that has one: it was an hour
+  off.
+
 ## 0.2.1-alpha - 2026-12-08
 
 To update: widen the `id` column of `phil_incident_activation` to a `VARCHAR(36)`, with the migration

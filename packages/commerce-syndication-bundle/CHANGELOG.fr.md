@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fb6244f9fb09120137ad894e8d25b41fdc600ee0c56ad4fe5a7c486379100c4 -->
+<!-- phil-dev source-sha256=bb224a624b51045c0c6802a17908848b0d39153592372925343fd805277e4d34 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-syndication-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- La réservation d'un message et le délai avant sa prochaine tentative durent le temps prévu autour d'un changement
+  d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.3.0-alpha - 2026-12-18
 

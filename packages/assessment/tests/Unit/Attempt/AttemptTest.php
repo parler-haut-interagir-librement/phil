@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Assessment\Tests\Unit\Attempt;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Assessment\Attempt\Attempt;
 use Phil\Assessment\Attempt\AttemptItem;
 use Phil\Assessment\Attempt\EndReason;
@@ -347,5 +348,19 @@ final class AttemptTest extends TestCase
     private function start(Behaviour $behaviour): Attempt
     {
         return Attempt::start('a1', Samples::assessment($behaviour), Bank::filled(), 'ada', null, $this->now);
+    }
+
+    public function testTheTimeLimitAndTheGraceLastTheirLengthWhenTheClocksGoBack(): void
+    {
+        $now = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $attempt = Attempt::start('a1', Samples::assessment(Behaviour::interactive(2), timeLimit: 1_800), Bank::filled(), 'ada', null, $now);
+
+        self::assertSame(1_800, $attempt->secondsLeft($now));
+
+        $earlier = Attempt::start('a2', Samples::assessment(Behaviour::interactive(2), timeLimit: 1_800), Bank::filled(), 'ada', null, $now->setTimestamp($now->getTimestamp() - 3_600));
+        $end = $now->setTimestamp($now->getTimestamp() - 1_800);
+
+        self::assertFalse($earlier->isPastDeadline($end->setTimestamp($end->getTimestamp() + 3_600), 3_600));
+        self::assertTrue($earlier->isPastDeadline($end->setTimestamp($end->getTimestamp() + 3_601), 3_600));
     }
 }

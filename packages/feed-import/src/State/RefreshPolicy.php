@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FeedImport\State;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\FeedImport\Exception\InvalidLimits;
 
@@ -66,7 +67,7 @@ final readonly class RefreshPolicy
             $delay = max($base, min($this->idle, $base << min(20, $state->unchangedReads)));
         }
 
-        $next = $checkedAt->modify(\sprintf('+%d seconds', $delay));
+        $next = $checkedAt->add(new DateInterval(\sprintf('PT%dS', $delay)));
         $retryAt = $state->retryAt;
 
         return $retryAt instanceof DateTimeImmutable ? max($retryAt, $next) : $next;

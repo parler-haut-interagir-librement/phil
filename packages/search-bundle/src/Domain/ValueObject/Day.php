@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SearchBundle\Domain\ValueObject;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -61,7 +62,7 @@ final readonly class Day
 
         while ($quarter < $end) {
             $quarters[] = $quarter->format(self::QUARTER);
-            $quarter = $quarter->modify('+15 minutes');
+            $quarter = $quarter->add(new DateInterval('PT15M'));
         }
 
         return $quarters;

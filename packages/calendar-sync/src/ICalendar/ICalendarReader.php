@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CalendarSync\ICalendar;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
@@ -151,7 +152,7 @@ final class ICalendarReader
 
         // An occurrence that overlaps the window starts at most its length before it, two days more for a change of time.
         $length = $event->endOf($start)->getTimestamp() - $start->getTimestamp();
-        $from = $periods->window->from->modify(\sprintf('-%d seconds', $length + 2 * 86_400));
+        $from = $periods->window->from->setTimestamp($periods->window->from->getTimestamp() - $length - 2 * 86_400);
 
         foreach (Recurrence::of($start, $rule, $removed, $event->added)->between($from, $periods->window->to, BusyPeriods::MAX + 1) as $occurrence) {
             $periods->add($occurrence, $event->endOf($occurrence), $event->tentative);
@@ -178,7 +179,7 @@ final class ICalendarReader
 
             if (1 === preg_match('/^\+?P/', $to)) {
                 [$days, $seconds] = self::duration($to);
-                $end = $start->modify(\sprintf('+%d days', $days))->modify(\sprintf('+%d seconds', $seconds));
+                $end = $start->modify(\sprintf('+%d days', $days))->add(new DateInterval(\sprintf('PT%dS', $seconds)));
             } else {
                 $end = self::moment([], $to, $timezone)[0];
             }

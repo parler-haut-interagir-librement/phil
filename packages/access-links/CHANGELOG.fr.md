@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35fd56de8baf54fa41f04ac1c9bc15dd37c91a6cdb70e10286da60cba9412434 -->
+<!-- phil-dev source-sha256=bf6fc33c41d5cc3b631874740ac9c4210cf79d18fb4f97dc064a9fe10380c170 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/access-links` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Corrigé
+
+- Un moment avec une fraction de seconde est arrondi à la seconde suivante autour d'un changement d'heure, quand
+  l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.2.3-alpha - 2026-12-18
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\LibraryBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\LibraryBundle\Application\Contract\ReminderSender;
 use Phil\LibraryBundle\Domain\Contract\LoanRepository;
@@ -52,7 +53,7 @@ final readonly class Reminders
     public function send(int $batch): int
     {
         $now = $this->clock->now();
-        $horizon = $now->modify(\sprintf('+%d minutes', $this->schedule->offsets[0] ?? 0));
+        $horizon = $now->add(new DateInterval(\sprintf('PT%dM', $this->schedule->offsets[0] ?? 0)));
         $sent = 0;
 
         foreach ($this->loans->dueBefore($horizon, max(1, $batch)) as $loan) {
@@ -68,7 +69,7 @@ final readonly class Reminders
     private function remind(Loan $loan, DateTimeImmutable $now): bool
     {
         $due = $loan->dueAt();
-        $offset = $this->schedule->due(new Interval($due, $due->modify('+1 minute')), $now, $loan->lastReminder());
+        $offset = $this->schedule->due(new Interval($due, $due->add(new DateInterval('PT1M'))), $now, $loan->lastReminder());
 
         if (null === $offset) {
             return false;

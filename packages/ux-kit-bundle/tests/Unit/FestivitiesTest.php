@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\UxKitBundle\Tests\Unit;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
@@ -168,5 +169,14 @@ final class FestivitiesTest extends TestCase
         $this->expectExceptionMessageIsOrContains('The holiday "party": ');
 
         new Festivities(['party' => ['title' => 'Party', 'rule' => '01-01', 'until' => 'later', 'decor' => 'snow']], $this->zone);
+    }
+
+    public function testAHolidayDoesNotStartAnHourEarlyWhenTheClocksGoBack(): void
+    {
+        $festivities = new Festivities(['all-saints' => ['title' => 'All Saints', 'rule' => '11-01', 'decor' => 'snow']], new DateTimeZone('America/Costa_Rica'));
+        $moment = new DateTimeImmutable('2026-11-01T01:59:59-04:00')->setTimezone($this->zone);
+
+        self::assertNull($festivities->at($moment), 'a second before midnight in Costa Rica');
+        self::assertSame('all-saints', $festivities->at($moment->add(new DateInterval('PT1S')))?->key);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\UserBlocks;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\UserBlocks\Contract\UserBlocksStoreInterface;
 use Phil\UserBlocks\Event\RestrictionAdded;
@@ -370,6 +371,6 @@ final readonly class UserBlocks
 
     private function endOf(FilterDefinition $definition, DateTimeImmutable $now): ?DateTimeImmutable
     {
-        return null === $definition->expiresIn ? null : $now->modify(\sprintf('+%d seconds', $definition->expiresIn));
+        return null === $definition->expiresIn ? null : $now->add(new DateInterval(\sprintf('PT%dS', $definition->expiresIn)));
     }
 }

@@ -340,4 +340,12 @@ final class IdempotencyGuardTest extends TestCase
 
         self::assertSame(IdempotencyState::InProgress, $this->store->find($this->scope, $this->key)?->state);
     }
+
+    public function testAReservationLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $this->clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+        new IdempotencyGuard($this->store, $this->clock, 3_600, 1_800)->begin($this->scope, $this->key, $this->fingerprint());
+
+        self::assertSame($this->clock->now()->getTimestamp() + 1_800, $this->store->reservedUntil?->getTimestamp());
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReportingBundle\Application\Training;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\ReportingBundle\Application\Exception\InvalidReportJob;
 use Phil\ReportingBundle\Application\Report\ReportRequest;
@@ -65,6 +66,6 @@ final class TrainingParameters
      */
     public static function lastDay(DateTimeImmutable $end): string
     {
-        return $end->modify('-1 second')->format('Y-m-d');
+        return $end->sub(new DateInterval('PT1S'))->format('Y-m-d');
     }
 }

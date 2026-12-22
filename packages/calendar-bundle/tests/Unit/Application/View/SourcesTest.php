@@ -203,4 +203,15 @@ final class SourcesTest extends ViewTestCase
 
         return $draft;
     }
+
+    public function testTheEndOfAPeriodIsExcludedWhereTheClocksChangeAtMidnight(): void
+    {
+        $events = new InMemoryEvents();
+        $calendar = new Calendar($events);
+        $calendar->schedule($this->draft('Late', '2026-03-08 01:30', '2026-03-08 02:00', 'America/Havana'));
+
+        $zone = new DateTimeZone('America/Havana');
+
+        self::assertSame([], new EventItems($calendar, $events)->items(new DateTimeImmutable('2026-03-07', $zone), new DateTimeImmutable('2026-03-08', $zone)));
+    }
 }

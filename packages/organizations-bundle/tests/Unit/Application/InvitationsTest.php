@@ -26,6 +26,7 @@ use Phil\OrganizationsBundle\Tests\Fixtures\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Random\Randomizer;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Invitations::class)]
 #[CoversClass(InvitationPolicy::class)]
@@ -310,5 +311,13 @@ final class InvitationsTest extends TestCase
         }
 
         self::assertNull($this->stage->members->membership($this->acme->id, Stage::member('zed')));
+    }
+
+    public function testAnInvitationLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+        $invitations = new Invitations($this->stage->store, $this->stage->work, $this->stage->access, new TokenHasher(Stage::KEY), $clock, new InvitationPolicy(1_800));
+
+        self::assertSame($clock->now()->getTimestamp() + 1_800, $invitations->create($this->acme->id, Stage::member('bob'), ['member'])->invitation->expiresAt->getTimestamp());
     }
 }

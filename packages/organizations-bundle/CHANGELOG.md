@@ -18,6 +18,11 @@ The next version is 0.4.0-alpha.
 - The buttons that remove a member and archive a unit take the variant `danger` of the new `Button` of
   `phil/ux-kit-bundle`, instead of `destructive`.
 
+### Fixed
+
+- An invitation expires, and an old one is erased, after the time set around a change of time, when the clock runs in a
+  timezone that has one: it was an hour off.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

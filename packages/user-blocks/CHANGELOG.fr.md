@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=611b5e15fded3bf389082ca616a42063764f0f8bb8f18dc4d280a8f480314ce9 -->
+<!-- phil-dev source-sha256=23c1e33bb43225e3bfb0cad014a1ec6ae20a9ad7e7c67e275d241ca0e6d6bdd7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.1-alpha.
 
 - Exige `phil/url` 0.2, la version mineure publiée le 2026-12-15, et aucune plus ancienne.
 - Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+
+### Corrigé
+
+- Un filtre dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart
+  était d'une heure.
 
 ## 0.1.0-alpha - 2026-12-02
 

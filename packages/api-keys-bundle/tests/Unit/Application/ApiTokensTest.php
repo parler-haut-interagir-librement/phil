@@ -408,4 +408,17 @@ final class ApiTokensTest extends TestCase
             self::assertSame($failure, $invalidCredentials->failure);
         }
     }
+
+    public function testTheGraceOfARotationLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+        $now = $clock->now()->getTimestamp();
+        $tokens = Tokens::service(clock: $clock);
+        $old = $tokens->create('alice', 'Deploy', [], $clock->now()->setTimestamp($now + 2 * 86_400));
+
+        $new = $tokens->rotate($old->token->id(), grace: 1_800);
+
+        self::assertSame($now + 1_800, $old->token->expiresAt()->getTimestamp());
+        self::assertSame($now + 2 * 86_400, $new->token->expiresAt()->getTimestamp());
+    }
 }

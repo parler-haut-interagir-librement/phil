@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3195ef48580319b0ef25b2c0148385c66586f02882c20e179a00638d720180a9 -->
+<!-- phil-dev source-sha256=16782fed967ae415e40e36ee753dbf1327143a10b018446485501f3ca384dc84 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.2-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/calendar-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
+
+### Corrigé
+
+- Une option et la portée des rappels durent le temps prévu autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.1.1-alpha - 2026-12-16
 

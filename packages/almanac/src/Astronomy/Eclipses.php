@@ -245,6 +245,6 @@ final class Eclipses
 
     private static function moved(DateTimeImmutable $at, float $minutes): DateTimeImmutable
     {
-        return $at->modify(\sprintf('%+d seconds', (int) round($minutes * 60)));
+        return $at->setTimestamp($at->getTimestamp() + (int) round($minutes * 60));
     }
 }

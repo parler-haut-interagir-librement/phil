@@ -93,4 +93,12 @@ final class ReminderScheduleTest extends TestCase
 
         new ReminderSchedule(...range(1, 21));
     }
+
+    public function testAReminderComesItsMinutesBeforeWhenTheClocksGoBack(): void
+    {
+        $start = new DateTimeImmutable('2026-11-01T01:15:00-05:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $moments = new ReminderSchedule(30)->moments(new Interval($start, $start->modify('+1 day')));
+
+        self::assertSame([$start->getTimestamp() - 1_800], array_map(static fn (DateTimeImmutable $moment): int => $moment->getTimestamp(), $moments));
+    }
 }

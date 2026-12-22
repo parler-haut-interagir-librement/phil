@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DigitalSignage\Coverage;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\DigitalSignage\Instants;
 
@@ -18,7 +19,7 @@ final class CoverageBoard
      */
     public static function at(iterable $posts, DateTimeImmutable $now, int $lookAheadMinutes): Coverage
     {
-        $horizon = $now->modify($lookAheadMinutes.' minutes');
+        $horizon = $now->add(new DateInterval(\sprintf('PT%dM', $lookAheadMinutes)));
         $underWay = [];
         $missing = [];
 
@@ -49,7 +50,7 @@ final class CoverageBoard
         $instants = [];
 
         foreach ($posts as $post) {
-            $instants[] = $post->startsAt->modify('-'.$lookAheadMinutes.' minutes');
+            $instants[] = $post->startsAt->sub(new DateInterval(\sprintf('PT%dM', $lookAheadMinutes)));
             $instants[] = $post->startsAt;
             $instants[] = $post->endsAt;
         }

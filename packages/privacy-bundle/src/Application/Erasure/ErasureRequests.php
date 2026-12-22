@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\PrivacyBundle\Application\Erasure;
 
+use DateInterval;
 use Phil\PrivacyBundle\Application\Contract\ErasureMessages;
 use Phil\PrivacyBundle\Application\Contract\ErasureRequestStore;
 use Phil\PrivacyBundle\Application\Contract\ExternalPersonalDataEraser;
@@ -210,7 +211,7 @@ final readonly class ErasureRequests
         $lease = sodium_bin2hex(random_bytes(16));
         $now = $this->clock->now();
 
-        if (!$this->store->lease($id, $module, $lease, $now, $now->modify(\sprintf('+%d seconds', $this->lease)))) {
+        if (!$this->store->lease($id, $module, $lease, $now, $now->add(new DateInterval(\sprintf('PT%dS', $this->lease))))) {
             return;
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DigitalSignage\Screen;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\DigitalSignage\Announcement\AnnouncementBoard;
 use Phil\DigitalSignage\Announcement\Priority;
@@ -35,7 +36,7 @@ final readonly class ScreenComposer
     public function compose(Screen $screen): Snapshot
     {
         $now = $this->clock->now();
-        $changes = [$now->modify(self::MAX_REFRESH_SECONDS.' seconds')];
+        $changes = [$now->add(new DateInterval(\sprintf('PT%dS', self::MAX_REFRESH_SECONDS)))];
         $rooms = [];
         $coverage = null;
         $shown = [];
@@ -47,7 +48,7 @@ final readonly class ScreenComposer
         }
 
         if ($this->posts instanceof PostSource && ($screen->shows(Zone::OnDuty) || $screen->shows(Zone::MissingShifts))) {
-            $posts = [...$this->posts->posts($now, $now->modify($screen->lookAheadMinutes.' minutes'))];
+            $posts = [...$this->posts->posts($now, $now->add(new DateInterval(\sprintf('PT%dM', $screen->lookAheadMinutes))))];
             $coverage = CoverageBoard::at($posts, $now, $screen->lookAheadMinutes);
             $changes[] = CoverageBoard::nextChangeAfter($posts, $now, $screen->lookAheadMinutes);
         }

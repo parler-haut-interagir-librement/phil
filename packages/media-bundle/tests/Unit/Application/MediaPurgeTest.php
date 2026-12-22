@@ -459,4 +459,18 @@ final class MediaPurgeTest extends TestCase
 
         return $deletion;
     }
+
+    public function testADeletionIsTriedAgainAfterAnHourWhenTheClocksGoBack(): void
+    {
+        $failing = new FailingDerivedFiles(1);
+        $library = $this->library([$failing]);
+        $media = $library->upload(Images::file('x'), 'a.mp3');
+        $this->clock->modify('2026-11-01 00:25:00');
+        $this->clock->sleep(3_600);
+
+        $library->delete($media);
+        $this->clock->sleep(3_660);
+
+        self::assertSame([1, 0], new MediaPurge($this->repository, $this->storage, $this->deletions, $this->clock, [$failing])->retryDerivedDeletions());
+    }
 }

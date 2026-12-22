@@ -19,6 +19,11 @@ The next version is 0.3.0-alpha.
   store adds it (see [Extension points](doc/extension-points.md)).
 - A token rotated with a grace longer than what is left of its life expires a second earlier than it would have.
 
+### Fixed
+
+- The lifetime of a rotated token and the grace of the one it replaces last the time set around a change of time, when
+  the clock runs in a timezone that has one: it was an hour off.
+
 ### Security
 
 - Two rotations of a token at the same moment no longer give two valid successors. The rotation ends the token by one

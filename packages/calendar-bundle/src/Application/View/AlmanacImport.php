@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CalendarBundle\Application\View;
 
 use Closure;
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\Almanac\Almanac;
@@ -50,7 +51,7 @@ final readonly class AlmanacImport
             // A whole day keeps its date; an instant is moved to the calendar's time zone first.
             $first = new DateTimeImmutable(($date->span->allDay ? $date->span->start : $date->span->start->setTimezone($zone))->format('Y-m-d'), $zone);
 
-            if ([] !== $this->calendar->occurrences($first, $first->modify('+1 day -1 second'), self::HOST, $date->definition->key)) {
+            if ([] !== $this->calendar->occurrences($first, $first->modify('+1 day')->sub(new DateInterval('PT1S')), self::HOST, $date->definition->key)) {
                 ++$kept;
 
                 continue;

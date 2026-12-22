@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ScheduledTransitionsBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Phil\ScheduledTransitionsBundle\Domain\Exception\InvalidSchedule;
@@ -280,7 +281,7 @@ final readonly class Scheduler
         // The claim runs from the moment it is made, not from the start of a run that may have lasted.
         $claimedAt = $this->clock->now();
 
-        return $this->transitions->claim($due, $claimedAt, $claimedAt->modify(\sprintf('+%d seconds', $this->claimFor)));
+        return $this->transitions->claim($due, $claimedAt, $claimedAt->add(new DateInterval(\sprintf('PT%dS', $this->claimFor))));
     }
 
     private function pendingTransition(ResourceReference $resource, string $transition): ?ScheduledTransition

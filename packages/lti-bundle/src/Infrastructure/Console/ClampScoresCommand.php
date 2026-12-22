@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\LtiBundle\Infrastructure\Console;
 
+use DateInterval;
 use Phil\LtiBundle\Infrastructure\Dbal\DbalScoreStore;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -28,7 +29,7 @@ final readonly class ClampScoresCommand
     public function __invoke(SymfonyStyle $io): int
     {
         $now = $this->clock->now();
-        $latest = $now->modify(\sprintf('+%d seconds', $this->maxClockSkew));
+        $latest = $now->add(new DateInterval(\sprintf('PT%dS', $this->maxClockSkew)));
 
         $io->success(\sprintf('Dated now %d scores dated after %s.', $this->scores->clampFuture($latest, $now), $latest->format(\DATE_ATOM)));
 

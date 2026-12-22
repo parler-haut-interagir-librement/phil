@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceConsignmentBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\CommerceConsignmentBundle\Domain\Consignor\StatementFrequency;
 use Phil\CommerceConsignmentBundle\Domain\Consignor\UnsoldPolicy;
@@ -45,7 +46,7 @@ final readonly class ConsignorAgreements
         $versions = $this->consignors->agreementsOf($agreement->consignor);
 
         if ([] !== $versions) {
-            $since = max($at, $versions[\count($versions) - 1]->effectiveFrom()->modify('+1 second'));
+            $since = max($at, $versions[\count($versions) - 1]->effectiveFrom()->add(new DateInterval('PT1S')));
 
             if ($agreement->effectiveFrom() < $since) {
                 throw ConsignmentRefused::agreementInThePast($agreement->consignor, $agreement->effectiveFrom()->format(\DATE_ATOM), $since->format(\DATE_ATOM));

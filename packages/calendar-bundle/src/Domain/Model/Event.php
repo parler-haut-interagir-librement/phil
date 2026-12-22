@@ -831,11 +831,10 @@ final class Event implements Translatable
     private function endOf(DateTimeImmutable $start, int $days, array $time): DateTimeImmutable
     {
         [$hour, $minute, $second] = $time;
-        $end = $start->modify(\sprintf('+%d days', $days))->setTime($hour, $minute, $second);
         // A date added at another time of day than the event's start keeps the event's length.
         $shift = $this->secondOfDay($start) - $this->secondOfDay($this->start());
 
-        return 0 === $shift ? $end : $end->modify(\sprintf('%+d seconds', $shift));
+        return $start->modify(\sprintf('+%d days', $days))->setTime($hour, $minute, $second + $shift);
     }
 
     private function secondOfDay(DateTimeImmutable $moment): int

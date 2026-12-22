@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.3-alpha.
 
+### Fixed
+
+- Tokens, login states, nonces and the skew allowed to a score last the time set around a change of time, when the clock
+  runs in a timezone that has one: it was an hour off.
+
 ### Security
 
 - The access token of a platform goes only to the origins of the addresses the launch gave for the service and to that

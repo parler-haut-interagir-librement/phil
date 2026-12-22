@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\EventWeather;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Almanac\Astronomy\Altitude;
 use Phil\Almanac\Astronomy\SunTimes;
@@ -84,7 +85,7 @@ final readonly class Darkness
             $crossing = $solar->twilight($twilight);
             $span = match ($crossing->sun) {
                 Altitude::Crosses => [$crossing->morning, $crossing->evening],
-                Altitude::AlwaysAbove => [$solar->noon->modify('-12 hours'), $solar->noon->modify('+12 hours')],
+                Altitude::AlwaysAbove => [$solar->noon->sub(new DateInterval('PT12H')), $solar->noon->add(new DateInterval('PT12H'))],
                 Altitude::AlwaysBelow => null,
             };
 
@@ -109,7 +110,7 @@ final readonly class Darkness
             $last = array_key_last($merged);
 
             // Two days under the midnight sun meet within seconds, their solar noons drifting from day to day.
-            if (null !== $last && $dawn <= $merged[$last][1]->modify('+1 minute')) {
+            if (null !== $last && $dawn <= $merged[$last][1]->add(new DateInterval('PT1M'))) {
                 $merged[$last][1] = $dusk;
 
                 continue;

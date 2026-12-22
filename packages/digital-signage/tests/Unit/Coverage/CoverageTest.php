@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\DigitalSignage\Tests\Unit\Coverage;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Phil\DigitalSignage\Coverage\Coverage;
 use Phil\DigitalSignage\Coverage\CoverageBoard;
 use Phil\DigitalSignage\Coverage\Post;
@@ -151,5 +153,15 @@ final class CoverageTest extends TestCase
     private function ids(array $posts): array
     {
         return array_map(static fn (Post $post): string => $post->id, $posts);
+    }
+
+    public function testTheLookAheadLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $now = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $start = $now->setTimestamp($now->getTimestamp() + 3_600);
+        $post = new Post('a', 'Door', $start, $start->setTimestamp($start->getTimestamp() + 3_600), 1, 0);
+
+        self::assertSame([], CoverageBoard::at([$post], $now, 30)->missing);
+        self::assertSame($now->getTimestamp() + 1_800, CoverageBoard::nextChangeAfter([$post], $now, 30)?->getTimestamp());
     }
 }

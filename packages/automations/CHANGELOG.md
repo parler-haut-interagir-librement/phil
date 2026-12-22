@@ -6,6 +6,15 @@ All notable changes to `phil/automations` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Fixed
+
+- A delay, a retry and the lease of a run last the time set around a change of time, when the clock runs in a timezone
+  that has one: it was an hour off.
+
 ## 0.1.4-alpha - 2026-12-18
 
 ### Changed

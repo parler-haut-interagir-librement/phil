@@ -43,8 +43,8 @@ return [
             'DecrementInteger' => [
                 'ignore' => [
                     // The offset is brought back to 0 at the first line of each of these methods.
-                    AgsService::class.'::lineItems::57',
-                    AgsService::class.'::results::164',
+                    AgsService::class.'::lineItems::58',
+                    AgsService::class.'::results::165',
                     NrpsService::class.'::page::36',
                 ],
             ],
@@ -82,11 +82,11 @@ return [
             'UnwrapArrayValues' => [
                 'ignore' => [
                     InMemoryRoster::class.'::members::51',
-                    TokenEndpoint::class.'::issue::60',
+                    TokenEndpoint::class.'::issue::61',
                     AccessTokenProvider::class.'::token::48',
                 ],
             ],
-            'UnwrapArrayFilter' => ['ignore' => [TokenEndpoint::class.'::issue::60']],
+            'UnwrapArrayFilter' => ['ignore' => [TokenEndpoint::class.'::issue::61']],
             // An empty relation in the list of a link changes nothing: the relation asked for is never empty.
             'UnwrapTrim' => ['ignoreSourceCodeByRegex' => ['\\$relations = preg_split\\(.*strtolower\\(trim\\(.*']],
             // The catch of `LtiException` after them gives the same refusal: `invalidClient` with the same message.

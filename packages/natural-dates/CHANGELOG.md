@@ -6,6 +6,15 @@ All notable changes to `phil/natural-dates` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- A reading to the minute ends one minute after it starts around a change of time, when the clock runs in a timezone
+  that has one: it was an hour off.
+
 ## 0.1.0-alpha - 2026-12-16
 
 ### Added

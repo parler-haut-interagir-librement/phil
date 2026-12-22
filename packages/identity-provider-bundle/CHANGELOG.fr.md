@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f733b8bedcced8416f3f6d425fc57917db0256e87d309db8a5fbc14af14ad6c6 -->
+<!-- phil-dev source-sha256=acd86e28d5f991c7bf87b8226e305ffbf799c672d938929969a55bd9ac5a8f73 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ La prochaine version est la 0.8.1-alpha.
 - Les pages dessinent avec les nouveaux `Button` et `Alert` de `phil/ux-kit-bundle` : un bouton destructeur ou un
   refus prend `danger`, un bouton d'envoi `primary` ; les refus et les avis, rendus avec la page, n'ont pas de rôle
   live.
+
+### Corrigé
+
+- Les codes, les jetons, les sessions et les blocages durent le temps prévu autour d'un changement d'heure, quand
+  l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

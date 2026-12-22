@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSyndicationBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\CommerceSyndicationBundle\Application\Port\MessageTransport;
 use Phil\CommerceSyndicationBundle\Domain\Model\Partner;
@@ -31,7 +32,7 @@ use SensitiveParameter;
 final readonly class Courier
 {
     /** How long a run holds a message it claimed: longer than any run, short enough to retry after a crash. */
-    public const string CLAIM = '+30 minutes';
+    public const string CLAIM = 'PT30M';
 
     /** The 4xx answers that may change if the message is sent again later. */
     private const array TRANSIENT = [404, 408, 425, 429];
@@ -62,7 +63,7 @@ final readonly class Courier
         $unreachable = [];
 
         foreach ($this->messages->due($at, $limit) as $message) {
-            if (\in_array($message->partner, $unreachable, true) || !$this->messages->claim($message, $at, $at->modify(self::CLAIM))) {
+            if (\in_array($message->partner, $unreachable, true) || !$this->messages->claim($message, $at, $at->add(new DateInterval(self::CLAIM)))) {
                 continue;
             }
 

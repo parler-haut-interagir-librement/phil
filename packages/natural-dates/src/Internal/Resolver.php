@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NaturalDates\Internal;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\NaturalDates\Exception\Problem;
 use Phil\NaturalDates\Exception\UnreadableDate;
@@ -49,7 +50,7 @@ final class Resolver
             self::alone($expression, 'now');
             $moment = self::minute($context->reference);
 
-            return new Span($moment, $moment->modify('+1 minute'), Precision::Minute);
+            return new Span($moment, $moment->add(new DateInterval('PT1M')), Precision::Minute);
         }
 
         $period = $expression->period;
@@ -164,7 +165,7 @@ final class Resolver
             $minutes = $amount * (Unit::Hour === $unit ? 60 : 1);
             $moment = $reference->setTimestamp(self::minute($reference)->getTimestamp() + 60 * $minutes);
 
-            return new Span($moment, $moment->modify('+1 minute'), Precision::Minute);
+            return new Span($moment, $moment->add(new DateInterval('PT1M')), Precision::Minute);
         }
 
         $today = Calendar::dayOf($reference);
@@ -404,7 +405,7 @@ final class Resolver
             $moment = Calendar::at($day, $expression->time)
                 ?? throw new UnreadableDate(Problem::NoSuchTime, \sprintf('%s %02d:%02d', $day->format('Y-m-d'), intdiv($expression->time, 60), $expression->time % 60));
 
-            return new Span($moment, $moment->modify('+1 minute'), Precision::Minute);
+            return new Span($moment, $moment->add(new DateInterval('PT1M')), Precision::Minute);
         }
 
         if (null !== $part) {

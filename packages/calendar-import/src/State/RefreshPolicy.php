@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CalendarImport\State;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\CalendarImport\Exception\InvalidLimits;
 
@@ -47,7 +48,7 @@ final readonly class RefreshPolicy
 
         $delay = $state->isFailing() ? min($this->backoff, $this->retry * 2 ** min(20, max(0, $state->failures - 1))) : $this->interval;
 
-        return $checkedAt->modify(\sprintf('+%d seconds', $delay));
+        return $checkedAt->add(new DateInterval(\sprintf('PT%dS', $delay)));
     }
 
     public function isDue(?SourceState $state, DateTimeImmutable $now): bool

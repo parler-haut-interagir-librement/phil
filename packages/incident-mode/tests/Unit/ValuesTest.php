@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\IncidentMode\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\IncidentMode\Actor;
 use Phil\IncidentMode\Duration;
 use Phil\IncidentMode\Exception\InvalidIncident;
@@ -131,5 +132,12 @@ final class ValuesTest extends TestCase
     public function testAnActorIsRefused(string $id, string $message): void
     {
         self::assertRefused(InvalidIncident::class, $message, static fn (): mixed => Actor::of($id));
+    }
+
+    public function testADurationLastsItsLengthWhenTheClocksChange(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($at->getTimestamp() + 7_200, Duration::ofHours(2)->after($at)->getTimestamp());
     }
 }

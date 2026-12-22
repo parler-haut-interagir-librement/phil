@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IncidentMode;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\IncidentMode\Exception\InvalidIncident;
 
@@ -48,7 +49,7 @@ final readonly class Duration
 
     public function after(DateTimeImmutable $start): DateTimeImmutable
     {
-        return $start->modify(\sprintf('+%d seconds', $this->seconds));
+        return $start->add(new DateInterval(\sprintf('PT%dS', $this->seconds)));
     }
 
     public function isLongerThan(self $other): bool

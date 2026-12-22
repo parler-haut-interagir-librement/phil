@@ -446,4 +446,20 @@ final class SchedulerTest extends TestCase
     {
         return new Scheduler(new DoctrineScheduledTransitionRepository($entityManager), [$this->handler], $this->clock, 2);
     }
+
+    public function testAClaimLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:55:00', 'America/Toronto');
+        $scheduler = new Scheduler(new DoctrineScheduledTransitionRepository($this->entityManager), [$this->handler], $clock);
+        $scheduler->schedule(ResourceReference::of('page', '1'), 'publish', new DateTimeImmutable('2026-11-01 04:00 UTC'));
+
+        $connection = $this->entityManager->getConnection();
+        $claimedUntil = null;
+        $this->handler->during = static function () use ($connection, &$claimedUntil): void {
+            $claimedUntil = $connection->fetchOne('SELECT claimed_until FROM phil_scheduled_transition');
+        };
+        $scheduler->runDue();
+
+        self::assertSame('2026-11-01 06:05:00', $claimedUntil);
+    }
 }

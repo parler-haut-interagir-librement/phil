@@ -740,4 +740,15 @@ final class ICalendarReaderTest extends TestCase
     {
         return array_map(static fn (BusyPeriod $period): array => [$period->start->format('Y-m-d\TH:i:s\Z'), $period->end->format('Y-m-d\TH:i:s\Z'), $period->tentative], $periods);
     }
+
+    public function testATimeInHoursLastsThemWhenTheClocksGoBack(): void
+    {
+        $lines = static fn (string ...$end): string => self::calendar('BEGIN:VEVENT', 'UID:a', 'DTSTART;TZID=America/Toronto:20261101T003000', ...[...$end, 'END:VEVENT']);
+        $window = new SyncWindow(new DateTimeImmutable('2026-10-31 UTC'), new DateTimeImmutable('2026-11-03 UTC'));
+        $expected = $this->times($this->read(self::calendar('BEGIN:VFREEBUSY', 'FREEBUSY:20261101T043000Z/20261101T063000Z', 'END:VFREEBUSY'), $window));
+
+        self::assertCount(1, $expected);
+        self::assertSame($expected, $this->times($this->read($lines('DURATION:PT2H'), $window)));
+        self::assertSame($expected, $this->times($this->read($lines('DTEND:20261101T063000Z'), $window)));
+    }
 }

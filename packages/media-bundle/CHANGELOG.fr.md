@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75ff747a625397826a431c5d1fe1d3d48d163e8d6ecca2d69b37854790ef1417 -->
+<!-- phil-dev source-sha256=79870900c842e33076a1e441925cf9f7352b4e432ad354a5f7af0ba894761416 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.7.1-alpha.
   aucune plus ancienne.
 - Un test tient l'explorateur à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne. Les
   dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
+
+### Corrigé
+
+- Le délai avant de réessayer les fichiers dérivés d'un média supprimé dure le temps prévu autour d'un changement
+  d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

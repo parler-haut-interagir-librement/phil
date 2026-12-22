@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSyndicationBundle\Domain\Model;
 
+use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\Ddd\Exception\InvalidValue;
@@ -166,7 +167,7 @@ final class OutgoingMessage
             return;
         }
 
-        $this->nextAttemptAt = $at->modify(\sprintf('+%d minutes', 2 ** ($this->attempts - 1)));
+        $this->nextAttemptAt = $at->add(new DateInterval(\sprintf('PT%dM', 2 ** ($this->attempts - 1))));
     }
 
     /**

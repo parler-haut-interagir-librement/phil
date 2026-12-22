@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24f1a7a28b025dfa9d9b32eea7ea36518d4fcb91fd2f53b0121add8fe8f478f7 -->
+<!-- phil-dev source-sha256=af9fcd4abe6dd3ab2ead093be72268592a7d75804616cc9a23f52e6ae681fceb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.6.4-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/outbox-bundle` 0.3, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+
+### Corrigé
+
+- Le bail d'une étape d'effacement dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

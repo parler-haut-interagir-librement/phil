@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6855a7ea338ce079354b9bfc8dbfd3b9dcd5a8e989ac88a86d9b53bddca2bd3 -->
+<!-- phil-dev source-sha256=02992a5ad74558eaf51d435008152cf29ee9ac2fcf524c6bd09085df41ac9f0b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.8-alpha.
+
 ### Modifié
 
 - La page d'un titre lit les prêts de tous ses exemplaires en une requête : elle en faisait une par exemplaire.
   `Loans::holding()` et le port `LoanRepository` prennent plusieurs exemplaires.
 - Un test tient le catalogue et la page d'un titre à leur nombre de requêtes, afin qu'aucune requête ne s'ajoute pour
   chaque ligne. Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
+
+### Corrigé
+
+- Le rappel d'un prêt part le nombre de minutes d'avance prévu autour d'un changement d'heure, quand l'horloge est dans
+  un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

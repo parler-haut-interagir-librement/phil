@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\McpBundle\Application;
 
+use DateInterval;
 use Phil\McpBundle\Application\Contract\ApprovalLock;
 use Phil\McpBundle\Application\Contract\ApprovalStore;
 use Phil\McpBundle\Application\Contract\CallJournal;
@@ -112,7 +113,7 @@ final readonly class Approvals
             throw new ToolCallRefused(ApprovalStatus::Denied === $approval->status() ? Refusal::ApprovalDenied : Refusal::ApprovalRequired, $tool->name, $approval->id);
         }
 
-        $approval = new Approval(sodium_bin2hex(random_bytes(10)), $tool->name, $arguments, $caller->id, $now, $now->modify(\sprintf('+%d seconds', $this->ttl)), owner: $caller->owner);
+        $approval = new Approval(sodium_bin2hex(random_bytes(10)), $tool->name, $arguments, $caller->id, $now, $now->add(new DateInterval(\sprintf('PT%dS', $this->ttl))), owner: $caller->owner);
         $this->store->save($approval);
 
         throw new ToolCallRefused(Refusal::ApprovalRequired, $tool->name, $approval->id);

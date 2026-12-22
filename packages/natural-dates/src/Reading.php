@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NaturalDates;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Phil\NaturalDates\Exception\ImpreciseDate;
@@ -92,7 +93,7 @@ final readonly class Reading
             throw new InvalidChoice(\sprintf('%02d:%02d is not within "%s".', $hour, $minute, $this->text));
         }
 
-        return new self($this->text, $moment, $moment->modify('+1 minute'), Precision::Minute, false, $this->language, $this->reference);
+        return new self($this->text, $moment, $moment->add(new DateInterval('PT1M')), Precision::Minute, false, $this->language, $this->reference);
     }
 
     /**

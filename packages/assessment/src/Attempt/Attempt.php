@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Assessment\Attempt;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Assessment\Bank\QuestionRepository;
 use Phil\Assessment\Definition\Accommodation;
@@ -72,7 +73,7 @@ final readonly class Attempt
 
         $deadline = null === $assessment->timeLimit
             ? null
-            : $now->modify(\sprintf('+%d seconds', $assessment->timeLimit + ($accommodation->extraSeconds ?? 0)));
+            : $now->add(new DateInterval(\sprintf('PT%dS', $assessment->timeLimit + ($accommodation->extraSeconds ?? 0))));
 
         return new self($id, $assessment->id, $person, $now, $deadline, $assessment->behaviour, $assessment->behaviour->triesFor($accommodation), $items, $assessment->passMark);
     }
@@ -96,7 +97,7 @@ final readonly class Attempt
      */
     public function isPastDeadline(DateTimeImmutable $now, int $graceSeconds = 0): bool
     {
-        return $this->deadline instanceof DateTimeImmutable && $now > $this->deadline->modify(\sprintf('+%d seconds', $graceSeconds));
+        return $this->deadline instanceof DateTimeImmutable && $now > $this->deadline->add(new DateInterval(\sprintf('PT%dS', $graceSeconds)));
     }
 
     /**

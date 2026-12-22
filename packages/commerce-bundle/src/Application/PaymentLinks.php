@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\Contract\PaymentLinkRepository;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
@@ -53,7 +54,7 @@ final readonly class PaymentLinks
         }
 
         [$token, $hash] = SecretToken::create();
-        $link = PaymentLink::create($order->number, $hash, $at, $at->modify(\sprintf('+%d hours', $hours)));
+        $link = PaymentLink::create($order->number, $hash, $at, $at->add(new DateInterval(\sprintf('PT%dH', $hours))));
         $this->links->addPaymentLink($link);
 
         return [$link, $token];

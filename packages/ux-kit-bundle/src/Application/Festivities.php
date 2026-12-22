@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\UxKitBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -92,7 +93,7 @@ final readonly class Festivities
         $from = $moment instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($moment) : ($this->clock ?? Clock::get())->now()->setTimezone($this->zone);
         $found = [];
 
-        foreach ($this->almanac->between($from, $from->modify('+1 second')) as $date) {
+        foreach ($this->almanac->between($from, $from->add(new DateInterval('PT1S'))) as $date) {
             $found[$date->definition->key] = $date;
         }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81ec7dfeaf5f4ad06f0f9850263b2b5aebc60683c6a260b53b6b285c70c2e914 -->
+<!-- phil-dev source-sha256=a1bf36ac12e3c7da45c547b10c10e4136a196821cf18da415bd7fabb503222e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- La fenêtre de la purge planifiée dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceSyndicationBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\CommerceSyndicationBundle\Domain\Model\OutgoingMessage;
 use Phil\CommerceSyndicationBundle\Domain\Model\ReceivedMessage;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
@@ -193,5 +194,15 @@ final class OutgoingMessageTest extends TestCase
 
         self::assertSame(['msg_1', 'supplier', 'product.updated', $at], [$received->id, $received->partner, $received->type, $received->receivedAt]);
         self::assertSame(str_repeat('é', 64), ReceivedMessage::of('msg_2', Partners::supplier(), str_repeat('é', 70), $at)->type);
+    }
+
+    public function testTheDelayOfAnAttemptLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:59:30-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $message = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
+
+        $message->failed($at, 'HTTP 500.', 3);
+
+        self::assertSame($at->getTimestamp() + 60, $message->nextAttemptAt()?->getTimestamp());
     }
 }

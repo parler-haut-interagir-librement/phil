@@ -348,4 +348,11 @@ final class ContactCardsTest extends TestCase
     {
         return new ContactCodeSigner(self::SECRET, self::URL, $this->clock);
     }
+
+    public function testACodeLivesFifteenMinutesWhenTheClocksGoBack(): void
+    {
+        $this->clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+
+        self::assertSame($this->clock->now()->getTimestamp() + 900, $this->signer()->verify($this->cards()->offer(MemberId::of('ann')))->expiresAt->getTimestamp());
+    }
 }

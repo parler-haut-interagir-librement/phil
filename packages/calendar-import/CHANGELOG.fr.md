@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ca487af5a7500cd947636a42ce9249da211c3482b9ef1ace30815e667dbe3be -->
+<!-- phil-dev source-sha256=508e2fbcf9a85ffaad9ed20369017a27bc5f51e9d8e66ab32bd64956b96fbf5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/calendar-import` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.3-alpha.
+
+### Corrigé
+
+- Une `DURATION` en heures, minutes ou secondes et l'intervalle d'un rafraîchissement durent le temps prévu autour d'un
+  changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.2.2-alpha - 2026-12-18
 

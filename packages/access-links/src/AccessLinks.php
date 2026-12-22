@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AccessLinks;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\AccessLinks\Contract\InvitationStore;
 use Phil\AccessLinks\Contract\ReminderSender;
@@ -213,7 +214,7 @@ final readonly class AccessLinks
     {
         $second = $moment->setMicrosecond(0);
 
-        return $second < $moment ? $second->modify('+1 second') : $second;
+        return $second < $moment ? $second->add(new DateInterval('PT1S')) : $second;
     }
 
     private function find(#[SensitiveParameter] string $token): ?Invitation

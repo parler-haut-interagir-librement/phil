@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Application\Oidc;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\IdentityProviderBundle\Application\Contract\Delegations;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
@@ -146,7 +147,7 @@ final readonly class Authorization
             $methods,
             $sessionId,
             new Ulid()->toBase32(),
-            $now->modify(\sprintf('+%d seconds', $this->settings->codeLifetime)),
+            $now->add(new DateInterval(\sprintf('PT%dS', $this->settings->codeLifetime))),
             $actors,
         ));
 

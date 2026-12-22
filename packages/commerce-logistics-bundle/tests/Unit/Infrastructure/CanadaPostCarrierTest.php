@@ -442,4 +442,16 @@ final class CanadaPostCarrierTest extends TestCase
             $reference,
         );
     }
+
+    public function testTheTokenIsKeptForItsLifeWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:45:00', 'America/Toronto');
+        $carrier = $this->carrier([$this->fixture('token.json'), $this->fixture('rates.json'), $this->fixture('token.json'), $this->fixture('rates.json')], clock: $clock);
+        $carrier->rates($this->rateRequest());
+
+        $clock->sleep(3_600);
+        $carrier->rates($this->rateRequest());
+
+        self::assertSame(4, $this->sent());
+    }
 }

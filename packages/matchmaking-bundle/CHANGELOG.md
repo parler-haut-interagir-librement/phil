@@ -6,6 +6,15 @@ All notable changes to `phil/matchmaking-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Fixed
+
+- A contact code lasts the time set around a change of time, when the clock runs in a timezone that has one: it was an
+  hour off.
+
 ## 0.1.1-alpha - 2026-12-16
 
 ### Security

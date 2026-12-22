@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSyndicationBundle\Tests\Unit\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\CommerceSyndicationBundle\Application\Courier;
 use Phil\CommerceSyndicationBundle\Application\Forwarder;
@@ -200,7 +201,7 @@ final class PublishingTest extends TestCase
         $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $message = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
 
-        self::assertTrue($this->store->claim($message, $at, $at->modify(Courier::CLAIM)));
+        self::assertTrue($this->store->claim($message, $at, $at->add(new DateInterval(Courier::CLAIM))));
         self::assertFalse($this->store->claim($message, $at->modify('+29 minutes'), $at->modify('+59 minutes')));
         self::assertFalse($message->isDue($at->modify('+29 minutes')));
         self::assertTrue($message->isDue($at->modify('+30 minutes')));

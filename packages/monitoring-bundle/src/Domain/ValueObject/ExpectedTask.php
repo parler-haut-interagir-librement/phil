@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\MonitoringBundle\Domain\ValueObject;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\MonitoringBundle\Domain\Exception\InvalidValue;
 use Phil\MonitoringBundle\Domain\Status\HeartbeatState;
@@ -41,7 +42,7 @@ final readonly class ExpectedTask
      */
     public function dueBy(DateTimeImmutable $lastBeat): DateTimeImmutable
     {
-        return $lastBeat->modify(\sprintf('+%d seconds', $this->periodSeconds + $this->graceSeconds));
+        return $lastBeat->add(new DateInterval(\sprintf('PT%dS', $this->periodSeconds + $this->graceSeconds)));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CertificatesBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
 use Phil\CertificatesBundle\Domain\Contract\LearningActivityRepository;
@@ -112,6 +113,6 @@ final readonly class ContinuingEducation
 
     private function gathered(Certificate $certificate, string $holder, Course $course): Credits
     {
-        return $this->activities->total(MemberId::fromString($holder), new Period($certificate->awardedAt, $this->clock->now()->modify('+1 second')), $course);
+        return $this->activities->total(MemberId::fromString($holder), new Period($certificate->awardedAt, $this->clock->now()->add(new DateInterval('PT1S'))), $course);
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48f3ec0786330e1e2e434ec39833b657ae8a3edc516b94a2aea2962f0ecb7bb7 -->
+<!-- phil-dev source-sha256=85b1a5b04c8d41fab6f62e6eb03602ab4aaa43675eb4d054b32202a1ce6af5c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/standard-webhooks-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.1-alpha.
+
+### Corrigé
+
+- Les clés de signature sont gardées pendant le temps prévu autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.7.0-alpha - 2026-12-18
 

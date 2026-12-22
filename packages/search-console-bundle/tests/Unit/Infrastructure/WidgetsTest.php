@@ -99,4 +99,9 @@ final class WidgetsTest extends TestCase
     {
         return new Period(new DateTimeImmutable($start), new DateTimeImmutable($end));
     }
+
+    public function testThePeriodEndsOnItsLastDayWhereTheClocksChangeAtMidnight(): void
+    {
+        self::assertSame('2026-03-07', SearchConsoleDays::of($this->period('2026-03-01 America/Havana', '2026-03-08 America/Havana'))->end);
+    }
 }

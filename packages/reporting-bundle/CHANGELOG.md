@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.4-alpha.
 
+### Fixed
+
+- The last day of a period is right around a change of time, when the clock runs in a timezone that has one: it was an
+  hour off.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

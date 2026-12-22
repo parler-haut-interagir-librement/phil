@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\WaitlistBundle\Domain\Model;
 
+use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\WaitlistBundle\Domain\Exception\InvalidWaitlist;
@@ -162,7 +163,7 @@ final class Waitlist
      */
     public function offerDeadline(DateTimeImmutable $now): DateTimeImmutable
     {
-        return $now->modify(\sprintf('+%d seconds', $this->offerWindow));
+        return $now->add(new DateInterval(\sprintf('PT%dS', $this->offerWindow)));
     }
 
     /**

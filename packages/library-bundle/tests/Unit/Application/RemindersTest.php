@@ -152,4 +152,13 @@ final class RemindersTest extends TestCase
         self::assertInstanceOf(Reminders::class, $this->library->reminders([1440], 1, 99));
         self::assertInstanceOf(Reminders::class, $this->library->reminders([1440], 365, 0));
     }
+
+    public function testTheRemindersReachTheirMinutesAheadWhenTheClocksGoBack(): void
+    {
+        $this->library->clock->modify('2026-11-01 00:45:00');
+        $this->library->clock->sleep(3_600);
+        $this->library->reminders([30])->send(10);
+
+        self::assertSame($this->library->clock->now()->getTimestamp() + 1_800, $this->library->loans->horizons[0]->getTimestamp());
+    }
 }

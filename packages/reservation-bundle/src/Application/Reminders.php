@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReservationBundle\Application;
 
+use DateInterval;
 use Phil\ReservationBundle\Application\Contract\ReminderSender;
 use Phil\ReservationBundle\Domain\Contract\ReservationRepository;
 use Phil\ReservationBundle\Domain\Contract\ResourceRepository;
@@ -45,7 +46,7 @@ final readonly class Reminders
         $now = $this->clock->now();
         $sent = 0;
 
-        foreach ($this->reservations->upcoming($now, $now->modify(\sprintf('+%d minutes', $furthest)), $limit) as $reservation) {
+        foreach ($this->reservations->upcoming($now, $now->add(new DateInterval(\sprintf('PT%dM', $furthest))), $limit) as $reservation) {
             $due = $reservation->resource()->reminderSchedule()->due($reservation->interval(), $now, $reservation->lastReminder());
 
             if (null !== $due) {

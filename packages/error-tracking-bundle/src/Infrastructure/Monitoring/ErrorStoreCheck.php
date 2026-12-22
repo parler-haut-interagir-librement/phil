@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ErrorTrackingBundle\Infrastructure\Monitoring;
 
+use DateInterval;
 use Override;
 use Phil\ErrorTracking\ErrorGroup;
 use Phil\ErrorTrackingBundle\Application\Contract\ErrorGroupReader;
@@ -58,7 +59,7 @@ final readonly class ErrorStoreCheck implements HealthCheck
             return CheckOutcome::up();
         }
 
-        $since = $this->clock->now()->modify(\sprintf('-%d seconds', $this->window));
+        $since = $this->clock->now()->sub(new DateInterval(\sprintf('PT%dS', $this->window)));
         $new = \count(array_filter($groups, static fn (ErrorGroup $group): bool => $group->firstSeen >= $since));
         $summary = \sprintf('%d new error groups in %d seconds.', $new, $this->window);
 

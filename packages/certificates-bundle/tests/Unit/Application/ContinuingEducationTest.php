@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CertificatesBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\CertificatesBundle\Application\ContinuingEducation;
 use Phil\CertificatesBundle\Application\Courses;
@@ -187,5 +188,16 @@ final class ContinuingEducationTest extends TestCase
     private function education(): ContinuingEducation
     {
         return new ContinuingEducation($this->activities, new Courses($this->courses), $this->certificates, $this->clock, $this->events);
+    }
+
+    public function testAnActivityAfterThisSecondDoesNotCountWhenTheClocksGoBack(): void
+    {
+        $certificate = $this->certificate('member-1');
+        $now = new DateTimeImmutable('2027-11-07T01:59:59-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $this->clock = new MockClock($now->setTimestamp($now->getTimestamp() + 1_800));
+        $this->education()->record('member-1', 'Triage', Credits::fromString('1.5'));
+        $this->clock = new MockClock($now);
+
+        self::assertSame('0', $this->education()->progress($certificate->code->value)['gathered']->formatted());
     }
 }

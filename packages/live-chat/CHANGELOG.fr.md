@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4ded4bc9111295672c5f5c7b8349b54bba2fe341ea05144e3c45f45dabe3146 -->
+<!-- phil-dev source-sha256=9242247f1e0b9ad61fb6bb9cb566c5f4adcd781a26845b0d0ac76d2d4e4f1647 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.1-alpha.
 
 - Les dépendances de développement prennent `phil/helpdesk-bundle` 0.3, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+
+### Corrigé
+
+- Un clavardage inactif est fermé après le temps prévu autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

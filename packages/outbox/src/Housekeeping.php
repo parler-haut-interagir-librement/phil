@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Outbox;
 
+use DateInterval;
 use Phil\Outbox\Contract\OutboxStore;
 use Phil\Outbox\Exception\InvalidSetting;
 use Psr\Clock\ClockInterface;
@@ -111,7 +112,7 @@ final readonly class Housekeeping
             throw InvalidSetting::because(\sprintf('A retention lasts 0 seconds or more, not %d.', $retention));
         }
 
-        return $this->store->purgeDelivered($this->clock->now()->modify(\sprintf('-%d seconds', $retention)), $limit);
+        return $this->store->purgeDelivered($this->clock->now()->sub(new DateInterval(\sprintf('PT%dS', $retention))), $limit);
     }
 
     /**

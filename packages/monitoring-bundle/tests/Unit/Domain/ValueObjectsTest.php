@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MonitoringBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\MonitoringBundle\Domain\Exception\InvalidValue;
 use Phil\MonitoringBundle\Domain\Exception\MonitoringException;
 use Phil\MonitoringBundle\Domain\Status\HealthStatus;
@@ -206,5 +207,12 @@ final class ValueObjectsTest extends TestCase
         $this->expectExceptionMessageIs('Visitors come back in 0 seconds or more, not -1.');
 
         new MaintenanceState($since, -1);
+    }
+
+    public function testATaskIsDueAfterItsPeriodWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($at->getTimestamp() + 3_900, new ExpectedTask('backup', 3_600, 300)->dueBy($at)->getTimestamp());
     }
 }

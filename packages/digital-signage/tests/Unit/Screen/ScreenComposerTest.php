@@ -170,4 +170,11 @@ final class ScreenComposerTest extends TestCase
             ],
         );
     }
+
+    public function testAScreenWaitsFiveMinutesWhenTheClocksGoBack(): void
+    {
+        $clock = new MockClock('2026-11-01 01:58:00', 'America/Toronto');
+
+        self::assertSame($clock->now()->getTimestamp() + 300, new ScreenComposer($clock)->compose(new Screen('hall', 'Hall', Zone::cases()))->refreshAt->getTimestamp());
+    }
 }

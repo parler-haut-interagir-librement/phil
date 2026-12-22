@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0330b78a58dde6dac0857dafdd1e2c8e6e76d5a4c028dbdaff6f332092f1fcfc -->
+<!-- phil-dev source-sha256=e789debe5addb292bfc1002ebf9cb2a468224222b261135705ff0259799feb53 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.3-alpha.
+
+### Corrigé
+
+- Les jetons, les états de connexion, les nonces et l'écart permis à une note durent le temps prévu autour d'un
+  changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

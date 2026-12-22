@@ -14,6 +14,11 @@ The next version is 0.1.1-alpha.
 
 - The development requirements take `phil/helpdesk-bundle` 0.3, the minor version released with it, and no earlier one.
 
+### Fixed
+
+- An idle chat is closed after the time set around a change of time, when the clock runs in a timezone that has one: it
+  was an hour off.
+
 ### Security
 
 - Requires `phil/conversation-bundle` 0.2.2-alpha, its latest security release; earlier versions are no longer accepted.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ddf1d580f51534d8b3644e5ee03364a1f1f421c2257b12adce97fd5e6e368f7 -->
+<!-- phil-dev source-sha256=b39be7c91cf21d9b055eea55da427358dfbc6e44d523d8f88b2824399bd823f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/feed-import` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- L'intervalle d'une source et le délai que demande son serveur durent le temps prévu autour d'un changement d'heure,
+  quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.1.0-alpha - 2026-12-18
 

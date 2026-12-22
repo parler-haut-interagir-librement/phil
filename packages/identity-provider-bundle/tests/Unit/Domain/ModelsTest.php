@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Account\AccountState;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
@@ -464,5 +465,16 @@ final class ModelsTest extends TestCase
         self::assertSame('FAMILY0000000000000000000A', $mark->family());
         self::assertSame($now, $mark->revokedAt());
         self::assertSame($now->modify('+30 days')->getTimestamp(), $mark->expiresAt()->getTimestamp());
+    }
+
+    public function testALockoutLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $policy = new LockoutPolicy();
+        $utc = $at->setTimezone(new DateTimeZone('UTC'));
+
+        foreach (range(1, 20) as $failures) {
+            self::assertSame($policy->lockedUntil($failures, $utc)?->getTimestamp(), $policy->lockedUntil($failures, $at)?->getTimestamp());
+        }
     }
 }

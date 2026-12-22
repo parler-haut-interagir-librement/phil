@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=451b26358c854b46c26e1b1d7001f06de8cad371e51d92cb9fef0fb332453cf4 -->
+<!-- phil-dev source-sha256=b19f2aab1badb9152a9c8542302d7e2decac0fda4964c46dffb89d1ff7957f78 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.1-alpha.
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4, la version mineure publiée le 2026-12-18, et aucune
   plus ancienne.
+
+### Corrigé
+
+- Une approbation attend le temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un :
+  l'écart était d'une heure.
 
 ### Sécurité
 

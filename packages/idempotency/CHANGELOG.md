@@ -6,6 +6,15 @@ All notable changes to `phil/idempotency` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.3-alpha.
+
+### Fixed
+
+- A reservation and the outcome kept last the time set around a change of time, when the clock runs in a timezone that
+  has one: it was an hour off.
+
 ## 0.3.2-alpha - 2026-12-15
 
 ### Added

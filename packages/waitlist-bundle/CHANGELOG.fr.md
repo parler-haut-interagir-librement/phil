@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57529ab658efedf764125a0f4b7d6e99acddf21a1e774a09e766ec764f6a5af1 -->
+<!-- phil-dev source-sha256=b87ca808bb2a94817300a894932961551c31a1a9c4d90f7a4c12c223efde939d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.1-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
+
+### Corrigé
+
+- Une offre dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart
+  était d'une heure.
 
 ## 0.2.0-alpha - 2026-12-15
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\HttpCacheTagsBundle\Infrastructure\Console;
 
+use DateInterval;
 use Phil\HttpCacheTagsBundle\Application\Invalidator;
 use Phil\HttpCacheTagsBundle\Application\ScheduledChanges;
 use Psr\Clock\ClockInterface;
@@ -52,7 +53,7 @@ final readonly class PurgeScheduledCommand
         }
 
         $until = $this->clock->now();
-        $since = $until->modify(\sprintf('-%d seconds', $window));
+        $since = $until->sub(new DateInterval(\sprintf('PT%dS', $window)));
         $changes = 0;
 
         foreach ($this->schedules as $schedule) {

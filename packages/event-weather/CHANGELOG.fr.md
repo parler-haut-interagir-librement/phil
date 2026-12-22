@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f7cad105ca1ed53802ab71e4e4f3de39516f33d1bebb9392ddbeee1bec47d36 -->
+<!-- phil-dev source-sha256=d8439dda249de85d6b95a2f984637e29d2942692611abd9701fdb0dd63caddd3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/event-weather` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Corrigé
+
+- Un lieu sous le soleil de minuit n'a pas de crépuscule autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
 
 ## 0.2.1-alpha - 2026-12-18
 

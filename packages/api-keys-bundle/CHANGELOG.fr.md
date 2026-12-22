@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6e7312f71f861613fa3d01f6ade927d1fe3c89f63215d1465e48ddad0fc4ba2 -->
+<!-- phil-dev source-sha256=0ce27afe956d09773885d449a5498d9487964d895ae77e1e73503eb37a5c453d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,11 @@ La prochaine version est la 0.3.0-alpha.
   application qui a son propre stockage l'ajoute (voir [Points d'extension](doc/fr/extension-points.md)).
 - Un jeton renouvelé avec un délai de grâce plus long que ce qui lui reste à vivre expire une seconde plus tôt qu'il ne
   l'aurait fait.
+
+### Corrigé
+
+- La durée de vie d'un jeton renouvelé et le délai de grâce de celui qu'il remplace durent le temps prévu autour d'un
+  changement d'heure, quand l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
 
 ### Sécurité
 

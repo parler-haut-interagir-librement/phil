@@ -646,4 +646,15 @@ final class ICalendarReaderTest extends TestCase
 
         self::assertSame([$calendar->children[1], $calendar->children[3]], $calendar->childrenNamed('VEVENT'));
     }
+
+    public function testADurationInHoursLastsThemWhenTheClocksChange(): void
+    {
+        $result = $this->read(self::calendar(
+            self::event('UID:a', 'DTSTART;TZID=America/Toronto:20261101T003000', 'DURATION:PT2H'),
+            self::event('UID:b', 'DTSTART;TZID=America/Toronto:20260308T013000', 'DURATION:PT2H'),
+        ));
+
+        self::assertSame('2026-11-01T01:30:00-05:00', $result->events[0]->end->format(\DATE_ATOM));
+        self::assertSame('2026-03-08T04:30:00-04:00', $result->events[1]->end->format(\DATE_ATOM));
+    }
 }

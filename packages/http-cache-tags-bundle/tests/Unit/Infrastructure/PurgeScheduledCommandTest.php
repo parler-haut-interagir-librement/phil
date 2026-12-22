@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\HttpCacheTagsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\HttpCacheTagsBundle\Application\CacheTagPurger;
 use Phil\HttpCacheTagsBundle\Application\CacheTagResolver;
 use Phil\HttpCacheTagsBundle\Application\Invalidator;
@@ -120,5 +121,15 @@ final class PurgeScheduledCommandTest extends TestCase
                 yield $second;
             }
         };
+    }
+
+    public function testTheWindowLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $schedule = $this->schedule();
+        $clock = new MockClock(new DateTimeImmutable('2026-11-01T01:10:00-05:00')->setTimezone(new DateTimeZone('America/Toronto')));
+
+        new PurgeScheduledCommand($this->invalidator($this->purger()), [$schedule], $clock)(new BufferedOutput(), 1_800);
+
+        self::assertSame($clock->now()->getTimestamp() - 1_800, $schedule->asked[0][0]->getTimestamp());
     }
 }

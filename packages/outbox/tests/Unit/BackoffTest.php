@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Outbox\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Outbox\Backoff;
 use Phil\Outbox\Exception\InvalidSetting;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -67,5 +68,12 @@ final class BackoffTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         new Backoff($first, $longest, $attempts);
+    }
+
+    public function testARetryComesAfterItsDelayWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:59:50-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($at->getTimestamp() + 10, new Backoff(10, 70, 5)->retryAt(1, $at)->getTimestamp());
     }
 }

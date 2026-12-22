@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Outbox;
 
+use DateInterval;
 use Phil\Outbox\Contract\OutboxStore;
 use Phil\Outbox\Exception\ForgottenRecord;
 use Phil\Outbox\Exception\InvalidRecord;
@@ -90,7 +91,7 @@ final readonly class Relay
 
         $claim = sodium_bin2hex(random_bytes(16));
         $now = $this->clock->now();
-        $leaseUntil = $now->modify(\sprintf('+%d seconds', $this->lease));
+        $leaseUntil = $now->add(new DateInterval(\sprintf('PT%dS', $this->lease)));
         $records = $this->store->claim($claim, $limit, $now, $leaseUntil);
         $report = new RelayReport(claimed: \count($records));
 
@@ -160,7 +161,7 @@ final readonly class Relay
     private function awaitType(OutboxRecord $record, string $claim, int $attempts, UnknownEventType $unknownEventType): RelayReport
     {
         $now = $this->clock->now();
-        $graceEnd = $record->occurredAt->modify(\sprintf('+%d seconds', $this->unknownTypeGrace));
+        $graceEnd = $record->occurredAt->add(new DateInterval(\sprintf('PT%dS', $this->unknownTypeGrace)));
 
         if ($now >= $graceEnd) {
             return $this->bury($record, $claim, $attempts, $unknownEventType);

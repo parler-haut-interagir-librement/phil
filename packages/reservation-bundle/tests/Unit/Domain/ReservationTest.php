@@ -188,4 +188,11 @@ final class ReservationTest extends TestCase
             self::assertSame('2026-11-11', $reservation->interval()->start->format('Y-m-d'));
         }
     }
+
+    public function testAHoldLastsItsMinutesWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($at->getTimestamp() + 1_200, Reservation::hold($this->room(), $this->span(), 1, null, $at)->holdExpiresAt()?->getTimestamp());
+    }
 }

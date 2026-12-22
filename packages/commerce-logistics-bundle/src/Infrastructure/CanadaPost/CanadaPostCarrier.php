@@ -171,7 +171,7 @@ final class CanadaPostCarrier implements CarrierGateway, ResetInterface
 
         $this->token = $token;
         // A lifetime under the margin gives a moment already past: the token serves this request only.
-        $this->tokenExpiresAt = $now->modify(\sprintf('%+d seconds', $lifetime - self::TOKEN_MARGIN));
+        $this->tokenExpiresAt = $now->setTimestamp($now->getTimestamp() + $lifetime - self::TOKEN_MARGIN);
 
         return $token;
     }

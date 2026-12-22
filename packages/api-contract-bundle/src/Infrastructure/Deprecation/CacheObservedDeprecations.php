@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ApiContractBundle\Infrastructure\Deprecation;
 
+use DateInterval;
 use DateTimeImmutable;
 use Override;
 use Phil\ApiContract\Deprecation\DeprecationSignal;
@@ -109,7 +110,7 @@ final class CacheObservedDeprecations implements ObservedDeprecations
         }
 
         $cache = $this->cache;
-        $cache->save($cache->getItem(self::keyOf($entry['endpoint']))->set($entry)->expiresAt($observedAt->modify(\sprintf('+%d seconds', self::LIFETIME))));
+        $cache->save($cache->getItem(self::keyOf($entry['endpoint']))->set($entry)->expiresAt($observedAt->add(new DateInterval(\sprintf('PT%dS', self::LIFETIME)))));
 
         $index = $this->endpoints();
 

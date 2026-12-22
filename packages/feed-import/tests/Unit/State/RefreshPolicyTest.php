@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\FeedImport\Tests\Unit\State;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\FeedImport\Exception\InvalidLimits;
 use Phil\FeedImport\Source\FailureKind;
 use Phil\FeedImport\Source\FetchValidators;
@@ -210,5 +211,12 @@ final class RefreshPolicyTest extends TestCase
 
         self::assertSame([3600, 86_400, 300, 86_400], [$policy->interval, $policy->idle, $policy->retry, $policy->backoff]);
         self::assertSame([0, 0, [], null, null], [$state->unchangedReads, $state->failures, $state->seen, $state->ttl, $state->retryAt]);
+    }
+
+    public function testTheIntervalLastsItsLengthWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+
+        self::assertSame($at->getTimestamp() + 3_600, new RefreshPolicy(interval: 3_600)->nextAt(new SourceState('a', checkedAt: $at))?->getTimestamp());
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\PaymentLinks;
@@ -264,5 +265,14 @@ final class WishListsAndLinksTest extends TestCase
         $this->expectException(PaymentRefused::class);
 
         $this->links()->create($cart, new DateTimeImmutable());
+    }
+
+    public function testALinkLastsItsHoursWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        [$link] = $this->links()->create($this->placed(), $at, 2);
+
+        self::assertTrue($link->opensAt($at->setTimestamp($at->getTimestamp() + 7_199)));
+        self::assertFalse($link->opensAt($at->setTimestamp($at->getTimestamp() + 7_201)));
     }
 }

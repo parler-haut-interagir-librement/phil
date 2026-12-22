@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ApiContractBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use LogicException;
 use Phil\ApiContract\Deprecation\DeprecationSignal;
 use Phil\ApiContract\Deprecation\ObservedDeprecations;
@@ -496,5 +497,19 @@ final class DeprecationTest extends TestCase
                 return new DateTimeImmutable('2026-11-03 12:00 UTC');
             }
         };
+    }
+
+    public function testARecordIsKeptEightDaysWhenTheClocksGoBack(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01T01:45:00-04:00')->setTimezone(new DateTimeZone('America/Toronto'));
+        $clock = new MockClock($at);
+        $observed = new CacheObservedDeprecations(new ArrayAdapter(clock: $clock));
+        $observed->record('GET /orders', DeprecationSignal::of(new DateTimeImmutable('2026-11-01 UTC')), $at);
+
+        $clock->sleep(8 * 86_400 - 60);
+        self::assertCount(1, $observed->all());
+
+        $clock->sleep(120);
+        self::assertCount(0, $observed->all());
     }
 }
