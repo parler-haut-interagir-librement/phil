@@ -9,6 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- Le noyau de test dessine avec le kit UX de sa propre copie de travail : il lisait d'abord celui du dépôt principal, si
+  bien que les tests lancés dans un worktree prouvaient une autre version du kit.
+
 ### Sécurité
 
 - [Le temps réel](doc/fr/integrations.md#temps-réel) demande FrankenPHP 1.14.2 ou plus récent pour son hub intégré :

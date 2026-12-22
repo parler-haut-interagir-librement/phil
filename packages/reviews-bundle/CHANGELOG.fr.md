@@ -9,10 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.6-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/moderation-bundle` 0.4 et `phil/structured-data` 0.2, les versions
   mineures publiées le 2026-12-18, et aucune plus ancienne.
+- Le noyau de test dessine avec le kit UX de sa propre copie de travail : il lisait d'abord celui du dépôt principal, si
+  bien que les tests lancés dans un worktree prouvaient une autre version du kit.
 
 ### Sécurité
 

@@ -73,7 +73,7 @@ final class TestKernel extends Kernel
     {
         $target = $this->root().'/templates/components/ui';
         $kit = array_find(
-            [__DIR__.'/../../../../../../phil/packages/ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'],
+            [__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
         ) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 

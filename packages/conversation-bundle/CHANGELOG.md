@@ -8,6 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.2-alpha.
+
+### Changed
+
+- The test kernel draws with the UX kit of its own checkout: it read the one of the main checkout first, so that the
+  tests run in a worktree proved another version of the kit.
+
 ### Security
 
 - [Real time](doc/integrations.md#real-time) asks for FrankenPHP 1.14.2 or later for its built-in hub: that release
