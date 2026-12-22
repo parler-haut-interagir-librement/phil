@@ -49,6 +49,7 @@ final class ICalendarTest extends TestCase
             'BEGIN:VEVENT',
             'UID:'.$evening->id,
             'DTSTAMP:20261103T120000Z',
+            'SEQUENCE:5',
             'DTSTART;TZID=America/Toronto:20261110T190000',
             'DTEND;TZID=America/Toronto:20261110T220000',
             'RRULE:FREQ=MONTHLY;COUNT=4;BYDAY=2TU',
@@ -64,6 +65,7 @@ final class ICalendarTest extends TestCase
             'BEGIN:VEVENT',
             'UID:'.$festival->id,
             'DTSTAMP:20261103T120000Z',
+            'SEQUENCE:3',
             'DTSTART;VALUE=DATE:20260710',
             'DTEND;VALUE=DATE:20260713',
             'RDATE;VALUE=DATE:20260801',
@@ -74,6 +76,7 @@ final class ICalendarTest extends TestCase
             'BEGIN:VEVENT',
             'UID:'.$utc->id,
             'DTSTAMP:20261103T120000Z',
+            'SEQUENCE:2',
             'DTSTART:20261110T150000Z',
             'DTEND:20261110T160000Z',
             'RDATE:20261111T143000Z',
@@ -116,17 +119,17 @@ final class ICalendarTest extends TestCase
 
         self::assertSame('PRODID:-//Example//Shop//FR', $lines[2]);
         self::assertNotContains('X-WR-CALNAME', array_map(static fn (string $line): string => explode(':', $line)[0], $lines));
-        self::assertSame(['SUMMARY:'.str_repeat('a', 61).'é'.str_repeat('b', 4), ' '.str_repeat('b', 74), ' bb'], \array_slice($lines, 9, 3));
+        self::assertSame(['SUMMARY:'.str_repeat('a', 61).'é'.str_repeat('b', 4), ' '.str_repeat('b', 74), ' bb'], \array_slice($lines, 10, 3));
         $straddling = Event::schedule(str_repeat('a', 66).'é'.str_repeat('b', 71).'écc', new DateTimeImmutable('2026-11-10 15:00', $zone), new DateTimeImmutable('2026-11-10 16:00', $zone));
-        self::assertSame(['SUMMARY:'.str_repeat('a', 66), ' é'.str_repeat('b', 71), ' écc'], \array_slice(explode("\r\n", ICalendar::of([$straddling], new DateTimeImmutable())), 9, 3));
+        self::assertSame(['SUMMARY:'.str_repeat('a', 66), ' é'.str_repeat('b', 71), ' écc'], \array_slice(explode("\r\n", ICalendar::of([$straddling], new DateTimeImmutable())), 10, 3));
         self::assertSame("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//PHIL//phil/calendar-bundle//EN\r\nCALSCALE:GREGORIAN\r\nEND:VCALENDAR\r\n", ICalendar::of([], new DateTimeImmutable()));
         self::assertSame('text/calendar', ICalendar::MEDIA_TYPE);
 
         $broken = Event::schedule("Un\rdeux\r\ntrois\nquatre\x07;", new DateTimeImmutable('2026-11-10 15:00', $zone), new DateTimeImmutable('2026-11-10 16:00', $zone));
-        self::assertSame('SUMMARY:Un\\ndeux\\ntrois\\nquatre\\;', explode("\r\n", ICalendar::of([$broken], new DateTimeImmutable()))[9], 'every line break escaped, no control character');
+        self::assertSame('SUMMARY:Un\\ndeux\\ntrois\\nquatre\\;', explode("\r\n", ICalendar::of([$broken], new DateTimeImmutable()))[10], 'every line break escaped, no control character');
         $controls = implode('', array_map(chr(...), [...range(0, 9), 11, 12, ...range(14, 31), 127]));
         $kept = Event::schedule('a'.$controls.'~Ā€b', new DateTimeImmutable('2026-11-10 15:00', $zone), new DateTimeImmutable('2026-11-10 16:00', $zone));
-        self::assertSame('SUMMARY:a~Ā€b', explode("\r\n", ICalendar::of([$kept], new DateTimeImmutable()))[9], 'every control character left out, the rest kept');
+        self::assertSame('SUMMARY:a~Ā€b', explode("\r\n", ICalendar::of([$kept], new DateTimeImmutable()))[10], 'every control character left out, the rest kept');
     }
 
     public function testRemindersComeBeforeTheStartOrTheEndExceptOnACancelledEvent(): void
@@ -158,12 +161,12 @@ final class ICalendarTest extends TestCase
         ];
 
         $lines = explode("\r\n", ICalendar::of([$workshop, $cancelled], new DateTimeImmutable('2026-11-03 12:00 UTC'), reminders: $reminders));
-        self::assertSame($alarms, \array_slice($lines, 10, 17));
-        self::assertSame(['STATUS:CANCELLED', 'END:VEVENT', 'END:VCALENDAR'], \array_slice($lines, 33, 3));
+        self::assertSame($alarms, \array_slice($lines, 11, 17));
+        self::assertSame(['STATUS:CANCELLED', 'END:VEVENT', 'END:VCALENDAR'], \array_slice($lines, 35, 3));
 
         $occurrence = new Occurrence($workshop, $workshop->start(), $workshop->end());
         $own = explode("\r\n", ICalendar::ofOccurrences([$occurrence], new DateTimeImmutable('2026-11-03 12:00 UTC'), reminders: $reminders));
-        self::assertSame($alarms, \array_slice($own, 10, 17));
+        self::assertSame($alarms, \array_slice($own, 11, 17));
         self::assertNotContains('BEGIN:VALARM', explode("\r\n", ICalendar::of([$workshop], new DateTimeImmutable())));
     }
 

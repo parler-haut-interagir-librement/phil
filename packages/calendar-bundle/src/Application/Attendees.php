@@ -16,9 +16,10 @@ use Psr\Clock\ClockInterface;
 /**
  * Who attends an event: a member signs up for one occurrence, or for all of them by attending the event itself.
  *
- * A cancelled event, one not published, an occurrence the event does not have, or a full one — its capacity reached by
- * those of that occurrence and those of every occurrence — is refused with `AttendanceRefused`, then the application's
- * `AttendancePolicy`, if any, is asked. A member signs up once: signing up again gives the attendance kept.
+ * A cancelled event or occurrence, one not published, an occurrence the event does not have, or a full one — its
+ * capacity reached by those of that occurrence and those of every occurrence — is refused with `AttendanceRefused`,
+ * then the application's `AttendancePolicy`, if any, is asked. A member signs up once: signing up again gives the
+ * attendance kept. An occurrence is known by the start its rule gives it: its attendees follow it when it moves.
  */
 final readonly class Attendees
 {
@@ -44,10 +45,11 @@ final readonly class Attendees
             return $kept;
         }
 
+        $current = $what instanceof Occurrence ? $this->current($what) : null;
         $refusal = match (true) {
-            $event->isCancelled() => AttendanceRefused::CANCELLED,
+            $event->isCancelled() || true === $current?->isCancelled() => AttendanceRefused::CANCELLED,
             !$event->isPublished() => AttendanceRefused::NOT_PUBLISHED,
-            null !== $start && !$this->startsAt($event, $start) => AttendanceRefused::NOT_AN_OCCURRENCE,
+            $what instanceof Occurrence && !$current instanceof Occurrence => AttendanceRefused::NOT_AN_OCCURRENCE,
             null !== $event->capacity() && $this->attendances->count($event, Attendance::key($start)) >= $event->capacity() => AttendanceRefused::FULL,
             $this->policy instanceof AttendancePolicy && !$this->policy->admits($event, $start, $member) => AttendanceRefused::POLICY,
             default => null,
@@ -122,11 +124,15 @@ final readonly class Attendees
     }
 
     /**
-     * Whether one of the event's occurrences starts at that moment, an occurrence taken away excepted.
+     * The event's occurrence as it stands, moved or cancelled, that its rule starts where this one's did; null for one
+     * it does not have, an occurrence taken away included.
      */
-    private function startsAt(Event $event, DateTimeImmutable $start): bool
+    private function current(Occurrence $occurrence): ?Occurrence
     {
-        return array_any($event->occurrences($start, $start, 10), static fn (Occurrence $occurrence): bool => $occurrence->start->getTimestamp() === $start->getTimestamp());
+        $id = $occurrence->recurrenceId();
+        $same = static fn (Occurrence $found): bool => $found->recurrenceId()->getTimestamp() === $id->getTimestamp();
+
+        return array_find($occurrence->event->changedOccurrences(), $same) ?? array_find($occurrence->event->occurrences($id, $id, 10), $same);
     }
 
     /**
@@ -134,6 +140,6 @@ final readonly class Attendees
      */
     private function of(Occurrence|Event $what): array
     {
-        return $what instanceof Occurrence ? [$what->event, $what->start] : [$what, null];
+        return $what instanceof Occurrence ? [$what->event, $what->recurrenceId()] : [$what, null];
     }
 }

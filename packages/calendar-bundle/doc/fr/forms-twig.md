@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b997a66fde427b0bf37a5dad69126e224b9cc785974b3a423630a4600aefcd68 -->
+<!-- phil-dev source-sha256=7d5c90459c098f8d1a981b92f48e3fc8a3ce2cdabcb516fe97426c9fee3ddf53 -->
 # Formulaires et Twig
 
 ## `EventType`
@@ -46,8 +46,8 @@ Un jour donne ses heures, plusieurs jours leurs dates et leurs heures, des journ
 
 | Fonction | Donne |
 |---|---|
-| `calendar_event_schema(event, locale)` | L'événement sous la forme d'un `Event` de schema.org, son nom, sa description et son lieu dans la locale (celle de la requête par défaut) : dates (dates seules pour une journée entière), lieu (son lieu, ou le lieu en mots), page, statut, mots-clés et son `Schedule` |
-| `calendar_event_json_ld(event, locale)` | Le même événement en JSON-LD : un nœud du graphe de la page avec phil/structured-data-bundle, sinon son propre élément `<script type="application/ld+json">` |
+| `calendar_event_schema(event, locale)` | L'événement sous la forme d'un `Event` de schema.org, son nom, sa description et son lieu dans la locale (celle de la requête par défaut) : dates (dates seules pour une journée entière), lieu (son lieu, ou le lieu en mots), page, statut, mots-clés et son `Schedule` ; pour une occurrence, cette occurrence seule, ses heures et sa page, sans le `Schedule` |
+| `calendar_event_json_ld(event, locale)` | Le même événement ou la même occurrence en JSON-LD : un nœud du graphe de la page avec phil/structured-data-bundle, sinon son propre élément `<script type="application/ld+json">` |
 | `calendar_texts(events, locale)` | L'`EventTextSet` d'un événement ou d'une liste : `title()`, `description()`, `place()` dans la locale ; voir [Traductions](translations.md) |
 | `calendar_personal(kind, reference, from, through)` | Les occurrences propres à un membre pour une période ; voir [Membres](members.md#le-calendrier-dun-membre) |
 | `calendar_choices(kind, reference)` | Ce qu'un membre suit et masque, un `MemberChoices` ; voir [plus bas](#les-choix-dun-membre) |
@@ -60,6 +60,12 @@ le rendu de `structured_data()` après les événements, à la fin du corps. San
 propre élément, dont le JSON écrit `<`, `>` et `&` sous forme d'échappements, pour qu'aucune valeur ne puisse le fermer.
 
 `calendar_event_schema` donne les données seules, pour un gabarit qui compose son propre document.
+
+Le statut est ce que les moteurs de recherche affichent au lieu d'une date fausse : `EventCancelled` pour un événement
+ou une occurrence annulés ; `EventRescheduled` avec `previousStartDate` pour un événement dont le début a changé une fois
+publié, pour une occurrence déplacée du début que sa règle lui donnait, et pour l'occurrence d'un événement qui ne se
+répète pas et a été déplacé ; sinon `EventScheduled`. `EventSchema::of()` et `EventSchema::ofOccurrence()` donnent les
+mêmes données en PHP.
 
 ## Les choix d'un membre
 

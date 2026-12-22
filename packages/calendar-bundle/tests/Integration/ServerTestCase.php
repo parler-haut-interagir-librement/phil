@@ -137,6 +137,28 @@ abstract class ServerTestCase extends TestCase
         self::assertNull($events->get($proposal->id)?->proposedBy());
     }
 
+    public function testAReportIsStored(): void
+    {
+        $events = new DoctrineEventRepository($this->entityManager);
+        $calendar = new Calendar($events, null, new ExpansionBudget());
+        $zone = new DateTimeZone('America/Toronto');
+        $draft = $this->draft('Club', '2026-11-10 19:00');
+        $draft->rule = RecurrenceRule::parse('FREQ=WEEKLY;COUNT=4');
+
+        $club = $calendar->schedule($draft);
+        $calendar->moveOccurrence($club, new DateTimeImmutable('2026-11-24 19:00', $zone), new DateTimeImmutable('2026-12-08 20:00', $zone), new DateTimeImmutable('2026-12-08 22:00', $zone));
+        $calendar->cancelOccurrence($club, new DateTimeImmutable('2026-11-17 19:00', $zone));
+        $club->reschedule(new DateTimeImmutable('2026-11-10 19:00', $zone), new DateTimeImmutable('2026-11-10 22:00', $zone));
+
+        $events->save($club);
+        $this->entityManager->clear();
+
+        $stored = $events->get($club->id);
+        self::assertNotNull($stored);
+        self::assertSame([4, ['2026-11-17 19:00 cancelled', '2026-12-08 20:00 moved']], [$stored->sequence(), array_map(static fn (Occurrence $occurrence): string => $occurrence->start->format('Y-m-d H:i ').$occurrence->status, $stored->changedOccurrences())]);
+        self::assertSame(['Club'], array_map(static fn (Occurrence $occurrence): string => $occurrence->event->title(), $calendar->occurrences(new DateTimeImmutable('2026-12-08', $zone), new DateTimeImmutable('2026-12-09', $zone))), 'found past the end of its rule');
+    }
+
     private function draft(string $title, string $start): EventDraft
     {
         $draft = new EventDraft();

@@ -232,24 +232,26 @@ final class CalendarExtension
     }
 
     /**
-     * The event as schema.org JSON-LD data, an `Event`.
+     * The event as schema.org JSON-LD data, an `Event`; an occurrence on its own, with its status — cancelled, or
+     * rescheduled from its `previousStartDate`.
      *
      * @return array<string, mixed>
      */
     #[AsTwigFunction(name: 'calendar_event_schema')]
-    public function schema(Event $event, ?string $locale = null): array
+    public function schema(Event|Occurrence $what, ?string $locale = null): array
     {
-        return EventSchema::of($event, $this->texts($event, $locale));
+        return $what instanceof Occurrence ? EventSchema::ofOccurrence($what, $this->texts($what->event, $locale)) : EventSchema::of($what, $this->texts($what, $locale));
     }
 
     /**
-     * The event's node added to the graph of the page, which prints it with the others, and nothing printed here;
-     * without a graph, `<script type="application/ld+json">…</script>`, its JSON unable to close the element.
+     * The event's node — or the occurrence's — added to the graph of the page, which prints it with the others, and
+     * nothing printed here; without a graph, `<script type="application/ld+json">…</script>`, its JSON unable to close
+     * the element.
      */
     #[AsTwigFunction(name: 'calendar_event_json_ld', isSafe: ['html'])]
-    public function jsonLd(Event $event, ?string $locale = null): string
+    public function jsonLd(Event|Occurrence $what, ?string $locale = null): string
     {
-        $schema = $this->schema($event, $locale);
+        $schema = $this->schema($what, $locale);
 
         if ($this->graph instanceof NodeCollector) {
             $this->graph->add(Node::fromArray($schema));

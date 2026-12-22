@@ -44,8 +44,8 @@ One day gives its times, several days their dates and times, whole days their da
 
 | Function | Gives |
 |---|---|
-| `calendar_event_schema(event, locale)` | The event as a schema.org `Event`, its name, description and place in the locale — the request's by default —: dates (dates alone when all day), place — its venue, or the place in words —, page, status, keywords and its `Schedule` |
-| `calendar_event_json_ld(event, locale)` | The same event as JSON-LD: a node of the page's graph with phil/structured-data-bundle, else its own `<script type="application/ld+json">` element |
+| `calendar_event_schema(event, locale)` | The event as a schema.org `Event`, its name, description and place in the locale — the request's by default —: dates (dates alone when all day), place — its venue, or the place in words —, page, status, keywords and its `Schedule`; given an occurrence, that occurrence on its own, its times and its page, without the `Schedule` |
+| `calendar_event_json_ld(event, locale)` | The same event or occurrence as JSON-LD: a node of the page's graph with phil/structured-data-bundle, else its own `<script type="application/ld+json">` element |
 | `calendar_texts(events, locale)` | The `EventTextSet` of an event or a list: `title()`, `description()`, `place()` in the locale — see [Translations](translations.md) |
 | `calendar_personal(kind, reference, from, through)` | A member's own occurrences of a period — see [Members](members.md#a-members-calendar) |
 | `calendar_choices(kind, reference)` | What a member follows and hides, a `MemberChoices` — see [below](#a-members-choices) |
@@ -58,6 +58,11 @@ the page, which `structured_data()` prints in one script element with the site, 
 whose JSON writes `<`, `>` and `&` as escapes, so that no value can close it.
 
 `calendar_event_schema` gives the data alone, for a template that composes a document of its own.
+
+The status is what search engines show instead of a wrong date: `EventCancelled` for a cancelled event or occurrence;
+`EventRescheduled` with `previousStartDate` for an event whose start moved once published, for an occurrence moved
+from the start its rule gave it, and for the occurrence of an event that does not repeat and moved; else
+`EventScheduled`. `EventSchema::of()` and `EventSchema::ofOccurrence()` give the same data in PHP.
 
 ## A member's choices
 

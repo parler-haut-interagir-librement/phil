@@ -94,7 +94,7 @@ final class PersonalFeedTest extends TestCase
         $file = ICalendar::ofOccurrences($occurrences, new DateTimeImmutable('2026-11-03 12:00 UTC'), name: 'Mon calendrier');
 
         self::assertStringStartsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//PHIL//phil/calendar-bundle//EN\r\nCALSCALE:GREGORIAN\r\nX-WR-CALNAME:Mon calendrier\r\n", $file);
-        self::assertStringContainsString("UID:{$weekly->id}@20261118T000000Z\r\nDTSTAMP:20261103T120000Z\r\nDTSTART;TZID=America/Toronto:20261117T190000\r\nDTEND;TZID=America/Toronto:20261117T210000\r\n", $file);
+        self::assertStringContainsString("UID:{$weekly->id}@20261118T000000Z\r\nDTSTAMP:20261103T120000Z\r\nSEQUENCE:1\r\nDTSTART;TZID=America/Toronto:20261117T190000\r\nDTEND;TZID=America/Toronto:20261117T210000\r\n", $file);
         self::assertStringContainsString("URL:https://example.com/club/17\r\n", $file);
         self::assertStringContainsString("UID:{$weekly->id}@20261125T000000Z\r\n", $file);
         self::assertStringContainsString("URL:https://example.com/club\r\n", $file, "the event's page for a date without one");

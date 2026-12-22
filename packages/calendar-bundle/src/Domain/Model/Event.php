@@ -24,8 +24,11 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Something that takes place: a title, a description, a place and a page; a start and an end in a time zone, or whole
- * days; the rule it repeats by, the dates added to it and the occurrences taken away; its tags; cancelled or not. Its
- * hosts are `EventHost`s.
+ * days; the rule it repeats by, the dates added to it and the occurrences taken away, moved or cancelled; its tags;
+ * cancelled or not. Its hosts are `EventHost`s.
+ *
+ * Its sequence counts its revisions, as iCalendar's `SEQUENCE` does (RFC 5545 §3.8.7.4): each change of its times, its
+ * rule, its dates or its status raises it, for a subscribed calendar to take the new version over the one it holds.
  *
  * Times are kept in UTC, in columns of type `datetime_utc_immutable`, with the time zone they were given in, and given
  * back in it. `seriesEndsAt` is when its last
@@ -52,6 +55,9 @@ final class Event implements Translatable
 
     /** The dates added to an event at most, as many as one `RDATE` line holds. */
     public const int ADDED_DATES = RecurrenceDates::MAX_DATES;
+
+    /** The occurrences of a series moved or cancelled one by one at most. */
+    public const int CHANGED_OCCURRENCES = 500;
 
     #[ORM\Column(name: 'description', type: 'text', nullable: true)]
     private ?string $description = null;
@@ -106,6 +112,22 @@ final class Event implements Translatable
     #[ORM\Column(name: 'series_ends_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $seriesEndsAt = null;
 
+    /**
+     * The occurrences of the series moved or cancelled, by the start their rule gives them in UTC, in order: a moved
+     * one with its new start and end in UTC; null for none.
+     *
+     * @var ?array<string, array{start: string, end: string}|array{cancelled: true}>
+     */
+    #[ORM\Column(name: 'occurrence_changes', type: 'json', nullable: true)]
+    private ?array $occurrenceChanges = null;
+
+    #[ORM\Column(name: 'sequence', options: ['default' => 0])]
+    private int $sequence = 0;
+
+    /** Where a published event started before its start last moved; null when it never moved. */
+    #[ORM\Column(name: 'previous_starts_at', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $previousStartsAt = null;
+
     #[ORM\Version]
     #[ORM\Column(name: 'version', type: 'integer')]
     private int $version = 1;
@@ -151,6 +173,9 @@ final class Event implements Translatable
         $zone = self::zone($timezone ?? $start->getTimezone()->getName());
         $event = new self(Uuid::v7()->toRfc4122(), self::checkedTitle($title), DateTimeImmutable::createFromInterface($start), DateTimeImmutable::createFromInterface($end), $allDay, $zone->getName());
         $event->reschedule($start, $end, $allDay, $zone->getName());
+        // Scheduling is not a revision.
+        $event->sequence = 0;
+        $event->previousStartsAt = null;
 
         return $event;
     }
@@ -250,7 +275,8 @@ final class Event implements Translatable
 
     /**
      * Moves the event: a timed one ends after it starts; a whole-day one, given its first and last days, ends on its
-     * last day or later.
+     * last day or later. A new start forgets the occurrences moved or cancelled one by one, whose starts no longer
+     * fall on the series, and a published event keeps where it started before, its `previousStart()`.
      */
     public function reschedule(DateTimeInterface $start, DateTimeInterface $end, bool $allDay = false, ?string $timezone = null): void
     {
@@ -267,10 +293,24 @@ final class Event implements Translatable
             throw InvalidEvent::because('An event ends after it starts; a whole-day event, on its first day or later.');
         }
 
+        $startsAt = $start->setTimezone(new DateTimeZone(self::UTC));
+        $endsAt = $end->setTimezone(new DateTimeZone(self::UTC));
+        $before = [$this->startsAt->getTimestamp(), $this->endsAt->getTimestamp(), $this->allDay, $this->timezone];
+
+        if ($startsAt->getTimestamp() !== $this->startsAt->getTimestamp()) {
+            $this->occurrenceChanges = null;
+            $this->previousStartsAt = $this->isPublished() ? $this->startsAt : $this->previousStartsAt;
+        }
+
         $this->timezone = $zone->getName();
         $this->allDay = $allDay;
-        $this->startsAt = $start->setTimezone(new DateTimeZone(self::UTC));
-        $this->endsAt = $end->setTimezone(new DateTimeZone(self::UTC));
+        $this->startsAt = $startsAt;
+        $this->endsAt = $endsAt;
+
+        if ([$startsAt->getTimestamp(), $endsAt->getTimestamp(), $allDay, $this->timezone] !== $before) {
+            ++$this->sequence;
+        }
+
         $this->keepAddedDatesAfter($this->instant($start));
         $this->seriesEndsAt = $this->seriesEnd();
     }
@@ -282,13 +322,16 @@ final class Event implements Translatable
 
     /**
      * Repeats the event by a rule from its start, or stops it repeating. The occurrences taken away are kept while the
-     * rule stays the same — an edit that leaves the schedule alone keeps them —, and forgotten with a new rule.
+     * rule stays the same — an edit that leaves the schedule alone keeps them —, and forgotten with a new rule, as are
+     * the pages of their own and the occurrences moved or cancelled.
      */
     public function repeat(?RecurrenceRule $rule): void
     {
         if ((string) $rule !== (string) $this->rule) {
             $this->exceptions = [];
             $this->dateLinks = [];
+            $this->occurrenceChanges = null;
+            ++$this->sequence;
         }
 
         $this->rule = $rule;
@@ -304,8 +347,7 @@ final class Event implements Translatable
      */
     public function addDate(DateTimeInterface $occurrence): void
     {
-        $moment = DateTimeImmutable::createFromInterface($occurrence)->setTimezone($this->timezone());
-        $moment = $this->allDay ? $moment->setTime(0, 0) : $moment;
+        $moment = $this->dayOrMoment($occurrence);
 
         if ($moment <= $this->start()) {
             throw InvalidEvent::because('A date added to an event is after its start.');
@@ -326,17 +368,25 @@ final class Event implements Translatable
         sort($added, \SORT_STRING);
         $this->addedDates = $added;
         $this->seriesEndsAt = $this->seriesEnd();
+        ++$this->sequence;
     }
 
     /**
-     * Takes back a date added; one that was not added is left alone.
+     * Takes back a date added, moved or cancelled as it was; one that was not added is left alone.
      */
     public function removeDate(DateTimeInterface $occurrence): void
     {
         $instant = $this->instant($occurrence);
-        $added = array_values(array_filter($this->addedDates ?? [], static fn (string $date): bool => $date !== $instant));
+
+        if (!\in_array($instant, $this->addedDates ?? [], true)) {
+            return;
+        }
+
+        $added = array_values(array_diff($this->addedDates ?? [], [$instant]));
         $this->addedDates = [] === $added ? null : $added;
+        $this->forgetChangeOf($instant);
         $this->seriesEndsAt = $this->seriesEnd();
+        ++$this->sequence;
     }
 
     /**
@@ -348,7 +398,7 @@ final class Event implements Translatable
     }
 
     /**
-     * Takes away the occurrence that starts at a moment, as `EXDATE` does.
+     * Takes away the occurrence that starts at a moment, as `EXDATE` does, moved or cancelled as it was.
      */
     public function except(DateTimeInterface $occurrence): void
     {
@@ -356,7 +406,82 @@ final class Event implements Translatable
 
         if (!\in_array($instant, $this->exceptions, true)) {
             $this->exceptions[] = $instant;
+            $this->forgetChangeOf($instant);
+            ++$this->sequence;
         }
+    }
+
+    /**
+     * Moves one occurrence of a series — the one its rule or its dates start at a moment — to another time, the others
+     * left where they are, as iCalendar's `RECURRENCE-ID` does: it keeps its identifier, its page and its attendees.
+     * A moved occurrence starts at the event's start or later, for the repository to find it; a whole-day one is given
+     * its first and last days.
+     *
+     * @throws InvalidEvent when the event does not repeat, the moment is not one of its occurrences, or the new times
+     *                      are not after the event's start
+     */
+    public function moveOccurrence(DateTimeInterface $occurrence, DateTimeInterface $start, DateTimeInterface $end): void
+    {
+        $instant = $this->changedInstant($occurrence);
+        $start = DateTimeImmutable::createFromInterface($start)->setTimezone($this->timezone());
+        $end = DateTimeImmutable::createFromInterface($end)->setTimezone($this->timezone());
+
+        if ($this->allDay) {
+            $start = $start->setTime(0, 0);
+            $end = $end->setTime(0, 0);
+        }
+
+        if ($this->allDay ? $end < $start : $end <= $start) {
+            throw InvalidEvent::because('An occurrence ends after it starts; a whole-day occurrence, on its first day or later.');
+        }
+
+        if ($start < $this->start()) {
+            throw InvalidEvent::because('A moved occurrence starts at the start of its event or later.');
+        }
+
+        $this->change($instant, ['start' => $this->instant($start), 'end' => $this->instant($end)]);
+    }
+
+    /**
+     * Cancels one occurrence of a series: still listed, said cancelled — `STATUS:CANCELLED` in iCalendar —, where an
+     * occurrence taken away by `except()` disappears.
+     *
+     * @throws InvalidEvent when the event does not repeat or the moment is not one of its occurrences
+     */
+    public function cancelOccurrence(DateTimeInterface $occurrence): void
+    {
+        $this->change($this->changedInstant($occurrence), ['cancelled' => true]);
+    }
+
+    /**
+     * Gives an occurrence moved or cancelled back its rule's time and the event's status; one left alone stays so.
+     */
+    public function reinstateOccurrence(DateTimeInterface $occurrence): void
+    {
+        $instant = $this->instant($this->dayOrMoment($occurrence));
+
+        if (isset($this->occurrenceChanges[$instant])) {
+            $this->forgetChangeOf($instant);
+            $this->seriesEndsAt = $this->seriesEnd();
+            ++$this->sequence;
+        }
+    }
+
+    /**
+     * The occurrences moved or cancelled one by one, in the order of the starts their rule gives them.
+     *
+     * @return list<Occurrence>
+     */
+    public function changedOccurrences(): array
+    {
+        $changed = [];
+
+        foreach (array_keys($this->occurrenceChanges ?? []) as $instant) {
+            $original = $this->local(new DateTimeImmutable($instant, new DateTimeZone(self::UTC)));
+            $changed[] = $this->changed($original, $this->endOf($original, $this->lengthInDays(), $this->endTime()));
+        }
+
+        return $changed;
     }
 
     /**
@@ -486,11 +611,13 @@ final class Event implements Translatable
 
     public function cancel(): void
     {
+        $this->sequence += $this->cancelled ? 0 : 1;
         $this->cancelled = true;
     }
 
     public function restore(): void
     {
+        $this->sequence += $this->cancelled ? 1 : 0;
         $this->cancelled = false;
     }
 
@@ -520,6 +647,31 @@ final class Event implements Translatable
         return $this->version;
     }
 
+    /**
+     * How many times the event was revised since it was scheduled: iCalendar's `SEQUENCE`.
+     */
+    public function sequence(): int
+    {
+        return $this->sequence;
+    }
+
+    /**
+     * Where the event started before its start last moved, once published, in its time zone; null when it never moved:
+     * schema.org's `previousStartDate`.
+     */
+    public function previousStart(): ?DateTimeImmutable
+    {
+        return $this->previousStartsAt instanceof DateTimeImmutable ? $this->local($this->previousStartsAt) : null;
+    }
+
+    /**
+     * Whether the event has more occurrences than its first: a rule or dates added.
+     */
+    public function repeats(): bool
+    {
+        return $this->rule instanceof RecurrenceRule || null !== $this->addedDates;
+    }
+
     public function seriesEndsAt(): ?DateTimeImmutable
     {
         return $this->seriesEndsAt;
@@ -544,19 +696,105 @@ final class Event implements Translatable
         $reach = $length + 2;
         $earliest = DateTimeImmutable::createFromInterface($from)->modify(\sprintf('-%d days', $reach));
 
+        $read = [];
+
         foreach ($this->recurrence()->between($earliest, $through, $limit + $reach + 1) as $start) {
-            $end = $this->endOf($start, $length, $time);
+            $read[$start->getTimestamp()] = true;
+            $occurrence = $this->changed($start, $this->endOf($start, $length, $time));
 
-            if (($this->allDay ? $end->modify('+1 day') : $end) > $from) {
-                $occurrences[] = new Occurrence($this, $start, $end);
-
-                if (\count($occurrences) >= $limit) {
-                    return $occurrences;
-                }
+            if ($this->overlaps($occurrence, $from, $through)) {
+                $occurrences[] = $occurrence;
             }
         }
 
-        return $occurrences;
+        // An occurrence moved into the period from a start not read.
+        foreach ($this->changedOccurrences() as $occurrence) {
+            if ($occurrence->isMoved() && !isset($read[$occurrence->recurrenceId()->getTimestamp()]) && $this->overlaps($occurrence, $from, $through)) {
+                $occurrences[] = $occurrence;
+            }
+        }
+
+        usort($occurrences, static fn (Occurrence $a, Occurrence $b): int => $a->start <=> $b->start);
+
+        return \array_slice($occurrences, 0, max(1, $limit));
+    }
+
+    /**
+     * The occurrence the series starts at a moment, as it was moved or cancelled.
+     */
+    private function changed(DateTimeImmutable $start, DateTimeImmutable $end): Occurrence
+    {
+        $change = $this->occurrenceChanges[$this->instant($start)] ?? null;
+
+        if (isset($change['start'], $change['end'])) {
+            $utc = new DateTimeZone(self::UTC);
+
+            return new Occurrence($this, $this->local(new DateTimeImmutable($change['start'], $utc)), $this->local(new DateTimeImmutable($change['end'], $utc)), Occurrence::MOVED, $start);
+        }
+
+        return new Occurrence($this, $start, $end, null === $change ? Occurrence::SCHEDULED : Occurrence::CANCELLED);
+    }
+
+    /**
+     * Whether an occurrence overlaps a period: started by its end, a whole-day one through the end of its last day.
+     */
+    private function overlaps(Occurrence $occurrence, DateTimeInterface $from, DateTimeInterface $through): bool
+    {
+        return ($this->allDay ? $occurrence->end->modify('+1 day') : $occurrence->end) > $from && $occurrence->start <= $through;
+    }
+
+    /**
+     * The start in UTC of the occurrence of a series a change is asked for.
+     */
+    private function changedInstant(DateTimeInterface $occurrence): string
+    {
+        $moment = $this->dayOrMoment($occurrence);
+
+        if (!$this->repeats()) {
+            throw InvalidEvent::because('An event that does not repeat is rescheduled or cancelled as a whole.');
+        }
+
+        $starts = $this->recurrence()->between($moment, $moment, 1);
+
+        if ([] === $starts || $starts[0]->getTimestamp() !== $moment->getTimestamp()) {
+            throw InvalidEvent::because('Only an occurrence of the event is moved or cancelled.');
+        }
+
+        return $this->instant($moment);
+    }
+
+    /**
+     * @param array{start: string, end: string}|array{cancelled: true} $change
+     */
+    private function change(string $instant, array $change): void
+    {
+        $changes = $this->occurrenceChanges ?? [];
+
+        if (!isset($changes[$instant]) && \count($changes) >= self::CHANGED_OCCURRENCES) {
+            throw InvalidEvent::because(\sprintf('An event moves or cancels %d occurrences at most.', self::CHANGED_OCCURRENCES));
+        }
+
+        $changes[$instant] = $change;
+        ksort($changes, \SORT_STRING);
+        $this->occurrenceChanges = $changes;
+        $this->seriesEndsAt = $this->seriesEnd();
+        ++$this->sequence;
+    }
+
+    /**
+     * A moment in the event's time zone; for a whole-day event, the day it falls on there.
+     */
+    private function dayOrMoment(DateTimeInterface $moment): DateTimeImmutable
+    {
+        $moment = DateTimeImmutable::createFromInterface($moment)->setTimezone($this->timezone());
+
+        return $this->allDay ? $moment->setTime(0, 0) : $moment;
+    }
+
+    private function forgetChangeOf(string $instant): void
+    {
+        unset($this->occurrenceChanges[$instant]);
+        $this->occurrenceChanges = [] === $this->occurrenceChanges ? null : $this->occurrenceChanges;
     }
 
     private function recurrence(): Recurrence
@@ -681,13 +919,24 @@ final class Event implements Translatable
         }
 
         $end = $this->seriesEndOf['end'];
-        $lastAdded = array_last($this->addedDates ?? []);
 
-        if (!$end instanceof DateTimeImmutable || null === $lastAdded) {
+        if (!$end instanceof DateTimeImmutable) {
             return $end;
         }
 
-        return max($end, $this->occurrenceEnd($this->local(new DateTimeImmutable($lastAdded, new DateTimeZone(self::UTC)))));
+        $utc = new DateTimeZone(self::UTC);
+        $lastAdded = array_last($this->addedDates ?? []);
+        $ends = null === $lastAdded ? [$end] : [$end, $this->occurrenceEnd($this->local(new DateTimeImmutable($lastAdded, $utc)))];
+
+        // An occurrence moved past the last one.
+        foreach ($this->occurrenceChanges ?? [] as $change) {
+            if (isset($change['end'])) {
+                $movedEnd = $this->local(new DateTimeImmutable($change['end'], $utc));
+                $ends[] = $this->allDay ? $movedEnd->modify('+1 day') : $movedEnd;
+            }
+        }
+
+        return max($ends);
     }
 
     private function computedSeriesEnd(): ?DateTimeImmutable

@@ -17,6 +17,12 @@ in UTC, or as dates for whole days; a rule's end of the start's kind, as RFC 554
 event is written as the last moment of that day in its time zone, in UTC, `UNTIL=20270101T045959Z`, and the end time of
 a whole-day event as its day; texts escaped, lines folded at 75 octets between characters; `STATUS:CANCELLED` for a
 cancelled event.
+
+Each `VEVENT` carries the event's `SEQUENCE`, raised by each of its revisions — see
+[Reports](events.md#reports-revisions-and-occurrences-moved-or-cancelled) —, and each occurrence moved or cancelled on
+its own follows its series in a `VEVENT` of its own, with the same `UID` and a `RECURRENCE-ID`, the start its rule
+gave it: its new times, or `STATUS:CANCELLED`. A subscribed calendar replaces what it holds with the version of a
+higher sequence: it shows the report, not the first date, and a cancelled date instead of one that disappears.
 The configured `name` is the calendar's `X-WR-CALNAME`. `ICalendarResponse` serves it as `text/calendar`.
 
 The configured `reminders` are given to every event that is not cancelled, each a `VALARM` that shows the event's
@@ -43,8 +49,10 @@ the events read so far.
 attend, host and follow, less what they hide, with the same reminders.
 `ICalendar::ofOccurrences($occurrences, $stamp, $product, $name, $reminders)` writes
 each occurrence as a `VEVENT` of its own times, without its event's rule, its `UID` the occurrence's —
-`Occurrence::id()`, the event's identifier and the start in UTC —, its `URL` the page of that date when it has one: one
-date of a weekly series stands alone in the member's calendar.
+`Occurrence::id()`, the event's identifier and the start its rule gives it in UTC —, its `URL` the page of that date
+when it has one: one date of a weekly series stands alone in the member's calendar. A moved occurrence keeps its `UID`
+at its new times, a cancelled one is `STATUS:CANCELLED`, and its event's `SEQUENCE` has them taken over the version
+held.
 
 A token that does not have that form matches no route; one malformed, unknown or revoked is answered
 `404 Not Found` with an empty body, as any address that does not exist. Every answer is

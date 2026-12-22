@@ -16,7 +16,10 @@ use Phil\Recurrence\RecurrenceRule;
  * Events as an iCalendar file (RFC 5545), what calendars subscribe to: a `VEVENT` each, its start and end in its time
  * zone — by its IANA name, which calendars read without a `VTIMEZONE` —, whole days as dates, its rule, the dates
  * added to it (`RDATE`) and the occurrences taken away (`EXDATE`), its texts escaped, cancelled events said so, the
- * reminders asked as `VALARM`s, before the start or the end, except on a cancelled event. A rule's end is of the start's kind, as RFC 5545 asks: a day next to whole days, a UTC time next to a time. Lines longer
+ * reminders asked as `VALARM`s, before the start or the end, except on a cancelled event. Its `SEQUENCE` is the
+ * event's, raised by each revision, and each occurrence moved or cancelled one by one follows it in a `VEVENT` of its
+ * own with the same `UID`, named by its `RECURRENCE-ID`: a subscribed calendar shows the occurrence moved or cancelled
+ * instead of the one it held. A rule's end is of the start's kind, as RFC 5545 asks: a day next to whole days, a UTC time next to a time. Lines longer
  * than 75 octets are folded, never inside a character; lines end with CRLF.
  */
 final class ICalendar
@@ -36,6 +39,10 @@ final class ICalendar
 
         foreach ($events as $event) {
             array_push($lines, ...self::event($event, $stamp, $reminders));
+
+            foreach ($event->changedOccurrences() as $changed) {
+                array_push($lines, ...self::event($event, $stamp, $reminders, $changed, ofSeries: true));
+            }
         }
 
         return self::calendar($lines);
@@ -43,7 +50,8 @@ final class ICalendar
 
     /**
      * Occurrences on their own, a member's calendar: each a `VEVENT` of its own times, without its event's rule, its
-     * identifier the occurrence's — `Occurrence::id()` —, so that one date of a series stands alone.
+     * identifier the occurrence's — `Occurrence::id()`, the same once it moved —, so that one date of a series stands
+     * alone, cancelled when it is.
      *
      * @param iterable<Occurrence> $occurrences
      * @param list<Reminder>       $reminders
@@ -85,19 +93,26 @@ final class ICalendar
 
     /**
      * @param list<Reminder> $reminders
+     * @param bool           $ofSeries  whether the occurrence is written within its series, by its `RECURRENCE-ID`
      *
      * @return list<string>
      */
-    private static function event(Event $event, DateTimeInterface $stamp, array $reminders, ?Occurrence $occurrence = null): array
+    private static function event(Event $event, DateTimeInterface $stamp, array $reminders, ?Occurrence $occurrence = null, bool $ofSeries = false): array
     {
         [$start, $end] = $occurrence instanceof Occurrence ? [$occurrence->start, $occurrence->end] : [$event->start(), $event->end()];
         $lines = [
             'BEGIN:VEVENT',
-            'UID:'.($occurrence?->id() ?? $event->id),
+            'UID:'.($ofSeries ? $event->id : $occurrence?->id() ?? $event->id),
             'DTSTAMP:'.self::utc($stamp),
-            self::moments('DTSTART', $event, $start),
-            self::moments('DTEND', $event, $event->isAllDay() ? $end->modify('+1 day') : $end),
+            'SEQUENCE:'.$event->sequence(),
         ];
+
+        if ($ofSeries && $occurrence instanceof Occurrence) {
+            $lines[] = self::moments('RECURRENCE-ID', $event, $occurrence->recurrenceId());
+        }
+
+        $lines[] = self::moments('DTSTART', $event, $start);
+        $lines[] = self::moments('DTEND', $event, $event->isAllDay() ? $end->modify('+1 day') : $end);
 
         if (!$occurrence instanceof Occurrence) {
             array_push($lines, ...self::repetition($event));
@@ -112,7 +127,7 @@ final class ICalendar
             }
         }
 
-        $url = $occurrence instanceof Occurrence ? $event->urlOn($occurrence->start) : $event->url();
+        $url = $occurrence instanceof Occurrence ? $event->urlOn($occurrence->recurrenceId()) : $event->url();
 
         if (null !== $url) {
             $lines[] = 'URL:'.$url;
@@ -122,9 +137,10 @@ final class ICalendar
             $lines[] = 'CATEGORIES:'.implode(',', array_map(self::text(...), $event->tags()));
         }
 
-        $lines[] = 'STATUS:'.($event->isCancelled() ? 'CANCELLED' : 'CONFIRMED');
+        $cancelled = $occurrence?->isCancelled() ?? $event->isCancelled();
+        $lines[] = 'STATUS:'.($cancelled ? 'CANCELLED' : 'CONFIRMED');
 
-        if (!$event->isCancelled()) {
+        if (!$cancelled) {
             foreach ($reminders as $reminder) {
                 // A display alarm requires its description (RFC 5545 §3.6.6): the event's title.
                 $lines[] = 'BEGIN:VALARM';

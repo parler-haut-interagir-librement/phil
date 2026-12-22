@@ -20,15 +20,16 @@ $attendees->withdraw($occurrence, Member::of('member', '42'));
 An event has a capacity, `Event::limitTo()` or the form's *Places*: how many people can attend each occurrence, 1 to
 1 000 000, or none for no limit. Those of an occurrence and those of every occurrence count against it. Signing up
 again gives the attendance kept. A list of attendees is read a page at a time, 500 at most, with DBAL: an event of
-thousands loads only the names a page shows.
+thousands loads only the names a page shows. An occurrence is known by the start its rule gives it: when it moves,
+its attendees follow it.
 
 An attendance is refused with `AttendanceRefused`, whose `reason` says why:
 
 | Reason | When |
 |---|---|
-| `cancelled` | The event is cancelled |
+| `cancelled` | The event is cancelled, or the occurrence on its own |
 | `not_published` | The event is a proposal not approved, or a refused one |
-| `not_an_occurrence` | No occurrence of the event starts at that moment, or it was taken away |
+| `not_an_occurrence` | The event has no such occurrence, or it was taken away |
 | `full` | The capacity is reached |
 | `policy` | The application's `AttendancePolicy` does not admit it |
 
