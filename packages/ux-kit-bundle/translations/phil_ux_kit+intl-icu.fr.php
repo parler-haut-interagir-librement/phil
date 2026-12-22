@@ -63,4 +63,64 @@ return [
     'date_picker.range_end' => 'fin de la période',
     // Rating : ce qui est lu pour une note, un nombre qui peut avoir une demie.
     'rating.star' => '{value, number} sur {max}',
+    // Image, Picture et ce qui les dessine : le volet d'une description.
+    'image.description' => 'Description',
+    // Image : comment elle a été faite, par code du vocabulaire Digital Source Type de l'IPTC ; notre traduction de ses noms anglais.
+    'image.creation.digitalCapture' => 'Capture numérique de la réalité',
+    'image.creation.computationalCapture' => 'Capture informatique de la réalité, en plusieurs images',
+    'image.creation.negativeFilm' => 'Numérisé à partir d’un négatif transparent',
+    'image.creation.positiveFilm' => 'Numérisé à partir d’un positif transparent',
+    'image.creation.print' => 'Numérisé à partir d’un support non transparent',
+    'image.creation.humanEdits' => 'Média modifié par une personne',
+    'image.creation.compositeWithTrainedAlgorithmicMedia' => 'Modifié à l’aide de l’IA générative',
+    'image.creation.algorithmicallyEnhanced' => 'Média modifié par un algorithme',
+    'image.creation.digitalCreation' => 'Création numérique',
+    'image.creation.dataDrivenMedia' => 'Média produit à partir de données',
+    'image.creation.trainedAlgorithmicMedia' => 'Créé à l’aide de l’IA générative',
+    'image.creation.algorithmicMedia' => 'Média purement algorithmique',
+    'image.creation.screenCapture' => 'Capture d’écran',
+    'image.creation.virtualRecording' => 'Enregistrement d’un événement virtuel',
+    'image.creation.composite' => 'Composition d’éléments',
+    'image.creation.compositeCapture' => 'Composition d’éléments captés',
+    'image.creation.compositeSynthetic' => 'Composition comprenant des éléments d’IA générative',
+    'image.creation.minorHumanEdits' => 'Média original légèrement modifié par une personne',
+    'image.creation.softwareImage' => 'Créé par un logiciel',
+    'image.creation.digitalArt' => 'Art numérique',
+    // Lightbox : ce qui est lu pour la croix qui la ferme.
+    'lightbox.close' => 'Fermer',
+    // Gallery : ce qui est lu pour les boutons que le navigateur dessine à côté d'un carrousel, « image » sous-entendu.
+    'gallery.previous' => 'Précédente',
+    'gallery.next' => 'Suivante',
+    // Video : le lien d'un navigateur qui ne lit pas de vidéo, puis le volet de la transcription.
+    'video.download' => 'Télécharger la vidéo',
+    'video.transcript' => 'Transcription',
+    // Carousel : son nom et ce qu'il est annoncé être, puis le bouton de sa lecture automatique et ceux qui le déplacent.
+    'carousel.label' => 'Carrousel',
+    'carousel.role' => 'carrousel',
+    'carousel.pause' => 'Pause',
+    'carousel.play' => 'Lecture',
+    'carousel.previous' => 'Diapositive précédente',
+    'carousel.next' => 'Diapositive suivante',
+    // Carousel : ce qu'une diapositive est annoncée être, puis son nom, numéroté par le gabarit ou le contrôleur.
+    'carousel.slide_role' => 'diapositive',
+    'carousel.slide' => '{index} sur {count}',
+    // ReactionPicker : sa recherche et ce qu'elle trouve, dans les mots de phil/reactions-bundle.
+    'reaction_picker.search' => 'Chercher une réaction par son nom',
+    'reaction_picker.empty' => 'Aucune réaction ne porte ce nom.',
+    'reaction_picker.results' => "Réactions affichées\u{a0}: {count}",
+    // Podium : le nom de la liste.
+    'podium.label' => 'Podium',
+    // ScratchCard : le bouton qui dévoile le prix tout de suite.
+    'scratch_card.reveal' => 'Dévoiler',
+    // AnimatedHeadline : le bouton d'un titre qui défile sans fin.
+    'animated_headline.pause' => 'Mettre l’animation en pause',
+    'animated_headline.play' => 'Reprendre l’animation',
+    // Celebration : le bouton qui allume et éteint ses sons.
+    'celebration.sounds' => 'Sons',
+    // SeasonalDecor : le bouton qui le ferme, puis la chasse aux œufs et le code secret.
+    'seasonal_decor.close' => 'Masquer les décorations',
+    'seasonal_decor.egg' => 'Un œuf caché',
+    'seasonal_decor.counter' => "Œufs trouvés\u{a0}: {found} sur {total}",
+    'seasonal_decor.hunted' => 'Tous les œufs sont trouvés!',
+    'seasonal_decor.code' => 'Vous avez trouvé le code secret!',
 ];

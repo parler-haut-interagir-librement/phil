@@ -18,39 +18,23 @@
     licenseHref = null,
     ## string|BackedEnum|null How the image was made, a code of the IPTC Digital Source Type vocabulary, or an enum whose value is one.
     creation = null,
-    ## string|null The words that say how the image was made; the name the vocabulary gives the code when null.
+    ## string|null The words that say how the image was made; those of the phil_ux_kit catalog, the name the vocabulary gives the code, when null.
     creationLabel = null,
     ## string|null A long description of the image, in a disclosure after it.
     description = null,
     ## string|null The identifier of the description's text, which the image is described by.
     descriptionId = null,
-    ## string The words of the summary of the description's disclosure.
-    descriptionLabel = 'Description'
+    ## string|null The words of the summary of the description's disclosure; those of the phil_ux_kit catalog when null.
+    descriptionLabel = null
 -%}
-{%- set _vocabulary = {
-    digitalCapture: 'Digital capture sampled from real life',
-    computationalCapture: 'Multi-frame computational capture sampled from real life',
-    negativeFilm: 'Digitised from a transparent negative',
-    positiveFilm: 'Digitised from a transparent positive',
-    print: 'Digitised from a non-transparent medium',
-    humanEdits: 'Human-edited media',
-    compositeWithTrainedAlgorithmicMedia: 'Edited using Generative AI',
-    algorithmicallyEnhanced: 'Algorithmically-altered media',
-    digitalCreation: 'Digital creation',
-    dataDrivenMedia: 'Data-driven media',
-    trainedAlgorithmicMedia: 'Created using Generative AI',
-    algorithmicMedia: 'Pure algorithmic media',
-    screenCapture: 'Screen capture',
-    virtualRecording: 'Virtual event recording',
-    composite: 'Composite of elements',
-    compositeCapture: 'Composite of captured elements',
-    compositeSynthetic: 'Composite including generative AI elements',
-    minorHumanEdits: 'Original media with minor human edits',
-    softwareImage: 'Created by software',
-    digitalArt: 'Digital art',
-} -%}
+{%- set _vocabulary = [
+    'digitalCapture', 'computationalCapture', 'negativeFilm', 'positiveFilm', 'print', 'humanEdits',
+    'compositeWithTrainedAlgorithmicMedia', 'algorithmicallyEnhanced', 'digitalCreation', 'dataDrivenMedia',
+    'trainedAlgorithmicMedia', 'algorithmicMedia', 'screenCapture', 'virtualRecording', 'composite',
+    'compositeCapture', 'compositeSynthetic', 'minorHumanEdits', 'softwareImage', 'digitalArt',
+] -%}
 {%- set _code = creation is null ? null : (creation.value is defined ? creation.value : creation) -%}
-{%- set _creation = _code is not null and _code in _vocabulary|keys ? (creationLabel is not empty ? creationLabel : _vocabulary[_code]) : null -%}
+{%- set _creation = _code is not null and _code in _vocabulary ? (creationLabel is not empty ? creationLabel : ('image.creation.' ~ _code)|trans({}, 'phil_ux_kit')) : null -%}
 {%- set _href = licenseHref is empty or licenseHref|replace({"\t": '', "\n": '', "\r": ''}) matches '#^[[:cntrl:] ]*(javascript:|vbscript:|data:)#i' ? null : licenseHref -%}
 {%- set _caption = caption is not empty or credit is not empty or license is not empty or _creation is not null -%}
 {%- if _caption or description is not empty -%}
@@ -58,7 +42,7 @@
         {##- The image or the picture the figure holds. -#}
         {%- block content %}{% endblock -%}
         {%- if description is not empty -%}
-            <details class="isDescription"><summary>{{ descriptionLabel }}</summary><p {{ html_attr({id: descriptionId}) }}>{{ description }}</p></details>
+            <details class="isDescription"><summary>{{ descriptionLabel ?? 'image.description'|trans({}, 'phil_ux_kit') }}</summary><p {{ html_attr({id: descriptionId}) }}>{{ description }}</p></details>
         {%- endif -%}
         {%- if _caption -%}
             <figcaption>

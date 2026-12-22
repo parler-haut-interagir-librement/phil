@@ -34,8 +34,6 @@ poster an image, its text tracks, and in a figure its caption, credit, license a
     ]"
     caption="{{ 'talk.caption'|trans }}"
     transcript="{{ 'talk.transcript'|trans }}"
-    transcriptLabel="{{ 'video.transcript'|trans }}"
-    fallbackLabel="{{ 'video.download'|trans }}"
 />
 ```
 
@@ -63,7 +61,7 @@ any other address is left out, as for `Image`.
 say the sounds, or `subtitles`, `descriptions` or `chapters`; the first track marked `default` shows at once. A track
 without a language tag, without a label, of another kind, inline or of a refused host is left out. `transcript` writes,
 after the video, a native disclosure of what is said and shown, which the video is described by through
-`aria-describedby`; `transcriptLabel` is the words of its summary, `Transcript` by default. `caption`, `credit`,
+`aria-describedby`; `transcriptLabel` is the words of its summary. `caption`, `credit`,
 `license`, `licenseHref`, `creation` and `creationLabel` follow, as for `Image`.
 
 ## Privacy
@@ -77,3 +75,9 @@ under the referrer policy of the page.
 The controls are the browser's, reached by the keyboard. Nothing moves before the reader asks (WCAG 2.2.2). Captions
 serve those who do not hear the sound (WCAG 1.2.2), the transcript those who neither see nor hear it (WCAG 1.2.8); its
 text is escaped.
+
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides any of them in its own catalog: `video.download` and `video.transcript`. `fallbackLabel` and
+`transcriptLabel` replace one for a single page. The creation is said by the messages of the `image` recipe.

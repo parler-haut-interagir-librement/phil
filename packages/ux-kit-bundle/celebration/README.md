@@ -217,7 +217,7 @@ drum roll, claps for the applause, a whoosh for the rocket; short and soft. None
 `data-celebrations="none"`.
 
 ```twig {"preview":true}
-<twig:Celebration message="Sound check" effect="applause" :sounds="true" soundLabel="Sounds">
+<twig:Celebration message="Sound check" effect="applause" :sounds="true">
     <button type="button" data-action="celebration#play">Applaud</button>
 </twig:Celebration>
 ```
@@ -291,6 +291,11 @@ attribute of the root changes while it plays, so that a switch to dark mode reac
 browser allows it, the canvas is handed to a worker as an `OffscreenCanvas` and painted off the main thread; the worker
 is `celebration_worker.js`, served beside the controller from the same origin, which `worker-src 'self'` allows. A
 device of four cores or fewer, of two gigabytes of memory or less, or saving data draws fewer pieces.
+
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides them in its own catalog: `celebration.sounds`. `soundLabel` replaces them for a single page.
 
 ## Security
 

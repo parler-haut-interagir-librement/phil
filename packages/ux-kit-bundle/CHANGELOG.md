@@ -6,6 +6,22 @@ All notable changes to `phil/ux-kit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.11.0-alpha.
+
+### Changed
+
+- **Break.** The words of `Image`, `Picture`, `Lightbox`, `Gallery`, `Video`, `Carousel`, `ReactionPicker`, `Podium`,
+  `ScratchCard`, `AnimatedHeadline`, `Celebration` and `SeasonalDecor` come from the `phil_ux_kit` catalogs too: no
+  recipe writes English in a French page any more. Their props, `closeLabel`, `descriptionLabel`, `slideLabel`,
+  `counter` and the others, are `null` by default; the English words are unchanged. The creation of an image is said in
+  the language of the page (`Créé à l’aide de l’IA générative`), as are what a carousel and its slides are announced as,
+  and the name of a `Carousel:Item` outside a `Carousel`. The controller of `AnimatedHeadline` holds no English text any
+  more: a template of its own gives it `pauseLabel` and `playLabel`. These recipes require `symfony/translation`, the
+  bundle registered and `symfony/ux-twig-component` `^3.9`; those with a controller, `symfony/stimulus-bundle` `^3.9`;
+  `Image`, `phil/ux-kit-bundle` `^0.11`, whose catalogs hold its words.
+
 ## 0.10.0-alpha - 2026-12-22
 
 ### Added

@@ -6,7 +6,11 @@
         "templates/components/": "%COMPONENTS_DIR%/"
     },
     "dependencies": {
-        "composer": ["symfony/ux-twig-component:^3.7", "symfony/stimulus-bundle:^3.7"],
+        "composer": [
+            "symfony/stimulus-bundle:^3.9",
+            "symfony/translation:^8.2",
+            "symfony/ux-twig-component:^3.9"
+        ],
         "recipe": ["button"]
     }
 }

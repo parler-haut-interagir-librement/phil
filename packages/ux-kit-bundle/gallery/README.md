@@ -40,7 +40,6 @@ rows line up; `sizes` says how wide a column is.
     label="The festival"
     :lightbox="true"
     openLabel="{{ 'image.enlarge'|trans }}"
-    closeLabel="{{ 'dialog.close'|trans }}"
     :images="[
         {src: '/images/stage-480.jpg', alt: 'The stage', width: 480, height: 360, full: {src: '/images/stage.jpg', width: 1600, height: 1200}},
     ]"
@@ -80,8 +79,6 @@ showing that there is more.
 <twig:Gallery
     label="The strip"
     layout="carousel"
-    previousLabel="{{ 'carousel.previous'|trans }}"
-    nextLabel="{{ 'carousel.next'|trans }}"
     :images="photos"
     aspect="1/1"
 />
@@ -118,3 +115,10 @@ reaches into the gap by the width of the focus ring, which the paint containment
 otherwise clip. A `description` follows its image, and in a lightbox its thumbnail, whose button it describes. A
 carousel never moves on its own; its markers and buttons are those of the browser, reached by the keyboard, and a
 browser without them still scrolls the row at the arrows.
+
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides any of them in its own catalog: `gallery.previous`, `gallery.next`, `lightbox.close` and
+`image.description`. `previousLabel`, `nextLabel`, `closeLabel` and `descriptionLabel` replace one for a single page.
+The creation is said by the messages of the `image` recipe.

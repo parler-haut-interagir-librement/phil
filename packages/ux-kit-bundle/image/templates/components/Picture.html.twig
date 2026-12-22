@@ -57,7 +57,7 @@
     licenseHref = null,
     ## string|BackedEnum|null How the image was made, a code of the IPTC Digital Source Type vocabulary such as "digitalCapture" or "trainedAlgorithmicMedia", or an enum whose value is one.
     creation = null,
-    ## string|null The words that say how the image was made, in the language of the page; the name the vocabulary gives the code when null.
+    ## string|null The words that say how the image was made, in the language of the page; those of the phil_ux_kit catalog, the name the vocabulary gives the code, when null.
     creationLabel = null,
     ## bool Whether the image lies far below the fold and is fetched after the others, with fetchpriority="low"; priority wins over it.
     deferred = false,
@@ -67,8 +67,8 @@
     preview = null,
     ## string|null A long description, for a chart or a diagram, in a disclosure after the image, which it is described by.
     description = null,
-    ## string The words of the summary of the description's disclosure.
-    descriptionLabel = 'Description',
+    ## string|null The words of the summary of the description's disclosure; those of the phil_ux_kit catalog when null.
+    descriptionLabel = null,
     ## bool Whether the image is described to search engines as a schema.org ImageObject in JSON-LD, from its address, size, caption, credit, license address and creation, through phil/structured-data.
     structured = false,
     ## string|null A frame drawn from the tokens, words separated by spaces: "rounded" corners, a "framed" line around it, "raised" over the page by a shadow, or "token", a disc in a ring for a pawn or an avatar.

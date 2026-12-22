@@ -25,17 +25,17 @@
     duration = 600,
     ## bool Whether the words keep cycling, with a pause/play button, instead of playing through once.
     loop = false,
-    ## string The button's text while the words cycle, with `loop`.
-    pauseLabel = 'Pause animation',
-    ## string The button's text while they are paused, with `loop`.
-    playLabel = 'Play animation'
+    ## string|null The button's text while the words cycle, with `loop`; that of the phil_ux_kit catalog when null.
+    pauseLabel = null,
+    ## string|null The button's text while they are paused, with `loop`; that of the phil_ux_kit catalog when null.
+    playLabel = null
 -%}
 {%- set _words = words is iterable ? words : [words] -%}
 {%- set _level = max(1, min(6, level)) -%}
 {%- set _cycles = loop and _words|length > 1 -%}
 {%- set _id = 'animated-headline-' ~ random() -%}
 {%- set _label = label ?? ([text, _words|join(separator), suffix]|filter(part => part is not null and part is not same as(''))|join(' ')) -%}
-<h{{ _level }} data-animated-headline-pause-value="{{ pause }}" data-animated-headline-duration-value="{{ duration }}" data-animated-headline-loop-value="{{ _cycles ? 'true' : 'false' }}"{% if _cycles %} data-animated-headline-pause-label-value="{{ pauseLabel }}" data-animated-headline-play-label-value="{{ playLabel }}" aria-labelledby="{{ _id }}"{% endif %}{{ attributes.defaults({class: 'isHeadline', 'data-controller': 'animated-headline'}) }}>
+<h{{ _level }} data-animated-headline-pause-value="{{ pause }}" data-animated-headline-duration-value="{{ duration }}" data-animated-headline-loop-value="{{ _cycles ? 'true' : 'false' }}"{% if _cycles %} data-animated-headline-pause-label-value="{{ pauseLabel ?? 'animated_headline.pause'|trans({}, 'phil_ux_kit') }}" data-animated-headline-play-label-value="{{ playLabel ?? 'animated_headline.play'|trans({}, 'phil_ux_kit') }}" aria-labelledby="{{ _id }}"{% endif %}{{ attributes.defaults({class: 'isHeadline', 'data-controller': 'animated-headline'}) }}>
     <span{% if _cycles %} id="{{ _id }}"{% endif %} class="isVisuallyHidden">{{ _label }}</span>
     <span aria-hidden="true">
         {%- if text is not null and text is not same as('') %}{{ text }} {% endif -%}
@@ -47,6 +47,6 @@
         {%- if suffix is not null and suffix is not same as('') %} {{ suffix }}{% endif -%}
     </span>
     {%- if _cycles %}
-    <button type="button" class="isRevealToggle" hidden data-animated-headline-target="toggle" data-action="animated-headline#toggle">{{ pauseLabel }}</button>
+    <button type="button" class="isRevealToggle" hidden data-animated-headline-target="toggle" data-action="animated-headline#toggle">{{ pauseLabel ?? 'animated_headline.pause'|trans({}, 'phil_ux_kit') }}</button>
     {%- endif %}
 </h{{ _level }}>

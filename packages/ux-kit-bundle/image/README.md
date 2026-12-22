@@ -24,10 +24,10 @@ image to search engines, and `image_check()`, which warns in development of a te
 ::: installation
 
 The recipe needs `phil/ux-kit-bundle`, whose bundle Symfony Flex registers, `symfony/web-link`, which preloads the main
-image, and the StimulusBundle, which registers the `image-preview` controller it copies:
+image, `symfony/translation`, which reads its words, and the StimulusBundle, which registers the `image-preview` controller it copies:
 
 ```sh
-composer require phil/ux-kit-bundle symfony/web-link symfony/stimulus-bundle
+composer require phil/ux-kit-bundle symfony/web-link symfony/translation symfony/stimulus-bundle
 ```
 
 ## Usage
@@ -246,7 +246,7 @@ ratio of `width` and `height`. Without the controller, nothing is painted.
 `description` writes a native disclosure after the image, before its caption, for a chart, a diagram or a map whose
 text alternative cannot say everything; the image is described by its text through `aria-describedby`, beside any
 description the page already gives. Its identifier is that of the image followed by `-description`, or one of its own
-when the image has none. `descriptionLabel` is the words of its summary, `Description` by default.
+when the image has none. `descriptionLabel` is the words of its summary.
 
 ```twig
 <twig:Image
@@ -256,7 +256,6 @@ when the image has none. `descriptionLabel` is the words of its summary, `Descri
     :height="400"
     id="visits"
     description="{{ 'stats.visits.description'|trans }}"
-    descriptionLabel="{{ 'image.description'|trans }}"
 />
 ```
 
@@ -268,7 +267,7 @@ The description is text, escaped. A decorative image shows it without being desc
 `figure` on their own. The license links to its address with `rel="license"`. `creation` takes a code of the IPTC
 Digital Source Type vocabulary, `digitalCapture` for a photograph, `humanEdits`, `compositeWithTrainedAlgorithmicMedia`
 for an image edited with generative AI, `trainedAlgorithmicMedia` for one created with it, or an enum whose value is
-one, as `phil/creation-disclosure` holds them; it is said in the vocabulary's words, or in those of `creationLabel`,
+one, as `phil/creation-disclosure` holds them; it is said in the vocabulary's words, in the language of the page, or in those of `creationLabel`,
 and written in `data-digital-source-type`.
 
 ```twig
@@ -569,6 +568,14 @@ starts by saying so, `Photo of the hall`, `Photo de la salle`; and for an image 
 itself is unchanged; a decorative image is only checked for its size. `phil_ux_kit.image.check` turns the check on or
 off whatever the debug.
 
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides them in its own catalog: `image.description`. `descriptionLabel` replaces them for a single
+page. How an image was made is said by a message for each code, `image.creation.` and the code: in English, the names
+of the vocabulary; in French, our translation of them, the vocabulary being written in English. `creationLabel`
+replaces it for one image.
+
 ## Security
 
 Nothing is written in a `style` attribute and nothing runs inline: the image works under a strict Content Security
@@ -591,6 +598,5 @@ before it loads, and the page does not shift under the reader (Cumulative Layout
 when the container is narrower. Give `priority` to the main image above the fold, never to an image below it. The
 still variant serves those whom motion makes ill (WCAG 2.3.3); the variant for forced colours, those who need the
 contrast of their system (WCAG 1.4.11); the creation is said in words, not by an icon alone. A long description gives
-the content of a chart or a diagram in text (WCAG 1.1.1), in a disclosure every reader can open, its summary a prop to
-translate. The placeholder and the preview are backgrounds, which screen readers do not see. A caption laid over its
+the content of a chart or a diagram in text (WCAG 1.1.1), in a disclosure every reader can open. The placeholder and the preview are backgrounds, which screen readers do not see. A caption laid over its
 image keeps light text on a veil that reaches 9:1 over a white picture (WCAG 1.4.3).

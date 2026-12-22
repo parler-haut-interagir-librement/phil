@@ -138,23 +138,29 @@ final class ComponentManifestTest extends TestCase
     {
         $templates = [...(array) glob(self::KIT.'/*/templates/components/*.html.twig'), ...(array) glob(self::KIT.'/*/templates/components/*/*.html.twig')];
         self::assertContainsOnlyString($templates);
+        $messages = array_keys((array) require self::KIT.'/translations/phil_ux_kit+intl-icu.en.php');
+        self::assertContainsOnlyString($messages);
         $used = [];
 
         foreach ($templates as $template) {
-            preg_match_all("/'([^']+)'\\|trans\\(/", (string) file_get_contents($template), $matches);
+            $source = (string) file_get_contents($template);
+            preg_match_all("/'([^']+)'\\|trans\\(/", $source, $matches);
+            // `('image.creation.' ~ _code)|trans`: one message for each code of the list the template keeps.
+            preg_match_all("/\\('([^']+\\.)' ~ \\w+\\)\\|trans\\(/", $source, $families);
+            $family = array_filter($messages, static fn (string $message): bool => array_any($families[1], static fn (string $prefix): bool => str_starts_with($message, $prefix) && str_contains($source, "'".substr($message, \strlen($prefix))."'")));
 
-            if ([] === $matches[1]) {
+            if ([] === $matches[1] && [] === $families[1]) {
                 continue;
             }
 
-            array_push($used, ...$matches[1]);
+            array_push($used, ...$matches[1], ...$family);
             $recipe = \dirname($template, 'components' === basename(\dirname($template)) ? 3 : 4);
             $dependencies = $this->json($recipe.'/manifest.json')['dependencies'] ?? null;
             self::assertIsArray($dependencies);
             self::assertContains('symfony/translation:^8.2', (array) ($dependencies['composer'] ?? []), $recipe.' installs the translator its template calls');
         }
 
-        self::assertEqualsCanonicalizing(array_keys((array) require self::KIT.'/translations/phil_ux_kit+intl-icu.en.php'), array_values(array_unique($used)));
+        self::assertEqualsCanonicalizing($messages, array_values(array_unique($used)));
     }
 
     #[DataProvider('manifests')]

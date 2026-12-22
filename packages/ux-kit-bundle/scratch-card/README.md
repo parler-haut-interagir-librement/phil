@@ -56,6 +56,11 @@ fades in 300 milliseconds, at once where motion is reduced, by the system or by 
 A finger scratches without scrolling the page while it is on the cover. Without the controller, the prize shows from
 the start. There is no sound.
 
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides them in its own catalog: `scratch_card.reveal`. `label` replaces them for a single page.
+
 ## Security
 
 Nothing is written in a `style` attribute and nothing runs inline: the canvas waits in a template, and the controller

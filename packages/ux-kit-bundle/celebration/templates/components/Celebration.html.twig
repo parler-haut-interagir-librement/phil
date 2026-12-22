@@ -30,12 +30,12 @@
     vibrate = false,
     ## bool Whether a button turns its sounds on and off; silent until the person turns them on.
     sounds = false,
-    ## string The label of the button of the sounds.
-    soundLabel = 'Sounds'
+    ## string|null The label of the button of the sounds; that of the phil_ux_kit catalog when null.
+    soundLabel = null
 -%}
 {%- set effects = ['confetti', 'fireworks', 'lasers', 'balloons', 'shooting-stars', 'streamers', 'coins', 'bubbles', 'aurora', 'spotlight', 'trophy', 'wave', 'rocket', 'rainbow', 'drum-roll', 'applause', 'reactions', 'shapes', 'mascot'] -%}
 <div data-celebration-message-value="{{ message }}" data-celebration-messages-value="{{ []|merge(messages|filter(text => text is not empty))|json_encode }}" data-celebration-effect-value="{{ effect in effects ? effect : 'confetti' }}" data-celebration-autoplay-value="{{ autoplay ? 'true' : 'false' }}" data-celebration-duration-value="{{ duration }}" data-celebration-focus-value="{{ focus }}" data-celebration-reaction-value="{{ reaction }}" data-celebration-shapes-value="{{ []|merge(shapes|filter(address => address is not empty))|slice(0, 8)|json_encode }}" data-celebration-mascot-value="{{ mascot }}" data-celebration-vibrate-value="{{ vibrate ? 'true' : 'false' }}" data-celebration-colors-value="--phil-color-brand-fill-loud --phil-color-success-fill-loud --phil-color-warning-fill-loud --phil-color-danger-fill-loud --phil-color-info-fill-loud"{{ attributes.defaults({class: 'isCelebration', 'data-controller': 'celebration'}) }}>
 {##- What plays it, a button with `data-action="celebration#play"`, or anything else shown with the message. -#}
 {%- block content %}{% endblock -%}
-{%- if sounds %}<button type="button" class="isCelebrationSound" aria-pressed="false" data-celebration-target="sound" data-action="celebration#toggleSound">{{ soundLabel }}</button>{% endif -%}
+{%- if sounds %}<button type="button" class="isCelebrationSound" aria-pressed="false" data-celebration-target="sound" data-action="celebration#toggleSound">{{ soundLabel ?? 'celebration.sounds'|trans({}, 'phil_ux_kit') }}</button>{% endif -%}
 <p class="isCelebrationMessage" role="status" aria-live="polite" data-celebration-target="message">{{ autoplay ? (message is not empty ? message : messages|first|default('')) }}</p><template data-celebration-target="stage"><canvas class="isCelebrationCanvas" aria-hidden="true"></canvas></template></div>

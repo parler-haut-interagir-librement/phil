@@ -8,8 +8,8 @@
 {%- props
     ## list<array{name:string,score?:string|int|float}> The first three of the ranking, in their order; any more are left out.
     places = [],
-    ## string The name of the podium, for screen readers.
-    label = 'Podium',
+    ## string|null The name of the podium, for screen readers; that of the phil_ux_kit catalog when null.
+    label = null,
     ## string What is said once they stand on their steps: the winner, as a rule.
     message = '',
     ## ''|'confetti'|'fireworks'|'lasers'|'balloons'|'shooting-stars'|'streamers'|'coins'|'bubbles'|'aurora'|'spotlight'|'trophy' The effect the `Celebration` of the page plays once they stand on their steps; none when empty.
@@ -18,7 +18,7 @@
     autoplay = true
 -%}
 <div data-podium-message-value="{{ message }}" data-podium-effect-value="{{ effect }}" data-podium-autoplay-value="{{ autoplay ? 'true' : 'false' }}"{{ attributes.defaults({class: 'isPodium', 'data-controller': 'podium'}) }}>
-<ol class="isPodiumPlaces" aria-label="{{ label }}">
+<ol class="isPodiumPlaces" aria-label="{{ label ?? 'podium.label'|trans({}, 'phil_ux_kit') }}">
 {%- for place in places|slice(0, 3) -%}
 <li class="isPodiumPlace" data-place="{{ loop.index }}"><span class="isPodiumName">{{ place.name }}</span>{% if (place.score ?? null) is not null %}<span class="isPodiumScore">{{ place.score }}</span>{% endif %}<span class="isPodiumStep" aria-hidden="true">{{ loop.index }}</span></li>
 {%- endfor -%}

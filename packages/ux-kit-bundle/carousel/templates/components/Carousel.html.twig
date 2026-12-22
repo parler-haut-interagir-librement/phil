@@ -9,26 +9,28 @@
     options = {},
     ## int The delay in milliseconds between two automatic slide changes. Zero disables autoplay.
     autoplay = 0,
-    ## string The accessible name of the carousel region.
-    label = 'Carousel',
-    ## string What the carousel is announced as.
-    roleDescription = 'carousel',
-    ## string The text of the button while the slides play.
-    pauseLabel = 'Pause',
-    ## string The text of the button once paused.
-    playLabel = 'Play',
-    ## string The name of each slide, `{index}` and `{count}` replaced: its position from 1 and the number of slides.
-    slideLabel = '{index} of {count}'
+    ## string|null The accessible name of the carousel region; that of the phil_ux_kit catalog when null.
+    label = null,
+    ## string|null What the carousel is announced as; that of the phil_ux_kit catalog when null.
+    roleDescription = null,
+    ## string|null The text of the button while the slides play; that of the phil_ux_kit catalog when null.
+    pauseLabel = null,
+    ## string|null The text of the button once paused; that of the phil_ux_kit catalog when null.
+    playLabel = null,
+    ## string|null The name of each slide, `{index}` and `{count}` replaced: its position from 1 and the number of slides; that of the phil_ux_kit catalog when null.
+    slideLabel = null
 -%}
 {%- set _carousel_options = {align: align, loop: loop}|merge(options) -%}
 {%- set _carousel_class = 'isCarouselFrame' ~ (orientation is same as('vertical') ? ' isVertical' : '') ~ ({center: ' hasCenteredSlides', end: ' hasEndSlides'}[align] ?? '') -%}
 {%- do provide('carousel.orientation', orientation) -%}
 {%- do provide('carousel.loop', _carousel_options.loop) -%}
-{%- do provide('carousel.slideLabel', slideLabel) -%}
-<div role="region" aria-roledescription="{{ roleDescription }}" tabindex="0" data-slot="carousel" data-orientation="{{ orientation }}" data-align="{{ align }}" data-carousel-orientation-value="{{ orientation }}" data-carousel-options-value="{{ _carousel_options|json_encode }}" data-carousel-autoplay-value="{{ autoplay }}" data-carousel-pause-label-value="{{ pauseLabel }}" data-carousel-play-label-value="{{ playLabel }}" data-carousel-slide-label-value="{{ slideLabel }}"{{ attributes.defaults({class: _carousel_class, 'aria-label': label, 'data-controller': 'carousel', 'data-action': 'keydown->carousel#handleKeydown mouseenter->carousel#hold mouseleave->carousel#release focusin->carousel#hold focusout->carousel#release'}) }}>
+{%- set _slide_label = slideLabel ?? 'carousel.slide'|trans({index: '{index}', count: '{count}'}, 'phil_ux_kit') -%}
+{%- set _pause_label = pauseLabel ?? 'carousel.pause'|trans({}, 'phil_ux_kit') -%}
+{%- do provide('carousel.slideLabel', _slide_label) -%}
+<div role="region" aria-roledescription="{{ roleDescription ?? 'carousel.role'|trans({}, 'phil_ux_kit') }}" tabindex="0" data-slot="carousel" data-orientation="{{ orientation }}" data-align="{{ align }}" data-carousel-orientation-value="{{ orientation }}" data-carousel-options-value="{{ _carousel_options|json_encode }}" data-carousel-autoplay-value="{{ autoplay }}" data-carousel-pause-label-value="{{ _pause_label }}" data-carousel-play-label-value="{{ playLabel ?? 'carousel.play'|trans({}, 'phil_ux_kit') }}" data-carousel-slide-label-value="{{ _slide_label }}"{{ attributes.defaults({class: _carousel_class, 'aria-label': label ?? 'carousel.label'|trans({}, 'phil_ux_kit'), 'data-controller': 'carousel', 'data-action': 'keydown->carousel#handleKeydown mouseenter->carousel#hold mouseleave->carousel#release focusin->carousel#hold focusout->carousel#release'}) }}>
 {##- The carousel structure, typically includes `Carousel:Content`, `Carousel:Previous` and `Carousel:Next`. -#}
 {%- block content %}{% endblock -%}
 {%- if autoplay > 0 %}
-<twig:Button class="isCarouselToggle" variant="ghost" size="sm" hidden data-slot="carousel-toggle" data-carousel-target="toggle" data-action="click->carousel#toggleAutoplay">{{ pauseLabel }}</twig:Button>
+<twig:Button class="isCarouselToggle" variant="ghost" size="sm" hidden data-slot="carousel-toggle" data-carousel-target="toggle" data-action="click->carousel#toggleAutoplay">{{ _pause_label }}</twig:Button>
 {%- endif %}
 </div>

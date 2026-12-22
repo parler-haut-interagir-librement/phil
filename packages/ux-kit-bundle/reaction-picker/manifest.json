@@ -3,5 +3,11 @@
     "name": "ReactionPicker",
     "copy-files": {
         "templates/components/": "%COMPONENTS_DIR%/"
+    },
+    "dependencies": {
+        "composer": [
+            "symfony/translation:^8.2",
+            "symfony/ux-twig-component:^3.9"
+        ]
     }
 }

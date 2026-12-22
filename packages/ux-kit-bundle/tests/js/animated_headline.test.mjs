@@ -394,3 +394,9 @@ test('without a clip or words, it does nothing', () => {
     assert.equal(empty.reveal.style.properties.size, 0);
     empty.controller.disconnect();
 });
+
+test('the words of the button are those of the template, never words of the controller', () => {
+    for (const name of ['pauseLabel', 'playLabel']) {
+        assert.equal(AnimatedHeadlineController.values[name], String);
+    }
+});
