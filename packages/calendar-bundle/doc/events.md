@@ -62,7 +62,11 @@ $event->moveOccurrence($occurrenceStart, $newStart, $newEnd); // to another time
 $event->cancelOccurrence($occurrenceStart);                   // still shown, said cancelled
 $event->reinstateOccurrence($occurrenceStart);                // back to its rule's time and the event's status
 $event->changedOccurrences();                                 // those moved or cancelled, as `Occurrence`s
+$event->occurrenceAt($occurrenceStart);                       // that occurrence as it stands, or null
 ```
+
+`repeats()` is true for a series, `occurrenceAt()` null for a moment that starts no occurrence, one taken away
+included.
 
 The occurrence is named by the start its rule gives it, for a whole-day event its day. A moment that is not one of its
 occurrences, an event that does not repeat — reschedule or cancel it as a whole —, an end before the start or a new

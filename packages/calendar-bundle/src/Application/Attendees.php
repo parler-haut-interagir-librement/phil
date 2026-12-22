@@ -45,7 +45,7 @@ final readonly class Attendees
             return $kept;
         }
 
-        $current = $what instanceof Occurrence ? $this->current($what) : null;
+        $current = $what instanceof Occurrence ? $what->event->occurrenceAt($what->recurrenceId()) : null;
         $refusal = match (true) {
             $event->isCancelled() || true === $current?->isCancelled() => AttendanceRefused::CANCELLED,
             !$event->isPublished() => AttendanceRefused::NOT_PUBLISHED,
@@ -121,18 +121,6 @@ final readonly class Attendees
         [$event, $start] = $this->of($what);
 
         return $this->attendances->attendees($event, Attendance::key($start), max(1, min(self::PAGE, $limit)), max(0, $offset));
-    }
-
-    /**
-     * The event's occurrence as it stands, moved or cancelled, that its rule starts where this one's did; null for one
-     * it does not have, an occurrence taken away included.
-     */
-    private function current(Occurrence $occurrence): ?Occurrence
-    {
-        $id = $occurrence->recurrenceId();
-        $same = static fn (Occurrence $found): bool => $found->recurrenceId()->getTimestamp() === $id->getTimestamp();
-
-        return array_find($occurrence->event->changedOccurrences(), $same) ?? array_find($occurrence->event->occurrences($id, $id, 10), $same);
     }
 
     /**

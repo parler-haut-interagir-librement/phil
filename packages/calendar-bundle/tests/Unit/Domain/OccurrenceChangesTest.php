@@ -188,6 +188,45 @@ final class OccurrenceChangesTest extends TestCase
         self::assertSame(['2026-11-24 20:00'], array_map(static fn (Occurrence $o): string => $o->start->format('Y-m-d H:i'), $event->changedOccurrences()), 'and taking the date back');
     }
 
+    public function testTheOccurrenceAtAMoment(): void
+    {
+        $event = $this->weekly('FREQ=WEEKLY;COUNT=4');
+        $event->except($this->at('2026-11-17 19:00'));
+        $event->moveOccurrence($this->at('2026-12-01 19:00'), $this->at('2026-12-02 20:00'), $this->at('2026-12-02 22:00'));
+        $event->cancelOccurrence($this->at('2026-11-24 19:00'));
+
+        self::assertSame(['2026-11-10 19:00', '2026-11-10 21:00', Occurrence::SCHEDULED, null, false], $this->one($event->occurrenceAt($this->at('2026-11-11 00:00')->modify('-5 hours'))), 'any time zone');
+        self::assertSame(['2026-11-24 19:00', '2026-11-24 21:00', Occurrence::CANCELLED, null, true], $this->one($event->occurrenceAt($this->at('2026-11-24 19:00'))));
+        self::assertSame(['2026-12-02 20:00', '2026-12-02 22:00', Occurrence::MOVED, '2026-12-01 19:00', false], $this->one($event->occurrenceAt($this->at('2026-12-01 19:00'))), 'by the start its rule gives it');
+        self::assertNull($event->occurrenceAt($this->at('2026-11-17 19:00')), 'taken away');
+        self::assertNull($event->occurrenceAt($this->at('2026-12-02 20:00')), 'where one moved to');
+        self::assertNull($event->occurrenceAt($this->at('2026-11-10 19:01')));
+        self::assertTrue($event->repeats());
+
+        $single = Event::schedule('Seule', $this->at('2026-11-10 19:00'), $this->at('2026-11-10 21:00'));
+        self::assertFalse($single->repeats());
+        self::assertSame('2026-11-10 21:00', $single->occurrenceAt($this->at('2026-11-10 19:00'))?->end->format('Y-m-d H:i'));
+        $single->addDate($this->at('2026-11-20 19:00'));
+        self::assertTrue($single->repeats(), 'with a date added');
+
+        $days = Event::schedule('Festival', $this->at('2026-07-10'), $this->at('2026-07-11'), true);
+        self::assertSame(['2026-07-10 00:00', '2026-07-11 00:00'], [$days->occurrenceAt($this->at('2026-07-10 15:00'))?->start->format('Y-m-d H:i'), $days->occurrenceAt($this->at('2026-07-10 15:00'))?->end->format('Y-m-d H:i')], 'the day of a moment');
+    }
+
+    public function testTheChangesInTheOrderOfTheirSeries(): void
+    {
+        $event = $this->weekly('FREQ=WEEKLY;COUNT=4');
+        $event->cancelOccurrence($this->at('2026-12-01 19:00'));
+        $event->moveOccurrence($this->at('2026-11-17 19:00'), $this->at('2026-12-15 19:00'), $this->at('2026-12-15 21:00'));
+        $event->cancelOccurrence($this->at('2026-11-10 19:00'));
+
+        self::assertSame(['2026-11-10 19:00', '2026-11-17 19:00', '2026-12-01 19:00'], array_map(static fn (Occurrence $o): string => $o->recurrenceId()->format('Y-m-d H:i'), $event->changedOccurrences()));
+
+        $added = $this->weekly('FREQ=WEEKLY;COUNT=4');
+        $added->addDate($this->at('2026-11-20 19:00'));
+        self::assertEquals($this->at('2026-12-01 21:00'), $added->seriesEndsAt(), 'the rule ends after the date added');
+    }
+
     public function testOnlyAnOccurrenceOfASeriesChanges(): void
     {
         $refusals = [
@@ -249,6 +288,16 @@ final class OccurrenceChangesTest extends TestCase
     private function listed(array $occurrences): array
     {
         return array_map(static fn (Occurrence $o): array => [$o->start->format('Y-m-d H:i'), $o->end->format('Y-m-d H:i'), $o->status, $o->previousStart?->format('Y-m-d H:i'), $o->isCancelled()], $occurrences);
+    }
+
+    /**
+     * @return array{string, string, string, ?string, bool}
+     */
+    private function one(?Occurrence $occurrence): array
+    {
+        self::assertInstanceOf(Occurrence::class, $occurrence);
+
+        return $this->listed([$occurrence])[0];
     }
 
     private function at(string $time): DateTimeImmutable

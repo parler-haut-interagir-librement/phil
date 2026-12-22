@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60f99182807f4bcba981d4eda3ac91443c4f232d25bf52d7205f14b4e1a90169 -->
+<!-- phil-dev source-sha256=7f3993073589c58c251764bf48fefa4f9450c05cc80fdd232a85651e0089150c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,11 +16,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   les deux flux iCalendar l'écrivent en `SEQUENCE` (RFC 5545 §3.8.7.4), pour qu'un calendrier abonné prenne la
   nouvelle version à la place de celle qu'il garde.
 - Une occurrence d'une série déplacée ou annulée seule : `Event::moveOccurrence()`, `cancelOccurrence()`,
-  `reinstateOccurrence()` et `changedOccurrences()`, et les mêmes sur `Calendar`, qui enregistre l'événement ; 500 au
-  plus, `Event::CHANGED_OCCURRENCES`. Une occurrence annulée reste dans les listes, dite annulée sur la page ; une
-  occurrence déplacée est donnée là où elle est maintenant et garde son identifiant, sa page et ses participants. Le
-  flux du calendrier écrit chacune après sa série, un `VEVENT` avec le même `UID` et un `RECURRENCE-ID` ; le flux d'un
-  membre l'écrit à ses nouvelles heures, ou en `STATUS:CANCELLED`.
+  `reinstateOccurrence()`, `changedOccurrences()` et `occurrenceAt()`, les trois premières aussi sur `Calendar`, qui
+  enregistre l'événement, et `Event::repeats()` ; 500 au plus, `Event::CHANGED_OCCURRENCES`. Une occurrence annulée
+  reste dans les listes, dite annulée sur la page ; une occurrence déplacée est donnée là où elle est maintenant et
+  garde son identifiant, sa page et ses participants. Le flux du calendrier écrit chacune après sa série, un `VEVENT`
+  avec le même `UID` et un `RECURRENCE-ID` ; le flux d'un membre l'écrit à ses nouvelles heures, ou en
+  `STATUS:CANCELLED`.
 - `Occurrence` a un statut (`SCHEDULED`, `MOVED` ou `CANCELLED`), `previousStart`, `recurrenceId()`, `isMoved()` et
   `isCancelled()`.
 - `Event::previousStart()` : où un événement publié commençait avant le dernier changement de son début. Les données

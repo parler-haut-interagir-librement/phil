@@ -59,6 +59,9 @@ final class Event implements Translatable
     /** The occurrences of a series moved or cancelled one by one at most. */
     public const int CHANGED_OCCURRENCES = 500;
 
+    /** How an occurrence cancelled on its own is kept among the changes. */
+    private const string CANCELLED_OCCURRENCE = 'cancelled';
+
     #[ORM\Column(name: 'description', type: 'text', nullable: true)]
     private ?string $description = null;
 
@@ -114,9 +117,9 @@ final class Event implements Translatable
 
     /**
      * The occurrences of the series moved or cancelled, by the start their rule gives them in UTC, in order: a moved
-     * one with its new start and end in UTC; null for none.
+     * one with its new start and end in UTC, a cancelled one as `cancelled`; null for none.
      *
-     * @var ?array<string, array{start: string, end: string}|array{cancelled: true}>
+     * @var ?array<string, array{start: string, end: string}|'cancelled'>
      */
     #[ORM\Column(name: 'occurrence_changes', type: 'json', nullable: true)]
     private ?array $occurrenceChanges = null;
@@ -450,7 +453,7 @@ final class Event implements Translatable
      */
     public function cancelOccurrence(DateTimeInterface $occurrence): void
     {
-        $this->change($this->changedInstant($occurrence), ['cancelled' => true]);
+        $this->change($this->changedInstant($occurrence), self::CANCELLED_OCCURRENCE);
     }
 
     /**
@@ -482,6 +485,22 @@ final class Event implements Translatable
         }
 
         return $changed;
+    }
+
+    /**
+     * The occurrence its rule or its dates start at a moment — for a whole-day event, on that day —, as it stands,
+     * moved or cancelled; null for a moment that starts none, an occurrence taken away included.
+     */
+    public function occurrenceAt(DateTimeInterface $start): ?Occurrence
+    {
+        $moment = $this->dayOrMoment($start);
+
+        // Only a start at that very moment is read.
+        if ([] === $this->recurrence()->between($moment, $moment)) {
+            return null;
+        }
+
+        return $this->changed($moment, $this->endOf($moment, $this->lengthInDays(), $this->endTime()));
     }
 
     /**
@@ -699,7 +718,7 @@ final class Event implements Translatable
         $read = [];
 
         foreach ($this->recurrence()->between($earliest, $through, $limit + $reach + 1) as $start) {
-            $read[$start->getTimestamp()] = true;
+            $read[] = $start->getTimestamp();
             $occurrence = $this->changed($start, $this->endOf($start, $length, $time));
 
             if ($this->overlaps($occurrence, $from, $through)) {
@@ -709,7 +728,7 @@ final class Event implements Translatable
 
         // An occurrence moved into the period from a start not read.
         foreach ($this->changedOccurrences() as $occurrence) {
-            if ($occurrence->isMoved() && !isset($read[$occurrence->recurrenceId()->getTimestamp()]) && $this->overlaps($occurrence, $from, $through)) {
+            if ($occurrence->isMoved() && !\in_array($occurrence->recurrenceId()->getTimestamp(), $read, true) && $this->overlaps($occurrence, $from, $through)) {
                 $occurrences[] = $occurrence;
             }
         }
@@ -726,7 +745,7 @@ final class Event implements Translatable
     {
         $change = $this->occurrenceChanges[$this->instant($start)] ?? null;
 
-        if (isset($change['start'], $change['end'])) {
+        if (\is_array($change)) {
             $utc = new DateTimeZone(self::UTC);
 
             return new Occurrence($this, $this->local(new DateTimeImmutable($change['start'], $utc)), $this->local(new DateTimeImmutable($change['end'], $utc)), Occurrence::MOVED, $start);
@@ -748,25 +767,19 @@ final class Event implements Translatable
      */
     private function changedInstant(DateTimeInterface $occurrence): string
     {
-        $moment = $this->dayOrMoment($occurrence);
-
         if (!$this->repeats()) {
             throw InvalidEvent::because('An event that does not repeat is rescheduled or cancelled as a whole.');
         }
 
-        $starts = $this->recurrence()->between($moment, $moment, 1);
+        $found = $this->occurrenceAt($occurrence) ?? throw InvalidEvent::because('Only an occurrence of the event is moved or cancelled.');
 
-        if ([] === $starts || $starts[0]->getTimestamp() !== $moment->getTimestamp()) {
-            throw InvalidEvent::because('Only an occurrence of the event is moved or cancelled.');
-        }
-
-        return $this->instant($moment);
+        return $this->instant($found->recurrenceId());
     }
 
     /**
-     * @param array{start: string, end: string}|array{cancelled: true} $change
+     * @param array{start: string, end: string}|'cancelled' $change
      */
-    private function change(string $instant, array $change): void
+    private function change(string $instant, array|string $change): void
     {
         $changes = $this->occurrenceChanges ?? [];
 
@@ -930,7 +943,7 @@ final class Event implements Translatable
 
         // An occurrence moved past the last one.
         foreach ($this->occurrenceChanges ?? [] as $change) {
-            if (isset($change['end'])) {
+            if (\is_array($change)) {
                 $movedEnd = $this->local(new DateTimeImmutable($change['end'], $utc));
                 $ends[] = $this->allDay ? $movedEnd->modify('+1 day') : $movedEnd;
             }

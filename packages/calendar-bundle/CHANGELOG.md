@@ -14,11 +14,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   dates added or taken away, status or of one of its occurrences — and both iCalendar feeds write it as `SEQUENCE`
   (RFC 5545 §3.8.7.4), for a subscribed calendar to take the new version over the one it holds.
 - One occurrence of a series moved or cancelled on its own: `Event::moveOccurrence()`, `cancelOccurrence()`,
-  `reinstateOccurrence()` and `changedOccurrences()`, and the same on `Calendar`, which saves the event; 500 at most,
-  `Event::CHANGED_OCCURRENCES`. A cancelled occurrence stays listed, said cancelled on the page; a moved one is listed
-  where it is now and keeps its identifier, its page and its attendees. The calendar's feed writes each after its
-  series, a `VEVENT` with the same `UID` and a `RECURRENCE-ID`; a member's feed writes it at its new times, or
-  `STATUS:CANCELLED`.
+  `reinstateOccurrence()`, `changedOccurrences()` and `occurrenceAt()`, the first three on `Calendar` too, which
+  saves the event, and `Event::repeats()`; 500 at most, `Event::CHANGED_OCCURRENCES`. A cancelled occurrence stays
+  listed, said cancelled on the page; a moved one is listed where it is now and keeps its identifier, its page and its
+  attendees. The calendar's feed writes each after its series, a `VEVENT` with the same `UID` and a `RECURRENCE-ID`; a
+  member's feed writes it at its new times, or `STATUS:CANCELLED`.
 - `Occurrence` has a status — `SCHEDULED`, `MOVED` or `CANCELLED` —, `previousStart`, `recurrenceId()`, `isMoved()`
   and `isCancelled()`.
 - `Event::previousStart()`: where a published event started before its start last moved. The schema.org data says

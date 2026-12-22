@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=049800f1816f8bc3c4256f012378acc20fec6e535c6b15fdc656c0a7cd4f66e8 -->
+<!-- phil-dev source-sha256=bd93fedfc4efb5e3ee5e6d19459aba9de0e85cdff21129cc3e7760efb2e60e4d -->
 # Événements
 
 ## `Event`
@@ -69,7 +69,11 @@ $event->moveOccurrence($occurrenceStart, $newStart, $newEnd); // to another time
 $event->cancelOccurrence($occurrenceStart);                   // still shown, said cancelled
 $event->reinstateOccurrence($occurrenceStart);                // back to its rule's time and the event's status
 $event->changedOccurrences();                                 // those moved or cancelled, as `Occurrence`s
+$event->occurrenceAt($occurrenceStart);                       // that occurrence as it stands, or null
 ```
+
+`repeats()` est vrai pour une série, `occurrenceAt()` nul pour un moment où ne commence aucune occurrence, une
+occurrence retirée comprise.
 
 L'occurrence est nommée par le début que sa règle lui donne, son jour pour un événement d'une journée entière. Un
 moment qui n'est pas l'une de ses occurrences, un événement qui ne se répète pas (on le replanifie ou on l'annule en
