@@ -40,7 +40,7 @@ the only kit the PHIL bundles draw with.
 | [Popover](popover/README.md) | component | A panel opened by a button, on the HTML popover API: it opens and closes, Escape and a click outside close it, without JavaScript; the controller places it next to its button. | Implemented and tested |
 | [QrCode](qr-code/README.md) | component | A QR code in a figure, with what it holds written beside it, a link for a web address, drawn on the server by `phil/qr-code-bundle`. | Implemented and tested |
 | [Tabs](tabs/README.md) | component | Tabs over panels. Without JavaScript every panel shows; with it, one at a time, the arrows, Home and End moving between the tabs. | Implemented and tested |
-| [Accordion](accordion/README.md) | component | Sections that open and close, on `details` and `summary`: they work without JavaScript, the browser keeping one open at a time; the controller adds the arrows, Home and End. | Implemented and tested |
+| [Accordion](accordion/README.md) | component | Sections that open and close, on `details` and `summary`, with no script: the browser keeps one open at a time through the `name` its items share. | Implemented and tested |
 | [Dialog](dialog/README.md) | component | A modal window, on the native `dialog` element and its invokers: the browser makes the page inert, keeps the focus inside, closes it on Escape and gives the focus back. | Implemented and tested |
 | [Sheet](sheet/README.md) | component | A panel sliding from an edge of the screen: a `Dialog` that keeps to one side, with the same controller. | Implemented and tested |
 | [Switch](switch/README.md) | component | An on and off control: a checkbox with the role `switch`, which the browser checks and submits without JavaScript. | Implemented and tested |

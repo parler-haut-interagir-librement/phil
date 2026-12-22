@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74c2768644b438e266c46704a761d3dec2a8512c5b56294729abbea93b0414a0 -->
+<!-- phil-dev source-sha256=d71fbc41d362f6673605292004b80da95949553fccbcf4b5e07e732e1029487c -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -132,8 +132,8 @@ sans puces](elements.md#les-listes-sans-puces)).
 
 ## Accordéons
 
-`isAccordion` contient des `details` qui se lisent comme un tout, séparés par des filets. Un `name` partagé entre eux en
-garde un seul ouvert à la fois, nativement.
+Un élément marqué `data-slot="accordion"`, ou `isAccordion`, contient des `details` qui se lisent comme un tout,
+séparés par des filets. Un `name` partagé entre eux en garde un seul ouvert à la fois, nativement.
 
 ## Parcours dans les pages
 
@@ -460,7 +460,7 @@ la même façon ; l'alerte, plus haut, est habillée d'abord par son `data-slot`
 | Carte | `isCardHeader`, `isCardBody`, `isCardTitle`, `isCardDescription`, `isCardFooter`, `isCardAction` au bout de l'en-tête ; `isSmall` sur la carte les resserre |
 | État vide | `isEmptyHeader`, `isEmptyMedia`, `isEmptyTitle`, `isEmptyDescription`, `isEmptyContent` |
 | Onglets | `isTabList`, `isTab`, `isTabPanel` ; sur le panneau, `isCurrent` dit lequel s'affiche tant qu'un script n'a pas encore tourné ; `isVertical` sur le `isTabs` |
-| Accordéon | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent` |
+| Accordéon | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`, ou les `data-slot` `accordion-item`, `accordion-trigger` et `accordion-content` |
 | Dialogue | `hasDialog` garde dans la ligne ce qui l'ouvre ; `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter`, `isDialogClose` dans le coin |
 | Panneau latéral | `isSheetHeader`, `isSheetTitle`, `isSheetDescription`, `isSheetFooter`, `isSheetClose` |
 | Bulle | `hasPopover` garde dans la ligne ce qui l'ouvre ; `isPopover` est le panneau |

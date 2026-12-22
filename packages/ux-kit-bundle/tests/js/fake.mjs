@@ -25,7 +25,6 @@ export class FakeElement {
         this.popoverOpen = false;
         this.calls = [];
         this.parentMenu = null;
-        this.parentDetails = null;
         this.textContent = '';
         this.classes = new Set();
         this.classList = {
@@ -80,10 +79,6 @@ export class FakeElement {
     }
 
     closest(selector) {
-        if (selector === 'details') {
-            return this.parentDetails;
-        }
-
         if (selector === '[role="menu"]') {
             return this.parentMenu;
         }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f1c23899c579036f51d98f768236a4b5ba057c14a7139b41fc4f9e3545d5018b -->
+<!-- phil-dev source-sha256=5324974dd3fb83ab6552806e40e959747088782b7cf911bbe00d50007886956b -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -628,8 +628,8 @@ Le contrôleur `tabs` :
 
 ## Accordion
 
-Des sections qui s'ouvrent et se ferment, sur `details` et `summary` : elles fonctionnent sans JavaScript, le navigateur
-en gardant une seule ouverte à la fois ; le contrôleur ajoute les flèches, Début et Fin.
+Des sections qui s'ouvrent et se ferment, sur `details` et `summary`, sans script : le navigateur en garde une seule
+ouverte à la fois par le `name` que partagent ses éléments.
 
 Composants : `<twig:Accordion>`, `<twig:Accordion:Content>`, `<twig:Accordion:Item>`, `<twig:Accordion:Trigger>`.
 
@@ -637,10 +637,9 @@ Composants : `<twig:Accordion>`, `<twig:Accordion:Content>`, `<twig:Accordion:It
 
 | Prop | Par défaut | |
 |---|---|---|
-| `id` | requis | L'identifiant unique de l'accordéon. |
+| `id` | requis | L'identifiant unique de l'accordéon, et le `name` que partagent ses éléments quand un seul s'ouvre à la fois. |
 | `multiple` | `false` | Si plusieurs éléments peuvent être ouverts à la fois. |
 | `defaultValue` | `null` | La ou les valeurs des éléments à ouvrir par défaut. |
-| `orientation` | `'vertical'` | L'orientation visuelle, qui décide si la navigation au clavier emploie les flèches haut et bas ou gauche et droite. |
 
 `<twig:Accordion:Item>`
 
@@ -650,14 +649,8 @@ Composants : `<twig:Accordion>`, `<twig:Accordion:Content>`, `<twig:Accordion:It
 | `open` | `false` | Si l'élément est ouvert par défaut. |
 | `disabled` | `false` | Si l'élément est désactivé. |
 
-Le contrôleur `accordion` :
-
-| Nature | Nom | |
-|---|---|---|
-| Valeur | `multiple`, `orientation` | Comme les props |
-| Cible | `item`, `trigger`, `content` | Le `details`, le `summary` et le contenu |
-| Action | `toggle` | Ouvre un élément depuis un autre contrôle que son résumé |
-| Action | `handleKeydown` | Les flèches, Début et Fin |
+Aucun contrôleur : Tab passe d'un résumé à l'autre, Entrée et Espace les ouvrent (DA-09). L'accordéon et ses parties
+sont habillés par leur `data-slot`, sans classe.
 
 ## Dialog
 

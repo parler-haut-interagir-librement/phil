@@ -1,0 +1,121 @@
+{
+    "name": "Accordion",
+    "summary": "Sections that open and close on details and summary, one open at a time through the name the browser shares between them, with no script.",
+    "lot": "A",
+    "element": "div",
+    "classes": [],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/",
+        "html": "A div holding details, each a summary and its content; a shared name makes them an exclusive accordion (HTML Living Standard, the details element)."
+    },
+    "props": [
+        {
+            "name": "id",
+            "type": "string",
+            "default": null,
+            "description": "The id of the accordion, the prefix of the ids of its parts, and the name its items share."
+        },
+        {
+            "name": "multiple",
+            "type": "bool",
+            "default": false,
+            "description": "Several items may stay open: the items share no name."
+        },
+        {
+            "name": "defaultValue",
+            "type": "string|array<string>|null",
+            "default": null,
+            "description": "The value of the item, or the values of the items, open at the load."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "multiple",
+            "class": null,
+            "description": "Writes no class: the items lose their shared name, and the browser lets several stay open."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "Each summary is a button the browser exposes as expanded or collapsed; each content a region named by its summary.",
+        "keyboard": "Tab moves between the summaries in the order of the page; Enter and Space open and close one. No arrow key: the APG makes them optional, and the native disclosure has none.",
+        "live": "None: opening an item moves nothing and announces nothing beyond its expanded state.",
+        "wcag": ["1.3.1", "2.1.1", "2.4.3", "4.1.2"],
+        "notes": [
+            "DA-09: the exclusivity is the browser's, through the name of details; the controller that added the arrows, Home and End is gone.",
+            "A disabled item is inert: it can neither be focused nor opened, and its summary is not read as a button.",
+            "Opening one item of a shared name closes the others; every item can still be closed, the strict single mode is not kept."
+        ]
+    },
+    "states": [
+        {
+            "name": "closed",
+            "description": "The details without open: its summary alone shows.",
+            "next": ["open"]
+        },
+        {
+            "name": "open",
+            "description": "The details open: its content shows; without multiple, the browser closes the item of the same name that was open.",
+            "next": ["closed"]
+        },
+        {
+            "name": "disabled",
+            "description": "The details inert, open or closed as rendered: it does not change.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "defaultValue naming several items without multiple",
+            "behaviour": "Each is rendered open; the browser keeps the first of them open and closes the others of the same name when it parses the page."
+        },
+        {
+            "case": "a value given twice",
+            "behaviour": "The ids of the parts repeat: the page gives each item its own value."
+        },
+        {
+            "case": "the orientation prop of the old recipe",
+            "behaviour": "Gone with the controller it served: it is written as an attribute, as any prop the component does not know."
+        },
+        {
+            "case": "a browser without the name of details",
+            "behaviour": "The items open and close each on their own, as with multiple."
+        },
+        {
+            "case": "markup written by hand with isAccordion",
+            "behaviour": "Dressed the same by phil-ux until it uses the component."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/InteractiveRecipesTest.php",
+                "covers": "The slots without a class or controller, the shared name, the item open by defaultValue or by open, several with multiple, the disabled item inert, attributes.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the template: its props in order, no class, no controller.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left; Tab to the next summary, Space opens it and the browser closes the other; the accordion dressed by its slot.",
+                "result": "not run: no chromedriver on the machine of the lot"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": [
+            "The variants (headingLevel, isContained, chevronPosition, density, isFlush…) come at lot F."
+        ]
+    }
+}

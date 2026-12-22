@@ -104,7 +104,7 @@ final class TemplatesTest extends KernelTestCase
             ['button', 'button', 'Previous', $c.'#previous', null, null, null, null],
             ['button', 'button', 'Next', $c.'#next', null, null, null, null],
             ['button', 'button', 'Full screen', $c.'#toggleFullscreen', 'false', 'fullscreen', null, null],
-        ], self::controls($page, $c));
+        ], $this->controls($page, $c));
         self::assertSame('1 / 3', $controls->filter('.phil-slides__counter')->text());
         $this->assertTheKitDrewThem($page);
     }
@@ -122,7 +122,7 @@ final class TemplatesTest extends KernelTestCase
         self::assertStringNotContainsString('<header', $html);
         self::assertStringNotContainsString('<footer', $html);
         self::assertStringNotContainsString(' lang=', $html);
-        self::assertSame(['Précédente', 'Suivante', 'Plein écran'], array_column(self::controls($page, 'phil--slides-bundle--deck'), 2));
+        self::assertSame(['Précédente', 'Suivante', 'Plein écran'], array_column($this->controls($page, 'phil--slides-bundle--deck'), 2));
     }
 
     public function testThePresenterSeesEachSlideWithItsNotes(): void
@@ -149,7 +149,7 @@ final class TemplatesTest extends KernelTestCase
             ['button', 'button', 'Reset', $c.'#resetTimer', null, null, null, null],
             ['button', 'button', 'Previous', $c.'#previous', null, null, null, null],
             ['button', 'button', 'Next', $c.'#next', null, null, null, null],
-        ], self::controls($page, $c));
+        ], $this->controls($page, $c));
         $toggle = $page->filter('[data-'.$c.'-target="toggle"]');
         self::assertSame(['Start', 'Pause'], [$toggle->attr('data-start-label'), $toggle->attr('data-pause-label')]);
         self::assertSame('', $page->filter('.phil-slides-presenter__pdf a')->attr('download'));
@@ -174,7 +174,7 @@ final class TemplatesTest extends KernelTestCase
         $page = new Crawler($this->render("{{ include('@PhilSlides/deck.html.twig', {deck: slides_markup(source), presenter_url: '/p'}) }}{{ include('@PhilSlides/presenter.html.twig', {deck: slides_markup(source), audience_url: '/a', notes_pdf_url: '/n', duration: 5}) }}"));
 
         // Four controls of the deck, six of the presenter, and the link to the PDF, which has no action.
-        self::assertCount(11, [...self::controls($page, 'phil--slides-bundle--deck'), ...self::controls($page, 'phil--slides-bundle--presenter')]);
+        self::assertCount(11, [...$this->controls($page, 'phil--slides-bundle--deck'), ...$this->controls($page, 'phil--slides-bundle--presenter')]);
     }
 
     private function assertTheKitDrewThem(Crawler $page): void
@@ -199,7 +199,7 @@ final class TemplatesTest extends KernelTestCase
      *
      * @return list<array{string, ?string, string, ?string, ?string, ?string, ?string, ?string}>
      */
-    private static function controls(Crawler $page, string $controller): array
+    private function controls(Crawler $page, string $controller): array
     {
         return array_values(array_filter(
             $page->filter('[data-slot="button"]')->each(static fn (Crawler $button): array => [

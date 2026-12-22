@@ -229,16 +229,18 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     #[DataProvider('modes')]
-    public function testAnAccordionKeepsOneItemOpen(string $page): void
+    public function testAnAccordionKeepsOneItemOpenWithoutAScript(string $page): void
     {
         $this->open($page);
         $this->focus('#faq-one-trigger');
-        $this->press(WebDriverKeys::ARROW_DOWN);
+        $this->press(WebDriverKeys::TAB);
         $this->waitForFocus('#faq-two-trigger');
         $this->press(WebDriverKeys::SPACE);
         $this->waitUntil('document.querySelector("[data-value=two]").open');
 
-        self::assertSame([false, true, false], $this->read('[...document.querySelectorAll(".isAccordionItem")].map((item) => item.open)'));
+        self::assertSame([false, true, false], $this->read('[...document.querySelectorAll("[data-slot=accordion-item]")].map((item) => item.open)'));
+        self::assertNull($this->read('document.querySelector("#faq").getAttribute("data-controller")'));
+        self::assertNotSame('0px', $this->read('getComputedStyle(document.querySelector("#faq")).borderBlockStartWidth'));
         $this->waitUntil('document.querySelector("#faq-two-content").getBoundingClientRect().height > 0');
     }
 

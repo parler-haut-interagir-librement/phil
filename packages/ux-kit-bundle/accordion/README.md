@@ -1,6 +1,7 @@
 # Accordion
 
-Sections that open and close, on `details` and `summary`: they work without JavaScript, the browser keeping one open at a time; the controller adds the arrows, Home and End.
+Sections that open and close, on `details` and `summary`, with no script: the browser keeps one open at a time through
+the `name` its items share.
 
 ```twig {"preview":true}
 <twig:Accordion id="faq" defaultValue="price">
@@ -34,6 +35,16 @@ Sections that open and close, on `details` and `summary`: they work without Java
 </twig:Accordion>
 ```
 
+`multiple` lets several stay open: the items then share no `name`. `defaultValue` opens one item, or several given as a
+list; `open` on an item opens it too.
+
+The accordion and its parts are dressed by their `data-slot` in phil-ux, with no class; a `class` given is written on
+them.
+
 ## Accessibility
 
-`summary` is focused and toggled by the keyboard natively. A disabled item is `inert`: it can neither be focused nor opened.
+Each `summary` is a button the browser focuses and toggles with Enter and Space, in the order of the page. No arrow
+key moves between the summaries: Tab does, as on any disclosure. Each content is a `region` named by its summary. A
+disabled item is `inert`: it can neither be focused nor opened.
+
+The props, states, edge cases and tests of the component are in its [`component.json`](component.json).

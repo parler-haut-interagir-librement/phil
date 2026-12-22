@@ -27,6 +27,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- `css/layers/components.css`: the accordion is dressed by `data-slot="accordion"`, its `details` ruled off from each
+  other, as the `Accordion` recipe of `phil/ux-kit-bundle` writes it, under `:where()`; `isAccordion`,
+  `isAccordionItem`, `isAccordionTrigger` and `isAccordionContent` dress the same, at no specificity either, for markup
+  written by hand.
 - `css/layers/components.css`: the alert is dressed by `data-slot="alert"` and its parts by `alert-title`,
   `alert-description` and `alert-action`, under `:where()`; an icon first in it lies in a column with no class, where
   `hasIcon` did it. `isAlert`, `isAlertTitle`, `isAlertDescription` and `isAlertAction` dress the same, for markup

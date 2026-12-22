@@ -3219,29 +3219,29 @@
         }
     }
 
-    /* A set of disclosures that read as one; a shared `name` on the `details` keeps one open at a time. */
-    .isAccordion {
+    /*
+     * A set of disclosures that read as one, dressed by its data-slot under :where(); a shared `name` on the `details` keeps
+     * one open at a time, natively. The classes isAccordion, isAccordionItem, isAccordionTrigger and isAccordionContent
+     * dress the same, for markup written by hand until it uses the component.
+     */
+    :where([data-slot="accordion"], .isAccordion) {
         margin-block-end: var(--phil-space-md);
         border-block: var(--phil-border-sm) solid var(--phil-color-border);
     }
 
-    .isAccordion > details,
-    .isAccordionItem {
+    :where(:is([data-slot="accordion"], .isAccordion) > details, .isAccordionItem) {
         margin-block-end: 0;
     }
 
-    .isAccordion > details + details,
-    .isAccordionItem + .isAccordionItem {
+    :where(:is([data-slot="accordion"], .isAccordion) > details + details, .isAccordionItem + .isAccordionItem) {
         border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
     }
 
-    .isAccordion > details > summary,
-    .isAccordionTrigger {
+    :where(:is([data-slot="accordion"], .isAccordion) > details > summary, .isAccordionTrigger) {
         padding-block: var(--phil-space-sm);
     }
 
-    .isAccordion > details > :not(summary),
-    .isAccordionContent {
+    :where(:is([data-slot="accordion"], .isAccordion) > details > :not(summary), .isAccordionContent) {
         margin-block: 0 var(--phil-space-sm);
     }
 

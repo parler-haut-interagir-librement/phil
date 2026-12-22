@@ -1,8 +1,5 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import AccordionController, {
-    moved as accordionMoved,
-} from '../../accordion/assets/controllers/accordion_controller.js';
 import TabsController, { moved as tabsMoved } from '../../tabs/assets/controllers/tabs_controller.js';
 import { browser, FakeElement, keydown, stimulate } from './fake.mjs';
 
@@ -75,67 +72,4 @@ test('tabs: a vertical list uses the up and down arrows', () => {
     controller.connect();
     controller.move(keydown('ArrowDown', triggers[0]));
     assert.equal(controller.activeTabValue, 'b');
-});
-
-test('accordion: the keys', () => {
-    assert.equal(accordionMoved('ArrowDown', 2, 3), 0);
-    assert.equal(accordionMoved('ArrowUp', 0, 3), 2);
-    assert.equal(accordionMoved('ArrowRight', 0, 3), null);
-    assert.equal(accordionMoved('ArrowLeft', 0, 3), null);
-    assert.equal(accordionMoved('ArrowDown', 0, 3, { orientation: 'horizontal' }), null);
-    assert.equal(accordionMoved('ArrowUp', 0, 3, { orientation: 'horizontal' }), null);
-    assert.equal(accordionMoved('ArrowRight', 0, 3, { orientation: 'horizontal' }), 1);
-    assert.equal(accordionMoved('ArrowLeft', 0, 3, { orientation: 'horizontal' }), 2);
-    assert.equal(accordionMoved('ArrowRight', 0, 3, { orientation: 'horizontal', rtl: true }), 2);
-    assert.equal(accordionMoved('ArrowLeft', 0, 3, { orientation: 'horizontal', rtl: true }), 1);
-    assert.equal(accordionMoved('Home', 2, 3), 0);
-    assert.equal(accordionMoved('End', 0, 3), 2);
-    assert.equal(accordionMoved('z', 0, 3), null);
-});
-
-const accordion = () => {
-    const details = [
-        { inert: false, open: false },
-        { inert: true, open: false },
-        { inert: false, open: false },
-    ];
-    const triggers = details.map((item) =>
-        Object.assign(new FakeElement({ tagName: 'SUMMARY' }), { parentDetails: item }),
-    );
-    const controller = stimulate(AccordionController, {
-        targets: { trigger: triggers, item: [], content: [] },
-        values: { multiple: false, orientation: 'vertical' },
-    });
-
-    return { controller, triggers, details };
-};
-
-test('accordion: a summary is left to the browser, another control opens its item', () => {
-    const { controller, triggers, details } = accordion();
-    controller.toggle({ currentTarget: triggers[0] });
-    assert.equal(details[0].open, false);
-
-    const button = Object.assign(new FakeElement({ tagName: 'BUTTON' }), { parentDetails: details[0] });
-    controller.toggle({ currentTarget: button });
-    assert.equal(details[0].open, true);
-    controller.toggle({ currentTarget: new FakeElement({ tagName: 'BUTTON' }) });
-
-    controller.toggle({
-        currentTarget: Object.assign(new FakeElement({ tagName: 'BUTTON' }), { parentDetails: details[1] }),
-    });
-    assert.equal(details[1].open, false);
-});
-
-test('accordion: the arrows skip a disabled item', () => {
-    const { controller, triggers } = accordion();
-    const event = keydown('ArrowDown', triggers[0]);
-    controller.handleKeydown(event);
-    assert.equal(event.prevented, true);
-    assert.equal(FakeElement.focused, triggers[2]);
-
-    FakeElement.focused = null;
-    const other = keydown('q', triggers[0]);
-    controller.handleKeydown(other);
-    assert.equal(other.prevented, false);
-    assert.equal(FakeElement.focused, null);
 });
