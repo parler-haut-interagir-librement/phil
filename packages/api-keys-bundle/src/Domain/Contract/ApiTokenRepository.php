@@ -28,6 +28,17 @@ interface ApiTokenRepository
     public function save(ApiToken ...$tokens): void;
 
     /**
+     * Ends a token read from the store by `ApiToken::replace()` and saves its successor, both or neither. The token is
+     * ended by one conditional write, made only while its row is not revoked and holds the expiry that was read: of two
+     * rotations at the same moment, one alone saves a successor.
+     *
+     * @param non-negative-int $grace
+     *
+     * @return bool false, nothing written, when the token was rotated, revoked or removed since it was read
+     */
+    public function replace(ApiToken $token, ApiToken $successor, DateTimeImmutable $now, int $grace): bool;
+
+    /**
      * Writes the last use of a token — its date and address — and nothing else, so that the request that used it
      * flushes none of the application's pending changes.
      */

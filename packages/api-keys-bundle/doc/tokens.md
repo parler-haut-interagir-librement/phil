@@ -120,6 +120,12 @@ $successor = $tokens->rotate($id, $owner, grace: 600); // the old token works te
 The successor has the same owner, name and scopes, and lasts as long as the old token did, within the longest
 lifetime. A revoked or expired token is not rotated.
 
+Of two rotations at the same moment — a double click, a client that retries —, one alone gives a successor; the other
+throws `InvalidTokenValue`. The old token is ended by one conditional write, in the transaction that saves the
+successor: either both are written or neither is. With a grace longer than what is left of its life, the old token
+expires a second earlier than it would have. A token in its grace still works, so a later rotation, which reads it as
+the first one left it, gives another successor.
+
 ## Purging
 
 `ApiTokens::purge($retention)` removes the tokens that expired or were revoked more than `$retention` days ago; the

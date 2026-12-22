@@ -44,6 +44,12 @@ final readonly class DetachedRepository implements ApiTokenRepository
     }
 
     #[Override]
+    public function replace(ApiToken $token, ApiToken $successor, DateTimeImmutable $now, int $grace): bool
+    {
+        return $this->tokens->replace(clone $token, clone $successor, $now, $grace);
+    }
+
+    #[Override]
     public function recordUse(ApiToken $token): void
     {
         $this->tokens->recordUse(clone $token);

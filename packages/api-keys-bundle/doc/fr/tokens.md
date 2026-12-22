@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b504b43a9eba6ee63684208a6a335909a34399372ba635c69066e9ddf59f456 -->
+<!-- phil-dev source-sha256=75458ca918d70a309f87c7d0fb771ad5c03351cef1dd9f84a6e56aec52d1d4e6 -->
 # Jetons
 
 ## Le format
@@ -124,6 +124,12 @@ $successor = $tokens->rotate($id, $owner, grace: 600); // the old token works te
 
 Le successeur a le même propriétaire, le même nom et les mêmes portées, et dure aussi longtemps que l'ancien jeton,
 dans la limite de la durée de vie maximale. Un jeton révoqué ou expiré n'est pas renouvelé.
+
+De deux renouvellements au même moment — un double clic, un client qui réessaie —, un seul donne un successeur; l'autre
+lève `InvalidTokenValue`. Une seule écriture conditionnelle met fin à l'ancien jeton, dans la transaction qui enregistre
+le successeur : les deux sont écrits, ou aucun ne l'est. Avec un délai de grâce plus long que ce qui lui reste à vivre,
+l'ancien jeton expire une seconde plus tôt qu'il ne l'aurait fait. Un jeton dans son délai de grâce fonctionne encore :
+un renouvellement ultérieur, qui le lit tel que le premier l'a laissé, donne un autre successeur.
 
 ## Purger
 

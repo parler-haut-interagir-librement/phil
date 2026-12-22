@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f435709eb8f642e0d6328ff15a810860b3b748a174dd9a16838828d6511e0d6 -->
+<!-- phil-dev source-sha256=8a356151d043d2082a9565f516faca4fdd3fd2a9ba81c717a69d585f6a1e5588 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise.
@@ -9,7 +9,10 @@ Tout service qui implémente `Phil\ApiKeysBundle\Domain\Contract\ApiTokenReposit
 celui du bundle : des jetons sur une autre API de base de données, derrière un cache. Il tient les promesses que
 vérifient les tests de contrat du bundle : `find()` retourne les plus récents d'abord, puis par identifiant, dans la
 limite; `recordUse()` écrit seulement la dernière utilisation, sans rien vider d'autre; `purge()` supprime ce qui a
-expiré ou a été révoqué strictement avant l'instant donné et retourne leur nombre.
+expiré ou a été révoqué strictement avant l'instant donné et retourne leur nombre; `replace()` met fin à un jeton
+renouvelé et enregistre son successeur, les deux ou aucun, par une écriture qui exige que la ligne ne soit pas révoquée
+et porte encore l'expiration lue, et retourne `false` sans rien écrire sinon. Un stockage qui lit puis écrit sans cette
+condition laisse deux renouvellements au même moment donner deux successeurs.
 
 ```yaml
 phil_api_keys:

@@ -13,8 +13,9 @@ use Phil\ApiKeysBundle\Domain\Model\ApiToken;
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 
 /**
- * The tokens in the table `phil_api_token`, through the entity manager. A save is flushed; the last use and the purge
- * are single statements, which flush nothing else of the unit of work.
+ * The tokens in the table `phil_api_token`, through the entity manager. A save is flushed, and so is a rotation once its
+ * conditional write has ended the token; the last use and the purge are single statements, which flush nothing else of
+ * the unit of work.
  */
 final readonly class DoctrineApiTokenRepository implements ApiTokenRepository
 {
@@ -47,6 +48,35 @@ final readonly class DoctrineApiTokenRepository implements ApiTokenRepository
         }
 
         $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function replace(ApiToken $token, ApiToken $successor, DateTimeImmutable $now, int $grace): bool
+    {
+        // The entity itself changes only once its row has: a later flush would otherwise write a refused rotation.
+        $replaced = clone $token;
+        $replaced->replace($now, $grace);
+
+        return $this->entityManager->getConnection()->transactional(function () use ($token, $replaced, $successor, $now, $grace): bool {
+            $written = $this->entityManager->createQuery(\sprintf('UPDATE %s t SET t.revokedAt = :revokedAt, t.expiresAt = :expiresAt WHERE t.id = :id AND t.revokedAt IS NULL AND t.expiresAt = :readExpiresAt', ApiToken::class))
+                ->setParameter('revokedAt', $replaced->revokedAt(), Types::DATETIME_UTC_IMMUTABLE)
+                ->setParameter('expiresAt', $replaced->expiresAt(), Types::DATETIME_UTC_IMMUTABLE)
+                ->setParameter('id', $token->id())
+                ->setParameter('readExpiresAt', $token->expiresAt(), Types::DATETIME_UTC_IMMUTABLE)
+                ->execute();
+
+            if (1 !== $written) {
+                // The entity is stale: the next read takes the row as it is now.
+                $this->entityManager->detach($token);
+
+                return false;
+            }
+
+            $token->replace($now, $grace);
+            $this->save($token, $successor);
+
+            return true;
+        });
     }
 
     #[Override]
