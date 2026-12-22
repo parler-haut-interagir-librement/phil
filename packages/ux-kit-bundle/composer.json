@@ -1,6 +1,6 @@
 {
     "name": "phil/ux-kit-bundle",
-    "description": "PHIL UX kit for the Symfony UX Toolkit: recipes styled with phil-ux, plus responsive image recipes, installed with ux:install --kit.",
+    "description": "Accessible components for the Symfony UX Toolkit: Twig recipes styled with phil-ux, responsive images included, installed with ux:install --kit.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
