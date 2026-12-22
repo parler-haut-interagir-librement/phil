@@ -1,7 +1,7 @@
 /*
  * phil-ux — the orange family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the orange of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-orange-05: oklch(0.05 0.013 36);
         --phil-orange-10: oklch(0.10 0.027 36);
+        --phil-orange-15: oklch(0.15 0.043 36);
         --phil-orange-20: oklch(0.20 0.059 36);
         --phil-orange-30: oklch(0.30 0.089 37);
         --phil-orange-40: oklch(0.40 0.120 38);
@@ -20,5 +21,6 @@
         --phil-orange-80: oklch(0.80 0.143 62);
         --phil-orange-90: oklch(0.90 0.076 71);
         --phil-orange-95: oklch(0.95 0.040 75);
+        --phil-orange-99: oklch(0.99 0.007 75);
     }
 }

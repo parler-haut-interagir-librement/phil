@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=127991dbc68abc8e3922433238cc67cedc0c7b530dec74b00a25595417cd6377 -->
+<!-- phil-dev source-sha256=e205f813271c296eb6829dd5dc4f48a34fa5e38259c0e24fdaac81906cd34a4a -->
 # Jetons
 
 Chaque jeton est une propriété personnalisée de `:root` nommée `--phil-*`, dans l'un de trois fichiers :
@@ -43,13 +43,13 @@ celles du système, rien de téléchargé —, `--phil-focus-width` et `--phil-f
 
 ## La palette
 
-Sept teintes — `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` — de onze tons chacune, numérotés selon
-leur clarté OKLCH : `--phil-brand-40` est `oklch(0.40 …)`. Les neutres ajoutent `15`, `#090B10`, la surface du
-schéma sombre, et `99`, le presque blanc de la page.
+Sept teintes — `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` — de treize tons chacune, numérotés selon
+leur clarté OKLCH : `--phil-brand-40` est `oklch(0.40 …)`. Le neutre `15`, `#090B10`, est la surface du schéma sombre,
+et le neutre `99`, le presque blanc de la page.
 
-| Numéro | 05 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 95 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Clarté | 0.05 | 0.10 | 0.20 | 0.30 | 0.40 | 0.50 | 0.60 | 0.70 | 0.80 | 0.90 | 0.95 |
+| Numéro | 05 | 10 | 15 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 95 | 99 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Clarté | 0.05 | 0.10 | 0.15 | 0.20 | 0.30 | 0.40 | 0.50 | 0.60 | 0.70 | 0.80 | 0.90 | 0.95 | 0.99 |
 
 Puisque le numéro est la clarté, la différence de deux numéros donne le contraste, quelles que soient les teintes :
 
@@ -74,14 +74,14 @@ puisque les rôles la lisent.
 
 ```css
 @import url("phil-ux/phil-ux.css");
-@import url("phil-ux/families/teal.css");   /* --phil-teal-05 … --phil-teal-95 */
+@import url("phil-ux/families/teal.css");   /* --phil-teal-05 … --phil-teal-99 */
 ```
 
-Chaque famille a les onze tons de la palette, numérotés selon leur clarté, et la même règle : deux tons à 50 d'écart,
+Chaque famille a les treize tons de la palette, numérotés selon leur clarté, et la même règle : deux tons à 50 d'écart,
 de n'importe quelles familles, atteignent 4,5:1, à 40 d'écart 3:1. La teinte et le chroma de chaque ton suivent la
-famille de sa source à cette clarté, pas ses valeurs : le chroma est abaissé là où le ton sortirait de sRGB ou
-briserait la règle. Chaque feuille remplit elle-même la couche `phil.palette` : elle s'importe sans `layer()`, après
-`phil-ux.css`.
+famille de sa source à cette clarté, pas ses valeurs : le chroma est abaissé là où le ton sortirait de sRGB ou briserait
+la règle. Le ton 15 est à mi-chemin entre 10 et 20, et le 99 garde un cinquième du chroma du 95, en allant vers le
+blanc. Chaque feuille remplit elle-même la couche `phil.palette` : elle s'importe sans `layer()`, après `phil-ux.css`.
 
 Les composants ne lisent jamais une famille, ni la palette : un site donne une famille à un rôle dans sa propre feuille.
 
@@ -122,7 +122,8 @@ forcées, l'icône prend la couleur du texte.
 
 | Source | Genres |
 |---|---|
-| Open Props (licence MIT) | `facebook`, `instagram` (le magenta de son dégradé), `youtube`, `tiktok`, `twitch`, `pinterest`, `reddit`, `discord`, `spotify` |
+| Open Props (licence MIT) | `facebook`, `youtube`, `tiktok`, `twitch`, `pinterest`, `reddit`, `discord`, `spotify` |
+| Simple Icons (CC0-1.0), d'après les ressources de marque de Meta | `instagram` |
 | La charte de chaque plateforme | `x`, `threads`, `bluesky`, `linkedin`, `vimeo`, `tumblr`, `flickr`, `github`, `soundcloud`, `bandcamp`, `patreon`, `kickstarter`, `etsy`, `linktree`, `wikipedia`, `mastodon` |
 
 La valeur de chaque marque, sa couleur hexadécimale et sa source sont écrites à côté de son jeton dans `social.css`.

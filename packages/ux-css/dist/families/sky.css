@@ -1,7 +1,7 @@
 /*
  * phil-ux — the sky family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the sky of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-sky-05: oklch(0.05 0.010 243);
         --phil-sky-10: oklch(0.10 0.020 243);
+        --phil-sky-15: oklch(0.15 0.033 243);
         --phil-sky-20: oklch(0.20 0.045 243);
         --phil-sky-30: oklch(0.30 0.067 243);
         --phil-sky-40: oklch(0.40 0.093 241);
@@ -20,5 +21,6 @@
         --phil-sky-80: oklch(0.80 0.124 231);
         --phil-sky-90: oklch(0.90 0.058 231);
         --phil-sky-95: oklch(0.95 0.026 237);
+        --phil-sky-99: oklch(0.99 0.005 237);
     }
 }

@@ -41,13 +41,13 @@ system's own, nothing downloaded —, `--phil-focus-width` and `--phil-focus-off
 
 ## The palette
 
-Seven hues — `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` — of eleven tones each, numbered by their
-OKLCH lightness: `--phil-brand-40` is `oklch(0.40 …)`. The neutrals add `15`, `#090B10`, the surface of the dark
-scheme, and `99`, the near-white of the page.
+Seven hues — `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` — of thirteen tones each, numbered by their
+OKLCH lightness: `--phil-brand-40` is `oklch(0.40 …)`. Neutral `15`, `#090B10`, is the surface of the dark scheme, and
+neutral `99` the near-white of the page.
 
-| Number | 05 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 95 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Lightness | 0.05 | 0.10 | 0.20 | 0.30 | 0.40 | 0.50 | 0.60 | 0.70 | 0.80 | 0.90 | 0.95 |
+| Number | 05 | 10 | 15 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 95 | 99 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Lightness | 0.05 | 0.10 | 0.15 | 0.20 | 0.30 | 0.40 | 0.50 | 0.60 | 0.70 | 0.80 | 0.90 | 0.95 | 0.99 |
 
 Because the number is the lightness, the difference of two numbers gives the contrast, whatever the hues:
 
@@ -71,13 +71,14 @@ Props adds, `brown`, `camo`, `choco`, `jungle`, `sand`. Where Tailwind CSS names
 
 ```css
 @import url("phil-ux/phil-ux.css");
-@import url("phil-ux/families/teal.css");   /* --phil-teal-05 … --phil-teal-95 */
+@import url("phil-ux/families/teal.css");   /* --phil-teal-05 … --phil-teal-99 */
 ```
 
-Each family has the eleven tones of the palette, numbered by their lightness, and the same rule: two tones 50 apart,
-of any families, reach 4.5:1, 40 apart 3:1. The hue and the chroma of each tone follow the family of its source at
-that lightness, not its values: the chroma is lowered where the tone would leave sRGB or break the rule. Each sheet
-fills the `phil.palette` layer itself, so it is imported without `layer()`, after `phil-ux.css`.
+Each family has the thirteen tones of the palette, numbered by their lightness, and the same rule: two tones 50 apart,
+of any families, reach 4.5:1, 40 apart 3:1. The hue and the chroma of each tone follow the family of its source at that
+lightness, not its values: the chroma is lowered where the tone would leave sRGB or break the rule. Tone 15 lies halfway
+between 10 and 20, and 99 keeps a fifth of the chroma of 95, on its way to white. Each sheet fills the `phil.palette`
+layer itself, so it is imported without `layer()`, after `phil-ux.css`.
 
 The components never read a family, nor the palette: a site gives a family to a role in its own stylesheet.
 
@@ -117,7 +118,8 @@ reach 4.5:1, so the sheet never fills with a brand. In forced colours, the icon 
 
 | Source | Kinds |
 |---|---|
-| Open Props (MIT License) | `facebook`, `instagram` (the magenta of its gradient), `youtube`, `tiktok`, `twitch`, `pinterest`, `reddit`, `discord`, `spotify` |
+| Open Props (MIT License) | `facebook`, `youtube`, `tiktok`, `twitch`, `pinterest`, `reddit`, `discord`, `spotify` |
+| Simple Icons (CC0-1.0), after the brand resources of Meta | `instagram` |
 | The brand guidelines of each platform | `x`, `threads`, `bluesky`, `linkedin`, `vimeo`, `tumblr`, `flickr`, `github`, `soundcloud`, `bandcamp`, `patreon`, `kickstarter`, `etsy`, `linktree`, `wikipedia`, `mastodon` |
 
 The value of each brand, its hexadecimal colour and its source are written beside its token in `social.css`.

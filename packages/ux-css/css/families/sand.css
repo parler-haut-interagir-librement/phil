@@ -1,7 +1,7 @@
 /*
  * phil-ux — the sand family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the sand of Open Props at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-sand-05: oklch(0.05 0.001 107);
         --phil-sand-10: oklch(0.10 0.002 107);
+        --phil-sand-15: oklch(0.15 0.003 107);
         --phil-sand-20: oklch(0.20 0.004 107);
         --phil-sand-30: oklch(0.30 0.011 97);
         --phil-sand-40: oklch(0.40 0.022 89);
@@ -20,5 +21,6 @@
         --phil-sand-80: oklch(0.80 0.033 91);
         --phil-sand-90: oklch(0.90 0.015 94);
         --phil-sand-95: oklch(0.95 0.006 160);
+        --phil-sand-99: oklch(0.99 0.001 160);
     }
 }

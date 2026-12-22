@@ -1,7 +1,7 @@
 /*
  * phil-ux — the emerald family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the emerald of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-emerald-05: oklch(0.05 0.009 173);
         --phil-emerald-10: oklch(0.10 0.017 173);
+        --phil-emerald-15: oklch(0.15 0.028 173);
         --phil-emerald-20: oklch(0.20 0.038 173);
         --phil-emerald-30: oklch(0.30 0.058 171);
         --phil-emerald-40: oklch(0.40 0.081 168);
@@ -20,5 +21,6 @@
         --phil-emerald-80: oklch(0.80 0.162 164);
         --phil-emerald-90: oklch(0.90 0.097 164);
         --phil-emerald-95: oklch(0.95 0.052 163);
+        --phil-emerald-99: oklch(0.99 0.010 163);
     }
 }

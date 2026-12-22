@@ -13,19 +13,20 @@
  * contour in the colour of text, so its shape stays visible. Under white text, as a fill, only facebook, pinterest,
  * twitch and discord reach 4.5:1: the sheet never uses them as fills.
  *
- * After the brand colours of Open Props (MIT License, Copyright (c) 2021 Adam Argyle, https://open-props.style), and the
- * brand guidelines of each platform for the others, as named beside each colour.
+ * After the brand colours of Open Props (MIT License, Copyright (c) 2021 Adam Argyle, https://open-props.style), the
+ * colour of Instagram in Simple Icons (CC0-1.0, https://simpleicons.org), and the brand guidelines of each platform for
+ * the others, as named beside each colour.
  */
 @layer phil.palette {
     :root {
         --phil-social-facebook: oklch(0.564 0.240 261.2); /* #0866FF, Open Props */
-        --phil-social-instagram: oklch(0.612 0.245 333.8); /* #D32DBF, Open Props, the magenta of its gradient */
+        --phil-social-instagram: oklch(0.638 0.255 9.6); /* #FF0069, Simple Icons, after about.meta.com/brand */
         --phil-social-x: oklch(0 0 0); /* #000000, x.com */
         --phil-social-x-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));
         --phil-social-threads: oklch(0 0 0); /* #000000, meta.com/brand/resources/instagram/threads */
         --phil-social-threads-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));
         --phil-social-bluesky: oklch(0.626 0.203 255.4); /* #1185FE, bsky.social/about/blog/press-faq */
-        --phil-social-linkedin: oklch(0.516 0.163 254.7); /* #0A66C2, brand.linkedin.com */
+        --phil-social-linkedin: oklch(0.516 0.163 254.7); /* #0A66C2, brand.linkedin.com, its logo */
         --phil-social-tiktok: oklch(0.647 0.238 17.7); /* #FE2C55, Open Props, Razzmatazz */
         --phil-social-youtube: oklch(0.628 0.257 29.2); /* #FF0000, Open Props */
         --phil-social-vimeo: oklch(0.728 0.137 227.5); /* #1AB7EA, press.vimeo.com/brand-guidelines */
@@ -35,7 +36,7 @@
         --phil-social-reddit: oklch(0.660 0.229 35.4); /* #FF4500, Open Props */
         --phil-social-tumblr: oklch(0.390 0.044 257.4); /* #36465D, tumblr.com/logo */
         --phil-social-tumblr-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));
-        --phil-social-flickr: oklch(0.528 0.201 258.6); /* #0063DC, flickr.com */
+        --phil-social-flickr: oklch(0.528 0.201 258.6); /* #0063DC, the logo of flickrhelp.com, Brand guidelines */
         --phil-social-discord: oklch(0.577 0.209 273.9); /* #5865F2, Open Props */
         --phil-social-github: oklch(0.206 0.002 17.3); /* #181717, github.com/logos */
         --phil-social-github-halo: light-dark(oklch(0 0 0 / 0), var(--phil-neutral-95));

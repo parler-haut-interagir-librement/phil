@@ -1,7 +1,7 @@
 /*
  * phil-ux — the indigo family, which a site imports only if it uses it.
  *
- * Eleven tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
+ * Thirteen tones numbered by their lightness, as in the palette, under its contrast rule: two tones 50 apart reach
  * 4.5:1, 40 apart 3:1, whatever their families. Hue and chroma follow the indigo of Tailwind CSS at these lightnesses,
  * the chroma lowered where the tone would leave sRGB or break the rule.
  *
@@ -11,6 +11,7 @@
     :root {
         --phil-indigo-05: oklch(0.05 0.016 281);
         --phil-indigo-10: oklch(0.10 0.031 281);
+        --phil-indigo-15: oklch(0.15 0.051 281);
         --phil-indigo-20: oklch(0.20 0.070 281);
         --phil-indigo-30: oklch(0.30 0.112 280);
         --phil-indigo-40: oklch(0.40 0.196 277);
@@ -20,5 +21,6 @@
         --phil-indigo-80: oklch(0.80 0.100 275);
         --phil-indigo-90: oklch(0.90 0.048 273);
         --phil-indigo-95: oklch(0.95 0.023 272);
+        --phil-indigo-99: oklch(0.99 0.004 272);
     }
 }

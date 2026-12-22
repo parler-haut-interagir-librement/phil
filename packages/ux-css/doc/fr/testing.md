@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45a51a8b8b959d8a614f9f0acd03ef67a37fab9b33b7fc698d7a0599362af83a -->
+<!-- phil-dev source-sha256=c3e3307de2f09ded7280d9d4864ebf3064d62ee229cd051218959352bbfaad21 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -10,8 +10,8 @@
 | `Calc` | Les nombres, les longueurs, les durées, `calc()` et ses opérateurs, la priorité et les parenthèses, `var()` suivi et calculé une fois, ce qui n'a pas de valeur, les bornes sur le texte, ses morceaux et la profondeur de `var()` |
 | `DesignTokens` | Chaque type du format, les alias, `light-dark()` et sa valeur sombre, un zéro parmi des longueurs, ce qui est laissé de côté, le préfixe, l'ordre, les noms faits de chiffres en objets, l'arrondi, les jetons de phil-ux, `dist/tokens.json` à jour |
 | Le thème | La règle de contraste sur les jetons du paquet, la numérotation de la palette, la grille de chaque rôle dans les deux schémas, couleurs et dimensions dans des couches séparées, les échelles en tailles de t-shirt et leurs multiplicateurs, les cibles tactiles |
-| Les familles | Une feuille par famille de Tailwind CSS et d'Open Props sauf celles de la palette, onze tons numérotés selon la clarté, la règle de contraste avec la palette et entre elles, la couche `phil.palette`, le crédit de la source, `dist/families/` à jour |
-| Les couleurs des marques | Un jeton par genre d'adresse de `phil/url` sauf le site web, en OKLCH dans sRGB, les couleurs d'Open Props gardées, un halo là où une marque tombe sous 3:1 sur une surface, l'icône habillée et jamais le texte, les couleurs forcées, `dist/social.css` à jour |
+| Les familles | Une feuille par famille de Tailwind CSS et d'Open Props sauf celles de la palette, treize tons numérotés selon la clarté, la règle de contraste avec la palette et entre elles, la couche `phil.palette`, le crédit de la source, `dist/families/` à jour |
+| Les couleurs des marques | Un jeton par genre d'adresse de `phil/url` sauf le site web, en OKLCH dans sRGB, chacun la couleur hexadécimale écrite à côté, les couleurs d'Open Props gardées, celle d'Instagram d'après Simple Icons, un halo là où une marque tombe sous 3:1 sur une surface, l'icône habillée et jamais le texte, les couleurs forcées, `dist/social.css` à jour |
 | Les feuilles de style | Les couches et les imports de l'entrée, chaque `var()` déclaré ou muni d'un repli, chaque classe nommée `isX` ou `hasX` et documentée, une animation seulement là où le mouvement réduit est traité, les éléments et le balisage des formulaires de Symfony habillés, les composants dont le kit dépend, aucune couleur propre ni lecture de la palette dans les couches, les directions logiques, le repli d'impression, les tonalités et les tailles en dernier |
 
 ```sh
