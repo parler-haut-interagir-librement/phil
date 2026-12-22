@@ -753,17 +753,22 @@ The links between the pages of a list.
 Components: `<twig:Pagination>`, `<twig:Pagination:Content>`, `<twig:Pagination:Ellipsis>`, `<twig:Pagination:Item>`,
 `<twig:Pagination:Link>`, `<twig:Pagination:Next>`, `<twig:Pagination:Previous>`.
 
+Its words come from the messages `pagination.*` of the `phil_ux_kit` domain, in the language of the page; a prop left to
+`null` takes its message. `Pagination:Previous` and `Pagination:Next` without an `href`, or with a null or empty one,
+keep their place with `role="link"` and `aria-disabled="true"`, out of the focus. Its manifest is
+`pagination/component.json`.
+
 `<twig:Pagination>`
 
 | Prop | Default | |
 |---|---|---|
-| `label` | `'Pagination'` | The name of the navigation for screen readers. |
+| `label` | `null` | The name of the navigation for screen readers; `pagination.label` when null. |
 
 `<twig:Pagination:Ellipsis>`
 
 | Prop | Default | |
 |---|---|---|
-| `text` | `'More pages'` | What screen readers read instead of the ellipsis. |
+| `text` | `null` | What screen readers read instead of the ellipsis; `pagination.more` when null. |
 
 `<twig:Pagination:Link>`
 
@@ -776,15 +781,15 @@ Components: `<twig:Pagination>`, `<twig:Pagination:Content>`, `<twig:Pagination:
 
 | Prop | Default | |
 |---|---|---|
-| `text` | `'Next'` | The label text. |
-| `label` | `'Go to next page'` | What screen readers read for the link. |
+| `text` | `null` | The label text; `pagination.next` when null. |
+| `label` | `null` | What screen readers read for the link, which holds the label text; `pagination.next_label` when null. |
 
 `<twig:Pagination:Previous>`
 
 | Prop | Default | |
 |---|---|---|
-| `text` | `'Previous'` | The label text. |
-| `label` | `'Go to previous page'` | What screen readers read for the link. |
+| `text` | `null` | The label text; `pagination.previous` when null. |
+| `label` | `null` | What screen readers read for the link, which holds the label text; `pagination.previous_label` when null. |
 
 ## Carousel
 

@@ -32,4 +32,13 @@ The links between the pages of a list.
 
 ## Accessibility
 
-A `nav` named by `label`; the current page says `aria-current="page"`. Each text is a prop, to translate.
+A `nav` named by `label`; the current page says `aria-current="page"`. On the first page, leave out the `href` of
+`Pagination:Previous`, on the last one that of `Pagination:Next`, or give `null`: the link keeps its place, says
+`aria-disabled="true"` and takes no focus.
+
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page; the
+application overrides any of them in its own catalog: `pagination.label`, `pagination.more`, `pagination.previous`,
+`pagination.previous_label`, `pagination.next` and `pagination.next_label`. `label` and `text` replace one for a single
+page. The `label` of a link holds its `text`, so that a voice command finds the words it shows (WCAG 2.5.3).

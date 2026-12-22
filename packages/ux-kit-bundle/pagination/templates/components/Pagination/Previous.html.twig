@@ -1,10 +1,12 @@
 {%- props
-    ## string The label text.
-    text = 'Previous',
-    ## string What screen readers read for the link.
-    label = 'Go to previous page'
+    ## string|null The label text; that of the phil_ux_kit catalog when null.
+    text = null,
+    ## string|null What screen readers read for the link, which must hold the label text; the words of the phil_ux_kit catalog when null.
+    label = null
 -%}
-<twig:Pagination:Link size="default" aria-label="{{ label }}" {{ ...attributes }}>
+{#- Without an address, on the first page, the link stays in its place and says it leads nowhere. -#}
+{%- set _end = (attributes.all.href ?? '') is same as('') ? {href: false, role: 'link', 'aria-disabled': 'true'} : {} -%}
+<twig:Pagination:Link size="default" aria-label="{{ label ?? 'pagination.previous_label'|trans({}, 'phil_ux_kit') }}" {{ ...attributes }} {{ ..._end }}>
     <span aria-hidden="true">&lsaquo;</span>
-    <span>{{ text }}</span>
+    <span>{{ text ?? 'pagination.previous'|trans({}, 'phil_ux_kit') }}</span>
 </twig:Pagination:Link>

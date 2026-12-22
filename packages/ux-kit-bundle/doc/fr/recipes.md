@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa16387651082a3f64d5d917265e931311d7644225dce28a979a333a1f00ab26 -->
+<!-- phil-dev source-sha256=7b4f81964c48bf8555cc33e24fcd1c26ef9b5822054a28124abd7b26f85e8362 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -761,17 +761,21 @@ Les liens entre les pages d'une liste.
 Composants : `<twig:Pagination>`, `<twig:Pagination:Content>`, `<twig:Pagination:Ellipsis>`, `<twig:Pagination:Item>`,
 `<twig:Pagination:Link>`, `<twig:Pagination:Next>`, `<twig:Pagination:Previous>`.
 
+Ses mots viennent des messages `pagination.*` du domaine `phil_ux_kit`, dans la langue de la page ; une prop laissée à
+`null` prend son message. `Pagination:Previous` et `Pagination:Next` sans `href`, ou avec un `href` nul ou vide, gardent
+leur place avec `role="link"` et `aria-disabled="true"`, hors du focus. Son manifeste est `pagination/component.json`.
+
 `<twig:Pagination>`
 
 | Prop | Par défaut | |
 |---|---|---|
-| `label` | `'Pagination'` | Le nom de la navigation pour les lecteurs d'écran. |
+| `label` | `null` | Le nom de la navigation pour les lecteurs d'écran ; `pagination.label` quand il est nul. |
 
 `<twig:Pagination:Ellipsis>`
 
 | Prop | Par défaut | |
 |---|---|---|
-| `text` | `'More pages'` | Ce que lisent les lecteurs d'écran à la place des points de suspension. |
+| `text` | `null` | Ce que lisent les lecteurs d'écran à la place des points de suspension ; `pagination.more` quand il est nul. |
 
 `<twig:Pagination:Link>`
 
@@ -784,15 +788,15 @@ Composants : `<twig:Pagination>`, `<twig:Pagination:Content>`, `<twig:Pagination
 
 | Prop | Par défaut | |
 |---|---|---|
-| `text` | `'Next'` | Le texte du libellé. |
-| `label` | `'Go to next page'` | Ce que lisent les lecteurs d'écran pour le lien. |
+| `text` | `null` | Le texte du libellé ; `pagination.next` quand il est nul. |
+| `label` | `null` | Ce que lisent les lecteurs d'écran pour le lien, qui contient le texte du libellé ; `pagination.next_label` quand il est nul. |
 
 `<twig:Pagination:Previous>`
 
 | Prop | Par défaut | |
 |---|---|---|
-| `text` | `'Previous'` | Le texte du libellé. |
-| `label` | `'Go to previous page'` | Ce que lisent les lecteurs d'écran pour le lien. |
+| `text` | `null` | Le texte du libellé ; `pagination.previous` quand il est nul. |
+| `label` | `null` | Ce que lisent les lecteurs d'écran pour le lien, qui contient le texte du libellé ; `pagination.previous_label` quand il est nul. |
 
 ## Carousel
 

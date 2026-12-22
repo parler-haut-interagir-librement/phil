@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdcc9a0704bd7debf4ee763ebeb73ecf0ccd972986b6675fee6208a499f057f6 -->
+<!-- phil-dev source-sha256=974a41d8b31feefe158f9048e8c01876262af7021a17d7f94f35f18aa8741792 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -27,6 +27,7 @@
 | `Time` | Chaque style de la date et de l'heure, le fuseau du serveur qui déplace les deux, le fuseau nommé ou non, une date seule qui n'en nomme aucun, les valeurs d'`isLocal` et son libellé traduit, `lang`, un moment nul, vide, une chaîne, un horodatage, illisible, un fuseau inconnu, l'échappement |
 | `Button` | Chaque couleur du vocabulaire partagé et chaque apparence et taille une classe de la feuille, aucune pour primary, ni `data-variant` ni `data-size`, une variante inconnue, `destructive` et `default` compris, qui fait échouer le rendu, un lien et son `isButton`, un bouton occupé par `aria-busy` sans classe, les classes et le `data-slot` de la page, l'échappement |
 | `Alert` | L'alerte et ses parties par leur `data-slot` sans classe, chaque couleur une tonalité, aucune pour neutral et secondary, une variante inconnue qui fait échouer le rendu, aucun rôle d'elle-même, le rôle que donne la page, les attributs, l'échappement |
+| `Pagination` | La navigation, sa liste, ses liens et la page courante, les mots du catalogue en anglais et en français, ceux de la page, un bout sans adresse, l'échappement |
 | Les manifestes des composants | Chaque `component.json` a toutes ses sections, ses props celles du gabarit dans leur ordre, ses variantes parmi elles, son contrôleur et son noyau copiés, ses classes dans phil-ux, ses messages employés par la recette et dans les deux catalogues, qui tiennent les mêmes messages |
 | Les recettes nommées d'après le kit Shadcn, sur des éléments natifs | `AlertDialog` sans fermeture par l'arrière-plan, `AspectRatio` qui refuse tout sauf un nombre ou un quotient, `Collapsible`, `Field` et ses erreurs, ses parties reliées à son contrôle, à chaque contrôle natif et aux champs de `NumberInput`, `ColorPicker`, `FileInput`, `DatePicker` et sa plage, à `Select` et aux boutons radio de `RadioGroup`, `ErrorSummary` et ses liens, `Item`, `Kbd`, `Select` et ses groupes sans classe ni contrôleur, `Progress` tenu dans ses bornes, `RadioGroup`, `ScrollArea` une région seulement quand elle est nommée, `Toggle` et `ToggleGroup` sur des cases à cocher et des boutons radio : produites en entier |
 | Les graphiques | `Chart` : l'échelle en pas simples des plus petites valeurs aux plus grandes, ses décimales, un graphique plat, des barres qui partagent leur bande, une ligne coupée à une valeur absente, un point seul, la légende, le tableau affiché ou lu par les lecteurs d'écran seulement, les étiquettes et les séries bornées ; `ChartJs` : sa figure et son tableau lu dans les données du graphique, `render_chart` fourni par un bouchon |
@@ -85,7 +86,8 @@ message, `autoplay` la joue d'emblée et son retrait libère la page pour la sui
 réduit, émulé par le protocole DevTools ou demandé par `data-motion="reduce"`, quel que soit l'effet ; axe-core
 l'audite, en attente et en cours, dans chaque mode. axe-core audite
 chaque couleur et chaque apparence de `Button`, un lien, un bouton occupé, enfoncé et à icône, chaque `Alert` avec et
-sans rôle, et `Time` réécrit dans le fuseau du lecteur, dans chaque mode ; la suite vérifie qu'une alerte prend le rôle
+sans rôle, `Time` réécrit dans le fuseau du lecteur, et une `Pagination` à sa première page, dont le bout sans adresse
+refuse le focus, dans chaque mode ; la suite vérifie qu'une alerte prend le rôle
 que lui donne la page et aucun d'elle-même, que l'alerte et le bouton principal sont habillés sans classe à eux, chaque
 couleur son remplissage, et qu'un bouton occupé garde son focus et son nom sous son indicateur. Un dernier test vérifie
 que chaque partie d'une page qui contient toutes les recettes est habillée par la feuille : une classe, son élément, un

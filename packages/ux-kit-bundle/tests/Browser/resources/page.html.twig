@@ -241,6 +241,9 @@
         <twig:Alert id="alert-danger" variant="danger" role="alert"><twig:Alert:Title>Not saved</twig:Alert:Title><twig:Alert:Description>The title is missing.</twig:Alert:Description><twig:Alert:Action><twig:Button variant="danger" size="sm">Try again</twig:Button></twig:Alert:Action></twig:Alert>
         <twig:Alert id="alert-icon" variant="warning"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="7" fill="currentColor" /></svg><twig:Alert:Title>With an icon</twig:Alert:Title><twig:Alert:Description>Laid in a column.</twig:Alert:Description></twig:Alert>
     </section>
+    <section id="pages" class="isStack">
+        <twig:Pagination id="pagination-first" label="Pages, on the first one"><twig:Pagination:Content><twig:Pagination:Item><twig:Pagination:Previous id="page-previous" /></twig:Pagination:Item><twig:Pagination:Item><twig:Pagination:Link href="#main" :active="true">1</twig:Pagination:Link></twig:Pagination:Item><twig:Pagination:Item><twig:Pagination:Link id="page-two" href="#main">2</twig:Pagination:Link></twig:Pagination:Item><twig:Pagination:Item><twig:Pagination:Ellipsis /></twig:Pagination:Item><twig:Pagination:Item><twig:Pagination:Next id="page-next" href="#main" /></twig:Pagination:Item></twig:Pagination:Content></twig:Pagination>
+    </section>
     <section id="times" class="isStack">
         <p>Published <twig:Time id="time-date" datetime="2026-12-20T19:30:00+00:00" dateStyle="long" locale="en" />.</p>
         <p>Starts <twig:Time id="time-zone" datetime="2026-12-20T19:30:00+00:00" dateStyle="medium" timeStyle="short" timezone="America/Toronto" :hasZone="true" locale="en" />.</p>

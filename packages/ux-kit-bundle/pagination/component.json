@@ -1,0 +1,99 @@
+{
+    "name": "Pagination",
+    "summary": "The links between the pages of a list, their words translated, the end that leads nowhere marked as disabled.",
+    "lot": "A",
+    "element": "nav",
+    "classes": ["isPagination", "isPaginationList", "isPaginationItem", "isPaginationLink", "isPaginationEllipsis"],
+    "pattern": {
+        "apg": null,
+        "html": "A nav holding a list of links, aria-current=\"page\" on the current one (WAI-ARIA 1.2); a link without href, of role=\"link\" and aria-disabled=\"true\", where there is no page to go to."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the navigation for screen readers; the message pagination.label when null."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["pagination.label", "pagination.more", "pagination.previous", "pagination.previous_label", "pagination.next", "pagination.next_label"]
+    },
+    "a11y": {
+        "role": "The navigation landmark, named by label.",
+        "keyboard": "The browser's: Tab moves from link to link and passes over an end without an address; Enter follows a link.",
+        "live": "None.",
+        "wcag": ["1.3.1", "1.4.3", "2.1.1", "2.4.4", "2.4.8", "2.5.3", "2.5.8", "4.1.2"],
+        "notes": [
+            "The label of Previous and Next, read by screen readers, holds the words shown (2.5.3): a page that changes text changes label with it.",
+            "Two paginations on one page take a label each, so that their landmarks differ.",
+            "The arrows and the ellipsis are hidden from screen readers; Pagination:Ellipsis says its words instead."
+        ]
+    },
+    "states": [
+        {
+            "name": "link",
+            "description": "A link to another page, aria-current=\"false\".",
+            "next": []
+        },
+        {
+            "name": "current",
+            "description": "active on Pagination:Link: aria-current=\"page\".",
+            "next": []
+        },
+        {
+            "name": "end",
+            "description": "Previous on the first page, Next on the last: no href, role=\"link\" and aria-disabled=\"true\", faded by phil-ux.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "Previous or Next without href, or with a null or empty one",
+            "behaviour": "The link keeps its place, writes no href and says it is disabled."
+        },
+        {
+            "case": "text or label given by the page",
+            "behaviour": "Written as given, escaped; the other one stays that of the catalog."
+        },
+        {
+            "case": "a language without a catalog",
+            "behaviour": "The fallback of the translator; without one, the key of the message."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ContentRecipesTest.php",
+                "covers": "The navigation, its list and its links, the current page, the words of the catalog in English and in French, those of the page, escaping, each end without an address.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the template: its prop, its classes in phil-ux, its messages in both catalogs.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left; the end without an address refusing the focus; Tab from one link to the next.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": [
+            "The variants (siblingCount, hasFirstLast, isSimple, isCompact, isPager…) come at lot D.",
+            "The parts still write their classes, which the slots replace later in lot A."
+        ]
+    }
+}
