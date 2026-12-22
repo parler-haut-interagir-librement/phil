@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9586183c9eafa0e046d427c0ea1ac4dd8719ee17e2a43553e9e55b0e31cf41cf -->
+<!-- phil-dev source-sha256=f90bf9b759a6eb3645857d7ea7c85bce1ba0c49bd4633f027aa268fe011e10b9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-### Modifié
+La prochaine version est la 0.2.1-alpha.
 
-- Exige `phil/search-bundle` 0.5, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
+### Sécurité
+
+- Exige `phil/search-bundle` 0.5.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.0-alpha - 2026-12-11
 

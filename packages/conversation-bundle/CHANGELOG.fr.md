@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c41499834d476601f420ceb07d9c5686e6137e04c9d32d8f6c9099b193c0894 -->
+<!-- phil-dev source-sha256=b332c6f84f66a052ad994578a7201990c13a661901aabfb824fa9e632a7ccdf6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.2-alpha.
 
 - Le noyau de test dessine avec le kit UX de sa propre copie de travail : il lisait d'abord celui du dépôt principal, si
   bien que les tests lancés dans un worktree prouvaient une autre version du kit.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

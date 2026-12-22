@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=177819ea25ed36e1a63931f506d4433f05e67ac48f8cffaf568eb86c56b32ea6 -->
+<!-- phil-dev source-sha256=70a6469d6bfc7fd1fd79bd3da56cc722a9b3ef76cc01e4d46654d6fc7455a32c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.4.1-alpha.
+
 ### Sécurité
 
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`.
+- Exige `phil/address-bundle` 0.2.5-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/contact-bundle` 0.2.4-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/content-bundle` 0.5.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/geo-bundle` 0.3.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.4.0-alpha - 2026-12-18
 

@@ -6,6 +6,13 @@ All notable changes to `phil/receipt-email` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/email-templates-bundle` 0.3, the minor version its main branch opens, and no
+  earlier one.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Added

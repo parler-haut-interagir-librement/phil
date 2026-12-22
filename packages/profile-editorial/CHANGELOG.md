@@ -8,9 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-### Changed
+The next version is 0.1.4-alpha.
 
-- Requires `phil/structured-data-bundle` 0.2, the minor version published on 2026-12-18, and no earlier one.
+### Security
+
+- Requires `phil/content-warnings-bundle` 0.2.3-alpha, its latest security release; earlier versions are no longer
+  accepted.
+- Requires `phil/markup-bundle` 0.1.7-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/structured-data-bundle` 0.2.1-alpha, its latest security release; earlier versions are no longer
+  accepted.
 
 ## 0.1.3-alpha - 2026-12-16
 

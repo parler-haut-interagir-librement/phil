@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eff05e93c9ab51efdb8d726e7458bdd91b2fa5dad7d953829efa45f060107d24 -->
+<!-- phil-dev source-sha256=74a49a955c20050b089f2c7e8abb3b24ca4f04494feb9328bb39dc16a07fe041 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/accessibility-statement-bundle` sont cons
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 

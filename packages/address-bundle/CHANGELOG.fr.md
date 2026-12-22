@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9b583b38b133b9170ab08aed2b10f53f375531c3b89d5f630cb074e59a533cc -->
+<!-- phil-dev source-sha256=ee282cc2ec04023434c46247271eda706f100dba627784ec0ab7e1d4b2d38567 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/address-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.5-alpha.
 
 ### Sécurité
 

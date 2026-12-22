@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11ef865603f73e6342aef1a0818bd6ddb51fcb16976634f9651f81d860b05bd1 -->
+<!-- phil-dev source-sha256=6c71a0622de86da487e985dd6320e4c843429267944661e58e24422c123d7841 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/stockroom-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-08
 
 ### Sécurité
 

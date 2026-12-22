@@ -8,17 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.2-alpha.
+
 ### Changed
 
-- Requires `phil/media-bundle` 0.7, the minor version published on 2026-12-18, and no earlier one.
-- The development requirements take `phil/moderation-bundle` 0.4, the minor version published on 2026-12-18, and no
-  earlier one.
+- The development requirements take `phil/calendar-bundle` 0.4, the minor version released with it, and no earlier one.
+- The development requirements take `phil/moderation-bundle` 0.5, the minor version released with it, and no earlier
+  one.
 
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
   the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
   `CVE-2026-156285` and `CVE-2026-156286`.
+- Requires `phil/media-bundle` 0.7.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-16
 

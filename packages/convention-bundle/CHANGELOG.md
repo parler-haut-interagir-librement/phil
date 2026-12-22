@@ -6,6 +6,14 @@ All notable changes to `phil/convention-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- Requires `phil/calendar-bundle` 0.4.0-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

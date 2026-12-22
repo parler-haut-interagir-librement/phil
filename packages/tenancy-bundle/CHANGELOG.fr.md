@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d61b4cc2bcd31de9217c3f4578356b9701b1ac2e0e113d04b439bbf45ed9562 -->
+<!-- phil-dev source-sha256=98bce97a354470b51151b230c6fdb63103e7e4c5d6e248c3608cdcc24300896e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/tenancy-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.1-alpha.
 
 ### Sécurité
 

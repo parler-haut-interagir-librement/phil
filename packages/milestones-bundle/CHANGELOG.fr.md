@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbfb3ee06efbea441d71dd01e56eb7e7a06ab22e1d059efe6a8c04868fa3e1c4 -->
+<!-- phil-dev source-sha256=c80d52e67850d12af3712658347636cf3fb1e7651ac32696335b31e8943a5b57 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/milestones-bundle` seront consignés dans
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 

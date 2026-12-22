@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f434c4d6224e62b67ba454174f964f522bbf1d1369d9ff48dc068b90a8c2a44 -->
+<!-- phil-dev source-sha256=87246ffcde5a1bf018a7bb63e03692c63e48130270a94b17faeda599caa5e377 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,7 +11,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
-- Exige `phil/ux-css` 0.7, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
+- Exige `phil/ux-css` 0.8, la version mineure qui sort avec lui, et aucune plus ancienne.
 
 ### Sécurité
 

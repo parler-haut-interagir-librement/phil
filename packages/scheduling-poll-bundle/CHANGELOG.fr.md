@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac067efdf81c9f28468a31031317d33df4f14d27e152b111bf9eb96cd191d251 -->
+<!-- phil-dev source-sha256=bf3b731c7a0ebce841b102eaa4d779ffc063c6592a759128384fa0d83dd8b6d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,17 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Modifié
 
 - **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
   `NativeSelect`, que le kit y a fondue : installer `select` au lieu de `native-select`. Le contrôle est le même
   `select`, sous le `data-slot` `select`, ses options sous `select-option`.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `phil/poll-bundle` 0.5.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.3-alpha - 2026-12-18
 

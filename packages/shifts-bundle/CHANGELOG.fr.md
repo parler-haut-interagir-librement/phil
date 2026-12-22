@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea98d3f00a70710a9edcc27725e8e39fdd255207996c22563012e6233647d569 -->
+<!-- phil-dev source-sha256=6ffcbec2cc5e6877859718eb69e4dc6a10ea6ebab98eecca2944915c70968acc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Ajouté
 
 - Pointages et heures, sur les `Hours` de phil/shifts : `Application\Hours` consigne les heures où un bénévole qui
@@ -18,6 +20,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   pour chaque bénévole qui tenait une place sur un quart terminé au cours des 30 derniers jours, que Tilttek récompense.
   Les tables `phil_shifts_punches`, dans l'export et l'effacement de phil/privacy-bundle, et `phil_shifts_completions` ;
   retirer un quart supprime ses pointages.
+
+### Modifié
+
+- Exige `phil/shifts` 0.4, la version mineure qui sort avec lui, et aucune plus ancienne.
 
 ### Sécurité
 

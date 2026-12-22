@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.10.0-alpha.
+
 ### Added
 
 - The `Time` recipe: a date, a time or both, written whole by ICU in the language of the page (`format_datetime` of

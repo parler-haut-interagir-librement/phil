@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5d28b2cc202980a46b12f767560f637d8fb50d28c45d4863f4ddbb15fcd4823 -->
+<!-- phil-dev source-sha256=3fb74034b225da65fbfa3074c5ee723da1982a0557e373bb143bfe7bc2f2ecc8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,14 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.2.1-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.7, la version mineure publiée le 2026-12-16,
   et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/privacy-bundle` 0.6, la version mineure publiée le 2026-12-11, et
+  aucune plus ancienne.
 
 ### Sécurité
 

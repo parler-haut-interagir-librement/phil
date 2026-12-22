@@ -34,7 +34,7 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
-        "phil/moderation-bundle": "^0.4@dev",
+        "phil/moderation-bundle": "^0.5@dev",
         "phil/trust-levels": "^0.1@dev",
         "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",

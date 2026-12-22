@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8a27d790397a041411c56e2f1a6a1927d8a2935144255d2fa2b39758f9a6a28 -->
+<!-- phil-dev source-sha256=37c0d03d0f9df4700e55f6c0cd3c88bb0514c46a2606e675162b62e37b9742c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/ux-css` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.8.0-alpha.
 
 ### Ajouté
 

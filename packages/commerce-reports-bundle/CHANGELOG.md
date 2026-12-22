@@ -6,6 +6,14 @@ All notable changes to `phil/commerce-reports-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Security
+
+- Requires `phil/reporting-bundle` 0.4.4-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.2-alpha - 2026-12-18
 
 ### Changed

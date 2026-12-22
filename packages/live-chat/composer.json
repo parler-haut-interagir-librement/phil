@@ -24,14 +24,14 @@
         "ext-filter": "*",
         "ext-mbstring": "*",
         "ext-sodium": "*",
-        "phil/conversation-bundle": "^0.2.1@dev",
+        "phil/conversation-bundle": "^0.2.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/uid": "^8.2"
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
-        "phil/helpdesk-bundle": "^0.1.3@dev || ^0.2@dev",
+        "phil/helpdesk-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2"
     },

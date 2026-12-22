@@ -6,6 +6,13 @@ All notable changes to `phil/virtual-classroom-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/courses-bundle` 0.8, the minor version its main branch opens, and no earlier
+  one.
+
 ## 0.1.7-alpha - 2026-12-18
 
 ### Changed

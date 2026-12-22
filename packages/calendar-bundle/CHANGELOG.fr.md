@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f3993073589c58c251764bf48fefa4f9450c05cc80fdd232a85651e0089150c -->
+<!-- phil-dev source-sha256=9300d93c438f6f6d5e819fed7f50c8441b9ee040cf867d3dcc077b4203a9056f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
@@ -40,12 +42,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   aucune plus ancienne.
 - Le bouton de la vue affichée prend la variante `primary` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
   `default`.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `phil/recurrence-bundle` 0.2.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.2-alpha - 2026-12-18
 

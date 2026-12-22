@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1be3cbf28e6643841354670e7d041baf1a349247838b372813ac0a3024297d2c -->
+<!-- phil-dev source-sha256=da5e7cc88bf719b843c5e1beb16779dbccc5e02f12b0bd75124480ec5abd3631 -->
 # phil/content-templates-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-templates-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-templates-bundle)
@@ -73,8 +73,8 @@ La page `/templates/content/book/42` les liste alors côte à côte.
 ## Prérequis
 
 PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent et Doctrine DBAL 4.6 ; la page demande Twig et le composant de
-sécurité, et l'écouteur de schéma Doctrine ORM. Les réponses demandent `phil/helpdesk-bundle` 0.2 ou
-`phil/moderation-bundle` 0.3.
+sécurité, et l'écouteur de schéma Doctrine ORM. Les réponses demandent `phil/helpdesk-bundle` 0.3 ou
+`phil/moderation-bundle` 0.5.
 
 ## Contribuer
 

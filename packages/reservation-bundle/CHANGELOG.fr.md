@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f1687775a7e78115d78edd009d61a81484a60649af42fc12dcd30d78dd609f12 -->
+<!-- phil-dev source-sha256=3195ef48580319b0ef25b2c0148385c66586f02882c20e179a00638d720180a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/reservation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/calendar-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ## 0.1.1-alpha - 2026-12-16
 

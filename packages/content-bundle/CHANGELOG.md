@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/audit-bundle` 0.4, `phil/search-bundle` 0.5 and `phil/tenancy-bundle` 0.3, the
   minor versions published on 2026-12-18, and no earlier ones.
+- The development requirements take `phil/scheduled-transitions-bundle` 0.3, the minor version released with it, and no
+  earlier one.
 
 ### Security
 

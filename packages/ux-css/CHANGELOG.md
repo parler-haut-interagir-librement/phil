@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.8.0-alpha.
+
 ### Added
 
 - `css/families/`: 25 more families, one sheet each, which a site imports on demand — the families of Tailwind CSS but

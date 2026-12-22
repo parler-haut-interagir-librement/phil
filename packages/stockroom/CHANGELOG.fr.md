@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9dbac18ee25bdcfc3235cc6640923012183c807b1d20e2189b3c96f542a25d1f -->
+<!-- phil-dev source-sha256=44711c6c968b4e881118649fee3e4a760acefc03953e3b8f064dd35a8a2c9471 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/stockroom` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-08
 
 ### Sécurité
 

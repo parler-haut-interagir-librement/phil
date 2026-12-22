@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a666b6726a2246e44981e82690c6a3af3f67f2f38aa10f195fc07acdb65df834 -->
+<!-- phil-dev source-sha256=abce4c59f71b643569cb284b12ecff5e70ac52cb59756dd76b56e3b6d4228e84 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/inbound-mail-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/helpdesk-bundle` 0.3, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-18
 

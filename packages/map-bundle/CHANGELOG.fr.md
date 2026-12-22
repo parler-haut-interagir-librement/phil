@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2c9b3b3fb29f933348bc9389ffbd4bf5f030482c2c6306a8f840514f5c29e12 -->
+<!-- phil-dev source-sha256=db55c92b782615429af3513896b282d0adc7e8749d2c6fbdd409d6de1ae512f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/map-bundle` sont consignés dans ce fichi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

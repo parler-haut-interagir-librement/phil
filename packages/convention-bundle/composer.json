@@ -24,7 +24,7 @@
         "ext-dom": "*",
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
-        "phil/calendar-bundle": "^0.3.2@dev",
+        "phil/calendar-bundle": "^0.4@dev",
         "phil/reservation": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

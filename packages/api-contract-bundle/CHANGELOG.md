@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.9-alpha.
+
 ### Fixed
 
 - `phil:api-contract:verify` accepts an OpenAPI 3.1 or 3.2 document that declares only `webhooks`, and verifies their
@@ -18,6 +20,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/tenancy-bundle` 0.3, the minor version published on 2026-12-18, and no earlier
   one.
+- Requires `phil/api-contract` 0.2, the minor version released with it, and no earlier one.
 
 ## 0.3.8-alpha - 2026-12-18
 

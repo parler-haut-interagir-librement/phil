@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4511fc3d5202227f7a749090a9c140e7c433979f7f547ba7eaf57a528252383c -->
+<!-- phil-dev source-sha256=d741c887655997a23b7fe27e4f3050cf5977933bcf61212850741df0ef3893d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/data-table-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.1-alpha.
 
 ### Modifié
 

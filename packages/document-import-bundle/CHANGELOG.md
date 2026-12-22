@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.1-alpha.
+
 ### Changed
 
 - Requires `phil/document-import` 0.2, `phil/svg-sanitizer` 0.2 and `phil/ujo` 0.3, the minor versions published on

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbbce9e852de5cab9185ef1a2d55be4a0487181690af15ec2c7512d39b1f5c12 -->
+<!-- phil-dev source-sha256=1b1122bc31b9b4912d0cb3408263feb66a7a4be2b3adf320470d2d670c062099 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/webmention-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/comments-bundle` 0.4 et `phil/moderation-bundle` 0.5, les versions
+  mineures qu'ouvrent leurs branches principales, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-18
 

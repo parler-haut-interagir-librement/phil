@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `OpenApiDocument::webhooks()` lists the operations of the `webhooks` of an OpenAPI 3.1 or 3.2 document, a path item

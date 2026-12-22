@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75f47b7e5755a9f09b5ad14c41b505721ad4de2844ef9dd32c458a9aac0d55bd -->
+<!-- phil-dev source-sha256=13462b81cecc3f9f86dba17895fdaf66a203591b31a2cdf0f643299454290294 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.5-alpha.
+
 ### Sécurité
 
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`.
+- Exige `phil/forms-bundle` 0.4.4-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.4-alpha - 2026-12-18
 

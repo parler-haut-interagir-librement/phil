@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d752b296ada0a5efb53cb982d40227c75d0e62a7c6b9a89a04f514ec3f2e2968 -->
+<!-- phil-dev source-sha256=edca214ff069ca6ffe379f1e91e67fafcd817f638cb03d5bfc79549008ef88a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.1-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/outbox-bundle` 0.3, la version mineure publiée le 2026-12-18, et
   aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

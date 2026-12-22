@@ -27,7 +27,7 @@
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "phil/poll": "^0.1.1@dev",
-        "phil/poll-bundle": "^0.4.4@dev",
+        "phil/poll-bundle": "^0.5@dev",
         "phil/resource": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

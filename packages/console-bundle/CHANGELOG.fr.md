@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=918cca37ecfb039e6bf1aabdc95227c7e10012305a44377837924dde6ad255c3 -->
+<!-- phil-dev source-sha256=be5c23b5be974f87b374d86241e2ef2b34a215ca8934dbc40151f0cee4a7d6f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,9 +8,9 @@ Tous les changements notables de `phil/console-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/), et les versions suivent le
 [versionnage sémantique](https://semver.org/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-08
 
-La prochaine version est la 0.2.0-alpha : une classe est retirée.
+Une classe est retirée.
 
 ### Modifié
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Changed
 
 - **Break.** The pages draw the `Select` recipe of `phil/ux-kit-bundle` where they drew `NativeSelect`, which the kit
@@ -30,6 +32,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
   `CVE-2026-156286`. `CVE-2026-156288` touched the templates this package renders in a sandbox: the result of an
   operator, such as `[object] + []`, printed an object whose `__toString()` the policy does not allow.
+- Requires `phil/content-bundle` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.2.4-alpha - 2026-12-18
 

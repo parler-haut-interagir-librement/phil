@@ -3,7 +3,7 @@
 | Requirement | Constraint | Why |
 |---|---|---|
 | PHP | `>=8.5` | The declared minimum |
-| `phil/api-contract` | `^0.1@dev` | The contract: problems and signals |
+| `phil/api-contract` | `^0.2@dev` | The contract: problems and signals |
 | `phil/idempotency` | `^0.3@dev` | Keys, fingerprints, the guard and its stores |
 | `symfony/dependency-injection`, `symfony/config` | `^8.2` | The bundle class and its configuration |
 | `symfony/http-foundation`, `symfony/http-kernel` | `^8.2` | The listeners and the attributes |

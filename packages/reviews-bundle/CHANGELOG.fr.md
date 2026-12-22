@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39421ff16c923a71f9f0e163e079251c924be46749271fb89640c67dc46c2c21 -->
+<!-- phil-dev source-sha256=6986427ff0a2b4f68f27b8ff505d3ae7b2da49ac01cd8eeb9474664caabea0f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,12 @@ La prochaine version est la 0.1.6-alpha.
 
 ### Modifié
 
-- Les dépendances de développement prennent `phil/moderation-bundle` 0.4 et `phil/structured-data` 0.2, les versions
-  mineures publiées le 2026-12-18, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
+- Les dépendances de développement prennent `phil/moderation-bundle` 0.5, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 - Le noyau de test dessine avec le kit UX de sa propre copie de travail : il lisait d'abord celui du dépôt principal, si
   bien que les tests lancés dans un worktree prouvaient une autre version du kit.
 

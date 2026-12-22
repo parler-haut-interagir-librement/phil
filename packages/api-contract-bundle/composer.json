@@ -23,7 +23,7 @@
     "require": {
         "php": ">=8.5",
         "ext-uri": "*",
-        "phil/api-contract": "^0.1@dev",
+        "phil/api-contract": "^0.2@dev",
         "phil/idempotency": "^0.3.2@dev",
         "phil/safe-http": "^0.5.1@dev",
         "psr/clock": "^1.0",

@@ -81,7 +81,7 @@ bin/console phil:api-contract:verify --level=strict
 
 ## Requirements
 
-PHP 8.5 or later; `phil/api-contract` 0.1; `psr/clock` 1.0; Symfony 8.2.2's dependency injection, config, HTTP
+PHP 8.5 or later; `phil/api-contract` 0.2; `psr/clock` 1.0; Symfony 8.2.2's dependency injection, config, HTTP
 foundation and HTTP kernel. Doctrine DBAL and ORM with DoctrineBundle, Symfony's HTTP client, a PSR-6 cache, PSR-3,
 Symfony Console, Security and Yaml are optional.
 

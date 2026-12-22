@@ -60,11 +60,11 @@
         "phil/commerce-bundle": "^0.6@dev",
         "phil/money": "^0.2@dev",
         "phil/notifications-bundle": "^0.7@dev",
-        "phil/organizations-bundle": "^0.3@dev",
+        "phil/organizations-bundle": "^0.4@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/reporting-bundle": "^0.4@dev",
         "phil/slug": "^0.1@dev",
-        "phil/ux-kit-bundle": "^0.9@dev",
+        "phil/ux-kit-bundle": "^0.10@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
@@ -127,7 +127,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.7.x-dev"
+            "dev-main": "0.8.x-dev"
         }
     }
 }

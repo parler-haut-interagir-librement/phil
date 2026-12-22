@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71ef273f07e1dfba35808de47daf6d090a512b9bdfae08885c2faac5d2555094 -->
+<!-- phil-dev source-sha256=487a7074a03b45f8216ce8aa0efc7dc676eb58c093c77bd8bfb0a858bd4345b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,7 +11,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ### Modifié
 
-- Les dépendances de développement prennent `phil/moderation-bundle` 0.4, la version mineure publiée le 2026-12-18, et
+- Les dépendances de développement prennent `phil/helpdesk-bundle` 0.3, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
+- Les dépendances de développement prennent `phil/moderation-bundle` 0.5, la version mineure qui sort avec lui, et
   aucune plus ancienne.
 
 ### Sécurité

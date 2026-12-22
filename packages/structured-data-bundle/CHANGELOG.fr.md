@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56de66b4eb729fc0a8b005d43ff3a2f60f2a36824de98f12acdba09f6c9c9dbf -->
+<!-- phil-dev source-sha256=5ff9cd64a5a7d17f4a341c15b29a815dffc3e5d12dfc116311cdf1d52ccca13f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/structured-data-bundle` sont consignés d
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.1-alpha.
 
 ### Sécurité
 

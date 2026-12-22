@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee6c4aa4758f75eb9cadea6d04463b434cf34f22a1e74ee410ab9bf614fcc6db -->
+<!-- phil-dev source-sha256=abf6a50746eeef79ccdfe05b8d6247cae105317835aa86791502c793e1451cea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/video-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Retiré
 

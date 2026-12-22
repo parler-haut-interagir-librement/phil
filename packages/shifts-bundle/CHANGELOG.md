@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - Punches and hours, on phil/shifts' `Hours`: `Application\Hours` records the times a volunteer who held a place
@@ -16,6 +18,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   started; `phil:shifts:completions` dispatches a `ShiftCompleted` once for each volunteer who held a place on a shift
   ended over the last 30 days, which Tilttek rewards. The tables `phil_shifts_punches`, in the export and erasure of
   phil/privacy-bundle, and `phil_shifts_completions`; removing a shift deletes its punches.
+
+### Changed
+
+- Requires `phil/shifts` 0.4, the minor version released with it, and no earlier one.
 
 ### Security
 

@@ -6,6 +6,13 @@ All notable changes to `phil/webmention-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements take `phil/comments-bundle` 0.4 and `phil/moderation-bundle` 0.5, the minor versions
+  their main branches open, and no earlier ones.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

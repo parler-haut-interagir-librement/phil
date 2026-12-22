@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Changed
 
 - The administration follows the new `Alert` of `phil/ux-kit-bundle`: a refusal is in `danger`, and neither it nor the

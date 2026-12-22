@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b333569755fb6d25bf295e526bd49394a65a5c0774040a6505e7a2986d87dd34 -->
+<!-- phil-dev source-sha256=238e617bb90a2fc684fb625a0e5cc167b27bdb2dc2e4972a104021ab6241f54e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.1.2-alpha.
+
 ### Modifié
 
-- Exige `phil/media-bundle` 0.7, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
-- Les dépendances de développement prennent `phil/moderation-bundle` 0.4, la version mineure publiée le 2026-12-18, et
+- Les dépendances de développement prennent `phil/calendar-bundle` 0.4, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
+- Les dépendances de développement prennent `phil/moderation-bundle` 0.5, la version mineure qui sort avec lui, et
   aucune plus ancienne.
 
 ### Sécurité
@@ -20,6 +23,8 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `phil/media-bundle` 0.7.1-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-16
 

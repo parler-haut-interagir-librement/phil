@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=398ae4930c488cf6c670e165f3f1a791a2a1e343883766f1515c245626799f79 -->
+<!-- phil-dev source-sha256=47b7f74ff99268e61f8eac8e0721dc5c1b99565eae034b5dd9bb6e2a20a1fed8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/timeline-bundle` seront consignés dans c
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 

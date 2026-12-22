@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34762fd09e13176c8b584b2290de6173f655a85919345311ec533e850a899db2 -->
+<!-- phil-dev source-sha256=6133319138bc347c25724d4aeb1708f350c5d5d73aa488b36248e8bc71cc6fef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/typography-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.4-alpha.
 
 ### Modifié
 

@@ -29,7 +29,7 @@
     },
     "require-dev": {
         "doctrine/orm": "^3.8",
-        "phil/moderation-bundle": "^0.4@dev",
+        "phil/moderation-bundle": "^0.5@dev",
         "phil/notifications-bundle": "^0.7@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",

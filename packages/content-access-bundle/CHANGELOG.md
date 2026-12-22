@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.2-alpha.
+
 ### Changed
 
 - The development requirements take `phil/commerce-subscription-bundle` 0.4, the minor version released with it, and no

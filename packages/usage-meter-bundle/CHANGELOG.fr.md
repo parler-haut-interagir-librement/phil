@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc4b033e5fd3b02a250f7cadae8d4ff415dfa3d7de017eee392830b1671a1bf2 -->
+<!-- phil-dev source-sha256=c52e1c2d70c60e59a1868bf7a03eb51124da07c8016b6fd3daeff16c4418e94a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.4-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/commerce-subscription-bundle` 0.4, la version mineure qui sort avec
   lui, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/rate-limit-bundle` 0.3.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.3-alpha - 2026-12-16
 

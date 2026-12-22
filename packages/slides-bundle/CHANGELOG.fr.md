@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02ab4a08326b1da4477a1ec320cc82c9a1f24c6d07586302617ab9542bda449a -->
+<!-- phil-dev source-sha256=3dde20988525963387f1c272c3d47d4db7aac55d2c285aa6357df1c2a37cb554 -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -9,6 +9,8 @@ Tous les changements notables de `phil/slides-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.7-alpha.
 
 ### Retiré
 
@@ -21,6 +23,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
   qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
   `CVE-2026-156286`.
+- Exige `phil/ujo-bundle` 0.1.5-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.6-alpha - 2026-12-18
 

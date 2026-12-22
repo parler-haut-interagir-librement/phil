@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=166e31a12179ae109c4e375bef15fe0e25c5b0fb9b988389bb7280cbdac2bc78 -->
+<!-- phil-dev source-sha256=ead703fc4ff769aeaac92d9b8332da55239e6e5addaaafa22f08bff97fe2436d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Les dépendances de développement prennent `phil/audit-bundle` 0.4, `phil/search-bundle` 0.5 et `phil/tenancy-bundle`
   0.3, les versions mineures publiées le 2026-12-18, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/scheduled-transitions-bundle` 0.3, la version mineure qui sort avec
+  lui, et aucune plus ancienne.
 
 ### Sécurité
 

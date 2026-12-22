@@ -26,11 +26,11 @@
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
-        "phil/pwa-bundle": "^0.1.4@dev",
+        "phil/pwa-bundle": "^0.1.5@dev",
         "psr/clock": "^1.0"
     },
     "require-dev": {
-        "phil/shifts": "^0.3@dev",
+        "phil/shifts": "^0.3@dev || ^0.4@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/mercure": "^0.10"

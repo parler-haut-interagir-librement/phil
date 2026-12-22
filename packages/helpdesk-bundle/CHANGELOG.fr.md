@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a84f2c77e1b0a7968cc36cb48373de732c1705d4b8225cc2a9cac454115434b7 -->
+<!-- phil-dev source-sha256=8af3a0088c11017e94972f15920a56a98a7d1e50a86869d0ddcaf9b4ea38159b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
 ### Modifié
 
 - **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
@@ -16,12 +18,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 - Le bouton qui ferme une demande prend la variante `danger` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
   `destructive`.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 
 - Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
   avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
   `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `phil/conversation-bundle` 0.2.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.2.3-alpha - 2026-12-18
 

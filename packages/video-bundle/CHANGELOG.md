@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Removed
 
 - The Shadcn kit is no longer offered for the player's recipes: `phil/ux-kit-shadcn` is abandoned, and the player

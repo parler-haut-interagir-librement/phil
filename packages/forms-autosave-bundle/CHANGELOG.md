@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.2-alpha.
+
 ### Removed
 
 - The suggestion of `phil/ux-kit-shadcn`, abandoned: the recipe `AutosaveStatus` comes from `phil/ux-kit-bundle` only.

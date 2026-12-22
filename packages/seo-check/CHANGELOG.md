@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - The rule `robots-txt`, among the default rules after `indexing` when the robots.txt of each storefront or channel is
@@ -22,6 +24,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - The development requirements take `phil/structured-data` 0.2, the minor version published on 2026-12-18, and no
   earlier one.
+- The development requirements take `phil/link-checker` 0.2, the minor version released with it, and no earlier one.
 
 ## 0.2.0-alpha - 2026-12-18
 

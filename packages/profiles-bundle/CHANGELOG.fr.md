@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb52fa4e858b7a18ce22d0f697cf8dd8d2c2c570949fc7d351a1b2f10b8a8bf1 -->
+<!-- phil-dev source-sha256=ba8d5103003020221355c93a2514076655ccac3ebedc031ecd956c4590001fd7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/profiles-bundle` seront consignés dans c
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.2-alpha.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec342e0239bcc4183752c859afcf4d6c00f86309c637b6a24378e0ae3b367604 -->
+<!-- phil-dev source-sha256=1150c8130736939f88b1cf169eb7de076baca3f44eb3db6bb9501f2f541a9c64 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.5.0-alpha.
+
 ### Modifié
 
 - **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
@@ -17,6 +19,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Les alertes prennent le nouvel `Alert` de `phil/ux-kit-bundle` : le refus d'un formulaire et l'afflux de
   signalements en `danger` au lieu de `destructive` ; rendues avec la page, aucune ne prend plus de rôle live (`alert`
   ou `status`).
+- Les dépendances de développement prennent `phil/incident-mode-bundle` 0.2, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ### Sécurité
 

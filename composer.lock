@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "aa662115cacde54153b4b5e51458746e",
+    "content-hash": "d977310a0e4e66699b13a298e11e0aa9",
     "packages": [],
     "packages-dev": [
         {
@@ -5155,7 +5155,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-css",
-                "reference": "f01b5f6028189f45b2c76305c7161543f5928092"
+                "reference": "beb0ba0be924996ed0adb7378cea5e98fcb338ab"
             },
             "require": {
                 "php": ">=8.5"
@@ -5168,7 +5168,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.7.x-dev"
+                    "dev-main": "0.8.x-dev"
                 }
             },
             "autoload": {
@@ -5214,7 +5214,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit-bundle",
-                "reference": "66761d79df8e43883a888bcc6aadacc9fa5b1fc2"
+                "reference": "f96100d7611c45e71f83d0a72c5bdd1e5cabf483"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -5271,7 +5271,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.9.x-dev"
+                    "dev-main": "0.10.x-dev"
                 }
             },
             "autoload": {

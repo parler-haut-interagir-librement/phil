@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `user_blocks` names the `UserBlocks` service of `phil/user-blocks`, and `content_authors` the `ContentAuthors` that
