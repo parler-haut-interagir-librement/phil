@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=497a0e9a36f7b1b6b2c03ff04f8b795dc31090dd4198ed1f22e2be56f1c44b57 -->
+<!-- phil-dev source-sha256=1cc79e58ffba1b7e4dd7d65730743150bcfcba67e51d7ad36b0dd51b9e10d863 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/commerce-returns-bundle` sont consignés 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.0-alpha.
 
 ### Modifié
 

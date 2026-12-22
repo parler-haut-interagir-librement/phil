@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Changed
 
 - The development requirements take `phil/commerce-catalog-bundle` 0.3 and `phil/commerce-stored-value-bundle` 0.3, the
