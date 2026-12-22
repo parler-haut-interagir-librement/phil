@@ -1,0 +1,43 @@
+{#
+    The page of a group as GroupsController serves it: group.html.twig with the forms that join, leave and approve.
+      error        the message of the phil_groups domain saying why a change was refused, or null
+      edit_url     the address of the form that revises the group, for an organizer; null otherwise
+      join_url, leave_url, approve_url   the addresses the forms post to
+      tokens       the CSRF tokens of the forms, by action; none for a visitor who is signed out
+#}
+{% extends '@PhilGroups/group.html.twig' %}
+
+{% trans_default_domain 'phil_groups' %}
+
+{% block actions %}
+    {% if error is not null %}
+        <p class="error" role="alert">{{ error|trans }}</p>
+    {% endif %}
+    {% if tokens is empty %}
+        {% if page.canJoin %}<p>{{ 'page.sign_in'|trans }}</p>{% endif %}
+    {% else %}
+        {% if page.canJoin %}
+            <form method="post" action="{{ join_url }}">
+                <input type="hidden" name="_token" value="{{ tokens.join }}">
+                <button>{{ (page.membership is not null ? 'page.accept' : (page.group.joinPolicy.value == 'request' ? 'page.ask' : 'page.join'))|trans }}</button>
+            </form>
+        {% endif %}
+        {% if page.membership is not null %}
+            <form method="post" action="{{ leave_url }}">
+                <input type="hidden" name="_token" value="{{ tokens.leave }}">
+                <button>{{ ('page.leave.' ~ page.membership.status.value)|trans }}</button>
+            </form>
+        {% endif %}
+        {% if edit_url is not null %}
+            <p><a href="{{ edit_url }}">{{ 'page.edit'|trans }}</a></p>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block request_actions %}
+    <form method="post" action="{{ approve_url }}">
+        <input type="hidden" name="_token" value="{{ tokens.approve }}">
+        <input type="hidden" name="member" value="{{ request.member }}">
+        <button>{{ 'page.approve'|trans }}</button>
+    </form>
+{% endblock %}

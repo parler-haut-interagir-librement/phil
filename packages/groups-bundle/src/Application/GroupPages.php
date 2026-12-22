@@ -6,6 +6,7 @@ namespace Phil\GroupsBundle\Application;
 
 use Phil\GroupsBundle\Domain\Contract\GroupRepositoryInterface;
 use Phil\GroupsBundle\Domain\Exception\GroupNotFound;
+use Phil\GroupsBundle\Domain\Exception\InvalidGroup;
 use Phil\GroupsBundle\Domain\GroupAccess;
 use Phil\GroupsBundle\Domain\Identifier;
 use Phil\GroupsBundle\Domain\Model\Group;
@@ -28,6 +29,7 @@ final readonly class GroupPages
      *
      * @throws GroupNotFound when no group goes by the slug, or the group is secret and the person neither a member nor
      *                       invited
+     * @throws InvalidGroup  when the slug or the person breaks its rule
      */
     public function page(string $slug, ?string $viewer): GroupPage
     {

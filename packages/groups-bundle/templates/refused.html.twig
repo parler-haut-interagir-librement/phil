@@ -1,0 +1,21 @@
+{#
+    The page that says a person may not do what was asked, as GroupsController serves it, apart from a refused form:
+      message    the message of the phil_groups domain that says who may act and what to do
+      reason     the reason the policy gave, or null
+      back_url   the address to go back to
+      layout     a layout defining the "title" and "content" blocks
+#}
+{% extends layout|default('@PhilGroups/layout.html.twig') %}
+
+{% trans_default_domain 'phil_groups' %}
+
+{% block title %}{{ 'refused.title'|trans }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'refused.title'|trans }}</h1>
+    <p class="notice">{{ message|trans }}</p>
+    {% if reason is not null %}
+        <p>{{ reason }}</p>
+    {% endif %}
+    <p><a href="{{ back_url }}">{{ 'refused.back'|trans }}</a></p>
+{% endblock %}

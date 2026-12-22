@@ -1,9 +1,9 @@
 # Templates
 
-The bundle ships two Twig templates and their English and French messages, in the `phil_groups` domain. It has no
-route and no controller: the application renders the templates from its own controllers, which decide who sees what
-through `GroupPages`, and puts its own forms, with their CSRF tokens, in the blocks the templates leave empty.
-TwigBundle finds the templates under `@PhilGroups`.
+The bundle ships two Twig templates and their English and French messages, in the `phil_groups` domain. Its own
+[pages](pages.md) render them; an application that turns the pages off renders them from its own controllers, which
+decide who sees what through `GroupPages`, and puts its own forms, with their CSRF tokens, in the blocks the templates
+leave empty. TwigBundle finds the templates under `@PhilGroups`.
 
 ## The page of a group
 
@@ -31,8 +31,9 @@ The page shows the name, the visibility, the way of joining, the number of membe
 status, then — when the content shows — the description, the tabs of the active modules, the members and the requests.
 An outsider of a private group sees the card and a line saying that only members see the content.
 
-The `actions` block, below the status, is where the application puts its forms to join, ask, accept an invitation or
-leave: `GroupPage::canJoin()` says whether to offer joining.
+The `actions` block, below the status, is where the forms to join, ask, accept an invitation or leave go:
+`GroupPage::canJoin()` says whether to offer joining. The `request_actions` block, inside each request, is where the
+form that approves it goes. The bundle's `page.html.twig` fills both.
 
 ```twig
 {% extends '@PhilGroups/group.html.twig' %}
@@ -61,6 +62,7 @@ return $this->render('@PhilGroups/directory.html.twig', [
 | `groups` | The groups from `GroupPages::directory()`. Required. |
 | `group_route` | The route of a group's page, given `slug`; `phil_groups_group` by default. |
 | `previous_url`, `next_url` | The addresses of the previous and next pages; a link for each one not null. |
+| `create_url` | The address of the form that creates a group; a link when not null. |
 | `layout` | A layout defining the `title` and `content` blocks; `@PhilGroups/layout.html.twig` by default. |
 
 ## Messages

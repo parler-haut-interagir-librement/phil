@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=8692d341e14b03291267bc3e6ec36daac39d33c9bf43d1b2cf74fb73428ecd38 -->
+<!-- phil-dev source-sha256=5b96e947277f85a1770982d278f38469424ab6a63828fd46ee11bba055898ad4 -->
 # Gabarits
 
-Le bundle fournit deux gabarits Twig et leurs messages anglais et français, dans le domaine `phil_groups`. Il n'a ni
-route ni contrôleur : l'application rend les gabarits depuis ses propres contrôleurs, qui décident qui voit quoi par
-`GroupPages`, et met ses propres formulaires, avec leurs jetons CSRF, dans les blocs que les gabarits laissent vides.
-TwigBundle trouve les gabarits sous `@PhilGroups`.
+Le bundle fournit deux gabarits Twig et leurs messages anglais et français, dans le domaine `phil_groups`. Ses
+propres [pages](pages.md) les rendent ; une application qui désactive les pages les rend depuis ses propres
+contrôleurs, qui décident qui voit quoi par `GroupPages`, et met ses propres formulaires, avec leurs jetons CSRF, dans
+les blocs que les gabarits laissent vides. TwigBundle trouve les gabarits sous `@PhilGroups`.
 
 ## La page d'un groupe
 
@@ -33,8 +33,9 @@ attente, puis — quand le contenu se montre — la description, les onglets des
 demandes. Une personne de l'extérieur d'un groupe privé voit la carte et une ligne qui dit que seuls les membres voient
 le contenu.
 
-Le bloc `actions`, sous le statut, reçoit les formulaires de l'application pour adhérer, demander, accepter une
-invitation ou quitter : `GroupPage::canJoin()` dit s'il faut offrir l'adhésion.
+Le bloc `actions`, sous le statut, reçoit les formulaires pour adhérer, demander, accepter une invitation ou quitter :
+`GroupPage::canJoin()` dit s'il faut offrir l'adhésion. Le bloc `request_actions`, dans chaque demande, reçoit le
+formulaire qui l'approuve. Le `page.html.twig` du bundle remplit les deux.
 
 ```twig
 {% extends '@PhilGroups/group.html.twig' %}
@@ -63,6 +64,7 @@ return $this->render('@PhilGroups/directory.html.twig', [
 | `groups` | Les groupes de `GroupPages::directory()`. Obligatoire. |
 | `group_route` | La route de la page d'un groupe, avec `slug` ; `phil_groups_group` par défaut. |
 | `previous_url`, `next_url` | Les adresses des pages précédente et suivante ; un lien pour chacune qui n'est pas nulle. |
+| `create_url` | L'adresse du formulaire qui crée un groupe ; un lien quand elle n'est pas nulle. |
 | `layout` | Une mise en page qui définit les blocs `title` et `content` ; `@PhilGroups/layout.html.twig` par défaut. |
 
 ## Messages

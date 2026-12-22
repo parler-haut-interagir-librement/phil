@@ -4,6 +4,7 @@
       group_route   the route of a group's page, given its slug; phil_groups_group by default
       previous_url  the address of the previous page, when there is one
       next_url      the address of the next page, when there is one
+      create_url    the address of the form that creates a group, when one is offered
       layout        a layout defining the "title" and "content" blocks; the bundle's own by default
 #}
 {% extends layout|default('@PhilGroups/layout.html.twig') %}
@@ -14,6 +15,9 @@
 
 {% block content %}
     <h1>{{ 'directory.title'|trans }}</h1>
+    {% if create_url|default(null) is not null %}
+        <p><a href="{{ create_url }}">{{ 'directory.create'|trans }}</a></p>
+    {% endif %}
     {% if groups is empty %}
         <p>{{ 'directory.empty'|trans }}</p>
     {% else %}

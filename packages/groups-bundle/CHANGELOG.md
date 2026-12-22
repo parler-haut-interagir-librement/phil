@@ -8,6 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- The pages of the groups, served with TwigBundle and SecurityBundle under the routes of `config/routes.php`: the
+  directory, the page of a group, the form that creates or changes a group, and the forms that join, leave and approve
+  a request, each with its CSRF token; `phil_groups.pages` turns them off or sets their layout.
+- A refused form shows again with what was typed and, under each refused field, the rule it breaks; a text over its
+  limit is refused whole, never shortened into one that passes. The slug `new` is reserved for the form.
+- A refused permission has a page of its own (`403`) that says who may act and what to do, with the reason of the
+  creation policy; a change the membership does not allow shows the page of the group with the reason (`409`).
+- The `request_actions` block in `group.html.twig`, and the `create_url` variable of `directory.html.twig`.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

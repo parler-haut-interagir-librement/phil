@@ -39,3 +39,6 @@ Every public type of the package, with its role.
 | `Phil\GroupsBundle\Infrastructure\Memory\InMemoryGroupRepository`, `InMemoryMeetingRepository` | The memory stores, for tests and scripts. |
 | `Phil\GroupsBundle\Infrastructure\Policy\TrustLevelCreationPolicy` | Creation opened by a privilege of the trust ladder. |
 | `Phil\GroupsBundle\Infrastructure\Policy\OpenCreationPolicy` | Creation open to every member. |
+| `Phil\GroupsBundle\Infrastructure\Http\GroupsController` | The pages: the directory, the page of a group, its forms. |
+| `Phil\GroupsBundle\Infrastructure\Http\GroupForm` | What was typed in the form of a group, and the rule each refused field breaks. |
+| `Phil\GroupsBundle\Infrastructure\Http\FormError` | Why a field was refused: a message and its parameters. |
