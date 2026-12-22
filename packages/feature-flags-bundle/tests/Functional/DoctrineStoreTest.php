@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\FeatureFlagsBundle\Tests\Functional;
 
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Phil\Ddd\Exception\InvalidValue;
@@ -19,6 +22,7 @@ use Phil\FeatureFlagsBundle\Infrastructure\Doctrine\FlagSchemaListener;
 use Phil\FeatureFlagsBundle\Infrastructure\Doctrine\FlagTables;
 use Phil\FeatureFlagsBundle\PhilFeatureFlagsBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * The database store on a real connection: the conditional writes, the per-request reading, a row that no longer
@@ -43,7 +47,29 @@ final class DoctrineStoreTest extends FunctionalTestCase
             foreach ($columns as $column) {
                 self::assertTrue($schema->getTable($table)->getColumn($column)->getNotnull(), $table.'.'.$column.' is required');
             }
+
+            self::assertSame(Types::DATETIME_UTC_IMMUTABLE, $schema->getTable($table)->getColumn('updated_at')->getTypeName(), $table);
         }
+    }
+
+    /**
+     * The moment of a change is written in UTC, whatever the timezone of the clock: CT-05.
+     */
+    public function testTheMomentOfAChangeIsWrittenInUtc(): void
+    {
+        $clock = new MockClock(new DateTimeImmutable('2026-07-01 12:00:00', new DateTimeZone('America/Toronto')));
+        $states = new DoctrineFlagStore($this->connection(), $clock);
+        $definitions = new DoctrineFlagDefinitions($this->connection(), $clock);
+        $flag = FlagName::of('beta');
+
+        $states->insert($flag, false);
+        $definitions->create(new FlagDefinition($flag, false));
+        self::assertSame(['2026-07-01 16:00:00', '2026-07-01 16:00:00'], $this->moments());
+
+        $clock->modify('+1 hour');
+        $states->compareAndSet($flag, false, true);
+        $definitions->replace(new FlagDefinition($flag, true), 1);
+        self::assertSame(['2026-07-01 17:00:00', '2026-07-01 17:00:00'], $this->moments());
     }
 
     public function testAStateIsInsertedOnceThenComparedAndSet(): void
@@ -166,6 +192,24 @@ final class DoctrineStoreTest extends FunctionalTestCase
         $definitions->reset();
         self::assertNotNull($definitions->find(FlagName::of('later')));
         self::assertCount(2, $definitions->all());
+    }
+
+    /**
+     * The moments the two tables keep for the flag `beta`, the state's first, as the database gives them back.
+     *
+     * @return list<string>
+     */
+    private function moments(): array
+    {
+        $moments = [];
+
+        foreach ([FlagTables::STATES, FlagTables::DEFINITIONS] as $table) {
+            $moment = $this->connection()->fetchOne('SELECT updated_at FROM '.$table." WHERE name = 'beta'");
+            self::assertIsString($moment);
+            $moments[] = substr($moment, 0, 19);
+        }
+
+        return $moments;
     }
 
     private function states(): DoctrineFlagStore

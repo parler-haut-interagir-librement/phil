@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d771434d890133e7d0e5117ef6d4b727c948b9a744e5f861803e5453c5c6dd60 -->
+<!-- phil-dev source-sha256=c4a5894c3ff68099ffbdbf2c20357556f470000e665598e2e6aa522dc623d27f -->
 # Le magasin en base de données
 
 Lorsque `doctrine` est activé ([configuration.md](configuration.md#doctrine)), deux tables contiennent ce qui change
@@ -19,7 +19,7 @@ sans déploiement, sur une seule connexion DBAL.
 | `name` | `string(100)` | non | Clé primaire ; le nom de l'indicateur. |
 | `definition` | `json` | non | La définition sous la forme de la configuration (`FlagDefinitionFormat::write()`), `active` compris. |
 | `revision` | `integer` | non | 1 à la création, incrémentée à chaque modification. |
-| `updated_at` | `datetime_immutable` | non | Tirée de l'horloge configurée. |
+| `updated_at` | `datetime_utc_immutable` | non | Tirée de l'horloge configurée, écrite en UTC. |
 
 `phil_feature_flags_state` (`FlagTables::STATES`) : l'état actif de tout indicateur une fois qu'il a été basculé.
 
@@ -27,7 +27,7 @@ sans déploiement, sur une seule connexion DBAL.
 |---|---|---|---|
 | `name` | `string(100)` | non | Clé primaire ; le nom de l'indicateur. |
 | `active` | `boolean` | non | L'état actif stocké. |
-| `updated_at` | `datetime_immutable` | non | Tirée de l'horloge configurée. |
+| `updated_at` | `datetime_utc_immutable` | non | Tirée de l'horloge configurée, écrite en UTC. |
 
 Le JSON de la définition ressemble à ceci :
 
@@ -60,6 +60,22 @@ ses magasins de session, de verrou, de cache et de Messenger. Conséquences :
 
 Sans gestionnaire d'entités ORM sur cette connexion, créez les tables à partir de `FlagTables::configure(new Schema())`
 ([installation.md](installation.md#le-magasin-en-base-de-données-et-sa-migration)).
+
+### `updated_at` en UTC
+
+Jusqu'à la 0.3, `updated_at` était un `datetime_immutable` : l'heure murale du fuseau de l'horloge, sans le fuseau.
+À partir de la prochaine version, c'est un `datetime_utc_immutable`, écrit et lu en UTC. Le type SQL de la colonne ne
+change pas, donc aucune migration ne suit ; les rangées écrites avant gardent l'heure murale de leur écriture. Si PHP
+tournait dans un autre fuseau qu'UTC, convertissez-les une fois, pendant que rien ne bascule ni ne modifie un
+indicateur, avec la commande de `phil/dev-tools` :
+
+```shell
+vendor/bin/phil-dev utc:convert phil_feature_flags_definition.updated_at phil_feature_flags_state.updated_at \
+    --from=America/Toronto --url="$DATABASE_URL" --force
+```
+
+`--from` est le `date.timezone` dans lequel les rangées ont été écrites ; sans `--force`, la commande ne fait que
+compter les rangées.
 
 ## Une lecture par requête
 

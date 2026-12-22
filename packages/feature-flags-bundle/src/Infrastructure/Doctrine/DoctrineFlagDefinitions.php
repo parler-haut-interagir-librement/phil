@@ -113,7 +113,7 @@ final class DoctrineFlagDefinitions implements DiagnosableFlagProvider, Writable
             $this->connection->insert(
                 FlagTables::DEFINITIONS,
                 ['name' => $definition->name->value, 'definition' => FlagDefinitionFormat::write($definition), 'revision' => 1, 'updated_at' => $this->clock->now()],
-                ['definition' => Types::JSON, 'revision' => ParameterType::INTEGER, 'updated_at' => Types::DATETIME_IMMUTABLE],
+                ['definition' => Types::JSON, 'revision' => ParameterType::INTEGER, 'updated_at' => Types::DATETIME_UTC_IMMUTABLE],
             );
         } catch (UniqueConstraintViolationException) {
             return false;
@@ -130,7 +130,7 @@ final class DoctrineFlagDefinitions implements DiagnosableFlagProvider, Writable
         $updated = $this->connection->executeStatement(
             'UPDATE '.FlagTables::DEFINITIONS.' SET definition = ?, revision = revision + 1, updated_at = ? WHERE name = ? AND revision = ?',
             [FlagDefinitionFormat::write($definition), $this->clock->now(), $definition->name->value, $revision],
-            [Types::JSON, Types::DATETIME_IMMUTABLE, ParameterType::STRING, ParameterType::INTEGER],
+            [Types::JSON, Types::DATETIME_UTC_IMMUTABLE, ParameterType::STRING, ParameterType::INTEGER],
         );
 
         return 1 === $updated;

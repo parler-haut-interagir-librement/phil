@@ -274,6 +274,7 @@
         "test:integration": "@php vendor/bin/phil-dev test --suite=Integration",
         "test:next": "@php vendor/bin/phil-dev php next",
         "test:services": "@php vendor/bin/phil-dev services test",
+        "test:timezones": "@php vendor/bin/phil-dev test --timezones",
         "test:unit": "@php vendor/bin/phil-dev test --suite=Unit",
         "twig": "@php vendor/bin/phil-dev twig",
         "twig:fix": "@php vendor/bin/phil-dev twig --fix",
@@ -312,6 +313,7 @@
         "test:browser": "The browser suites of phpunit.browser.dist.xml, with Panther, the chromedriver of the system and the Stimulus of the npm lock files of the kit and of search-bundle; a script of its own, run before a release.",
         "test:next": "The tests on the next PHP of the matrix, in its Docker image.",
         "test:services": "The Integration suite against the MySQL, PostgreSQL and Gotenberg of phil-dev services.",
+        "test:timezones": "The tests once in each timezone of the version matrix, America/Toronto and Asia/Kathmandu; nightly.",
         "twig": "The code style of the Twig templates, with Twig-CS-Fixer.",
         "twigstan": "The Twig templates analysed by TwigStan; a script of its own."
     }

@@ -67,6 +67,6 @@ final class FlagTables
 
     private static function updatedAt(): Column
     {
-        return Column::editor()->setUnquotedName('updated_at')->setTypeName(Types::DATETIME_IMMUTABLE)->setNotNull(true)->create();
+        return Column::editor()->setUnquotedName('updated_at')->setTypeName(Types::DATETIME_UTC_IMMUTABLE)->setNotNull(true)->create();
     }
 }

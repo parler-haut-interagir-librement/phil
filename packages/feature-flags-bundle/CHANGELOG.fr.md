@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3708a3f312e4165a096b321eb0afb0818bfe95bea84bbcd47175496eb6c18560 -->
+<!-- phil-dev source-sha256=773512834d8e4079497f472dae7ba2a487b933332ed00e816cd70c9da99afd44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,15 @@ Tous les changements notables de `phil/feature-flags-bundle` sont consignés dan
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- `updated_at` de `phil_feature_flags_definition` et de `phil_feature_flags_state` est écrit et lu en
+  `datetime_utc_immutable` plutôt qu'en `datetime_immutable` : le moment d'un changement ne dépend plus du fuseau de PHP
+  ni de celui de l'horloge (CT-05). Le type SQL des colonnes ne change pas, donc aucune migration ne suit. Les rangées
+  écrites pendant que PHP tournait dans un autre fuseau qu'UTC gardent leur heure murale : convertissez-les une fois
+  avec `phil-dev utc:convert phil_feature_flags_definition.updated_at phil_feature_flags_state.updated_at --from=<fuseau>`
+  de `phil/dev-tools` 0.9, `--force` pour écrire. Voir `doc/fr/database-store.md`.
 
 ### Sécurité
 
