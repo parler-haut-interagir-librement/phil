@@ -8,6 +8,7 @@ use Phil\ApiContract\Contract\OpenApiRule;
 use Phil\ApiContract\Exception\InvalidContractValue;
 use Phil\ApiContract\OpenApi\Rule\DeprecationSunset;
 use Phil\ApiContract\OpenApi\Rule\ErrorResponses;
+use Phil\ApiContract\OpenApi\Rule\ExampleCollections;
 use Phil\ApiContract\OpenApi\Rule\ExtensibleEnum;
 use Phil\ApiContract\OpenApi\Rule\Info;
 use Phil\ApiContract\OpenApi\Rule\JsonContent;
@@ -92,6 +93,7 @@ final readonly class ContractVerifier
             new ErrorResponses(),
             new OperationDescription(),
             new SecurityRequirement(),
+            new ExampleCollections(),
         ];
     }
 

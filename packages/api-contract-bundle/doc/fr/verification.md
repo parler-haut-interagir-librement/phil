@@ -12,7 +12,7 @@ bin/console phil:api-contract:verify openapi.yaml
 # 0 error(s), 1 warning(s) at the recommended level.
 ```
 
-Les niveaux, les dix-sept règles et leurs gravités sont décrits avec la bibliothèque, dans sa documentation de la
+Les niveaux, les dix-huit règles et leurs gravités sont décrits avec la bibliothèque, dans sa documentation de la
 vérification OpenAPI.
 
 ## Arguments et options

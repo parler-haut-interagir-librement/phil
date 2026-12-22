@@ -63,6 +63,18 @@ $response = new JsonResponse($problem->toArray(), $problem->status, [
 les extensions. **Un membre absent est omis plutôt qu'écrit comme `null`** :
 `ProblemDetails::create(404)->toArray()` donne `['type' => 'about:blank', 'status' => 404]`.
 
+**`details` est toujours un objet.** Le membre d'extension `details` (`ProblemDetails::DETAILS_MEMBER`) porte les
+détails nommés d'un problème, les champs d'un formulaire refusé par exemple. Un client qui parcourt ses membres doit
+recevoir un objet, qu'il y ait des détails ou non : `create()` prend un tableau à membres nommés, un tableau vide ou un
+objet, et refuse une liste; `toArray()` le donne comme objet, que `json_encode()` écrit `{}` quand il est vide. Les autres
+membres d'extension sont écrits tels qu'ils sont donnés : un tableau vide est la liste `[]`. Dans `details`, un objet
+vide s'écrit `new \stdClass()`.
+
+```php
+ProblemDetails::create(422, extensions: ['details' => []]);                 // "details": {}
+ProblemDetails::create(422, extensions: ['details' => ['email' => 'taken']]); // "details": {"email": "taken"}
+```
+
 ## Côté client : `fromArray()`
 
 ```php
@@ -81,7 +93,9 @@ Passez le document JSON décodé et le statut HTTP de la réponse.
 - **`title`, `detail`, `instance`** : gardés quand ce sont des chaînes, `null` autrement. Un membre du mauvais type
   JSON est ignoré, comme l'exige la RFC 9457 à la section 3.1.
 - **Extensions** : chaque autre membre à clé de type chaîne est gardé tel quel, **même quand son nom ne suit pas la
-  recommandation** (`ab` est gardé) : le client est tolérant. Les clés entières sont retirées.
+  recommandation** (`ab` est gardé) : le client est tolérant. Les clés entières sont retirées. Un membre `details` qui
+  n'est pas un objet, une liste ou une chaîne, est ignoré comme un membre standard du mauvais type; `{}`, que
+  `json_decode()` lit en tableau vide, est gardé et réécrit `{}`.
 
 ```php
 $problem = ProblemDetails::fromArray(json_decode($body, true, flags: JSON_THROW_ON_ERROR), $statusCode);

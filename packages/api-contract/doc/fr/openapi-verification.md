@@ -46,7 +46,7 @@ avertissement seulement `Severity::Warning`. `Report::reaching($threshold)` list
 |---|---|---|---|
 | `openapi-version` | minimal | erreur | `openapi` vaut `3.0.x`, `3.1.x` ou `3.2.x`. Un document Swagger 2.0 échoue. |
 | `info` | minimal | erreur | Un objet `info` avec un `title` et un `version` non vides. |
-| `paths` | minimal | erreur | Un objet `paths`, chaque clé commençant par `/` et contenant un objet d'élément de chemin. |
+| `paths` | minimal | erreur | Un objet `paths`, chaque clé commençant par `/` et contenant un objet d'élément de chemin. Un document OpenAPI 3.1 ou 3.2 peut ne déclarer que des `webhooks` à la place, un objet non vide dont chaque valeur est un objet d'élément de chemin ou une référence à l'un d'eux. |
 | `operation-responses` | minimal | erreur | Chaque opération a un objet `responses` non vide. |
 | `path-parameters` | minimal | erreur | Chaque `{name}` d'un gabarit de chemin est un paramètre de chemin de chacune de ses opérations, déclaré sur l'élément de chemin ou sur l'opération, et marqué `required: true`; chaque paramètre de chemin figure dans son gabarit. |
 | `operation-id-unique` | minimal | erreur | Deux opérations ne partagent jamais un `operationId`. |
@@ -61,6 +61,7 @@ avertissement seulement `Severity::Warning`. `Report::reaching($threshold)` list
 | `error-responses` | strict | avertissement | Chaque opération déclare une réponse `4XX` ou une réponse `default`. |
 | `operation-description` | strict | avertissement | Chaque opération a un `summary` ou un `description` non vide. |
 | `security-requirement` | strict | avertissement | Le document déclare un `security` de premier niveau, sinon chaque opération déclare le sien; `security: []` dit qu'une opération est publique délibérément. |
+| `example-collections` | strict | avertissement | Chaque liste des exemples d'un corps, d'un paramètre ou d'un schéma est montrée avec un élément par au moins un de ses exemples : une liste vide ne dit rien de la forme de ses éléments. Une valeur vide dont le schéma est `type: object` est l'objet `{}` et n'est pas relevée. |
 
 `json-content` est un avertissement pour qu'une opération qui sert un fichier, une image ou un PDF puisse passer une
 vérification qui échoue sur les erreurs seulement. `extensible-enum` signale aussi un champ d'autorité : ce champ garde
@@ -102,10 +103,43 @@ Les valeurs de `example`, de `examples` et des extensions `x-…` sont des donn�
 parcourent tout le document, `local-references` et `extensible-enum`, les écartent, sauf si elles nomment les propriétés
 d'un schéma.
 
+## Webhooks
+
+OpenAPI 3.1 et 3.2 décrivent dans `webhooks` les requêtes que l'API envoie à ses clients, et rendent `paths`
+facultatif : un document qui ne déclare que des webhooks est valide, et `paths` l'accepte.
+`OpenApiDocument::webhooks()` liste leurs opérations comme `operations()` liste celles de `paths` : le chemin de
+chacune est le nom du webhook, son pointeur est sous `/webhooks`, `Operation::$webhook` vaut `true`, et un élément de
+chemin donné par une référence locale, vers `components/pathItems` par exemple, est suivi. `operation-id-unique`,
+`operation-id`, `json-content` et `operation-description` les lisent aussi, et les nomment `POST webhook orderShipped`
+dans leurs constats (`Operation::label()`). Les règles des chemins, des paramètres d'un gabarit de chemin, des réponses
+de succès et d'erreur, des détails de problème, des couchers de soleil et de la sécurité restent à `paths` : c'est le
+client qui répond à un webhook, et ses réponses ne sont pas le contrat de l'API. OpenAPI 3.0 ne connaît pas les
+webhooks : ses `webhooks` sont ignorés.
+
+## Comparer deux valeurs
+
+`JsonComparison` dit où deux valeurs JSON diffèrent, deux réponses ou une réponse et un exemple, lues avec le schéma qui
+les décrit :
+
+```php
+use Phil\ApiContract\OpenApi\JsonComparison;
+
+$differences = new JsonComparison($document)->differences($expected, $actual, ['$ref' => '#/components/schemas/Venue']);
+// [] si elles sont égales; sinon des pointeurs JSON dans les valeurs : ['/rooms', '/ranking/0/seats']
+```
+
+Une liste est ordonnée : les mêmes éléments dans un autre ordre diffèrent, comme les rangs d'un classement. Une liste
+dont le schéma porte `x-unordered: true` est une collection sans ordre, comparée comme un multiensemble : les mêmes
+éléments dans n'importe quel ordre sont égaux, chacun apparié une seule fois, et un élément ajouté, retiré ou modifié est
+une différence, au pointeur de la collection. Les membres d'un objet sont comparés par nom, dans n'importe quel ordre;
+les nombres par valeur, `1` et `1.0` de même; le reste strictement. Les propriétés suivent `properties`, puis
+`additionalProperties`; les éléments suivent `items`; les références locales sont suivies; `allOf`, `oneOf` et `anyOf`
+ne le sont pas, et une liste sous eux reste ordonnée.
+
 ## Les règles du vérificateur
 
-`ContractVerifier::withBuiltInRules()` contient les dix-sept règles ci-dessus, dans l'ordre du tableau, puis toute règle
-qui lui est passée. `new ContractVerifier($rules)` contient exactement les règles données.
+`ContractVerifier::withBuiltInRules()` contient les dix-huit règles ci-dessus, dans l'ordre du tableau, puis toute
+règle qui lui est passée. `new ContractVerifier($rules)` contient exactement les règles données.
 `without('operation-description')` retourne un vérificateur sans ces règles et refuse un identifiant qu'il ne contient
 pas, pour qu'une faute de frappe ne garde pas une règle en silence. `rulesAt($level)` liste les règles qu'un niveau
 exécute.

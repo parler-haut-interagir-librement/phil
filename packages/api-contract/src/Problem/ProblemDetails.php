@@ -29,6 +29,12 @@ final readonly class ProblemDetails
 
     public const string BLANK_TYPE = 'about:blank';
 
+    /**
+     * The extension member that holds the named details of a problem, the fields of a refused form for instance: a JSON
+     * object even when it holds nothing, `{}`, so that a client that walks its members never meets a list.
+     */
+    public const string DETAILS_MEMBER = 'details';
+
     private const array STANDARD_MEMBERS = ['type', 'status', 'title', 'detail', 'instance'];
 
     /**
@@ -79,6 +85,10 @@ final readonly class ProblemDetails
             }
         }
 
+        if (\array_key_exists(self::DETAILS_MEMBER, $extensions) && !self::isObject($extensions[self::DETAILS_MEMBER])) {
+            throw InvalidContractValue::because(\sprintf('The extension member "%s" is an object of named members, or an empty one.', self::DETAILS_MEMBER));
+        }
+
         return new self($type, $status, $title, $detail, $instance, $extensions);
     }
 
@@ -107,7 +117,7 @@ final readonly class ProblemDetails
         $extensions = [];
 
         foreach ($members as $name => $value) {
-            if (\is_string($name) && !\in_array($name, self::STANDARD_MEMBERS, true)) {
+            if (\is_string($name) && !\in_array($name, self::STANDARD_MEMBERS, true) && (self::DETAILS_MEMBER !== $name || self::isObject($value))) {
                 $extensions[$name] = $value;
             }
         }
@@ -136,7 +146,8 @@ final readonly class ProblemDetails
     }
 
     /**
-     * The JSON members, ready to encode. An absent member is left out rather than written as `null`.
+     * The JSON members, ready to encode. An absent member is left out rather than written as `null`; `details` is an
+     * object, which `json_encode()` writes `{}` when it is empty.
      *
      * @return array<string, mixed>
      */
@@ -156,7 +167,13 @@ final readonly class ProblemDetails
             $members['instance'] = $this->instance;
         }
 
-        return $members + $this->extensions;
+        $extensions = $this->extensions;
+
+        if (\is_array($extensions[self::DETAILS_MEMBER] ?? null)) {
+            $extensions[self::DETAILS_MEMBER] = (object) $extensions[self::DETAILS_MEMBER];
+        }
+
+        return $members + $extensions;
     }
 
     private static function isErrorStatus(int $status): bool
@@ -172,6 +189,15 @@ final readonly class ProblemDetails
     {
         // `about:blank` is itself an absolute URI.
         return 1 === preg_match('/^[A-Za-z][A-Za-z0-9+.-]*:[^\s]+$/D', $type);
+    }
+
+    /**
+     * A JSON object as PHP holds it: an array with named members, an empty array, which is how `json_decode()` reads
+     * `{}` into an array, or an object.
+     */
+    private static function isObject(mixed $value): bool
+    {
+        return \is_object($value) || (\is_array($value) && ([] === $value || !array_is_list($value)));
     }
 
     private static function stringOrNull(mixed $value): ?string

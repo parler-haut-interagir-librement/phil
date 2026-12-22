@@ -62,6 +62,18 @@ $response = new JsonResponse($problem->toArray(), $problem->status, [
 then the extensions. **An absent member is left out rather than written as `null`**:
 `ProblemDetails::create(404)->toArray()` is `['type' => 'about:blank', 'status' => 404]`.
 
+**`details` is always an object.** The extension member `details` (`ProblemDetails::DETAILS_MEMBER`) holds the named
+details of a problem, the fields of a refused form for instance. A client that walks its members must meet an object
+whether there are details or not, so `create()` takes an array with named members, an empty array or an object, and
+refuses a list; `toArray()` gives it as an object, which `json_encode()` writes `{}` when it is empty. The other
+extension members are written as they are given: an empty array is the list `[]`. Inside `details`, an empty object is
+written `new \stdClass()`.
+
+```php
+ProblemDetails::create(422, extensions: ['details' => []]);                 // "details": {}
+ProblemDetails::create(422, extensions: ['details' => ['email' => 'taken']]); // "details": {"email": "taken"}
+```
+
 ## Client side: `fromArray()`
 
 ```php
@@ -79,7 +91,9 @@ Pass the decoded JSON document and the HTTP status of the response.
 - **`title`, `detail`, `instance`**: kept when they are strings, `null` otherwise. A member of the wrong JSON type
   is ignored, as RFC 9457 section 3.1 requires.
 - **Extensions**: every other member with a string key is kept as is, **even when its name does not follow the
-  recommendation** (`ab` is kept): the client is tolerant. Integer keys are dropped.
+  recommendation** (`ab` is kept): the client is tolerant. Integer keys are dropped. A `details` member that is not an
+  object, a list or a string, is ignored like a standard member of the wrong type; `{}`, which `json_decode()` reads
+  into an empty array, is kept and written back as `{}`.
 
 ```php
 $problem = ProblemDetails::fromArray(json_decode($body, true, flags: JSON_THROW_ON_ERROR), $statusCode);

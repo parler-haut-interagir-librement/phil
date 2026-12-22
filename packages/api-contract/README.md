@@ -30,7 +30,7 @@ verification command on top of it.
 | Deprecation signals | `Deprecation\DeprecationSignal`, `Deprecation\LinkHeader`, `Http\HttpDate` | Implemented and tested |
 | Record of observed deprecations | `Deprecation\ObservedDeprecations` | Port |
 | Tolerant reading | `TolerantReading\TolerantEnum`, `Exception\UnknownAuthorityValue` | Implemented and tested |
-| OpenAPI verification | `OpenApi\ContractVerifier`, `OpenApiDocument`, `RuleLevel`, `Severity`, `Finding`, `Report`, the 17 rules of `OpenApi\Rule` | Implemented and tested |
+| OpenAPI verification | `OpenApi\ContractVerifier`, `OpenApiDocument`, `RuleLevel`, `Severity`, `Finding`, `Report`, the 18 rules of `OpenApi\Rule`, `JsonComparison` | Implemented and tested |
 | Rule of verification | `Contract\OpenApiRule` | Interface |
 | Exceptions | `Exception\ApiContractException`, `InvalidContractValue`, `UnreadableDocument` | Implemented |
 
@@ -42,7 +42,7 @@ verification command on top of it.
 | [Problem details](doc/problem-details.md) | RFC 9457, `create()` for the server and `fromArray()` for the client, every check and its reason. |
 | [Deprecation and Sunset](doc/deprecation-and-sunset.md) | Writing and reading the three headers, HTTP-dates, `Link` parsing, the record of observed deprecations. |
 | [Tolerant reading](doc/tolerant-reading.md) | Unknown enumeration values: a default, or a refusal in a field of authority. |
-| [OpenAPI verification](doc/openapi-verification.md) | The three levels, the seventeen rules, findings and reports, the bounds of reading. |
+| [OpenAPI verification](doc/openapi-verification.md) | The three levels, the eighteen rules, findings and reports, the bounds of reading, webhooks, comparing two values. |
 | [Extension points](doc/extension-points.md) | `ObservedDeprecations`, with an example adapter; `OpenApiRule`, with an example rule. |
 | [Testing](doc/testing.md) | What the suite pins, and how to test your adapters. |
 | [Reference](doc/reference.md) | Every public type. |

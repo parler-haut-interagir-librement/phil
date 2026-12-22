@@ -37,7 +37,7 @@ final class MinimalRulesTest extends RuleTestCase
         );
         self::assertSame('The document declares OpenAPI 3.0, 3.1 or 3.2 in its `openapi` field.', new OpenApiVersion()->description());
         self::assertSame('The document has an `info` object with a non-empty `title` and `version`.', new Info()->description());
-        self::assertSame('The document has a `paths` object whose every key is a path starting with `/`, holding a path item.', new Paths()->description());
+        self::assertSame('The document has a `paths` object whose every key is a path starting with `/`, holding a path item, or, from OpenAPI 3.1, `webhooks` instead.', new Paths()->description());
         self::assertSame('Every operation has a non-empty `responses` object.', new OperationResponses()->description());
         self::assertSame('Every `{name}` of a path template is a required path parameter of each of its operations, and every path parameter appears in the template.', new PathParameters()->description());
         self::assertSame('No two operations share an `operationId`.', new OperationIdUnique()->description());
@@ -83,6 +83,37 @@ final class MinimalRulesTest extends RuleTestCase
         );
     }
 
+    public function testAnOpenApiThreeOneOrThreeTwoDocumentMayDeclareOnlyWebhooks(): void
+    {
+        $webhooks = ['orderShipped' => ['post' => ['responses' => ['200' => []]]], 'shared' => ['$ref' => '#/components/pathItems/Shared']];
+
+        foreach (['3.1.0', '3.1.1', '3.2.0'] as $version) {
+            self::assertSame([], $this->findings(new Paths(), ['openapi' => $version, 'webhooks' => $webhooks]), $version);
+            self::assertSame([], $this->findings(new Paths(), ['openapi' => $version, 'paths' => [], 'webhooks' => $webhooks]), $version);
+        }
+
+        $noPaths = [['/paths', 'The document has no paths object.']];
+        self::assertSame($noPaths, $this->findings(new Paths(), ['openapi' => '3.0.4', 'webhooks' => $webhooks]), 'OpenAPI 3.0 knows no webhooks.');
+        self::assertSame($noPaths, $this->findings(new Paths(), ['webhooks' => $webhooks]), 'Without a version, the paths are required.');
+        self::assertSame($noPaths, $this->findings(new Paths(), ['openapi' => 3.1, 'webhooks' => $webhooks]));
+        self::assertSame($noPaths, $this->findings(new Paths(), ['openapi' => '3.10.0', 'webhooks' => $webhooks]));
+        self::assertSame($noPaths, $this->findings(new Paths(), ['openapi' => 'v3.1.0', 'webhooks' => $webhooks]));
+        self::assertSame($noPaths, $this->findings(new Paths(), ['openapi' => '3.1.0', 'webhooks' => []]), 'An empty map of webhooks describes nothing.');
+        self::assertSame(
+            [['/webhooks', 'The webhooks are not an object.'], ['/paths', 'The document has no paths object.']],
+            $this->findings(new Paths(), ['openapi' => '3.2.0', 'webhooks' => [['post' => []]]]),
+        );
+        self::assertSame(
+            [['/webhooks', 'The webhooks are not an object.']],
+            $this->findings(new Paths(), ['openapi' => '3.1.0', 'paths' => [], 'webhooks' => 'none']),
+        );
+        self::assertSame(
+            [['/webhooks/order~1shipped', 'The webhook "order/shipped" holds no path item object.'], ['/webhooks/7', 'The webhook "7" holds no path item object.']],
+            $this->findings(new Paths(), ['openapi' => '3.1.0', 'webhooks' => ['order/shipped' => 'post', 'fine' => [], 7 => null]]),
+        );
+        self::assertSame([], $this->findings(new Paths(), ['openapi' => '3.0.4', 'paths' => [], 'webhooks' => 'ignored']), 'OpenAPI 3.0 does not read webhooks.');
+    }
+
     public function testEveryOperationHasResponses(): void
     {
         self::assertSame([], $this->findings(new OperationResponses(), ['paths' => ['/a' => ['get' => ['responses' => ['200' => []]]]]]));
@@ -123,6 +154,10 @@ final class MinimalRulesTest extends RuleTestCase
 
     public function testAnOperationIdIsUsedOnce(): void
     {
+        self::assertSame(
+            [['/webhooks/shipped/post/operationId', 'The operationId "a" is already used at /paths/~1a/get.']],
+            $this->findings(new OperationIdUnique(), ['openapi' => '3.1.0', 'paths' => ['/a' => ['get' => ['operationId' => 'a']]], 'webhooks' => ['shipped' => ['post' => ['operationId' => 'a']]]]),
+        );
         self::assertSame([], $this->findings(new OperationIdUnique(), ['paths' => ['/a' => ['get' => ['operationId' => 'a'], 'post' => ['operationId' => 'b'], 'put' => ['operationId' => 42], 'patch' => ['operationId' => 42]]]]));
         self::assertSame(
             [['/paths/~1b/get/operationId', 'The operationId "a" is already used at /paths/~1a/get.'], ['/paths/~1b/put/operationId', 'The operationId "a" is already used at /paths/~1a/get.']],

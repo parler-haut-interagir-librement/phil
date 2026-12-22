@@ -6,14 +6,15 @@ The unit suite lives in `tests/Unit` and runs with PHPUnit 13. It needs no datab
 
 | Test class | What it pins |
 |---|---|
-| `ProblemDetailsTest` | Strict writing (error status, absolute `type`, extension names, no shadowing), absent members left out, tolerant reading (wrong JSON types ignored, relative `type` read as blank, `status` member against response status), round trip. |
+| `ProblemDetailsTest` | Strict writing (error status, absolute `type`, extension names, no shadowing), absent members left out, tolerant reading (wrong JSON types ignored, relative `type` read as blank, `status` member against response status), round trip, `details` written as an object even empty and a list of details refused or ignored. |
 | `DeprecationSignalTest` | The three headers written, absent parts omitted, a sunset that precedes the deprecation refused, links that would break the header refused, malformed values ignored on reading (including the pre-RFC `Deprecation: true`), structured-field parameters dropped, contradictory dates keeping the sunset, `noticeInDays()` rounding, round trip with fractional seconds. |
 | `LinkHeaderTest` | Quoted and bare `rel`, case-insensitivity, several relations, several entries and lines, first `rel` only, a `rel` inside a quoted parameter ignored, empty target. |
 | `HttpDateTest` | UTC IMF-fixdate on writing; the three forms of RFC 9110 section 5.6.7 for the same instant (`784111777`); impossible days, wrong weekdays, other zones and trailing text refused. |
 | `TolerantEnumTest` | Defaults and refusals for string and int backed enums, no coercion, the bounded and escaped message. |
-| `OpenApiDocumentTest` | JSON objects read, lists and scalars refused, the bounds of size, depth and values to the exact limit, JSON Pointers, local references and chains of them up to sixteen, operations in order, parameters overridden by the operation's, responses resolved, the walk without examples and extensions. |
+| `OpenApiDocumentTest` | JSON objects read, lists and scalars refused, the bounds of size, depth and values to the exact limit, JSON Pointers, local references and chains of them up to sixteen, operations in order, parameters overridden by the operation's, responses resolved, the walk without examples and extensions, the webhooks listed by name with their references followed, the schema of a property or an item. |
 | `ContractVerifierTest` | The levels and what each holds, the severities, the built-in rules by level, findings in rule order, `fails()` and `reaching()`, rules left out by id, rule ids refused, findings kept printable and bounded. |
-| `MinimalRulesTest`, `RecommendedRulesTest`, `StrictRulesTest` | Each rule's level, severity and description; the documents it lets through and the exact location and message of each finding it yields. |
+| `JsonComparisonTest` | Equal values, each difference as a pointer, objects by name and numbers by value, ordered lists, a collection marked `x-unordered` compared as a multiset with each item matched once, a ranking that keeps its order. |
+| `MinimalRulesTest`, `RecommendedRulesTest`, `StrictRulesTest` | Each rule's level, severity and description; the documents it lets through and the exact location and message of each finding it yields; a document of webhooks only, by version, and the operations of webhooks where a rule reads them. |
 
 ### Reference values
 

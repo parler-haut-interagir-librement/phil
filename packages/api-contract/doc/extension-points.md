@@ -1,7 +1,7 @@
 # Extension points
 
 The library defines one port, which it ships no implementation of, and one interface for the rules of verification,
-which it implements seventeen times. `phil/api-contract-bundle` brings a cache-backed `ObservedDeprecations` to Symfony
+which it implements eighteen times. `phil/api-contract-bundle` brings a cache-backed `ObservedDeprecations` to Symfony
 applications, and gives every service implementing `OpenApiRule` to its verifier. The idempotency store is a port of
 `phil/idempotency`.
 

@@ -15,7 +15,7 @@ use Phil\ApiContract\OpenApi\Severity;
  * Every operation has a non-empty `operationId`.
  *
  * The operation id names the endpoint in generated clients, in logs and in the record of observed deprecations,
- * instead of a method and a path that may change.
+ * instead of a method and a path that may change. The operations of `webhooks` are held to it too.
  */
 final readonly class OperationId implements OpenApiRule
 {
@@ -48,11 +48,11 @@ final readonly class OperationId implements OpenApiRule
     #[Override]
     public function check(OpenApiDocument $document): iterable
     {
-        foreach ($document->operations() as $operation) {
+        foreach ([...$document->operations(), ...$document->webhooks()] as $operation) {
             $id = $operation->operation['operationId'] ?? null;
 
             if (!\is_string($id) || '' === trim($id)) {
-                yield Finding::of($this, $operation->pointer, \sprintf('%s %s has no operationId.', strtoupper($operation->method), $operation->path));
+                yield Finding::of($this, $operation->pointer, $operation->label().' has no operationId.');
             }
         }
     }

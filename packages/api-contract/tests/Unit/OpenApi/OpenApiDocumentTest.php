@@ -155,6 +155,57 @@ final class OpenApiDocumentTest extends TestCase
         self::assertSame([], OpenApiDocument::fromArray([])->operations());
     }
 
+    public function testTheWebhooksAreListedByName(): void
+    {
+        $document = OpenApiDocument::fromJson(<<<'JSON'
+            {"openapi": "3.1.1", "paths": {"/a": {"get": {"operationId": "a"}}}, "webhooks": {
+                "first": "not an object",
+                "orderShipped": {"post": {"operationId": "shipped"}, "summary": "s", "parameters": [{"name": "Sig", "in": "header"}]},
+                "7": {"$ref": "#/components/pathItems/Refunded"},
+                "broken": {"$ref": "#/components/pathItems/Missing"},
+                "text": "not an object"
+            }, "components": {"pathItems": {"Refunded": {"put": {"operationId": "refunded"}, "delete": {"operationId": "voided"}}}}}
+            JSON);
+
+        $webhooks = $document->webhooks();
+        self::assertSame(
+            [['orderShipped', 'post', '/webhooks/orderShipped/post', 'shipped'], ['7', 'put', '/webhooks/7/put', 'refunded'], ['7', 'delete', '/webhooks/7/delete', 'voided']],
+            array_map(static fn (Operation $operation): array => [$operation->path, $operation->method, $operation->pointer, $operation->operation['operationId']], $webhooks),
+        );
+        self::assertSame([true, true, true], array_map(static fn (Operation $operation): bool => $operation->webhook, $webhooks));
+        self::assertSame('s', $webhooks[0]->pathItem['summary']);
+        self::assertSame(['/webhooks/orderShipped/parameters/0'], array_keys($webhooks[0]->parameters($document)));
+        self::assertSame('POST webhook orderShipped', $webhooks[0]->label());
+        self::assertSame('DELETE webhook 7', $webhooks[2]->label());
+        self::assertFalse($document->operations()[0]->webhook);
+        self::assertSame('GET /a', $document->operations()[0]->label());
+        self::assertSame([], OpenApiDocument::fromArray(['webhooks' => 'none'])->webhooks());
+        self::assertSame([], OpenApiDocument::fromArray([])->webhooks());
+    }
+
+    public function testTheSchemaOfAPropertyOrAnItemIsFollowed(): void
+    {
+        $document = OpenApiDocument::fromArray(['components' => ['schemas' => [
+            'Order' => ['properties' => ['lines' => ['$ref' => '#/components/schemas/Lines'], 'note' => true], 'additionalProperties' => ['type' => 'string']],
+            'Lines' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/Line']],
+            'Line' => ['type' => 'object'],
+            'Closed' => ['properties' => 'none', 'additionalProperties' => false, 'items' => 'none'],
+        ]]]);
+        $order = ['$ref' => '#/components/schemas/Order'];
+
+        self::assertSame(['type' => 'array', 'items' => ['$ref' => '#/components/schemas/Line']], $document->propertySchema($order, 'lines'));
+        self::assertTrue($document->propertySchema($order, 'note'));
+        self::assertSame(['type' => 'string'], $document->propertySchema($order, 'other'), 'The other properties follow additionalProperties.');
+        self::assertNull($document->propertySchema(['$ref' => '#/components/schemas/Closed'], 'any'));
+        self::assertNull($document->propertySchema(['$ref' => '#/missing'], 'any'));
+        self::assertNull($document->propertySchema(null, 'any'));
+        self::assertSame(['type' => 'object'], $document->itemSchema($document->propertySchema($order, 'lines')));
+        self::assertNull($document->itemSchema(['$ref' => '#/components/schemas/Closed']));
+        self::assertNull($document->itemSchema(['$ref' => '#/missing']));
+        self::assertNull($document->itemSchema('none'));
+        self::assertNull($document->itemSchema(['items' => ['$ref' => '#/missing']]));
+    }
+
     public function testAPathKeyThatPhpReadsAsAnIntegerStaysAPath(): void
     {
         $operations = OpenApiDocument::fromJson('{"paths": {"42": {"get": {}}}}')->operations();

@@ -46,7 +46,7 @@ warning only `Severity::Warning`. `Report::reaching($threshold)` lists those fin
 |---|---|---|---|
 | `openapi-version` | minimal | error | `openapi` is `3.0.x`, `3.1.x` or `3.2.x`. A Swagger 2.0 document fails. |
 | `info` | minimal | error | An `info` object with a non-empty `title` and `version`. |
-| `paths` | minimal | error | A `paths` object, each key starting with `/` and holding a path item object. |
+| `paths` | minimal | error | A `paths` object, each key starting with `/` and holding a path item object. An OpenAPI 3.1 or 3.2 document may declare only `webhooks` instead, a non-empty object whose every value is a path item object or a reference to one. |
 | `operation-responses` | minimal | error | Every operation has a non-empty `responses` object. |
 | `path-parameters` | minimal | error | Every `{name}` of a path template is a path parameter of each of its operations, declared on the path item or the operation, and marked `required: true`; every path parameter appears in its template. |
 | `operation-id-unique` | minimal | error | No two operations share an `operationId`. |
@@ -61,6 +61,7 @@ warning only `Severity::Warning`. `Report::reaching($threshold)` lists those fin
 | `error-responses` | strict | warning | Every operation declares a `4XX` response or a `default` one. |
 | `operation-description` | strict | warning | Every operation has a non-empty `summary` or `description`. |
 | `security-requirement` | strict | warning | The document declares a top-level `security`, or else every operation declares its own; `security: []` says an operation is public on purpose. |
+| `example-collections` | strict | warning | Every list in the examples of a body, a parameter or a schema is shown with an element by at least one of its examples: an empty list says nothing of the shape of its items. An empty value whose schema is `type: object` is the object `{}` and is not reported. |
 
 `json-content` is a warning so that an operation that serves a file, an image or a PDF, can pass a verification that
 fails on errors only. `extensible-enum` reports a field of authority as well: that field keeps its `enum`, and the
@@ -101,9 +102,39 @@ string it is.
 The values of `example`, `examples` and `x-…` extensions are data, not description: the rules that walk the whole
 document, `local-references` and `extensible-enum`, leave them out, unless they name the properties of a schema.
 
+## Webhooks
+
+OpenAPI 3.1 and 3.2 describe in `webhooks` the requests the API sends to its clients, and make `paths` optional: a
+document of webhooks only is valid, and `paths` accepts it. `OpenApiDocument::webhooks()` lists their operations as
+`operations()` lists those of `paths`: the path of each is the webhook's name, its pointer is under `/webhooks`,
+`Operation::$webhook` is `true`, and a path item given as a local reference, to `components/pathItems` for instance,
+is followed. `operation-id-unique`, `operation-id`, `json-content` and `operation-description` read them too, and name
+them `POST webhook orderShipped` in their findings (`Operation::label()`). The rules about paths, parameters of a path
+template, success and error responses, problem details, sunsets and security stay with `paths`: a webhook is answered
+by the client, whose responses are not the API's contract. OpenAPI 3.0 knows no webhooks: its `webhooks` are ignored.
+
+## Comparing two values
+
+`JsonComparison` tells where two JSON values differ, two responses or a response and an example, read with the schema
+that describes them:
+
+```php
+use Phil\ApiContract\OpenApi\JsonComparison;
+
+$differences = new JsonComparison($document)->differences($expected, $actual, ['$ref' => '#/components/schemas/Venue']);
+// [] when equal; otherwise JSON Pointers into the values: ['/rooms', '/ranking/0/seats']
+```
+
+A list is ordered: the same items in another order differ, as the ranks of a leaderboard would. A list whose schema
+is marked `x-unordered: true` is a collection without order, compared as a multiset: the same items in any order are
+equal, each matched once, and an item added, removed or changed is one difference at the pointer of the collection.
+The members of an object are compared by name in any order; numbers by value, `1` and `1.0` alike; anything else
+strictly. Properties follow `properties`, then `additionalProperties`; items follow `items`; local references are
+followed; `allOf`, `oneOf` and `anyOf` are not, and a list under them stays ordered.
+
 ## The verifier's rules
 
-`ContractVerifier::withBuiltInRules()` holds the seventeen rules above, in the order of the table, then any rule
+`ContractVerifier::withBuiltInRules()` holds the eighteen rules above, in the order of the table, then any rule
 passed to it. `new ContractVerifier($rules)` holds exactly the rules given. `without('operation-description')` returns a
 verifier without those rules and refuses an id it does not hold, so that a typo does not keep a rule silently.
 `rulesAt($level)` lists the rules a level runs.

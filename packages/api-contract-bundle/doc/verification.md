@@ -10,7 +10,7 @@ bin/console phil:api-contract:verify openapi.yaml
 # 0 error(s), 1 warning(s) at the recommended level.
 ```
 
-The levels, the seventeen rules and their severities are described with the library, in its documentation of the
+The levels, the eighteen rules and their severities are described with the library, in its documentation of the
 OpenAPI verification.
 
 ## Arguments and options

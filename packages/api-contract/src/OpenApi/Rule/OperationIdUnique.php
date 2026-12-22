@@ -15,7 +15,7 @@ use Phil\ApiContract\OpenApi\Severity;
  * No two operations share an `operationId`.
  *
  * Generated clients name their methods after the operation ids: two operations with the same id cannot both be
- * called.
+ * called. OpenAPI wants the id unique among all the operations of the API, those of `webhooks` included.
  */
 final readonly class OperationIdUnique implements OpenApiRule
 {
@@ -50,7 +50,7 @@ final readonly class OperationIdUnique implements OpenApiRule
     {
         $seen = [];
 
-        foreach ($document->operations() as $operation) {
+        foreach ([...$document->operations(), ...$document->webhooks()] as $operation) {
             $id = $operation->operation['operationId'] ?? null;
 
             if (!\is_string($id)) {

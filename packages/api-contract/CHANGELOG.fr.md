@@ -7,6 +7,29 @@ Tous les changements notables de `phil/api-contract` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+### Ajouté
+
+- `OpenApiDocument::webhooks()` liste les opérations des `webhooks` d'un document OpenAPI 3.1 ou 3.2, en suivant un
+  élément de chemin donné par une référence locale; `Operation::$webhook` et `Operation::label()` les distinguent dans
+  les constats. `operation-id-unique`, `operation-id`, `json-content` et `operation-description` les lisent.
+- La règle stricte `example-collections` : chaque liste des exemples est montrée avec un élément par l'un d'eux.
+- `OpenApi\JsonComparison` : où deux valeurs JSON diffèrent, lues avec leur schéma; une liste marquée
+  `x-unordered: true` est comparée sans ordre, comme un multiensemble. `OpenApiDocument::propertySchema()` et
+  `itemSchema()` suivent un schéma.
+- `ProblemDetails::DETAILS_MEMBER`.
+
+### Modifié
+
+- Le membre d'extension `details` d'un problème est toujours un objet JSON : `create()` refuse une liste ou un
+  scalaire, `toArray()` écrit un objet vide `{}`, et `fromArray()` ignore un `details` du mauvais type.
+
+### Corrigé
+
+- `paths` accepte un document OpenAPI 3.1 ou 3.2 qui ne déclare que des `webhooks`, valide depuis OpenAPI 3.1, et
+  relève un webhook qui ne contient pas d'objet d'élément de chemin.
+
 ## 0.1.0-alpha - 2026-11-12
 
 ### Ajouté

@@ -48,8 +48,8 @@ final class ContractVerifierTest extends TestCase
 
         self::assertSame($minimal, $ids(RuleLevel::Minimal));
         self::assertSame($recommended, $ids(RuleLevel::Recommended));
-        self::assertSame([...$recommended, 'extensible-enum', 'error-responses', 'operation-description', 'security-requirement'], $ids(RuleLevel::Strict));
-        self::assertCount(17, ContractVerifier::builtInRules());
+        self::assertSame([...$recommended, 'extensible-enum', 'error-responses', 'operation-description', 'security-requirement', 'example-collections'], $ids(RuleLevel::Strict));
+        self::assertCount(18, ContractVerifier::builtInRules());
 
         foreach (ContractVerifier::builtInRules() as $rule) {
             self::assertStringEndsWith('.', $rule->description(), $rule->id());
@@ -86,12 +86,12 @@ final class ContractVerifierTest extends TestCase
     {
         $verifier = ContractVerifier::withBuiltInRules(new FixedRule('house-rule', RuleLevel::Minimal, Severity::Error, 0));
 
-        self::assertSame('house-rule', $verifier->rules[17]->id());
+        self::assertSame('house-rule', $verifier->rules[18]->id());
         $without = $verifier->without('operation-id', 'house-rule');
-        self::assertCount(16, $without->rules);
+        self::assertCount(17, $without->rules);
         self::assertSame(['openapi-version', 'info'], [$without->rules[0]->id(), $without->rules[1]->id()]);
         self::assertNotContains('operation-id', array_map(static fn (OpenApiRule $rule): string => $rule->id(), $without->rules));
-        self::assertCount(18, $verifier->without()->rules);
+        self::assertCount(19, $verifier->without()->rules);
 
         $this->expectExceptionObject(InvalidContractValue::because('No rule has the id "operation-ids".'));
         $verifier->without('operation-id', 'operation-ids');
