@@ -47,7 +47,6 @@
         "phil/bench": "^0.1@dev",
         "phil/saml-sp": "^0.2@dev",
         "phil/saml-sp-bundle": "^0.2@dev",
-        "phpbench/phpbench": "^1.7",
         "phpunit/phpunit": "^13.4",
         "psr/container": "^2.0",
         "symfony/browser-kit": "^8.2.2",
