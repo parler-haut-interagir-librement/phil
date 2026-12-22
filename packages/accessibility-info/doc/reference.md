@@ -20,7 +20,7 @@ Every public type of the package, with its role.
 | `Consultation` | Who reviewed the information, and when. |
 | `ServiceDogs` | Admitted everywhere, or restricted where the law or safety requires, with the alternative. |
 | `Disruption` | A notice that a feature is out of service, with its estimated end, alternatives and contact. |
-| `Gap` | A piece CAN-ASC-5.2.1 asks to publish that is missing, with its clause. |
+| `Gap` | A piece CAN-ASC-5.2.1 asks to publish that is missing, with its clause (`clause()`) and subclause (`reference()`). |
 | `View\Answer` | What the information says about one need a visitor named. |
 | `View\SchemaOrg` | The schema.org `amenityFeature` values of the information. |
 | `Format\AccessibilityInfoJson` | The stored form of the information, as JSON or as an array. |

@@ -90,6 +90,30 @@ final class AccessibilityInfoTest extends TestCase
         self::assertSame(14, Gap::SupportPersons->clause());
         self::assertSame(15, Gap::ServiceDogs->clause());
         self::assertSame(17, Gap::Feedback->clause());
+
+        $references = [];
+
+        foreach (Gap::cases() as $gap) {
+            $references[$gap->value] = $gap->reference();
+            self::assertStringStartsWith((string) $gap->clause(), $gap->reference());
+        }
+
+        self::assertSame([
+            'map' => '13.2 a) i',
+            'layout' => '13.2 a) i',
+            'photos' => '13.2 a) ii',
+            'entrances' => '13.2 a) ii',
+            'emergency-exits' => '13.2 a) iii',
+            'fire-alarms' => '13.2 a) iii',
+            'elevators' => '13.2 a) iii',
+            'contact' => '13.2 a) iv',
+            'consultation' => '13.2 b) i',
+            'service-dog-relief-area' => '13.5',
+            'disruption-procedure' => '11.5.1',
+            'support-persons' => '14.1',
+            'service-dogs' => '15.1',
+            'feedback' => '17',
+        ], $references);
     }
 
     public function testTheChangesReplaceWhatTheyNameAndKeepTheRest(): void

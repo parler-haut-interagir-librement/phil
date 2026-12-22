@@ -6,6 +6,13 @@ All notable changes to `phil/accessibility-info` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `Gap::reference()`: the subclause and item of CAN-ASC-5.2.1:2026 that ask for the piece, such as `13.2 a) i`,
+  read from the full text of the standard; the standard page gives each reference.
+
 ## 0.1.0-alpha - 2026-12-15
 
 ### Added

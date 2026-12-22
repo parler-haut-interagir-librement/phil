@@ -1,0 +1,75 @@
+{% extends layout %}
+{% trans_default_domain 'phil_accessibility_info' %}
+
+{% block title %}{{ 'organizer.title'|trans({'%name%': info.name}) }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'organizer.title'|trans({'%name%': info.name}) }}</h1>
+    <p><a href="{{ path('phil_accessibility_info', {key: app.request.attributes.get('key')}) }}">{{ 'organizer.public_page'|trans }}</a></p>
+
+    <section aria-labelledby="phil-ai-gaps">
+        <h2 id="phil-ai-gaps">{{ 'organizer.gaps'|trans }}</h2>
+        {% if report.gaps is empty %}
+            <p>{{ 'organizer.gaps.none'|trans }}</p>
+        {% else %}
+            <ul>
+                {% for gap in report.gaps %}
+                    <li data-gap="{{ gap.value }}">{{ ('gap.' ~ gap.value)|trans }} ({{ 'organizer.gap.reference'|trans({'%reference%': gap.reference}) }})</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    <section aria-labelledby="phil-ai-needs">
+        <h2 id="phil-ai-needs">{{ 'organizer.needs'|trans }}</h2>
+        {% if not needs_enabled %}
+            <p>{{ 'organizer.needs.disabled'|trans }}</p>
+        {% elseif report.participants is empty %}
+            <p>{{ 'organizer.needs.none'|trans }}</p>
+        {% else %}
+            {% if report.tallies is not empty %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ 'organizer.needs.feature'|trans }}</th>
+                            <th scope="col">{{ 'organizer.needs.count'|trans }}</th>
+                            <th scope="col">{{ 'organizer.needs.status'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tally in report.tallies %}
+                            <tr data-need="{{ tally.feature.value }}">
+                                <th scope="row">{{ ('feature.' ~ tally.feature.value)|trans }}</th>
+                                <td>{{ tally.participants }}</td>
+                                <td>{{ (tally.unmet ? 'organizer.needs.unmet' : (tally.answer.needsArranging ? 'organizer.needs.arrange' : 'organizer.needs.offered'))|trans }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+            <p>{{ 'organizer.needs.support_persons'|trans({'%count%': report.supportPersons}) }}</p>
+
+            <h3>{{ 'organizer.participants'|trans }}</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'organizer.participant'|trans }}</th>
+                        <th scope="col">{{ 'organizer.participant.features'|trans }}</th>
+                        <th scope="col">{{ 'organizer.participant.support_person'|trans }}</th>
+                        <th scope="col">{{ 'organizer.participant.note'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for participant, needs in report.participants %}
+                        <tr>
+                            <th scope="row">{{ participant }}</th>
+                            <td>{% for feature in needs.features %}{{ ('feature.' ~ feature.value)|trans }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                            <td>{{ (needs.supportPerson ? 'yes' : 'no')|trans }}</td>
+                            <td>{{ needs.note|default('')|nl2br }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,88 @@
+{
+    "name": "phil/accessibility-info-bundle",
+    "description": "phil/accessibility-info in Symfony: the public accessibility page of a venue or an event, the gaps shown to its organisers, and the access needs participants declare, sealed and read by the organisers alone.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "accessibility",
+        "a11y",
+        "can-asc-5.2.1",
+        "venue",
+        "event",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "phil/accessibility-info": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/routing": "^8.2.2",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.6",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/orm": "^3.8",
+        "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/clock": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/key-management": "^8.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2"
+    },
+    "conflict": {
+        "symfony/security-core": "<8.2.2"
+    },
+    "suggest": {
+        "doctrine/orm": "For the \"doctrine\" store, the information and the sealed needs kept in tables",
+        "symfony/key-management": "For the access needs, sealed by envelope encryption",
+        "symfony/security-bundle": "For the page of the organisers, behind a role or a voter",
+        "symfony/translation": "For the pages in English and French"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\AccessibilityInfoBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\AccessibilityInfoBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

@@ -39,15 +39,15 @@ throw `UnknownEntry` when it is not there.
 
 ```php
 foreach ($info->gaps() as $gap) {
-    printf("Clause %d: %s\n", $gap->clause(), $gap->value);
+    printf("%s: %s\n", $gap->reference(), $gap->value); // "13.2 a) i: map"
 }
 
 $info->isComplete(); // true once no gap is left
 ```
 
-Each `Gap` is a piece CAN-ASC-5.2.1:2026 asks a service provider to publish, with the clause that asks for it; the
-[standard page](standard.md) lists them. The support persons count as published only when they come in at no charge
-and without proof of need, as clause 14 requires.
+Each `Gap` is a piece CAN-ASC-5.2.1:2026 asks a service provider to publish, with the clause and the subclause that ask
+for it; the [standard page](standard.md) lists them. The support persons count as published only when they come in at no
+charge and without proof of need, as clause 14 requires.
 
 ## Announcing a disruption
 

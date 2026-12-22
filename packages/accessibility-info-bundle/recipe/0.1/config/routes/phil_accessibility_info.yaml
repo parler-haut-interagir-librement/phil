@@ -1,0 +1,4 @@
+# The public page of each venue or event, at /accessibility-info/{key} in English and /infos-accessibilite/{key} in
+# French, and the page of its organisers under it, behind the firewall and the attribute of the configuration.
+phil_accessibility_info:
+    resource: '@PhilAccessibilityInfoBundle/config/routes.php'

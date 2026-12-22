@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52087243c43200ad532b7da04ab5e7a9a729633df6f7f3fc0b12654d3fed06ae -->
+<!-- phil-dev source-sha256=d184b142db66851868e2a57fed641ea0f67f5eeff5e860fae84079699d84944f -->
 # Utilisation
 
 ## Décrire un lieu
@@ -41,15 +41,15 @@ offre par son élément ; `withoutEntrance()`, `withoutToilet()`, `withoutPhoto(
 
 ```php
 foreach ($info->gaps() as $gap) {
-    printf("Clause %d: %s\n", $gap->clause(), $gap->value);
+    printf("%s: %s\n", $gap->reference(), $gap->value); // "13.2 a) i: map"
 }
 
 $info->isComplete(); // true once no gap is left
 ```
 
-Chaque `Gap` est un morceau que CAN-ASC-5.2.1:2026 demande à un fournisseur de services de publier, avec l'article qui
-le demande ; la [page de la norme](standard.md) les énumère. Les personnes de soutien ne comptent comme publiées que si
-elles entrent sans frais et sans preuve du besoin, comme l'exige l'article 14.
+Chaque `Gap` est un morceau que CAN-ASC-5.2.1:2026 demande à un fournisseur de services de publier, avec l'article et le
+paragraphe qui le demandent ; la [page de la norme](standard.md) les énumère. Les personnes de soutien ne comptent comme
+publiées que si elles entrent sans frais et sans preuve du besoin, comme l'exige l'article 14.
 
 ## Annoncer une interruption
 
