@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=46df655123814cbbc75122b0b9ec1432d102f75461a7695b614c167a43cc714d -->
+<!-- phil-dev source-sha256=147a58965913e02bc48b85ab553de902fb36e5e9970e6d42edd877663b1302cb -->
 # phil/references-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/references-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/references-bundle)
@@ -8,8 +8,9 @@
 phil/references-bundle indique à une application Symfony où ses ressources sont utilisées. Un `ReferenceCollector`
 qu'écrit l'application trouve les liens d'un genre de source, comme une image dans les blocs JSON d'une page ou une
 association polymorphe. Le bundle garde ces liens dans une table, à jour à chaque *flush* de Doctrine. Supprimer une
-ressource encore utilisée annule le *flush* avec un `StillReferenced` qui nomme les sources qui l'utilisent.
-`phil:references:check` liste les liens vers des ressources disparues, et échoue tant qu'il en reste un.
+ressource encore utilisée annule le *flush* avec un `StillReferenced` qui nomme les sources qui l'utilisent, sauf si
+leurs références sont faibles.
+`phil:references:check` liste les liens vers des ressources disparues, et échoue tant qu'un lien fort est rompu.
 
 Il couvre les liens qu'une clé étrangère ne peut pas contenir : une référence dans une colonne JSON, ou un genre et un
 identifiant côte à côte. Il s'adresse à une application dont les rédacteurs bâtissent des pages à partir de blocs et de
@@ -26,10 +27,10 @@ vérifiés.
 
 | Partie | État |
 |---|---|
-| `Usage`, le port du dépôt ; `ResourceReference` de `phil/resource` | Implémenté et testé |
+| `Usage`, `ReferenceStrength` (forte ou faible), le port du dépôt ; `ResourceReference` de `phil/resource` | Implémenté et testé |
 | `References` : rafraîchir, oublier, usages, vérification avant suppression, liens rompus ; `ReferenceCollector`, `ReferenceTarget`, `Link` | Implémenté et testé |
 | `DbalUsageRepository`, sa table et son écouteur de schéma | Implémenté et testé |
-| `ReferenceTrackingListener` : usages à chaque *flush*, suppression refusée | Implémenté et testé |
+| `ReferenceTrackingListener` : usages à chaque *flush*, sans qu'une copie périmée en retire qu'elle ignorait ; suppression refusée | Implémenté et testé |
 | `phil:references:check` | Implémenté et testé |
 
 ## Documentation
@@ -56,7 +57,7 @@ bin/console phil:references:check
 
 ## Prérequis
 
-PHP 8.5 ou plus récent ; Doctrine DBAL 4.5 et ORM 3.7 ; l'injection de dépendances et la configuration de
+PHP 8.5 ou plus récent ; Doctrine DBAL 4.6 et ORM 3.8 ; l'injection de dépendances et la configuration de
 Symfony 8.2 ; `phil/resource` 0.1 pour les références aux ressources. Symfony Console est facultatif.
 
 ## Contribuer

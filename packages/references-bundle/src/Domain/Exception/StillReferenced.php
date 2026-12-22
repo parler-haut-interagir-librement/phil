@@ -9,7 +9,7 @@ use Phil\Resource\ResourceReference;
 use RuntimeException;
 
 /**
- * A resource that is still used cannot be deleted: the message names the first sources that use it.
+ * A resource that strong references still use cannot be deleted: the message names the first sources that use it.
  */
 final class StillReferenced extends RuntimeException implements ReferencesException
 {

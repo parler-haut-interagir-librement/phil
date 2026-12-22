@@ -10,13 +10,17 @@ use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\UnitOfWork;
 use Phil\ReferencesBundle\Application\References;
+use Phil\ReferencesBundle\Domain\Enum\ReferenceStrength;
 use Phil\ReferencesBundle\Domain\Exception\StillReferenced;
+use Phil\ReferencesBundle\Domain\ValueObject\Usage;
 use Phil\ReferencesBundle\Infrastructure\Console\CheckReferencesCommand;
 use Phil\ReferencesBundle\Infrastructure\Doctrine\ReferenceTrackingListener;
 use Phil\ReferencesBundle\Tests\Unit\Fixtures\Document;
 use Phil\ReferencesBundle\Tests\Unit\Fixtures\ImageTarget;
 use Phil\ReferencesBundle\Tests\Unit\Fixtures\InMemoryUsages;
 use Phil\ReferencesBundle\Tests\Unit\Fixtures\PageCollector;
+use Phil\ReferencesBundle\Tests\Unit\Fixtures\StoredCopies;
+use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
@@ -32,7 +36,7 @@ final class TrackingTest extends TestCase
     public function testAFlushRefreshesAndForgetsItsSources(): void
     {
         $usages = new InMemoryUsages();
-        $listener = new ReferenceTrackingListener($this->references($usages));
+        $listener = new ReferenceTrackingListener($this->references($usages), new StoredCopies());
         $kept = new Document('page', '1', ['9']);
         $gone = new Document('page', '2', ['9']);
         $entityManager = $this->entityManager([$kept], [$gone], []);
@@ -64,7 +68,7 @@ final class TrackingTest extends TestCase
         $references = $this->references($usages);
         $page = new Document('page', '7', ['9']);
         $references->refresh($page);
-        $listener = new ReferenceTrackingListener($references);
+        $listener = new ReferenceTrackingListener($references, new StoredCopies());
         $entityManager = $this->entityManager([], [], [$page]);
 
         $listener->onFlush(new OnFlushEventArgs($entityManager));
@@ -75,10 +79,30 @@ final class TrackingTest extends TestCase
         self::assertSame([], $usages->sources());
     }
 
+    public function testAnUpdatedSourceIsCollectedAsTheDatabaseHoldsIt(): void
+    {
+        $usages = new InMemoryUsages();
+        $stored = new StoredCopies();
+        $listener = new ReferenceTrackingListener($this->references($usages), $stored);
+        $inserted = new Document('page', '1', ['9']);
+        $stale = new Document('page', 'stale', ['9']);
+        $deletedElsewhere = new Document('page', 'gone', ['9']);
+        $this->references($usages)->refresh($deletedElsewhere);
+        $stored->copies = ['stale' => new Document('page', 'stale', ['9', '8']), 'gone' => null];
+        $entityManager = $this->entityManager([$inserted], [new Document('image', '9'), $stale, $deletedElsewhere]);
+
+        $listener->onFlush(new OnFlushEventArgs($entityManager));
+        $listener->postFlush(new PostFlushEventArgs($entityManager));
+
+        self::assertSame([$stale, $deletedElsewhere], $stored->read, 'only the updated sources are read again');
+        self::assertEqualsCanonicalizing(['page:1', 'page:stale'], $usages->sources());
+        self::assertCount(2, $usages->from('page:stale'));
+    }
+
     public function testWhatAFailedFlushNotedIsNeverApplied(): void
     {
         $usages = new InMemoryUsages();
-        $listener = new ReferenceTrackingListener($this->references($usages));
+        $listener = new ReferenceTrackingListener($this->references($usages), new StoredCopies());
         $listener->onFlush(new OnFlushEventArgs($this->entityManager([new Document('page', 'rolled-back', ['9'])])));
 
         $next = $this->entityManager([new Document('page', 'kept', ['9'])]);
@@ -107,14 +131,14 @@ final class TrackingTest extends TestCase
         $image = new Document('image', '9');
 
         try {
-            new ReferenceTrackingListener($references)->onFlush(new OnFlushEventArgs($this->entityManager([], [], [$image])));
+            new ReferenceTrackingListener($references, new StoredCopies())->onFlush(new OnFlushEventArgs($this->entityManager([], [], [$image])));
             self::fail('An image still used was deleted.');
         } catch (StillReferenced $stillReferenced) {
             self::assertSame('image:9', $stillReferenced->target->toString());
         }
 
-        new ReferenceTrackingListener($references)->onFlush(new OnFlushEventArgs($this->entityManager([], [], [$image, new Document('page', '1')])));
-        new ReferenceTrackingListener($references, false)->onFlush(new OnFlushEventArgs($this->entityManager([], [], [$image])));
+        new ReferenceTrackingListener($references, new StoredCopies())->onFlush(new OnFlushEventArgs($this->entityManager([], [], [$image, new Document('page', '1')])));
+        new ReferenceTrackingListener($references, new StoredCopies(), false)->onFlush(new OnFlushEventArgs($this->entityManager([], [], [$image])));
         $this->addToAssertionCount(2);
     }
 
@@ -132,6 +156,23 @@ final class TrackingTest extends TestCase
         self::assertSame(Command::FAILURE, $broken->execute([]));
         self::assertSame("page:1 (blocks.1.image) → image:7, gone\n", $broken->getDisplay());
         self::assertSame(['phil:references:check', 'Lists the links to resources that are gone'], [new CheckReferencesCommand($references)->getName(), new CheckReferencesCommand($references)->getDescription()]);
+    }
+
+    public function testABrokenWeakLinkIsListedWithoutFailingTheCommand(): void
+    {
+        $usages = new InMemoryUsages();
+        $page = ResourceReference::of('page', '1');
+        $strong = Usage::of($page, 'hero', ResourceReference::of('image', '7'));
+        $weak = Usage::of($page, 'related', ResourceReference::of('image', '7'), ReferenceStrength::Weak);
+        $tester = new CommandTester(new CheckReferencesCommand($this->references($usages)));
+
+        $usages->replace($page, [$weak]);
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertSame("page:1 (related) → image:7, gone (weak)\n", $tester->getDisplay());
+
+        $usages->replace($page, [$strong, $weak]);
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertSame("page:1 (hero) → image:7, gone\npage:1 (related) → image:7, gone (weak)\n", $tester->getDisplay());
     }
 
     private function references(InMemoryUsages $usages): References

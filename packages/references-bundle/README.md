@@ -7,8 +7,8 @@
 phil/references-bundle tells a Symfony application where its resources are used. A `ReferenceCollector` the
 application writes finds the links of one kind of source, such as an image in a page's JSON blocks or a polymorphic
 association. The bundle keeps these links in a table, up to date at each Doctrine flush. Deleting a resource still
-used rolls the flush back with a `StillReferenced` that names the sources using it. `phil:references:check` lists the
-links to resources that are gone, and fails while there is one.
+used rolls the flush back with a `StillReferenced` that names the sources using it, unless their references are weak.
+`phil:references:check` lists the links to resources that are gone, and fails while a strong one is.
 
 It covers the links a foreign key cannot hold: a reference inside a JSON column, or a kind and an identifier side by
 side. It is for an application whose editors build pages out of blocks and media, and need to see where an image
@@ -24,10 +24,10 @@ exists. A kind without a target is never refused a deletion nor checked for brok
 
 | Part | State |
 |---|---|
-| `Usage`, the repository port; `ResourceReference` of `phil/resource` | Implemented and tested |
+| `Usage`, `ReferenceStrength` (strong or weak), the repository port; `ResourceReference` of `phil/resource` | Implemented and tested |
 | `References`: refresh, forget, usages, deletion check, broken links; `ReferenceCollector`, `ReferenceTarget`, `Link` | Implemented and tested |
 | `DbalUsageRepository`, its table and schema listener | Implemented and tested |
-| `ReferenceTrackingListener`: usages at each flush, deletion refused | Implemented and tested |
+| `ReferenceTrackingListener`: usages at each flush, a stale copy removing none it did not know of; deletion refused | Implemented and tested |
 | `phil:references:check` | Implemented and tested |
 
 ## Documentation
@@ -54,7 +54,7 @@ bin/console phil:references:check
 
 ## Requirements
 
-PHP 8.5 or later; Doctrine DBAL 4.5 and ORM 3.7; Symfony 8.2's dependency injection and config; `phil/resource` 0.1
+PHP 8.5 or later; Doctrine DBAL 4.6 and ORM 3.8; Symfony 8.2's dependency injection and config; `phil/resource` 0.1
 for resource references. Symfony Console is optional.
 
 ## Contributing

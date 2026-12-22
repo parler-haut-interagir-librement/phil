@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\ReferencesBundle\Tests\Functional;
 
+use Doctrine\Common\EventManager;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
@@ -70,6 +72,53 @@ final class ReferencesBundleTest extends KernelTestCase
             self::assertInstanceOf(StillReferenced::class, $throwable);
             self::assertSame('image:hero is still used by page:about (blocks.1.image).', $throwable->getMessage());
         }
+    }
+
+    public function testAWriteFromAStaleDraftKeepsTheUsagesItDidNotKnowOf(): void
+    {
+        $entityManager = $this->entityManager();
+        $references = $this->references();
+        $hero = new Image('hero');
+        $draft = new Page('about', [['type' => 'image', 'image' => 'old']]);
+        $entityManager->persist($hero);
+        $entityManager->persist($draft);
+        $entityManager->flush();
+
+        // Another request swaps the image while this one still holds the page as it was.
+        $eventManager = $entityManager->getEventManager();
+        self::assertInstanceOf(EventManager::class, $eventManager);
+        $other = new EntityManager($entityManager->getConnection(), $entityManager->getConfiguration(), $eventManager);
+        $edited = $other->find(Page::class, 'about');
+        self::assertInstanceOf(Page::class, $edited);
+        $edited->blocks = [['type' => 'image', 'image' => 'hero']];
+        $other->flush();
+
+        $draft->title = 'About us';
+        $entityManager->flush();
+
+        self::assertSame(['page:about blocks.0.image'], $this->described($references->usagesOf(ResourceReference::of('image', 'hero'))));
+        self::assertSame([], $references->usagesOf(ResourceReference::of('image', 'old')), 'nor does it bring back a link removed since');
+        self::assertSame([['type' => 'image', 'image' => 'old']], $draft->blocks, 'the copy in memory is left alone');
+
+        $entityManager->remove($hero);
+        $this->expectException(StillReferenced::class);
+        $entityManager->flush();
+    }
+
+    public function testAWeaklyReferencedImageCanBeDeleted(): void
+    {
+        $entityManager = $this->entityManager();
+        $references = $this->references();
+        $hero = new Image('hero');
+        $entityManager->persist($hero);
+        $entityManager->persist(new Page('about', [['type' => 'teaser', 'related' => 'hero']]));
+        $entityManager->flush();
+
+        $entityManager->remove($hero);
+        $entityManager->flush();
+
+        self::assertNull($entityManager->find(Image::class, 'hero'));
+        self::assertSame(['page:about blocks.0.related'], $this->described($references->broken()));
     }
 
     public function testASourceUpdatedOrDeletedLetsGo(): void

@@ -13,10 +13,11 @@ use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
+use Phil\ReferencesBundle\Domain\Enum\ReferenceStrength;
 
 /**
  * The table of usages: one row per source, field and target, indexed by target for "where is it used" and by source
- * for its refresh. The row's key is a SHA-256 of the five columns: a primary key over the columns themselves, 893
+ * for its refresh. The row's key is a SHA-256 of the five columns that name a usage, its strength left out: a primary key over the columns themselves, 893
  * characters, would pass MySQL's 3072 bytes in utf8mb4, while each index here stays within it.
  *
  * Kinds, identifiers and fields compare byte by byte: given the platform, MySQL and MariaDB store them in `utf8mb4` with
@@ -28,7 +29,7 @@ final class UsageTable
     public const string NAME = 'phil_reference_usage';
 
     /**
-     * The key of a row: the SHA-256, in hexadecimal, of its five columns as a JSON list.
+     * The key of a row: the SHA-256, in hexadecimal, of the five columns that name a usage, as a JSON list.
      */
     public static function keyOf(string $sourceKind, string $sourceId, string $field, string $targetKind, string $targetId): string
     {
@@ -54,6 +55,8 @@ final class UsageTable
                 self::key('field', 255, $platform)->create(),
                 self::key('target_kind', 64, $platform)->create(),
                 self::key('target_id', 255, $platform)->create(),
+                // The default is for the rows written before references had a strength: they all refused a deletion.
+                Column::editor()->setUnquotedName('strength')->setTypeName(Types::STRING)->setLength(6)->setDefaultValue(ReferenceStrength::Strong->value)->create(),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('usage_key')->create())
             ->setIndexes(

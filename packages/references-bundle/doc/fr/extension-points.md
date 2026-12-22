@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f506293a00c2743c7bba287678e8841fc78b4d43a04537000f9bbe061f147075 -->
+<!-- phil-dev source-sha256=5b0ab99c424ee0f146a38ddf919d5335c36831bc90c477aa18756e50feb07473 -->
 # Points d'extension
 
 Ce que l'application implémente, configure ou utilise. Les références sont celles de `phil/resource`.
@@ -15,7 +15,7 @@ l'implémente reçoit l'étiquette `phil_references.collector` par autoconfigura
 |---|---|
 | `supports(object $source): bool` | S'il lit cette source |
 | `sourceOf(object $source): ResourceReference` | La référence propre de la source, lue avant qu'une suppression vide son identifiant |
-| `collect(object $source): iterable<Link>` | Chaque lien, avec le champ où il se trouve : une propriété, ou un chemin dans un document JSON |
+| `collect(object $source): iterable<Link>` | Chaque lien, avec le champ où il se trouve : une propriété, ou un chemin dans un document JSON ; et sa force, forte par défaut |
 
 ### `ReferenceTarget`
 
@@ -33,7 +33,7 @@ voit jamais une suppression refusée ni ses liens rompus vérifiés.
 
 `Phil\ReferencesBundle\Domain\Repository\UsageRepository` est la table des usages, un alias public de
 `DbalUsageRepository` sur `connection`. Un magasin propre à l'application garde `replace()`, qui n'écrit que ce qui a
-changé, et `usagesOfAll()`, qui lit plusieurs cibles à la fois.
+changé, la force de chaque usage, et `usagesOfAll()`, qui lit plusieurs cibles à la fois.
 
 ## Configuration
 
@@ -41,7 +41,7 @@ changé, et `usagesOfAll()`, qui lit plusieurs cibles à la fois.
 |---|---|
 | `connection` | La connexion Doctrine qui garde les usages, et dont les entités sont suivies |
 | `track_entities` | Si les usages des entités Doctrine sont tenus à jour à chaque *flush* |
-| `block_deletion` | Si la suppression d'une entité encore utilisée interrompt le *flush* |
+| `block_deletion` | Si la suppression d'une entité qu'utilise encore une référence forte interrompt le *flush* |
 
 ## Services
 

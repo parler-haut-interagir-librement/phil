@@ -8,12 +8,28 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha. The usage table gains a column: see
+[Upgrading from 0.2](doc/installation.md#upgrading-from-02).
+
+### Added
+
+- `ReferenceStrength`: a `Link` and a `Usage` are strong, the default, or weak. Only strong references refuse the
+  deletion of their target. `phil_reference_usage` keeps the strength in its column `strength`.
+- `phil:references:check` marks a broken weak link `(weak)`.
 
 ### Changed
 
+- `phil:references:check` fails only when a strong link is broken.
+- `ReferenceTrackingListener` takes a `StoredSources` as its second argument, before `$blockDeletion`; the bundle gives
+  it `FreshStoredSources`. An updated source costs one more read.
 - Requires the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6), and of each development
   requirement (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+
+### Fixed
+
+- A source saved from a stale copy no longer loses the usages someone else added since it was read, nor brings back
+  those removed: an updated source is collected as the database holds it, where the image of a page could be deleted
+  while the page still showed it.
 
 ## 0.2.0-alpha - 2026-11-18
 

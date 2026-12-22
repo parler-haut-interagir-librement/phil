@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=99b29ad0294cf55c76650ff014173b997dae6a95773922f7982d4226142a86d0 -->
+<!-- phil-dev source-sha256=34851a94549bca8b70f42d35845e19511880c538c7d95c14dd5830f92906e1fa -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Le plancher que déclare le bundle |
-| `doctrine/dbal`, `doctrine/orm` | ^4.5, ^3.7 | La table des usages ; l'écouteur du *flush* |
+| `doctrine/dbal`, `doctrine/orm` | ^4.6, ^3.8 | La table des usages ; l'écouteur du *flush* |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | La classe du bundle et sa configuration |
 | `phil/resource` | ^0.1 | `ResourceReference`, le genre et l'identifiant d'une ressource |
 | `symfony/console` | facultatif | `phil:references:check` |
@@ -30,9 +30,9 @@ phil_references:
 ```
 
 Le bundle ajoute `phil_reference_usage` au schéma que l'ORM génère pour sa connexion : `usage_key`, la clé primaire,
-une empreinte SHA-256 des cinq autres colonnes ; `source_kind`, `source_id`, `field`, `target_kind`, `target_id` ; un
-index sur la cible et un sur la source. `doctrine:migrations:diff` écrit la migration. Chaque clé reste sous les
-3072 octets que permet InnoDB de MySQL en `utf8mb4`.
+une empreinte SHA-256 des cinq colonnes qui suivent ; `source_kind`, `source_id`, `field`, `target_kind`, `target_id` ;
+`strength`, `strong` ou `weak` ; un index sur la cible et un sur la source. `doctrine:migrations:diff` écrit la
+migration. Chaque clé reste sous les 3072 octets que permet InnoDB de MySQL en `utf8mb4`.
 
 ## Collation des clés
 
@@ -49,7 +49,14 @@ plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_
 Les collations par défaut de PostgreSQL sont déterministes, égales seulement quand les octets le sont, et SQLite compare
 les octets : leurs colonnes gardent la valeur par défaut.
 
-### Mise à niveau depuis 0.1
+## Mise à niveau depuis 0.2
+
+`phil_reference_usage` gagne la colonne `strength` : lancez `doctrine:migrations:diff`, puis
+`doctrine:migrations:migrate`, avant le premier *flush*. Les lignes existantes deviennent `strong`, ce qui était leur
+comportement. Un usage que son collecteur donne maintenant comme faible est mis à jour au prochain enregistrement de sa
+source, ou quand on la donne à `refresh()`. Un `UsageRepository` à vous garde la force de chaque `Usage` et la rend.
+
+## Mise à niveau depuis 0.1
 
 Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de la connexion.
 `doctrine:migrations:diff` écrit la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec

@@ -14,7 +14,7 @@ implementing it is tagged `phil_references.collector` by autoconfiguration. See
 |---|---|
 | `supports(object $source): bool` | Whether it reads this source |
 | `sourceOf(object $source): ResourceReference` | The source's own reference, read before a deletion empties its identifier |
-| `collect(object $source): iterable<Link>` | Each link, with the field it is in — a property, or a path into a JSON document |
+| `collect(object $source): iterable<Link>` | Each link, with the field it is in — a property, or a path into a JSON document — and its strength, strong by default |
 
 ### `ReferenceTarget`
 
@@ -31,8 +31,8 @@ for broken links.
 ### `UsageRepository`
 
 `Phil\ReferencesBundle\Domain\Repository\UsageRepository` — the table of usages, a public alias of
-`DbalUsageRepository` on `connection`. A store of the application's own keeps `replace()` writing only what changed
-and `usagesOfAll()` reading many targets at once.
+`DbalUsageRepository` on `connection`. A store of the application's own keeps `replace()` writing only what changed,
+the strength of each usage, and `usagesOfAll()` reading many targets at once.
 
 ## Configuration
 
@@ -40,7 +40,7 @@ and `usagesOfAll()` reading many targets at once.
 |---|---|
 | `connection` | The Doctrine connection that keeps the usages, and whose entities are tracked |
 | `track_entities` | Whether the usages of Doctrine entities are kept up to date at each flush |
-| `block_deletion` | Whether deleting an entity still used aborts the flush |
+| `block_deletion` | Whether deleting an entity a strong reference still uses aborts the flush |
 
 ## Services
 

@@ -10,6 +10,7 @@ use Phil\ReferencesBundle\Application\References;
 use Phil\ReferencesBundle\Application\ReferenceTarget;
 use Phil\ReferencesBundle\Infrastructure\Console\CheckReferencesCommand;
 use Phil\ReferencesBundle\Infrastructure\Doctrine\DbalUsageRepository;
+use Phil\ReferencesBundle\Infrastructure\Doctrine\FreshStoredSources;
 use Phil\ReferencesBundle\Infrastructure\Doctrine\ReferenceTrackingListener;
 use Phil\ReferencesBundle\Infrastructure\Doctrine\UsageSchemaListener;
 use ReflectionClass;
@@ -23,7 +24,7 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Where resources are used: the links collected from each source, kept in a table of a Doctrine connection and up to
- * date flush by flush; the deletion of a resource still used refused; the links to resources that are gone listed.
+ * date flush by flush; the deletion of a resource a source needs refused; the links to resources that are gone listed.
  */
 final class PhilReferencesBundle extends AbstractBundle
 {
@@ -80,8 +81,9 @@ final class PhilReferencesBundle extends AbstractBundle
             ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['connection']]);
 
         if ($config['track_entities']) {
+            $services->set(FreshStoredSources::class);
             $services->set(ReferenceTrackingListener::class)
-                ->args([new Reference(References::class), $config['block_deletion']])
+                ->args([new Reference(References::class), new Reference(FreshStoredSources::class), $config['block_deletion']])
                 ->tag('doctrine.event_listener', ['event' => 'onFlush', 'connection' => $config['connection']])
                 ->tag('doctrine.event_listener', ['event' => 'postFlush', 'connection' => $config['connection']])
                 ->tag('doctrine.event_listener', ['event' => 'onClear', 'connection' => $config['connection']])

@@ -9,6 +9,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use Phil\ReferencesBundle\Domain\Enum\ReferenceStrength;
 use Phil\ReferencesBundle\Domain\ValueObject\Usage;
 use Phil\ReferencesBundle\Infrastructure\Doctrine\DbalUsageRepository;
 use Phil\ReferencesBundle\Infrastructure\Doctrine\UsageSchemaListener;
@@ -103,6 +104,33 @@ final class DoctrineTest extends TestCase
         self::assertNotSame(UsageTable::keyOf('page', '1:x', 'y', 'image', '9'), UsageTable::keyOf('page', '1', 'x:y', 'image', '9'));
     }
 
+    public function testAUsageKeepsItsStrengthAndFollowsItsChanges(): void
+    {
+        $connection = $this->connection();
+        $usages = new DbalUsageRepository($connection);
+        $page = ResourceReference::of('page', '1');
+        $image = ResourceReference::of('image', '9');
+        $strong = Usage::of($page, 'hero', $image);
+        $weak = Usage::of($page, 'hero', $image, ReferenceStrength::Weak);
+        $strengths = static fn (): array => [$usages->usagesOf($image)[0]->strength, $usages->usagesOfAll([$image])[0]->strength];
+
+        $usages->replace($page, [$weak]);
+        self::assertSame([ReferenceStrength::Weak, ReferenceStrength::Weak], $strengths());
+        $rowid = $connection->fetchOne('SELECT rowid FROM phil_reference_usage');
+
+        $usages->replace($page, [$weak, $strong]);
+        self::assertSame([ReferenceStrength::Strong, ReferenceStrength::Strong], $strengths());
+        self::assertSame($rowid, $connection->fetchOne('SELECT rowid FROM phil_reference_usage'), 'the row is updated in place');
+
+        $usages->replace($page, [$weak]);
+        $usages->replace($page, [$strong, $weak]);
+        self::assertSame([ReferenceStrength::Strong, ReferenceStrength::Strong], $strengths(), 'the strong one is kept in either order');
+
+        $usages->replace($page, [$weak]);
+        $connection->executeStatement("UPDATE phil_reference_usage SET strength = 'other'");
+        self::assertSame([ReferenceStrength::Strong, ReferenceStrength::Strong], $strengths(), 'an unknown strength is strong');
+    }
+
     public function testAColumnThatIsNotTextIsEmpty(): void
     {
         $text = new ReflectionMethod(DbalUsageRepository::class, 'text');
@@ -128,6 +156,7 @@ final class DoctrineTest extends TestCase
         $schema = $event->getSchema();
         $table = $schema->getTable(UsageTable::NAME);
         self::assertSame([[64, 'string'], [64, 'string'], [255, 'string'], [255, 'string'], [64, 'string'], [255, 'string']], array_map(static fn (string $name): array => [$table->getColumn($name)->getLength(), $table->getColumn($name)->getTypeName()], ['usage_key', 'source_kind', 'source_id', 'field', 'target_kind', 'target_id']));
+        self::assertSame(['strong', 6, true], [$table->getColumn('strength')->getDefault(), $table->getColumn('strength')->getLength(), $table->getColumn('strength')->getNotnull()]);
         self::assertTrue($table->getColumn('usage_key')->getFixed());
         self::assertSame(['usage_key'], array_map(static fn (object $name): string => $name->toString(), $table->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
         self::assertSame(['target_kind', 'target_id'], $table->getIndex('phil_reference_usage_target')->getColumns());
