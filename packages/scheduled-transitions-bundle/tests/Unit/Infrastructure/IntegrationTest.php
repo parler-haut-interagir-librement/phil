@@ -63,8 +63,10 @@ final class IntegrationTest extends TestCase
 
         $handler->failing = ['3'];
         $handler->stale = ['4'];
+
         $scheduler->schedule(ResourceReference::of('page', '3'), 'publish', new DateTimeImmutable('-1 hour'));
         $scheduler->schedule(ResourceReference::of('page', '4'), 'publish', new DateTimeImmutable('-1 hour'));
+
         $refused = new CommandTester($command);
         self::assertSame(Command::FAILURE, $refused->execute([]), 'as many stale as failed');
         self::assertSame("0 transition(s) applied, 1 failed, 1 stale.\n", $refused->getDisplay());
