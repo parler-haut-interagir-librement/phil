@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.1-alpha.
+
 ### Changed
 
 - The entities `CommunityCopyClaim` and `CommunityCopyFunding`, which never change once written, are read-only for the
