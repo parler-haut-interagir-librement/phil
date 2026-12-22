@@ -1,6 +1,6 @@
 {
     "name": "phil/delegated-accounts-bundle",
-    "description": "Delegated accounts in Symfony: who may act for whom, and the account each session acts for, stored with Doctrine DBAL, with the act claim for phil/identity-provider-bundle and a purge command.",
+    "description": "Let someone act for another without sharing a password, in Symfony: who may act for whom, the account each session acts for, a purge command.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

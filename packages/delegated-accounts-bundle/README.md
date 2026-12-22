@@ -2,8 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/delegated-accounts-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/delegated-accounts-bundle)
 
-**Wires phil/delegated-accounts into Symfony: the delegations and the accounts each session acts for kept with
-Doctrine DBAL, the `act` claim of phil/identity-provider-bundle answered from them, and a purge of old sessions.**
+**Let someone act for another without sharing a password, in Symfony: who may act for whom, the account each session
+acts for, a purge command.**
 
 A parent manages their child's account; a volunteer sells tickets at the front desk for the evening. The library
 `phil/delegated-accounts` decides who may act for whom, with which exact rights, at which moment. This bundle gives it

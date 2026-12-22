@@ -2,8 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-info-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-info-bundle)
 
-**phil/accessibility-info in Symfony: the public accessibility page of a venue or an event, the gaps shown to its
-organisers, and the access needs participants declare, sealed and read by the organisers alone.**
+**Tell visitors what your venue or event offers before they come: a public accessibility page, gaps shown to organisers,
+access needs kept sealed.**
 
 phil/accessibility-info-bundle integrates `phil/accessibility-info` with Symfony. The library alone suits an application
 without Symfony.
