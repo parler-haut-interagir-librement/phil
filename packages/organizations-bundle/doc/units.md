@@ -144,10 +144,10 @@ The units below a unit that moves are not announced one by one: `UnitMoved` name
 ## Administration pages
 
 The bundle draws the pages of the units with the recipes of the PHIL UX kit — `Badge`, `Button`, `Input`,
-`NativeSelect`, `Table` and `Tree` —, which the Symfony UX Toolkit installs in the application:
+`Select`, `Table` and `Tree` —, which the Symfony UX Toolkit installs in the application:
 
 ```sh
-php bin/console ux:install badge button input native-select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge button input select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The recipe of the bundle imports their routes under `/admin/organizations`:

@@ -78,7 +78,7 @@
         "phil/access-bundle": "To publish memberships and roles as relations and tuples, partitioned by tenant",
         "phil/privacy-bundle": "For the exporter and eraser of a member's personal data",
         "phil/reporting-bundle": "To name each unit and place it under its parent in the training reports",
-        "phil/ux-kit-bundle": "For the recipes the administration pages of the units draw — Badge, Button, Input, NativeSelect, Table, Tree —, through the Symfony UX Toolkit",
+        "phil/ux-kit-bundle": "For the recipes the administration pages of the units draw — Badge, Button, Input, Select, Table, Tree —, through the Symfony UX Toolkit",
         "symfony/console": "For phil:organizations:list, show, check-owners and purge-invitations",
         "symfony/security-core": "For the voter of the organization permissions and roles",
         "symfony/security-csrf": "With Twig, routing and Symfony Security, for the administration pages of the units",

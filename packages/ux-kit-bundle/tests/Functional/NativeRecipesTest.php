@@ -113,8 +113,8 @@ final class NativeRecipesTest extends KitTestCase
     {
         self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><input type="checkbox" data-slot="checkbox" id="c" aria-describedby="c-error" aria-invalid="true"></div>', $this->render('<twig:Field for="c" :invalid="true"><twig:Checkbox /></twig:Field>'));
         self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><input type="checkbox" role="switch" data-slot="switch" data-size="sm" id="s" aria-describedby="s-error" aria-invalid="true" class="isSwitch isSmall"></div>', $this->render('<twig:Field for="s" :invalid="true"><twig:Switch size="sm" /></twig:Field>'));
-        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><select data-slot="native-select" data-size="sm" id="n" aria-describedby="n-error" aria-invalid="true" class="isSmall"></select></div>', $this->render('<twig:Field for="n" :invalid="true"><twig:NativeSelect size="sm" /></twig:Field>'));
-        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" class="isField"><select data-slot="native-select" data-size="default" id="n"></select></div>', $this->render('<twig:Field for="n"><twig:NativeSelect /></twig:Field>'));
+        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><select data-slot="select" data-size="sm" id="n" aria-describedby="n-error" aria-invalid="true"></select></div>', $this->render('<twig:Field for="n" :invalid="true"><twig:Select size="sm" /></twig:Field>'));
+        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" class="isField"><select data-slot="select" data-size="default" id="n"></select></div>', $this->render('<twig:Field for="n"><twig:Select /></twig:Field>'));
     }
 
     public function testEachRecipeControlTakesItsFieldsLinksItsOwnIdentifierWinning(): void
@@ -141,16 +141,12 @@ final class NativeRecipesTest extends KitTestCase
         self::assertStringContainsString(' id="r-end" aria-describedby="r-description" data-date-picker-target="end"', $range);
     }
 
-    public function testASelectTriggerTakesItsFieldsIdentifierAndLinks(): void
+    public function testASelectKeepsItsOwnIdentifierAndInvalidityInItsField(): void
     {
-        $html = $this->render('<twig:Field for="s" :invalid="true"><twig:Select><twig:Select:Trigger><twig:Select:Value /></twig:Select:Trigger><twig:Select:Content /></twig:Select></twig:Field>');
-
-        self::assertStringContainsString('<button type="button" role="combobox" id="s" popovertarget="select-s-content"', $html);
-        self::assertStringContainsString(' aria-expanded="false" aria-describedby="s-error" aria-invalid="true" class="isSelectTrigger"', $html);
-        self::assertStringContainsString(' aria-labelledby="s" ', $html);
-        self::assertStringContainsString(' role="combobox" id="own" ', $this->render('<twig:Field for="s"><twig:Select id="own"><twig:Select:Trigger /></twig:Select></twig:Field>'));
-        self::assertStringContainsString(' aria-invalid="false" class="isSelectTrigger"', $this->render('<twig:Field for="s" :invalid="true"><twig:Select><twig:Select:Trigger aria-invalid="false" /></twig:Select></twig:Field>'));
-        self::assertStringContainsString(' role="combobox" id="select" ', $this->render('<twig:Select><twig:Select:Trigger /></twig:Select>'));
+        self::assertStringContainsString(
+            '<select data-slot="select" data-size="default" id="own" aria-describedby="s-error" aria-invalid="false"></select>',
+            $this->render('<twig:Field for="s" :invalid="true"><twig:Select id="own" aria-invalid="false" /></twig:Field>'),
+        );
     }
 
     public function testARadioGroupTakesItsFieldsLinksAndItsRadiosTheirIdentifiers(): void
@@ -203,15 +199,6 @@ final class NativeRecipesTest extends KitTestCase
             '<div data-slot="item" data-variant="other" data-size="default" class="isItem"><div data-slot="item-media" data-variant="image" aria-hidden="true" class="isItemMedia hasImage"></div><div data-slot="item-media" data-variant="default" aria-hidden="true" class="isItemMedia"></div></div>',
             $this->render('<twig:Item as="table" variant="other"><twig:Item:Media variant="image" /><twig:Item:Media /></twig:Item>'),
         );
-    }
-
-    public function testANativeSelect(): void
-    {
-        self::assertSame(
-            '<select data-slot="native-select" data-size="sm" class="isSmall" name="c"><optgroup label="G" data-slot="native-select-optgroup"><option data-slot="native-select-option" value="a" selected="">A</option></optgroup></select>',
-            $this->render('<twig:NativeSelect size="sm" name="c"><twig:NativeSelect:OptGroup label="G"><twig:NativeSelect:Option value="a" selected>A</twig:NativeSelect:Option></twig:NativeSelect:OptGroup></twig:NativeSelect>'),
-        );
-        self::assertSame('<select data-slot="native-select" data-size="default"></select>', $this->render('<twig:NativeSelect />'));
     }
 
     public function testAProgressKeepsItsValueWithinItsBounds(): void

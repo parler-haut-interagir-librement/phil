@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1aa8236a2815f32a14de6fa38d5b78957d4cb6e9904fdeee02eecc5cd38ab3be -->
+<!-- phil-dev source-sha256=4b3d960118433863d0eeb0135aafd0967d1d5863b5a804e81da03d94cbb8d951 -->
 # Installation
 
 ```sh
@@ -82,11 +82,11 @@ unités, pour le retour en arrière.
 
 ## Les pages d'administration
 
-Les pages des unités dessinent les recettes `Badge`, `Button`, `Input`, `NativeSelect`, `Table` et `Tree` du kit PHIL UX,
+Les pages des unités dessinent les recettes `Badge`, `Button`, `Input`, `Select`, `Table` et `Tree` du kit PHIL UX,
 que le Symfony UX Toolkit installe dans l'application :
 
 ```sh
-php bin/console ux:install badge button input native-select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge button input select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Leurs routes sont importées derrière le pare-feu de l'application :

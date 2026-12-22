@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Changed
+
+- **Break.** The pages draw the `Select` recipe of `phil/ux-kit-bundle` where they drew `NativeSelect`, which the kit
+  merged into it: install `select` in place of `native-select`. The control is the same `select`, under the `data-slot`
+  `select`, its options under `select-option`.
+
 ### Security
 
 - Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on

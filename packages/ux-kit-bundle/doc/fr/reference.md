@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73015e34fee3843877f71031b185cf75c860c428e095039434414667cd51df09 -->
+<!-- phil-dev source-sha256=4db15f69160788e8a371a912795f25ea3f2167784a7daf2da707931a7e887df5 -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -112,7 +112,6 @@
 | `label/templates/components/` | Le composant `Label` et ses parties |
 | `select/manifest.json`, `select/README.md` | La recette `Select` |
 | `select/templates/components/` | Le composant `Select` et ses parties |
-| `select/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `separator/manifest.json`, `separator/README.md` | La recette `Separator` |
 | `separator/templates/components/` | Le composant `Separator` et ses parties |
 | `textarea/manifest.json`, `textarea/README.md` | La recette `Textarea` |
@@ -201,8 +200,6 @@
 | `item/templates/components/` | Le composant `Item` et ses parties |
 | `kbd/manifest.json`, `kbd/README.md` | La recette `Kbd` |
 | `kbd/templates/components/` | Le composant `Kbd` et ses parties |
-| `native-select/manifest.json`, `native-select/README.md` | La recette `NativeSelect` |
-| `native-select/templates/components/` | Le composant `NativeSelect` et ses parties |
 | `progress/manifest.json`, `progress/README.md` | La recette `Progress` |
 | `progress/templates/components/` | Le composant `Progress` |
 | `radio-group/manifest.json`, `radio-group/README.md` | La recette `RadioGroup` |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=17d469d5e4b5ff5e3c34a08a3cc50e539c7760c7dadd19c025b564b7ddf0f3fd -->
+<!-- phil-dev source-sha256=64a7f1d4aeef0ff77513caf3e76fc8740c1c20c1769eb7344c8469f54ddab982 -->
 # Installation
 
 ## Prérequis
@@ -39,7 +39,7 @@ Les gabarits dessinent leurs parties avec des recettes du kit PHIL UX, installé
 Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
-for recipe in field radio-group checkbox native-select button progress; do
+for recipe in field radio-group checkbox select button progress; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

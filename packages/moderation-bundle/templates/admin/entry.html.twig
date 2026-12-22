@@ -4,7 +4,7 @@
     journal shows, the note only the moderation reads, whether the journal shows it —, and the
     history of the decisions on it, with the role of each moderator; and its deferral, or the form that sets its reports
     aside until a date with the motive. Its parts are recipes of the kit — Alert, Badge,
-    Button, Field, Input, NativeSelect, Textarea, Table.
+    Button, Field, Input, Select, Textarea, Table.
 #}
 {% extends layout %}
 
@@ -56,10 +56,10 @@
                 {% component (phil_moderation_kit('Field')) %}
                     {% block content %}
                         {% component (phil_moderation_kit('Field:Label')) with {for: 'phil-moderation-action'} %}{% block content %}{{ 'entry.action'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-                        {% component (phil_moderation_kit('NativeSelect')) with {id: 'phil-moderation-action', name: 'action', required: true} %}
+                        {% component (phil_moderation_kit('Select')) with {id: 'phil-moderation-action', name: 'action', required: true} %}
                             {% block content %}
                                 {% for action in actions %}
-                                    {% component (phil_moderation_kit('NativeSelect:Option')) with {value: action.value} %}{% block content %}{{ ('action.' ~ action.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                                    {% component (phil_moderation_kit('Select:Option')) with {value: action.value} %}{% block content %}{{ ('action.' ~ action.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
                                 {% endfor %}
                             {% endblock %}
                         {% endcomponent %}
@@ -72,11 +72,11 @@
                         {% component (phil_moderation_kit('Field')) %}
                             {% block content %}
                                 {% component (phil_moderation_kit('Field:Label')) with {for: 'phil-moderation-ground'} %}{% block content %}{{ 'entry.ground'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-                                {% component (phil_moderation_kit('NativeSelect')) with {id: 'phil-moderation-ground', name: 'ground'} %}
+                                {% component (phil_moderation_kit('Select')) with {id: 'phil-moderation-ground', name: 'ground'} %}
                                     {% block content %}
-                                        {% component (phil_moderation_kit('NativeSelect:Option')) with {value: ''} %}{% block content %}—{% endblock %}{% endcomponent %}
+                                        {% component (phil_moderation_kit('Select:Option')) with {value: ''} %}{% block content %}—{% endblock %}{% endcomponent %}
                                         {% for code in phil_moderation_reasons() %}
-                                            {% component (phil_moderation_kit('NativeSelect:Option')) with {value: code} %}{% block content %}{{ include('@PhilModeration/_label.html.twig', {prefix: 'reason', code: code}) }}{% endblock %}{% endcomponent %}
+                                            {% component (phil_moderation_kit('Select:Option')) with {value: code} %}{% block content %}{{ include('@PhilModeration/_label.html.twig', {prefix: 'reason', code: code}) }}{% endblock %}{% endcomponent %}
                                         {% endfor %}
                                     {% endblock %}
                                 {% endcomponent %}

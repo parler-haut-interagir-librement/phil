@@ -38,7 +38,7 @@ The templates draw their parts with recipes of the PHIL UX kit, installed in the
 Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
-for recipe in field radio-group checkbox native-select button progress; do
+for recipe in field radio-group checkbox select button progress; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

@@ -32,7 +32,7 @@
     {% component (phil_helpdesk_kit('Textarea')) with {id: 'phil-helpdesk-body', name: 'body', rows: 5} %}{% block content %}{% endblock %}{% endcomponent %}
     {%- if canned_replies is not empty %}
     <label for="phil-helpdesk-canned">{{ 'ticket.canned'|trans({}, 'phil_helpdesk') }}</label>
-    {% component (phil_helpdesk_kit('NativeSelect')) with {id: 'phil-helpdesk-canned', name: 'canned_reply'} %}{% block content %}
+    {% component (phil_helpdesk_kit('Select')) with {id: 'phil-helpdesk-canned', name: 'canned_reply'} %}{% block content %}
         <option value="">{{ 'ticket.own_words'|trans({}, 'phil_helpdesk') }}</option>
         {%- for reply in canned_replies %}<option value="{{ reply.id }}">{{ reply.label|trans({}, 'phil_helpdesk') }}</option>{% endfor -%}
     {% endblock %}{% endcomponent %}
@@ -60,7 +60,7 @@
     <form method="post" action="{{ path(routes.move, url) }}">
         <input type="hidden" name="_token" value="{{ token }}">
         <label for="phil-helpdesk-move">{{ 'ticket.move'|trans({}, 'phil_helpdesk') }}</label>
-        {% component (phil_helpdesk_kit('NativeSelect')) with {id: 'phil-helpdesk-move', name: 'queue', size: 'sm'} %}{% block content %}
+        {% component (phil_helpdesk_kit('Select')) with {id: 'phil-helpdesk-move', name: 'queue', size: 'sm'} %}{% block content %}
             {%- for other in queues|filter(q => q.name.value != ticket.queue.value) %}<option value="{{ other.name.value }}">{{ other.label|trans({}, 'phil_helpdesk') }}</option>{% endfor -%}
         {% endblock %}{% endcomponent %}
         {% component (phil_helpdesk_kit('Button')) with {type: 'submit', variant: 'ghost', size: 'sm'} %}{% block content %}{{ 'ticket.move_button'|trans({}, 'phil_helpdesk') }}{% endblock %}{% endcomponent %}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5324974dd3fb83ab6552806e40e959747088782b7cf911bbe00d50007886956b -->
+<!-- phil-dev source-sha256=fa16387651082a3f64d5d917265e931311d7644225dce28a979a333a1f00ab26 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -925,6 +925,22 @@ Le nom d'un contrôle de formulaire.
 
 ## Select
 
+L'élément `select` du navigateur, pour choisir une option dans une liste, soumise avec le formulaire sous son `name`. Là
+où le navigateur lit `appearance: base-select`, phil-ux habille son bouton et sa liste au thème, et une option peut
+contenir du balisage comme une icône ; ailleurs, c'est le `select` du système. Aucun JavaScript : la liste, les
+touches, la recherche par frappe et les annonces sont celles du navigateur. Un `select` `multiple`, ou qui a un `size`,
+reste une zone de liste native. Dans un `Field` avec `for`, il prend cet identifiant et les liens du champ, sauf s'il a
+les siens.
+
+Composants : `<twig:Select>`, `<twig:Select:OptGroup>`, `<twig:Select:Option>`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `size` | `'default'` | `default` ou `sm`, sur `<twig:Select>`, écrit en `data-size` |
+| `label` | requis | Le nom du groupe, sur `<twig:Select:OptGroup>` |
+
+## Select
+
 Une liste d'options parmi lesquelles en choisir une, soumise comme un champ du formulaire quand elle a un `name`. Pour
 une page sans JavaScript, l'élément `select` est habillé par phil-ux à lui seul.
 
@@ -1189,7 +1205,7 @@ Composants : `<twig:Field>`, `<twig:Field:Content>`, `<twig:Field:Description>`,
 | `described` | `false` | Si un `Field:Description` suit, que le contrôle nomme alors |
 
 Avec `for`, un `Field:Label` pointe vers le contrôle, un `Field:Description` et un `Field:Error` prennent les
-identifiants `<for>-description` et `<for>-error`, et un `Input`, un `Textarea`, un `NativeSelect`, un `Checkbox` ou un
+identifiants `<for>-description` et `<for>-error`, et un `Input`, un `Textarea`, un `Select`, un `Checkbox` ou un
 `Switch` à l'intérieur prend l'identifiant, `aria-describedby` nommant la description quand `described` est vrai et
 l'erreur tant que `invalid`, et `aria-invalid="true"` tant que `invalid` (WCAG 1.3.1, 3.3.1). Le champ d'un
 `NumberInput`, d'un `ColorPicker`, d'un `FileInput` ou d'un `DatePicker`, les deux champs d'une plage de même, et le
@@ -1256,17 +1272,6 @@ Composants : `<twig:Item>`, `<twig:Item:Actions>`, `<twig:Item:Content>`, `<twig
 Une touche du clavier, sur l'élément natif `kbd`, et les touches d'un raccourci.
 
 Composants : `<twig:Kbd>`, `<twig:Kbd:Group>`.
-
-## NativeSelect
-
-L'élément `select` du navigateur, habillé par phil-ux.
-
-Composants : `<twig:NativeSelect>`, `<twig:NativeSelect:OptGroup>`, `<twig:NativeSelect:Option>`.
-
-| Prop | Par défaut | |
-|---|---|---|
-| `size` | `'default'` | `default` ou `sm`, sur `<twig:NativeSelect>` |
-| `label` | requis | Le nom du groupe, sur `<twig:NativeSelect:OptGroup>` |
 
 ## Progress
 

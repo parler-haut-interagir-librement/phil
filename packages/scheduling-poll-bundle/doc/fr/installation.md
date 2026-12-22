@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a1a882031ed0858c4ebc0a5cb247ec9cf6f7b3c740a7ae5f71f0870d9872ffb -->
+<!-- phil-dev source-sha256=9c51a0d3d53d6621196147b5db3532bf2c614904010696dc2b1e6e5f0b73c869 -->
 # Installation
 
 ```sh
@@ -91,11 +91,11 @@ nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
 ## Les recettes du kit
 
-Les gabarits dessinent leurs parties avec les recettes `Table`, `Field`, `Input`, `NativeSelect` et `Button` du kit PHIL
+Les gabarits dessinent leurs parties avec les recettes `Table`, `Field`, `Input`, `Select` et `Button` du kit PHIL
 UX, installées par le Symfony UX Toolkit :
 
 ```sh
-for recipe in table field input native-select button; do
+for recipe in table field input select button; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

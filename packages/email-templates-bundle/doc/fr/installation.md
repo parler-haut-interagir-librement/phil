@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8d4ca2130de6c5ad192647d3810809032b8a6c599ed7d40a35dfb2e6cdb666b -->
+<!-- phil-dev source-sha256=f1461f5310f47135e9e52c85a062f340edc799f38c4370f393d38ba6965b3bb1 -->
 # Installation
 
 ```sh
@@ -127,7 +127,7 @@ Les pages de l'administration dessinent leurs parties avec des recettes du kit P
 par le Symfony UX Toolkit ; rien n'est produit depuis `vendor/` :
 
 ```sh
-for recipe in alert badge button field input native-select table textarea; do
+for recipe in alert badge button field input select table textarea; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

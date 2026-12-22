@@ -23,7 +23,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * An application as small as the pages of the units need: FrameworkBundle with its CSRF protection and the translator
- * in English, TwigBundle with the components and the recipes `Badge`, `Button`, `Input`, `NativeSelect`, `Table` and
+ * in English, TwigBundle with the components and the recipes `Badge`, `Button`, `Input`, `Select`, `Table` and
  * `Tree` of the kit, the organizations in memory for the whole test, the user named by the `X-User` header, and the pages under
  * `/admin/organizations`.
  */
@@ -31,7 +31,7 @@ final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
-    private const array RECIPES = ['badge' => 'Badge', 'button' => 'Button', 'input' => 'Input', 'native-select' => 'NativeSelect', 'table' => 'Table', 'tree' => 'Tree'];
+    private const array RECIPES = ['badge' => 'Badge', 'button' => 'Button', 'input' => 'Input', 'select' => 'Select', 'table' => 'Table', 'tree' => 'Tree'];
 
     #[Override]
     public function getProjectDir(): string

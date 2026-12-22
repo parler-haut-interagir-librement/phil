@@ -28,6 +28,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- **Break.** `Select` is the `select` element of the browser, customizable where `phil/ux-css` turns on
+  `appearance: base-select`: the list made of a popover, its hidden `select` and the controller `select` are gone, and
+  so are the parts `Select:Trigger`, `Select:Value`, `Select:Content`, `Select:Group`, `Select:Label`, `Select:Item`
+  and `Select:Separator` and the props `id`, `name`, `value`, `disabled`, `required` and `open`, now attributes of the
+  `select`. Its options are `Select:Option`, chosen by `selected`, and `Select:OptGroup`; `size="sm"` writes
+  `data-size="sm"` and no class. Inside a `Field` with `for`, it takes the field's identifier and links. The recipe
+  requires `symfony/ux-twig-component` `^3.9` alone, and its `component.json` describes it.
 - **Break.** `Accordion` keeps one item open through the `name` its `details` share, the browser's exclusive
   accordion, with no script (DA-09): the controller `accordion` is gone, with the arrows, Home and End it added between
   the summaries; Tab moves between them, Enter and Space open them. The `orientation` prop, which only steered those
@@ -53,6 +60,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Removed
 
+- **Break.** The `NativeSelect` recipe, merged into `Select`: `NativeSelect`, `NativeSelect:Option` and
+  `NativeSelect:OptGroup` become `Select`, `Select:Option` and `Select:OptGroup`, and their `data-slot` `select`,
+  `select-option` and `select-optgroup`.
 - The companion kit `phil/ux-kit-shadcn`, abandoned: the kit no longer promises the props and controllers of the Shadcn
   kit, only its names; the PHIL bundles draw with this kit alone.
 

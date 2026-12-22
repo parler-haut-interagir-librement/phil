@@ -60,7 +60,7 @@ final class HelpdeskBundleTest extends WebTestCase
         $this->signIn('ada');
         $crawler = $this->client->request('GET', '/help/new');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('select[data-slot="native-select"][name="queue"] option[value="tech"]');
+        self::assertSelectorExists('select[data-slot="select"][name="queue"] option[value="tech"]');
         self::assertSelectorExists('input[data-slot="input"][name="subject"]');
 
         $form = $crawler->filter('form.phil-helpdesk__new')->form(['queue' => 'billing', 'subject' => 'Wrong invoice', 'body' => 'I was charged twice.']);

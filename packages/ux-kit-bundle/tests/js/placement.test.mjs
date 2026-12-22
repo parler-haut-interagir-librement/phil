@@ -6,14 +6,13 @@ import { placement as dropdown } from '../../dropdown-menu/assets/controllers/dr
 import { placement as sub } from '../../dropdown-menu/assets/controllers/dropdown_menu_sub_controller.js';
 import { placement as date } from '../../date-picker/assets/controllers/date_picker_controller.js';
 import { placement as popover } from '../../popover/assets/controllers/popover_controller.js';
-import { placement as select } from '../../select/assets/controllers/select_controller.js';
 import { placement as tooltip } from '../../tooltip/assets/controllers/tooltip_controller.js';
 
 const viewport = { width: 1000, height: 800 };
 const box = { width: 200, height: 100 };
 const trigger = { top: 300, bottom: 340, left: 400, right: 500 };
 
-for (const [name, placement] of Object.entries({ popover, tooltip, select, dropdown, sub, date })) {
+for (const [name, placement] of Object.entries({ popover, tooltip, dropdown, sub, date })) {
     test(`${name}: below and centred by default`, () => {
         assert.deepEqual(placement(trigger, box, viewport), { top: 346, left: 350, side: 'bottom' });
     });

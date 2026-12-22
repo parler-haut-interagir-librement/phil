@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c673db093fbae6eb2fa5e65961fc17df765be90f74ffaf7d297e01de38f7d83f -->
+<!-- phil-dev source-sha256=470fd7f5850887d8ec2c620350f948802ae3a4b2c06a776677e33164d57ab9b3 -->
 # Administration
 
 La page est servie par les routes de `@PhilIncidentModeBundle/config/routes/admin.php`, sous le préfixe que choisit
@@ -70,7 +70,7 @@ en-tête `Sec-Fetch-Site` dit `cross-site` — ou sans jeton valide est refusé 
 
 ## L'apparence
 
-Les pages dessinent les recettes du kit PHIL UX — `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`,
+Les pages dessinent les recettes du kit PHIL UX — `Alert`, `Badge`, `Button`, `Field`, `Input`, `Select`,
 `Table`, `Textarea` —, par la fonction Twig `phil_incident_kit('Button')`, qui préfixe le sous-répertoire des
 composants. Elles étendent le gabarit de `layout`, qui
 remplit les blocs `title` et `main` ; une application donne le sien, ou remplace les gabarits sous

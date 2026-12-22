@@ -32,7 +32,7 @@ final class TestKernel extends Kernel
     use MicroKernelTrait;
 
     /** The recipes the pages of the administration call. */
-    public const array RECIPES = ['alert', 'badge', 'button', 'field', 'input', 'native-select', 'table', 'textarea'];
+    public const array RECIPES = ['alert', 'badge', 'button', 'field', 'input', 'select', 'table', 'textarea'];
 
     /**
      * @param string|null $databaseUrl the database of the application, a SQLite file of its own when null

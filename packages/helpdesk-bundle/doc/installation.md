@@ -5,7 +5,7 @@
 PHP 8.5 or later, Symfony 8.2.2 or later with its Workflow component, Doctrine DBAL 4 with DoctrineBundle, and
 phil/conversation-bundle, installed and configured with its key management service — see its installation guide. For
 the pages: Twig, Symfony UX Twig Component, Routing, Symfony Security's CSRF protection, and the recipes `Button`,
-`Badge`, `Input`, `NativeSelect` and `Textarea` of the kit. Optional: Symfony Security, for the agents named by role;
+`Badge`, `Input`, `Select` and `Textarea` of the kit. Optional: Symfony Security, for the agents named by role;
 the Doctrine ORM, for the table added to the schema it generates; EasyAdminBundle with `twig/extra-bundle`;
 `phil/notifications-bundle` and `phil/privacy-bundle`.
 
@@ -102,7 +102,7 @@ The pages draw their buttons, statuses, fields and text areas with the recipes o
 Toolkit and used as they are:
 
 ```sh
-php bin/console ux:install button badge input native-select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button badge input select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 The bundle reads the components subdirectory of the Toolkit's configuration; `phil_helpdesk.kit_subdirectory` names

@@ -5,7 +5,7 @@
 
     The member picks a reason of the catalogue and may add a comment; a trusted member may also hide the content until
     the moderation reviews it. Each form goes back to the current page. Its parts are recipes of the kit — Button,
-    Field, NativeSelect, Textarea.
+    Field, Select, Textarea.
 #}
 {% set domain = 'phil_moderation' %}
 {% set back = app.request.requestUri|default('/') %}
@@ -20,10 +20,10 @@
         {% component (phil_moderation_kit('Field')) %}
             {% block content %}
                 {% component (phil_moderation_kit('Field:Label')) with {for: key ~ '-reason'} %}{% block content %}{{ 'report.reason'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-                {% component (phil_moderation_kit('NativeSelect')) with {id: key ~ '-reason', name: 'reason', required: true} %}
+                {% component (phil_moderation_kit('Select')) with {id: key ~ '-reason', name: 'reason', required: true} %}
                     {% block content %}
                         {% for reason in phil_moderation_reasons() %}
-                            {% component (phil_moderation_kit('NativeSelect:Option')) with {value: reason} %}{% block content %}{{ include('@PhilModeration/_label.html.twig', {prefix: 'reason', code: reason}) }}{% endblock %}{% endcomponent %}
+                            {% component (phil_moderation_kit('Select:Option')) with {value: reason} %}{% block content %}{{ include('@PhilModeration/_label.html.twig', {prefix: 'reason', code: reason}) }}{% endblock %}{% endcomponent %}
                         {% endfor %}
                     {% endblock %}
                 {% endcomponent %}

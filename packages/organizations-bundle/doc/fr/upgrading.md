@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c20718fcec0bf680947961ec013874cd869dc3595b7f58aa547be24cd3d99da4 -->
+<!-- phil-dev source-sha256=35db879df5b73ee505a50abd957788de4b2ae13024cd5649cdf59359565247cc -->
 # Mise à niveau
 
 ## De la 0.2 à la 0.3
@@ -38,6 +38,6 @@ points changent :
   passe pour annoncer et exporter les adhésions aux unités, et pour voter sur les unités.
 - **Les routes des pages.** La recette de la 0.2 importe `config/routes/units.php` sous `/admin/organizations`. Une
   application qui dessine ses propres écrans supprime `config/routes/phil_organizations.yaml` ; les pages exigent aussi
-  les recettes `Badge`, `Button`, `Input`, `NativeSelect`, `Table` et `Tree` du kit.
+  les recettes `Badge`, `Button`, `Input`, `Select`, `Table` et `Tree` du kit.
 - **Le jeton CSRF.** Le bundle déclare `phil_organizations_units` parmi les identifiants de jetons sans état de
   FrameworkBundle.

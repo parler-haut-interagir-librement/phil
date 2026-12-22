@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b03ab6dc53dacd20facab1cd442f3aa595d8baf82357ae25d9b9536b78a41428 -->
+<!-- phil-dev source-sha256=53c0a5a24233e9fc3ca3ffbe4e5a9cbc3813bf80bd4dfdc6205e09d82cb7b51d -->
 # phil/helpdesk-bundle
 
 **Un service d'assistance pour Symfony : des demandes qui sont des conversations, avec des files, des statuts et des réponses types.**
@@ -64,7 +64,7 @@ services ne gardent aucun état entre les requêtes et s'emploient sans risque d
 
 ```sh
 composer require phil/helpdesk-bundle
-php bin/console ux:install button badge input native-select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button badge input select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 ```yaml

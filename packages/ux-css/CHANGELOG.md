@@ -35,6 +35,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `alert-description` and `alert-action`, under `:where()`; an icon first in it lies in a column with no class, where
   `hasIcon` did it. `isAlert`, `isAlertTitle`, `isAlertDescription` and `isAlertAction` dress the same, for markup
   written by hand until it uses the `Alert` recipe.
+- `css/layers/base.css`: a `select` without `multiple` or `size` is the customizable select where the browser supports
+  `appearance: base-select`: its button reads as a field, its list `::picker(select)` as a raised panel, its options
+  at touch-target height, the selected one in medium weight with its `::checkmark` in the brand, its `::picker-icon`
+  turned while it is open. The keys, the typeahead and the roles stay the browser's; elsewhere, the native select.
+- `css/layers/components.css`: the small select is read from `data-slot="select"` and `data-size="sm"` under
+  `:where()`, as the `Select` recipe of `phil/ux-kit-bundle` writes it.
+
+### Removed
+
+- `css/layers/components.css`: the classes of the select made of a popover, `isSelectTrigger`, `isSelectValue`,
+  `isSelectIcon`, `isSelectContent`, `isSelectViewport`, `isSelectScroll`, `isSelectGroup`, `isSelectLabel`,
+  `isSelectItem`, `isSelectItemText`, `isSelectIndicator` and `isSelectSeparator`: the `Select` recipe is now the
+  native select, dressed by the base layer.
 
 ## 0.7.0-alpha - 2026-12-18
 

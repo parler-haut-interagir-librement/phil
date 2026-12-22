@@ -10,6 +10,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- **Break.** The pages draw the `Select` recipe of `phil/ux-kit-bundle` where they drew `NativeSelect`, which the kit
+  merged into it: install `select` in place of `native-select`. The control is the same `select`, under the `data-slot`
+  `select`, its options under `select-option`.
 - The alerts take the new `Alert` of `phil/ux-kit-bundle`: the refusal of a form and the surge of reports in
   `danger` instead of `destructive`; rendered with the page, none takes a live role any longer (`alert` or `status`).
 

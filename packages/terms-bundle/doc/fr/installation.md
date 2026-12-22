@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b63db1a71261d78fe4764b085f769034ec388178694448c709090fd6116eb86d -->
+<!-- phil-dev source-sha256=6e2c44ffca5d8c608b24bec284f3d0232276b7a69f1de76a27828ef372010c55 -->
 # Installation
 
 ## Prérequis
@@ -126,7 +126,7 @@ Les pages dessinent leurs parties avec des recettes du kit PHIL UX, installées 
 Toolkit :
 
 ```sh
-for recipe in alert badge button checkbox field input native-select table textarea; do
+for recipe in alert badge button checkbox field input select table textarea; do
     php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 done
 ```

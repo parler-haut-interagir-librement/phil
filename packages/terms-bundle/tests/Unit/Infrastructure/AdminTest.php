@@ -66,9 +66,9 @@ final class AdminTest extends TestCase
         self::assertStringContainsString('<meta name="robots" content="noindex">', $html);
         self::assertStringContainsString('name="texts[en]"', $html);
         self::assertStringContainsString('name="texts[fr]"', $html);
-        self::assertStringContainsString('<select data-slot="native-select" data-size="default" id="phil-terms-format" name="format">', $html);
-        self::assertStringContainsString('<option data-slot="native-select-option" value="ujo">UJO document</option>', $html);
-        self::assertStringContainsString('<option data-slot="native-select-option" value="text" selected="">Plain text</option>', $html);
+        self::assertStringContainsString('<select data-slot="select" data-size="default" id="phil-terms-format" name="format">', $html);
+        self::assertStringContainsString('<option data-slot="select-option" value="ujo">UJO document</option>', $html);
+        self::assertStringContainsString('<option data-slot="select-option" value="text" selected="">Plain text</option>', $html);
         self::assertStringContainsString('<input type="checkbox" data-slot="checkbox" id="phil-terms-material" name="material" value="1" aria-describedby="phil-terms-material-help">', $html);
         self::assertStringContainsString('<label data-slot="field-label" class="isFieldLabel" for="phil-terms-text-fr">Text (fr)</label>', $html);
         self::assertStringContainsString('Time zone America/Toronto', $html);

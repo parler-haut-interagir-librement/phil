@@ -54,7 +54,7 @@ the only kit the PHIL bundles draw with.
 | [Avatar](avatar/README.md) | component | The picture of a person, over the initials that show when it is missing or broken, without script. | Implemented and tested |
 | [Input](input/README.md) | component | A text field; any attribute reaches the element. | Implemented and tested |
 | [Label](label/README.md) | component | The name of a form control. | Implemented and tested |
-| [Select](select/README.md) | component | A list of options to choose one from, submitted as a field of the form when it has a `name`. For a page without JavaScript, the `select` element is styled by phil-ux on its own. | Implemented and tested |
+| [Select](select/README.md) | component | The `select` element of the browser, customizable under `appearance: base-select`, with no JavaScript. | Implemented and tested |
 | [Separator](separator/README.md) | component | A line between two parts of a page. | Implemented and tested |
 | [Textarea](textarea/README.md) | component | A field of several lines. | Implemented and tested |
 | [Checkbox](checkbox/README.md) | component | A checkbox, drawn by phil-ux. | Implemented and tested |
@@ -68,7 +68,6 @@ the only kit the PHIL bundles draw with.
 | [ErrorSummary](error-summary/README.md) | component | The errors of a form gathered above it, each a link to its control, focused once shown. | Implemented and tested |
 | [Item](item/README.md) | component | One entry of a list: its media, its title and description, its actions. | Implemented and tested |
 | [Kbd](kbd/README.md) | component | A key of the keyboard, or the keys of a shortcut, on `kbd`. | Implemented and tested |
-| [NativeSelect](native-select/README.md) | component | The `select` element of the browser, dressed by phil-ux. | Implemented and tested |
 | [Progress](progress/README.md) | component | The progress of a task, on the native `progress` element. | Implemented and tested |
 | [RadioGroup](radio-group/README.md) | component | Radio buttons sharing a name, which the browser moves between with the arrows. | Implemented and tested |
 | [ScrollArea](scroll-area/README.md) | component | A box whose content scrolls inside it, a region the keyboard reaches when named. | Implemented and tested |

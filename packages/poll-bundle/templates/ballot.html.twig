@@ -1,5 +1,5 @@
 {#-
- # The form of a poll's ballot, drawn with the recipes of the PHIL UX kit — Field, RadioGroup, Checkbox, NativeSelect
+ # The form of a poll's ballot, drawn with the recipes of the PHIL UX kit — Field, RadioGroup, Checkbox, Select
  # and Button. It posts the fields `BallotForm` reads, and works without
  # JavaScript. Embed it to replace a block: `choices`, `status` or `actions`. The recipes are named once, at the top,
  # by `phil_poll_kit()`, in the map `kit` the blocks may use.
@@ -24,8 +24,8 @@
     RadioGroup: phil_poll_kit('RadioGroup'),
     RadioGroupItem: phil_poll_kit('RadioGroup:Item'),
     Checkbox: phil_poll_kit('Checkbox'),
-    NativeSelect: phil_poll_kit('NativeSelect'),
-    NativeSelectOption: phil_poll_kit('NativeSelect:Option'),
+    Select: phil_poll_kit('Select'),
+    SelectOption: phil_poll_kit('Select:Option'),
     Button: phil_poll_kit('Button'),
 } -%}
 <form method="post" action="{{ action }}" class="phil-poll-ballot" data-phil-poll="{{ ballot.poll }}">
@@ -83,11 +83,11 @@
         {% component (kit.Field) with {orientation: 'horizontal'} %}
             {% block content %}
             {% component (kit.FieldLabel) with {for: id ~ '-' ~ choice.id} %}{% block content %}{{ choice.label }}{% endblock %}{% endcomponent %}
-            {% component (kit.NativeSelect) with {size: 'sm', name: 'ranks[' ~ choice.id ~ ']', id: id ~ '-' ~ choice.id} %}
+            {% component (kit.Select) with {size: 'sm', name: 'ranks[' ~ choice.id ~ ']', id: id ~ '-' ~ choice.id} %}
                 {% block content %}
-                {% component (kit.NativeSelectOption) with {value: ''} %}{% block content %}{{ 'ballot.unranked'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% component (kit.SelectOption) with {value: ''} %}{% block content %}{{ 'ballot.unranked'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 {%- for rank in 1..ballot.maxChoices %}
-                {% component (kit.NativeSelectOption) with {value: rank, selected: choice.rank is same as(rank)} %}{% block content %}{{ 'ballot.rank'|trans({'%rank%': rank}, domain) }}{% endblock %}{% endcomponent %}
+                {% component (kit.SelectOption) with {value: rank, selected: choice.rank is same as(rank)} %}{% block content %}{{ 'ballot.rank'|trans({'%rank%': rank}, domain) }}{% endblock %}{% endcomponent %}
                 {%- endfor %}
                 {% endblock %}
             {% endcomponent %}

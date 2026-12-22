@@ -66,11 +66,11 @@ final class TestKernel extends Kernel
         }
 
         $kit = array_find(
-            [__DIR__.'/../../../../../../phil/packages/ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'],
+            [__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../../../vendor/phil/ux-kit-bundle'],
             static fn (string $directory): bool => is_file($directory.'/manifest.json'),
         ) ?? __DIR__.'/../../../vendor/phil/ux-kit-bundle';
 
-        foreach (['button' => 'Button', 'badge' => 'Badge', 'textarea' => 'Textarea', 'input' => 'Input', 'native-select' => 'NativeSelect'] as $directory => $recipe) {
+        foreach (['button' => 'Button', 'badge' => 'Badge', 'textarea' => 'Textarea', 'input' => 'Input', 'select' => 'Select'] as $directory => $recipe) {
             if (!copy($kit.'/'.$directory.'/templates/components/'.$recipe.'.html.twig', $target.'/'.$recipe.'.html.twig')) {
                 throw new RuntimeException(\sprintf('The recipe %s of the kit cannot be copied from %s.', $recipe, $kit));
             }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c99d61b53e0e0902020ff2f1e8415eff2783009e17cfab36d333676773738245 -->
+<!-- phil-dev source-sha256=ac067efdf81c9f28468a31031317d33df4f14d27e152b111bf9eb96cd191d251 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/scheduling-poll-bundle` sont consignés d
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
+  `NativeSelect`, que le kit y a fondue : installer `select` au lieu de `native-select`. Le contrôle est le même
+  `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 
 ### Sécurité
 

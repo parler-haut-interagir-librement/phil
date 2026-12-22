@@ -67,7 +67,7 @@ tokens of FrameworkBundle, so that the page needs no session; a form posted from
 
 ## The look
 
-The pages draw the recipes of the PHIL UX kit — `Alert`, `Badge`, `Button`, `Field`, `Input`, `NativeSelect`, `Table`,
+The pages draw the recipes of the PHIL UX kit — `Alert`, `Badge`, `Button`, `Field`, `Input`, `Select`, `Table`,
 `Textarea` —, through the Twig function `phil_incident_kit('Button')`, which prefixes the components subdirectory. They extend the template of `layout`, which
 fills the blocks `title` and `main`; an application gives its own, or overrides the templates under
 `templates/bundles/PhilIncidentModeBundle/`. No script is needed.

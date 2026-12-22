@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d13b77ddc8c38b9f1a0e33cc535c87e24c37adc7843464fc9f6b63ebf7b9116c -->
+<!-- phil-dev source-sha256=cc3fbe90c774050855d625a7c061c6909a18f56ca407ef228e57bed37410446a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/poll-bundle` sont consignés dans ce fich
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Modifié
+
+- **Rupture.** Les pages dessinent la recette `Select` de `phil/ux-kit-bundle` là où elles dessinaient
+  `NativeSelect`, que le kit y a fondue : installer `select` au lieu de `native-select`. Le contrôle est le même
+  `select`, sous le `data-slot` `select`, ses options sous `select-option`.
 
 ### Retiré
 

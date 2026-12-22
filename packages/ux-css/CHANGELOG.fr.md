@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66efc6fa61a605fd1902e7db59cd244af7d67b6470b11e5a1855067d561da4f8 -->
+<!-- phil-dev source-sha256=c8a27d790397a041411c56e2f1a6a1927d8a2935144255d2fa2b39758f9a6a28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `alert-description` et `alert-action`, sous `:where()` ; une icône placée en premier se met dans une colonne sans
   classe, là où `hasIcon` le faisait. `isAlert`, `isAlertTitle`, `isAlertDescription` et `isAlertAction` habillent de
   même le balisage écrit à la main, en attendant qu'il passe par la recette `Alert`.
+- `css/layers/base.css` : un `select` sans `multiple` ni `size` devient la liste de choix personnalisable là où le
+  navigateur lit `appearance: base-select` : son bouton se lit comme un champ, sa liste `::picker(select)` comme un
+  panneau en relief, ses options à la hauteur d'une cible tactile, la choisie en graisse moyenne avec sa coche
+  `::checkmark` dans la marque, son `::picker-icon` retourné pendant qu'elle est ouverte. Les touches, la recherche
+  par frappe et les rôles restent ceux du navigateur ; ailleurs, le `select` natif.
+- `css/layers/components.css` : la petite liste de choix se lit dans `data-slot="select"` et `data-size="sm"`, sous
+  `:where()`, comme l'écrit la recette `Select` de `phil/ux-kit-bundle`.
+
+### Retiré
+
+- `css/layers/components.css` : les classes de la liste de choix faite d'une bulle, `isSelectTrigger`,
+  `isSelectValue`, `isSelectIcon`, `isSelectContent`, `isSelectViewport`, `isSelectScroll`, `isSelectGroup`,
+  `isSelectLabel`, `isSelectItem`, `isSelectItemText`, `isSelectIndicator` et `isSelectSeparator` : la recette
+  `Select` est maintenant le `select` natif, habillé par la couche de base.
 
 ## 0.7.0-alpha - 2026-12-18
 

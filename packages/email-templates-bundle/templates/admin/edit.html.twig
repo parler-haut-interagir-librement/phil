@@ -1,6 +1,6 @@
 {#-
  # The page of one template in one locale, drawn with the kit's Alert, Badge, Button, Field, Input, Textarea,
- # NativeSelect and Table: the form of its draft; its publication, the changes abandoned, the locale taken offline;
+ # Select and Table: the form of its draft; its publication, the changes abandoned, the locale taken offline;
  # its published versions, each to copy into the draft; and the preview of the draft, one sandboxed frame per variant,
  # with its subject, its preheader and its plain-text part. Every form posts the stateless CSRF token as `_token`.
  #
@@ -32,8 +32,8 @@
     FieldDescription: phil_email_templates_kit('Field:Description'),
     Input: phil_email_templates_kit('Input'),
     Textarea: phil_email_templates_kit('Textarea'),
-    NativeSelect: phil_email_templates_kit('NativeSelect'),
-    NativeSelectOption: phil_email_templates_kit('NativeSelect:Option'),
+    Select: phil_email_templates_kit('Select'),
+    SelectOption: phil_email_templates_kit('Select:Option'),
     Table: phil_email_templates_kit('Table'),
     TableHeader: phil_email_templates_kit('Table:Header'),
     TableBody: phil_email_templates_kit('Table:Body'),
@@ -107,10 +107,10 @@
         {% component (kit.Field) %}
             {% block content %}
                 {% component (kit.FieldLabel) with {for: id ~ '-format'} %}{% block content %}{{ 'admin.field.format'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-                {% component (kit.NativeSelect) with {id: id ~ '-format', name: 'format'} %}
+                {% component (kit.Select) with {id: id ~ '-format', name: 'format'} %}
                     {% block content %}
                         {%- for format in formats %}
-                        {% component (kit.NativeSelectOption) with {value: format, selected: format is same as(form.format)} %}{% block content %}{{ ('format.' ~ format)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                        {% component (kit.SelectOption) with {value: format, selected: format is same as(form.format)} %}{% block content %}{{ ('format.' ~ format)|trans({}, domain) }}{% endblock %}{% endcomponent %}
                         {%- endfor %}
                     {% endblock %}
                 {% endcomponent %}

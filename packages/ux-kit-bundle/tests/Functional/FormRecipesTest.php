@@ -34,39 +34,22 @@ final class FormRecipesTest extends KitTestCase
         self::assertSame('<input type="checkbox" role="switch" data-slot="switch" data-size="sm" checked class="isSwitch isSmall">', $this->render('<twig:Switch size="sm" :checked="true" />'));
     }
 
-    public function testASelect(): void
+    public function testASelectIsTheNativeSelectWithItsOptionsAndGroups(): void
     {
-        $html = $this->render('<twig:Select id="f" name="fruit" value="a" :required="true"><twig:Select:Trigger><twig:Select:Value placeholder="Pick" /></twig:Select:Trigger><twig:Select:Content><twig:Select:Group id="g"><twig:Select:Label>L</twig:Select:Label><twig:Select:Item value="a">A</twig:Select:Item><twig:Select:Separator /><twig:Select:Item value="b" :disabled="true">B</twig:Select:Item></twig:Select:Group></twig:Select:Content></twig:Select>');
-
-        self::assertStringStartsWith('<div data-slot="select" data-state="closed" data-disabled="false" data-select-open-value="false" data-select-value-value="a" class="isDropdown" data-controller="select"><select name="fruit" tabindex="-1" aria-hidden="true" data-select-target="hiddenSelect" class="isVisuallyHidden" required><option value="a"></option></select>', $html);
-        self::assertStringContainsString('<button type="button" role="combobox" id="f" popovertarget="select-f-content" data-slot="select-trigger" data-select-target="trigger" data-size="default" data-state="closed" data-has-value="true" aria-haspopup="listbox" aria-controls="select-f-content" aria-expanded="false" class="isSelectTrigger" data-action="click-&gt;select#toggle keydown-&gt;select#onTriggerKeydown"><span data-slot="select-value" data-select-target="value" data-placeholder="Pick" class="isSelectValue">Pick</span><span class="isSelectIcon" aria-hidden="true" data-slot="select-trigger-icon">&#9662;</span></button>', $html);
-        self::assertStringContainsString('<div id="select-f-content" popover role="listbox" tabindex="-1" aria-labelledby="f" data-slot="select-content" data-select-target="content" data-position="item-aligned" data-side="bottom" data-align="start" data-state="closed" class="isDropdownMenu isSelectContent" data-action="keydown-&gt;select#onContentKeydown toggle-&gt;select#sync">', $html);
-        self::assertStringContainsString('<div role="group" aria-labelledby="select-group-g-label" data-slot="select-group" class="isSelectGroup"><div id="select-group-g-label" data-slot="select-label" class="isSelectLabel">L</div>', $html);
-        self::assertStringContainsString('data-value="a" data-disabled="false" aria-selected="true" aria-disabled="false"', $html);
-        self::assertStringContainsString('data-value="b" data-disabled="true" aria-selected="false" aria-disabled="true"', $html);
-        self::assertStringContainsString('<span class="isSelectItemText" data-slot="select-item-text">A</span><span class="isSelectIndicator" aria-hidden="true" data-slot="select-item-indicator">&#10003;</span>', $html);
-        self::assertStringContainsString('<span class="isSelectItemText" data-slot="select-item-text">B</span><span class="isSelectIndicator" aria-hidden="true" data-slot="select-item-indicator" hidden>&#10003;</span>', $html);
-        self::assertStringContainsString('<div role="separator" aria-orientation="horizontal" data-slot="select-separator" class="isSelectSeparator"></div>', $html);
-        self::assertStringContainsString('data-select-target="viewport" data-action="scroll->select#onViewportScroll:passive"', $html);
-        self::assertStringContainsString('data-select-target="scrollUpButton"', $html);
-        self::assertStringContainsString('data-select-target="scrollDownButton"', $html);
+        self::assertSame(
+            '<select data-slot="select" data-size="sm" name="c" required=""><option data-slot="select-option" value="">Pick</option><optgroup label="G" data-slot="select-optgroup"><option data-slot="select-option" value="a" selected="">A</option><option data-slot="select-option" value="b" disabled="">B</option></optgroup></select>',
+            $this->render('<twig:Select size="sm" name="c" :required="true"><twig:Select:Option value="">Pick</twig:Select:Option><twig:Select:OptGroup label="G"><twig:Select:Option value="a" :selected="true">A</twig:Select:Option><twig:Select:Option value="b" :disabled="true" :selected="false">B</twig:Select:Option></twig:Select:OptGroup></twig:Select>'),
+        );
+        self::assertSame('<select data-slot="select" data-size="default"></select>', $this->render('<twig:Select />'));
     }
 
-    public function testASelectWithoutNameNeitherGroupIdAndDisabled(): void
+    public function testASelectWritesNoClassNorController(): void
     {
-        $html = $this->render('<twig:Select id="f" :disabled="true"><twig:Select:Trigger size="sm"><twig:Select:Value /></twig:Select:Trigger><twig:Select:Content side="top" align="end" position="popper"><twig:Select:Group><twig:Select:Label>L</twig:Select:Label></twig:Select:Group></twig:Select:Content></twig:Select>');
+        $html = $this->render('<twig:Select size="sm" class="mine"><twig:Select:Option value="a">A</twig:Select:Option></twig:Select>');
 
-        self::assertStringNotContainsString('<select', $html);
-        self::assertStringContainsString('data-disabled="true"', $html);
-        self::assertStringContainsString('data-has-value="false"', $html);
-        self::assertStringContainsString('data-size="sm"', $html);
-        self::assertStringContainsString(' disabled class="isSelectTrigger" data-action', $html);
-        self::assertStringContainsString('data-position="popper" data-side="top" data-align="end"', $html);
-        self::assertStringContainsString('<div role="group" data-slot="select-group" class="isSelectGroup"><div data-slot="select-label" class="isSelectLabel">L</div></div>', $html);
-    }
-
-    public function testADisabledSelectWithANameDisablesItsField(): void
-    {
-        self::assertStringContainsString('class="isVisuallyHidden" disabled>', $this->render('<twig:Select id="f" name="n" :disabled="true">x</twig:Select>'));
+        self::assertStringContainsString(' class="mine"', $html);
+        self::assertStringNotContainsString('isSmall', $html);
+        self::assertStringNotContainsString('data-controller', $html);
+        self::assertStringNotContainsString('popover', $html);
     }
 }

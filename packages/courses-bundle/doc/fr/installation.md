@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10bbf8c42dfeaf750ba2d0f7a4c9411c32b65a655fe0a33c76aae7b4376aa5c4 -->
+<!-- phil-dev source-sha256=01b0ed3a0622a523aab04a2e477bfb2a981197a799c756f731e6248a0ce1b405 -->
 # Installation
 
 ```sh
@@ -150,11 +150,11 @@ Les rappels passent par phil/notifications-bundle quand il est enregistré.
 ## Les pages
 
 Les pages étendent `@PhilCourses/layout.html.twig`, ou la mise en page que nomme `phil_courses.layout`, qui remplit les
-blocs `title` et `main`. Elles utilisent les recettes `Button`, `Badge`, `Input`, `NativeSelect`, `Progress` et `Textarea` du kit, que le
+blocs `title` et `main`. Elles utilisent les recettes `Button`, `Badge`, `Input`, `Select`, `Progress` et `Textarea` du kit, que le
 Symfony UX Toolkit installe dans l'application :
 
 ```sh
-php bin/console ux:install button badge input native-select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button badge input select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Les prix des catalogues sont écrits comme la locale de la requête les écrit avec `ext-intl`, avec les décimales que

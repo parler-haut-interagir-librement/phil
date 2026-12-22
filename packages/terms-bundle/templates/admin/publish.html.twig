@@ -1,5 +1,5 @@
 {#
- # The form that publishes the next version of a policy. Its parts are recipes of the kit — Alert, Field, NativeSelect,
+ # The form that publishes the next version of a policy. Its parts are recipes of the kit — Alert, Field, Select,
  # Textarea, Input, Checkbox, Button —, from the PHIL UX kit, called by the names `phil_terms_kit()` gives.
  #}
 {% extends layout %}
@@ -26,10 +26,10 @@
         {% component (phil_terms_kit('Field')) %}
             {% block content %}
                 {% component (phil_terms_kit('Field:Label')) with {for: 'phil-terms-format'} %}{% block content %}{{ 'field.format'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-                {% component (phil_terms_kit('NativeSelect')) with {id: 'phil-terms-format', name: 'format'} %}
+                {% component (phil_terms_kit('Select')) with {id: 'phil-terms-format', name: 'format'} %}
                     {% block content %}
                         {% for format in formats %}
-                            {% component (phil_terms_kit('NativeSelect:Option')) with {value: format, selected: format == draft.format} %}{% block content %}{{ ('format.' ~ format)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                            {% component (phil_terms_kit('Select:Option')) with {value: format, selected: format == draft.format} %}{% block content %}{{ ('format.' ~ format)|trans({}, domain) }}{% endblock %}{% endcomponent %}
                         {% endfor %}
                     {% endblock %}
                 {% endcomponent %}

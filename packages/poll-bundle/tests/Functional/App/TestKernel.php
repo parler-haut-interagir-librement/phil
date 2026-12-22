@@ -26,7 +26,7 @@ final class TestKernel extends Kernel
     use MicroKernelTrait;
 
     /** The recipes the templates of the bundle call. */
-    public const array RECIPES = ['button', 'checkbox', 'field', 'native-select', 'progress', 'radio-group'];
+    public const array RECIPES = ['button', 'checkbox', 'field', 'progress', 'radio-group', 'select'];
 
     public const string BROWSER = 'browser';
 

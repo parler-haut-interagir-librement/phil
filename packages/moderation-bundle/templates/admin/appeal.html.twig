@@ -2,7 +2,7 @@
     An appeal as a reviewer reads it: the decision it contests, with its role, what the member says, and the form that
     resolves it — the outcome and the answer the member reads —, offered only to a role other than the one that decided
     and to another moderator than the one who did. Its parts are recipes of the kit — Alert, Button, Field,
-    NativeSelect, Textarea.
+    Select, Textarea.
 #}
 {% extends layout %}
 
@@ -39,10 +39,10 @@
                 {% component (phil_moderation_kit('Field')) %}
                     {% block content %}
                         {% component (phil_moderation_kit('Field:Label')) with {for: 'phil-moderation-outcome'} %}{% block content %}{{ 'appeal.outcome'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-                        {% component (phil_moderation_kit('NativeSelect')) with {id: 'phil-moderation-outcome', name: 'outcome', required: true} %}
+                        {% component (phil_moderation_kit('Select')) with {id: 'phil-moderation-outcome', name: 'outcome', required: true} %}
                             {% block content %}
                                 {% for outcome in outcomes %}
-                                    {% component (phil_moderation_kit('NativeSelect:Option')) with {value: outcome.value} %}{% block content %}{{ ('appeal.outcome.' ~ outcome.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                                    {% component (phil_moderation_kit('Select:Option')) with {value: outcome.value} %}{% block content %}{{ ('appeal.outcome.' ~ outcome.value)|trans({}, domain) }}{% endblock %}{% endcomponent %}
                                 {% endfor %}
                             {% endblock %}
                         {% endcomponent %}
