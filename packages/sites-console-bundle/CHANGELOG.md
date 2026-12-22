@@ -8,10 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.5-alpha.
+
 ### Changed
 
 - The development requirements take `phil/monitoring-bundle` 0.5, the minor version published on 2026-12-18, and no
   earlier one.
+- The test kernel draws with the UX kit of its own checkout: it read the one of the main checkout first, so that the
+  tests run in a worktree proved another version of the kit.
 
 ### Security
 

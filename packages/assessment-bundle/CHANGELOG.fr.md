@@ -9,6 +9,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Le test navigateur charge la feuille de style du kit UX de sa propre copie de travail, et non plus celle du dépôt
+  principal.
+
 ### Sécurité
 
 - Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
