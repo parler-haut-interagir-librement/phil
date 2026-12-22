@@ -26,6 +26,7 @@
 | `Time` | Each style of the date and the time, the zone of the server moving both, the zone named or not, a date alone naming none, the values of `isLocal` and its translated label, `lang`, a moment null, empty, a string, a timestamp, unreadable, an unknown zone, escaping |
 | `Button` | Each colour of the shared vocabulary and each look and size a class of the sheet, primary none, no `data-variant` nor `data-size`, an unknown variant, `destructive` and `default` among them, failing the rendering, a link and its `isButton`, a busy button with `aria-busy` and no class, the classes and the `data-slot` of the page, escaping |
 | `Alert` | The alert and its parts by their `data-slot` and no class, each colour a tone, neutral and secondary none, an unknown variant failing, no role of its own, the role the page gives, attributes, escaping |
+| `Pagination` | The navigation, its list, its links and the current page, the words of the catalog in English and in French, those of the page, an end without an address, escaping |
 | The manifests of the components | Each `component.json` has every section, its props those of the template in their order, its variants among them, its controller and core copied, its classes in phil-ux, its messages used by the recipe and in both catalogs, which hold the same messages |
 | The recipes named after the Shadcn kit, on native elements | `AlertDialog` without a dismissal on the backdrop, `AspectRatio` refusing anything but a number or a quotient, `Collapsible`, `Field` and its errors, its parts tied to its control, to each native control and to the fields of `NumberInput`, `ColorPicker`, `FileInput`, `DatePicker` and its range, `Select` and the radio buttons of `RadioGroup`, `ErrorSummary` and its links, `Item`, `Kbd`, `Select` and its groups with no class nor controller, `Progress` kept within its bounds, `RadioGroup`, `ScrollArea` a region only when named, `Toggle` and `ToggleGroup` on checkboxes and radio buttons: rendered whole |
 | The charts | `Chart`: the scale in plain steps from the smallest values to the largest, its decimals, a flat chart, bars sharing their band, a line broken at a missing value, a dot alone, the legend, the table shown or read by screen readers alone, the labels and series bounded; `ChartJs`: its figure and its table read from the chart's data, `render_chart` given by a stub |
@@ -83,7 +84,8 @@ through a copy when a worker paints it, and goes; the DOM event `celebrate` play
 plays it at once and its removal frees the page for the next one, and nothing is drawn under reduced motion, emulated
 through the DevTools protocol or asked by `data-motion="reduce"`, whatever the effect; axe-core audits it, waiting and playing, in each mode. axe-core audits
 each colour and look of `Button`, a link, a busy, a pressed and an icon button, each `Alert` with and without a role,
-and `Time` written again in the reader's zone, in each mode; the suite checks that an alert takes the role the page
+`Time` written again in the reader's zone, and a `Pagination` on its first page, whose end without an address refuses
+the focus, in each mode; the suite checks that an alert takes the role the page
 gives and none of itself, that the alert and the primary button are dressed without a class of their own, each colour
 its fill, and that a busy button keeps its focus and its name under its spinner. A last test checks that every part of
 a page holding all the recipes is dressed by the sheet: a class, its element, a button, or its `data-slot`.

@@ -38,7 +38,7 @@ final class ComponentManifestTest extends TestCase
 
     public function testTheRecipesOfLotAHaveTheirManifest(): void
     {
-        foreach (['time', 'button', 'alert', 'accordion', 'select'] as $recipe) {
+        foreach (['time', 'button', 'alert', 'accordion', 'select', 'pagination'] as $recipe) {
             self::assertFileExists(self::KIT.'/'.$recipe.'/component.json');
         }
     }
@@ -110,8 +110,8 @@ final class ComponentManifestTest extends TestCase
 
         self::assertIsArray($translations);
         self::assertSame('phil_ux_kit', $translations['domain'] ?? null);
-        $templates = glob($recipe.'/templates/components/*.html.twig');
-        self::assertIsArray($templates);
+        $templates = [...(array) glob($recipe.'/templates/components/*.html.twig'), ...(array) glob($recipe.'/templates/components/*/*.html.twig')];
+        self::assertContainsOnlyString($templates);
         $source = implode('', array_map(file_get_contents(...), $templates));
         self::assertIsArray($translations['keys'] ?? null);
 

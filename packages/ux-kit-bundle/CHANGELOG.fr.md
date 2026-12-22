@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0db436219ec18a88b0e6af09ce6709aa4184352fde229cc8a1a51d25dfa6ab88 -->
+<!-- phil-dev source-sha256=7e1b2791976f08113f9c56f24d2b530285c59a336b9c69d12b24f0f097f79144 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Modifié
 
+- **Rupture.** Les mots de `Pagination` viennent des catalogues `phil_ux_kit`, en anglais et en français, par `|trans` :
+  `label` et `text` valent `null` par défaut, et la recette exige `symfony/translation` et le bundle. En anglais, les
+  liens se lisent `Previous page` et `Next page` plutôt que `Go to previous page` et `Go to next page`.
+  `Pagination:Previous` et `Pagination:Next` sans `href`, ou avec un `href` nul ou vide, écrivent `role="link"` et
+  `aria-disabled="true"` : le bout de la liste garde sa place, hors du focus. La recette exige
+  `symfony/ux-twig-component` `^3.9`, et son `component.json` la décrit.
 - **Rupture.** `Select` est l'élément `select` du navigateur, personnalisable là où `phil/ux-css` active
   `appearance: base-select` : la liste faite d'une bulle, son `select` caché et le contrôleur `select` disparaissent,
   comme les parties `Select:Trigger`, `Select:Value`, `Select:Content`, `Select:Group`, `Select:Label`, `Select:Item` et

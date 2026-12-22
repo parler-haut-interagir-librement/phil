@@ -90,6 +90,7 @@
 | `tooltip/templates/components/` | The `Tooltip` component and its parts |
 | `tooltip/assets/controllers/` | The Stimulus controller of the recipe |
 | `pagination/manifest.json`, `pagination/README.md` | The `Pagination` recipe |
+| `pagination/component.json` | The manifest of the `Pagination` component, checked against the recipe |
 | `pagination/templates/components/` | The `Pagination` component and its parts |
 | `carousel/manifest.json`, `carousel/README.md` | The `Carousel` recipe |
 | `carousel/templates/components/` | The `Carousel` component and its parts |

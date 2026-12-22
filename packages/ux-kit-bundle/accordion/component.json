@@ -105,7 +105,7 @@
                 "suite": "Panther",
                 "file": "tests/Browser/InteractiveRecipesTest.php",
                 "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left; Tab to the next summary, Space opens it and the browser closes the other; the accordion dressed by its slot.",
-                "result": "not run: no chromedriver on the machine of the lot"
+                "result": "passed"
             }
         ],
         "manual": [

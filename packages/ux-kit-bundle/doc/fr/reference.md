@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4db15f69160788e8a371a912795f25ea3f2167784a7daf2da707931a7e887df5 -->
+<!-- phil-dev source-sha256=ee6cac0b5501e390bcdfd6bf18d899f57a3948e1fa6cd027ab807e9a1f99445a -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -91,6 +91,7 @@
 | `tooltip/templates/components/` | Le composant `Tooltip` et ses parties |
 | `tooltip/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `pagination/manifest.json`, `pagination/README.md` | La recette `Pagination` |
+| `pagination/component.json` | Le manifeste du composant `Pagination`, vérifié contre la recette |
 | `pagination/templates/components/` | Le composant `Pagination` et ses parties |
 | `carousel/manifest.json`, `carousel/README.md` | La recette `Carousel` |
 | `carousel/templates/components/` | Le composant `Carousel` et ses parties |

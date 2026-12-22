@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fcd46d74ce9136b8c1aebd0b5c651910b74307c07ac3d5e96162267aaf6d93cf -->
+<!-- phil-dev source-sha256=bab8871a86c6fae65190f3afa889419d719397217b271ac75c28e6be92e181a3 -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -138,9 +138,9 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 Symfony UX Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.9.1 ou plus récent pour installer les recettes ; le
 StimulusBundle pour les recettes qui bougent et l'aperçu flou d'`Image` ; `twig/extra-bundle`, `twig/html-extra`,
 `symfony/web-link` et le bundle de ce paquet pour `Image`, qui liste les hôtes dont une page peut montrer les images ;
-`phil/qr-code-bundle` pour `QrCode` ; Symfony UX Chart.js pour `ChartJs` ; `twig/intl-extra`, l'extension `intl` de
-PHP, le composant Translation et le bundle de ce paquet, dont elle lit les catalogues `phil_ux_kit`, pour `Time` ; la
-feuille de style phil-ux de `phil/ux-css`.
+`phil/qr-code-bundle` pour `QrCode` ; Symfony UX Chart.js pour `ChartJs` ; `twig/intl-extra` et l'extension `intl`
+de PHP pour `Time` ; le composant Translation et le bundle de ce paquet pour `Time` et `Pagination`, qui lisent ses
+catalogues `phil_ux_kit` ; la feuille de style phil-ux de `phil/ux-css`.
 
 ## Contribuer
 

@@ -28,6 +28,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- **Break.** The words of `Pagination` come from the `phil_ux_kit` catalogs, in English and in French, through `|trans`:
+  `label` and `text` are `null` by default, and the recipe requires `symfony/translation` and the bundle. In English,
+  the links read `Previous page` and `Next page` rather than `Go to previous page` and `Go to next page`.
+  `Pagination:Previous` and `Pagination:Next` without an `href`, or with a null or empty one, write `role="link"` and
+  `aria-disabled="true"`: the end of the list keeps its place, out of the focus. The recipe requires
+  `symfony/ux-twig-component` `^3.9`, and its `component.json` describes it.
 - **Break.** `Select` is the `select` element of the browser, customizable where `phil/ux-css` turns on
   `appearance: base-select`: the list made of a popover, its hidden `select` and the controller `select` are gone, and
   so are the parts `Select:Trigger`, `Select:Value`, `Select:Content`, `Select:Group`, `Select:Label`, `Select:Item`

@@ -498,6 +498,23 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * On the first page, the link to the previous one keeps its place, says it is disabled and is passed over by Tab.
+     */
+    #[DataProvider('modes')]
+    public function testThePaginationPassesAxeAndItsEndIsPassedOver(string $page): void
+    {
+        $this->open($page);
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+
+        self::assertSame([], $this->axe('#pages'));
+        self::assertSame(['link', 'true', false], $this->read('(() => { const end = document.querySelector("#page-previous"); end.focus(); return [end.getAttribute("role"), end.getAttribute("aria-disabled"), document.activeElement === end]; })()'));
+
+        $this->focus('#page-two');
+        $this->press(WebDriverKeys::TAB);
+        $this->waitForFocus('#page-next');
+    }
+
+    /**
      * An alert takes the role the page gives, none of itself: a notice rendered with the page is read in its flow, a
      * status speaks politely, and only the urgent one interrupts; a dangerous colour is no role.
      */
@@ -940,7 +957,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         // A part may be dressed by its element, a button, or by its data-slot, as the CSS of phil-ux wants it, rather
         // than by a class.
         $this->perform('const rules = (list) => [...list].flatMap((rule) => [rule, ...(rule.cssRules ? rules(rule.cssRules) : [])]); window.dressed = rules([...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])).map((rule) => rule.selectorText ?? "").join(" ")');
-        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "select-option", "select-optgroup", "alert-dialog-trigger", "kbd", "progress", "radio-group-item"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
+        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "select-option", "select-optgroup", "alert-dialog-trigger", "accordion-item", "accordion-trigger", "accordion-content", "kbd", "progress", "radio-group-item"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
     }
 
     /**
