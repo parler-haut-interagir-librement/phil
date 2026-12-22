@@ -11,7 +11,8 @@ use Phil\Url\Url;
 
 /**
  * The links of one content and what their checks found, in document order: a link written twice is listed twice, with
- * its own place, and checked once. `$truncated` says the content was only checked in part, past the extractor's limits.
+ * its own place, and checked once. `$truncated` says the content was only checked in part, past the extractor's limits;
+ * `$sitemap`, the plan of the site that listed the page.
  *
  * It renders as text, a summary followed by one line for each link that is not alive, and as JSON, every link
  * included.
@@ -26,6 +27,7 @@ final readonly class LinkReport implements JsonSerializable
         public Url $page,
         public array $links,
         public bool $truncated = false,
+        public ?Url $sitemap = null,
     ) {
     }
 
@@ -62,6 +64,14 @@ final readonly class LinkReport implements JsonSerializable
     }
 
     /**
+     * @return list<CheckedLink> the links not requested by choice: excluded by robots.txt, or past the sample of a host
+     */
+    public function skipped(): array
+    {
+        return $this->filter(static fn (LinkStatus $status): bool => LinkStatus::Skipped === $status);
+    }
+
+    /**
      * Whether no link is broken.
      */
     public function isClean(): bool
@@ -70,7 +80,7 @@ final readonly class LinkReport implements JsonSerializable
     }
 
     /**
-     * @return array{checked: int, broken: int, review: int, redirected: int, refused: int}
+     * @return array{checked: int, broken: int, review: int, redirected: int, refused: int, skipped: int}
      */
     public function summary(): array
     {
@@ -80,6 +90,7 @@ final readonly class LinkReport implements JsonSerializable
             'review' => \count($this->toReview()),
             'redirected' => \count($this->redirected()),
             'refused' => \count($this->refused()),
+            'skipped' => \count($this->skipped()),
         ];
     }
 
@@ -87,14 +98,16 @@ final readonly class LinkReport implements JsonSerializable
     {
         $summary = $this->summary();
         $lines = [\sprintf(
-            'Links of %s (%s): %d checked, %d broken, %d to review, %d redirected, %d refused.',
+            'Links of %s (%s%s): %d checked, %d broken, %d to review, %d redirected, %d refused, %d skipped.',
             $this->content,
             $this->page->toString(),
+            $this->sitemap instanceof Url ? ', listed in '.$this->sitemap->toString() : '',
             $summary['checked'],
             $summary['broken'],
             $summary['review'],
             $summary['redirected'],
             $summary['refused'],
+            $summary['skipped'],
         )];
 
         foreach ($this->links as $link) {
@@ -111,7 +124,7 @@ final readonly class LinkReport implements JsonSerializable
     }
 
     /**
-     * @return array{content: string, page: string, truncated: bool, summary: array{checked: int, broken: int, review: int, redirected: int, refused: int}, links: list<CheckedLink>}
+     * @return array{content: string, page: string, sitemap: string|null, truncated: bool, summary: array{checked: int, broken: int, review: int, redirected: int, refused: int, skipped: int}, links: list<CheckedLink>}
      */
     #[Override]
     public function jsonSerialize(): array
@@ -119,6 +132,7 @@ final readonly class LinkReport implements JsonSerializable
         return [
             'content' => $this->content,
             'page' => $this->page->toString(),
+            'sitemap' => $this->sitemap?->toString(),
             'truncated' => $this->truncated,
             'summary' => $this->summary(),
             'links' => $this->links,

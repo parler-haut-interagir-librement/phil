@@ -62,6 +62,7 @@ final class CanonicalTest extends RuleTestCase
         ]);
 
         self::assertSame([
+            'info canonical.parameter-dropped (path=/fr/?ref=menu, parameter=ref, canonical=https://example.org/) @ /fr/?ref=menu',
             'error canonical.variant-mismatch (path=/fr/?ref=menu, found=https://example.org/, expected='.self::PUBLISHED.') @ /fr/?ref=menu',
             'error canonical.variant-missing (path=/accueil, expected='.self::PUBLISHED.') @ /accueil',
         ], self::lines(new Canonical(), $page));
@@ -103,5 +104,21 @@ final class CanonicalTest extends RuleTestCase
             'error canonical.invalid (href=https://[bad) @ /fr/news/opening',
             'error canonical.mismatch (found=https://example.org/other, expected='.self::PUBLISHED.') @ /fr/news/opening',
         ], self::lines(new Canonical(), Pages::checked(Pages::html($head))));
+    }
+
+    public function testTheFateOfEachParameterInTheCanonicalAddressIsTold(): void
+    {
+        $home = Pages::html('<link rel="canonical" href="'.self::PUBLISHED.'">');
+        $page = Pages::checked($home, others: [
+            Pages::rendered(Pages::html('<link rel="canonical" href="https://example.org/fr/news?genre=jdr&amp;filter[a]=1">'), 'https://example.org/fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page'),
+        ]);
+
+        self::assertSame([
+            'info canonical.parameter-kept (path=/fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page, parameter=genre, canonical=https://example.org/fr/news?genre=jdr&filter[a]=1) @ /fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page',
+            'info canonical.parameter-dropped (path=/fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page, parameter=utm_source, canonical=https://example.org/fr/news?genre=jdr&filter[a]=1) @ /fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page',
+            'info canonical.parameter-kept (path=/fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page, parameter=filter, canonical=https://example.org/fr/news?genre=jdr&filter[a]=1) @ /fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page',
+            'info canonical.parameter-dropped (path=/fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page, parameter=page, canonical=https://example.org/fr/news?genre=jdr&filter[a]=1) @ /fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page',
+            'error canonical.variant-mismatch (path=/fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page, found=https://example.org/fr/news?genre=jdr&filter[a]=1, expected='.self::PUBLISHED.') @ /fr/news?genre=jdr&utm_source=x&filter%5Bb%5D=2&genre=dice&&=empty&page',
+        ], self::lines(new Canonical(), $page));
     }
 }

@@ -34,6 +34,7 @@ follows a link further into another site.
 | `IntervalThrottle` and the `HostThrottle` port: a pace per host, on a clock | Implemented and tested |
 | `LinkChecker`: classification, anchors of internal pages, `InternalPages`, cache, batches | Implemented and tested |
 | `LinkReport`, `CheckedLink`: the report as text and JSON | Implemented and tested |
+| `RobotsPolicy`, `RobotsTxtPolicy`, `RobotsRules`: robots.txt exclusions explained; a sample per host | Implemented and tested |
 | The `DeadLinkFixer` port | Declared; implemented by a bundle or the application |
 
 ## Documentation

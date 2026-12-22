@@ -121,6 +121,20 @@ identifier only.
 Whether a page is indexable in each storefront or channel the application serves it in, asked once per channel by
 `PageCheckFactory`; null when the channel follows what the page was published as.
 
+### `ChannelRobots`
+
+The rule of the robots.txt of a storefront or channel that keeps crawlers away from an address, as written; null when
+none does. `Bridge\LinkChecker\RobotsTxtChannels` reads the files the application gives, by channel (the key
+`RobotsTxtChannels::DEFAULT_CHANNEL` for a page served in one channel only), with the `RobotsRules` of
+`phil/link-checker`, for the groups of `*` or of the crawler named.
+
+```php
+$rules = DefaultRules::create(robots: new RobotsTxtChannels([
+    RobotsTxtChannels::DEFAULT_CHANNEL => $robotsTxt,
+    'wholesale' => $wholesaleRobotsTxt,
+]));
+```
+
 ### `ReportRenderer`
 
 Writes a report in one format. `TextRenderer`, `JsonRenderer` and `HtmlRenderer` are given; the HTML one carries the

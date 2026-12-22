@@ -94,6 +94,10 @@ Every other rendering — another path to the same page, `/` and `/fr/` for a ho
 same canonical address. A path that names another, or none, splits the page in two for search engines: the finding
 names the path.
 
+When the address of a rendering carries parameters, an information tells the fate of each in the canonical address it
+names: kept, a filter search engines index as a page of its own, or dropped, a variant they gather under the canonical
+page. `filter[]` and `filter[0]` are one parameter, as PHP reads them.
+
 ## `indexing`
 
 The indexing directives of each rendering say what the page was published as. The directives are read from
@@ -110,6 +114,17 @@ The indexing directives of each rendering say what the page was published as. Th
 When the application serves the page in several storefronts or channels, each rendering is held to what the
 application says of its channel, through `ChannelIndexing`: a product not sold in one storefront, a channel kept away
 from search engines. A channel the application does not name follows the page.
+
+## `robots-txt`
+
+Added after `indexing` when the robots.txt of each storefront or channel is given, through `ChannelRobots`
+(`DefaultRules::create(robots: ...)`). A crawler kept away from a page by robots.txt never reads it again, nor its
+`noindex`.
+
+| Finding | Severity |
+|---|---|
+| A page published as indexable that a rule of robots.txt keeps crawlers away from; the finding quotes the rule and names the channel | error |
+| A page published as not indexable that robots.txt keeps crawlers away from: its `noindex` cannot be read, and links may keep it indexed | warning |
 
 ## `hreflang`
 

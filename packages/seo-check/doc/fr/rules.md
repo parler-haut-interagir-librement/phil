@@ -97,6 +97,10 @@ Chaque autre rendu — un autre chemin vers la même page, `/` et `/fr/` pour un
 la même adresse canonique. Un chemin qui en nomme une autre, ou aucune, scinde la page en deux pour les moteurs de
 recherche : le constat nomme le chemin.
 
+Quand l’adresse d’un rendu porte des paramètres, une information dit le sort de chacun dans l’adresse canonique qu’il
+nomme : gardé, un filtre que les moteurs de recherche indexent comme une page à part, ou retiré, une variante qu’ils
+rassemblent sous la page canonique. `filter[]` et `filter[0]` sont un seul paramètre, comme PHP les lit.
+
 ## `indexing`
 
 Les directives d'indexation de chaque rendu disent ce sous quoi la page a été publiée. Les directives sont lues dans
@@ -113,6 +117,17 @@ vise. `noindex` et `none` gardent une page hors de l'index.
 Quand l'application sert la page dans plusieurs vitrines ou canaux, chaque rendu est tenu à ce que l'application dit de
 son canal, par `ChannelIndexing` : un produit non vendu dans une vitrine, un canal tenu à l'écart des moteurs de
 recherche. Un canal que l'application ne nomme pas suit la page.
+
+## `robots-txt`
+
+Ajoutée après `indexing` quand le robots.txt de chaque vitrine ou canal est donné, par `ChannelRobots`
+(`DefaultRules::create(robots: ...)`). Un robot d’exploration tenu à l’écart d’une page par le robots.txt ne la relit
+plus, ni son `noindex`.
+
+| Constat | Gravité |
+|---|---|
+| Une page publiée comme indexable qu’une règle du robots.txt tient à l’écart des robots ; le constat cite la règle et nomme le canal | erreur |
+| Une page publiée comme non indexable que le robots.txt tient à l’écart : son `noindex` ne peut pas être lu, et des liens peuvent la garder indexée | avertissement |
 
 ## `hreflang`
 

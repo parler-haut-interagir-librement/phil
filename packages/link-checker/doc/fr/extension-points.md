@@ -10,7 +10,7 @@ version mineure, ce que dit le journal des modifications. Ils sont destinés à 
 | Port | Implémenté par | Rôle |
 |---|---|---|
 | `Contract\LinkProbe` | `HttpLinkProbe`, ou une doublure de test | vérifie une adresse, et donne le HTML d'une page sur demande |
-| `Contract\HostThrottle` | `IntervalThrottle`, ou un limiteur partagé | attend qu'une requête vers un hôte puisse partir |
+| `Contract\HostThrottle` | `IntervalThrottle`, ou un limiteur partagé | attend qu'une requête vers un hôte puisse partir ; retient un hôte qui le demande par `Retry-After` |
 | `Contract\InternalPages` | l'application | donne le HTML d'une page du site sans requête |
 | `Contract\DeadLinkFixer` | un bundle ou l'application | répare un lien cassé ou redirigé d'un rapport |
 
@@ -62,13 +62,19 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 final readonly class SharedThrottle implements HostThrottle
 {
-    public function __construct(private RateLimiterFactoryInterface $limiters)
+    public function __construct(private RateLimiterFactoryInterface $limiters, private HostPauses $pauses)
     {
     }
 
     public function wait(string $host): void
     {
         $this->limiters->create($host)->reserve()->wait();
+    }
+
+    public function postpone(string $host, float $seconds): void
+    {
+        // The host asked for a pause with Retry-After: the shared store keeps it for every worker.
+        $this->pauses->hold($host, $seconds);
     }
 }
 ```

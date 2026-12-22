@@ -8,6 +8,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- The rule `robots-txt`, among the default rules after `indexing` when the robots.txt of each storefront or channel is
+  given through the new port `ChannelRobots`: an indexable rendering a robots.txt rule keeps crawlers away from is an
+  error, in its channel when it has one; a rendering that is not indexable but kept away is a warning, since crawlers
+  cannot read its `noindex`. The bridge `Bridge\LinkChecker\RobotsTxtChannels` reads those files by
+  `phil/link-checker`.
+- The rule `canonical` tells, as an information, the fate of each parameter of a rendering's address in the canonical
+  address it names: kept, or dropped.
+
 ### Changed
 
 - The development requirements take `phil/structured-data` 0.2, the minor version published on 2026-12-18, and no

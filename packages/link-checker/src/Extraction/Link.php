@@ -15,7 +15,8 @@ use Phil\Url\Url;
  * single spaces, and each is cut to `MAX_TEXT` characters.
  *
  * `$status` is set when the link is judged without a request: `Invalid` for an address that cannot be read, `Refused`
- * for one that is not public — an IP address, credentials, `localhost`. `$url` is then null.
+ * for one that is not public — an IP address, credentials, `localhost`. `$url` is then null, and `$reason` says why
+ * when the status alone does not.
  */
 final readonly class Link
 {
@@ -28,6 +29,7 @@ final readonly class Link
         public string $attribute,
         public string $text = '',
         public ?LinkStatus $status = null,
+        public ?string $reason = null,
     ) {
     }
 }

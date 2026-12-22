@@ -20,6 +20,10 @@ régulière ne lit jamais le HTML.
 | `iframe` | `src` |
 | `source` | `src`, puis chaque adresse de `srcset` |
 
+Une variante de `srcset` dont les descripteurs sont invalides — `0w`, `2x 640w`, une largeur donnée deux fois, un mot —
+est écartée par le navigateur, qui ne la demande jamais : le lien est `Invalid`, avec cette raison, et n'est pas demandé
+non plus.
+
 Les liens viennent dans l'ordre du document, chacun avec l'élément et l'attribut qui le portent et les mots que voit un
 lecteur : le texte d'un lien — ou, sans texte, le texte alternatif de son image, puis son titre —, le texte alternatif
 ou le titre d'une image ou d'un cadre, le `rel` d'un `link`. Ces mots et l'adresse telle qu'écrite sont gardés sur une
@@ -66,6 +70,21 @@ Une fois triés, les paramètres sont ordonnés par nom ; ceux du même nom gard
 Le `User-Agent` est `PhilLinkChecker/0.1`, à moins que les `Limits` données à la sonde en fixent un autre ; un site qui
 vérifie ses liens s'y nomme et y indique comment le joindre.
 
+Un 429 ou un 503 qui dit quand revenir par `Retry-After`, en secondes ou en date HTTP, reporte la demande suivante à
+l'hôte qui l'a envoyé : le `postpone()` du limiteur de débit retient cet hôte, `IntervalThrottle` pendant
+`IntervalThrottle::MAX_POSTPONEMENT` secondes au plus, et le résultat à examiner donne le délai pour raison,
+`retry after 120 s`.
+
+Un lien externe n'est pas demandé, et devient `Skipped`, quand la `RobotsPolicy` donnée au vérificateur dit qu'une règle
+du robots.txt de son hôte l'exclut — la raison cite la règle, `excluded by robots.txt: Disallow: /private` —, ou quand
+son hôte a déjà donné les `samplePerHost` adresses de son échantillon dans le lot, pour une revue éditoriale d'un site
+qui renvoie souvent au même hôte. `Robots\RobotsTxtPolicy` lit les robots.txt que l'application a récupérés, par hôte,
+comme les lit la RFC 9309, pour `PhilLinkChecker` ou le robot nommé ; le vérificateur n'en récupère aucun lui-même.
+
+```php
+$checker = new LinkChecker($probe, robots: new RobotsTxtPolicy(['example.com' => $robotsTxt]), samplePerHost: 20);
+```
+
 Seule l'adresse que nomme un lien est demandée. La sonde ne lit jamais la page d'un autre site pour y trouver d'autres
 liens, et ne lit un corps que pour une page du site lui-même, afin d'y chercher une ancre.
 
@@ -81,6 +100,7 @@ liens, et ne lit un corps que pour une page du site lui-même, afin d'y chercher
 | `Invalid` | l'adresse telle qu'écrite ne peut pas être analysée | oui |
 | `Review` | tout autre code — 429, 403, 401, 400, 5xx, 3xx sans emplacement —, un délai dépassé, une erreur TLS, une connexion rompue, trop de redirections | non |
 | `Refused` | l'adresse, ou une redirection, n'est pas publique | non |
+| `Skipped` | non demandée par choix : exclue par le robots.txt, ou au-delà de l'échantillon de son hôte | non |
 
 Un résultat à examiner n'est jamais compté comme mort : un serveur qui limite son débit, refuse les robots ou est hors
 service un moment ne dit rien du lien. `LinkResult::$reason` nomme l'échec en quelques mots d'anglais — `timeout`,
@@ -113,25 +133,26 @@ $report->broken();      // Dead, MissingAnchor, Invalid
 $report->toReview();    // Review
 $report->redirected();  // PermanentRedirect, TemporaryRedirect
 $report->refused();     // Refused
+$report->skipped();     // Skipped
 $report->isClean();     // no broken link
-$report->summary();     // ['checked' => 12, 'broken' => 1, 'review' => 1, 'redirected' => 2, 'refused' => 0]
+$report->summary();     // ['checked' => 12, 'broken' => 1, 'review' => 1, 'redirected' => 2, 'refused' => 0, 'skipped' => 0]
 ```
 
 En texte, une ligne de sommaire, puis une ligne pour chaque lien qui n'est pas vivant :
 
 ```text
-Links of article-42 (https://www.example.com/news/42): 12 checked, 1 broken, 1 to review, 2 redirected, 0 refused.
+Links of article-42 (https://www.example.com/news/42): 12 checked, 1 broken, 1 to review, 2 redirected, 0 refused, 0 skipped.
 - dead 404: https://example.org/gone (a href "Old study")
 - permanent-redirect 200: https://example.org/old (a href "Report") -> https://example.org/reports/2026
 - temporary-redirect 200: https://example.net/promo (img src "Banner") -> https://example.net/promo/fall
-- review 429: https://example.com/busy (a href "Shop")
+- review 429: https://example.com/busy (a href "Shop"), retry after 120 s
 ```
 
 En JSON, chaque lien, les vivants compris :
 
 ```json
-{"content":"article-42","page":"https://www.example.com/news/42","truncated":false,
- "summary":{"checked":12,"broken":1,"review":1,"redirected":2,"refused":0},
+{"content":"article-42","page":"https://www.example.com/news/42","sitemap":null,"truncated":false,
+ "summary":{"checked":12,"broken":1,"review":1,"redirected":2,"refused":0,"skipped":0},
  "links":[{"url":"https://example.org/gone","href":"https://example.org/gone","element":"a","attribute":"href",
            "text":"Old study","status":"dead","code":404,"target":null,"reason":null}]}
 ```

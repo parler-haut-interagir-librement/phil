@@ -19,6 +19,8 @@ namespace Phil\LinkChecker;
  *   counted as dead.
  * - `Refused`: the address is not a public one — a private network, a loopback, an IP address, credentials —, and was
  *   not requested.
+ * - `Skipped`: the address was not requested, by choice: a rule of its host's robots.txt excludes it, or its host had
+ *   given the addresses of its sample already.
  */
 enum LinkStatus: string
 {
@@ -30,6 +32,7 @@ enum LinkStatus: string
     case Invalid = 'invalid';
     case Review = 'review';
     case Refused = 'refused';
+    case Skipped = 'skipped';
 
     /**
      * Whether the link is broken and should be fixed: dead, a missing anchor, or an address that cannot be read.

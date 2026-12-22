@@ -18,6 +18,6 @@ final class LinkStatusTest extends TestCase
 
         self::assertSame(['dead', 'missing-anchor', 'invalid'], $broken);
         self::assertSame(['permanent-redirect', 'temporary-redirect'], $redirects);
-        self::assertSame(['alive', 'permanent-redirect', 'temporary-redirect', 'dead', 'missing-anchor', 'invalid', 'review', 'refused'], array_map(static fn (LinkStatus $status): string => $status->value, LinkStatus::cases()));
+        self::assertSame(['alive', 'permanent-redirect', 'temporary-redirect', 'dead', 'missing-anchor', 'invalid', 'review', 'refused', 'skipped'], array_map(static fn (LinkStatus $status): string => $status->value, LinkStatus::cases()));
     }
 }

@@ -39,7 +39,7 @@
         "phpunit/phpunit": "^13.4"
     },
     "suggest": {
-        "phil/link-checker": "For the broken-links rule, whose link statuses LinkCheckerStatuses reads from its link checker",
+        "phil/link-checker": "For the broken-links rule, whose link statuses LinkCheckerStatuses reads from its link checker, and the robots-txt rule, whose RobotsTxtChannels reads the robots.txt of each channel",
         "phil/social-cards": "For the share-tags rule, which checks the Open Graph and X tags of a page",
         "phil/structured-data": "For the structured-data rule, which validates the JSON-LD of a page"
     },
