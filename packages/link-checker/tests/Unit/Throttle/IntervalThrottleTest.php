@@ -224,6 +224,11 @@ final class IntervalThrottleTest extends TestCase
         $throttle->wait('a.example');
 
         self::assertSame(5.0, $this->elapsed($clock, $start));
+
+        $throttle->postpone('b.example', -3.0);
+        $throttle->wait('b.example');
+
+        self::assertSame(5.0, $this->elapsed($clock, $start));
     }
 
     public function testAPostponedHostCountsAmongTheHostsRemembered(): void

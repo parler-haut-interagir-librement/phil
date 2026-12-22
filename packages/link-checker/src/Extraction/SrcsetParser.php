@@ -93,8 +93,8 @@ final class SrcsetParser
             $kind = substr($token, -1);
             $number = substr($token, 0, -1);
             $valid = match ($kind) {
-                'w', 'h' => 1 === preg_match('/^\d+$/D', $number) && (int) $number > 0,
-                'x' => 1 === preg_match('/^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/D', $number),
+                'w', 'h' => 1 === preg_match('/^0*[1-9]\d*$/', $number),
+                'x' => 1 === preg_match('/^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/', $number),
                 default => false,
             };
 
@@ -102,7 +102,7 @@ final class SrcsetParser
                 return false;
             }
 
-            $seen[$kind] = true;
+            $seen[$kind] = $kind;
         }
 
         return (!isset($seen['x']) || !isset($seen['w'])) && (!isset($seen['h']) || isset($seen['w']));

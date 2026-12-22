@@ -69,6 +69,7 @@ final class RobotsTxtTest extends RuleTestCase
     {
         $page = Pages::checked('', others: [
             Pages::rendered(Pages::html(), 'https://example.org/fr/news/a', 302),
+            Pages::rendered(Pages::html(), 'https://example.org/fr/news/d', 300),
             Pages::rendered(Pages::html(), 'https://example.org/fr/news/b', 199),
             Pages::rendered(Pages::html(), 'https://example.org/fr/news/c', 299),
         ], primary: Pages::rendered(Pages::html(), status: 404));

@@ -156,7 +156,7 @@ final readonly class HttpLinkProbe implements LinkProbe, ResetInterface
             return null;
         }
 
-        if (1 === preg_match('/^\d{1,9}$/D', $value)) {
+        if (1 === preg_match('/^\d{1,9}$/', $value)) {
             return (int) $value;
         }
 

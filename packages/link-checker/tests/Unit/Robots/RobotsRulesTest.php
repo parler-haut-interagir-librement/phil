@@ -102,4 +102,27 @@ final class RobotsRulesTest extends TestCase
 
         new RobotsTxtPolicy(['Example.com' => '']);
     }
+
+    public function testTheLinesMayEndWithACarriageReturnAndTheFieldsBeSpacedOrNot(): void
+    {
+        $rules = RobotsRules::parse("User-agent: *\rDisallow:/tight\r\nDisallow : /spaced\nDisallow: /exact$\nDisallow: /\n", 'x');
+
+        self::assertSame('Disallow: /tight', $rules->exclusion(Url::fromString('https://example.com/tight/a')));
+        self::assertSame('Disallow: /spaced', $rules->exclusion(Url::fromString('https://example.com/spaced')));
+        self::assertSame('Disallow: /exact$', $rules->exclusion(Url::fromString('https://example.com/exact')));
+        self::assertSame('Disallow: /', $rules->exclusion(Url::fromString('https://example.com/exact/more')));
+        self::assertNull($rules->exclusion(Url::fromString('https://example.com/robots.txt')));
+    }
+
+    public function testAHostWithMoreThanItsNameIsRefused(): void
+    {
+        foreach (["example.com\n", 'example.com/'] as $host) {
+            try {
+                new RobotsTxtPolicy([$host => '']);
+                self::fail('The host "'.$host.'" is refused.');
+            } catch (InvalidOption $invalidOption) {
+                self::assertEquals(InvalidOption::host($host), $invalidOption);
+            }
+        }
+    }
 }

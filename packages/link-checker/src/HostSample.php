@@ -13,7 +13,7 @@ namespace Phil\LinkChecker;
  */
 final class HostSample
 {
-    /** @var array<string, array<string, true>> */
+    /** @var array<string, array<string, string>> */
     private array $hosts = [];
 
     public function __construct(
@@ -42,7 +42,7 @@ final class HostSample
             }
         }
 
-        $keys[$key] = true;
+        $keys[$key] = $key;
         $this->hosts[$host] = $keys;
 
         return true;

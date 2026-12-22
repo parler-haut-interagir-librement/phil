@@ -38,8 +38,8 @@ final readonly class RobotsRules
         $rules = [];
         $readingAgents = false;
 
-        foreach (explode("\n", strtr(substr($robotsTxt, 0, self::MAX_BYTES), ["\r\n" => "\n", "\r" => "\n"])) as $line) {
-            $line = explode('#', $line, 2)[0];
+        foreach (explode("\n", strtr(substr($robotsTxt, 0, self::MAX_BYTES), "\r", "\n")) as $line) {
+            $line = explode('#', $line)[0];
             $colon = strpos($line, ':');
 
             if (false === $colon) {

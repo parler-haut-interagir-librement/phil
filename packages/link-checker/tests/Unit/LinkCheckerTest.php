@@ -438,12 +438,14 @@ final class LinkCheckerTest extends TestCase
 
     public function testTheSampleIsBounded(): void
     {
+        self::assertSame(10_000, LinkChecker::MAX_SAMPLE);
+
         foreach ([0, LinkChecker::MAX_SAMPLE + 1] as $size) {
             try {
                 new LinkChecker(new ScriptedProbe([]), samplePerHost: $size);
                 self::fail('A sample of '.$size.' is refused.');
             } catch (InvalidOption $invalidOption) {
-                self::assertStringContainsString('The addresses sampled per host', $invalidOption->getMessage());
+                self::assertEquals(InvalidOption::outOfRange('The addresses sampled per host', $size, 1, 10_000), $invalidOption);
             }
         }
 
@@ -460,8 +462,9 @@ final class LinkCheckerTest extends TestCase
         self::assertTrue($sample->admits('b', 'b/1'));
         self::assertTrue($sample->admits('b', 'b/1'));
         self::assertTrue($sample->admits('c', 'c/1'));
+        self::assertFalse($sample->admits('b', 'b/2'));
         self::assertTrue($sample->admits('a', 'a/2'));
-        self::assertFalse($sample->admits('c', 'c/2'));
+        self::assertFalse($sample->admits('a', 'a/3'));
     }
 
     public function testTheReportsNameThePlanOfTheSiteThatListedTheContent(): void

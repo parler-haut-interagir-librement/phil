@@ -124,13 +124,13 @@ final readonly class Canonical implements SeoRule
         $names = [];
 
         foreach (explode('&', $query ?? '') as $pair) {
-            $name = preg_replace('/\[[^\]]*\]$/D', '', urldecode(explode('=', $pair, 2)[0])) ?? '';
+            $name = preg_replace('/\[[^\]]*\]$/D', '', urldecode(explode('=', $pair)[0])) ?? '';
 
             if ('' !== $name) {
-                $names[$name] = true;
+                $names[$name] = $name;
             }
         }
 
-        return array_keys($names);
+        return array_values($names);
     }
 }

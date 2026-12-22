@@ -18,7 +18,7 @@ final readonly class RobotsTxtPolicy implements RobotsPolicy
     /** The product token of the checker's `User-Agent`, `PhilLinkChecker/0.1`. */
     public const string AGENT = 'PhilLinkChecker';
 
-    /** @var array<string, RobotsRules> */
+    /** @var array<array-key, RobotsRules> */
     private array $hosts;
 
     /**
@@ -33,7 +33,7 @@ final readonly class RobotsTxtPolicy implements RobotsPolicy
                 throw InvalidOption::host((string) $host);
             }
 
-            $hosts[(string) $host] = RobotsRules::parse($content, $agent);
+            $hosts[$host] = RobotsRules::parse($content, $agent);
         }
 
         $this->hosts = $hosts;
