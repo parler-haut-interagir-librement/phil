@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\CommentsBundle\Infrastructure\DependencyInjection;
 
+use LogicException;
+use Phil\CommentsBundle\Application\AllInteractions;
 use Phil\CommentsBundle\Application\CommentPolicy;
 use Phil\CommentsBundle\Application\Comments;
 use Phil\CommentsBundle\Application\DefaultCommentPolicy;
@@ -22,12 +24,14 @@ use Phil\CommentsBundle\Infrastructure\Memory\InMemoryCommentRepository;
 use Phil\CommentsBundle\Infrastructure\Memory\InMemoryThreadRepository;
 use Phil\CommentsBundle\Infrastructure\Twig\Components\PageCommentsComponent;
 use Phil\CommentsBundle\Infrastructure\Twig\KitComponents;
+use Phil\CommentsBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
- * The bundle's services: the stores, the policy the configuration names or the default one, the comments — which tell
+ * The bundle's services: the stores, the policy the configuration names or the default one, the blocks it names, the comments — which tell
  * the event dispatcher of each comment written, edited or deleted, when there is one —, the check
  * of the controller's requests on FrameworkBundle's CSRF token manager, the endpoints and the controller's
  * configuration; and, with Symfony UX Twig Component, the comments on a whole page drawn by the server.
@@ -41,7 +45,7 @@ final class CommentsServices
     public const string TWIG_COMPONENT_BUNDLE = 'TwigComponentBundle';
 
     /**
-     * @param array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, aria_roles: bool, kit_subdirectory: ?string} $config
+     * @param array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, user_blocks: ?string, aria_roles: bool, kit_subdirectory: ?string} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -75,6 +79,7 @@ final class CommentsServices
                 new Reference(CommentPolicy::class),
                 null,
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                self::interactions($container, $config['user_blocks']),
             ])
             ->setPublic(true);
         $container->register(DiscussionJson::class, DiscussionJson::class)
@@ -104,7 +109,7 @@ final class CommentsServices
      * The comments on a whole page drawn by the server: the names of the kit's recipes, the guard of the plain forms,
      * the controller they post to and the component.
      *
-     * @param array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, aria_roles: bool, kit_subdirectory: ?string} $config
+     * @param array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, user_blocks: ?string, aria_roles: bool, kit_subdirectory: ?string} $config
      */
     private static function registerPage(ContainerBuilder $container, array $config): void
     {
@@ -155,6 +160,28 @@ final class CommentsServices
         $bundles = $container->getParameterBag()->all()['kernel.bundles'] ?? null;
 
         return \is_array($bundles) && isset($bundles[$bundle]);
+    }
+
+    /**
+     * The blocks the configuration names, or every reply allowed.
+     *
+     * @throws LogicException when blocks are named without phil/user-blocks
+     */
+    private static function interactions(ContainerBuilder $container, ?string $userBlocks): Reference
+    {
+        if (null === $userBlocks) {
+            $container->register(AllInteractions::class, AllInteractions::class);
+
+            return new Reference(AllInteractions::class);
+        }
+
+        if (!class_exists(UserBlocks::class)) {
+            throw new LogicException('phil_comments.user_blocks needs phil/user-blocks: composer require phil/user-blocks.');
+        }
+
+        $container->register(UserBlocksInteractions::class, UserBlocksInteractions::class)->setArguments([new Reference($userBlocks)]);
+
+        return new Reference(UserBlocksInteractions::class);
     }
 
     private static function service(?string $id): ?Reference

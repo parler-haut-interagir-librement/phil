@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\MentionsBundle\Infrastructure\DependencyInjection;
 
+use LogicException;
 use Phil\BlockEditorBundle\Application\Reference\ReferenceSearch;
 use Phil\CommentsBundle\Application\AuthorDirectory;
 use Phil\CommentsBundle\Application\Event\CommentDeleted;
 use Phil\CommentsBundle\Application\Event\CommentWritten;
+use Phil\MentionsBundle\Application\AllMentions;
 use Phil\MentionsBundle\Application\Contract\MemberDirectory;
 use Phil\MentionsBundle\Application\Event\MemberMentioned;
 use Phil\MentionsBundle\Application\Extraction\TextMentions;
@@ -26,13 +28,16 @@ use Phil\MentionsBundle\Infrastructure\Doctrine\DoctrineMentionRepository;
 use Phil\MentionsBundle\Infrastructure\Memory\InMemoryMentionRepository;
 use Phil\MentionsBundle\Infrastructure\Notifications\NotifyMentionedMember;
 use Phil\MentionsBundle\Infrastructure\Twig\MentionsExtension;
+use Phil\MentionsBundle\Infrastructure\UserBlocks\UserBlocksMentions;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Twig\Attribute\AsTwigFilter;
 
 /**
- * The bundle's services: the store, the pattern and the limits, the extraction, the recorder and its facade, the
+ * The bundle's services: the store, the pattern and the limits, the extraction, the recorder — with the blocks the
+ * configuration names — and its facade, the
  * notification of each new mention, the Twig filter with Twig, the editor's `@` search with the block editor, and the
  * comments' mentions, recorded as each comment is written, edited or deleted unless the configuration says otherwise,
  * and authors' names with the comments bundle.
@@ -40,7 +45,7 @@ use Twig\Attribute\AsTwigFilter;
 final class MentionsServices
 {
     /**
-     * @param array{store: string, entity_manager: string, member_directory: string, pattern: string, limits: array{per_text: int, text_length: int}, notification_type: string, preferences: ?string, comments: array{markdown: bool, record: bool}} $config
+     * @param array{store: string, entity_manager: string, member_directory: string, pattern: string, limits: array{per_text: int, text_length: int}, notification_type: string, preferences: ?string, user_blocks: ?string, comments: array{markdown: bool, record: bool}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -70,6 +75,8 @@ final class MentionsServices
                 new Reference('clock'),
                 new Reference(MentionLimits::class),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                null,
+                self::interactions($container, $config['user_blocks']),
             ])
             ->setPublic(true);
         $container->register(Mentions::class, Mentions::class)
@@ -84,6 +91,28 @@ final class MentionsServices
         $container->setParameter(MentionsPass::PREFERENCES_PARAMETER, $config['preferences']);
 
         self::integrations($container, $config['comments']['markdown'], $config['comments']['record']);
+    }
+
+    /**
+     * The blocks the configuration names, or every member mentioned.
+     *
+     * @throws LogicException when blocks are named without phil/user-blocks
+     */
+    private static function interactions(ContainerBuilder $container, ?string $userBlocks): Reference
+    {
+        if (null === $userBlocks) {
+            $container->register(AllMentions::class, AllMentions::class);
+
+            return new Reference(AllMentions::class);
+        }
+
+        if (!class_exists(UserBlocks::class)) {
+            throw new LogicException('phil_mentions.user_blocks needs phil/user-blocks: composer require phil/user-blocks.');
+        }
+
+        $container->register(UserBlocksMentions::class, UserBlocksMentions::class)->setArguments([new Reference($userBlocks)]);
+
+        return new Reference(UserBlocksMentions::class);
     }
 
     private static function integrations(ContainerBuilder $container, bool $markdown, bool $record): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d09ae546f217f10248206b549da846a4c6edbe6b9f8dd96b11bcb489df04c08 -->
+<!-- phil-dev source-sha256=3482b721b189f84360d045cd15bb1474cd3e16f53484fe1479e118a0c2259d19 -->
 # Configuration
 
 ```yaml
@@ -9,6 +9,7 @@ phil_comments:
     author_provider: ~         # a service implementing AuthorProvider
     policy: ~                  # a service implementing CommentPolicy
     author_directory: ~        # a service implementing AuthorDirectory
+    user_blocks: ~             # the Phil\UserBlocks\UserBlocks service, for the blocks between members
     aria_roles: false          # the roles "comment" and "suggestion" of WAI-ARIA 1.3
     kit_subdirectory: ~        # where the kit's recipes are, when the Toolkit is not enabled
 ```
@@ -20,6 +21,7 @@ phil_comments:
 | `author_provider` | aucune | Au nom de qui la requête courante commente ; les points de terminaison répondent 404 tant qu'il n'est pas défini |
 | `policy` | aucune | Qui peut lire, commenter, résoudre, décider des suggestions et modérer ; sans elle, `Comments` utilise `DefaultCommentPolicy` et les points de terminaison répondent 404 |
 | `author_directory` | aucune | Les noms affichés pour les auteurs ; sans lui, les points de terminaison affichent des références |
+| `user_blocks` | aucun | Le service `Phil\UserBlocks\UserBlocks` de `phil/user-blocks` : un membre ne répond pas dans le fil d'un membre qui le bloque, ou qu'il bloque ; voir [Points d'extension](extension-points.md#blocages-entre-membres) |
 | `aria_roles` | `false` | Indique si les commentaires prennent le rôle `comment` et les suggestions le rôle `suggestion` du brouillon de WAI-ARIA 1.3, et si un passage pointe vers ses commentaires par `aria-details` ; voir [JavaScript](javascript.md#les-rôles-de-wai-aria-13) |
 | `kit_subdirectory` | aucun | L'endroit où se trouvent les recettes du kit, sous le répertoire des composants, pour les commentaires sur la page ; le sous-répertoire de la configuration `ux_toolkit` à défaut, à définir dans un environnement où le Toolkit n'est pas activé |
 

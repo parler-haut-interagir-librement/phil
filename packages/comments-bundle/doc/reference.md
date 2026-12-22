@@ -26,6 +26,7 @@
 | `Application\Discussion` | A thread with its comments |
 | `Application\UjoPassages` | The texts of a UJO document, and a passage replaced in it |
 | `Application\CommentPolicy`, `DefaultCommentPolicy` | Who may do what |
+| `Application\Interactions`, `AllInteractions`, `Infrastructure\UserBlocks\UserBlocksInteractions` | Whether a block refuses a reply |
 | `Application\AuthorProvider` | Who the current request comments as |
 | `Application\AuthorDirectory` | The names shown for authors |
 | `Application\Exception\NotFound`, `CommentRefused` | A missing thread or comment; a refusal of the policy |

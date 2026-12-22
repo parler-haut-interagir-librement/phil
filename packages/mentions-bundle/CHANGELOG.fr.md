@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91a4e139475cd3c9d1493ba50e9877dc9f04435a1a0777334a8205645325cf10 -->
+<!-- phil-dev source-sha256=ed77f48e3cf091d3da17981920cb36d7e3864978c7521d0f7df2a308eeceed43 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/mentions-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- `user_blocks` nomme le service `UserBlocks` de `phil/user-blocks` : un auteur ne mentionne plus un membre qui le
+  bloque, ou qu'il bloque ; le membre est écarté comme celui qui ne peut pas voir le contenu, ni enregistré ni notifié.
+  Le port est `Application\Contract\MentionInteractions`, chaque membre mentionné par `AllMentions` sans lui.
 
 ### Modifié
 

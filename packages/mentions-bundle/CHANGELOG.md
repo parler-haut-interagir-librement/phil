@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- `user_blocks` names the `UserBlocks` service of `phil/user-blocks`: an author no longer mentions a member who blocks
+  them, or whom they block; the member is left out like one who may not see the content, neither recorded nor notified.
+  The port is `Application\Contract\MentionInteractions`, every member mentioned by `AllMentions` without it.
+
 ### Changed
 
 - Requires `phil/ujo` 0.3, the minor version published on 2026-12-18, and no earlier one.

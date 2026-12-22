@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=760c196ade6033644c4c2077635503fb735601621038e799cb56c12274c38f6f -->
+<!-- phil-dev source-sha256=a8fa0d05057125336c2fa5b5941226af28e0e96a92b9f35dff4546e89c48af39 -->
 # Référence
 
 | Type ou fichier | Rôle |
@@ -20,6 +20,7 @@
 | `Application\DeclaredReactionSource` | Une source de la configuration |
 | `Application\ConfiguredVisibility` | La visibilité de la configuration |
 | `Application\DenyingReactionAccess`, `NoCurrentMember`, `NoMemberNames`, `PlainEmojiImages` | Les valeurs par défaut sûres des ports |
+| `Application\Contract\ReactionInteractions`, `ContentAuthors`, `AllReactions`, `Infrastructure\UserBlocks\UserBlocksReactions` | Si un blocage entre un membre et l'auteur refuse une réaction |
 | `Application\Contract\*` | `ReactionSource`, `ReactionAccess`, `CurrentMember`, `MemberNames`, `VisibilityPolicy`, `ReactionThrottle`, `EmojiImages` |
 | `Application\View\*` | `ReactionPanel`, `ReactionItem`, `PickerGroup`, `ReactorsLine` |
 | `Application\Event\*` | `ReactionAdded`, `ReactionRemoved` |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1157ec74b5e1656e8b2677eeb89b024148785a51707e6c64d4d033850007d555 -->
+<!-- phil-dev source-sha256=f89c9df31eeae0a075dda28a8dc38758e9f0a61cbddd8fc61f6a47f50dab199e -->
 # Points d'extension
 
 Ce qu'une application implémente, configure ou utilise. Les auteurs et les sujets sont des références de
@@ -38,6 +38,19 @@ les points de terminaison affichent des références.
 | Méthode | Contrat |
 |---|---|
 | `name(ResourceReference $author): ?string` | Le nom affiché, ou `null` quand il est inconnu |
+
+### Blocages entre membres
+
+`Phil\CommentsBundle\Application\Interactions` — si un membre peut répondre dans un fil qu'un autre a ouvert, demandé
+par `Comments::reply()` après la politique. `user_blocks` nomme le service `UserBlocks` de `phil/user-blocks`, lu par
+`UserBlocksInteractions` : un blocage par l'un ou l'autre membre refuse la réponse par une `CommentRefused` qui se lit
+comme toute autre, de sorte que le membre n'apprend pas qu'un blocage existe ; une sourdine ou un masquage la laisse
+passer. Le membre y est nommé par l'identifiant de sa référence, `42` pour `user:42`. Sans `user_blocks`,
+`AllInteractions` permet toutes les réponses.
+
+| Méthode | Contrat |
+|---|---|
+| `mayReply(ResourceReference $actor, ResourceReference $recipient): bool` | Si l'acteur répond dans un fil que le destinataire a ouvert |
 
 ## Les dépôts
 

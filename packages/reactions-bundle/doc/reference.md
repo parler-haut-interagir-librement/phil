@@ -19,6 +19,7 @@
 | `Application\DeclaredReactionSource` | A source of the configuration |
 | `Application\ConfiguredVisibility` | The visibility of the configuration |
 | `Application\DenyingReactionAccess`, `NoCurrentMember`, `NoMemberNames`, `PlainEmojiImages` | The safe defaults of the ports |
+| `Application\Contract\ReactionInteractions`, `ContentAuthors`, `AllReactions`, `Infrastructure\UserBlocks\UserBlocksReactions` | Whether a block between a member and the author refuses a reaction |
 | `Application\Contract\*` | `ReactionSource`, `ReactionAccess`, `CurrentMember`, `MemberNames`, `VisibilityPolicy`, `ReactionThrottle`, `EmojiImages` |
 | `Application\View\*` | `ReactionPanel`, `ReactionItem`, `PickerGroup`, `ReactorsLine` |
 | `Application\Event\*` | `ReactionAdded`, `ReactionRemoved` |

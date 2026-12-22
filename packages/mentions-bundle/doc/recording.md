@@ -30,7 +30,8 @@ Each time a text is recorded, `MentionRecorder`:
 
 1. counts its mentions, each member once, and refuses the text over `limits.per_text`;
 2. asks the directory for the members of its handles in one call, and for those of its marks in another;
-3. leaves out the author, and every member for whom `maySee($member, $context)` is false;
+3. leaves out the author, every member for whom `maySee($member, $context)` is false, and every member a block
+   keeps the author from mentioning (`user_blocks`);
 4. compares the members left with those stored for the subject: the new ones are added, those no longer mentioned
    removed, in one change of the store;
 5. dispatches `MemberMentioned` for each new member, once the change is stored;

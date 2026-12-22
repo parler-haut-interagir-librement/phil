@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b664347cd03af9069b179dffa2522db34290015cab7aff650fc524e80c2f97ea -->
+<!-- phil-dev source-sha256=1b0188c0f5ab141d0b4353053fe0ce4c47f7f0483067a902496d179e901cd824 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Les membres, les sujets et les contextes sont des
@@ -33,6 +33,18 @@ l'application, `user:42`, jamais des adresses de courriel : un `Member` dont la 
 | Méthode | Contrat |
 |---|---|
 | `notifies(string $recipient): bool` | Indique si le membre veut être notifié de ses mentions ; rapide |
+
+### `MentionInteractions`
+
+`Phil\MentionsBundle\Application\Contract\MentionInteractions` (`user_blocks`) — `UserBlocksMentions` sur le service
+`UserBlocks` de `phil/user-blocks`, `AllMentions` sinon. Un membre que l'auteur ne peut pas mentionner est écarté comme
+celui qui ne peut pas voir le contenu : ni enregistré ni notifié, sans que l'auteur sache pourquoi. Avec
+`phil/user-blocks`, un blocage par l'un ou l'autre membre écarte la mention, une sourdine ou un masquage non ; le
+membre y est nommé par l'identifiant de sa référence, `42` pour `user:42`.
+
+| Méthode | Contrat |
+|---|---|
+| `mayMention(ResourceReference $author, ResourceReference $member): bool` | Indique si l'auteur peut mentionner le membre |
 
 ### `MentionRepository`
 

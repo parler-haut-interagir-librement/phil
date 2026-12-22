@@ -33,6 +33,18 @@ mention recorded for such a member or author.
 |---|---|
 | `notifies(string $recipient): bool` | Whether the member wants to be notified of their mentions; fast |
 
+### `MentionInteractions`
+
+`Phil\MentionsBundle\Application\Contract\MentionInteractions` (`user_blocks`) — `UserBlocksMentions` on the
+`UserBlocks` service of `phil/user-blocks`, `AllMentions` otherwise. A member the author may not mention is left out
+like one who may not see the content: neither recorded nor notified, and the author is not told why. With
+`phil/user-blocks`, a block by either member leaves the mention out, a mute or an ignore does not; the member is named
+there by the identifier of their reference, `42` for `user:42`.
+
+| Method | Contract |
+|---|---|
+| `mayMention(ResourceReference $author, ResourceReference $member): bool` | Whether the author may mention the member |
+
 ### `MentionRepository`
 
 `Phil\MentionsBundle\Domain\Contract\MentionRepository` (`store`) — `DoctrineMentionRepository` or

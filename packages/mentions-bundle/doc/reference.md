@@ -28,6 +28,7 @@
 | `Application\Mentions` | The application's entry point |
 | `Application\Event\MemberMentioned` | A member newly mentioned |
 | `Application\AlwaysNotify` | Every member notified |
+| `Application\Contract\MentionInteractions`, `AllMentions`, `Infrastructure\UserBlocks\UserBlocksMentions` | Whether a block keeps an author from mentioning a member |
 | `Application\Rendering\MentionLinker` | Handles of HTML linked to profiles |
 
 ## Infrastructure

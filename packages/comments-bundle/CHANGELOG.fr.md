@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=748884b6bc2576ff787b299c872ceca5e2b45bc5c9768f4e97589a7e6c034f09 -->
+<!-- phil-dev source-sha256=f6fdd3590a925af6ca3fb543ff9a2dbea864aca8ff21df865cd0763ae8c84bdb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/comments-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- `user_blocks` nomme le service `UserBlocks` de `phil/user-blocks` : un membre ne répond plus dans le fil d'un membre
+  qui le bloque, ou qu'il bloque, refusé comme tout autre refus de la politique. Le port est `Application\Interactions`,
+  toutes les réponses permises par `AllInteractions` sans lui.
 
 ### Modifié
 

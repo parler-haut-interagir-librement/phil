@@ -6,6 +6,7 @@ namespace Phil\ReactionsBundle\Application;
 
 use DateTimeImmutable;
 use Phil\ReactionsBundle\Application\Contract\ReactionAccess;
+use Phil\ReactionsBundle\Application\Contract\ReactionInteractions;
 use Phil\ReactionsBundle\Application\Contract\ReactionThrottle;
 use Phil\ReactionsBundle\Application\Event\ReactionAdded;
 use Phil\ReactionsBundle\Application\Event\ReactionRemoved;
@@ -42,6 +43,7 @@ final readonly class Reactions
         private ClockInterface $clock,
         private ?EventDispatcherInterface $events = null,
         private ReactionsPerMember $perMember = new ReactionsPerMember(),
+        private ReactionInteractions $interactions = new AllReactions(),
     ) {
     }
 
@@ -51,7 +53,7 @@ final readonly class Reactions
      * @return bool whether anything changed
      *
      * @throws UnknownReaction      when the site does not offer the code
-     * @throws ReactionRefused      when the access refuses
+     * @throws ReactionRefused      when the access refuses, or a block stands between the member and the author
      * @throws TooManyReactions     when the member has to wait
      * @throws ReactionLimitReached when the member already gave as many reactions as the site allows
      */
@@ -59,7 +61,7 @@ final readonly class Reactions
     {
         $definition = $this->catalog->definition($code) ?? throw UnknownReaction::code($code);
 
-        if (!$this->access->canReact(new ReactionSubject($content, $member, $definition))) {
+        if (!$this->access->canReact(new ReactionSubject($content, $member, $definition)) || !$this->interactions->mayReact($member, $content)) {
             throw ReactionRefused::byAccess($code);
         }
 

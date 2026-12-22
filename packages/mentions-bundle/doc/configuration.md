@@ -12,6 +12,7 @@ phil_mentions:
         text_length: 100000         # characters of a text read for mentions, 1 to 10000000
     notification_type: member.mentioned
     preferences: ~                  # a MentionPreferences service
+    user_blocks: ~                  # the Phil\UserBlocks\UserBlocks service, for the blocks between members
     comments:
         markdown: false             # whether comments are Markdown
         record: true                # whether each comment written, edited or deleted is read for mentions
@@ -27,6 +28,7 @@ phil_mentions:
 | `limits.text_length` | `100000` | How many characters a text holds when it is read |
 | `notification_type` | `member.mentioned` | The notification type, declared to `phil/notifications-bundle` with the channels `site` and `email`, and `web_push` when its Web Push is enabled |
 | `preferences` | none | The service id of a `MentionPreferences`; without one, the setting of `phil/settings-bundle` when it is enabled, else every member is notified |
+| `user_blocks` | none | The `Phil\UserBlocks\UserBlocks` service of `phil/user-blocks`: an author does not mention a member who blocks them, or whom they block; see [Extension points](extension-points.md#mentioninteractions) |
 | `comments.markdown` | `false` | Whether `CommentMentions` reads comments as Markdown |
 | `comments.record` | `true` | Whether `RecordCommentMentions` records the mentions of each comment as `phil/comments-bundle` writes, edits or deletes it; `false` for an application that calls `CommentMentions` itself |
 
@@ -51,7 +53,7 @@ When the bundle is enabled beside them, its `prepend` adds:
 | `Phil\MentionsBundle\Domain\ValueObject\MentionPattern` | From `pattern` |
 | `Phil\MentionsBundle\Application\MentionLimits` | From `limits` |
 | `Phil\MentionsBundle\Application\Extraction\TextMentions` | On the pattern |
-| `Phil\MentionsBundle\Application\MentionRecorder` | Public; on the store, the directory, `clock`, the limits and `event_dispatcher` |
+| `Phil\MentionsBundle\Application\MentionRecorder` | Public; on the store, the directory, `clock`, the limits, `event_dispatcher` and the blocks |
 | `Phil\MentionsBundle\Application\Mentions` | Public; the application's entry point |
 | `Phil\MentionsBundle\Application\Rendering\MentionLinker` | Public; on the directory, the pattern and `limits.per_text` |
 | `Phil\MentionsBundle\Infrastructure\Notifications\NotifyMentionedMember` | Listener of `MemberMentioned`, when `phil/notifications-bundle` is enabled |

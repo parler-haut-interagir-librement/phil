@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\ReactionsBundle\Infrastructure\DependencyInjection;
 
+use LogicException;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
+use Phil\ReactionsBundle\Application\AllReactions;
 use Phil\ReactionsBundle\Application\ConfiguredVisibility;
 use Phil\ReactionsBundle\Application\Contract\CurrentMember;
 use Phil\ReactionsBundle\Application\Contract\EmojiImages;
@@ -41,7 +43,9 @@ use Phil\ReactionsBundle\Infrastructure\Settings\SettingsVisibility;
 use Phil\ReactionsBundle\Infrastructure\Twig\Components\ReactionsComponent;
 use Phil\ReactionsBundle\Infrastructure\Twig\KitComponents;
 use Phil\ReactionsBundle\Infrastructure\Twig\ReactionsTwig;
+use Phil\ReactionsBundle\Infrastructure\UserBlocks\UserBlocksReactions;
 use Phil\SettingsBundle\Application\Settings;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -65,6 +69,8 @@ final class ReactionsServices
 
     private const string MEMBER_REQUIRED = 'The option "phil_reactions.current_member" is required with Symfony Security: name the CurrentMember service that gives the stable identifier of a member, never an email address. "'.TokenCurrentMember::class.'" gives the user identifier of the security token, for an application whose user identifiers are stable and never contain "@".';
 
+    private const string AUTHORS_REQUIRED = 'The option "phil_reactions.content_authors" is required with "phil_reactions.user_blocks": name the ContentAuthors service that gives the author of each content.';
+
     private function __construct()
     {
     }
@@ -81,6 +87,8 @@ final class ReactionsServices
      *     current_member: ?string,
      *     member_names: ?string,
      *     visibility_policy: ?string,
+     *     user_blocks: ?string,
+     *     content_authors: ?string,
      *     rate_limiter: string,
      *     messenger: bool,
      *     kit_subdirectory: ?string,
@@ -107,6 +115,7 @@ final class ReactionsServices
                 new Reference('clock'),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference(ReactionsPerMember::class),
+                self::interactions($container, $config['user_blocks'], $config['content_authors']),
             ])
             ->setPublic(true);
         $container->register(ReactionBoard::class, ReactionBoard::class)
@@ -195,6 +204,33 @@ final class ReactionsServices
         }
 
         $container->setAlias(VisibilityPolicy::class, $config['visibility_policy'] ?? $default);
+    }
+
+    /**
+     * The blocks the configuration names, read against the author of each content, or the access alone.
+     *
+     * @throws InvalidConfigurationException when blocks are named without the authors of the contents
+     * @throws LogicException                when blocks are named without phil/user-blocks
+     */
+    private static function interactions(ContainerBuilder $container, ?string $userBlocks, ?string $contentAuthors): Reference
+    {
+        if (null === $userBlocks) {
+            $container->register(AllReactions::class, AllReactions::class);
+
+            return new Reference(AllReactions::class);
+        }
+
+        if (null === $contentAuthors) {
+            throw new InvalidConfigurationException(self::AUTHORS_REQUIRED);
+        }
+
+        if (!class_exists(UserBlocks::class)) {
+            throw new LogicException('phil_reactions.user_blocks needs phil/user-blocks: composer require phil/user-blocks.');
+        }
+
+        $container->register(UserBlocksReactions::class, UserBlocksReactions::class)->setArguments([new Reference($userBlocks), new Reference($contentAuthors)]);
+
+        return new Reference(UserBlocksReactions::class);
     }
 
     /**

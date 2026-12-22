@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c6b8ff9a8211e3e9d20bc2cb860516a3c01db6a701540710a16b78598aaf271 -->
+<!-- phil-dev source-sha256=20cdf0f8c60c37c220b417227d4846ad1b4d0bfc212b1de0ae94b1054017ef03 -->
 # Enregistrement
 
 `Mentions` est ce que l'application appelle quand elle enregistre un texte, et quand elle le supprime :
@@ -31,7 +31,8 @@ Chaque fois qu'un texte est enregistré, `MentionRecorder` :
 
 1. compte ses mentions, chaque membre une fois, et refuse le texte au-delà de `limits.per_text` ;
 2. demande à l'annuaire les membres de ses identifiants en un appel, et ceux de ses marques en un autre ;
-3. écarte l'auteur, et chaque membre pour qui `maySee($member, $context)` est faux ;
+3. écarte l'auteur, chaque membre pour qui `maySee($member, $context)` est faux, et chaque membre qu'un blocage
+   empêche l'auteur de mentionner (`user_blocks`) ;
 4. compare les membres restants à ceux conservés pour le sujet : les nouveaux sont ajoutés et ceux qui ne sont plus
    mentionnés sont retirés, en un seul changement du stockage ;
 5. diffuse `MemberMentioned` pour chaque nouveau membre, une fois le changement conservé ;

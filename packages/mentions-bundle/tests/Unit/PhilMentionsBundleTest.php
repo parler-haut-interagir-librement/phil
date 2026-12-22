@@ -8,6 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\DependencyInjection\DoctrineExtension;
 use Phil\BlockEditorBundle\PhilBlockEditorBundle;
 use Phil\CommentsBundle\Application\Event\CommentDeleted;
 use Phil\CommentsBundle\Application\Event\CommentWritten;
+use Phil\MentionsBundle\Application\AllMentions;
 use Phil\MentionsBundle\Application\Contract\MemberDirectory;
 use Phil\MentionsBundle\Application\Event\MemberMentioned;
 use Phil\MentionsBundle\Application\Extraction\TextMentions;
@@ -28,6 +29,7 @@ use Phil\MentionsBundle\Infrastructure\Doctrine\DoctrineMentionRepository;
 use Phil\MentionsBundle\Infrastructure\Memory\InMemoryMentionRepository;
 use Phil\MentionsBundle\Infrastructure\Notifications\NotifyMentionedMember;
 use Phil\MentionsBundle\Infrastructure\Twig\MentionsExtension;
+use Phil\MentionsBundle\Infrastructure\UserBlocks\UserBlocksMentions;
 use Phil\MentionsBundle\PhilMentionsBundle;
 use Phil\NotificationsBundle\PhilNotificationsBundle;
 use Phil\SettingsBundle\PhilSettingsBundle;
@@ -51,7 +53,7 @@ final class PhilMentionsBundleTest extends TestCase
         $container = $this->load(['member_directory' => 'app.members']);
 
         self::assertSame('phil_mentions', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineMentionRepository::class, BinaryKeysListener::class, MentionPattern::class, MentionLimits::class, TextMentions::class, MentionRecorder::class, Mentions::class, MentionLinker::class, NotifyMentionedMember::class, MentionsExtension::class, MemberReferenceSearch::class, MemberAuthorDirectory::class, CommentMentions::class, RecordCommentMentions::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineMentionRepository::class, BinaryKeysListener::class, MentionPattern::class, MentionLimits::class, TextMentions::class, MentionRecorder::class, AllMentions::class, Mentions::class, MentionLinker::class, NotifyMentionedMember::class, MentionsExtension::class, MemberReferenceSearch::class, MemberAuthorDirectory::class, CommentMentions::class, RecordCommentMentions::class], array_keys($container->getDefinitions()));
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineMentionRepository::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame([DoctrineMentionRepository::class, true], [(string) $container->getAlias(MentionRepository::class), $container->getAlias(MentionRepository::class)->isPublic()]);
@@ -59,7 +61,7 @@ final class PhilMentionsBundleTest extends TestCase
         self::assertSame([[MentionPattern::class, 'of'], [MentionPattern::DEFAULT]], [$container->getDefinition(MentionPattern::class)->getFactory(), $container->getDefinition(MentionPattern::class)->getArguments()]);
         self::assertSame([20, 100_000], $container->getDefinition(MentionLimits::class)->getArguments());
         self::assertEquals([new Reference(MentionPattern::class)], $container->getDefinition(TextMentions::class)->getArguments());
-        self::assertEquals([new Reference(MentionRepository::class), new Reference(MemberDirectory::class), new Reference('clock'), new Reference(MentionLimits::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MentionRecorder::class)->getArguments());
+        self::assertEquals([new Reference(MentionRepository::class), new Reference(MemberDirectory::class), new Reference('clock'), new Reference(MentionLimits::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), null, new Reference(AllMentions::class)], $container->getDefinition(MentionRecorder::class)->getArguments());
         self::assertEquals([new Reference(MentionRecorder::class), new Reference(TextMentions::class), new Reference(MentionLimits::class)], $container->getDefinition(Mentions::class)->getArguments());
         self::assertEquals([new Reference(MemberDirectory::class), new Reference(MentionPattern::class), 20], $container->getDefinition(MentionLinker::class)->getArguments());
         self::assertEquals([new Reference(MentionsPass::NOTIFICATIONS), new Reference(MentionsPass::PREFERENCES), 'member.mentioned'], $container->getDefinition(NotifyMentionedMember::class)->getArguments());
@@ -91,6 +93,7 @@ final class PhilMentionsBundleTest extends TestCase
             'limits' => ['per_text' => 5, 'text_length' => 1000],
             'notification_type' => 'mention',
             'preferences' => 'app.preferences',
+            'user_blocks' => 'app.user_blocks',
             'comments' => ['markdown' => true, 'record' => false],
         ]);
 
@@ -102,6 +105,9 @@ final class PhilMentionsBundleTest extends TestCase
         self::assertSame(5, $container->getDefinition(MentionLinker::class)->getArgument(2));
         self::assertSame('mention', $container->getDefinition(NotifyMentionedMember::class)->getArgument(2));
         self::assertSame('app.preferences', $container->getParameter(MentionsPass::PREFERENCES_PARAMETER));
+        self::assertEquals(new Reference(UserBlocksMentions::class), $container->getDefinition(MentionRecorder::class)->getArgument(6));
+        self::assertEquals([new Reference('app.user_blocks')], $container->getDefinition(UserBlocksMentions::class)->getArguments());
+        self::assertFalse($container->hasDefinition(AllMentions::class));
         self::assertTrue($container->getDefinition(CommentMentions::class)->getArgument(1));
         self::assertFalse($container->hasDefinition(RecordCommentMentions::class));
         self::assertEquals([new Reference('doctrine.orm.mentions_entity_manager')], $this->load(['member_directory' => 'm', 'store' => 'doctrine', 'entity_manager' => 'mentions'])->getDefinition(DoctrineMentionRepository::class)->getArguments());

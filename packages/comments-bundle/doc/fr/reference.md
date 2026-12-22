@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ee6cb653c1497be5f538d321b363bb1510d843e6f5b38f208cff0249f35eb4d -->
+<!-- phil-dev source-sha256=a10ef70c46778d748029da3293b8c45c0105488e9a8340e6e00c240b661ef8ac -->
 # Référence
 
 ## Domaine
@@ -27,6 +27,7 @@
 | `Application\Discussion` | Un fil avec ses commentaires |
 | `Application\UjoPassages` | Les textes d'un document UJO, et un passage qui y est remplacé |
 | `Application\CommentPolicy`, `DefaultCommentPolicy` | Qui peut faire quoi |
+| `Application\Interactions`, `AllInteractions`, `Infrastructure\UserBlocks\UserBlocksInteractions` | Si un blocage refuse une réponse |
 | `Application\AuthorProvider` | Au nom de qui la requête courante commente |
 | `Application\AuthorDirectory` | Les noms affichés pour les auteurs |
 | `Application\Exception\NotFound`, `CommentRefused` | Un fil ou un commentaire absent ; un refus de la politique |

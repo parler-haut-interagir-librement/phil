@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6e317fc4f3c794acfdef1db7af0b06cd2fa5150d706366bae9c9cba43d50809 -->
+<!-- phil-dev source-sha256=705efb977b8df4731f1a3d223ea5d0cd81a4f5d59d4ed4e32de86940a76f9317 -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut :
@@ -34,6 +34,8 @@ phil_reactions:
     current_member: ~            # a CurrentMember service giving a stable identifier, never an email address; required with Security, nobody otherwise
     member_names: ~              # a MemberNames service, needed to show names
     visibility_policy: ~         # a VisibilityPolicy service, to decide content by content
+    user_blocks: ~               # the Phil\UserBlocks\UserBlocks service, for the blocks between members
+    content_authors: ~           # a ContentAuthors service, required with user_blocks
     rate_limiter: limiter.phil_reactions # a rate limiter factory
     messenger: false             # whether the events are also sent on the message bus
     kit_subdirectory: ~          # where the recipes are; the subdirectory of ux_toolkit when null
