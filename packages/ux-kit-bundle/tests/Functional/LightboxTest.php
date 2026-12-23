@@ -23,7 +23,7 @@ final class LightboxTest extends KitTestCase
             .'<button type="button" class="isLightboxTrigger" command="show-modal" commandfor="lightbox-bridge" aria-haspopup="dialog" data-action="click->lightbox#open">'
             .'<img class="isImage" src="/bridge-640.jpg" alt="A bridge" width="640" height="480" loading="lazy" decoding="async">'
             .'<span class="isVisuallyHidden">Enlarge</span></button>'
-            .'<dialog id="lightbox-bridge" class="isLightboxDialog" closedby="any" aria-label="A bridge" data-lightbox-target="dialog" data-action="click->lightbox#closeOnClickOutside">'
+            .'<dialog id="lightbox-bridge" class="isLightboxDialog" closedby="closerequest" aria-label="A bridge" data-lightbox-target="dialog">'
             .'<img class="isImage hasFitContain" src="/bridge.jpg" alt="A bridge" width="1600" height="1200" loading="lazy" decoding="async">'
             .self::CLOSE.'</dialog></div>',
             $this->render('<twig:Lightbox id="bridge" src="/bridge-640.jpg" alt="A bridge" :width="640" :height="480" :full="{src: \'/bridge.jpg\', width: 1600, height: 1200}" openLabel="Enlarge" />'),
@@ -37,7 +37,7 @@ final class LightboxTest extends KitTestCase
             .'<figure><button type="button" class="isLightboxTrigger" command="show-modal" commandfor="lightbox-bridge" aria-haspopup="dialog" data-action="click->lightbox#open">'
             .'<picture><source type="image/avif" srcset="/b-480.avif 480w, /b-960.avif 960w" sizes="auto, 50vw"><img class="isImage hasRatio1x1 hasFitCover" src="/b.jpg" alt="A bridge" width="960" height="720" loading="lazy" decoding="async"></picture>'
             .'</button><figcaption>Dusk<small class="isCredit">Ana Lima</small></figcaption></figure>'
-            .'<dialog id="lightbox-bridge" class="isLightboxDialog" closedby="any" aria-label="A bridge" data-lightbox-target="dialog" data-action="click->lightbox#closeOnClickOutside">'
+            .'<dialog id="lightbox-bridge" class="isLightboxDialog" closedby="closerequest" aria-label="A bridge" data-lightbox-target="dialog">'
             .'<figure><picture><source type="image/avif" srcset="/b-480.avif 480w, /b-960.avif 960w" sizes="auto, 100vw"><img class="isImage hasFitContain" src="/b.jpg" alt="A bridge" width="960" height="720" loading="lazy" decoding="async"></picture>'
             .'<figcaption>Dusk<small class="isCredit">Ana Lima</small></figcaption></figure>'
             .self::CLOSE.'</dialog></div>',

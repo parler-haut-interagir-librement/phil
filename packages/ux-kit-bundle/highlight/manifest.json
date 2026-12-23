@@ -1,0 +1,14 @@
+{
+    "type": "component",
+    "name": "Highlight",
+    "copy-files": {
+        "assets/controllers/": "%CONTROLLERS_DIR%/",
+        "templates/components/": "%COMPONENTS_DIR%/"
+    },
+    "dependencies": {
+        "composer": [
+            "phil/ux-kit-bundle:^0.11@dev",
+            "symfony/ux-twig-component:^3.9"
+        ]
+    }
+}

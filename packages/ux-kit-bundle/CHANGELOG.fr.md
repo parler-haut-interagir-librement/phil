@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7b7a2b2f891cfa0c1746446feddf5732cc3d69cad549bf332a2da4e9d395082 -->
+<!-- phil-dev source-sha256=39dda6b2273a884c430e090a197b0be67e966cf8ab45269a348ca0f214c0eda5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,12 +27,40 @@ La prochaine version est la 0.11.0-alpha.
 - Les diapositives de `Carousel` défilent dans un groupe qui porte son nom et prend le focus, ce que la région ne fait
   plus : les flèches le font défiler même sans le contrôleur (WCAG 2.1.1). Une copie de la recette prend `Carousel` et
   `Carousel:Content` ensemble.
+- **Rupture.** `RelativeTime` écrit le moment en entier par ICU, dans la langue de la page : `dateStyle`, `timeStyle` et
+  `timezone` remplacent `format`, qui écrivait `Y-m-d H:i`. Elle n'écrit plus ni classe ni `title` : une fois le temps
+  écoulé écrit, la date le suit en texte caché. Le contrôleur lit le `lang` le plus proche et prend ses mots du noyau
+  `relative_time_core.js`. La recette exige `twig/intl-extra`.
+- **Rupture.** `Dialog`, `Sheet` et `Lightbox` ne se ferment plus au clic en dehors, qui pouvait perdre ce qu'ils
+  contiennent : `closedby="closerequest"` par défaut, et `closedby="any"` avec `isLightDismiss`.
+- **Rupture.** `Field:Error` et l'erreur de `LoginForm` ne prennent plus `role="alert"` : une erreur rendue avec la page
+  se lit par son contrôle, qui la nomme ; une page qui en écrit une plus tard lui donne le rôle.
+- Chaque recette exige `symfony/ux-twig-component` et `symfony/stimulus-bundle` en `^3.9`, et le kit `phil/ux-css` en
+  `^0.9` : `^0.6.3` écartait toutes les versions depuis la 0.7. Le bundle exige l'extension `intl` de PHP.
 
 ### Ajouté
 
+- La recette `Link` : `isExternal` et `isWanted` disent en mots cachés qu'un lien ouvre une nouvelle fenêtre ou que sa
+  page est encore à créer ; `isInline` à faux pour un lien seul.
+- La recette `Highlight`, le filtre `highlight_terms` et le noyau `highlight_core.js` : les mots cherchés dans des
+  éléments `mark`, quels que soient leur casse, leurs accents et leurs ligatures.
+- Les filtres `signed`, `value_change`, `number_compact`, `bytes` et `duration_long`, écrits par ICU.
+- Le `component.json` de `RelativeTime`, de `Link` et de `Highlight`.
 - La cible de navigateurs des recettes, Baseline « newly available », dans le guide d'installation.
 - axe-core audite chaque recette dans les tests navigateur, et de nouveau le contraste de chaque texte sous le pointeur,
   enfoncé et au focus ; la suite vérifie aussi les états en couleurs forcées. L'apparence suit `phil/ux-css` 0.9.
+
+### Retiré
+
+- **Rupture.** La recette `FloatingLabel` : l'étiquette d'un champ reste au-dessus de lui.
+- **Rupture.** La recette `ChartJs`, qui amenait le script d'un tiers : `Chart` et `Sparkline` dessinent sans lui, et
+  `phil/svg-chart` au serveur.
+
+### Corrigé
+
+- `RelativeTime` qui dépasse sa `limit` pendant que la page est ouverte remontre la date ; elle gardait le dernier temps
+  écoulé.
+- Les jours d'`ActivityCalendar` ne répètent plus leur étiquette dans un `title`.
 
 ## 0.10.0-alpha - 2026-12-22
 

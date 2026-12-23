@@ -1,7 +1,7 @@
 {#-
  # An image enlarged in a modal dialog: its thumbnail in a button that opens the native dialog by the invokers of HTML,
- # command="show-modal" and commandfor, the dialog closed by Escape, by its close button or by a click on its backdrop
- # with closedby="any"; the lightbox controller stands in only where the browser runs neither. Both pictures go through
+ # command="show-modal" and commandfor, the dialog closed by Escape and by its close button, and
+ # with isLightDismiss by a click on its backdrop, closedby="any"; the lightbox controller stands in only where the browser runs neither. Both pictures go through
  # the Picture of the image recipe, the full one shown whole; the caption, the credit, the license and the creation
  # show under both; the description follows the thumbnail, which its button is described by. A refused image draws
  # nothing.
@@ -62,7 +62,9 @@
     ## bool Whether the image is pixel art, enlarged without blurring its pixels, the thumbnail and the full image.
     pixelated = false,
     ## string|null The name of the thumbnail in a view transition, as for Image.
-    transition = null
+    transition = null,
+    ## bool Whether a click outside closes the dialog too, as Escape and its buttons do.
+    isLightDismiss = false
 -%}
 {%- if image_origin(src) is not same as('refused') and not (src|replace({"\t": '', "\n": '', "\r": ''}) matches '#^[[:cntrl:] ]*(javascript:|vbscript:|data:(?!image/))#i') -%}
     {%- set _dialog = 'lightbox-' ~ id -%}
@@ -75,7 +77,7 @@
                 {%- if openLabel is not empty %}<span class="isVisuallyHidden">{{ openLabel }}</span>{% endif -%}
             </button>
         </twig:Image:Figure>
-        <dialog id="{{ _dialog }}" class="isLightboxDialog" closedby="any" aria-label="{{ alt is not empty ? alt : caption }}" data-lightbox-target="dialog" data-action="click->lightbox#closeOnClickOutside">
+        <dialog id="{{ _dialog }}" class="isLightboxDialog" closedby="{{ isLightDismiss ? 'any' : 'closerequest' }}" aria-label="{{ alt is not empty ? alt : caption }}" data-lightbox-target="dialog"{% if isLightDismiss %} data-action="click->lightbox#closeOnClickOutside"{% endif %}>
             <twig:Picture :src="_full.src ?? src" :alt="alt" :width="_full.width ?? width" :height="_full.height ?? height" :srcset="_full.srcset ?? null" :sizes="_full.sizes ?? '100vw'" :sources="_full.sources ?? []" fit="contain" :caption="caption" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel" :pixelated="pixelated" />
             <button type="button" class="isLightboxClose" command="close" commandfor="{{ _dialog }}" data-action="click->lightbox#close"><span aria-hidden="true">&times;</span><span class="isVisuallyHidden">{{ closeLabel ?? 'lightbox.close'|trans({}, 'phil_ux_kit') }}</span></button>
         </dialog>

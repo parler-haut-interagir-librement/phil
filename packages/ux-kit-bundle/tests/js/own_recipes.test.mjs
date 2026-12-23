@@ -15,7 +15,8 @@ import DatePickerController, {
 } from '../../date-picker/assets/controllers/date_picker_controller.js';
 import FileInputController, { accepted, sizeText } from '../../file-input/assets/controllers/file_input_controller.js';
 import NumberInputController from '../../number-input/assets/controllers/number_input_controller.js';
-import RelativeTimeController, { relative } from '../../relative-time/assets/controllers/relative_time_controller.js';
+import RelativeTimeController from '../../relative-time/assets/controllers/relative_time_controller.js';
+import { relative, relativeText } from '../../relative-time/assets/controllers/relative_time_core.js';
 import TagController from '../../tag/assets/controllers/tag_controller.js';
 import { sideClasses } from '../../tooltip/assets/controllers/tooltip_controller.js';
 import TreeController from '../../tree/assets/controllers/tree_controller.js';
@@ -481,48 +482,89 @@ test('relative time: the unit, the number and how long it stays right', () => {
     assert.equal(relative(now - 400 * 86400000, now).next, 3600000);
 });
 
+/** An element whose text, as in the DOM, is that of its children, and is replaced whole. */
+class TextElement extends FakeElement {
+    written = '';
+
+    get textContent() {
+        return (this.written ?? '') + this.children.map((child) => child.textContent).join('');
+    }
+
+    set textContent(text) {
+        this.written = text;
+        this.children = [];
+    }
+
+    append(child) {
+        this.children.push(child);
+    }
+
+    closest(selector) {
+        return selector === '[lang]' && this.within ? this.within : null;
+    }
+}
+
 const moment = (datetime, values = {}) => {
     document.documentElement = { lang: 'en' };
+    document.createElement = () => new TextElement();
+    const element = new TextElement({ attributes: { datetime } });
+    element.textContent = 'date';
 
-    return stimulate(RelativeTimeController, {
-        element: new FakeElement({ attributes: { datetime } }),
-        values: { locale: '', length: 'long', limit: 0, ...values },
-    });
+    return stimulate(RelativeTimeController, { element, values: { locale: '', length: 'long', limit: 0, ...values } });
 };
 
-test('relative time: written in the language of the page, then in its own', () => {
+test('relative time: in the language of the page, of the nearest lang, then its own, the date read after it', () => {
     const controller = moment(new Date(Date.now() - 3 * 86400000).toISOString());
     controller.connect();
-    assert.equal(controller.element.textContent, '3 days ago');
+    assert.equal(controller.element.textContent, '3 days ago (date)');
+    assert.equal(controller.element.children[0].className, 'isVisuallyHidden');
     assert.equal(listeners.document.has('visibilitychange'), true);
+    listeners.document.get('visibilitychange')();
+    assert.equal(controller.element.textContent, '3 days ago (date)', 'written again without the date twice');
     controller.disconnect();
     assert.equal(listeners.document.has('visibilitychange'), false);
+    assert.equal(controller.element.textContent, 'date', 'the page Turbo keeps has the words of the server');
 
-    const french = moment(new Date(Date.now() + 2 * 86400000 + 3600000).toISOString(), { locale: 'fr' });
-    french.connect();
-    assert.equal(french.element.textContent, 'après-demain');
-    french.disconnect();
+    const soon = new Date(Date.now() + 2 * 86400000 + 3600000).toISOString();
+    const nearest = moment(soon);
+    nearest.element.within = new FakeElement({ attributes: { lang: 'fr' } });
+    nearest.connect();
+    assert.equal(nearest.element.textContent, 'après-demain (date)');
+    nearest.disconnect();
+
+    const german = moment(soon, { locale: 'de_AT' });
+    german.connect();
+    assert.equal(german.element.textContent, 'übermorgen (date)');
+    german.disconnect();
 });
 
-test('relative time: past the limit or unreadable, the date stays; written again when the page comes back', () => {
+test('relative time: past the limit or unreadable, the date stands alone', () => {
     const old = moment(new Date(Date.now() - 86400000).toISOString(), { limit: 60 });
-    old.element.textContent = 'date';
     old.connect();
     assert.equal(old.element.textContent, 'date');
     old.disconnect();
 
     const unreadable = moment('never');
-    unreadable.element.textContent = 'date';
     unreadable.connect();
     assert.equal(unreadable.element.textContent, 'date');
     unreadable.disconnect();
 
     const within = moment(new Date(Date.now() - 2000).toISOString(), { limit: 60 });
     within.connect();
-    within.element.textContent = '';
+    assert.equal(within.element.textContent, '2 seconds ago (date)');
+    within.element.setAttribute('datetime', new Date(Date.now() - 61000).toISOString());
     listeners.document.get('visibilitychange')();
-    assert.notEqual(within.element.textContent, '');
+    assert.equal(within.element.textContent, 'date', 'the limit passed while the page was open');
     within.disconnect();
+});
+
+test('relative time: the core, its lengths and what it leaves to the server', () => {
+    const now = Date.UTC(2026, 0, 1);
+    assert.deepEqual(relativeText(now - 3 * 3600000, now, { locale: 'en', length: 'narrow' }), { text: '3h ago', next: 3600000 });
+    assert.equal(relativeText(NaN, now, { locale: 'en' }), null);
+    assert.equal(relativeText(now - 60000, now, { locale: 'en', limit: 60 }).text, '1 minute ago');
+    assert.equal(relativeText(now - 60001, now, { locale: 'en', limit: 60 }), null);
+    assert.equal(relativeText(now, now, { locale: 'not a language' }), null);
 });
 
 test('before-after: the cut follows the slider', () => {

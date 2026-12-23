@@ -21,8 +21,8 @@ const invokedNatively = (event) => hasInvokers() && Boolean(event?.currentTarget
 /*
  * A modal on the native dialog element, the browser making the page inert, trapping the focus, closing on Escape and
  * giving the focus back. HTML first: the trigger and the close buttons carry `command` and `commandfor`, the dialog
- * `closedby="any"`, and where the browser runs them the controller leaves them to it. It stands in where the browser
- * does not, opening and closing from those buttons and on a click on the backdrop; everywhere, it opens the dialog
+ * `closedby`, and where the browser runs them the controller leaves them to it. It stands in where the browser
+ * does not, opening and closing from those buttons and, for `closedby="any"`, on a click on the backdrop; everywhere, it opens the dialog
  * from its value, says on the trigger whether it is open, and reopens it when Turbo or a Live Component puts it back
  * in the page.
  */

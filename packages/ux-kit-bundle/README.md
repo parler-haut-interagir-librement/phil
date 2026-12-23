@@ -90,17 +90,17 @@ the only kit the PHIL bundles draw with.
 | [NumberInput](number-input/README.md) | component | A number field with a button on each side. | Implemented and tested |
 | [FileInput](file-input/README.md) | component | A file field that also takes a drop, listing what it holds with the size of each. | Implemented and tested |
 | [Tag](tag/README.md) | component | A short label, which a button can take away. | Implemented and tested |
-| [RelativeTime](relative-time/README.md) | component | A moment written by the server as a date, then by a script as the time from now, which it keeps right. | Implemented and tested |
+| [RelativeTime](relative-time/README.md) | component | A moment written whole by the server, then by a script as the time from now, which it keeps right. | Implemented and tested |
+| [Link](link/README.md) | component | A link that says in words that it opens a new window, or that its page is still to be written. | Implemented and tested |
+| [Highlight](highlight/README.md) | component | The words searched for, marked in a text whatever their case and their accents. | Implemented and tested |
 | [Time](time/README.md) | component | A date, a time or both, written whole by the server in the language of the page, in a `time` machines read; with `isLocal`, written again in the reader's zone and said to be theirs. | Implemented and tested |
 | [ProgressRing](progress-ring/README.md) | component | Progress as a ring, with the percentage in its centre. Pure CSS and SVG. | Implemented and tested |
 | [Sparkline](sparkline/README.md) | component | A small line of values, drawn by the server. | Implemented and tested |
 | [BeforeAfter](before-after/README.md) | component | Two pictures one above the other, the first cut where a slider says. | Implemented and tested |
 | [Chart](chart/README.md) | component | A chart drawn by the server in SVG, bars or lines, with the table of its values. | Implemented and tested |
-| [ChartJs](chart-js/README.md) | component | A chart of Symfony UX Chart.js in a figure, with its caption and the table of its values. | Implemented and tested |
 | [ThemeSwitcher](theme-switcher/README.md) | component | The choice of the colour scheme, light, dark or the system's, kept in the browser and written on the page before it is first painted. | Implemented and tested |
 | [StickyHeader](sticky-header/README.md) | component | The header of the page, kept at the top of the screen, anchors stopping below it; it may slide away while the reader scrolls down, inert while hidden. | Implemented and tested |
 | [Timeline](timeline/README.md) | component | Dated entries down a line, each with its marker, its date and its content. | Implemented and tested |
-| [FloatingLabel](floating-label/README.md) | component | A field whose label sits inside the empty control and moves above it once the control holds a value or has the focus. | Implemented and tested |
 
 ## Documentation
 
@@ -134,16 +134,15 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 
 ## Requirements
 
-Symfony UX Twig Component 3.7 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle
-for the recipes that move and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`,
-`symfony/web-link` and the bundle of this package for `Image`, which lists the hosts whose images a page may show;
-`phil/qr-code-bundle` for `QrCode`; Symfony UX Chart.js for `ChartJs`; `twig/intl-extra` and the `intl` extension of
-PHP for `Time`; the Translation component and the bundle of this package, registered, for the recipes whose words come
-from its `phil_ux_kit` catalogs: `AnimatedHeadline`, `AutosaveStatus`, `Breadcrumb`, `Carousel`, `Celebration`,
-`ColorPicker`, `CopyButton`, `DatePicker`, `Dialog`, `FileInput`, `Gallery`, `Image`, `Lightbox`, `NumberInput`,
-`Pagination`, `Picture`, `Podium`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`, `SkipLink`,
-`Spinner`, `Tag`, `ThemeSwitcher`, `Time` and `Video`, which require Symfony UX Twig Component 3.9; the phil-ux
-stylesheet of `phil/ux-css`.
+Symfony UX Twig Component 3.9 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle for
+the recipes that move and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link` and
+the bundle of this package for `Image`, which lists the hosts whose images a page may show; `phil/qr-code-bundle` for
+`QrCode`; `twig/intl-extra` and the `intl` extension of PHP for `Time` and `RelativeTime`; the Translation component and
+the bundle of this package, registered, for the recipes whose words come from its `phil_ux_kit` catalogs:
+`AnimatedHeadline`, `AutosaveStatus`, `Breadcrumb`, `Carousel`, `Celebration`, `ColorPicker`, `CopyButton`,
+`DatePicker`, `Dialog`, `FileInput`, `Gallery`, `Image`, `Lightbox`, `Link`, `NumberInput`, `Pagination`, `Picture`,
+`Podium`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`, `SkipLink`, `Spinner`, `Tag`,
+`ThemeSwitcher`, `Time` and `Video`; the phil-ux stylesheet of `phil/ux-css`.
 
 ## Contributing
 

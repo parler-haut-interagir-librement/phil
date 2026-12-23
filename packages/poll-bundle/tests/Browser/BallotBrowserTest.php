@@ -92,7 +92,7 @@ final class BallotBrowserTest extends TestCase
         $this->waitUntil('document.querySelector(".phil-poll-results__ballots").textContent.includes("1 of them blank.")');
     }
 
-    public function testABallotRefusedIsAnnounced(): void
+    public function testABallotRefusedSaysWhy(): void
     {
         $this->open('multiple', 'dee');
 
@@ -105,11 +105,11 @@ final class BallotBrowserTest extends TestCase
         $this->waitUntil('document.querySelectorAll("input[type=checkbox]:checked").length === 3');
         $this->submitWithTheKeyboard();
 
-        $this->waitUntil('document.querySelector("[role=alert]") !== null');
-        $alert = $this->element('[role="alert"]');
-        self::assertSame('A ballot of this poll holds 1 to 2 choices, not 3.', trim($alert->getText()));
-        self::assertStringEndsWith('-error', (string) $alert->getAttribute('id'));
-        self::assertTrue($this->read('document.querySelector("fieldset").getAttribute("aria-describedby").split(" ").includes(document.querySelector("[role=alert]").id)'));
+        $this->waitUntil('document.querySelector("[data-slot=field-error]") !== null');
+        $error = $this->element('[data-slot="field-error"]');
+        self::assertSame('A ballot of this poll holds 1 to 2 choices, not 3.', trim($error->getText()));
+        self::assertStringEndsWith('-error', (string) $error->getAttribute('id'));
+        self::assertTrue($this->read('document.querySelector("fieldset").getAttribute("aria-describedby").split(" ").includes(document.querySelector("[data-slot=field-error]").id)'));
         self::assertSame('true', $this->element('fieldset')->getAttribute('aria-invalid'));
     }
 

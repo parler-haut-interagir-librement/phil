@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7dff9c1e8f18f1f4a7f5bc7dc98071f78d17bc51db8634c6a3f7e647cac21205 -->
+<!-- phil-dev source-sha256=2fa28d4b252a3515f3128198b0eb9821a59ad5bfc514161348fac4367478deeb -->
 # Installation
 
 ## La feuille de style
@@ -130,6 +130,9 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Tag | `tag/assets/controllers/` | `assets/controllers/` |
 | RelativeTime | `relative-time/templates/components/` | `templates/components/` |
 | RelativeTime | `relative-time/assets/controllers/` | `assets/controllers/` |
+| Link | `link/templates/components/` | `templates/components/` |
+| Highlight | `highlight/templates/components/` | `templates/components/` |
+| Highlight | `highlight/assets/controllers/` | `assets/controllers/` |
 | Time | `time/templates/components/` | `templates/components/` |
 | Time | `time/assets/controllers/` | `assets/controllers/` |
 | ProgressRing | `progress-ring/templates/components/` | `templates/components/` |
@@ -141,7 +144,6 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | StickyHeader | `sticky-header/templates/components/` | `templates/components/` |
 | StickyHeader | `sticky-header/assets/controllers/` | `assets/controllers/` |
 | Timeline | `timeline/templates/components/` | `templates/components/` |
-| FloatingLabel | `floating-label/templates/components/` | `templates/components/` |
 | Pagination | `pagination/templates/components/` | `templates/components/` |
 | Carousel | `carousel/templates/components/` | `templates/components/` |
 | Carousel | `carousel/assets/controllers/` | `assets/controllers/` |
@@ -173,7 +175,6 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | LoginForm | `login-form/templates/components/` | `templates/components/` |
 | SignupForm | `signup-form/templates/components/` | `templates/components/` |
 | Chart | `chart/templates/components/` | `templates/components/` |
-| ChartJs | `chart-js/templates/components/` | `templates/components/` |
 
 Puis :
 
@@ -183,4 +184,4 @@ composer require symfony/ux-twig-component symfony/stimulus-bundle
 
 Le StimulusBundle enregistre chaque contrôleur de `assets/controllers/` sous son nom de fichier : le contrôleur copié
 est `animated-headline`, comme le gabarit le nomme. `AlertDialog` tourne sur le contrôleur de `Dialog`, copié avec
-lui ; `ChartJs` demande `composer require symfony/ux-chartjs`.
+lui.

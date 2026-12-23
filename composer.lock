@@ -5282,9 +5282,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit-bundle",
-                "reference": "c7226d2260169c688c77fc1c48e7764157cdc757"
+                "reference": "7231a35c046b5fda2e7651346204df58440f4404"
             },
             "require": {
+                "ext-intl": "*",
                 "ext-mbstring": "*",
                 "phil/url": "^0.2@dev || ^0.3@dev",
                 "php": ">=8.5",
@@ -5295,6 +5296,7 @@
                 "symfony/dependency-injection": "^8.2",
                 "symfony/http-foundation": "^8.2.2",
                 "symfony/http-kernel": "^8.2.2",
+                "symfony/translation-contracts": "^3.6",
                 "twig/twig": "^3.32.1"
             },
             "require-dev": {

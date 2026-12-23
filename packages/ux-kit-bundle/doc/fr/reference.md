@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee6cac0b5501e390bcdfd6bf18d899f57a3948e1fa6cd027ab807e9a1f99445a -->
+<!-- phil-dev source-sha256=041c3ab8b0a6ccf3362f09050c6da0bb6d3e094b7bbcbed19faccaff4a76ef5c -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -23,6 +23,7 @@
 | `src/Infrastructure/Twig/CelebrationExtension.php` | `celebrate()` et `celebration_messages()` |
 | `src/Application/Festivities.php`, `src/Application/Festivity.php` | `Phil\UxKitBundle\Application\Festivities` : les fêtes du décor de saison, chacune une règle de phil/almanac, leurs décors, `DECORS`, les fêtes par défaut, `DEFAULTS`, et celle où tombe un moment, une fête sobre d'abord, puis la première de la liste, sous la forme d'une `Festivity` |
 | `src/Infrastructure/Twig/SeasonalDecorExtension.php` | `seasonal_decor()`, la fête d'un jour, null tant que le décor de saison est éteint |
+| `src/Infrastructure/Twig/TextExtension.php`, `src/Application/Quantities.php`, `src/Application/TermHighlighter.php` | Les filtres de nombres et de textes, et `highlight_terms` |
 | `src/Infrastructure/Twig/ImageExtension.php` | `image_origin()`, `image_sources()`, `image_filters()`, `ux_image_props()`, `picture_props()`, `image_json_ld()` et `image_check()`, qui journalise les problèmes d'`ImageTextCheck` en avertissements quand `phil_ux_kit.image.check` est actif |
 | `src/Test/BrowserTestCase.php` | `Phil\UxKitBundle\Test\BrowserTestCase` : un Chrome sans interface sur la page des recettes d'un kit, ses modes tels quels et sous la politique stricte, qui fait échouer un test sur tout ce que le navigateur a refusé, et les aides d'un test en navigateur |
 | `src/Test/Screenshots.php` | `Phil\UxKitBundle\Test\Screenshots` : la capture d'une partie d'une page comparée à sa référence, toutes deux à une échelle de sa largeur CSS, dans une tolérance, sur GD |
@@ -175,6 +176,11 @@
 | `relative-time/manifest.json`, `relative-time/README.md` | La recette `RelativeTime` |
 | `relative-time/templates/components/` | Le composant `RelativeTime` |
 | `relative-time/assets/controllers/` | Le contrôleur Stimulus de la recette |
+| `link/manifest.json`, `link/README.md` | La recette `Link` |
+| `link/templates/components/` | Le composant `Link` |
+| `highlight/manifest.json`, `highlight/README.md` | La recette `Highlight` |
+| `highlight/templates/components/` | Le composant `Highlight` |
+| `highlight/assets/controllers/` | Le noyau, `highlight_core.js` |
 | `time/manifest.json`, `time/README.md` | La recette `Time` |
 | `time/component.json` | Le manifeste du composant `Time` : ses props, ses variantes, son accessibilité, ses états, ses cas limites et ses tests, vérifiés contre la recette |
 | `time/templates/components/` | Le composant `Time` |
@@ -217,8 +223,6 @@
 | `signup-form/templates/components/` | Le composant `SignupForm` |
 | `chart/manifest.json`, `chart/README.md` | La recette `Chart` |
 | `chart/templates/components/` | Le composant `Chart` |
-| `chart-js/manifest.json`, `chart-js/README.md` | La recette `ChartJs` |
-| `chart-js/templates/components/` | Le composant `ChartJs` |
 | `theme-switcher/manifest.json`, `theme-switcher/README.md` | La recette `ThemeSwitcher` |
 | `theme-switcher/templates/components/` | Le composant `ThemeSwitcher` et son `Script` |
 | `theme-switcher/assets/controllers/` | Le contrôleur Stimulus de la recette |
@@ -227,5 +231,3 @@
 | `sticky-header/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `timeline/manifest.json`, `timeline/README.md` | La recette `Timeline` |
 | `timeline/templates/components/` | Le composant `Timeline` et son `Item` |
-| `floating-label/manifest.json`, `floating-label/README.md` | La recette `FloatingLabel` |
-| `floating-label/templates/components/` | Le composant `FloatingLabel` |

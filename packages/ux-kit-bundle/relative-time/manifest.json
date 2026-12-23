@@ -7,7 +7,10 @@
     },
     "dependencies": {
         "composer": [
-            "symfony/stimulus-bundle:^3.7"
+            "symfony/stimulus-bundle:^3.9",
+            "symfony/ux-twig-component:^3.9",
+            "twig/extra-bundle:^3.31",
+            "twig/intl-extra:^3.31"
         ]
     }
 }

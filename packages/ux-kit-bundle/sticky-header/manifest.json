@@ -7,7 +7,7 @@
     },
     "dependencies": {
         "composer": [
-            "symfony/stimulus-bundle:^3.7"
+            "symfony/stimulus-bundle:^3.9"
         ]
     }
 }

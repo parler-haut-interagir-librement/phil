@@ -2,11 +2,13 @@
     ## bool Whether to display the close button.
     showCloseButton = true,
     ## string|null What screen readers read for the close button; that of the phil_ux_kit catalog when null.
-    closeLabel = null
+    closeLabel = null,
+    ## bool Whether a click outside closes it too, as Escape and its buttons do; for one that holds nothing to lose.
+    isLightDismiss = false
 -%}
 {%- set _id = inject('sheet.id') -%}
 {%- set _edge = {left: ' isStart', top: ' isTop', bottom: ' isBottom'}[inject('sheet.side', 'right')] ?? '' -%}
-<dialog id="{{ _id }}" closedby="any" aria-labelledby="{{ inject('sheet.titleId') }}" aria-describedby="{{ inject('sheet.descriptionId') }}" data-slot="sheet-content" data-dialog-target="dialog" data-side="{{ inject('sheet.side', 'right') }}"{{ attributes.defaults({class: 'isSheet' ~ _edge, 'data-action': 'click->dialog#closeOnClickOutside close->dialog#closed'}) }}>
+<dialog id="{{ _id }}" closedby="{{ isLightDismiss ? 'any' : 'closerequest' }}" aria-labelledby="{{ inject('sheet.titleId') }}" aria-describedby="{{ inject('sheet.descriptionId') }}" data-slot="sheet-content" data-dialog-target="dialog" data-side="{{ inject('sheet.side', 'right') }}"{{ attributes.defaults({class: 'isSheet' ~ _edge, 'data-action': (isLightDismiss ? 'click->dialog#closeOnClickOutside ' : '') ~ 'close->dialog#closed'}) }}>
 {##- The sheet content, typically includes `Sheet:Header` and optionally `Sheet:Footer`. -#}
 {%- block content %}{% endblock -%}
 {%- if showCloseButton %}

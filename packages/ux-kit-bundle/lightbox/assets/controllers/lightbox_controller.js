@@ -16,9 +16,9 @@ export function hasLightDismiss() {
 }
 
 /*
- * The fallback of a lightbox. Its buttons carry `command` and `commandfor` and its dialog `closedby="any"`: where the
+ * The fallback of a lightbox. Its buttons carry `command` and `commandfor` and its dialog `closedby`: where the
  * browser runs them, the controller does nothing. Where it does not, the controller opens the dialog as a modal from
- * the thumbnail, closes it from its button, and on a click on its backdrop.
+ * the thumbnail, closes it from its button, and, for `closedby="any"`, on a click on its backdrop.
  */
 export default class extends Controller {
     static targets = ['dialog'];

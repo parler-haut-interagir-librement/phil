@@ -37,10 +37,10 @@ final class StylesheetTest extends TestCase
         'isTable', 'isTableRow', 'isCarouselFrame', 'isCarouselViewport', 'isTooltipWrapper',
         'isCopyButton', 'isAnimatedButton', 'hasShine', 'hasLift', 'hasArrow', 'isStepperItem', 'isStepperLabel', 'isActivityCalendarDay',
         'isTree', 'isTreeItem', 'isRating', 'isRatingStar', 'isNumberInput', 'isFileInput', 'isFileInputZone', 'isTag', 'isTagRemove',
-        'isRelativeTime', 'isProgressRing', 'isSparkline', 'isBeforeAfter', 'isColorPicker', 'isDatePicker', 'isDatePickerDay',
+        'isStandalone', 'isWanted', 'isProgressRing', 'isSparkline', 'isBeforeAfter', 'isColorPicker', 'isDatePicker', 'isDatePickerDay',
         'hasRange', 'isDatePickerPart', 'isDatePickerMonths', 'isDatePickerCalendar',
         'isThemeSwitcher', 'isStickyHeader', 'hasHideOnScroll', 'isTimeline', 'isTimelineItem', 'isTimelineDate',
-        'isTimelineContent', 'hasFloatingLabel', 'isErrorSummary', 'isErrorSummaryTitle',
+        'isTimelineContent', 'isErrorSummary', 'isErrorSummaryTitle',
     ];
 
     public function testTheEntryImportsEachFileIntoItsLayerInOrder(): void

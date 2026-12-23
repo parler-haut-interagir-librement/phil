@@ -109,11 +109,11 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
-     * The browser closes the dialog by `closedby="any"` where it runs it, the controller where it does not; and the
-     * trigger follows either way.
+     * A click on the backdrop closes the dialog that asks for it, by `closedby="any"` or by the controller, and leaves
+     * the one that does not; the trigger follows either way.
      */
     #[DataProvider('modes')]
-    public function testAClickOnTheBackdropClosesADialogAndTheCancelButtonToo(string $page): void
+    public function testAClickOnTheBackdropClosesOnlyWhatAsksForItAndTheCancelButtonToo(string $page): void
     {
         $this->open($page);
         $this->click('#open-dialog');
@@ -121,15 +121,17 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->waitUntil('document.querySelector("#open-dialog").getAttribute("aria-expanded") === "true"');
 
         $this->clickBeside('#dialog-modal');
+        self::assertTrue($this->read('document.querySelector("#dialog-modal").open'));
 
-        $this->waitUntil('!document.querySelector("#dialog-modal").open');
-        $this->waitUntil('document.querySelector("#open-dialog").getAttribute("aria-expanded") === "false"');
-
-        $this->click('#open-dialog');
-        $this->waitUntil('document.querySelector("#dialog-modal").open');
         $this->click('#cancel-dialog');
         $this->waitUntil('!document.querySelector("#dialog-modal").open');
         $this->waitUntil('document.querySelector("#open-dialog").getAttribute("aria-expanded") === "false"');
+
+        $this->click('#open-light');
+        $this->waitUntil('document.querySelector("#dialog-light").open');
+        $this->clickBeside('#dialog-light');
+        $this->waitUntil('!document.querySelector("#dialog-light").open');
+        $this->waitUntil('document.querySelector("#open-light").getAttribute("aria-expanded") === "false"');
     }
 
     #[DataProvider('modes')]
@@ -787,7 +789,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testARelativeTimeSaysHowLongAgo(string $page): void
     {
         $this->open($page);
-        $this->waitUntil('/years ago$/.test(document.querySelector("#moment").textContent)');
+        $this->waitUntil('/^\\d+ years ago \\(Jan 1, 2020, 12:00.AM\\)$/.test(document.querySelector("#moment").textContent)');
     }
 
     public function testACopyButtonSaysWhatHappened(): void
@@ -977,11 +979,11 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
     /**
      * The thumbnail opens its image in a modal dialog, the browser or the dialog controller running its invokers;
-     * Escape closes it and gives the focus back to the thumbnail, a click on the backdrop closes it too.
+     * Escape closes it and gives the focus back to the thumbnail, and its close button closes it too.
      */
     #[DataProvider('modes')]
     #[DataProvider('strictModes')]
-    public function testALightboxOpensAtItsThumbnailAndClosesAtEscapeOrOnItsBackdrop(string $page): void
+    public function testALightboxOpensAtItsThumbnailAndClosesAtEscapeOrByItsButton(string $page): void
     {
         $this->open($page);
         $this->focus('[commandfor="lightbox-festival-2"]');

@@ -32,7 +32,7 @@ A panel sliding from an edge of the screen: a `Dialog` that keeps to one side, w
 
 ## Accessibility
 
-As `Dialog`: modal, named by its title, closed by Escape and by a click on the backdrop, the focus kept inside and given back; the browser's invokers and `closedby` first, the controller where the browser has neither.
+As `Dialog`: modal, named by its title, closed by Escape, and by a click on the backdrop with `isLightDismiss` on `Sheet:Content`, the focus kept inside and given back; the browser's invokers and `closedby` first, the controller where the browser has neither.
 
 ## Texts
 

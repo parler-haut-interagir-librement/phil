@@ -1,0 +1,113 @@
+{
+    "name": "Link",
+    "summary": "A link that says in words what its colour or its window alone would say.",
+    "lot": "A",
+    "element": "a",
+    "classes": ["isStandalone", "isWanted", "isVisuallyHidden"],
+    "pattern": {
+        "apg": "link",
+        "html": "The a element with its href."
+    },
+    "props": [
+        {
+            "name": "href",
+            "type": "string",
+            "default": null,
+            "description": "The address the link leads to; required."
+        },
+        {
+            "name": "isInline",
+            "type": "bool",
+            "default": true,
+            "description": "Whether the link is part of a sentence, underlined; false for one that stands alone."
+        },
+        {
+            "name": "isExternal",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the link leads to another site, in a new window, which its text then says."
+        },
+        {
+            "name": "isWanted",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the page the link leads to does not exist yet, which its text then says."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "isInline",
+            "class": "isStandalone",
+            "description": "Written when isInline is false: underlined under the pointer and the focus only."
+        },
+        {
+            "prop": "isExternal",
+            "class": null,
+            "description": "target, rel and the message link.external; no look of its own."
+        },
+        {
+            "prop": "isWanted",
+            "class": "isWanted",
+            "description": "Dashes and the colour of danger, with the message link.wanted."
+        }
+    ],
+    "controller": null,
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["link.wanted", "link.external"]
+    },
+    "a11y": {
+        "role": "link, that of the element.",
+        "keyboard": "Enter follows it, by the browser.",
+        "live": "None.",
+        "language": "None: hreflang and lang pass through as attributes.",
+        "wcag": ["1.4.1", "2.4.4", "3.2.5", "4.1.2"],
+        "notes": ["The hidden words follow the text: the name of the link starts with what is seen (2.5.3)."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "The link as written; hover, focus and visited are those of the browser and of the base.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "isWanted and isExternal together",
+            "behaviour": "Both are said, the missing page first."
+        },
+        {
+            "case": "an address given by a visitor",
+            "behaviour": "The recipe escapes it but does not judge its scheme: the caller refuses javascript:, as phil/url does."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/LinkHighlightTest.php",
+                "covers": "Each variant, the attributes, escaping, the words in the language of the page.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the template.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, and the look of each variant in the browser.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

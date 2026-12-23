@@ -1,17 +1,26 @@
 {#-
- # A moment, written as a date by the server and then as the time from now by the controller, which keeps it right.
- # The date stays in the title.
+ # A moment, written whole by the server through ICU, in the language of the page, then as the time from now by the
+ # controller, which keeps it right; the date stays beside it, read by screen readers. Nothing is written for a missing
+ # moment.
  #}
 {%- props
-    ## \DateTimeInterface|string The moment.
-    datetime,
-    ## string The date written by the server, in the format of the filter `date`.
-    format = 'Y-m-d H:i',
-    ## string|null The language of the text; that of the page when null.
+    ## \DateTimeInterface|string|int|null The moment; nothing is written when null or empty.
+    datetime = null,
+    ## 'short'|'medium'|'long'|'full' How the server writes the date.
+    dateStyle = 'medium',
+    ## 'none'|'short'|'medium' How the server writes the time; none leaves it out.
+    timeStyle = 'short',
+    ## string|null The zone the server writes the moment in; that of Twig when null.
+    timezone = null,
+    ## string|null The language of the text, written in lang; that of the page when null.
     locale = null,
     ## 'long'|'short'|'narrow' The length of the words.
     length = 'long',
     ## int How old a moment stays relative, in seconds; 0 for always.
     limit = 0
 -%}
-<time datetime="{{ datetime|date('c') }}" title="{{ datetime|date(format) }}" data-relative-time-locale-value="{{ locale ?? '' }}" data-relative-time-length-value="{{ length }}" data-relative-time-limit-value="{{ limit }}"{{ attributes.defaults({class: 'isRelativeTime', 'data-controller': 'relative-time'}) }}>{{ datetime|date(format) }}</time>
+{%- if datetime is not null and datetime is not same as('') -%}
+    <time datetime="{{ datetime|date('c', timezone) }}"
+        {%- if locale %} lang="{{ locale|replace({'_': '-'}) }}"{% endif %} data-relative-time-locale-value="{{ locale ?? '' }}" data-relative-time-length-value="{{ length }}" data-relative-time-limit-value="{{ limit }}"
+        {{- attributes.defaults({'data-controller': 'relative-time'}) }}>{{ datetime|format_datetime(dateStyle, timeStyle, timezone: timezone, locale: locale) }}</time>
+{%- endif -%}

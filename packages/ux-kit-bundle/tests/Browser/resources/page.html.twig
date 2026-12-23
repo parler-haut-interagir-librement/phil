@@ -40,6 +40,10 @@
                 <twig:Dialog:Footer><twig:Dialog:Close><twig:Button id="cancel-dialog" {{ ...dialog_close_attrs }}>Cancel</twig:Button></twig:Dialog:Close></twig:Dialog:Footer>
             </twig:Dialog:Content>
         </twig:Dialog>
+        <twig:Dialog id="light">
+            <twig:Dialog:Trigger><twig:Button id="open-light" {{ ...dialog_trigger_attrs }}>Open the preview</twig:Button></twig:Dialog:Trigger>
+            <twig:Dialog:Content isLightDismiss><twig:Dialog:Header><twig:Dialog:Title>Preview</twig:Dialog:Title><twig:Dialog:Description>Nothing to lose</twig:Dialog:Description></twig:Dialog:Header></twig:Dialog:Content>
+        </twig:Dialog>
         <twig:Sheet id="panel" side="right">
             <twig:Sheet:Trigger><twig:Button id="open-sheet" {{ ...sheet_trigger_attrs }}>Open sheet</twig:Button></twig:Sheet:Trigger>
             <twig:Sheet:Content><twig:Sheet:Header><twig:Sheet:Title>Panel</twig:Sheet:Title><twig:Sheet:Description>Against the end</twig:Sheet:Description></twig:Sheet:Header></twig:Sheet:Content>
@@ -100,6 +104,8 @@
         <twig:FileInput id="photos-field" name="photos" label="Add photos" hint="PNG" accept=".png" :multiple="true" />
         <div class="isCluster" id="tags"><twig:Tag id="tag-one" label="One" :removable="true" /><twig:Tag id="tag-two" label="Two" :removable="true" /><twig:Tag label="Fixed" class="isDanger" /></div>
         <twig:RelativeTime id="moment" datetime="2020-01-01T00:00:00+00:00" locale="en" />
+        <p><twig:Link id="link-external" href="#external" isExternal>Another site</twig:Link>, <twig:Link id="link-wanted" href="#wanted" isWanted>A missing page</twig:Link>, <twig:Link id="link-alone" href="#alone" :isInline="false">A link alone</twig:Link></p>
+        <p><twig:Highlight id="found" text="L’École des beaux-arts" terms="ecole arts" /></p>
         <div class="isCluster"><twig:ProgressRing label="Upload" :value="40" /><twig:ProgressRing label="Waiting" /><twig:Sparkline label="Rising" :values="[2, 4, 3, 9]" :area="true" /></div>
         <twig:BeforeAfter id="compare" label="Cut" :position="30"><twig:block name="after"><div class="demoBlock demoTeal"></div></twig:block><twig:block name="before"><div class="demoBlock demoOrange"></div></twig:block></twig:BeforeAfter>
     </section>
@@ -278,8 +284,7 @@
     {#- The recipes no other section shows, for the audit of every recipe by axe. -#}
     <section id="others" class="isStack">
         <twig:StickyHeader><a href="#main">Home</a></twig:StickyHeader>
-        <form action="#"><twig:AutosaveStatus /><twig:FloatingLabel label="Nickname" id="nickname" name="nickname" /></form>
-        <twig:ChartJs :chart="{data: {labels: ['Jan', 'Feb'], datasets: [{label: 'Visits', data: [12, 30]}]}}" label="Visits, by Chart.js" tableLabel="The values" />
+        <form action="#"><twig:AutosaveStatus /></form>
         <twig:ComingSoon :landmarks="false" :logoSrc="wide|replace({COLOUR: 'navy'})" logoAlt="Studio" eyebrow="Coming soon" words="Studio" :paragraphs="['Our new site opens soon.']" :illustrations="[square|replace({COLOUR: 'teal'})]" illustrationAlt="A building site" />
         <twig:Illustration :candidates="[wide|replace({COLOUR: 'navy'})]" alt="A navy band" />
         <twig:Lightbox id="alone" :src="square|replace({COLOUR: 'teal'})" alt="A teal square" :width="200" :height="200" openLabel="Enlarge" />

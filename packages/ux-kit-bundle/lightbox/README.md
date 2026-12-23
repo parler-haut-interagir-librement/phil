@@ -1,8 +1,8 @@
 # Lightbox
 
 An image enlarged in a modal dialog: its thumbnail in a button that opens the native `dialog` by the invokers of HTML,
-`command="show-modal"` and `commandfor`; Escape, its close button and a click on its backdrop, `closedby="any"`, close
-it, and the browser gives the focus back to the thumbnail. Its Stimulus controller, `lightbox`, stands in only where
+`command="show-modal"` and `commandfor`; Escape and its close button close it, a click on its backdrop too with
+`isLightDismiss`, and the browser gives the focus back to the thumbnail. Its Stimulus controller, `lightbox`, stands in only where
 the browser runs neither the invokers nor `closedby`.
 
 ```twig {"preview":true}

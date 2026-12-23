@@ -1,34 +1,9 @@
 import { Controller } from '@hotwired/stimulus';
-
-const SECOND = 1000;
-
-const UNITS = [
-    ['year', 365 * 86400 * SECOND],
-    ['month', 30 * 86400 * SECOND],
-    ['week', 7 * 86400 * SECOND],
-    ['day', 86400 * SECOND],
-    ['hour', 3600 * SECOND],
-    ['minute', 60 * SECOND],
-    ['second', SECOND],
-];
-
-/** The longest a timer waits, the words being right to the day beyond it. */
-const LONGEST = 3600 * SECOND;
-
-/**
- * What `then` is from `now`, in milliseconds: the number and the unit to write, and how long the words stay right.
- */
-export function relative(then, now) {
-    const delta = then - now;
-    const [unit, size] = UNITS.find(([, length]) => Math.abs(delta) >= length) ?? UNITS[UNITS.length - 1];
-    const left = size - (Math.abs(delta) % size);
-
-    return { value: Math.trunc(delta / size), unit, next: Math.max(SECOND, Math.min(LONGEST, left)) };
-}
+import { relativeText } from './relative_time_core.js';
 
 /*
- * The time from now of a `time` element, kept right by one timer, set again when the page comes back. Past the limit
- * and for what cannot be read, the date of the server stays.
+ * The time from now of a `time` element, kept right by one timer, set again when the page comes back. The date of the
+ * server follows it, read by screen readers; past the limit and for what cannot be read, it stands alone again.
  */
 export default class extends Controller {
     static values = {
@@ -38,33 +13,42 @@ export default class extends Controller {
     };
 
     #timer = null;
+    #date = '';
     #visible = () => this.#write();
 
     connect() {
+        this.#date = this.element.textContent;
         document.addEventListener('visibilitychange', this.#visible);
         this.#write();
     }
 
+    /** The date of the server comes back, for the copy of the page Turbo keeps. */
     disconnect() {
         clearTimeout(this.#timer);
         document.removeEventListener('visibilitychange', this.#visible);
+        this.element.textContent = this.#date;
     }
 
     #write() {
         clearTimeout(this.#timer);
 
-        const then = Date.parse(this.element.getAttribute('datetime'));
-        const now = Date.now();
+        const words = relativeText(Date.parse(this.element.getAttribute('datetime')), Date.now(), {
+            locale: this.localeValue || this.element.closest('[lang]')?.getAttribute('lang') || document.documentElement.lang,
+            length: this.lengthValue,
+            limit: this.limitValue,
+        });
 
-        if (Number.isNaN(then) || (this.limitValue > 0 && Math.abs(then - now) > this.limitValue * SECOND)) {
+        if (null === words) {
+            this.element.textContent = this.#date;
+
             return;
         }
 
-        const locale = this.localeValue || document.documentElement.lang || undefined;
-        const { value, unit, next } = relative(then, now);
-        const words = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: this.lengthValue });
-
-        this.element.textContent = words.format(value, unit);
-        this.#timer = setTimeout(() => this.#write(), next);
+        const date = document.createElement('span');
+        date.className = 'isVisuallyHidden';
+        date.textContent = ` (${this.#date})`;
+        this.element.textContent = words.text;
+        this.element.append(date);
+        this.#timer = setTimeout(() => this.#write(), words.next);
     }
 }

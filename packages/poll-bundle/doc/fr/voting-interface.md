@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb959fc36b2114dac3f07c063887e1473b46d1af1739fbe21d64d6583ca10c4f -->
+<!-- phil-dev source-sha256=208fd9402d58043b691c315deec86f7cb45904751298c7aa98cf56bc6ee3f143 -->
 # L'interface de vote
 
 Le bundle donne aux bundles qui reposent sur les sondages — un sondage de disponibilités, un questionnaire, une boîte à
@@ -163,13 +163,13 @@ La recette dit son message dans une région vivante polie et ne dessine rien là
 | Chaque choix | Un `label` lié à son contrôle par `for` |
 | Un bulletin à choix unique, une échelle | Des boutons radio natifs qui partagent un nom, dans un `radiogroup` nommé par la question : les flèches passent de l'un à l'autre et en cochent un |
 | Un bulletin classé | Une liste native par option, atteignable au clavier, lue avec son libellé |
-| Un bulletin refusé | Ses messages dans une région `alert`, que le `fieldset` nomme par `aria-describedby`, le `fieldset` marqué `aria-invalid` |
+| Un bulletin refusé | Ses messages, dans la page et sans alerte, que le `fieldset` nomme par `aria-describedby`, le `fieldset` marqué `aria-invalid` |
 | Pourquoi le formulaire ne peut pas être envoyé | Une phrase dans une région `status` ; les contrôles sont désactivés, non cachés |
 | Un résultat | Chaque barre nommée par son option avec `aria-labelledby`, son score en `aria-valuetext` ; le score écrit à côté |
 
 Tout fonctionne sans JavaScript : le formulaire est un formulaire ordinaire, et les résultats une liste. La suite de navigateur le vérifie
 dans Chrome avec les deux kits : chaque sorte de bulletin remplie et envoyée au clavier seulement, les noms et les
-rôles que Chrome donne aux groupes, aux contrôles et aux barres, l'alerte d'un bulletin refusé, et le formulaire
+rôles que Chrome donne aux groupes, aux contrôles et aux barres, les messages d'un bulletin refusé, et le formulaire
 désactivé pour une personne non connectée et une fois le sondage fermé.
 
 ## Plus tard

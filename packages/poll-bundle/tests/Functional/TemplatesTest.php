@@ -231,7 +231,7 @@ final class TemplatesTest extends KernelTestCase
         self::assertCount(0, new Crawler($this->draw("{{ include('@PhilPoll/ballot.html.twig', {ballot: phil_poll_ballot(poll, 'user:cid'), action: '/vote'}) }}", $poll->id))->filter('input[checked]'));
     }
 
-    public function testTheErrorsOfABallotRefusedAreAnnounced(): void
+    public function testTheErrorsOfABallotRefusedAreNamedByItsFieldset(): void
     {
         $poll = $this->polls->create(new PollDraft('Which?', [PollOption::of('a', 'A'), PollOption::of('b', 'B'), PollOption::of('c', 'C')], BallotKind::Multiple, maxChoices: 2), ResourceReference::of('user', 'ada'));
         $id = 'phil-poll-'.$poll->id;
@@ -240,12 +240,12 @@ final class TemplatesTest extends KernelTestCase
         $fieldset = $page->filter('fieldset');
         self::assertSame($id.'-help '.$id.'-error', $fieldset->attr('aria-describedby'));
         self::assertSame('true', $fieldset->attr('aria-invalid'));
-        self::assertSame('Choose at most 2 options.', $fieldset->filter('#'.$id.'-error[role="alert"][data-slot="field-error"]')->text());
+        self::assertSame('Choose at most 2 options.', $fieldset->filter('#'.$id.'-error[data-slot="field-error"]:not([role])')->text());
 
         $calm = new Crawler($this->draw("{{ include('@PhilPoll/ballot.html.twig', {ballot: phil_poll_ballot(poll, 'user:bob'), action: '/vote'}) }}", $poll->id));
         self::assertSame($id.'-help', $calm->filter('fieldset')->attr('aria-describedby'));
         self::assertNull($calm->filter('fieldset')->attr('aria-invalid'));
-        self::assertCount(0, $calm->filter('[role="alert"]'));
+        self::assertCount(0, $calm->filter('[data-slot="field-error"]'));
     }
 
     public function testTheResultsOfAScaleAreItsDistributionAndItsMean(): void

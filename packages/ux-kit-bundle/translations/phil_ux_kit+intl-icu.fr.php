@@ -123,4 +123,9 @@ return [
     'seasonal_decor.counter' => "Œufs trouvés\u{a0}: {found} sur {total}",
     'seasonal_decor.hunted' => 'Tous les œufs sont trouvés!',
     'seasonal_decor.code' => 'Vous avez trouvé le code secret!',
+    // Link : ce qui est lu après son texte, pour une page qui n'existe pas encore et pour une autre fenêtre.
+    'link.wanted' => '(page à créer)',
+    'link.external' => '(nouvelle fenêtre)',
+    // value_change : lu à la place de la flèche entre deux valeurs.
+    'value_change.becomes' => 'devient',
 ];

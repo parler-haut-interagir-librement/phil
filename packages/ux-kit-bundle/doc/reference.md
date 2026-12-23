@@ -22,6 +22,7 @@
 | `src/Infrastructure/Twig/CelebrationExtension.php` | `celebrate()` and `celebration_messages()` |
 | `src/Application/Festivities.php`, `src/Application/Festivity.php` | `Phil\UxKitBundle\Application\Festivities`: the holidays of the seasonal decor, each a rule of phil/almanac, their decors, `DECORS`, the default holidays, `DEFAULTS`, and the one a moment falls in, a sober one first, then the first of the list, as a `Festivity` |
 | `src/Infrastructure/Twig/SeasonalDecorExtension.php` | `seasonal_decor()`, the holiday of a day, null while the seasonal decor is off |
+| `src/Infrastructure/Twig/TextExtension.php`, `src/Application/Quantities.php`, `src/Application/TermHighlighter.php` | The filters of numbers and texts, and `highlight_terms` |
 | `src/Infrastructure/Twig/ImageExtension.php` | `image_origin()`, `image_sources()`, `image_filters()`, `ux_image_props()`, `picture_props()`, `image_json_ld()` and `image_check()`, which logs the problems of `ImageTextCheck` as warnings when `phil_ux_kit.image.check` is on |
 | `src/Test/BrowserTestCase.php` | `Phil\UxKitBundle\Test\BrowserTestCase`: one headless Chrome on the page of the recipes of a kit, its modes plain and under the strict policy, which fails a test on anything the browser refused, and the helpers of a browser test |
 | `src/Test/Screenshots.php` | `Phil\UxKitBundle\Test\Screenshots`: the screenshot of a part of a page compared with its reference, both at a scale of its CSS width, within a tolerance, on GD |
@@ -174,6 +175,11 @@
 | `relative-time/manifest.json`, `relative-time/README.md` | The `RelativeTime` recipe |
 | `relative-time/templates/components/` | The `RelativeTime` component |
 | `relative-time/assets/controllers/` | The Stimulus controller of the recipe |
+| `link/manifest.json`, `link/README.md` | The `Link` recipe |
+| `link/templates/components/` | The `Link` component |
+| `highlight/manifest.json`, `highlight/README.md` | The `Highlight` recipe |
+| `highlight/templates/components/` | The `Highlight` component |
+| `highlight/assets/controllers/` | The core, `highlight_core.js` |
 | `time/manifest.json`, `time/README.md` | The `Time` recipe |
 | `time/component.json` | The manifest of the `Time` component: its props, variants, accessibility, states, edge cases and tests, checked against the recipe |
 | `time/templates/components/` | The `Time` component |
@@ -216,8 +222,6 @@
 | `signup-form/templates/components/` | The `SignupForm` component |
 | `chart/manifest.json`, `chart/README.md` | The `Chart` recipe |
 | `chart/templates/components/` | The `Chart` component |
-| `chart-js/manifest.json`, `chart-js/README.md` | The `ChartJs` recipe |
-| `chart-js/templates/components/` | The `ChartJs` component |
 | `theme-switcher/manifest.json`, `theme-switcher/README.md` | The `ThemeSwitcher` recipe |
 | `theme-switcher/templates/components/` | The `ThemeSwitcher` component and its `Script` |
 | `theme-switcher/assets/controllers/` | The Stimulus controller of the recipe |
@@ -226,5 +230,3 @@
 | `sticky-header/assets/controllers/` | The Stimulus controller of the recipe |
 | `timeline/manifest.json`, `timeline/README.md` | The `Timeline` recipe |
 | `timeline/templates/components/` | The `Timeline` component and its `Item` |
-| `floating-label/manifest.json`, `floating-label/README.md` | The `FloatingLabel` recipe |
-| `floating-label/templates/components/` | The `FloatingLabel` component |
