@@ -37,6 +37,13 @@ An open question takes answers; a closed one throws `AnswerRefused`. A member an
 that answer afterwards, unless `one_answer_per_member` is false. A question takes at most 1,000 answers. Each answer
 counts again the answers of its question and is its latest activity, which the Active sort and the Hot key read.
 
+## Blocks
+
+With `user_blocks` naming the service of `phil/user-blocks`, a block between two members, whoever took it, refuses that
+one answer the questions of the other or vote for their posts: `ActionNotAllowed`, whose message does not name the
+block. Revising an answer, accepting it and taking a vote back stay possible, and an ignore or a mute refuses nothing.
+Both still read the page; the application hides what a member blocks or ignores when it renders it.
+
 ## The accepted answer
 
 The author of the question accepts one answer; accepting another replaces it, and accepting the same one again changes

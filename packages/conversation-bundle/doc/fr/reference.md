@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7fda57afa6d66bab6078d064ef77073b3dd1d5dc177e923cc00a06567e3eb1cc -->
+<!-- phil-dev source-sha256=ae26a61e8e56d0badd0bd369f92f54cf10f5789eb0c9da1210a10017d835f9e2 -->
 # Référence
 
 ## Bundle
@@ -19,14 +19,14 @@
 | `Domain\Model\Conversation` | Une conversation : son genre, son sujet, son début et son dernier message |
 | `Domain\Model\Message` | Un message : son auteur et son corps, nuls une fois effacés, son instant et sa séquence |
 | `Domain\Model\Participation` | La place d'un participant dans une conversation : lecture, sourdine, départ |
-| `Domain\Model\ReceptionSettings` | Qui peut démarrer une conversation avec un participant, et qui il a bloqué |
+| `Domain\Model\ReceptionSettings` | Qui peut démarrer une conversation avec un participant |
 | `Domain\Conversation\Kind` | `Direct` ou `Group` |
 | `Domain\Reception\WhoCanWrite` | `Everyone`, `Contacts` ou `Nobody` |
 | `Domain\Repository\ConversationRepository`, `ReceptionRepository` | Les dépôts |
 | `Domain\Exception\ConversationException` | Ce qu'est chaque échec du domaine |
 | `Domain\Exception\InvalidParticipant`, `InvalidConversation` | Un identifiant, un texte ou un groupe refusé |
 | `Domain\Exception\NotAParticipant` | Une conversation lue ou écrite par une personne qui n'en fait pas partie, ou qui n'existe pas |
-| `Domain\Exception\WritingRefused` | Un message que les réglages de réception refusent |
+| `Domain\Exception\WritingRefused` | Un message que les réglages de réception ou un blocage refusent |
 | `Domain\Exception\DirectConversationExists` | Une conversation directe démarrée alors que ses deux participants en partagent déjà une ; `Conversations` l'attrape et écrit dans celle-là |
 | `Domain\Exception\UnreadableMessage` | Un texte scellé qui ne s'ouvre pas |
 
@@ -35,14 +35,16 @@
 | Classe | Rôle |
 |---|---|
 | `Application\Conversations` | Le point d'entrée : démarrer, répondre, rejoindre, ouvrir, fil, marquer comme lu, sourdine, quitter, boîte de réception, non lu ; implémente `ConversationReader` |
-| `Application\Reception` | Les réglages de réception, et si une personne peut démarrer une conversation avec une autre |
+| `Application\Reception` | Les réglages de réception, si une personne peut démarrer une conversation avec une autre ou lui écrire, et qui avertir |
 | `Application\ConversationLimits` | Les bornes d'un message, d'un sujet, d'un groupe et d'une page |
 | `Application\Contract\CurrentParticipant` | Qui lit et écrit dans la requête |
 | `Application\Contract\ParticipantDirectory` | Le nom d'un participant sur les pages |
 | `Application\Contract\ContactRelation` | Si deux participants sont des contacts |
+| `Application\Contract\ParticipantInteractions` | Ce que les blocages, les mises en ignoré et les sourdines laissent passer entre deux participants |
+| `Application\Contract\BlockList` | Les personnes qu'un participant bloque, pour les pages |
 | `Application\Contract\MessageSealer` | Scelle et ouvre les textes au repos |
 | `Application\Contract\ConversationReader` | Les conversations lues sans la vérification du participant |
-| `Application\IdentifierDirectory`, `NoContacts` | Les valeurs par défaut de l'annuaire et des contacts |
+| `Application\IdentifierDirectory`, `NoContacts`, `AllInteractions` | Les valeurs par défaut de l'annuaire, des contacts et des interactions |
 | `Application\Event\ConversationStarted`, `MessageSent` | Les événements, par identifiants |
 
 ## Infrastructure
@@ -50,7 +52,7 @@
 | Classe | Rôle |
 |---|---|
 | `Infrastructure\KeyManagement\KeyManagementMessageSealer` | Le sceau au-dessus du composant KeyManagement de Symfony, `pcv1.a256gcm.` |
-| `Infrastructure\Doctrine\ConversationTables` | Les cinq tables, ajoutées à un `Schema` |
+| `Infrastructure\Doctrine\ConversationTables` | Les quatre tables, ajoutées à un `Schema` |
 | `Infrastructure\Doctrine\DbalConversationRepository`, `DbalReceptionRepository` | Les dépôts DBAL |
 | `Infrastructure\Doctrine\SchemaListener` | Ajoute les tables au schéma que génère l'ORM |
 | `Infrastructure\Doctrine\KeyRotation` | Scelle de nouveau les textes d'une clé maîtresse précédente |
@@ -63,6 +65,7 @@
 | `Infrastructure\Notifications\NotifyParticipants` | Notifie les destinataires d'un message |
 | `Infrastructure\Notifications\ConversationSubjects` | Nomme une conversation notifiée quand elle est montrée |
 | `Infrastructure\Mercure\MercureMessagePublisher` | Publie la mise à jour d'un message |
+| `Infrastructure\UserBlocks\UserBlocksInteractions` | Les interactions et la liste des blocages au-dessus de phil/user-blocks |
 | `Infrastructure\Privacy\ConversationPrivacy` | L'exportation et l'effacement |
 | `Infrastructure\DependencyInjection\ConversationServices` | Les services de la configuration |
 | `Infrastructure\DependencyInjection\EncryptionPass` | Arrête le conteneur sans le client de gestion de clés |
@@ -77,4 +80,4 @@
 | `templates/_realtime.html.twig` | Les attributs du contrôleur du temps réel |
 | `translations/phil_conversation.en.php`, `phil_conversation.fr.php` | Les libellés |
 | `translations/phil_conversation+intl-icu.en.php`, `phil_conversation+intl-icu.fr.php` | Les libellés qui suivent un nombre, en ICU MessageFormat |
-| `assets/src/thread_controller.js` | Le contrôleur Stimulus qui marque une conversation comme lue et charge les nouveaux messages |
+| `assets/src/thread_controller.js` | Le contrôleur Stimulus qui marque une conversation comme lue, charge les nouveaux messages, et ceux qui ont manqué quand la connexion au hub s'ouvre |

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\ConversationBundle\Application;
 
 use Phil\ConversationBundle\Application\Contract\ContactRelation;
-use Phil\ConversationBundle\Domain\Exception\InvalidParticipant;
+use Phil\ConversationBundle\Application\Contract\ParticipantInteractions;
 use Phil\ConversationBundle\Domain\Model\ReceptionSettings;
 use Phil\ConversationBundle\Domain\Reception\WhoCanWrite;
 use Phil\ConversationBundle\Domain\Repository\ReceptionRepository;
@@ -20,6 +20,7 @@ final readonly class Reception
     public function __construct(
         private ReceptionRepository $settings,
         private ContactRelation $contacts = new NoContacts(),
+        private ParticipantInteractions $interactions = new AllInteractions(),
     ) {
     }
 
@@ -37,30 +38,24 @@ final readonly class Reception
     }
 
     /**
-     * @throws InvalidParticipant when blocking oneself, or one more person past the limit
+     * Whether `$from` may write to `$to` in a conversation the two already share: the settings of whom one lets start a
+     * conversation no longer apply there, a block does.
      */
-    public function block(ParticipantId $participant, ParticipantId $other): void
+    public function mayWrite(ParticipantId $from, ParticipantId $to): bool
     {
-        $settings = $this->settings->of($participant);
-        $settings->block($other);
-
-        $this->settings->save($settings);
-    }
-
-    public function unblock(ParticipantId $participant, ParticipantId $other): void
-    {
-        $settings = $this->settings->of($participant);
-        $settings->unblock($other);
-
-        $this->settings->save($settings);
+        return $this->interactions->mayWrite($from, $to);
     }
 
     /**
-     * Whether one of the two blocked the other.
+     * The recipients to notify of the author's message, in the order given.
+     *
+     * @param list<ParticipantId> $recipients
+     *
+     * @return list<ParticipantId>
      */
-    public function blockedEitherWay(ParticipantId $one, ParticipantId $other): bool
+    public function toNotify(ParticipantId $author, array $recipients, string $body): array
     {
-        return $this->settings->of($one)->hasBlocked($other) || $this->settings->of($other)->hasBlocked($one);
+        return $this->interactions->toNotify($author, $recipients, $body);
     }
 
     /**
@@ -68,13 +63,11 @@ final readonly class Reception
      */
     public function mayStart(ParticipantId $from, ParticipantId $to): bool
     {
-        $recipient = $this->settings->of($to);
-
-        if ($recipient->hasBlocked($from) || $this->settings->of($from)->hasBlocked($to)) {
+        if (!$this->interactions->mayWrite($from, $to)) {
             return false;
         }
 
-        return match ($recipient->whoCanWrite()) {
+        return match ($this->settings->of($to)->whoCanWrite()) {
             WhoCanWrite::Everyone => true,
             WhoCanWrite::Contacts => $this->contacts->areContacts($to, $from),
             WhoCanWrite::Nobody => false,

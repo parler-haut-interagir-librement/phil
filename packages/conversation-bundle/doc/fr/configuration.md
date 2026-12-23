@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b5e20cba66f34017782a5e660212c5053f384a1dfc0ba30e494a96093e7ffa1 -->
+<!-- phil-dev source-sha256=992eadd274d1bb3b48f38494ce22ae7b8b0342a5bd4ce8cbf09d5f5149c423b2 -->
 # Configuration
 
 ```yaml
@@ -22,6 +22,8 @@ phil_conversation:
     directory: ~
     # The ContactRelation service saying who are contacts; nobody when null.
     contacts: ~
+    # The Phil\UserBlocks\UserBlocks service whose blocks, ignores and mutes are followed; nobody is blocked when null.
+    user_blocks: ~
 
     # The Twig template the pages extend, with the blocks "title" and "main".
     layout: '@PhilConversation/layout.html.twig'
@@ -64,6 +66,20 @@ courriel nomme son propre `CurrentParticipant`, qui donne leur identifiant stabl
 `directory` nomme les membres sur les pages : leur nom d'affichage plutôt que leur identifiant. `contacts` indique
 quels membres sont des contacts, pour ceux qui ne laissent que leurs contacts leur écrire ; sans lui, un tel membre ne
 reçoit aucune nouvelle conversation.
+
+## `user_blocks`
+
+Le service de phil/user-blocks, installé par `composer require phil/user-blocks`, dont les messages et les notifications
+suivent les mesures ; voyez [qui peut écrire à qui](conversations.md#qui-peut-écrire-à-qui). La page d'une conversation
+propose alors de bloquer chacun des autres, et les réglages de réception montrent les personnes bloquées : les deux
+écrivent dans phil/user-blocks, si bien qu'un blocage pris là vaut partout où l'application le consulte. Sans service,
+personne n'est bloqué et les pages n'en proposent rien. L'identifiant d'un participant est celui du membre, de 191
+octets au plus.
+
+```yaml
+phil_conversation:
+    user_blocks: Phil\UserBlocks\UserBlocks
+```
 
 ## `layout`
 

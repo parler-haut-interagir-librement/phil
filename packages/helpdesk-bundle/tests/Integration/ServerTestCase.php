@@ -40,7 +40,7 @@ abstract class ServerTestCase extends TestCase
 
         $this->connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
 
-        foreach ([HelpdeskTables::MAIL, HelpdeskTables::TICKET, ConversationTables::BLOCK, ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
+        foreach ([HelpdeskTables::MAIL, HelpdeskTables::TICKET, ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
             $this->connection->executeStatement('DROP TABLE IF EXISTS '.$table);
         }
 

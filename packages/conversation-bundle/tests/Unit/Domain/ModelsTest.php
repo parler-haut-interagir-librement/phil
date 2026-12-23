@@ -6,7 +6,6 @@ namespace Phil\ConversationBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
 use Phil\ConversationBundle\Domain\Conversation\Kind;
-use Phil\ConversationBundle\Domain\Exception\InvalidParticipant;
 use Phil\ConversationBundle\Domain\Model\Conversation;
 use Phil\ConversationBundle\Domain\Model\Message;
 use Phil\ConversationBundle\Domain\Model\Participation;
@@ -93,51 +92,14 @@ final class ModelsTest extends TestCase
         self::assertSame([3, true, '2026-11-13T11:00:00+00:00'], [$read->readUpTo(), $read->isMuted(), $read->leftAt()?->format(\DATE_ATOM)]);
     }
 
-    public function testReceptionSettingsAllowAndBlock(): void
-    {
-        $ada = ParticipantId::fromString('ada');
-        $bob = ParticipantId::fromString('bob');
-        $settings = new ReceptionSettings($ada);
-
-        self::assertSame(WhoCanWrite::Everyone, $settings->whoCanWrite());
-        self::assertSame([], $settings->blocked());
-        $settings->allow(WhoCanWrite::Contacts);
-        self::assertSame(WhoCanWrite::Contacts, $settings->whoCanWrite());
-
-        $settings->block($bob);
-        $settings->block($bob);
-        self::assertTrue($settings->hasBlocked($bob));
-        self::assertEquals([$bob], $settings->blocked());
-        $settings->unblock($bob);
-        self::assertFalse($settings->hasBlocked($bob));
-
-        $given = new ReceptionSettings($ada, WhoCanWrite::Nobody, [$bob, ParticipantId::fromString('cy')]);
-        self::assertSame(['bob', 'cy'], array_map(static fn (ParticipantId $other): string => $other->value, $given->blocked()));
-    }
-
-    public function testNobodyBlocksThemselves(): void
-    {
-        $this->expectException(InvalidParticipant::class);
-        $this->expectExceptionMessageIs('A participant does not block themselves.');
-
-        new ReceptionSettings(ParticipantId::fromString('ada'))->block(ParticipantId::fromString('ada'));
-    }
-
-    public function testTheBlocksAreBounded(): void
+    public function testReceptionSettingsSayWhoMayWrite(): void
     {
         $settings = new ReceptionSettings(ParticipantId::fromString('ada'));
 
-        for ($index = 0; $index < ReceptionSettings::MAX_BLOCKS; ++$index) {
-            $settings->block(ParticipantId::fromString('member-'.$index));
-        }
-
-        $settings->block(ParticipantId::fromString('member-0'));
-        self::assertCount(1000, $settings->blocked(), 'blocking again someone already blocked is not one more');
-
-        $this->expectException(InvalidParticipant::class);
-        $this->expectExceptionMessageIs('A participant blocks 1000 people at most.');
-
-        $settings->block(ParticipantId::fromString('member-1000'));
+        self::assertSame(WhoCanWrite::Everyone, $settings->whoCanWrite());
+        $settings->allow(WhoCanWrite::Contacts);
+        self::assertSame(WhoCanWrite::Contacts, $settings->whoCanWrite());
+        self::assertSame(WhoCanWrite::Nobody, new ReceptionSettings(ParticipantId::fromString('ada'), WhoCanWrite::Nobody)->whoCanWrite());
     }
 
     private function message(ConversationId $id, string $at, int $sequence): Message

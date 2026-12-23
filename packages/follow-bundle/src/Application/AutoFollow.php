@@ -6,6 +6,7 @@ namespace Phil\FollowBundle\Application;
 
 use Phil\FollowBundle\Application\Contract\FollowAccess;
 use Phil\FollowBundle\Application\Contract\FollowApproval;
+use Phil\FollowBundle\Application\Contract\MemberInteractions;
 use Phil\FollowBundle\Domain\Contract\FollowRepository;
 use Phil\FollowBundle\Domain\Model\Follow;
 use Phil\FollowBundle\Domain\Status\FollowLevel;
@@ -29,6 +30,7 @@ final readonly class AutoFollow
         private bool $onReply = false,
         private FollowLevel $level = FollowLevel::Watching,
         private string $memberType = 'member',
+        private MemberInteractions $interactions = new AllInteractions(),
     ) {
     }
 
@@ -53,7 +55,8 @@ final readonly class AutoFollow
         if (($subject->type === $this->memberType && $subject->id === $member)
             || $this->follows->find($member, $subject) instanceof Follow
             || null !== $this->approval->approverOf($subject, $member)
-            || [] === $this->access->filter($subject, [$member])) {
+            || [] === $this->access->filter($subject, [$member])
+            || ($subject->type === $this->memberType && !$this->interactions->mayFollow($member, $subject->id))) {
             return false;
         }
 

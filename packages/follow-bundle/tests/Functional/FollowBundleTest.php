@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\FollowBundle\Tests\Functional;
 
 use Override;
+use Phil\FollowBundle\Application\Exception\FollowRefused;
 use Phil\FollowBundle\Application\Follows;
 use Phil\FollowBundle\Application\Mutuals;
 use Phil\FollowBundle\Domain\Status\FollowLevel;
@@ -15,6 +16,7 @@ use Phil\FollowBundle\Infrastructure\Http\FollowGuard;
 use Phil\FollowBundle\Infrastructure\Twig\FollowExtension;
 use Phil\FollowBundle\Tests\Functional\App\TestKernel;
 use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
+use Phil\UserBlocks\UserBlocks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -57,6 +59,21 @@ final class FollowBundleTest extends WebTestCase
         $kernel = $this->client->getKernel();
         $this->assertInstanceOf(TestKernel::class, $kernel);
         self::assertTrue($kernel->connection()->createSchemaManager()->tablesExist(['phil_follows', 'phil_follow_requests', 'phil_follow_mutuals', 'phil_follow_activities', 'phil_follow_deliveries', 'phil_follow_unseen', 'phil_follow_visibility']));
+    }
+
+    public function testABlockEndsTheFollowsOfTheTwoMembersAndRefusesTheNextOnes(): void
+    {
+        $follows = self::getContainer()->get(Follows::class);
+        $blocks = self::getContainer()->get(UserBlocks::class);
+        $this->assertInstanceOf(Follows::class, $follows);
+        $this->assertInstanceOf(UserBlocks::class, $blocks);
+        $follows->follow('bob', new SubjectReference('member', 'ann'));
+
+        $blocks->block('ann', 'bob');
+
+        self::assertNull($this->level('bob', 'member:ann'));
+        $this->expectException(FollowRefused::class);
+        $follows->follow('bob', new SubjectReference('member', 'ann'));
     }
 
     public function testAVisitorSeesNoForm(): void

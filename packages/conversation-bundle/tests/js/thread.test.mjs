@@ -2,7 +2,7 @@
 // `node --import ./tests/js/register.mjs --test tests/js`.
 
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, test } from 'node:test';
+import { afterEach, beforeEach, mock, test } from 'node:test';
 
 import ThreadController from '../../assets/src/thread_controller.js';
 
@@ -11,6 +11,10 @@ const fetched = [];
 let responses = [];
 
 class FakeEventSource {
+    static CLOSED = 2;
+
+    readyState = 1;
+
     constructor(url, options) {
         this.url = url;
         this.options = options;
@@ -28,6 +32,9 @@ const readForm = (hidden = false) => ({
     hidden,
     elements: { _token: { value: 'csrf' }, up_to: { value: '1' } },
 });
+
+const messages = (...sequences) =>
+    `<ol>${sequences.map((sequence) => `<li id="message-${sequence}" class="phil-conversation__message"></li>`).join('')}</ol>`;
 
 const controller = ({ hub = 'https://hub.test/.well-known/mercure?topic=urn', target = true, read = null } = {}) => {
     const instance = new ThreadController();
@@ -171,4 +178,102 @@ test('an update marks the conversation read up to its message, once loaded', asy
 
     assert.equal(posted().length, 0);
     assert.equal(form.elements.up_to.value, '2');
+});
+
+test('the connection opening shows and marks read the messages that came without an update', async () => {
+    const form = readForm(true);
+    const instance = controller({ read: form });
+    instance.connect();
+
+    responses = [{ ok: true, text: messages(1, 2, 3) }];
+    await sources[0].onopen();
+
+    assert.deepEqual(fetched[0], [
+        '/messages/c1/messages',
+        { headers: { Accept: 'text/html' }, credentials: 'same-origin' },
+    ]);
+    assert.equal(instance.messagesTarget.innerHTML, messages(1, 2, 3));
+    assert.deepEqual(instance.dispatched, [['updated', { message: null }]]);
+    assert.deepEqual(posted(), [['/messages/c1/read', '_token=csrf&up_to=3', { Accept: '*/*' }, 'same-origin']]);
+
+    // The browser came back after a cut the history of the hub no longer covers.
+    responses = [{ ok: true, text: messages(3, 4) }];
+    await sources[0].onopen();
+    assert.equal(instance.messagesTarget.innerHTML, messages(3, 4));
+    assert.equal(form.elements.up_to.value, '4');
+});
+
+test('the connection opening leaves a page that misses nothing, or shows older messages, as it is', async () => {
+    const form = readForm(true);
+    const instance = controller({ read: form });
+
+    responses = [
+        { ok: true, text: messages(1) },
+        { ok: true, text: '<ol></ol>' },
+        { ok: false, text: messages(2) },
+        new Error('offline'),
+    ];
+    await instance.opened();
+    await instance.opened();
+    await instance.opened();
+    await instance.opened();
+    assert.equal(fetched.length, 4);
+
+    const older = controller();
+    await older.opened();
+    await controller({ target: false, read: readForm(true) }).opened();
+    assert.equal(fetched.length, 4);
+
+    assert.equal(instance.messagesTarget.innerHTML, '<ol>old</ol>');
+    assert.deepEqual(instance.dispatched, []);
+    assert.equal(posted().length, 0);
+});
+
+test('a load that answers after a later one does not bring the page back', async () => {
+    const instance = controller({ read: readForm(true) });
+    responses = [{ ok: true, text: messages(1, 2, 3) }];
+    await instance.received({ data: JSON.stringify({ conversation: 'c1', message: 'm3', sequence: 3 }) });
+
+    responses = [{ ok: true, text: messages(1, 2) }];
+    await instance.received({ data: JSON.stringify({ conversation: 'c1', message: 'm2', sequence: 2 }) });
+
+    assert.equal(instance.messagesTarget.innerHTML, messages(1, 2, 3));
+    assert.equal(instance.readTarget.elements.up_to.value, '3');
+});
+
+test('a connection the browser gave up on is opened again, later at each failure', () => {
+    mock.timers.enable({ apis: ['setTimeout'] });
+
+    try {
+        const instance = controller();
+        instance.connect();
+
+        sources[0].readyState = 0;
+        sources[0].onerror();
+        mock.timers.tick(60_000);
+        assert.equal(sources.length, 1, 'the browser is opening it again itself');
+
+        for (const [index, delay] of [5_000, 10_000, 20_000, 40_000, 60_000, 60_000].entries()) {
+            sources[index].readyState = FakeEventSource.CLOSED;
+            sources[index].onerror();
+            mock.timers.tick(delay - 1);
+            assert.equal(sources.length, index + 1);
+            mock.timers.tick(1);
+            assert.equal(sources.length, index + 2);
+        }
+
+        sources[6].onopen();
+        sources[6].readyState = FakeEventSource.CLOSED;
+        sources[6].onerror();
+        mock.timers.tick(5_000);
+        assert.equal(sources.length, 8, 'a connection that opened starts the delays over');
+
+        sources[7].readyState = FakeEventSource.CLOSED;
+        sources[7].onerror();
+        instance.disconnect();
+        mock.timers.tick(60_000);
+        assert.equal(sources.length, 8, 'a page that left opens nothing');
+    } finally {
+        mock.timers.reset();
+    }
 });

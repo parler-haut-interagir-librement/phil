@@ -6,6 +6,43 @@ All notable changes to `phil/conversation-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `phil_conversation.user_blocks` names the service of `phil/user-blocks` whose measures the bundle follows: a block
+  refuses the messages between two members both ways, an ignore those of the ignored member, and a mute or a keyword
+  filter silences the notification. The page of a conversation and the reception settings block and unblock there. See
+  [who may write to whom](doc/conversations.md#who-may-write-to-whom).
+- The ports `ParticipantInteractions` and `BlockList`, for an application that keeps its blocks elsewhere.
+
+### Changed
+
+- **Break.** The export of a member's data no longer has the key `reception.blocked`: the blocks are read and erased in
+  phil/user-blocks. See [Privacy](doc/integrations.md#privacy).
+
+### Fixed
+
+- An open conversation loads the latest messages each time its connection to the Mercure hub opens: those sent during a
+  cut were missing until the next one when the hub no longer had them to replay. A hub that answered with an error left
+  the page without real time; the connection is opened again. See [Real time](doc/integrations.md#real-time).
+
+### Removed
+
+- **Break.** The bundle keeps no list of blocks of its own: `Reception::block()`, `Reception::unblock()`,
+  `Reception::blockedEitherWay()`, `ReceptionSettings::blocked()`, `hasBlocked()`, `block()`, `unblock()` and
+  `MAX_BLOCKS`, the third argument of `ReceptionSettings`, `ConversationTables::BLOCK` and the table
+  `phil_conversation_block` are gone. Name `user_blocks` and copy the blocks to phil/user-blocks before the migration
+  that drops the table, or the members lose them:
+
+  ```php
+  foreach ($connection->iterateAssociative('SELECT participant, blocked FROM phil_conversation_block') as $row) {
+      $userBlocks->block($row['participant'], $row['blocked']);
+  }
+  ```
+
 ## 0.2.2-alpha - 2026-12-22
 
 ### Changed

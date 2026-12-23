@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89aec3e07f9f70746894325165b91b4f8807cde04f6d7f5835ae6f2844c4ac43 -->
+<!-- phil-dev source-sha256=cf9724e2c95831abe42204bc713c0b608671b45a4db9bfe1e25d37729d3d412e -->
 # Votes et réputation
 
 ## Les votes
@@ -11,8 +11,9 @@ $votes->unvote($postId, 'member-9');   // true; false when there was no vote
 ```
 
 Il n'y a pas de votes contre : un message que personne ne trouve utile reste en bas. Un membre ne vote jamais pour son
-propre message, ce qui lance `VoteRefused`, et la politique peut refuser un vote dans une section. Un vote pour une
-question change sa clé Hot ; un vote pour une réponse change sa place sur la page.
+propre message, ce qui lance `VoteRefused`, et la politique peut refuser un vote dans une section, comme un
+[blocage](questions-and-answers.md#les-blocages) entre deux membres. Un vote pour une question change sa clé Hot ; un
+vote pour une réponse change sa place sur la page.
 
 Le compte d'un message est relu à partir des votes après chaque changement, plutôt qu'incrémenté, de sorte que deux
 votes au même instant n'en perdent jamais un.

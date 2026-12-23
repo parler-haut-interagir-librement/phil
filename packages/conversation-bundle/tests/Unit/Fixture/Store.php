@@ -17,11 +17,15 @@ use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
 use Phil\ConversationBundle\Infrastructure\Doctrine\DbalConversationRepository;
 use Phil\ConversationBundle\Infrastructure\Doctrine\DbalReceptionRepository;
+use Phil\ConversationBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
+use Phil\UserBlocks\InMemoryUserBlocksStore;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Clock\MockClock;
 
 /**
  * The bundle over SQLite in memory, or over the connection given, its tables created: the stores sealed by the two
- * keys of `Keys`, a mock clock, a recording dispatcher, and the entry points.
+ * keys of `Keys`, a mock clock, a recording dispatcher, the blocks of phil/user-blocks in memory, and the entry
+ * points.
  */
 final readonly class Store
 {
@@ -37,6 +41,8 @@ final readonly class Store
 
     public Reception $reception;
 
+    public UserBlocks $blocks;
+
     public Conversations $conversations;
 
     public function __construct(
@@ -50,7 +56,8 @@ final readonly class Store
         $this->events = new RecordingEvents();
         $this->repository = new DbalConversationRepository($this->connection, $sealer);
         $this->receptions = new DbalReceptionRepository($this->connection);
-        $this->reception = new Reception($this->receptions, $contacts);
+        $this->blocks = new UserBlocks(new InMemoryUserBlocksStore(), $this->clock);
+        $this->reception = new Reception($this->receptions, $contacts, new UserBlocksInteractions($this->blocks));
         $this->conversations = new Conversations($this->repository, $this->reception, $this->clock, $this->events, $limits);
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24b3ce6cf043c1a2fc12a079fd47f1bb1c9ed18a5197108338bee69e0f2f2b72 -->
+<!-- phil-dev source-sha256=a8cbc27916ae6295df4fc5fc075bc6d02d0462d8b649c5eeb09a7c83622222d9 -->
 # Installation
 
 ```sh
@@ -41,6 +41,12 @@ phil_qa:
     reputation:
         service: Phil\Reputation\Reputation
 ```
+
+## Les blocages
+
+Avec `phil/user-blocks` installé, nommez son service `UserBlocks` dans `user_blocks` : deux membres dont l'un bloque
+l'autre ne répondent ni ne votent sur les messages l'un de l'autre. Voyez [Questions et
+réponses](questions-and-answers.md#les-blocages).
 
 ## Les tâches planifiées
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6deeba3d96f83ed5c3e33b3ed39a906bbf0800894f8d9934a98b6510504f0f5 -->
+<!-- phil-dev source-sha256=557f0ded11c7ca88dce621d158f10d5c099f37f0dc0a8e66b2f72696a47dace6 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -39,10 +39,13 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Phil\QaBundle\Application\Contract\QaPolicyInterface` | Qui pose des questions, répond et vote dans une section, et qui la modère. |
 | `Phil\QaBundle\Application\Contract\RecognitionsInterface` | Où vont les reconnaissances entre pairs. |
+| `Phil\QaBundle\Application\Contract\InteractionsInterface` | Si un membre peut répondre à un autre et voter pour ses messages. |
 | `Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface` | Où sont gardés les questions, les réponses et les votes. |
 | `Phil\QaBundle\Infrastructure\Policy\OpenQaPolicy` | Tous posent des questions, répondent et votent ; les membres listés modèrent. |
 | `Phil\QaBundle\Infrastructure\Recognition\NoRecognitions` | Les reconnaissances ne vont nulle part. |
 | `Phil\QaBundle\Integration\Reputation\ReputationRecognitions` | Les reconnaissances comme réputation de `phil/reputation`. |
+| `Phil\QaBundle\Application\AllInteractions` | Tout passe, sans blocages. |
+| `Phil\QaBundle\Integration\UserBlocks\UserBlocksInteractions` | Les blocages de `phil/user-blocks`. |
 | `Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository` | Le magasin Doctrine. |
 | `Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository` | Le magasin mémoire, pour les tests et les scripts. |
 

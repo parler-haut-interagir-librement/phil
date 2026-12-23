@@ -22,7 +22,7 @@ return [
             // A column of a primary key is NOT NULL whatever its declaration says: the schema makes it so.
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => [
-                    '.*self::column\\(.(participant|blocked)., Types::STRING, true, ParticipantId::MAX_LENGTH\\).*',
+                    '.*self::column\\(.participant., Types::STRING, true, ParticipantId::MAX_LENGTH\\).*',
                 ],
             ],
             // The pages need Twig, the router and the CSRF manager, which every installation the tests can build has
@@ -34,6 +34,8 @@ return [
             ],
             'UnwrapArrayMap' => [
                 'ignoreSourceCodeByRegex' => [
+                    // `array_map()` of phil/user-blocks turns a participant, which is `Stringable`, into its identifier.
+                    '.*->recipientsToNotify\\(\\$content, array_map\\(.*',
                     // The conversion only narrows what a driver returns to the string the type says: the columns read are
                     // text columns, which every driver of the bundle returns as strings already.
                     '.*array_map\\(self::text\\(\\.\\.\\.\\), .*fetchFirstColumn.*',
@@ -51,7 +53,7 @@ return [
             // The count of a delete is an integer on every driver of the bundle: the cast only serves the type.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
-                    '.*return \\(int\\) \\$settings \\+ \\(int\\) \\$blocks;.*',
+                    '.*return \\(int\\) \\$this->connection->delete\\(ConversationTables::RECEPTION.*',
                 ],
             ],
         ],

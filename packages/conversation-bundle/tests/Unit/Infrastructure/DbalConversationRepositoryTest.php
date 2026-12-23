@@ -291,14 +291,13 @@ final class DbalConversationRepositoryTest extends TestCase
         self::assertTrue($schema->hasTable(ConversationTables::PARTICIPANT));
         self::assertTrue($schema->hasTable(ConversationTables::MESSAGE));
         self::assertTrue($schema->hasTable(ConversationTables::RECEPTION));
-        self::assertTrue($schema->hasTable(ConversationTables::BLOCK));
-        self::assertCount(5, ConversationTables::configure($schema)->getTables(), 'the tables already there are left as they are');
+        self::assertCount(4, ConversationTables::configure($schema)->getTables(), 'the tables already there are left as they are');
 
         $manager = self::createStub(EntityManagerInterface::class);
         $manager->method('getConnection')->willReturn($store->connection);
         $event = new GenerateSchemaEventArgs($manager, Schema::editor()->create());
         new SchemaListener($store->connection)->postGenerateSchema($event);
-        self::assertCount(5, $event->getSchema()->getTables());
+        self::assertCount(4, $event->getSchema()->getTables());
 
         $other = new GenerateSchemaEventArgs($manager, Schema::editor()->create());
         new SchemaListener(Store::sqlite())->postGenerateSchema($other);

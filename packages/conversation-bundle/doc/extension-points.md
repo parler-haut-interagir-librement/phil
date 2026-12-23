@@ -52,6 +52,37 @@ interface ContactRelation
 }
 ```
 
+## `ParticipantInteractions` and `BlockList`
+
+Who may write to whom, and who is notified, under the measures the members take against one another; and the people a
+participant blocks, which the pages show and change. `UserBlocksInteractions` reads both from phil/user-blocks when
+[`user_blocks`](configuration.md#user_blocks) names its service; otherwise `AllInteractions` lets everything through,
+and there is no `BlockList`. An application that keeps its blocks elsewhere aliases both to its own service.
+
+```php
+interface ParticipantInteractions
+{
+    public function mayWrite(ParticipantId $author, ParticipantId $recipient): bool;
+
+    /**
+     * @param list<ParticipantId> $recipients
+     *
+     * @return list<ParticipantId>
+     */
+    public function toNotify(ParticipantId $author, array $recipients, string $body): array;
+}
+
+interface BlockList
+{
+    public function block(ParticipantId $participant, ParticipantId $other): void;
+
+    public function unblock(ParticipantId $participant, ParticipantId $other): void;
+
+    /** @return list<ParticipantId> */
+    public function blockedBy(ParticipantId $participant): array;
+}
+```
+
 ## `MessageSealer`
 
 Seals and opens the subjects and bodies, bound to their context, and names the current master key.

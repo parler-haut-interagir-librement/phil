@@ -10,7 +10,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  *
  * The optional integrations are used by the production code but only required in development and suggested: the
  * bundle registers each only when it is installed — Messenger for the bus, Scheduler for the schedule, the ORM for the
- * schema listener, and phil/privacy-bundle for the export and the erasure.
+ * schema listener, phil/privacy-bundle for the export and the erasure, and phil/user-blocks when its service is named.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -18,6 +18,7 @@ return new Configuration()
     ->ignoreErrorsOnPackages([
         'doctrine/orm',
         'phil/privacy-bundle',
+        'phil/user-blocks',
         'symfony/messenger',
         'symfony/scheduler',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

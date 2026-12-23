@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c3bfc016a99f012047b517ff6134534cfe4c516ccaed8dd0dab85195b2e78dd -->
+<!-- phil-dev source-sha256=e1f0cd754e38331a54c2f657a187cbf6fb70a36c65a4daab8b456468bf25d749 -->
 # Installation
 
 ## Prérequis
@@ -7,7 +7,8 @@ PHP 8.5 ou une version plus récente avec `ext-sodium` et `ext-mbstring`, Symfon
 son composant KeyManagement, et Doctrine DBAL 4 avec DoctrineBundle. Pour les pages : Twig, Symfony UX Twig Component,
 Routing, la protection CSRF de Symfony Security, et les recettes `Button`, `Badge` et `Textarea` du kit. Facultatifs :
 l'ORM Doctrine, pour les tables ajoutées au schéma qu'il génère ; la console, pour la commande de rotation ; Symfony
-Security, pour le participant courant ; `phil/notifications-bundle`, MercureBundle et `phil/privacy-bundle`.
+Security, pour le participant courant ; `phil/user-blocks`, pour les blocages entre membres ;
+`phil/notifications-bundle`, MercureBundle et `phil/privacy-bundle`.
 
 ## Activer le bundle
 
@@ -57,7 +58,7 @@ n'est pas défini, le conteneur s'arrête et dit quoi changer. Voyez [Chiffremen
 
 ## Les tables
 
-Le bundle garde cinq tables par DBAL, sur la connexion que nomme `phil_conversation.connection`. Avec l'ORM Doctrine,
+Le bundle garde quatre tables par DBAL, sur la connexion que nomme `phil_conversation.connection`. Avec l'ORM Doctrine,
 elles sont ajoutées au schéma qu'il génère pour cette connexion, de sorte que les migrations de l'application les
 créent :
 
@@ -84,7 +85,6 @@ foreach (ConversationTables::configure(Schema::editor()->create())->toSql($conne
 | `phil_conversation_participant` | Un participant d'une conversation : son identifiant, son arrivée, la séquence du dernier message qu'il a lu, s'il l'a mise en sourdine, son départ |
 | `phil_conversation_message` | Un message : sa séquence, son UUID, sa conversation, son auteur, son corps scellé et le nom de sa clé maîtresse, son envoi |
 | `phil_conversation_reception` | Qui un participant laisse démarrer une conversation avec lui, quand ce n'est pas tout le monde |
-| `phil_conversation_block` | Une personne qu'un participant a bloquée |
 
 Les instants sont gardés en UTC. Le bundle fonctionne sur MySQL 8.4, PostgreSQL 17 et SQLite.
 

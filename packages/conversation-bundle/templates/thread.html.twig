@@ -1,12 +1,13 @@
 {#
  # A conversation: its subject or its participants, the messages of the page, the link to the older ones, the reply
- # form, and the forms that mute or leave it and block each of the others. On the latest page, the form that marks it
- # read up to the last message shown, hidden when it already is: showing the page changes nothing, the Stimulus
- # controller of the bundle posts that form, and with Mercure loads the messages again when a new one comes. The
- # buttons and the text area are the recipes `Button` and `Textarea` of the kit.
+ # form, and the forms that mute or leave it and, with a list of blocks, block each of the others. On the latest page,
+ # the form that marks it read up to the last message shown, hidden when it already is: showing the page changes
+ # nothing, the Stimulus controller of the bundle posts that form, and with Mercure loads the messages again when a new
+ # one comes or the connection to the hub opens. The buttons and the text area are the recipes `Button` and `Textarea`
+ # of the kit.
  #
  # conversation, messages, participations, me, error, latest: what ConversationController::thread() gives; topic: the
- # reader's Mercure topic, or null.
+ # reader's Mercure topic, or null; can_block: whether the application keeps a list of blocks.
  #}
 {% extends layout %}
 
@@ -55,6 +56,7 @@
         <input type="hidden" name="_token" value="{{ token }}">
         {% component (phil_conversation_kit('Button')) with {type: 'submit', variant: 'ghost', size: 'sm'} %}{% block content %}{{ 'thread.leave'|trans({}, 'phil_conversation') }}{% endblock %}{% endcomponent %}
     </form>
+    {%- if can_block %}
     {%- for other in others %}
     <form method="post" action="{{ path('phil_conversation_settings') }}">
         <input type="hidden" name="_token" value="{{ token }}">
@@ -63,5 +65,6 @@
         {% component (phil_conversation_kit('Button')) with {type: 'submit', variant: 'ghost', size: 'sm'} %}{% block content %}{{ 'thread.block'|trans({'%name%': phil_conversation_name(other.participant)}, 'phil_conversation') }}{% endblock %}{% endcomponent %}
     </form>
     {%- endfor %}
+    {%- endif %}
 </div>
 {% endblock %}

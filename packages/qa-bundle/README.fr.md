@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fa776d32301b3d4e6e703770b61f2bb6013b4bf27d44fcdfb426eb094c77478 -->
+<!-- phil-dev source-sha256=79b9c36d51ad75f46df47a3291a7399385ed686e5859e1daa24ad023874f2678 -->
 # phil/qa-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qa-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qa-bundle)
@@ -25,6 +25,8 @@ acceptée, puis les autres par votes.
 - **Reconnaissance** : un vote ou une réponse acceptée reconnaît son auteur par une seule interface ; avec
   `phil/reputation`, elle devient de la réputation sous son plafond quotidien, et le retrait reprend exactement ce qui
   a été donné.
+- **Blocages**, avec `phil/user-blocks` : deux membres dont l'un bloque l'autre ne répondent ni ne votent sur les
+  messages l'un de l'autre.
 - **Données structurées** : le `QAPage` de schema.org d'une page, échappé pour son élément `<script>`.
 - **Effacement** : les votes d'un membre effacé sont retirés et ses messages confiés à un remplaçant, de sorte que les
   réponses des autres gardent leur question.
@@ -43,7 +45,7 @@ acceptée, puis les autres par votes.
 | Clés Hot stockées et rafraîchies par lots ; un rappel pour accepter une réponse | Implémenté et testé |
 | Le `QAPage` de schema.org | Implémenté et testé |
 | Oublier un membre effacé | Implémenté et testé |
-| Intégration de `phil/reputation` | Implémenté et testé |
+| Intégrations de `phil/reputation` et de `phil/user-blocks` | Implémenté et testé |
 | Gabarits Twig de la liste et de la page, en anglais et en français | Implémenté et testé |
 | Magasins Doctrine et mémoire ; la configuration du bundle `phil_qa` | Implémenté et testé |
 

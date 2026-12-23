@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=011452bc764c30977e5ea05096641770003c3fef59798acb0f7f2aca6f8fed37 -->
+<!-- phil-dev source-sha256=8e59059e6e8374ee8b9d96327d323b468e318d9a9e81ddb2d2ffc15b1cb48d76 -->
 # Questions et réponses
 
 Une question appartient à une **section** : un cours, un groupe, une catégorie, tout ce que l'application nomme par un
@@ -39,6 +39,14 @@ Une question ouverte reçoit des réponses ; une question fermée lance `AnswerR
 une question et révise ensuite cette réponse, sauf si `one_answer_per_member` est faux. Une question reçoit au plus
 1 000 réponses. Chaque réponse recompte les réponses de sa question et est sa dernière activité, que le tri Active et
 la clé Hot lisent.
+
+## Les blocages
+
+Quand `user_blocks` nomme le service de `phil/user-blocks`, un blocage entre deux membres, qui que ce soit qui l'ait
+pris, refuse que l'un réponde aux questions de l'autre ou vote pour ses messages : `ActionNotAllowed`, dont le message
+ne nomme pas le blocage. Réviser une réponse, l'accepter et reprendre un vote restent possibles, et une mise en ignoré
+ou une sourdine ne refuse rien. Les deux lisent toujours la page ; l'application cache ce qu'un membre bloque ou ignore
+quand elle l'affiche.
 
 ## La réponse acceptée
 

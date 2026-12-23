@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30dd96eda1d47e3f52442c030968bd3b61aa9895a58cb304cc990fb2c8b0cf94 -->
+<!-- phil-dev source-sha256=7353b10fa4bb9c8a9937236f9b5075816f270fc49b75914852faa428abe9df79 -->
 # phil/conversation-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/conversation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/conversation-bundle)
@@ -14,22 +14,23 @@ l'application, liée à sa ligne, dans un format qui nomme sa version et son alg
 de nouveau les anciens textes sous une nouvelle clé maîtresse.
 
 Chaque membre décide ce qu'il reçoit : si tout le monde, ses contacts ou personne peut démarrer une conversation avec
-lui, et qui il bloque. Chaque conversation garde ce que chaque participant a lu, la boîte de réception compte ce qui
-n'est pas lu, et un participant peut mettre une conversation en sourdine ou la quitter. Les pages — la boîte de
-réception, une conversation et son formulaire de réponse, le formulaire qui écrit à un membre, les réglages de
-réception — fonctionnent sans JavaScript et dessinent leurs boutons, leurs pastilles et leurs zones de texte avec les
-recettes du kit, installées par le Symfony UX Toolkit.
+lui et, avec phil/user-blocks, qui il bloque. Chaque conversation garde ce que chaque participant a lu, la boîte de
+réception compte ce qui n'est pas lu, et un participant peut mettre une conversation en sourdine ou la quitter. Les
+pages — la boîte de réception, une conversation et son formulaire de réponse, le formulaire qui écrit à un membre, les
+réglages de réception — fonctionnent sans JavaScript et dessinent leurs boutons, leurs pastilles et leurs zones de texte
+avec les recettes du kit, installées par le Symfony UX Toolkit.
 
 Le bundle convient à un site dont les membres se parlent : un club, une communauté, une place de marché entre acheteurs
 et vendeurs. Il est aussi le socle sur lequel d'autres paquets s'appuient : un service d'assistance dont les demandes
 sont des conversations, un clavardage en direct avec des visiteurs.
 
 Le bundle garde ses tables par DBAL, sans l'ORM, afin qu'une longue conversation et une boîte de réception pleine se
-lisent par page. phil/notifications-bundle, Mercure et phil/privacy-bundle sont facultatifs : avec le premier, les
-destinataires d'un message sont avertis, sauf ceux qui ont mis la conversation en sourdine ou bloqué l'auteur ; avec
-Mercure, les pages ouvertes chargent les nouveaux messages dès qu'ils arrivent ; avec le dernier, les conversations
-d'un membre participent à l'exportation et à l'effacement de ses données. Les services ne gardent aucun état entre les
-requêtes et s'emploient sans risque dans un *worker* de longue durée.
+lisent par page. phil/user-blocks, phil/notifications-bundle, Mercure et phil/privacy-bundle sont facultatifs : avec le
+premier, les blocages, les mises en ignoré et les sourdines entre membres sont suivis ; avec le deuxième, les
+destinataires d'un message sont avertis, sauf ceux qui ont mis la conversation en sourdine ; avec Mercure, les pages
+ouvertes chargent les nouveaux messages dès qu'ils arrivent, et ceux qui ont manqué au retour de la connexion ; avec le
+dernier, les conversations d'un membre participent à l'exportation et à l'effacement de ses données. Les services ne
+gardent aucun état entre les requêtes et s'emploient sans risque dans un *worker* de longue durée.
 
 ## État
 
@@ -38,7 +39,7 @@ requêtes et s'emploient sans risque dans un *worker* de longue durée.
 | Conversations directes et de groupe, participants nommés par des identifiants stables, un `@` refusé | Implémenté et testé |
 | Sujets et corps scellés au repos par le composant KeyManagement, `pcv1.a256gcm.`, liés à leur ligne | Implémenté et testé |
 | La rotation de la clé maîtresse et `phil:conversation:rotate-keys` | Implémenté et testé |
-| Réglages de réception : tout le monde, les contacts ou personne, et les blocages | Implémenté et testé |
+| Réglages de réception : tout le monde, les contacts ou personne ; les blocages, mises en ignoré et sourdines de phil/user-blocks | Implémenté et testé |
 | Lu et non lu, sourdine, départ, boîte de réception et fil lus par page | Implémenté et testé |
 | Dépôts DBAL, le schéma par `Schema::editor()`, instants en UTC ; MySQL 8.4, PostgreSQL 17 et SQLite | Implémenté et testé |
 | Les pages : boîte de réception, conversation, écrire à un membre, réglages de réception, avec les recettes du kit, en anglais et en français | Implémenté et testé |

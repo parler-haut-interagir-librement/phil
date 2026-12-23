@@ -345,7 +345,7 @@ final class ConversationsTest extends TestCase
         $this->conversations->reply($direct->id, Store::id('ada'), 'Are you there?');
         self::assertSame(['ada', 'bob'], $this->participants($direct->id, true), 'a reply brings the other back');
 
-        $this->store->reception->block(Store::id('bob'), Store::id('ada'));
+        $this->store->blocks->block('bob', 'ada');
 
         foreach ([['ada', 'bob'], ['bob', 'ada']] as [$author, $other]) {
             try {
@@ -361,7 +361,7 @@ final class ConversationsTest extends TestCase
     public function testInAGroupABlockOnlySilencesTheNotification(): void
     {
         $group = $this->conversations->startGroup(Store::id('ada'), [Store::id('bob'), Store::id('cy'), Store::id('dee')], 'Club', 'Hi');
-        $this->store->reception->block(Store::id('bob'), Store::id('ada'));
+        $this->store->blocks->block('bob', 'ada');
         $this->conversations->mute($group->id, Store::id('cy'));
         $this->conversations->leave($group->id, Store::id('dee'));
 

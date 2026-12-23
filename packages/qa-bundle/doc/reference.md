@@ -38,10 +38,13 @@ Every public type of the package, with its role.
 |---|---|
 | `Phil\QaBundle\Application\Contract\QaPolicyInterface` | Who asks, answers and votes in a section, and who moderates it. |
 | `Phil\QaBundle\Application\Contract\RecognitionsInterface` | Where the recognitions between peers go. |
+| `Phil\QaBundle\Application\Contract\InteractionsInterface` | Whether a member may answer and vote for the posts of another. |
 | `Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface` | Where the questions, answers and votes are kept. |
 | `Phil\QaBundle\Infrastructure\Policy\OpenQaPolicy` | Everyone asks, answers and votes; the members listed moderate. |
 | `Phil\QaBundle\Infrastructure\Recognition\NoRecognitions` | Recognitions go nowhere. |
 | `Phil\QaBundle\Integration\Reputation\ReputationRecognitions` | Recognitions as the reputation of `phil/reputation`. |
+| `Phil\QaBundle\Application\AllInteractions` | Everything goes through, without blocks. |
+| `Phil\QaBundle\Integration\UserBlocks\UserBlocksInteractions` | The blocks of `phil/user-blocks`. |
 | `Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository` | The Doctrine store. |
 | `Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository` | The memory store, for tests and scripts. |
 

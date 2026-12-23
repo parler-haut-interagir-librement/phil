@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33217da0e2947ff21e33856c785e1ae768db7aaa5a1ce79237c3101aa543a5f2 -->
+<!-- phil-dev source-sha256=710c72ae4db3fb118c4b5995a0c64adccb39ba6c4f65b458158aa67ea4ed0ba4 -->
 # Livraison
 
 ## Publier une activité
@@ -33,7 +33,8 @@ envoyée à personne — et la chaîne de son sujet et de ses parents. Il desser
 1. deux requêtes lisent les membres de la page, dans l'ordre des octets après le dernier membre de la page précédente,
    et chaque suivi qu'ils détiennent sur la chaîne — une seule quand le sujet n'a pas de parents ;
 2. le suivi le plus proche de chaque membre décide, selon son niveau, si l'activité l'atteint ;
-3. `FollowAccess` écarte les membres qui ne peuvent plus voir le sujet ;
+3. `FollowAccess` écarte les membres qui ne peuvent plus voir le sujet, puis, avec `user_blocks`, ceux qui bloquent,
+   ignorent ou mettent en sourdine l'acteur et ceux que l'acteur bloque ;
 4. la livraison est revendiquée pour chaque membre : un `INSERT` qui saute les membres déjà revendiqués, puis une
    lecture des lignes qui portent le jeton de cette tentative ;
 5. les membres revendiqués reçoivent la notification par `Notifications::send()` de phil/notifications-bundle, un seul
@@ -41,7 +42,7 @@ envoyée à personne — et la chaîne de son sujet et de ses parents. Il desser
 
 Avec un bus, une page pleine se termine par le message `FanOutActivity` de la suivante, après son dernier membre, de
 sorte que chaque message fait une quantité bornée de travail ; sans bus, les pages se suivent d'un seul coup. Une page
-coûte sept requêtes, quelle que soit sa taille.
+coûte sept requêtes, quelle que soit sa taille, et phil/user-blocks lit ses mesures en trois de plus.
 
 ## Aucune livraison en double
 

@@ -8,6 +8,7 @@ use Phil\FollowBundle\Application\Activities;
 use Phil\FollowBundle\Application\AutoFollow;
 use Phil\FollowBundle\Application\Contract\FollowAccess;
 use Phil\FollowBundle\Application\Contract\FollowApproval;
+use Phil\FollowBundle\Application\Contract\MemberInteractions;
 use Phil\FollowBundle\Application\Contract\SubjectParents;
 use Phil\FollowBundle\Application\Followers;
 use Phil\FollowBundle\Application\FollowRequests;
@@ -88,21 +89,21 @@ final class ServiceDefinitionsTest extends TestCase
         self::assertSame(['@'.SubjectParents::class, 5], $this->arguments($container, SubjectChain::class));
         self::assertSame([
             '@'.FollowRepository::class, '@'.FollowRequestRepository::class, '@'.DeliveryRepository::class, '@'.FollowApproval::class, '@'.FollowAccess::class,
-            '@'.SubjectChain::class, $notifications, '@clock', $types, 'member',
+            '@'.SubjectChain::class, $notifications, '@clock', $types, 'member', '@'.MemberInteractions::class,
         ], $this->arguments($container, Follows::class));
         self::assertSame([
             '@'.FollowRequestRepository::class, '@'.FollowRepository::class, '@'.MutualRepository::class, $notifications, '@clock', $types, 'member', true,
         ], $this->arguments($container, FollowRequests::class));
         self::assertSame([
-            '@'.MutualRepository::class, '@'.FollowRequestRepository::class, '@'.FollowRequests::class, $notifications, '@clock', false, $types, 'member',
+            '@'.MutualRepository::class, '@'.FollowRequestRepository::class, '@'.FollowRequests::class, $notifications, '@clock', false, $types, 'member', '@'.MemberInteractions::class,
         ], $this->arguments($container, Mutuals::class));
         self::assertSame(['@'.FollowRepository::class, '@'.FollowerVisibilityRepository::class, false, 'member'], $this->arguments($container, Followers::class));
         self::assertSame([
-            '@'.FollowRepository::class, '@'.FollowApproval::class, '@'.FollowAccess::class, '@clock', false, false, FollowLevel::Watching, 'member',
+            '@'.FollowRepository::class, '@'.FollowApproval::class, '@'.FollowAccess::class, '@clock', false, false, FollowLevel::Watching, 'member', '@'.MemberInteractions::class,
         ], $this->arguments($container, AutoFollow::class));
         self::assertSame([
             '@'.ActivityRepository::class, '@'.FollowRepository::class, '@'.DeliveryRepository::class, '@'.SubjectChain::class, '@'.FollowAccess::class,
-            $notifications, '@clock', $types, 500, true, 604800, '@messenger.default_bus',
+            $notifications, '@clock', $types, 500, true, 604800, '@messenger.default_bus', '@'.MemberInteractions::class,
         ], $this->arguments($container, FanOutActivityHandler::class));
         self::assertSame(['@'.ActivityRepository::class, '@'.DeliveryRepository::class, '@clock', 30, 604800], $this->arguments($container, PurgeFollowRecordsHandler::class));
         self::assertSame([['handles' => PurgeFollowRecords::class]], $container->getDefinition(PurgeFollowRecordsHandler::class)->getTag('messenger.message_handler'));

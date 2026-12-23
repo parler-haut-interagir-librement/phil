@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Phil\FollowBundle\Application\Handler;
 
 use DateInterval;
+use Phil\FollowBundle\Application\AllInteractions;
 use Phil\FollowBundle\Application\Contract\FollowAccess;
+use Phil\FollowBundle\Application\Contract\MemberInteractions;
 use Phil\FollowBundle\Application\FollowTypes;
 use Phil\FollowBundle\Application\Message\FanOutActivity;
 use Phil\FollowBundle\Application\RecipientResolver;
@@ -25,7 +27,8 @@ use Throwable;
  * Sends an activity to the followers of its subject and of its parents, a page of members at a time:
  *
  * 1. the follows of the page's members on the chain, read in two queries, decide who hears of it;
- * 2. the application's access drops the members who may no longer see the subject;
+ * 2. the application's access drops the members who may no longer see the subject, and the blocks, ignores and mutes
+ *    between members those who hear nothing of the actor;
  * 3. the delivery to each member is claimed, so that a retried page, or a page read twice, sends to no one twice;
  * 4. the members who were notified about the subject on every channel and have not seen it since get it in their
  *    centre only, the others on every channel of the type, in one call each to the notifications, which split it by
@@ -57,6 +60,7 @@ final readonly class FanOutActivityHandler
         private bool $onceUntilSeen = true,
         private int $resendAfter = 604800,
         private ?MessageBusInterface $bus = null,
+        private MemberInteractions $interactions = new AllInteractions(),
     ) {
         if ($batchSize < 1 || $batchSize > self::MAX_BATCH) {
             throw InvalidFollow::because(\sprintf('A page of followers holds 1 to %d members.', self::MAX_BATCH));
@@ -104,6 +108,11 @@ final readonly class FanOutActivityHandler
     private function deliver(Activity $activity, array $recipients): void
     {
         $allowed = [] === $recipients ? [] : $this->access->filter($activity->subject, $recipients);
+
+        if (null !== $activity->actor && [] !== $allowed) {
+            $allowed = $this->interactions->toNotify($activity->actor, $allowed);
+        }
+
         $now = $this->clock->now();
         $claimed = [] === $allowed ? [] : $this->deliveries->claim($activity->id, $allowed, $now);
 

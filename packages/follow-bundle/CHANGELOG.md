@@ -8,7 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.6-alpha.
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `phil_follow.user_blocks` names the service of `phil/user-blocks` whose measures the bundle follows: a block refuses
+  the follows and the mutual relationships between two members and ends those they had, and no one is notified of the
+  activity of a member they block, ignore or mute. See [Blocks](doc/following.md#blocks).
+- The port `MemberInteractions`, for an application that keeps its blocks elsewhere.
 
 ### Changed
 

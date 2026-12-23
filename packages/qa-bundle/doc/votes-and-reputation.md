@@ -9,9 +9,9 @@ $votes->vote($postId, 'member-9');     // true; false when member-9 had voted fo
 $votes->unvote($postId, 'member-9');   // true; false when there was no vote
 ```
 
-There are no votes against: a post nobody finds useful stays low. A member never votes for their own post, which
-throws `VoteRefused`, and the policy may refuse a vote in a section. A vote for a question changes its Hot key; a vote
-for an answer changes its place on the page.
+There are no votes against: a post nobody finds useful stays low. A member never votes for their own post, which throws
+`VoteRefused`, and the policy may refuse a vote in a section, as a [block](questions-and-answers.md#blocks) does between
+two members. A vote for a question changes its Hot key; a vote for an answer changes its place on the page.
 
 The count on a post is read again from the votes after each change, rather than added to, so that two votes at the same
 instant never lose one.

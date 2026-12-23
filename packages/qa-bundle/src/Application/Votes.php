@@ -32,7 +32,8 @@ final readonly class Votes
     /**
      * Votes for a question or an answer; false when the member had voted for it already.
      *
-     * @throws ActionNotAllowed when the policy refuses the member a vote in the section
+     * @throws ActionNotAllowed when the policy refuses the member a vote in the section, or a block stands between
+     *                          them and the author of the post
      * @throws VoteRefused      for the member's own post
      * @throws PostNotFound     when no question or answer goes by the identifier
      */
@@ -46,6 +47,10 @@ final readonly class Votes
 
         if ($author === $voter) {
             throw VoteRefused::because('A member never votes for their own post.');
+        }
+
+        if (!$this->posts->interactions->mayVote($voter, $author)) {
+            throw ActionNotAllowed::because('The member may not vote for this post.');
         }
 
         $id = $answer?->id() ?? $question->id();

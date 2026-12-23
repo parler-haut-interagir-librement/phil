@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\QaBundle\Tests\Unit;
 
+use Phil\QaBundle\Application\AllInteractions;
 use Phil\QaBundle\Application\Answers;
+use Phil\QaBundle\Application\Contract\InteractionsInterface;
 use Phil\QaBundle\Application\Contract\QaPolicyInterface;
 use Phil\QaBundle\Application\Contract\RecognitionsInterface;
 use Phil\QaBundle\Application\Posts;
@@ -20,6 +22,7 @@ use Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository;
 use Phil\QaBundle\Infrastructure\Policy\OpenQaPolicy;
 use Phil\QaBundle\Infrastructure\Recognition\NoRecognitions;
 use Phil\QaBundle\Integration\Reputation\ReputationRecognitions;
+use Phil\QaBundle\Integration\UserBlocks\UserBlocksInteractions;
 use Phil\QaBundle\PhilQaBundle;
 use Phil\QaBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\QaBundle\Tests\Unit\Fixture\RecordingDispatcher;
@@ -130,6 +133,18 @@ final class PhilQaBundleTest extends TestCase
         );
     }
 
+    public function testTheBlocksAreThoseOfTheServiceNamedOrNone(): void
+    {
+        $container = $this->load([]);
+        self::assertSame(AllInteractions::class, (string) $container->getAlias(InteractionsInterface::class));
+        self::assertTrue($container->hasDefinition(AllInteractions::class));
+
+        $container = $this->load([['user_blocks' => 'app.user_blocks']]);
+        self::assertSame(UserBlocksInteractions::class, (string) $container->getAlias(InteractionsInterface::class));
+        self::assertEquals([new Reference('app.user_blocks')], $container->getDefinition(UserBlocksInteractions::class)->getArguments());
+        self::assertFalse($container->hasDefinition(AllInteractions::class));
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>}>
      */
@@ -176,7 +191,7 @@ final class PhilQaBundleTest extends TestCase
         }
 
         self::assertFalse($container->getDefinition(Posts::class)->isPublic());
-        self::assertEquals([new Reference(QuestionRepositoryInterface::class), new Reference(QaPolicyInterface::class), new Reference(RecognitionsInterface::class), new Reference('phil_qa.ranker')], $container->getDefinition(Posts::class)->getArguments());
+        self::assertEquals([new Reference(QuestionRepositoryInterface::class), new Reference(QaPolicyInterface::class), new Reference(RecognitionsInterface::class), new Reference('phil_qa.ranker'), new Reference(InteractionsInterface::class)], $container->getDefinition(Posts::class)->getArguments());
         self::assertEquals([$posts, $clock, $events], $container->getDefinition(Questions::class)->getArguments());
         self::assertEquals([$posts, $clock, $events, true], $container->getDefinition(Answers::class)->getArguments());
         self::assertEquals([$posts, $clock], $container->getDefinition(Votes::class)->getArguments());

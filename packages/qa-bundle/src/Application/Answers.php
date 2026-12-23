@@ -42,7 +42,8 @@ final readonly class Answers
     }
 
     /**
-     * @throws ActionNotAllowed when the policy refuses the author an answer in the section
+     * @throws ActionNotAllowed when the policy refuses the author an answer in the section, or a block stands
+     *                          between them and the member who asked
      * @throws AnswerRefused    when the question is closed, full, or the member answered it already
      */
     public function answer(string $questionId, string $author, string $body): Answer
@@ -50,6 +51,10 @@ final readonly class Answers
         $question = $this->posts->question($questionId);
         $author = Identifier::member($author);
         $this->posts->allow(QaAction::Answer, $author, $question->section());
+
+        if (!$this->posts->interactions->mayAnswer($author, $question->author())) {
+            throw ActionNotAllowed::because('The member may not answer this question.');
+        }
 
         if ($question->isClosed()) {
             throw AnswerRefused::because('The question is closed: it takes no more answers.');

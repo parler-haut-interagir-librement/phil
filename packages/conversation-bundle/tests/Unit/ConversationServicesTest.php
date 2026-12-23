@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Tests\Unit;
 
+use Phil\ConversationBundle\Application\AllInteractions;
+use Phil\ConversationBundle\Application\Contract\BlockList;
 use Phil\ConversationBundle\Application\Contract\ContactRelation;
 use Phil\ConversationBundle\Application\Contract\ConversationReader;
 use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Contract\MessageSealer;
 use Phil\ConversationBundle\Application\Contract\ParticipantDirectory;
+use Phil\ConversationBundle\Application\Contract\ParticipantInteractions;
 use Phil\ConversationBundle\Application\ConversationLimits;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Application\IdentifierDirectory;
@@ -32,6 +35,7 @@ use Phil\ConversationBundle\Infrastructure\Privacy\ConversationPrivacy;
 use Phil\ConversationBundle\Infrastructure\Security\SecurityCurrentParticipant;
 use Phil\ConversationBundle\Infrastructure\Twig\ConversationExtension;
 use Phil\ConversationBundle\Infrastructure\Twig\KitComponents;
+use Phil\ConversationBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\ConversationBundle\PhilConversationBundle;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\PhilNotificationsBundle;
@@ -71,7 +75,7 @@ final class ConversationServicesTest extends TestCase
         self::assertTrue($container->getAlias(ReceptionRepository::class)->isPublic());
 
         $reception = $container->getDefinition(Reception::class);
-        self::assertEquals([new Reference(ReceptionRepository::class), new Reference(ContactRelation::class)], $reception->getArguments());
+        self::assertEquals([new Reference(ReceptionRepository::class), new Reference(ContactRelation::class), new Reference(ParticipantInteractions::class)], $reception->getArguments());
         self::assertTrue($reception->isPublic());
 
         $conversations = $container->getDefinition(Conversations::class);
@@ -120,6 +124,20 @@ final class ConversationServicesTest extends TestCase
         self::assertTrue($own->getAlias(CurrentParticipant::class)->isPublic());
     }
 
+    public function testTheBlocksAreThoseOfTheServiceNamedOrNone(): void
+    {
+        $container = $this->load([self::CONFIG]);
+        self::assertSame(AllInteractions::class, (string) $container->getAlias(ParticipantInteractions::class));
+        self::assertTrue($container->hasDefinition(AllInteractions::class));
+        self::assertFalse($container->hasAlias(BlockList::class));
+
+        $container = $this->load([self::CONFIG + ['user_blocks' => 'app.user_blocks']]);
+        self::assertSame(UserBlocksInteractions::class, (string) $container->getAlias(ParticipantInteractions::class));
+        self::assertSame(UserBlocksInteractions::class, (string) $container->getAlias(BlockList::class));
+        self::assertEquals([new Reference('app.user_blocks')], $container->getDefinition(UserBlocksInteractions::class)->getArguments());
+        self::assertFalse($container->hasDefinition(AllInteractions::class));
+    }
+
     public function testThePagesAreWired(): void
     {
         $container = $this->load([self::CONFIG]);
@@ -141,6 +159,7 @@ final class ConversationServicesTest extends TestCase
             new Reference('router'),
             '@PhilConversation/layout.html.twig',
             null,
+            new Reference(BlockList::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $controller->getArguments());
         self::assertTrue($controller->isPublic());
         self::assertSame([[]], $controller->getTag('controller.service_arguments'));

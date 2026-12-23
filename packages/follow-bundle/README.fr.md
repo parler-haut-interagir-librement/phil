@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea5e9a2a1816c45a32df4fb135e743f095e22d52a501ec73c4cd25a459939464 -->
+<!-- phil-dev source-sha256=3c522e2bf1c48f7cdff9d2b8e4302cc5efa3bc5d7b58f551fcfef23be1029c47 -->
 # phil/follow-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/follow-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/follow-bundle)
@@ -30,6 +30,9 @@ $activities->publish(new SubjectReference('thread', $thread->id), 'reply.created
 - **Livraison** par `phil/notifications-bundle` : des pages d'abonnés, des revendications par membre et par activité
   pour qu'une nouvelle tentative n'envoie à personne deux fois, une notification sur tous les canaux jusqu'à ce que le
   membre voie le sujet, et le résumé du bundle de notifications ; voir [Livraison](doc/fr/delivery.md).
+- **Blocages**, avec phil/user-blocks : un blocage refuse les suivis et les relations entre deux membres et met fin à
+  ceux qu'ils avaient, et personne n'apprend l'activité d'un membre qu'il bloque, ignore ou met en sourdine ; voir
+  [Suivre](doc/fr/following.md#les-blocages).
 - **Suivis automatiques**, quand ils sont activés, de ce qu'un membre crée ou de ce à quoi il répond.
 - **Vie privée** : abonnés cachés au choix de chaque membre, jamais montrés par l'API ni par les gabarits ; export et
   effacement par phil/privacy-bundle ; voir [Vie privée](doc/fr/privacy.md).
@@ -44,6 +47,7 @@ $activities->publish(new SubjectReference('thread', $thread->id), 'reply.created
 |---|---|
 | Suivis, niveaux, préférences par événement, héritage | Implémenté et testé |
 | Demandes, relations mutuelles, suivis automatiques | Implémenté et testé |
+| Les blocages, mises en ignoré et sourdines de phil/user-blocks | Implémenté et testé |
 | Livraison par pages, revendications, retenue jusqu'à la consultation, calendrier de purge | Implémenté et testé |
 | Visibilité des abonnés, export et effacement | Implémenté et testé |
 | Gabarits et formulaires sans JavaScript | Implémenté et testé |

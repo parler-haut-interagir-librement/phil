@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5439d6937d8276b2702ed4f9d54e348fda384760a53c89e5674ce1c0cc019206 -->
+<!-- phil-dev source-sha256=631ce60552fdb0b49a26e487d3ca8eb4b97a2cb8fd17a891ac21e7ac30e8fbec -->
 # Conversations
 
 ## Participants
@@ -37,24 +37,34 @@ signifie aucun, et il ne peut pas être plus long que `limits.subject_length`. C
 
 ## Qui peut écrire à qui
 
-Les `ReceptionSettings` de chaque participant disent qui peut démarrer une conversation avec lui — `WhoCanWrite::Everyone`,
-la valeur par défaut, `Contacts`, tels que le `ContactRelation` de l'application les connaît, ou `Nobody` — et qui il a
-bloqué, jusqu'à 1 000 personnes :
+Les `ReceptionSettings` de chaque participant disent qui peut démarrer une conversation avec lui —
+`WhoCanWrite::Everyone`, la valeur par défaut, `Contacts`, tels que le `ContactRelation` de l'application les connaît,
+ou `Nobody` :
 
 ```php
 use Phil\ConversationBundle\Application\Reception;
 use Phil\ConversationBundle\Domain\Reception\WhoCanWrite;
 
 $reception->allow($bob, WhoCanWrite::Contacts);
-$reception->block($bob, $ada);
-$reception->unblock($bob, $ada);
+```
+
+Les blocages sont ceux de phil/user-blocks, quand [`phil_conversation.user_blocks`](configuration.md#user_blocks) nomme
+son service ; le bundle n'en garde aucun, et personne n'est bloqué sans lui. Un participant est le membre du même
+identifiant :
+
+```php
+use Phil\UserBlocks\UserBlocks;
+
+$userBlocks->block('bob', 'ada');
 ```
 
 Un blocage, dans un sens ou dans l'autre, refuse une nouvelle conversation entre les deux et tout message dans leur
-conversation directe. Dans un groupe, l'auteur bloqué écrit encore, mais celui qui l'a bloqué n'est pas averti. Un
-message que les réglages refusent lève `WritingRefused`, dont le message ne dit pas pourquoi, afin que personne
-n'apprenne qu'on l'a bloqué. Les réglages s'appliquent au démarrage d'une conversation et quand un participant fait
-entrer quelqu'un dans un groupe ; une conversation déjà en cours n'est pas fermée par un changement de réglages.
+conversation directe. Une mise en ignoré refuse les seuls messages du membre ignoré. Dans un groupe, l'auteur écrit
+encore, mais n'est pas averti celui qui le bloque, l'ignore ou le met en sourdine, celui qu'il bloque, ni celui dont les
+filtres cachent le message. Un message que les réglages refusent lève `WritingRefused`, dont le message ne dit pas
+pourquoi, afin que personne n'apprenne qu'on l'a bloqué. Qui peut démarrer une conversation s'applique au démarrage et
+quand un participant fait entrer quelqu'un dans un groupe ; une conversation déjà en cours n'est pas fermée par un
+changement de réglages.
 
 ## Écrire et lire
 
@@ -94,8 +104,8 @@ conversation directe revient quand l'autre participant écrit de nouveau, un gro
 
 Chaque conversation démarrée émet `ConversationStarted`, et chaque message conservé `MessageSent`, par le répartiteur
 d'événements de l'application. Les deux ne portent que des identifiants, jamais un sujet ni un corps. `MessageSent`
-nomme les participants actifs qui reçoivent le message, et parmi eux ceux à notifier : qui n'ont pas mis la
-conversation en sourdine et n'ont pas bloqué l'auteur.
+nomme les participants actifs qui reçoivent le message, et parmi eux ceux à notifier : qui n'ont pas mis la conversation
+en sourdine et qu'aucune mesure de phil/user-blocks n'en écarte.
 
 ```php
 use Phil\ConversationBundle\Application\Event\MessageSent;
@@ -119,13 +129,13 @@ Une fois les routes importées, le bundle sert, pour le participant connecté :
 |---|---|---|
 | `phil_conversation_inbox` | `/` | La boîte de réception, son compte de non lus et le lien vers les conversations plus anciennes |
 | `phil_conversation_start` | `/new/{participant}` | Le formulaire qui écrit à un membre, sa conversation directe démarrée ou reprise |
-| `phil_conversation_thread` | `/{id}` | Une conversation, son formulaire de réponse, le formulaire qui la marque comme lue, et les formulaires qui la mettent en sourdine, la quittent et bloquent les autres |
+| `phil_conversation_thread` | `/{id}` | Une conversation, son formulaire de réponse, le formulaire qui la marque comme lue, les formulaires qui la mettent en sourdine ou la quittent et, avec phil/user-blocks, ceux qui bloquent les autres |
 | `phil_conversation_messages` | `/{id}/messages` | Les derniers messages seuls, que le temps réel recharge |
 | `phil_conversation_read` | `/{id}/read` | Soumise par le formulaire qui la marque comme lue, jusqu'au message `up_to` que la page a montré |
 | `phil_conversation_reply` | `/{id}/reply` | Soumise par le formulaire de réponse |
 | `phil_conversation_mute` | `/{id}/mute` | Soumise par le formulaire qui met en sourdine |
 | `phil_conversation_leave` | `/{id}/leave` | Soumise par le formulaire qui quitte |
-| `phil_conversation_settings` | `/settings` | Les réglages de réception, et les formulaires qui les changent et débloquent |
+| `phil_conversation_settings` | `/settings` | Les réglages de réception et le formulaire qui les change ; avec phil/user-blocks, les personnes bloquées et les formulaires qui les débloquent |
 
 Un lien vers le profil d'un membre lui écrit par `path('phil_conversation_start', {participant: member.id})`. Chaque
 formulaire est soumis avec le jeton CSRF sans état de Symfony `phil_conversation` ; une requête que le navigateur dit

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Infrastructure\Http;
 
+use Phil\ConversationBundle\Application\Contract\BlockList;
 use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Application\Reception;
@@ -64,6 +65,7 @@ final readonly class ConversationController
         private UrlGeneratorInterface $urls,
         private string $layout,
         private ?string $topicPrefix = null,
+        private ?BlockList $blocks = null,
     ) {
     }
 
@@ -120,6 +122,7 @@ final readonly class ConversationController
             'error' => null,
             'latest' => null === $before,
             'topic' => null === $this->topicPrefix ? null : $this->topicPrefix.$participant->value,
+            'can_block' => $this->blocks instanceof BlockList,
         ]);
     }
 
@@ -182,6 +185,7 @@ final readonly class ConversationController
                 'error' => $exception->getMessage(),
                 'latest' => true,
                 'topic' => null,
+                'can_block' => $this->blocks instanceof BlockList,
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
@@ -219,7 +223,8 @@ final readonly class ConversationController
     }
 
     /**
-     * The reception settings, and the forms that change whom the participant lets write to them, and whom they block.
+     * The reception settings, and the forms that change whom the participant lets write to them, and, with a list of
+     * blocks, whom they block.
      */
     public function settings(Request $request): Response
     {
@@ -232,8 +237,8 @@ final readonly class ConversationController
             try {
                 match ($request->request->getString('action')) {
                     'allow' => $this->reception->allow($participant, WhoCanWrite::tryFrom($request->request->getString('who_can_write')) ?? throw new BadRequestHttpException('No such setting.')),
-                    'block' => $this->reception->block($participant, ParticipantId::fromString(trim($request->request->getString('participant')))),
-                    'unblock' => $this->reception->unblock($participant, ParticipantId::fromString($request->request->getString('participant'))),
+                    'block' => $this->blocks()->block($participant, ParticipantId::fromString(trim($request->request->getString('participant')))),
+                    'unblock' => $this->blocks()->unblock($participant, ParticipantId::fromString($request->request->getString('participant'))),
                     default => throw new BadRequestHttpException('No such action.'),
                 };
 
@@ -246,6 +251,7 @@ final readonly class ConversationController
         return $this->render('@PhilConversation/settings.html.twig', [
             'settings' => $this->reception->settings($participant),
             'choices' => WhoCanWrite::cases(),
+            'blocked' => $this->blocks?->blockedBy($participant),
             'error' => $error,
         ], null === $error ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
     }
@@ -253,6 +259,11 @@ final readonly class ConversationController
     private function participant(): ParticipantId
     {
         return $this->current->current() ?? throw new AccessDeniedException('Sign in to read your conversations.');
+    }
+
+    private function blocks(): BlockList
+    {
+        return $this->blocks ?? throw new BadRequestHttpException('No list of blocks is kept here.');
     }
 
     private function other(string $participant): ParticipantId

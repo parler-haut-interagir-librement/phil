@@ -8,8 +8,7 @@ use Phil\ConversationBundle\Domain\Model\ReceptionSettings;
 use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 
 /**
- * Where the reception settings are kept: a participant without any has the defaults, everyone may write and nobody is
- * blocked.
+ * Where the reception settings are kept: a participant without any has the default, everyone may write.
  */
 interface ReceptionRepository
 {
@@ -18,7 +17,7 @@ interface ReceptionRepository
     public function save(ReceptionSettings $settings): void;
 
     /**
-     * Erases the participant: their settings and blocks, and their identifier from the blocks of others.
+     * Erases the participant's settings.
      *
      * @return int how many rows were removed
      */
