@@ -211,6 +211,23 @@ then lacks is `payable()`; what was paid beyond its new total is `overpaid()`, f
 Releasing and reserving its stock again is the logistics module's. A change prepared, confirmed and versioned, with
 its difference due, goes through `OrderChanges` ([order-changes.md](order-changes.md)).
 
+## A frozen order
+
+A module or the application may hold an order as it is — one paid in instalments, until its last payment — by answering
+the [`FrozenOrders`](extension-points.md#frozenorders) port. Only a cart changes, so the core refuses to make a frozen
+order a cart again, and neither its lines nor its total change:
+
+| Call | On a frozen order |
+|---|---|
+| `OrderAmendments::reopen()`, `OrderLifecycle::reopen()`, `Quotes::decline()` | `OrderLocked` |
+| `OrderChanges::prepare()` and `confirm()`, even for a change prepared before | `OrderChangeRefused` |
+| `OrderLifecycle::force()` to `cart` or `quoted` | `OrderLocked`, whoever `TransitionForcing` allows |
+| The `reopen` transition asked of the workflow itself, as `workflow_can()` does | Blocked by a guard |
+
+Everything else stays open: paying the order, setting its status, recording its draws, and cancelling it, by which the
+store gives the sale up. `OrderFreeze::isFrozen()` tells a page whether to offer a change. `Order::reopen()`, called
+directly, asks nobody, neither for a freeze nor for a receipt: an application goes through the services above.
+
 ## Storage
 
 With DoctrineBundle registered, the bundle maps `Order` to the table `phil_commerce_order` and aliases

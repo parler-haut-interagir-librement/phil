@@ -105,6 +105,7 @@ final class TestKernel extends Kernel
         $services->set(WholesalePrices::class);
         $services->set(TestGateway::class);
         $services->set(HeldStock::class)->public();
+        $services->set(PaidInInstalments::class)->autowire()->public();
         $services->set(HeardEvents::class)->public();
         $services->set('app.payment_attempt_policy', PaymentAttemptPolicy::class)
             ->factory([PaymentAttemptPolicy::class, 'of'])

@@ -17,6 +17,7 @@ use Phil\CommerceBundle\Application\ManualDiscountProcessor;
 use Phil\CommerceBundle\Application\OptionSupplementProcessor;
 use Phil\CommerceBundle\Application\OrderChanges;
 use Phil\CommerceBundle\Application\OrderExpiry;
+use Phil\CommerceBundle\Application\OrderFreeze;
 use Phil\CommerceBundle\Application\OrderLifecycle;
 use Phil\CommerceBundle\Application\OrderMarkingStore;
 use Phil\CommerceBundle\Application\OrderModifier;
@@ -38,6 +39,7 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentLock;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineRefundRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineWishListRepository;
 use Phil\CommerceBundle\Infrastructure\Privacy\WishListPrivacy;
+use Phil\CommerceBundle\Infrastructure\Workflow\FrozenOrderGuard;
 use Phil\CommerceBundle\PhilCommerceBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -97,6 +99,16 @@ final class PhilCommerceBundleLifeTest extends TestCase
         self::assertSame(['awaiting-pickup' => 'placed'], $lifecycle->getArgument(3));
         self::assertSame('event_dispatcher', (string) $this->reference($lifecycle, 4));
         self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $this->reference($lifecycle, 4)->getInvalidBehavior());
+        self::assertSame(OrderFreeze::class, (string) $this->reference($lifecycle, 5));
+
+        $freeze = $container->getDefinition(OrderFreeze::class);
+        self::assertTrue($freeze->isPublic());
+        self::assertInstanceOf(TaggedIteratorArgument::class, $freeze->getArgument(0));
+        self::assertSame(PhilCommerceBundle::FROZEN_ORDERS_TAG, $freeze->getArgument(0)->getTag());
+
+        $guard = $container->getDefinition(FrozenOrderGuard::class);
+        self::assertSame(OrderFreeze::class, (string) $this->reference($guard, 0));
+        self::assertSame([['event' => 'workflow.phil_commerce_order.guard.reopen']], $guard->getTag('kernel.event_listener'));
 
         $modifier = $container->getDefinition(OrderModifier::class);
         self::assertSame([LineOptions::class, GiftWrapping::class, OrderLifecycle::class, PaymentMethods::class], \array_slice($this->references($modifier), 4, 4));

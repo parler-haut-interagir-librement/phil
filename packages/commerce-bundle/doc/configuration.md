@@ -79,6 +79,8 @@ phil_commerce:
 | `Phil\CommerceBundle\Application\GiftWrapping` (public) | The wrapping of `gift_wrapping`; tagged `phil_commerce.order_processor` |
 | `phil_commerce.order_workflow` (public) | The `phil_commerce_order` state machine, on `OrderMarkingStore` and the event dispatcher when there is one; added to `workflow.registry` when there is one |
 | `Phil\CommerceBundle\Application\OrderLifecycle` (public) | Moves, journals and forces orders, sets their statuses, announces `OrderStateForced` and `OrderCancelled` through the event dispatcher when there is one |
+| `Phil\CommerceBundle\Application\OrderFreeze` (public) | Whether an order is held as it is, from the services tagged `phil_commerce.frozen_orders` ([orders.md](orders.md#a-frozen-order)) |
+| `Phil\CommerceBundle\Infrastructure\Workflow\FrozenOrderGuard` | Closes the `reopen` transition of the workflow to a frozen order |
 | `Phil\CommerceBundle\Application\DenyForcing`, aliased as `TransitionForcing` | Nobody forces an order until the application aliases its own |
 | `Phil\CommerceBundle\Application\UnknownShipments`, aliased (public) as `OrderShipments` | No order is known to have left until a logistics module or the application aliases its own |
 | `Phil\CommerceBundle\Application\CoreDocumentTypes` | The receipts, the credit notes and `document_types`; tagged `phil_commerce.document_types` |
@@ -101,8 +103,8 @@ With DoctrineBundle, the bundle also prepends the column types `phil_commerce_or
 the document sequences.
 
 Autoconfiguration tags every service implementing `SellableResolver`, `UnitPriceResolver`, `OrderProcessor`,
-`PaymentGateway`, `SellableAvailability`, `SellableOptions`, `OptionDrawer`, `StockCommitments`, `SellableStock` or
-`DocumentTypes`;
+`PaymentGateway`, `SellableAvailability`, `SellableOptions`, `OptionDrawer`, `StockCommitments`, `SellableStock`,
+`FrozenOrders` or `DocumentTypes`;
 unit price resolvers and order processors take their place with `before` and `after` on their tag, naming the services
 they come before or after ([extension-points.md](extension-points.md)).
 

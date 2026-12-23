@@ -14,6 +14,12 @@ The next version is 0.6.2-alpha.
 
 - `WishListPrivacy`: with `phil/privacy-bundle` 0.6.4 or later, a member's wish lists are part of their access and erasure
   requests, which left them out until the application wrote its own exporter and eraser.
+- A frozen order refuses every change: a module or the application says which orders it holds as they are through the new
+  port `Application\Contract\FrozenOrders`, tagged `phil_commerce.frozen_orders`, and `OrderFreeze` reads them all.
+  `OrderAmendments::reopen()`, `OrderLifecycle::reopen()`, `OrderLifecycle::force()` to a cart or a quote and
+  `Quotes::decline()` throw `OrderLocked::frozen()`; `OrderChanges` throws `OrderChangeRefused::frozen()`, for a change
+  prepared before the freeze too; `FrozenOrderGuard` closes the `reopen` transition of the workflow. A frozen order is
+  still paid and cancelled. Without an implementation of the port, nothing changes.
 
 ## 0.6.1-alpha - 2026-12-22
 

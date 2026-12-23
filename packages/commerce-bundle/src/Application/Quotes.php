@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Application;
 
 use DateTimeImmutable;
+use Phil\CommerceBundle\Domain\Exception\OrderLocked;
 use Phil\CommerceBundle\Domain\Exception\QuoteRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Quote;
@@ -19,6 +20,7 @@ final readonly class Quotes
     public function __construct(
         private OrderModifier $modifier,
         private QuoteRepository $quotes,
+        private OrderFreeze $freeze = new OrderFreeze(),
     ) {
     }
 
@@ -47,10 +49,13 @@ final readonly class Quotes
 
     /**
      * Declines the quote; its order is a cart again, to be changed and quoted anew, or given up.
+     *
+     * @throws OrderLocked when the order is frozen: its quote stays as it was
      */
     public function decline(Order $order, DateTimeImmutable $at): Quote
     {
         $quote = $this->get($order);
+        $this->freeze->check($order);
         $quote->decline($at);
 
         $order->reopen();

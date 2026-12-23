@@ -12,6 +12,7 @@ use Phil\CommerceBundle\Application\ConfiguredTaxRates;
 use Phil\CommerceBundle\Application\Contract\DocumentLogos;
 use Phil\CommerceBundle\Application\Contract\DocumentSeries;
 use Phil\CommerceBundle\Application\Contract\DocumentTypes;
+use Phil\CommerceBundle\Application\Contract\FrozenOrders;
 use Phil\CommerceBundle\Application\Contract\OrderShipments;
 use Phil\CommerceBundle\Application\Contract\SellableStock;
 use Phil\CommerceBundle\Application\Contract\StockCommitments;
@@ -28,6 +29,7 @@ use Phil\CommerceBundle\Application\OptionSupplementProcessor;
 use Phil\CommerceBundle\Application\OrderAmendments;
 use Phil\CommerceBundle\Application\OrderChanges;
 use Phil\CommerceBundle\Application\OrderExpiry;
+use Phil\CommerceBundle\Application\OrderFreeze;
 use Phil\CommerceBundle\Application\OrderLifecycle;
 use Phil\CommerceBundle\Application\OrderMarkingStore;
 use Phil\CommerceBundle\Application\OrderModifier;
@@ -75,6 +77,7 @@ use Phil\CommerceBundle\Infrastructure\Http\PaymentWebhookController;
 use Phil\CommerceBundle\Infrastructure\Pdf\ConfiguredDocumentLogos;
 use Phil\CommerceBundle\Infrastructure\Pdf\ReceiptPdf;
 use Phil\CommerceBundle\Infrastructure\Privacy\WishListPrivacy;
+use Phil\CommerceBundle\Infrastructure\Workflow\FrozenOrderGuard;
 use Phil\CommerceBundle\Infrastructure\Workflow\OrderWorkflowPass;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -92,10 +95,11 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
 
 /**
  * The core of commerce, on which the module bundles plug — subscriptions, catalogue, logistics, wholesale — each
- * a package of its own that an application installs or not. Autoconfiguration fills eight tags with the services
+ * a package of its own that an application installs or not. Autoconfiguration fills eleven tags with the services
  * implementing the ports; the order modifier reads five of them — what is sold, its options, at what unit price, the
- * processors that recompute an order's adjustments, and what a channel sells —, the payments read the gateways, and
- * the draws of a paid order read the option drawers, and the deferred sales read the stock commitments. Taxes are the core's own processor, on the rates of
+ * processors that recompute an order's adjustments, and what a channel sells —, the payments read the gateways,
+ * the draws of a paid order read the option drawers, the deferred sales read the stock commitments, and the freeze
+ * reads who holds an order as it is. Taxes are the core's own processor, on the rates of
  * `phil_commerce.tax_rates` unless the application aliases its own `TaxRateResolver`. Payments go through the
  * gateways tagged `phil_commerce.payment_gateway`. With DoctrineBundle, orders and payments are mapped and stored,
  * and the webhook controller receives the processors' notifications.
@@ -124,6 +128,8 @@ final class PhilCommerceBundle extends AbstractBundle
     public const string STOCK_COMMITMENTS_TAG = 'phil_commerce.stock_commitments';
 
     public const string SELLABLE_STOCK_TAG = 'phil_commerce.sellable_stock';
+
+    public const string FROZEN_ORDERS_TAG = 'phil_commerce.frozen_orders';
 
     public const string DOCUMENT_TYPES_TAG = 'phil_commerce.document_types';
 
@@ -360,6 +366,7 @@ final class PhilCommerceBundle extends AbstractBundle
         $builder->registerForAutoconfiguration(OptionDrawer::class)->addTag(self::OPTION_DRAWER_TAG);
         $builder->registerForAutoconfiguration(StockCommitments::class)->addTag(self::STOCK_COMMITMENTS_TAG);
         $builder->registerForAutoconfiguration(SellableStock::class)->addTag(self::SELLABLE_STOCK_TAG);
+        $builder->registerForAutoconfiguration(FrozenOrders::class)->addTag(self::FROZEN_ORDERS_TAG);
         $builder->registerForAutoconfiguration(DocumentTypes::class)->addTag(self::DOCUMENT_TYPES_TAG);
 
         // Read once, at compile time: a type the register refuses, or a price a currency cannot hold, fails the build.
@@ -411,6 +418,10 @@ final class PhilCommerceBundle extends AbstractBundle
         $services->alias(OrderShipments::class, UnknownShipments::class)->public();
         $services->set(DenyForcing::class);
         $services->alias(TransitionForcing::class, DenyForcing::class);
+        $services->set(OrderFreeze::class)->args([tagged_iterator(self::FROZEN_ORDERS_TAG)])->public();
+        $services->set(FrozenOrderGuard::class)
+            ->args([service(OrderFreeze::class)])
+            ->tag('kernel.event_listener', ['event' => FrozenOrderGuard::EVENT]);
         $services->set(OrderLifecycle::class)
             ->args([
                 service(OrderWorkflow::SERVICE),
@@ -418,6 +429,7 @@ final class PhilCommerceBundle extends AbstractBundle
                 service(OrderJournal::class)->nullOnInvalid(),
                 $config['order_statuses'],
                 service('event_dispatcher')->nullOnInvalid(),
+                service(OrderFreeze::class),
             ])
             ->public();
 

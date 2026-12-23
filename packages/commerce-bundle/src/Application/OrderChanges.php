@@ -26,6 +26,7 @@ use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
  * - **A change is confirmed on the revision it was prepared on**: a change prepared before another one was
  *   confirmed is refused, and prepared again.
  * - **An order whose receipt is issued is not changed**: a credit note and a new order replace it.
+ * - **A frozen order is not changed**, whether it was frozen before the change was prepared or since.
  * - **The order moves through its workflow** when `OrderLifecycle` is given, so its guards and its events apply.
  *
  * Nothing is committed here: the application commits its unit of work.
@@ -37,6 +38,7 @@ final readonly class OrderChanges
         private OrderModifier $modifier,
         private ReceiptRepository $receipts,
         private ?OrderLifecycle $lifecycle = null,
+        private OrderFreeze $freeze = new OrderFreeze(),
     ) {
     }
 
@@ -99,6 +101,10 @@ final readonly class OrderChanges
 
         if ($this->receipts->receiptOf($order->number) instanceof Receipt) {
             throw OrderChangeRefused::receiptIssued($order->number);
+        }
+
+        if ($this->freeze->isFrozen($order)) {
+            throw OrderChangeRefused::frozen($order->number);
         }
     }
 

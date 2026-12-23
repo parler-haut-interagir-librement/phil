@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cfde8d803c59e4cea1625eb4e397110f0a018a45cae2dccd8d91d5404729add -->
+<!-- phil-dev source-sha256=d57489ca0cd9adebd672bbe2bb9d0679df339e020e836fd93455ce3fc68c42a7 -->
 # Le cycle de vie d'une commande
 
 Les états d'une commande — panier, soumission, passée, annulée — sont décrits par `symfony/workflow` : la machine à
@@ -33,7 +33,7 @@ $lifecycle->cancel($order, $now, 'employee-7');
 
 - **Le graphe et les gardes décident d'abord** : une transition qu'ils n'ouvrent pas lève `OrderLocked`, et rien ne
   bouge. Un écouteur de `workflow.phil_commerce_order.guard.<transition>` bloque une transition comme il bloque celle de
-  n'importe quel workflow de Symfony.
+  n'importe quel workflow de Symfony. La garde du bundle, `FrozenOrderGuard`, ferme `reopen` à une commande gelée.
 - **La commande fait le passage** : `OrderMarkingStore` stocke une place en appelant la méthode de la commande, avec le
   moment que le contexte du workflow garde sous `at` ; un invariant que la commande respecte — un panier vide n'est
   jamais passé — lève depuis là.
@@ -59,6 +59,8 @@ $lifecycle->force($order, OrderState::Placed, 'manager-2', 'Cancelled by mistake
 - **Personne ne force par défaut** : le port `TransitionForcing` répond, et `DenyForcing`, l'alias du bundle, refuse
   tout le monde. Une application autorise ses gestionnaires en créant l'alias vers son propre adaptateur, d'ordinaire
   au-dessus de ses voters de sécurité ([extension-points.md](extension-points.md#transitionforcing)).
+- **Une commande gelée n'est pas ramenée de force** à un panier ou à une soumission, même par une personne autorisée à forcer
+  ([orders.md](orders.md#une-commande-gelée)) ; elle peut toujours être forcée vers annulée, puis de nouveau vers passée.
 - **La raison est exigée** et vérifiée avant que la commande bouge : de 1 à 255 caractères sur une seule ligne.
 - **Le passage est journalisé** comme un `OrderStateChange` forcé avec sa raison, puis annoncé par `OrderStateForced`,
   envoyé par sa classe. Aucun événement du workflow n'est envoyé : aucune transition n'a été prise.

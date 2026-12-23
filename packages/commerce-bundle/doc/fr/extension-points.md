@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=ec7f092736c7d5a527136f51c487396801f63b0358f80b9220727bb971bbf2c9 -->
+<!-- phil-dev source-sha256=ab8fffbbc55daeae5968c3f05c3818994191493f8420d208c7fadb0cf9ee58fd -->
 # Points d'extension
 
-Dix-huit ports. Les modules et l'application se branchent aux dix que l'autoconfiguration étiquette, que lisent
-`OrderModifier`, `Payments`, `LineOptions`, `OptionDraws`, `DeferredSales` et `DocumentRegister` ; les huit autres sont
-des alias, que l'application fait pointer vers ses propres adaptateurs ou laisse sur ceux du bundle (voyez
-[installation.md](installation.md)). `StockCommitments`, `SellableStock`, `DocumentTypes`, `DocumentSeries`,
-`PaymentLock`, `TransitionForcing`, `OrderShipments` et `DocumentLogos` vivent dans
+Dix-neuf ports. Les modules et l'application se branchent aux onze que l'autoconfiguration étiquette, que lisent
+`OrderModifier`, `Payments`, `LineOptions`, `OptionDraws`, `DeferredSales`, `OrderFreeze` et `DocumentRegister` ; les
+huit autres sont des alias, que l'application fait pointer vers ses propres adaptateurs ou laisse sur ceux du bundle
+(voyez [installation.md](installation.md)). `StockCommitments`, `SellableStock`, `FrozenOrders`, `DocumentTypes`,
+`DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` et `DocumentLogos` vivent dans
 `Phil\CommerceBundle\Application\Contract`, les autres dans `Phil\CommerceBundle\Application\Port`. Les contrats de
 stockage du domaine, les événements et ce sur quoi s'appuie un module de retours les suivent.
 
@@ -23,6 +23,7 @@ stockage du domaine, les événements et ce sur quoi s'appuie un module de retou
 | `OptionDrawer` | `phil_commerce.option_drawer` | `OptionDraws`, une fois la commande payée | Tire la valeur d'une option pour une unité |
 | `StockCommitments` | `phil_commerce.stock_commitments` | `DeferredSales`, quand une vente différée retient ou libère son stock | Retient et libère le stock d'une commande payée plus tard |
 | `SellableStock` | `phil_commerce.sellable_stock` | `OrderModifier::review()`, avant qu'un panier soit passé | Si le stock couvre encore ce que porte un panier |
+| `FrozenOrders` | `phil_commerce.frozen_orders` | `OrderFreeze`, chaque fois qu'une soumission ou une commande passée redeviendrait un panier | Les commandes tenues telles quelles |
 | `TaxRateResolver` | — (alias ; `ConfiguredTaxRates` par défaut) | `TaxOrderProcessor` | Les taux qui s'appliquent à une vente |
 | `PaymentAttemptStateStore` | — (alias) | l'application, autour de `PaymentAttemptLimiter` | Un état du limiteur par clé, avec une durée de vie |
 | `DocumentNumbering` | — (alias ; `DoctrineDocumentNumbering` avec DoctrineBundle) | `Receipts` | Le prochain numéro d'une série de documents |
@@ -257,6 +258,32 @@ Invariants :
 - **Ce que la commande retient déjà compte comme couvert** : une commande passée rouverte pour être modifiée retient
   encore ses réservations, qui ne doivent pas la refuser.
 - Il lit, jamais ne réserve : réserver revient au module de logistique une fois la commande passée.
+
+## `FrozenOrders`
+
+| Méthode | Contrat |
+|---|---|
+| `isFrozen(string $orderNumber): bool` | Si la commande est tenue telle quelle ; `false` pour une commande que l'implémentation ne connaît pas |
+
+Un module qui a besoin qu'une commande reste comme convenue — des versements calculés sur son total — l'implémente, et
+le noyau refuse tout changement de la commande jusqu'à ce que le module la libère. Une commande est gelée dès qu'une
+implémentation le dit. Ce qui est refusé, et ce qui reste permis, est dans [orders.md](orders.md#une-commande-gelée).
+
+```php
+use Phil\CommerceBundle\Application\Contract\FrozenOrders;
+
+final readonly class OrdersUnderReview implements FrozenOrders
+{
+    public function __construct(private ReviewRepository $reviews)
+    {
+    }
+
+    public function isFrozen(string $orderNumber): bool
+    {
+        return $this->reviews->isOpenFor($orderNumber);
+    }
+}
+```
 
 ## `TaxRateResolver`
 
