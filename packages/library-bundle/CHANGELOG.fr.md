@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02992a5ad74558eaf51d435008152cf29ee9ac2fcf524c6bd09085df41ac9f0b -->
+<!-- phil-dev source-sha256=44a15351e18b0b4cbe9bca276d0eff9392f3f45b23dc0cbfe3da071dddc78738 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.8-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
-- La page d'un titre lit les prêts de tous ses exemplaires en une requête : elle en faisait une par exemplaire.
-  `Loans::holding()` et le port `LoanRepository` prennent plusieurs exemplaires.
+- **Rupture.** La page d'un titre lit les prêts de tous ses exemplaires en une requête : elle en faisait une par
+  exemplaire. `Loans::holding()` et le port `LoanRepository` prennent plusieurs exemplaires.
 - Un test tient le catalogue et la page d'un titre à leur nombre de requêtes, afin qu'aucune requête ne s'ajoute pour
   chaque ligne. Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
 

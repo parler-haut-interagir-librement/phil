@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c8ddd266c00c6e1f0a35d6d660fe7c329f48cfd93d81472c0d48c3102951547 -->
+<!-- phil-dev source-sha256=cc9dd62468250646042edb95fdcafadb4c547e1ff5bf7277ca47a096d6395369 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,10 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.5-alpha.
 
-### Modifié
+### Sécurité
 
-- Les dépendances de développement acceptent `phil/saml-sp` et `phil/saml-sp-bundle` 0.2, les versions mineures qu'ouvre
-  leur branche principale, ainsi que 0.1.
+- Refuse `phil/saml-sp-bundle` avant la 0.2 quand il est installé : la 0.2.0-alpha, publiée avec cette version, est une
+  version de sécurité, qui n'accepte une demande de déconnexion SAML qu'une fois. Les dépendances de développement
+  exigent cette version et `phil/saml-sp` 0.2, et aucune version antérieure.
 
 ## 0.3.4-alpha - 2026-12-16
 

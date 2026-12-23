@@ -21,6 +21,8 @@ The next version is 0.3.3-alpha.
 
 ### Security
 
+- Requires `phil/lti` 0.3.3-alpha, released beside this version, which sends the access token of a platform only to the
+  origins the launch gave; earlier versions are no longer accepted.
 - Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
   which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
   `CVE-2026-156286`.
