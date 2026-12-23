@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b444be462fabb6cb4a9e040a349beb92ed1d98782569e14bf4409a7d6d3cc52 -->
+<!-- phil-dev source-sha256=89b9efbc41aaaef81501fc08ec9c00f1839b771a5a711ef0dd0260deba505a5f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -35,6 +35,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\ProfilesBundle\Infrastructure\Access\OpenProfileAccess` | Ne cache aucun profil au-delà de son audience. |
 | `Phil\ProfilesBundle\Infrastructure\Access\UserBlocksProfileAccess` | Cache un profil aux membres que son propriétaire bloque avec `phil/user-blocks`. |
 | `Phil\ProfilesBundle\Infrastructure\Http\HttpLinkChecker` | Récupère une page liée avec le client HTTP de Symfony et lit ses liens `rel="me"`. |
+| `Phil\ProfilesBundle\Infrastructure\Privacy\ProfilesPrivacy` | Avec `phil/privacy-bundle` : l'export et l'effacement d'un membre, module `profiles`. |
 | `Phil\ProfilesBundle\Infrastructure\Html\RelMe` | Lit les liens `rel="me"` d'une page de HTML. |
 
 ## Services

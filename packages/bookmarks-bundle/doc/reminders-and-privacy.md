@@ -47,6 +47,10 @@ $data = $maintenance->export($memberId); // lists and bookmarks, for an access r
 $maintenance->forget($memberId);         // erases every bookmark and every list of the member
 ```
 
-The export holds the member's lists and bookmarks — target, label, note, list, reminder, removal and creation dates —,
-without the shared links, which only exist as hashes. The bundle keeps no email address: a member is the identifier the
+The export holds the member's lists, with when each was shared, and their bookmarks — target, label, note, list, the
+dates of the reminder, of its sending, of the removal and of the creation —, without the shared links, which only exist
+as hashes. The bundle keeps no email address: a member is the identifier the
 application gives.
+
+With phil/privacy-bundle installed, `BookmarksPrivacy` does both in a person's access and erasure requests, as the module
+`bookmarks`, with nothing to configure.

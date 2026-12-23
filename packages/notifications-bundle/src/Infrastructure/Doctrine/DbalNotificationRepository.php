@@ -11,6 +11,7 @@ use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Doctrine\DBAL\Types\Types;
 use Override;
+use Phil\NotificationsBundle\Domain\Contract\MemberNotifications;
 use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Domain\Exception\InvalidNotification;
 use Phil\NotificationsBundle\Domain\Model\Notification;
@@ -24,7 +25,7 @@ use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
  * of the same group recorded at the same instant may each find no unread one and both be kept: the next one collapses
  * into the latest.
  */
-final readonly class DbalNotificationRepository implements NotificationRepository
+final readonly class DbalNotificationRepository implements NotificationRepository, MemberNotifications
 {
     private const string TABLE = NotificationTables::NOTIFICATIONS;
 
@@ -221,6 +222,23 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
             [$ids],
             [ArrayParameterType::STRING],
         );
+    }
+
+    #[Override]
+    public function everyNotificationOf(string $member): array
+    {
+        return $this->hydrate($this->select()
+            ->where('recipient = :recipient')
+            ->setParameter('recipient', $member)
+            ->orderBy('id', 'ASC'));
+    }
+
+    #[Override]
+    public function eraseMember(string $member, SubjectReference $asSubject): void
+    {
+        $this->connection->delete(self::TABLE, ['recipient' => $member]);
+        $this->connection->delete(self::TABLE, ['subject_type' => $asSubject->type, 'subject_id' => $asSubject->id]);
+        $this->connection->update(self::TABLE, ['actor' => null], ['actor' => $member]);
     }
 
     private function select(): QueryBuilder

@@ -6,6 +6,15 @@ All notable changes to `phil/commerce-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.2-alpha.
+
+### Added
+
+- `WishListPrivacy`: with `phil/privacy-bundle` 0.6.4 or later, a member's wish lists are part of their access and erasure
+  requests, which left them out until the application wrote its own exporter and eraser.
+
 ## 0.6.1-alpha - 2026-12-22
 
 ### Fixed

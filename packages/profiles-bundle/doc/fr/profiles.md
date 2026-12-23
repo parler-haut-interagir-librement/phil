@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=356a4f0b54da53c2f1ee11e618f38ada8aa37405c971b3e573675072160963bf -->
+<!-- phil-dev source-sha256=61a5554d19a2e59fc1b360c90ce5144a002d9e3e575c24a539808deb4b62c320 -->
 # Profils
 
 Un membre a un seul profil. `Profiles` le modifie ; `ProfilePages` le lit pour un lecteur. L'application vérifie que le
@@ -124,6 +124,15 @@ $changes = $pages->nameHistory('member-17', Viewer::moderator('mod-3'), limit: 2
 
 Tout autre lecteur est refusé avec `ActionNotAllowed`. Un changement vers le même nom ne garde rien.
 
+## Export
+
+```php
+$data = $profiles->export('member-17');
+```
+
+`export()` donne tout ce que le membre a écrit, quelle qu'en soit l'audience : `profile` (null sans profil), `fields`, y
+compris les champs que l'application ne déclare plus, et `previous_names`, les noms qu'il a quittés.
+
 ## Effacement
 
 ```php
@@ -132,3 +141,7 @@ $profiles->erase('member-17');
 
 `erase()` supprime le profil, ses champs et son historique de noms, puis envoie `ProfileErased`. Un membre sans profil
 est effacé sans erreur ni événement.
+Un effacement interrompu est terminé par le suivant, qui supprime les champs et les noms restés sans profil.
+
+Quand phil/privacy-bundle est installé, `ProfilesPrivacy` exporte et efface le membre dans ses demandes d'accès et
+d'effacement, comme module `profiles`, sans rien configurer.

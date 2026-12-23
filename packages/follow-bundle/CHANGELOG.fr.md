@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=042657b84545fd532d0d2d981b4cdbcfb36fa2507db59d1ebef409958271560b -->
+<!-- phil-dev source-sha256=002e8e4fd7b4660857291cdfebcb5dbd6e8b299d8de36b0fcb4e9dd0c81c3c6b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/follow-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.6-alpha.
+
+### Modifié
+
+- Prend `phil/privacy-bundle` 0.6.4, son dernier correctif de sécurité, en développement, et refuse les versions
+  antérieures quand il est installé.
+
+### Corrigé
+
+- L'export des données d'un membre donne le niveau et les préférences par événement des demandes qu'il a envoyées et qui
+  attendent encore : seuls les suivis déjà acceptés les avaient.
 
 ## 0.2.5-alpha - 2026-12-22
 

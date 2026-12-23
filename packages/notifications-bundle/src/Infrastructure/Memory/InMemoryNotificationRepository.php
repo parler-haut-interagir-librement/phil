@@ -6,16 +6,18 @@ namespace Phil\NotificationsBundle\Infrastructure\Memory;
 
 use DateTimeImmutable;
 use Override;
+use Phil\NotificationsBundle\Domain\Contract\MemberNotifications;
 use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Domain\Model\Notification;
 use Phil\NotificationsBundle\Domain\Status\NotificationState;
+use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * The notifications in memory, for tests and demonstrations: they last as long as the process, and are forgotten when
  * the container is reset between requests.
  */
-final class InMemoryNotificationRepository implements NotificationRepository, ResetInterface
+final class InMemoryNotificationRepository implements NotificationRepository, MemberNotifications, ResetInterface
 {
     /** @var array<string, Notification> by identifier */
     private array $notifications = [];
@@ -150,6 +152,25 @@ final class InMemoryNotificationRepository implements NotificationRepository, Re
         }
 
         return min(\count($expired), $limit);
+    }
+
+    #[Override]
+    public function everyNotificationOf(string $member): array
+    {
+        $kept = $this->select(static fn (Notification $n): bool => $n->recipient === $member);
+        ksort($kept, \SORT_STRING);
+
+        return array_values($kept);
+    }
+
+    #[Override]
+    public function eraseMember(string $member, SubjectReference $asSubject): void
+    {
+        $this->notifications = $this->select(static fn (Notification $n): bool => $n->recipient !== $member && $n->subject?->key() !== $asSubject->key());
+
+        foreach ($this->select(static fn (Notification $n): bool => $n->actor === $member) as $caused) {
+            $caused->forgetActor();
+        }
     }
 
     #[Override]

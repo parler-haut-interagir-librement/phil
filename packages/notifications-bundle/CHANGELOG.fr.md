@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f29a7ad9dae766a7b9c3cb27a8723c124169a5582eb62adce4692ce921b6577 -->
+<!-- phil-dev source-sha256=949c2aa030dbde26f150dcb4417d9aad34fb6a2e918cc68b0009bdbb993e05c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/notifications-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.3-alpha.
+
+### Ajouté
+
+- `NotificationsPrivacy` : avec `phil/privacy-bundle` 0.6.4 ou plus récent, les notifications, les préférences et les
+  abonnements de poussée d'un membre font partie de ses demandes d'accès et d'effacement, qui les laissaient de côté tant
+  que l'application n'écrivait pas les siens. L'effacement supprime aussi les notifications que les autres ont reçues au
+  sujet du membre, et le retire de celles qu'il a causées. Voir [Vie privée](doc/fr/privacy.md).
+- `phil_notifications.member_subject_type` : le type d'un sujet qui nomme un membre, `member` par défaut.
+- `MemberNotifications`, que les deux magasins du bundle implémentent, et `DbalPreferences::chosenBy()`, null pour un
+  destinataire qui n'a jamais choisi.
 
 ## 0.7.2-alpha - 2026-12-22
 

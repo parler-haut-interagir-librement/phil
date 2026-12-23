@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=645d2d106715bf03944318152db7cfb24727b3140f091b52f58e432af3cc41a2 -->
+<!-- phil-dev source-sha256=e91c53da417abd336219019c41f6983914eb327aa9a9a13838850caa90081506 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/bookmarks-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Ajouté
+
+- `BookmarksPrivacy` : avec `phil/privacy-bundle` 0.6.4 ou plus récent, les signets et les listes d'un membre font partie
+  de ses demandes d'accès et d'effacement, qui les laissaient de côté tant que l'application n'écrivait pas les siens.
+- `BookmarkMaintenance::export()` donne la date de partage d'une liste (`shared_at`) et celle de l'envoi d'un rappel
+  (`reminded_at`).
 
 ## 0.2.1-alpha - 2026-12-22
 

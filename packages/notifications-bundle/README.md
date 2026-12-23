@@ -44,6 +44,7 @@ sends them in the background and shows the toasts, without motion when the visit
 | The digest's text part, its link to the preferences, and its signed link that stops it, one-click (RFC 8058): `DigestLinks`, `DigestUnsubscriber`, `DigestUnsubscribeController` | Implemented and tested |
 | `MercureToasts`, `FlashToasts`, the centre's endpoints and its Twig components | Implemented and tested |
 | The `notifications` Stimulus controller | Implemented; its module tested under Node |
+| `NotificationsPrivacy`: the export and the erasure of a member, on phil/privacy-bundle | Implemented and tested on SQLite |
 | `RemoteNotificationReceiver` and its endpoint, on phil/standard-webhooks-bundle | Implemented and tested |
 | `WebPushMessage`: the payload, urgency, topic and time to live a Web Push sender sends | Implemented and tested |
 | `WebPushSender`: the port of the `web_push` channel, for the bundle's sender or the application's own | Implemented and tested |
@@ -68,6 +69,7 @@ sends them in the background and shows the toasts, without motion when the visit
 | [Preferences](doc/preferences.md) | What a recipient chooses, where it is kept, and the port that replaces it. |
 | [Notification centre](doc/centre.md) | The components, the endpoints, the toasts, the Stimulus controller, accessibility. |
 | [Digest and retention](doc/digest.md) | The daily and weekly digests, the schedule, the purge. |
+| [Privacy](doc/privacy.md) | The export and the erasure of a member with phil/privacy-bundle. |
 | [Network](doc/network.md) | Receiving the notifications of the other sites of a network. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | The PHP and Node tests, the benchmarks and the mutation bar. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61b0a1d5104854c02336eac8ada059f9f204ee22c89a4d10443a16622159bb59 -->
+<!-- phil-dev source-sha256=cde8ca5dc6bd6413c0cc19449967c87331ca3fd25140fc5f0310286b2172d756 -->
 # phil/profiles-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/profiles-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/profiles-bundle)
@@ -30,7 +30,8 @@ qui voit chaque partie ; la page ne montre à un lecteur que ce qui l'admet.
   publics dont on a constaté le renvoi.
 - **Les noms qu'un membre a portés, pour les modérateurs** : un changement de nom garde le nom quitté, jusqu'à une
   borne, lisible par un modérateur seulement.
-- **Effacement** : `erase()` supprime le profil, ses champs et son historique de noms.
+- **Export et effacement** : `export()` donne le profil, ses champs et son historique de noms, `erase()` les supprime ;
+  les deux se joignent aux demandes de `phil/privacy-bundle` quand il est installé.
 - **Des événements qui ne portent que des identifiants**, PSR-14, et des services qui ne gardent rien d'une requête à
   l'autre.
 
@@ -43,7 +44,7 @@ qui voit chaque partie ; la page ne montre à un lecteur que ce qui l'admet.
 | La page vue par un lecteur, l'annuaire et ses filtres | Implémenté et testé |
 | Les blocages de `phil/user-blocks`, ou la règle d'accès de l'application | Implémenté et testé |
 | Vérification des liens par `rel="me"`, schema.org `Person` | Implémenté et testé |
-| Historique des noms pour les modérateurs, effacement | Implémenté et testé |
+| Historique des noms pour les modérateurs, export et effacement | Implémenté et testé |
 | Dépôts Doctrine et en mémoire, événements PSR-14 | Implémenté et testé |
 | Gabarits Twig de la page et de l'annuaire, en anglais et en français | Implémenté et testé |
 | Avatars, carte de profil au survol | Non écrit |

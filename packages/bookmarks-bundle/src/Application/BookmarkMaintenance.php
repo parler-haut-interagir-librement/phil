@@ -42,7 +42,7 @@ final readonly class BookmarkMaintenance
      * Everything the bundle keeps of the member, for an access request: their lists and bookmarks, without the shared
      * links, which only exist as hashes.
      *
-     * @return array{lists: list<array{name: string, created_at: string}>, bookmarks: list<array{target_type: string, target_id: string, label: string, note: string, list: ?string, remind_at: ?string, target_removed_at: ?string, created_at: string}>}
+     * @return array{lists: list<array{name: string, shared_at: ?string, created_at: string}>, bookmarks: list<array{target_type: string, target_id: string, label: string, note: string, list: ?string, remind_at: ?string, reminded_at: ?string, target_removed_at: ?string, created_at: string}>}
      */
     public function export(string $member): array
     {
@@ -52,7 +52,7 @@ final readonly class BookmarkMaintenance
 
         foreach ($this->repository->lists($member) as $list) {
             $names[$list->id()] = $list->name();
-            $lists[] = ['name' => $list->name(), 'created_at' => $list->createdAt()->format(\DATE_ATOM)];
+            $lists[] = ['name' => $list->name(), 'shared_at' => $list->sharedAt()?->format(\DATE_ATOM), 'created_at' => $list->createdAt()->format(\DATE_ATOM)];
         }
 
         $bookmarks = [];
@@ -66,6 +66,7 @@ final readonly class BookmarkMaintenance
                 'note' => $bookmark->note(),
                 'list' => $names[$bookmark->listId() ?? ''] ?? null,
                 'remind_at' => $bookmark->remindAt()?->format(\DATE_ATOM),
+                'reminded_at' => $bookmark->remindedAt()?->format(\DATE_ATOM),
                 'target_removed_at' => $bookmark->targetRemovedAt()?->format(\DATE_ATOM),
                 'created_at' => $bookmark->createdAt()->format(\DATE_ATOM),
             ];

@@ -116,6 +116,14 @@ final class Notification
     }
 
     /**
+     * Takes out who caused it, when they are erased: it stays, and names no one.
+     */
+    public function forgetActor(): void
+    {
+        $this->actor = null;
+    }
+
+    /**
      * @return bool whether it was unread
      */
     public function markRead(DateTimeImmutable $at): bool

@@ -11,6 +11,7 @@ use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\DigestSender;
 use Phil\NotificationsBundle\Application\Contract\DigestUnsubscriber;
 use Phil\NotificationsBundle\Application\Contract\NotificationPreferences;
+use Phil\NotificationsBundle\Application\Contract\PushSubscriptions;
 use Phil\NotificationsBundle\Application\Contract\RecipientDirectory;
 use Phil\NotificationsBundle\Application\Contract\RemoteNotificationReceiver;
 use Phil\NotificationsBundle\Application\Contract\SubjectResolver;
@@ -54,6 +55,7 @@ use Phil\NotificationsBundle\Infrastructure\Memory\InMemoryNotificationRepositor
 use Phil\NotificationsBundle\Infrastructure\Mercure\MercureToasts;
 use Phil\NotificationsBundle\Infrastructure\Notifier\EmptyRecipientDirectory;
 use Phil\NotificationsBundle\Infrastructure\Notifier\PlainTranslator;
+use Phil\NotificationsBundle\Infrastructure\Privacy\NotificationsPrivacy;
 use Phil\NotificationsBundle\Infrastructure\Remote\RemoteNotificationController;
 use Phil\NotificationsBundle\Infrastructure\Scheduler\NotificationSchedule;
 use Phil\NotificationsBundle\Infrastructure\Security\NoCurrentRecipient;
@@ -172,6 +174,16 @@ final class PhilNotificationsBundleTest extends TestCase
         $autoconfigured = $container->getAutoconfiguredInstanceof();
         self::assertSame([NotificationsServices::SUBJECT_RESOLVER_TAG => [[]]], $autoconfigured[SubjectResolver::class]->getTags());
         self::assertSame([NotificationsServices::AUDIENCE_PROVIDER_TAG => [[]]], $autoconfigured[AudienceProvider::class]->getTags());
+    }
+
+    public function testThePrivacyPartReadsTheStoresTurnedOn(): void
+    {
+        $privacy = $this->load([])->getDefinition(NotificationsPrivacy::class);
+        self::assertEquals([new Reference(DbalNotificationRepository::class), null, null, 'member'], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
+
+        $privacy = $this->load([['store' => 'memory', 'member_subject_type' => 'user', 'preferences' => 'dbal', 'web_push' => ['enabled' => true, 'subject' => 'mailto:ops@example.com']]])->getDefinition(NotificationsPrivacy::class);
+        self::assertEquals([new Reference(InMemoryNotificationRepository::class), new Reference(DbalPreferences::class), new Reference(PushSubscriptions::class), 'user'], $privacy->getArguments());
     }
 
     public function testTheApplicationsServices(): void

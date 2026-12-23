@@ -67,6 +67,7 @@ use Phil\NotificationsBundle\Infrastructure\Memory\InMemoryPushSubscriptions;
 use Phil\NotificationsBundle\Infrastructure\Mercure\MercureToasts;
 use Phil\NotificationsBundle\Infrastructure\Notifier\EmptyRecipientDirectory;
 use Phil\NotificationsBundle\Infrastructure\Notifier\NotifierChannelSender;
+use Phil\NotificationsBundle\Infrastructure\Privacy\NotificationsPrivacy;
 use Phil\NotificationsBundle\Infrastructure\Remote\RemoteNotificationController;
 use Phil\NotificationsBundle\Infrastructure\Scheduler\NotificationSchedule;
 use Phil\NotificationsBundle\Infrastructure\Security\NoCurrentRecipient;
@@ -77,6 +78,7 @@ use Phil\NotificationsBundle\Infrastructure\Twig\ToastsComponent;
 use Phil\NotificationsBundle\Infrastructure\Twig\WebPushComponent;
 use Phil\NotificationsBundle\Infrastructure\WebPush\MinishlinkWebPushSender;
 use Phil\NotificationsBundle\Infrastructure\WebPush\VapidKeys;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\RateLimit\RateLimitGuard;
 use Phil\StandardWebhooks\ProcessedWebhookRepository;
 use Phil\StandardWebhooks\VerifiedWebhook;
@@ -111,11 +113,16 @@ final class NotificationsServices
 
     public const string CHANNEL_SENDER_TAG = 'phil_notifications.channel_sender';
 
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
+
     /** The hidden parameter of the cache pool of the window of duplicates, checked by `NotificationsPass`. */
     public const string DEDUPE_POOL_PARAMETER = '.phil_notifications.dedupe_pool';
 
     /**
-     * @param array{store: string, connection: string, preferences: string, recipient_directory: ?string, current_recipient: ?string, web_push_sender: ?string, message_bus: ?string, defaults: array{digest: string, quiet_hours?: array{start: string, end: string, timezone: string}, opt_outs: list<string>, locale: ?string}, delivery: array{single_server: bool, from: ?string, dedupe: array{enabled: bool, ttl: int, store: ?string, cache_pool: ?string, lock_factory: string}, rate_limiter: ?string}, types: array<string, array{channels: list<string>, broadcast: list<string>, collapse: bool, digest: bool, toast: bool, importance: string, title: ?string, body: ?string, delivery: string, dedupe_ttl: ?int}>, toasts: array{transport: string, hub: string, topic_prefix: string, private: bool}, digest: array{enabled: bool, sender: ?string, from: ?string, template: string, text_template: string, preferences_route: ?string, unsubscribe: bool, unsubscriber: ?string, tracking_consent: ?string, at: string, weekday: string, limit: int}, retention: array{read_days: int, unread_days: int, purge_at: string}, schedule: array{enabled: bool, timezone: string}, remote: array{enabled: bool, receiver: ?string, origins: array<string, list<string>>}, web_push: array{enabled: bool, subject: ?string, public_key: string, private_key: string, ttl: int, push_services: list<string>, max_subscriptions: positive-int, worker: ?string, http_client: ?string, timeout: float}} $config
+     * @param array{store: string, connection: string, member_subject_type: string, preferences: string, recipient_directory: ?string, current_recipient: ?string, web_push_sender: ?string, message_bus: ?string, defaults: array{digest: string, quiet_hours?: array{start: string, end: string, timezone: string}, opt_outs: list<string>, locale: ?string}, delivery: array{single_server: bool, from: ?string, dedupe: array{enabled: bool, ttl: int, store: ?string, cache_pool: ?string, lock_factory: string}, rate_limiter: ?string}, types: array<string, array{channels: list<string>, broadcast: list<string>, collapse: bool, digest: bool, toast: bool, importance: string, title: ?string, body: ?string, delivery: string, dedupe_ttl: ?int}>, toasts: array{transport: string, hub: string, topic_prefix: string, private: bool}, digest: array{enabled: bool, sender: ?string, from: ?string, template: string, text_template: string, preferences_route: ?string, unsubscribe: bool, unsubscriber: ?string, tracking_consent: ?string, at: string, weekday: string, limit: int}, retention: array{read_days: int, unread_days: int, purge_at: string}, schedule: array{enabled: bool, timezone: string}, remote: array{enabled: bool, receiver: ?string, origins: array<string, list<string>>}, web_push: array{enabled: bool, subject: ?string, public_key: string, private_key: string, ttl: int, push_services: list<string>, max_subscriptions: positive-int, worker: ?string, http_client: ?string, timeout: float}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -162,6 +169,29 @@ final class NotificationsServices
         self::retention($container, $config);
         self::centre($container, $config['toasts']);
         self::remote($container, $config['remote']);
+        self::privacy($container, $config);
+    }
+
+    /**
+     * The member's part of the access and erasure requests, over the stores the configuration turns on.
+     *
+     * @param array{store: string, member_subject_type: string, preferences: string, web_push: array{enabled: bool, ...}, ...} $config
+     */
+    private static function privacy(ContainerBuilder $container, array $config): void
+    {
+        if (!interface_exists(PersonalDataEraser::class)) {
+            return;
+        }
+
+        $container->register(NotificationsPrivacy::class, NotificationsPrivacy::class)
+            ->setArguments([
+                new Reference('memory' === $config['store'] ? InMemoryNotificationRepository::class : DbalNotificationRepository::class),
+                'dbal' === $config['preferences'] ? new Reference(DbalPreferences::class) : null,
+                $config['web_push']['enabled'] ? new Reference(PushSubscriptions::class) : null,
+                $config['member_subject_type'],
+            ])
+            ->addTag(self::PRIVACY_EXPORTER_TAG)
+            ->addTag(self::PRIVACY_ERASER_TAG);
     }
 
     /**

@@ -37,6 +37,7 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentLinkRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentLock;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineRefundRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineWishListRepository;
+use Phil\CommerceBundle\Infrastructure\Privacy\WishListPrivacy;
 use Phil\CommerceBundle\PhilCommerceBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -217,6 +218,10 @@ final class PhilCommerceBundleLifeTest extends TestCase
         self::assertTrue($wishLists->isPublic());
         self::assertTrue($wishLists->isAutowired());
         self::assertSame([['event' => OrderPurchased::class, 'method' => 'recordPurchase']], $wishLists->getTag('kernel.event_listener'));
+
+        $wishListPrivacy = $container->getDefinition(WishListPrivacy::class);
+        self::assertTrue($wishListPrivacy->isAutowired());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $wishListPrivacy->getTags());
 
         $links = $container->getDefinition(PaymentLinks::class);
         self::assertTrue($links->isPublic());

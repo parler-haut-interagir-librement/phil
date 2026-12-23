@@ -59,7 +59,7 @@ final readonly class FollowPrivacy implements PersonalDataExporter, PersonalData
         $member = $subject->value;
         $data = array_filter([
             'follows' => $this->follows($member),
-            'requests_sent' => array_map($this->request(...), $this->requests(false, $member)),
+            'requests_sent' => array_map($this->sentRequest(...), $this->requests(false, $member)),
             'requests_received' => array_map($this->request(...), $this->requests(true, $member)),
             'mutual_relationships' => array_map(static fn (array $mutual): array => ['member' => $mutual['member'], 'since' => $mutual['since']->format(DateTimeInterface::ATOM)], $this->mutuals->exportOf($member)),
         ], static fn (array $entries): bool => [] !== $entries);
@@ -131,6 +131,17 @@ final readonly class FollowPrivacy implements PersonalDataExporter, PersonalData
         } while (self::PAGE === \count($page));
 
         return $requests;
+    }
+
+    /**
+     * The level and the events are the requester's own choice, which the approver is never shown: only a request sent
+     * says them.
+     *
+     * @return array{kind: string, requester: string, subject: string, approver: string, requested_at: string, level: string, events: array<string, string>}
+     */
+    private function sentRequest(FollowRequest $request): array
+    {
+        return [...$this->request($request), 'level' => $request->level->value, 'events' => $request->events->toArray()];
     }
 
     /**

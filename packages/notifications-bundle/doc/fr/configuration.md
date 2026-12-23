@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=042f75bb7120bc04687245f043b3cbf3c182538e59fe2f552ef6e292f3db785b -->
+<!-- phil-dev source-sha256=9b8585d04d32044063e3ef4007b3dfcb2f358720efee34e38c2ae99aeaae2f3f -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut.
@@ -12,6 +12,7 @@ phil_notifications:
     recipient_directory: ~           # a RecipientDirectory service; none skips email and SMS
     current_recipient: ~             # a CurrentRecipient service naming members by a stable identifier; none by default
     web_push_sender: ~               # a WebPushSender service; the bundle's with web_push enabled, none otherwise
+    member_subject_type: member      # the type of a SubjectReference that names a member, for the erasure
     message_bus: messenger.default_bus   # null delivers at once
 
     delivery:                        # see doc/delivery.md

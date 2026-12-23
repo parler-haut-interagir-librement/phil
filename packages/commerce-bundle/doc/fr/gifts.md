@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03c070c07714efa95cf9c85924b8f9e20ea12725aefeffd0bd0f379581f627a4 -->
+<!-- phil-dev source-sha256=9506a9b7c1734572432e2a8ab71ed119d73bb24bbbe1028a0d4803c8f4772a2d -->
 # Cadeaux et listes de souhaits
 
 ## Options de cadeau
@@ -70,3 +70,9 @@ $lists->buyFrom($list, $friendsCart, SellableReference::of('product', 'dice'), 1
 
 Les listes sont stockées dans `phil_commerce_wish_list`, leurs choses dans une colonne JSON, par `WishListRepository`
 (`DoctrineWishListRepository` avec DoctrineBundle).
+
+Quand phil/privacy-bundle est installé, `WishListPrivacy` participe aux demandes d'accès et d'effacement du propriétaire
+comme module `commerce.wish_lists`. L'export donne chaque liste, si elle est partagée, et ses choses avec les unités
+souhaitées et achetées ; le lien de partage n'existe que sous forme d'empreinte. L'effacement supprime les listes, et
+leurs liens n'ouvrent plus rien. Une commande achetée d'une liste appartient à son acheteur : elle reste, avec
+l'identifiant d'une liste qui n'existe plus.

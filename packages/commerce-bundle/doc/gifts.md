@@ -66,3 +66,8 @@ $lists->buyFrom($list, $friendsCart, SellableReference::of('product', 'dice'), 1
 
 Lists are stored in `phil_commerce_wish_list`, their things in a JSON column, through `WishListRepository`
 (`DoctrineWishListRepository` with DoctrineBundle).
+
+With phil/privacy-bundle installed, `WishListPrivacy` takes part in the owner's access and erasure requests as the module
+`commerce.wish_lists`. The export gives each list, whether it is shared, and its things with the units wished for and
+bought; the shared link only exists as a hash. The erasure deletes the lists, and their links open nothing any more. An
+order bought from a list belongs to its buyer: it stays, with the id of a list that no longer exists.

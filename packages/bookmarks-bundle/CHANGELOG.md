@@ -6,6 +6,17 @@ All notable changes to `phil/bookmarks-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Added
+
+- `BookmarksPrivacy`: with `phil/privacy-bundle` 0.6.4 or later, a member's bookmarks and lists are part of their access
+  and erasure requests, which left them out until the application wrote its own exporter and eraser.
+- `BookmarkMaintenance::export()` gives when a list was shared (`shared_at`) and when a reminder was sent
+  (`reminded_at`).
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Security

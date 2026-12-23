@@ -86,7 +86,7 @@ final class TablesPrivacyScheduleTest extends TestCase
         $stage->follows()->follow('a', Stage::subject('thread', '1'), FollowLevel::Custom, new EventPreferences(['reply.created' => FollowLevel::Watching]));
         $stage->follows()->follow('a', Stage::subject('forum', '1'), FollowLevel::Mentions);
         $stage->follows()->follow('z', Stage::subject('member', 'a'));
-        $stage->requests->add(new FollowRequest('r1', 'a', Stage::subject('member', 'b'), RequestKind::Follow, 'b', FollowLevel::Watching, new EventPreferences(), new DateTimeImmutable('2026-11-20 00:00:00 UTC')));
+        $stage->requests->add(new FollowRequest('r1', 'a', Stage::subject('member', 'b'), RequestKind::Follow, 'b', FollowLevel::Custom, new EventPreferences(['reply.created' => FollowLevel::Mentions]), new DateTimeImmutable('2026-11-20 00:00:00 UTC')));
         $stage->requests->add(new FollowRequest('r2', 'c', Stage::subject('member', 'a'), RequestKind::Mutual, 'a', FollowLevel::Watching, new EventPreferences(), new DateTimeImmutable('2026-11-20 00:00:00 UTC')));
         $stage->mutuals->add(MemberPair::of('a', 'd'), new DateTimeImmutable('2026-11-19 00:00:00 UTC'));
         $stage->visibility->choose('a', true);
@@ -96,7 +96,7 @@ final class TablesPrivacyScheduleTest extends TestCase
                 ['subject' => 'forum:1', 'level' => 'mentions', 'events' => [], 'followed_at' => '2026-11-21T12:00:00+00:00'],
                 ['subject' => 'thread:1', 'level' => 'custom', 'events' => ['reply.created' => 'watching'], 'followed_at' => '2026-11-21T12:00:00+00:00'],
             ],
-            'requests_sent' => [['kind' => 'follow', 'requester' => 'a', 'subject' => 'member:b', 'approver' => 'b', 'requested_at' => '2026-11-20T00:00:00+00:00']],
+            'requests_sent' => [['kind' => 'follow', 'requester' => 'a', 'subject' => 'member:b', 'approver' => 'b', 'requested_at' => '2026-11-20T00:00:00+00:00', 'level' => 'custom', 'events' => ['reply.created' => 'mentions']]],
             'requests_received' => [['kind' => 'mutual', 'requester' => 'c', 'subject' => 'member:a', 'approver' => 'a', 'requested_at' => '2026-11-20T00:00:00+00:00']],
             'mutual_relationships' => [['member' => 'd', 'since' => '2026-11-19T00:00:00+00:00']],
             'followers_hidden' => true,

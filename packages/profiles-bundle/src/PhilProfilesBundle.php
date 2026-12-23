@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ProfilesBundle;
 
 use Override;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\ProfilesBundle\Application\Contract\LinkCheckerInterface;
 use Phil\ProfilesBundle\Application\Contract\ProfileAccessInterface;
 use Phil\ProfilesBundle\Application\LinkVerifier;
@@ -21,6 +22,7 @@ use Phil\ProfilesBundle\Infrastructure\Access\UserBlocksProfileAccess;
 use Phil\ProfilesBundle\Infrastructure\Doctrine\DoctrineProfileRepository;
 use Phil\ProfilesBundle\Infrastructure\Http\HttpLinkChecker;
 use Phil\ProfilesBundle\Infrastructure\Memory\InMemoryProfileRepository;
+use Phil\ProfilesBundle\Infrastructure\Privacy\ProfilesPrivacy;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -47,6 +49,11 @@ use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
 final class PhilProfilesBundle extends AbstractBundle
 {
     private const string NAME = '/^[a-z][a-z0-9_]{0,63}$/D';
+
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string ERASER_TAG = 'phil_privacy.eraser';
 
     #[Override]
     protected string $extensionAlias = 'phil_profiles';
@@ -212,6 +219,10 @@ final class PhilProfilesBundle extends AbstractBundle
         $services->set(ProfilePages::class)
             ->args([$repository, $definitions, new Reference(ProfileAccessInterface::class)])
             ->public();
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(ProfilesPrivacy::class)->args([new Reference(Profiles::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);
+        }
 
         $verification = $config['link_verification'];
 

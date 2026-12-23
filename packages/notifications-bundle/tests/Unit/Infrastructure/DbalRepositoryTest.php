@@ -12,6 +12,7 @@ use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Override;
+use Phil\NotificationsBundle\Domain\Contract\MemberNotifications;
 use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Domain\Exception\InvalidNotification;
 use Phil\NotificationsBundle\Domain\Model\Notification;
@@ -116,7 +117,7 @@ final class DbalRepositoryTest extends RepositoryTestCase
     }
 
     #[Override]
-    protected function repository(): NotificationRepository
+    protected function repository(): MemberNotifications&NotificationRepository
     {
         return new DbalNotificationRepository($this->connection());
     }

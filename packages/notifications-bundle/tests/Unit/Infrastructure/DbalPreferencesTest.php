@@ -33,6 +33,15 @@ final class DbalPreferencesTest extends TestCase
         self::assertSame(DigestFrequency::Never, new DbalPreferences($this->connection())->settingsFor('42')->digest);
     }
 
+    public function testWhatARecipientChoseIsToldApartFromTheDefaults(): void
+    {
+        $preferences = new DbalPreferences($this->connection(), new RecipientSettings(DigestFrequency::Weekly));
+        $preferences->save('42', new RecipientSettings(DigestFrequency::Daily));
+
+        self::assertSame(DigestFrequency::Daily, $preferences->chosenBy('42')?->digest);
+        self::assertNull($preferences->chosenBy('43'));
+    }
+
     public function testUnsubscribingStopsTheDigestAndKeepsTheRest(): void
     {
         $connection = $this->connection();

@@ -6,6 +6,20 @@ All notable changes to `phil/follow-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.6-alpha.
+
+### Changed
+
+- Takes `phil/privacy-bundle` 0.6.4, its latest security fix, in development, and refuses the earlier versions when
+  installed.
+
+### Fixed
+
+- The export of a member's data gives the level and the preferences by event of the requests they sent that still wait:
+  only the follows already accepted had them.
+
 ## 0.2.5-alpha - 2026-12-22
 
 ### Security

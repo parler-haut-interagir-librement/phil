@@ -9,6 +9,7 @@
 | `Domain\ValueObject\SubjectReference` | What it is about: a kind and an identifier |
 | `Domain\ValueObject\NotificationData` | Up to sixteen keys naming integers or identifiers |
 | `Domain\Identifiers` | The shapes of keys and identifiers |
+| `Domain\Contract\MemberNotifications` | Everything the store keeps of a member, for the export and the erasure |
 | `Domain\Contract\NotificationRepository` | Where the centre's notifications are kept |
 | `Domain\Exception\NotificationsException`, `InvalidNotification` | The bundle's exceptions |
 
@@ -44,6 +45,7 @@
 
 | Class | Role |
 |---|---|
+| `Privacy\NotificationsPrivacy` | The export and the erasure of a member, with phil/privacy-bundle |
 | `Doctrine\DbalNotificationRepository`, `DbalPreferences`, `DbalPushSubscriptions`, `NotificationTables`, `NotificationSchemaListener`, `StoredRow` | DBAL storage |
 | `Memory\InMemoryNotificationRepository`, `InMemoryPushSubscriptions` | Storage in memory, reset between requests |
 | `Mercure\MercureToasts`, `Http\FlashToasts`, `Http\NullToasts` | The toasts |

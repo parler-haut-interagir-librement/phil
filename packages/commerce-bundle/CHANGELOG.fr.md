@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aafaa416103796be47bd90a0d79a5f7a94fd677afdc278225b92bbee5623550e -->
+<!-- phil-dev source-sha256=b14039d1e2a07bea29cf27221b896cccddad0e00b0e31365483a497a20ad64d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.2-alpha.
+
+### Ajouté
+
+- `WishListPrivacy` : avec `phil/privacy-bundle` 0.6.4 ou plus récent, les listes de souhaits d'un membre font partie de
+  ses demandes d'accès et d'effacement, qui les laissaient de côté tant que l'application n'écrivait pas les siens.
 
 ## 0.6.1-alpha - 2026-12-22
 
