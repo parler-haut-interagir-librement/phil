@@ -46,7 +46,8 @@ phil_monitoring:
 
     queue_wait: {}              # transports of Doctrine whose wait is measured, by name:
                                 # { async: { connection: default, table: messenger_messages,
-                                #            queue_name: default, max_delay: 600 } }
+                                #            queue_name: default, redeliver_timeout: 3600,
+                                #            max_delay: 600, max_age: 3600 } }
 ```
 
 ## The names
@@ -70,6 +71,6 @@ starting with a letter or a digit; the container refuses another when it is buil
 
 A maintenance store other than `file` or `cache`, a negative `retry_after`, a task without `every`, an `every` under 1
 or a negative `grace`, an importance outside the four, a negative threshold of messages or of free space, a directory
-without a path, a `failed_limit` outside 1 to 1000, a negative `max_delay`, a table that is not an identifier —
-letters, digits and underscores, with its schema or not —, and an empty service id, file, template, role, layout,
-connection or queue.
+without a path, a `failed_limit` outside 1 to 1000, a negative `redeliver_timeout`, `max_delay` or `max_age`, a table
+that is not an identifier — letters, digits and underscores, with its schema or not —, and an empty service id, file,
+template, role, layout, connection or queue.
