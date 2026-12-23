@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60a3106c4ff0babdbfbd9bc59af24d788bed0182c300ec5143a1042ab4d45a8a -->
+<!-- phil-dev source-sha256=c8af9752c3cd70ac0d446fcc4a0f13779c1590b07147f233dd7099efed6fbe7c -->
 # Adresses de livraison
 
 Un abonnement qui expédie quelque chose, un numéro imprimé, un cadeau de bienvenue ou la récompense d'un palier, garde
@@ -172,3 +172,23 @@ abonnements existants continuent de fonctionner sans adresse, et crée la table 
 Un autre paquet lit l'adresse par `DeliveryAddresses::of()` pour un abonnement et `ofOrder()` pour une commande, derrière
 un port qui lui est propre : une liste d'envois à préparer, une étiquette, un export pour un transporteur. Il ne lit
 jamais les colonnes.
+
+## Expédier les avantages d'un palier
+
+Avec `phil/benefit-deliverables` installé, `Infrastructure\BenefitDeliverables\SubscriberAddresses` répond à son port
+`DeliveryAddressProvider` : un export d'envoi donne ainsi les membres à qui un avantage est dû avec l'adresse de leur
+abonnement. Le membre des droits est l'identifiant de l'abonné. Rien n'est à configurer : le service porte l'alias du
+port, et il est injecté dans le `ShippingExports` que l'application déclare.
+
+- **L'adresse est celle où l'abonnement expédie maintenant**, pas la copie figée dans une commande : un membre qui a
+  déménagé reçoit le prochain avantage à sa nouvelle adresse.
+- **Avec plusieurs abonnements**, le plus récent qui donne accès et qui a une adresse répond.
+- **Quand aucun ne donne accès**, le plus récent qui a une adresse répond : ce qui est encore dû pour la dernière période
+  d'un abonnement terminé s'expédie jusqu'à l'effacement de son adresse.
+- **Seule l'adresse postale est remise**, jamais le mode de livraison ni le numéro de téléphone.
+
+Un export ne consigne aucun envoi ici. Appelez `shipped($orderNumber, $at)` une fois les avantages partis, avec le numéro
+de la commande qui a payé la période : la conservation se compte alors à partir de cet envoi.
+
+Le port ne dit pas quel avantage est exporté. Une application dont les membres font expédier chaque famille d'offres à
+une autre adresse déclare son propre service `DeliveryAddressProvider`, qui remplace celui-ci.

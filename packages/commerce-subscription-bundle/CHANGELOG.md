@@ -6,6 +6,17 @@ All notable changes to `phil/commerce-subscription-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Added
+
+- `Infrastructure\BenefitDeliverables\SubscriberAddresses`: with `phil/benefit-deliverables` installed, the shipping
+  exports of the benefits read the address each member's subscription ships to, through its port
+  `DeliveryAddressProvider`. Of several subscriptions with an address, the newest that grants access answers, or the
+  newest when none does. An application's own `DeliveryAddressProvider` service replaces it.
+
 ## 0.4.0-alpha - 2026-12-18
 
 ### Changed

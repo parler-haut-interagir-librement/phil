@@ -58,5 +58,6 @@ Every public type of the module.
 | `Infrastructure\Console\PurgeDeliveryAddressesCommand` | `final readonly class` | `phil:commerce-subscription:purge-addresses`, under a lock |
 | `Infrastructure\Scheduler\DeliveryAddressSchedule` | `final class` | The schedule `phil_commerce_subscription_addresses`, under a lock |
 | `Infrastructure\Privacy\DeliveryAddressPrivacy` | `final readonly class`, privacy-bundle's exporter and eraser | The delivery addresses in a subscriber's access and erasure requests |
+| `Infrastructure\BenefitDeliverables\SubscriberAddresses` | `final readonly class`, benefit-deliverables' `DeliveryAddressProvider` | The address each subscriber's subscription ships to now, for the shipping exports |
 
 See [scope.md](scope.md) for what the module leaves to other packages.

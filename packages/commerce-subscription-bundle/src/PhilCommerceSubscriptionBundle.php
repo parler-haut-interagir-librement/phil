@@ -6,6 +6,7 @@ namespace Phil\CommerceSubscriptionBundle;
 
 use LogicException;
 use Override;
+use Phil\BenefitDeliverables\Contract\DeliveryAddressProvider;
 use Phil\CommerceBundle\Application\OptionSupplementProcessor;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
 use Phil\CommerceBundle\PhilCommerceBundle;
@@ -22,6 +23,7 @@ use Phil\CommerceSubscriptionBundle\Application\PriceIncreases;
 use Phil\CommerceSubscriptionBundle\Application\ProrationOrderProcessor;
 use Phil\CommerceSubscriptionBundle\Application\Seats;
 use Phil\CommerceSubscriptionBundle\Application\Subscriptions;
+use Phil\CommerceSubscriptionBundle\Infrastructure\BenefitDeliverables\SubscriberAddresses;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Console\PurgeDeliveryAddressesCommand;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineDeliveryAddressRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineGiftRepository;
@@ -249,8 +251,9 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
     }
 
     /**
-     * The delivery addresses, their purge by a command under a lock when one is found and by a schedule, and their
-     * part of the access and erasure requests when phil/privacy-bundle is installed.
+     * The delivery addresses, their purge by a command under a lock when one is found and by a schedule, their part of
+     * the access and erasure requests when phil/privacy-bundle is installed, and the addresses of the shipping exports
+     * when phil/benefit-deliverables is.
      *
      * @param array{retention_days: int, phone_required_methods: list<string>, purge_batch: int, schedule: array{enabled: bool, frequency: string}, lock_factory: ?string} $config
      */
@@ -291,6 +294,12 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
                 ->autowire()
                 ->tag(self::PRIVACY_EXPORTER_TAG)
                 ->tag(self::PRIVACY_ERASER_TAG);
+        }
+
+        if (interface_exists(DeliveryAddressProvider::class)) {
+            $services->set(SubscriberAddresses::class)->autowire();
+            // The application's own answer, when it declares one.
+            $services->alias(DeliveryAddressProvider::class, SubscriberAddresses::class);
         }
     }
 

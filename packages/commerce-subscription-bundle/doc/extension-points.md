@@ -33,6 +33,10 @@ other rules than a list of delivery methods, and aliases it under that interface
 address through `DeliveryAddresses::of()` and `ofOrder()`, behind a port of its own. See
 [Delivery addresses](delivery-addresses.md).
 
+With `phil/benefit-deliverables` installed, `SubscriberAddresses` answers its port `DeliveryAddressProvider`, under that
+interface. An application that ships by other rules, to the address of one family of offers for instance, declares its
+own service under the interface.
+
 ## Repositories
 
 `OfferRepository`, `SubscriptionRepository`, `GiftRepository`, `SeatRepository`, `DeliveryAddressRepository` and

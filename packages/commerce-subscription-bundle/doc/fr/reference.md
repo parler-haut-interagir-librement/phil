@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53b6bc9f0834966cb850b5ecbb0f199f05b303bea5d6d833238efeaec3a836b7 -->
+<!-- phil-dev source-sha256=07cf5cd470542c2ef8361f342eb2327c2ac8b6a03d0f5c24af8841982ab2ba67 -->
 # Référence
 
 Chaque type public du module.
@@ -59,5 +59,6 @@ Chaque type public du module.
 | `Infrastructure\Console\PurgeDeliveryAddressesCommand` | `final readonly class` | `phil:commerce-subscription:purge-addresses`, sous un verrou |
 | `Infrastructure\Scheduler\DeliveryAddressSchedule` | `final class` | La planification `phil_commerce_subscription_addresses`, sous un verrou |
 | `Infrastructure\Privacy\DeliveryAddressPrivacy` | `final readonly class`, l'exportateur et l'effaceur de privacy-bundle | Les adresses de livraison dans les demandes d'accès et d'effacement d'un abonné |
+| `Infrastructure\BenefitDeliverables\SubscriberAddresses` | `final readonly class`, le `DeliveryAddressProvider` de benefit-deliverables | L'adresse où expédie maintenant l'abonnement de chaque abonné, pour les exports d'envoi |
 
 Voir [scope.md](scope.md) pour ce que le module laisse à d'autres paquets.

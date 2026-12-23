@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceSubscriptionBundle\Tests\Functional\App;
 
 use Override;
+use Phil\BenefitDeliverables\Contract\DeliveryAddressProvider;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -66,6 +67,8 @@ final class TestKernel extends Kernel
         if ($this->withCore) {
             $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
             $container->extension('phil_commerce', ['tax_rates' => ['digital' => ['QC' => ['GST' => '5', 'QST' => '9.975']]]]);
+            // Read by nothing in this application, the alias would leave the container.
+            $container->services()->alias('test.shipping_addresses', DeliveryAddressProvider::class)->public();
         }
     }
 }

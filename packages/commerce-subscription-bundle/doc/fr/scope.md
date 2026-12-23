@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90a826890b213cf74219092c14639ff6e585a6b7e622bd76c76a1f629b543b50 -->
+<!-- phil-dev source-sha256=9284148f110baba4bba56ba72d6379542b31cccf82c60ce56a1732f5508b6845 -->
 # Portée
 
 Les abonnements pour le noyau du commerce : des offres en paliers d'une famille, des périodes de facturation, des
@@ -42,9 +42,10 @@ Le module donne à ces paquets ce à quoi un abonné a droit, et rien qu'ils aur
   qu'ouvre une fonctionnalité.
 - **Un avantage est dû par période payée** : `phil/benefit-deliverables` lit l'état et la fin de période d'un abonnement
   pour savoir qui se voit dû quoi ce trimestre, et garde ce qu'il a livré dans son propre stockage ; ce module ne garde
-  aucune livraison. Il lit l'adresse où un avantage est expédié par un port qui lui est propre, qu'un adaptateur
-  alimente à partir de `DeliveryAddresses`.
-- **Aucun des deux paquets n'est requis** : ce module ne dépend d'aucun des deux, et ni l'un ni l'autre n'a besoin de
+  aucune livraison. Il lit l'adresse où un avantage est expédié par un port qui lui est propre,
+  `DeliveryAddressProvider`, auquel ce module [répond](delivery-addresses.md#expédier-les-avantages-dun-palier) quand les
+  deux sont installés.
+- **Aucun des deux paquets n'est requis** : ce module n'exige aucun des deux, et ni l'un ni l'autre n'a besoin de
   plus que les lectures ci-dessus.
 - **Les organisations elles-mêmes**, leurs membres et leurs rôles, relèvent de l'application : le module les lit par
   `OrganizationMembership`, et ne dépend d'aucun paquet de locataires.

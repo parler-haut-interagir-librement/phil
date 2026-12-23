@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1528a232077c7913323961f036880d997ac2133e66241d8b33f61a5c56417e0c -->
+<!-- phil-dev source-sha256=a7d488e8e960006ed140df712f4b9391314b8374d00bef068b6f5348af5460a5 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application configure ou utilise. Les ports du
@@ -33,6 +33,10 @@ L'application implémente `Application\Contract\PhoneRequirement` quand ses tran
 téléphone selon d'autres règles qu'une liste de modes de livraison, et l'enregistre sous cette interface comme alias.
 Un autre paquet lit une adresse de livraison par `DeliveryAddresses::of()` et `ofOrder()`, derrière un port qui lui est
 propre. Voir [Adresses de livraison](delivery-addresses.md).
+
+Avec `phil/benefit-deliverables` installé, `SubscriberAddresses` répond à son port `DeliveryAddressProvider`, sous cette
+interface. Une application qui expédie selon d'autres règles, à l'adresse d'une seule famille d'offres par exemple,
+déclare son propre service sous l'interface.
 
 ## Dépôts
 

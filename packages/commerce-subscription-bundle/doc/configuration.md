@@ -56,6 +56,7 @@ phil_commerce_subscription:
 | `Infrastructure\Console\PurgeDeliveryAddressesCommand` | `phil:commerce-subscription:purge-addresses`, with `symfony/console` |
 | `Infrastructure\Scheduler\DeliveryAddressSchedule` | The schedule `phil_commerce_subscription_addresses`, with `symfony/scheduler`, stateful through `scheduler.schedules` |
 | `Infrastructure\Privacy\DeliveryAddressPrivacy` | Tagged `phil_privacy.exporter` and `phil_privacy.eraser`, with `phil/privacy-bundle` registered |
+| `Infrastructure\BenefitDeliverables\SubscriberAddresses`, aliased as `DeliveryAddressProvider` | The addresses of the shipping exports, with `phil/benefit-deliverables` installed |
 | `Infrastructure\Doctrine\DoctrineOfferRepository`, aliased (public) as `OfferRepository` | With DoctrineBundle only |
 | `Infrastructure\Doctrine\DoctrineSubscriptionRepository`, aliased (public) as `SubscriptionRepository` | With DoctrineBundle only |
 | `Infrastructure\Doctrine\DoctrineGiftRepository`, aliased (public) as `GiftRepository` | With DoctrineBundle only |
