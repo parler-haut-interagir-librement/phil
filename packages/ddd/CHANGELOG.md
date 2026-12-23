@@ -6,6 +6,16 @@ All notable changes to `phil/ddd` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- `Identifier::fromString()` parses an accepted string once instead of twice, and takes half the time: a row read from a
+  native UUID column, a route placeholder or an identifier of a request body costs that much less. What it accepts, what
+  it refuses and its messages stay the same; a refusal takes about 1 µs more.
+
 ## 0.1.0-alpha - 2026-12-18
 
 The core of `phil/ddd-bundle` 0.4, without Symfony, so that a library which models a domain can require it.

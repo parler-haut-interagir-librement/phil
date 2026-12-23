@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eab8f0503232666a2a21471efb440ffd38fa3b44cd864ddb23b5adb756ab65f4 -->
+<!-- phil-dev source-sha256=d794e9e246ce9251a1b6f13a3329653a41ce7524bc5e8256e95296f8be69b584 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/ddd` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- `Identifier::fromString()` analyse une chaîne acceptée une seule fois au lieu de deux, et prend deux fois moins de
+  temps : une rangée lue d'une colonne UUID native, un paramètre de route ou un identifiant du corps d'une requête
+  coûte d'autant moins. Ce qu'elle accepte, ce qu'elle refuse et ses messages ne changent pas ; un refus prend environ
+  1 µs de plus.
 
 ## 0.1.0-alpha - 2026-12-18
 

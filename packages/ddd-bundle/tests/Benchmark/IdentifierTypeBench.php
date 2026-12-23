@@ -33,6 +33,11 @@ final class IdentifierTypeBench
     private readonly PostgreSQLPlatform $nativePlatform;
 
     /**
+     * @var list<ExampleId>
+     */
+    private array $identifiers = [];
+
+    /**
      * @var list<string> 16-byte values, as a binary column returns them
      */
     private array $binary = [];
@@ -53,6 +58,7 @@ final class IdentifierTypeBench
     {
         for ($i = 0; $i < 1000; ++$i) {
             $id = ExampleId::generate();
+            $this->identifiers[] = $id;
             $this->binary[] = $id->value->toBinary();
             $this->canonical[] = $id->toString();
         }
@@ -81,6 +87,17 @@ final class IdentifierTypeBench
     {
         for ($i = 0; $i < $params['rows']; ++$i) {
             $this->type->convertToPHPValue($this->canonical[$i], $this->nativePlatform);
+        }
+    }
+
+    /**
+     * @param array{rows: int} $params
+     */
+    #[ParamProviders('rows')]
+    public function benchWriteBinaryColumn(array $params): void
+    {
+        for ($i = 0; $i < $params['rows']; ++$i) {
+            $this->type->convertToDatabaseValue($this->identifiers[$i], $this->binaryPlatform);
         }
     }
 

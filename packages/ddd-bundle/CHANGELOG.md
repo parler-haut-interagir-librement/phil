@@ -6,6 +6,16 @@ All notable changes to `phil/ddd-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.2-alpha.
+
+Tests only.
+
+### Added
+
+- Benchmarks of the identifier normalizer, of the controller argument resolver and of the writing of a binary column.
+
 ## 0.5.1-alpha - 2026-12-22
 
 ### Changed

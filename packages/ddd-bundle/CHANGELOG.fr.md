@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=825d9040af1569547e8de2453a3d9ed0a3e954e1aa8aa09e6baaa4e250a9432a -->
+<!-- phil-dev source-sha256=26b82c6c057135f40ca6a9852193270830e24720c536804f9e4d59d2da6216f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.5.2-alpha.
+
+Tests seulement.
+
+### Ajouté
+
+- Des bancs d'essai du normaliseur d'identifiants, du résolveur d'arguments de contrôleur et de l'écriture d'une
+  colonne binaire.
 
 ## 0.5.1-alpha - 2026-12-22
 

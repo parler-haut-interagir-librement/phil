@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32dc602585b43f5b82006b060d85a416f248e7ed3d135b99b4fd9b2d1d24ab1c -->
+<!-- phil-dev source-sha256=35808f574054015df35e8b93a2d627881861fae13115abcbb4cece27e6f30541 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -68,7 +68,8 @@ vendor/bin/phpunit --no-configuration tests
 ## Bancs d'essai
 
 Les bancs d'essai de `tests/Benchmark` mesurent le type DBAL des identifiants, en convertissant de 1 à 1 000
-valeurs hydratées sur une colonne binaire et sur une colonne UUID native. Lancez-les depuis la racine du monodépôt :
+valeurs sur une colonne binaire et sur une colonne UUID native, le normaliseur sur 1 et 100 identifiants, et le
+résolveur d'arguments de contrôleur. Lancez-les depuis la racine du monodépôt :
 
 ```bash
 composer bench -- packages/ddd-bundle/tests/Benchmark

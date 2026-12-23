@@ -58,23 +58,36 @@ final class IdentifierTest extends TestCase
         self::assertSame($identifier->toString(), (string) $identifier);
     }
 
+    public function testItReadsUppercaseAsLowercase(): void
+    {
+        self::assertSame('0192f3c4-8a1e-7b2c-9d3e-4f5a6b7c8d9e', ExampleId::fromString('0192F3C4-8A1E-7B2C-9D3E-4F5A6B7C8D9E')->toString());
+    }
+
     #[DataProvider('refusedStrings')]
-    public function testItRefuses(string $value): void
+    public function testItRefuses(string $value, string $message): void
     {
         $this->expectException(InvalidValue::class);
+        $this->expectExceptionMessageIs($message);
 
         ExampleId::fromString($value);
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{string, string}>
      */
     public static function refusedStrings(): iterable
     {
-        yield 'empty' => [''];
-        yield 'not a UUID' => ['philippe'];
-        yield 'truncated' => ['0198c2b1-9c3f-7000-8000-0000000000'];
-        yield 'nil UUID' => ['00000000-0000-0000-0000-000000000000'];
+        yield 'empty' => ['', '"" is not a UUID.'];
+        yield 'not a UUID' => ['philippe', '"philippe" is not a UUID.'];
+        yield 'truncated' => ['0198c2b1-9c3f-7000-8000-0000000000', '"0198c2b1-9c3f-7000-8000-0000000000" is not a UUID.'];
+        yield 'followed by a line feed' => ["0198c2b1-9c3f-7000-8000-000000000000\n", "\"0198c2b1-9c3f-7000-8000-000000000000\n\" is not a UUID."];
+        yield 'v7 of another variant' => ['0198c2b1-9c3f-7000-c000-000000000000', '"0198c2b1-9c3f-7000-c000-000000000000" is not a UUID.'];
+        yield 'sixteen bytes' => ['0123456789abcdef', '"0123456789abcdef" is not a UUID.'];
+        yield 'base 58' => ['1BWutmTvYPwDtmw9abTkSS', '"1BWutmTvYPwDtmw9abTkSS" is not a UUID.'];
+        yield 'base 32' => ['01JBSWH2GYFCP9TFJFB9NQS3CY', '"01JBSWH2GYFCP9TFJFB9NQS3CY" is not a UUID.'];
+        yield 'nil UUID' => ['00000000-0000-0000-0000-000000000000', '"00000000-0000-0000-0000-000000000000" is a UUID, but not a v7.'];
+        yield 'max UUID' => ['ffffffff-ffff-ffff-ffff-ffffffffffff', '"ffffffff-ffff-ffff-ffff-ffffffffffff" is a UUID, but not a v7.'];
+        yield 'v4 in uppercase' => ['3F2504E0-4F89-41D3-9A0C-0305E82C3301', '"3f2504e0-4f89-41d3-9a0c-0305e82c3301" is a UUID, but not a v7.'];
     }
 
     /**
