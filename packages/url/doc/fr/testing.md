@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64ff230b023ded7c7c2802b8a5e2ba42376946e141448a00413175fc9bba11b7 -->
+<!-- phil-dev source-sha256=563ba3aae504491c8e923b6376402d0fb71c83570003b9a5b2ed77b6e932682c -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -53,7 +53,9 @@ composer fuzz -- url-trusted-redirects
 
 Les bancs d'essai de `tests/Benchmark/` mesurent `Url::fromString()`, `display()` et une importation — la lecture
 puis `withoutTracking()` — sur des adresses courtes, typiques, en majuscules, pistées, internationales et longues, ports
-par défaut compris, et sur une adresse refusée ; [les chiffres](links-and-redirects.md#mesure-de-la-normalisation). Depuis la racine du monodépôt :
+par défaut compris, et sur une adresse refusée ; [les chiffres](links-and-redirects.md#mesure-de-la-normalisation).
+Ils mesurent aussi la détection d'un genre, la liste des suffixes publics, lue puis interrogée, et ce qu'une page fait de
+ses liens : `resolve()`, `TrustedRedirects`, `withCampaign()`, `equals()` et `ShownAddress`. Depuis la racine du monodépôt :
 
 ```sh
 composer bench -- packages/url/tests/Benchmark

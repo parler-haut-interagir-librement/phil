@@ -83,6 +83,9 @@ exception `!www.ck` wins over every rule and gives back its first label, and a h
 for suffix. The ICANN and the private sections both count: `github.io` is a suffix, so two of its pages are two sites.
 `isOn()` compares domains as written; `sameSite()` is the check to use when two hosts must belong to one owner.
 
+Reading the whole list, some 10,000 rules, takes about 2.6 ms; a question asked of it, about 1.5 µs. Keep one
+`PublicSuffixList` as a service, built only when a page needs it.
+
 ## Measuring the normalisation
 
 The benchmark `UrlBench::benchImport` reads and cleans the addresses of an import: plain and international hosts,

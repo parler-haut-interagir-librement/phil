@@ -252,24 +252,24 @@ final class Reflection
     public static function parse(string $enum, int|string $input, bool $ignoreCase = false): ?UnitEnum
     {
         $input = (string) $input;
-        $matches = $ignoreCase
-            ? static fn (int|string $spelling): bool => 0 === strcasecmp((string) $spelling, $input)
-            : static fn (int|string $spelling): bool => (string) $spelling === $input;
+        $compare = $ignoreCase ? strcasecmp(...) : strcmp(...);
+        $cases = $enum::cases();
 
-        $kinds = [
-            static fn (UnitEnum $case): array => $case instanceof BackedEnum ? [$case->value] : [],
-            static fn (UnitEnum $case): array => [$case->name],
-            static fn (UnitEnum $case): array => array_filter(self::metaValueList(Alias::class, $case), \is_string(...)),
-        ];
-
-        foreach ($kinds as $spellings) {
-            $case = array_find($enum::cases(), static fn (UnitEnum $case): bool => array_any($spellings($case), $matches));
-
-            if (null !== $case) {
+        foreach ($cases as $case) {
+            if ($case instanceof BackedEnum && 0 === $compare((string) $case->value, $input)) {
                 return $case;
             }
         }
 
-        return null;
+        foreach ($cases as $case) {
+            if (0 === $compare($case->name, $input)) {
+                return $case;
+            }
+        }
+
+        return array_find($cases, static fn (UnitEnum $case): bool => array_any(
+            array_filter(self::metaValueList(Alias::class, $case), \is_string(...)),
+            static fn (string $alias): bool => 0 === $compare($alias, $input),
+        ));
     }
 }

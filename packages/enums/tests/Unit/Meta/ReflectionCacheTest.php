@@ -13,6 +13,7 @@ use Phil\Enums\Tests\Fixture\Attribute\Mass;
 use Phil\Enums\Tests\Fixture\CaptionedEnum;
 use Phil\Enums\Tests\Fixture\CountedEnum;
 use Phil\Enums\Tests\Fixture\MetaEnum;
+use Phil\Enums\Tests\Fixture\Signpost;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -54,6 +55,13 @@ final class ReflectionCacheTest extends TestCase
         self::assertSame(['second', 'also'], Reflection::metaValueList(Counted::class, CountedEnum::SECOND));
         self::assertSame(['first'], Reflection::metaValueList(Counted::class, CountedEnum::FIRST));
         self::assertSame([], Reflection::metaValueList(Mass::class, CountedEnum::FIRST));
+    }
+
+    #[Test]
+    public function theFirstReadingKeepsEveryMetaPropertyOfTheCase(): void
+    {
+        self::assertSame('Exit', Reflection::metaValue(Label::class, Signpost::Out));
+        self::assertSame('The way out', Reflection::metaValue(Description::class, Signpost::Out));
     }
 
     /**

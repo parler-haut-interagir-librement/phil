@@ -143,6 +143,12 @@ final readonly class PublicSuffixList
 
     private static function ascii(string $rule): string
     {
+        // Lowercase letters, digits and hyphens, `xn--` labels included, are what IDNA writes: it gives them back as they
+        // are, or refuses them, and they stay too. Most rules are such, and converting them was most of the reading.
+        if (1 === preg_match('/^[a-z0-9.-]+$/', $rule)) {
+            return $rule;
+        }
+
         // Each label alone: a wildcard is no label IDNA accepts. A label IDNA refuses can match no host, and stays.
         return implode('.', array_map(static function (string $label): string {
             // ICU refuses an empty label with a ValueError, not with false: `*.` or `a..b` must not stop the reading.
