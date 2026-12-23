@@ -94,7 +94,7 @@ final readonly class SigningKeys implements SigningKeySource
     public function sealKeysKeptInClear(): int
     {
         return $this->exclusively(function (): int {
-            $clear = array_values(array_filter($this->keys->all(), fn (SigningKey $key): bool => !$this->cipher->isEncrypted($key->privateMaterial())));
+            $clear = array_filter($this->keys->all(), fn (SigningKey $key): bool => !$this->cipher->isEncrypted($key->privateMaterial()));
 
             foreach ($clear as $key) {
                 $key->sealAgain($this->cipher->seal($this->cipher->open($key->privateMaterial(), $this->context($key->kid())), $this->context($key->kid())));

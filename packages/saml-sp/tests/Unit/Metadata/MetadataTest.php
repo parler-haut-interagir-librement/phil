@@ -445,6 +445,16 @@ final class MetadataTest extends TestCase
         self::assertEqualsWithDelta(microtime(true) + 300, array_last($expiries), 5);
     }
 
+    public function testAnAddressThatEndsAsAnEntityIdDoesNotShareItsCache(): void
+    {
+        $fetcher = new CountingFetcher(self::okta());
+        $loader = new MetadataLoader($fetcher, Stage::clock(), new ArrayAdapter());
+        $loader->fromUrl(Url::fromString('https://federation.example/metadata'), Stage::OKTA);
+        $loader->fromUrl(Url::fromString('https://federation.example/metadata'.Stage::OKTA));
+
+        self::assertSame(2, $fetcher->calls);
+    }
+
     public function testACacheDurationThatIsNoneIsRefused(): void
     {
         $this->expectException(InvalidMetadata::class);

@@ -302,6 +302,22 @@ final class SignatureTest extends TestCase
         self::assertSame($before, get_error_handler());
     }
 
+    public function testTheWarningOfLibxmlIsNotReported(): void
+    {
+        $document = Responses::entra();
+        $assertion = Responses::assertion($document);
+        TestSigner::sign($assertion, 'entra');
+        Responses::first($document, '//saml:NameID')->setAttributeNS('relative', 'x:y', '1');
+        error_clear_last();
+
+        try {
+            new SignatureVerifier()->verify($assertion, [Keys::certificate('entra')]);
+            self::fail('The document was canonicalised.');
+        } catch (InvalidSignature) {
+            self::assertNull(error_get_last());
+        }
+    }
+
     public function testAnElementWithoutIdIsRefused(): void
     {
         $document = Responses::entra();
