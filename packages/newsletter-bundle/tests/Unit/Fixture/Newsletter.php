@@ -154,6 +154,6 @@ final class Newsletter
             $routes->add($name, new Route('/newsletter/'.$path.'/{token}'));
         }
 
-        return new NewsletterUrls(new UrlGenerator($routes, new RequestContext(host: 'fallback.example')), ['default' => 'https://example.com/']);
+        return new NewsletterUrls(new UrlGenerator($routes, new RequestContext(host: 'fallback.example')), ['default' => 'https://example.com/', 'blank' => '']);
     }
 }

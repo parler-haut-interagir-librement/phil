@@ -67,7 +67,7 @@ phil_newsletter:
 | `connection` | `doctrine.dbal.default_connection` | The DBAL connection of the tables. |
 | `check_mail_domain` | `true` | Whether the worker that sends the confirmation of a double opt-in asks the DNS first that the address's domain receives mail, and refuses the subscription when it does not; the request never waits on the DNS. |
 | `site` | `default` | The site of a standalone application. |
-| `sites.<key>.base_url` | — | Each site's base address, before the paths of the links in messages. Without it, the router's context. |
+| `sites.<key>.base_url` | — | Each site's base address, before the paths of the links in messages. A list of a site without one is refused, with `SiteWithoutBaseUrl`: the host of the router is never used. See [Sites](subscriptions.md#sites). |
 | `default_profile` | `default` | The profile of a list without its own, and of a template sent on its own. |
 | `profiles.<name>` | one profile `default` from `newsletter@example.com` | The sender profiles. See [Campaigns](campaigns.md#sender-profiles). |
 | `clicks.minimum_seconds` | `10` | A click this soon after its message was sent is a machine's, not counted. |

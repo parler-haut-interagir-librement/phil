@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Domain\Contract;
 
+use Phil\NewsletterBundle\Domain\Exception\NewsletterException;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 
@@ -12,6 +13,9 @@ use Phil\NewsletterBundle\Domain\ValueObject\Site;
  */
 interface MailingListRepository
 {
+    /**
+     * @throws NewsletterException when the site of the list has no base address for the links of its messages
+     */
     public function save(MailingList $list): void;
 
     public function get(string $id): ?MailingList;

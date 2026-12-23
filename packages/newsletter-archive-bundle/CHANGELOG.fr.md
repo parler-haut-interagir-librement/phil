@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50ce5cfbd818ff31e8b9472921a799765affae9bfeee857015bf0c4486993249 -->
+<!-- phil-dev source-sha256=79515bcac8a11ef6498e7dde79eb292d83c3fb688b42a5c8d257190af98cfbde -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-### Modifié
+### Sécurité
 
-- Accepte `phil/newsletter-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que la 0.8.
+- Exige `phil/newsletter-bundle` 0.9, qui refuse les listes d'un site sans `base_url` au lieu de faire mener leurs
+  messages à l'hôte du routeur ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-22
 

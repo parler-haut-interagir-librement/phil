@@ -6,12 +6,14 @@ namespace Phil\NewsletterBundle\Infrastructure\Dbal;
 
 use Doctrine\DBAL\Connection;
 use Override;
+use Phil\NewsletterBundle\Application\NewsletterUrls;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 
 /**
- * The lists in the table `phil_newsletter_list`.
+ * The lists in the table `phil_newsletter_list`. With the newsletter's addresses, a list of a site without a base
+ * address is not saved.
  */
 final readonly class DbalMailingListRepository implements MailingListRepository
 {
@@ -19,12 +21,15 @@ final readonly class DbalMailingListRepository implements MailingListRepository
 
     public function __construct(
         private Connection $connection,
+        private ?NewsletterUrls $urls = null,
     ) {
     }
 
     #[Override]
     public function save(MailingList $list): void
     {
+        $this->urls?->baseUrl($list->site);
+
         Sql::upsert($this->connection, NewsletterSchema::LISTS, [
             'id' => $list->id,
             'site' => $list->site->key,

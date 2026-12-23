@@ -175,6 +175,7 @@ final class NewsletterServices
         $services->set(Subscriptions::class)->args([
             service(MailingListRepository::class), service(SubscriberRepository::class), service(SuppressionRepository::class), service(DeliveryRepository::class),
             service(EngagementRepository::class), service(EmailValidator::class), service('messenger.default_bus'), service('event_dispatcher'), $clock, $limiter instanceof ReferenceConfigurator ? service(ConfirmationThrottle::class) : null,
+            service(NewsletterUrls::class),
         ]);
         $approval = self::array($config['approval']);
         $breaker = self::array($config['circuit_breaker']);
@@ -187,6 +188,7 @@ final class NewsletterServices
         $services->set(Campaigns::class)->args([
             service(CampaignRepository::class), service(DeliveryRepository::class), service(EngagementRepository::class), service('messenger.default_bus'), $clock,
             service(SendRuns::class), service(ApprovalPolicy::class), service('security.authorization_checker')->nullOnInvalid(), service('security.token_storage')->nullOnInvalid(), service('event_dispatcher'),
+            service(NewsletterUrls::class), service('logger')->nullOnInvalid(),
         ]);
         $services->set(ClickTracker::class)->args([
             service(SignedLinks::class), service(CampaignRepository::class), service(DeliveryRepository::class), service(EngagementRepository::class),
@@ -228,7 +230,7 @@ final class NewsletterServices
 
     private static function repositories(ServicesConfigurator $services, mixed $connection, mixed $clock, string $secret): void
     {
-        $services->set(MailingListRepository::class, DbalMailingListRepository::class)->args([$connection]);
+        $services->set(MailingListRepository::class, DbalMailingListRepository::class)->args([$connection, service(NewsletterUrls::class)]);
         $services->set(SubscriberRepository::class, DbalSubscriberRepository::class)->args([$connection]);
         $services->set(CampaignRepository::class, DbalCampaignRepository::class)->args([$connection]);
         $services->set(DeliveryRepository::class, DbalDeliveryRepository::class)->args([$connection]);

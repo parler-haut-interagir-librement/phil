@@ -9,6 +9,7 @@ use Doctrine\DBAL\Connection;
 use Override;
 use Phil\NewsletterBundle\Application\Campaigns;
 use Phil\NewsletterBundle\Application\Exception\ApprovalRefused;
+use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Phil\NewsletterBundle\Domain\Contract\CampaignRepository;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
@@ -293,6 +294,13 @@ final class NewsletterBundleTest extends WebTestCase
         $tokens = self::getContainer()->get('security.token_storage');
         self::assertInstanceOf(TokenStorageInterface::class, $tokens);
         $tokens->setToken(new UsernamePasswordToken(new InMemoryUser($user, null, array_values($roles)), 'main', array_values($roles)));
+    }
+
+    public function testAListOfASiteTheConfigurationGivesNoBaseAddressIsRefused(): void
+    {
+        $this->expectException(SiteWithoutBaseUrl::class);
+
+        $this->service(MailingListRepository::class)->save(new MailingList('l-shop', Site::of('shop'), 'news', 'News', true, 'default', new DateTimeImmutable()));
     }
 
     /**
