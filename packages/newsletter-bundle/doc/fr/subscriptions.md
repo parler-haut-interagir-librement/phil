@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9898d2c2430cc1286c8fe06b862ef55ceeceffc9c287222785e6289471c2a54 -->
+<!-- phil-dev source-sha256=6fc9f2f95c0b09ead1b664f7481458c02c76d80a992872b606c045b8adb4082d -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -128,3 +128,20 @@ $engagement->unsubscribeReasons($site, new DateTimeImmutable('-30 days'));   // 
 Un site autonome a un seul site, `default`, ou celui que nomme `site`. Une application qui en sert plusieurs remplace le
 service `CurrentSite` par un service qui lit le site de la requête ; les listes, les abonnés et les campagnes sont alors
 séparés par site, et un gabarit sans site est partagé par tous. La même adresse sur deux sites fait deux abonnés.
+
+Chaque site a besoin de son adresse de base, `sites.<key>.base_url`, `default` compris : les liens de ses messages
+portent des jetons signés, et un worker n'a aucune requête d'où tirer un hôte. Plutôt que d'écrire l'hôte du routeur,
+qui peut être celui d'un autre site, le bundle lance `SiteWithoutBaseUrl`, qui nomme l'option à régler, quand l'adresse
+manque ou est vide :
+
+| Quand | Ce qui est refusé |
+|---|---|
+| Une liste est enregistrée par le `MailingListRepository` du bundle | La liste |
+| Une personne s'inscrit à une liste enregistrée auparavant | L'inscription ; rien n'en est gardé |
+| Une campagne est envoyée ou planifiée | La campagne, qui reste telle quelle |
+| L'heure d'une campagne planifiée auparavant arrive | Elle reste planifiée, avec une erreur au journal chaque minute ; les autres démarrent |
+| Un worker traite un message mis en file auparavant | Le message, que Messenger ne retente pas ; son envoi reste en file |
+
+Une fois l'adresse réglée, redémarrez les workers. Les messages refusés sont dans le transport d'échec de Messenger,
+quand l'application en a un : `messenger:failed:retry` les envoie. Sans lui, mettez en pause puis reprenez l'exécution
+d'envoi de la campagne, qui remet en file ce qu'elle garde encore.

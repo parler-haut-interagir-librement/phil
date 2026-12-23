@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1168a923e1680e891f99af9e092322509ad0aadf548cc4b0dca37155f1472964 -->
+<!-- phil-dev source-sha256=8a5c3c2330a36002523040c3c95f449a5631807db2248b582024e9b0701cd514 -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -34,6 +34,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Exception\LinkRefused` | `final class` | Un lien de l'infolettre qu'elle n'a pas signé, qui est pour autre chose, ou qui a expiré |
 | `Phil\NewsletterBundle\Application\Exception\NotFound` | `final class` | Une liste, un abonné, une campagne ou un gabarit qui n'existe pas |
 | `Phil\NewsletterBundle\Application\Exception\SendingBlocked` | `final class` | Une exécution d'envoi qui n'est pas reprise, parce que les destinataires ne se fieraient pas aux courriels de son profil d'expéditeur |
+| `Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl` | `final class` | Un site sans `base_url`, dont les messages n'auraient aucune adresse à lui où mener |
 | `Phil\NewsletterBundle\Application\Exception\SubscriptionRefused` | `final class` | Une adresse que l'infolettre refuse |
 | `Phil\NewsletterBundle\Application\Exception\WebhookNotDelivered` | `final class` | Un webhook d'audience que le récepteur n'a pas accepté |
 | `Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler` | `final readonly class` | Envoie un événement d'audience à un récepteur configuré, comme une livraison Standard Webhooks |

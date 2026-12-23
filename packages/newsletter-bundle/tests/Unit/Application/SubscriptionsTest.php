@@ -9,6 +9,7 @@ use Phil\EmailAddress\Problem;
 use Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle;
 use Phil\NewsletterBundle\Application\Event\AudienceChanged;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
+use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Application\Exception\SubscriptionRefused;
 use Phil\NewsletterBundle\Application\Message\SendConfirmation;
 use Phil\NewsletterBundle\Application\SubscribeOutcome;
@@ -276,6 +277,22 @@ final class SubscriptionsTest extends TestCase
         $this->expectException(NotFound::class);
         $this->expectExceptionMessageIsOrContains('No list "none".');
         $this->newsletter->subscriptions->list('none');
+    }
+
+    public function testNobodySubscribesToAListOfASiteWithoutABaseAddress(): void
+    {
+        $n = $this->newsletter;
+        $subscriptions = new Subscriptions($n->lists, $n->subscribers, $n->suppressions, $n->deliveries, $n->engagement, new EmailValidator(), $n->bus, $n->events, $n->clock, urls: $n->urls());
+        $list = $n->list(site: 'shop');
+
+        try {
+            $subscriptions->subscribe($list, 'ada@example.com');
+            self::fail('The subscription should be refused.');
+        } catch (SiteWithoutBaseUrl) {
+        }
+
+        self::assertNull($n->subscribers->byEmail($list->site, 'ada@example.com'));
+        self::assertSame([], $n->bus->envelopes);
     }
 
     private function subscriber(string $email): Subscriber

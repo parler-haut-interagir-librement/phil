@@ -249,9 +249,14 @@ with `bounces.verp`, a return path that names the delivery.
   `profiles.<name>.authentication.dkim_selectors` of each profile, publish SPF and DMARC for its domain, then read
   `SendingCheck::profile()` before the first campaign. Set `before_sending: false` in the environments that send no
   real mail, `dev` and `test`, and to send as before.
+- **Each site needs its `base_url`.** A list, a subscription or a campaign of a site that `sites` leaves out is refused
+  with `SiteWithoutBaseUrl`; the links of its messages took the host of the router before. Set
+  `sites.<key>.base_url` for every site that has a list. See [Sites](subscriptions.md#sites).
 - No table changes: the new reason of a pause fits the column of the others.
 - `SendRunRepository` declares `totalOfProfile()`, `SendRuns` takes the `SendingCheck` as its last, optional
   argument, and `SenderProfile` the DKIM selectors, the SPF includes and the return path as its last, optional ones.
+- `DbalMailingListRepository`, `Subscriptions` and `Campaigns` take the `NewsletterUrls` as an optional argument, and
+  `Campaigns` a logger after it: code that builds them itself passes it to have the refusal.
 
 ## Upgrading to 0.3
 

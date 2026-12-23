@@ -123,3 +123,20 @@ $engagement->unsubscribeReasons($site, new DateTimeImmutable('-30 days'));   // 
 A standalone site has one site, `default`, or the one `site` names. An application that serves several replaces the
 `CurrentSite` service with one that reads the request's site; lists, subscribers and campaigns are then kept apart by
 site, and a template without a site is shared by all of them. The same address on two sites is two subscribers.
+
+Each site needs its base address, `sites.<key>.base_url`, `default` included: the links of its messages carry signed
+tokens, and a worker has no request to take a host from. Rather than write the host of the router, which may be
+another site's, the bundle throws `SiteWithoutBaseUrl`, which names the option to set, when the address is missing or
+blank:
+
+| When | What is refused |
+|---|---|
+| A list is saved by the bundle's `MailingListRepository` | The list |
+| Someone subscribes to a list saved before | The subscription; nothing is kept of it |
+| A campaign is sent or scheduled | The campaign, which stays as it was |
+| A campaign scheduled before comes due | It stays scheduled, with an error in the log every minute; the others start |
+| A worker handles a message queued before | The message, which Messenger does not retry; its delivery stays queued |
+
+Once the address is set, restart the workers. The messages refused are in Messenger's failure transport, when the
+application has one: `messenger:failed:retry` sends them. Without one, pause then resume the send run of the campaign,
+which queues again what it still holds.

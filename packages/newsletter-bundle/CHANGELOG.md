@@ -11,8 +11,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.9.0-alpha.
 
 **To do when upgrading**: name the DKIM selectors of each sender profile, or turn the new check off; without them, the
-send run of every campaign is paused before its first message. See
-[Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
+send run of every campaign is paused before its first message. Set `sites.<key>.base_url` for every site that has a
+list: without it, its lists and campaigns are refused. See [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
 
 ### Added
 
@@ -37,6 +37,13 @@ send run of every campaign is paused before its first message. See
 - A bounce report that says a message was delivered to one recipient and refused to another no longer suppresses the
   subscriber it was delivered to: only what the report says of the subscriber of the delivery counts, and a report that
   does not tell is left for review. See [Bounces](doc/bounces.md#the-bounce-mailbox).
+
+### Security
+
+- A site without a `base_url`, or with a blank one, is refused with the new exception `SiteWithoutBaseUrl`: its lists
+  are not saved, nobody subscribes to them, its campaigns are neither sent nor scheduled, and a message already queued
+  is not sent. The links of its messages, signed tokens included, took the host of the router, which may be another
+  site's. See [Sites](doc/subscriptions.md#sites).
 
 ## 0.8.1-alpha - 2026-12-22
 

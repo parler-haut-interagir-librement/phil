@@ -87,6 +87,8 @@ Phil\NewsletterBundle\Application\Campaigns
   argument 7: @security.authorization_checker (null on invalid)
   argument 8: @security.token_storage (null on invalid)
   argument 9: @event_dispatcher
+  argument 10: @Phil\NewsletterBundle\Application\NewsletterUrls
+  argument 11: @logger (null on invalid)
 Phil\NewsletterBundle\Application\Content\ContentRenderer
   class: (none)
   public: no
@@ -267,6 +269,7 @@ Phil\NewsletterBundle\Application\Subscriptions
   argument 7: @event_dispatcher
   argument 8: @clock
   argument 9: @Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle
+  argument 10: @Phil\NewsletterBundle\Application\NewsletterUrls
 Phil\NewsletterBundle\Application\Tracking\ClickTracker
   class: (none)
   public: no
@@ -293,6 +296,7 @@ Phil\NewsletterBundle\Domain\Contract\MailingListRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalMailingListRepository
   public: no
   argument 0: @doctrine.dbal.default_connection
+  argument 1: @Phil\NewsletterBundle\Application\NewsletterUrls
 Phil\NewsletterBundle\Domain\Contract\SendRunRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalSendRunRepository
   public: no

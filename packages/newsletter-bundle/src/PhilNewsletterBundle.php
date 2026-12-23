@@ -53,7 +53,7 @@ final class PhilNewsletterBundle extends AbstractBundle
                 ->booleanNode('check_mail_domain')->info("Whether the worker that sends the confirmation of a double opt-in asks the DNS that the address's domain receives mail first, and refuses the subscription when it does not; the request that subscribes never waits on the DNS.")->defaultTrue()->end()
                 ->scalarNode('site')->info('The site of a standalone application; an application that serves several replaces the CurrentSite service.')->defaultValue(Site::DEFAULT)->end()
                 ->arrayNode('sites')
-                    ->info("Each site's base address, written into the links of messages that workers send without a request.")
+                    ->info("Each site's base address, written into the links of messages that workers send without a request; a list of a site without one is refused.")
                     ->useAttributeAsKey('key')
                     ->arrayPrototype()
                         ->children()

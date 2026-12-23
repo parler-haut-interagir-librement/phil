@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d720375015870ff955835a5938b538486dd463f50bcb946d0969f048f89bd75e -->
+<!-- phil-dev source-sha256=21d5ad218fd4905f6b84d414bba6f216d1a4df253d1d0eda15b0ad7fd2844bf4 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -68,7 +68,7 @@ phil_newsletter:
 | `connection` | `doctrine.dbal.default_connection` | La connexion DBAL des tables. |
 | `check_mail_domain` | `true` | Si le worker qui envoie la confirmation d'une double confirmation demande d'abord au DNS que le domaine de l'adresse reçoit du courriel, et refuse l'abonnement sinon ; la requête n'attend jamais le DNS. |
 | `site` | `default` | Le site d'une application autonome. |
-| `sites.<key>.base_url` | — | L'adresse de base de chaque site, avant les chemins des liens dans les messages. Sans elle, le contexte du routeur. |
+| `sites.<key>.base_url` | — | L'adresse de base de chaque site, avant les chemins des liens dans les messages. La liste d'un site qui n'en a pas est refusée, par `SiteWithoutBaseUrl` : l'hôte du routeur ne sert jamais. Voir [Les sites](subscriptions.md#les-sites). |
 | `default_profile` | `default` | Le profil d'une liste sans profil propre, et d'un gabarit envoyé seul. |
 | `profiles.<name>` | un profil `default` de `newsletter@example.com` | Les profils d'expéditeur. Voir [Campagnes](campaigns.md#les-profils-dexpéditeur). |
 | `clicks.minimum_seconds` | `10` | Un clic aussi proche de l'envoi de son message est celui d'une machine, non compté. |

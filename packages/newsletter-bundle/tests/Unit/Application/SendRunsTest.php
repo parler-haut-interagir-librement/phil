@@ -47,6 +47,7 @@ use Phil\NewsletterBundle\Infrastructure\Site\ConfiguredSite;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\ScriptedThrottle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
@@ -127,6 +128,34 @@ final class SendRunsTest extends TestCase
         $this->expectException(InvalidNewsletterValue::class);
         $this->expectExceptionMessageIsOrContains('The role that approves campaigns is not blank.');
         new ApprovalPolicy(role: ' ');
+    }
+
+    #[TestWith(['ann'])]
+    #[TestWith([null])]
+    public function testTheFourEyesRuleIsHeldBeforeTheCampaignIsAskedToApprove(?string $author): void
+    {
+        $this->signIn('ann', 'ROLE_NEWSLETTER_APPROVER');
+
+        $this->expectException(ApprovalRefused::class);
+        $this->campaigns(new ApprovalPolicy(fourEyes: true))->approve($this->campaign('c1', $author));
+    }
+
+    public function testWithoutTheFourEyesRuleAnyApproverApprovesWithOrWithoutAListener(): void
+    {
+        $this->signIn('bob', 'ROLE_NEWSLETTER_APPROVER');
+        $campaign = $this->campaign('c1', 'ann');
+        $this->campaigns(withEvents: false)->approve($campaign);
+
+        self::assertSame('bob', $campaign->approval?->approver);
+    }
+
+    public function testAnApplicationWithoutATokenStorageHasNoSignedInApprover(): void
+    {
+        $this->granted = ['ROLE_NEWSLETTER_APPROVER'];
+
+        $this->expectException(ApprovalRefused::class);
+        $this->expectExceptionMessageIs('A campaign is approved by a signed-in user.');
+        $this->campaigns(withTokens: false)->approve($this->campaign('c1', 'ann'));
     }
 
     public function testACampaignAwaitingItsApprovalIsNeitherSentNorStartedAtItsTime(): void
@@ -539,7 +568,7 @@ final class SendRunsTest extends TestCase
         $this->tokens->setToken(new UsernamePasswordToken(new InMemoryUser($user, null, $this->granted), 'main', $this->granted));
     }
 
-    private function campaigns(ApprovalPolicy $policy = new ApprovalPolicy()): Campaigns
+    private function campaigns(ApprovalPolicy $policy = new ApprovalPolicy(), bool $withTokens = true, bool $withEvents = true): Campaigns
     {
         $authorization = new readonly class($this->granted) implements AuthorizationCheckerInterface {
             /**
@@ -557,7 +586,7 @@ final class SendRunsTest extends TestCase
             }
         };
 
-        return new Campaigns($this->newsletter->campaigns, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->bus, $this->newsletter->clock, $this->newsletter->sendRuns(), $policy, $authorization, $this->tokens, $this->newsletter->events);
+        return new Campaigns($this->newsletter->campaigns, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->bus, $this->newsletter->clock, $this->newsletter->sendRuns(), $policy, $authorization, $withTokens ? $this->tokens : null, $withEvents ? $this->newsletter->events : null);
     }
 
     private function runs(?BreakerPolicy $breaker = null): SendRuns

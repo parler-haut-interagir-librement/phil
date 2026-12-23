@@ -11,6 +11,7 @@ use Phil\EmailAddress\MailDomain;
 use Phil\NewsletterBundle\Application\ApprovalPolicy;
 use Phil\NewsletterBundle\Application\Campaigns;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
+use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler;
 use Phil\NewsletterBundle\Application\Handler\SendCampaignHandler;
 use Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler;
@@ -48,8 +49,10 @@ use Phil\NewsletterBundle\Tests\Unit\Fixture\RecordingLockStore;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\RivalClaims;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\ScriptedThrottle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Stringable;
 use Symfony\Component\Lock\LockFactory;
@@ -57,6 +60,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mailer\Header\TrackingHeader;
 use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
+use Symfony\Component\Messenger\Exception\UnrecoverableExceptionInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
@@ -69,6 +73,7 @@ use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 #[CoversClass(ListRecipients::class)]
 #[CoversClass(MessageComposer::class)]
 #[CoversClass(SenderProfile::class)]
+#[CoversClass(SiteWithoutBaseUrl::class)]
 #[CoversClass(SenderProfiles::class)]
 #[CoversClass(NewsletterUrls::class)]
 final class SendingTest extends TestCase
@@ -685,10 +690,87 @@ final class SendingTest extends TestCase
         $profiles->get('none');
     }
 
-    public function testUrlsWithoutABaseAddressTakeTheRouter(): void
+    public function testTheAddressesOfAMessageAreUnderTheBaseAddressOfItsSite(): void
     {
-        self::assertStringStartsWith('http://fallback.example/newsletter/c/', $this->newsletter->urls()->to(NewsletterUrls::CLICK, 'tok.en', Site::of('shop')));
         self::assertSame('https://example.com/newsletter/c/tok.en', $this->newsletter->urls()->to(NewsletterUrls::CLICK, 'tok.en', Site::default()));
+        self::assertSame('https://example.com', $this->newsletter->urls()->baseUrl(Site::default()));
+    }
+
+    #[TestWith(['shop'])]
+    #[TestWith(['blank'])]
+    public function testASiteWithoutABaseAddressIsRefusedRatherThanGivenTheHostOfTheRouter(string $site): void
+    {
+        $this->expectException(SiteWithoutBaseUrl::class);
+        $this->expectExceptionMessageIs(\sprintf('The site "%1$s" has no base address for the links of its messages: set phil_newsletter.sites.%1$s.base_url.', $site));
+
+        $this->newsletter->urls()->to(NewsletterUrls::CLICK, 'tok.en', Site::of($site));
+    }
+
+    public function testAMessageOfASiteWithoutABaseAddressIsNotSentAndStaysQueued(): void
+    {
+        $list = $this->newsletter->list('news', false, 'shop');
+        $this->subscribe($list, 'ada@example.com');
+        $campaign = new Campaign('c1', $list->site, $list->id, 'Hello', 'News');
+        $this->newsletter->campaigns->save($campaign);
+        $this->campaigns()->sendNow($campaign);
+        $this->campaignHandler()(new SendCampaign('c1'));
+        $message = $this->newsletter->bus->messages(SendDelivery::class)[0];
+
+        try {
+            $this->deliveryHandler()($message);
+            self::fail('The message should not be sent.');
+        } catch (UnrecoverableExceptionInterface $unrecoverableException) {
+            self::assertInstanceOf(SiteWithoutBaseUrl::class, $unrecoverableException);
+        }
+
+        self::assertSame([], $this->newsletter->mailer->sent);
+        self::assertSame(['queued' => 1], $this->campaigns()->results('c1')['deliveries']);
+    }
+
+    public function testACampaignOfASiteWithoutABaseAddressIsNeitherSentNorScheduled(): void
+    {
+        $campaign = new Campaign('c1', Site::of('shop'), 'list', 'Hello', 'News');
+        $this->newsletter->campaigns->save($campaign);
+        $campaigns = $this->campaigns($this->newsletter->urls());
+        $refused = 0;
+
+        foreach ([static fn () => $campaigns->sendNow($campaign), fn () => $campaigns->schedule($campaign, $this->newsletter->clock->now())] as $send) {
+            try {
+                $send();
+            } catch (SiteWithoutBaseUrl) {
+                ++$refused;
+            }
+        }
+
+        self::assertSame(2, $refused);
+        self::assertSame(CampaignStatus::Draft, $campaign->status);
+        self::assertSame([], $this->newsletter->bus->envelopes);
+    }
+
+    public function testAScheduledCampaignOfASiteWithoutABaseAddressWaitsAndHoldsBackNoOther(): void
+    {
+        foreach (['c1' => 'shop', 'c2' => 'default'] as $id => $site) {
+            $this->campaigns()->schedule(new Campaign($id, Site::of($site), 'list', 'Hello', 'News'), $this->newsletter->clock->now());
+        }
+
+        $logger = new class extends AbstractLogger {
+            /** @var list<array{mixed, string, array<array-key, mixed>}> */
+            public array $records = [];
+
+            public function log(mixed $level, string|Stringable $message, array $context = []): void
+            {
+                $this->records[] = [$level, (string) $message, $context];
+            }
+        };
+
+        self::assertSame(1, $this->campaigns($this->newsletter->urls(), $logger)->startDue());
+        self::assertSame(CampaignStatus::Scheduled, $this->newsletter->campaigns->get('c1')?->status);
+        self::assertSame(CampaignStatus::Sending, $this->newsletter->campaigns->get('c2')?->status);
+        self::assertSame([['error', 'The scheduled campaign {campaign} is not started: {reason}', [
+            'campaign' => 'c1',
+            'reason' => 'The site "shop" has no base address for the links of its messages: set phil_newsletter.sites.shop.base_url.',
+        ]]], $logger->records);
+        self::assertSame(0, $this->campaigns($this->newsletter->urls())->startDue());
     }
 
     private function subscribe(MailingList $list, string $email): Subscriber
@@ -714,9 +796,9 @@ final class SendingTest extends TestCase
         return false === $last ? null : $last->last(DelayStamp::class)?->getDelay();
     }
 
-    private function campaigns(): Campaigns
+    private function campaigns(?NewsletterUrls $urls = null, ?LoggerInterface $logger = null): Campaigns
     {
-        return new Campaigns($this->newsletter->campaigns, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->bus, $this->newsletter->clock, $this->newsletter->sendRuns(), new ApprovalPolicy(required: false));
+        return new Campaigns($this->newsletter->campaigns, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->bus, $this->newsletter->clock, $this->newsletter->sendRuns(), new ApprovalPolicy(required: false), urls: $urls, logger: $logger);
     }
 
     private function campaignHandler(): SendCampaignHandler

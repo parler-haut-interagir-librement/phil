@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Application;
 
+use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * The absolute addresses of the newsletter's pages, written into messages a worker sends without a request: each
- * site's base address, from the configuration, before the path of the bundle's routes. A site without a base address
- * takes the router's own context.
+ * site's base address, from the configuration, before the path of the bundle's routes. A site without a base address is
+ * refused: the router's own context would send its subscribers, with their signed links, to another host.
  */
 final readonly class NewsletterUrls
 {
@@ -31,14 +32,23 @@ final readonly class NewsletterUrls
     ) {
     }
 
+    /**
+     * @throws SiteWithoutBaseUrl when the site has no base address
+     */
     public function to(string $route, string $token, Site $site): string
     {
-        $base = $this->baseUrls[$site->key] ?? null;
+        return $this->baseUrl($site).$this->router->generate($route, ['token' => $token], UrlGeneratorInterface::ABSOLUTE_PATH);
+    }
 
-        if (null === $base) {
-            return $this->router->generate($route, ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
-        }
+    /**
+     * The base address of a site, without a slash at its end.
+     *
+     * @throws SiteWithoutBaseUrl when the site has none, or an environment variable leaves it blank
+     */
+    public function baseUrl(Site $site): string
+    {
+        $base = rtrim($this->baseUrls[$site->key] ?? '', '/');
 
-        return rtrim($base, '/').$this->router->generate($route, ['token' => $token], UrlGeneratorInterface::ABSOLUTE_PATH);
+        return '' === $base ? throw SiteWithoutBaseUrl::of($site) : $base;
     }
 }

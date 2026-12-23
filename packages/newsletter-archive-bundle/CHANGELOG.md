@@ -8,9 +8,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-### Changed
+### Security
 
-- Accepts `phil/newsletter-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+- Requires `phil/newsletter-bundle` 0.9, which refuses the lists of a site without a `base_url` instead of linking their
+  messages to the host of the router; earlier versions are no longer accepted.
 
 ## 0.1.4-alpha - 2026-12-22
 

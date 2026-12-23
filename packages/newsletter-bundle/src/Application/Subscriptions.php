@@ -10,6 +10,7 @@ use Phil\EmailAddress\EmailValidator;
 use Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle;
 use Phil\NewsletterBundle\Application\Event\AudienceChanged;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
+use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Application\Exception\SubscriptionRefused;
 use Phil\NewsletterBundle\Application\Message\SendConfirmation;
 use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
@@ -50,14 +51,17 @@ final readonly class Subscriptions
         private EventDispatcherInterface $events,
         private ClockInterface $clock,
         private ?ConfirmationThrottle $confirmations = null,
+        private ?NewsletterUrls $urls = null,
     ) {
     }
 
     /**
      * @throws SubscriptionRefused when the address is refused
+     * @throws SiteWithoutBaseUrl  when the site of the list has no base address
      */
     public function subscribe(MailingList $list, string $email, ?string $externalId = null): SubscribeOutcome
     {
+        $this->urls?->baseUrl($list->site);
         $address = $this->validated($email);
         $now = $this->clock->now();
         $key = Subscriber::keyOf($address);

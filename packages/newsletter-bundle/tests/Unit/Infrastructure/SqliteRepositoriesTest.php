@@ -6,6 +6,9 @@ namespace Phil\NewsletterBundle\Tests\Unit\Infrastructure;
 
 use Doctrine\DBAL\Schema\Table;
 use Override;
+use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
+use Phil\NewsletterBundle\Domain\Model\MailingList;
+use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalCampaignRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalDeliveryRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalEngagementRepository;
@@ -61,6 +64,21 @@ final class SqliteRepositoriesTest extends RepositoriesTestCase
         }
 
         self::assertSame(2, $refused);
+    }
+
+    public function testAListOfASiteWithoutABaseAddressIsNotSaved(): void
+    {
+        $lists = new DbalMailingListRepository($this->newsletter->connection, $this->newsletter->urls());
+        $lists->save(new MailingList('l1', Site::default(), 'news', 'News', true, 'default', $this->newsletter->clock->now()));
+
+        try {
+            $lists->save(new MailingList('l2', Site::of('shop'), 'news', 'News', true, 'default', $this->newsletter->clock->now()));
+            self::fail('The list should be refused.');
+        } catch (SiteWithoutBaseUrl) {
+        }
+
+        self::assertInstanceOf(MailingList::class, $lists->get('l1'));
+        self::assertNull($lists->get('l2'));
     }
 
     #[Override]

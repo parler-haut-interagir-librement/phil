@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a555e9e1728d2b645d2e6982dd027ba48b959ce0afbbc0cd54d2346e75384aa -->
+<!-- phil-dev source-sha256=ad281f28340e34bdc670a29e77f2937c175441bf003bde35be616269cbde6e06 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,7 +12,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 La prochaine version est la 0.9.0-alpha.
 
 **À faire à la mise à niveau** : nommer les sélecteurs DKIM de chaque profil d'expéditeur, ou désactiver le nouveau
-contrôle ; sans eux, l'exécution d'envoi de chaque campagne est mise en pause avant son premier message. Voir
+contrôle ; sans eux, l'exécution d'envoi de chaque campagne est mise en pause avant son premier message. Régler
+`sites.<key>.base_url` pour chaque site qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
 [Mise à niveau vers 0.9](doc/fr/campaigns.md#mise-à-niveau-vers-09).
 
 ### Ajouté
@@ -39,6 +40,13 @@ contrôle ; sans eux, l'exécution d'envoi de chaque campagne est mise en pause 
 - Un rapport de rebond qui dit un message remis à un destinataire et refusé à un autre ne supprime plus l'abonné à qui
   il a été remis : seul compte ce que le rapport dit de l'abonné de l'envoi, et un rapport qui ne le dit pas est laissé
   à la revue. Voir [Rebonds](doc/fr/bounces.md#la-boîte-des-rebonds).
+
+### Sécurité
+
+- Un site sans `base_url`, ou dont elle est vide, est refusé par la nouvelle exception `SiteWithoutBaseUrl` : ses listes
+  ne sont pas enregistrées, personne ne s'y inscrit, ses campagnes ne sont ni envoyées ni planifiées, et un message déjà
+  en file n'est pas envoyé. Les liens de ses messages, jetons signés compris, prenaient l'hôte du routeur, qui peut être
+  celui d'un autre site. Voir [Les sites](doc/fr/subscriptions.md#les-sites).
 
 ## 0.8.1-alpha - 2026-12-22
 

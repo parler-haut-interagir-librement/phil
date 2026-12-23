@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=930464448ecbd16b839acbf57565fb580bf4c4d1c099ac616cea1067c690562d -->
+<!-- phil-dev source-sha256=8fb8ca0f1c7dc97a7a9f1e583328cdfc4956743233d990905e37ae16302da7e6 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -267,10 +267,15 @@ fournisseur renvoie, et, avec `bounces.verp`, un chemin de retour qui nomme l'en
   `profiles.<name>.authentication.dkim_selectors` de chaque profil, publiez le SPF et le DMARC de son domaine, puis
   lisez `SendingCheck::profile()` avant la première campagne. Mettez `before_sending: false` dans les environnements qui
   n'envoient aucun vrai courriel, `dev` et `test`, et pour envoyer comme avant.
+- **Chaque site a besoin de son `base_url`.** Une liste, une inscription ou une campagne d'un site absent de `sites`
+  est refusée par `SiteWithoutBaseUrl` ; les liens de ses messages prenaient jusqu'ici l'hôte du routeur. Réglez
+  `sites.<key>.base_url` pour chaque site qui a une liste. Voir [Les sites](subscriptions.md#les-sites).
 - Aucune table ne change : la nouvelle raison d'une pause tient dans la colonne des autres.
 - `SendRunRepository` déclare `totalOfProfile()`, `SendRuns` prend le `SendingCheck` comme dernier argument,
   facultatif, et `SenderProfile` les sélecteurs DKIM, les inclusions SPF et le chemin de retour comme derniers
   arguments, facultatifs.
+- `DbalMailingListRepository`, `Subscriptions` et `Campaigns` prennent le `NewsletterUrls` en argument facultatif, et
+  `Campaigns` un journal après lui : le code qui les construit lui-même le passe pour avoir le refus.
 
 ## Mise à niveau vers 0.3
 

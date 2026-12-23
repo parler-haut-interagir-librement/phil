@@ -33,6 +33,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Exception\LinkRefused` | `final class` | A link of the newsletter that is not signed by it, is for something else, or expired |
 | `Phil\NewsletterBundle\Application\Exception\NotFound` | `final class` | A list, a subscriber, a campaign or a template that is not there |
 | `Phil\NewsletterBundle\Application\Exception\SendingBlocked` | `final class` | A send run that is not resumed, because receivers would not trust the mail of its sender profile |
+| `Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl` | `final class` | A site without a `base_url`, whose messages would have no address of its own to link to |
 | `Phil\NewsletterBundle\Application\Exception\SubscriptionRefused` | `final class` | An address the newsletter refuses |
 | `Phil\NewsletterBundle\Application\Exception\WebhookNotDelivered` | `final class` | An audience webhook the receiver did not accept |
 | `Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler` | `final readonly class` | Sends an audience event to a configured receiver, as a Standard Webhooks delivery |
