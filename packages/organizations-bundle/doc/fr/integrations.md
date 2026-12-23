@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c1a8851e6d31004bf72c611c1d10dd557ba33d661206b0e0a390a0b0238a370 -->
+<!-- phil-dev source-sha256=e131e344d72f98b3951433c661a28780cbe9038674d45c88b18d150afbc78457 -->
 # Intégrations
 
 ## Le voter
@@ -41,6 +41,50 @@ final readonly class AccountMember implements MemberOfUser
 phil_organizations:
     member_of_user: App\Security\AccountMember
 ```
+
+## L'organisation active
+
+Un membre de plusieurs organisations choisit celle dans laquelle il agit, et peut choisir un de ses rôles pour elle :
+une personne à la fois trésorière et responsable de table travaille comme trésorière seulement. Avec
+`symfony/http-foundation`, `ActiveOrganization` garde ce choix dans la session :
+
+```php
+#[Route('/organizations/{id}/enter', methods: ['POST'])]
+public function enter(string $id, Request $request, ActiveOrganization $active, MemberOfUser $members): Response
+{
+    $member = $members->memberId($this->getUser()) ?? throw $this->createAccessDeniedException();
+
+    try {
+        $active->choose(OrganizationId::fromString($id), $member, $request->request->get('role') ?: null);
+    } catch (OrganizationsException) {
+        throw $this->createNotFoundException();
+    }
+
+    return $this->redirectToRoute('dashboard');
+}
+```
+
+`current($member)` donne l'`ActiveContext` : l'organisation, le rôle choisi, puis les rôles et les permissions qui
+s'appliquent. Sans sujet, le *voter* porte sur elle :
+
+```twig
+{% if is_granted('organization:billing.pay') %}…{% endif %}
+```
+
+La session ne garde que le choix, jamais les droits :
+
+- un rôle accordé ou retiré par quelqu'un d'autre s'applique dès la requête suivante du membre ;
+- dès que le membre est parti, a été retiré ou effacé, ou a perdu le rôle choisi, `current()` oublie le choix et donne
+  `null` ; l'application lui demande de choisir de nouveau, et garde ce qu'il était en train d'écrire ;
+- un choix fait par un autre membre dans la même session est oublié ;
+- une organisation archivée reste active, en lecture seule.
+
+Le rôle choisi ne limite que ce qui est demandé sur l'organisation active. Une vérification qui nomme une organisation,
+comme `is_granted('organization:billing.pay', organization)`, compte toujours chaque rôle que le membre y détient.
+
+Derrière un pare-feu sans état, il n'y a pas de session : `current()` donne `null`, et `choose()` lève
+`SessionNotFoundException`. Une application qui garde le choix ailleurs fait pointer l'alias `ActiveChoiceStore` vers son
+propre service.
 
 ## `phil/privacy-bundle`
 

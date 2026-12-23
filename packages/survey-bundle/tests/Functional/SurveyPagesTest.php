@@ -194,7 +194,7 @@ final class SurveyPagesTest extends WebTestCase
         $this->client->setServerParameter('HTTP_X_MEMBER', 'member:ann');
         $this->answerColour('red');
         $crawler = $this->client->request('GET', '/survey/colour');
-        self::assertSame('You answered this questionnaire already.', $crawler->filter('.phil-survey__refused')->text());
+        self::assertSame('Your answers were received already: they are kept as you sent them, and nothing was added.', $crawler->filter('.phil-survey__refused')->text());
         self::assertCount(0, $crawler->filter('form'));
 
         $this->client->request('POST', '/survey/colour', ['_token' => $this->token(), 'answers' => ['colour' => 'red']]);

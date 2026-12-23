@@ -9,6 +9,7 @@ use Phil\OrganizationsBundle\Domain\Model\Unit;
 use Phil\OrganizationsBundle\Domain\Model\UnitMembership;
 use Phil\OrganizationsBundle\Domain\ValueObject\MemberId;
 use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationId;
+use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationName;
 use Phil\OrganizationsBundle\Domain\ValueObject\UnitId;
 use Phil\OrganizationsBundle\Domain\ValueObject\UnitPath;
 
@@ -49,6 +50,14 @@ interface UnitStore
      * @return list<Unit> sorted by path
      */
     public function children(OrganizationId $organizationId, ?UnitId $parentId, bool $withArchived = true): array;
+
+    /**
+     * The first active unit by path that bears exactly this name directly under the parent, or among the roots when null.
+     *
+     * Read under the lock of the organization, it sees every unit committed before the lock was taken, even when the
+     * application's own transaction began earlier.
+     */
+    public function activeChildNamed(OrganizationId $organizationId, ?UnitId $parentId, OrganizationName $name): ?Unit;
 
     /**
      * @param list<UnitId> $ids

@@ -52,3 +52,21 @@ foreach ($store->publishedExpiringBefore($now->modify('+7 days')) as $listing) {
 or from `$at`, whichever is later: an early extension loses no day, a late one starts from today. An expired listing
 is published again. Each extension counts against the kind's `maxExtensions`; past it, `extend()` throws
 `ForbiddenTransition`, and the author writes a new listing. The reminder is due again before the new expiry.
+
+## Edits and relaunches
+
+Members answer what they read: a listing that changes days later misleads those who already responded. The author
+therefore rewrites a published listing with `editByAuthor()` during the kind's `editHours`, 24 by default, counted from
+its publication; past them it throws `ForbiddenTransition`, and only the team rewrites it, with `edit()`. A draft and a
+rejected listing are always the author's to edit. `isEditableByAuthorAt($policy, $at)` tells a page whether to show the
+button:
+
+```php
+$listing = $listing->isEditableByAuthorAt($policy, $now)
+    ? $listing->editByAuthor($policy, $title, $criteria, $location, $minimumAge, $now)
+    : $listing->relaunch($policy, $now);
+```
+
+`relaunch($policy, $at)` publishes a published or expired listing anew: `publishedAt` becomes `$at`, the expiry is a whole
+`lifetimeDays` away — or stays where it was when that is later —, the reminder is due again and the hours to edit start
+over. A relaunch counts against `maxExtensions` as an extension does, so that no listing lives forever.

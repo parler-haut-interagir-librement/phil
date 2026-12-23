@@ -79,6 +79,10 @@ return [
             'UnwrapArrayMap' => [
                 'ignoreSourceCodeByRegex' => ['.*array_map\\(\\$copy, \\$this->(memberships|teamMemberships|unitMemberships)\\),.*'],
             ],
+            // The pages need five libraries, all installed in the development environment: no test can take one away.
+            'LogicalOr' => [
+                'ignoreSourceCodeByRegex' => ['.*if \\(!class_exists\\(Environment::class\\) \\|\\| !interface_exists\\(CsrfTokenManagerInterface::class\\).*'],
+            ],
             // Whether the access bundle is installed: the development environment has both of its classes, so only
             // the flag the tests pass decides.
             'LogicalAnd' => [

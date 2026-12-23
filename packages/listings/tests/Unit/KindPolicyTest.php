@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Listings\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Listings\Exception\InvalidListing;
 use Phil\Listings\Exception\UnknownKind;
 use Phil\Listings\KindPolicies;
@@ -34,11 +35,12 @@ final class KindPolicyTest extends TestCase
         self::assertNull($policy->minimumAge);
         self::assertTrue($policy->acceptsResponses);
         self::assertSame(100, $policy->maxOpenResponses);
+        self::assertSame(24, $policy->editHours);
     }
 
     public function testEveryRuleIsKept(): void
     {
-        $policy = KindPolicy::of(ListingKind::of('job'), 60, 7, 15, 2, Moderation::BeforePublication, 5, 18, false, 20);
+        $policy = KindPolicy::of(ListingKind::of('job'), 60, 7, 15, 2, Moderation::BeforePublication, 5, 18, false, 20, 48);
 
         self::assertSame(60, $policy->lifetimeDays);
         self::assertSame(7, $policy->reminderDays);
@@ -49,6 +51,7 @@ final class KindPolicyTest extends TestCase
         self::assertSame(18, $policy->minimumAge);
         self::assertFalse($policy->acceptsResponses);
         self::assertSame(20, $policy->maxOpenResponses);
+        self::assertSame(48, $policy->editHours);
     }
 
     public function testTheBoundsAreInclusive(): void
@@ -76,6 +79,8 @@ final class KindPolicyTest extends TestCase
     #[TestWith([['minimumAge' => -1], 'The minimum age is from 0 to 120; -1 is not.'])]
     #[TestWith([['minimumAge' => 121], 'The minimum age is from 0 to 120; 121 is not.'])]
     #[TestWith([['maxOpenResponses' => 0], 'The number of open responses is from 1 to 10000; 0 is not.'])]
+    #[TestWith([['editHours' => 0], 'The number of hours to edit is from 1 to 8760; 0 is not.'])]
+    #[TestWith([['editHours' => 8761], 'The number of hours to edit is from 1 to 8760; 8761 is not.'])]
     #[TestWith([['maxOpenResponses' => 10001], 'The number of open responses is from 1 to 10000; 10001 is not.'])]
     public function testARuleOutOfItsBoundsIsRefused(array $rule, string $message): void
     {
@@ -92,6 +97,18 @@ final class KindPolicyTest extends TestCase
         self::assertSame('2026-03-31T12:00:00+00:00', $policy->expiryFrom($start)->format(\DATE_ATOM));
         self::assertSame('2026-03-11T12:00:00+00:00', $policy->extendedFrom($start)->format(\DATE_ATOM));
         self::assertSame('2026-02-26T12:00:00+00:00', $policy->reminderFrom($start)->format(\DATE_ATOM));
+    }
+
+    public function testTheHoursToEditAreElapsedHours(): void
+    {
+        $kind = ListingKind::of('a');
+        // The clocks of Montréal go forward in the night of 8 March 2026: 24 hours end at 13:00 the next day.
+        $start = new DateTimeImmutable('2026-03-07 12:00:00', new DateTimeZone('America/Toronto'));
+
+        self::assertSame('2026-03-08T13:00:00-04:00', KindPolicy::of($kind)->editableUntil($start)?->format(\DATE_ATOM));
+        self::assertSame(1, KindPolicy::of($kind, editHours: 1)->editHours);
+        self::assertSame(8760, KindPolicy::of($kind, editHours: 8760)->editHours);
+        self::assertNull(KindPolicy::of($kind, editHours: null)->editableUntil($start));
     }
 
     public function testThePoliciesAreKeptByKind(): void

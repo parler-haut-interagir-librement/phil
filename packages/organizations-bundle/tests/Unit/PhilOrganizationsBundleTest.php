@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\OrganizationsBundle\Tests\Unit;
 
 use Phil\AccessBundle\PhilAccessBundle;
+use Phil\OrganizationsBundle\Application\ActiveOrganization;
+use Phil\OrganizationsBundle\Application\Contract\ActiveChoiceStore;
 use Phil\OrganizationsBundle\Application\Contract\MemberOfUser;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Application\Contract\UnitStore;
@@ -50,6 +52,7 @@ use Phil\OrganizationsBundle\Infrastructure\Privacy\OrganizationsPrivacy;
 use Phil\OrganizationsBundle\Infrastructure\Reporting\ReportingUnitDirectory;
 use Phil\OrganizationsBundle\Infrastructure\Security\OrganizationVoter;
 use Phil\OrganizationsBundle\Infrastructure\Security\UserIdentifierMember;
+use Phil\OrganizationsBundle\Infrastructure\Session\SessionActiveChoice;
 use Phil\OrganizationsBundle\Infrastructure\Twig\KitComponents;
 use Phil\OrganizationsBundle\Infrastructure\Twig\OrganizationsExtension;
 use Phil\OrganizationsBundle\PhilOrganizationsBundle;
@@ -69,6 +72,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 #[CoversClass(PhilOrganizationsBundle::class)]
 #[CoversClass(OrganizationsServices::class)]
@@ -122,6 +126,7 @@ final class PhilOrganizationsBundleTest extends TestCase
         new PhilOrganizationsBundle()->build($container);
         $events = new RecordingDispatcher();
         $container->register('clock')->setSynthetic(true);
+        $container->register('request_stack', RequestStack::class);
         $container->register('event_dispatcher')->setSynthetic(true);
         $container->compile(true);
         $container->set('clock', new MockClock('2026-11-17 10:00:00'));
@@ -387,7 +392,7 @@ final class PhilOrganizationsBundleTest extends TestCase
         $store = new Reference(OrganizationStore::class);
         $access = new Reference(OrganizationAccess::class);
 
-        foreach ([OrganizationAccess::class, Organizations::class, Members::class, Teams::class, Invitations::class, DomainJoin::class, OnBehalf::class, OwnershipCheck::class, MemberErasure::class, UnitAccess::class, Units::class, UnitTree::class, UnitAdminController::class] as $service) {
+        foreach ([OrganizationAccess::class, Organizations::class, Members::class, Teams::class, Invitations::class, DomainJoin::class, OnBehalf::class, OwnershipCheck::class, MemberErasure::class, UnitAccess::class, Units::class, UnitTree::class, UnitAdminController::class, ActiveOrganization::class] as $service) {
             self::assertTrue($container->getDefinition($service)->isPublic(), $service);
         }
 
@@ -403,7 +408,10 @@ final class PhilOrganizationsBundleTest extends TestCase
         self::assertSame([['event' => 'postGenerateSchema']], $container->getDefinition(OrganizationSchemaListener::class)->getTag('doctrine.event_listener'));
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(OrganizationSchemaListener::class)->getArguments());
         self::assertTrue($container->hasDefinition(UserIdentifierMember::class));
-        self::assertEquals([$access, new Reference(MemberOfUser::class), new Reference(UnitAccess::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(OrganizationVoter::class)->getArguments());
+        self::assertEquals([$access, new Reference(MemberOfUser::class), new Reference(UnitAccess::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(ActiveOrganization::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(OrganizationVoter::class)->getArguments());
+        self::assertEquals([$store, $access, new Reference(ActiveChoiceStore::class)], $container->getDefinition(ActiveOrganization::class)->getArguments());
+        self::assertSame(SessionActiveChoice::class, (string) $container->getAlias(ActiveChoiceStore::class));
+        self::assertEquals([new Reference('request_stack')], $container->getDefinition(SessionActiveChoice::class)->getArguments());
         self::assertEquals([new Reference(Organizations::class)], $container->getDefinition(ListOrganizationsCommand::class)->getArguments());
         self::assertEquals([new Reference(OwnershipCheck::class)], $container->getDefinition(CheckOwnersCommand::class)->getArguments());
         self::assertEquals([$store, new Reference(MemberErasure::class), $optionalUnits], $container->getDefinition(OrganizationsPrivacy::class)->getArguments());

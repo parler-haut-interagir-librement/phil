@@ -34,7 +34,8 @@ final readonly class Ballots
 
     /**
      * Casts the member's ballot: the candidacies approved in the primary, or ranked in the ballot, the preferred first.
-     * For an anonymous election, the receipt that changes the ballot is returned, once.
+     * For an anonymous election, the receipt that changes the ballot is returned, once. A member who sends the form again
+     * is told that they voted, even once the ballot is closed or with other choices.
      *
      * @param list<string> $choices
      *
@@ -45,9 +46,13 @@ final readonly class Ballots
      */
     public function vote(string $member, string $electionId, array $choices): CastVote
     {
-        [$pollId, $voter] = $this->open($member, $electionId);
-
         try {
+            if ($this->hasVoted($member, $electionId)) {
+                throw AlreadyVoted::in($electionId);
+            }
+
+            [$pollId, $voter] = $this->open($member, $electionId);
+
             return $this->polls->cast($pollId, $voter, $choices);
         } catch (VoteRefused|NotFound $exception) {
             throw ActionNotAllowed::because($exception->getMessage());

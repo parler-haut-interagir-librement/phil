@@ -1,5 +1,10 @@
 # Upgrading
 
+## From 0.4 to 0.5
+
+A store of the application that implements `UnitStore` adds `activeChildNamed()`, which `Units::findOrCreate()` calls once
+the organization is locked: the first active unit by path that bears exactly the name directly under the parent.
+
 ## From 0.2 to 0.3
 
 0.3 publishes the units in the access model of `phil/access-bundle`, as the organizations and teams are. Nothing

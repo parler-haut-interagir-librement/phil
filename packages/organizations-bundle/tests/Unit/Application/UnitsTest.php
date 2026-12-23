@@ -61,6 +61,39 @@ final class UnitsTest extends TestCase
         $this->stage->events->clear();
     }
 
+    public function testFindOrCreateGivesTheSameUnitToTwoImports(): void
+    {
+        $cam = Stage::member('cam');
+        $created = $this->stage->units->findOrCreate($this->acme->id, $cam, ' Welcome ', $this->sales->id);
+        $found = $this->stage->units->findOrCreate($this->acme->id, Stage::member('bob'), 'Welcome', $this->sales->id);
+
+        self::assertEquals($created, $found);
+        self::assertSame($this->sales->id->value, $created->parentId()?->value);
+        self::assertEquals([new UnitCreated($this->acme->id->value, $created->id->value, $this->sales->id->value, 'cam')], $this->stage->events->events);
+
+        $root = $this->stage->units->findOrCreate($this->acme->id, Stage::member('ann'), 'Welcome');
+        self::assertNull($root->parentId());
+        self::assertSame($this->sales->id->value, $this->stage->units->findOrCreate($this->acme->id, Stage::member('ann'), 'Sales')->id->value);
+
+        $other = $this->stage->organizations->create('Other', Stage::member('ann'));
+        self::assertNotSame($root->id->value, $this->stage->units->findOrCreate($other->id, Stage::member('ann'), 'Welcome')->id->value);
+    }
+
+    public function testFindOrCreateLeavesAnArchivedUnitAlone(): void
+    {
+        $this->stage->units->archive($this->east->id, Stage::member('ann'));
+        $east = $this->stage->units->findOrCreate($this->acme->id, Stage::member('ann'), 'East', $this->sales->id);
+
+        self::assertNotSame($this->east->id->value, $east->id->value);
+        self::assertTrue($east->isActive());
+    }
+
+    public function testFindOrCreateIsRefusedWhereTheActorMayNotCreateEvenWhenTheUnitExists(): void
+    {
+        $this->expectException(PermissionDenied::class);
+        $this->stage->units->findOrCreate($this->acme->id, Stage::member('dan'), 'East', $this->sales->id);
+    }
+
     public function testCreate(): void
     {
         $west = $this->stage->units->create($this->acme->id, Stage::member('cam'), ' West ', $this->sales->id);

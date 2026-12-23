@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=550a9c109695c7f11d2f9724513d5d55fe4bd4a8a52f751b569db8bc0059d869 -->
+<!-- phil-dev source-sha256=532384e75a19634bd2beaa30a5a27d607f04109bf11fd3e20102ea4e47648686 -->
 # Mener une élection
 
 ## Les phases
@@ -85,6 +85,18 @@ du dépouillement quand deux candidats sont à égalité à chaque tour.
 `change()` remplace un bulletin, par son reçu quand l'élection est anonyme ; `withdraw()` retire un bulletin
 nominatif. `hasVoted()` et `turnout()` lisent la participation. Un classement qui nomme une candidature absente du
 bulletin, ou la même deux fois, est refusé par `InvalidBallot` de phil/poll ; un second bulletin, par `AlreadyVoted`.
+
+Un électeur qui clique deux fois reçoit `AlreadyVoted` quoi que contienne le deuxième formulaire, et même une fois le
+scrutin fermé. Lui dire que son vote a été pris en compte et que rien n'a été ajouté, sans montrer son choix ; le reçu d'un
+bulletin anonyme a été donné avec la première réponse et ne peut pas l'être de nouveau :
+
+```php
+try {
+    $receipt = $ballots->vote($member, $electionId, $choices)->receipt;
+} catch (AlreadyVoted) {
+    return $this->render('election/already_voted.html.twig');
+}
+```
 
 ## L'acclamation
 

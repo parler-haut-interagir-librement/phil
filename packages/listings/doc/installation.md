@@ -42,6 +42,7 @@ $policies = new KindPolicies([
 | `minimumAge` | none | 0 to 120 | The youngest age that may respond; a listing may ask for an older one. |
 | `acceptsResponses` | yes | | Whether listings of the kind take responses at all. |
 | `maxOpenResponses` | 100 | 1 to 10 000 | How many pending and accepted responses one listing takes. |
+| `editHours` | 24 | 1 to 8 760, or null | How many hours the author may rewrite a listing after its publication or last relaunch; null for no limit. |
 
 A value out of its bounds throws `InvalidListing`, so that a policy read from configuration fails when the
 application boots, not when a member posts.

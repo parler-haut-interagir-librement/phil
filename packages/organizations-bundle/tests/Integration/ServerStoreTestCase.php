@@ -14,7 +14,9 @@ use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Domain\ValueObject\InvitationId;
 use Phil\OrganizationsBundle\Infrastructure\Dbal\DbalOrganizationStore;
 use Phil\OrganizationsBundle\Infrastructure\Dbal\OrganizationTables;
+use Phil\OrganizationsBundle\Tests\Fixtures\Stage;
 use Phil\OrganizationsBundle\Tests\Unit\Infrastructure\StoreTestCase;
+use Symfony\Component\Process\Process;
 
 /**
  * Every promise of a store on a real server read from the environment, the byte-for-byte comparison of its key columns,
@@ -92,6 +94,56 @@ abstract class ServerStoreTestCase extends StoreTestCase
         self::assertTrue($manager->introspectSchema()->hasTable(OrganizationTables::UNIT));
         self::assertTrue($manager->introspectSchema()->hasTable(OrganizationTables::UNIT_MEMBER));
         self::assertSame([], $tables->upgrade($manager->introspectSchema(), $manager->createComparator()));
+    }
+
+    public function testImportsAtTheSameInstantCreateOneUnitPerOrganization(): void
+    {
+        $stage = new Stage($this->store());
+        $acme = $stage->organizations->create('Acme', Stage::member('ann'));
+        $other = $stage->organizations->create('Other', Stage::member('ann'));
+        $autoload = array_find(get_included_files(), static fn (string $file): bool => str_ends_with($file, '/vendor/autoload.php'));
+        self::assertNotNull($autoload);
+        $start = (string) (int) (hrtime(true) / 1000 + 1_500_000);
+        $processes = [];
+
+        foreach ([$acme, $other] as $organization) {
+            for ($i = 0; $i < 6; ++$i) {
+                $process = new Process([\PHP_BINARY, __DIR__.'/importer.php', $autoload, (string) getenv($this->variable()), $organization->id->value, 'Welcome', $start]);
+                $process->start();
+                $processes[] = [$organization, $process];
+            }
+        }
+
+        $ids = [];
+
+        foreach ($processes as [$organization, $process]) {
+            self::assertSame(0, $process->wait(), $process->getErrorOutput());
+            $ids[$organization->id->value][] = $process->getOutput();
+        }
+
+        foreach ([$acme, $other] as $organization) {
+            self::assertSame(self::unitIds($stage->unitStore->units($organization->id)), array_values(array_unique($ids[$organization->id->value])));
+        }
+
+        self::assertNotSame($ids[$acme->id->value][0], $ids[$other->id->value][0]);
+    }
+
+    public function testAnImportInAnOlderTransactionSeesTheUnitCommittedSince(): void
+    {
+        $stage = new Stage($this->store());
+        $acme = $stage->organizations->create('Acme', Stage::member('ann'));
+        $elsewhere = $this->connect();
+        $connection = $this->connection ?? throw new LogicException('No connection.');
+
+        $connection->beginTransaction();
+        self::assertSame([], $stage->unitStore->units($acme->id));
+        $created = new Stage(new DbalOrganizationStore($elsewhere))->units->findOrCreate($acme->id, Stage::member('ann'), 'Welcome');
+        $found = $stage->units->findOrCreate($acme->id, Stage::member('ann'), 'Welcome');
+        $connection->commit();
+        $elsewhere->close();
+
+        self::assertSame($created->id->value, $found->id->value);
+        self::assertSame(1, $stage->unitStore->countUnits($acme->id));
     }
 
     #[Override]

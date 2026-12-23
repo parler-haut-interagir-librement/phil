@@ -80,6 +80,18 @@ resort of the count when two candidates tied in every round.
 `hasVoted()` and `turnout()` read the participation. A ranking that names a candidacy not on the ballot, or one twice,
 is refused with phil/poll's `InvalidBallot`; a second ballot with `AlreadyVoted`.
 
+A voter who clicks twice gets `AlreadyVoted` whatever the second form holds, and even once the ballot is closed. Tell them
+that their vote was taken and that nothing was added, without showing their choice; the receipt of an anonymous ballot was
+given with the first answer and cannot be given again:
+
+```php
+try {
+    $receipt = $ballots->vote($member, $electionId, $choices)->receipt;
+} catch (AlreadyVoted) {
+    return $this->render('election/already_voted.html.twig');
+}
+```
+
 ## Acclamation
 
 When the ballot would open with no more candidates standing than seats, there is nothing to count: the candidates are

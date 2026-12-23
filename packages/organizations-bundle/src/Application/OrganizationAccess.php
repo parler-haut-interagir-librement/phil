@@ -13,6 +13,7 @@ use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
 use Phil\OrganizationsBundle\Domain\ValueObject\MemberId;
 use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationId;
+use Phil\OrganizationsBundle\Domain\ValueObject\Roles;
 
 /**
  * What a member may do in an organization: the permissions of their roles, by the catalogue of the configuration.
@@ -49,9 +50,12 @@ final readonly class OrganizationAccess
     }
 
     /**
-     * @return list<string> the permissions the member holds in the organization now, sorted; none for a non-member
+     * @param string|null $role the one role they act in; every role they hold when null
+     *
+     * @return list<string> the permissions the member holds in the organization now, sorted; none for a non-member, nor in
+     *                      a role they do not hold
      */
-    public function permissions(OrganizationId $organizationId, MemberId $memberId): array
+    public function permissions(OrganizationId $organizationId, MemberId $memberId, ?string $role = null): array
     {
         $organization = $this->store->organization($organizationId);
         $membership = $this->store->membership($organizationId, $memberId);
@@ -60,7 +64,11 @@ final readonly class OrganizationAccess
             return [];
         }
 
-        $permissions = $this->roles->permissionsOf($membership->roles);
+        if (null !== $role && !$membership->roles->has($role)) {
+            return [];
+        }
+
+        $permissions = $this->roles->permissionsOf(null === $role ? $membership->roles : Roles::of([$role]));
 
         return $organization->isActive() ? $permissions : array_values(array_intersect($permissions, self::ARCHIVED_PERMISSIONS));
     }

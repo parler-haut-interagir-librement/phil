@@ -28,6 +28,8 @@ final readonly class KindPolicy
 
     public const int MAX_OPEN_RESPONSES = 10000;
 
+    public const int MAX_EDIT_HOURS = 8760;
+
     private function __construct(
         public ListingKind $kind,
         public int $lifetimeDays,
@@ -39,6 +41,7 @@ final readonly class KindPolicy
         public ?int $minimumAge,
         public bool $acceptsResponses,
         public int $maxOpenResponses,
+        public ?int $editHours,
     ) {
     }
 
@@ -52,6 +55,8 @@ final readonly class KindPolicy
      * @param int|null $minimumAge       the youngest age that may respond to a listing of this kind; a listing may ask
      *                                   for an older one, never a younger one; null for none
      * @param int      $maxOpenResponses how many pending and accepted responses one listing takes
+     * @param int|null $editHours        how many hours its author may rewrite a listing after its publication or its last
+     *                                   relaunch; null for no limit
      *
      * @throws InvalidListing
      */
@@ -66,6 +71,7 @@ final readonly class KindPolicy
         ?int $minimumAge = null,
         bool $acceptsResponses = true,
         int $maxOpenResponses = 100,
+        ?int $editHours = 24,
     ): self {
         self::bound('The lifetime in days', $lifetimeDays, 1, self::MAX_DAYS);
         self::bound('The reminder in days', $reminderDays, 0, $lifetimeDays - 1);
@@ -79,7 +85,11 @@ final readonly class KindPolicy
 
         self::bound('The number of open responses', $maxOpenResponses, 1, self::MAX_OPEN_RESPONSES);
 
-        return new self($kind, $lifetimeDays, $reminderDays, $extensionDays, $maxExtensions, $moderation, $reportsToHide, $minimumAge, $acceptsResponses, $maxOpenResponses);
+        if (null !== $editHours) {
+            self::bound('The number of hours to edit', $editHours, 1, self::MAX_EDIT_HOURS);
+        }
+
+        return new self($kind, $lifetimeDays, $reminderDays, $extensionDays, $maxExtensions, $moderation, $reportsToHide, $minimumAge, $acceptsResponses, $maxOpenResponses, $editHours);
     }
 
     public function expiryFrom(DateTimeImmutable $start): DateTimeImmutable
@@ -95,6 +105,14 @@ final readonly class KindPolicy
     public function reminderFrom(DateTimeImmutable $expiry): DateTimeImmutable
     {
         return $expiry->sub(new DateInterval(\sprintf('P%dD', $this->reminderDays)));
+    }
+
+    /**
+     * When the author's time to rewrite a listing ends; null when it never does.
+     */
+    public function editableUntil(DateTimeImmutable $publication): ?DateTimeImmutable
+    {
+        return null === $this->editHours ? null : $publication->add(new DateInterval(\sprintf('PT%dH', $this->editHours)));
     }
 
     private static function bound(string $what, int $value, int $min, int $max): void

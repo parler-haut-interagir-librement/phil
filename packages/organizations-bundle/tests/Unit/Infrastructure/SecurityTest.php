@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace Phil\OrganizationsBundle\Tests\Unit\Infrastructure;
 
+use Phil\OrganizationsBundle\Application\ActiveOrganization;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
 use Phil\OrganizationsBundle\Domain\Model\Unit;
 use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationId;
 use Phil\OrganizationsBundle\Domain\ValueObject\UnitId;
 use Phil\OrganizationsBundle\Infrastructure\Security\OrganizationVoter;
 use Phil\OrganizationsBundle\Infrastructure\Security\UserIdentifierMember;
+use Phil\OrganizationsBundle\Infrastructure\Session\SessionActiveChoice;
 use Phil\OrganizationsBundle\Tests\Fixtures\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -117,6 +123,35 @@ final class SecurityTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $this->vote('ann', 'ROLE_ADMIN', $this->acme));
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $this->vote('ann', 'organization:organization.view', 12));
         self::assertSame(VoterInterface::ACCESS_DENIED, $this->voter->vote(new NullToken(), $this->acme, ['organization:organization.view']));
+    }
+
+    public function testWithoutASubjectTheVoterReadsTheActiveOrganization(): void
+    {
+        $stage = new Stage();
+        $acme = $stage->acme();
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+
+        $active = new ActiveOrganization($stage->store, $stage->access, new SessionActiveChoice(new RequestStack([$request])));
+        $voter = new OrganizationVoter($stage->access, new UserIdentifierMember(), active: $active);
+        $bob = new UsernamePasswordToken(new InMemoryUser('bob', null), 'main');
+
+        self::assertTrue($voter->supportsType('null'));
+        $vote = new Vote();
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($bob, null, ['organization:members.manage'], $vote));
+        self::assertSame(['No active organization.'], $vote->reasons);
+
+        $active->choose($acme->id, Stage::member('bob'));
+        $vote = new Vote();
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($bob, null, ['organization:members.manage'], $vote));
+        self::assertSame(['The member holds "organization:members.manage" in the active organization.'], $vote->reasons);
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($bob, null, ['organization_role:admin']));
+        $vote = new Vote();
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($bob, null, ['organization_role:owner'], $vote));
+        self::assertSame(['The member does not hold "organization_role:owner" in the active organization.'], $vote->reasons);
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($bob, null, ['unit:unit.manage']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(new NullToken(), null, ['organization:members.manage']));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->vote('bob', 'organization:members.manage', null));
     }
 
     public function testAUserIdentifiedByAnAddressIsNoMember(): void

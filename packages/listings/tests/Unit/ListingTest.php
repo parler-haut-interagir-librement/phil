@@ -276,6 +276,83 @@ final class ListingTest extends TestCase
         $twice->extend($policy, $this->day(28));
     }
 
+    public function testTheAuthorEditsForTheHoursOfTheKindThenRelaunches(): void
+    {
+        $policy = KindPolicy::of(ListingKind::of('partner'), lifetimeDays: 30, maxExtensions: 1);
+        $listing = $this->published($policy)->markReminded($this->day(1));
+        $edit = static fn (Listing $from, DateTimeImmutable $at): Listing => $from->editByAuthor($policy, Title::of('Three players wanted'), Criteria::of(), Location::online(), 16, $at);
+
+        self::assertTrue($listing->isEditableByAuthorAt($policy, $this->moment(86399)));
+        self::assertFalse($listing->isEditableByAuthorAt($policy, $this->moment(86400)));
+
+        $edited = $edit($listing, $this->moment(86399));
+        self::assertSame('Three players wanted', $edited->title->value);
+        self::assertSame(16, $edited->minimumAge);
+
+        try {
+            $edit($listing, $this->moment(86400));
+            self::fail('The author edited after the hours of the kind.');
+        } catch (ForbiddenTransition $forbiddenTransition) {
+            self::assertSame('The author of a listing of the kind "partner" edits it for 24 hours after its publication; relaunch it to edit it again.', $forbiddenTransition->getMessage());
+        }
+
+        $relaunched = $listing->relaunch($policy, $this->day(10));
+        self::assertSame(ListingStatus::Published, $relaunched->status);
+        self::assertEquals($this->day(10), $relaunched->publishedAt);
+        self::assertEquals($this->day(40), $relaunched->expiresAt);
+        self::assertEquals($this->moment(0), $relaunched->createdAt);
+        self::assertSame(1, $relaunched->extensions);
+        self::assertNull($relaunched->remindedAt);
+        self::assertSame('Three players wanted', $edit($relaunched, $this->day(10))->title->value);
+
+        $this->expectExceptionObject(ForbiddenTransition::because('A listing of the kind "partner" is extended at most 1 times.'));
+        $relaunched->relaunch($policy, $this->day(20));
+    }
+
+    public function testARelaunchBringsBackAnExpiredListingAndNeverShortensOne(): void
+    {
+        $policy = KindPolicy::of(ListingKind::of('partner'), lifetimeDays: 10, extensionDays: 60);
+        $listing = $this->published($policy);
+
+        $back = $listing->at($this->day(12))->relaunch($policy, $this->day(12));
+        self::assertTrue($back->isVisibleAt($this->day(21)));
+        self::assertEquals($this->day(22), $back->expiresAt);
+        self::assertEquals($this->day(70), $listing->extend($policy, $this->day(1))->relaunch($policy, $this->day(2))->expiresAt);
+    }
+
+    #[TestWith([ListingStatus::Draft, true])]
+    #[TestWith([ListingStatus::Rejected, true])]
+    #[TestWith([ListingStatus::PendingReview, false])]
+    #[TestWith([ListingStatus::Published, false])]
+    #[TestWith([ListingStatus::Expired, false])]
+    #[TestWith([ListingStatus::Hidden, false])]
+    #[TestWith([ListingStatus::Closed, false])]
+    #[TestWith([ListingStatus::Removed, false])]
+    public function testWhoseStatusTheAuthorEditsAfterTheHours(ListingStatus $status, bool $editable): void
+    {
+        self::assertSame($editable, $this->restored($status)->isEditableByAuthorAt($this->after(), $this->day(2)));
+    }
+
+    public function testTheHoursCountFromThePublicationOnly(): void
+    {
+        $pending = $this->draft($this->before())->submit($this->before(), $this->moment(0));
+        $unlimited = KindPolicy::of(ListingKind::of('partner'), editHours: null);
+
+        self::assertTrue($pending->isEditableByAuthorAt($this->before(), $this->day(9)));
+        self::assertTrue($this->published($unlimited)->isEditableByAuthorAt($unlimited, $this->day(29)));
+        self::assertFalse($this->restored(ListingStatus::Hidden)->isEditableByAuthorAt($unlimited, $this->moment(0)));
+        self::assertTrue($this->restored(ListingStatus::Expired)->isEditableByAuthorAt($this->after(), $this->moment(0)));
+    }
+
+    public function testARelaunchKeepsTheReports(): void
+    {
+        $listing = $this->published($this->after())->report($this->after(), MemberId::of('r1'), $this->moment(1));
+
+        self::assertCount(1, $listing->relaunch($this->after(), $this->day(2))->reporters);
+        $this->expectExceptionObject(ForbiddenTransition::because('A listing that is draft cannot be relaunched.'));
+        $this->draft($this->after())->relaunch($this->after(), $this->day(2));
+    }
+
     public function testTheReminderIsDueWithinItsDaysOncePerExtension(): void
     {
         $policy = KindPolicy::of(ListingKind::of('partner'), reminderDays: 3, maxExtensions: 1);

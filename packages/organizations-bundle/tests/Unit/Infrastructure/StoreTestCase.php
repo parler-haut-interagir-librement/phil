@@ -548,6 +548,7 @@ abstract class StoreTestCase extends TestCase
         self::assertSame(['ab', 'b'], array_map(static fn (UnitMembership $m): string => $m->unitId->value, $store->unitMembershipsOf(self::member('ann'), self::id('o1'))));
         self::assertSame(['a', 'abc'], array_map(static fn (UnitMembership $m): string => $m->unitId->value, $store->unitMembershipsAmong($abc->path->unitIds(), self::member('bob'))));
         self::assertSame([], $store->unitMembershipsAmong([], self::member('bob')));
+        self::assertSame(['abc'], array_map(static fn (UnitMembership $m): string => $m->unitId->value, $store->unitMembershipsAmong([$abc->id], self::member('bob'))));
         self::assertSame(['ann', 'bob', 'cam'], $this->names($store->membersWithin(self::id('o1'), $a->path, 10)));
         self::assertSame(['ann', 'bob'], $this->names($store->membersWithin(self::id('o1'), $a->path, 2)));
         self::assertSame(['bob', 'cam'], $this->names($store->membersWithin(self::id('o1'), $a->path, 10, 'ann')));
@@ -572,6 +573,29 @@ abstract class StoreTestCase extends TestCase
 
         self::assertSame(['42', '7'], $this->names($store->membersWithin(self::id('o1'), $a->path, 10)));
         self::assertSame(['7'], $this->names($store->membersWithin(self::id('o1'), $a->path, 10, '42')));
+    }
+
+    public function testTheActiveChildOfAName(): void
+    {
+        $store = $this->unitStore();
+        $a = self::unit('a', 'o1', null);
+        $named = static fn (string $id, string $organization, ?Unit $parent, string $name): Unit => Unit::create(UnitId::fromString($id), self::id($organization), OrganizationName::fromString($name), $parent, new DateTimeImmutable('@1000'));
+        $archived = $named('c0', 'o1', $a, 'Fêtes');
+        $archived->archive(new DateTimeImmutable('@2000'));
+
+        foreach ([$a, $archived, $named('c1', 'o1', $a, 'fêtes'), $named('c3', 'o1', $a, 'Fêtes'), $named('c2', 'o1', $a, 'Fêtes'), $named('r1', 'o1', null, 'Fêtes'), $named('x1', 'o2', null, 'Fêtes')] as $unit) {
+            $store->saveUnit($unit);
+        }
+
+        $found = static fn (string $organization, ?UnitId $parent, string $name): ?string => $store->activeChildNamed(self::id($organization), $parent, OrganizationName::fromString($name))?->id->value;
+
+        self::assertSame('c2', $found('o1', $a->id, 'Fêtes'));
+        self::assertSame('c1', $found('o1', $a->id, 'fêtes'));
+        self::assertSame('r1', $found('o1', null, 'Fêtes'));
+        self::assertSame('x1', $found('o2', null, 'Fêtes'));
+        self::assertNull($found('o2', $a->id, 'Fêtes'));
+        self::assertNull($found('o1', $a->id, 'Fetes'));
+        self::assertNull($found('o1', null, 'fêtes'));
     }
 
     public function testUnitsGoInAndComeOutAsCopies(): void

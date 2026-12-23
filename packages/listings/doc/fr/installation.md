@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbe50e4f2374e6604ae8556a7a2928602619c3e5bcddec822164239686d52f34 -->
+<!-- phil-dev source-sha256=08635c32816134f8408d75c380bf7d910a051b5374432f3d4307f538bbb4deea -->
 # Installation
 
 ## Prérequis
@@ -44,6 +44,7 @@ $policies = new KindPolicies([
 | `minimumAge` | aucun | 0 à 120 | L'âge le plus jeune qui peut répondre ; une annonce peut en demander un plus élevé. |
 | `acceptsResponses` | oui | | Si les annonces du genre acceptent des réponses. |
 | `maxOpenResponses` | 100 | 1 à 10 000 | Le nombre de réponses en attente et acceptées que prend une annonce. |
+| `editHours` | 24 | 1 à 8 760, ou null | Le nombre d'heures où l'auteur peut réécrire une annonce après sa publication ou sa dernière relance ; null pour aucune limite. |
 
 Une valeur hors de ses bornes lance `InvalidListing`, de sorte qu'une politique lue dans la configuration échoue au
 démarrage de l'application, et non quand un membre publie.

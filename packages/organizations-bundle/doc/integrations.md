@@ -38,6 +38,49 @@ phil_organizations:
     member_of_user: App\Security\AccountMember
 ```
 
+## The active organization
+
+A member of several organizations chooses the one they act in, and may choose one of their roles for it — someone who is
+both treasurer and table leader works as the treasurer only. With `symfony/http-foundation`, `ActiveOrganization` keeps
+that choice in the session:
+
+```php
+#[Route('/organizations/{id}/enter', methods: ['POST'])]
+public function enter(string $id, Request $request, ActiveOrganization $active, MemberOfUser $members): Response
+{
+    $member = $members->memberId($this->getUser()) ?? throw $this->createAccessDeniedException();
+
+    try {
+        $active->choose(OrganizationId::fromString($id), $member, $request->request->get('role') ?: null);
+    } catch (OrganizationsException) {
+        throw $this->createNotFoundException();
+    }
+
+    return $this->redirectToRoute('dashboard');
+}
+```
+
+`current($member)` gives the `ActiveContext`: the organization, the role chosen, and the roles and permissions that apply.
+Without a subject, the voter asks about it:
+
+```twig
+{% if is_granted('organization:billing.pay') %}…{% endif %}
+```
+
+The session holds the choice only, never the rights:
+
+- a role granted or taken away by someone else applies at the member's next request;
+- once the member left, was removed or erased, or lost the role they chose, `current()` forgets the choice and gives
+  `null`; the application asks them to choose again, and keeps what they were writing;
+- a choice made by another member in the same session is forgotten;
+- an archived organization stays active, read only.
+
+The role chosen limits only what is asked about the active organization. A check that names an organization, as
+`is_granted('organization:billing.pay', organization)` does, still counts every role the member holds in it.
+
+Behind a stateless firewall there is no session: `current()` gives `null`, and `choose()` throws
+`SessionNotFoundException`. An application that keeps the choice elsewhere aliases `ActiveChoiceStore` to its own service.
+
 ## `phil/privacy-bundle`
 
 When `phil/privacy-bundle` is installed, `OrganizationsPrivacy` is its exporter and its eraser for the module

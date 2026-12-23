@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2c0d12aa552cc0e0ddee2029eda176af8bcd4212c89b4fc9f3f899cb94b7562 -->
+<!-- phil-dev source-sha256=fbbdcd72be9ac3656ed2e06daeba40da86a825c9f72de7b7fa12dfd9e1b90561 -->
 # Annonces
 
 Un `Listing` est immuable. Chaque transition prend le `KindPolicy` du genre de l'annonce (la politique d'un autre genre
@@ -22,7 +22,7 @@ et refuser l'auteur.
 | `location` | `Location` | En ligne, ou une zone avec un lieu exact facultatif. |
 | `minimumAge` | `?int` | Le plus élevé entre celui de l'annonce et celui du genre ; null pour aucun. |
 | `status` | `ListingStatus` | Voir plus bas. |
-| `createdAt`, `publishedAt`, `expiresAt`, `remindedAt` | instants | `publishedAt` est la première publication. |
+| `createdAt`, `publishedAt`, `expiresAt`, `remindedAt` | instants | `publishedAt` est la première publication, ou la dernière relance. |
 | `extensions` | `int` | Le nombre de fois qu'elle a été prolongée. |
 | `reporters` | `list<MemberId>` | Les membres distincts qui l'ont signalée depuis sa dernière publication ou restauration. |
 | `moderationReason` | `?ModerationReason` | Pourquoi elle a été rejetée ou retirée. |
@@ -56,10 +56,10 @@ jamais un âge inconnu quand il y en a un.
 |---|---|---|
 | `draft` | non | `submit()`, `edit()`, `close()` |
 | `pending_review` | non | `approve()`, `reject()`, `remove()`, `edit()`, `close()` |
-| `published` | jusqu'à `expiresAt` | `report()`, `edit()`, `extend()`, `close()`, `remove()`, `at()` |
+| `published` | jusqu'à `expiresAt` | `report()`, `edit()`, `extend()`, `relaunch()`, `close()`, `remove()`, `at()` |
 | `rejected` | non | `edit()`, `submit()`, `close()` |
 | `hidden` | non | `approve()` (la restaure), `remove()`, `close()` |
-| `expired` | non | `extend()`, `edit()`, `remove()`, `close()` |
+| `expired` | non | `extend()`, `relaunch()`, `edit()`, `remove()`, `close()` |
 | `closed` | non | rien |
 | `removed` | non | rien |
 
@@ -78,10 +78,12 @@ annonce expirée, pour un stockage qui tient ses statuts à jour ou un planifica
 - `reject($policy, $reason)` : une annonce en attente est rejetée, avec son motif.
 - `remove($policy, $reason)` : une annonce en attente, publiée, masquée ou expirée est retirée pour de bon.
 - `report($policy, $reporter, $at)` : voir [Modération et expiration](moderation-and-expiry.md).
-- `edit($policy, $title, $criteria, $location, $minimumAge)` : l'auteur réécrit un brouillon ou une annonce en attente,
+- `edit($policy, $title, $criteria, $location, $minimumAge)` : l'équipe réécrit un brouillon ou une annonce en attente,
   rejetée, publiée ou expirée. Une annonce publiée d'un genre modéré avant publication retourne à `pending_review` en
   gardant son expiration ; toute autre garde son statut.
-- `extend($policy, $at)` et `markReminded($at)` : voir [Modération et expiration](moderation-and-expiry.md).
+- `editByAuthor($policy, $title, $criteria, $location, $minimumAge, $at)` : l'auteur fait de même, pendant les heures du
+  genre ; voir [Modération et expiration](moderation-and-expiry.md#modifications-et-relances).
+- `extend($policy, $at)`, `relaunch($policy, $at)` et `markReminded($at)` : voir [Modération et expiration](moderation-and-expiry.md).
 - `close($policy)` : l'auteur ferme toute annonce qui n'est pas déjà fermée ou retirée.
 
 ## Stocker une annonce
