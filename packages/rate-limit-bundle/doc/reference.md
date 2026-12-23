@@ -36,6 +36,7 @@
 | `Application\Event\RateLimitObserved` | The event of a refusal a limiter in observation did not enforce |
 | `Application\Event\RateLimitStoreFailed` | The event of a limiter whose storage failed, the request refused or let through |
 | `Application\Exception\TooManyRequests` | The `429` of a refusal |
+| `Application\Exception\RateLimitUnavailable` | The `503` of a request a limiter whose storage failed refuses |
 
 ## Infrastructure
 

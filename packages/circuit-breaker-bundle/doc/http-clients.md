@@ -33,6 +33,7 @@ so that one failing partner never trips the others.
   message, which a log may keep, names the circuit, the method and the URL by its origin alone, `/…` standing for its
   user information, path, query and fragment: `The circuit "http.payments" is open: POST https://pay.example.com/…
   was not sent.` A URL relative to the client's `base_uri` is `…`.
+- A request sent again is another call: each retry of the `SafeHttpClient` of phil/safe-http over this client counts.
 - An answer of `5xx` or a transport error is a failure.
 - Any other answer, `4xx` included, is a success: a `4xx` is the caller's mistake, not the third party's.
 

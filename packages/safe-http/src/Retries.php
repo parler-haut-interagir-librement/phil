@@ -31,8 +31,8 @@ final readonly class Retries
     /** The answers whose `Retry-After` says when to come back (RFC 9110 § 10.2.3, RFC 6585 § 4). */
     private const array RETRY_AFTER = [429, 503];
 
-    /** The idempotent methods of RFC 9110 § 9.2.2 that change something or read; `OPTIONS` is left to the caller. */
-    private const array IDEMPOTENT = ['GET', 'HEAD', 'PUT', 'DELETE'];
+    /** The idempotent methods of RFC 9110 § 9.2.2, but `TRACE`, which the client refuses. */
+    private const array IDEMPOTENT = ['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE'];
 
     /** The IMF-fixdate of RFC 9110 § 5.6.7, always in GMT; the obsolete forms fall back to the backoff. */
     private const string HTTP_DATE = 'D, d M Y H:i:s \G\M\T';

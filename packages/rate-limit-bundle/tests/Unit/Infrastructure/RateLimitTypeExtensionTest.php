@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\RateLimitBundle\Tests\Unit\Infrastructure;
 
+use Phil\RateLimitBundle\Application\Contract\Limiter;
 use Phil\RateLimitBundle\Application\Event\RateLimitExceeded;
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Phil\RateLimitBundle\Domain\ValueObject\Rule;
 use Phil\RateLimitBundle\Infrastructure\Form\RateLimitTypeExtension;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\Enforcers;
+use Phil\RateLimitBundle\Tests\Unit\Fixture\FailingLimiter;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\RecordingEvents;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\ScriptedLimiter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -51,6 +54,18 @@ final class RateLimitTypeExtensionTest extends TestCase
         self::assertSame([['alice|form:contact', 1], ['alice|form:contact', 1], ['alice|form:contact', 1]], $limiter->calls);
         self::assertInstanceOf(RateLimitExceeded::class, $events->events[0]);
         self::assertSame('contact', $events->events[0]->form);
+    }
+
+    public function testAFormWhoseLimiterCannotCountIsRefusedForNow(): void
+    {
+        $factory = $this->factory(['forms' => new FailingLimiter()]);
+        $error = $this->submit($factory->createNamed('contact', FormType::class, null, ['rate_limit' => 'forms']))->getErrors()[0];
+
+        self::assertInstanceOf(FormError::class, $error);
+        self::assertSame('This form cannot be received for now. Try again in 60 seconds.', $error->getMessage());
+        self::assertSame(RateLimitTypeExtension::UNAVAILABLE_MESSAGE, $error->getMessageTemplate());
+        self::assertSame(['%seconds%' => '60'], $error->getMessageParameters());
+        self::assertInstanceOf(RateLimitUnavailable::class, $error->getCause());
     }
 
     public function testTheConfigurationLimitsAFormByName(): void
@@ -120,8 +135,8 @@ final class RateLimitTypeExtensionTest extends TestCase
     }
 
     /**
-     * @param array<string, ScriptedLimiter> $limiters
-     * @param array<string, mixed>           $forms
+     * @param array<string, Limiter> $limiters
+     * @param array<string, mixed>   $forms
      */
     private function factory(array $limiters, array $forms = [], ?RecordingEvents $events = null, ?RequestStack $requests = null, ?Translator $translator = null): FormFactoryInterface
     {

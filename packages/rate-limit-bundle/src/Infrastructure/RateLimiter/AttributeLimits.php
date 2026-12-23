@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\RateLimitBundle\Infrastructure\RateLimiter;
 
 use LogicException;
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Phil\RateLimitBundle\Application\KeyResolvers;
 use Phil\RateLimitBundle\Application\RateLimitEnforcer;
@@ -55,8 +56,9 @@ final readonly class AttributeLimits
      *
      * @param string|null $key the key Symfony's attribute computed
      *
-     * @throws TooManyRequests when the limiter refuses the request
-     * @throws LogicException  when no request is being handled
+     * @throws TooManyRequests      when the limiter refuses the request
+     * @throws RateLimitUnavailable when its storage fails and it refuses what it cannot count
+     * @throws LogicException       when no request is being handled
      */
     public function consume(string $limiter, ?string $key, int $tokens): RateLimit
     {

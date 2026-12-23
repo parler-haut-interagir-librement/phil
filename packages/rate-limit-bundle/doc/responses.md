@@ -35,11 +35,19 @@ To a request whose format is JSON â€” `json`, `jsonld`, `jsonapi` or `problem` â
 {"type": "about:blank", "title": "Too many requests", "status": 429, "detail": "Too many requests. Try again in 12 seconds.", "retry_after": 12}
 ```
 
-To another request, with Twig, the body is `error_template`, rendered with `locale`, `title`, `detail`, `retry_after` and
-`limiter`. Without Twig, Symfony's error page answers, with the same headers. The title and the detail are translated in
-the `phil_rate_limit` domain; the bundle gives English and French.
+To another request, with Twig, the body is `error_template`, rendered with `locale`, `title`, `detail`, `retry_after`,
+`limiter` and `status`. Without Twig, Symfony's error page answers, with the same headers. The title and the detail are
+translated in the `phil_rate_limit` domain; the bundle gives English and French.
 
 Override the page in `templates/bundles/PhilRateLimitBundle/too_many_requests.html.twig`, or name another template.
+
+## A storage that fails
+
+`RateLimitUnavailable`, a `ServiceUnavailableHttpException`, is thrown when the storage of a limiter fails and the
+limiter refuses what it cannot count, as its `on_store_failure` says. It is answered `503 Service Unavailable` with
+`Retry-After: 60`, by the same problem in JSON or the same page, which reads 503 in `status`, and without any rate-limit
+header. No `RateLimitExceeded` is dispatched, but `RateLimitStoreFailed`. See
+[When the storage fails](configuration.md#when-the-storage-fails).
 
 ## The events
 

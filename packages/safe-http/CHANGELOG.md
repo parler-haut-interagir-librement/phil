@@ -6,6 +6,14 @@ All notable changes to `phil/safe-http` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.3-alpha.
+
+### Changed
+
+- `Retries` also sends an `OPTIONS` request again: it is idempotent (RFC 9110 § 9.2.2), as the other methods retried.
+
 ## 0.5.2-alpha - 2026-12-18
 
 ### Changed

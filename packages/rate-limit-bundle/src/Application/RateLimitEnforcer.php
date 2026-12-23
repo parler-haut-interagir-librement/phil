@@ -8,6 +8,7 @@ use DateInterval;
 use Phil\RateLimitBundle\Application\Event\RateLimitExceeded;
 use Phil\RateLimitBundle\Application\Event\RateLimitObserved;
 use Phil\RateLimitBundle\Application\Event\RateLimitStoreFailed;
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Phil\RateLimitBundle\Domain\Exception\UnknownLimiter;
 use Phil\RateLimitBundle\Domain\ValueObject\Decision;
@@ -38,9 +39,10 @@ use Symfony\Component\RateLimiter\RateLimit;
  * and is reported to the abuse channel.
  *
  * A limiter whose storage fails — a `RuntimeException` of its storage or its lock, Redis or the database unreachable —
- * refuses the request or lets it through uncounted, as its `on_store_failure` says: by default, a form's submission and
- * a request of an unsafe method are refused, a read goes through. Either way, `RateLimitStoreFailed` is dispatched and
- * an error logged, naming the limiter, the route and the form.
+ * refuses the request with `RateLimitUnavailable` or lets it through uncounted, as its `on_store_failure` says: by
+ * default, a form's submission and a request of an unsafe method are refused, a read goes through; a limiter in
+ * observation lets every request through. Either way, `RateLimitStoreFailed` is dispatched and an error logged, naming
+ * the limiter, the route and the form.
  *
  * It keeps nothing between requests: the decision the headers are written from travels in a request attribute.
  */
@@ -76,8 +78,9 @@ final readonly class RateLimitEnforcer
      *
      * @return Decision|null the accepted decision with the least left, null when no rule counted the request
      *
-     * @throws TooManyRequests when a limiter refuses the request
-     * @throws UnknownLimiter  when a rule names a limiter or a strategy nothing declares
+     * @throws TooManyRequests      when a limiter refuses the request
+     * @throws RateLimitUnavailable when the storage of a limiter fails and the limiter refuses what it cannot count
+     * @throws UnknownLimiter       when a rule names a limiter or a strategy nothing declares
      */
     public function enforce(Request $request, iterable $rules, ?string $form = null): ?Decision
     {
@@ -119,8 +122,9 @@ final readonly class RateLimitEnforcer
      * @return Decision the decision of the limiter: accepted, or refused by a limiter in observation, which lets the
      *                  request go on
      *
-     * @throws TooManyRequests when the limiter refuses the request
-     * @throws UnknownLimiter  when no limiter has that name
+     * @throws TooManyRequests      when the limiter refuses the request
+     * @throws RateLimitUnavailable when its storage fails and it refuses what it cannot count
+     * @throws UnknownLimiter       when no limiter has that name
      */
     public function consume(Request $request, string $limiter, string $key, int $amount, ?string $form = null): Decision
     {
@@ -194,11 +198,11 @@ final readonly class RateLimitEnforcer
     }
 
     /**
-     * @throws TooManyRequests when the limiter refuses what it cannot count
+     * @throws RateLimitUnavailable when the limiter refuses what it cannot count
      */
     private function storeFailed(Request $request, string $limiter, ?string $route, ?string $form, RuntimeException $failure): Decision
     {
-        $denied = $this->limiters->storeFailureOf($limiter)->denies($request->isMethodSafe(), null !== $form);
+        $denied = !$this->limiters->observes($limiter) && $this->limiters->storeFailureOf($limiter)->denies($request->isMethodSafe(), null !== $form);
         $this->events?->dispatch(new RateLimitStoreFailed($limiter, $denied, $route, $form));
         $this->logger?->error('The storage of the rate limit "{limiter}" failed: the request was {outcome}.', [
             'limiter' => $limiter,
@@ -213,9 +217,7 @@ final readonly class RateLimitEnforcer
             return Decision::accepted(null, 0, 0)->named($limiter);
         }
 
-        $decision = Decision::refused(null, 0, self::STORE_FAILURE_RETRY_AFTER, self::STORE_FAILURE_RETRY_AFTER)->named($limiter);
-
-        throw new TooManyRequests($decision, $this->headers->of($decision));
+        throw new RateLimitUnavailable($limiter, self::STORE_FAILURE_RETRY_AFTER, $failure);
     }
 
     private function observed(string $limiter, string $key, Decision $decision, ?string $route, ?string $form): void

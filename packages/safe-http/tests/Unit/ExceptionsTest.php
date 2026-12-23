@@ -21,7 +21,6 @@ use Throwable;
 #[CoversClass(TooManyRedirects::class)]
 #[CoversClass(InvalidRequest::class)]
 #[CoversClass(RefusedRedirect::class)]
-#[CoversClass(ShownAddress::class)]
 final class ExceptionsTest extends TestCase
 {
     /**

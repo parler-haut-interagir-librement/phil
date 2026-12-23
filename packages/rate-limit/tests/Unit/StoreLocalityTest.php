@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\RateLimit\Tests\Unit;
 
 use Phil\RateLimit\StoreLocality;
+use Phil\RateLimit\StrictCacheStorage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -106,6 +107,8 @@ final class StoreLocalityTest extends TestCase
         $container->setDefinition('storage.local', new Definition(CacheStorage::class, [new Reference('cache.local')]));
         $container->setDefinition('storage.named', new Definition('\\'.CacheStorage::class, ['$pool' => new Reference('cache.local')]));
         $container->setDefinition('storage.shared', new Definition(CacheStorage::class, [new Reference('cache.shared')]));
+        $container->setDefinition('storage.strict.local', new Definition(StrictCacheStorage::class, [new Reference('cache.local')]));
+        $container->setDefinition('storage.strict.shared', new Definition(StrictCacheStorage::class, [new Reference('cache.shared')]));
         $container->setDefinition('storage.inline', new Definition(CacheStorage::class, [new Definition(FilesystemAdapter::class)]));
         $container->setDefinition('storage.empty', new Definition(CacheStorage::class));
 
@@ -114,6 +117,8 @@ final class StoreLocalityTest extends TestCase
         self::assertTrue($locality->isLocal($container, 'storage.local'));
         self::assertTrue($locality->isLocal($container, 'storage.named'));
         self::assertFalse($locality->isLocal($container, 'storage.shared'));
+        self::assertTrue($locality->isLocal($container, 'storage.strict.local'));
+        self::assertFalse($locality->isLocal($container, 'storage.strict.shared'));
         self::assertFalse($locality->isLocal($container, 'storage.inline'));
         self::assertFalse($locality->isLocal($container, 'storage.empty'));
     }

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Phil\RateLimitBundle\Infrastructure\Form;
 
 use Override;
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Phil\RateLimitBundle\Application\RateLimitEnforcer;
 use Phil\RateLimitBundle\Application\RateLimitRules;
+use Phil\RateLimitBundle\Domain\Exception\RateLimitException;
 use Phil\RateLimitBundle\Domain\ValueObject\Rule;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -15,6 +17,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -32,6 +35,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class RateLimitTypeExtension extends AbstractTypeExtension
 {
     public const string MESSAGE = 'Too many submissions of this form. Try again in %seconds% seconds.';
+
+    public const string UNAVAILABLE_MESSAGE = 'This form cannot be received for now. Try again in %seconds% seconds.';
 
     /** @var array<string, list<Rule>> */
     private readonly array $forms;
@@ -91,10 +96,20 @@ final class RateLimitTypeExtension extends AbstractTypeExtension
             try {
                 $this->enforcer->enforce($request, $rules, $name);
             } catch (TooManyRequests $tooManyRequests) {
-                $parameters = ['%seconds%' => (string) $tooManyRequests->decision->retryAfter];
-                $message = $this->translator?->trans(self::MESSAGE, $parameters, 'phil_rate_limit') ?? strtr(self::MESSAGE, $parameters);
-                $form->addError(new FormError($message, self::MESSAGE, $parameters, cause: $tooManyRequests));
+                $this->refuse($form, self::MESSAGE, $tooManyRequests->decision->retryAfter, $tooManyRequests);
+            } catch (RateLimitUnavailable $unavailable) {
+                $this->refuse($form, self::UNAVAILABLE_MESSAGE, $unavailable->retryAfter, $unavailable);
             }
         });
+    }
+
+    /**
+     * @param FormInterface<mixed> $form
+     */
+    private function refuse(FormInterface $form, string $template, int $seconds, RateLimitException $cause): void
+    {
+        $parameters = ['%seconds%' => (string) $seconds];
+        $message = $this->translator?->trans($template, $parameters, 'phil_rate_limit') ?? strtr($template, $parameters);
+        $form->addError(new FormError($message, $template, $parameters, cause: $cause));
     }
 }

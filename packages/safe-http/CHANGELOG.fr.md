@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f1ac56a2e7b3e4fc2a9001830743bc4af5e0a1c4a0b7dda36565e88fb3db725c -->
+<!-- phil-dev source-sha256=d6432e186c27a04010578f095b6dc75e3f0120e29ef82743ee8b5a7c54e4c77e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/safe-http` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.3-alpha.
+
+### Modifié
+
+- `Retries` renvoie aussi une requête `OPTIONS` : elle est idempotente (RFC 9110 § 9.2.2), comme les autres méthodes
+  reprises.
 
 ## 0.5.2-alpha - 2026-12-18
 

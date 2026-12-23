@@ -155,6 +155,10 @@ A penalty limiter with `observe: true` bans nothing: it logs the ban it would ha
 bans live in `ban.cache_pool`, held to a store shared by the servers like the limiters. The refusals of the framework's
 own limiters, outside the bundle, are no penalty.
 
+When the storage of the penalty limiter or of the bans fails, the refusal being answered keeps its 429 and is not
+counted. A ban that cannot be read refuses the request with a 503 or lets it through, as the penalty limiter's
+`on_store_failure` says: see [When the storage fails](#when-the-storage-fails).
+
 ## A store shared by the servers
 
 In the `prod` environment, the build fails on a limiter that counts in a store each server keeps for itself: its pool
@@ -174,8 +178,9 @@ policy counts nothing and is not checked. A factory named by `service` belongs t
 ## When the storage fails
 
 A limiter counts in a storage — Redis, a database, a cache pool — and takes a lock. When the storage or the lock fails
-and the limiter throws a `RuntimeException` (a `RedisException`, a `PDOException`, the `LockAcquiringException` of a
-lock store that cannot be reached), the limiter cannot count, and `on_store_failure` says what it does:
+and throws a `RuntimeException` (a `RedisException`, a `PDOException`, the `StoreUnavailable` of a cache pool, the
+`LockAcquiringException` of a lock store that cannot be reached), the limiter cannot count, and `on_store_failure` says
+what it does:
 
 | Value | A read (`GET`, `HEAD`, `OPTIONS`) | A form's submission, a request of another method |
 |---|---|---|
@@ -195,14 +200,15 @@ phil_rate_limit:
         catalog: { policy: sliding_window, limit: 300, interval: '1 minute', on_store_failure: allow }
 ```
 
-A refusal answers 429 with `Retry-After: 60` and no rate-limit header, as a limit reached does; a form shows its error.
-A request let through counts on no limiter and adds no header. Either way, the bundle dispatches
+A refusal answers `503 Service Unavailable` with `Retry-After: 60` and no rate-limit header, never a 429: the client did
+nothing wrong. A form shows an error that says so. A request let through counts on no limiter and adds no header, and a
+limiter in observation lets every request through. Either way, the bundle dispatches
 `Application\Event\RateLimitStoreFailed`, with the limiter, whether it refused, the route and the form, and logs an
 error on the `rate_limit` channel with the failure as its `exception` — never the key. Alert on it: a limit that cannot
 count protects nothing.
 
-What a storage does when it fails is its own: a cache pool of `symfony/cache` catches the errors of its adapter, logs
-them on the `cache` channel and answers as if the key were new, so a limiter over a pool whose Redis is down starts a
-fresh count and lets the request through, whatever `on_store_failure` says. For the setting to apply, give the limiter
-a lock on the same server, which throws when it cannot be reached (`lock_factory` with a Redis or database store), or a
-`storage` of your own that throws.
+A pool of `symfony/cache` does not throw when its server is down: it logs the error on the `cache` channel and answers as
+if the key were new. The bundle counts in it through the `StrictCacheStorage` of `phil/rate-limit`, which throws when the
+pool did not save the count, so that the setting applies. A `storage` of your own throws by itself; Symfony's
+`CacheStorage`, named there, would let every request through. One failure stays unseen: a pool that cannot read a count,
+then saves the new one, starts it afresh.

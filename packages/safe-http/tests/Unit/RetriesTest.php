@@ -33,7 +33,8 @@ final class RetriesTest extends TestCase
         yield 'DELETE' => ['DELETE', [], true];
         yield 'POST' => ['POST', [], false];
         yield 'PATCH' => ['PATCH', [], false];
-        yield 'OPTIONS' => ['OPTIONS', [], false];
+        yield 'OPTIONS' => ['OPTIONS', [], true];
+        yield 'TRACE' => ['TRACE', [], false];
         yield 'POST with an Idempotency-Key' => ['POST', ['Content-Type' => 'application/json', 'Idempotency-Key' => 'k-1'], true];
         yield 'PATCH with an idempotency-key in lower case' => ['PATCH', ['idempotency-key' => 'k-1'], true];
         yield 'POST with another key' => ['POST', ['X-Idempotency' => 'k-1'], false];

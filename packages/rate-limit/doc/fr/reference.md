@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad81a293dea2829b91b6251f6dc91ffbe880bd8c3c971bb4a52b6fe650915d3a -->
+<!-- phil-dev source-sha256=043dea862d08b29b99f63080a031eaaebda95bd4de407401e03cd15062c0d206 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -7,6 +7,8 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Phil\RateLimit\RateLimitGuard` | La passe de compilation ; `requireComponent()`, `watch()` et `watched()` pour les bundles qui bâtissent des limites de débit |
 | `Phil\RateLimit\StoreLocality` | Si un pool de cache ou un service de stockage garde ses données sur le serveur, lu dans les définitions |
+| `Phil\RateLimit\StrictCacheStorage` | Un stockage de `symfony/rate-limiter` sur un pool PSR-6, qui lève une exception quand le pool n'a pas gardé un décompte |
+| `Phil\RateLimit\Exception\StoreUnavailable` | Ce qu'il lève, une `RuntimeException` |
 
 ## `RateLimitGuard`
 

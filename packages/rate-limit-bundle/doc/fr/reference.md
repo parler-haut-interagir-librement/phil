@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1012b9f212b046bf5f8d14b04c74484983557d231c806dd667254cc4d5c52b67 -->
+<!-- phil-dev source-sha256=9b17e58c686106f35207d39b3dc841e4b4af266ea387f4949ac3e065150968fb -->
 # Référence
 
 ## Domaine
@@ -37,6 +37,7 @@
 | `Application\Event\RateLimitObserved` | L'événement d'un refus qu'un limiteur en observation n'a pas appliqué |
 | `Application\Event\RateLimitStoreFailed` | L'événement d'un limiteur dont le stockage est tombé, la requête refusée ou laissée passer |
 | `Application\Exception\TooManyRequests` | Le `429` d'un refus |
+| `Application\Exception\RateLimitUnavailable` | Le `503` d'une requête que refuse un limiteur dont le stockage est tombé |
 
 ## Infrastructure
 

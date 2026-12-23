@@ -50,8 +50,8 @@ service `phil_rate_limit.network_address`, or decorate `phil_rate_limit.key.ip`.
 
 | Method | Contract |
 |---|---|
-| `secondsLeft(string $key): int` | The seconds left on the key's ban, `0` when it is not banned |
-| `ban(string $key, int $seconds): void` | Bans the key from now, replacing a ban already running |
+| `secondsLeft(string $key): int` | The seconds left on the key's ban, `0` when it is not banned; a `RuntimeException` when the ban cannot be read |
+| `ban(string $key, int $seconds): void` | Bans the key from now, replacing a ban already running; a `RuntimeException` when it cannot be kept |
 
 ### `ClientAnonymizer`
 

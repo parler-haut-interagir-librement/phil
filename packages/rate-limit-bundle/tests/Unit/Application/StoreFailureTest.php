@@ -7,7 +7,7 @@ namespace Phil\RateLimitBundle\Tests\Unit\Application;
 use LogicException;
 use Phil\RateLimitBundle\Application\Contract\Limiter;
 use Phil\RateLimitBundle\Application\Event\RateLimitStoreFailed;
-use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\KeyResolvers;
 use Phil\RateLimitBundle\Application\Limiters;
 use Phil\RateLimitBundle\Application\RateLimitEnforcer;
@@ -16,6 +16,7 @@ use Phil\RateLimitBundle\Domain\StoreFailure;
 use Phil\RateLimitBundle\Domain\ValueObject\Decision;
 use Phil\RateLimitBundle\Domain\ValueObject\Rule;
 use Phil\RateLimitBundle\Infrastructure\RateLimiter\SymfonyLimiter;
+use Phil\RateLimitBundle\Tests\Unit\Fixture\Enforcers;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\FailingLimiter;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\HeaderKey;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\Locator;
@@ -41,6 +42,7 @@ use Symfony\Component\RateLimiter\Storage\StorageInterface;
 #[CoversClass(Limiters::class)]
 #[CoversClass(StoreFailure::class)]
 #[CoversClass(RateLimitStoreFailed::class)]
+#[CoversClass(RateLimitUnavailable::class)]
 final class StoreFailureTest extends TestCase
 {
     private RecordingEvents $events;
@@ -108,10 +110,12 @@ final class StoreFailureTest extends TestCase
             $decision = $enforcer->enforce($this->request($method), [new Rule('api')], $formName);
             self::assertFalse($denied, 'The request should have been refused.');
             self::assertNull($decision, 'a decision without a limit is never the tightest');
-        } catch (TooManyRequests $tooManyRequests) {
+        } catch (RateLimitUnavailable $rateLimitUnavailable) {
             self::assertTrue($denied, 'The request should have gone through.');
-            self::assertEquals(new Decision(false, null, 0, 60, 60, null, 'api'), $tooManyRequests->decision);
-            self::assertSame(['Retry-After' => 60], $tooManyRequests->getHeaders());
+            self::assertSame(503, $rateLimitUnavailable->getStatusCode());
+            self::assertSame(['Retry-After' => 60], $rateLimitUnavailable->getHeaders());
+            self::assertSame(['api', 60, 'The rate limit cannot count the request.'], [$rateLimitUnavailable->limiter, $rateLimitUnavailable->retryAfter, $rateLimitUnavailable->getMessage()]);
+            self::assertInstanceOf(RuntimeException::class, $rateLimitUnavailable->getPrevious());
         }
 
         self::assertEquals([new RateLimitStoreFailed('api', $denied, 'search', $formName)], $this->events->events);
@@ -129,6 +133,14 @@ final class StoreFailureTest extends TestCase
 
         self::assertEquals(new Decision(true, null, 0, 0, 0, null, 'api'), $decision);
         self::assertEquals([new RateLimitStoreFailed('api', false)], $this->events->events);
+    }
+
+    public function testALimiterInObservationRefusesNothingWhenItsStorageFails(): void
+    {
+        $enforcer = Enforcers::of(['api' => new FailingLimiter()], $this->events, observed: ['api'], logger: $this->logger);
+
+        self::assertNull($enforcer->enforce($this->request('POST'), [new Rule('api')], 'contact'));
+        self::assertEquals([new RateLimitStoreFailed('api', false, 'search', 'contact')], $this->events->events);
     }
 
     public function testTheOtherRulesStillCount(): void
@@ -176,7 +188,7 @@ final class StoreFailureTest extends TestCase
         };
         $factory = new RateLimiterFactory(['id' => 'api', 'policy' => 'fixed_window', 'limit' => 3, 'interval' => '1 minute'], $storage);
 
-        $this->expectException(TooManyRequests::class);
+        $this->expectException(RateLimitUnavailable::class);
 
         $this->enforcer(['api' => new SymfonyLimiter($factory, 60)])->enforce($this->request('POST'), [new Rule('api')]);
     }
@@ -185,7 +197,7 @@ final class StoreFailureTest extends TestCase
     {
         $enforcer = new RateLimitEnforcer(new Limiters(new Locator(['api' => new FailingLimiter()]), ['api' => ['key' => 'header', 'amount' => 1, 'on_store_failure' => 'deny']]), new KeyResolvers(new Locator(['header' => new HeaderKey()]), ['header']), new RateLimitHeaders());
 
-        $this->expectException(TooManyRequests::class);
+        $this->expectException(RateLimitUnavailable::class);
 
         $enforcer->enforce($this->request(), [new Rule('api')]);
     }

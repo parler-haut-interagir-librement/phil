@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7088f433e5dfcc3da835e0e84a3a6c2cb14f3eeb289f56b598926f71b465dffb -->
+<!-- phil-dev source-sha256=20c59bc4a98cbbb2389cd00719f9e7128a4db00490d346befb4cb149ede8bae5 -->
 # Installation
 
 ```sh
@@ -7,7 +7,8 @@ composer require phil/rate-limit
 
 Le paquet demande PHP 8.5 ou plus récent, `symfony/config` et `symfony/dependency-injection` 8.2 ou plus récents. Il
 suggère `symfony/rate-limiter`, dont il garde les limiteurs ; ni le rate limiter ni `symfony/cache` ne sont requis,
-puisque la bibliothèque nomme leurs classes sans les charger.
+puisque la garde nomme leurs classes sans les charger. Seul `StrictCacheStorage` a besoin de `symfony/rate-limiter` et
+de `psr/cache`.
 
 ## Dans un bundle
 

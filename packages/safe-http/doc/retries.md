@@ -23,9 +23,9 @@ struggles.
 
 ## What is sent again
 
-- **The request:** `GET`, `HEAD`, `PUT` or `DELETE`, the idempotent methods of RFC 9110, or a request of another method
-  that carries an `Idempotency-Key` header, which the third party reads to answer a second request as it answered the
-  first. A `POST` without one is never sent twice.
+- **The request:** `GET`, `HEAD`, `OPTIONS`, `PUT` or `DELETE`, the idempotent methods of RFC 9110, or a request of
+  another method that carries an `Idempotency-Key` header, which the third party reads to answer a second request as it
+  answered the first. A `POST` without one is never sent twice.
 - **The failure:** an error of the transport (a connection refused or reset, the silence of the host), or an answer of
   `429 Too Many Requests`, `502 Bad Gateway`, `503 Service Unavailable` or `504 Gateway Timeout`. Any other answer is
   returned as it is, a `500` included. A refused address, a chain of redirects too long and headers past the limits
@@ -50,6 +50,10 @@ a `Randomizer` of a fixed engine, given as `random`, makes the draw known.
 
 ## Behind a circuit breaker
 
-A read retried counts as one call for the circuit it belongs to only when the breaker guards the call to
-`SafeHttpClient`: ask the breaker before, and record the outcome after. A client of `phil/circuit-breaker-bundle`
-handed to `SafeHttpClient` as its transport sees each attempt as a call.
+Give the client of `phil/circuit-breaker-bundle` to `SafeHttpClient` as its transport: each attempt, the first and each
+retry, is then a call of the circuit, since each one reaches the third party. A circuit may open in the middle of the
+retries; the next attempt is refused before it leaves, and the read ends with `FetchFailed`. Set `minimum_calls` with
+the retries in mind: a read retried twice counts three calls.
+
+A breaker asked before the call to `SafeHttpClient`, its outcome recorded after, would count one call for the three
+attempts, and see a third party that fails every other time as a healthy one.

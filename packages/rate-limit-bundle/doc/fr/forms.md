@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12ed9f19c0be9fb15b2035e982465beaea5a9eb61c6436431e9736b089b63e35 -->
+<!-- phil-dev source-sha256=5f18daf7d31896637b5c80e5e6d73531cd441d5186f971acb9fd1424c5b82e70 -->
 # Formulaires
 
 Le bundle limite les soumissions d'un formulaire par son nom, avec symfony/form installé.
@@ -32,3 +32,6 @@ Too many submissions of this form. Try again in 412 seconds.
 ```
 
 La cause de l'erreur est l'exception `TooManyRequests`, et `RateLimitExceeded` est réparti comme pour tout refus.
+
+Quand le stockage du limiteur tombe et que le limiteur refuse, comme le font `auto` et `deny`, l'erreur est « Ce
+formulaire ne peut pas être reçu pour le moment. Réessayez dans 60 secondes. », et sa cause `RateLimitUnavailable`.

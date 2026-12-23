@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bdfb7d8632ebe41e4d3a677b3a2c8be3d23a688e1f0480271e92a93100996693 -->
+<!-- phil-dev source-sha256=2a8622c4d0032611a722e8cb0b200cce338fedfd8577035e1b5b2f649c9ee05b -->
 # Configuration
 
 ```yaml
@@ -158,6 +158,10 @@ Un limiteur de pénalité avec `observe: true` ne bannit rien : il journalise le
 mesurer la limite d'abord. Les bannissements vivent dans `ban.cache_pool`, tenu à un stockage partagé par les serveurs
 comme les limiteurs. Les refus des limiteurs propres au framework, hors du bundle, ne sont pas des pénalités.
 
+Quand le stockage du limiteur de pénalité ou des bannissements tombe, le refus en cours garde son 429 et n'est pas
+compté. Un bannissement qui ne peut pas être lu refuse la requête par un 503 ou la laisse passer, selon le
+`on_store_failure` du limiteur de pénalité : voir [Quand le stockage tombe](#quand-le-stockage-tombe).
+
 ## Un stockage partagé par les serveurs
 
 Dans l'environnement `prod`, la construction échoue sur un limiteur qui compte dans un stockage que chaque serveur garde
@@ -179,9 +183,9 @@ l'application.
 ## Quand le stockage tombe
 
 Un limiteur compte dans un stockage — Redis, une base de données, un pool de cache — et prend un verrou. Quand le
-stockage ou le verrou tombe et que le limiteur lève une `RuntimeException` (une `RedisException`, une `PDOException`,
-la `LockAcquiringException` d'un stockage de verrous injoignable), le limiteur ne peut pas compter, et
-`on_store_failure` dit ce qu'il fait :
+stockage ou le verrou tombe et lève une `RuntimeException` (une `RedisException`, une `PDOException`, la
+`StoreUnavailable` d'un pool de cache, la `LockAcquiringException` d'un stockage de verrous injoignable), le limiteur ne
+peut pas compter, et `on_store_failure` dit ce qu'il fait :
 
 | Valeur | Une lecture (`GET`, `HEAD`, `OPTIONS`) | La soumission d'un formulaire, une requête d'une autre méthode |
 |---|---|---|
@@ -202,14 +206,15 @@ phil_rate_limit:
         catalog: { policy: sliding_window, limit: 300, interval: '1 minute', on_store_failure: allow }
 ```
 
-Un refus répond 429 avec `Retry-After: 60` et sans en-tête de limite, comme une limite atteinte ; un formulaire montre
-son erreur. Une requête qui passe ne compte sur aucun limiteur et n'ajoute aucun en-tête. Dans les deux cas, le bundle
+Un refus répond `503 Service Unavailable` avec `Retry-After: 60` et sans en-tête de limite, jamais 429 : le client n'a
+rien fait de mal. Un formulaire montre une erreur qui le dit. Une requête qui passe ne compte sur aucun limiteur et
+n'ajoute aucun en-tête, et un limiteur en observation laisse passer toutes les requêtes. Dans les deux cas, le bundle
 distribue `Application\Event\RateLimitStoreFailed`, avec le limiteur, s'il a refusé, la route et le formulaire, et
 journalise une erreur sur le canal `rate_limit` avec la panne en `exception` — jamais la clé. Alertez dessus : une
 limite qui ne peut pas compter ne protège rien.
 
-Ce que fait un stockage quand il tombe lui appartient : un pool de cache de `symfony/cache` attrape les erreurs de son
-adaptateur, les journalise sur le canal `cache` et répond comme si la clé était neuve ; un limiteur sur un pool dont le
-Redis est tombé recommence donc un décompte et laisse passer la requête, quoi que dise `on_store_failure`. Pour que le
-réglage s'applique, donnez au limiteur un verrou sur le même serveur, qui lève une exception quand il est injoignable
-(`lock_factory` avec un stockage Redis ou en base), ou un `storage` à vous qui en lève une.
+Un pool de `symfony/cache` ne lève rien quand son serveur est en panne : il journalise l'erreur sur le canal `cache` et
+répond comme si la clé était neuve. Le bundle y compte par le `StrictCacheStorage` de `phil/rate-limit`, qui lève une
+exception quand le pool n'a pas enregistré le décompte, pour que le réglage s'applique. Un `storage` à vous lève la
+sienne ; le `CacheStorage` de Symfony, nommé là, laisserait passer toutes les requêtes. Une panne reste invisible : un
+pool qui ne peut pas lire un décompte, puis enregistre le nouveau, le fait repartir de zéro.
