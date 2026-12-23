@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6171ceaf8a7a1e7965841e9ec9df84e8bcd7e850532c82d3a7412c4eca617cd9 -->
+<!-- phil-dev source-sha256=c2bbe21407b32e29a5fecbc2edf07e2c203a05ab2eaa8bb58a2797081d72ec94 -->
 # Tests
 
 ## Comment la bibliothèque est testée
@@ -9,6 +9,15 @@
 
 Depuis la racine du monodépôt : `vendor/bin/phpunit packages/ddd/tests`. Infection tient le code à 100 % des mutants
 couverts.
+
+## Bancs d'essai
+
+Les bancs d'essai de `tests/Benchmark` mesurent ce que coûte un `Identifier` : sa génération, sa lecture, un refus, la
+comparaison. Depuis la racine du monodépôt :
+
+```bash
+composer bench -- packages/ddd/tests/Benchmark
+```
 
 ## Tester les types d'un projet
 

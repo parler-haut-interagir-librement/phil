@@ -6,6 +6,7 @@ namespace Phil\Ddd\Identifier;
 
 use Phil\Ddd\Exception\InvalidValue;
 use Stringable;
+use Symfony\Component\Uid\Exception\InvalidArgumentException;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV7;
 
@@ -38,11 +39,18 @@ abstract readonly class Identifier implements Stringable
 
     public static function fromString(string $value): static
     {
-        if (!Uuid::isValid($value)) {
-            throw InvalidValue::because(\sprintf('"%s" is not a UUID.', $value));
+        try {
+            // Validates as it builds: `Uuid::isValid()` first would parse every accepted string twice.
+            $uuid = new UuidV7($value);
+        } catch (InvalidArgumentException) {
+            if (!Uuid::isValid($value)) {
+                throw InvalidValue::because(\sprintf('"%s" is not a UUID.', $value));
+            }
+
+            $uuid = Uuid::fromString($value);
         }
 
-        return static::fromUuid(Uuid::fromString($value));
+        return static::fromUuid($uuid);
     }
 
     /**

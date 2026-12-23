@@ -9,6 +9,15 @@
 From the root of the monorepo: `vendor/bin/phpunit packages/ddd/tests`. Infection holds the code at 100 % of covered
 mutants.
 
+## Benchmarks
+
+The benchmarks in `tests/Benchmark` measure what an `Identifier` costs: its generation, its parsing, a refusal, the
+comparison. From the root of the monorepo:
+
+```bash
+composer bench -- packages/ddd/tests/Benchmark
+```
+
 ## Testing a project's own types
 
 An identifier, a value object or a domain error needs no container: build it and assert on it. Compare identifiers
