@@ -33,6 +33,11 @@ final class OrderChangeRefused extends DomainException implements DomainError
         return new self(\sprintf('The order %s has its receipt: a credit note and a new order replace it.', $orderNumber));
     }
 
+    public static function frozen(string $orderNumber): self
+    {
+        return new self(\sprintf('The order %s is frozen: neither its lines nor its total change until it is released.', $orderNumber));
+    }
+
     public static function notPlaced(string $orderNumber): self
     {
         return new self(\sprintf('The order %s is not placed: only a placed order is changed this way.', $orderNumber));

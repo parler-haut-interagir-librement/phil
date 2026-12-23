@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d14b91d3454e591db8b09bff270cf5921b0ad1e422c4fa588f7c07f339c37e5b -->
+<!-- phil-dev source-sha256=190524c8293603011e0e6f15f7207d76165659625bbaf7b07827c22f6973ba32 -->
 # Les changements d'une commande passée
 
 Une commande passée change par un changement qui est préparé, puis confirmé ou abandonné, et chaque changement confirmé
@@ -31,6 +31,8 @@ $payments->summary($order)->overpaid();              // what it holds beyond its
   ancien est refusé comme périmé (`OrderChangeRefused::stale()`), et préparé de nouveau.
 - **Seule une commande passée sans reçu change** : une fois son reçu émis, une note de crédit et une nouvelle commande
   la remplacent ([receipts.md](receipts.md)).
+- **Une commande gelée ne change pas** : `OrderChangeRefused::frozen()` refuse de préparer un changement, et d'en
+  confirmer un préparé avant que la commande soit gelée ([orders.md](orders.md#une-commande-gelée)).
 - **Une ligne fixe la quantité à laquelle la commande aboutit** : 0 la retire, une référence absente de la commande
   l'ajoute, sans options ; une ligne avec des options se change dans le panier, par `OrderAmendments`.
 - **Les paiements restent** : ce qui manque à la commande se paie comme tout solde, ce qu'elle tient au-delà de son total

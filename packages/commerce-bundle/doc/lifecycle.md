@@ -32,7 +32,7 @@ $lifecycle->cancel($order, $now, 'employee-7');
 
 - **The graph and the guards decide first**: a transition they do not open throws `OrderLocked`, and nothing moves.
   A listener on `workflow.phil_commerce_order.guard.<transition>` blocks a transition the way it blocks any workflow
-  of Symfony.
+  of Symfony. The bundle's own guard, `FrozenOrderGuard`, closes `reopen` to a frozen order.
 - **The order makes the move**: `OrderMarkingStore` stores a place by calling the order's method, with the moment the
   workflow's context holds under `at`; an invariant the order keeps — an empty cart is never placed — throws from
   there.
@@ -58,6 +58,8 @@ $lifecycle->force($order, OrderState::Placed, 'manager-2', 'Cancelled by mistake
 - **Nobody forces by default**: the `TransitionForcing` port answers, and `DenyForcing`, the bundle's alias, refuses
   everyone. An application allows its managers by aliasing its own adapter, usually over its security voters
   ([extension-points.md](extension-points.md#transitionforcing)).
+- **A frozen order is not forced back** to a cart or a quote, even by someone allowed to force
+  ([orders.md](orders.md#a-frozen-order)); it is still forced to cancelled, and back to placed.
 - **The reason is required** and checked before the order moves: 1 to 255 characters on one line.
 - **The move is journalled** as a forced `OrderStateChange` with its reason, then announced by `OrderStateForced`,
   dispatched by its class. No workflow event is dispatched: no transition was taken.

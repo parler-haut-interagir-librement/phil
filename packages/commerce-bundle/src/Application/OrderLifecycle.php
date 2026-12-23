@@ -25,6 +25,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  *   own method makes the move.
  * - **A forced move is journalled with its reason**, then announced by `OrderStateForced`; nobody may force one until
  *   the application says who may.
+ * - **A frozen order is not made a cart again**, nor forced back to a quote, whoever asks; it is still cancelled.
  * - **A cancellation is announced once** by `OrderCancelled`, whether the order was cancelled, expired or forced to
  *   `cancelled` — what an activity feed or a loyalty programme listens to.
  * - **A status belongs to one state**, as `phil_commerce.order_statuses` declares; a move of the state clears it.
@@ -42,6 +43,7 @@ final readonly class OrderLifecycle
         private ?OrderJournal $journal = null,
         private array $statuses = [],
         private ?EventDispatcherInterface $dispatcher = null,
+        private OrderFreeze $freeze = new OrderFreeze(),
     ) {
     }
 
@@ -84,6 +86,11 @@ final readonly class OrderLifecycle
     {
         $from = $order->state();
 
+        // Before the workflow, whose guard blocks it too, to say why.
+        if (OrderWorkflow::REOPEN === $transition) {
+            $this->freeze->check($order);
+        }
+
         if (!$this->workflow->can($order, $transition)) {
             throw OrderLocked::blocked($order->number, $from, $transition);
         }
@@ -103,6 +110,10 @@ final readonly class OrderLifecycle
 
         if (!$this->forcing->allows($order, $to, $actor)) {
             throw OrderLocked::forcingRefused($order->number, $from, $to);
+        }
+
+        if (OrderState::Cart === $to || OrderState::Quoted === $to) {
+            $this->freeze->check($order);
         }
 
         // The journal's line is checked first: a reason it refuses leaves the order as it was.

@@ -30,6 +30,8 @@ $payments->summary($order)->overpaid();              // what it holds beyond its
   refused as stale (`OrderChangeRefused::stale()`), and prepared again.
 - **Only a placed order without a receipt changes**: once its receipt is issued, a credit note and a new order replace
   it ([receipts.md](receipts.md)).
+- **A frozen order does not change**: `OrderChangeRefused::frozen()` refuses to prepare a change, and to confirm one
+  prepared before the order was frozen ([orders.md](orders.md#a-frozen-order)).
 - **A line sets the quantity the order ends with**: 0 removes it, a reference not in the order adds it, without
   options; a line with options is changed in the cart, through `OrderAmendments`.
 - **The payments stay**: what the order lacks is paid like any balance, what it holds beyond its total is refunded

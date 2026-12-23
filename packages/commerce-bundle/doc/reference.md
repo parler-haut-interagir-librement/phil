@@ -19,7 +19,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Exception\QuoteRefused` | `final class`, `DomainError` | A quote unknown, answered or expired; an order whose receipt is issued | Implemented and tested |
 | `Repository\QuoteRepository` | interface | Quotes | Implemented by `DoctrineQuoteRepository` |
 | `Repository\OrderRepository` | interface | Finds and stores orders | Implemented by `DoctrineOrderRepository` |
-| `Exception\OrderLocked` | `final class`, `DomainError` | A change or a move the order's state refuses; a cart quoted or placed with issues left; an exemption without a billing address | Implemented and tested |
+| `Exception\OrderLocked` | `final class`, `DomainError` | A change or a move the order's state refuses; a cart quoted or placed with issues left; an exemption without a billing address; a frozen order made a cart again | Implemented and tested |
 | `Model\DeferredSale` | `final class`, Doctrine entity | A placed order paid later: deposit, trigger, stock commitment, fulfilment, due date, state | Implemented and tested |
 | `ValueObject\DeferredSalePolicy`, `ValueObject\Deposit` | `final readonly class` | How a sale is paid later; what is asked first | Implemented and tested |
 | `Deferred\BalanceTrigger`, `Deferred\StockCommitment`, `Deferred\Fulfilment`, `Deferred\DeferredSaleState` | string-backed enums | `Date`, `Shipment`, `Availability`, `Manual`; `OnOrder`, `OnBalance`; `OnDeposit`, `OnBalance`; the five states | Implemented and tested |
@@ -89,6 +89,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `OrderWorkflow`, `OrderMarkingStore` | `final class`, marking store | The `phil_commerce_order` state machine and its places | Implemented and tested |
 | `OrderLifecycle` | `final readonly class` | Moves, journals and forces orders, sets their statuses | Implemented and tested |
 | `DenyForcing`, `Contract\TransitionForcing` | `final readonly class`, port | Who may force an order; nobody by default | Implemented and tested |
+| `OrderFreeze`, `Contract\FrozenOrders` | `final readonly class`, port | Which orders are held as they are; none by default | Implemented and tested |
 | `UnknownShipments`, `Contract\OrderShipments` | `final readonly class`, port | When an order or a line left the store; unknown by default | Implemented and tested |
 | `GiftWrapping` | `final readonly class`, `OrderProcessor` | The wrapping a store offers, charged once per wrapped order | Implemented and tested |
 | `ManualDiscountProcessor` | `final readonly class`, `OrderProcessor` | The discounts granted by hand, before the taxes | Implemented and tested |

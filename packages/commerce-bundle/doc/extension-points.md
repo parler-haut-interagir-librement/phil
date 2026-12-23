@@ -1,12 +1,12 @@
 # Extension points
 
-Eighteen ports. Modules and the application plug into the ten that autoconfiguration tags, which `OrderModifier`,
-`Payments`, `LineOptions`, `OptionDraws`, `DeferredSales` and `DocumentRegister` read; the other eight are aliases,
-which the application points to its own adapters or leaves on the bundle's (see [installation.md](installation.md)).
-`StockCommitments`, `SellableStock`, `DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing`,
-`OrderShipments` and `DocumentLogos` live in `Phil\CommerceBundle\Application\Contract`, the others in
-`Phil\CommerceBundle\Application\Port`. The storage contracts of the domain, the events and what a returns module
-builds on follow them.
+Nineteen ports. Modules and the application plug into the eleven that autoconfiguration tags, which `OrderModifier`,
+`Payments`, `LineOptions`, `OptionDraws`, `DeferredSales`, `OrderFreeze` and `DocumentRegister` read; the other eight
+are aliases, which the application points to its own adapters or leaves on the bundle's (see
+[installation.md](installation.md)). `StockCommitments`, `SellableStock`, `FrozenOrders`, `DocumentTypes`,
+`DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` and `DocumentLogos` live in
+`Phil\CommerceBundle\Application\Contract`, the others in `Phil\CommerceBundle\Application\Port`. The storage contracts
+of the domain, the events and what a returns module builds on follow them.
 
 | Port | Tag | Used by | Purpose |
 |---|---|---|---|
@@ -22,6 +22,7 @@ builds on follow them.
 | `OptionDrawer` | `phil_commerce.option_drawer` | `OptionDraws`, once the order is paid | Draws an option's value for one unit |
 | `StockCommitments` | `phil_commerce.stock_commitments` | `DeferredSales`, when a deferred sale holds or frees its stock | Holds and frees the stock of an order paid later |
 | `SellableStock` | `phil_commerce.sellable_stock` | `OrderModifier::review()`, before a cart is placed | Whether the stock still covers what a cart holds |
+| `FrozenOrders` | `phil_commerce.frozen_orders` | `OrderFreeze`, each time a quote or a placed order would become a cart again | Which orders are held as they are |
 | `TaxRateResolver` | — (alias; `ConfiguredTaxRates` by default) | `TaxOrderProcessor` | Which rates apply to a sale |
 | `PaymentAttemptStateStore` | — (alias) | the application, around `PaymentAttemptLimiter` | One limiter state per key, with a time-to-live |
 | `DocumentNumbering` | — (alias; `DoctrineDocumentNumbering` with DoctrineBundle) | `Receipts` | The next number of a series of documents |
@@ -252,6 +253,32 @@ Invariants:
 - **What the order already holds counts as covered**: a placed order reopened to be amended still holds its
   reservations, which must not refuse it.
 - It reads, never reserves: reserving is the logistics module's once the order is placed.
+
+## `FrozenOrders`
+
+| Method | Contract |
+|---|---|
+| `isFrozen(string $orderNumber): bool` | Whether the order is held as it is; `false` for an order the implementation does not know |
+
+A module that needs an order to stay as it was agreed — instalments computed on its total — implements it, and the core
+refuses every change of the order until the module releases it. An order is frozen as soon as one implementation says
+so. What is refused, and what stays open, is in [orders.md](orders.md#a-frozen-order).
+
+```php
+use Phil\CommerceBundle\Application\Contract\FrozenOrders;
+
+final readonly class OrdersUnderReview implements FrozenOrders
+{
+    public function __construct(private ReviewRepository $reviews)
+    {
+    }
+
+    public function isFrozen(string $orderNumber): bool
+    {
+        return $this->reviews->isOpenFor($orderNumber);
+    }
+}
+```
 
 ## `TaxRateResolver`
 

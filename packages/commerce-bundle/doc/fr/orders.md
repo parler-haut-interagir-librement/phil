@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26985584f82998bf888cd095ca4bdcec59e462485265999356a11555911ef78f -->
+<!-- phil-dev source-sha256=83f59deee646bef27d1a11505b6a4e752dd35e0b4ff45fbbc56e707fe563ec2a -->
 # Commandes
 
 Une commande se construit ligne par ligne, puis ses ajustements sont recalculés par les processeurs de commande. Le
@@ -211,8 +211,27 @@ $quotes->accept($order, $clock->now());
 `OrderAmendments::reopen()` refait un panier d'une commande passée, sauf si son reçu est émis — une note de crédit et
 une nouvelle commande la remplacent alors. Le panier est modifié avec l'`OrderModifier` et passé de nouveau ; ses
 paiements restent. Ce qui lui manque ensuite est `payable()` ; ce qui a été payé au-delà de son nouveau total est
-`overpaid()`, que l'application rembourse. Libérer et réserver de nouveau son stock relève du module de logistique. Un changement préparé,
-confirmé et versionné, avec sa différence due, passe par `OrderChanges` ([order-changes.md](order-changes.md)).
+`overpaid()`, que l'application rembourse. Libérer et réserver de nouveau son stock relève du module de logistique. Un
+changement préparé, confirmé et versionné, avec sa différence due, passe par `OrderChanges`
+([order-changes.md](order-changes.md)).
+
+## Une commande gelée
+
+Un module ou l'application peut tenir une commande telle quelle — celle qui se paie en versements, jusqu'au dernier — en
+répondant au port [`FrozenOrders`](extension-points.md#frozenorders). Seul un panier change : le noyau refuse donc de
+refaire un panier d'une commande gelée, et ni ses lignes ni son total ne changent :
+
+| Appel | Sur une commande gelée |
+|---|---|
+| `OrderAmendments::reopen()`, `OrderLifecycle::reopen()`, `Quotes::decline()` | `OrderLocked` |
+| `OrderChanges::prepare()` et `confirm()`, même pour un changement préparé avant | `OrderChangeRefused` |
+| `OrderLifecycle::force()` vers `cart` ou `quoted` | `OrderLocked`, qui que `TransitionForcing` autorise |
+| La transition `reopen` demandée au workflow lui-même, comme le fait `workflow_can()` | Bloquée par une garde |
+
+Tout le reste demeure permis : payer la commande, fixer son statut, consigner ses tirages, et l'annuler, ce par quoi la
+boutique renonce à la vente. `OrderFreeze::isFrozen()` dit à une page si elle peut offrir un changement.
+`Order::reopen()`, appelée directement, ne demande rien à personne, ni pour un gel ni pour un reçu : une application
+passe par les services ci-dessus.
 
 ## Stockage
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b14039d1e2a07bea29cf27221b896cccddad0e00b0e31365483a497a20ad64d4 -->
+<!-- phil-dev source-sha256=8b728817b6b8ef734e577e83b3284a093459f64a6635760b79b2c82dab56f076 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ La prochaine version est la 0.6.2-alpha.
 
 - `WishListPrivacy` : avec `phil/privacy-bundle` 0.6.4 ou plus récent, les listes de souhaits d'un membre font partie de
   ses demandes d'accès et d'effacement, qui les laissaient de côté tant que l'application n'écrivait pas les siens.
+- Une commande gelée refuse tout changement : un module ou l'application dit quelles commandes il tient telles quelles
+  par le nouveau port `Application\Contract\FrozenOrders`, étiqueté `phil_commerce.frozen_orders`, et `OrderFreeze` les
+  lit tous. `OrderAmendments::reopen()`, `OrderLifecycle::reopen()`, `OrderLifecycle::force()` vers un panier ou une
+  soumission et `Quotes::decline()` lèvent `OrderLocked::frozen()` ; `OrderChanges` lève `OrderChangeRefused::frozen()`,
+  y compris pour un changement préparé avant le gel ; `FrozenOrderGuard` ferme la transition `reopen` du workflow. Une
+  commande gelée se paie et s'annule toujours. Sans implémentation du port, rien ne change.
 
 ## 0.6.1-alpha - 2026-12-22
 

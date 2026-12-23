@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bcc8e1c0f9d459d3b5569adc1ea279ee454792394f421692ed7cb54672c23ba4 -->
+<!-- phil-dev source-sha256=426bc41f68bccaa4cc3c3f522cac209b1b22bbd9571b36c3c31745eb79f5e4ca -->
 # phil/commerce-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-bundle)
@@ -106,7 +106,7 @@ refuse jamais à lui seul.
   `phil/tax`.
 - [Tentatives de paiement](doc/fr/payment-attempts.md) : les règles du limiteur, la politique, les clés par commande
   et par réseau du client, l'état unique, les décisions avec `Retry-After`, et une tentative de bout en bout.
-- [Points d'extension](doc/fr/extension-points.md) : les seize ports, méthode par méthode, les contrats de
+- [Points d'extension](doc/fr/extension-points.md) : les dix-neuf ports, méthode par méthode, les contrats de
   stockage, les événements et ce sur quoi s'appuie un module de retours, leurs invariants et des exemples
   d'adaptateurs.
 - [Tests](doc/fr/testing.md) : comment le bundle est testé, comment lancer ses tests, et comment une application teste
