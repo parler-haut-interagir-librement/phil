@@ -68,6 +68,11 @@ return [
             'LogicalAndAllSubExprNegation' => [
                 'ignoreSourceCodeByRegex' => ['1 === preg_match\\(.\\/\\^\\[a-z0-9\\.-\\]\\+\\$\\/.*=> \\$name,'],
             ],
+            // The fast path of a rule in ASCII only skips idn_to_ascii(), which gives such a rule back as it is or refuses
+            // it, and a rule refused stays as written: the rule comes out the same, only later.
+            'ReturnRemoval' => [
+                'ignoreSourceCodeByRegex' => ['return \\$rule;'],
+            ],
             // A directory or a file that cannot be read gives false or an empty text to file_get_contents(), and the list
             // without rules is refused either way: reading it anyway only adds a PHP warning.
             'LogicalAnd' => [

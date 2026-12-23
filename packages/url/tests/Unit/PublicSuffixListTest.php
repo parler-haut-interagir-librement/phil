@@ -34,6 +34,9 @@ final class PublicSuffixListTest extends TestCase
         // an international rule, in its own letters
         公司.cn
         cn
+        // international rules, the ASCII label first, and one already in its ASCII form
+        web.公司
+        xn--55qx5d.example
           org   and the rest of the line is ignored
         // ===END ICANN DOMAINS===
         // ===BEGIN PRIVATE DOMAINS===
@@ -60,6 +63,8 @@ final class PublicSuffixListTest extends TestCase
         yield 'a private suffix' => ['https://ada.github.io/', 'github.io', 'ada.github.io'];
         yield 'an unknown top-level domain' => ['https://a.b.example/', 'example', 'b.example'];
         yield 'an international rule' => ['https://食狮.公司.cn/', 'xn--55qx5d.cn', 'xn--85x722f.xn--55qx5d.cn'];
+        yield 'an international rule after an ASCII label' => ['https://a.b.web.公司/', 'web.xn--55qx5d', 'b.web.xn--55qx5d'];
+        yield 'a rule in its ASCII form' => ['https://a.b.公司.example/', 'xn--55qx5d.example', 'b.xn--55qx5d.example'];
         yield 'a rule after spaces' => ['https://www.example.org/', 'org', 'example.org'];
     }
 

@@ -48,7 +48,8 @@ For an `EnumMap` built by `total()`, building it in a test is enough: a case the
 
 ## Benchmarks
 
-The benchmarks in `tests/Benchmark` measure the hot paths at several sizes. From the root of the monorepo:
+The benchmarks in `tests/Benchmark` measure the hot paths at several sizes, up to sixty cases: the metadata, the sets, and a
+case found by `parse()`, by its metadata or by a draw. From the root of the monorepo:
 
 ```sh
 composer bench -- packages/enums/tests/Benchmark

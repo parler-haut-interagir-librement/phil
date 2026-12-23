@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93f6dc1a50130f203a31bb04bd865b15a16a9ed3f24d69f89affb7d851245aa5 -->
+<!-- phil-dev source-sha256=ac30b618e8521c9b10793c6f726719447a8e0e577a369737b55f1cda9d3012fc -->
 # Redirections, pistage, campagnes et suffixes publics
 
 ## Redirections de confiance
@@ -86,6 +86,9 @@ correspond à une étiquette, une exception `!www.ck` l'emporte sur toute règle
 qu'aucune règle ne couvre a sa dernière étiquette pour suffixe. Les sections ICANN et privée comptent toutes deux :
 `github.io` est un suffixe, deux de ses pages sont donc deux sites. `isOn()` compare des domaines tels qu'écrits ;
 `sameSite()` est la vérification à employer quand deux hôtes doivent appartenir à un même propriétaire.
+
+Lire la liste entière, environ 10 000 règles, prend à peu près 2,6 ms ; une question qu'on lui pose, environ 1,5 µs.
+Gardez une seule `PublicSuffixList`, en service, construite seulement quand une page en a besoin.
 
 ## Mesure de la normalisation
 

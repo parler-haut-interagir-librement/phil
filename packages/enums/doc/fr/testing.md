@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45e5195d900098dbc2845875aad6f4ddcb0d0f7da4b0a1cdfb3c9db119b2cb18 -->
+<!-- phil-dev source-sha256=83a277c9a8fa236a354df140b668ee4d4b9fc5bd1638ab397da2d310b988ba73 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -55,8 +55,9 @@ la fonction de rappel oublie y échoue.
 
 ## Bancs d'essai
 
-Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles. Depuis la racine du
-monodépôt :
+Les bancs d'essai de `tests/Benchmark` mesurent les chemins critiques à plusieurs tailles, jusqu'à soixante cas :
+les métadonnées, les ensembles, et un cas trouvé par `parse()`, par ses métadonnées ou par un tirage. Depuis la racine
+du monodépôt :
 
 ```sh
 composer bench -- packages/enums/tests/Benchmark
