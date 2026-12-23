@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd427681abbece0c61706b44a849ac1e6bd3d3115e4c24bdd0ffd9c58bf3f60e -->
+<!-- phil-dev source-sha256=623fd92a7613e1a52c569313dff8d08a2e2314be0b9c5867f4f42436145ed1e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,10 @@ La prochaine version est la 0.7.2-alpha.
 
 - Une `DeliveryFailed` pour une réponse `408` ou `429` est `retryable` : elle passait pour un refus permanent, et un
   récepteur qui limite son débit perdait la livraison.
+- `signing_key_secret` lit le coffre local, `secrets.local_vault`, avant le coffre chiffré, comme Symfony le fait pour ses
+  secrets : une clé posée par `secrets:set --local`, ou par l'environnement, était ignorée, et une machine de
+  développement signait avec la clé partagée. La variable d'environnement de ce nom, quand un serveur en a une, remplace
+  maintenant le secret.
 
 ## 0.7.1-alpha - 2026-12-22
 

@@ -315,7 +315,7 @@ final class PhilStandardWebhooksBundle extends AbstractBundle
             $store = KeyRingSigningKeys::class;
         } elseif (\is_string($config['signing_key_secret'])) {
             $services->set(SymfonySecretSigningKeys::class)
-                ->args([new Reference('secrets.vault'), $config['signing_key_secret']]);
+                ->args([new Reference('secrets.vault'), $config['signing_key_secret'], new Reference('secrets.local_vault', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
             $store = SymfonySecretSigningKeys::class;
         } elseif (\is_string($config['signing_key_source'])) {
             $store = $config['signing_key_source'];

@@ -26,6 +26,9 @@ The next version is 0.7.2-alpha.
 
 - A `DeliveryFailed` for an answer of `408` or `429` is `retryable`: it was taken for a permanent refusal, and a
   receiver that limits its rate lost the delivery.
+- `signing_key_secret` reads the local vault, `secrets.local_vault`, before the encrypted one, as Symfony does for its
+  secrets: a key set by `secrets:set --local`, or by the environment, was ignored, and a development machine signed with
+  the shared key. The environment variable of that name, when a server has one, now replaces the secret.
 
 ## 0.7.1-alpha - 2026-12-22
 
