@@ -6,6 +6,20 @@ All notable changes to `phil/notifications-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.3-alpha.
+
+### Added
+
+- `NotificationsPrivacy`: with `phil/privacy-bundle` 0.6.4 or later, a member's notifications, preferences and push
+  subscriptions are part of their access and erasure requests, which left them out until the application wrote its own
+  exporter and eraser. The erasure also deletes the notifications the others received about the member, and removes the
+  member from those they caused. See [Privacy](doc/privacy.md).
+- `phil_notifications.member_subject_type`: the type of a subject that names a member, `member` by default.
+- `MemberNotifications`, which both stores of the bundle implement, and `DbalPreferences::chosenBy()`, null for a
+  recipient who never chose.
+
 ## 0.7.2-alpha - 2026-12-22
 
 ### Changed

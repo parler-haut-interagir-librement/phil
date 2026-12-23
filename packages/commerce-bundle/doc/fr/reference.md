@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c22d2a17caaf395b5dc8358fba543268fe127ac9dce050eac3f0edd1c6388a1 -->
+<!-- phil-dev source-sha256=a788403da1b89fe70a81ee421857f110f217424ae380feabdd43d86dfe19a605 -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les
@@ -150,6 +150,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Doctrine\DoctrineDocumentNumbering` | `final readonly class`, `DocumentNumbering` | Une rangée par série, verrouillée jusqu'à la fin de la transaction | Implémenté et testé |
 | `Doctrine\DoctrinePaymentLock` | `final readonly class`, `PaymentLock` | La rangée du paiement verrouillée jusqu'à la fin de la transaction, sa version vérifiée, ses remboursements lus par une lecture verrouillante | Implémenté et testé |
 | `Doctrine\Entity\DocumentSequence` | `final class`, entité Doctrine | Le dernier numéro d'une série | Implémenté et testé |
+| `Privacy\WishListPrivacy` | `final readonly class` | Les listes de souhaits d'un membre dans les demandes de phil/privacy-bundle, module `commerce.wish_lists` | Implémenté et testé |
 | `Doctrine\DoctrineWishListRepository`, `DoctrinePaymentLinkRepository`, `DoctrineOrderChangeRepository`, `DoctrineOrderJournal`, `DoctrineRefundRepository` | `final readonly class` | Les nouveaux enregistrements par le gestionnaire d'entités | Implémenté et testé |
 | `Doctrine\BinaryKeysListener` | `final readonly class` | Les références des paiements et les propriétaires des listes de souhaits en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM | Implémenté et testé |
 | `Workflow\OrderWorkflowPass` | passe de compilation | Ajoute le workflow des commandes à `workflow.registry` | Implémenté et testé |

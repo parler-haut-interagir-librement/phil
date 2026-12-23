@@ -28,7 +28,8 @@ page shows a viewer only what admits them.
   found to link back.
 - **The names a member went by, for the moderators**: a rename keeps the name left, up to a bound, read by a moderator
   only.
-- **Erasure**: `erase()` removes the profile, its fields and its history of names.
+- **Export and erasure**: `export()` gives the profile, its fields and its history of names, `erase()` removes them;
+  both join the requests of `phil/privacy-bundle` when it is installed.
 - **Events with identifiers only**, PSR-14, and services that keep nothing between requests.
 
 ## Status
@@ -40,7 +41,7 @@ page shows a viewer only what admits them.
 | The page as a viewer sees it, the directory and its filters | Implemented and tested |
 | Blocks of `phil/user-blocks`, or the application's own access rule | Implemented and tested |
 | Link verification by `rel="me"`, schema.org `Person` | Implemented and tested |
-| History of names for the moderators, erasure | Implemented and tested |
+| History of names for the moderators, export and erasure | Implemented and tested |
 | Doctrine and memory stores, PSR-14 events | Implemented and tested |
 | Twig templates of the page and the directory, in English and French | Implemented and tested |
 | Avatars, a profile card on hover | Not written |

@@ -6,6 +6,7 @@ namespace Phil\NotificationsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Override;
+use Phil\NotificationsBundle\Domain\Contract\MemberNotifications;
 use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Memory\InMemoryNotificationRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -26,7 +27,7 @@ final class InMemoryRepositoryTest extends RepositoryTestCase
     }
 
     #[Override]
-    protected function repository(): NotificationRepository
+    protected function repository(): MemberNotifications&NotificationRepository
     {
         return new InMemoryNotificationRepository();
     }

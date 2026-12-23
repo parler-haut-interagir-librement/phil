@@ -88,6 +88,7 @@ phil_commerce:
 | `Phil\CommerceBundle\Application\OrderChanges` (public) | With DoctrineBundle only: changes of placed orders |
 | `Phil\CommerceBundle\Application\OrderExpiry` (public) | With DoctrineBundle only: the sweep of unpaid orders |
 | `Phil\CommerceBundle\Application\Refunds` (public) | With DoctrineBundle only: refunds in two steps, announced by `OrderRefunded` through the event dispatcher when there is one |
+| `WishListPrivacy` | With DoctrineBundle and phil/privacy-bundle: exports and erases the wish lists of a member |
 | `DoctrineWishListRepository`, `DoctrinePaymentLinkRepository`, `DoctrineOrderChangeRepository`, `DoctrineOrderJournal`, `DoctrineRefundRepository`, each aliased (public) as its port | With DoctrineBundle only: store wish lists, payment links, changes, the journal and refunds |
 | `Phil\CommerceBundle\Infrastructure\Http\PaymentWebhookController` (public) | With DoctrineBundle only: receives the processors' notifications at the route the application gives it |
 

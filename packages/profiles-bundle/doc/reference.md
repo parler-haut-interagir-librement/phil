@@ -5,7 +5,7 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `Phil\ProfilesBundle\PhilProfilesBundle` | The bundle: its configuration `phil_profiles`, its services and its Doctrine mapping. |
-| `Phil\ProfilesBundle\Application\Profiles` | Creating, renaming, the parts and their audiences, the fields, the directory listing, erasing. |
+| `Phil\ProfilesBundle\Application\Profiles` | Creating, renaming, the parts and their audiences, the fields, the directory listing, exporting, erasing. |
 | `Phil\ProfilesBundle\Application\ProfilePages` | The page as a viewer sees it, the directory, the schema.org `Person`, the history of names. |
 | `Phil\ProfilesBundle\Application\ProfileView` | A profile as one viewer sees it. |
 | `Phil\ProfilesBundle\Application\ShownField` | A field as a viewer sees it. |
@@ -34,6 +34,7 @@ Every public type of the package, with its role.
 | `Phil\ProfilesBundle\Infrastructure\Access\OpenProfileAccess` | Keeps no profile beyond its audience. |
 | `Phil\ProfilesBundle\Infrastructure\Access\UserBlocksProfileAccess` | Keeps a profile from the members its owner blocks with `phil/user-blocks`. |
 | `Phil\ProfilesBundle\Infrastructure\Http\HttpLinkChecker` | Fetches a linked page with Symfony's HTTP client and reads its `rel="me"` links. |
+| `Phil\ProfilesBundle\Infrastructure\Privacy\ProfilesPrivacy` | With `phil/privacy-bundle`: the export and the erasure of a member, module `profiles`. |
 | `Phil\ProfilesBundle\Infrastructure\Html\RelMe` | Reads the `rel="me"` links of a page of HTML. |
 
 ## Services

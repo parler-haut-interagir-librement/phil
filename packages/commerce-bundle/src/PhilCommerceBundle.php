@@ -74,9 +74,11 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\Type\OrderLinesType;
 use Phil\CommerceBundle\Infrastructure\Http\PaymentWebhookController;
 use Phil\CommerceBundle\Infrastructure\Pdf\ConfiguredDocumentLogos;
 use Phil\CommerceBundle\Infrastructure\Pdf\ReceiptPdf;
+use Phil\CommerceBundle\Infrastructure\Privacy\WishListPrivacy;
 use Phil\CommerceBundle\Infrastructure\Workflow\OrderWorkflowPass;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -130,6 +132,11 @@ final class PhilCommerceBundle extends AbstractBundle
 
     /** The length of the number column of `phil_commerce_receipt`, which a prefix and its digits must fit. */
     public const int DOCUMENT_NUMBER_LENGTH = 32;
+
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
 
     #[Override]
     protected string $extensionAlias = 'phil_commerce';
@@ -515,6 +522,13 @@ final class PhilCommerceBundle extends AbstractBundle
             foreach (new ReflectionClass($adapter)->getInterfaceNames() as $port) {
                 $services->alias($port, $adapter)->public();
             }
+        }
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(WishListPrivacy::class)
+                ->autowire()
+                ->tag(self::PRIVACY_EXPORTER_TAG)
+                ->tag(self::PRIVACY_ERASER_TAG);
         }
 
         if (class_exists(Request::class)) {

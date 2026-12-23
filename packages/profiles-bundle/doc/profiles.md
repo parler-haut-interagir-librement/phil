@@ -122,6 +122,15 @@ $changes = $pages->nameHistory('member-17', Viewer::moderator('mod-3'), limit: 2
 
 Anyone else is refused with `ActionNotAllowed`. A rename to the same name keeps nothing.
 
+## Export
+
+```php
+$data = $profiles->export('member-17');
+```
+
+`export()` gives everything the member wrote, whatever its audience: `profile` (null without one), `fields`, those the
+application no longer declares included, and `previous_names`, the names they left.
+
 ## Erasure
 
 ```php
@@ -130,3 +139,7 @@ $profiles->erase('member-17');
 
 `erase()` removes the profile, its fields and its history of names, then dispatches `ProfileErased`. A member without
 a profile is erased without an error or an event.
+An erasure cut short is finished by the next one, which removes the fields and names left without a profile.
+
+With phil/privacy-bundle installed, `ProfilesPrivacy` exports and erases the member in their access and erasure requests,
+as the module `profiles`, with nothing to configure.

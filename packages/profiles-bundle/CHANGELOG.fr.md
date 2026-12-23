@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c2b6c278c66325234fb09347bf1bf6d45b664d7cc7fb936298b432f955cdbc1 -->
+<!-- phil-dev source-sha256=b82e4589bcd1aa4ba208bb81a36fdaf1cf1e65057638b967607c50a8d77651fa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/profiles-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.3-alpha.
+
+### Ajouté
+
+- `ProfilesPrivacy` : avec `phil/privacy-bundle` 0.6.4 ou plus récent, le profil, les champs et les anciens noms d'un
+  membre font partie de ses demandes d'accès et d'effacement, qui les laissaient de côté tant que l'application
+  n'écrivait pas les siens.
+- `Profiles::export()` donne le profil, les champs et les anciens noms d'un membre, quelle qu'en soit l'audience.
+
+### Corrigé
+
+- `Profiles::erase()` supprime les champs et les anciens noms restés sans profil après un effacement interrompu : le
+  suivant s'arrêtait au profil manquant et les gardait.
 
 ## 0.2.2-alpha - 2026-12-22
 

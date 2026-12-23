@@ -163,18 +163,56 @@ final readonly class Profiles
     }
 
     /**
-     * Erases the member's profile, its fields and its history of names; nothing when there is none.
+     * Everything the bundle keeps of the member, for an access request: their profile, whoever may see each part, every
+     * field stored, those the application no longer declares included, and the names they left, the latest first.
+     *
+     * @return array{profile: ?array{display_name: string, audience: string, listed: bool, pronouns: ?string, pronouns_audience: string, bio: ?string, bio_audience: string, links: list<array{url: string, verified_at: ?string}>, links_audience: string, created_at: string, updated_at: string}, fields: list<array{name: string, value: string, audience: string}>, previous_names: list<array{name: string, changed_at: string}>}
+     */
+    public function export(string $member): array
+    {
+        $member = Identifier::member($member);
+        $profile = $this->repository->find($member);
+
+        return [
+            'profile' => $profile instanceof Profile ? [
+                'display_name' => $profile->displayName(),
+                'audience' => $profile->audience()->value,
+                'listed' => $profile->isListed(),
+                'pronouns' => $profile->pronouns(),
+                'pronouns_audience' => $profile->pronounsAudience()->value,
+                'bio' => $profile->bio(),
+                'bio_audience' => $profile->bioAudience()->value,
+                'links' => array_map(static fn (array $link): array => ['url' => $link['url'], 'verified_at' => $link['verified_at']?->format(\DATE_ATOM)], $profile->links()),
+                'links_audience' => $profile->linksAudience()->value,
+                'created_at' => $profile->createdAt()->format(\DATE_ATOM),
+                'updated_at' => $profile->updatedAt()->format(\DATE_ATOM),
+            ] : null,
+            'fields' => array_map(static fn (ProfileField $field): array => [
+                'name' => $field->name(),
+                'value' => $field->value(),
+                'audience' => $field->audience()->value,
+            ], $this->repository->fields($member)),
+            'previous_names' => array_map(static fn (DisplayNameChange $change): array => [
+                'name' => $change->previous(),
+                'changed_at' => $change->changedAt()->format(\DATE_ATOM),
+            ], $this->repository->nameChanges($member, Identifier::MAX_PAGE)),
+        ];
+    }
+
+    /**
+     * Erases the member's profile, its fields and its history of names. Without a profile, what an erasure cut short
+     * left behind is removed all the same, and no event is dispatched.
      */
     public function erase(string $member): void
     {
         $member = Identifier::member($member);
 
-        if (!$this->repository->find($member) instanceof Profile) {
-            return;
-        }
-
+        $known = $this->repository->find($member) instanceof Profile;
         $this->repository->remove($member);
-        $this->events?->dispatch(new ProfileErased($member));
+
+        if ($known) {
+            $this->events?->dispatch(new ProfileErased($member));
+        }
     }
 
     private function profile(string $member): Profile

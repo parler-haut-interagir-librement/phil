@@ -37,10 +37,20 @@ final readonly class DbalPreferences implements NotificationPreferences, DigestU
     #[Override]
     public function settingsFor(string $recipient): RecipientSettings
     {
+        return $this->chosenBy($recipient) ?? $this->defaults;
+    }
+
+    /**
+     * What the recipient chose, without the defaults: null when they never chose.
+     *
+     * @throws InvalidNotification when the stored row is not settings
+     */
+    public function chosenBy(string $recipient): ?RecipientSettings
+    {
         $row = $this->connection->fetchAssociative(\sprintf('SELECT settings FROM %s WHERE recipient = ?', self::TABLE), [$recipient]);
 
         if (false === $row) {
-            return $this->defaults;
+            return null;
         }
 
         $settings = new StoredRow($row, 'preference')->json('settings');

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=047be4525b71f20c4fdbd66e1cb9b32ae34e72e9f567a2030ec3751cf4a4ce79 -->
+<!-- phil-dev source-sha256=1f48b2d9126873a422ea65c1e831183b052f51bfd068af6ad8bf432f52504e8a -->
 # Rappels et vie privée
 
 ## Les rappels datés
@@ -49,6 +49,9 @@ $data = $maintenance->export($memberId); // lists and bookmarks, for an access r
 $maintenance->forget($memberId);         // erases every bookmark and every list of the member
 ```
 
-L'export contient les listes et les signets du membre — cible, libellé, note, liste, dates du rappel, du retrait et de
-la création —, sans les liens partagés, qui n'existent que sous forme d'empreintes. Le bundle ne garde aucune adresse
-courriel : un membre est l'identifiant que donne l'application.
+L'export contient les listes du membre, avec la date de leur partage, et ses signets — cible, libellé, note, liste,
+dates du rappel, de son envoi, du retrait et de la création —, sans les liens partagés, qui n'existent que sous forme
+d'empreintes. Le bundle ne garde aucune adresse courriel : un membre est l'identifiant que donne l'application.
+
+Quand phil/privacy-bundle est installé, `BookmarksPrivacy` fait les deux dans les demandes d'accès et d'effacement d'une
+personne, comme module `bookmarks`, sans rien configurer.

@@ -29,7 +29,7 @@ email addresses; the export of a member's bookmarks answers an access request, a
 | `Bookmarks`: add once per target, remove, toggle, find among a page of targets, list, annotate, file, remind | Implemented and tested |
 | `BookmarkLists`: named lists unique whatever their case, deleted with their bookmarks kept, shared by a secret link | Implemented and tested |
 | `Reminders` and `phil:bookmarks:remind`: the reminders due, sent in bounded batches | Implemented and tested |
-| `BookmarkMaintenance`: targets removed or renamed, export and erasure of a member | Implemented and tested |
+| `BookmarkMaintenance`: targets removed or renamed, export and erasure of a member, joined to the requests of `phil/privacy-bundle` by `BookmarksPrivacy` | Implemented and tested |
 | `DoctrineBookmarkRepository`, `InMemoryBookmarkRepository` | Implemented and tested, on SQLite |
 | `BookmarkFiles`: preview, import and export of the Netscape bookmark files of browsers, notes on several lines, folders as lists, every bookmark private | Implemented, tested and fuzzed |
 | Twig templates of the bookmarks, a shared list, the import and the button, in English and French | Implemented and tested |

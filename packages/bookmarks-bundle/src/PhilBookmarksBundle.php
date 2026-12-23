@@ -18,6 +18,8 @@ use Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository;
 use Phil\BookmarksBundle\Infrastructure\Links\LinkTargets;
 use Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository;
 use Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy;
+use Phil\BookmarksBundle\Infrastructure\Privacy\BookmarksPrivacy;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Console\Command\Command;
@@ -31,7 +33,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * Members' bookmarks in a Symfony application: private bookmarks on any target the application names, one per member
  * and target, with a note, a label kept when the target is renamed or removed, named lists shared by a secret link,
  * dated reminders sent by `phil:bookmarks:remind`, the import and export of the Netscape bookmark files of browsers,
- * and the export and erasure a member's privacy rights ask for.
+ * and the export and erasure a member's privacy rights ask for, through phil/privacy-bundle when it is installed.
  *
  * ```yaml
  * phil_bookmarks:
@@ -44,6 +46,11 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilBookmarksBundle extends AbstractBundle
 {
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string ERASER_TAG = 'phil_privacy.eraser';
+
     #[Override]
     protected string $extensionAlias = 'phil_bookmarks';
 
@@ -159,6 +166,10 @@ final class PhilBookmarksBundle extends AbstractBundle
         $services->set(Reminders::class)->args([$repository, $clock, $events])->public();
         $services->set(BookmarkFiles::class)->args([new Reference(Bookmarks::class), new Reference(BookmarkLists::class), $repository, new Reference(TargetLinksInterface::class)])->public();
         $services->set(BookmarkMaintenance::class)->args([$repository, $clock])->public();
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(BookmarksPrivacy::class)->args([new Reference(BookmarkMaintenance::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);
+        }
 
         if (class_exists(Command::class)) {
             $services->set(RemindCommand::class)

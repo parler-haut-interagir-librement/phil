@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8024102282cc372bf5d57b3a7acb510af15f45e2938daf800f6185f844bc358f -->
+<!-- phil-dev source-sha256=b4dace89a6dd73aaae502eefdc83b1ff51cd26559a045acbed284f2925477272 -->
 # phil/bookmarks-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bookmarks-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bookmarks-bundle)
@@ -33,7 +33,7 @@ leur effacement à une demande d'effacement.
 | `Bookmarks` : ajouter une fois par cible, retirer, basculer, trouver parmi les cibles d'une page, lister, annoter, ranger, rappeler | Implémenté et testé |
 | `BookmarkLists` : listes nommées uniques sans égard à la casse, supprimées en gardant leurs signets, partagées par lien secret | Implémenté et testé |
 | `Reminders` et `phil:bookmarks:remind` : les rappels dus, envoyés par lots bornés | Implémenté et testé |
-| `BookmarkMaintenance` : cibles retirées ou renommées, export et effacement d'un membre | Implémenté et testé |
+| `BookmarkMaintenance` : cibles retirées ou renommées, export et effacement d'un membre, raccordés aux demandes de `phil/privacy-bundle` par `BookmarksPrivacy` | Implémenté et testé |
 | `DoctrineBookmarkRepository`, `InMemoryBookmarkRepository` | Implémenté et testé, sur SQLite |
 | `BookmarkFiles` : aperçu, import et export des fichiers de signets Netscape des navigateurs, notes sur plusieurs lignes, dossiers en listes, chaque signet privé | Implémenté, testé et fuzzé |
 | Gabarits Twig des signets, d'une liste partagée, de l'import et du bouton, en anglais et en français | Implémenté et testé |

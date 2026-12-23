@@ -30,7 +30,7 @@ interface ProfileRepositoryInterface
     public function markVerified(string $member, array $verified, DateTimeImmutable $at): ?Profile;
 
     /**
-     * Removes the member's profile, its fields and its history of names; nothing when there is none.
+     * Removes the member's profile, its fields and its history of names, each of them even when the others are gone.
      */
     public function remove(string $member): void;
 

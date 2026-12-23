@@ -42,6 +42,7 @@
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",
+        "phil/privacy-bundle": "^0.6.4@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
         "symfony/translation": "^8.2",
@@ -49,9 +50,11 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "twig/twig": "<3.32.1"
     },
     "suggest": {
+        "phil/privacy-bundle": "For a member's profile, fields and former names in the export and the erasure of their data",
         "symfony/twig-bundle": "For the templates of the page of a profile and of the directory"
     },
     "minimum-stability": "dev",

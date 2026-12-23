@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3618c845d0d0bd3a147492a8433c6daa4049beb67d5c1805108e37775e84c621 -->
+<!-- phil-dev source-sha256=ad23204ca58522722bc535d725e68846de360d29661d2fa57ec4edf52649376f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -40,4 +40,5 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository` | Le magasin en mémoire, pour les tests. |
 | `Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy` | La politique par défaut : toute cible ouverte à tout le monde. |
 | `Phil\BookmarksBundle\Infrastructure\Links\LinkTargets` | Les liens par défaut : une adresse web est sa propre cible, du type `link`. |
+| `Phil\BookmarksBundle\Infrastructure\Privacy\BookmarksPrivacy` | Avec `phil/privacy-bundle` : l'export et l'effacement d'un membre, module `bookmarks`. |
 | `Phil\BookmarksBundle\Infrastructure\Console\RemindCommand` | La commande `phil:bookmarks:remind`. |

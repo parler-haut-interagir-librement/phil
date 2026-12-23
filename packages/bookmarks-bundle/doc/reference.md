@@ -39,4 +39,5 @@ Every public type of the package, with its role.
 | `Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository` | The store in memory, for tests. |
 | `Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy` | The default policy: every target open to everyone. |
 | `Phil\BookmarksBundle\Infrastructure\Links\LinkTargets` | The default links: a web address is its own target, of the type `link`. |
+| `Phil\BookmarksBundle\Infrastructure\Privacy\BookmarksPrivacy` | With `phil/privacy-bundle`: the export and the erasure of a member, module `bookmarks`. |
 | `Phil\BookmarksBundle\Infrastructure\Console\RemindCommand` | The command `phil:bookmarks:remind`. |

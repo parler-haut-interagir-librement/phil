@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb4f691e9b6b4fc2a47b723448ca3978b773f1182fcf41f46a3375d7dd022fc5 -->
+<!-- phil-dev source-sha256=d46b73de657ce013d2d260a36211f3f859b496ade769c927eadf7a146f700ce3 -->
 # Vie privée
 
 ## Les abonnés cachés
@@ -21,8 +21,8 @@ L'export contient ce qui appartient au membre :
 | Clé | Ce qu'elle liste |
 |---|---|
 | `follows` | Chaque sujet qu'il suit, son niveau, ses préférences par événement et depuis quand |
-| `requests_sent` | Les demandes qu'il a envoyées et qui attendent encore |
-| `requests_received` | Les demandes qui attendent sa réponse |
+| `requests_sent` | Les demandes qu'il a envoyées et qui attendent encore, avec le niveau et les préférences par événement qu'il a choisis |
+| `requests_received` | Les demandes qui attendent sa réponse, sans le niveau que l'autre membre a choisi |
 | `mutual_relationships` | L'autre membre de chaque relation, et depuis quand |
 | `followers_hidden` | Son choix, quand il en a fait un |
 

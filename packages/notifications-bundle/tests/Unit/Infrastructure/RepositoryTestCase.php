@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Phil\NotificationsBundle\Domain\Contract\MemberNotifications;
 use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Domain\Model\Notification;
 use Phil\NotificationsBundle\Domain\Status\NotificationState;
@@ -17,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class RepositoryTestCase extends TestCase
 {
-    abstract protected function repository(): NotificationRepository;
+    abstract protected function repository(): MemberNotifications&NotificationRepository;
 
     public function testANotificationIsKeptAndFoundByItsRecipientOnly(): void
     {
@@ -270,6 +271,38 @@ abstract class RepositoryTestCase extends TestCase
 
         self::assertSame(0, $repository->purge(new DateTimeImmutable('2026-03-01 00:00:00 UTC'), new DateTimeImmutable('2026-03-01 00:00:00 UTC'), 10));
         self::assertSame(1, $repository->purge(new DateTimeImmutable('2026-03-01 00:00:01 UTC'), new DateTimeImmutable('2026-03-01 00:00:01 UTC'), 10));
+    }
+
+    public function testEveryNotificationOfAMemberIsReadTheArchivedOnesIncluded(): void
+    {
+        $repository = $this->repository();
+        $repository->record($this->notification('n2', '42', '2026-11-08 10:00:00'), false);
+        $repository->record($this->notification('n1', '42', '2026-11-08 11:00:00'), false);
+        $repository->record($this->notification('n3', '43', '2026-11-08 10:00:00'), false);
+        $repository->archive('42', 'n2');
+
+        self::assertSame(['n1', 'n2'], $this->ids($repository->everyNotificationOf('42')));
+        self::assertSame([], $repository->everyNotificationOf('44'));
+    }
+
+    public function testAnErasedMemberLeavesNoNotificationAndIsNamedInNone(): void
+    {
+        $repository = $this->repository();
+        $repository->record($this->notification('received', '42', '2026-11-08 10:00:00', actor: '17'), false);
+        $repository->record($this->notification('about', '43', '2026-11-08 10:00:00', subject: new SubjectReference('member', '42'), actor: '17'), false);
+        $repository->record($this->notification('same-number', '43', '2026-11-08 10:00:00', subject: new SubjectReference('comment', '42'), actor: '17'), false);
+        $repository->record($this->notification('caused', '43', '2026-11-08 10:00:00', subject: new SubjectReference('member', '17'), actor: '42'), false);
+        $repository->record($this->notification('without-subject', '43', '2026-11-08 09:00:00'), false);
+
+        foreach ([1, 2] as $run) {
+            $repository->eraseMember('42', new SubjectReference('member', '42'));
+
+            self::assertSame([], $repository->everyNotificationOf('42'), 'run '.$run);
+            self::assertSame(['caused', 'same-number', 'without-subject'], $this->ids($repository->everyNotificationOf('43')), 'run '.$run);
+            self::assertInstanceOf(Notification::class, $repository->find('43', 'caused'));
+            self::assertNull($repository->find('43', 'caused')->actor, 'run '.$run);
+            self::assertSame('17', $repository->find('43', 'same-number')?->actor, 'run '.$run);
+        }
     }
 
     /**

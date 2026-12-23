@@ -65,7 +65,7 @@ final class BookmarkMaintenanceTest extends TestCase
         $this->world->maintenance->targetRemoved(World::lesson('1'));
 
         self::assertSame([
-            'lists' => [['name' => 'Exam', 'created_at' => '2026-12-02T10:00:00+00:00']],
+            'lists' => [['name' => 'Exam', 'shared_at' => '2026-12-02T10:00:00+00:00', 'created_at' => '2026-12-02T10:00:00+00:00']],
             'bookmarks' => [
                 [
                     'target_type' => 'lesson',
@@ -74,6 +74,7 @@ final class BookmarkMaintenanceTest extends TestCase
                     'note' => 'Note',
                     'list' => 'Exam',
                     'remind_at' => '2026-12-09T08:00:00+00:00',
+                    'reminded_at' => null,
                     'target_removed_at' => '2026-12-02T10:01:00+00:00',
                     'created_at' => '2026-12-02T10:00:00+00:00',
                 ],
@@ -84,6 +85,7 @@ final class BookmarkMaintenanceTest extends TestCase
                     'note' => '',
                     'list' => null,
                     'remind_at' => null,
+                    'reminded_at' => null,
                     'target_removed_at' => null,
                     'created_at' => '2026-12-02T10:01:00+00:00',
                 ],

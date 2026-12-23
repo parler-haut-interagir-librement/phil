@@ -6,6 +6,21 @@ All notable changes to `phil/profiles-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Added
+
+- `ProfilesPrivacy`: with `phil/privacy-bundle` 0.6.4 or later, a member's profile, fields and former names are part of
+  their access and erasure requests, which left them out until the application wrote its own exporter and eraser.
+- `Profiles::export()` gives a member's profile, fields and former names, whatever their audience.
+
+### Fixed
+
+- `Profiles::erase()` removes the fields and the former names left without a profile by an erasure cut short: the next
+  one stopped at the missing profile and kept them.
+
 ## 0.2.2-alpha - 2026-12-22
 
 ### Security

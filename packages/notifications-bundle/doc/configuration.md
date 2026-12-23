@@ -11,6 +11,7 @@ phil_notifications:
     recipient_directory: ~           # a RecipientDirectory service; none skips email and SMS
     current_recipient: ~             # a CurrentRecipient service naming members by a stable identifier; none by default
     web_push_sender: ~               # a WebPushSender service; the bundle's with web_push enabled, none otherwise
+    member_subject_type: member      # the type of a SubjectReference that names a member, for the erasure
     message_bus: messenger.default_bus   # null delivers at once
 
     delivery:                        # see doc/delivery.md

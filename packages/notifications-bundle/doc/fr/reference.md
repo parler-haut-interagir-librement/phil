@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ec9ab063ce0de7098e30877716d3448608dfe160f88b77075a15e345538d9a5 -->
+<!-- phil-dev source-sha256=e487030f56315535f0119dee1b6694ee5597ac673a07a820ef89b5e073412b36 -->
 # Référence
 
 ## Domaine
@@ -10,6 +10,7 @@
 | `Domain\ValueObject\SubjectReference` | Ce dont il s'agit : une sorte et un identifiant |
 | `Domain\ValueObject\NotificationData` | Jusqu'à seize clés qui nomment des entiers ou des identifiants |
 | `Domain\Identifiers` | Les formes des clés et des identifiants |
+| `Domain\Contract\MemberNotifications` | Tout ce que le magasin garde d'un membre, pour l'export et l'effacement |
 | `Domain\Contract\NotificationRepository` | L'endroit où sont gardées les notifications du centre |
 | `Domain\Exception\NotificationsException`, `InvalidNotification` | Les exceptions du bundle |
 
@@ -45,6 +46,7 @@
 
 | Classe | Rôle |
 |---|---|
+| `Privacy\NotificationsPrivacy` | L'export et l'effacement d'un membre, avec phil/privacy-bundle |
 | `Doctrine\DbalNotificationRepository`, `DbalPreferences`, `DbalPushSubscriptions`, `NotificationTables`, `NotificationSchemaListener`, `StoredRow` | Le stockage DBAL |
 | `Memory\InMemoryNotificationRepository`, `InMemoryPushSubscriptions` | Le stockage en mémoire, réinitialisé entre les requêtes |
 | `Mercure\MercureToasts`, `Http\FlashToasts`, `Http\NullToasts` | Les messages éphémères |

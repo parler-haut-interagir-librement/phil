@@ -20,6 +20,7 @@ use Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository;
 use Phil\BookmarksBundle\Infrastructure\Links\LinkTargets;
 use Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository;
 use Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy;
+use Phil\BookmarksBundle\Infrastructure\Privacy\BookmarksPrivacy;
 use Phil\BookmarksBundle\PhilBookmarksBundle;
 use Phil\BookmarksBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\BookmarksBundle\Tests\Unit\Fixture\RulesPolicy;
@@ -88,6 +89,14 @@ final class PhilBookmarksBundleTest extends TestCase
         self::assertEquals([new Reference(Bookmarks::class), new Reference(BookmarkLists::class), $repository, new Reference(TargetLinksInterface::class)], $container->getDefinition(BookmarkFiles::class)->getArguments());
         self::assertEquals([new Reference(Reminders::class)], $container->getDefinition(RemindCommand::class)->getArguments());
         self::assertSame([['command' => RemindCommand::NAME, 'description' => RemindCommand::DESCRIPTION]], $container->getDefinition(RemindCommand::class)->getTag('console.command'));
+    }
+
+    public function testThePrivacyPartIsRegisteredWithItsTags(): void
+    {
+        $privacy = $this->load([])->getDefinition(BookmarksPrivacy::class);
+
+        self::assertEquals([new Reference(BookmarkMaintenance::class)], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
     }
 
     public function testEveryOption(): void

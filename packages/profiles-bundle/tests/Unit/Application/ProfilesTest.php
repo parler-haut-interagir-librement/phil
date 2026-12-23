@@ -296,6 +296,16 @@ final class ProfilesTest extends TestCase
         self::assertThrown(InvalidProfile::class, 'A member', fn () => $this->world->profiles->erase(''));
     }
 
+    public function testAnErasureCutShortIsFinishedByTheNextOne(): void
+    {
+        $this->world->repository->addNameChange(new DisplayNameChange('01JKPXFX000000000000000001', 'ana', 'Ana', $this->world->clock->now()), 20);
+
+        $this->world->profiles->erase('ana');
+
+        self::assertSame([], $this->world->repository->nameChanges('ana', 20));
+        self::assertSame([], $this->world->events->all());
+    }
+
     public function testWithoutADispatcher(): void
     {
         $repository = new InMemoryProfileRepository();

@@ -20,6 +20,7 @@ use Phil\ProfilesBundle\Infrastructure\Access\UserBlocksProfileAccess;
 use Phil\ProfilesBundle\Infrastructure\Doctrine\DoctrineProfileRepository;
 use Phil\ProfilesBundle\Infrastructure\Http\HttpLinkChecker;
 use Phil\ProfilesBundle\Infrastructure\Memory\InMemoryProfileRepository;
+use Phil\ProfilesBundle\Infrastructure\Privacy\ProfilesPrivacy;
 use Phil\ProfilesBundle\PhilProfilesBundle;
 use Phil\ProfilesBundle\Tests\Unit\Fixture\FakeChecker;
 use Phil\ProfilesBundle\Tests\Unit\Fixture\RecordingDispatcher;
@@ -129,6 +130,14 @@ final class PhilProfilesBundleTest extends TestCase
         self::assertSame(20, $this->load([])->getDefinition(Profiles::class)->getArgument(4));
         self::assertFalse($container->hasDefinition(LinkVerifier::class));
         self::assertFalse($container->hasAlias(LinkCheckerInterface::class));
+    }
+
+    public function testThePrivacyPartIsRegisteredWithItsTags(): void
+    {
+        $privacy = $this->load([])->getDefinition(ProfilesPrivacy::class);
+
+        self::assertEquals([new Reference(Profiles::class)], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
     }
 
     public function testTheFields(): void

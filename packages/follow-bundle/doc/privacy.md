@@ -20,8 +20,8 @@ The export holds what belongs to the member:
 | Key | What it lists |
 |---|---|
 | `follows` | Each subject they follow, its level, its preferences by event and since when |
-| `requests_sent` | The requests they sent that still wait |
-| `requests_received` | The requests waiting for their answer |
+| `requests_sent` | The requests they sent that still wait, with the level and the preferences by event they chose |
+| `requests_received` | The requests waiting for their answer, without the level the other member chose |
 | `mutual_relationships` | The other member of each relationship, and since when |
 | `followers_hidden` | Their choice, when they made one |
 

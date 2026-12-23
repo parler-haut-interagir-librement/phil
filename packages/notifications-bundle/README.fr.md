@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c9ee9281d9f352248e7ecdcb1db30a75cc7671bbc4f4303e87068948abfed02 -->
+<!-- phil-dev source-sha256=ae93b0bb6ee402636d2816e649f638c98e0a784abb97faff7db24b2b8d0e4913 -->
 # phil/notifications-bundle
 
 **Des notifications pour les applications Symfony : un centre avec des messages éphémères, le courriel et son résumé,
@@ -49,6 +49,7 @@ le visiteur en demande moins.
 | La partie texte du résumé, son lien vers les préférences et son lien signé qui l'arrête, en un clic (RFC 8058) : `DigestLinks`, `DigestUnsubscriber`, `DigestUnsubscribeController` | Implémenté et testé |
 | `MercureToasts`, `FlashToasts`, les points de terminaison du centre et ses composants Twig | Implémenté et testé |
 | Le contrôleur Stimulus `notifications` | Implémenté ; son module testé sous Node |
+| `NotificationsPrivacy` : l'export et l'effacement d'un membre, sur phil/privacy-bundle | Implémenté et testé sur SQLite |
 | `RemoteNotificationReceiver` et son point de terminaison, sur phil/standard-webhooks-bundle | Implémenté et testé |
 | `WebPushMessage` : la charge utile, l'urgence, le sujet et la durée de vie qu'envoie un expéditeur Web Push | Implémenté et testé |
 | `WebPushSender` : le port du canal `web_push`, pour l'expéditeur du bundle ou celui de l'application | Implémenté et testé |
@@ -73,6 +74,7 @@ le visiteur en demande moins.
 | [Préférences](doc/fr/preferences.md) | Ce que choisit un destinataire, où c'est gardé, et le port qui le remplace. |
 | [Centre de notifications](doc/fr/centre.md) | Les composants, les points de terminaison, les messages éphémères, le contrôleur Stimulus, l'accessibilité. |
 | [Résumé et conservation](doc/fr/digest.md) | Les résumés quotidiens et hebdomadaires, le calendrier, la purge. |
+| [Vie privée](doc/fr/privacy.md) | L'export et l'effacement d'un membre avec phil/privacy-bundle. |
 | [Réseau](doc/fr/network.md) | Recevoir les notifications des autres sites d'un réseau. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Les tests PHP et Node, les bancs d'essai et le seuil de mutation. |

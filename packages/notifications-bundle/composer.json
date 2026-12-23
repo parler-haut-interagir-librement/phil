@@ -56,6 +56,7 @@
         "phil/circuit-breaker": "^0.1@dev || ^0.2@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/idempotency": "^0.3@dev",
+        "phil/privacy-bundle": "^0.6.4@dev",
         "phil/standard-webhooks-bundle": "^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/asset": "^8.2",
@@ -90,6 +91,7 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "symfony/http-client": "<8.2.2",
         "symfony/mailer": "<8.2.2",
         "symfony/messenger": "<8.2",
@@ -105,6 +107,7 @@
         "nyholm/psr7": "The PSR-7 messages minishlink/web-push builds its requests with",
         "phil/circuit-breaker-bundle": "To skip a channel of the \"first_success\" mode while the circuit of its provider is open",
         "phil/idempotency": "To deliver the same notification once per window to each recipient",
+        "phil/privacy-bundle": "For a member's notifications, preferences and subscribed browsers in the export and the erasure of their data",
         "phil/standard-webhooks-bundle": "To receive the notifications of the other sites of a network, signed",
         "symfony/asset": "To give the Web Push button the URL of the bundle's service worker",
         "symfony/asset-mapper": "To serve the controller and its stylesheet without a build step",
