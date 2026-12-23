@@ -105,7 +105,8 @@ phil_saml_sp:
 - `shared_pool`: in the `prod` environment, the container fails to build as well when nothing in the definition of the
   pool tells that every server shares it — a class of the application, `TagAwareAdapter`, a chain of pools —; set it to
   `true` once its store is known to be shared. It does not lift the refusal of a pool known to be local.
-- `metadata_lifetime`, `request_lifetime`: how long fetched metadata and a pending request are kept.
+- `metadata_lifetime`, `request_lifetime`: how long fetched metadata and a pending request are kept; a shorter
+  `cacheDuration` in the metadata bounds the first.
 - `clock`: the PSR-20 clock of every time check, and of the expiry of the cookie that binds a sign-in to its browser.
 - `http_client`: the client metadata is fetched with, wrapped by phil/safe-http.
 - `accounts`: the service implementing `SamlAccounts`.

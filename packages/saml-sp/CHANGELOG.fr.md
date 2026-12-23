@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81994f904f77e0de74c14e102dbdff827e02ce7e025211ff1d18f20c6a021ed3 -->
+<!-- phil-dev source-sha256=bc3034a35d683eb2f41d56d91c3232c2bbbd59d99b329c8a1cc9c6444c23dc15 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/saml-sp` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Le `cacheDuration` des métadonnées borne la durée pendant laquelle `MetadataLoader` les garde, une minute au moins : il
+  était ignoré, si bien qu'un certificat retiré par le fournisseur d'identité restait de confiance jusqu'à la fin de la
+  durée de vie du cache, un jour par défaut. `IdentityProviderMetadata::$cacheDuration` le donne en secondes ; un texte
+  qui n'est pas une durée est refusé. La clé du cache nomme aussi l'entité : les métadonnées sont récupérées une fois de
+  plus après la mise à jour.
+- Un document signé qui a un espace de noms relatif est refusé avec `InvalidSignature`, sans avertissement de PHP : une
+  réponse forgée en écrivait un pour chacun de ses niveaux, et finissait en erreur 500 là où les avertissements sont des
+  exceptions.
 
 ## 0.2.0-alpha - 2026-12-22
 

@@ -43,7 +43,7 @@
 
 | Type | Role |
 |---|---|
-| `IdentityProviderMetadata` | Entity ID, services by binding, signing certificates, `validUntil`; `singleSignOn()`, `singleLogout()`. |
+| `IdentityProviderMetadata` | Entity ID, services by binding, signing certificates, `validUntil`, `cacheDuration`; `singleSignOn()`, `singleLogout()`. |
 | `MetadataReader` | Reads the metadata of an identity provider, its signature verified when certificates are trusted. |
 | `MetadataLoader` | Loads metadata from XML or from its address, cached, expired metadata refused. |
 | `ServiceProviderMetadata` | Writes the metadata of the service provider. |

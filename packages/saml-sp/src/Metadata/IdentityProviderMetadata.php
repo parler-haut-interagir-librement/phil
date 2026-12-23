@@ -12,8 +12,8 @@ use Phil\Url\Url;
 
 /**
  * What the service provider knows of an identity provider: its entity ID, where it signs people in and out by binding,
- * the certificates its signatures verify with (several during a rollover), whether it wants signed requests, and until
- * when the metadata is valid.
+ * the certificates its signatures verify with (several during a rollover), whether it wants signed requests, until when
+ * the metadata is valid, and how many seconds it may be kept before it is fetched again.
  */
 final readonly class IdentityProviderMetadata
 {
@@ -29,6 +29,7 @@ final readonly class IdentityProviderMetadata
         public array $signingCertificates,
         public bool $wantAuthnRequestsSigned = false,
         public ?DateTimeImmutable $validUntil = null,
+        public ?int $cacheDuration = null,
     ) {
         if ('' === trim($entityId) || [] === $singleSignOnServices || [] === $signingCertificates) {
             throw InvalidMetadata::because('An identity provider has an entity ID, a sign-on service on HTTP-Redirect or HTTP-POST and a signing certificate.');

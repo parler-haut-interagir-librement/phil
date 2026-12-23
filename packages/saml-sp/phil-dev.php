@@ -127,12 +127,14 @@ return [
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$seen\\[\\$algorithm\\] = true;'],
             ],
-            // The `finally` blocks restore the signature to its element and the settings of libxml when `C14N()` or
-            // `loadXML()` throws, which neither does; PHP's canonicalisation ignores an empty prefix, so the prefix list
-            // read without its trim gives the same text.
+            // The `finally` blocks restore the error handler and the settings of libxml when `C14N()` or `loadXML()`
+            // throws, which neither does, and the signature to its element when it cannot be canonicalised, which the
+            // `SignedInfo` of the same document was refused for before; PHP's canonicalisation ignores an empty prefix,
+            // so the prefix list read without its trim gives the same text.
             'UnwrapFinally' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*\\$canonical = \\$element->C14N\\(true, false, null, \\$prefixes\\);',
+                    '.*return \\$this->canonical\\(\\$element, \\$prefixes\\);',
                     '.*\\$loaded = \\$document->loadXML\\(\\$xml, \\\\LIBXML_NONET\\);',
                 ],
             ],

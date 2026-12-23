@@ -6,6 +6,19 @@ All notable changes to `phil/saml-sp` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- The `cacheDuration` of the metadata bounds how long `MetadataLoader` keeps it, a minute at least: it was ignored, so
+  that a certificate the identity provider withdrew stayed trusted until the lifetime of the cache, a day by default.
+  `IdentityProviderMetadata::$cacheDuration` gives it in seconds; one that is not a duration is refused. The key of the
+  cache names the entity too: the metadata is fetched once more after the update.
+- A signed document with a relative namespace is refused with `InvalidSignature`, without a warning of PHP: a forged
+  response wrote one for each of its levels, and ended with an error 500 where warnings are exceptions.
+
 ## 0.2.0-alpha - 2026-12-22
 
 ### Added

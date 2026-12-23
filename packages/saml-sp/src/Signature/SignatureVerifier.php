@@ -50,11 +50,7 @@ final readonly class SignatureVerifier
         $algorithm = SignatureAlgorithm::fromUri($this->algorithmOf($signedInfo, 'SignatureMethod'), $this->policy);
         [$digest, $expected, $prefixes] = $this->reference($signedInfo);
 
-        $canonicalSignedInfo = $signedInfo->C14N(true, false, null, $canonicalPrefixes);
-
-        if (false === $canonicalSignedInfo) {
-            throw InvalidSignature::because('The SignedInfo cannot be canonicalised.');
-        }
+        $canonicalSignedInfo = $this->canonical($signedInfo, $canonicalPrefixes);
 
         if (!hash_equals($expected, hash($digest->hash(), $this->canonicalWithout($element, $signature, $prefixes), true))) {
             throw InvalidSignature::because('The digest of the signed element does not match its reference.');
@@ -155,13 +151,30 @@ final readonly class SignatureVerifier
         $element->removeChild($signature);
 
         try {
-            $canonical = $element->C14N(true, false, null, $prefixes);
+            return $this->canonical($element, $prefixes);
         } finally {
             $element->insertBefore($signature, $next);
         }
+    }
+
+    /**
+     * The exclusive canonical form without comments. libxml refuses a relative namespace anywhere in the document: PHP
+     * then warns once for each level, and gives false.
+     *
+     * @param list<string>|null $prefixes
+     */
+    private function canonical(DOMElement $element, ?array $prefixes): string
+    {
+        set_error_handler(static fn (): bool => true, \E_WARNING);
+
+        try {
+            $canonical = $element->C14N(true, false, null, $prefixes);
+        } finally {
+            restore_error_handler();
+        }
 
         if (false === $canonical) {
-            throw InvalidSignature::because('The signed element cannot be canonicalised.');
+            throw InvalidSignature::because('The document of the signature cannot be canonicalised.');
         }
 
         return $canonical;

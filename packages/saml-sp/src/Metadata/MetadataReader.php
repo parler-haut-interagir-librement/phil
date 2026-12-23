@@ -15,6 +15,7 @@ use Phil\SamlSp\Exception\SamlException;
 use Phil\SamlSp\Key\Certificate;
 use Phil\SamlSp\Signature\SignaturePolicy;
 use Phil\SamlSp\Signature\SignatureVerifier;
+use Phil\SamlSp\Xml\Duration;
 use Phil\SamlSp\Xml\Elements;
 use Phil\SamlSp\Xml\Instant;
 use Phil\SamlSp\Xml\Ns;
@@ -98,6 +99,7 @@ final readonly class MetadataReader
                 $this->certificates($idp),
                 'true' === Elements::attribute($idp, 'WantAuthnRequestsSigned'),
                 $this->validUntil([$root, $entity, $idp]),
+                $this->cacheDuration([$root, $entity, $idp]),
             );
         } catch (InvalidMetadata $exception) {
             throw $exception;
@@ -126,6 +128,27 @@ final readonly class MetadataReader
         }
 
         return $earliest;
+    }
+
+    /**
+     * The shortest `cacheDuration` of the aggregate, the entity and its role, in seconds.
+     *
+     * @param list<DOMElement> $elements
+     */
+    private function cacheDuration(array $elements): ?int
+    {
+        $shortest = null;
+
+        foreach ($elements as $element) {
+            $text = Elements::attribute($element, 'cacheDuration');
+
+            if (null !== $text) {
+                $seconds = Duration::seconds($text, 'The cacheDuration of the metadata');
+                $shortest = min($shortest ?? $seconds, $seconds);
+            }
+        }
+
+        return $shortest;
     }
 
     /**

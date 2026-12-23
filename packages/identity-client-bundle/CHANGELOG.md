@@ -6,6 +6,15 @@ All notable changes to `phil/identity-client-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.6-alpha.
+
+### Security
+
+- Refuses `phil/saml-sp-bundle` before 0.2.1-alpha, its latest security release, when installed; earlier versions are
+  no longer accepted.
+
 ## 0.3.5-alpha - 2026-12-22
 
 ### Security
