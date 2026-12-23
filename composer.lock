@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9f8b4ec253068efeafe930015d91cada",
+    "content-hash": "ced2e3331e1f3102405a87ed1046a26a",
     "packages": [],
     "packages-dev": [
         {
@@ -4997,24 +4997,26 @@
         },
         {
             "name": "phil/dev-tools",
-            "version": "0.7.0-alpha",
+            "version": "0.9.0-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/dev-tools.git",
-                "reference": "747cc65785cc43e6b00f4721f3578fb8cfdb1a31"
+                "reference": "1d259693c6d1240970656b621043d9f64343e503"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/dev-tools/zipball/747cc65785cc43e6b00f4721f3578fb8cfdb1a31",
-                "reference": "747cc65785cc43e6b00f4721f3578fb8cfdb1a31",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/dev-tools/zipball/1d259693c6d1240970656b621043d9f64343e503",
+                "reference": "1d259693c6d1240970656b621043d9f64343e503",
                 "shasum": ""
             },
             "require": {
                 "ext-ctype": "*",
                 "ext-dom": "*",
+                "ext-filter": "*",
                 "ext-intl": "*",
                 "ext-libxml": "*",
                 "ext-mbstring": "*",
+                "ext-pdo": "*",
                 "ext-tokenizer": "*",
                 "php": ">=8.5",
                 "symfony/console": "^8.2",
@@ -5024,22 +5026,27 @@
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.9",
                 "brianium/paratest": "^7.27",
+                "doctrine/dbal": "^4.6",
                 "ergebnis/phpunit-slow-test-detector": "^2.27",
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "~13.4.0",
                 "psr/log": "^3.0",
                 "shipmonk/composer-dependency-analyser": "^1.8",
-                "symfony/browser-kit": "^8.2",
+                "symfony/ai-mate": "^1.0@beta",
+                "symfony/browser-kit": "^8.2.2",
+                "symfony/config": "^8.2",
                 "symfony/dependency-injection": "^8.2",
                 "symfony/framework-bundle": "^8.2",
-                "symfony/http-client": "^8.2",
-                "symfony/http-foundation": "^8.2",
-                "symfony/http-kernel": "^8.2",
+                "symfony/http-client": "^8.2.2",
+                "symfony/http-foundation": "^8.2.2",
+                "symfony/http-kernel": "^8.2.2",
                 "symfony/phpunit-bridge": "^8.2",
                 "symfony/process": "^8.2",
-                "symfony/routing": "^8.2"
+                "symfony/routing": "^8.2.2"
             },
             "suggest": {
+                "doctrine/dbal": "For QueryBudget, the query budget of a list page in a test kernel (4.6 or later)",
+                "symfony/ai-mate": "For the Mate tools of phil-dev: check-packages, check-docs and the merge lock, to a coding agent (1.0 beta or later)",
                 "symfony/browser-kit": "For RouteSmokeTesting, the route smoke test of a test kernel (8.2 or later)",
                 "symfony/framework-bundle": "For RouteSmokeTesting, the route smoke test of a test kernel (8.2 or later)",
                 "symfony/http-client": "For HttpRecording, to record and replay the HTTP exchanges of integration tests (8.2 or later)",
@@ -5051,6 +5058,14 @@
             ],
             "type": "library",
             "extra": {
+                "ai-mate": {
+                    "includes": [
+                        "resources/mate/services.php"
+                    ],
+                    "scan-dirs": [
+                        "src/Mate"
+                    ]
+                },
                 "bamarni-bin": {
                     "bin-links": false,
                     "forward-command": true,
@@ -5088,10 +5103,10 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/dev-tools/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/dev-tools/tree/0.7.0-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/dev-tools/tree/0.9.0-alpha"
             },
-            "time": "2026-12-15T22:00:00+00:00",
-            "published-time": "2026-12-16T03:32:29+00:00"
+            "time": "2026-12-22T22:00:00+00:00",
+            "published-time": "2026-12-23T00:31:57+00:00"
         },
         {
             "name": "phil/enums",

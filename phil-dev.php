@@ -47,7 +47,9 @@ return [
         // WHATWG parser reads an address as a browser does, as phil/url does on it, and `\SortDirection`, an enum of
         // PHP 8.6 that symfony/polyfill-php86 brings to PHP 8.5 and Doctrine Collections orders by. The PSR-3 logger
         // is named on its own as well: phil/dev-tools allows it by that exact expression, which would otherwise make
-        // it a layer of its own, outside the default every package may use.
+        // it a layer of its own, outside the default every package may use. The driver interfaces of DBAL are named for
+        // the same reason: the `allow` of phil/dev-tools 0.9 for them takes the name of the layer of the packages that
+        // allow the whole of DBAL, `AllowedDoctrineDBAL`, and replaces it.
         'default' => [
             '^Psr\\\\Log\\\\LoggerInterface$',
             '^SortDirection$',
@@ -57,6 +59,7 @@ return [
             '^Symfony\\\\Polyfill\\\\.*',
             '^Psr\\\\.*',
             '^Doctrine\\\\ORM\\\\Mapping\\\\.*',
+            '^Doctrine\\\\DBAL\\\\Driver.*',
         ],
     ],
 

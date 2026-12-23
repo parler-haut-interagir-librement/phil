@@ -32,8 +32,6 @@ $_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary; // @phpstan-ignore phil.proce
 
 require $root.'/vendor/autoload.php';
 
-require __DIR__.'/DevTools/autoload.php';
-
 /*
  * The integration tests of every package share the database of each server, phil_test, and many create, fill and drop
  * tables of the same names. Two ParaTest processes, or two checkouts running at once, would then drop each other's
