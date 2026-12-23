@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e163ad9b5b459c094ae0833f262cd7765b197dab93a9201874ce6ab0560c9225 -->
+<!-- phil-dev source-sha256=5eafea9e57d01fa75c0de0f2f31ae2ecb31db856575cb36a06fecde175e6c391 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -543,7 +543,7 @@ Composants : `<twig:Empty>`, `<twig:Empty:Content>`, `<twig:Empty:Description>`,
 ## Popover
 
 Un panneau ouvert par un bouton, sur l'API popover du HTML : il s'ouvre et se ferme, Échap et un clic à l'extérieur le
-ferment, sans JavaScript ; le contrôleur le place à côté de son bouton.
+ferment, sans JavaScript ; la feuille de style le place contre son bouton, qu'il suit pendant que la page défile.
 
 Composants : `<twig:Popover>`, `<twig:Popover:Content>`, `<twig:Popover:Trigger>`.
 
@@ -559,7 +559,7 @@ Composants : `<twig:Popover>`, `<twig:Popover:Content>`, `<twig:Popover:Trigger>
 
 | Prop | Par défaut | |
 |---|---|---|
-| `side` | `'bottom'` | Le côté du déclencheur où le contenu apparaît. |
+| `side` | `'bottom'` | Le côté du déclencheur où le contenu apparaît, `left` étant le début du sens de lecture. |
 | `align` | `'center'` | L'alignement du contenu le long de l'axe transversal. |
 
 Les éléments déclencheur et de fermeture prennent `popover_trigger_attrs` : `<twig:Button {{ ...popover_trigger_attrs
@@ -572,7 +572,7 @@ Le contrôleur `popover` :
 | Valeur | `open`, `name` | Comme les props |
 | Cible | `trigger`, `content` | Le bouton et le panneau |
 | Action | `toggle`, `close` | Ouvrir et fermer ; sur un invocateur, le navigateur le fait |
-| Action | `sync` | Suit l'événement `toggle` du panneau : état, placement, focus |
+| Action | `sync` | Suit l'événement `toggle` du panneau : état, focus |
 | Action | `handleGroupOpen`, `handleOutsideClick`, `handleEscape` | Le groupe de bulles ; un clic à l'extérieur et Échap là où l'API popover manque |
 
 ## QrCode
@@ -748,7 +748,7 @@ Composants : `<twig:Tooltip>`, `<twig:Tooltip:Content>`, `<twig:Tooltip:Trigger>
 
 | Prop | Par défaut | |
 |---|---|---|
-| `side` | `'top'` | Le côté préféré pour afficher l'infobulle. |
+| `side` | `'top'` | Le côté préféré pour afficher l'infobulle, `left` étant le début du sens de lecture. |
 | `sideOffset` | `0` | La distance en pixels au déclencheur. |
 
 Les éléments déclencheur et de fermeture prennent `tooltip_trigger_attrs` : `<twig:Button {{ ...tooltip_trigger_attrs
@@ -758,8 +758,8 @@ Le contrôleur `tooltip` :
 
 | Nature | Nom | |
 |---|---|---|
-| Valeur | `delayDuration`, `wrapperSelector`, `contentSelector`, `arrowSelector` | Le délai ; les éléments quand ils sont sortis du contrôleur |
-| Cible | `trigger`, `wrapper`, `content`, `arrow` | Ses parties |
+| Valeur | `delayDuration`, `wrapperSelector` | Le délai ; le conteneur quand il est sorti du contrôleur |
+| Cible | `trigger`, `wrapper` | Le contrôle et le popover qui contient l'infobulle |
 | Action | `show`, `hide` | Au survol et au focus, et sur l'infobulle elle-même |
 
 ## Pagination
@@ -953,67 +953,6 @@ Composants : `<twig:Select>`, `<twig:Select:OptGroup>`, `<twig:Select:Option>`.
 | `size` | `'default'` | `default` ou `sm`, sur `<twig:Select>`, écrit en `data-size` |
 | `label` | requis | Le nom du groupe, sur `<twig:Select:OptGroup>` |
 
-## Select
-
-Une liste d'options parmi lesquelles en choisir une, soumise comme un champ du formulaire quand elle a un `name`. Pour
-une page sans JavaScript, l'élément `select` est habillé par phil-ux à lui seul.
-
-Composants : `<twig:Select>`, `<twig:Select:Content>`, `<twig:Select:Group>`, `<twig:Select:Item>`,
-`<twig:Select:Label>`, `<twig:Select:Separator>`, `<twig:Select:Trigger>`, `<twig:Select:Value>`.
-
-`<twig:Select>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `id` | `null` | L'identifiant unique posé sur le déclencheur, pour qu'un `<label for>` puisse le désigner, et qui sert à produire les identifiants internes de Select ; le `for` d'un `Field` autour quand il est nul, sinon `select`. |
-| `name` | `null` | Le nom du champ de formulaire qui porte la valeur choisie. |
-| `value` | `''` | La valeur choisie au premier rendu. |
-| `disabled` | `false` | Si la liste est désactivée. |
-| `required` | `false` | Si une valeur doit être choisie avant que le formulaire puisse être soumis. |
-| `open` | `false` | Si la liste est ouverte au premier rendu. |
-
-`<twig:Select:Content>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `position` | `'item-aligned'` | Comment le contenu est placé : par-dessus le déclencheur sur l'élément choisi, ou ancré au bord du déclencheur. |
-| `side` | `'bottom'` | Le côté du déclencheur où le contenu apparaît. |
-| `align` | `'start'` | L'alignement du contenu le long de l'axe transversal. |
-
-`<twig:Select:Group>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `id` | `null` | L'identifiant unique qui lie le groupe à son `Select:Label`, pour que le groupe soit annoncé avec un nom. |
-
-`<twig:Select:Item>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `value` | requis | La valeur soumise quand cet élément est choisi. |
-| `disabled` | `false` | Si l'élément est désactivé. |
-
-`<twig:Select:Trigger>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `size` | `'default'` | La taille du déclencheur. |
-
-`<twig:Select:Value>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `placeholder` | `''` | Le texte affiché tant qu'aucune option n'est choisie. |
-
-Le contrôleur `select` :
-
-| Nature | Nom | |
-|---|---|---|
-| Valeur | `open`, `value` | Comme les props |
-| Cible | `trigger`, `value`, `content`, `viewport`, `item`, `hiddenSelect`, `scrollUpButton`, `scrollDownButton` | Ses parties |
-| Action | `toggle`, `sync`, `selectItem`, `highlightItem`, `unhighlightItem`, `onTriggerKeydown`, `onContentKeydown`, `scrollUp`, `scrollDown`, `onViewportScroll` | L'ouverture, le choix, le clavier et le défilement |
-| Événement | `select:change` | `{value, label}`, et un `change` sur le champ caché |
-
 ## Separator
 
 Une ligne entre deux parties d'une page.
@@ -1074,7 +1013,7 @@ Composants : `<twig:DropdownMenu>`, `<twig:DropdownMenu:CheckboxItem>`, `<twig:D
 |---|---|---|
 | `id` | requis | L'identifiant unique qui sert à produire les identifiants internes de DropdownMenu. |
 | `open` | `false` | Si le menu est ouvert au premier rendu. |
-| `side` | `'bottom'` | Le côté du déclencheur où le menu apparaît. |
+| `side` | `'bottom'` | Le côté du déclencheur où le menu apparaît, `left` étant le début du sens de lecture. |
 | `align` | `'start'` | L'alignement du menu le long de l'axe transversal. |
 
 `<twig:DropdownMenu:CheckboxItem>`

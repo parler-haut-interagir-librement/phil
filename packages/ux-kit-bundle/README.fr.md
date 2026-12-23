@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0315031e9f6704f0c50d97e578d791ceda7fd93717512f69a56de48a7a77a79 -->
+<!-- phil-dev source-sha256=43858b160af262c68f26774aa1ca17800fbd1316993074fc25966197b1fbbc79 -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -38,7 +38,7 @@ le seul kit avec lequel les bundles PHIL dessinent.
 | [ButtonGroup](button-group/README.md) | composant | Des boutons qui vont ensemble, joints : un sélecteur de vue, les périodes précédente et suivante. | Implémenté et testé |
 | [Card](card/README.md) | composant | Une carte : son image, un en-tête, son contenu et un pied. | Implémenté et testé |
 | [Empty](empty/README.md) | composant | Ce qu'une liste montre quand elle n'a rien : une image, un titre, une phrase, et quoi faire. | Implémenté et testé |
-| [Popover](popover/README.md) | composant | Un panneau ouvert par un bouton, sur l'API popover du HTML : il s'ouvre et se ferme, Échap et un clic à l'extérieur le ferment, sans JavaScript ; le contrôleur le place à côté de son bouton. | Implémenté et testé |
+| [Popover](popover/README.md) | composant | Un panneau ouvert par un bouton, sur l'API popover du HTML : il s'ouvre et se ferme, Échap et un clic à l'extérieur le ferment, sans JavaScript ; la feuille de style le place contre son bouton. | Implémenté et testé |
 | [QrCode](qr-code/README.md) | composant | Un code QR dans une figure, avec ce qu'il contient écrit à côté, un lien pour une adresse web, dessiné sur le serveur par `phil/qr-code-bundle`. | Implémenté et testé |
 | [Tabs](tabs/README.md) | composant | Des onglets au-dessus de panneaux. Sans JavaScript, chaque panneau s'affiche ; avec lui, un à la fois, les flèches, Début et Fin passant d'un onglet à l'autre. | Implémenté et testé |
 | [Accordion](accordion/README.md) | composant | Des sections qui s'ouvrent et se ferment, sur `details` et `summary`, sans script : le navigateur en garde une seule ouverte à la fois par le `name` que partagent ses éléments. | Implémenté et testé |

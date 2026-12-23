@@ -37,7 +37,7 @@ the only kit the PHIL bundles draw with.
 | [ButtonGroup](button-group/README.md) | component | Buttons that belong together, joined: a view switcher, the previous and next periods. | Implemented and tested |
 | [Card](card/README.md) | component | A card: its picture, a header, its content and a footer. | Implemented and tested |
 | [Empty](empty/README.md) | component | What a list shows when it has nothing: a picture, a title, a sentence, and what to do. | Implemented and tested |
-| [Popover](popover/README.md) | component | A panel opened by a button, on the HTML popover API: it opens and closes, Escape and a click outside close it, without JavaScript; the controller places it next to its button. | Implemented and tested |
+| [Popover](popover/README.md) | component | A panel opened by a button, on the HTML popover API: it opens and closes, Escape and a click outside close it, without JavaScript; the stylesheet places it against its button. | Implemented and tested |
 | [QrCode](qr-code/README.md) | component | A QR code in a figure, with what it holds written beside it, a link for a web address, drawn on the server by `phil/qr-code-bundle`. | Implemented and tested |
 | [Tabs](tabs/README.md) | component | Tabs over panels. Without JavaScript every panel shows; with it, one at a time, the arrows, Home and End moving between the tabs. | Implemented and tested |
 | [Accordion](accordion/README.md) | component | Sections that open and close, on `details` and `summary`, with no script: the browser keeps one open at a time through the `name` its items share. | Implemented and tested |

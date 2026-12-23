@@ -1,41 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
 
-/**
- * Where a box goes against its trigger: on the side asked for, or on the other one when it does not fit there and the
- * other has more room; aligned along the cross axis, `start` and `end` following the reading direction, and pushed
- * back inside the viewport. Every value is in viewport pixels, as `getBoundingClientRect()` gives them.
- */
-export function placement(trigger, box, viewport, { side = 'bottom', align = 'center', gap = 6, rtl = false } = {}) {
-    const vertical = side === 'top' || side === 'bottom';
-    const size = vertical ? box.height : box.width;
-    const roomBefore = (vertical ? trigger.top : trigger.left) - gap;
-    const roomAfter = (vertical ? viewport.height - trigger.bottom : viewport.width - trigger.right) - gap;
-    const wantsBefore = side === 'top' || side === 'left';
-    const flipped = wantsBefore
-        ? size > roomBefore && roomAfter > roomBefore
-        : size > roomAfter && roomBefore > roomAfter;
-    const before = wantsBefore !== flipped;
-    const main = before
-        ? (vertical ? trigger.top : trigger.left) - gap - size
-        : (vertical ? trigger.bottom : trigger.right) + gap;
-
-    const crossStart = vertical ? trigger.left : trigger.top;
-    const crossEnd = vertical ? trigger.right : trigger.bottom;
-    const crossSize = vertical ? box.width : box.height;
-    const edge = vertical && rtl ? ({ start: 'end', end: 'start' }[align] ?? align) : align;
-    const cross =
-        edge === 'start' ? crossStart : edge === 'end' ? crossEnd - crossSize : (crossStart + crossEnd - crossSize) / 2;
-    const limit = (vertical ? viewport.width : viewport.height) - crossSize;
-    const clamped = Math.min(Math.max(0, cross), Math.max(0, limit));
-    const names = vertical ? ['top', 'bottom'] : ['left', 'right'];
-
-    return {
-        top: Math.round(vertical ? main : clamped),
-        left: Math.round(vertical ? clamped : main),
-        side: names[before ? 0 : 1],
-    };
-}
-
 /** How long the letters typed in a row add up, in milliseconds. */
 export const TYPEAHEAD = 500;
 
@@ -43,7 +7,8 @@ const isDisabled = (item) => item.dataset.disabled === 'true';
 
 /*
  * A menu on the popover API, opened by its invoker and closed by the browser on Escape and on a click outside, the focus
- * going back to the button. The controller places it, moves the focus between its items and runs their roles.
+ * going back to the button. The controller moves the focus between its items and runs their roles; the stylesheet places
+ * the menu against its button, the `source` of the popover.
  */
 export default class extends Controller {
     static targets = ['trigger', 'content', 'item'];
@@ -54,7 +19,6 @@ export default class extends Controller {
     #focusOnOpen = 'first';
     #typed = '';
     #typedTimer = null;
-    #follow = () => this.#place();
 
     connect() {
         this.#apply();
@@ -63,7 +27,6 @@ export default class extends Controller {
 
     disconnect() {
         this.#connected = false;
-        this.#stopFollowing();
         clearTimeout(this.#typedTimer);
     }
 
@@ -93,17 +56,7 @@ export default class extends Controller {
     }
 
     sync(event) {
-        const open = event.newState === 'open';
-
-        if (open) {
-            this.#place();
-            window.addEventListener('scroll', this.#follow, { passive: true, capture: true });
-            window.addEventListener('resize', this.#follow, { passive: true });
-        } else {
-            this.#stopFollowing();
-        }
-
-        this.openValue = open;
+        this.openValue = event.newState === 'open';
     }
 
     openValueChanged() {
@@ -262,7 +215,7 @@ export default class extends Controller {
         const sub = item.parentElement.querySelector('[role="menu"]');
 
         if (!sub.matches(':popover-open')) {
-            sub.showPopover();
+            sub.showPopover({ source: item });
         }
 
         this.#itemsOf(sub)[0]?.focus();
@@ -306,34 +259,8 @@ export default class extends Controller {
             this.contentTarget.dataset.state = state;
 
             if (open !== this.contentTarget.matches(':popover-open')) {
-                open ? this.contentTarget.showPopover() : this.contentTarget.hidePopover();
+                open ? this.contentTarget.showPopover({ source: this.triggerTargets[0] }) : this.contentTarget.hidePopover();
             }
         }
-    }
-
-    #place() {
-        if (!this.hasTriggerTarget) {
-            return;
-        }
-
-        const content = this.contentTarget;
-        const { top, left, side } = placement(
-            this.triggerTarget.getBoundingClientRect(),
-            { width: content.offsetWidth, height: content.offsetHeight },
-            { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
-            {
-                side: content.dataset.side,
-                align: content.dataset.align,
-                rtl: getComputedStyle(content).direction === 'rtl',
-            },
-        );
-
-        content.style.inset = `${top}px auto auto ${left}px`;
-        content.dataset.placed = side;
-    }
-
-    #stopFollowing() {
-        window.removeEventListener('scroll', this.#follow, { capture: true });
-        window.removeEventListener('resize', this.#follow);
     }
 }

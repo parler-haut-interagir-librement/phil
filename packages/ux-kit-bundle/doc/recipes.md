@@ -536,7 +536,7 @@ Components: `<twig:Empty>`, `<twig:Empty:Content>`, `<twig:Empty:Description>`, 
 ## Popover
 
 A panel opened by a button, on the HTML popover API: it opens and closes, Escape and a click outside close it, without
-JavaScript; the controller places it next to its button.
+JavaScript; the stylesheet places it against its button, which it follows while the page scrolls.
 
 Components: `<twig:Popover>`, `<twig:Popover:Content>`, `<twig:Popover:Trigger>`.
 
@@ -552,7 +552,7 @@ Components: `<twig:Popover>`, `<twig:Popover:Content>`, `<twig:Popover:Trigger>`
 
 | Prop | Default | |
 |---|---|---|
-| `side` | `'bottom'` | Which side of the trigger the content appears on. |
+| `side` | `'bottom'` | Which side of the trigger the content appears on, `left` being the start of the reading direction. |
 | `align` | `'center'` | Alignment of the content along the cross axis. |
 
 The trigger and close elements take `popover_trigger_attrs`: `<twig:Button {{ ...popover_trigger_attrs }}>`.
@@ -564,7 +564,7 @@ The controller `popover`:
 | Value | `open`, `name` | As the props |
 | Target | `trigger`, `content` | The button and the panel |
 | Action | `toggle`, `close` | Open and close; on an invoker the browser does it |
-| Action | `sync` | Follows the `toggle` event of the panel: state, placement, focus |
+| Action | `sync` | Follows the `toggle` event of the panel: state, focus |
 | Action | `handleGroupOpen`, `handleOutsideClick`, `handleEscape` | The group of popovers; a click outside and Escape where the popover API is missing |
 
 ## QrCode
@@ -740,7 +740,7 @@ Components: `<twig:Tooltip>`, `<twig:Tooltip:Content>`, `<twig:Tooltip:Trigger>`
 
 | Prop | Default | |
 |---|---|---|
-| `side` | `'top'` | The preferred side to display the tooltip. |
+| `side` | `'top'` | The preferred side to display the tooltip, `left` being the start of the reading direction. |
 | `sideOffset` | `0` | The distance in pixels from the trigger. |
 
 The trigger and close elements take `tooltip_trigger_attrs`: `<twig:Button {{ ...tooltip_trigger_attrs }}>`.
@@ -749,8 +749,8 @@ The controller `tooltip`:
 
 | Kind | Name | |
 |---|---|---|
-| Value | `delayDuration`, `wrapperSelector`, `contentSelector`, `arrowSelector` | The delay; the elements when they are moved out of the controller |
-| Target | `trigger`, `wrapper`, `content`, `arrow` | Its parts |
+| Value | `delayDuration`, `wrapperSelector` | The delay; the wrapper when it is moved out of the controller |
+| Target | `trigger`, `wrapper` | The control and the popover that holds the tooltip |
 | Action | `show`, `hide` | On hover and focus, and on the tooltip itself |
 
 ## Pagination
@@ -940,67 +940,6 @@ Components: `<twig:Select>`, `<twig:Select:OptGroup>`, `<twig:Select:Option>`.
 | `size` | `'default'` | `default` or `sm`, on `<twig:Select>`, written as `data-size` |
 | `label` | required | The name of the group, on `<twig:Select:OptGroup>` |
 
-## Select
-
-A list of options to choose one from, submitted as a field of the form when it has a `name`. For a page without
-JavaScript, the `select` element is styled by phil-ux on its own.
-
-Components: `<twig:Select>`, `<twig:Select:Content>`, `<twig:Select:Group>`, `<twig:Select:Item>`,
-`<twig:Select:Label>`, `<twig:Select:Separator>`, `<twig:Select:Trigger>`, `<twig:Select:Value>`.
-
-`<twig:Select>`
-
-| Prop | Default | |
-|---|---|---|
-| `id` | `null` | Unique identifier set on the trigger, so a `<label for>` can point at it, and used to generate the internal Select IDs; the `for` of a `Field` around it when null, else `select`. |
-| `name` | `null` | Name of the form field carrying the selected value. |
-| `value` | `''` | The value selected on initial render. |
-| `disabled` | `false` | Whether the select is disabled. |
-| `required` | `false` | Whether a value must be selected before the form can be submitted. |
-| `open` | `false` | Whether the select is open on initial render. |
-
-`<twig:Select:Content>`
-
-| Prop | Default | |
-|---|---|---|
-| `position` | `'item-aligned'` | How the content is placed: over the trigger on the selected item, or anchored to the trigger edge. |
-| `side` | `'bottom'` | Which side of the trigger the content appears on. |
-| `align` | `'start'` | Alignment of the content along the cross axis. |
-
-`<twig:Select:Group>`
-
-| Prop | Default | |
-|---|---|---|
-| `id` | `null` | Unique identifier linking the group to its `Select:Label`, so the group is announced with a name. |
-
-`<twig:Select:Item>`
-
-| Prop | Default | |
-|---|---|---|
-| `value` | `required` | The value submitted when this item is selected. |
-| `disabled` | `false` | Whether the item is disabled. |
-
-`<twig:Select:Trigger>`
-
-| Prop | Default | |
-|---|---|---|
-| `size` | `'default'` | The trigger size. |
-
-`<twig:Select:Value>`
-
-| Prop | Default | |
-|---|---|---|
-| `placeholder` | `''` | Text shown while no option is selected. |
-
-The controller `select`:
-
-| Kind | Name | |
-|---|---|---|
-| Value | `open`, `value` | As the props |
-| Target | `trigger`, `value`, `content`, `viewport`, `item`, `hiddenSelect`, `scrollUpButton`, `scrollDownButton` | Its parts |
-| Action | `toggle`, `sync`, `selectItem`, `highlightItem`, `unhighlightItem`, `onTriggerKeydown`, `onContentKeydown`, `scrollUp`, `scrollDown`, `onViewportScroll` | Opening, choosing, the keyboard and the scrolling |
-| Event | `select:change` | `{value, label}`, and a `change` on the hidden field |
-
 ## Separator
 
 A line between two parts of a page.
@@ -1061,7 +1000,7 @@ Components: `<twig:DropdownMenu>`, `<twig:DropdownMenu:CheckboxItem>`, `<twig:Dr
 |---|---|---|
 | `id` | `required` | Unique identifier used to generate the internal DropdownMenu IDs. |
 | `open` | `false` | Whether the menu is open on initial render. |
-| `side` | `'bottom'` | Which side of the trigger the menu appears on. |
+| `side` | `'bottom'` | Which side of the trigger the menu appears on, `left` being the start of the reading direction. |
 | `align` | `'start'` | Alignment of the menu along the cross axis. |
 
 `<twig:DropdownMenu:CheckboxItem>`

@@ -22,10 +22,7 @@ const makeItem = (
     });
 
 const setUp = ({ open = false } = {}) => {
-    const trigger = new FakeElement({
-        attributes: { popovertarget: 'c' },
-        rect: { top: 0, bottom: 40, left: 0, right: 100 },
-    });
+    const trigger = new FakeElement({ attributes: { popovertarget: 'c' } });
     const content = new FakeElement({ dataset: { side: 'bottom', align: 'start' } });
     const items = [
         makeItem(content, 'Edit'),
@@ -58,10 +55,11 @@ test('opened by the invoker, the focus goes on the first item, and the state fol
     assert.equal(controller.openValue, true);
     assert.equal(FakeElement.focused, items[0]);
     assert.equal(trigger.getAttribute('aria-expanded'), 'true');
-    assert.equal(content.style.inset, '46px auto auto 0px');
+    assert.equal(content.style.inset, undefined);
+    assert.equal(listeners.window.size, 0);
     content.popoverOpen = false;
     controller.sync({ newState: 'closed' });
-    assert.equal(listeners.window.size, 0);
+    assert.equal(controller.openValue, false);
 });
 
 test('another trigger toggles through the value', () => {
@@ -69,6 +67,7 @@ test('another trigger toggles through the value', () => {
     controller.connect();
     controller.toggle({ currentTarget: new FakeElement() });
     assert.equal(content.popoverOpen, true);
+    assert.deepEqual(content.calls[0], ['showPopover', { source: trigger }]);
     controller.toggle({ currentTarget: new FakeElement() });
     assert.equal(content.popoverOpen, false);
     assert.equal(FakeElement.focused, trigger);
@@ -259,7 +258,10 @@ test('the right arrow opens a sub-menu, the left one closes it', () => {
     assert.equal(FakeElement.focused, subItem);
 
     controller.onContentKeydown(keydown('ArrowRight', subTrigger));
-    assert.equal(sub.calls.filter(([name]) => name === 'showPopover').length, 1);
+    assert.deepEqual(
+        sub.calls.filter(([name]) => name === 'showPopover'),
+        [['showPopover', { source: subTrigger }]],
+    );
 
     const close = keydown('ArrowLeft', subItem);
     controller.onContentKeydown(close);
@@ -300,9 +302,8 @@ test('right to left, the arrows are mirrored', () => {
     assert.equal(sub.popoverOpen, true);
 });
 
-const subMenu = ({ openDelay = 0, closeDelay = 0, direction = 'ltr' } = {}) => {
-    browser({ direction });
-    const trigger = new FakeElement({ rect: { top: 100, bottom: 130, left: 100, right: 200 } });
+const subMenu = ({ openDelay = 0, closeDelay = 0 } = {}) => {
+    const trigger = new FakeElement();
     const content = new FakeElement();
     const controller = stimulate(DropdownMenuSubController, {
         targets: { trigger: [trigger], content: [content] },
@@ -313,10 +314,10 @@ const subMenu = ({ openDelay = 0, closeDelay = 0, direction = 'ltr' } = {}) => {
 };
 
 test('sub-menu: opened and closed at once by default', () => {
-    const { controller, content } = subMenu();
+    const { controller, trigger, content } = subMenu();
     controller.show();
     controller.show();
-    assert.equal(content.calls.filter(([name]) => name === 'showPopover').length, 1);
+    assert.deepEqual(content.calls, [['showPopover', { source: trigger }]]);
     controller.hide();
     controller.hide();
     assert.equal(content.calls.filter(([name]) => name === 'hidePopover').length, 1);
@@ -338,17 +339,12 @@ test('sub-menu: the delays, a new movement cancelling the last', async () => {
     assert.equal(content.popoverOpen, true);
 });
 
-test('sub-menu: its state follows and it opens next to its trigger', () => {
+test('sub-menu: its state follows, its place left to the stylesheet', () => {
     const { controller, trigger, content } = subMenu();
     controller.sync({ newState: 'open' });
     assert.equal(trigger.getAttribute('aria-expanded'), 'true');
     assert.equal(content.dataset.state, 'open');
-    assert.equal(content.style.inset, '100px auto auto 202px');
+    assert.equal(content.style.inset, undefined);
     controller.sync({ newState: 'closed' });
     assert.equal(trigger.dataset.state, 'closed');
-
-    const mirrored = subMenu({ direction: 'rtl' });
-    mirrored.trigger.rect = { top: 100, bottom: 130, left: 300, right: 400 };
-    mirrored.controller.sync({ newState: 'open' });
-    assert.equal(mirrored.content.style.inset, '100px auto auto 198px');
 });

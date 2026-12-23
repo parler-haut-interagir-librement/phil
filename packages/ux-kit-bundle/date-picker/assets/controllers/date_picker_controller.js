@@ -1,41 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
 
-/**
- * Where a box goes against its trigger: on the side asked for, or on the other one when it does not fit there and the
- * other has more room; aligned along the cross axis, `start` and `end` following the reading direction, and pushed
- * back inside the viewport. Every value is in viewport pixels, as `getBoundingClientRect()` gives them.
- */
-export function placement(trigger, box, viewport, { side = 'bottom', align = 'center', gap = 6, rtl = false } = {}) {
-    const vertical = side === 'top' || side === 'bottom';
-    const size = vertical ? box.height : box.width;
-    const roomBefore = (vertical ? trigger.top : trigger.left) - gap;
-    const roomAfter = (vertical ? viewport.height - trigger.bottom : viewport.width - trigger.right) - gap;
-    const wantsBefore = side === 'top' || side === 'left';
-    const flipped = wantsBefore
-        ? size > roomBefore && roomAfter > roomBefore
-        : size > roomAfter && roomBefore > roomAfter;
-    const before = wantsBefore !== flipped;
-    const main = before
-        ? (vertical ? trigger.top : trigger.left) - gap - size
-        : (vertical ? trigger.bottom : trigger.right) + gap;
-
-    const crossStart = vertical ? trigger.left : trigger.top;
-    const crossEnd = vertical ? trigger.right : trigger.bottom;
-    const crossSize = vertical ? box.width : box.height;
-    const edge = vertical && rtl ? ({ start: 'end', end: 'start' }[align] ?? align) : align;
-    const cross =
-        edge === 'start' ? crossStart : edge === 'end' ? crossEnd - crossSize : (crossStart + crossEnd - crossSize) / 2;
-    const limit = (vertical ? viewport.width : viewport.height) - crossSize;
-    const clamped = Math.min(Math.max(0, cross), Math.max(0, limit));
-    const names = vertical ? ['top', 'bottom'] : ['left', 'right'];
-
-    return {
-        top: Math.round(vertical ? main : clamped),
-        left: Math.round(vertical ? clamped : main),
-        side: names[before ? 0 : 1],
-    };
-}
-
 const DAY = 86400000;
 const WEEK = 7;
 const CELLS = 42;
@@ -141,15 +105,10 @@ export default class extends Controller {
     #pending = null;
     #preview = null;
     #buttons = [];
-    #follow = () => this.#place();
 
     connect() {
         this.triggerTarget.hidden = !('popover' in HTMLElement.prototype);
         this.limit();
-    }
-
-    disconnect() {
-        this.#stopFollowing();
     }
 
     /** The end of a range starts where its start is, or at the first date allowed. */
@@ -174,8 +133,6 @@ export default class extends Controller {
         this.#preview = null;
 
         if (!open) {
-            this.#stopFollowing();
-
             return;
         }
 
@@ -183,10 +140,7 @@ export default class extends Controller {
         this.#first = monthOf(this.#focused);
         this.#announce('');
         this.#render();
-        this.#place();
         this.#day(this.#focused)?.focus();
-        window.addEventListener('scroll', this.#follow, { passive: true, capture: true });
-        window.addEventListener('resize', this.#follow, { passive: true });
     }
 
     previous() {
@@ -442,23 +396,6 @@ export default class extends Controller {
         const date = iso(time);
 
         return this.#buttons.find(({ button }) => button.dataset.date === date)?.button ?? null;
-    }
-
-    #place() {
-        const panel = this.panelTarget;
-        const { top, left } = placement(
-            this.triggerTarget.getBoundingClientRect(),
-            { width: panel.offsetWidth, height: panel.offsetHeight },
-            { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
-            { align: 'end', rtl: getComputedStyle(panel).direction === 'rtl' },
-        );
-
-        panel.style.inset = `${top}px auto auto ${left}px`;
-    }
-
-    #stopFollowing() {
-        window.removeEventListener('scroll', this.#follow, { capture: true });
-        window.removeEventListener('resize', this.#follow);
     }
 
     #clamp(time) {

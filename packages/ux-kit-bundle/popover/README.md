@@ -1,6 +1,6 @@
 # Popover
 
-A panel opened by a button, on the HTML popover API: it opens and closes, Escape and a click outside close it, without JavaScript; the controller places it next to its button.
+A panel opened by a button, on the HTML popover API: it opens and closes, Escape and a click outside close it, without JavaScript; the stylesheet places it against its button.
 
 ```twig {"preview":true}
 <twig:Popover id="filters">

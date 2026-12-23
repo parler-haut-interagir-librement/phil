@@ -10,10 +10,7 @@ beforeEach(() => {
 });
 
 const setUp = ({ open = false, name = '' } = {}) => {
-    const trigger = new FakeElement({
-        attributes: { popovertarget: 'p' },
-        rect: { top: 100, bottom: 140, left: 100, right: 200 },
-    });
+    const trigger = new FakeElement({ attributes: { popovertarget: 'p' } });
     const field = new FakeElement();
     const content = new FakeElement({ dataset: { side: 'bottom', align: 'start' } });
     content.selectors = {
@@ -39,6 +36,7 @@ test('the invoker is left to the browser, any other trigger toggles the value', 
     controller.toggle({ currentTarget: new FakeElement() });
     assert.equal(controller.openValue, true);
     assert.equal(content.popoverOpen, true);
+    assert.equal(content.calls[0][1].source, trigger, 'the stylesheet places it against its source');
 
     controller.close();
     assert.equal(content.popoverOpen, false);
@@ -53,7 +51,7 @@ test('open at connection shows the panel without moving the focus', () => {
     assert.notEqual(FakeElement.focused, field);
 });
 
-test('the toggle of the browser syncs the state, places the panel, moves the focus and follows the page', () => {
+test('the toggle of the browser syncs the state, moves the focus and leaves the place to the stylesheet', () => {
     const { controller, trigger, content, element, field } = setUp();
     controller.connect();
     content.popoverOpen = true;
@@ -62,17 +60,14 @@ test('the toggle of the browser syncs the state, places the panel, moves the foc
     assert.equal(controller.openValue, true);
     assert.equal(element.dataset.state, 'open');
     assert.equal(trigger.getAttribute('aria-expanded'), 'true');
-    assert.equal(content.style.inset, '146px auto auto 100px');
-    assert.equal(content.dataset.placed, 'bottom');
+    assert.equal(content.style.inset, undefined);
     assert.equal(FakeElement.focused, field);
-    assert.ok(listeners.window.has('scroll'));
-    listeners.window.get('resize')();
+    assert.equal(listeners.window.size, 0);
 
     content.popoverOpen = false;
     controller.sync({ newState: 'closed' });
     assert.equal(controller.openValue, false);
     assert.equal(trigger.getAttribute('aria-expanded'), 'false');
-    assert.equal(listeners.window.size, 0);
 });
 
 test('a named popover announces itself and closes for another of its group', () => {
@@ -106,13 +101,4 @@ test('a click outside and Escape close it, Escape gives the focus back', () => {
     controller.handleEscape(keydown('Escape', element));
     assert.equal(controller.openValue, false);
     assert.equal(FakeElement.focused, trigger);
-});
-
-test('disconnect stops following the page', () => {
-    const { controller, content } = setUp();
-    controller.connect();
-    content.popoverOpen = true;
-    controller.sync({ newState: 'open' });
-    controller.disconnect();
-    assert.equal(listeners.window.size, 0);
 });

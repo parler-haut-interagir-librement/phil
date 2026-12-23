@@ -162,41 +162,41 @@ test('dialog: reopened as a modal when put back in the page', () => {
     assert.equal(element.open, false);
 });
 
-const tooltip = ({ delay = 0, withTargets = true } = {}) => {
-    const trigger = new FakeElement({ rect: { top: 100, bottom: 140, left: 100, right: 200 } });
-    const wrapper = new FakeElement({ dataset: { side: 'top', sideOffset: '2' } });
-    const content = new FakeElement();
-    const arrow = new FakeElement();
+const tooltip = ({ delay = 0, withTargets = true, dataset = { side: 'top', sideOffset: '2' } } = {}) => {
+    const trigger = new FakeElement();
+    const wrapper = new FakeElement({ dataset });
 
     if (!withTargets) {
-        document.querySelector = (selector) => ({ w: wrapper, c: content, a: arrow })[selector];
+        document.querySelector = (selector) => ({ w: wrapper })[selector];
     }
 
-    const targets = withTargets
-        ? { trigger: [trigger], wrapper: [wrapper], content: [content], arrow: [arrow] }
-        : { trigger: [trigger], wrapper: [], content: [], arrow: [] };
     const controller = stimulate(TooltipController, {
-        targets,
-        values: { delayDuration: delay, wrapperSelector: 'w', contentSelector: 'c', arrowSelector: 'a' },
+        targets: { trigger: [trigger], wrapper: withTargets ? [wrapper] : [] },
+        values: { delayDuration: delay, wrapperSelector: 'w' },
     });
 
-    return { controller, trigger, wrapper, content, arrow };
+    return { controller, trigger, wrapper };
 };
 
-test('tooltip: shown at once and placed, its side written on the content and the arrow', () => {
-    const { controller, wrapper, content, arrow } = tooltip();
-    wrapper.offsetHeight = 500;
+test('tooltip: shown at once from its trigger, its offset handed to the stylesheet that places it', () => {
+    const { controller, trigger, wrapper } = tooltip();
     controller.show();
     assert.equal(wrapper.popoverOpen, true);
-    assert.equal(wrapper.style.inset, '150px auto auto 100px');
-    assert.equal(content.dataset.side, 'bottom');
-    assert.equal(arrow.dataset.side, 'bottom');
-    assert.equal(wrapper.dataset.side, 'top');
+    assert.deepEqual(wrapper.calls, [['showPopover', { source: trigger }]]);
+    assert.equal(wrapper.style.inset, undefined);
+    assert.equal(wrapper.style['--phil-tooltip-offset'], '2px');
     assert.ok(listeners.document.has('keydown'));
     controller.show();
-    assert.equal(wrapper.calls.filter(([name]) => name === 'showPopover').length, 1);
+    assert.equal(wrapper.calls.length, 1);
     controller.disconnect();
     assert.equal(wrapper.popoverOpen, false);
+});
+
+test('tooltip: no offset without one', () => {
+    const { controller, wrapper } = tooltip({ dataset: {} });
+    controller.show();
+    assert.equal(wrapper.style['--phil-tooltip-offset'], '0px');
+    controller.disconnect();
 });
 
 test('tooltip: the delay, and leaving before it', async () => {
@@ -237,10 +237,9 @@ test('tooltip: Escape dismisses it, another key does not', () => {
     assert.equal(wrapper.popoverOpen, false);
 });
 
-test('tooltip: found by its selectors when the targets are not in the controller', () => {
-    const { controller, wrapper, content } = tooltip({ withTargets: false });
+test('tooltip: found by its selector when it is not in the controller', () => {
+    const { controller, wrapper } = tooltip({ withTargets: false });
     controller.show();
     assert.equal(wrapper.popoverOpen, true);
-    assert.equal(content.dataset.side, 'top');
     controller.disconnect();
 });

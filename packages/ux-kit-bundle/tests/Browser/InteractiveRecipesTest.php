@@ -159,16 +159,92 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->focus('[popovertarget="filters"]');
         $this->press(WebDriverKeys::ENTER);
         $this->waitForFocus('#in-popover');
-        $this->waitUntil('document.querySelector("#filters").dataset.placed === "bottom"');
 
         self::assertTrue($this->read('document.querySelector("#filters").matches(":popover-open")'));
-        $this->waitUntil('(() => { const p = document.querySelector("#filters").getBoundingClientRect(), t = document.querySelector("[popovertarget=filters]").getBoundingClientRect(); return p.top >= t.bottom && p.top - t.bottom < 12; })()');
-        self::assertSame('0px', $this->read('getComputedStyle(document.querySelector("#filters")).marginTop'));
+        $this->assertStandsBy('#filters', '#open-popover', 'bottom', $this->isRightToLeft($page) ? 'right' : 'left');
+        self::assertSame('', $this->read('document.querySelector("#filters").style.cssText'), 'the stylesheet alone places it');
 
         $this->press(WebDriverKeys::ESCAPE);
         $this->waitForFocus('[popovertarget="filters"]');
 
         self::assertFalse($this->read('document.querySelector("#filters").matches(":popover-open")'));
+    }
+
+    /**
+     * The invoker and the stylesheet are enough: without its controller, the panel opens against its button.
+     */
+    #[DataProvider('modes')]
+    #[DataProvider('strictModes')]
+    public function testAPopoverStandsByItsTriggerWithoutItsController(string $page): void
+    {
+        $this->open($page);
+        $this->perform('document.querySelector(".hasPopover").removeAttribute("data-controller")');
+        $this->focus('#open-popover');
+        $this->press(WebDriverKeys::ENTER);
+        $this->waitUntil('document.querySelector("#filters").matches(":popover-open")');
+
+        $this->assertStandsBy('#filters', '#open-popover', 'bottom', $this->isRightToLeft($page) ? 'right' : 'left');
+    }
+
+    #[DataProvider('modes')]
+    public function testAPanelGoesToTheOtherSideIsPushedBackOrLiesAtTheFootOfTheScreen(string $page): void
+    {
+        $this->open($page);
+        $place = 'document.querySelector(".hasPopover").style.cssText = "position: fixed; inset: %s"';
+        $this->perform(\sprintf($place, 'auto auto 0 50%'));
+        $this->focus('#open-popover');
+        $this->press(WebDriverKeys::ENTER);
+        $this->waitForFocus('#in-popover');
+        $this->assertStandsBy('#filters', '#open-popover', 'top', $this->isRightToLeft($page) ? 'right' : 'left');
+
+        $this->perform(\sprintf($place, $this->isRightToLeft($page) ? '50% auto auto 0' : '50% 0 auto auto'));
+        $this->assertStandsBy('#filters', '#open-popover', 'bottom');
+        self::assertTrue($this->read('(() => { const panel = document.querySelector("#filters").getBoundingClientRect(); return panel.left >= 0 && panel.right <= document.documentElement.clientWidth; })()'), 'pushed back into the screen');
+
+        $this->perform('document.querySelector("#filters").style.blockSize = "80vh"');
+        $this->waitUntil('Math.abs(document.querySelector("#filters").getBoundingClientRect().bottom - innerHeight) < 1');
+    }
+
+    /**
+     * What the controllers left where it was, the tooltip and the submenu, follows the page like the others.
+     */
+    #[DataProvider('modes')]
+    public function testATooltipAndASubmenuFollowTheirTriggerWhileThePageScrolls(string $page): void
+    {
+        $this->open($page);
+        $this->perform('document.querySelector("#hint").scrollIntoView({block: "center"})');
+        $this->perform('document.querySelector("#hint_trigger").focus({preventScroll: true})');
+        $this->waitUntil('document.querySelector("#hint_wrapper").matches(":popover-open")');
+        $this->perform('scrollBy(0, 60)');
+        $this->assertStandsBy('#hint_wrapper', '#hint_trigger', 'top');
+        $this->press(WebDriverKeys::ESCAPE);
+
+        // At the start of the page, where the submenu has room on its side.
+        $this->perform('document.querySelector("[data-slot=dropdown-menu]").style.cssText = "position: absolute; inset-inline-start: 0"');
+        $this->focus('#dropdown-menu-actions-trigger');
+        $this->press(WebDriverKeys::ARROW_DOWN);
+        $this->waitForFocus('#dropdown-menu-actions-content .isDropdownItem');
+        $this->press(WebDriverKeys::ARROW_DOWN);
+        $this->waitForFocus('#more');
+        $this->press($this->isRightToLeft($page) ? WebDriverKeys::ARROW_LEFT : WebDriverKeys::ARROW_RIGHT);
+        $this->waitForFocus('#archive');
+        $this->perform('scrollBy(0, 60)');
+        $this->assertStandsBy('#more + [popover]', '#more', $this->isRightToLeft($page) ? 'left' : 'right', 'top');
+    }
+
+    /**
+     * `left` and `right` are the start and the end of the reading direction, as for `Sheet`.
+     */
+    #[DataProvider('modes')]
+    public function testATooltipAtTheEndStandsAsideAndKeepsItsOffset(string $page): void
+    {
+        $rtl = $this->isRightToLeft($page);
+        $this->open($page);
+        $this->focus('#aside_trigger');
+        $this->waitUntil('document.querySelector("#aside_wrapper").matches(":popover-open")');
+
+        $this->assertStandsBy('#aside_wrapper', '#aside_trigger', $rtl ? 'left' : 'right', room: 12);
+        self::assertSame([$rtl ? 'right' : 'left'], $this->arrows('#aside_wrapper', '#aside_trigger'));
     }
 
     #[DataProvider('modes')]
@@ -177,6 +253,8 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $forward = $this->isRightToLeft($page) ? WebDriverKeys::ARROW_LEFT : WebDriverKeys::ARROW_RIGHT;
 
         $this->open($page);
+        // At the start of the page, where the submenu has room on its side.
+        $this->perform('document.querySelector("[data-slot=dropdown-menu]").style.cssText = "position: absolute; inset-inline-start: 0"');
         $this->focus('#dropdown-menu-actions-trigger');
         $this->press(WebDriverKeys::ARROW_DOWN);
         $this->waitForFocus('#dropdown-menu-actions-content .isDropdownItem');
@@ -187,6 +265,8 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         self::assertTrue($this->read('document.querySelector("#more").parentElement.querySelector("[popover]").matches(":popover-open")'));
         $this->waitUntil('document.querySelector("#more").getAttribute("aria-expanded") === "true"');
+        $this->assertStandsBy('#dropdown-menu-actions-content', '#dropdown-menu-actions-trigger', 'bottom', $this->isRightToLeft($page) ? 'right' : 'left');
+        $this->assertStandsBy('#more + [popover]', '#more', $this->isRightToLeft($page) ? 'left' : 'right', 'top');
 
         $this->press(WebDriverKeys::ESCAPE);
         $this->waitForFocus('#more');
@@ -338,11 +418,24 @@ final class InteractiveRecipesTest extends BrowserTestCase
     {
         $this->open($page);
         $this->focus('#hint_trigger');
-        $this->waitUntil('document.querySelector("#hint_content").classList.contains("isTop")');
+        $this->waitUntil('document.querySelector("#hint_wrapper").matches(":popover-open")');
 
-        self::assertSame('block', $this->read('getComputedStyle(document.querySelector("#hint_arrow")).display'));
         self::assertSame('rgba(0, 0, 0, 0)', $this->read('getComputedStyle(document.querySelector("#hint_wrapper"), "::backdrop").backgroundColor'), 'a tooltip does not dim the page');
-        self::assertTrue($this->read('(() => { const a = document.querySelector("#hint_arrow").getBoundingClientRect(), b = document.querySelector("#hint_content").getBoundingClientRect(); return a.bottom > b.bottom && a.top < b.bottom; })()'));
+        self::assertSame(['bottom'], $this->arrows());
+
+        $this->perform('document.querySelector("#hint").style.cssText = "position: fixed; inset: 0 auto auto 50%"');
+        $this->assertStandsBy('#hint_wrapper', '#hint_trigger', 'bottom');
+        self::assertSame(['top'], $this->arrows(), 'the arrow turns over with the bubble');
+    }
+
+    #[DataProvider('modes')]
+    public function testTheArrowOfATooltipStaysOnItsTriggerWhenTheBubbleIsPushedBack(string $page): void
+    {
+        $this->open($page);
+        $this->perform('document.querySelector("#hint_content").firstChild.data = "Explained at such length that the bubble is wide"; document.querySelector("#hint").style.cssText = "position: fixed; inset-block-start: 50%; inset-inline-end: 0"');
+        $this->focus('#hint_trigger');
+        $this->assertStandsBy('#hint_wrapper', '#hint_trigger', 'top');
+        self::assertSame(['bottom'], $this->arrows());
     }
 
     #[DataProvider('modes')]
@@ -1568,6 +1661,36 @@ final class InteractiveRecipesTest extends BrowserTestCase
         self::assertNotSame('rgb(255, 0, 0)', $this->read('getComputedStyle(document.querySelector("#probe")).color'));
 
         $this->perform('window.violations = []');
+    }
+
+    /**
+     * That a panel stands on a side of its trigger, within `room` pixels of it and never over it, and, when `edge` is
+     * given, that this edge of both is the same.
+     */
+    private function assertStandsBy(string $panel, string $trigger, string $side, ?string $edge = null, int $room = 8): void
+    {
+        $gap = ['top' => 't.top - p.bottom', 'bottom' => 'p.top - t.bottom', 'left' => 't.left - p.right', 'right' => 'p.left - t.right'][$side] ?? self::fail($side);
+
+        $this->waitUntil(\sprintf(
+            '(() => { const p = document.querySelector(%s).getBoundingClientRect(), t = document.querySelector(%s).getBoundingClientRect(), gap = %s; return gap > 0 && Math.abs(gap - %d) < 7 && %s; })()',
+            json_encode($panel, \JSON_THROW_ON_ERROR),
+            json_encode($trigger, \JSON_THROW_ON_ERROR),
+            $gap,
+            $room,
+            null === $edge ? 'true' : \sprintf('Math.abs(p.%1$s - t.%1$s) < 1', $edge),
+        ));
+    }
+
+    /**
+     * The sides of a tooltip where its arrow is seen, a pixel out of the bubble and level with the middle of its trigger.
+     */
+    private function arrows(string $wrapper = '#hint_wrapper', string $trigger = '#hint_trigger'): mixed
+    {
+        return $this->read(\sprintf(
+            '(() => { const w = document.querySelector(%s), b = w.getBoundingClientRect(), t = document.querySelector(%s).getBoundingClientRect(), x = t.left + t.width / 2, y = t.top + t.height / 2; return Object.entries({top: [x, b.top - 2], bottom: [x, b.bottom + 2], left: [b.left - 2, y], right: [b.right + 2, y]}).filter(([, point]) => w.contains(document.elementFromPoint(...point))).map(([side]) => side); })()',
+            json_encode($wrapper, \JSON_THROW_ON_ERROR),
+            json_encode($trigger, \JSON_THROW_ON_ERROR),
+        ));
     }
 
     /**
