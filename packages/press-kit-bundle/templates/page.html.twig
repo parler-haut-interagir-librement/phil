@@ -1,0 +1,14 @@
+{# The page of a published press kit, on its own; an application gives its own layout with the option `template`. #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ press_kit.kit.name }}</title>
+    </head>
+    <body>
+        <main>
+            {{ include('@PhilPressKit/kit.html.twig') }}
+        </main>
+    </body>
+</html>

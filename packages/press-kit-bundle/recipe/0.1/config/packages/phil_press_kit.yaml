@@ -1,0 +1,4 @@
+# The press kits of phil/press-kit-bundle, in the Doctrine table phil_press_kit_kit: see
+# vendor/phil/press-kit-bundle/doc/installation.md for the table and vendor/phil/press-kit-bundle/doc/configuration.md
+# for every option.
+phil_press_kit: ~

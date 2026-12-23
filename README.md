@@ -294,6 +294,7 @@ rules a change follows.
 | [`phil/meal-planning`](https://github.com/parler-haut-interagir-librement/meal-planning) | Plan an event's meals: menus by course, allergens and diets asked only as needed, portions, shopping list, plate labels, all intake purged after the event. |
 | [`phil/live-stream-bundle`](https://github.com/parler-haut-interagir-librement/live-stream-bundle) | Live streams in Symfony: announced, embedded behind a facade that loads nothing until asked, archived with gaps and captions, similar questions grouped. |
 | [`phil/press-accreditation`](https://github.com/parler-haut-interagir-librement/press-accreditation) | Accredit media at an event: requests with published work, reasoned decisions with an audit trail, one appeal, a reduced view for the door, purged after. |
+| [`phil/press-kit-bundle`](https://github.com/parler-haut-interagir-librement/press-kit-bundle) | A press kit for a Symfony application: fact sheet, logos, photos, biographies and press releases under embargo, on one page and in one ZIP archive. |
 
 ### Print and products
 

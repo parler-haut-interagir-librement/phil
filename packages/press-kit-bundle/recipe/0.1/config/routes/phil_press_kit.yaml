@@ -1,0 +1,4 @@
+# The public pages of the published press kits: the kit, its ZIP archive and the files of its media.
+phil_press_kit:
+    resource: '@PhilPressKitBundle/config/routes.php'
+    prefix: /press

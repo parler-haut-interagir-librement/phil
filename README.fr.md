@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53dc8b0971b41aba52bbdd059e40f3cb6e5d24f3c75f42bda046796cccea9a76 -->
+<!-- phil-dev source-sha256=4602fa7bd41db3b8eab1205164eab609fd016be77871ea420861863c7a32b9cd -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -296,6 +296,7 @@ règles que suit un changement.
 | [`phil/meal-planning`](https://github.com/parler-haut-interagir-librement/meal-planning) | Planifiez les repas d'un événement : menus par service, allergènes et régimes demandés au besoin seulement, portions, liste d'achats, étiquettes d'assiettes, tout ce qui est recueilli purgé après l'événement. |
 | [`phil/live-stream-bundle`](https://github.com/parler-haut-interagir-librement/live-stream-bundle) | Des diffusions en direct dans Symfony : annoncées, intégrées derrière une façade qui ne charge rien avant la demande, archivées avec leurs trous et leurs sous-titres, questions semblables regroupées. |
 | [`phil/press-accreditation`](https://github.com/parler-haut-interagir-librement/press-accreditation) | Accréditer les médias à un événement : demandes avec des travaux publiés, décisions motivées avec une piste d'audit, un recours, une vue réduite pour l'entrée, purgées après. |
+| [`phil/press-kit-bundle`](https://github.com/parler-haut-interagir-librement/press-kit-bundle) | Une trousse de presse pour une application Symfony : fiche, logos, photos, biographies et communiqués sous embargo, sur une page et dans une archive ZIP. |
 
 ### Impression et produits
 
