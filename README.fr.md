@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dfaba3611f74325a381fb9344c5b9d816ef9515b20b95f4b49372ae9a369b0db -->
+<!-- phil-dev source-sha256=b1595aadc1903e76ec227536d03abd25e34ba9c467bc90d6a64a96da6449d083 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -327,6 +327,7 @@ règles que suit un changement.
 | [`phil/commerce-pos-bundle`](https://github.com/parler-haut-interagir-librement/commerce-pos-bundle) | Une caisse de boutique dans Symfony sur phil/commerce-bundle : tiroirs-caisses, sessions de caisse et rapports de fin de journée, terminaux connectés, mises de côté, et ventes enregistrées hors ligne. |
 | [`phil/commerce-stripe-bundle`](https://github.com/parler-haut-interagir-librement/commerce-stripe-bundle) | Acceptez les paiements par carte en ligne et sur les lecteurs Stripe Terminal, avec des webhooks vérifiés : l'adaptateur Stripe de phil/commerce-bundle et de phil/commerce-pos-bundle. |
 | [`phil/commerce-paypal-bundle`](https://github.com/parler-haut-interagir-librement/commerce-paypal-bundle) | Acceptez les paiements PayPal en ligne, capturés tout de suite ou plus tard, remboursés, avec des webhooks que PayPal vérifie : l'adaptateur PayPal de phil/commerce-bundle. |
+| [`phil/commerce-payment-plans-bundle`](https://github.com/parler-haut-interagir-librement/commerce-payment-plans-bundle) | Le paiement en versements pour le noyau de commerce : montant minimal, date butoir, délai pour corriger un paiement refusé, et rien d'expédié avant le dernier paiement. |
 | [`phil/commerce-stored-value-bundle`](https://github.com/parler-haut-interagir-librement/commerce-stored-value-bundle) | Cartes-cadeaux et crédit en magasin pour une boutique Symfony sur phil/commerce-bundle : vendus, émis, rechargés et dépensés comme paiements, avec une carte imprimée. |
 | [`phil/fraud-signals`](https://github.com/parler-haut-interagir-librement/fraud-signals) | Signaux de fraude pour une commande ou une inscription : pays qui diffèrent, essais de carte, vélocité par condensé à clé, adresses IP et domaines de courriel listés, une décision expliquée — accepter, revoir ou retenir — et une option d'observation. |
 | [`phil/fraud-signals-bundle`](https://github.com/parler-haut-interagir-librement/fraud-signals-bundle) | Les signaux de fraude de phil/fraud-signals dans Symfony : les signaux et la politique par la configuration, des compteurs dans un pool de cache partagé par les workers, et une commande qui télécharge les listes d'adresses IP et de domaines de courriel. |
