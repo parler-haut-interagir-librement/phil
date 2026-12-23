@@ -1,0 +1,5 @@
+FLAG long
+AF 1
+AF Aa
+SFX Aa Y 1
+SFX Aa 0 s .

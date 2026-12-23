@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7ffc7965c0fa8778eabab80e900fdc00a2722e1eb2485b889613d6a86456cdb -->
+<!-- phil-dev source-sha256=73ba2a677f46070e3d61de1900a1dabafb10b4ce84242d659c114d5fce757ea2 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -113,6 +113,7 @@ règles que suit un changement.
 | [`phil/email-preview`](https://github.com/parler-haut-interagir-librement/email-preview) | Repérez ce qui brise un courriel avant son envoi : partie texte absente, aucun désabonnement en un clic, pixels de suivi, styles oubliés, trop large ou trop long. |
 | [`phil/svg-blocks-bundle`](https://github.com/parler-haut-interagir-librement/svg-blocks-bundle) | Des blocs de mathématiques, Mermaid, graphiques et codes QR dans Symfony : dessinés une fois et signés, rendus dans les documents, avec un aperçu en direct et des diagrammes dessinés en arrière-plan. |
 | [`phil/glossary-bundle`](https://github.com/parler-haut-interagir-librement/glossary-bundle) | Expliquez votre jargon là où vos lecteurs le croisent : un glossaire par langue dont les termes mènent à leur définition dans vos textes Symfony, et des graphies à corriger. |
+| [`phil/dictionary`](https://github.com/parler-haut-interagir-librement/dictionary) | Un dictionnaire, un thésaurus et des suggestions d'orthographe derrière des ports ; chaque réponse a sa source et sa licence. |
 | [`phil/easy-read`](https://github.com/parler-haut-interagir-librement/easy-read) | Des versions en langage clair et en facile à lire d'un contenu, écrites pour un public nommé, vérifiées par des règles mesurables, et validées par un réviseur et par leurs lecteurs. |
 | [`phil/easy-read-bundle`](https://github.com/parler-haut-interagir-librement/easy-read-bundle) | phil/easy-read dans Symfony : des versions gardées dans Doctrine, des formulaires pour les écrire et les relire, et la version validée affichée à côté de sa source dans Twig. |
 | [`phil/json-canvas`](https://github.com/parler-haut-interagir-librement/json-canvas) | Lisez et écrivez des fichiers JSON Canvas 1.0 comme Obsidian les écrit : champs inconnus gardés, identifiants et arêtes vérifiés. |
