@@ -45,5 +45,6 @@ The next version is 0.1.0-alpha.
   insert the key on the idea lets through once, and a memory store, held to the same contract tests.
 - PSR-14 events carrying identifiers only: `ItemPlanned`, `ItemRevised`, `ItemMoved`, `ItemShipped`, `ItemDropped`,
   `ItemReopened`, `ItemDeleted`, `IdeaLinked` and `IdeaUnlinked`.
+- The Flex recipe `recipe/0.1`: the bundle registered and its configuration written.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

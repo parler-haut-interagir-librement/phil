@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f808e26a78fc14137e8890659a7229ab1ecd07497a4853f4d1fbed5829f3e95 -->
+<!-- phil-dev source-sha256=a8617f79c5c0d8beaa3b157783b9224f0483bad2b6cc9667b8bd258d306c3c44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -47,5 +47,6 @@ La prochaine version est la 0.1.0-alpha.
   de contrat.
 - Des événements PSR-14 qui ne portent que des identifiants : `ItemPlanned`, `ItemRevised`, `ItemMoved`,
   `ItemShipped`, `ItemDropped`, `ItemReopened`, `ItemDeleted`, `IdeaLinked` et `IdeaUnlinked`.
+- La recette Flex `recipe/0.1` : le bundle inscrit et sa configuration écrite.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

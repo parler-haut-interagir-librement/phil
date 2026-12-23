@@ -1,12 +1,13 @@
-<!-- phil-dev source-sha256=8983b386099ff833926ba9d6cdacf2043a77a51774ad50e22d16e0e518855c49 -->
+<!-- phil-dev source-sha256=348c8ed0cb2f5d7613d118b28ce4b0bb76e3aa62ae49602b318b2fe05a193176 -->
 # Installation
 
 ```sh
 composer require phil/roadmap-bundle
 ```
 
-Enregistrez ensuite le bundle dans `config/bundles.php`, après phil/ideas-bundle, dont la feuille de route lie les
-idées :
+La recette Flex inscrit le bundle et écrit `config/packages/phil_roadmap.yaml` ;
+personne ne l'édite tant qu'un membre n'y est pas nommé. Sans Flex, enregistrez le bundle dans
+`config/bundles.php`, après phil/ideas-bundle, dont la feuille de route lie les idées :
 
 ```php
 Phil\IdeasBundle\PhilIdeasBundle::class => ['all' => true],

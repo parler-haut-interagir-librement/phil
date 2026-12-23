@@ -4,7 +4,9 @@
 composer require phil/roadmap-bundle
 ```
 
-Then register the bundle in `config/bundles.php`, after phil/ideas-bundle, whose ideas the roadmap links:
+The Flex recipe registers the bundle and writes `config/packages/phil_roadmap.yaml`,
+nobody editing until a member is named there. Without Flex, register the bundle in `config/bundles.php`,
+after phil/ideas-bundle, whose ideas the roadmap links:
 
 ```php
 Phil\IdeasBundle\PhilIdeasBundle::class => ['all' => true],
