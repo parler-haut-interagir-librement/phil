@@ -110,7 +110,7 @@ rows of headers.
 | `dialog > footer` | Its actions at the end of the line |
 | `dialog::backdrop` | `--phil-color-backdrop` |
 | `html:has(dialog:modal)` | Holds the page still behind a modal |
-| `[popover]` | A panel, centred by the browser until a controller places it and sets `data-placed` |
+| `[popover]` | A panel, centred by the browser; those of the components stand [against their button](components.md#panels-placed-against-a-button) |
 
 They fade in and out where the browser can animate the top layer.
 

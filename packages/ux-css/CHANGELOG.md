@@ -19,6 +19,10 @@ The next version is 0.9.0-alpha.
 - The target of browsers, Baseline newly available, with a table of what only some browsers have and of what a page does
   without it.
 - `isStandalone` and `isWanted`, on a link: one that stands alone, and one to a page still to be written.
+- The place of an `isPopover`, an `isDropdownMenu`, an `isDatePickerPanel` and an `isTooltipWrapper` with the attribute
+  `popover`, by anchor positioning, against what opened it: `isTop`, `isBottom`, `isStart` and `isEnd` for the side,
+  `isAlignedStart`, `isAlignedCenter` and `isAlignedEnd` along it. With no room there, it is pushed back into the screen,
+  goes to the other side, or lies at the foot of the screen, as it does in a browser without anchors.
 
 ### Changed
 
@@ -32,6 +36,9 @@ The next version is 0.9.0-alpha.
 
 - **Break.** `hasFloatingLabel`, `hasChartJs`, `isChartCanvas` and `isRelativeTime`, with the recipes or the markup of the
   kit that wrote them.
+- **Break.** `[popover][data-placed]`, `--phil-tooltip-arrow-x` and `--phil-tooltip-arrow-y`, which a controller wrote
+  with the place it had computed. The arrow of a tooltip needs its `isTooltipWrapper` and a
+  `data-slot="tooltip-trigger"` in the `hasTooltip` box; the sides are written on the wrapper, no longer on the bubble.
 
 ### Fixed
 
