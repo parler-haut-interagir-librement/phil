@@ -492,6 +492,7 @@ rules a change follows.
 | [`phil/console-bundle`](https://github.com/parler-haut-interagir-librement/console-bundle) | Safer Symfony console commands. |
 | [`phil/migration`](https://github.com/parler-haut-interagir-librement/migration) | Release notes and news that Doctrine migrations send to chat once a run is over. |
 | [`phil/migration-bundle`](https://github.com/parler-haut-interagir-librement/migration-bundle) | Each run of `doctrine:migrations:migrate` announced once on your chat channels. |
+| [`phil/release-notes`](https://github.com/parler-haut-interagir-librement/release-notes) | Release notes announced by Doctrine migrations, kept for a "What's new" panel: new, improved or fixed, an unread badge per member, and the changelog. |
 | [`phil/backup`](https://github.com/parler-haut-interagir-librement/backup) | Back a database and its media files up, encrypted and rotated, restore them behind a guard, and prove that they restore. |
 | [`phil/backup-bundle`](https://github.com/parler-haut-interagir-librement/backup-bundle) | Back a Symfony application's database and media files up from its configuration, restore them behind a guard, and test that they restore. |
 | [`phil/monitoring-bundle`](https://github.com/parler-haut-interagir-librement/monitoring-bundle) | The surveillance of a Symfony site: its health, a maintenance mode, the heartbeats of its scheduled tasks and its Messenger queues. |

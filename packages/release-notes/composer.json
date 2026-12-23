@@ -1,0 +1,63 @@
+{
+    "name": "phil/release-notes",
+    "description": "Release notes announced by Doctrine migrations, kept for a \"What's new\" panel: new, improved or fixed, an unread badge per member, and the changelog.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "release notes",
+        "changelog",
+        "whats new",
+        "migrations",
+        "announcements"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "phil/migration": "^0.1@dev",
+        "psr/clock": "^1.0"
+    },
+    "require-dev": {
+        "phil/bench": "^0.1@dev",
+        "phil/feed-bundle": "^0.1@dev",
+        "phil/publishing": "^0.1.1@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "suggest": {
+        "phil/feed-bundle": "To serve the release notes as an Atom, RSS and JSON feed, with Feed\\ReleaseNotesFeed"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ReleaseNotes\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ReleaseNotes\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

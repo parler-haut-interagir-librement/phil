@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73ba2a677f46070e3d61de1900a1dabafb10b4ce84242d659c114d5fce757ea2 -->
+<!-- phil-dev source-sha256=53dc8b0971b41aba52bbdd059e40f3cb6e5d24f3c75f42bda046796cccea9a76 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -494,6 +494,7 @@ règles que suit un changement.
 | [`phil/console-bundle`](https://github.com/parler-haut-interagir-librement/console-bundle) | Des commandes de console Symfony plus sûres. |
 | [`phil/migration`](https://github.com/parler-haut-interagir-librement/migration) | Des notes de version et des nouvelles que les migrations Doctrine envoient au clavardage une fois l'exécution terminée. |
 | [`phil/migration-bundle`](https://github.com/parler-haut-interagir-librement/migration-bundle) | Chaque exécution de `doctrine:migrations:migrate` annoncée une seule fois sur vos canaux de clavardage. |
+| [`phil/release-notes`](https://github.com/parler-haut-interagir-librement/release-notes) | Les notes de version qu'annoncent les migrations Doctrine, gardées pour un panneau « Quoi de neuf » : nouveau, amélioré ou corrigé, une pastille de non-lus par membre, et le journal des modifications. |
 | [`phil/backup`](https://github.com/parler-haut-interagir-librement/backup) | Sauvegardez une base de données et ses fichiers médias, chiffrés et en rotation, restaurez-les derrière une garde, et prouvez qu'ils se restaurent. |
 | [`phil/backup-bundle`](https://github.com/parler-haut-interagir-librement/backup-bundle) | Sauvegardez la base de données et les fichiers médias d'une application Symfony à partir de sa configuration, restaurez-les derrière une garde, et testez qu'ils se restaurent. |
 | [`phil/monitoring-bundle`](https://github.com/parler-haut-interagir-librement/monitoring-bundle) | La surveillance d'un site Symfony : sa santé, un mode maintenance, les battements de cœur de ses tâches planifiées et ses files d'attente Messenger. |
