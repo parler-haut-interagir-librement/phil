@@ -18,6 +18,7 @@ return [
     'new.subject' => 'Subject',
     'new.body' => 'Your question',
     'new.send' => 'Send the request',
+    'request.mark_read' => 'Mark as read',
     'request.answer' => 'Your answer',
     'request.send' => 'Send',
     'request.close' => 'Close the request',

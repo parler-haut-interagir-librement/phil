@@ -25,6 +25,10 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([RequesterController::class, 'show'])
         ->requirements($uuid)
         ->methods(['GET']);
+    $routes->add(RequesterController::READ_ROUTE, '/{id}/read')
+        ->controller([RequesterController::class, 'read'])
+        ->requirements($uuid)
+        ->methods(['POST']);
     $routes->add(RequesterController::ANSWER_ROUTE, '/{id}/answer')
         ->controller([RequesterController::class, 'answer'])
         ->requirements($uuid)

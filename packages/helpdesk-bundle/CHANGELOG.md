@@ -6,6 +6,18 @@ All notable changes to `phil/helpdesk-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- Showing a request no longer marks its conversation read: `RequesterController::show()` wrote the read state on a GET,
+  which a link, a prefetch or a page of another site triggers. The page posts it with the CSRF token to the new route
+  `phil_helpdesk_read`, `/{id}/read`, up to the last message it showed. The controller of `phil/conversation-bundle`
+  posts the form as the page opens; without it, the requester uses the button "Mark as read". An application that
+  overrides `request.html.twig` adds this form.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Changed
