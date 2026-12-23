@@ -13,4 +13,6 @@ return [
     'contact_form.failed' => 'Your message could not be sent. Please try again in a moment.',
     'contact_form.subject_line' => 'Subject: %subject%',
     'contact_form.email_from' => 'A message from %name% <%email%>',
+    'contact_form.consent_given' => 'The visitor consented: “%text%”',
+    'contact_form.consent_proof' => 'Given on %date%, on the page %page%, form version %version%.',
 ];

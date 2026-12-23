@@ -4,3 +4,7 @@
 <p>{{ 'contact_form.subject_line'|trans({'%subject%': contact.subject}, 'phil_contact_form') }}</p>
 {%- endif %}
 <p>{{ contact.message|nl2br }}</p>
+{%- if contact.consent %}
+<p>{{ 'contact_form.consent_given'|trans({'%text%': contact.consent.text}, 'phil_contact_form') }}<br>
+{{ 'contact_form.consent_proof'|trans({'%date%': contact.consent.at.format('c'), '%page%': contact.consent.page ?? '—', '%version%': contact.consent.version}, 'phil_contact_form') }}</p>
+{%- endif %}

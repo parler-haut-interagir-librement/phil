@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=002d3d0a59c3651300cec6f2782e33396ec84900c607047bebaed0541ae89e79 -->
+<!-- phil-dev source-sha256=8baa8197ba6a653881ff51aad411bff7222ff58ed3a7921740309d06021b9503 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.5-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- Le formulaire demande un consentement quand `consent.text` en donne le texte, dans une case à part, jamais cochée
+  d'avance ni obligatoire ; le courriel en porte la preuve : le texte montré, la version du formulaire, la page et la
+  date. Voir [Demander un consentement](doc/fr/page.md#demander-un-consentement).
+
+### Modifié
+
+- Exige `psr/clock` et `symfony/translation-contracts`.
 
 ### Corrigé
 

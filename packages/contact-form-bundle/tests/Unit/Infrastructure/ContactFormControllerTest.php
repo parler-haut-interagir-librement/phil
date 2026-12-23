@@ -7,7 +7,9 @@ namespace Phil\ContactFormBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Override;
 use Phil\ContactFormBundle\Application\ConfiguredRecipients;
+use Phil\ContactFormBundle\Application\ConsentProof;
 use Phil\ContactFormBundle\Application\ContactMessage;
+use Phil\ContactFormBundle\Infrastructure\Form\ConsentRequest;
 use Phil\ContactFormBundle\Infrastructure\Form\ContactFormType;
 use Phil\ContactFormBundle\Infrastructure\Http\ContactFormController;
 use Phil\ContactFormBundle\Infrastructure\Mailer\ContactMailer;
@@ -17,18 +19,24 @@ use Phil\ContactFormBundle\Tests\Unit\Fixtures\SpamProtectionOption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\Validation;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorTrait;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
 #[CoversClass(ContactFormController::class)]
 #[CoversClass(ContactFormType::class)]
+#[CoversClass(ConsentRequest::class)]
+#[CoversClass(ConsentProof::class)]
 #[CoversClass(ContactMessage::class)]
 final class ContactFormControllerTest extends TestCase
 {
@@ -141,6 +149,28 @@ final class ContactFormControllerTest extends TestCase
         self::assertSame(['contact_form.message', ['rows' => 8, 'maxlength' => 5000]], [$form->get('message')->getConfig()->getOption('label'), $form->get('message')->getConfig()->getOption('attr')]);
     }
 
+    public function testAConsentIsAskedForInABoxOfItsOwn(): void
+    {
+        $type = new ContactFormType($this->consent(new RequestStack()));
+        self::assertFalse($this->forms()->create(ContactFormType::class)->has('consent'));
+
+        $message = new ContactMessage();
+        $form = $this->forms($type)->create(ContactFormType::class, $message);
+        $options = $form->get('consent')->getConfig();
+        self::assertSame(['contact.offers', false, false, false], [$options->getOption('label'), $options->getOption('translation_domain'), $options->getOption('required'), $form->get('consent')->getData()]);
+
+        $form->submit(['name' => 'Ada', 'consent' => '1']);
+        self::assertEquals(new ConsentProof('contact.offers', '3', null, new DateTimeImmutable('2026-12-23 10:00:00 UTC')), $message->consent);
+
+        $again = $this->forms($type)->create(ContactFormType::class, $message);
+        self::assertTrue($again->get('consent')->getData());
+        $again->submit(['name' => 'Ada']);
+        self::assertNull($message->consent);
+
+        $page = new RequestStack([Request::create('https://example.com/index.php/contact?utm=1', server: ['SCRIPT_FILENAME' => '/index.php', 'SCRIPT_NAME' => '/index.php', 'PHP_SELF' => '/index.php/contact'])]);
+        self::assertSame('https://example.com/index.php/contact', $this->consent($page)->given()->page);
+    }
+
     public function testTheMessageIsChecked(): void
     {
         $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
@@ -164,6 +194,13 @@ final class ContactFormControllerTest extends TestCase
         self::assertSame(['name', 'email', 'message'], array_map(static fn (ConstraintViolationInterface $violation): string => $violation->getPropertyPath(), iterator_to_array($validator->validate(new ContactMessage()))));
     }
 
+    private function consent(RequestStack $requests): ConsentRequest
+    {
+        return new ConsentRequest('contact.offers', '3', new class implements TranslatorInterface {
+            use TranslatorTrait;
+        }, $requests, new MockClock('2026-12-23 10:00:00 UTC'));
+    }
+
     private function controller(RecordingMailer $mailer): ContactFormController
     {
         $twig = new Environment(new ArrayLoader(['page.html.twig' => "page:{{ form.children|keys|join(',') }}|sent:{{ sent ? 'yes' : 'no' }}|failed:{{ failed ? 'yes' : 'no' }}"]));
@@ -171,11 +208,12 @@ final class ContactFormControllerTest extends TestCase
         return new ContactFormController($this->forms(), new ContactMailer($mailer, new ConfiguredRecipients(['info@example.com']), 'contact@example.com'), $twig, $this->logger, 'page.html.twig');
     }
 
-    private function forms(): FormFactoryInterface
+    private function forms(ContactFormType $type = new ContactFormType()): FormFactoryInterface
     {
         return Forms::createFormFactoryBuilder()
             ->addExtension(new HttpFoundationExtension())
             ->addExtension(new ValidatorExtension(Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator()))
+            ->addType($type)
             ->addTypeExtension(new SpamProtectionOption())
             ->getFormFactory();
     }

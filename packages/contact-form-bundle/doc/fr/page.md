@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9810933da9b25908c53c709434d00a376cc39e65ff49f2f19265730bd23c7fe6 -->
+<!-- phil-dev source-sha256=d9e1c834ba788ad62d36339eae61b77fdb85f325a04ccd486a2331b3214ceb27 -->
 # La page
 
 `ContactFormController` affiche le formulaire et, une fois qu'un message est valide et envoyé, redirige vers la même
@@ -21,10 +21,36 @@ page avec `?sent=1` — `303 See Other` — afin que recharger la page n'envoie 
 | `email` | obligatoire, une adresse selon la RFC 5322 sans avertissement, telle que Symfony Mime l'écrit dans `Reply-To`, 254 caractères au plus |
 | `subject` | facultatif, 150 caractères au plus |
 | `message` | obligatoire, de 10 à 5000 caractères |
+| `consent` | facultatif, une case jamais cochée d'avance, avec `consent.text` |
 
 Il porte la protection de `phil/spam-protection-bundle`, avec la portée `contact_form`, et son sujet et son message sont
 lus par les règles de contenu : une soumission retenue reçoit l'unique erreur de la protection, qui n'en dit jamais la
 raison.
+
+## Demander un consentement
+
+Écrire au site ne permet pas au site d'envoyer des offres. Un site qui veut le faire le demande à part, avec
+`consent.text` :
+
+```yaml
+# config/packages/phil_contact_form.yaml
+phil_contact_form:
+    consent:
+        text: contact.offers
+        version: '2026-12'
+
+# translations/messages.en.yaml
+contact.offers: 'I agree to receive the offers of Example Inc., 1 Main Street, Montréal QC H2X 1Y4, hello@example.com. I may withdraw my consent at any time.'
+```
+
+La case n'est ni cochée d'avance ni obligatoire : un message part sans elle. Le texte dit qui demande, à quelle adresse
+postale et par quel moyen le joindre, pour quoi, et que le consentement se retire, comme le demande la loi canadienne
+anti-pourriel (LCAP, art. 10). Il est échappé : ce n'est pas du HTML.
+
+La case cochée laisse une `ConsentProof` dans `ContactMessage::$consent` : le texte montré, dans la langue du visiteur,
+la version du formulaire, l'adresse de la page sans ses paramètres et l'instant. Le courriel la porte aux destinataires.
+**Le bundle ne garde rien** : gardez ce courriel au moins trois ans après le retrait du consentement, puisque la preuve
+incombe à l'expéditeur (art. 13), ou enregistrez la `ConsentProof` depuis un contrôleur de l'application.
 
 ## Les gabarits
 

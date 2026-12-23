@@ -8,7 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.5-alpha.
+The next version is 0.3.0-alpha.
+
+### Added
+
+- The form asks for a consent when `consent.text` gives its text, in a box of its own, never ticked in advance nor
+  required; the email carries the proof of it: the text shown, the version of the form, the page and the date. See
+  [Asking for a consent](doc/page.md#asking-for-a-consent).
+
+### Changed
+
+- Requires `psr/clock` and `symfony/translation-contracts`.
 
 ### Fixed
 
