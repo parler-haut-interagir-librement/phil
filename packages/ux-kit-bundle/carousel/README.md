@@ -32,4 +32,12 @@ Slides in a row, on native scroll snapping: they scroll by touch, trackpad and k
 
 ## Accessibility
 
-A named region, its slides announced as such and each named by its position, "2 of 5", or by its own `label`, the texts as props. Automatic play has a pause button, holds while the carousel is hovered or focused, and never runs under `prefers-reduced-motion` (WCAG 2.2.2).
+A named region, its slides announced as such and each named by its position, "2 of 5", or by its own `label`. Automatic play has a pause button, holds while the carousel is hovered or focused, and never runs under `prefers-reduced-motion` (WCAG 2.2.2).
+
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides any of them in its own catalog: `carousel.label`, `carousel.role`, `carousel.pause`,
+`carousel.play`, `carousel.slide`, `carousel.slide_role`, `carousel.previous` and `carousel.next`. `label`,
+`roleDescription`, `pauseLabel`, `playLabel` and `slideLabel` replace one for a single page. The `roleDescription` of a
+slide and the `text` of the buttons do so for their part.

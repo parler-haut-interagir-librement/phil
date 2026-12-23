@@ -39,8 +39,8 @@ export default class extends Controller {
         pause: { type: Number, default: 2500 },
         duration: { type: Number, default: 600 },
         loop: { type: Boolean, default: false },
-        pauseLabel: { type: String, default: 'Pause animation' },
-        playLabel: { type: String, default: 'Play animation' },
+        pauseLabel: String,
+        playLabel: String,
     };
 
     static targets = ['reveal', 'word', 'toggle'];

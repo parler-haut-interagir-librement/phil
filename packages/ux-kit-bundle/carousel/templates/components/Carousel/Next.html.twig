@@ -3,9 +3,9 @@
     variant = 'outline',
     ## 'default'|'xs'|'sm'|'lg'|'icon'|'icon-xs'|'icon-sm'|'icon-lg' The button size.
     size = 'icon-sm',
-    ## string The accessible label of the button.
-    text = 'Next slide'
+    ## string|null The accessible label of the button; that of the phil_ux_kit catalog when null.
+    text = null
 -%}
 <twig:Button variant="{{ variant }}" size="{{ size }}" hidden data-slot="carousel-next" data-carousel-target="next" {{ ...attributes.defaults({class: 'isCarouselNext', 'data-action': 'click->carousel#scrollNext'}) }}>
-    <span aria-hidden="true">&rsaquo;</span><span class="isVisuallyHidden">{{ text }}</span>
+    <span aria-hidden="true">&rsaquo;</span><span class="isVisuallyHidden">{{ text ?? 'carousel.next'|trans({}, 'phil_ux_kit') }}</span>
 </twig:Button>

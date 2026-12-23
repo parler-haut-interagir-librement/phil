@@ -27,8 +27,8 @@
     loop = false,
     ## string|null The name of the video, which screen readers read, when no caption names it.
     label = null,
-    ## string The words of the link to the first source, shown by a browser that plays no video.
-    fallbackLabel = 'Download the video',
+    ## string|null The words of the link to the first source, shown by a browser that plays no video; those of the phil_ux_kit catalog when null.
+    fallbackLabel = null,
     ## string|null A caption under the video, which a figure then holds with it.
     caption = null,
     ## string|null Who made the video, as the site writes it, under the caption.
@@ -39,12 +39,12 @@
     licenseHref = null,
     ## string|BackedEnum|null How the video was made, a code of the IPTC Digital Source Type vocabulary, or an enum whose value is one, as for Image.
     creation = null,
-    ## string|null The words that say how the video was made; the name the vocabulary gives the code when null.
+    ## string|null The words that say how the video was made; those of the phil_ux_kit catalog, the name the vocabulary gives the code, when null.
     creationLabel = null,
     ## string|null The transcript of the video, what is said and shown, in a disclosure after it, which it is described by.
     transcript = null,
-    ## string The words of the summary of the transcript's disclosure.
-    transcriptLabel = 'Transcript'
+    ## string|null The words of the summary of the transcript's disclosure; those of the phil_ux_kit catalog when null.
+    transcriptLabel = null
 -%}
 {%- set _controls = {"\t": '', "\n": '', "\r": ''} -%}
 {%- set _sources = (src is empty ? [] : [{src: src}])|merge(sources)|filter(source => (source.src ?? '') is not empty
@@ -62,7 +62,7 @@
     {%- set _default = _tracks|filter(track => (track.default ?? false))|first -%}
     {%- set _described = transcript is empty ? null : (attributes.all.id is defined and attributes.all.id is not empty ? attributes.all.id ~ '-transcript' : 'video-transcript-' ~ random()) -%}
     {%- set _root = {id: attributes.all.id ?? null, class: ['isVideo', attributes.all.class ?? null]|filter(name => name is not empty)|join(' ')} -%}
-    <twig:Image:Figure :caption="caption" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel" :description="transcript" :descriptionId="_described" :descriptionLabel="transcriptLabel">
+    <twig:Image:Figure :caption="caption" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel" :description="transcript" :descriptionId="_described" :descriptionLabel="transcriptLabel ?? 'video.transcript'|trans({}, 'phil_ux_kit')">
         <video {{ html_attr(_root, {
             controls: true,
             preload: preload in ['none', 'metadata'] ? preload : 'none',
@@ -81,7 +81,7 @@
             {%- for track in _tracks -%}
                 <track {{ html_attr({kind: track.kind ?? 'captions', src: track.src, srclang: track.srclang, label: track.label, default: track is same as(_default)}) }}>
             {%- endfor -%}
-            <a href="{{ (_sources|first).src }}">{{ fallbackLabel }}</a>
+            <a href="{{ (_sources|first).src }}">{{ fallbackLabel ?? 'video.download'|trans({}, 'phil_ux_kit') }}</a>
         </video>
     </twig:Image:Figure>
 {%- endif -%}

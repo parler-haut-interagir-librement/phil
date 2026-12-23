@@ -23,20 +23,20 @@
     id = null,
     ## string|null Words screen readers read after the text alternative of each lightbox's button, such as "Enlarge".
     openLabel = null,
-    ## string What screen readers read for the close button of each lightbox.
-    closeLabel = 'Close',
+    ## string|null What screen readers read for the close button of each lightbox; that of the phil_ux_kit catalog when null.
+    closeLabel = null,
     ## bool Whether the gallery is long or far below the fold: its figures off screen rendered only as they come near, with content-visibility, and its images fetched after the others.
     deferred = false,
     ## string|null The colour the box of every image is painted while it loads, as for Image.
     placeholder = null,
-    ## string The words of the summary of each description's disclosure.
-    descriptionLabel = 'Description',
+    ## string|null The words of the summary of each description's disclosure; those of the phil_ux_kit catalog when null.
+    descriptionLabel = null,
     ## string|null How the figures are laid out: in a grid that fills the container when null, or "carousel", a row that scrolls and snaps.
     layout = null,
-    ## string What screen readers read for the button that scrolls a carousel back, where the browser draws it.
-    previousLabel = 'Previous',
-    ## string What screen readers read for the button that scrolls a carousel on, where the browser draws it.
-    nextLabel = 'Next',
+    ## string|null What screen readers read for the button that scrolls a carousel back, where the browser draws it; that of the phil_ux_kit catalog when null.
+    previousLabel = null,
+    ## string|null What screen readers read for the button that scrolls a carousel on, where the browser draws it; that of the phil_ux_kit catalog when null.
+    nextLabel = null,
     ## string Where the caption of each image stands, as for Image: "below" or "overlay"; a lightbox keeps its own under its thumbnail.
     captionPosition = 'below',
     ## string|null The frame of every image, as for Image: "rounded", "framed", "raised" or "token", separated by spaces.
@@ -49,7 +49,7 @@
     {%- set _crop = aspect is empty ? null : aspect|replace({' ': ''}) -%}
     {%- set _carousel = layout is same as('carousel') -%}
     <div {{ html_attr({id: id, class: ['isGallery', deferred ? 'isDeferred' : null, _carousel ? 'hasLayoutCarousel' : null, attributes.all.class ?? null]|filter(name => name is not empty)|join(' ')}) }}>
-        <ul {{ html_attr({role: 'list', 'aria-label': label}|merge(_carousel ? {tabindex: '0', 'data-previous': previousLabel, 'data-next': nextLabel} : {})) }}>
+        <ul {{ html_attr({role: 'list', 'aria-label': label}|merge(_carousel ? {tabindex: '0', 'data-previous': previousLabel ?? 'gallery.previous'|trans({}, 'phil_ux_kit'), 'data-next': nextLabel ?? 'gallery.next'|trans({}, 'phil_ux_kit')} : {})) }}>
             {%- for image in _images -%}
                 {%- set _ratio = _crop is null ? [image.width, image.height] : (_crop matches '#^[1-9][0-9]*/[1-9][0-9]*$#' ? _crop|split('/') : []) -%}
                 {%- set _item = (deferred and _ratio|length == 2 and _ratio|filter(size => size matches '#^[1-9][0-9]*$#')|length == 2 ? {'data-width': _ratio|first, 'data-height': _ratio|last} : {})

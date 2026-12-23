@@ -100,6 +100,76 @@ final class CatalogWordsTest extends KitTestCase
             ['>1 of 2</span>', '>2 of 2</span>'],
             ['>1 sur 2</span>', '>2 sur 2</span>'],
         ];
+        yield 'Image' => [
+            '<twig:Image src="/a.jpg" alt="x" :width="4" :height="3" description="y" />',
+            ['<summary>Description</summary>'],
+            ['<summary>Description</summary>'],
+        ];
+        yield 'Picture, how it was made' => [
+            '<twig:Picture src="/a.jpg" alt="x" :width="4" :height="3" creation="trainedAlgorithmicMedia" />',
+            ['>Created using Generative AI</small>'],
+            ['>Créé à l’aide de l’IA générative</small>'],
+        ];
+        yield 'Lightbox' => [
+            '<twig:Lightbox id="l" src="/a.jpg" alt="x" :width="4" :height="3" description="y" />',
+            ['<summary>Description</summary>', '<span class="isVisuallyHidden">Close</span>'],
+            ['<summary>Description</summary>', '<span class="isVisuallyHidden">Fermer</span>'],
+        ];
+        yield 'Gallery, its lightboxes' => [
+            '<twig:Gallery label="g" :lightbox="true" :images="[{src: \'/a.jpg\', alt: \'x\', width: 4, height: 3, description: \'y\'}]" />',
+            ['<summary>Description</summary>', '<span class="isVisuallyHidden">Close</span>'],
+            ['<summary>Description</summary>', '<span class="isVisuallyHidden">Fermer</span>'],
+        ];
+        yield 'Gallery, a carousel' => [
+            '<twig:Gallery label="g" layout="carousel" :images="[{src: \'/a.jpg\', alt: \'x\', width: 4, height: 3}]" />',
+            ['data-previous="Previous"', 'data-next="Next"'],
+            ['data-previous="Précédente"', 'data-next="Suivante"'],
+        ];
+        yield 'Video' => [
+            '<twig:Video src="/a.webm" :width="4" :height="3" transcript="y" />',
+            ['>Download the video</a>', '<summary>Transcript</summary>'],
+            ['>Télécharger la vidéo</a>', '<summary>Transcription</summary>'],
+        ];
+        yield 'Carousel' => [
+            '<twig:Carousel :autoplay="4000"><twig:Carousel:Item :index="1" :count="3">x</twig:Carousel:Item><twig:Carousel:Previous /><twig:Carousel:Next /></twig:Carousel>',
+            ['aria-roledescription="carousel"', 'aria-label="Carousel"', 'pause-label-value="Pause"', 'play-label-value="Play"', 'slide-label-value="{index} of {count}"', '>Pause</button>', 'aria-roledescription="slide"', 'aria-label="1 of 3"', '>Previous slide</span>', '>Next slide</span>'],
+            ['aria-roledescription="carrousel"', 'aria-label="Carrousel"', 'pause-label-value="Pause"', 'play-label-value="Lecture"', 'slide-label-value="{index} sur {count}"', '>Pause</button>', 'aria-roledescription="diapositive"', 'aria-label="1 sur 3"', '>Diapositive précédente</span>', '>Diapositive suivante</span>'],
+        ];
+        yield 'Carousel, a slide on its own' => [
+            '<twig:Carousel:Item :index="1" :count="3">x</twig:Carousel:Item>',
+            ['aria-label="1 of 3"'],
+            ['aria-label="1 sur 3"'],
+        ];
+        yield 'ReactionPicker' => [
+            '<twig:ReactionPicker label="x" :groups="[]" />',
+            ['aria-label="Search reactions by name"', 'placeholder="Search reactions by name"', '>No reaction has this name.</p>', 'results-value="Reactions shown: {count}"'],
+            ['aria-label="Chercher une réaction par son nom"', 'placeholder="Chercher une réaction par son nom"', '>Aucune réaction ne porte ce nom.</p>', "results-value=\"Réactions affichées\u{a0}: {count}\""],
+        ];
+        yield 'Podium' => [
+            '<twig:Podium :places="[]" />',
+            ['aria-label="Podium"'],
+            ['aria-label="Podium"'],
+        ];
+        yield 'ScratchCard' => [
+            '<twig:ScratchCard>x</twig:ScratchCard>',
+            ['>Reveal</button>'],
+            ['>Dévoiler</button>'],
+        ];
+        yield 'AnimatedHeadline' => [
+            '<twig:AnimatedHeadline :words="[\'a\', \'b\']" :loop="true" />',
+            ['pause-label-value="Pause animation"', 'play-label-value="Play animation"', '>Pause animation</button>'],
+            ['pause-label-value="Mettre l’animation en pause"', 'play-label-value="Reprendre l’animation"', '>Mettre l’animation en pause</button>'],
+        ];
+        yield 'Celebration' => [
+            '<twig:Celebration :sounds="true" />',
+            ['>Sounds</button>'],
+            ['>Sons</button>'],
+        ];
+        yield 'SeasonalDecor' => [
+            '<twig:SeasonalDecor decor="snow" :eggs="3" />',
+            ['aria-label="Hide the decorations"', 'egg-label-value="A hidden egg"', 'aria-label="A hidden egg"', 'counter-value="Eggs found: %found% of %total%"', 'hunted-value="Every egg found!"', 'code-message-value="You found the secret code!"'],
+            ['aria-label="Masquer les décorations"', 'egg-label-value="Un œuf caché"', 'aria-label="Un œuf caché"', "counter-value=\"Œufs trouvés\u{a0}: %found% sur %total%\"", 'hunted-value="Tous les œufs sont trouvés!"', 'code-message-value="Vous avez trouvé le code secret!"'],
+        ];
     }
 
     /**
@@ -143,6 +213,19 @@ final class CatalogWordsTest extends KitTestCase
         yield 'DatePicker, a range' => ['<twig:DatePicker :range="true" startLabel="<b>" endLabel="<i>" rangeStartLabel="<u>" rangeEndLabel="<s>" />', ['<span>&lt;b&gt;</span>', '<span>&lt;i&gt;</span>', 'range-start-label-value="&lt;u&gt;"', 'range-end-label-value="&lt;s&gt;"']];
         yield 'Rating' => ['<twig:Rating label="Note" :value="2" starLabel="{value}/{max} <b>" />', ['aria-label="Note 2/5 &lt;b&gt;"']];
         yield 'Rating, a field' => ['<twig:Rating label="Note" name="n" :max="1" starLabel="{value}/{max} <b>" />', ['>1/1 &lt;b&gt;</span>']];
+        yield 'Image' => ['<twig:Image src="/a.jpg" alt="x" :width="4" :height="3" description="y" descriptionLabel="<b>" creation="print" creationLabel="<i>" />', ['<summary>&lt;b&gt;</summary>', '>&lt;i&gt;</small>']];
+        yield 'Picture' => ['<twig:Picture src="/a.jpg" alt="x" :width="4" :height="3" description="y" descriptionLabel="<b>" />', ['<summary>&lt;b&gt;</summary>']];
+        yield 'Lightbox' => ['<twig:Lightbox id="l" src="/a.jpg" alt="x" :width="4" :height="3" description="y" descriptionLabel="<b>" closeLabel="<i>" />', ['<summary>&lt;b&gt;</summary>', '>&lt;i&gt;</span>']];
+        yield 'Gallery, its lightboxes' => ['<twig:Gallery label="g" :lightbox="true" descriptionLabel="<b>" closeLabel="<i>" :images="[{src: \'/a.jpg\', alt: \'x\', width: 4, height: 3, description: \'y\'}]" />', ['<summary>&lt;b&gt;</summary>', '>&lt;i&gt;</span>']];
+        yield 'Gallery, a carousel' => ['<twig:Gallery label="g" layout="carousel" previousLabel="<b>" nextLabel="<i>" :images="[{src: \'/a.jpg\', alt: \'x\', width: 4, height: 3}]" />', ['data-previous="&lt;b&gt;"', 'data-next="&lt;i&gt;"']];
+        yield 'Video' => ['<twig:Video src="/a.webm" :width="4" :height="3" transcript="y" fallbackLabel="<b>" transcriptLabel="<i>" />', ['>&lt;b&gt;</a>', '<summary>&lt;i&gt;</summary>']];
+        yield 'Carousel' => ['<twig:Carousel :autoplay="4000" roleDescription="<b>" label="<i>" pauseLabel="<u>" playLabel="<s>" slideLabel="{index}/{count}"><twig:Carousel:Item roleDescription="<b>" :index="1" :count="3">x</twig:Carousel:Item><twig:Carousel:Previous text="<b>" /><twig:Carousel:Next text="<i>" /></twig:Carousel>', ['aria-roledescription="&lt;b&gt;" tabindex', 'aria-label="&lt;i&gt;"', 'pause-label-value="&lt;u&gt;"', 'play-label-value="&lt;s&gt;"', '>&lt;u&gt;</button>', 'slide-label-value="{index}/{count}"', 'aria-roledescription="&lt;b&gt;" data-slot="carousel-item"', 'aria-label="1/3"', '>&lt;b&gt;</span>', '>&lt;i&gt;</span>']];
+        yield 'ReactionPicker' => ['<twig:ReactionPicker label="x" :groups="[]" searchLabel="<b>" emptyLabel="<i>" resultsLabel="{count} <u>" />', ['aria-label="&lt;b&gt;"', 'placeholder="&lt;b&gt;"', '>&lt;i&gt;</p>', 'results-value="{count} &lt;u&gt;"']];
+        yield 'Podium' => ['<twig:Podium label="<b>" />', ['aria-label="&lt;b&gt;"']];
+        yield 'ScratchCard' => ['<twig:ScratchCard label="<b>">x</twig:ScratchCard>', ['>&lt;b&gt;</button>']];
+        yield 'AnimatedHeadline' => ['<twig:AnimatedHeadline :words="[\'a\', \'b\']" :loop="true" pauseLabel="<b>" playLabel="<i>" />', ['pause-label-value="&lt;b&gt;"', 'play-label-value="&lt;i&gt;"', '>&lt;b&gt;</button>']];
+        yield 'Celebration' => ['<twig:Celebration :sounds="true" soundLabel="<b>" />', ['>&lt;b&gt;</button>']];
+        yield 'SeasonalDecor' => ['<twig:SeasonalDecor decor="snow" :eggs="3" closeLabel="<b>" eggLabel="<i>" counter="%found%/%total%" hunted="<u>" codeMessage="<s>" />', ['aria-label="&lt;b&gt;"', 'egg-label-value="&lt;i&gt;"', 'aria-label="&lt;i&gt;"', 'counter-value="%found%/%total%"', 'hunted-value="&lt;u&gt;"', 'code-message-value="&lt;s&gt;"']];
     }
 
     /**
@@ -166,6 +249,37 @@ final class CatalogWordsTest extends KitTestCase
         self::assertStringContainsString('range-start-label-value="début de la période"', $html);
         self::assertStringContainsString('range-end-label-value="fin de la période"', $html);
         self::assertStringContainsString('aria-label="Choose a date"', $html);
+    }
+
+    public function testEveryWayAnImageIsMadeIsSaidInTheLanguageOfThePage(): void
+    {
+        $this->assertTheWaysAnImageIsMadeAreSaidIn('en');
+        $this->speakFrench();
+        $this->assertTheWaysAnImageIsMadeAreSaidIn('fr');
+    }
+
+    private function assertTheWaysAnImageIsMadeAreSaidIn(string $locale): void
+    {
+        $catalog = require __DIR__.'/../../translations/phil_ux_kit+intl-icu.'.$locale.'.php';
+        self::assertIsArray($catalog);
+        $said = 0;
+
+        foreach ($catalog as $key => $words) {
+            self::assertIsString($key);
+            self::assertIsString($words);
+
+            if (!str_starts_with($key, 'image.creation.')) {
+                continue;
+            }
+
+            $code = substr($key, \strlen('image.creation.'));
+            $html = $this->render('<twig:Image src="/a.jpg" alt="x" :width="4" :height="3" :creation="creation" />', ['creation' => $code]);
+            self::assertStringContainsString('data-digital-source-type="'.$code.'">'.$words.'</small>', $html);
+            ++$said;
+        }
+
+        // The seventeen codes of the IPTC vocabulary and the three it has retired.
+        self::assertSame(20, $said);
     }
 
     private function speakFrench(): void

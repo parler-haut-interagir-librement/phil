@@ -134,14 +134,16 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 
 ## Requirements
 
-Symfony UX Twig Component 3.7 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle for
-the recipes that move and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link`
-and the bundle of this package for `Image`, which lists the hosts whose images a page may show; `phil/qr-code-bundle`
-for `QrCode`; Symfony UX Chart.js for `ChartJs`; `twig/intl-extra` and the `intl` extension of PHP for `Time`; the
-Translation component and the bundle of this package, registered, for the recipes whose words come from its
-`phil_ux_kit` catalogs: `AutosaveStatus`, `Breadcrumb`, `ColorPicker`, `CopyButton`, `DatePicker`, `Dialog`,
-`FileInput`, `NumberInput`, `Pagination`, `Rating`, `Sheet`, `SkipLink`, `Spinner`, `Tag`, `ThemeSwitcher` and `Time`,
-which require Symfony UX Twig Component 3.9; the phil-ux stylesheet of `phil/ux-css`.
+Symfony UX Twig Component 3.7 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle
+for the recipes that move and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`,
+`symfony/web-link` and the bundle of this package for `Image`, which lists the hosts whose images a page may show;
+`phil/qr-code-bundle` for `QrCode`; Symfony UX Chart.js for `ChartJs`; `twig/intl-extra` and the `intl` extension of
+PHP for `Time`; the Translation component and the bundle of this package, registered, for the recipes whose words come
+from its `phil_ux_kit` catalogs: `AnimatedHeadline`, `AutosaveStatus`, `Breadcrumb`, `Carousel`, `Celebration`,
+`ColorPicker`, `CopyButton`, `DatePicker`, `Dialog`, `FileInput`, `Gallery`, `Image`, `Lightbox`, `NumberInput`,
+`Pagination`, `Picture`, `Podium`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`, `SkipLink`,
+`Spinner`, `Tag`, `ThemeSwitcher`, `Time` and `Video`, which require Symfony UX Twig Component 3.9; the phil-ux
+stylesheet of `phil/ux-css`.
 
 ## Contributing
 

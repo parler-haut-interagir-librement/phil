@@ -99,10 +99,7 @@ with `%found%` and `%total%`, and remembered for the holiday from page to page. 
 said, and the `Celebration` of the page plays it with `codeEffect`.
 
 ```twig
-<twig:SeasonalDecor decor="eggs" :holiday="season.id" :eggs="5"
-    eggLabel="{{ 'decor.egg'|trans }}"
-    counter="{{ 'decor.eggs_found'|trans }}"
-    hunted="{{ 'decor.every_egg'|trans }}" />
+<twig:SeasonalDecor decor="eggs" :holiday="season.id" :eggs="5" />
 ```
 
 ### The secret code
@@ -123,6 +120,14 @@ and announce nothing; only the eggs, which are a game, have a name and a count s
 move for a few seconds at most, sway slowly, never flash, hold while the tab is hidden, and fade away; where motion is
 reduced, by the system or by `data-motion="reduce"` on an ancestor, they show as a still picture. The button that
 closes it has a name, `closeLabel`, and is reached by the keyboard. There is no sound.
+
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides any of them in its own catalog: `seasonal_decor.close`, `seasonal_decor.egg`,
+`seasonal_decor.counter`, `seasonal_decor.hunted` and `seasonal_decor.code`. `closeLabel`, `eggLabel`, `counter`,
+`hunted` and `codeMessage` replace one for a single page. The message `seasonal_decor.counter` takes `{found}` and
+`{total}`; the prop `counter`, `%found%` and `%total%`.
 
 ## Security
 

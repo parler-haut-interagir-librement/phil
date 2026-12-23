@@ -20,12 +20,9 @@ written inside the form that receives the buttons.
 </form>
 ```
 
-## Examples
+## Texts
 
-### Translated texts
-
-The texts are props; `{count}` in `resultsLabel` is replaced by the number of reactions shown.
-
-```twig
-<twig:ReactionPicker label="Autres réactions" :groups="groups" searchLabel="Chercher par nom" emptyLabel="Aucune réaction." resultsLabel="Réactions affichées : {count}" />
-```
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides any of them in its own catalog: `reaction_picker.search`, `reaction_picker.empty` and
+`reaction_picker.results`. `searchLabel`, `emptyLabel` and `resultsLabel` replace one for a single page. `{count}` is
+replaced by the number of reactions shown. They are worded as those of `phil/reactions-bundle`.

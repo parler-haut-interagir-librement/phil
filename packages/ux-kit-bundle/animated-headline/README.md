@@ -23,8 +23,7 @@ revealed once, then stands still; several are played through once and stop on th
 ### Words cycled with a pause button
 
 ```twig
-<twig:AnimatedHeadline text="Made for" :words="['writers', 'players', 'teams']" :loop="true" :pause="2000"
-    :pauseLabel="'animation.pause'|trans" :playLabel="'animation.play'|trans" />
+<twig:AnimatedHeadline text="Made for" :words="['writers', 'players', 'teams']" :loop="true" :pause="2000" />
 ```
 
 ### Another level
@@ -43,7 +42,7 @@ revealed once, then stands still; several are played through once and stop on th
 - Pause, Stop, Hide (WCAG 2.2.2): without `loop`, the words play through once and stop on the first one, the rest and
   the moves shortened so that the whole run ends within five seconds. With `loop`, the template renders a `<button>`,
   `hidden` until the controller shows it, whose visible text is its name: `pauseLabel` while the words cycle,
-  `playLabel` once paused, both translatable, in English by default. The heading is then named by its visually hidden
+  `playLabel` once paused. The heading is then named by its visually hidden
   copy alone, through `aria-labelledby`, so the button's text is not part of it. One word never cycles, and has no
   button, `loop` or not.
 - The cycle also holds while the headline is hovered or holds the focus, and while the document is hidden; a held
@@ -52,3 +51,9 @@ revealed once, then stands still; several are played through once and stop on th
   closed.
 - The controller `animated-headline` drives the classes `isRevealing`, `isPulsing` and `isCurrent`, and the custom
   property `--phil-reveal-size`, which phil-ux reads; the button is phil-ux's `isRevealToggle`.
+
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides any of them in its own catalog: `animated_headline.pause` and `animated_headline.play`.
+`pauseLabel` and `playLabel` replace one for a single page.

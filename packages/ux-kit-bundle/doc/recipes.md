@@ -43,8 +43,8 @@ The `img` carries `isImage`, under the height of `isLogo`; a refused URL is left
 | `pause` | `2500` | Milliseconds a word rests |
 | `duration` | `600` | Milliseconds the clip takes to close, as many to open |
 | `loop` | `false` | Whether several words keep cycling, with a pause/play button, instead of playing through once |
-| `pauseLabel` | `Pause animation` | The button's text while the words cycle |
-| `playLabel` | `Play animation` | The button's text once paused |
+| `pauseLabel` | `null` | The button's text while the words cycle; `animated_headline.pause` when null |
+| `playLabel` | `null` | The button's text once paused; `animated_headline.play` when null |
 
 With `loop` and more than one word, the heading holds, after the words, a `<button type="button">` of class
 `isRevealToggle`, `hidden` until the controller shows it, and is named through `aria-labelledby` by its visually
@@ -119,12 +119,12 @@ its description.
 | `credit` | `null` | Who made the image, as the site writes it, in a `small` of class `isCredit` under the caption |
 | `license`, `licenseHref` | `null` | The name of the license, in a `small` of class `isLicense`, linked to its address with `rel="license"` |
 | `creation` | `null` | A code of the IPTC Digital Source Type vocabulary, or an enum whose value is one, said in a `small` of class `isCreation` |
-| `creationLabel` | `null` | The words that say the creation; the vocabulary's name of the code when null |
+| `creationLabel` | `null` | The words that say the creation; `image.creation.` and the code when null, the vocabulary's name |
 | `deferred` | `false` | An image far below the fold, fetched after the others: `fetchpriority="low"`; `priority` wins over it |
 | `placeholder` | `null` | The colour of its box while it loads, a quiet tone of the tokens: `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` (`hasPlaceholderBlue`…), or `custom`, read from `--phil-image-placeholder` (`hasPlaceholder`) |
 | `preview` | `null` | A tiny version of the image, inline in base 64 (PNG, JPEG, GIF, WebP or AVIF), painted blurred behind it while it loads by the `image-preview` controller (`hasPreview`); any other value left out |
 | `description` | `null` | A long description, escaped, in a `details` of class `isDescription` after the image, its text the image is described by through `aria-describedby` |
-| `descriptionLabel` | `'Description'` | The words of the description's `summary` |
+| `descriptionLabel` | `null` | The words of the description's `summary`; `image.description` when null |
 | `frame` | `null` | A frame of the tokens, words separated by spaces: `rounded` (`hasRounded`), `framed` (`hasFramed`), `raised` (`hasRaised`), or `token` (`hasToken`), a square disc in a ring for a pawn or an avatar; an unknown word left out |
 | `pixelated` | `false` | Pixel art, enlarged without blurring its pixels (`hasPixelated`) |
 | `transition` | `null` | Its name in a view transition, a CSS identifier unique in the page, written in `data-transition` with `hasTransition`, which phil-ux reads into `view-transition-name`; any other value, `none`, `auto` or `match-element` left out |
@@ -194,12 +194,12 @@ a `Lightbox`; nothing without an image.
 | `sizes` | `null` | The width of a column, for the candidates of widths |
 | `lightbox` | `false` | Whether each image opens in a `Lightbox` |
 | `id` | `null` | The identifier of the gallery, from which those of its lightboxes are made; `gallery` when null |
-| `openLabel`, `closeLabel` | `null`, `'Close'` | The words of each lightbox's buttons |
+| `openLabel`, `closeLabel` | `null` | The words of each lightbox's buttons; none for the first, `lightbox.close` for the second when null |
 | `deferred` | `false` | A long gallery: its figures off screen skipped with `content-visibility: auto` (`isDeferred`), each `li` sized by its `data-width` and `data-height`, its images fetched last |
 | `placeholder` | `null` | The placeholder of every image, as for `Image` |
-| `descriptionLabel` | `'Description'` | The words of the summary of each image's `description` |
+| `descriptionLabel` | `null` | The words of the summary of each image's `description`; `image.description` when null |
 | `layout` | `null` | `carousel`: a row that scrolls and snaps, which the keyboard reaches (`hasLayoutCarousel`, `tabindex="0"`), its markers and buttons drawn by `::scroll-marker` and `::scroll-button()` where the browser has them; a grid otherwise |
-| `previousLabel`, `nextLabel` | `'Previous'`, `'Next'` | The names of the buttons of a carousel, carried by the list in `data-previous` and `data-next`; each marker is named by the `data-marker` of its `li`, the text alternative of its image or its rank |
+| `previousLabel`, `nextLabel` | `null` | The names of the buttons of a carousel, carried by the list in `data-previous` and `data-next`, `gallery.previous` and `gallery.next` when null; each marker is named by the `data-marker` of its `li`, the text alternative of its image or its rank |
 | `captionPosition` | `'below'` | Where the caption of each image stands, as for `Image`; a lightbox keeps its own under its thumbnail |
 | `frame`, `pixelated` | `null`, `false` | The frame and the pixel art of every image, as for `Image`; in a lightbox, the frame on the thumbnail alone |
 
@@ -217,9 +217,9 @@ a `Lightbox`; nothing without an image.
 | `full` | `null` | The image of the dialog, `{src, width, height, srcset, sizes, sources}`, shown whole, sized `100vw` unless it has `sizes`; the thumbnail when null |
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | Under the thumbnail and under the full image |
 | `openLabel` | `null` | Words read after the text alternative in the button |
-| `closeLabel` | `'Close'` | What screen readers read for the close button |
+| `closeLabel` | `null` | What screen readers read for the close button; `lightbox.close` when null |
 | `deferred`, `placeholder`, `preview` | `false`, `null`, `null` | The thumbnail's, as for `Image` |
-| `description`, `descriptionLabel` | `null`, `'Description'` | A long description after the thumbnail, outside its button, which it describes |
+| `description`, `descriptionLabel` | `null` | A long description after the thumbnail, outside its button, which it describes, and the words of its `summary`, `image.description` when null |
 | `frame`, `transition` | `null` | The thumbnail's, as for `Image`; the full image is shown bare |
 | `pixelated` | `false` | Pixel art, the thumbnail and the full image |
 
@@ -280,10 +280,10 @@ creation. Without a source left, nothing is drawn.
 | `preload` | `'none'` | `none` or `metadata`; any other value is `none` |
 | `muted`, `loop` | `false` | For a short silent clip |
 | `label` | `null` | The name of the video, `aria-label`, when no caption names it |
-| `fallbackLabel` | `'Download the video'` | The words of the link a browser that plays no video shows |
+| `fallbackLabel` | `null` | The words of the link a browser that plays no video shows; `video.download` when null |
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | As for `Image` |
 | `transcript` | `null` | A disclosure of class `isDescription` after the video, which describes it through `aria-describedby` |
-| `transcriptLabel` | `'Transcript'` | The words of its summary |
+| `transcriptLabel` | `null` | The words of its summary; `video.transcript` when null |
 
 There is no autoplay: an `autoplay` attribute is left out. Its addresses are checked as those of an image, by
 `image_origin()`. `id` and `class` reach the `video`.
@@ -332,9 +332,9 @@ controller shows it; each button works without it. Of the `attributes` of an opt
 |---|---|---|
 | `label` | required | The name of the disclosure |
 | `groups` | required | The headings, `{label, options}`, each option `{label, emoji, image, imageAlt, attributes}`, the attributes written on its button |
-| `searchLabel` | `Search reactions by name` | The name of the search field |
-| `emptyLabel` | `No reaction has this name.` | What is shown when the search finds nothing |
-| `resultsLabel` | `Reactions shown: {count}` | What screen readers hear after a search |
+| `searchLabel` | `null` | The name of the search field; `reaction_picker.search` when null |
+| `emptyLabel` | `null` | What is shown when the search finds nothing; `reaction_picker.empty` when null |
+| `resultsLabel` | `null` | What screen readers hear after a search; `reaction_picker.results` when null |
 
 ## AutosaveStatus
 
@@ -437,8 +437,7 @@ take the shared vocabulary of colours instead (below).
 The texts of a recipe are props or blocks. A `null` prop whose line names a message, such as `dialog.close`, takes it
 from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page; the application
 overrides any of them in its own catalog. Such a recipe requires the Translation component and the bundle registered,
-without which the key would be written in place of the words. The other texts are in English by default, to give in the
-language of the page.
+without which the key would be written in place of the words. The page gives the other texts, in its language.
 
 ## Badge
 
@@ -813,17 +812,17 @@ Components: `<twig:Carousel>`, `<twig:Carousel:Content>`, `<twig:Carousel:Item>`
 | `loop` | `false` | Whether the carousel wraps around after the last slide. |
 | `options` | `{}` | Extra options read by the controller, merged over `align` and `loop`. |
 | `autoplay` | `0` | The delay in milliseconds between two automatic slide changes. Zero disables autoplay. |
-| `label` | `'Carousel'` | The accessible name of the carousel region. |
-| `roleDescription` | `'carousel'` | What the carousel is announced as. |
-| `pauseLabel` | `'Pause'` | The text of the button while the slides play. |
-| `playLabel` | `'Play'` | The text of the button once paused. |
-| `slideLabel` | `'{index} of {count}'` | The name of each slide, `{index}` and `{count}` replaced: its position from 1 and the number of slides. |
+| `label` | `null` | The accessible name of the carousel region; `carousel.label` when null. |
+| `roleDescription` | `null` | What the carousel is announced as; `carousel.role` when null. |
+| `pauseLabel` | `null` | The text of the button while the slides play; `carousel.pause` when null. |
+| `playLabel` | `null` | The text of the button once paused; `carousel.play` when null. |
+| `slideLabel` | `null` | The name of each slide, `{index}` and `{count}` replaced: its position from 1 and the number of slides; `carousel.slide` when null. |
 
 `<twig:Carousel:Item>`
 
 | Prop | Default | |
 |---|---|---|
-| `roleDescription` | `'slide'` | What the slide is announced as. |
+| `roleDescription` | `null` | What the slide is announced as; `carousel.slide_role` when null. |
 | `index` | `null` | The position of the slide from 1, with `count`; the controller numbers the slides without it. |
 | `count` | `null` | The number of slides, with `index`. |
 | `label` | `null` | The name of the slide, in place of its position. |
@@ -838,7 +837,7 @@ the application, wins. `slideLabel="{index} sur {count}"` names them in another 
 |---|---|---|
 | `variant` | `'outline'` | The button style variant. |
 | `size` | `'icon-sm'` | The button size. |
-| `text` | `'Next slide'` | The accessible label of the button. |
+| `text` | `null` | The accessible label of the button; `carousel.next` when null. |
 
 `<twig:Carousel:Previous>`
 
@@ -846,7 +845,7 @@ the application, wins. `slideLabel="{index} sur {count}"` names them in another 
 |---|---|---|
 | `variant` | `'outline'` | The button style variant. |
 | `size` | `'icon-sm'` | The button size. |
-| `text` | `'Previous slide'` | The accessible label of the button. |
+| `text` | `null` | The accessible label of the button; `carousel.previous` when null. |
 
 The controller `carousel`:
 
@@ -1461,7 +1460,7 @@ gesture on the page; with `vibrate`, `navigator.vibrate()` where it exists, when
 | `mascot` | `''` | The address of the image that `mascot` hops across the screen; a little figure in a pointed hat without one |
 | `vibrate` | `false` | Whether a device that can vibrates briefly when something is drawn |
 | `sounds` | `false` | Whether the button of the sounds is shown; silent until the person turns them on |
-| `soundLabel` | `'Sounds'` | The label of the button of the sounds |
+| `soundLabel` | `null` | The label of the button of the sounds; `celebration.sounds` when null |
 
 | Twig function | |
 |---|---|
@@ -1488,13 +1487,13 @@ and `phil-seasonal-decor:eggs:<holiday>`.
 | `decor` | `''` | What is drawn: `snow`, `hearts`, `clovers`, `eggs`, `bats`, `leaves`, `petals`, `lanterns`, `maple-leaves`, `fleurs-de-lis` or `poppy`; nothing for any other name |
 | `holiday` | `''` | What the closing and the eggs found are remembered under, `seasonal_decor().id` as a rule; for the page alone without one |
 | `sober` | `false` | A day of remembrance: a still picture, no hunt, no code; always for the poppy |
-| `closeLabel` | `Hide the decorations` | The name of the button that closes it |
+| `closeLabel` | `null` | The name of the button that closes it; `seasonal_decor.close` when null |
 | `eggs` | `0` | How many eggs hide in the elements marked `data-egg-nest`, in the decor without one |
-| `eggLabel` | `A hidden egg` | The name of each egg |
-| `counter` | `Eggs found: %found% of %total%` | What the hunt says as each egg is found |
-| `hunted` | `Every egg found!` | What is said, and celebrated, when the last egg is found |
+| `eggLabel` | `null` | The name of each egg; `seasonal_decor.egg` when null |
+| `counter` | `null` | What the hunt says as each egg is found; `seasonal_decor.counter` when null |
+| `hunted` | `null` | What is said, and celebrated, when the last egg is found; `seasonal_decor.hunted` when null |
 | `code` | The Konami code | The keys of the secret code, separated by spaces, as `KeyboardEvent.key` names them; none when empty |
-| `codeMessage` | `You found the secret code!` | What the `Celebration` of the page says when the code is typed |
+| `codeMessage` | `null` | What the `Celebration` of the page says when the code is typed; `seasonal_decor.code` when null |
 | `codeEffect` | `fireworks` | The effect it plays then, and when the last egg is found |
 | `duration` | `12000` | How long the decor moves, in milliseconds, kept by the controller between 2000 and 15000 |
 
@@ -1515,7 +1514,7 @@ by `data-motion="reduce"` on an ancestor, the places stand from the start.
 | Prop | Default | |
 |---|---|---|
 | `places` | `[]` | The first three of the ranking, in their order, each a `name` and an optional `score`; any more left out |
-| `label` | `Podium` | The name of the list, for screen readers |
+| `label` | `null` | The name of the list, for screen readers; `podium.label` when null |
 | `message` | `''` | What is said once they stand on their steps |
 | `effect` | `''` | The effect the `Celebration` of the page plays once they stand; none when empty |
 | `autoplay` | `true` | Whether they rise as soon as the podium comes into view; otherwise by the action `podium#rise` |
@@ -1533,7 +1532,7 @@ was on the button. The cover is painted in `--phil-color-neutral-fill-loud`.
 
 | Prop | Default | |
 |---|---|---|
-| `label` | `Reveal` | The words of the button that reveals the prize at once |
+| `label` | `null` | The words of the button that reveals the prize at once; `scratch_card.reveal` when null |
 | `message` | `''` | What is said once the prize is revealed; its text when empty |
 | `threshold` | `50` | The share of the cover, in percent, that reveals the prize once scratched away, kept between 10 and 90 |
 | `effect` | `''` | The effect the `Celebration` of the page plays once the prize is revealed; none when empty |

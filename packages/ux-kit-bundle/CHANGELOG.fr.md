@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5e679ddec7074783f25fb50b9dbf4ee7c65640d160e853c349aebd70698a7d3 -->
+<!-- phil-dev source-sha256=074a3654d24ca7cbb68ce920f7949bf4badb3d3a0967418bfbb94215d2ee3bb7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/ux-kit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.11.0-alpha.
+
+### Modifié
+
+- **Rupture.** Les mots d'`Image`, de `Picture`, de `Lightbox`, de `Gallery`, de `Video`, de `Carousel`, de
+  `ReactionPicker`, de `Podium`, de `ScratchCard`, d'`AnimatedHeadline`, de `Celebration` et de `SeasonalDecor` viennent
+  aussi des catalogues `phil_ux_kit` : plus aucune recette n'écrit d'anglais dans une page en français. Leurs props,
+  `closeLabel`, `descriptionLabel`, `slideLabel`, `counter` et les autres, valent `null` par défaut ; les mots anglais ne
+  changent pas. La création d'une image est dite dans la langue de la page (`Créé à l’aide de l’IA générative`), comme ce
+  qu'un carrousel et ses diapositives sont annoncés être, et le nom d'un `Carousel:Item` hors d'un `Carousel`. Le
+  contrôleur d'`AnimatedHeadline` ne tient plus de texte anglais : un gabarit à soi lui donne `pauseLabel` et
+  `playLabel`. Ces recettes exigent `symfony/translation`, le bundle enregistré et `symfony/ux-twig-component` `^3.9` ;
+  celles qui ont un contrôleur, `symfony/stimulus-bundle` `^3.9` ; `Image`, `phil/ux-kit-bundle` `^0.11`, dont les
+  catalogues tiennent ses mots.
 
 ## 0.10.0-alpha - 2026-12-22
 
