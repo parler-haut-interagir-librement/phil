@@ -206,7 +206,7 @@
         <twig:Card size="sm"><twig:Card:Header><twig:Card:Title>Card</twig:Card:Title><twig:Card:Description>Described</twig:Card:Description><twig:Card:Action><twig:Button size="sm" variant="link">Act</twig:Button></twig:Card:Action></twig:Card:Header><twig:Card:Content>Body</twig:Card:Content><twig:Card:Footer>Foot</twig:Card:Footer></twig:Card>
         <twig:Alert variant="danger"><twig:Alert:Title>Alert</twig:Alert:Title><twig:Alert:Description>Said</twig:Alert:Description><twig:Alert:Action><twig:Button variant="outline" size="sm">Undo</twig:Button></twig:Alert:Action></twig:Alert>
         <twig:Avatar:Group><twig:Avatar><twig:Avatar:Fallback>AB</twig:Avatar:Fallback><twig:Avatar:Badge>1</twig:Avatar:Badge></twig:Avatar><twig:Avatar><twig:Avatar:Fallback>CD</twig:Avatar:Fallback></twig:Avatar><twig:Avatar:GroupCount>+3</twig:Avatar:GroupCount></twig:Avatar:Group>
-        <div class="isCluster"><twig:Badge>Badge</twig:Badge><twig:Badge variant="secondary">Two</twig:Badge><twig:Badge variant="outline">Three</twig:Badge><twig:Badge variant="link" as="a" href="#">Four</twig:Badge><twig:Badge id="purple-badge" color="#663399">Five</twig:Badge></div>
+        <div class="isCluster"><twig:Badge>Badge</twig:Badge><twig:Badge variant="secondary">Two</twig:Badge><twig:Badge variant="outline">Three</twig:Badge><twig:Badge variant="link" as="a" href="#">Four</twig:Badge><twig:Badge id="purple-badge" color="#663399">Five</twig:Badge><twig:Badge id="yellow-badge" color="#ffff00">Six</twig:Badge></div>
         <twig:ButtonGroup orientation="vertical"><twig:Button>A</twig:Button><twig:Button>B</twig:Button><twig:Button>C</twig:Button></twig:ButtonGroup>
         <twig:ButtonGroup><twig:Button>A</twig:Button><twig:ButtonGroup:Text>B</twig:ButtonGroup:Text><twig:Button>C</twig:Button></twig:ButtonGroup>
         <twig:Breadcrumb><twig:Breadcrumb:List><twig:Breadcrumb:Item><twig:Breadcrumb:Link href="#">Home</twig:Breadcrumb:Link></twig:Breadcrumb:Item><twig:Breadcrumb:Separator /><twig:Breadcrumb:Item><twig:Breadcrumb:Page>Here</twig:Breadcrumb:Page></twig:Breadcrumb:Item></twig:Breadcrumb:List></twig:Breadcrumb>
@@ -214,7 +214,7 @@
         <twig:Table><twig:Table:Caption>Caption</twig:Table:Caption><twig:Table:Header><twig:Table:Row><twig:Table:Head>A</twig:Table:Head><twig:Table:Head>B</twig:Table:Head></twig:Table:Row></twig:Table:Header><twig:Table:Body><twig:Table:Row><twig:Table:Cell>1</twig:Table:Cell><twig:Table:Cell>2</twig:Table:Cell></twig:Table:Row></twig:Table:Body><twig:Table:Footer><twig:Table:Row><twig:Table:Cell>3</twig:Table:Cell><twig:Table:Cell>4</twig:Table:Cell></twig:Table:Row></twig:Table:Footer></twig:Table>
         <twig:Empty><twig:Empty:Media>?</twig:Empty:Media><twig:Empty:Header><twig:Empty:Title>Nothing</twig:Empty:Title><twig:Empty:Description>Yet</twig:Empty:Description></twig:Empty:Header><twig:Empty:Content><twig:Button>Add</twig:Button></twig:Empty:Content></twig:Empty>
         <twig:Separator /><twig:Spinner /><twig:Skeleton />
-        <twig:Label for="i">Label</twig:Label><twig:Input id="i" /><twig:Textarea>Text</twig:Textarea><label><twig:Checkbox /> Check</label>
+        <twig:Label for="i">Label</twig:Label><twig:Input id="i" /><twig:Textarea aria-label="Notes">Text</twig:Textarea><label><twig:Checkbox /> Check</label>
     </section>
     {#- Button, Alert and Time, the recipes of lot A brought to the rules of the grid: each variant, audited by axe. -#}
     <section id="buttons" class="isCluster">
@@ -274,6 +274,24 @@
         <p id="nest" data-egg-nest>A nest for the eggs of the hunt.</p>
         {#- The decor waits in a template, so that it draws only for the tests that put it in the page. -#}
         <template id="decor"><twig:SeasonalDecor decor="snow" holiday="test-holiday" :eggs="2" code="g o" codeMessage="Secret found" :duration="2000" /></template>
+    </section>
+    {#- The recipes no other section shows, for the audit of every recipe by axe. -#}
+    <section id="others" class="isStack">
+        <twig:StickyHeader><a href="#main">Home</a></twig:StickyHeader>
+        <form action="#"><twig:AutosaveStatus /><twig:FloatingLabel label="Nickname" id="nickname" name="nickname" /></form>
+        <twig:ChartJs :chart="{data: {labels: ['Jan', 'Feb'], datasets: [{label: 'Visits', data: [12, 30]}]}}" label="Visits, by Chart.js" tableLabel="The values" />
+        <twig:ComingSoon :landmarks="false" :logoSrc="wide|replace({COLOUR: 'navy'})" logoAlt="Studio" eyebrow="Coming soon" words="Studio" :paragraphs="['Our new site opens soon.']" :illustrations="[square|replace({COLOUR: 'teal'})]" illustrationAlt="A building site" />
+        <twig:Illustration :candidates="[wide|replace({COLOUR: 'navy'})]" alt="A navy band" />
+        <twig:Lightbox id="alone" :src="square|replace({COLOUR: 'teal'})" alt="A teal square" :width="200" :height="200" openLabel="Enlarge" />
+        <twig:QrCode content="https://example.com/tickets/42" alt="The ticket" />
+        <div class="isCluster">
+            <twig:ReactionButton label="Like" emoji="&#x1F44D;" :count="3" countLabel="3 reactions" />
+            <twig:ReactionButton label="Thanks" emoji="&#x1F64F;" :pressed="true" />
+            <twig:ReactionPicker label="More reactions" :groups="[{label: 'Emojis', options: [{label: 'Cheer', emoji: '&#x1F389;', image: null, imageAlt: null, attributes: {name: 'react', value: 'cheer'}}]}]" />
+        </div>
+        <twig:Timeline label="History"><twig:Timeline:Item datetime="2026-03-01">The first version.</twig:Timeline:Item><twig:Timeline:Item datetime="2026-11-12" dateLabel="Autumn 2026">The second.</twig:Timeline:Item></twig:Timeline>
+        {#- Its controller, which would write the scheme the modes set, is not registered in app.js. -#}
+        <twig:ThemeSwitcher />
     </section>
 </main>
 </body>

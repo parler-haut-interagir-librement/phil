@@ -91,6 +91,13 @@ gives and none of itself, that the alert and the primary button are dressed with
 its fill, and that a busy button keeps its focus and its name under its spinner. A last test checks that every part of
 a page holding all the recipes is dressed by the sheet: a class, its element, a button, or its `data-slot`.
 
+Every recipe has its place on the page, which a unit test checks, and axe-core audits each section of it in each mode,
+as it is first shown; what opens is audited open by the test of its recipe. The contrast of every text is audited again
+with each control under the pointer, pressed, then focused, the states forced through the DevTools protocol. Under
+forced colours, dark on light and light on dark, the suite checks that what is pressed, current, checked, chosen or
+selected takes the colours of a selection, that a gauge keeps an edge, a swatch, a legend and a calendar their colours,
+and that the label of a busy button stays under its ring.
+
 Each mode is also written under a strict Content Security Policy, the default policy of a site that sends nothing
 inline: `default-src 'self'`, no `'unsafe-inline'` for scripts or styles, the inline scripts of the page itself, its
 import map, allowed by a nonce of the page, `img-src 'self' data:`, `object-src 'none'`. The policy is the first element

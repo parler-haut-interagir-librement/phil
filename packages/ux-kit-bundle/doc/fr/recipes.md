@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f463f99ec9f3f6ea197b1a5edd03f40414a468d160b1f9fc98865d3d912d5f6c -->
+<!-- phil-dev source-sha256=fd898bcfabd1867300741a1f940e6beec026e3cc5fbc8a12772330ace8d809c5 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -460,7 +460,8 @@ Un court libellé : une étiquette, un état, un compte.
 
 Aucun attribut `style` : la couleur est écrite dans `data-color`, que phil-ux lit par un `attr()` typé là où le
 navigateur en lit un, Chromium 133 et suivants ; ailleurs, la pastille garde la couleur de sa variante, et une classe du
-site qui pose `--phil-badge-color` fonctionne partout. Une politique de sécurité du contenu stricte la garde.
+site qui pose `--phil-badge-color` fonctionne partout. Une politique de sécurité du contenu stricte la garde. La couleur
+garde sa teinte, sa clarté déplacée autant qu'il le faut pour que son texte atteigne 4,5:1 dans le schéma de la page.
 
 ## Button
 
@@ -837,7 +838,9 @@ Composants : `<twig:Carousel>`, `<twig:Carousel:Content>`, `<twig:Carousel:Item>
 
 Chaque diapositive est nommée par sa position, « 2 of 5 », comme les WAI-ARIA Authoring Practices le demandent d'un
 carrousel : par le gabarit quand l'élément a `index` et `count`, sinon par le contrôleur une fois connecté ; `label`, ou
-un `aria-label` écrit par l'application, l'emporte. `slideLabel="{index} sur {count}"` les nomme en français.
+un `aria-label` écrit par l'application, l'emporte. `slideLabel="{index} sur {count}"` les nomme en français. Les
+diapositives défilent dans un groupe qui porte le nom du carrousel et prend le focus : les flèches le font défiler, même
+sans script.
 
 `<twig:Carousel:Next>`
 

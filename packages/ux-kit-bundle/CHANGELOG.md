@@ -22,6 +22,16 @@ The next version is 0.11.0-alpha.
   bundle registered and `symfony/ux-twig-component` `^3.9`; those with a controller, `symfony/stimulus-bundle` `^3.9`;
   `Image`, `phil/ux-kit-bundle` `^0.11`, whose catalogs hold its words.
 
+- The slides of `Carousel` scroll in a group that carries its name and takes the focus, which the region no longer does:
+  the arrows scroll it without the controller too (WCAG 2.1.1). A copy of the recipe takes `Carousel` and
+  `Carousel:Content` together.
+
+### Added
+
+- The target of browsers of the recipes, Baseline newly available, in the installation guide.
+- axe-core audits every recipe in the browser tests, and the contrast of every text again under the pointer, pressed and
+  focused; the suite also checks the states under forced colours. The look follows `phil/ux-css` 0.9.
+
 ## 0.10.0-alpha - 2026-12-22
 
 ### Added

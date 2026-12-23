@@ -267,7 +267,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $position = $this->read('Math.abs(document.querySelector(".isCarouselViewport").scrollLeft)');
         self::assertIsNumeric($position);
 
-        $this->focus('.isCarouselFrame');
+        $this->focus('.isCarouselViewport');
         $this->press($forward);
         $this->waitUntil(\sprintf('Math.abs(document.querySelector(".isCarouselViewport").scrollLeft) > %F', $position));
 
@@ -478,6 +478,114 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->waitForFocus('#stay-panel [data-date="2026-03-22"]');
 
         self::assertSame([], $this->axe('#range'));
+    }
+
+    /**
+     * axe-core on every section of the page, where `PageOfRecipesTest` finds every recipe of the kit, as it is first
+     * shown; in clear, in dark and right to left. What opens is audited open by the test of its recipe.
+     */
+    #[DataProvider('modes')]
+    public function testEveryRecipePassesAxe(string $page): void
+    {
+        $this->open($page);
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+        $sections = $this->read('[...document.querySelectorAll("main > section")].map((section) => section.id)');
+        self::assertIsArray($sections);
+        // What a controller this page does not start would show: the schemes to choose, the notice of a draft.
+        $this->perform('document.querySelectorAll("#others [hidden]").forEach((part) => { part.hidden = false; })');
+        $violations = [];
+
+        foreach ($sections as $section) {
+            self::assertIsString($section);
+            $violations[$section] = $this->axe('#'.$section);
+        }
+
+        self::assertSame([], array_filter($violations));
+    }
+
+    /**
+     * The contrast of the text of every control under the pointer, pressed and focused, each state forced on all of them
+     * through the DevTools protocol; in clear, in dark and right to left.
+     */
+    #[DataProvider('modes')]
+    public function testEachStateKeepsTheContrastOfItsText(string $page): void
+    {
+        $this->open($page);
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+        $this->perform('const style = document.createElement("style"); style.textContent = "*, ::before, ::after { transition: none !important; }"; document.head.append(style)');
+        $fill = 'getComputedStyle(document.querySelector("#button-primary")).backgroundColor';
+        $rest = $this->read($fill);
+        self::assertIsString($rest);
+        $fills = [$rest];
+
+        foreach ([['hover'], ['hover', 'active'], ['focus', 'focus-visible']] as $states) {
+            $this->force($states);
+            $shown = $this->read($fill);
+            self::assertIsString($shown);
+            $fills[] = $shown;
+
+            self::assertSame([], $this->axe('main', ['color-contrast']), implode(' and ', $states));
+        }
+
+        self::assertCount(3, array_unique($fills), 'the pointer and the press each change the fill, the focus does not');
+    }
+
+    /**
+     * A toggle that is on has an edge at 3:1 on the surface, not its quiet fill alone (WCAG 1.4.11).
+     */
+    #[DataProvider('modes')]
+    public function testAToggleThatIsOnHasTheLoudEdgeOfTheBrand(string $page): void
+    {
+        $this->open($page);
+        $this->perform('const probe = document.createElement("i"); probe.style.cssText = "color: var(--phil-color-brand-border-loud); transition: none"; document.body.append(probe); window.edge = getComputedStyle(probe).color');
+
+        self::assertTrue($this->read('getComputedStyle(document.querySelector("#align .isToggle:has(:checked)")).borderTopColor === window.edge'));
+        self::assertFalse($this->read('getComputedStyle(document.querySelector("#align .isToggle:not(:has(:checked))")).borderTopColor === window.edge'));
+    }
+
+    /**
+     * Where the system forces its colours, every fill is dropped and every border drawn: what is on, current, chosen or
+     * selected still differs from what is not, a gauge has an edge and a value, a swatch its colour.
+     */
+    #[DataProvider('forcedSchemes')]
+    public function testAStateStillShowsWhereColoursAreForced(string $scheme): void
+    {
+        $this->emulate([['name' => 'forced-colors', 'value' => 'active'], ['name' => 'prefers-color-scheme', 'value' => $scheme]]);
+
+        try {
+            $this->open('index.html');
+            $this->perform('const probe = document.createElement("i"); document.body.append(probe); window.system = (name) => { probe.style.color = name; return getComputedStyle(probe).color; }; window.look = (selector, property, pseudo) => getComputedStyle(document.querySelector(selector), pseudo)[property]; document.querySelector("#report").setAttribute("aria-selected", "true"); document.querySelector("#rest .isTableRow").setAttribute("aria-selected", "true"); document.querySelector("#rest .isTableRow").classList.add("isChosen")');
+
+            foreach ([
+                'a pressed button' => '#button-pressed',
+                'a toggle that is on' => '#align .isToggle:has(:checked)',
+                'a reaction given' => '#others .isReaction[aria-pressed=true]',
+                'the current page' => '#pagination-first [aria-current=page]',
+                'a chosen row' => '.isChosen',
+                'a chosen item of a tree' => '#report > .isTreeRow',
+            ] as $what => $selector) {
+                self::assertTrue($this->read(\sprintf('look(%1$s, "backgroundColor") === system("Highlight") && look(%1$s, "color") === system("HighlightText")', json_encode($selector, \JSON_THROW_ON_ERROR))), $what);
+            }
+
+            self::assertTrue($this->read('look(".isStepper > [aria-current=step]", "backgroundColor", "::before") === system("Highlight")'), 'the current step');
+            self::assertTrue($this->read('look("#tabs [aria-selected=true]", "borderBlockEndColor") === system("Highlight") && look("#tabs [aria-selected=false]", "borderBlockEndColor") === system("Canvas")'), 'the tab shown');
+            self::assertTrue($this->read('look("#native progress", "borderTopStyle") === "solid" && look("#native progress", "borderTopColor") === system("CanvasText")'), 'the edge of a gauge');
+            self::assertSame(['rgb(153, 51, 102)', 'rgb(51, 102, 153)'], $this->read('[...document.querySelectorAll("#own .isColorPickerSwatch")].map((swatch) => getComputedStyle(swatch).backgroundColor)'), 'the swatches');
+            self::assertSame(2, $this->read('new Set([...document.querySelectorAll("#bars .isChartSwatch")].map((swatch) => getComputedStyle(swatch).backgroundColor)).size'), 'the legend of a chart');
+            self::assertSame(5, $this->read('new Set([...document.querySelectorAll("#own .isActivityCalendar .isActivityCalendarDay")].map((day) => getComputedStyle(day).backgroundColor)).size'), 'the levels of a calendar');
+            self::assertSame('rgba(0, 0, 0, 0)', $this->read('look("#button-busy", "color")'), 'the label under the ring of a busy button');
+        } finally {
+            $this->emulate([]);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function forcedSchemes(): iterable
+    {
+        yield 'dark on light' => ['light'];
+        yield 'light on dark' => ['dark'];
     }
 
     /**
@@ -1333,7 +1441,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->waitUntil('document.querySelector("#next canvas")');
 
         // Every canvas of the page but those of the other recipes, such as the cover of the scratch card.
-        self::assertSame(1, $this->read('[...document.querySelectorAll("canvas")].filter((canvas) => !canvas.closest(".isScratchCard, .isSeasonalDecor")).length'));
+        self::assertSame(1, $this->read('[...document.querySelectorAll("canvas")].filter((canvas) => !canvas.closest(".isScratchCard, .isSeasonalDecor, .isChart")).length'));
     }
 
     /**
@@ -1436,8 +1544,8 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->open($page);
 
         self::assertSame(
-            [false, 160, 90, 160, 64, 'rgb(102, 51, 153)', 'rgb(102, 51, 153)'],
-            $this->read('(() => { const wide = document.querySelector("#wide-ratio").getBoundingClientRect(), odd = document.querySelector("#odd-ratio").getBoundingClientRect(), badge = getComputedStyle(document.querySelector("#purple-badge")); return [["#wide-ratio", "#odd-ratio", "#purple-badge"].some((selector) => document.querySelector(selector).hasAttribute("style")), Math.round(wide.width), Math.round(wide.height), Math.round(odd.width), Math.round(odd.height), badge.color, badge.borderTopColor]; })()'),
+            [false, 160, 90, 160, 64, '102,51,153,255', '102,51,153,255'],
+            $this->read('(() => { const wide = document.querySelector("#wide-ratio").getBoundingClientRect(), odd = document.querySelector("#odd-ratio").getBoundingClientRect(), badge = getComputedStyle(document.querySelector("#purple-badge")), painted = (colour) => { const context = document.createElement("canvas").getContext("2d"); context.fillStyle = colour; context.fillRect(0, 0, 1, 1); return context.getImageData(0, 0, 1, 1).data.join(); }; return [["#wide-ratio", "#odd-ratio", "#purple-badge"].some((selector) => document.querySelector(selector).hasAttribute("style")), Math.round(wide.width), Math.round(wide.height), Math.round(odd.width), Math.round(odd.height), painted(badge.color), painted(badge.borderTopColor)]; })()'),
         );
     }
 
@@ -1465,14 +1573,17 @@ final class InteractiveRecipesTest extends BrowserTestCase
      * of that part have ended, two seconds at most: a colour read halfway through its transition is neither the one
      * before nor the one after.
      *
+     * @param list<string> $rules those to run alone; none runs all those of WCAG 2.2 A and AA
+     *
      * @return list<string>
      */
-    private function axe(string $selector): array
+    private function axe(string $selector, array $rules = []): array
     {
         $this->browser()->manage()->timeouts()->setScriptTimeout(30);
         $violations = $this->browser()->executeAsyncScript(\sprintf(
-            'const done = arguments[arguments.length - 1], root = document.querySelector(%s); Promise.race([Promise.all(root.getAnimations({subtree: true}).filter((animation) => "running" === animation.playState && Number.isFinite(animation.effect?.getComputedTiming().endTime)).map((animation) => animation.finished.catch(() => null))), new Promise((resolve) => setTimeout(resolve, 2000))]).then(() => axe.run(root, {runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]}}).then((result) => done(result.violations.map((violation) => violation.id + ": " + violation.nodes.map((node) => node.target.join(" ")).join(", "))), (error) => done(["axe: " + error])));',
+            'const done = arguments[arguments.length - 1], root = document.querySelector(%s); Promise.race([Promise.all(root.getAnimations({subtree: true}).filter((animation) => "running" === animation.playState && Number.isFinite(animation.effect?.getComputedTiming().endTime)).map((animation) => animation.finished.catch(() => null))), new Promise((resolve) => setTimeout(resolve, 2000))]).then(() => axe.run(root, {runOnly: %s}).then((result) => done(result.violations.map((violation) => violation.id + ": " + violation.nodes.map((node) => node.target.join(" ")).join(", "))), (error) => done(["axe: " + error])));',
             json_encode($selector, \JSON_THROW_ON_ERROR),
+            json_encode([] === $rules ? ['type' => 'tag', 'values' => ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']] : ['type' => 'rule', 'values' => $rules], \JSON_THROW_ON_ERROR),
         ));
         self::assertIsArray($violations);
 
@@ -1506,6 +1617,41 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * Forces the pseudo-classes of a state on every control and every row of the page.
+     *
+     * @param list<string> $states
+     */
+    private function force(array $states): void
+    {
+        $this->command('DOM.enable');
+        $this->command('CSS.enable');
+        $document = $this->command('DOM.getDocument', ['depth' => 0]);
+        self::assertIsArray($document['root'] ?? null);
+        $found = $this->command('DOM.querySelectorAll', ['nodeId' => $document['root']['nodeId'], 'selector' => 'main :is(a, button, input, select, textarea, summary, label, tr, li, .isTreeRow)']);
+        self::assertIsArray($found['nodeIds'] ?? null);
+
+        foreach ($found['nodeIds'] as $id) {
+            $this->command('CSS.forcePseudoState', ['nodeId' => $id, 'forcedPseudoClasses' => $states]);
+        }
+    }
+
+    /**
+     * A command of the DevTools protocol of Chrome, and what it answers.
+     *
+     * @param array<string, mixed> $parameters
+     *
+     * @return array<array-key, mixed>
+     */
+    private function command(string $name, array $parameters = []): array
+    {
+        $driver = $this->browser()->getWebDriver();
+        self::assertInstanceOf(RemoteWebDriver::class, $driver);
+        $answer = $driver->executeCustomCommand('/session/:sessionId/goog/cdp/execute', 'POST', ['cmd' => $name, 'params' => (object) $parameters]);
+
+        return \is_array($answer) ? $answer : [];
+    }
+
+    /**
      * The media features Chrome emulates, through its DevTools protocol, and the medium, `print` or the screen when
      * empty; none restores those of the system.
      *
@@ -1513,9 +1659,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
      */
     private function emulate(array $features, string $media = ''): void
     {
-        $driver = $this->browser()->getWebDriver();
-        self::assertInstanceOf(RemoteWebDriver::class, $driver);
-        $driver->executeCustomCommand('/session/:sessionId/goog/cdp/execute', 'POST', ['cmd' => 'Emulation.setEmulatedMedia', 'params' => ['media' => $media, 'features' => $features]]);
+        $this->command('Emulation.setEmulatedMedia', ['media' => $media, 'features' => $features]);
     }
 
     /**

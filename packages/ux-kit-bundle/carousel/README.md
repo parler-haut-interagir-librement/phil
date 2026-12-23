@@ -32,7 +32,7 @@ Slides in a row, on native scroll snapping: they scroll by touch, trackpad and k
 
 ## Accessibility
 
-A named region, its slides announced as such and each named by its position, "2 of 5", or by its own `label`. Automatic play has a pause button, holds while the carousel is hovered or focused, and never runs under `prefers-reduced-motion` (WCAG 2.2.2).
+A named region, its slides announced as such and each named by its position, "2 of 5", or by its own `label`. The slides scroll in a group of the same name, which takes the focus: the arrows scroll it without a script too (WCAG 2.1.1). Automatic play has a pause button, holds while the carousel is hovered or focused, and never runs under `prefers-reduced-motion` (WCAG 2.2.2).
 
 ## Texts
 

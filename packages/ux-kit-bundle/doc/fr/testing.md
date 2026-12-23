@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb81a973947241ca71b8d2f22bfa4a9865d6675a7df92024c9db1b6657eb6647 -->
+<!-- phil-dev source-sha256=a2ec90d63577627a7ef8d7fdae85d05c5a02f5b22696635d9221cfa7bd196aaa -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -93,6 +93,13 @@ que lui donne la page et aucun d'elle-même, que l'alerte et le bouton principal
 couleur son remplissage, et qu'un bouton occupé garde son focus et son nom sous son indicateur. Un dernier test vérifie
 que chaque partie d'une page qui contient toutes les recettes est habillée par la feuille : une classe, son élément, un
 bouton, ou son `data-slot`.
+
+Chaque recette a sa place dans la page, ce qu'un test unitaire vérifie, et axe-core en audite chaque section dans chaque
+mode, telle qu'elle se montre d'abord ; ce qui s'ouvre est audité ouvert par le test de sa recette. Le contraste de
+chaque texte est audité de nouveau avec chaque contrôle sous le pointeur, enfoncé, puis au focus, les états forcés par le
+protocole DevTools. En couleurs forcées, sombre sur clair et clair sur sombre, la suite vérifie que ce qui est enfoncé,
+courant, coché, choisi ou sélectionné prend les couleurs d'une sélection, qu'une jauge garde un bord, qu'un échantillon,
+une légende et un calendrier gardent leurs couleurs, et que le libellé d'un bouton occupé reste sous son anneau.
 
 Chaque mode est aussi écrit sous une politique de sécurité du contenu stricte, la politique par défaut d'un site qui
 n'envoie rien en ligne : `default-src 'self'`, aucun `'unsafe-inline'` pour les scripts ni pour les styles, les
