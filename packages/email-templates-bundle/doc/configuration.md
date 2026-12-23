@@ -17,6 +17,11 @@ phil_email_templates:
     embeds: { directory: '%kernel.project_dir%/email_templates/images', max_bytes: 1048576 }
     sandbox: { filters: [], functions: [], cache: true }
     admin: { enabled: true, role: ROLE_EDITOR, layout: 'admin/email_layout.html.twig' }
+    commercial:
+        templates: [promotion, cart.reminder]
+        sender: { name: 'Example Inc.', mailing_address: '1 Main Street, Montréal QC H2X 1Y4', contact: 'hello@example.com' }
+        sites:
+            garden: { name: 'Example Garden', mailing_address: '2 Main Street, Montréal QC H2X 1Y4', contact: '514 555-0100' }
     messenger: { delivery_resolver: App\Mail\Deliveries }
 ```
 
@@ -37,6 +42,9 @@ phil_email_templates:
 | `embeds.directory` | `null` | The directory of the images the templates embed; without it, a template that embeds one does not render. |
 | `embeds.max_bytes` | `1048576` | The largest image, in bytes. |
 | `from` | `null` | The sender of an email composed without one: `shop@example.com` or `Shop <shop@example.com>`. |
+| `commercial.templates` | `[]` | The keys of the templates whose emails are commercial, which do not leave without their sender. See [Commercial emails](rendering.md#commercial-emails). |
+| `commercial.sender` | none | Who sends for every site that `sites` does not name: `name`, `mailing_address` and `contact`, all three required, 500 characters at most each. |
+| `commercial.sites.<site>` | none | Who sends for one site, by its identifier, with the same keys. |
 | `max_html_bytes` | `1048576` | The largest email rendered, in bytes of HTML; a body larger than it is refused too. |
 | `sandbox.filters`, `sandbox.functions` | `[]` | The filters and functions of the Twig extensions tagged `phil_email_templates.sandbox_extension` the sandbox allows. |
 | `sandbox.cache` | `true` | Whether the compiled templates are cached under `%kernel.cache_dir%/phil_email_templates/twig`. |

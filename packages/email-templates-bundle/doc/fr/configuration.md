@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16f066233774a6827f37f1e33ce4e295e59edb431124638b8d4c04917035f8bd -->
+<!-- phil-dev source-sha256=ec623f214b414e83a8a68580ac44a97edded7e93437707241affa0203b073933 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_email_templates` :
@@ -18,6 +18,11 @@ phil_email_templates:
     embeds: { directory: '%kernel.project_dir%/email_templates/images', max_bytes: 1048576 }
     sandbox: { filters: [], functions: [], cache: true }
     admin: { enabled: true, role: ROLE_EDITOR, layout: 'admin/email_layout.html.twig' }
+    commercial:
+        templates: [promotion, cart.reminder]
+        sender: { name: 'Example Inc.', mailing_address: '1 Main Street, Montréal QC H2X 1Y4', contact: 'hello@example.com' }
+        sites:
+            garden: { name: 'Example Garden', mailing_address: '2 Main Street, Montréal QC H2X 1Y4', contact: '514 555-0100' }
     messenger: { delivery_resolver: App\Mail\Deliveries }
 ```
 
@@ -38,6 +43,9 @@ phil_email_templates:
 | `embeds.directory` | `null` | Le répertoire des images que les gabarits intègrent ; sans lui, un gabarit qui en intègre une ne produit pas de rendu. |
 | `embeds.max_bytes` | `1048576` | La plus grande image, en octets. |
 | `from` | `null` | L'expéditeur d'un courriel composé sans expéditeur : `shop@example.com` ou `Shop <shop@example.com>`. |
+| `commercial.templates` | `[]` | Les clés des gabarits dont les courriels sont commerciaux, qui ne partent pas sans leur expéditeur. Voir [Les courriels commerciaux](rendering.md#les-courriels-commerciaux). |
+| `commercial.sender` | aucun | Qui envoie pour tout site que `sites` ne nomme pas : `name`, `mailing_address` et `contact`, tous les trois requis, 500 caractères au plus chacun. |
+| `commercial.sites.<site>` | aucun | Qui envoie pour un site, par son identifiant, avec les mêmes clés. |
 | `max_html_bytes` | `1048576` | Le plus grand courriel produit, en octets de HTML ; un corps plus grand est refusé lui aussi. |
 | `sandbox.filters`, `sandbox.functions` | `[]` | Les filtres et les fonctions des extensions Twig étiquetées `phil_email_templates.sandbox_extension` que le bac à sable autorise. |
 | `sandbox.cache` | `true` | Si les gabarits compilés sont mis en cache sous `%kernel.cache_dir%/phil_email_templates/twig`. |

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\EmailTemplatesBundle\Application\Rendering;
 
+use Phil\EmailTemplatesBundle\Application\CommercialTemplates;
 use Phil\EmailTemplatesBundle\Application\Contract\EmailLayout;
 use Phil\EmailTemplatesBundle\Application\Contract\EmbedLoader;
 use Phil\EmailTemplatesBundle\Application\Contract\SiteScope;
@@ -14,15 +15,18 @@ use Phil\EmailTemplatesBundle\Application\TemplateResolver;
 use Phil\EmailTemplatesBundle\Domain\Exception\InvalidTemplate;
 use Phil\EmailTemplatesBundle\Domain\Exception\InvalidVariables;
 use Phil\EmailTemplatesBundle\Domain\Exception\RenderingFailed;
+use Phil\EmailTemplatesBundle\Domain\Exception\SenderNotIdentified;
 use Phil\EmailTemplatesBundle\Domain\Exception\UnknownTemplate;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Locale;
+use Phil\EmailTemplatesBundle\Domain\ValueObject\SenderIdentity;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Site;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateKey;
 
 /**
  * Renders an email without sending it: the template a site renders in a locale is found, the values are checked against
  * its schema, its sources are rendered in the sandbox, wrapped in the house layout, the styles inlined, and the
- * plain-text part written from the HTML unless the template writes its own. The embedded images are read.
+ * plain-text part written from the HTML unless the template writes its own. The embedded images are read. A commercial
+ * template shows its sender in both parts, or is not rendered for sending.
  *
  * ```php
  * $email = $renderer->render('order.confirmation', ['order' => ['number' => 'A-1042']], new RenderOptions(locale: 'fr_CA', segments: ['vip']));
@@ -42,16 +46,18 @@ final readonly class EmailRenderer
         private SiteScope $sites,
         private ?EmbedLoader $embeds = null,
         private int $maxHtmlBytes = 1_048_576,
+        private CommercialTemplates $commercial = new CommercialTemplates(),
     ) {
     }
 
     /**
      * @param array<array-key, mixed> $variables
      *
-     * @throws InvalidTemplate  when the key or the locale is out of shape
-     * @throws UnknownTemplate  when no template is found
-     * @throws InvalidVariables when the values do not match the schema
-     * @throws RenderingFailed  when the template fails to render
+     * @throws InvalidTemplate     when the key or the locale is out of shape
+     * @throws UnknownTemplate     when no template is found
+     * @throws SenderNotIdentified when the template is commercial and nothing says who sends it
+     * @throws InvalidVariables    when the values do not match the schema
+     * @throws RenderingFailed     when the template fails to render
      */
     public function render(TemplateKey|string $key, array $variables = [], RenderOptions $options = new RenderOptions()): RenderedEmail
     {
@@ -59,6 +65,10 @@ final readonly class EmailRenderer
         $site = $options->site ?? $this->sites->current();
         $locale = null === $options->locale ? $this->resolver->defaultLocale() : Locale::fromString($options->locale);
         $resolved = null === $options->version ? $this->resolver->resolve($key, $site, $locale) : $this->resolver->resolveVersion($key, $site, $locale, $options->version);
+
+        if ($this->commercial->has($key) && !$this->commercial->senderOf($site) instanceof SenderIdentity) {
+            throw SenderNotIdentified::of($key, $site);
+        }
 
         return $this->renderResolved($resolved, $resolved->definition->schema->validate($variables), $site, $options->segments);
     }
@@ -79,18 +89,30 @@ final readonly class EmailRenderer
      * @param array<string, mixed> $values   the values, already checked
      * @param list<string>         $segments the recipient's segments; those the template does not declare are ignored
      *
-     * @throws RenderingFailed when the template fails to render
+     * @throws RenderingFailed when the template fails to render, or the layout of a commercial one does not show its sender
      */
     public function renderResolved(ResolvedTemplate $template, array $values, Site $site, array $segments = []): RenderedEmail
     {
         $definition = $template->definition;
         $segments = array_values(array_intersect($definition->segments, $segments));
-        $context = new RenderContext($template->key, $site, $template->locale, $segments);
+        $context = new RenderContext($template->key, $site, $template->locale, $segments, $this->commercial->has($template->key) ? $this->commercial->senderOf($site) : null);
         $parts = $this->engine->render($definition, $values, $context);
         $html = $this->inliner->inline($this->layout->wrap($parts, $context));
 
         if (\strlen($html) > $this->maxHtmlBytes) {
             throw RenderingFailed::because(\sprintf('The email renders more than %d KiB of HTML.', intdiv($this->maxHtmlBytes, 1024)));
+        }
+
+        $text = $parts->text ?? HtmlToText::convert($html);
+
+        if ($context->sender instanceof SenderIdentity) {
+            if (!$context->sender->isIn(null === $parts->text ? $text : HtmlToText::convert($html))) {
+                throw RenderingFailed::because(\sprintf('The layout of the commercial template "%s" does not show its sender: write the name, the mailing_address and the contact of "sender".', $template->key->value));
+            }
+
+            if (!$context->sender->isIn($text)) {
+                $text = rtrim($text)."\n\n".$context->sender->toText()."\n";
+            }
         }
 
         $embeds = [];
@@ -99,6 +121,6 @@ final readonly class EmailRenderer
             $embeds[] = ($this->embeds ?? throw RenderingFailed::because(\sprintf('The template embeds the image "%s", and no images directory is configured.', $name)))->load($name, $path);
         }
 
-        return new RenderedEmail($template->key, $site, $template->locale, $template->version, $template->origin, $parts->subject, $parts->preheader, $html, $parts->text ?? HtmlToText::convert($html), $embeds, $segments);
+        return new RenderedEmail($template->key, $site, $template->locale, $template->version, $template->origin, $parts->subject, $parts->preheader, $html, $text, $embeds, $segments);
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f29b7e341fd98bb266155eb1ed3bd7f21bd9abf94a8d7948091dd1ddabcefac9 -->
+<!-- phil-dev source-sha256=3a0048b7303fc66ef2bd38c6650ad3195fce3f6b139c06f9a22a4af10ca5565b -->
 # phil/email-templates-bundle
 
 **Des gabarits de courriel que plusieurs sites partagent et que chaque site peut modifier — une confirmation, un billet,
@@ -55,6 +55,7 @@ conviennent à un *worker* de longue durée.
 | `SandboxedEngine`, `SandboxRules`, `LimitsVisitor`, `SourceLoader` : le bac à sable strict de Twig, ses vérifications et son cache | Implémenté et testé |
 | `EmailComponents` : button, table, image, panel, footer, segment, en HTML, en Markdown et en texte | Implémenté et testé |
 | `EmailRenderer`, `HtmlToText`, `TwigLayout`, `CssInlinerStyles`, `DirectoryEmbedLoader`, `MarkupMarkdown` : produire le rendu sans envoyer | Implémenté et testé |
+| `CommercialTemplates`, `SenderIdentity` : l'expéditeur identifié dans chaque courriel commercial, qui ne part pas sans lui | Implémenté et testé |
 | `EmailComposer`, `SendTemplatedEmail` et son *handler* : un `Email` prêt à envoyer, un message qui ne porte que des identifiants | Implémenté et testé |
 | `EmailTemplates`, `TemplateValidator` : enregistrer, publier, rétablir, abandonner, réinitialiser, historique, catalogue d'un site | Implémenté et testé |
 | `ContentTemplateStore`, `EmailTemplateContent`, `EmailTemplateDimension`, `TemplatePayload`, `TemplateKeysCollation`, `InMemoryTemplateStore`, `YamlDefaultTemplates` | Implémenté et testé |

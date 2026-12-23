@@ -6,6 +6,16 @@ All notable changes to `phil/email-templates-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The identification of the sender of commercial emails, as Canada's anti-spam law asks: `commercial.templates` names
+  them, `commercial.sender` and `commercial.sites` say who sends them, with a name, a mailing address and a contact. The
+  default layout shows them; without them, `render()` throws `SenderNotIdentified` and nothing leaves. See
+  [Commercial emails](doc/rendering.md#commercial-emails).
+- The layouts receive `sender`, null for an email that is not commercial.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Changed

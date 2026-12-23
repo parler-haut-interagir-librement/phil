@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d17d5d406c5c7e36f077fd4be20945441d55ec7ade06f17b747f1d33ea7e515b -->
+<!-- phil-dev source-sha256=6bf07eefa6dce88adbf15633db099c170e6d171736f7a425e8dcbcac1734e0d5 -->
 # Rendu et envoi
 
 ## Produire le rendu sans envoyer
@@ -37,13 +37,31 @@ vérifications.
 La mise en page est un gabarit du Twig de l'application, de confiance et hors du bac à sable :
 `@PhilEmailTemplates/email/layout.html.twig` par défaut, remplacé comme n'importe quel gabarit d'un bundle dans
 `templates/bundles/PhilEmailTemplatesBundle/email/layout.html.twig`, ou un autre nommé par `layout`. Elle reçoit
-`subject`, `preheader`, `body` (HTML), `email` (clé, site, locale, segments), `theme` (`light`, `dark`, `font`) et
-`brand` (`name`, `logo`).
+`subject`, `preheader`, `body` (HTML), `email` (clé, site, locale, segments), `theme` (`light`, `dark`, `font`),
+`brand` (`name`, `logo`) et `sender` (`name`, `mailing_address`, `contact`), nul hors d'un courriel commercial.
 
 La mise en page par défaut dessine une colonne centrée de 600 pixels sur la couleur de fond, qui rétrécit sur un petit
 écran ; d'abord le pré-en-tête, caché, suivi de caractères d'espacement pour que la boîte de réception ne montre rien du
 corps après lui, et marqué `data-text="skip"` pour que le texte brut l'omette ; puis la marque, un nom ou un logo ; puis
-le corps.
+le corps ; puis l'expéditeur d'un courriel commercial.
+
+## Les courriels commerciaux
+
+La loi canadienne anti-pourriel (LCAP, art. 6) veut que chaque message commercial dise qui l'envoie : son nom, son
+adresse postale et un moyen de le joindre. Une confirmation de commande n'en est pas un ; une promotion ou un rappel de
+panier, si. L'application nomme les siens dans `commercial.templates`, hors de portée de ceux qui modifient les gabarits.
+
+Pour ces gabarits, `render()`, et donc `EmailComposer` et `SendTemplatedEmail` :
+
+- lance `SenderNotIdentified` quand ni `commercial.sites` ni `commercial.sender` ne dit qui envoie pour le site : rien ne
+  part ;
+- lance `RenderingFailed` quand le courriel, une fois mis en page, ne montre pas les trois éléments au complet. Une
+  mise en page de l'application écrit `sender.name`, `sender.mailing_address` et `sender.contact` quand `sender` n'est
+  pas nul ;
+- ajoute l'expéditeur à la fin d'une partie texte écrite à la main qui ne le montre pas.
+
+L'aperçu montre l'expéditeur quand il est configuré, et ne refuse pas son absence. Le lien de désabonnement et la preuve
+du consentement restent à l'application : `phil/newsletter-bundle` les fournit.
 
 ## Le mode sombre
 

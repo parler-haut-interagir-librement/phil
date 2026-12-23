@@ -9,6 +9,7 @@ use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Persistence\ContentTransaction;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
+use Phil\EmailTemplatesBundle\Application\CommercialTemplates;
 use Phil\EmailTemplatesBundle\Application\Contract\DefaultTemplates;
 use Phil\EmailTemplatesBundle\Application\Contract\DeliveryResolver;
 use Phil\EmailTemplatesBundle\Application\Contract\EmailLayout;
@@ -32,6 +33,7 @@ use Phil\EmailTemplatesBundle\Domain\Event\TemplatePublished;
 use Phil\EmailTemplatesBundle\Domain\Event\TemplateReset;
 use Phil\EmailTemplatesBundle\Domain\Event\TemplateSaved;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Locale;
+use Phil\EmailTemplatesBundle\Domain\ValueObject\SenderIdentity;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Site;
 use Phil\EmailTemplatesBundle\Infrastructure\Audit\AuditTemplateChanges;
 use Phil\EmailTemplatesBundle\Infrastructure\Console\CheckTemplatesCommand;
@@ -73,7 +75,7 @@ use Twig\Loader\FilesystemLoader;
 /**
  * The services of the bundle, from its processed configuration.
  *
- * @phpstan-type Config array{store: string, entity_manager: string, clock: string, default_locale: string, site: ?string, site_scope: string, defaults_paths: list<string>, layout: string, brand: array{name: ?string, logo: ?string}, theme: array{light: array<string, string>, dark: array<string, string>, font: string}, embeds: array{directory: ?string, max_bytes: positive-int}, from: ?string, max_html_bytes: positive-int, sandbox: array{filters: list<string>, functions: list<string>, cache: bool}, inline_css: string, admin: array{enabled: bool, role: string, layout: string}, audit: array{enabled: bool, segment: string}, messenger: array{delivery_resolver: ?string}, preview: ?string, kit_subdirectory: ?string}
+ * @phpstan-type Config array{store: string, entity_manager: string, clock: string, default_locale: string, site: ?string, site_scope: string, defaults_paths: list<string>, layout: string, brand: array{name: ?string, logo: ?string}, theme: array{light: array<string, string>, dark: array<string, string>, font: string}, embeds: array{directory: ?string, max_bytes: positive-int}, from: ?string, commercial: array{templates: list<string>, sender?: array{name: string, mailing_address: string, contact: string}, sites: array<string, array{name: string, mailing_address: string, contact: string}>}, max_html_bytes: positive-int, sandbox: array{filters: list<string>, functions: list<string>, cache: bool}, inline_css: string, admin: array{enabled: bool, role: string, layout: string}, audit: array{enabled: bool, segment: string}, messenger: array{delivery_resolver: ?string}, preview: ?string, kit_subdirectory: ?string}
  */
 final readonly class EmailTemplatesServices
 {
@@ -112,6 +114,12 @@ final readonly class EmailTemplatesServices
         $container->register(TemplateResolver::class, TemplateResolver::class)
             ->setArguments([new Reference(TemplateStore::class), new Reference(DefaultTemplates::class), new Definition(Locale::class)->setFactory([Locale::class, 'fromString'])->setArguments([$config['default_locale']])])
             ->setPublic(true);
+        $sender = static fn (array $identity): Definition => new Definition(SenderIdentity::class, [$identity['name'], $identity['mailing_address'], $identity['contact']]);
+        $container->register(CommercialTemplates::class, CommercialTemplates::class)->setArguments([
+            $config['commercial']['templates'],
+            isset($config['commercial']['sender']) ? $sender($config['commercial']['sender']) : null,
+            array_map($sender, $config['commercial']['sites']),
+        ]);
         $container->register(EmailRenderer::class, EmailRenderer::class)
             ->setArguments([
                 new Reference(TemplateResolver::class),
@@ -121,6 +129,7 @@ final readonly class EmailTemplatesServices
                 new Reference(SiteScope::class),
                 null === $config['embeds']['directory'] ? null : new Reference(EmbedLoader::class),
                 $config['max_html_bytes'],
+                new Reference(CommercialTemplates::class),
             ])
             ->setPublic(true);
         $container->register(TemplateValidator::class, TemplateValidator::class)->setArguments([new Reference(TemplateEngine::class), new Reference(EmailRenderer::class)])->setPublic(true);

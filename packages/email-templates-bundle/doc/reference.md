@@ -9,6 +9,7 @@ Every public type of the package, with its role.
 | `Domain\ValueObject\TemplateKey` | The name of a template: 1 to 64 lowercase ASCII letters, digits, `_`, `.` or `-`, starting with a letter. |
 | `Domain\ValueObject\Site` | A site, or the shared scope, the empty text. |
 | `Domain\ValueObject\Locale` | A locale, `fr_CA`; `language()` gives `fr`. |
+| `Domain\ValueObject\SenderIdentity` | Who sends a commercial email: the name, the mailing address, a way to reach them; `toArray()`, `toText()`, `isIn()`. |
 | `Domain\ValueObject\TemplateDefinition` | The fields of a template, checked; `create()`, `fromArray()`, `toArray()`, `hasSegment()`. |
 | `Domain\ValueObject\TemplateVersion` | One published version: key, site, locale, number, definition, moment of the save, author, moment of the publication. |
 | `Domain\ValueObject\TemplateDraft` | The working copy of a template for a site and a locale: version, revision, definition, state, moment, author, version sent; `isPending()`. |
@@ -25,6 +26,7 @@ Every public type of the package, with its role.
 | `Domain\Exception\UnknownTemplate` | No template, no such published version, or no draft to publish. |
 | `Domain\Exception\VersionConflict` | Another revision of the draft was saved meanwhile. |
 | `Domain\Exception\RenderingFailed` | A render that failed. |
+| `Domain\Exception\SenderNotIdentified` | A commercial template that nothing says who sends. |
 
 ## Application
 
@@ -33,6 +35,7 @@ Every public type of the package, with its role.
 | `Application\Rendering\EmailRenderer` | Renders an email without sending it; `render()`, `renderSamples()`, `renderResolved()`. |
 | `Application\Rendering\RenderOptions` | Site, locale, segments and version of a render. |
 | `Application\Rendering\RenderContext` | What a render is for, read as `email` by a template. |
+| `Application\CommercialTemplates` | The commercial templates, and who sends them for each site; `has()`, `senderOf()`. |
 | `Application\Rendering\RenderedParts` | The sources rendered, before the layout. |
 | `Application\Rendering\RenderedEmail` | The email rendered: subject, preheader, HTML, text, images; `isClippedByGmail()`, `htmlForBrowser()`. |
 | `Application\Rendering\EmbeddedImage` | An image attached inline; `dataUri()`. |

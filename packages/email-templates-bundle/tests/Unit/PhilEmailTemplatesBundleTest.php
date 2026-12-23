@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\EmailTemplatesBundle\Tests\Unit;
 
+use Phil\EmailTemplatesBundle\Application\CommercialTemplates;
 use Phil\EmailTemplatesBundle\Application\Contract\DefaultTemplates;
 use Phil\EmailTemplatesBundle\Application\Contract\DeliveryResolver;
 use Phil\EmailTemplatesBundle\Application\Contract\EmailLayout;
@@ -21,6 +22,7 @@ use Phil\EmailTemplatesBundle\Application\Preview\SamplePreviews;
 use Phil\EmailTemplatesBundle\Application\Rendering\EmailRenderer;
 use Phil\EmailTemplatesBundle\Application\TemplateResolver;
 use Phil\EmailTemplatesBundle\Application\TemplateValidator;
+use Phil\EmailTemplatesBundle\Domain\ValueObject\SenderIdentity;
 use Phil\EmailTemplatesBundle\Infrastructure\Audit\AuditTemplateChanges;
 use Phil\EmailTemplatesBundle\Infrastructure\Console\CheckTemplatesCommand;
 use Phil\EmailTemplatesBundle\Infrastructure\Console\ListTemplatesCommand;
@@ -220,6 +222,22 @@ final class PhilEmailTemplatesBundleTest extends TestCase
         self::assertSame('twig', (string) $container->getAlias(EmailTemplatesServices::LAYOUT_TWIG));
     }
 
+    public function testTheCommercialTemplatesAndTheirSendersAreWired(): void
+    {
+        self::assertSame([[], null, []], $this->load([])->getDefinition(CommercialTemplates::class)->getArguments());
+
+        $sender = ['name' => 'Shop Inc.', 'mailing_address' => '1 Main Street', 'contact' => 'https://example.com'];
+        $longest = 'a'.str_repeat('b', 63);
+        $container = $this->load([['commercial' => ['templates' => ['promo', $longest], 'sender' => $sender, 'sites' => ['my-shop' => ['name' => 'Mine'] + $sender]]]]);
+
+        self::assertEquals([
+            ['promo', $longest],
+            new Definition(SenderIdentity::class, ['Shop Inc.', '1 Main Street', 'https://example.com']),
+            ['my-shop' => new Definition(SenderIdentity::class, ['Mine', '1 Main Street', 'https://example.com'])],
+        ], $container->getDefinition(CommercialTemplates::class)->getArguments());
+        self::assertEquals(new Reference(CommercialTemplates::class), $container->getDefinition(EmailRenderer::class)->getArgument(7));
+    }
+
     public function testDisabled(): void
     {
         $container = $this->load([['enabled' => false]]);
@@ -237,6 +255,15 @@ final class PhilEmailTemplatesBundleTest extends TestCase
         yield 'site' => [['site' => 'a b'], 'A site is 1 to 64 letters'];
         yield 'logo' => [['brand' => ['logo' => 'http://example.com/l.png']], 'The logo is an https address'];
         yield 'scope' => [['site_scope' => 'host'], 'The value "host" is not allowed'];
+        yield 'commercial template' => [['commercial' => ['templates' => ['Promo']]], 'A template key is 1 to 64 lowercase letters'];
+        yield 'commercial template with a line break' => [['commercial' => ['templates' => ["promo\n"]]], 'A template key is 1 to 64 lowercase letters'];
+        yield 'commercial template too long' => [['commercial' => ['templates' => [str_repeat('a', 65)]]], 'A template key is 1 to 64 lowercase letters'];
+        yield 'sender without a name' => [['commercial' => ['sender' => ['mailing_address' => 'a', 'contact' => 'c']]], 'The child config "name" under "phil_email_templates.commercial.sender" must be configured'];
+        yield 'sender without an address' => [['commercial' => ['sender' => ['name' => 'n', 'contact' => 'c']]], 'The child config "mailing_address" under "phil_email_templates.commercial.sender" must be configured'];
+        yield 'sender with an empty contact' => [['commercial' => ['sender' => ['name' => 'n', 'mailing_address' => 'a', 'contact' => '']]], 'The path "phil_email_templates.commercial.sender.contact" cannot contain an empty value'];
+        yield 'sender with an empty name' => [['commercial' => ['sender' => ['name' => '', 'mailing_address' => 'a', 'contact' => 'c']]], 'commercial.sender.name" cannot contain an empty value'];
+        yield 'sender with an empty address' => [['commercial' => ['sender' => ['name' => 'n', 'mailing_address' => '', 'contact' => 'c']]], 'commercial.sender.mailing_address" cannot contain an empty value'];
+        yield 'sender of a site without a contact' => [['commercial' => ['sites' => ['shop' => ['name' => 'n', 'mailing_address' => 'a']]]], 'The child config "contact" under "phil_email_templates.commercial.sites.shop" must be configured'];
         yield 'small ceiling' => [['max_html_bytes' => 10], 'Should be greater than or equal to 1024'];
         yield 'inline' => [['inline_css' => 'yes'], 'The value "yes" is not allowed'];
     }

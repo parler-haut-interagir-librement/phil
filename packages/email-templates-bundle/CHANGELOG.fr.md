@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13ca5038ede132f27a0bd51e9ecd23ae843e926e5d665af75485d48afffc7e18 -->
+<!-- phil-dev source-sha256=0f87d11d575f0908ecc6ce7f03ad7bcc61dfc68145491cce9a32a67c4ecca641 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/email-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- L'identification de l'expéditeur des courriels commerciaux, comme le demande la loi canadienne anti-pourriel :
+  `commercial.templates` les nomme, `commercial.sender` et `commercial.sites` disent qui les envoie, avec un nom, une
+  adresse postale et un moyen de contact. La mise en page par défaut les montre ; sans eux, `render()` lance
+  `SenderNotIdentified` et rien ne part. Voir [Les courriels commerciaux](doc/fr/rendering.md#les-courriels-commerciaux).
+- Les mises en page reçoivent `sender`, nul pour un courriel qui n'est pas commercial.
 
 ## 0.3.0-alpha - 2026-12-22
 

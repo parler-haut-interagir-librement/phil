@@ -10,6 +10,8 @@
  #   email                key, site, locale and segments of the render
  #   theme                light and dark colours, by name, and the font
  #   brand                name and logo address of the configuration, each null when none
+ #   sender               name, mailing_address and contact of the sender of a commercial email, which a layout must show;
+ #                        null for any other
  #
  # The colours and the font are checked by the Theme of the bundle — hexadecimal colours, a font of letters, digits,
  # spaces, hyphens, commas and quotes —, so the font is written into the style sheet as it is.
@@ -81,6 +83,13 @@ img { border: 0; line-height: 100%; outline: none; text-decoration: none; }
 {{ body|raw }}
 </td>
 </tr>
+{%- if sender|default(null) is not null %}
+<tr class="phil-email-footer">
+<td style="padding:16px 32px 24px;border-top:1px solid {{ light.border }};font-family:{{ theme.font }};font-size:13px;line-height:1.6;color:{{ light.muted }};">
+{{ sender.name }}<br>{{ sender.mailing_address|nl2br }}<br>{{ sender.contact }}
+</td>
+</tr>
+{%- endif %}
 </table>
 </td>
 </tr>

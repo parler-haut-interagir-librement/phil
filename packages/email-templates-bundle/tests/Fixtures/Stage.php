@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\EmailTemplatesBundle\Tests\Fixtures;
 
+use Phil\EmailTemplatesBundle\Application\CommercialTemplates;
 use Phil\EmailTemplatesBundle\Application\Contract\EmbedLoader;
 use Phil\EmailTemplatesBundle\Application\Contract\StyleInliner;
 use Phil\EmailTemplatesBundle\Application\Contract\TemplateStore;
@@ -67,7 +68,7 @@ final class Stage
 
     public readonly RecordingDispatcher $events;
 
-    public function __construct(?TemplateStore $store = null, ?Site $site = null, ?StyleInliner $inliner = null, ?EmbedLoader $embeds = null, int $maxHtmlBytes = 1_048_576)
+    public function __construct(?TemplateStore $store = null, ?Site $site = null, ?StyleInliner $inliner = null, ?EmbedLoader $embeds = null, int $maxHtmlBytes = 1_048_576, CommercialTemplates $commercial = new CommercialTemplates(), string $layout = '@PhilEmailTemplates/email/layout.html.twig')
     {
         $this->theme = Theme::create();
         $this->clock = new MockClock('2026-11-18 10:00:00 UTC');
@@ -75,7 +76,7 @@ final class Stage
         $this->defaults = new YamlDefaultTemplates([self::DEFAULTS, __DIR__.'/../../defaults']);
         $this->resolver = new TemplateResolver($this->store, $this->defaults, Locale::fromString('en'));
         $this->engine = new SandboxedEngine($this->theme, self::markdown());
-        $this->renderer = new EmailRenderer($this->resolver, $this->engine, self::layout($this->theme), $inliner ?? new CssInlinerStyles(), new FixedSiteScope($site ?? Site::fromString('main')), $embeds ?? new DirectoryEmbedLoader(self::IMAGES), $maxHtmlBytes);
+        $this->renderer = new EmailRenderer($this->resolver, $this->engine, self::layout($this->theme, $layout), $inliner ?? new CssInlinerStyles(), new FixedSiteScope($site ?? Site::fromString('main')), $embeds ?? new DirectoryEmbedLoader(self::IMAGES), $maxHtmlBytes, $commercial);
         $this->validator = new TemplateValidator($this->engine, $this->renderer);
         $this->events = new RecordingDispatcher();
         $this->templates = new EmailTemplates($this->store, $this->resolver, $this->validator, $this->defaults, new FixedSiteScope($site ?? Site::fromString('main')), $this->clock, $this->events);
