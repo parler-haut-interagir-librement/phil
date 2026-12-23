@@ -1,0 +1,12 @@
+{
+    "bundles": {
+        "Phil\\IndexnowBundle\\PhilIndexnowBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "env": {
+        "#1": "The IndexNow key of the site: 8 to 128 letters, digits or hyphens; keep it in the secrets",
+        "INDEXNOW_KEY": ""
+    }
+}

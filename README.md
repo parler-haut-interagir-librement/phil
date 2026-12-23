@@ -189,6 +189,7 @@ rules a change follows.
 | [`phil/sitemap`](https://github.com/parler-haut-interagir-librement/sitemap) | Sitemap XML for search engines, built from checked pages and cut to the protocol's limits. |
 | [`phil/sitemap-bundle`](https://github.com/parler-haut-interagir-librement/sitemap-bundle) | `/sitemap.xml` for a Symfony site, from route options, URL providers and an event. |
 | [`phil/indexnow`](https://github.com/parler-haut-interagir-librement/indexnow) | Tells search engines through IndexNow which pages went online, changed or went offline: canonical, indexable addresses only, batched and sent once. |
+| [`phil/indexnow-bundle`](https://github.com/parler-haut-interagir-librement/indexnow-bundle) | Tell search engines at once when a page goes online or offline, in Symfony: IndexNow key file served, addresses sent after the response. |
 | [`phil/feed-bundle`](https://github.com/parler-haut-interagir-librement/feed-bundle) | Serve Atom, RSS and JSON Feed for news, contents or events from one list, linked from pages, cached over HTTP and announced to WebSub hubs. |
 | [`phil/link-checker`](https://github.com/parler-haut-interagir-librement/link-checker) | Find the dead links in a site's content before readers do: each address checked once, paced per host, anchors verified, private networks refused. |
 | [`phil/seo-check`](https://github.com/parler-haut-interagir-librement/seo-check) | Find what keeps a page out of search results when it is published: title, description, language, canonical, indexing, hreflang, links and images. |

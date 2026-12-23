@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5ac4de9d4c7e5744db9b4e55882cbcd63d1c22487103df7f9c17a507b6b92d3 -->
+<!-- phil-dev source-sha256=c7ffc7965c0fa8778eabab80e900fdc00a2722e1eb2485b889613d6a86456cdb -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -191,6 +191,7 @@ règles que suit un changement.
 | [`phil/sitemap`](https://github.com/parler-haut-interagir-librement/sitemap) | Le plan de site XML des moteurs de recherche, construit à partir de pages vérifiées et coupé aux limites du protocole. |
 | [`phil/sitemap-bundle`](https://github.com/parler-haut-interagir-librement/sitemap-bundle) | `/sitemap.xml` pour un site Symfony, à partir d'options de route, de fournisseurs d'URL et d'un événement. |
 | [`phil/indexnow`](https://github.com/parler-haut-interagir-librement/indexnow) | Dit aux moteurs de recherche, par IndexNow, quelles pages sont passées en ligne, ont changé ou sont passées hors ligne : adresses canoniques et indexables seulement, groupées et envoyées une fois. |
+| [`phil/indexnow-bundle`](https://github.com/parler-haut-interagir-librement/indexnow-bundle) | Prévenez aussitôt les moteurs de recherche quand une page passe en ligne ou hors ligne, dans Symfony : le fichier de clé IndexNow servi, les adresses envoyées après la réponse. |
 | [`phil/feed-bundle`](https://github.com/parler-haut-interagir-librement/feed-bundle) | Servez des flux Atom, RSS et JSON Feed pour les nouvelles, les contenus ou les événements à partir d'une seule liste, liés depuis les pages, mis en cache par HTTP et annoncés aux hubs WebSub. |
 | [`phil/link-checker`](https://github.com/parler-haut-interagir-librement/link-checker) | Trouvez les liens morts du contenu d'un site avant les lecteurs : chaque adresse vérifiée une fois, à un rythme mesuré par hôte, ancres vérifiées, réseaux privés refusés. |
 | [`phil/seo-check`](https://github.com/parler-haut-interagir-librement/seo-check) | Trouvez ce qui tient une page hors des résultats de recherche quand elle est publiée : titre, description, langue, URL canonique, indexation, hreflang, liens et images. |

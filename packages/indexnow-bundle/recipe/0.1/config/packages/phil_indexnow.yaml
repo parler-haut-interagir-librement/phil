@@ -1,0 +1,13 @@
+# The sites whose pages phil/indexnow-bundle submits to IndexNow, each with its key: see
+# vendor/phil/indexnow-bundle/doc/configuration.md for every option.
+phil_indexnow:
+    sites:
+        - { host: example.org, key: '%env(INDEXNOW_KEY)%' }
+
+when@dev:
+    phil_indexnow:
+        enabled: false
+
+when@test:
+    phil_indexnow:
+        enabled: false
