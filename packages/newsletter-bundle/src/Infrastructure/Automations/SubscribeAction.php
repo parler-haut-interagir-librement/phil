@@ -14,6 +14,8 @@ use Phil\Automations\Engine\Payload;
 use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
 use Phil\NewsletterBundle\Domain\Contract\SubscriberRepository;
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 
 /**
  * The action `newsletter.subscribe`: adds the run's subscriber, already confirmed, to a list of their site. Undone by
@@ -41,7 +43,7 @@ final readonly class SubscribeAction implements CompensableAction
     {
         [$subscriber, $list] = Lists::resolve($this->subscribers, $this->lists, $context);
 
-        return Payload::of(['joined' => $this->subscriptions->join($subscriber->id, $list), 'list' => $list->id]);
+        return Payload::of(['joined' => $this->subscriptions->join($subscriber->id, $list, new ConsentEvidence(ConsentSource::Automation)), 'list' => $list->id]);
     }
 
     #[Override]
@@ -50,7 +52,7 @@ final readonly class SubscribeAction implements CompensableAction
         $list = $result->identifier('list');
 
         if (true === $result->get('joined') && null !== $list && null !== $context->subject) {
-            $this->subscriptions->leave($context->subject, $list);
+            $this->subscriptions->leave($context->subject, $list, source: ConsentSource::Automation);
         }
     }
 }

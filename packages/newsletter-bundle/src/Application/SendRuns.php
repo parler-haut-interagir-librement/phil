@@ -165,11 +165,11 @@ final readonly class SendRuns
 
     /**
      * An operator resumes a paused send run: what it holds is queued again, and the circuit breaker counts from here.
-     * The SPF, DKIM and DMARC of its sender profile are checked again first; its complaints are not, the operator who
-     * resumes the run having judged them.
+     * The identity, SPF, DKIM and DMARC of its sender profile are checked again first; its complaints are not, the
+     * operator who resumes the run having judged them.
      *
      * @throws NotFound               when there is no send run of that id
-     * @throws SendingBlocked         when the SPF, DKIM or DMARC of its sender profile fails
+     * @throws SendingBlocked         when its sender profile does not say who sends, or its SPF, DKIM or DMARC fails
      * @throws InvalidNewsletterValue when the run is not paused
      */
     public function resume(string $runId): void
@@ -178,6 +178,10 @@ final readonly class SendRuns
         $run->resume();
 
         $verdict = $this->check?->campaign($run->campaignId);
+
+        if (PauseReason::Identification === $verdict?->blockedBy) {
+            throw SendingBlocked::unidentified($verdict);
+        }
 
         if (PauseReason::Authentication === $verdict?->blockedBy) {
             throw SendingBlocked::unauthenticated($verdict);

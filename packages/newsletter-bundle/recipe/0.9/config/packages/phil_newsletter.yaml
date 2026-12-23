@@ -8,7 +8,12 @@ phil_newsletter:
     sites:
         default: { base_url: 'https://example.com' }
     profiles:
-        default: { from: 'news@example.com', from_name: 'Example', authentication: { dkim_selectors: ['s1'] } }
+        default:
+            from: 'news@example.com'
+            from_name: 'Example'
+            # Who sends, in every message: nothing is sent until the three are filled in.
+            # identity: { name: '', mailing_address: '', contact: '' }
+            authentication: { dkim_selectors: ['s1'] }
     # bounces:
     #     verp: { domain: 'example.com' }
     #     remote_event_consumers: [mail_provider]

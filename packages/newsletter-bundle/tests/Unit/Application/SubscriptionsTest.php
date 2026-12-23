@@ -84,7 +84,7 @@ final class SubscriptionsTest extends TestCase
             }
         };
         $n = $this->newsletter;
-        $subscriptions = new Subscriptions($n->lists, $n->subscribers, $n->suppressions, $n->deliveries, $n->engagement, new EmailValidator(), $n->bus, $n->events, $n->clock, $throttle);
+        $subscriptions = new Subscriptions($n->lists, $n->subscribers, $n->suppressions, $n->deliveries, $n->engagement, $n->consents, new EmailValidator(), $n->bus, $n->events, $n->clock, $throttle);
         $list = $n->list();
 
         self::assertSame(SubscribeOutcome::ConfirmationSent, $subscriptions->subscribe($list, 'ada@example.com'));
@@ -282,7 +282,7 @@ final class SubscriptionsTest extends TestCase
     public function testNobodySubscribesToAListOfASiteWithoutABaseAddress(): void
     {
         $n = $this->newsletter;
-        $subscriptions = new Subscriptions($n->lists, $n->subscribers, $n->suppressions, $n->deliveries, $n->engagement, new EmailValidator(), $n->bus, $n->events, $n->clock, urls: $n->urls());
+        $subscriptions = new Subscriptions($n->lists, $n->subscribers, $n->suppressions, $n->deliveries, $n->engagement, $n->consents, new EmailValidator(), $n->bus, $n->events, $n->clock, urls: $n->urls());
         $list = $n->list(site: 'shop');
 
         try {

@@ -11,6 +11,7 @@ use Phil\EmailTemplatesBundle\Infrastructure\DependencyInjection\CsrfProtectionP
 use Phil\EmailTemplatesBundle\Infrastructure\DependencyInjection\EmailTemplatesServices;
 use Phil\EmailTemplatesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\EmailTemplatesBundle\Infrastructure\Http\AdminController;
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -126,6 +127,20 @@ final class PhilEmailTemplatesBundle extends AbstractBundle
                     ->info('The sender of an email composed without one: "shop@example.com" or "Shop <shop@example.com>".')
                     ->defaultNull()
                 ->end()
+                ->arrayNode('commercial')
+                    ->info('The templates whose emails are commercial, and who sends them, as each must say (CASL); a commercial template without a sender is not sent.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('templates')
+                            ->info('The keys of the commercial templates.')
+                            ->stringPrototype()
+                                ->validate()->ifTrue(static fn (string $key): bool => 1 !== preg_match('/^[a-z][a-z0-9_.-]{0,63}$/D', $key))->thenInvalid('A template key is 1 to 64 lowercase letters, digits, "_", "." or "-", starting with a letter; %s is not.')->end()
+                            ->end()
+                        ->end()
+                        ->append($this->identify(new ArrayNodeDefinition('sender'))->info('Who sends for every site that "sites" does not name.'))
+                        ->append($this->senders())
+                    ->end()
+                ->end()
                 ->integerNode('max_html_bytes')
                     ->info('The largest email rendered, in bytes of HTML.')
                     ->min(1024)
@@ -222,5 +237,23 @@ final class PhilEmailTemplatesBundle extends AbstractBundle
     {
         $container->addCompilerPass(new CsrfProtectionPass());
         $container->addCompilerPass(new KitSubdirectoryPass());
+    }
+
+    private function senders(): ArrayNodeDefinition
+    {
+        $senders = new ArrayNodeDefinition('sites')->info('Who sends for one site, by its identifier.')->useAttributeAsKey('site')->normalizeKeys(false);
+        $this->identify($senders->arrayPrototype());
+
+        return $senders;
+    }
+
+    private function identify(ArrayNodeDefinition $sender): ArrayNodeDefinition
+    {
+        return $sender
+            ->children()
+                ->stringNode('name')->info('The name the sender does business under.')->isRequired()->cannotBeEmpty()->end()
+                ->stringNode('mailing_address')->info('Its mailing address.')->isRequired()->cannotBeEmpty()->end()
+                ->stringNode('contact')->info('A telephone number, an email address or a web address to reach it.')->isRequired()->cannotBeEmpty()->end()
+            ->end();
     }
 }

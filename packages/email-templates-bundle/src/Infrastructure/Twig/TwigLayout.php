@@ -23,6 +23,7 @@ use Twig\Environment;
  * | `email` | the key, the site, the locale and the segments of the render |
  * | `theme` | the colours, light and dark, and the font |
  * | `brand` | the name and the logo address the configuration gives, `null` when none |
+ * | `sender` | the `name`, the `mailing_address` and the `contact` of the sender of a commercial email, `null` for any other |
  */
 final readonly class TwigLayout implements EmailLayout
 {
@@ -47,6 +48,7 @@ final readonly class TwigLayout implements EmailLayout
             'email' => $context->toArray(),
             'theme' => ['light' => $this->theme->light, 'dark' => $this->theme->dark, 'font' => $this->theme->font],
             'brand' => $this->brand,
+            'sender' => $context->sender?->toArray(),
         ]);
     }
 }

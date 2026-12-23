@@ -7,23 +7,28 @@ namespace Phil\NewsletterBundle\Infrastructure\Http;
 use Phil\NewsletterBundle\Application\Contract\CurrentSite;
 use Phil\NewsletterBundle\Application\Exception\LinkRefused;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
+use Phil\NewsletterBundle\Application\Exception\SenderNotIdentified;
 use Phil\NewsletterBundle\Application\Exception\SubscriptionRefused;
+use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
 use Phil\NewsletterBundle\Application\SignedLinks;
 use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
 use Phil\NewsletterBundle\Domain\Contract\SubscriberRepository;
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\Enum\LinkPurpose;
 use Phil\NewsletterBundle\Domain\Enum\UnsubscribeReason;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\Membership;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Phil\NewsletterBundle\Infrastructure\RateLimiter\SubscriptionRateLimiter;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
 /**
@@ -36,6 +41,9 @@ use Twig\Environment;
  * the mail client's one-click `POST`, does. The subscription form gives the same answer whatever became of the address,
  * so that nobody learns from it who is subscribed; with the limiter, a client or an address that posts too often gets a
  * `429`, counted whether the address is subscribed or not.
+ *
+ * The text a person agrees to on a page — who asks, for what, how to withdraw — is handed to the template and kept with
+ * the consent, under the version of the form the configuration gives.
  */
 final readonly class SubscriptionController
 {
@@ -55,10 +63,16 @@ final readonly class SubscriptionController
         private CsrfTokenManagerInterface $csrf,
         private Environment $twig,
         private ClockInterface $clock,
+        private SenderProfiles $profiles,
+        private TranslatorInterface $translator,
+        private string $formVersion,
         private ?SubscriptionRateLimiter $limiter = null,
     ) {
     }
 
+    /**
+     * @throws SenderNotIdentified when the sender profile of the list does not say who asks for the consent
+     */
     public function subscribe(Request $request, string $list): Response
     {
         $mailingList = $this->lists->byKey($this->site->site(), $list);
@@ -67,12 +81,14 @@ final readonly class SubscriptionController
             return $this->page('missing', [], 404);
         }
 
+        $consent = $this->consentText($mailingList);
+
         if (!$request->isMethod('POST')) {
-            return $this->page('subscribe', ['list' => $mailingList]);
+            return $this->page('subscribe', ['list' => $mailingList, 'consent' => $consent]);
         }
 
         if (!$this->validToken(self::SUBSCRIBE_TOKEN, $request)) {
-            return $this->page('subscribe', ['list' => $mailingList, 'error' => 'expired'], 400);
+            return $this->page('subscribe', ['list' => $mailingList, 'consent' => $consent, 'error' => 'expired'], 400);
         }
 
         if ('' !== (string) $request->request->get('website', '')) {
@@ -82,13 +98,13 @@ final readonly class SubscriptionController
         $email = (string) $request->request->get('email', '');
 
         if ($this->limiter instanceof SubscriptionRateLimiter && !$this->limiter->allowsSubscription($request, $mailingList->site->key, $email)) {
-            return $this->page('subscribe', ['list' => $mailingList, 'error' => 'too_many'], 429);
+            return $this->page('subscribe', ['list' => $mailingList, 'consent' => $consent, 'error' => 'too_many'], 429);
         }
 
         try {
-            $this->subscriptions->subscribe($mailingList, $email);
+            $this->subscriptions->subscribe($mailingList, $email, consent: new ConsentEvidence(ConsentSource::Form, $consent, $this->formVersion));
         } catch (SubscriptionRefused $subscriptionRefused) {
-            return $this->page('subscribe', ['list' => $mailingList, 'error' => 'address', 'suggestion' => $subscriptionRefused->suggestion], 422);
+            return $this->page('subscribe', ['list' => $mailingList, 'consent' => $consent, 'error' => 'address', 'suggestion' => $subscriptionRefused->suggestion], 422);
         }
 
         return $this->page('subscribe', ['list' => $mailingList, 'sent' => true]);
@@ -107,7 +123,7 @@ final readonly class SubscriptionController
         }
 
         try {
-            $this->subscriptions->confirm($link->subject, $link->extra);
+            $this->subscriptions->confirm($link->subject, $link->extra, new ConsentEvidence(ConsentSource::Confirmation, $this->text('confirm.title'), $this->formVersion));
         } catch (NotFound) {
             return $this->page('missing', [], 404);
         }
@@ -177,7 +193,7 @@ final readonly class SubscriptionController
             match ($action) {
                 'pause' => $this->subscriptions->pause($subscriber->id, $this->clock->now()->modify(\sprintf('+%d weeks', $this->weeks($request)))),
                 'resume' => $this->subscriptions->resume($subscriber->id),
-                'leave' => $this->subscriptions->leave($subscriber->id, null, UnsubscribeReason::tryFrom((string) $request->request->get('reason', ''))),
+                'leave' => $this->subscriptions->leave($subscriber->id, null, UnsubscribeReason::tryFrom((string) $request->request->get('reason', '')), ConsentSource::Preferences),
                 default => $this->choose($subscriber, $request),
             };
         } catch (InvalidNewsletterValue) {
@@ -202,14 +218,14 @@ final readonly class SubscriptionController
             $wanted = \in_array($list->key, $chosen, true);
 
             if ($wanted && !$active) {
-                $this->subscriptions->join($subscriber->id, $list);
+                $this->subscriptions->join($subscriber->id, $list, new ConsentEvidence(ConsentSource::Preferences, $this->text('preferences.lists').' — '.$list->name, $this->formVersion));
             } elseif (!$wanted && $active) {
                 $leave[] = $list->id;
             }
         }
 
         foreach ($leave as $listId) {
-            $this->subscriptions->leave($subscriber->id, $listId);
+            $this->subscriptions->leave($subscriber->id, $listId, source: ConsentSource::Preferences);
         }
     }
 
@@ -239,6 +255,21 @@ final readonly class SubscriptionController
         }
 
         return $this->page('preferences', ['token' => $token, 'subscriber' => $subscriber, 'lists' => $lists, 'pauses' => self::PAUSES, 'reasons' => UnsubscribeReason::cases(), 'saved' => $saved], $status);
+    }
+
+    private function consentText(MailingList $list): string
+    {
+        $sender = $this->profiles->get($list->senderProfile)->identified();
+
+        return $this->text('subscribe.consent', ['%list%' => $list->name, '%name%' => $sender->name, '%address%' => $sender->mailingAddress, '%contact%' => $sender->contact]);
+    }
+
+    /**
+     * @param array<string, string> $parameters
+     */
+    private function text(string $key, array $parameters = []): string
+    {
+        return $this->translator->trans($key, $parameters, 'phil_newsletter');
     }
 
     private function validToken(string $id, Request $request): bool

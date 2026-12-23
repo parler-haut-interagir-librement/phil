@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=870a93158aa9cc2efbb1209f9b0801af5ff91fee710216507a5c0062cdef0c81 -->
+<!-- phil-dev source-sha256=5fa2030e06ce315074e68726c2662ec4bf182f73d3152cf4467bbbdf74f4b150 -->
 # Configuration
 
 ```yaml
@@ -7,6 +7,9 @@ phil_contact_form:
     recipients: [info@example.com]       # required: at least one
     subject_prefix: '[Contact] '         # '' by default
     template: '@PhilContactForm/contact.html.twig'
+    consent:
+        text: contact.offers              # null by default: the form asks for no consent
+        version: '2026-12'                # '1' by default
 ```
 
 | Clé | Signification |
@@ -15,11 +18,14 @@ phil_contact_form:
 | `recipients` | Ceux qui reçoivent les messages, par `ConfiguredRecipients` |
 | `subject_prefix` | Le début de chaque sujet, pour trier les messages |
 | `template` | Le gabarit de la page, qui reçoit `form`, `sent` et `failed` |
+| `consent.text` | Le texte à côté de la case, ou sa clé dans les traductions `messages` de l'application ; sans lui, aucune case. Voir [Demander un consentement](page.md#demander-un-consentement) |
+| `consent.version` | La version du formulaire gardée avec le consentement : changez-la avec le texte ou la page |
 
 | Service | Rôle |
 |---|---|
 | `ConfiguredRecipients`, avec l'alias `Recipients` | Les destinataires de la configuration |
 | `ContactFormType` | Le formulaire, avec l'étiquette `form.type` |
+| `ConsentRequest` | Le consentement que demande le formulaire, avec `consent.text` |
 | `ContactMailer` | Le courriel |
 | `ContactFormController` | La page, public, avec l'étiquette `controller.service_arguments` |
 | `GlobalSenderPass` | Fait échouer la construction du conteneur sans `sender` ni en-tête `From` global |

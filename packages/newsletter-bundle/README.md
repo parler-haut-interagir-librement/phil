@@ -40,6 +40,8 @@ bundle runs on long-lived workers.
 | Approval before sending, by a configurable role, with an optional four-eyes rule; an edit withdraws it | Implemented and tested |
 | Send runs, one per attempt, counted by every worker; a circuit breaker that pauses a run when transport failures, bounces or complaints climb, until an operator resumes it | Implemented and tested |
 | The check before sending: SPF, DKIM and DMARC of the sender profile, and its recent complaints; a run is held when one fails | Implemented and tested |
+| The sender identified in every message, name, mailing address and contact; nothing leaves without them | Implemented and tested |
+| The proof of consent: provenance, text, version of the form and date, kept for the time of the prescription | Implemented and tested |
 | A ramp of the pace after a pause, an automatic resumption, tests of a part of the audience before the rest | Not part of the bundle: the application builds them on the send runs |
 | Click tracking in a total by default or per recipient, machines left out | Implemented and tested |
 | Bounces from an IMAP mailbox and `phil/bounce-parser`, VERP, provider webhooks through RemoteEvent, suppression | Implemented and tested |
@@ -84,7 +86,10 @@ phil_newsletter:
     sites:
         default: { base_url: 'https://example.com' }
     profiles:
-        default: { from: 'news@example.com', from_name: 'Example' }
+        default:
+            from: 'news@example.com'
+            from_name: 'Example'
+            identity: { name: 'Example Inc.', mailing_address: '1 Main Street, Montréal QC H2X 1Y4', contact: 'hello@example.com' }
 ```
 
 ```yaml

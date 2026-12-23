@@ -16,6 +16,10 @@ request.
 
 Nothing is sent to the visitor: a copy would let anyone send a text of their choice to any address through the site.
 
+When the visitor ticked the box of the [consent](page.md#asking-for-a-consent), the email carries its proof under the
+message. That email goes to the site's recipients, not to the visitor: it is no commercial message, so it identifies no
+sender as CASL means it. The site's answer belongs to its own mail.
+
 ## Sending through Messenger
 
 `ContactMailer` sends through Symfony Mailer's transports (`mailer.transports`), never through `MailerInterface`: the

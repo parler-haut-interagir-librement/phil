@@ -89,6 +89,7 @@ final class TestKernel extends Kernel
             ...(isset(self::MAILERS[$this->environment]) || 'no_sender' === $this->environment ? [] : ['sender' => 'contact@example.com']),
             'recipients' => ['info@example.com'],
             'subject_prefix' => '[Contact] ',
+            'consent' => ['text' => 'Écrivez-moi au sujet de vos offres <spéciales>.', 'version' => '2026-12'],
         ]);
     }
 

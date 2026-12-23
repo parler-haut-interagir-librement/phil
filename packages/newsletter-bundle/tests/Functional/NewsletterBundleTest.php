@@ -8,7 +8,9 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Override;
 use Phil\NewsletterBundle\Application\Campaigns;
+use Phil\NewsletterBundle\Application\Consents;
 use Phil\NewsletterBundle\Application\Exception\ApprovalRefused;
+use Phil\NewsletterBundle\Application\Exception\SenderNotIdentified;
 use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Phil\NewsletterBundle\Domain\Contract\CampaignRepository;
@@ -21,6 +23,7 @@ use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
 use Phil\NewsletterBundle\Infrastructure\DependencyInjection\NewsletterServices;
@@ -92,6 +95,8 @@ final class NewsletterBundleTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         self::assertSame('noindex', $this->client->getResponse()->headers->get('X-Robots-Tag'));
+        $text = 'By subscribing, you agree to receive News by email from Example Inc., 1 Main Street, Montréal QC H2X 1Y4, https://example.com/contact. You can unsubscribe at any time.';
+        self::assertSelectorTextSame('#phil-newsletter-consent', $text);
         $form = $crawler->selectButton('Subscribe')->form(['email' => 'ada@example.com']);
 
         $this->client->submit($form);
@@ -110,11 +115,21 @@ final class NewsletterBundleTest extends WebTestCase
         $this->client->submit($crawler->selectButton('Confirm')->form());
         self::assertSelectorTextContains('h1', 'Your subscription is confirmed.');
         self::assertSame(SubscriberStatus::Active, $this->subscriber('ada@example.com')->status);
+        self::assertSame([['l1', 'requested', 'form', $text, '1'], ['l1', 'given', 'confirmation', 'Confirm your subscription', '1']], $this->consents('ada@example.com'));
 
         $this->client->request('GET', '/newsletter/confirm/forged.AAAAAAAAAAAAAAAAAAAAAA');
         self::assertResponseStatusCodeSame(404);
         $this->client->request('GET', '/newsletter/subscribe/none');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAListWhoseSenderIsNotIdentifiedHasNoForm(): void
+    {
+        $this->service(MailingListRepository::class)->save(new MailingList('l3', Site::default(), 'anonymous', 'Anonymous', true, 'anonymous', new DateTimeImmutable()));
+        $this->client->catchExceptions(false);
+
+        $this->expectException(SenderNotIdentified::class);
+        $this->client->request('GET', '/newsletter/subscribe/anonymous');
     }
 
     public function testTheFormRefusesABadAddressAnExpiredTokenAndRobots(): void
@@ -123,9 +138,11 @@ final class NewsletterBundleTest extends WebTestCase
         $this->client->submit($crawler->selectButton('Subscribe')->form(['email' => 'not an address']));
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('[role=alert]', 'This address cannot receive our messages.');
+        self::assertSelectorTextContains('#phil-newsletter-consent', 'Example Inc.');
 
         $this->client->request('POST', '/newsletter/subscribe/news', ['email' => 'ada@example.com', '_token' => 'wrong']);
         self::assertResponseStatusCodeSame(400);
+        self::assertSelectorTextContains('#phil-newsletter-consent', 'Example Inc.');
 
         $crawler = $this->client->request('GET', '/newsletter/subscribe/news');
         $this->client->submit($crawler->selectButton('Subscribe')->form(['email' => 'robot@example.com', 'website' => 'https://spam.example']));
@@ -248,6 +265,7 @@ final class NewsletterBundleTest extends WebTestCase
         $subscribers = $this->service(SubscriberRepository::class);
         self::assertSame(MembershipStatus::Unsubscribed, $subscribers->membership($id, 'l2')?->status);
         self::assertSame(MembershipStatus::Active, $subscribers->membership($id, 'l1')?->status);
+        self::assertSame([['l1', 'given', 'preferences', 'The lists you receive — News', '1'], ['l2', 'withdrawn', 'preferences', null, null]], \array_slice($this->consents('ada@example.com'), 1));
 
         $crawler = $this->client->request('GET', $link[1]);
         $this->client->submit($crawler->selectButton('Pause')->form(['weeks' => '12']));
@@ -258,6 +276,7 @@ final class NewsletterBundleTest extends WebTestCase
         $crawler = $this->client->request('GET', $link[1]);
         $this->client->submit($crawler->selectButton('Unsubscribe from everything')->form(['reason' => 'other']));
         self::assertSame(SubscriberStatus::Unsubscribed, $this->subscriber('ada@example.com')->status);
+        self::assertSame(['l1', 'withdrawn', 'preferences', null, null], array_last($this->consents('ada@example.com')));
 
         $this->client->request('POST', $link[1], ['action' => 'resume', '_token' => 'wrong']);
         self::assertResponseStatusCodeSame(400);
@@ -326,5 +345,13 @@ final class NewsletterBundleTest extends WebTestCase
     {
         self::assertQueuedEmailCount(0);
         self::assertQueuedMessageCount(0, 'async');
+    }
+
+    /**
+     * @return list<array{string, string, string, ?string, ?string}>
+     */
+    private function consents(string $email): array
+    {
+        return array_map(static fn (ConsentRecord $record): array => [$record->listId, $record->act->value, $record->evidence->source->value, $record->evidence->wording, $record->evidence->formVersion], $this->service(Consents::class)->history(Site::default(), $email));
     }
 }

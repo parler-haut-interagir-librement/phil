@@ -21,7 +21,8 @@
                 <input id="phil-newsletter-website" type="text" name="website" tabindex="-1" autocomplete="off">
             </div>
             <input type="hidden" name="_token" value="{{ csrf_token('phil_newsletter_subscribe') }}">
-            <button type="submit">{{ 'subscribe.button'|trans({}, 'phil_newsletter') }}</button>
+            <p id="phil-newsletter-consent">{{ consent|nl2br }}</p>
+            <button type="submit" aria-describedby="phil-newsletter-consent">{{ 'subscribe.button'|trans({}, 'phil_newsletter') }}</button>
         </form>
     {% endif %}
 {% endblock %}

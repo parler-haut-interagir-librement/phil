@@ -18,6 +18,7 @@ return [
     'missing.title' => 'This link no longer works',
     'missing.text' => 'It may have expired or been copied incompletely.',
     'subscribe.email' => 'Your email address',
+    'subscribe.consent' => 'By subscribing, you agree to receive %list% by email from %name%, %address%, %contact%. You can unsubscribe at any time.',
     'subscribe.button' => 'Subscribe',
     'subscribe.sent' => 'Thank you. If a confirmation is needed, you will find it in your inbox.',
     'subscribe.error.address' => 'This address cannot receive our messages.',

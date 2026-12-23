@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Phil\EmailTemplatesBundle\Application\Rendering;
 
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Locale;
+use Phil\EmailTemplatesBundle\Domain\ValueObject\SenderIdentity;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Site;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateKey;
 
 /**
  * Whom and what a render is for: the template, the site, the locale and the segments of the recipient, which the
  * conditional blocks test with `segment('vip')`. A template reads them as `email.key`, `email.site`, `email.locale` and
- * `email.segments`.
+ * `email.segments`; the layout of a commercial email shows its sender.
  */
 final readonly class RenderContext
 {
@@ -23,6 +24,7 @@ final readonly class RenderContext
         public Site $site,
         public Locale $locale,
         public array $segments = [],
+        public ?SenderIdentity $sender = null,
     ) {
     }
 

@@ -13,4 +13,6 @@ return [
     'contact_form.failed' => 'Votre message n’a pas pu être envoyé. Réessayez dans un moment.',
     'contact_form.subject_line' => 'Objet : %subject%',
     'contact_form.email_from' => 'Un message de %name% <%email%>',
+    'contact_form.consent_given' => 'Le visiteur a consenti : « %text% »',
+    'contact_form.consent_proof' => 'Donné le %date%, sur la page %page%, version %version% du formulaire.',
 ];

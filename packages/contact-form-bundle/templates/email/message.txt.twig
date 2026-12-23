@@ -5,3 +5,8 @@
 {% endif %}
 
 {{ contact.message }}
+{% if contact.consent %}
+
+{{ 'contact_form.consent_given'|trans({'%text%': contact.consent.text}, 'phil_contact_form') }}
+{{ 'contact_form.consent_proof'|trans({'%date%': contact.consent.at.format('c'), '%page%': contact.consent.page ?? '—', '%version%': contact.consent.version}, 'phil_contact_form') }}
+{% endif %}

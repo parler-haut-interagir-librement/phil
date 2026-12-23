@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e8201b3ed8e5a9ef640af0886d0d496fd47314206ab871215da0b3c60401209 -->
+<!-- phil-dev source-sha256=d7dd7b00c25a7d6471bfcc763e990102329e2913989db557782e8233dbdf0e2c -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -10,6 +10,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\ValueObject\TemplateKey` | Le nom d'un gabarit : 1 à 64 lettres ASCII minuscules, chiffres, `_`, `.` ou `-`, en commençant par une lettre. |
 | `Domain\ValueObject\Site` | Un site, ou la portée partagée, le texte vide. |
 | `Domain\ValueObject\Locale` | Une locale, `fr_CA` ; `language()` donne `fr`. |
+| `Domain\ValueObject\SenderIdentity` | Qui envoie un courriel commercial : le nom, l'adresse postale, un moyen de le joindre ; `toArray()`, `toText()`, `isIn()`. |
 | `Domain\ValueObject\TemplateDefinition` | Les champs d'un gabarit, vérifiés ; `create()`, `fromArray()`, `toArray()`, `hasSegment()`. |
 | `Domain\ValueObject\TemplateVersion` | Une version publiée : clé, site, locale, numéro, définition, moment de l'enregistrement, auteur, moment de la publication. |
 | `Domain\ValueObject\TemplateDraft` | La copie de travail d'un gabarit pour un site et une locale : version, révision, définition, état, moment, auteur, version envoyée ; `isPending()`. |
@@ -26,6 +27,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\UnknownTemplate` | Aucun gabarit, aucune version publiée de ce numéro, ou aucun brouillon à publier. |
 | `Domain\Exception\VersionConflict` | Une autre révision du brouillon a été enregistrée entre-temps. |
 | `Domain\Exception\RenderingFailed` | Un rendu qui a échoué. |
+| `Domain\Exception\SenderNotIdentified` | Un gabarit commercial dont rien ne dit qui l'envoie. |
 
 ## Application
 
@@ -34,6 +36,7 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Rendering\EmailRenderer` | Produit le rendu d'un courriel sans l'envoyer ; `render()`, `renderSamples()`, `renderResolved()`. |
 | `Application\Rendering\RenderOptions` | Site, locale, segments et version d'un rendu. |
 | `Application\Rendering\RenderContext` | À quoi sert un rendu, lu comme `email` par un gabarit. |
+| `Application\CommercialTemplates` | Les gabarits commerciaux, et qui les envoie pour chaque site ; `has()`, `senderOf()`. |
 | `Application\Rendering\RenderedParts` | Les sources produites, avant la mise en page. |
 | `Application\Rendering\RenderedEmail` | Le courriel produit : objet, pré-en-tête, HTML, texte, images ; `isClippedByGmail()`, `htmlForBrowser()`. |
 | `Application\Rendering\EmbeddedImage` | Une image jointe en ligne ; `dataUri()`. |

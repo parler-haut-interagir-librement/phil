@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6cb0bebfa7c0a8f93b4fdcfd2d84414a3242b75d861f228a9f12eb3e5b7bbea -->
+<!-- phil-dev source-sha256=9b41533bcbe82bba8bb1a432d219c787e0768296090c35224f6328f96a6210e0 -->
 # Intégrations
 
 ## Les automatisations
@@ -32,6 +32,9 @@ Avec `phil/privacy-bundle` installé, `NewsletterPrivacy` répond à ses demande
 `newsletter`, la personne concernée étant l'identifiant externe que l'application a donné à ses abonnés, sur chaque
 site. L'exportation liste chaque abonnement — adresse, état, dates, listes —, les messages envoyés et les clics comptés
 par destinataire ; l'effacement les supprime tous, et laisse une adresse supprimée sous forme de son empreinte à clé.
+
+L'export contient aussi l'historique des consentements. L'effacement y ajoute un retrait et le garde comme preuve,
+l'adresse réduite à son empreinte à clé, jusqu'à [sa suppression](subscriptions.md#la-preuve-du-consentement).
 
 ## Les webhooks d'audience
 

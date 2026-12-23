@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25814fb6139d4a0e54d49aa1d62b1c27ec74e48ca7060c0c4ca49735a82c6823 -->
+<!-- phil-dev source-sha256=b5781ef9c13d4cb495e23c77ca5d707ec94437a01a16e0137dde26ce7ad03899 -->
 # phil/contact-form-bundle
 
 **Une page « écrivez-nous » pour Symfony, protégée du pourriel sans captcha.**
@@ -30,6 +30,7 @@ port `Recipients` par son propre service.
 | `ContactMailer` : depuis le site, `Reply-To` vers le visiteur, en-têtes sûrs | Implémenté et testé |
 | `ContactFormController` et `config/routes.php` | Implémenté et testé |
 | Le port `Recipients`, pour écrire à quelqu'un d'autre que le site | Implémenté et testé |
+| Un consentement demandé à part, dont le courriel porte la preuve : le texte, sa version, la page et la date | Implémenté et testé |
 | Les gabarits et les traductions, en anglais et en français | Implémenté et testé |
 
 ## Documentation

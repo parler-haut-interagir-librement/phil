@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=826df639fce6e0c059cadeae00a05646af91a38ee48b6aaa425570ac13cb7e9d -->
+<!-- phil-dev source-sha256=75a1c717db08ae7b2695b5efbbcd23f359a1c454718ee49c107b36d6e7384a9e -->
 # Envoi du courriel
 
 `ContactMailer` envoie un `TemplatedEmail` :
@@ -17,6 +17,10 @@ la requête.
 
 Rien n'est envoyé au visiteur : une copie permettrait à n'importe qui d'envoyer un texte de son choix à n'importe quelle
 adresse par l'intermédiaire du site.
+
+Quand le visiteur a coché la case du [consentement](page.md#demander-un-consentement), le courriel en porte la preuve sous
+le message. Ce courriel va aux destinataires du site, pas au visiteur : ce n'est pas un message commercial, et il
+n'identifie donc pas d'expéditeur au sens de la LCAP. La réponse du site, elle, relève de ses propres envois.
 
 ## Envoyer par Messenger
 

@@ -20,9 +20,34 @@
 | `email` | required, an address by RFC 5322 without warnings, as Symfony Mime writes it in `Reply-To`, 254 characters at most |
 | `subject` | optional, 150 characters at most |
 | `message` | required, 10 to 5000 characters |
+| `consent` | optional, a box never ticked in advance, with `consent.text` |
 
 It carries `phil/spam-protection-bundle`'s protection, scope `contact_form`, its subject and message read by the
 content rules: a held submission gets the protection's one error, which never says why.
+
+## Asking for a consent
+
+Writing to the site does not let the site send offers. A site that wants to asks for it apart, with `consent.text`:
+
+```yaml
+# config/packages/phil_contact_form.yaml
+phil_contact_form:
+    consent:
+        text: contact.offers
+        version: '2026-12'
+
+# translations/messages.en.yaml
+contact.offers: 'I agree to receive the offers of Example Inc., 1 Main Street, Montréal QC H2X 1Y4, hello@example.com. I may withdraw my consent at any time.'
+```
+
+The box is neither ticked in advance nor required: a message leaves without it. The text says who asks, at which mailing
+address and by what means to reach them, for what, and that the consent may be withdrawn, as Canada's anti-spam law asks
+(CASL, s. 10). It is escaped: it is no HTML.
+
+A ticked box leaves a `ConsentProof` in `ContactMessage::$consent`: the text shown, in the visitor's language, the
+version of the form, the address of the page without its query, and the instant. The email carries it to the recipients.
+**The bundle keeps nothing**: keep that email for at least three years after the consent is withdrawn, since the proof
+falls on the sender (s. 13), or record the `ConsentProof` from a controller of the application.
 
 ## The templates
 

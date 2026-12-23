@@ -50,6 +50,7 @@ serves tests. Its services keep no state between requests and serve a long-runni
 | `SandboxedEngine`, `SandboxRules`, `LimitsVisitor`, `SourceLoader`: the strict Twig sandbox, its checks and its cache | Implemented and tested |
 | `EmailComponents`: button, table, image, panel, footer, segment, in HTML, Markdown and text | Implemented and tested |
 | `EmailRenderer`, `HtmlToText`, `TwigLayout`, `CssInlinerStyles`, `DirectoryEmbedLoader`, `MarkupMarkdown`: render without sending | Implemented and tested |
+| `CommercialTemplates`, `SenderIdentity`: the sender identified in every commercial email, which does not leave without it | Implemented and tested |
 | `EmailComposer`, `SendTemplatedEmail` and its handler: an `Email` ready to send, a message with identifiers only | Implemented and tested |
 | `EmailTemplates`, `TemplateValidator`: save, publish, revert, discard, reset, history, catalog of a site | Implemented and tested |
 | `ContentTemplateStore`, `EmailTemplateContent`, `EmailTemplateDimension`, `TemplatePayload`, `TemplateKeysCollation`, `InMemoryTemplateStore`, `YamlDefaultTemplates` | Implemented and tested |

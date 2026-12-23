@@ -26,6 +26,7 @@ than the site, such as an organisation of a directory, it replaces the `Recipien
 | `ContactMailer`: from the site, `Reply-To` the visitor, headers safe | Implemented and tested |
 | `ContactFormController` and `config/routes.php` | Implemented and tested |
 | The `Recipients` port, to write to someone else than the site | Implemented and tested |
+| A consent asked for apart, whose proof the email carries: the text, its version, the page and the date | Implemented and tested |
 | Templates and translations, English and French | Implemented and tested |
 
 ## Documentation

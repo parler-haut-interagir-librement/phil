@@ -87,7 +87,7 @@ final class TestKernel extends Kernel
         $container->extension('phil_newsletter', [
             'check_mail_domain' => false,
             'sites' => ['default' => ['base_url' => 'https://example.com']],
-            'profiles' => ['default' => ['from' => 'news@example.com', 'from_name' => 'Example', 'authentication' => ['dkim_selectors' => ['s1']]]],
+            'profiles' => ['default' => ['from' => 'news@example.com', 'from_name' => 'Example', 'identity' => ['name' => 'Example Inc.', 'mailing_address' => '1 Main Street, Montréal QC H2X 1Y4', 'contact' => 'https://example.com/contact'], 'authentication' => ['dkim_selectors' => ['s1']]], 'anonymous' => ['from' => 'news@example.com']],
             'bounces' => ['verp' => ['domain' => 'example.com'], 'remote_event_consumers' => ['mail_provider']],
             'approval' => ['four_eyes' => true],
         ]);

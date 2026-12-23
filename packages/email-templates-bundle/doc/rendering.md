@@ -35,11 +35,30 @@ an output past `max_html_bytes`, or an image that cannot be read; `UnknownTempla
 The layout is a template of the application's Twig, trusted and not sandboxed: `@PhilEmailTemplates/email/layout.html.twig`
 by default, overridden as any bundle template in `templates/bundles/PhilEmailTemplatesBundle/email/layout.html.twig`,
 or another named by `layout`. It receives `subject`, `preheader`, `body` (HTML), `email` (key, site, locale,
-segments), `theme` (`light`, `dark`, `font`) and `brand` (`name`, `logo`).
+segments), `theme` (`light`, `dark`, `font`), `brand` (`name`, `logo`) and `sender` (`name`, `mailing_address`,
+`contact`), null for an email that is not commercial.
 
 The default layout draws a centred column of 600 pixels on the background colour, narrowing on a small screen; the
 preheader first, hidden, followed by spacing characters so that the inbox shows nothing of the body after it, and marked
-`data-text="skip"` so that the plain text leaves it out; the brand, a name or a logo; then the body.
+`data-text="skip"` so that the plain text leaves it out; the brand, a name or a logo; then the
+body; then the sender of a commercial email.
+
+## Commercial emails
+
+Canada's anti-spam law (CASL, s. 6) asks every commercial message to say who sends it: their name, their mailing address
+and a way to reach them. The confirmation of an order is none; a promotion or the reminder of a cart is one. The
+application names its own in `commercial.templates`, out of the reach of those who edit the templates.
+
+For these templates, `render()`, and so `EmailComposer` and `SendTemplatedEmail`:
+
+- throws `SenderNotIdentified` when neither `commercial.sites` nor `commercial.sender` says who sends for the site:
+  nothing leaves;
+- throws `RenderingFailed` when the email, once laid out, does not show the three elements in full. A layout of the
+  application writes `sender.name`, `sender.mailing_address` and `sender.contact` when `sender` is not null;
+- adds the sender at the end of a hand-written text part that does not show it.
+
+The preview shows the sender when it is configured, and does not refuse its absence. The unsubscription link and the
+proof of consent stay the application's: `phil/newsletter-bundle` provides them.
 
 ## The dark mode
 

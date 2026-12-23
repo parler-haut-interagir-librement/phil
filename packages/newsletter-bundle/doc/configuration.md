@@ -17,6 +17,7 @@ phil_newsletter:
             from: 'news@example.com'
             from_name: 'Example'
             reply_to: 'hello@example.com'
+            identity: { name: 'Example Inc.', mailing_address: '1 Main Street, Montréal QC H2X 1Y4', contact: 'hello@example.com' }
             transport: newsletter
             unsubscribe_mailbox: 'leave@example.com'
             window: { days: [1, 2, 3, 4, 5], from: '09:00', until: '17:00', timezone: 'America/Toronto' }
@@ -37,6 +38,9 @@ phil_newsletter:
             per_ip: { limit: 10, interval: '1 hour' }
             per_address: { limit: 5, interval: '1 hour' }
             resend_delay: '5 minutes'
+    consent:
+        form_version: '2026-12'
+        proof_years: 3
     webhooks:
         crm: { url: 'https://crm.example.com/hooks/newsletter', events: [confirmed, unsubscribed] }
     render_budget:
@@ -80,6 +84,8 @@ phil_newsletter:
 | `subscription.rate_limit.per_ip.limit`, `.interval` | `10`, `1 hour` | Subscriptions per client address, or IPv6 /64 network, in each interval. |
 | `subscription.rate_limit.per_address.limit`, `.interval` | `5`, `1 hour` | Subscriptions per address typed, on each site, subscribed or not, in each interval. |
 | `subscription.rate_limit.resend_delay` | `5 minutes` | The delay before another confirmation goes to the same subscriber. |
+| `consent.form_version` | `1` | The version of the form kept with each consent, 64 characters at most: change it when the text or the template of a page changes. See [The proof of consent](subscriptions.md#the-proof-of-consent). |
+| `consent.proof_years` | `3` | How many years the proof of a consent is kept after its withdrawal, from 3 to 10. |
 | `webhooks.<name>` | none | Receivers of the audience events; `events` empty sends all. Needs `phil/standard-webhooks-bundle`. |
 | `render_budget.max_value_bytes` | `1048576` (1 MiB) | The bytes of each string one render of a template produces. See [Templates of administrators and members](campaigns.md#templates-of-administrators-and-members). |
 | `render_budget.max_total_bytes` | `16777216` (16 MiB) | The bytes of all the strings of one render together. |
@@ -104,6 +110,7 @@ Each profile:
 | Key | Default | What it does |
 |---|---|---|
 | `from`, `from_name` | — , `''` | The sender. |
+| `identity.name`, `.mailing_address`, `.contact` | — | Who sends: the name they do business under, their mailing address, and a telephone number, an email address or a web address to reach them, 500 characters at most each. Without the three, the profile sends nothing. See [The identification of the sender](campaigns.md#the-identification-of-the-sender). |
 | `reply_to` | `null` | The reply address. |
 | `transport` | `null` | A transport of `framework.mailer.transports`, chosen with `X-Transport`; the default transport otherwise. |
 | `unsubscribe_mailbox` | `null` | An address added to `List-Unsubscribe` as a `mailto:`. |

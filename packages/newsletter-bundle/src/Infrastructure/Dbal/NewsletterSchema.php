@@ -54,12 +54,14 @@ final class NewsletterSchema
 
     public const string SEND_RUNS = 'phil_newsletter_send_run';
 
+    public const string CONSENTS = 'phil_newsletter_consent';
+
     /**
      * The columns that compare byte by byte on MySQL and MariaDB.
      */
     public const array BINARY_COLUMNS = ['id', 'site', 'list_key', 'email_key', 'external_id', 'subscriber_id', 'list_id', 'campaign_id', 'url_hash', 'template_key', 'email_hash', 'run_id'];
 
-    public const array TABLES = [self::LISTS, self::SUBSCRIBERS, self::MEMBERSHIPS, self::CAMPAIGNS, self::LINKS, self::DELIVERIES, self::TEMPLATES, self::CLICKS, self::RECIPIENT_CLICKS, self::REASONS, self::SUPPRESSIONS, self::SEND_RUNS];
+    public const array TABLES = [self::LISTS, self::SUBSCRIBERS, self::MEMBERSHIPS, self::CAMPAIGNS, self::LINKS, self::DELIVERIES, self::TEMPLATES, self::CLICKS, self::RECIPIENT_CLICKS, self::REASONS, self::SUPPRESSIONS, self::SEND_RUNS, self::CONSENTS];
 
     /**
      * Adds the tables the schema lacks, and the columns and indexes its tables of the newsletter lack: a column that a
@@ -153,6 +155,11 @@ final class NewsletterSchema
                 self::column('base_failed', Types::INTEGER), self::column('base_bounced', Types::INTEGER), self::column('base_complained', Types::INTEGER), self::column('started_at', Types::BIGINT),
                 self::column('queued_at', Types::BIGINT, true), self::column('paused_at', Types::BIGINT, true), self::column('ended_at', Types::BIGINT, true),
             ], ['id'], unique: [['campaign_id', 'run_number']]),
+            self::table(self::CONSENTS, [
+                self::key('id', 36, $binary), self::string('site', 64, false, $binary), self::string('email_hash', 64, false, $binary), self::string('list_id', 36, false, $binary),
+                self::string('act', 16, false, $binary), self::string('source', 16, false, $binary), self::column('wording', Types::TEXT, true), self::string('form_version', 64, true, $binary),
+                self::column('recorded_at', Types::BIGINT),
+            ], ['id'], [['site', 'email_hash', 'list_id', 'recorded_at'], ['act', 'recorded_at']]),
         ];
     }
 

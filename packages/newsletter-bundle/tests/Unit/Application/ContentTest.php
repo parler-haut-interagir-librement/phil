@@ -13,11 +13,13 @@ use Phil\NewsletterBundle\Application\Content\SandboxedTemplates;
 use Phil\NewsletterBundle\Application\Content\TextPart;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\Model\Template;
+use Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Symfony\Component\Mime\HtmlToTextConverter\HtmlToTextConverterInterface;
 use Twig\Markup;
 
 #[CoversClass(SandboxedTemplates::class)]
@@ -205,14 +207,56 @@ final class ContentTest extends TestCase
         self::assertSame('<h1>S</h1><p><a href="https://t.example/1">a</a></p><small>P</small>', $message->html);
     }
 
+    public function testTheHouseLayoutNamesTheSenderOnce(): void
+    {
+        $message = new Newsletter()->renderer()->campaign('S', '', 'Hello', null, ['unsubscribe_url' => '#', 'preferences_url' => '#'], sender: Newsletter::identity());
+
+        self::assertTrue(Newsletter::identity()->isIn($message->text));
+        self::assertSame(1, substr_count($message->html, 'Example Inc.'));
+    }
+
+    public function testAMessageWithoutSenderIsLeftAsItIs(): void
+    {
+        self::assertSame('<p>Hello</p>', new Newsletter()->renderer()->message('S', '<p>Hello</p>', null)->html);
+    }
+
+    public function testATemplateThatDoesNotNameTheSenderInFullGetsItAtTheEndOfItsBody(): void
+    {
+        $sender = new SenderIdentity('Fish & <Chips>', "1 Main Street\nL'Île", '514 555-0100');
+        $renderer = new Newsletter()->renderer();
+        $layout = static fn (string $source): Template => new Template('house', null, '', $source, new DateTimeImmutable());
+
+        $message = $renderer->campaign('S', '', 'Hello </body>', $layout('<html><body>{{ content }}<i>{{ sender.name }}, {{ sender.contact }}</i></BODY></html>'), [], sender: $sender);
+        self::assertStringEndsWith('</i><p style="margin: 16px; font-size: 13px; text-align: center;">Fish &amp; &lt;Chips&gt;<br>1 Main Street<br>'."\n".'L&#039;Île<br>514 555-0100</p></BODY></html>', $message->html);
+        self::assertTrue($sender->isIn($message->text));
+
+        $whole = $renderer->campaign('S', '', 'Hello', $layout('{{ content }}<i>{{ sender.name }}, {{ sender.mailing_address }}, {{ sender.contact }}</i>'), [], sender: $sender);
+        self::assertStringEndsWith('</i>', $whole->html, 'A template that names the sender itself is left as it is.');
+    }
+
+    public function testATemplateOnItsOwnWritesTheSenderWhereItLikes(): void
+    {
+        $message = new Newsletter()->renderer()->template(new Template('t', null, 'From {{ sender.name }}', '<p>{{ sender.name }}, {{ sender.mailing_address }}, {{ sender.contact }}</p>', new DateTimeImmutable()), [], new SenderIdentity('Shop', '1 Main Street', '514 555-0100'));
+
+        self::assertSame(['From Shop', '<p>Shop, 1 Main Street, 514 555-0100</p>'], [$message->subject, $message->html]);
+    }
+
+    public function testTheTextOfAnotherConverterIsTrimmed(): void
+    {
+        $converter = self::createStub(HtmlToTextConverterInterface::class);
+        $converter->method('convert')->willReturn(" \nHello\n\n\nAda\n ");
+
+        self::assertSame("Hello\n\nAda", new Newsletter()->renderer($converter)->text('<p>Hello</p>'));
+    }
+
     public function testATemplateOnItsOwn(): void
     {
         $renderer = new Newsletter()->renderer();
-        $message = $renderer->template(new Template('t', null, '  <b>Hi</b> {{ name }} &amp; co ', '<p>{{ subject }}</p>', new DateTimeImmutable()), ['name' => 'Ada']);
+        $message = $renderer->template(new Template('t', null, '  <b>Hi</b> {{ name }} &amp; co ', '<p>{{ subject }}</p>', new DateTimeImmutable()), ['name' => 'Ada'], Newsletter::identity());
 
         self::assertSame('Hi Ada & co', $message->subject);
-        self::assertSame('<p>Hi Ada &amp; co</p>', $message->html);
-        self::assertSame('Hi Ada & co', $message->text);
+        self::assertSame('<p>Hi Ada &amp; co</p><p style="margin: 16px; font-size: 13px; text-align: center;">Example Inc.<br>1 Main Street, Montréal QC H2X 1Y4<br>https://example.com/contact</p>', $message->html);
+        self::assertStringStartsWith("Hi Ada & co\n", $message->text);
     }
 
     /**

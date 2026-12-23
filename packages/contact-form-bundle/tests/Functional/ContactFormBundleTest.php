@@ -50,36 +50,35 @@ final class ContactFormBundleTest extends KernelTestCase
         self::assertStringContainsString('Votre adresse courriel', $html);
         self::assertStringContainsString('name="contact_form['.SpamProtectionTypeExtension::TOKEN.']"', $html);
         self::assertStringContainsString('>Envoyer</button>', $html);
+        self::assertStringContainsString('Écrivez-moi au sujet de vos offres &lt;spéciales&gt;.</label>', $html);
+        self::assertStringNotContainsString('checked', $html);
     }
 
     public function testAMessageIsSentAndThePageSaysSo(): void
     {
-        $html = (string) $this->handle(Request::create('/contact/'))->getContent();
-        $response = $this->handle(Request::create('/contact/', 'POST', ['contact_form' => [
-            'name' => 'Ada Lovelace',
-            'email' => 'ada@example.com',
-            'subject' => 'Une soumission',
-            'message' => 'Une soumission pour douze exemplaires, s’il vous plaît.',
-            SpamProtectionTypeExtension::HONEYPOT => '',
-            SpamProtectionTypeExtension::TOKEN => $this->attribute($html, 'name="contact_form['.SpamProtectionTypeExtension::TOKEN.']"', 'value'),
-            SpamProtectionTypeExtension::PROOF => $this->solve($html),
-        ]], server: ['REMOTE_ADDR' => '198.51.100.4']));
+        [$response, $email] = $this->send(['consent' => '1']);
 
         self::assertSame(303, $response->getStatusCode(), (string) $response->getContent());
         self::assertSame('/contact/?sent=1', $response->headers->get('Location'));
-
-        $sent = $this->service(SentMessages::class);
-        self::assertInstanceOf(SentMessages::class, $sent);
-        $email = $sent->messages[0] ?? null;
-        self::assertInstanceOf(TemplatedEmail::class, $email);
         self::assertSame('[Contact] Une soumission', $email->getSubject());
         self::assertStringContainsString('Un message de Ada Lovelace <ada@example.com>', (string) $email->getTextBody());
         self::assertStringContainsString('Objet : Une soumission', (string) $email->getHtmlBody());
-        self::assertCount(1, $sent->messages, 'sent once, by the transport');
+        self::assertStringContainsString('Le visiteur a consenti : « Écrivez-moi au sujet de vos offres <spéciales>. »', (string) $email->getTextBody());
+        self::assertMatchesRegularExpression('#^Donné le \d{4}-\d\d-\d\dT[\d:]{8}[+-]\d\d:\d\d, sur la page http://localhost/contact/, version 2026-12 du formulaire\.$#m', (string) $email->getTextBody());
+        self::assertStringContainsString('Le visiteur a consenti : « Écrivez-moi au sujet de vos offres &lt;spéciales&gt;. »', (string) $email->getHtmlBody());
+        self::assertStringContainsString('sur la page http://localhost/contact/, version 2026-12 du formulaire.', (string) $email->getHtmlBody());
 
         self::assertQueuedMessageCount(0, 'async', message: 'nothing of the message waits in a Messenger queue');
 
         self::assertStringContainsString('Merci : votre message a été envoyé.', (string) $this->handle(Request::create('/contact/?sent=1'))->getContent());
+    }
+
+    public function testAnUntickedConsentIsNotClaimed(): void
+    {
+        [$response, $email] = $this->send([]);
+
+        self::assertSame(303, $response->getStatusCode(), (string) $response->getContent());
+        self::assertStringNotContainsString('consenti', $email->getTextBody().$email->getHtmlBody());
     }
 
     public function testASubmissionWithoutProtectionIsHeld(): void
@@ -88,6 +87,31 @@ final class ContactFormBundleTest extends KernelTestCase
 
         self::assertSame(422, $response->getStatusCode());
         self::assertStringContainsString('Cet envoi n’a pas pu être accepté.', (string) $response->getContent());
+    }
+
+    /**
+     * @param array<string, string> $fields
+     *
+     * @return array{Response, TemplatedEmail}
+     */
+    private function send(array $fields): array
+    {
+        $html = (string) $this->handle(Request::create('/contact/'))->getContent();
+        $response = $this->handle(Request::create('/contact/', 'POST', ['contact_form' => $fields + [
+            'name' => 'Ada Lovelace',
+            'email' => 'ada@example.com',
+            'subject' => 'Une soumission',
+            'message' => 'Une soumission pour douze exemplaires, s’il vous plaît.',
+            SpamProtectionTypeExtension::HONEYPOT => '',
+            SpamProtectionTypeExtension::TOKEN => $this->attribute($html, 'name="contact_form['.SpamProtectionTypeExtension::TOKEN.']"', 'value'),
+            SpamProtectionTypeExtension::PROOF => $this->solve($html),
+        ]], server: ['REMOTE_ADDR' => '198.51.100.4']));
+        $sent = $this->service(SentMessages::class);
+        self::assertInstanceOf(SentMessages::class, $sent);
+        self::assertCount(1, $sent->messages, 'sent once, by the transport');
+        self::assertInstanceOf(TemplatedEmail::class, $sent->messages[0]);
+
+        return [$response, $sent->messages[0]];
     }
 
     private function attribute(string $html, string $marker, string $attribute): string

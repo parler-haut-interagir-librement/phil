@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fb8ca0f1c7dc97a7a9f1e583328cdfc4956743233d990905e37ae16302da7e6 -->
+<!-- phil-dev source-sha256=1e50abcd9479885b4af8c8bc0e92ff9879927d2c5cc3c63c48e8d3459a223493 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -50,7 +50,8 @@ d'événement, rien qu'un message ne doive contenir. Il est ensuite mis en page 
 - ou par un gabarit que nomme la campagne, écrit par un administrateur ou un membre, produit dans le bac à sable.
 
 Une mise en page lit `subject`, `preheader`, `content` — le corps, déjà assaini —, `list_name`, `site`,
-`unsubscribe_url` et `preferences_url`.
+`unsubscribe_url`, `preferences_url` et `sender` — son `name`, son `mailing_address` et son `contact`. Voir
+[L'identification de l'expéditeur](#lidentification-de-lexpéditeur).
 
 La partie texte du message est tirée de son HTML par `TextPart`, qui écrit l'adresse de chaque lien web entre chevrons
 après ses mots : un lecteur de la partie texte trouve quand même les liens de désinscription, du centre de préférences
@@ -247,7 +248,8 @@ son propre `Phil\MailAuthCheck\Contract\TxtResolver`, ou son propre `Phil\MailAu
 vérifications.
 
 `before_sending.authentication: false` laisse le DNS de côté, pour un poste de développement ou un domaine vérifié
-ailleurs ; `before_sending: false` désactive tout le contrôle.
+ailleurs ; `before_sending: false` ne laisse que
+l'[identification de l'expéditeur](#lidentification-de-lexpéditeur), qu'aucune option ne désactive.
 
 ## Les profils d'expéditeur
 
@@ -261,7 +263,52 @@ Chaque message porte l'expéditeur du profil, `List-Unsubscribe` et `List-Unsubs
 `Precedence: bulk` pour une campagne, l'identifiant de l'envoi comme métadonnée de Mailer, que le webhook d'un
 fournisseur renvoie, et, avec `bounces.verp`, un chemin de retour qui nomme l'envoi.
 
+## L'identification de l'expéditeur
+
+La loi canadienne anti-pourriel (LCAP, art. 6) veut que chaque message commercial dise qui l'envoie. L'`identity` d'un
+profil contient les trois éléments : le nom, l'adresse postale et un moyen de joindre l'expéditeur, tous valides au moins
+60 jours après l'envoi. Elle vient de la configuration, hors de portée de ceux qui écrivent les campagnes.
+
+```yaml
+phil_newsletter:
+    profiles:
+        news:
+            from: 'news@example.com'
+            identity:
+                name: 'Example Inc.'
+                mailing_address: '1 Main Street, Montréal QC H2X 1Y4'
+                contact: 'hello@example.com'
+```
+
+La mise en page de la maison et la confirmation la montrent au bas du message. Un gabarit d'un administrateur l'écrit où
+il veut, avec `{{ sender.name }}`, `{{ sender.mailing_address }}` et `{{ sender.contact }}` ; celui qui ne montre pas les
+trois au complet la reçoit à la fin du message.
+
+Un profil sans `identity` n'envoie rien :
+
+- l'exécution d'une campagne est mise en pause avant son premier message, avec la raison `identification`, et ne reprend
+  pas tant que l'identité manque ;
+- la confirmation d'un abonnement et un gabarit envoyé seul lèvent `SenderNotIdentified` dans le *worker* :
+  Messenger ne les relance pas et les garde dans son transport d'échecs, d'où ils repartent une fois l'identité
+  configurée ;
+- la page d'abonnement échoue, puisqu'une demande de consentement dit elle aussi qui la fait.
+
+L'aperçu de l'éditeur ne refuse rien.
+
 ## Mise à niveau vers 0.9
+
+- **Chaque profil d'expéditeur dit qui envoie.** Donnez à chacun une `identity`, avec son `name`, son `mailing_address`
+  et son `contact`, avant de déployer : sans elle, aucune campagne, aucune confirmation ni aucun gabarit ne part, et la
+  page d'abonnement échoue. Aucune option ne désactive cette règle.
+- **La table `phil_newsletter_consent` s'ajoute.** Exécutez la migration avant le déploiement : chaque abonnement et
+  chaque départ y écrivent. Planifiez `phil:newsletter:purge-consents` chaque jour. Les abonnés déjà là n'ont aucune
+  preuve : le bundle n'en invente pas. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement).
+- Un gabarit `subscribe.html.twig` remplacé par l'application montre `consent`, le texte gardé comme preuve, près du
+  bouton.
+- `Subscriptions` prend le `ConsentRepository` après l'`EngagementRepository` ; `SubscriptionController`, les
+  `SenderProfiles`, le traducteur et la version du formulaire avant le limiteur ; `NewsletterPrivacy`, les `Consents` ;
+  `ContentRenderer::template()`, la `SenderIdentity`. Le bundle les relie tous ; seule une application qui les construit
+  elle-même change ses appels.
 
 - **Le contrôle avant envoi est activé par défaut.** Nommez les sélecteurs avec lesquels le fournisseur signe dans
   `profiles.<name>.authentication.dkim_selectors` de chaque profil, publiez le SPF et le DMARC de son domaine, puis
@@ -270,10 +317,9 @@ fournisseur renvoie, et, avec `bounces.verp`, un chemin de retour qui nomme l'en
 - **Chaque site a besoin de son `base_url`.** Une liste, une inscription ou une campagne d'un site absent de `sites`
   est refusée par `SiteWithoutBaseUrl` ; les liens de ses messages prenaient jusqu'ici l'hôte du routeur. Réglez
   `sites.<key>.base_url` pour chaque site qui a une liste. Voir [Les sites](subscriptions.md#les-sites).
-- Aucune table ne change : la nouvelle raison d'une pause tient dans la colonne des autres.
 - `SendRunRepository` déclare `totalOfProfile()`, `SendRuns` prend le `SendingCheck` comme dernier argument,
-  facultatif, et `SenderProfile` les sélecteurs DKIM, les inclusions SPF et le chemin de retour comme derniers
-  arguments, facultatifs.
+  facultatif, et `SenderProfile` les sélecteurs DKIM, les inclusions SPF, le chemin de retour et
+  l'identité comme derniers arguments, facultatifs.
 - `DbalMailingListRepository`, `Subscriptions` et `Campaigns` prennent le `NewsletterUrls` en argument facultatif, et
   `Campaigns` un journal après lui : le code qui les construit lui-même le passe pour avoir le refus.
 

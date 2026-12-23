@@ -6,6 +6,9 @@ phil_contact_form:
     recipients: [info@example.com]       # required: at least one
     subject_prefix: '[Contact] '         # '' by default
     template: '@PhilContactForm/contact.html.twig'
+    consent:
+        text: contact.offers              # null by default: the form asks for no consent
+        version: '2026-12'                # '1' by default
 ```
 
 | Key | Means |
@@ -14,11 +17,14 @@ phil_contact_form:
 | `recipients` | Who receives the messages, through `ConfiguredRecipients` |
 | `subject_prefix` | What every subject starts with, to sort the messages |
 | `template` | The template of the page, given `form`, `sent` and `failed` |
+| `consent.text` | The text beside the box, or its key in the `messages` translations of the application; without it, no box. See [Asking for a consent](page.md#asking-for-a-consent) |
+| `consent.version` | The version of the form kept with the consent: change it with the text or the page |
 
 | Service | Role |
 |---|---|
 | `ConfiguredRecipients`, aliased `Recipients` | The recipients of the configuration |
 | `ContactFormType` | The form, tagged `form.type` |
+| `ConsentRequest` | The consent the form asks for, with `consent.text` |
 | `ContactMailer` | The email |
 | `ContactFormController` | The page, public, tagged `controller.service_arguments` |
 | `GlobalSenderPass` | Fails the build when there is neither a `sender` nor a global `From` header |

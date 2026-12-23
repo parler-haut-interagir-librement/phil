@@ -30,4 +30,7 @@ final class ContactMessage
     #[Assert\NotBlank]
     #[Assert\Length(min: 10, max: 5000)]
     public ?string $message = null;
+
+    /** The proof of the consent the form asked for; `null` when it asks for none, or the visitor left the box unticked. */
+    public ?ConsentProof $consent = null;
 }

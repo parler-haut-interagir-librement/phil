@@ -11,6 +11,7 @@ use Phil\EmailAddress\MailDomain;
 use Phil\NewsletterBundle\Application\ApprovalPolicy;
 use Phil\NewsletterBundle\Application\Campaigns;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
+use Phil\NewsletterBundle\Application\Exception\SenderNotIdentified;
 use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler;
 use Phil\NewsletterBundle\Application\Handler\SendCampaignHandler;
@@ -222,7 +223,7 @@ final class SendingTest extends TestCase
         $email = $this->newsletter->mailer->sent[0];
         self::assertCount(1, $this->newsletter->mailer->sent);
         self::assertSame('Welcome to default & co', $email->getSubject());
-        self::assertSame('<p>Hello from default</p>', $email->getHtmlBody());
+        self::assertSame('<p>Hello from default</p><p style="margin: 16px; font-size: 13px; text-align: center;">Example Inc.<br>1 Main Street, Montréal QC H2X 1Y4<br>https://example.com/contact</p>', $email->getHtmlBody());
         self::assertFalse($email->getHeaders()->has('Precedence'));
         self::assertFalse($email->getHeaders()->has('List-Id'));
         self::assertTrue($email->getHeaders()->has('List-Unsubscribe'));
@@ -576,13 +577,15 @@ final class SendingTest extends TestCase
         $link = $this->newsletter->links->verify($this->token('#/confirm/([A-Za-z0-9_.-]+)"#', (string) $email->getHtmlBody()), LinkPurpose::Confirm);
         self::assertSame([$ada->id, $list->id, $this->newsletter->clock->now()->getTimestamp() + 604_800], [$link->subject, $link->extra, $link->expiresAt]);
         self::assertMatchesRegularExpression('#<https://example\.com/newsletter/confirm/[A-Za-z0-9_.-]+>#', (string) $email->getTextBody());
+        self::assertSame(1, substr_count((string) $email->getTextBody(), 'Example Inc.'), 'The built-in confirmation names the sender itself.');
+        self::assertTrue(Newsletter::identity()->isIn((string) $email->getTextBody()));
         self::assertSame('opens=false; clicks=false', $email->getHeaders()->get(TrackingHeader::NAME)?->getBodyAsString());
 
         $this->newsletter->templates->save(new Template('confirmation', Site::default(), 'Please confirm {{ list_name }}', '<a href="{{ confirm_url }}">Yes</a>', $this->newsletter->clock->now()));
         $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
         $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
         self::assertSame('Please confirm The news', $this->newsletter->mailer->sent[1]->getSubject());
-        self::assertMatchesRegularExpression('#^Yes <https://example\.com/newsletter/confirm/[A-Za-z0-9_.-]+>$#', (string) $this->newsletter->mailer->sent[1]->getTextBody());
+        self::assertMatchesRegularExpression('#^Yes <https://example\.com/newsletter/confirm/[A-Za-z0-9_.-]+>\s+Example Inc\.\s+1 Main Street, Montréal QC H2X 1Y4\s+https://example\.com/contact$#', (string) $this->newsletter->mailer->sent[1]->getTextBody());
 
         $this->newsletter->subscriptions->confirm($ada->id, $list->id);
         $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
@@ -801,6 +804,43 @@ final class SendingTest extends TestCase
         return new Campaigns($this->newsletter->campaigns, $this->newsletter->deliveries, $this->newsletter->engagement, $this->newsletter->bus, $this->newsletter->clock, $this->newsletter->sendRuns(), new ApprovalPolicy(required: false), urls: $urls, logger: $logger);
     }
 
+    public function testAProfileThatDoesNotSayWhoSendsSendsNoCampaignNorTemplate(): void
+    {
+        $list = $this->newsletter->list('anonymous', false, profile: 'anonymous');
+        $ada = $this->subscribe($list, 'ada@example.com');
+        $this->newsletter->campaigns->save(new Campaign('c1', Site::default(), $list->id, 'Hello', 'Hi'));
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+
+        try {
+            $this->deliveryHandler()(new SendDelivery('d1'));
+            self::fail('The message was sent.');
+        } catch (SenderNotIdentified $senderNotIdentified) {
+            self::assertSame('The sender profile "anonymous" does not say who sends: set phil_newsletter.profiles.anonymous.identity, with its name, mailing_address and contact.', $senderNotIdentified->getMessage());
+        }
+
+        self::assertSame([], $this->newsletter->mailer->sent);
+        self::assertSame(DeliveryStatus::Queued, $this->newsletter->deliveries->get('d1')?->status, 'It leaves once the profile is identified.');
+    }
+
+    public function testAProfileThatDoesNotSayWhoSendsAsksForNoConfirmation(): void
+    {
+        $list = $this->newsletter->list('anonymous', profile: 'anonymous');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
+        self::assertInstanceOf(Subscriber::class, $ada);
+
+        try {
+            $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
+            self::fail('The confirmation was sent.');
+        } catch (SenderNotIdentified) {
+            self::assertSame([], $this->newsletter->mailer->sent);
+        }
+
+        $membership = $this->newsletter->subscribers->membership($ada->id, $list->id);
+        self::assertSame(MembershipStatus::Pending, $membership?->status);
+        self::assertNull($membership->confirmationSentAt);
+    }
+
     private function campaignHandler(): SendCampaignHandler
     {
         return new SendCampaignHandler($this->newsletter->campaigns, $this->newsletter->deliveries, new ListRecipients($this->newsletter->subscribers), $this->newsletter->bus, $this->newsletter->clock, $this->newsletter->sendRuns(), false);
@@ -809,9 +849,10 @@ final class SendingTest extends TestCase
     private function profiles(): SenderProfiles
     {
         return new SenderProfiles([
-            new SenderProfile('default', 'news@example.com', 'Example'),
-            new SenderProfile('promo', 'promo@example.com', '', 'reply@example.com', 'promotions', unsubscribeMailbox: 'leave@example.com'),
-            new SenderProfile('office', 'office@example.com', window: SendWindow::of([1, 2, 3, 4, 5], '09:00', '17:00')),
+            new SenderProfile('default', 'news@example.com', 'Example', identity: Newsletter::identity()),
+            new SenderProfile('promo', 'promo@example.com', '', 'reply@example.com', 'promotions', unsubscribeMailbox: 'leave@example.com', identity: Newsletter::identity()),
+            new SenderProfile('office', 'office@example.com', window: SendWindow::of([1, 2, 3, 4, 5], '09:00', '17:00'), identity: Newsletter::identity()),
+            new SenderProfile('anonymous', 'anonymous@example.com'),
         ], 'default');
     }
 

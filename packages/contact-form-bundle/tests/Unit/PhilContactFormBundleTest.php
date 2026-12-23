@@ -8,6 +8,7 @@ use LogicException;
 use Phil\ContactFormBundle\Application\ConfiguredRecipients;
 use Phil\ContactFormBundle\Application\Recipients;
 use Phil\ContactFormBundle\Infrastructure\DependencyInjection\GlobalSenderPass;
+use Phil\ContactFormBundle\Infrastructure\Form\ConsentRequest;
 use Phil\ContactFormBundle\Infrastructure\Form\ContactFormType;
 use Phil\ContactFormBundle\Infrastructure\Http\ContactFormController;
 use Phil\ContactFormBundle\Infrastructure\Mailer\ContactMailer;
@@ -42,6 +43,7 @@ final class PhilContactFormBundleTest extends TestCase
         self::assertSame(ConfiguredRecipients::class, (string) $container->getAlias(Recipients::class));
         self::assertSame([['info@example.com']], $container->getDefinition(ConfiguredRecipients::class)->getArguments());
         self::assertTrue($container->getDefinition(ContactFormType::class)->hasTag('form.type'));
+        self::assertSame([null], $container->getDefinition(ContactFormType::class)->getArguments());
 
         $mailer = $container->getDefinition(ContactMailer::class)->getArguments();
         self::assertEquals([new Reference('mailer.transports'), new Reference(Recipients::class), 'contact@example.com', ''], $mailer);
@@ -50,6 +52,15 @@ final class PhilContactFormBundleTest extends TestCase
         self::assertEquals([new Reference('form.factory'), new Reference(ContactMailer::class), new Reference('twig'), new Reference('logger'), PhilContactFormBundle::TEMPLATE], $controller->getArguments());
         self::assertTrue($controller->hasTag('controller.service_arguments'));
         self::assertTrue($controller->isPublic());
+    }
+
+    public function testTheConsentAskedForIsWired(): void
+    {
+        $container = $this->load([[...self::CONFIG, 'consent' => ['text' => 'contact.offers']]]);
+
+        self::assertEquals([new Reference(ConsentRequest::class)], $container->getDefinition(ContactFormType::class)->getArguments());
+        self::assertEquals(['contact.offers', '1', new Reference('translator'), new Reference('request_stack'), new Reference('clock')], $container->getDefinition(ConsentRequest::class)->getArguments());
+        self::assertSame('2026-12', $this->load([[...self::CONFIG, 'consent' => ['text' => 'contact.offers', 'version' => '2026-12']]])->getDefinition(ConsentRequest::class)->getArgument(1));
     }
 
     public function testThePrefixAndTheTemplateAreTaken(): void
@@ -87,6 +98,8 @@ final class PhilContactFormBundleTest extends TestCase
         yield 'a recipient that is no address' => [['sender' => 'contact@example.com', 'recipients' => ['info']], 'A recipient is an email address: "info".'];
         yield 'a quoted recipient' => [['sender' => 'contact@example.com', 'recipients' => ['"in fo"@example.com']], 'A recipient is an email address: "\\"in fo\\"@example.com".'];
         yield 'a sender with a space around it' => [['sender' => 'contact@example.com ', 'recipients' => ['info@example.com']], 'The sender is an email address: "contact@example.com ".'];
+        yield 'a blank consent' => [[...self::CONFIG, 'consent' => ['text' => ' ']], 'A consent is asked for in words: " ".'];
+        yield 'an empty version' => [[...self::CONFIG, 'consent' => ['text' => 'Yes', 'version' => '']], 'cannot contain an empty value'];
         yield 'an empty template' => [[...self::CONFIG, 'template' => ''], 'cannot contain an empty value'];
     }
 

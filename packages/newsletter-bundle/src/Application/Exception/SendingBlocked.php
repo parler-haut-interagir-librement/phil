@@ -11,8 +11,8 @@ use Phil\NewsletterBundle\Domain\Exception\NewsletterException;
 use RuntimeException;
 
 /**
- * A send run that is not resumed, because receivers would not trust the mail of its sender profile. The verdict says
- * what to fix.
+ * A send run that is not resumed, because its sender profile does not say who sends, or because receivers would not
+ * trust its mail. The verdict says what to fix.
  */
 final class SendingBlocked extends RuntimeException implements NewsletterException
 {
@@ -21,6 +21,11 @@ final class SendingBlocked extends RuntimeException implements NewsletterExcepti
         public readonly SendingVerdict $verdict,
     ) {
         parent::__construct($message);
+    }
+
+    public static function unidentified(SendingVerdict $verdict): self
+    {
+        return new self(SenderNotIdentified::of($verdict->profile)->getMessage(), $verdict);
     }
 
     public static function unauthenticated(SendingVerdict $verdict): self

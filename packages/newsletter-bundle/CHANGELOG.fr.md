@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad281f28340e34bdc670a29e77f2937c175441bf003bde35be616269cbde6e06 -->
+<!-- phil-dev source-sha256=7e064882545014642caba4b1105a08b081bff100d5603690fdb7df13793c1f0e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,13 +11,24 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.9.0-alpha.
 
-**À faire à la mise à niveau** : nommer les sélecteurs DKIM de chaque profil d'expéditeur, ou désactiver le nouveau
-contrôle ; sans eux, l'exécution d'envoi de chaque campagne est mise en pause avant son premier message. Régler
-`sites.<key>.base_url` pour chaque site qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
+**À faire à la mise à niveau** : donner à chaque profil d'expéditeur une `identity`, sans laquelle rien n'est envoyé ;
+exécuter la migration qui ajoute la table `phil_newsletter_consent`, et planifier `phil:newsletter:purge-consents`
+chaque jour ; nommer les sélecteurs DKIM de chaque profil, ou désactiver le nouveau contrôle, sans quoi l'exécution
+d'envoi de chaque campagne est mise en pause avant son premier message ; régler `sites.<key>.base_url` pour chaque site
+qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
 [Mise à niveau vers 0.9](doc/fr/campaigns.md#mise-à-niveau-vers-09).
 
 ### Ajouté
 
+- L'identification de l'expéditeur : `profiles.<name>.identity` contient son nom, son adresse postale et son moyen de
+  contact, que montre chaque message, comme le demande la loi canadienne anti-pourriel. Un gabarit qui ne les montre pas
+  les reçoit à la fin du message. Voir
+  [L'identification de l'expéditeur](doc/fr/campaigns.md#lidentification-de-lexpéditeur).
+- La preuve du consentement : la provenance, le texte montré, la version du formulaire et la date de chaque abonnement,
+  confirmation et départ, dans la table `phil_newsletter_consent`, l'adresse sous forme d'empreinte à clé ; `Consents`
+  la lit, `consent.form_version` et `consent.proof_years` la règlent, `phil:newsletter:purge-consents` supprime ce qui
+  ne sert plus. Voir [La preuve du consentement](doc/fr/subscriptions.md#la-preuve-du-consentement).
+- La page d'abonnement montre qui demande le consentement, pour quoi, et comment le retirer.
 - Le contrôle avant envoi : avant qu'une campagne mette ses messages en file, le SPF, le DKIM et le DMARC de son profil
   d'expéditeur sont lus dans le DNS par `phil/mail-auth-check`, et la part de ses messages récents signalés comme
   pourriel est lue dans ses exécutions d'envoi. L'exécution d'un profil qui échoue est mise en pause, avec la raison
@@ -30,7 +41,14 @@ contrôle ; sans eux, l'exécution d'envoi de chaque campagne est mise en pause 
 
 ### Modifié
 
-- Exige `phil/mail-auth-check`.
+- **Rupture.** Un profil d'expéditeur sans `identity` n'envoie rien : ses campagnes sont mises en pause avec la raison
+  `identification`, ses confirmations et ses gabarits envoyés seuls lèvent `SenderNotIdentified`, et la page
+  d'abonnement de ses listes échoue.
+- **Rupture.** `Subscriptions`, `SubscriptionController` et `NewsletterPrivacy` prennent de nouveaux arguments, et
+  `ContentRenderer::template()` l'identité de l'expéditeur : une application qui les construit ou les appelle elle-même
+  suit [Mise à niveau vers 0.9](doc/fr/campaigns.md#mise-à-niveau-vers-09).
+- L'effacement d'un abonné garde la preuve de ses consentements, sous une empreinte à clé, le temps de la prescription.
+- Exige `phil/mail-auth-check` et `symfony/translation-contracts`.
 - `SendRuns::resume()` vérifie de nouveau le SPF, le DKIM et le DMARC du profil, et lance `SendingBlocked` quand l'un
   d'eux échoue.
 - `SendRunRepository` déclare `totalOfProfile()` : un dépôt propre à l'application l'implémente.
