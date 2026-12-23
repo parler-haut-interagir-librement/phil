@@ -10,6 +10,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\Address\Address;
 use Phil\Address\AddressField;
+use Phil\BenefitDeliverables\Contract\DeliveryAddressProvider;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceSubscriptionBundle\Application\DeliveryAddresses;
 use Phil\CommerceSubscriptionBundle\Application\Subscriptions;
@@ -20,6 +21,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Repository\OfferRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\BillingPeriod;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\DeliveryAddress;
+use Phil\CommerceSubscriptionBundle\Infrastructure\BenefitDeliverables\SubscriberAddresses;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineDeliveryAddressRepository;
 use Phil\CommerceSubscriptionBundle\PhilCommerceSubscriptionBundle;
 use Phil\CommerceSubscriptionBundle\Tests\Functional\App\TestKernel;
@@ -36,6 +38,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
  */
 #[CoversClass(PhilCommerceSubscriptionBundle::class)]
 #[CoversClass(DoctrineDeliveryAddressRepository::class)]
+#[CoversClass(SubscriberAddresses::class)]
 final class DeliveryAddressFlowTest extends KernelTestCase
 {
     private EntityManagerInterface $entityManager;
@@ -91,6 +94,28 @@ final class DeliveryAddressFlowTest extends KernelTestCase
         $this->entityManager->clear();
         self::assertNull($this->subscription($subscription->id)->deliveryAddress());
         self::assertNull($addresses->ofOrder('2026-0001'));
+    }
+
+    public function testTheBenefitsShipWhereTheSubscriptionShipsNow(): void
+    {
+        $subscriptions = $this->service(Subscriptions::class, Subscriptions::class);
+        $addresses = $this->service(DeliveryAddresses::class, DeliveryAddresses::class);
+        $at = new DateTimeImmutable('2026-01-01T10:00:00+00:00');
+        $subscription = $subscriptions->subscribe('account-1', 'box', $at);
+        $subscriptions->subscribe('account-2', 'box', $at);
+        $addresses->change($subscription, Address::of('CA', ['locality' => 'Montréal']), 'post');
+        $subscriptions->order($subscription, '2026-0001', 'QC', $at);
+        $subscriptions->paid($subscription, '2026-0001', $at);
+
+        $addresses->change($subscription, Address::of('CA', ['locality' => 'Québec']), 'post');
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $shipped = $this->service('test.shipping_addresses', DeliveryAddressProvider::class)->addressesOf(['account-1', 'account-2', 'account-3']);
+
+        self::assertSame(['account-1'], array_keys($shipped));
+        self::assertSame('Québec', $shipped['account-1']->get(AddressField::Locality));
+        self::assertSame('Montréal', $addresses->ofOrder('2026-0001')?->address->get(AddressField::Locality));
     }
 
     private function subscription(string $id): Subscription

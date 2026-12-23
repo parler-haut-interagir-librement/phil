@@ -45,6 +45,9 @@ The application implements `Contract\DeliveryAddressProvider`: `addressesOf($mem
 of each member who has one. It may read the delivery address of a subscription, a member's profile or a form; the
 package keeps none.
 
+With `phil/commerce-subscription-bundle` in the application, that bundle answers the port from the delivery addresses of
+its subscriptions: nothing is left to write.
+
 ## The journal
 
 Each export is recorded through `Contract\ExportJournal` as an `ExportRecord`: its identifier (a UUID v7), the period

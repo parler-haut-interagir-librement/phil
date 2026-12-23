@@ -41,6 +41,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
         "phil/bench": "^0.1@dev",
+        "phil/benefit-deliverables": "^0.2@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
@@ -52,6 +53,7 @@
         "symfony/scheduler": "^8.2"
     },
     "suggest": {
+        "phil/benefit-deliverables": "To ship the benefits of a tier to the delivery addresses of its subscribers",
         "phil/privacy-bundle": "For the delivery addresses in the export and the erasure of a subscriber's data",
         "symfony/console": "For the command that purges the delivery addresses past their retention",
         "symfony/lock": "To run the scheduled purge and the command once at a time across workers",

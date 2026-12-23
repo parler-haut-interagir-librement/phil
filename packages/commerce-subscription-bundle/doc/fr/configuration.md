@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06c95f03f342eaa35084eb64a0e9cc929eb05667ab9ce143d1409f1967fab293 -->
+<!-- phil-dev source-sha256=8bfc0578fd95a6dc6d824bbe21bfc5dcba7caa1b4a45792871131fa531fbccfd -->
 # Configuration
 
 L'alias de l'extension est `phil_commerce_subscription`.
@@ -57,6 +57,7 @@ phil_commerce_subscription:
 | `Infrastructure\Console\PurgeDeliveryAddressesCommand` | `phil:commerce-subscription:purge-addresses`, avec `symfony/console` |
 | `Infrastructure\Scheduler\DeliveryAddressSchedule` | La planification `phil_commerce_subscription_addresses`, avec `symfony/scheduler`, avec un état par `scheduler.schedules` |
 | `Infrastructure\Privacy\DeliveryAddressPrivacy` | Étiqueté `phil_privacy.exporter` et `phil_privacy.eraser`, avec `phil/privacy-bundle` enregistré |
+| `Infrastructure\BenefitDeliverables\SubscriberAddresses`, avec l'alias `DeliveryAddressProvider` | Les adresses des exports d'envoi, avec `phil/benefit-deliverables` installé |
 | `Infrastructure\Doctrine\DoctrineOfferRepository`, avec l'alias (public) `OfferRepository` | Avec DoctrineBundle seulement |
 | `Infrastructure\Doctrine\DoctrineSubscriptionRepository`, avec l'alias (public) `SubscriptionRepository` | Avec DoctrineBundle seulement |
 | `Infrastructure\Doctrine\DoctrineGiftRepository`, avec l'alias (public) `GiftRepository` | Avec DoctrineBundle seulement |

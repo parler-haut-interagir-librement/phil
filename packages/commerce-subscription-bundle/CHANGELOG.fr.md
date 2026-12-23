@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a26549adf6a46bb329e13b78be94ce3c799d9b69d54cb4bedaa62bcd452dd8de -->
+<!-- phil-dev source-sha256=2b7e6176dbfb84e1a8663f83b3ebc4a5ec1ad609daa235a0348c2da214a7ae13 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/commerce-subscription-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Ajouté
+
+- `Infrastructure\BenefitDeliverables\SubscriberAddresses` : avec `phil/benefit-deliverables` installé, les exports
+  d'envoi des avantages lisent l'adresse où expédie l'abonnement de chaque membre, par son port
+  `DeliveryAddressProvider`. De plusieurs abonnements avec une adresse, le plus récent qui donne accès répond, ou le plus
+  récent quand aucun ne donne accès. Le service `DeliveryAddressProvider` de l'application le remplace.
 
 ## 0.4.0-alpha - 2026-12-18
 

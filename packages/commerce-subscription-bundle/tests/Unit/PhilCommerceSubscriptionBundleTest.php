@@ -6,6 +6,7 @@ namespace Phil\CommerceSubscriptionBundle\Tests\Unit;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use LogicException;
+use Phil\BenefitDeliverables\Contract\DeliveryAddressProvider;
 use Phil\CommerceBundle\Application\OptionSupplementProcessor;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
 use Phil\CommerceSubscriptionBundle\Application\ConfiguredPhoneRequirement;
@@ -27,6 +28,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Repository\GiftRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\OfferRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SeatRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
+use Phil\CommerceSubscriptionBundle\Infrastructure\BenefitDeliverables\SubscriberAddresses;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Console\PurgeDeliveryAddressesCommand;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineDeliveryAddressRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineGiftRepository;
@@ -272,6 +274,15 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
         self::assertTrue($privacy->isAutowired());
         self::assertSame([[]], $privacy->getTag('phil_privacy.exporter'));
         self::assertSame([[]], $privacy->getTag('phil_privacy.eraser'));
+    }
+
+    public function testTheShippingExportsReadTheAddressesOfTheSubscribers(): void
+    {
+        $container = $this->load([]);
+
+        self::assertTrue($container->getDefinition(SubscriberAddresses::class)->isAutowired());
+        self::assertSame(SubscriberAddresses::class, (string) $container->getAlias(DeliveryAddressProvider::class));
+        self::assertFalse($this->load([], [])->hasAlias(DeliveryAddressProvider::class));
     }
 
     public function testWithDoctrineTheMappingIsPrepended(): void

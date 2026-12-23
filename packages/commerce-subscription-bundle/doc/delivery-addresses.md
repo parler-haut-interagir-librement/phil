@@ -168,3 +168,23 @@ keep working without an address, and creates the table of the copies.
 Another package reads the address through `DeliveryAddresses::of()` for a subscription and `ofOrder()` for an order,
 behind a port of its own: a list of shipments to prepare, a label, an export for a shipper. It never reads the
 columns.
+
+## Shipping the benefits of a tier
+
+With `phil/benefit-deliverables` installed, `Infrastructure\BenefitDeliverables\SubscriberAddresses` answers its port
+`DeliveryAddressProvider`, so that a shipping export lists the members owed a benefit with the address of their
+subscription. The member of the entitlements is the subscriber's identifier. Nothing is configured: the service is
+aliased under the port, and autowired into the `ShippingExports` the application declares.
+
+- **The address is the one the subscription ships to now**, not the copy frozen in an order: a member who moved receives
+  the next benefit at their new address.
+- **With several subscriptions**, the newest that grants access and has an address answers.
+- **When none grants access**, the newest with an address answers: what is still owed for the last period of an ended
+  subscription ships until its address is erased.
+- **Only the postal address is handed over**, never the delivery method nor the telephone number.
+
+An export records no shipment here. Call `shipped($orderNumber, $at)` once the benefits left, with the number of the
+order that paid for the period: the retention then counts from that shipment.
+
+The port does not say which benefit is exported. An application whose members ship each family of offers to another
+address declares its own `DeliveryAddressProvider` service, which replaces this one.

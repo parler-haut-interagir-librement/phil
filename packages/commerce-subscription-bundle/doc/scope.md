@@ -39,9 +39,9 @@ The module gives those packages what a subscriber is entitled to, and nothing th
   (`episodes:early`), and asks `FeatureAccess::grants()`; this module never knows what a feature opens.
 - **A benefit is owed per period paid**: `phil/benefit-deliverables` reads a subscription's state and period end to
   know who is owed what this quarter, and keeps what it delivered in its own store; this module keeps no delivery.
-  It reads the address a benefit is shipped to through a port of its own, which an adapter answers from
-  `DeliveryAddresses`.
-- **Neither package is required**: this module depends on neither, and neither needs more than the reads above.
+  It reads the address a benefit is shipped to through a port of its own, `DeliveryAddressProvider`, which this module
+  [answers](delivery-addresses.md#shipping-the-benefits-of-a-tier) when both are installed.
+- **Neither package is required**: this module requires neither, and neither needs more than the reads above.
 - **Organizations themselves**, their members and their roles, belong to the application: the module reads them
   through `OrganizationMembership`, and depends on no package of tenants.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc1d28f02e1a8dbf41e7837122a440ad61a39ac4d79e5c89d2a8e8ee1abef594 -->
+<!-- phil-dev source-sha256=961487eb10905b2bb7c52e6d330c935917162100f67f28ff3e7e8e32254ae49d -->
 # Exports de livraison
 
 `ShippingExports` écrit, pour un avantage qui expédie un objet, le fichier dont un livreur a besoin pour envoyer les
@@ -46,6 +46,9 @@ Un avantage qui n'expédie rien, une mention ou une partie, n'a pas d'export : `
 L'application implémente `Contract\DeliveryAddressProvider` : `addressesOf($members)` retourne l'`Phil\Address\Address`
 de chaque membre qui en a une. Elle peut lire l'adresse de livraison d'un abonnement, le profil d'un membre ou un
 formulaire ; le paquet n'en garde aucune.
+
+Avec `phil/commerce-subscription-bundle` dans l'application, ce bundle répond au port à partir des adresses de livraison
+de ses abonnements : il ne reste rien à écrire.
 
 ## Le journal
 
