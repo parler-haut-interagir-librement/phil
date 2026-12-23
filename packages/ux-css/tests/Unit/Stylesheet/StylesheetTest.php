@@ -208,7 +208,7 @@ final class StylesheetTest extends TestCase
         foreach ($this->layers() as $path) {
             $css = (string) preg_replace('#/\*.*?\*/#s', '', $this->read($path));
 
-            self::assertDoesNotMatchRegularExpression('/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/', $css, $path);
+            self::assertDoesNotMatchRegularExpression('/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\((?!from var\()/', $css, $path);
             self::assertDoesNotMatchRegularExpression('/var\(--phil-(?:[a-z]+-\d{2}\b|social-)/', $css, $path);
             self::assertDoesNotMatchRegularExpression('/font-size:\s*[\d.]+px/', $css, $path);
         }

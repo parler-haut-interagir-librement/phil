@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0239ba78ea418685b8232c63a81417af7d3a09fa15b75fa6a894952c59beed6 -->
+<!-- phil-dev source-sha256=00e99b12b7e7aff87dd8b0723a086a448c43a2e2eae5047be7ffa4ad0bacff1e -->
 # phil/ux-css
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-css/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-css)
@@ -78,9 +78,9 @@ Les recettes du kit PHIL UX pour le Symfony UX Toolkit tirent leur apparence de 
 
 ## Prérequis
 
-Un navigateur de 2024 ou plus récent, pour les couches en cascade, `light-dark()`, `oklch()` et `:user-invalid` ;
-l'animation de `details` et de la couche supérieure vient avec les navigateurs qui l'ont, et le reste fonctionne sans
-elle. PHP 8.5 ou plus récent pour la règle de contraste, sans extension.
+Les navigateurs courants : phil-ux vise ce que [Baseline](https://web.dev/baseline) appelle « newly available », et ce
+que moins de navigateurs ont ne fait qu'ajouter à une page qui fonctionne sans, comme le liste le
+[guide d'installation](doc/fr/installation.md). PHP 8.5 ou plus récent pour la règle de contraste, sans extension.
 
 ## Contribuer
 

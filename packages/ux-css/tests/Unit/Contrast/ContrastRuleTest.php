@@ -6,10 +6,12 @@ namespace Phil\UxCss\Tests\Unit\Contrast;
 
 use Phil\UxCss\Contrast\ContrastRule;
 use Phil\UxCss\Contrast\Pair;
+use Phil\UxCss\Contrast\State;
 use Phil\UxCss\Contrast\Violation;
 use Phil\UxCss\Token\Scheme;
 use Phil\UxCss\Token\TokenSheet;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ContrastRule::class)]
@@ -61,6 +63,7 @@ final class ContrastRuleTest extends TestCase
             new Pair('--phil-color-activity-4', '--phil-color-surface', 3.0),
             new Pair('--phil-color-activity-3', '--phil-color-activity-1', 3.0),
             new Pair('--phil-color-activity-4', '--phil-color-activity-2', 3.0),
+            new Pair('--phil-color-text', '--phil-color-surface', 3.0, State::Disabled),
             new Pair('--phil-color-x-on-quiet', '--phil-color-x-fill-quiet', 4.5),
             new Pair('--phil-color-x-on-loud', '--phil-color-x-fill-loud', 4.5),
             new Pair('--phil-color-x-on-quiet', '--phil-color-surface', 4.5),
@@ -69,6 +72,14 @@ final class ContrastRuleTest extends TestCase
             new Pair('--phil-color-x-border-loud', '--phil-color-surface-raised', 3.0),
             new Pair('--phil-color-x-fill-loud', '--phil-color-surface', 3.0),
             new Pair('--phil-color-x-fill-loud', '--phil-color-surface-raised', 3.0),
+            new Pair('--phil-color-text', '--phil-color-x-fill-quiet', 4.5),
+            new Pair('--phil-color-focus', '--phil-color-x-fill-quiet', 3.0),
+            new Pair('--phil-color-x-on-quiet', '--phil-color-x-fill-quiet', 4.5, State::Hover),
+            new Pair('--phil-color-x-on-quiet', '--phil-color-x-fill-quiet', 4.5, State::Active),
+            new Pair('--phil-color-x-on-quiet', '--phil-color-x-fill-quiet', 3.0, State::Disabled),
+            new Pair('--phil-color-x-on-loud', '--phil-color-x-fill-loud', 4.5, State::Hover),
+            new Pair('--phil-color-x-on-loud', '--phil-color-x-fill-loud', 4.5, State::Active),
+            new Pair('--phil-color-x-on-loud', '--phil-color-x-fill-loud', 3.0, State::Disabled),
             $extra,
         ], $pairs);
     }
@@ -92,12 +103,76 @@ final class ContrastRuleTest extends TestCase
     {
         $violations = new ContrastRule()->check(TokenSheet::fromCss(':root { --phil-color-text: oklch(0 0 0); }'));
 
-        self::assertCount(26, $violations);
+        self::assertCount(28, $violations);
         self::assertEquals(
             new Violation('--phil-color-text', '--phil-color-surface', Scheme::Light, null, 4.5, '--phil-color-surface does not resolve to an OKLCH colour'),
             $violations[0],
         );
         self::assertSame('--phil-color-text-muted on --phil-color-surface (light): --phil-color-text-muted does not resolve to an OKLCH colour', (string) $violations[4]);
+    }
+
+    /**
+     * A light brand under a dark text, in the light scheme: enough at rest, and lost as the fill moves towards the text.
+     */
+    public function testAFillThatNearsItsTextUnderThePointerIsAViolationOfThatState(): void
+    {
+        $sheet = self::PAGE.':root {
+            --app-fill: oklch(0.62 0 0);
+            --app-on: oklch(0.05 0 0);
+        }';
+        $check = static fn (State $state, string $css = ''): array => array_map(strval(...), new ContrastRule([new Pair('--app-on', '--app-fill', 4.5, $state)])->check(TokenSheet::fromCss($sheet, $css)));
+
+        self::assertSame([], $check(State::Rest));
+        self::assertSame(['--app-on on --app-fill (light, hover): 4.24:1, below 4.5:1'], $check(State::Hover));
+        self::assertSame(['--app-on on --app-fill (light, active): 3.08:1, below 4.5:1'], $check(State::Active));
+        self::assertSame([], $check(State::Hover, ':root { --phil-mix-hover: 5%; }'), 'the mix of the sheet');
+        self::assertSame([], $check(State::Active, ':root { --phil-mix-active: 0.05; }'));
+    }
+
+    public function testADisabledPairIsReadAtItsOpacityOverTheSurface(): void
+    {
+        $check = static fn (string $css): array => array_map(strval(...), new ContrastRule([new Pair('--app-on', '--app-fill', 3.0, State::Disabled)])->check(TokenSheet::fromCss(self::PAGE.':root {
+            --app-fill: light-dark(oklch(0.4 0 0), oklch(0.7 0 0));
+            --app-on: light-dark(oklch(0.95 0 0), oklch(0.1 0 0));
+        }', $css)));
+
+        self::assertSame([], $check(''));
+        self::assertSame(['--app-on on --app-fill (light, disabled): 2.60:1, below 3.0:1', '--app-on on --app-fill (dark, disabled): 2.88:1, below 3.0:1'], $check(':root { --phil-opacity-disabled: 0.55; }'));
+        self::assertSame([], $check(':root { --phil-opacity-disabled: 1; }'));
+        self::assertSame([], $check(':root { --phil-opacity-disabled: 100%; }'));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function unreadableShares(): iterable
+    {
+        yield 'a calculation' => ['calc(1% + 1%)'];
+        yield 'more than the whole' => ['101%'];
+        yield 'text before' => ['a 12%'];
+        yield 'text after' => ['12% a'];
+    }
+
+    #[DataProvider('unreadableShares')]
+    public function testAShareThatCannotBeReadIsAViolation(string $share): void
+    {
+        $violations = new ContrastRule([new Pair('--phil-color-text', '--phil-color-surface', 4.5, State::Hover)])->check(TokenSheet::fromCss(self::PAGE.':root { --phil-mix-hover: '.$share.'; }'));
+
+        self::assertEquals([
+            new Violation('--phil-color-text', '--phil-color-surface', Scheme::Light, null, 4.5, '--phil-mix-hover is neither a number nor a percentage from 0 to 1', State::Hover),
+            new Violation('--phil-color-text', '--phil-color-surface', Scheme::Dark, null, 4.5, '--phil-mix-hover is neither a number nor a percentage from 0 to 1', State::Hover),
+        ], $violations);
+    }
+
+    public function testAStateWhoseOtherColourDoesNotResolveIsAViolation(): void
+    {
+        $violations = new ContrastRule([new Pair('--app-on', '--app-fill', 4.5, State::Active)])->check(TokenSheet::fromCss(':root { --app-on: oklch(0 0 0); --app-fill: oklch(1 0 0); }'));
+
+        self::assertSame('--app-on on --app-fill (dark, active): --phil-color-text does not resolve to an OKLCH colour', (string) array_last($violations));
+
+        $missing = new ContrastRule([new Pair('--app-on', '--app-fill', 4.5, State::Active)])->check(TokenSheet::fromCss(':root { --app-on: oklch(0 0 0); }'));
+
+        self::assertSame('--app-on on --app-fill (dark, active): --app-fill does not resolve to an OKLCH colour', (string) array_last($missing));
     }
 
     public function testTonesFarApartMustContrast(): void

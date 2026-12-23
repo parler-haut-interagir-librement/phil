@@ -69,6 +69,47 @@ final class OklchTest extends TestCase
         self::assertEqualsWithDelta(0.0, $blue, 0.001);
     }
 
+    public function testAMixGoesToTheOtherColourByTheShorterArcOfItsHue(): void
+    {
+        $from = new Oklch(0.4, 0.1, 350.0, 1.0);
+        $to = new Oklch(0.8, 0.2, 30.0, 0.5);
+
+        self::assertEquals(new Oklch(0.5, 0.125, 360.0, 0.875), $from->mixedWith($to, 0.25));
+        self::assertEqualsWithDelta(new Oklch(0.7, 0.175, 0.0, 0.625), $to->mixedWith($from, 0.25)->mixedWith(new Oklch(0.7, 0.175, 0.0, 0.625), 1.0), 0.0001);
+        self::assertEqualsWithDelta(20.0, $to->mixedWith($from, 0.25)->hue, 0.0001);
+        self::assertEqualsWithDelta(120.0, new Oklch(0.5, 0.1, 100.0)->mixedWith(new Oklch(0.5, 0.1, 140.0), 0.5)->hue, 0.0001);
+    }
+
+    /**
+     * The grey a browser paints for black at half opacity over white, #808080, not the middle of the linear light.
+     */
+    public function testAnOpacityIsBlendedInSrgb(): void
+    {
+        $white = new Oklch(1.0, 0.0, 0.0);
+        $black = new Oklch(0.0, 0.0, 0.0);
+        $grey = $black->over($white, 0.5);
+
+        self::assertEqualsWithDelta(0.2140, $grey->relativeLuminance(), 0.0005);
+        self::assertEqualsWithDelta(0.0, $grey->chroma, 0.0005);
+        self::assertEqualsWithDelta(0.8, $black->over($white, 0.1)->relativeLuminance(), 0.015);
+        self::assertEqualsWithDelta(0.0023, $white->over($black, 0.03)->relativeLuminance(), 0.0001, 'the linear foot of the transfer function');
+        self::assertEqualsWithDelta(1.0, new Oklch(1.4, 0.0, 0.0)->over($black, 1.0)->relativeLuminance(), 0.0001, 'clipped to the gamut first');
+    }
+
+    public function testAColourOverABackdropKeepsItsHueAtFullOpacity(): void
+    {
+        $teal = new Oklch(0.5, 0.08, 195.0);
+        $shown = $teal->over(new Oklch(1.0, 0.0, 0.0), 1.0);
+
+        self::assertEqualsWithDelta($teal->lightness, $shown->lightness, 0.0005);
+        self::assertEqualsWithDelta($teal->chroma, $shown->chroma, 0.0005);
+        self::assertEqualsWithDelta(195.0 - 360.0, $shown->hue, 0.2);
+
+        $brown = new Oklch(0.5, 0.08, 60.0);
+        self::assertEqualsWithDelta($brown->toLinearSrgb(), $brown->over(new Oklch(1.0, 0.0, 0.0), 1.0)->toLinearSrgb(), 0.0005, 'three channels apart');
+        self::assertEqualsWithDelta([0.0, 0.0, 0.0], new Oklch(0.0, 0.0, 0.0)->over(new Oklch(1.0, 0.0, 0.0), 1.0)->toLinearSrgb(), 0.0001);
+    }
+
     public function testItTellsAColourOutsideTheSrgbGamut(): void
     {
         self::assertTrue(new Oklch(0.5, 0.1, 30.0)->isInSrgbGamut());

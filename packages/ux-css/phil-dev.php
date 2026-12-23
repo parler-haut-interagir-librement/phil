@@ -33,6 +33,9 @@ return [
             // Two tones reach the fixed 3.0 or 4.5 exactly only by an accident of floating point, which no lightness
             // written in CSS can be relied on to produce: `<` and `<=` judge every tone alike.
             'LessThan' => ['ignoreSourceCodeByRegex' => ['if \\(\\$ratio < \\$minimum\\) \\{']],
+            // The line and the power of the transfer function of sRGB meet at their threshold: at that very channel, both
+            // give the same value to the seventh decimal.
+            'LessThanOrEqualTo' => ['ignore' => [Oklch::class.'::encode', Oklch::class.'::decode']],
             // A number CSS writes is a numeric string, which the division turns into the same float without the cast.
             'CastFloat' => ['ignore' => [Oklch::class.'::fromCss']],
             // preg_replace() returns null only on a backtracking error, which these patterns without nested quantifiers

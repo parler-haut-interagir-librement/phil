@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30ec31bb3ff576e6742cd87c21cf6f6389eceb35834a005462900bcdca049ea1 -->
+<!-- phil-dev source-sha256=2429ecbefa529045c520be7b2c96e2f9818780bb0d57a46a76e67c01b4d1c678 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,38 @@
 Tous les changements notables de `phil/ux-css` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.0-alpha.
+
+### Ajouté
+
+- `ContrastRule` vérifie aussi les états : le remplissage de chaque rôle mêlé à la couleur du texte sous le pointeur et
+  enfoncé, le texte et l'anneau de focus sur un remplissage discret, et les deux paires d'un rôle désactivées, à 3:1 ou
+  plus. `State` nomme l'état d'une `Pair`, au repos par défaut, et une `Violation` le dit. `Oklch::mixedWith()` et
+  `Oklch::over()` calculent les couleurs vues.
+- La cible de navigateurs, Baseline « newly available », avec un tableau de ce que seuls certains navigateurs ont et de
+  ce qu'une page fait sans.
+
+### Modifié
+
+- `--phil-opacity-disabled` passe de `0.55` à `0.62` : le texte d'un bouton désactivé atteint 3:1, alors qu'il était à
+  2,6:1.
+- Un `isToggle` coché prend la bordure forte de la marque : son remplissage seul était trop proche de la surface pour le
+  distinguer d'un autre qui ne l'est pas (WCAG 1.4.11).
+- La couleur du `data-color` d'une pastille garde sa teinte mais déplace sa clarté autant qu'il le faut pour que son
+  texte atteigne 4,5:1 : un violet sombre ne se lisait pas dans le schéma sombre, ni un jaune dans le clair.
+
+### Corrigé
+
+- Un bouton occupé dont le libellé est dans un élément, comme celui d'`AnimatedButton`, garde son nom pour les lecteurs
+  d'écran : le libellé est caché par son opacité, plus par `visibility: hidden`.
+- Là où le système force ses couleurs, ce qui est enfoncé, courant, coché ou sélectionné se voit de nouveau, dans les
+  couleurs d'une sélection : un bouton, une bascule, une réaction, une page, un onglet, une étape, une ligne de tableau
+  ou d'arbre. `progress` et `meter`, qui disparaissaient, ont un bord et une valeur ; les échantillons d'un sélecteur de
+  couleur, la légende d'un graphique et les niveaux d'un calendrier d'activité gardent leurs couleurs ; un bouton occupé
+  cache son libellé sous son anneau.
 
 ## 0.8.0-alpha - 2026-12-22
 

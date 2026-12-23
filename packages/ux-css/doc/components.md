@@ -52,7 +52,9 @@ or a press mixes the fill towards the text colour, which raises its contrast wit
 
 `isBadge`: a short status, neutral and quiet by default; `isLoud` makes it solid and `isOutline` keeps only its border.
 Its colour and that of its border are `--phil-badge-color`, set by a class, or the colour of its `data-color`, read
-through a typed `attr()` where the browser reads one, Chromium 133 and later: no `style` attribute.
+through a typed `attr()` where the browser reads one, Chromium 133 and later: no `style` attribute. The colour of
+`data-color` keeps its hue, darkened in the light scheme or lightened in the dark one as far as its text needs to reach
+4.5:1; that of the class is used as written.
 
 An alert, `data-slot="alert"`: a notice in the page, quiet, with a loud rule on its start side and links in its own
 colour; its parts are `data-slot="alert-title"`, `"alert-description"` and `"alert-action"`, all under `:where()`, so
@@ -465,7 +467,7 @@ same; the alert, above, is dressed by its `data-slot` first, as the other compon
 | Field | `isField`, stacked, or side by side with `isHorizontal`, or with `isResponsive` on a container of 40rem or wider; `isDanger` on it colours the borders of its control; `isFieldLabel`, `isFieldDescription`, `isFieldError`, `isFieldSet`, `isFieldLegend`, `isFieldGroup`, `isFieldContent`, `isFieldTitle`, `isFieldSeparator` with a line on each side of its text |
 | Item | `isItem`, with `isOutline`, `isMuted` or `isSmall`, lit under the pointer when it is a link; `isItemMedia` with `hasIcon` or `hasImage`, `isItemContent`, `isItemTitle`, `isItemDescription`, `isItemActions`, `isItemHeader`, `isItemFooter`, `isItemGroup`, `isItemSeparator` |
 | Scroll area | `isScrollArea`, thin scroll bars, a focus ring when the keyboard scrolls it; `isVertical` or `isHorizontal` keeps it to one axis |
-| Toggle | `isToggle`, with `isOutline`, `isSmall` or `isLarge`: a label pressed when its `isToggleInput` is checked, its focus ring around it; `isToggleGroup` |
+| Toggle | `isToggle`, with `isOutline`, `isSmall` or `isLarge`: a label pressed when its `isToggleInput` is checked, with the loud border of the brand, its focus ring around it; `isToggleGroup` |
 | Radio group | `isRadioGroup`, each radio button beside its label; in a row that wraps with `isHorizontal` |
 | Sign-in and sign-up | `isLoginForm`, `isSignupForm`, on an `isCard` of a reading width, the submit button across it; `isLoginFormForgot` |
 

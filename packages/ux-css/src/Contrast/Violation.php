@@ -19,16 +19,19 @@ final readonly class Violation implements Stringable
         public ?float $ratio,
         public float $minimum,
         public string $reason,
+        public State $state = State::Rest,
     ) {
     }
 
     public function __toString(): string
     {
+        $seen = array_filter([$this->scheme?->value, State::Rest === $this->state ? null : $this->state->value]);
+
         return \sprintf(
             '%s on %s%s: %s',
             $this->foreground,
             $this->background,
-            $this->scheme instanceof Scheme ? ' ('.$this->scheme->value.')' : '',
+            [] === $seen ? '' : ' ('.implode(', ', $seen).')',
             $this->reason,
         );
     }

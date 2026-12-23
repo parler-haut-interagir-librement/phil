@@ -2,9 +2,9 @@
 
 | Area | What is covered |
 |---|---|
-| `Oklch` | The ways CSS writes it, what it refuses, the conversion to linear sRGB, the gamut and its tolerance, the luminance clipped, the contrast both ways |
+| `Oklch` | The ways CSS writes it, what it refuses, the conversion to linear sRGB, the gamut and its tolerance, the luminance clipped, the contrast both ways, a mix by the shorter arc of the hue, an opacity blended in sRGB |
 | `TokenSheet` | The later declaration winning, comments, files, the tones and the roles found, `var()` with fallbacks, `light-dark()`, whatever their case and lines, a function that is not the whole value, nesting counted towards the limit, loops and dangling names |
-| `ContrastRule` | The pairs listed, a pair below its minimum in each scheme, a token that does not resolve, the palette's 40 and 50 gaps, the gamut |
+| `ContrastRule` | The pairs listed, a pair below its minimum in each scheme, a token that does not resolve, the palette's 40 and 50 gaps, the gamut, each state, with the shares of the sheet or those of phil-ux, a share that cannot be read |
 | `StylesheetBundler` | Each layered import inlined, the others left, a missing file, an import outside the directory of the entry, `dist/phil-ux.css` up to date |
 | `Calc` | Numbers, lengths, durations, `calc()` and its operators, precedence and parentheses, `var()` followed and computed once, what has no value, the bounds on the text, its pieces and the depth of `var()` |
 | `DesignTokens` | Each type of the format, aliases, `light-dark()` and its dark value, a zero among lengths, what is left out, the prefix, the order, names of digits as objects, rounding, phil-ux's tokens, `dist/tokens.json` up to date |

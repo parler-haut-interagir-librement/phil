@@ -6,6 +6,15 @@ All notable changes to `phil/ux-easyadmin-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.6-alpha.
+
+### Changed
+
+- `assets/styles/phil-ux-easyadmin.css`: rebuilt on the tokens of `phil/ux-css` 0.9, where what is disabled is less
+  faint, its text at 3:1 or more.
+
 ## 0.1.5-alpha - 2026-12-22
 
 ### Changed

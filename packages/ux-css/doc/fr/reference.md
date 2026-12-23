@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdf686493ec3d3e5d4e7eb1967e8ff506163cf15077ad9c580c52f84274ba816 -->
+<!-- phil-dev source-sha256=a9df267a919ef22c42d4ddeb14a88f4d43cf30fafa3d71d70674505116eb737a -->
 # Référence
 
 ## Fichiers
@@ -44,7 +44,7 @@
 
 | Type | Nature | Rôle |
 |---|---|---|
-| `Phil\UxCss\Color\Oklch` | `final readonly class` | Une couleur OKLCH : lue, convertie, sa gamme, sa luminance, un rapport de contraste |
+| `Phil\UxCss\Color\Oklch` | `final readonly class` | Une couleur OKLCH : lue, convertie, sa gamme, sa luminance, un rapport de contraste, mêlée à une autre ou vue à travers une opacité |
 | `Phil\UxCss\Token\TokenSheet` | `final readonly class` | Les propriétés personnalisées de feuilles de style, résolues dans un schéma |
 | `Phil\UxCss\Token\Tone` | `final readonly class` | Un ton de la palette : teinte, numéro, couleur |
 | `Phil\UxCss\Token\Scheme` | enum | Clair ou sombre, le côté de `light-dark()` lu |
@@ -53,7 +53,8 @@
 | `Phil\UxCss\Token\Quantity` | `final readonly class` | Un nombre et son unité |
 | `Phil\UxCss\Token\CssValue` | `final class`, interne | Les listes, familles de polices et courbes de Bézier cubiques que lit `DesignTokens` |
 | `Phil\UxCss\Contrast\ContrastRule` | `final readonly class` | La règle de contraste, `TEXT` (4.5) et `NON_TEXT` (3.0) |
-| `Phil\UxCss\Contrast\Pair` | `final readonly class` | Un premier plan, un arrière-plan, un minimum |
+| `Phil\UxCss\Contrast\Pair` | `final readonly class` | Un premier plan, un arrière-plan, un minimum, l'état où on les voit |
+| `Phil\UxCss\Contrast\State` | `enum` | `Rest`, `Hover`, `Active`, `Disabled` : la façon dont la feuille peint les deux couleurs |
 | `Phil\UxCss\Contrast\Violation` | `final readonly class` | Une paire sous son minimum, ou un jeton qui ne se résout pas |
 | `Phil\UxCss\Stylesheet\StylesheetBundler` | `final readonly class` | Les imports en couche d'une entrée intégrés |
 | `Phil\UxCss\Exception\UxCssException` | interface | Chaque exception de la librairie |

@@ -20,7 +20,14 @@ use Phil\UxCss\Token\TokenSheet;
  * - **The grid**, in both schemes, for every role: `on-quiet` on `fill-quiet`, `on-loud` on `fill-loud` and `on-quiet`
  *   on both surfaces (a ghost or outlined control, an error message) reach 4.5:1; `border-loud` and `fill-loud` (a
  *   control's edge, a gauge, a switch) reach 3:1 on both surfaces.
- * - **The pairs a site adds**, through the constructor.
+ * - **The states**, in both schemes, for every role: under the pointer and pressed, `on-loud` on `fill-loud` and
+ *   `on-quiet` on `fill-quiet` still reach 4.5:1, the fill mixed towards the text of the page; the text of the page, a
+ *   link or a row under the pointer, 4.5:1 on `fill-quiet`; the focus ring, drawn inside a row, 3:1 on `fill-quiet`;
+ *   disabled, both pairs and the text on the surface reach 3:1, which WCAG does not ask, so that they can be read.
+ * - **The pairs a site adds**, through the constructor, in the state they name.
+ *
+ * The states read `--phil-mix-hover`, `--phil-mix-active` and `--phil-opacity-disabled` where the sheet declares them,
+ * else the values of phil-ux.
  */
 final readonly class ContrastRule
 {
@@ -33,6 +40,12 @@ final readonly class ContrastRule
      * Large text, borders, icons and focus rings, success criteria 1.4.3 and 1.4.11.
      */
     public const float NON_TEXT = 3.0;
+
+    private const string SURFACE = '--phil-color-surface';
+
+    private const string TEXT_COLOR = '--phil-color-text';
+
+    private const string FOCUS = '--phil-color-focus';
 
     /**
      * @param list<Pair> $extraPairs
@@ -58,22 +71,23 @@ final readonly class ContrastRule
      */
     public function pairs(TokenSheet $sheet): array
     {
-        $surface = '--phil-color-surface';
+        $surface = self::SURFACE;
         $raised = '--phil-color-surface-raised';
         $pairs = [
-            new Pair('--phil-color-text', $surface, self::TEXT),
-            new Pair('--phil-color-text', $raised, self::TEXT),
+            new Pair(self::TEXT_COLOR, $surface, self::TEXT),
+            new Pair(self::TEXT_COLOR, $raised, self::TEXT),
             new Pair('--phil-color-text-muted', $surface, self::TEXT),
             new Pair('--phil-color-text-muted', $raised, self::TEXT),
             new Pair('--phil-color-link', $surface, self::TEXT),
             new Pair('--phil-color-link', $raised, self::TEXT),
-            new Pair($surface, '--phil-color-text', self::TEXT),
-            new Pair('--phil-color-focus', $surface, self::NON_TEXT),
-            new Pair('--phil-color-focus', $raised, self::NON_TEXT),
+            new Pair($surface, self::TEXT_COLOR, self::TEXT),
+            new Pair(self::FOCUS, $surface, self::NON_TEXT),
+            new Pair(self::FOCUS, $raised, self::NON_TEXT),
             new Pair('--phil-color-activity-3', $surface, self::NON_TEXT),
             new Pair('--phil-color-activity-4', $surface, self::NON_TEXT),
             new Pair('--phil-color-activity-3', '--phil-color-activity-1', self::NON_TEXT),
             new Pair('--phil-color-activity-4', '--phil-color-activity-2', self::NON_TEXT),
+            new Pair(self::TEXT_COLOR, $surface, self::NON_TEXT, State::Disabled),
         ];
 
         foreach ($sheet->roles() as $role) {
@@ -86,6 +100,14 @@ final readonly class ContrastRule
             $pairs[] = new Pair($prefix.'-border-loud', $raised, self::NON_TEXT);
             $pairs[] = new Pair($prefix.'-fill-loud', $surface, self::NON_TEXT);
             $pairs[] = new Pair($prefix.'-fill-loud', $raised, self::NON_TEXT);
+            $pairs[] = new Pair(self::TEXT_COLOR, $prefix.'-fill-quiet', self::TEXT);
+            $pairs[] = new Pair(self::FOCUS, $prefix.'-fill-quiet', self::NON_TEXT);
+
+            foreach (['quiet', 'loud'] as $part) {
+                $pairs[] = new Pair($prefix.'-on-'.$part, $prefix.'-fill-'.$part, self::TEXT, State::Hover);
+                $pairs[] = new Pair($prefix.'-on-'.$part, $prefix.'-fill-'.$part, self::TEXT, State::Active);
+                $pairs[] = new Pair($prefix.'-on-'.$part, $prefix.'-fill-'.$part, self::NON_TEXT, State::Disabled);
+            }
         }
 
         return [...$pairs, ...$this->extraPairs];
@@ -154,23 +176,78 @@ final readonly class ContrastRule
                     $violations[] = new Violation($pair->foreground, $pair->background, $scheme, null, $pair->minimum, \sprintf(
                         '%s does not resolve to an OKLCH colour',
                         $foreground instanceof Oklch ? $pair->background : $pair->foreground,
-                    ));
+                    ), $pair->state);
 
                     continue;
                 }
 
-                $ratio = $foreground->contrastWith($background);
+                $seen = $this->seen($sheet, $foreground, $background, $pair->state, $scheme);
+
+                if (\is_string($seen)) {
+                    $violations[] = new Violation($pair->foreground, $pair->background, $scheme, null, $pair->minimum, $seen, $pair->state);
+
+                    continue;
+                }
+
+                $ratio = $seen[0]->contrastWith($seen[1]);
 
                 if ($ratio < $pair->minimum) {
                     $violations[] = new Violation($pair->foreground, $pair->background, $scheme, $ratio, $pair->minimum, \sprintf(
                         '%.2f:1, below %.1f:1',
                         $ratio,
                         $pair->minimum,
-                    ));
+                    ), $pair->state);
                 }
             }
         }
 
         return $violations;
+    }
+
+    /**
+     * The foreground and the background as the state shows them, or why they cannot be told.
+     *
+     * @return array{Oklch, Oklch}|string
+     *
+     * @throws InvalidColor
+     */
+    private function seen(TokenSheet $sheet, Oklch $foreground, Oklch $background, State $state, Scheme $scheme): array|string
+    {
+        if (State::Rest === $state) {
+            return [$foreground, $background];
+        }
+
+        [$property, $default, $towards] = match ($state) {
+            State::Hover => ['--phil-mix-hover', 0.12, self::TEXT_COLOR],
+            State::Active => ['--phil-mix-active', 0.24, self::TEXT_COLOR],
+            State::Disabled => ['--phil-opacity-disabled', 0.62, self::SURFACE],
+        };
+
+        $share = $sheet->has($property) ? $this->share((string) $sheet->value($property)) : $default;
+
+        if (null === $share) {
+            return $property.' is neither a number nor a percentage from 0 to 1';
+        }
+
+        $colour = $sheet->resolve($towards, $scheme);
+
+        if (!$colour instanceof Oklch) {
+            return $towards.' does not resolve to an OKLCH colour';
+        }
+
+        return State::Disabled === $state
+            ? [$foreground->over($colour, $share), $background->over($colour, $share)]
+            : [$foreground, $background->mixedWith($colour, $share)];
+    }
+
+    private function share(string $value): ?float
+    {
+        if (1 !== preg_match('/^\d*\.?\d+%?\z/', $value)) {
+            return null;
+        }
+
+        $share = (float) $value / (str_ends_with($value, '%') ? 100 : 1);
+
+        return $share <= 1.0 ? $share : null;
     }
 }
