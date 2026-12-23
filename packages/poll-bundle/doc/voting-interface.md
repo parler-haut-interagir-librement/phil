@@ -158,13 +158,13 @@ The recipe says its message in a polite live region and draws nothing where moti
 | Each choice | A `label` tied to its control by `for` |
 | A single ballot, a scale | Native radio buttons sharing a name, in a `radiogroup` named by the question: the arrows move between them and check one |
 | A ranked ballot | A native select per option, reachable by the keyboard, read with its label |
-| A ballot refused | Its messages in an `alert` region, which the fieldset names with `aria-describedby`, the fieldset marked `aria-invalid` |
+| A ballot refused | Its messages, part of the page and no alert, which the fieldset names with `aria-describedby`, the fieldset marked `aria-invalid` |
 | Why the form cannot be sent | A sentence in a `status` region; the controls are disabled, not hidden |
 | A result | Each bar named by its option with `aria-labelledby`, its score as `aria-valuetext`; the score written beside it |
 
 Everything works without JavaScript: the form is a plain form, and the results a list. The browser suite checks it in
 Chrome with both kits: each kind of ballot filled and sent with the keyboard alone, the names and roles Chrome gives
-the groups, the controls and the bars, the alert of a ballot refused, and the form disabled for someone signed out
+the groups, the controls and the bars, the messages of a ballot refused, and the form disabled for someone signed out
 and once the poll is closed.
 
 ## Later

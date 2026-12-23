@@ -1,6 +1,6 @@
 {#-
  # A sign-in form in a card, for the form login of Symfony Security: the user name and the password under the field
- # names the firewall reads, the last user name written back, the error of the last attempt announced, the CSRF token
+ # names the firewall reads, the last user name written back, the error of the last attempt, which both fields name, the CSRF token
  # when one is given, and the links to a forgotten password and to a sign-up. Plain form elements, dressed by phil-ux;
  # every word comes from a prop.
  #}
@@ -56,7 +56,7 @@
         {%- if description is not null %}<p class="isCardDescription">{{ description }}</p>{% endif %}
     </header>
     <form method="post" action="{{ action }}" class="isCardBody isStack">
-        {%- if _error is not null %}<p id="{{ id }}-error" role="alert" class="isAlert isDanger">{{ _error }}</p>{% endif %}
+        {%- if _error is not null %}<p id="{{ id }}-error" class="isAlert isDanger">{{ _error }}</p>{% endif %}
         <label for="{{ id }}-username">{{ usernameLabel }}</label>
         <input id="{{ id }}-username" type="{{ _email ? 'email' : 'text' }}" name="{{ usernameField }}" value="{{ lastUsername }}" autocomplete="{{ _email ? 'email' : 'username' }}" required{% if autofocus and lastUsername is same as('') %} autofocus{% endif %}{% if _error is not null %} aria-invalid="true" aria-describedby="{{ id }}-error"{% endif %}>
         <label for="{{ id }}-password">{{ passwordLabel }}</label>

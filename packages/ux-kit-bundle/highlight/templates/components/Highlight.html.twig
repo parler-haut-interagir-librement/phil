@@ -1,0 +1,15 @@
+{#-
+ # A text whose searched words are in `mark` elements, found whatever their case and their accents by the filter
+ # `highlight_terms` of the bundle. The text is escaped: it never brings HTML of its own.
+ #}
+{%- props
+    ## string|null The text, as plain text; nothing is written when null or empty.
+    text = null,
+    ## string|list<string>|null The words to mark, separated by spaces, or a list of words and phrases.
+    terms = null,
+    ## bool Whether a term is only marked as a whole word; false to mark it inside a word too, as while it is typed.
+    isWholeWord = true
+-%}
+{%- if text is not null and text is not same as('') -%}
+<span{{ attributes }}>{{ text|highlight_terms(terms, isWholeWord) }}</span>
+{%- endif -%}

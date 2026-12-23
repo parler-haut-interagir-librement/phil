@@ -44,7 +44,7 @@ A modal window, on the native `dialog` element and its invokers: the browser mak
 
 ## Accessibility
 
-Named by its title and described by its description. HTML first: the trigger and the close buttons carry `command` and `commandfor`, and the dialog `closedby="any"`. Where the browser runs them, the buttons work without JavaScript and a click on the backdrop closes the dialog; the Stimulus controller detects what the browser does and stands in only for the rest, and keeps `aria-expanded` on the trigger either way.
+Named by its title and described by its description. HTML first: the trigger and the close buttons carry `command` and `commandfor`, and the dialog `closedby`. Escape and its buttons close it; a click on the backdrop does too with `isLightDismiss` on `Dialog:Content`, for a dialog that holds nothing to lose. Where the browser runs them, they work without JavaScript; the Stimulus controller detects what the browser does and stands in only for the rest, and keeps `aria-expanded` on the trigger either way.
 
 ## Texts
 

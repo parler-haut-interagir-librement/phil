@@ -1,0 +1,20 @@
+{#-
+ # A link, dressed by its element. What its colour or its `target` alone would say is said in words, read by screen
+ # readers: that it opens a new window, or that the page it leads to is still to be written.
+ #}
+{%- props
+    ## string The address the link leads to.
+    href,
+    ## bool Whether the link is part of a sentence, underlined; false for one that stands alone, as in a menu.
+    isInline = true,
+    ## bool Whether the link leads to another site, in a new window, which its text then says.
+    isExternal = false,
+    ## bool Whether the page the link leads to does not exist yet, which its text then says.
+    isWanted = false
+-%}
+<a href="{{ href }}"{% if isExternal %} target="_blank" rel="external noopener"{% endif %}{{ attributes.defaults(isWanted or not isInline ? {class: [isInline ? '' : 'isStandalone', isWanted ? 'isWanted' : '']|join(' ')|trim} : {}) }}>
+{##- The text of the link, which says where it leads. -#}
+{%- block content %}{% endblock -%}
+{%- if isWanted %}<span class="isVisuallyHidden"> {{ 'link.wanted'|trans({}, 'phil_ux_kit') }}</span>{% endif -%}
+{%- if isExternal %}<span class="isVisuallyHidden"> {{ 'link.external'|trans({}, 'phil_ux_kit') }}</span>{% endif -%}
+</a>

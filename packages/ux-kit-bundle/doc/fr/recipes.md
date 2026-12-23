@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd898bcfabd1867300741a1f940e6beec026e3cc5fbc8a12772330ace8d809c5 -->
+<!-- phil-dev source-sha256=e163ad9b5b459c094ae0833f262cd7765b197dab93a9201874ce6ab0560c9225 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -213,7 +213,7 @@ dans son `li`, ou une `Lightbox` ; rien sans image.
 
 `<twig:Lightbox>` : un `div` de classe `isLightbox`, contrôleur `lightbox`, qui contient la vignette dans un bouton de
 classe `isLightboxTrigger` qui ouvre, par `command="show-modal"` et `commandfor`, un `dialog` de classe
-`isLightboxDialog` avec `closedby="any"`, son image entière et son bouton de fermeture `isLightboxClose`.
+`isLightboxDialog` avec `closedby="closerequest"`, son image entière et son bouton de fermeture `isLightboxClose`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -224,6 +224,7 @@ classe `isLightboxTrigger` qui ouvre, par `command="show-modal"` et `commandfor`
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | Sous la vignette et sous l'image entière |
 | `openLabel` | `null` | Des mots lus après le texte de remplacement dans le bouton |
 | `closeLabel` | `null` | Ce que les lecteurs d'écran lisent pour le bouton de fermeture ; `lightbox.close` quand il est nul |
+| `isLightDismiss` | `false` | Si un clic en dehors ferme aussi le dialogue |
 | `deferred`, `placeholder`, `preview` | `false`, `null`, `null` | Ceux de la vignette, comme pour `Image` |
 | `description`, `descriptionLabel` | `null` | Une description longue après la vignette, hors de son bouton, qu'elle décrit, et les mots de son `summary`, `image.description` quand il est nul |
 | `frame`, `transition` | `null` | Ceux de la vignette, comme pour `Image` ; l'image entière se montre nue |
@@ -678,6 +679,7 @@ Composants : `<twig:Dialog>`, `<twig:Dialog:Close>`, `<twig:Dialog:Content>`, `<
 |---|---|---|
 | `showCloseButton` | `true` | S'il faut afficher le bouton de fermeture. |
 | `closeLabel` | `null` | Ce que lisent les lecteurs d'écran pour le bouton de fermeture ; `dialog.close` quand il est nul. |
+| `isLightDismiss` | `false` | Si un clic en dehors le ferme aussi ; pour celui qui ne contient rien à perdre. |
 
 Les éléments déclencheur et de fermeture prennent `dialog_close_attrs`, `dialog_trigger_attrs` : `<twig:Button {{
 ...dialog_close_attrs }}>`.
@@ -689,7 +691,7 @@ Le contrôleur `dialog` :
 | Valeur | `open` | Comme la prop |
 | Cible | `trigger`, `dialog` | Le bouton et l'élément |
 | Action | `open`, `close` | L'afficher et le fermer, en modal |
-| Action | `closeOnClickOutside`, `closed` | Un clic sur l'arrière-plan ; le déclencheur averti quand le navigateur l'a fermé |
+| Action | `closeOnClickOutside`, `closed` | Un clic sur l'arrière-plan, avec `isLightDismiss` ; le déclencheur averti quand le navigateur l'a fermé |
 
 ## Sheet
 
@@ -712,6 +714,7 @@ Composants : `<twig:Sheet>`, `<twig:Sheet:Close>`, `<twig:Sheet:Content>`, `<twi
 |---|---|---|
 | `showCloseButton` | `true` | S'il faut afficher le bouton de fermeture. |
 | `closeLabel` | `null` | Ce que lisent les lecteurs d'écran pour le bouton de fermeture ; `sheet.close` quand il est nul. |
+| `isLightDismiss` | `false` | Si un clic en dehors le ferme aussi ; pour celui qui ne contient rien à perdre. |
 
 Les éléments déclencheur et de fermeture prennent `sheet_close_attrs`, `sheet_trigger_attrs` : `<twig:Button {{
 ...sheet_close_attrs }}>`.
@@ -1226,8 +1229,8 @@ déclencheur d'un `Select` font pareil, sauf si leur `id` est donné. Un `RadioG
 `Field:Label`, qui pointe vers un seul contrôle. Ce que l'application y écrit l'emporte. Un champ relie un contrôle ; un
 champ dans un autre ne relie rien de celui qui l'entoure.
 
-`<twig:Field:Error>` : une alerte active, écrite seulement quand il y a une erreur : un paragraphe pour une, une liste
-pour plusieurs, son bloc à la place de `errors`.
+`<twig:Field:Error>` : écrit seulement quand il y a une erreur : un paragraphe pour une, une liste pour plusieurs, son
+bloc à la place de `errors`. Il n'a aucun rôle : une page qui en écrit un plus tard lui donne `role="alert"`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1693,16 +1696,57 @@ l'événement `tag:remove`, qui peut être annulé et dont le `detail.name` est 
 
 ## RelativeTime
 
-`<twig:RelativeTime>` : un `time` de classe `isRelativeTime`. Contrôleur `relative-time`, sur une seule minuterie,
-relancée quand la page revient.
+`<twig:RelativeTime>` : un `time` sans classe, le moment écrit en entier par ICU, puis comme le temps écoulé depuis
+maintenant par le contrôleur `relative-time`, sur une seule minuterie, relancée quand la page revient. La date suit en
+texte caché, jamais dans un `title`. Les mots viennent du noyau `relative_time_core.js`. Son manifeste est
+`relative-time/component.json`.
 
 | Prop | Par défaut | |
 |---|---|---|
-| `datetime` | requis | Le moment |
-| `format` | `Y-m-d H:i` | La date écrite par le serveur, au format du filtre `date` |
-| `locale` | `null` | La langue du texte ; celle de la page quand elle est nulle |
+| `datetime` | `null` | Le moment ; rien n'est écrit quand il est nul ou vide |
+| `dateStyle` | `medium` | Comment le serveur écrit la date : `short`, `medium`, `long` ou `full` |
+| `timeStyle` | `short` | Comment le serveur écrit l'heure : `none`, `short` ou `medium` |
+| `timezone` | `null` | Le fuseau dans lequel le serveur écrit le moment ; celui de Twig quand il est nul |
+| `locale` | `null` | La langue du texte, écrite dans `lang` ; celle de la page quand elle est nulle |
 | `length` | `long` | La longueur des mots |
 | `limit` | `0` | Jusqu'à quel âge un moment reste relatif, en secondes ; 0 pour toujours |
+
+## Link
+
+`<twig:Link>` : un `a`, sans classe dans une phrase. Son manifeste est `link/component.json`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `href` | requis | L'adresse où mène le lien |
+| `isInline` | `true` | Si le lien fait partie d'une phrase, souligné ; faux pour un lien seul, de classe `isStandalone` |
+| `isExternal` | `false` | Une nouvelle fenêtre, `rel="external noopener"`, et les mots cachés `link.external` |
+| `isWanted` | `false` | Une page encore à créer : la classe `isWanted` et les mots cachés `link.wanted` |
+
+## Highlight
+
+`<twig:Highlight>` : un texte dont les mots cherchés sont dans des éléments `mark`, écrit par le filtre
+`highlight_terms`. Un script fait de même avec `highlight()` de `highlight_core.js`, qui donne des morceaux de texte,
+jamais de HTML. Son manifeste est `highlight/component.json`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `text` | `null` | Le texte, échappé ; rien n'est écrit quand il est nul ou vide |
+| `terms` | `null` | Les mots à marquer, séparés par des espaces, ou une liste de mots et d'expressions ; la casse, les accents et les ligatures ne comptent pas |
+| `isWholeWord` | `true` | Si un terme n'est marqué que comme mot entier |
+
+## Les filtres de nombres et de textes
+
+Des filtres du bundle, pour ce que Twig et `twig/intl-extra` n'écrivent pas. ICU les écrit dans la langue donnée en
+dernier, ou dans celle de la page ; une valeur absente n'écrit rien.
+
+| Filtre | Exemple | |
+|---|---|---|
+| `signed` | `{{ -5\|signed }}` : `−5` | Le signe toujours, le moins en vrai signe, U+2212 |
+| `value_change` | `{{ 12\|value_change(7) }}` : `12 ➜ 7 (−5)` | La flèche est lue comme un mot, `value_change.becomes` |
+| `number_compact` | `{{ 1234\|number_compact }}` : `1,2 k` | L'unité dans un `abbr` qui la dit en entier |
+| `bytes` | `{{ 3400000\|bytes }}` : `3,4 Mo` | Des unités décimales, un kilooctet valant 1 000 octets, dans un `abbr` |
+| `duration_long` | `{{ 5400\|duration_long }}` : `1 h 30 min` | À partir de secondes, jusqu'aux jours ; une durée négative échoue |
+| `highlight_terms` | `{{ title\|highlight_terms(query) }}` | Le texte de `Highlight` |
 
 ## Time
 
@@ -1775,18 +1819,6 @@ deuxième, sa ligne un tiret à elle.
 | `width`, `height` | `640`, `320` | La taille du dessin, qui rétrécit à sa boîte |
 | `tableLabel` | `null` | Le résumé d'un dévoilement qui montre le tableau ; sans lui, seuls les lecteurs d'écran le lisent |
 
-## ChartJs
-
-`<twig:ChartJs>` : une `figure` de classe `isChart hasChartJs`, le canevas que dessine Symfony UX Chart.js, caché aux
-lecteurs d'écran, et le tableau des mêmes valeurs lu dans les données du graphique. Chart.js, ses options et ses
-extensions sont ceux de l'application ; la recette dépend de `symfony/ux-chartjs`, qu'ajoute `ux:install`.
-
-| Prop | Par défaut | |
-|---|---|---|
-| `chart` | requis | Le `Symfony\UX\Chartjs\Model\Chart` que l'application a bâti |
-| `label` | requis | Ce que montre le graphique, sa légende |
-| `tableLabel` | `null` | Le résumé d'un dévoilement qui montre le tableau ; sans lui, seuls les lecteurs d'écran le lisent |
-
 ## ThemeSwitcher
 
 `<twig:ThemeSwitcher>` : un `fieldset` de classes `isThemeSwitcher isToggleGroup`, caché jusqu'à ce que son contrôleur
@@ -1852,22 +1884,3 @@ feuille de style.
 | `format` | `Y-m-d` | La date écrite, dans le format du filtre `date` |
 | `dateLabel` | `null` | La date écrite à la place, comme une saison ou une année |
 | `allDay` | `true` | Si le `datetime` du `time` est le jour seul, `Y-m-d`, plutôt que le moment avec son décalage |
-
-## FloatingLabel
-
-`<twig:FloatingLabel>` : un `div` de classe `hasFloatingLabel`, contenant un `input`, ou un `textarea` quand `type` est
-`textarea`, puis son `label`. L'étiquette se tient dans le contrôle vide et passe au-dessus dès que le contrôle a une
-valeur ou le focus ; elle reste affichée et est celle du contrôle, jamais un texte indicatif. Le texte indicatif du
-contrôle est une seule espace, ce qui dit à la feuille de style qu'il est vide. Aucun contrôleur.
-
-| Prop | Par défaut | |
-|---|---|---|
-| `label` | requis | Le nom du champ, affiché dans celui-ci |
-| `id` | requis | L'identifiant du contrôle, vers lequel pointe l'étiquette |
-| `name` | `null` | Le nom du contrôle dans le formulaire |
-| `type` | `text` | Le type de l'input, ou `textarea` pour un texte de plusieurs lignes |
-| `value` | `null` | La valeur du contrôle |
-| `autocomplete` | `null` | L'`autocomplete` du contrôle |
-| `describedBy` | `null` | L'identifiant de l'élément qui décrit le contrôle, comme une aide ou une erreur |
-| `required` | `false` | Si le champ doit être rempli |
-| `disabled` | `false` | Si le champ ne peut pas être modifié pour l'instant |

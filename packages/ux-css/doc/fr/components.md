@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0aefd4432930af9446616ba8ec59cca86104e72f069e053f6875f4e0bcc50e41 -->
+<!-- phil-dev source-sha256=16ccf64022cb1747e5e879187e59cdcb65de9e734d6f8a58534df098a8f082f9 -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -509,10 +509,10 @@ Chaque recette écrit l'une de ces classes sur chacune de ses parties.
 | Champ numérique | `isNumberInput`, `isNumberInputField`, `isNumberInputStep` |
 | Champ de fichiers | `isFileInput`, `isFileInputZone`, avec `isDragging` pendant un glisser ; `isFileInputField`, `isFileInputLabel`, `isFileInputHint`, `isFileInputList`, `isFileInputItem`, `isFileInputError`, `isFileInputClear` |
 | Étiquette | `isTag`, sur laquelle une tonalité s'applique ; `isTagLabel`, `isTagRemove` |
-| Temps relatif | `isRelativeTime` |
+| Lien | Sur un `a` : `isStandalone`, souligné sous le pointeur et au focus seulement ; `isWanted`, en tirets, une page encore à créer |
 | Anneau de progression | `isProgressRing`, avec `isIndeterminate` sans valeur ; `isProgressRingImage`, `isProgressRingTrack`, `isProgressRingValue`, `isProgressRingText` |
 | Courbe miniature | `isSparkline`, `isSparklineLine`, `isSparklineArea`, `isSparklineDot` |
-| Graphique | `isChart`, `isChartCaption`, `isChartImage`, `isChartGrid`, `isChartAxis`, `isChartTick`, `isChartSeries` et `isChartBar`, `isChartLine`, `isChartLegend`, `isChartSwatch`, `isChartTable`, `isChartData` ; `hasChartJs` et `isChartCanvas` autour du canevas de Chart.js. Chaque série, sa ligne et sa pastille prennent une tonalité — `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger`, `isNeutral` — et la ligne de chaque tonalité sauf `isPrimary` un tiret à elle |
+| Graphique | `isChart`, `isChartCaption`, `isChartImage`, `isChartGrid`, `isChartAxis`, `isChartTick`, `isChartSeries` et `isChartBar`, `isChartLine`, `isChartLegend`, `isChartSwatch`, `isChartTable`, `isChartData`.js. Chaque série, sa ligne et sa pastille prennent une tonalité — `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger`, `isNeutral` — et la ligne de chaque tonalité sauf `isPrimary` un tiret à elle |
 | Avant-après | `isBeforeAfter`, `isBeforeAfterAfter`, `isBeforeAfterBefore`, `isBeforeAfterRange` ; la coupe se tient à `--phil-before-after-position` |
 | Sélecteur de couleur | `isColorPicker`, `isColorPickerWell`, `isColorPickerValue`, `isColorPickerSwatches`, `isColorPickerSwatch` |
 | Sélecteur de date | `isDatePicker`, `isDatePickerField`, `isDatePickerTrigger`, `isDatePickerPanel`, `isDatePickerHeader`, `isDatePickerHeading`, `isDatePickerMonth`, `isDatePickerGrid`, `isDatePickerWeekday`, `isDatePickerDay` ; avec `hasRange`, deux champs dans des étiquettes `isDatePickerPart` et deux mois dans `isDatePickerMonths`, chacun un `isDatePickerCalendar`, côte à côte là où le panneau les tient et empilés là où il ne les tient pas ; les jours de la plage, marqués par `data-range` (`start`, `within`, `end`), remplis et soulignés, le début et la fin remplis plus fort et en gras |

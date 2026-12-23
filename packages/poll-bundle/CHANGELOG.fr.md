@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92c9af1563152f77c3b3a45cd4ddc3e7c13441b304a49358a369dab59e1555af -->
+<!-- phil-dev source-sha256=51a82a999cdf8411f97aed206f3f85fbdb4dcde5af64ebfbbfd228462dea10fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/poll-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Modifié
+
+- Les messages d'un bulletin refusé ne prennent plus `role="alert"`, comme les écrit `Field:Error` de
+  `phil/ux-kit-bundle` 0.11 : rendus avec la page, ils se lisent par le `fieldset`, qui les nomme.
 
 ## 0.5.0-alpha - 2026-12-22
 

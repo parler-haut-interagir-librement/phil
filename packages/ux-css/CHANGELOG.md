@@ -18,6 +18,7 @@ The next version is 0.9.0-alpha.
   colours seen.
 - The target of browsers, Baseline newly available, with a table of what only some browsers have and of what a page does
   without it.
+- `isStandalone` and `isWanted`, on a link: one that stands alone, and one to a page still to be written.
 
 ### Changed
 
@@ -26,6 +27,11 @@ The next version is 0.9.0-alpha.
   one that is off (WCAG 1.4.11).
 - The colour of the `data-color` of a badge keeps its hue but moves its lightness as far as its text needs to reach
   4.5:1: a dark purple could not be read in the dark scheme, nor a yellow in the light one.
+
+### Removed
+
+- **Break.** `hasFloatingLabel`, `hasChartJs`, `isChartCanvas` and `isRelativeTime`, with the recipes or the markup of the
+  kit that wrote them.
 
 ### Fixed
 

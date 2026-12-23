@@ -207,7 +207,7 @@ a `Lightbox`; nothing without an image.
 
 `<twig:Lightbox>`: a `div` of class `isLightbox`, controller `lightbox`, holding the thumbnail in a button of class
 `isLightboxTrigger` that opens, by `command="show-modal"` and `commandfor`, a `dialog` of class `isLightboxDialog` with
-`closedby="any"`, its full image and its close button `isLightboxClose`.
+`closedby="closerequest"`, its full image and its close button `isLightboxClose`.
 
 | Prop | Default | |
 |---|---|---|
@@ -218,6 +218,7 @@ a `Lightbox`; nothing without an image.
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | Under the thumbnail and under the full image |
 | `openLabel` | `null` | Words read after the text alternative in the button |
 | `closeLabel` | `null` | What screen readers read for the close button; `lightbox.close` when null |
+| `isLightDismiss` | `false` | Whether a click outside closes the dialog too |
 | `deferred`, `placeholder`, `preview` | `false`, `null`, `null` | The thumbnail's, as for `Image` |
 | `description`, `descriptionLabel` | `null` | A long description after the thumbnail, outside its button, which it describes, and the words of its `summary`, `image.description` when null |
 | `frame`, `transition` | `null` | The thumbnail's, as for `Image`; the full image is shown bare |
@@ -670,6 +671,7 @@ Components: `<twig:Dialog>`, `<twig:Dialog:Close>`, `<twig:Dialog:Content>`, `<t
 |---|---|---|
 | `showCloseButton` | `true` | Whether to display the close button. |
 | `closeLabel` | `null` | What screen readers read for the close button; `dialog.close` when null. |
+| `isLightDismiss` | `false` | Whether a click outside closes it too; for one that holds nothing to lose. |
 
 The trigger and close elements take `dialog_close_attrs`, `dialog_trigger_attrs`: `<twig:Button {{ ...dialog_close_attrs
 }}>`.
@@ -681,7 +683,7 @@ The controller `dialog`:
 | Value | `open` | As the prop |
 | Target | `trigger`, `dialog` | The button and the element |
 | Action | `open`, `close` | Show and close it, modal |
-| Action | `closeOnClickOutside`, `closed` | A click on the backdrop; the trigger told when the browser closed it |
+| Action | `closeOnClickOutside`, `closed` | A click on the backdrop, with `isLightDismiss`; the trigger told when the browser closed it |
 
 ## Sheet
 
@@ -704,6 +706,7 @@ Components: `<twig:Sheet>`, `<twig:Sheet:Close>`, `<twig:Sheet:Content>`, `<twig
 |---|---|---|
 | `showCloseButton` | `true` | Whether to display the close button. |
 | `closeLabel` | `null` | What screen readers read for the close button; `sheet.close` when null. |
+| `isLightDismiss` | `false` | Whether a click outside closes it too; for one that holds nothing to lose. |
 
 The trigger and close elements take `sheet_close_attrs`, `sheet_trigger_attrs`: `<twig:Button {{ ...sheet_close_attrs
 }}>`.
@@ -1208,8 +1211,8 @@ given. A `RadioGroup` takes `aria-describedby` and `aria-invalid`, and each of i
 `Field:Legend` around the field rather than a `Field:Label`, which points at a single control. What the application
 writes on them wins. A field links one control; a field inside another links nothing of the outer one.
 
-`<twig:Field:Error>`: a live alert, written only when there is an error: a paragraph for one, a list for several, its
-block in place of `errors`.
+`<twig:Field:Error>`: written only when there is an error: a paragraph for one, a list for several, its block in place
+of `errors`. It has no role: a page that writes one later gives it `role="alert"`.
 
 | Prop | Default | |
 |---|---|---|
@@ -1669,16 +1672,56 @@ and `clear`, the classes `item` and `dragging`. Its limits serve the reader; the
 
 ## RelativeTime
 
-`<twig:RelativeTime>`: a `time` of class `isRelativeTime`. Controller `relative-time`, on a single timer, set again when
-the page comes back.
+`<twig:RelativeTime>`: a `time` without a class, the moment written whole by ICU, then as the time from now by the
+controller `relative-time`, on a single timer, set again when the page comes back. The date follows in hidden text, never
+in a `title`. The words come from the core `relative_time_core.js`. Its manifest is `relative-time/component.json`.
 
 | Prop | Default | |
 |---|---|---|
-| `datetime` | required | The moment |
-| `format` | `Y-m-d H:i` | The date written by the server, in the format of the filter `date` |
-| `locale` | `null` | The language of the text; that of the page when null |
+| `datetime` | `null` | The moment; nothing is written when null or empty |
+| `dateStyle` | `medium` | How the server writes the date: `short`, `medium`, `long` or `full` |
+| `timeStyle` | `short` | How the server writes the time: `none`, `short` or `medium` |
+| `timezone` | `null` | The zone the server writes the moment in; that of Twig when null |
+| `locale` | `null` | The language of the text, written in `lang`; that of the page when null |
 | `length` | `long` | The length of the words |
 | `limit` | `0` | How old a moment stays relative, in seconds; 0 for always |
+
+## Link
+
+`<twig:Link>`: an `a`, without a class in a sentence. Its manifest is `link/component.json`.
+
+| Prop | Default | |
+|---|---|---|
+| `href` | required | The address the link leads to |
+| `isInline` | `true` | Whether the link is part of a sentence, underlined; false for one that stands alone, of class `isStandalone` |
+| `isExternal` | `false` | A new window, `rel="external noopener"`, and the hidden words `link.external` |
+| `isWanted` | `false` | A page still to be written: the class `isWanted` and the hidden words `link.wanted` |
+
+## Highlight
+
+`<twig:Highlight>`: a text whose searched words are in `mark` elements, written by the filter `highlight_terms`. A
+script does the same with `highlight()` of `highlight_core.js`, which gives parts of text, never HTML. Its manifest is
+`highlight/component.json`.
+
+| Prop | Default | |
+|---|---|---|
+| `text` | `null` | The text, escaped; nothing is written when null or empty |
+| `terms` | `null` | The words to mark, separated by spaces, or a list of words and phrases; case, accents and ligatures count for nothing |
+| `isWholeWord` | `true` | Whether a term is only marked as a whole word |
+
+## The filters of numbers and texts
+
+Filters of the bundle, for what Twig and `twig/intl-extra` do not write. ICU writes them in the language given last, or
+in that of the page; a missing value writes nothing.
+
+| Filter | Example | |
+|---|---|---|
+| `signed` | `{{ -5\|signed }}`: `−5` | The sign always, the minus a true one, U+2212 |
+| `value_change` | `{{ 12\|value_change(7) }}`: `12 ➜ 7 (−5)` | The arrow is read as a word, `value_change.becomes` |
+| `number_compact` | `{{ 1234\|number_compact }}`: `1.2K` | The unit in an `abbr` that says it whole |
+| `bytes` | `{{ 3400000\|bytes }}`: `3.4 MB` | Decimal units, a kilobyte being 1,000 bytes, in an `abbr` |
+| `duration_long` | `{{ 5400\|duration_long }}`: `1 hr 30 min` | From seconds, up to days; a negative duration fails |
+| `highlight_terms` | `{{ title\|highlight_terms(query) }}` | The text of `Highlight` |
 
 ## Time
 
@@ -1750,18 +1793,6 @@ dot. The last 366 labels and the first six series are kept. Each series takes a 
 | `width`, `height` | `640`, `320` | The size of the drawing, which shrinks to its box |
 | `tableLabel` | `null` | The summary of a disclosure showing the table; without it, screen readers alone read it |
 
-## ChartJs
-
-`<twig:ChartJs>`: a `figure` of class `isChart hasChartJs`, the canvas that Symfony UX Chart.js draws, hidden from screen
-readers, and the table of the same values read from the chart's data. Chart.js, its options and its plugins are the
-application's; the recipe depends on `symfony/ux-chartjs`, which `ux:install` adds.
-
-| Prop | Default | |
-|---|---|---|
-| `chart` | required | The `Symfony\UX\Chartjs\Model\Chart` the application built |
-| `label` | required | What the chart shows, its caption |
-| `tableLabel` | `null` | The summary of a disclosure showing the table; without it, screen readers alone read it |
-
 ## ThemeSwitcher
 
 `<twig:ThemeSwitcher>`: a `fieldset` of classes `isThemeSwitcher isToggleGroup`, hidden until its controller runs, its
@@ -1825,22 +1856,3 @@ entries keep the order they are given in; the line and the markers are drawn by 
 | `format` | `Y-m-d` | The date written, in the format of the filter `date` |
 | `dateLabel` | `null` | The date written instead, such as a season or a year |
 | `allDay` | `true` | Whether the `datetime` of the `time` is the day alone, `Y-m-d`, rather than the moment with its offset |
-
-## FloatingLabel
-
-`<twig:FloatingLabel>`: a `div` of class `hasFloatingLabel`, holding an `input`, or a `textarea` when `type` is
-`textarea`, then its `label`. The label sits inside the empty control and moves above it once the control holds a
-value or has the focus; it stays shown and is the control's own, never a placeholder. The control's placeholder is a
-single space, which tells the style sheet that it is empty. No controller.
-
-| Prop | Default | |
-|---|---|---|
-| `label` | required | The name of the field, shown inside it |
-| `id` | required | The identifier of the control, which the label points to |
-| `name` | `null` | The name of the control in the form |
-| `type` | `text` | The type of the input, or `textarea` for a text of several lines |
-| `value` | `null` | The value of the control |
-| `autocomplete` | `null` | The `autocomplete` of the control |
-| `describedBy` | `null` | The identifier of the element that describes the control, such as a help or an error |
-| `required` | `false` | Whether the field has to be filled |
-| `disabled` | `false` | Whether the field cannot be changed for now |

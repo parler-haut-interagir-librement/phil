@@ -19,6 +19,8 @@ use Phil\UxKitBundle\Application\ImageMigration;
 use Phil\UxKitBundle\Application\ImageOrigin;
 use Phil\UxKitBundle\Application\ImageTextCheck;
 use Phil\UxKitBundle\Application\PictureProps;
+use Phil\UxKitBundle\Application\Quantities;
+use Phil\UxKitBundle\Application\TermHighlighter;
 use Phil\UxKitBundle\Infrastructure\Console\MigrateImagesCommand;
 use Phil\UxKitBundle\Infrastructure\DependencyInjection\ImageFiltersPass;
 use Phil\UxKitBundle\Infrastructure\LiipImagine\ImageFilters;
@@ -26,6 +28,7 @@ use Phil\UxKitBundle\Infrastructure\StructuredData\ImageJsonLd;
 use Phil\UxKitBundle\Infrastructure\Twig\CelebrationExtension;
 use Phil\UxKitBundle\Infrastructure\Twig\ImageExtension;
 use Phil\UxKitBundle\Infrastructure\Twig\SeasonalDecorExtension;
+use Phil\UxKitBundle\Infrastructure\Twig\TextExtension;
 use Phil\UxKitBundle\Infrastructure\UxImage\UxImageProps;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Console\Command\Command;
@@ -45,7 +48,8 @@ use Symfony\UX\Image\Renderer\ImageRendererInterface;
  * each when it is installed; and
  * `celebrate()`, the Turbo Stream that plays a celebration from the server, with `celebration_messages()`, the words it
  * says in turn; and `seasonal_decor()`, the holiday of the day and its decor, from the rules of phil/almanac in the
- * configuration, when the seasonal decor is on. With the Console component, `phil:ux-kit:migrate-images` proposes the image recipes in place of the
+ * configuration, when the seasonal decor is on; and the filters of numbers and texts, `signed`, `value_change`,
+ * `number_compact`, `bytes`, `duration_long` and `highlight_terms`. With the Console component, `phil:ux-kit:migrate-images` proposes the image recipes in place of the
  * images written by hand.
  */
 final class PhilUxKitBundle extends AbstractBundle
@@ -188,6 +192,17 @@ final class PhilUxKitBundle extends AbstractBundle
                 new ReferenceConfigurator(CelebrationStream::class),
                 new ReferenceConfigurator(CelebrationMessages::class),
                 new ReferenceConfigurator('request_stack')->nullOnInvalid(),
+            ])
+            ->tag('twig.attribute_extension')
+            ->tag('twig.runtime');
+
+        $services->set(Quantities::class);
+        $services->set(TermHighlighter::class);
+        $services->set(TextExtension::class)
+            ->args([
+                new ReferenceConfigurator(Quantities::class),
+                new ReferenceConfigurator(TermHighlighter::class),
+                new ReferenceConfigurator('translator')->nullOnInvalid(),
             ])
             ->tag('twig.attribute_extension')
             ->tag('twig.runtime');

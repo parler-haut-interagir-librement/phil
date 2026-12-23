@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2429ecbefa529045c520be7b2c96e2f9818780bb0d57a46a76e67c01b4d1c678 -->
+<!-- phil-dev source-sha256=3c3e14875690007a97de835146f7af1078ca85ddcba90bce50d2ea1497b754cc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ La prochaine version est la 0.9.0-alpha.
   `Oklch::over()` calculent les couleurs vues.
 - La cible de navigateurs, Baseline « newly available », avec un tableau de ce que seuls certains navigateurs ont et de
   ce qu'une page fait sans.
+- `isStandalone` et `isWanted`, sur un lien : celui qui est seul, et celui d'une page encore à créer.
 
 ### Modifié
 
@@ -28,6 +29,11 @@ La prochaine version est la 0.9.0-alpha.
   distinguer d'un autre qui ne l'est pas (WCAG 1.4.11).
 - La couleur du `data-color` d'une pastille garde sa teinte mais déplace sa clarté autant qu'il le faut pour que son
   texte atteigne 4,5:1 : un violet sombre ne se lisait pas dans le schéma sombre, ni un jaune dans le clair.
+
+### Retiré
+
+- **Rupture.** `hasFloatingLabel`, `hasChartJs`, `isChartCanvas` et `isRelativeTime`, avec les recettes ou le balisage du
+  kit qui les écrivaient.
 
 ### Corrigé
 

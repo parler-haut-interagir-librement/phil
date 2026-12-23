@@ -25,12 +25,39 @@ The next version is 0.11.0-alpha.
 - The slides of `Carousel` scroll in a group that carries its name and takes the focus, which the region no longer does:
   the arrows scroll it without the controller too (WCAG 2.1.1). A copy of the recipe takes `Carousel` and
   `Carousel:Content` together.
+- **Break.** `RelativeTime` writes the moment whole through ICU, in the language of the page: `dateStyle`, `timeStyle` and
+  `timezone` replace `format`, which wrote `Y-m-d H:i`. It writes no class nor `title` any more: once the time from now is
+  written, the date follows it in hidden text. The controller reads the nearest `lang` and takes its words from the core
+  `relative_time_core.js`. The recipe requires `twig/intl-extra`.
+- **Break.** `Dialog`, `Sheet` and `Lightbox` no longer close on a click outside, which could lose what they hold:
+  `closedby="closerequest"` by default, and `closedby="any"` with `isLightDismiss`.
+- **Break.** `Field:Error` and the error of `LoginForm` take no `role="alert"` any more: an error rendered with the page is
+  read through its control, which names it; a page that writes one later gives it the role.
+- Every recipe requires `symfony/ux-twig-component` and `symfony/stimulus-bundle` at `^3.9`, and the kit `phil/ux-css` at
+  `^0.9`: `^0.6.3` left out every version since 0.7. The bundle requires the `intl` extension of PHP.
 
 ### Added
 
+- The `Link` recipe: `isExternal` and `isWanted` say in hidden words that a link opens a new window or that its page is
+  still to be written; `isInline` at false for a link that stands alone.
+- The `Highlight` recipe, the filter `highlight_terms` and the core `highlight_core.js`: the words searched for in `mark`
+  elements, whatever their case, their accents and their ligatures.
+- The filters `signed`, `value_change`, `number_compact`, `bytes` and `duration_long`, written by ICU.
+- The `component.json` of `RelativeTime`, `Link` and `Highlight`.
 - The target of browsers of the recipes, Baseline newly available, in the installation guide.
 - axe-core audits every recipe in the browser tests, and the contrast of every text again under the pointer, pressed and
   focused; the suite also checks the states under forced colours. The look follows `phil/ux-css` 0.9.
+
+### Removed
+
+- **Break.** The `FloatingLabel` recipe: the label of a field stays above it.
+- **Break.** The `ChartJs` recipe, which brought the script of a third party: `Chart` and `Sparkline` draw without one, and
+  `phil/svg-chart` on the server.
+
+### Fixed
+
+- `RelativeTime` past its `limit` while the page is open shows the date again; it kept the last time from now.
+- The days of `ActivityCalendar` no longer repeat their label in a `title`.
 
 ## 0.10.0-alpha - 2026-12-22
 

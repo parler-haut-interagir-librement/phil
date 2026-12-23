@@ -1040,6 +1040,18 @@ summary.isReaction {
     --phil-button-on: var(--phil-tone-on-quiet);
 }
 
+/* A link that stands alone, as in a menu: its place says it is one, and it is underlined under the pointer. */
+:where(a.isStandalone:not(:hover, :focus-visible)) {
+    text-decoration-line: none;
+}
+
+/* A link to a page that is still to be written: its dashes say so without the colour, its hidden text in words. */
+:where(a.isWanted) {
+    color: var(--phil-color-danger-on-quiet);
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+}
+
 /* A button that reads as a link: no fill, no border, underlined, in the colour of links. */
 .isLink {
     --phil-button-fill: transparent;
@@ -3184,12 +3196,6 @@ hr.isSeparator {
     background-color: color-mix(in oklch, currentcolor 15%, transparent);
 }
 
-/* A moment from now: its digits keep their width, so the line does not shake as they change. */
-.isRelativeTime {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
 /* Progress as a ring, its text in the centre; `isSmall` and `isLarge` size it through the height of a control. */
 .isProgressRing {
     position: relative;
@@ -3754,8 +3760,7 @@ code {
     font-weight: var(--phil-weight-medium);
 }
 
-.isChartImage,
-.isChartCanvas {
+.isChartImage {
     inline-size: 100%;
     max-inline-size: 100%;
     block-size: auto;
@@ -3823,10 +3828,6 @@ code {
 
 .isChartData {
     font-size: var(--phil-text-sm);
-}
-
-.hasChartJs .isChartCanvas {
-    position: relative;
 }
 
 /* A box kept to a ratio, its picture or video covering it: a common ratio by its class, hasRatio16x9 and the others of
@@ -4321,52 +4322,6 @@ a.isItem:hover {
     .isTimelineItem::before {
         background-color: CanvasText;
         border-color: CanvasText;
-    }
-}
-
-/*
- * A field whose label sits inside it, over an empty control, and moves above its value once the control holds one or
- * has the focus. The label stays shown and is the field's own `label`; the placeholder of a single space marks the
- * control as empty. Without `:placeholder-shown`, the label stays above.
- */
-.hasFloatingLabel {
-    position: relative;
-    display: block;
-}
-
-.hasFloatingLabel > :is(input, textarea) {
-    min-block-size: var(--phil-control-lg);
-    padding-block: calc(var(--phil-space-sm) + var(--phil-text-xs)) var(--phil-space-2xs);
-}
-
-.hasFloatingLabel > :is(input, textarea)::placeholder {
-    color: transparent;
-}
-
-.hasFloatingLabel > label {
-    position: absolute;
-    inset-block-start: var(--phil-space-3xs);
-    inset-inline-start: calc(var(--phil-control-padding, var(--phil-space-sm)) + var(--phil-border-sm));
-    max-inline-size: calc(100% - 2 * var(--phil-control-padding, var(--phil-space-sm)));
-    overflow: hidden;
-    font-size: var(--phil-text-xs);
-    color: var(--phil-color-text-muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    pointer-events: none;
-    transition:
-        inset-block-start var(--phil-duration-sm) var(--phil-ease-out),
-        font-size var(--phil-duration-sm) var(--phil-ease-out);
-}
-
-.hasFloatingLabel > :is(input, textarea):placeholder-shown:not(:focus) + label {
-    inset-block-start: calc((var(--phil-control-lg) - 1lh) / 2);
-    font-size: var(--phil-text-md);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hasFloatingLabel > label {
-        transition: none;
     }
 }
 

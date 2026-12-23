@@ -1,6 +1,6 @@
 # LoginForm
 
-A sign-in form in a card, for the form login of Symfony Security: the last user name written back, the error announced, the CSRF token and the links around it.
+A sign-in form in a card, for the form login of Symfony Security: the last user name written back, the error of the last attempt, the CSRF token and the links around it.
 
 ```twig {"preview":true}
 <twig:LoginForm
@@ -42,4 +42,4 @@ A sign-in form in a card, for the form login of Symfony Security: the last user 
 
 ## Accessibility
 
-The fields have their labels and the autocompletion password managers read: `username` or `email`, then `current-password`. The error of the last attempt is a live alert, and both fields say they were refused. The focus starts on the user name, or on the password when the user name is written back.
+The fields have their labels and the autocompletion password managers read: `username` or `email`, then `current-password`. Both fields say they were refused and name the error of the last attempt, which is part of the page and no live alert. The focus starts on the user name, or on the password when the user name is written back.

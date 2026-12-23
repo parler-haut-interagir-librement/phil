@@ -1,0 +1,102 @@
+{
+    "name": "Highlight",
+    "summary": "The words searched for, marked in a text whatever their case, their accents and their ligatures.",
+    "lot": "A",
+    "element": "mark",
+    "classes": [],
+    "pattern": {
+        "apg": null,
+        "html": "The mark element, for what is relevant to a search."
+    },
+    "props": [
+        {
+            "name": "text",
+            "type": "string|null",
+            "default": null,
+            "description": "The text, as plain text; nothing is written when null or empty."
+        },
+        {
+            "name": "terms",
+            "type": "string|list<string>|null",
+            "default": null,
+            "description": "The words to mark, separated by spaces, or a list of words and phrases."
+        },
+        {
+            "name": "isWholeWord",
+            "type": "bool",
+            "default": true,
+            "description": "Whether a term is only marked as a whole word."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "mark, that of the element.",
+        "keyboard": "None.",
+        "live": "None.",
+        "language": "None.",
+        "wcag": ["1.3.1", "1.4.3"],
+        "notes": ["Most screen readers do not say mark: the page names what was searched in its heading."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "The text, its terms marked by the server.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "no term, or spaces alone",
+            "behaviour": "The text is written without a mark."
+        },
+        {
+            "case": "HTML in the text or in a term",
+            "behaviour": "Escaped; it never becomes markup."
+        },
+        {
+            "case": "two terms that overlap",
+            "behaviour": "The longest is marked."
+        },
+        {
+            "case": "a term that ends inside a ligature",
+            "behaviour": "The ligature is marked whole, once."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/TermHighlighterTest.php",
+                "covers": "Case, accents, ligatures, whole words, phrases, patterns, escaping, invalid bytes.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/LinkHighlightTest.php",
+                "covers": "Rendering and escaping through Twig.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/highlight.test.mjs",
+                "covers": "The core, highlight_core.js, on the same cases.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in the browser.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

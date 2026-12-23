@@ -1,0 +1,143 @@
+{
+    "name": "RelativeTime",
+    "summary": "A moment written whole by the server, then as the time from now by a script that keeps it right, the date still read by screen readers.",
+    "lot": "A",
+    "element": "time",
+    "classes": ["isVisuallyHidden"],
+    "pattern": {
+        "apg": null,
+        "html": "The time element, its datetime a global date and time string with its offset."
+    },
+    "props": [
+        {
+            "name": "datetime",
+            "type": "\\DateTimeInterface|string|int|null",
+            "default": null,
+            "description": "The moment; nothing is written when null or empty."
+        },
+        {
+            "name": "dateStyle",
+            "type": "string",
+            "values": ["short", "medium", "long", "full"],
+            "default": "medium",
+            "description": "How the server writes the date."
+        },
+        {
+            "name": "timeStyle",
+            "type": "string",
+            "values": ["none", "short", "medium"],
+            "default": "short",
+            "description": "How the server writes the time; none leaves it out."
+        },
+        {
+            "name": "timezone",
+            "type": "string|null",
+            "default": null,
+            "description": "The zone the server writes the moment in; that of Twig when null."
+        },
+        {
+            "name": "locale",
+            "type": "string|null",
+            "default": null,
+            "description": "The language of the text, written in lang; that of the page when null."
+        },
+        {
+            "name": "length",
+            "type": "string",
+            "values": ["long", "short", "narrow"],
+            "default": "long",
+            "description": "The length of the words."
+        },
+        {
+            "name": "limit",
+            "type": "int",
+            "default": 0,
+            "description": "How old a moment stays relative, in seconds; 0 for always."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "relative-time",
+        "core": "relative_time_core.js",
+        "values": {
+            "locale": "The language; the nearest lang, then that of the document, when empty.",
+            "length": "As the prop.",
+            "limit": "As the prop."
+        },
+        "events": []
+    },
+    "translations": null,
+    "a11y": {
+        "role": "None: a time element, read as its text.",
+        "keyboard": "None: the element is not interactive and takes no focus.",
+        "live": "None: the words change without interrupting anyone.",
+        "language": "With locale, lang on the element (WCAG 3.1.2).",
+        "wcag": ["1.3.1", "2.1.1", "3.1.2", "4.1.2"],
+        "notes": ["The date follows the words, hidden from the eye and read by screen readers; never in a title, which neither a keyboard nor a touch screen reaches."]
+    },
+    "states": [
+        {
+            "name": "server",
+            "description": "The date of the server alone. The state of a page without a script, and of the copy Turbo keeps.",
+            "next": ["relative"]
+        },
+        {
+            "name": "relative",
+            "description": "The time from now, the date after it in hidden text; written again when the words change and when the page comes back.",
+            "next": ["relative", "server"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "datetime null or empty",
+            "behaviour": "Nothing is written: no empty time element."
+        },
+        {
+            "case": "datetime a string that is no date",
+            "behaviour": "Twig fails at rendering, as the filter date does."
+        },
+        {
+            "case": "the limit passed while the page is open",
+            "behaviour": "The date of the server comes back alone."
+        },
+        {
+            "case": "a language Intl refuses",
+            "behaviour": "The date of the server stays; fr_CA is read as fr-CA."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/RelativeTimeTest.php",
+                "covers": "Rendering, the styles, the zone of the server, lang, a missing moment.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the template.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/own_recipes.test.mjs",
+                "covers": "The core: units, lengths, the limit, a refused language; the controller: the language read, the date after the words, the limit passed, the page left.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA; the words and the date after them in the browser.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["A month is counted as 30 days and a year as 365: near the turn of a unit the words may differ by one from the calendar.", "The server writes no relative words: they would be wrong in a page kept in a cache."]
+    }
+}

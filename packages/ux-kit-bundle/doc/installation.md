@@ -127,6 +127,9 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | Tag | `tag/assets/controllers/` | `assets/controllers/` |
 | RelativeTime | `relative-time/templates/components/` | `templates/components/` |
 | RelativeTime | `relative-time/assets/controllers/` | `assets/controllers/` |
+| Link | `link/templates/components/` | `templates/components/` |
+| Highlight | `highlight/templates/components/` | `templates/components/` |
+| Highlight | `highlight/assets/controllers/` | `assets/controllers/` |
 | Time | `time/templates/components/` | `templates/components/` |
 | Time | `time/assets/controllers/` | `assets/controllers/` |
 | ProgressRing | `progress-ring/templates/components/` | `templates/components/` |
@@ -138,7 +141,6 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | StickyHeader | `sticky-header/templates/components/` | `templates/components/` |
 | StickyHeader | `sticky-header/assets/controllers/` | `assets/controllers/` |
 | Timeline | `timeline/templates/components/` | `templates/components/` |
-| FloatingLabel | `floating-label/templates/components/` | `templates/components/` |
 | Pagination | `pagination/templates/components/` | `templates/components/` |
 | Carousel | `carousel/templates/components/` | `templates/components/` |
 | Carousel | `carousel/assets/controllers/` | `assets/controllers/` |
@@ -170,7 +172,6 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | LoginForm | `login-form/templates/components/` | `templates/components/` |
 | SignupForm | `signup-form/templates/components/` | `templates/components/` |
 | Chart | `chart/templates/components/` | `templates/components/` |
-| ChartJs | `chart-js/templates/components/` | `templates/components/` |
 
 Then:
 
@@ -179,5 +180,4 @@ composer require symfony/ux-twig-component symfony/stimulus-bundle
 ```
 
 The StimulusBundle registers every controller of `assets/controllers/` under its file name: the copied controller is
-`animated-headline`, as the template names it. `AlertDialog` runs on the controller of `Dialog`, copied with it;
-`ChartJs` needs `composer require symfony/ux-chartjs`.
+`animated-headline`, as the template names it. `AlertDialog` runs on the controller of `Dialog`, copied with it.

@@ -38,7 +38,7 @@ final class ComponentManifestTest extends TestCase
 
     public function testTheRecipesOfLotAHaveTheirManifest(): void
     {
-        foreach (['time', 'button', 'alert', 'accordion', 'select', 'pagination'] as $recipe) {
+        foreach (['time', 'button', 'alert', 'accordion', 'select', 'pagination', 'relative-time', 'link', 'highlight'] as $recipe) {
             self::assertFileExists(self::KIT.'/'.$recipe.'/component.json');
         }
     }
@@ -159,6 +159,10 @@ final class ComponentManifestTest extends TestCase
             self::assertIsArray($dependencies);
             self::assertContains('symfony/translation:^8.2', (array) ($dependencies['composer'] ?? []), $recipe.' installs the translator its template calls');
         }
+
+        // The filter `value_change` writes a word of its own.
+        preg_match_all("/->trans\\('([^']+)', \\[\\], 'phil_ux_kit'/", (string) file_get_contents(self::KIT.'/src/Infrastructure/Twig/TextExtension.php'), $filters);
+        array_push($used, ...$filters[1]);
 
         self::assertEqualsCanonicalizing($messages, array_values(array_unique($used)));
     }

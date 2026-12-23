@@ -83,19 +83,6 @@ final class ChartRecipesTest extends KitTestCase
         self::assertSame(12, substr_count($html, 'text-anchor="middle"'));
     }
 
-    public function testAChartJsChartInAFigureWithItsTable(): void
-    {
-        self::assertSame(
-            '<figure data-slot="chart" data-type="chart-js" class="isChart hasChartJs"><figcaption class="isChartCaption">Visits</figcaption><div class="isChartCanvas"><canvas data-controller="symfony--ux-chartjs--chart" aria-hidden="true"></canvas></div><div class="isVisuallyHidden"><table class="isChartTable"><thead><tr><td></td><th scope="col">Visits</th></tr></thead><tbody><tr><th scope="row">Jan</th><td>1</td></tr><tr><th scope="row">Feb</th><td>2</td></tr></tbody></table></div></figure>',
-            $this->render('<twig:ChartJs :chart="{data: {labels: [\'Jan\', \'Feb\'], datasets: [{label: \'Visits\', data: [1, 2]}]}}" label="Visits" />'),
-        );
-        self::assertStringContainsString(
-            '<details class="isChartData"><summary>Data</summary><table class="isChartTable"><thead><tr><td></td><th scope="col"></th></tr></thead><tbody><tr><th scope="row">Jan</th><td>1</td></tr></tbody></table></details>',
-            $this->render('<twig:ChartJs :chart="{data: {labels: [\'Jan\'], datasets: [{data: [1]}]}}" label="Visits" tableLabel="Data" />'),
-        );
-        self::assertStringContainsString('<tbody></tbody>', $this->render('<twig:ChartJs :chart="{}" label="Empty" />'));
-    }
-
     /**
      * The values written along the vertical axis, bottom up.
      *

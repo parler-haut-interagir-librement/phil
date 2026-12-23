@@ -34,7 +34,7 @@ final class OverlayRecipesTest extends KitTestCase
 
         self::assertStringStartsWith('<div data-slot="dialog" data-dialog-open-value="false" class="hasDialog" data-controller="dialog">', $html);
         self::assertStringContainsString('data-action="click-&gt;dialog#open" data-dialog-target="trigger" aria-haspopup="dialog" command="show-modal" commandfor="dialog-d">Open</button>', $html);
-        self::assertStringContainsString('<dialog id="dialog-d" closedby="any" aria-labelledby="dialog-d-title" aria-describedby="dialog-d-description" data-slot="dialog-content" data-dialog-target="dialog" class="isDialog" data-action="click-&gt;dialog#closeOnClickOutside close-&gt;dialog#closed">', $html);
+        self::assertStringContainsString('<dialog id="dialog-d" closedby="closerequest" aria-labelledby="dialog-d-title" aria-describedby="dialog-d-description" data-slot="dialog-content" data-dialog-target="dialog" class="isDialog" data-action="close-&gt;dialog#closed">', $html);
         self::assertStringContainsString('<h2 id="dialog-d-title" data-slot="dialog-title" class="isDialogTitle">T</h2><p id="dialog-d-description" data-slot="dialog-description" class="isDialogDescription">D</p>', $html);
         self::assertStringContainsString('<footer data-slot="dialog-footer" class="isDialogFooter">', $html);
         self::assertStringContainsString('command="close" commandfor="dialog-d">Cancel</button>', $html);
@@ -71,7 +71,7 @@ final class OverlayRecipesTest extends KitTestCase
 
         self::assertStringStartsWith('<div data-slot="sheet" data-dialog-open-value="false" class="hasDialog" data-controller="dialog">', $html);
         self::assertStringContainsString('command="show-modal" commandfor="sheet-s"', $html);
-        self::assertStringContainsString('<dialog id="sheet-s" closedby="any" aria-labelledby="sheet-s-title" aria-describedby="sheet-s-description" data-slot="sheet-content" data-dialog-target="dialog" data-side="left" class="isSheet isStart" data-action="click-&gt;dialog#closeOnClickOutside close-&gt;dialog#closed">', $html);
+        self::assertStringContainsString('<dialog id="sheet-s" closedby="closerequest" aria-labelledby="sheet-s-title" aria-describedby="sheet-s-description" data-slot="sheet-content" data-dialog-target="dialog" data-side="left" class="isSheet isStart" data-action="close-&gt;dialog#closed">', $html);
         self::assertStringContainsString('<h2 id="sheet-s-title" data-slot="sheet-title" class="isSheetTitle">T</h2><p id="sheet-s-description" data-slot="sheet-description" class="isSheetDescription">D</p>', $html);
         self::assertStringContainsString('command="close" commandfor="sheet-s">Cancel</button>', $html);
         self::assertStringContainsString('<footer data-slot="sheet-footer" class="isSheetFooter">', $html);
@@ -123,5 +123,23 @@ final class OverlayRecipesTest extends KitTestCase
         self::assertStringStartsWith('<div data-slot="dropdown-menu-sub" data-dropdown-menu-sub-open-delay-value="50" data-dropdown-menu-sub-close-delay-value="80" class="isDropdownSub" data-controller="dropdown-menu-sub"', $html);
         self::assertStringContainsString('role="menuitem" aria-haspopup="menu" aria-expanded="false" data-slot="dropdown-menu-sub-trigger" data-inset="true" data-dropdown-menu-target="item" data-dropdown-menu-sub-target="trigger"', $html);
         self::assertStringContainsString('<div popover role="menu" data-slot="dropdown-menu-sub-content" data-dropdown-menu-sub-target="content" data-state="closed"', $html);
+    }
+
+    /**
+     * What a dialog holds may be lost by a stray click: one outside closes it only when asked.
+     */
+    public function testAClickOutsideClosesOnlyWithLightDismiss(): void
+    {
+        foreach (['Dialog', 'Sheet'] as $recipe) {
+            $html = $this->render(\sprintf('<twig:%1$s id="x"><twig:%1$s:Content isLightDismiss>x</twig:%1$s:Content></twig:%1$s>', $recipe));
+
+            self::assertStringContainsString('closedby="any"', $html);
+            self::assertStringContainsString('data-action="click-&gt;dialog#closeOnClickOutside close-&gt;dialog#closed"', $html);
+        }
+
+        $html = $this->render('<twig:Lightbox id="x" src="/a.jpg" alt="A" :width="4" :height="3" isLightDismiss />');
+
+        self::assertStringContainsString('closedby="any"', $html);
+        self::assertStringContainsString('data-action="click->lightbox#closeOnClickOutside"', $html);
     }
 }

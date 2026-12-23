@@ -123,4 +123,9 @@ return [
     'seasonal_decor.counter' => 'Eggs found: {found} of {total}',
     'seasonal_decor.hunted' => 'Every egg found!',
     'seasonal_decor.code' => 'You found the secret code!',
+    // Link: what screen readers read after its text, for a page that does not exist yet and for another window.
+    'link.wanted' => '(page to be written)',
+    'link.external' => '(opens in a new window)',
+    // value_change: read in place of the arrow between two values.
+    'value_change.becomes' => 'becomes',
 ];

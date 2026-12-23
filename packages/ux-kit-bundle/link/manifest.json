@@ -1,0 +1,14 @@
+{
+    "type": "component",
+    "name": "Link",
+    "copy-files": {
+        "templates/components/": "%COMPONENTS_DIR%/"
+    },
+    "dependencies": {
+        "composer": [
+            "phil/ux-kit-bundle:^0.11@dev",
+            "symfony/translation:^8.2",
+            "symfony/ux-twig-component:^3.9"
+        ]
+    }
+}

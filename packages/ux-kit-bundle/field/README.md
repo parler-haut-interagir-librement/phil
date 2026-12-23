@@ -36,5 +36,5 @@ the error while the field is invalid, and `aria-invalid`; so do the field of a `
 wins. Without `for`, the application writes these attributes itself. A field links one control: for a `RadioGroup`,
 the group takes the description and the state, and each radio button without an `id` takes `<for>-<value>`; name the
 group with a `Field:Set` and its `Field:Legend` around the field. For loose radio buttons, put a field around each, in
-a `Field:Set`. The error is a live alert, written only when there is one. A `Field:Set` is a
+a `Field:Set`. The error is written only when there is one, and the control names it; it has no role of its own: give it `role="alert"` when a script writes it later. A `Field:Set` is a
 `fieldset`, its `Field:Legend` the name of the group. An `ErrorSummary` above the form gathers the errors of its fields.

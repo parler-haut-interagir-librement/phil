@@ -63,7 +63,7 @@ final class OwnRecipesTest extends KitTestCase
     public function testAnActivityCalendar(): void
     {
         self::assertSame(
-            '<div class="hasActivityCalendar"><ol class="isActivityCalendar" aria-label="Year" tabindex="0"><li class="isActivityCalendarBlank" aria-hidden="true"></li><li class="isActivityCalendarDay" data-level="4" title="Many"><span class="isVisuallyHidden">Many</span></li><li class="isActivityCalendarDay" data-level="0" title="&lt;none&gt;"><span class="isVisuallyHidden">&lt;none&gt;</span></li></ol></div>',
+            '<div class="hasActivityCalendar"><ol class="isActivityCalendar" aria-label="Year" tabindex="0"><li class="isActivityCalendarBlank" aria-hidden="true"></li><li class="isActivityCalendarDay" data-level="4"><span class="isVisuallyHidden">Many</span></li><li class="isActivityCalendarDay" data-level="0"><span class="isVisuallyHidden">&lt;none&gt;</span></li></ol></div>',
             $this->render('<twig:ActivityCalendar label="Year" :offset="1" :days="[{level: 9, label: \'Many\'}, {level: -1, label: \'<none>\'}]" />'),
         );
     }
@@ -147,14 +147,6 @@ final class OwnRecipesTest extends KitTestCase
         self::assertSame(
             '<span class="isTag isDanger" data-controller="tag" data-tag-name-value="7"><span class="isTagLabel">&lt;A&gt;</span><input type="hidden" name="tags[]" value="7"><button type="button" class="isTagRemove" hidden aria-label="Retirer &lt;A&gt;" data-tag-target="remove" data-action="tag#remove"><span aria-hidden="true">&times;</span></button></span>',
             $this->render('<twig:Tag label="<A>" value="7" name="tags[]" :removable="true" removeLabel="Retirer {label}" class="isDanger" />'),
-        );
-    }
-
-    public function testARelativeTime(): void
-    {
-        self::assertSame(
-            '<time datetime="2026-03-01T10:00:00+00:00" title="2026-03-01" data-relative-time-locale-value="fr" data-relative-time-length-value="short" data-relative-time-limit-value="60" class="isRelativeTime" data-controller="relative-time">2026-03-01</time>',
-            $this->render('<twig:RelativeTime :datetime="d" format="Y-m-d" locale="fr" length="short" :limit="60" />', ['d' => new DateTimeImmutable('2026-03-01 10:00:00+00:00')]),
         );
     }
 
@@ -352,29 +344,5 @@ final class OwnRecipesTest extends KitTestCase
         $html = $this->render('<twig:Timeline><twig:Timeline:Item :datetime="moment" format="d/m/Y H:i" :allDay="false">Launch</twig:Timeline:Item></twig:Timeline>', ['moment' => new DateTimeImmutable('2026-11-12 21:30:00+00:00')]);
 
         self::assertSame('<ol class="isTimeline"><li class="isTimelineItem"><time class="isTimelineDate" datetime="2026-11-12T21:30:00+00:00">12/11/2026 21:30</time><div class="isTimelineContent">Launch</div></li></ol>', $html);
-    }
-
-    public function testAFloatingLabel(): void
-    {
-        self::assertSame(
-            '<div class="hasFloatingLabel"><input type="email" id="email" name="email" placeholder=" " autocomplete="email" required><label for="email">Email</label></div>',
-            $this->render('<twig:FloatingLabel label="Email" id="email" name="email" type="email" autocomplete="email" :required="true" />'),
-        );
-    }
-
-    public function testAFloatingLabelWithAValueDescribedAndDisabled(): void
-    {
-        self::assertSame(
-            '<div class="hasFloatingLabel"><input type="text" id="n" placeholder=" " aria-describedby="n-help" disabled value="&quot;Ana&quot;"><label for="n">&lt;Name&gt;</label></div>',
-            $this->render('<twig:FloatingLabel :label="name" id="n" :value="value" describedBy="n-help" :disabled="true" />', ['name' => '<Name>', 'value' => '"Ana"']),
-        );
-    }
-
-    public function testAFloatingLabelOverATextOfSeveralLines(): void
-    {
-        self::assertSame(
-            '<div class="hasFloatingLabel"><textarea id="m" name="m" placeholder=" ">&lt;b&gt;Hi</textarea><label for="m">Message</label></div>',
-            $this->render('<twig:FloatingLabel label="Message" id="m" name="m" type="textarea" :value="value" />', ['value' => '<b>Hi']),
-        );
     }
 }

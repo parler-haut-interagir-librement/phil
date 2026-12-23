@@ -17,7 +17,7 @@
 <div{{ attributes.defaults({class: 'hasActivityCalendar'}) }}>
     <ol class="isActivityCalendar" aria-label="{{ label }}" tabindex="0">
         {%- if offset > 0 -%}{%- for blank in 1..min(offset, 6) -%}<li class="isActivityCalendarBlank" aria-hidden="true"></li>{%- endfor -%}{%- endif -%}
-        {%- for day in days -%}<li class="isActivityCalendarDay" data-level="{{ max(0, min(4, day.level)) }}" title="{{ day.label }}"><span class="isVisuallyHidden">{{ day.label }}</span></li>{%- endfor -%}
+        {%- for day in days -%}<li class="isActivityCalendarDay" data-level="{{ max(0, min(4, day.level)) }}"><span class="isVisuallyHidden">{{ day.label }}</span></li>{%- endfor -%}
     </ol>
     {%- if lessLabel is not null and moreLabel is not null -%}
         <p class="isActivityLegend"><span>{{ lessLabel }}</span>{%- for level in 0..4 -%}<span class="isActivityCalendarDay" data-level="{{ level }}" aria-hidden="true"></span>{%- endfor -%}<span>{{ moreLabel }}</span></p>
