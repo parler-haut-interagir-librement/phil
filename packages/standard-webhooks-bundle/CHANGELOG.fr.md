@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=873096af6551d4643bf5b30340718e2a774c81a6d00bc512d3708ad07628628e -->
+<!-- phil-dev source-sha256=dd427681abbece0c61706b44a849ac1e6bd3d3115e4c24bdd0ffd9c58bf3f60e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `phil/standard-webhooks-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.2-alpha.
+
+### Ajouté
+
+- `DeliveryFailed::$retryAfter` : les secondes que le récepteur demande d'attendre par `Retry-After`, un nombre ou une
+  date HTTP, pour une réponse qui vaut une nouvelle tentative ; un jour au plus, `null` quand il n'en demande pas.
+  `WebhookSender` et `webhook.transport` la journalisent.
+- Avec `webhook_transport: true` et `symfony/messenger` installé, la nouvelle tentative d'un `SendWebhookMessage`
+  attend aussi longtemps que le récepteur le demande, au lieu du délai de la stratégie de nouvelles tentatives, dont
+  `max_retries` s'applique toujours. L'échec est alors une `RecoverableMessageHandlingException`, dont l'exception
+  précédente est la `DeliveryFailed`.
+
+### Modifié
+
+- Requiert `psr/log`, que `symfony/http-kernel` apporte déjà, et `ext-ctype`, que PHP active par défaut.
+
+### Corrigé
+
+- Une `DeliveryFailed` pour une réponse `408` ou `429` est `retryable` : elle passait pour un refus permanent, et un
+  récepteur qui limite son débit perdait la livraison.
 
 ## 0.7.1-alpha - 2026-12-22
 
