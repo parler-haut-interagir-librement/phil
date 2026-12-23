@@ -90,7 +90,6 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue` | `final class` | A value the newsletter refuses |
 | `Phil\NewsletterBundle\Domain\Exception\NewsletterException` | interface | Every exception of the bundle |
 | `Phil\NewsletterBundle\Domain\Model\Campaign` | `final class` | One message sent to a list, or to a segment of it |
-| `Phil\NewsletterBundle\Domain\Model\ConsentRecord` | `final readonly class` | One change of the consent of an address to receive a list |
 | `Phil\NewsletterBundle\Domain\Model\Delivery` | `final class` | One message to one subscriber |
 | `Phil\NewsletterBundle\Domain\Model\MailingList` | `final class` | A list people subscribe to, on one site |
 | `Phil\NewsletterBundle\Domain\Model\Membership` | `final class` | A subscriber's place on one list |
@@ -101,6 +100,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Domain\ValueObject\CampaignApproval` | `final readonly class` | Who approved a campaign for sending, and when |
 | `Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit` | `final readonly class` | The share of its recent messages a sender profile may see reported as spam and still start a campaign |
 | `Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence` | `final readonly class` | The provenance of a consent, the text agreed to and the version of its form |
+| `Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord` | `final readonly class` | One change of the consent of an address to receive a list |
 | `Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity` | `final readonly class` | Who sends: the name, the mailing address and a way to reach them |
 | `Phil\NewsletterBundle\Domain\ValueObject\SendWindow` | `final readonly class` | The hours a sender profile sends in |
 | `Phil\NewsletterBundle\Domain\ValueObject\Site` | `final readonly class` | The site a list, a subscriber, a campaign or a template belongs to |

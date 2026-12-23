@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Domain\Contract;
 
 use DateTimeImmutable;
-use Phil\NewsletterBundle\Domain\Model\ConsentRecord;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 
 /**

@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Phil\NewsletterBundle\Domain\Model;
+namespace Phil\NewsletterBundle\Domain\ValueObject;
 
 use DateTimeImmutable;
 use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
-use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 
 /**
  * One change of the consent of an address to receive a list, kept as proof: under CASL (s. 13), proving consent falls on

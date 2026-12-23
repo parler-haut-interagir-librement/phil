@@ -6,8 +6,8 @@ namespace Phil\NewsletterBundle\Application;
 
 use Phil\NewsletterBundle\Domain\Contract\ConsentRepository;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
-use Phil\NewsletterBundle\Domain\Model\ConsentRecord;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Psr\Clock\ClockInterface;
 
