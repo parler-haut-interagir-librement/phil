@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=077163c52ce3b0c933e1425db5d872c554df429819560038209e32facf00ece9 -->
+<!-- phil-dev source-sha256=f48c647f2f6a0db3ee4fe3effc158feecc34e9052072bca9e53fa67ba68476ea -->
 # Installation
 
 ```sh
@@ -13,9 +13,9 @@ Phil\ConventionBundle\PhilConventionBundle::class => ['all' => true],
 ```
 
 Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent et Doctrine DBAL 4. Sans `phil/calendar-bundle`
-enregistré, coupez la publication : `phil_convention.calendar: false`. Pour des inscriptions qui tiennent sous une
-ruée, configurez `framework.lock` avec un magasin que tous les serveurs partagent (`symfony/lock` vient avec le
-bundle) ; voir
+enregistré, coupez la publication : `phil_convention.calendar: false`. Les inscriptions se font sous des
+verrous : configurez `framework.lock` avec un magasin que tous les serveurs partagent (`symfony/lock` vient avec le
+bundle), sans quoi le conteneur ne se construit pas ; voir
 [Plusieurs personnes à la fois](programme.md#plusieurs-personnes-à-la-fois). Pour vendre les places des séances
 payantes, enregistrez `phil/commerce-bundle` ; voir [Séances payantes](programme.md#séances-payantes).
 

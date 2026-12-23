@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1340d1f39b613a44662c1b4c766e73165503fb1bc68a1e4bb2075c09bccc7821 -->
+<!-- phil-dev source-sha256=0f09d5a9aac2f1768fe3cd3b6da95adfe1238e541a69f0b8217735d7ca967328 -->
 # La programmation
 
 `Programme` est le service que l'application appelle : il ajoute les salles et les créneaux, programme les séances,
@@ -200,9 +200,9 @@ le reste — une description, une image — avant de programmer l'événement el
 ## Plusieurs personnes à la fois
 
 Le magasin fait chaque changement dans une transaction, mais deux inscriptions pour la dernière place au même moment
-peuvent toutes deux la lire libre sur une base qui ne verrouille pas ce qu'elle lit. Avec une `LockFactory` de
-`symfony/lock` — l'option `lock_factory`, `lock.factory` par défaut quand FrameworkBundle l'enregistre —, `Programme`
-fait chaque changement sous des verrous tenus jusqu'à ce que sa transaction soit validée :
+peuvent toutes deux la lire libre sur une base qui ne verrouille pas ce qu'elle lit. `Programme` fait donc
+chaque changement sous des verrous de la `LockFactory` de `symfony/lock` que nomme l'option `lock_factory`,
+`lock.factory` par défaut, tenus jusqu'à ce que sa transaction soit validée :
 
 | Changement | Verrous |
 |---|---|
@@ -221,5 +221,5 @@ le magasin de verrous ne voit jamais. Un créneau retiré pendant qu'on y progra
 la séance refusée par `UnknownItem`, soit gardé avec la séance, et son retrait refusé.
 
 Le magasin de la fabrique doit être partagé par tous les serveurs qui prennent des inscriptions : un `FlockStore` ne
-tient que pour une machine, un `RedisStore` ou le `DoctrineDbalStore` de la base pour tous. Sans fabrique, le bundle ne
-prend aucun verrou, comme avant.
+tient que pour une machine, un `RedisStore` ou le `DoctrineDbalStore` de la base pour tous. Le bundle refuse de
+fonctionner sans fabrique ; seul un `Programme` que vous construisez vous-même sans elle ne prend aucun verrou.

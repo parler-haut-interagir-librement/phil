@@ -195,9 +195,9 @@ rest — a description, an image — before it schedules the event itself.
 ## Several people at once
 
 The store runs each change in a transaction, but two sign-ups for the last seat at the same moment can both read it
-free on a database that does not lock what it reads. Given a `LockFactory` of `symfony/lock` — the option
-`lock_factory`, `lock.factory` by default when FrameworkBundle registers it —, `Programme` runs each change under locks
-held until its transaction is committed:
+free on a database that does not lock what it reads. `Programme` therefore runs each change under locks of
+the `LockFactory` of `symfony/lock` that the option `lock_factory` names, `lock.factory` by default, held until its
+transaction is committed:
 
 | Change | Locks |
 |---|---|
@@ -216,5 +216,5 @@ while a session is being scheduled in it is either removed first, and the sessio
 with the session, and its removal refused.
 
 The store of the factory must be shared by every server that takes sign-ups: a `FlockStore` holds for one machine
-only, a `RedisStore` or the database's `DoctrineDbalStore` for all. Without a factory the bundle takes no lock, as
-before.
+only, a `RedisStore` or the database's `DoctrineDbalStore` for all. The bundle refuses to
+run without a factory; only a `Programme` you build yourself without one takes no lock.

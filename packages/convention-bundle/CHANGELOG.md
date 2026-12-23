@@ -6,6 +6,16 @@ All notable changes to `phil/convention-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Security
+
+- **Break.** The sign-ups always run under locks: `lock_factory: null` is refused, and the container does not build
+  without the service `lock.factory`, which was left out without a word. Two people could take the last seat, or one
+  person two seats at the same time. Configure `framework.lock` with a store every server shares.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Security
