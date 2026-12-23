@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    {% block head %}{% endblock %}
+    <style>
+        .phil-roadmap { font-family: system-ui, sans-serif; max-width: 64rem; margin: 0 auto; padding: 1rem; }
+        .phil-roadmap nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; }
+        .phil-roadmap .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+        .phil-roadmap .columns ol { padding-left: 1.2rem; }
+        .phil-roadmap .notice { border-left: .4rem solid #ef6c00; padding: .5rem 1rem; }
+    </style>
+</head>
+<body>
+    <main class="phil-roadmap">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

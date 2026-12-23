@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1884aa6c7b39629a563d28197669ef7851f6d1d6424c51d3698ba699dbb4e867 -->
+<!-- phil-dev source-sha256=dfaba3611f74325a381fb9344c5b9d816ef9515b20b95f4b49372ae9a369b0db -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -284,6 +284,7 @@ règles que suit un changement.
 | [`phil/forum-bundle`](https://github.com/parler-haut-interagir-librement/forum-bundle) | Tenez des forums communautaires où les fils restent faciles à retrouver : sections imbriquées, fils à lien ou à texte, tri Hot, mode lent, minuteries, limites des nouveaux comptes, fusions et scissions. |
 | [`phil/wiki-bundle`](https://github.com/parler-haut-interagir-librement/wiki-bundle) | Faire écrire une communauté ensemble : pages aux révisions complètes comparées mot à mot, liens [[ ]], rétroliens, catégories, arbre libre, verrous par bloc. |
 | [`phil/ideas-bundle`](https://github.com/parler-haut-interagir-librement/ideas-bundle) | Recueillez les idées d'une communauté et dites ce que devient chacune : appuis avec un budget, statuts publics avec une raison, doublons fusionnés, tri Hot, sondages. |
+| [`phil/roadmap-bundle`](https://github.com/parler-haut-interagir-librement/roadmap-bundle) | Une feuille de route publique en colonnes maintenant, bientôt et plus tard, ordonnée par les appuis des idées liées ; des éléments livrés avec leurs notes de version. |
 | [`phil/bookmarks-bundle`](https://github.com/parler-haut-interagir-librement/bookmarks-bundle) | Laissez vos membres garder ce à quoi ils veulent revenir, dans Symfony : signets privés sur tout contenu, listes partagées par lien secret, notes, rappels datés. |
 | [`phil/verification-marks`](https://github.com/parler-haut-interagir-librement/verification-marks) | Des marques qui disent aux lecteurs ce que l'on sait d'un compte : un site qui renvoie au profil, un domaine prouvé, la déclaration d'un vérificateur de confiance, le membre d'un organisme, ou un robot. |
 | [`phil/verification-marks-bundle`](https://github.com/parler-haut-interagir-librement/verification-marks-bundle) | Des marques de vérification dans Symfony : sites et domaines prouvés par HTTP sûr et DNS, gardés dans Doctrine, avec pages de preuve, attribution et retrait, et revérifications planifiées. |

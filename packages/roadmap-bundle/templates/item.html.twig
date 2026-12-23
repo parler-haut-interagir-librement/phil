@@ -1,0 +1,62 @@
+{#
+    An item's page, from RoadmapPages::get() and Links::ideasOf(). The application renders it from its own controller:
+      item            the RoadmapItem
+      ideas           the ideas linked to it, in the order they were linked; none by default
+      idea_urls       the address of each idea's page, by idea id; the title alone when absent
+      board_url       the address of the roadmap, for the way back; none by default
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The summary shows as plain text until the application overrides the "item_summary" block, with its own Markdown
+    rendering; its forms go in "item_actions" (edit, move, link an idea, ship, drop, reopen).
+#}
+{% extends layout|default('@PhilRoadmap/layout.html.twig') %}
+
+{% trans_default_domain 'phil_roadmap' %}
+
+{% set idea_urls = idea_urls|default({}) %}
+
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block content %}
+    {% if board_url|default(null) is not null %}<p><a href="{{ board_url }}">{{ 'item.back'|trans }}</a></p>{% endif %}
+
+    <h1>{{ item.title }}</h1>
+    <p>
+        {% if item.isOpen %}{{ ('horizon.' ~ item.horizon.value)|trans }}{% else %}{{ ('item_state.' ~ item.state.value)|trans }}{% endif %}
+        · {{ 'item.supports'|trans({count: item.supports}) }}
+        · <time datetime="{{ item.updatedAt|date('Y-m-d\\TH:i:sP') }}">{{ item.updatedAt|date('Y-m-d') }}</time>
+    </p>
+
+    {% if item.state.value == 'shipped' %}
+        <p class="notice" role="status">
+            {{ 'item.shipped_in'|trans({release: item.release}) }}
+            {% if item.releaseUrl is not null %}· <a href="{{ item.releaseUrl }}">{{ 'item.release_notes'|trans }}</a>{% endif %}
+        </p>
+    {% elseif item.state.value == 'dropped' %}
+        <section class="notice" aria-labelledby="reason">
+            <h2 id="reason">{{ 'item.dropped_because'|trans }}</h2>
+            <p style="white-space: pre-line">{{ item.reason }}</p>
+        </section>
+    {% endif %}
+
+    {% if item.summary is not null %}
+        {% block item_summary %}<p style="white-space: pre-line">{{ item.summary }}</p>{% endblock %}
+    {% endif %}
+
+    {% block item_actions %}{% endblock %}
+
+    <section aria-labelledby="ideas">
+        <h2 id="ideas">{{ 'item.ideas'|trans }}</h2>
+        {% if ideas|default([]) is empty %}
+            <p>{{ 'item.no_idea'|trans }}</p>
+        {% else %}
+            <ul>
+                {% for idea in ideas %}
+                    <li>
+                        {% if idea_urls[idea.id] is defined %}<a href="{{ idea_urls[idea.id] }}">{{ idea.title }}</a>{% else %}{{ idea.title }}{% endif %}
+                        · {{ 'item.supports'|trans({count: idea.supports}) }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

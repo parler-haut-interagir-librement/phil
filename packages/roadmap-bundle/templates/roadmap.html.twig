@@ -1,0 +1,45 @@
+{#
+    The roadmap of a board, from RoadmapPages::columns(). The application renders it from its own controller:
+      board           the title of the board
+      columns         the three columns, "now", "next" and "later", each a list of items
+      item_urls       the address of each item's page, by item id; the title alone when absent
+      changelog_url   the address of the items shipped; none by default
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The "roadmap_actions" block is where the application puts its forms (plan an item): the bundle has no route of its
+    own.
+#}
+{% extends layout|default('@PhilRoadmap/layout.html.twig') %}
+
+{% trans_default_domain 'phil_roadmap' %}
+
+{% set item_urls = item_urls|default({}) %}
+
+{% block title %}{{ board }}{% endblock %}
+
+{% block content %}
+    <h1>{{ board }}</h1>
+
+    {% if changelog_url|default(null) is not null %}<p><a href="{{ changelog_url }}">{{ 'roadmap.changelog'|trans }}</a></p>{% endif %}
+
+    {% block roadmap_actions %}{% endblock %}
+
+    <div class="columns">
+        {% for horizon in ['now', 'next', 'later'] %}
+            <section aria-labelledby="horizon-{{ horizon }}">
+                <h2 id="horizon-{{ horizon }}">{{ ('horizon.' ~ horizon)|trans }}</h2>
+                {% if columns[horizon] is empty %}
+                    <p>{{ 'roadmap.column_empty'|trans }}</p>
+                {% else %}
+                    <ol>
+                        {% for item in columns[horizon] %}
+                            <li>
+                                {% if item_urls[item.id] is defined %}<a href="{{ item_urls[item.id] }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}
+                                · {{ 'item.supports'|trans({count: item.supports}) }}
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}
