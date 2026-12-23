@@ -32,7 +32,7 @@ email addresses; the export of a member's bookmarks answers an access request, a
 | `BookmarkMaintenance`: targets removed or renamed, export and erasure of a member, joined to the requests of `phil/privacy-bundle` by `BookmarksPrivacy` | Implemented and tested |
 | `DoctrineBookmarkRepository`, `InMemoryBookmarkRepository` | Implemented and tested, on SQLite |
 | `BookmarkFiles`: preview, import and export of the Netscape bookmark files of browsers, notes on several lines, folders as lists, every bookmark private | Implemented, tested and fuzzed |
-| Twig templates of the bookmarks, a shared list, the import and the button, in English and French | Implemented and tested |
+| Twig templates of the bookmarks, a shared list, the import, the export and the button, in English and French | Implemented and tested |
 | The Stimulus controller of the button, example controllers | Not part of the bundle yet: the button works without JavaScript, and the application writes its controllers |
 
 ## Documentation
@@ -44,7 +44,7 @@ email addresses; the export of a member's bookmarks answers an access request, a
 | [Bookmarks and lists](doc/bookmarks-and-lists.md) | Targets, adding, the button, notes, lists, sharing by a secret link. |
 | [Reminders and privacy](doc/reminders-and-privacy.md) | Dated reminders, removed and renamed targets, export and erasure. |
 | [Bookmark files](doc/bookmark-files.md) | Importing and exporting the Netscape files of browsers: the preview, the folders, the notes, privacy. |
-| [Templates](doc/templates.md) | The Twig templates of the bookmarks, a shared list, the import and the button, their variables and blocks. |
+| [Templates](doc/templates.md) | The Twig templates of the bookmarks, a shared list, the import, the export and the button, their variables and blocks. |
 | [Extension points](doc/extension-points.md) | The policy, the events, and what the application replaces. |
 | [Testing](doc/testing.md) | The bundle's tests and its benchmark. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |

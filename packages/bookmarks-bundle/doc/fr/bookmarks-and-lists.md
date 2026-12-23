@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8cc776287a4e4d29aaa4e9bd51d3302fa5d21b863030f6a6c12e980631c48cce -->
+<!-- phil-dev source-sha256=263056b1ccb9de7278c98a475d644fad72d7c0f0bd781bc09b6fbd17dc961673 -->
 # Signets et listes
 
 ## Les cibles
@@ -30,6 +30,8 @@ $bookmark = $bookmarks->toggle($memberId, $target, $lesson->getTitle()); // null
 
 - Un membre garde un signet par cible : `add()` d'une cible déjà gardée rend le signet gardé, inchangé, et n'envoie
   rien.
+- `note` et `listId` l'ajoutent avec une note et dans une des listes du membre, dans la même écriture ; la liste d'un
+  autre membre donne `ListNotFound`.
 - Le libellé est le titre qu'avait la cible, sans espaces autour et coupé à 191 caractères ; il est gardé, et ne change
   que si l'application dit que la cible a été renommée.
 - `add()` refuse un type hors de `target_types` et une cible que la politique ne laisse pas le membre mettre en signet,

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4dace89a6dd73aaae502eefdc83b1ff51cd26559a045acbed284f2925477272 -->
+<!-- phil-dev source-sha256=ffa909d253a826f02e2771e507f848a94eecb77321f9a64b7d40c68c3caa8c85 -->
 # phil/bookmarks-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bookmarks-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bookmarks-bundle)
@@ -36,7 +36,7 @@ leur effacement à une demande d'effacement.
 | `BookmarkMaintenance` : cibles retirées ou renommées, export et effacement d'un membre, raccordés aux demandes de `phil/privacy-bundle` par `BookmarksPrivacy` | Implémenté et testé |
 | `DoctrineBookmarkRepository`, `InMemoryBookmarkRepository` | Implémenté et testé, sur SQLite |
 | `BookmarkFiles` : aperçu, import et export des fichiers de signets Netscape des navigateurs, notes sur plusieurs lignes, dossiers en listes, chaque signet privé | Implémenté, testé et fuzzé |
-| Gabarits Twig des signets, d'une liste partagée, de l'import et du bouton, en anglais et en français | Implémenté et testé |
+| Gabarits Twig des signets, d'une liste partagée, de l'import, de l'export et du bouton, en anglais et en français | Implémenté et testé |
 | Contrôleur Stimulus du bouton, contrôleurs d'exemple | Pas encore dans le bundle : le bouton fonctionne sans JavaScript, et l'application écrit ses contrôleurs |
 
 ## Documentation
@@ -48,7 +48,7 @@ leur effacement à une demande d'effacement.
 | [Signets et listes](doc/fr/bookmarks-and-lists.md) | Les cibles, l'ajout, le bouton, les notes, les listes, le partage par lien secret. |
 | [Rappels et vie privée](doc/fr/reminders-and-privacy.md) | Les rappels datés, les cibles retirées et renommées, l'export et l'effacement. |
 | [Fichiers de signets](doc/fr/bookmark-files.md) | L'import et l'export des fichiers Netscape des navigateurs : l'aperçu, les dossiers, les notes, la vie privée. |
-| [Gabarits](doc/fr/templates.md) | Les gabarits Twig des signets, d'une liste partagée, de l'import et du bouton, leurs variables et leurs blocs. |
+| [Gabarits](doc/fr/templates.md) | Les gabarits Twig des signets, d'une liste partagée, de l'import, de l'export et du bouton, leurs variables et leurs blocs. |
 | [Points d'extension](doc/fr/extension-points.md) | La politique, les événements, et ce que l'application remplace. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle et son banc d'essai. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |

@@ -42,6 +42,9 @@ The tags are shown in the preview and not kept: a bookmark has none.
 Nothing is written when the bookmarks or the lists would pass the member's limits: `import()` throws `LimitReached`
 before its first write. A file larger than 16 MiB, or of more than 100,000 links, throws `InvalidBookmark`.
 
+Each bookmark is written with its note and its list at once. When a subscriber of `BookmarkAdded` throws, the import
+stops there: the bookmarks already written are complete, and the same file imported again adds the rest.
+
 The file is HTML nobody checks: it is read by its tags, never parsed as a document, and every text is decoded,
 scrubbed of invalid UTF-8 and of control characters. The reader is fuzzed (`phil-dev fuzz netscape`).
 
@@ -57,6 +60,19 @@ return new Response($files->export($memberId), headers: [
 Each list is a folder, by name, then come the bookmarks in no list; in each, the oldest first, with its note, its date
 and `PRIVATE="1"`. A target without an address is left out, and a list without any bookmark left. A file exported and
 imported again by another member, or into another application, gives the same file back.
+
+The format holds addresses and no reminder: `omissions()` says which bookmarks the file leaves out for want of an
+address, and which are in it without the reminder that waits. Show them before the download, with
+`@PhilBookmarks/export.html.twig`; the export of an access request holds them all
+([Reminders and privacy](reminders-and-privacy.md#export-and-erasure)).
+
+```php
+$omissions = $files->omissions($memberId);
+
+$omissions->withoutAddress;  // the bookmarks that are not in the file
+$omissions->withoutReminder; // the bookmarks in the file whose reminder is not
+$omissions->isEmpty();
+```
 
 ## The addresses
 

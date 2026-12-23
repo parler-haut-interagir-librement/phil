@@ -1,0 +1,41 @@
+{#
+    What the bookmark file of a member leaves out, from BookmarkFiles::omissions(), before they download it. The
+    application renders it from its own controller:
+      omissions       the ExportOmissions
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The application puts its link to download the file in "download".
+#}
+{% extends layout|default('@PhilBookmarks/layout.html.twig') %}
+
+{% trans_default_domain 'phil_bookmarks' %}
+
+{% block title %}{{ 'export.title'|trans }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'export.title'|trans }}</h1>
+
+    {% if omissions.isEmpty %}
+        <p>{{ 'export.complete'|trans }}</p>
+    {% endif %}
+    {% if omissions.withoutAddress is not empty %}
+        <h2>{{ 'export.without_address'|trans({count: omissions.withoutAddress|length}) }}</h2>
+        <ul>
+            {% for bookmark in omissions.withoutAddress %}
+                <li>{{ bookmark.label }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if omissions.withoutReminder is not empty %}
+        <h2>{{ 'export.without_reminder'|trans({count: omissions.withoutReminder|length}) }}</h2>
+        <ul>
+            {% for bookmark in omissions.withoutReminder %}
+                <li>
+                    {{ bookmark.label }}
+                    · {{ 'bookmark.remind_at'|trans }} <time datetime="{{ bookmark.remindAt|date('Y-m-d\\TH:i:sP') }}">{{ bookmark.remindAt|date('Y-m-d H:i') }}</time>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% block download %}{% endblock %}
+{% endblock %}

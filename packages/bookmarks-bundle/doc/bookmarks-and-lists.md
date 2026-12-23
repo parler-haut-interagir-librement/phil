@@ -29,6 +29,8 @@ $bookmark = $bookmarks->toggle($memberId, $target, $lesson->getTitle()); // null
 
 - A member keeps one bookmark per target: `add()` of a target already kept answers the bookmark kept, unchanged, and
   dispatches nothing.
+- `note` and `listId` add it with a note and in one of the member's lists, in the same write; the list of another member
+  gives `ListNotFound`.
 - The label is the title the target had, trimmed and cut to 191 characters; it is kept, and changes only when the
   application says the target was renamed.
 - `add()` refuses a type outside `target_types` and a target the policy does not let the member bookmark, with
