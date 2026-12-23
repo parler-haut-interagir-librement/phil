@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b1122bc31b9b4912d0cb3408263feb66a7a4be2b3adf320470d2d670c062099 -->
+<!-- phil-dev source-sha256=6e32726d30ec30cfca3c6c0ec15bb56ef477bc88fc9d95f67729d055139085ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,19 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.1.1-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/comments-bundle` 0.4 et `phil/moderation-bundle` 0.5, les versions
   mineures qu'ouvrent leurs branches principales, et aucune plus ancienne.
+
+### Sécurité
+
+- Le plafond de la file, `max_due`, tient quand plusieurs mentions arrivent à la fois : `DbalMentionStore::admit()` prend
+  d'abord un verrou consultatif de la base, `pg_advisory_xact_lock` sur PostgreSQL, `GET_LOCK` sur MySQL et MariaDB. Sur
+  PostgreSQL, deux requêtes pouvaient chacune compter la file avant que l'autre soit validée, et un flot la dépassait. Un
+  verrou que MySQL ne donne pas en 5 secondes répond `429`, comme une file pleine.
 
 ## 0.1.0-alpha - 2026-12-18
 

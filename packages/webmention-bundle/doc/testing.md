@@ -13,6 +13,9 @@ addresses so that no test resolves a name. The functional suite, under `tests/Fu
 FrameworkBundle, DoctrineBundle on SQLite and the bundle — and receives, verifies, moderates and sends mentions. In the
 monorepo, Infection holds the package at 100 % of covered mutants.
 
+The suite `tests/Integration` admits mentions from two connections on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them.
+
 ## Fuzz targets
 
 | Target | What it checks |

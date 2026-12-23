@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c49e479a25e0b5cfc104664f48ef91093bc5e28848ef023f86d2b0ed352c078f -->
+<!-- phil-dev source-sha256=85c1c4567ba2c9ce769ed1bd5f3d34604f4079366fcc0608937bdb4fa88ba12d -->
 # Tests
 
 ## Les tests du paquet
@@ -14,6 +14,9 @@ noms d'hôte fixés à des adresses publiques pour qu'aucun test ne résolve un 
 `tests/Functional`, démarre une petite application — FrameworkBundle, DoctrineBundle sur SQLite et le bundle — et
 reçoit, vérifie, modère et envoie des mentions. Dans le monodépôt, Infection tient le paquet à 100 % des mutants
 couverts.
+
+La suite `tests/Integration` admet des mentions par deux connexions sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux.
 
 ## Cibles de fuzz
 
