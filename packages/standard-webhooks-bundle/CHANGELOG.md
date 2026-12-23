@@ -6,6 +6,27 @@ All notable changes to `phil/standard-webhooks-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.2-alpha.
+
+### Added
+
+- `DeliveryFailed::$retryAfter`: the seconds the receiver asks to wait with `Retry-After`, a number or an HTTP date, of
+  an answer worth retrying; a day at most, null when it asks for none. `WebhookSender` and `webhook.transport` log it.
+- With `webhook_transport: true` and `symfony/messenger` installed, the retry of a `SendWebhookMessage` waits as long
+  as the receiver asks, in place of the delay of the retry strategy, whose `max_retries` still applies. The failure
+  is then a `RecoverableMessageHandlingException`, whose previous exception is the `DeliveryFailed`.
+
+### Changed
+
+- Requires `psr/log`, which `symfony/http-kernel` already brings, and `ext-ctype`, which PHP enables by default.
+
+### Fixed
+
+- A `DeliveryFailed` for an answer of `408` or `429` is `retryable`: it was taken for a permanent refusal, and a
+  receiver that limits its rate lost the delivery.
+
 ## 0.7.1-alpha - 2026-12-22
 
 ### Fixed
