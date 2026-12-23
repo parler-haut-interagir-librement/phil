@@ -4,8 +4,22 @@
 
 | Requirement | Why |
 |---|---|
-| A browser of 2024 or later | Cascade layers, `light-dark()`, `oklch()`, `svh` and `dvh`, `text-wrap` |
+| A browser of September 2024 or later | Cascade layers, `light-dark()`, `oklch()` and relative colours, `:has()`, `svh` and `dvh`, `text-wrap` |
 | PHP 8.5 or later, for the contrast rule only | Readonly classes, typed constants, `array_all()` |
+
+## Browsers
+
+The target is [Baseline](https://web.dev/baseline) newly available: what the current Chrome, Edge, Firefox and Safari all
+have is used as it is. What only some have is used where the page works without it. As of December 2026:
+
+| Not yet in Baseline | What it adds | Elsewhere |
+|---|---|---|
+| `appearance: base-select` | The list of a `select` dressed as the page | The native `select` |
+| `interpolate-size` | `details` that opens to its height with an animation | It opens at once |
+| A typed `attr()` | A colour, a ratio or a place read from a `data-*` attribute | The value of the variant, or the property a class sets |
+| `::scroll-marker`, `::scroll-button()` | The markers and buttons of a gallery laid out as a carousel | The row scrolls by touch, by pointer and by the arrows |
+
+A feature leaves this table when Baseline counts it as newly available.
 
 ## With AssetMapper
 

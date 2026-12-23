@@ -6,6 +6,15 @@ Every recipe takes its look from phil-ux. Install it once, as its [installation 
 explains — `composer require phil/ux-css` with AssetMapper, `npm install @phil/ux-css`, or a copy of
 `dist/phil-ux.css` — and link it from the base template.
 
+## Browsers
+
+The recipes aim at [Baseline](https://web.dev/baseline) newly available, as phil-ux does: what the current Chrome, Edge,
+Firefox and Safari all have. Its [installation guide](https://github.com/parler-haut-interagir-librement/ux-css/blob/main/doc/installation.md)
+lists what only some have, and what the page does without it. The newest features the recipes rely on keep a fallback of
+their own: the controllers of `Dialog`, `Sheet`, `AlertDialog` and `Lightbox` run `command` and `commandfor`, of December
+2025, and the click on the backdrop of `closedby`, of December 2026, where the browser does not. Without a script, a
+recipe still shows its content and submits its field.
+
 ## With `ux:install`
 
 The Toolkit downloads a kit from a public GitHub repository, as a zip archive, without authentication:

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=074a3654d24ca7cbb68ce920f7949bf4badb3d3a0967418bfbb94215d2ee3bb7 -->
+<!-- phil-dev source-sha256=a7b7a2b2f891cfa0c1746446feddf5732cc3d69cad549bf332a2da4e9d395082 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,16 @@ La prochaine version est la 0.11.0-alpha.
   `playLabel`. Ces recettes exigent `symfony/translation`, le bundle enregistré et `symfony/ux-twig-component` `^3.9` ;
   celles qui ont un contrôleur, `symfony/stimulus-bundle` `^3.9` ; `Image`, `phil/ux-kit-bundle` `^0.11`, dont les
   catalogues tiennent ses mots.
+
+- Les diapositives de `Carousel` défilent dans un groupe qui porte son nom et prend le focus, ce que la région ne fait
+  plus : les flèches le font défiler même sans le contrôleur (WCAG 2.1.1). Une copie de la recette prend `Carousel` et
+  `Carousel:Content` ensemble.
+
+### Ajouté
+
+- La cible de navigateurs des recettes, Baseline « newly available », dans le guide d'installation.
+- axe-core audite chaque recette dans les tests navigateur, et de nouveau le contraste de chaque texte sous le pointeur,
+  enfoncé et au focus ; la suite vérifie aussi les états en couleurs forcées. L'apparence suit `phil/ux-css` 0.9.
 
 ## 0.10.0-alpha - 2026-12-22
 

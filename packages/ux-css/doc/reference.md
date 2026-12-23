@@ -43,7 +43,7 @@
 
 | Type | Kind | Role |
 |---|---|---|
-| `Phil\UxCss\Color\Oklch` | `final readonly class` | An OKLCH colour: read, converted, its gamut, its luminance, a contrast ratio |
+| `Phil\UxCss\Color\Oklch` | `final readonly class` | An OKLCH colour: read, converted, its gamut, its luminance, a contrast ratio, mixed with another or seen through an opacity |
 | `Phil\UxCss\Token\TokenSheet` | `final readonly class` | The custom properties of stylesheets, resolved in a scheme |
 | `Phil\UxCss\Token\Tone` | `final readonly class` | A tone of the palette: hue, number, colour |
 | `Phil\UxCss\Token\Scheme` | enum | Light or dark, the side of `light-dark()` read |
@@ -52,7 +52,8 @@
 | `Phil\UxCss\Token\Quantity` | `final readonly class` | A number and its unit |
 | `Phil\UxCss\Token\CssValue` | `final class`, internal | The lists, font families and cubic Béziers `DesignTokens` reads |
 | `Phil\UxCss\Contrast\ContrastRule` | `final readonly class` | The contrast rule, `TEXT` (4.5) and `NON_TEXT` (3.0) |
-| `Phil\UxCss\Contrast\Pair` | `final readonly class` | A foreground, a background, a minimum |
+| `Phil\UxCss\Contrast\Pair` | `final readonly class` | A foreground, a background, a minimum, the state they are seen in |
+| `Phil\UxCss\Contrast\State` | `enum` | `Rest`, `Hover`, `Active`, `Disabled`: how the stylesheet paints the two colours |
 | `Phil\UxCss\Contrast\Violation` | `final readonly class` | A pair below its minimum, or a token that does not resolve |
 | `Phil\UxCss\Stylesheet\StylesheetBundler` | `final readonly class` | The layered imports of an entry inlined |
 | `Phil\UxCss\Exception\UxCssException` | interface | Every exception of the library |

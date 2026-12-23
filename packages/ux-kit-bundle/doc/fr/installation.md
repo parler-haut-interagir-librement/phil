@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83c1c25005a1f8a388e0cb762047cc1e20c3403c702aac8961795d3ae9271b86 -->
+<!-- phil-dev source-sha256=7dff9c1e8f18f1f4a7f5bc7dc98071f78d17bc51db8634c6a3f7e647cac21205 -->
 # Installation
 
 ## La feuille de style
@@ -6,6 +6,15 @@
 Chaque recette tire son apparence de phil-ux. Installez-la une fois, comme l'explique son [guide d'installation](https://github.com/parler-haut-interagir-librement/ux-css/blob/main/doc/installation.md)
 — `composer require phil/ux-css` avec AssetMapper, `npm install @phil/ux-css`, ou une copie de
 `dist/phil-ux.css` — et liez-la depuis le gabarit de base.
+
+## Navigateurs
+
+Les recettes visent [Baseline](https://web.dev/baseline) « newly available », comme phil-ux : ce que Chrome, Edge,
+Firefox et Safari courants ont tous. Son [guide d'installation](https://github.com/parler-haut-interagir-librement/ux-css/blob/main/doc/installation.md)
+liste ce que seuls certains ont, et ce que la page fait sans. Les fonctions les plus récentes dont les recettes dépendent
+gardent un repli à elles : les contrôleurs de `Dialog`, `Sheet`, `AlertDialog` et `Lightbox` exécutent `command` et
+`commandfor`, de décembre 2025, et le clic sur l'arrière-plan de `closedby`, de décembre 2026, là où le navigateur ne le
+fait pas. Sans script, une recette montre encore son contenu et envoie son champ.
 
 ## Avec `ux:install`
 

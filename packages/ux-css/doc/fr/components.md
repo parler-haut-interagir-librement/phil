@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec3b6c7a080dcc3a6a803d52b12d5f22d75873df26da659cc0f072a6f4ea33fe -->
+<!-- phil-dev source-sha256=0aefd4432930af9446616ba8ec59cca86104e72f069e053f6875f4e0bcc50e41 -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -57,6 +57,8 @@ au-dessus de ses voisins ; `isVertical` les empile. `isButtonGroupText` est du t
 `isBadge` : un état court, neutre et discret par défaut ; `isLoud` le rend plein et `isOutline` ne garde que sa
 bordure. Sa couleur et celle de sa bordure sont `--phil-badge-color`, posée par une classe, ou la couleur de son
 `data-color`, lue par un `attr()` typé là où le navigateur en lit un, Chromium 133 et suivants : aucun attribut `style`.
+La couleur de `data-color` garde sa teinte, assombrie dans le schéma clair ou éclaircie dans le sombre autant qu'il le
+faut pour que son texte atteigne 4,5:1 ; celle de la classe sert comme elle est écrite.
 
 Une alerte, `data-slot="alert"` : un avis dans la page, discret, avec un filet fort sur son côté de début et des liens
 dans sa propre couleur ; ses parties sont `data-slot="alert-title"`, `"alert-description"` et `"alert-action"`, toutes
@@ -477,7 +479,7 @@ la même façon ; l'alerte, plus haut, est habillée d'abord par son `data-slot`
 | Champ | `isField`, empilé, ou côte à côte avec `isHorizontal`, ou avec `isResponsive` sur un conteneur de 40rem ou plus ; `isDanger` sur lui colore les bordures de son contrôle ; `isFieldLabel`, `isFieldDescription`, `isFieldError`, `isFieldSet`, `isFieldLegend`, `isFieldGroup`, `isFieldContent`, `isFieldTitle`, `isFieldSeparator` avec une ligne de chaque côté de son texte |
 | Élément de liste | `isItem`, avec `isOutline`, `isMuted` ou `isSmall`, éclairé sous le pointeur quand c'est un lien ; `isItemMedia` avec `hasIcon` ou `hasImage`, `isItemContent`, `isItemTitle`, `isItemDescription`, `isItemActions`, `isItemHeader`, `isItemFooter`, `isItemGroup`, `isItemSeparator` |
 | Zone de défilement | `isScrollArea`, des barres de défilement fines, un anneau de focus quand le clavier la fait défiler ; `isVertical` ou `isHorizontal` la tient à un axe |
-| Bouton à bascule | `isToggle`, avec `isOutline`, `isSmall` ou `isLarge` : un libellé enfoncé quand son `isToggleInput` est coché, son anneau de focus autour de lui ; `isToggleGroup` |
+| Bouton à bascule | `isToggle`, avec `isOutline`, `isSmall` ou `isLarge` : un libellé enfoncé quand son `isToggleInput` est coché, avec la bordure forte de la marque, son anneau de focus autour de lui ; `isToggleGroup` |
 | Groupe de boutons radio | `isRadioGroup`, chaque bouton radio à côté de son libellé ; en rangée qui passe à la ligne avec `isHorizontal` |
 | Connexion et inscription | `isLoginForm`, `isSignupForm`, sur un `isCard` d'une largeur de lecture, le bouton de soumission d'un bord à l'autre ; `isLoginFormForgot` |
 

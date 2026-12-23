@@ -318,8 +318,9 @@
         --phil-z-raised: 1;
         --phil-z-overlay: 10;
 
-        /* States: how far a hover or a press mixes a fill towards the text colour, which only raises its contrast */
-        --phil-opacity-disabled: 0.55;
+        /* States: how much of itself a disabled control keeps, its text at 3:1 or more, though WCAG exempts it; how far a
+           hover or a press mixes a fill towards the text colour. The contrast rule reads the three. */
+        --phil-opacity-disabled: 0.62;
         --phil-mix-hover: 12%;
         --phil-mix-active: 24%;
 
@@ -1100,6 +1101,39 @@
 
         to {
             background-position: -200% 0;
+        }
+    }
+
+    /* Where the system forces its colours, a gauge takes an edge and the system's colour for a selection: its fills would be
+       dropped, and the gauge with them. */
+    @media (forced-colors: active) {
+        progress,
+        meter {
+            border: var(--phil-border-sm) solid CanvasText;
+        }
+
+        ::-webkit-progress-value {
+            background: Highlight;
+        }
+
+        ::-moz-progress-bar {
+            background: Highlight;
+        }
+
+        ::-webkit-meter-optimum-value {
+            background: Highlight;
+        }
+
+        ::-webkit-meter-suboptimum-value {
+            background: Highlight;
+        }
+
+        ::-webkit-meter-even-less-good-value {
+            background: Highlight;
+        }
+
+        ::-moz-meter-bar {
+            background: Highlight;
         }
     }
 
@@ -2397,8 +2431,9 @@
         color: transparent;
     }
 
+    /* By its opacity: `visibility: hidden` would take the name of the button away from screen readers. */
     :is(button, [role="button"], .isButton):is(.isLoading, [aria-busy="true"]) > * {
-        visibility: hidden;
+        opacity: 0;
     }
 
     @keyframes phil-spin {
@@ -2495,11 +2530,17 @@
     }
 
     /* A badge of a colour of its own: the colour of its data-color, read by a typed attr() where the browser reads one,
-       Chromium 133 and later, the colour of its variant elsewhere; --phil-badge-color, set by a class of the site, works
-       everywhere. Never an inline style, so that it holds under a strict Content Security Policy. */
+       Chromium 133 and later, the colour of its variant elsewhere. It keeps its hue, and its lightness as long as its text
+       reaches 4.5:1 on the quiet fill, 95 in the light scheme and 20 in the dark one. --phil-badge-color, set by a class of
+       the site, works everywhere, as it is written. Never an inline style, so that it holds under a strict Content Security
+       Policy. */
     @supports (color: attr(data-color type(<color>), red)) {
         .isBadge[data-color] {
-            --phil-badge-color: attr(data-color type(<color>));
+            --phil-badge-own: attr(data-color type(<color>));
+            --phil-badge-color: light-dark(
+                oklch(from var(--phil-badge-own) min(l, 0.45) c h / 1),
+                oklch(from var(--phil-badge-own) max(l, 0.7) c h / 1)
+            );
         }
     }
 
@@ -5399,7 +5440,8 @@
 
     /*
      * A toggle: a label wrapping its checkbox or radio button, which is hidden but keeps the focus, the keyboard and the
-     * form. Pressed, it takes the quiet fill of its tone; the focus ring goes around the whole label.
+     * form. Pressed, it takes the quiet fill and the loud border of its tone, the fill alone standing too close to the
+     * surface (WCAG 1.4.11); the focus ring goes around the whole label.
      */
     .isToggle {
         position: relative;
@@ -5431,6 +5473,7 @@
     .isToggle:has(> .isToggleInput:checked) {
         color: var(--phil-color-brand-on-quiet);
         background-color: var(--phil-color-brand-fill-quiet);
+        border-color: var(--phil-color-brand-border-loud);
     }
 
     .isToggle:has(> .isToggleInput:focus-visible) {
@@ -5647,6 +5690,72 @@
     @media (prefers-reduced-motion: reduce) {
         .hasFloatingLabel > label {
             transition: none;
+        }
+    }
+
+    /*
+     * Where the system forces its colours, a fill is dropped and every border is drawn, the transparent ones too: what a
+     * component said by either is said by the system's pair of a selection. What shows a colour, a swatch or a level, keeps
+     * it. The rules of one component alone stand beside it.
+     */
+    @media (forced-colors: active) {
+        :is(button, [role="button"], .isButton):not(.isColorPickerSwatch):is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
+        .isReaction[aria-pressed="true"],
+        .isToggle:has(> .isToggleInput:checked),
+        .isPagination a[aria-current]:not([aria-current="false"]),
+        .isTableRow[aria-selected="true"],
+        .isTreeItem[aria-selected="true"] > .isTreeRow,
+        .isStepper > li[aria-current="step"]::before {
+            color: HighlightText;
+            background-color: Highlight;
+            border-color: Highlight;
+            outline-color: CanvasText;
+            forced-color-adjust: none;
+        }
+
+        .isTreeItem[aria-selected="true"] > .isTreeRow {
+            outline-color: HighlightText;
+        }
+
+        :is(.isTableRow[aria-selected="true"], .isTreeItem[aria-selected="true"] > .isTreeRow) a {
+            color: inherit;
+        }
+
+        .isTabs [role="tab"],
+        .isTab {
+            border-color: Canvas;
+        }
+
+        .isTabs [role="tab"][aria-selected="true"],
+        .isTab[aria-selected="true"] {
+            border-color: Highlight;
+        }
+
+        .isColorPickerSwatch,
+        .isChartSwatch,
+        .isActivityCalendarDay {
+            border-color: CanvasText;
+            outline-color: CanvasText;
+            forced-color-adjust: none;
+        }
+
+        /* The gap that makes a ring turn, and the label under the ring of a busy button. */
+        .isSpinner,
+        .isLoading::after {
+            border-inline-end-color: Canvas;
+        }
+
+        :is(button, [role="button"], .isButton):is(.isLoading, [aria-busy="true"]) {
+            --phil-spinner-color: ButtonText;
+
+            color: transparent;
+            background-color: ButtonFace;
+            border-color: ButtonText;
+            forced-color-adjust: none;
+        }
+
+        .isGallery.hasLayoutCarousel > ul > li::scroll-marker:target-current {
+            background-color: Highlight;
         }
     }
 

@@ -453,7 +453,8 @@ A short label: a tag, a status, a count.
 
 No `style` attribute: the colour is written in `data-color`, which phil-ux reads through a typed `attr()` where the
 browser reads one, Chromium 133 and later; elsewhere the badge keeps the colour of its variant, and a class of the site
-setting `--phil-badge-color` works everywhere. A strict Content Security Policy keeps it.
+setting `--phil-badge-color` works everywhere. A strict Content Security Policy keeps it. The colour keeps its hue, its
+lightness moved as far as its text needs to reach 4.5:1 in the scheme of the page.
 
 ## Button
 
@@ -829,7 +830,8 @@ Components: `<twig:Carousel>`, `<twig:Carousel:Content>`, `<twig:Carousel:Item>`
 
 Each slide is named by its position, "2 of 5", as the WAI-ARIA Authoring Practices ask of a carousel: by the template
 when the item has `index` and `count`, else by the controller once connected; `label`, or an `aria-label` written by
-the application, wins. `slideLabel="{index} sur {count}"` names them in another language.
+the application, wins. `slideLabel="{index} sur {count}"` names them in another language. The slides scroll in a group
+that carries the name of the carousel and takes the focus: the arrows scroll it, without a script too.
 
 `<twig:Carousel:Next>`
 

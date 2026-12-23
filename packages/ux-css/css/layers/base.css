@@ -768,6 +768,39 @@ progress:indeterminate::-moz-progress-bar {
     }
 }
 
+/* Where the system forces its colours, a gauge takes an edge and the system's colour for a selection: its fills would be
+   dropped, and the gauge with them. */
+@media (forced-colors: active) {
+    progress,
+    meter {
+        border: var(--phil-border-sm) solid CanvasText;
+    }
+
+    ::-webkit-progress-value {
+        background: Highlight;
+    }
+
+    ::-moz-progress-bar {
+        background: Highlight;
+    }
+
+    ::-webkit-meter-optimum-value {
+        background: Highlight;
+    }
+
+    ::-webkit-meter-suboptimum-value {
+        background: Highlight;
+    }
+
+    ::-webkit-meter-even-less-good-value {
+        background: Highlight;
+    }
+
+    ::-moz-meter-bar {
+        background: Highlight;
+    }
+}
+
 /* Motion is a choice of the reader: under prefers-reduced-motion, or when the root carries data-motion="reduce",
    animations end at once. Important declarations of an earlier layer win over every later layer and over unlayered
    styles, so a site cannot bring motion back by accident. The pseudo-elements of a view transition hang from the

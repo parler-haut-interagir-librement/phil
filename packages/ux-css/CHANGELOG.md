@@ -6,6 +6,36 @@ All notable changes to `phil/ux-css` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.9.0-alpha.
+
+### Added
+
+- `ContrastRule` checks the states too: the fill of each role mixed towards the text under the pointer and when pressed,
+  the text and the focus ring on a quiet fill, and both pairs of a role disabled, at 3:1 or more. `State` names the
+  state of a `Pair`, at rest by default, and a `Violation` says it. `Oklch::mixedWith()` and `Oklch::over()` compute the
+  colours seen.
+- The target of browsers, Baseline newly available, with a table of what only some browsers have and of what a page does
+  without it.
+
+### Changed
+
+- `--phil-opacity-disabled` goes from `0.55` to `0.62`: the text of a disabled button reaches 3:1, where it had 2.6:1.
+- A checked `isToggle` takes the loud border of the brand: its fill alone stood too close to the surface to tell it from
+  one that is off (WCAG 1.4.11).
+- The colour of the `data-color` of a badge keeps its hue but moves its lightness as far as its text needs to reach
+  4.5:1: a dark purple could not be read in the dark scheme, nor a yellow in the light one.
+
+### Fixed
+
+- A busy button whose label is in an element, as that of `AnimatedButton`, keeps its name for screen readers: the
+  label is hidden by its opacity, no longer by `visibility: hidden`.
+- Where the system forces its colours, what is pressed, current, checked or selected shows again, in the colours of a
+  selection: a button, a toggle, a reaction, a page, a tab, a step, a row of a table or of a tree. `progress` and
+  `meter`, which disappeared, have an edge and a value; the swatches of a colour picker, the legend of a chart and the
+  levels of an activity calendar keep their colours; a busy button hides its label under its ring.
+
 ## 0.8.0-alpha - 2026-12-22
 
 ### Added

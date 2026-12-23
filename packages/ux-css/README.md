@@ -75,8 +75,8 @@ The recipes of the PHIL UX kit for the Symfony UX Toolkit take their look from t
 
 ## Requirements
 
-A browser of 2024 or later, for cascade layers, `light-dark()`, `oklch()` and `:user-invalid`; the animation of
-`details` and of the top layer come with the browsers that have them, and the rest works without. PHP 8.5 or later for
+The current browsers: phil-ux aims at what [Baseline](https://web.dev/baseline) calls newly available, and what fewer
+browsers have only adds to a page that works without, as the [installation guide](doc/installation.md) lists. PHP 8.5 or later for
 the contrast rule, with no extension.
 
 ## Contributing
