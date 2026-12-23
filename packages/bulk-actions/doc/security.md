@@ -12,7 +12,7 @@ A bulk action never bypasses an access rule: everything a single change checks, 
 | The token: known, unexpired, the person's own, unused | | yes | yes, then used | | |
 | The change names only the action's fields | | yes | yes | | |
 | The item exists and is of the target's class | | sample | | yes | |
-| The voter on the item (`Authorizer::mayApply()`) | | sample | | yes | |
+| The voter on the item (`Authorizer::mayApply()`) | | sample, before its label and values are read | | yes | |
 | The item's version, when the person saw one | | | | yes, first attempt | |
 
 ## The class from the configuration
@@ -33,6 +33,14 @@ worker.
 A selection token is 32 random bytes, valid for one person, once, for `Limits::lifetimeSeconds`. The store keeps its
 SHA-256 fingerprint only. Every failure throws `SelectionUnavailable` with the same message, so a token cannot be
 probed, and a token held by another person is read before it is taken, so an attempt by someone else never uses it up.
+The token is taken once every other check has passed, so a refused confirmation does not use it up either.
+
+## Workers and requests at the same time
+
+Each save of a run compares its revision with the one stored, and the outcomes are saved in the transaction of the
+changes: of two workers executing the same chunk, or two people retrying the same run, one goes on and the other
+changes nothing. The protection rests on the conditional write of the application's `RunStore`; see
+[Extension points](extension-points.md#the-stores).
 
 ## Requests
 

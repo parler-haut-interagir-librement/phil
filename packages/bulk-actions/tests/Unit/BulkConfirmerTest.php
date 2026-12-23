@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BulkActions\Tests\Unit;
 
+use Closure;
 use DateTimeImmutable;
 use Phil\BulkActions\BulkConfirmer;
 use Phil\BulkActions\Change\ChangeSet;
@@ -152,6 +153,53 @@ final class BulkConfirmerTest extends TestCase
 
         $this->expectExceptionObject(InvalidInput::because('field "name"', 'must be one the action "edit" sets'));
         $this->fixture->confirmer->confirm('ana', $token, ChangeSet::of(['name' => 'x']), Fixture::now());
+    }
+
+    /**
+     * @return iterable<string, array{Selection, array<string, mixed>, Closure(Fixture): void, Closure(Fixture): void}>
+     */
+    public static function refusedConfirmations(): iterable
+    {
+        $nothing = static function (): void {};
+        $items = Selection::identifiers(['p0001']);
+
+        yield 'a field the action does not set' => [$items, ['name' => 'x'], $nothing, $nothing];
+        yield 'no field' => [$items, [], $nothing, $nothing];
+        yield 'a right taken away for a moment' => [
+            $items,
+            ['price' => 1],
+            static function (Fixture $fixture): void { $fixture->authorizer->runners = []; },
+            static function (Fixture $fixture): void { $fixture->authorizer->runners = ['ana']; },
+        ];
+        yield 'a filter refused for a moment' => [
+            Selection::filter(FilterCriteria::of('status', ['status' => 'draft'])),
+            ['price' => 1],
+            static function (Fixture $fixture): void { $fixture->products->acceptsFilters = false; },
+            static function (Fixture $fixture): void { $fixture->products->acceptsFilters = true; },
+        ];
+    }
+
+    /**
+     * @param array<string, mixed>   $changes
+     * @param Closure(Fixture): void $break
+     * @param Closure(Fixture): void $repair
+     */
+    #[DataProvider('refusedConfirmations')]
+    public function testARefusedConfirmationLeavesTheTokenUsable(Selection $selection, array $changes, Closure $break, Closure $repair): void
+    {
+        $token = $this->select($selection);
+        $break($this->fixture);
+
+        try {
+            $this->fixture->confirmer->confirm('ana', $token, ChangeSet::of($changes), Fixture::now());
+            self::fail('The confirmation was accepted.');
+        } catch (AccessDenied|InvalidInput) {
+        }
+
+        $repair($this->fixture);
+        $run = $this->fixture->confirmer->confirm('ana', $token, ChangeSet::of(['price' => 1]), Fixture::now());
+
+        self::assertSame([$run->id->value], $this->fixture->dispatcher->dispatched);
     }
 
     public function testAFilterIsCheckedAgainWhenStarted(): void

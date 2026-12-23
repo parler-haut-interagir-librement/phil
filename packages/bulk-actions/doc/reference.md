@@ -11,6 +11,7 @@ Every public type of the package, with its role.
 | `BulkConfirmer` | Uses the token once, checks everything again, files the run and dispatches it; `start()` does it without a token. |
 | `BulkExecutor` | Executes one chunk of a run; says whether the run has more to do. |
 | `BulkRetrier` | Makes the failed items of a finished run pending again, and the conflicts when asked, and dispatches the run. |
+| `BulkResumer` | Dispatches again the runs that are not over and have saved nothing for a while; called by a scheduled task. |
 | `Messenger\ExecuteBulkRun` | The message of a chunk: the run's identifier only. |
 | `Messenger\ExecuteBulkRunHandler` | Executes a chunk and dispatches the next while the run has more to do. |
 | `Bridge\ExternalSelection` | Builds a selection from a data table's rows or a batch action's identifiers and class. |
@@ -39,14 +40,14 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `Preview\Preview` | The count, the sample, the change, the destructive flag and the expiry. |
-| `Preview\SampleItem` | A sampled item: its label, whether the voter grants it, and its value changes. |
+| `Preview\SampleItem` | A sampled item: its label, whether the voter grants it, and its value changes; its identifier alone when the voter refuses it. |
 | `Preview\ValueChange` | A field's old and new value; `changes()` tells whether it differs. |
 
 ## Runs
 
 | Type | Role |
 |---|---|
-| `Run\BulkRun` | A confirmed action and the outcome of each item, stored between chunks through `toArray()` and `fromArray()`. |
+| `Run\BulkRun` | A confirmed action and the outcome of each item, stored between chunks through `toArray()` and `fromArray()`, with its revision and the moment of its last save. |
 | `Run\RunId` | A UUID v7 in lowercase RFC 9562 form; 32 hexadecimal digits for a run of before 0.1.2, still read. |
 | `Run\RunStatus` | `Pending`, `Running`, `Finished` or `Stopped`. |
 | `Run\ItemOutcome` | `Pending`, `Succeeded`, `Denied`, `Conflict`, `Refused`, `Failed` or `Missing`, with its translation key. |
@@ -63,7 +64,7 @@ Every public type of the package, with its role.
 | `Contract\ItemRepository` | Reads a target's items by identifiers and by filters. |
 | `Contract\Authorizer` | Says whether a person may run an action and apply it to an item. |
 | `Contract\SelectionStore` | Keeps the selections waiting; `take()` is atomic. |
-| `Contract\RunStore` | Keeps the runs between chunks. |
+| `Contract\RunStore` | Keeps the runs between chunks; `save()` is a conditional write, `idle()` lists the runs that no longer move. |
 | `Contract\Transactions` | Runs a chunk in one transaction. |
 | `Contract\RunDispatcher` | Asks for the next chunk of a run. |
 | `Contract\AuditTrail` | Records the events of a run. |
@@ -81,6 +82,7 @@ Every exception implements `Exception\BulkActionsException`.
 | `Exception\AccessDenied` | the person may not run the action |
 | `Exception\SelectionUnavailable` | a token is unknown, used, expired, another person's or malformed |
 | `Exception\RunNotFound` | a retry names a run the store does not know |
+| `Exception\RunChanged` | a run was saved by another worker or request since it was read |
 | `Exception\NothingToRetry` | a retry finds the run still running, or nothing to retry |
 | `Exception\ItemRefused` | an action will not change one item; carries the reason's translation key |
 | `Exception\VersionConflict` | an action finds the item changed since it was read |

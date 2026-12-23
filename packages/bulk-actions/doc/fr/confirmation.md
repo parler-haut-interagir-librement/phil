@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57b78811b8434d2fef4277cf87dbe86d16e5b4b75b4aedf13ea61bb809027d76 -->
+<!-- phil-dev source-sha256=8c13d54f87b5f502d3871c75a1e35321d99a7b2b64f1bd4e84a79bd3f152474e -->
 # Aperçu et confirmation
 
 ## L'aperçu
@@ -13,11 +13,13 @@ rapport aux champs de l'action et compte les éléments. Il ne change rien, de s
 | Propriété ou méthode | Ce qu'elle donne |
 |---|---|
 | `count` | les éléments que la sélection nomme maintenant, avant les voters |
-| `sample` | jusqu'à `Limits::sampleSize` éléments, chacun un `SampleItem` avec son libellé, `granted` et un `ValueChange` par champ |
+| `sample` | jusqu'à `Limits::sampleSize` éléments, chacun un `SampleItem` avec son libellé, `granted` et un `ValueChange` par champ ; celui que le voter refuse a son identifiant pour libellé et aucun `ValueChange` |
 | `deniedInSample()` | combien d'éléments de l'échantillon le voter refuse |
 | `destructive` | si l'action avertit |
 | `changes` | l'ensemble de modifications montré |
 | `expiresAt` | le moment où le jeton cesse de fonctionner |
+
+Le libellé et les valeurs d'un élément que le voter refuse ne sont pas lus : la personne n'y a peut-être pas accès.
 
 `ValueChange::changes()` distingue un champ qui prend une autre valeur d'un champ qui l'a déjà.
 
@@ -91,9 +93,10 @@ public function confirm(Request $request, BulkConfirmer $confirmer): Response
 ```
 
 `confirm()` lit d'abord la sélection, de sorte que la tentative d'une autre personne n'use pas le jeton de son
-propriétaire, puis le prend en une seule étape atomique : de deux confirmations du même jeton, une seule l'obtient. Elle
-redemande le droit, revérifie la modification et les limites, range l'exécution, enregistre `AuditEvent::Confirmed` et
-envoie le premier lot. Rien ne change dans la requête elle-même.
+propriétaire, puis redemande le droit et revérifie la modification et les limites. Elle ne prend le jeton qu'ensuite, en
+une seule étape atomique : de deux confirmations du même jeton, une seule l'obtient, et une confirmation refusée peut
+être corrigée et renvoyée avec le même jeton. Elle range l'exécution, enregistre `AuditEvent::Confirmed` et envoie le
+premier lot. Rien ne change dans la requête elle-même.
 
 `BulkConfirmer::start()` fait les mêmes vérifications sans jeton, pour un appelant qui a montré sa propre confirmation ;
 voyez [Passerelles](bridges.md).

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\BulkActions\Tests\Unit;
 
 use Closure;
+use DateTimeImmutable;
 use LogicException;
 use Phil\BulkActions\BulkExecutor;
 use Phil\BulkActions\Change\ChangeSet;
@@ -25,6 +26,7 @@ use Phil\BulkActions\Target\Target;
 use Phil\BulkActions\Target\Targets;
 use Phil\BulkActions\Tests\Support\FailingRunStore;
 use Phil\BulkActions\Tests\Support\Fixture;
+use Phil\BulkActions\Tests\Support\InterruptedTransactions;
 use Phil\BulkActions\Tests\Support\OtherItem;
 use Phil\BulkActions\Tests\Support\Product;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -256,6 +258,46 @@ final class BulkExecutorTest extends TestCase
         self::assertSame(RunStatus::Stopped, $this->stored($run)->status);
     }
 
+    public function testTwoWorkersOnTheSameChunkApplyItOnce(): void
+    {
+        $run = $this->start(Selection::identifiers($this->ids(1, 12)), ['status' => 'live']);
+
+        self::assertFalse($this->executorInterruptedAt(1, $run)->execute($run->id, Fixture::now()), 'The other worker asks for the next chunk.');
+        self::assertSame(1, $this->fixture->transactions->commits);
+        self::assertSame(1, $this->fixture->transactions->rollbacks, 'The items are not tried one by one.');
+        self::assertSame(['p0011', 'p0012'], $this->stored($run)->pending(20));
+
+        self::assertFalse($this->fixture->executor->execute($run->id, Fixture::now()));
+        self::assertSame(12, $this->stored($run)->report()->count(ItemOutcome::Succeeded));
+        self::assertSame(['confirmed:ana:edit:12', 'finished:ana:edit:12'], $this->fixture->audit->events);
+    }
+
+    public function testAWorkerApplyingItemByItemStopsOnceAnotherHasTheRun(): void
+    {
+        $this->fixture->edit->refused = ['p0001'];
+        $run = $this->start(Selection::identifiers($this->ids(1, 4)), ['status' => 'live']);
+
+        // The chunk fails on p0001, which is refused alone too; the other worker then handles the run before p0002.
+        self::assertFalse($this->executorInterruptedAt(3, $run)->execute($run->id, Fixture::now()));
+
+        self::assertSame(3, $this->fixture->transactions->commits, 'The three items of the other worker.');
+        self::assertSame(2 + 2 + 1, $this->fixture->transactions->rollbacks, 'p0003 and p0004 are not tried again.');
+        self::assertSame(3, $this->stored($run)->report()->count(ItemOutcome::Succeeded));
+        self::assertSame(['confirmed:ana:edit:4', 'finished:ana:edit:4'], $this->fixture->audit->events);
+    }
+
+    public function testEachSaveDatesTheRun(): void
+    {
+        $this->fixture->edit->exploding = ['p0001'];
+        $run = $this->start(Selection::identifiers($this->ids(1, 12)), ['status' => 'live']);
+        $later = new DateTimeImmutable('2026-11-21 10:07:00+00:00');
+
+        $this->fixture->executor->execute($run->id, $later);
+
+        self::assertEquals($later, $this->stored($run)->activeAt);
+        self::assertSame(1 + 9 + 1, $this->stored($run)->revision, 'The confirmation, nine items and the end of the chunk.');
+    }
+
     public function testAFilterIsReadAgainChunkByChunkWhenTheRunExecutes(): void
     {
         $run = $this->start(Selection::filter(FilterCriteria::of('status', ['status' => 'draft']), ['p0002']), ['price' => 7]);
@@ -352,6 +394,18 @@ final class BulkExecutorTest extends TestCase
     private function start(Selection $selection, array $changes): BulkRun
     {
         return $this->fixture->confirmer->start('ana', 'products', 'edit', $selection, ChangeSet::of($changes), Fixture::now());
+    }
+
+    /**
+     * An executor that another worker overtakes on the same run, just before its transaction of the rank given.
+     */
+    private function executorInterruptedAt(int $rank, BulkRun $run): BulkExecutor
+    {
+        $transactions = new InterruptedTransactions($this->fixture->transactions, $rank, function () use ($run): void {
+            $this->fixture->executor->execute($run->id, Fixture::now());
+        });
+
+        return new BulkExecutor($this->fixture->targets, $this->fixture->authorizer, $this->fixture->runs, $transactions, $this->fixture->limits, $this->fixture->audit);
     }
 
     private function stored(BulkRun $run): BulkRun

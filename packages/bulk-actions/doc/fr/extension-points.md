@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a85bfd04a7d614ba0b953e3f01923c40628a0314eac0894106a20d8012f8bfb -->
+<!-- phil-dev source-sha256=ce1350bfc535625ad23bcc29718e6bffae92766397938b1bafb4b4c25fcfe4e7 -->
 # Points d'extension
 
 La bibliothèque en est à ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une
@@ -12,7 +12,7 @@ version mineure, ce que dit le `CHANGELOG`. Ils sont destinés à être stables 
 | `Contract\ItemRepository` | un adaptateur par cible, au-dessus de l'ORM ou d'un constructeur de requêtes | charge les éléments, lit les filtres lot par lot, donne les identifiants et les versions |
 | `Contract\Authorizer` | un adaptateur vers les règles d'accès | dit si une personne peut lancer une action, et l'appliquer à un élément |
 | `Contract\SelectionStore` | une table ou un cache partagé | garde les sélections en attente, et en prend une de façon atomique |
-| `Contract\RunStore` | une table, idéalement dans la base des éléments | garde les exécutions entre les lots |
+| `Contract\RunStore` | une table, idéalement dans la base des éléments | garde les exécutions entre les lots, n'en enregistre une qu'à partir de la révision lue, et liste celles qui n'avancent plus |
 | `Contract\Transactions` | un adaptateur vers la base de données | valide un lot, ou l'annule et oublie ce que la mémoire retient |
 | `Contract\RunDispatcher` | un adaptateur vers le bus | demande le lot suivant |
 | `Contract\AuditTrail` | un adaptateur vers le journal d'audit, facultatif | enregistre les confirmations, les fins, les arrêts et les nouvelles tentatives |
@@ -132,6 +132,67 @@ lignes expirées.
 Un magasin d'exécutions garde `BulkRun::toArray()` en JSON, avec l'identifiant de l'exécution pour clé. Gardé dans la
 base des éléments, l'enregistrement que l'exécuteur fait dans la transaction d'un lot valide les résultats avec les
 changements : un *worker* arrêté entre les deux ne laisse rien d'appliqué deux fois.
+
+`save()` est une écriture conditionnelle. `BulkRun::$revision` vaut un de plus que la révision lue : le magasin n'écrit
+la ligne que si elle porte encore la révision d'avant, en une seule instruction, et lance `RunChanged` sinon. C'est ce
+qui empêche deux *workers* d'appliquer le même lot : celui qui arrive en second est annulé. Un magasin qui écrit sans la
+condition perd cette protection. `idle()` donne les exécutions
+[à envoyer de nouveau](messenger.md#les-exécutions-sans-message).
+
+```php
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Types\Types;
+use Phil\BulkActions\Contract\RunStore;
+use Phil\BulkActions\Exception\RunChanged;
+use Phil\BulkActions\Run\BulkRun;
+use Phil\BulkActions\Run\RunId;
+
+final readonly class DbalRunStore implements RunStore
+{
+    public function __construct(private Connection $database)
+    {
+    }
+
+    public function save(BulkRun $run): void
+    {
+        $row = [
+            'data' => json_encode($run->toArray(), JSON_THROW_ON_ERROR),
+            'revision' => $run->revision,
+            'active_at' => $run->activeAt->setTimezone(new DateTimeZone('UTC')),
+            'is_over' => $run->status->isOver(),
+        ];
+        $types = ['active_at' => Types::DATETIME_IMMUTABLE, 'is_over' => Types::BOOLEAN];
+
+        if (1 === $run->revision) {
+            $this->database->insert('bulk_run', ['id' => $run->id->value] + $row, $types);
+
+            return;
+        }
+
+        if (1 !== $this->database->update('bulk_run', $row, ['id' => $run->id->value, 'revision' => $run->revision - 1], $types)) {
+            throw RunChanged::withId($run->id->value);
+        }
+    }
+
+    public function get(RunId $id): ?BulkRun
+    {
+        $data = $this->database->fetchOne('SELECT data FROM bulk_run WHERE id = ?', [$id->value]);
+
+        return false === $data ? null : BulkRun::fromArray(json_decode($data, true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function idle(DateTimeImmutable $since, int $limit): array
+    {
+        $ids = $this->database->fetchFirstColumn(
+            'SELECT id FROM bulk_run WHERE is_over = :over AND active_at <= :since ORDER BY active_at LIMIT '.$limit,
+            ['over' => false, 'since' => $since->setTimezone(new DateTimeZone('UTC'))],
+            ['over' => Types::BOOLEAN, 'since' => Types::DATETIME_IMMUTABLE],
+        );
+
+        return array_map(RunId::fromString(...), $ids);
+    }
+}
+```
 
 ## La piste d'audit
 

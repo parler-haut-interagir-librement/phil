@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=feda2e8292b2f2776e74f50c573d8abfca8bc33b9696685ccbed962cede71397 -->
+<!-- phil-dev source-sha256=c2be180609fd12c765d971b077fd6a521684cf7a9a4b4876f0a51a05069a57d8 -->
 # phil/bulk-actions
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bulk-actions/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bulk-actions)
@@ -50,6 +50,7 @@ dans un *worker* de longue durée.
 | `BulkConfirmer` : jeton utilisé une fois, accès redemandé, exécution rangée et envoyée | Implémenté et testé |
 | `BulkExecutor`, `ExecuteBulkRunHandler` : lots, transactions, voters, versions, reprise élément par élément | Implémenté et testé |
 | `BulkRun`, `Report`, `BulkRetrier` : résultat par élément, nouvelle tentative des échecs | Implémenté et testé |
+| `BulkResumer` : exécutions restées sans message envoyées de nouveau | Implémenté et testé |
 | `ExternalSelection` : sélections issues des lignes d'une table de données ou d'une action groupée d'une administration | Implémenté et testé |
 | `InMemorySelectionStore`, `InMemoryRunStore` | Implémenté et testé |
 | Adaptateurs vers une base de données, un bus, les règles d'accès et les pages | Écrits par l'application |

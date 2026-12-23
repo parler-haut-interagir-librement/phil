@@ -28,6 +28,9 @@ final class EditProducts implements BulkAction
     /** @var list<ItemContext> */
     public array $contexts = [];
 
+    /** @var list<string> what the preview read, as "label:item" or "values:item" */
+    public array $read = [];
+
     /** @var list<string> */
     public array $fieldList = ['status', 'price'];
 
@@ -60,12 +63,16 @@ final class EditProducts implements BulkAction
     {
         \assert($item instanceof Product);
 
+        $this->read[] = 'label:'.$item->id;
+
         return $item->name;
     }
 
     public function values(object $item): array
     {
         \assert($item instanceof Product);
+
+        $this->read[] = 'values:'.$item->id;
 
         return ['status' => $item->status, 'price' => $item->price];
     }

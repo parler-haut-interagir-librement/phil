@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\BulkActions\Tests\Unit;
 
+use DateTimeImmutable;
 use Phil\BulkActions\BulkRetrier;
 use Phil\BulkActions\Change\ChangeSet;
+use Phil\BulkActions\Contract\Authorizer;
+use Phil\BulkActions\Contract\BulkAction;
 use Phil\BulkActions\Exception\AccessDenied;
 use Phil\BulkActions\Exception\NothingToRetry;
+use Phil\BulkActions\Exception\RunChanged;
 use Phil\BulkActions\Exception\RunNotFound;
 use Phil\BulkActions\Internal\Guard;
 use Phil\BulkActions\Run\ItemContext;
@@ -18,14 +22,18 @@ use Phil\BulkActions\Selection\Selection;
 use Phil\BulkActions\Tests\Support\Fixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(BulkRetrier::class)]
 #[CoversClass(Guard::class)]
 #[CoversClass(RunNotFound::class)]
+#[CoversClass(RunChanged::class)]
 #[CoversClass(NothingToRetry::class)]
 #[CoversClass(AccessDenied::class)]
 final class BulkRetrierTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     public function testOnlyTheFailedItemsRunAgain(): void
     {
         $fixture = new Fixture();
@@ -98,6 +106,65 @@ final class BulkRetrierTest extends TestCase
 
         $this->expectExceptionObject(NothingToRetry::stillRunning($run->id->value));
         $fixture->retrier->retry('ana', $run->id);
+    }
+
+    public function testOfTwoRetriesAtOnceOnlyOneRuns(): void
+    {
+        $fixture = new Fixture();
+        $fixture->products->seed(1);
+        $fixture->edit->exploding = ['p0001'];
+
+        $run = $fixture->confirmer->start('ana', 'products', 'edit', Selection::identifiers(['p0001']), ChangeSet::of(['price' => 3]), Fixture::now());
+        $fixture->executor->execute($run->id, Fixture::now());
+
+        // The other retry comes between the reading of the run and its save.
+        $authorizer = new readonly class($fixture, $run->id) implements Authorizer {
+            public function __construct(private Fixture $fixture, private RunId $run)
+            {
+            }
+
+            public function mayRun(string $actor, string $target, BulkAction $action): bool
+            {
+                $this->fixture->retrier->retry($actor, $this->run);
+
+                return true;
+            }
+
+            public function mayApply(string $actor, BulkAction $action, object $item): bool
+            {
+                return true;
+            }
+        };
+        $retrier = new BulkRetrier($fixture->targets, $authorizer, $fixture->runs, $fixture->dispatcher, audit: $fixture->audit);
+
+        try {
+            $retrier->retry('ana', $run->id);
+            self::fail('The run was retried twice.');
+        } catch (RunChanged $runChanged) {
+            self::assertEquals(RunChanged::withId($run->id->value), $runChanged);
+        }
+
+        self::assertSame(2, $fixture->stored($run->id)->attempt);
+        self::assertCount(2, $fixture->dispatcher->dispatched, 'The confirmation and one retry.');
+        self::assertCount(3, $fixture->audit->events, 'Confirmed, finished and retried once.');
+    }
+
+    public function testARetryIsDatedByTheMomentGivenOrTheGlobalClock(): void
+    {
+        self::mockTime('2026-12-31 23:59:59 UTC');
+        $fixture = new Fixture();
+        $fixture->products->seed(1);
+        $fixture->edit->exploding = ['p0001'];
+
+        $run = $fixture->confirmer->start('ana', 'products', 'edit', Selection::identifiers(['p0001']), ChangeSet::of(['price' => 3]), Fixture::now());
+        $fixture->executor->execute($run->id, Fixture::now());
+
+        $fixture->retrier->retry('ana', $run->id);
+        self::assertSame('2026-12-31T23:59:59+00:00', $fixture->stored($run->id)->activeAt->format(\DATE_ATOM));
+
+        $fixture->executor->execute($run->id, Fixture::now());
+        $fixture->retrier->retry('ana', $run->id, now: new DateTimeImmutable('2027-01-02 03:04:05 UTC'));
+        self::assertSame('2027-01-02T03:04:05+00:00', $fixture->stored($run->id)->activeAt->format(\DATE_ATOM));
     }
 
     public function testAnUnknownRunIsNotFound(): void

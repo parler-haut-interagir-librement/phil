@@ -86,6 +86,13 @@ final readonly class BulkPreviewer
                 continue;
             }
 
+            // Not even read: the label and the values are data of an item the person may not have access to.
+            if (!$this->authorizer->mayApply($actor, $action, $item)) {
+                $sample[] = new SampleItem($identifier, $identifier, false, []);
+
+                continue;
+            }
+
             $values = $action->values($item);
             $fieldChanges = [];
 
@@ -93,7 +100,7 @@ final readonly class BulkPreviewer
                 $fieldChanges[] = new ValueChange($field, $values[$field] ?? null, $new);
             }
 
-            $sample[] = new SampleItem($identifier, $action->label($item), $this->authorizer->mayApply($actor, $action, $item), $fieldChanges);
+            $sample[] = new SampleItem($identifier, $action->label($item), true, $fieldChanges);
         }
 
         return $sample;

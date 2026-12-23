@@ -47,6 +47,7 @@ dispatcher and the audit trail — and keeps no state between calls, so its serv
 | `BulkConfirmer`: token used once, access asked again, run filed and dispatched | Implemented and tested |
 | `BulkExecutor`, `ExecuteBulkRunHandler`: chunks, transactions, voters, versions, per-item fallback | Implemented and tested |
 | `BulkRun`, `Report`, `BulkRetrier`: outcome per item, retry of the failures | Implemented and tested |
+| `BulkResumer`: runs left without a message dispatched again | Implemented and tested |
 | `ExternalSelection`: selections from a data table's rows or an administration's batch action | Implemented and tested |
 | `InMemorySelectionStore`, `InMemoryRunStore` | Implemented and tested |
 | Adapters to a database, a bus, the access rules and the pages | Written by the application |

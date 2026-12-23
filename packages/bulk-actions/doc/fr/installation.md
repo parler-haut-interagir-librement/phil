@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49d7b617b9eb9f743ad485c90f814fcbba49c03d3b35269e8c1c4cc42b464f77 -->
+<!-- phil-dev source-sha256=4332ff40b6854eec34e0f4dc59a4874fa5328e78ddce60059b9d39477e042ce6 -->
 # Installation
 
 ```sh
@@ -16,6 +16,7 @@ aléatoires.
 | `BulkPreviewer` | le contrôleur de la page de confirmation, sur un GET | la personne voit l'effet avant que quoi que ce soit change |
 | `BulkConfirmer` | le contrôleur de la confirmation, sur un POST | la personne confirme |
 | `ExecuteBulkRunHandler` et `BulkExecutor` | un *worker* de Messenger | chaque lot d'une exécution |
+| `BulkResumer` | une tâche planifiée | toutes les quelques minutes, pour les exécutions restées sans message |
 | `BulkRetrier` | le contrôleur de la page du rapport, sur un POST | la personne relance les éléments en échec |
 | `BulkRun::report()` | la page du rapport | la personne lit ce qu'est devenu chaque élément |
 
@@ -40,6 +41,7 @@ services:
     Phil\BulkActions\BulkConfirmer: ~
     Phil\BulkActions\BulkExecutor: ~
     Phil\BulkActions\BulkRetrier: ~
+    Phil\BulkActions\BulkResumer: ~
     Phil\BulkActions\Bridge\ExternalSelection: ~
     Phil\BulkActions\Messenger\ExecuteBulkRunHandler:
         tags: [messenger.message_handler]

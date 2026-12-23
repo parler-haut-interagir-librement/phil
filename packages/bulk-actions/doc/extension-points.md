@@ -11,7 +11,7 @@ said in the changelog. They are meant to be stable from `1.0`.
 | `Contract\ItemRepository` | an adapter per target, over the ORM or a query builder | loads items, reads filters chunk by chunk, gives identifiers and versions |
 | `Contract\Authorizer` | an adapter to the access rules | says whether a person may run an action, and apply it to an item |
 | `Contract\SelectionStore` | a table or a shared cache | keeps the selections waiting, and takes one atomically |
-| `Contract\RunStore` | a table, best in the items' database | keeps the runs between chunks |
+| `Contract\RunStore` | a table, best in the items' database | keeps the runs between chunks, saves one only from the revision it read, and lists the idle ones |
 | `Contract\Transactions` | an adapter to the database | commits a chunk, or rolls it back and forgets what memory holds |
 | `Contract\RunDispatcher` | an adapter to the bus | asks for the next chunk |
 | `Contract\AuditTrail` | an adapter to the audit log, optional | records confirmations, ends, stops and retries |
@@ -130,6 +130,66 @@ fingerprint, with the expiry in a column so that a scheduled task deletes the ex
 A run store keeps `BulkRun::toArray()` as JSON, keyed by the run's identifier. Kept in the database of the items, the
 save the executor makes inside a chunk's transaction commits the outcomes with the changes: a worker stopped between
 the two leaves nothing applied twice.
+
+`save()` is a conditional write. `BulkRun::$revision` is one more than the revision that was read: the store writes the
+row only if it still holds the revision before, in one statement, and throws `RunChanged` otherwise. That is what keeps
+two workers from applying the same chunk: the one that comes second is rolled back. A store that writes without the
+condition loses this protection. `idle()` gives the runs [to dispatch again](messenger.md#runs-without-a-message).
+
+```php
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Types\Types;
+use Phil\BulkActions\Contract\RunStore;
+use Phil\BulkActions\Exception\RunChanged;
+use Phil\BulkActions\Run\BulkRun;
+use Phil\BulkActions\Run\RunId;
+
+final readonly class DbalRunStore implements RunStore
+{
+    public function __construct(private Connection $database)
+    {
+    }
+
+    public function save(BulkRun $run): void
+    {
+        $row = [
+            'data' => json_encode($run->toArray(), JSON_THROW_ON_ERROR),
+            'revision' => $run->revision,
+            'active_at' => $run->activeAt->setTimezone(new DateTimeZone('UTC')),
+            'is_over' => $run->status->isOver(),
+        ];
+        $types = ['active_at' => Types::DATETIME_IMMUTABLE, 'is_over' => Types::BOOLEAN];
+
+        if (1 === $run->revision) {
+            $this->database->insert('bulk_run', ['id' => $run->id->value] + $row, $types);
+
+            return;
+        }
+
+        if (1 !== $this->database->update('bulk_run', $row, ['id' => $run->id->value, 'revision' => $run->revision - 1], $types)) {
+            throw RunChanged::withId($run->id->value);
+        }
+    }
+
+    public function get(RunId $id): ?BulkRun
+    {
+        $data = $this->database->fetchOne('SELECT data FROM bulk_run WHERE id = ?', [$id->value]);
+
+        return false === $data ? null : BulkRun::fromArray(json_decode($data, true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function idle(DateTimeImmutable $since, int $limit): array
+    {
+        $ids = $this->database->fetchFirstColumn(
+            'SELECT id FROM bulk_run WHERE is_over = :over AND active_at <= :since ORDER BY active_at LIMIT '.$limit,
+            ['over' => false, 'since' => $since->setTimezone(new DateTimeZone('UTC'))],
+            ['over' => Types::BOOLEAN, 'since' => Types::DATETIME_IMMUTABLE],
+        );
+
+        return array_map(RunId::fromString(...), $ids);
+    }
+}
+```
 
 ## The audit trail
 

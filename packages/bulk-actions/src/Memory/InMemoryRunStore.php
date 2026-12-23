@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\BulkActions\Memory;
 
+use DateTimeImmutable;
 use Phil\BulkActions\Contract\RunStore;
+use Phil\BulkActions\Exception\RunChanged;
 use Phil\BulkActions\Run\BulkRun;
 use Phil\BulkActions\Run\RunId;
 
@@ -19,6 +21,10 @@ final class InMemoryRunStore implements RunStore
 
     public function save(BulkRun $run): void
     {
+        if (($this->get($run->id)->revision ?? 0) !== $run->revision - 1) {
+            throw RunChanged::withId($run->id->value);
+        }
+
         $this->rows[$run->id->value] = $run->toArray();
     }
 
@@ -27,5 +33,16 @@ final class InMemoryRunStore implements RunStore
         $row = $this->rows[$id->value] ?? null;
 
         return null === $row ? null : BulkRun::fromArray($row);
+    }
+
+    public function idle(DateTimeImmutable $since, int $limit): array
+    {
+        $idle = array_filter(
+            array_map(BulkRun::fromArray(...), $this->rows),
+            static fn (BulkRun $run): bool => !$run->status->isOver() && $run->activeAt <= $since,
+        );
+        usort($idle, static fn (BulkRun $a, BulkRun $b): int => $a->activeAt <=> $b->activeAt);
+
+        return array_map(static fn (BulkRun $run): RunId => $run->id, \array_slice($idle, 0, $limit));
     }
 }

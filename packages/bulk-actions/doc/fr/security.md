@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02894ac9b959698c7dcefa2a9d3348761d45e85cbc1d0e64416195f00aae22e6 -->
+<!-- phil-dev source-sha256=7b4e8f109945958ae18bf374a14750784143b8321016eefcadcba3916707c48d -->
 # Sécurité
 
 Une action groupée ne contourne jamais une règle d'accès : tout ce que vérifie une modification unique, elle le vérifie
@@ -14,7 +14,7 @@ pour chaque élément, à chaque étape.
 | Le jeton : connu, non expiré, celui de la personne, non utilisé | | oui | oui, puis utilisé | | |
 | La modification ne nomme que les champs de l'action | | oui | oui | | |
 | L'élément existe et est de la classe de la cible | | échantillon | | oui | |
-| Le voter sur l'élément (`Authorizer::mayApply()`) | | échantillon | | oui | |
+| Le voter sur l'élément (`Authorizer::mayApply()`) | | échantillon, avant la lecture de son libellé et de ses valeurs | | oui | |
 | La version de l'élément, quand la personne en a vu une | | | | oui, première tentative | |
 
 ## La classe vient de la configuration
@@ -35,7 +35,15 @@ ou la session ne voit ni l'une ni l'autre dans un *worker*.
 Un jeton de sélection est 32 octets aléatoires, valide pour une personne, une fois, pendant `Limits::lifetimeSeconds`.
 Le magasin n'en garde que l'empreinte SHA-256. Chaque échec lance `SelectionUnavailable` avec le même message, de sorte
 qu'un jeton ne peut pas être sondé, et un jeton détenu par une autre personne est lu avant d'être pris, de sorte que la
-tentative de quelqu'un d'autre ne l'use jamais.
+tentative de quelqu'un d'autre ne l'use jamais. Le jeton n'est pris qu'une fois toutes les autres vérifications
+réussies : une confirmation refusée ne l'use donc pas non plus.
+
+## Des *workers* et des requêtes en même temps
+
+Chaque enregistrement d'une exécution compare sa révision avec celle du magasin, et les résultats sont enregistrés dans
+la transaction des changements : de deux *workers* qui exécutent le même lot, ou de deux personnes qui relancent la même
+exécution, l'un continue et l'autre ne change rien. La protection repose sur l'écriture conditionnelle du `RunStore` de
+l'application ; voyez [Points d'extension](extension-points.md#les-magasins).
 
 ## Les requêtes
 
