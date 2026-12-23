@@ -13,10 +13,10 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
-- **Rupture.** Les inscriptions se font toujours sous des verrous : `lock_factory: null` est refusé, et le conteneur ne se
-  construit pas sans le service `lock.factory`, dont l'absence était passée sous silence. Deux personnes pouvaient
-  prendre la dernière place, ou une personne deux places à la même heure. Configurez `framework.lock` avec un magasin que
-  tous les serveurs partagent.
+- **Rupture.** Les inscriptions se font toujours sous des verrous : `lock_factory: null` est refusé, et le conteneur
+  ne se construit pas sans le service `lock.factory`, dont l'absence était passée sous silence. Deux personnes
+  pouvaient prendre la dernière place, ou une personne deux places à la même heure. Configurez `framework.lock` avec
+  un magasin que tous les serveurs partagent.
 
 ## 0.1.1-alpha - 2026-12-22
 

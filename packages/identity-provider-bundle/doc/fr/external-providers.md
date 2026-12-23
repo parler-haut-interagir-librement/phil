@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed554890cc0c094f6d0120614caeadc28ab99fb87629bc0da1c3216837cd770d -->
+<!-- phil-dev source-sha256=0e9eafe067d0c2b6f71153d40ccb19b10bc63c016e62d8389f159f0665dc5619 -->
 # Fournisseurs fédérés
 
 Le module `external` lie aux comptes des identités de fournisseurs fédérés — Google, GitHub, un autre fournisseur

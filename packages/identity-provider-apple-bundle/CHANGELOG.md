@@ -12,8 +12,8 @@ The next version is 0.2.0-alpha.
 
 ### Changed
 
-- **Break.** `AppleRedirect` carries the state of the sign-in, and `AppleProvider::start()` returns an `ExternalStart`, as
-  `phil/identity-provider-bundle` 0.9 asks.
+- **Break.** `AppleRedirect` carries the state of the sign-in, and `AppleProvider::start()` returns an
+  `ExternalStart`, as `phil/identity-provider-bundle` 0.9 asks.
 
 ### Security
 

@@ -62,10 +62,11 @@ An external sign-in states no method: an account with an authenticator applicati
 `/account/identities` lists the identities linked to the account, offers the providers installed, and unlinks one after
 a recent proof — never the last way to sign in of an account without a password nor a passkey.
 
-A new identity is linked from a page of its own, `GET /account/identities/link/{provider}`, which asks for a recent proof
-(`PHIL_STEP_UP`) — the person comes back to it once they gave one — and says what the link allows. Its button,
-`POST /account/identities/link/{provider}`, needs the recent proof and the CSRF token: it starts the provider and keeps
-in the session the intent to link that provider to that account, with the `state` of that start, for ten minutes
-(`LinkIntents`). The callback takes the intent, once, and links only for the account and the provider it names, when the
-answer brings back the same `state`: a link left halfway at the provider does not serve the answer of another start. A session alone that reaches the callback — a page of another site that sends the
-signed-in person to a provider, with an identity of its own — links nothing.
+A new identity is linked from a page of its own, `GET /account/identities/link/{provider}`, which asks for a recent
+proof (`PHIL_STEP_UP`) — the person comes back to it once they gave one — and says what the link allows. Its button,
+`POST /account/identities/link/{provider}`, needs the recent proof and the CSRF token: it starts the provider and
+keeps in the session the intent to link that provider to that account, with the `state` of that start, for ten minutes
+(`LinkIntents`). The callback takes the intent, once, and links only for the account and the provider it names, when
+the answer brings back the same `state`: a link left halfway at the provider does not serve the answer of another
+start. A session alone that reaches the callback — a page of another site that sends the signed-in person to a
+provider, with an identity of its own — links nothing.

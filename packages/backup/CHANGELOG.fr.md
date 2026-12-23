@@ -14,9 +14,9 @@ La prochaine version est la 0.4.0-alpha.
 ### Sécurité
 
 - **Rupture.** `Backups` prend `requireSetManifest`, vrai par défaut : `restore()` et `verify()` refusent un fichier
-  chiffré sans le manifeste de son jeu, écrit avant la 0.3. Deux tels fichiers, renommés à partir de deux jeux, étaient
-  restaurés ensemble, ce que rien ne pouvait reconnaître. Passez `requireSetManifest: false` tant que la rotation garde de
-  tels jeux.
+  chiffré sans le manifeste de son jeu, écrit avant la 0.3. Deux tels fichiers, renommés à partir de deux jeux,
+  étaient restaurés ensemble, ce que rien ne pouvait reconnaître. Passez `requireSetManifest: false` tant que la
+  rotation garde de tels jeux.
 
 ## 0.3.0-alpha - 2026-12-16
 

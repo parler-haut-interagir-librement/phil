@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f5c7cbfbf6096e3fb1881ee0b478a73ef3f395cbfa08b7c78ac7edca97703d6 -->
+<!-- phil-dev source-sha256=05b680c1ccb45abc691e0dbef53856213b1124cc322e1d2f723f332f7b95c436 -->
 # Installation
 
 ## Prérequis
@@ -102,12 +102,12 @@ Sur MySQL et MariaDB, `bin/console doctrine:migrations:diff` change la collation
 ### Migrer depuis 0.2
 
 `bin/console doctrine:migrations:diff` ajoute la colonne facultative `consent` et, sur MySQL et MariaDB, change la
-collation de `owner` et de `name`. Sous l'ancienne collation, deux lignes ne pouvaient différer par la casse seule : le
-changement ne peut donc pas échouer sur un doublon. Un secret qu'un propriétaire différant par la casse a enregistré
-par-dessus la ligne d'un autre a été scellé pour celui qui l'a enregistré et ne s'ouvre plus :
+collation de `owner` et de `name`. Sous l'ancienne collation, deux lignes ne pouvaient différer par la casse seule :
+le changement ne peut donc pas échouer sur un doublon. Un secret qu'un propriétaire différant par la casse a
+enregistré par-dessus la ligne d'un autre a été scellé pour celui qui l'a enregistré et ne s'ouvre plus :
 `bin/console phil:user-secrets:verify` liste ceux qui ne s'ouvrent pas, par propriétaire et par nom
-([vérification](encryption.md#vérifier-que-chaque-secret-souvre)) ; demandez à leurs propriétaires de les enregistrer de nouveau. Une ligne sans
-consentement en prend un à son prochain enregistrement.
+([vérification](encryption.md#vérifier-que-chaque-secret-souvre)) ; demandez à leurs propriétaires de les enregistrer
+de nouveau. Une ligne sans consentement en prend un à son prochain enregistrement.
 
 ### Les instants en UTC
 

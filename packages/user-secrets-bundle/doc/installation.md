@@ -86,8 +86,9 @@ The table `phil_user_secret` is keyed by `owner` and `name`; it holds `service`,
 credential the owner gave, which a new store changes and a refresh keeps.
 
 On MySQL and MariaDB, whose default collations fold case and accents, `owner` and `name` take `utf8mb4_0900_bin` on
-MySQL (8.0.17 or later) and `utf8mb4_nopad_bin` on MariaDB: the owners `Alice` and `alice` are two owners. The other platforms compare strings exactly already. A row the store hands out for
-another owner is treated as absent all the same, so a table under another collation never mixes two owners up.
+MySQL (8.0.17 or later) and `utf8mb4_nopad_bin` on MariaDB: the owners `Alice` and `alice` are two owners. The other
+platforms compare strings exactly already. A row the store hands out for another owner is treated as absent all the
+same, so a table under another collation never mixes two owners up.
 
 ### Upgrading from 0.3
 
@@ -98,10 +99,10 @@ On MySQL and MariaDB, `bin/console doctrine:migrations:diff` changes the collati
 
 `bin/console doctrine:migrations:diff` adds the nullable column `consent` and, on MySQL and MariaDB, changes the
 collation of `owner` and `name`. Under the former collation no two rows could differ by case alone, so the change
-cannot fail on duplicates. A secret that an owner differing by case stored over another's row was sealed for the
-owner who stored it, and no longer opens: `bin/console phil:user-secrets:verify` lists those
-that do not, by owner and name ([verification](encryption.md#verifying-that-every-secret-opens)); ask their owners to store them again. A row without consent takes
-one at its next store.
+cannot fail on duplicates. A secret that an owner differing by case stored over another's row was sealed for the owner
+who stored it, and no longer opens: `bin/console phil:user-secrets:verify` lists those that do not, by owner and name
+([verification](encryption.md#verifying-that-every-secret-opens)); ask their owners to store them again. A row without
+consent takes one at its next store.
 
 ### Instants in UTC
 

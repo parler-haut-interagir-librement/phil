@@ -19,9 +19,10 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Modifié
 
-- Sur MySQL et MariaDB, `BinaryKeysListener` associe `owner` et `name` en `utf8mb4_0900_bin`, qui demande MySQL 8.0.17, et
-  en `utf8mb4_nopad_bin` sur MariaDB, et non plus en `utf8mb4_bin`, comme les autres clés de la famille. Lancez
-  `doctrine:migrations:diff` ; aucune clé ne change, puisqu'aucune des deux colonnes n'a jamais contenu d'espace.
+- Sur MySQL et MariaDB, `BinaryKeysListener` associe `owner` et `name` en `utf8mb4_0900_bin`, qui demande MySQL
+  8.0.17, et en `utf8mb4_nopad_bin` sur MariaDB, et non plus en `utf8mb4_bin`, comme les autres clés de la famille.
+  Lancez `doctrine:migrations:diff` ; aucune clé ne change, puisqu'aucune des deux colonnes n'a jamais contenu
+  d'espace.
 
 ## 0.3.0-alpha - 2026-12-15
 

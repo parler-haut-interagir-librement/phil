@@ -131,10 +131,10 @@ is left, by key.
 bin/console phil:user-secrets:verify --batch=500
 ```
 
-The command opens every secret that is not revoked, whatever its key, and writes nothing: no value is printed or sealed
-again, and no event is recorded. It names those that do not open by owner, name and master key, and then ends in
-failure. Run it after a restore, before retiring a key, or on a schedule. A KMS that does not answer makes every secret of
-its keys unreadable: check it before asking anyone to store a secret again.
+The command opens every secret that is not revoked, whatever its key, and writes nothing: no value is printed or
+sealed again, and no event is recorded. It names those that do not open by owner, name and master key, and then ends
+in failure. Run it after a restore, before retiring a key, or on a schedule. A KMS that does not answer makes every
+secret of its keys unreadable: check it before asking anyone to store a secret again.
 
 `SecretVerification::verify($batchSize)` does the same from code and returns a `VerificationReport`.
 
