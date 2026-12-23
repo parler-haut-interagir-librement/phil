@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Tests\Unit\Application;
 
 use Override;
+use Phil\BounceParser\BounceAction;
 use Phil\BounceParser\BounceKind;
 use Phil\BounceParser\BounceParser;
 use Phil\BounceParser\Contract\ReportAuthenticator;
 use Phil\BounceParser\FeedbackReport;
 use Phil\BounceParser\Mime\Part;
+use Phil\BounceParser\Rule\Field;
+use Phil\BounceParser\Rule\Rule;
+use Phil\BounceParser\Rule\Rules;
+use Phil\BounceParser\Rule\RuleScope;
 use Phil\BounceParser\Verp;
 use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
 use Phil\NewsletterBundle\Application\Bounces\BounceOutcome;
@@ -28,6 +33,7 @@ use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\RecordingLockStore;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\ScriptedMailbox;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Lock\LockFactory;
@@ -86,6 +92,64 @@ final class BouncesTest extends TestCase
         self::assertSame(DeliveryStatus::Queued, $this->newsletter->deliveries->get('d1')?->status);
         self::assertFalse($this->newsletter->suppressions->isSuppressed(Site::default(), 'ada@example.org'));
         self::assertSame([], $this->newsletter->events->events);
+    }
+
+    /**
+     * A server that delivers to one recipient and refuses another reports both in one message.
+     *
+     * @param list<array{string, string}|array{string, string, string}> $recipients address, status, original recipient
+     */
+    #[DataProvider('reportsOfSeveralRecipients')]
+    public function testAReportWhoseRecipientsDifferIsReadForTheSubscriberOfItsDelivery(array $recipients, BounceOutcome $outcome, SubscriberStatus $status): void
+    {
+        $ada = $this->subscriber('ada@example.org');
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+
+        self::assertSame([$outcome], $this->handler()->handleMessage($this->report($recipients, $this->verp->encodeSigned('d1', self::KEY))));
+
+        $bounced = SubscriberStatus::Bounced === $status;
+        self::assertSame($status, $this->newsletter->subscribers->get($ada->id)?->status);
+        self::assertSame($bounced ? DeliveryStatus::Bounced : DeliveryStatus::Queued, $this->newsletter->deliveries->get('d1')?->status);
+        self::assertSame($bounced, $this->newsletter->suppressions->isSuppressed(Site::default(), 'ada@example.org'));
+    }
+
+    /**
+     * @return iterable<string, array{list<array{string, string}|array{string, string, string}>, BounceOutcome, SubscriberStatus}>
+     */
+    public static function reportsOfSeveralRecipients(): iterable
+    {
+        yield 'delivered to the subscriber, refused for another' => [[['ada@example.org', '2.1.5'], ['bob@example.org', '5.1.1']], BounceOutcome::Ignored, SubscriberStatus::Active];
+        yield 'refused for another, delivered to the subscriber' => [[['bob@example.org', '5.1.1'], ['Ada@Example.org', '2.1.5']], BounceOutcome::Ignored, SubscriberStatus::Active];
+        yield 'delayed for the subscriber, refused for another' => [[['ada@example.org', '4.2.2'], ['bob@example.org', '5.1.1']], BounceOutcome::Counted, SubscriberStatus::Active];
+        yield 'refused for the subscriber, delivered to another' => [[['bob@example.org', '2.1.5'], ['ada@example.org', '5.1.1']], BounceOutcome::Bounced, SubscriberStatus::Bounced];
+        yield 'refused where the subscriber forwards' => [[['bob@example.org', '2.1.5'], ['forward@example.net', '5.1.1', 'ada@example.org']], BounceOutcome::Bounced, SubscriberStatus::Bounced];
+        yield 'the subscriber is not named' => [[['bob@example.org', '2.1.5'], ['carl@example.org', '5.1.1']], BounceOutcome::Review, SubscriberStatus::Active];
+        yield 'the subscriber is named with two results' => [[['ada@example.org', '2.1.5'], ['forward@example.net', '5.1.1', 'ada@example.org']], BounceOutcome::Review, SubscriberStatus::Active];
+        yield 'refused for all, the subscriber not named' => [[['bob@example.org', '5.1.1'], ['carl@example.org', '5.1.1']], BounceOutcome::Bounced, SubscriberStatus::Bounced];
+    }
+
+    /**
+     * A rule reads the whole message, and does not say which recipient it decided for.
+     */
+    public function testAReportOfSeveralResultsDecidedByARuleIsLeftForReviewUnlessDeliveredToTheSubscriber(): void
+    {
+        $ada = $this->subscriber('ada@example.org');
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+        $signed = $this->verp->encodeSigned('d1', self::KEY);
+        $rule = Rule::containing('blocked', Field::Diagnostic, 'No such user', BounceKind::Hard, BounceAction::Suppress, RuleScope::Always);
+        $handler = $this->handler(rules: [$rule]);
+
+        self::assertSame([BounceOutcome::Review], $handler->handleMessage($this->report([['ada@example.org', '4.2.2'], ['bob@example.org', '5.1.1']], $signed)));
+        self::assertSame([BounceOutcome::Ignored], $handler->handleMessage($this->report([['ada@example.org', '2.1.5'], ['bob@example.org', '5.1.1']], $signed)));
+        self::assertSame(SubscriberStatus::Active, $this->newsletter->subscribers->get($ada->id)?->status);
+        self::assertSame([BounceOutcome::Bounced], $handler->handleMessage($this->report([['ada@example.org', '4.2.2']], $signed)));
+    }
+
+    public function testAReportOfSeveralResultsForAnErasedSubscriberIsIgnored(): void
+    {
+        $this->newsletter->deliveries->create(new Delivery('d1', 'erased', 'c1', null, $this->newsletter->clock->now()));
+
+        self::assertSame([BounceOutcome::Ignored], $this->handler()->handleMessage($this->report([['ada@example.org', '2.1.5'], ['bob@example.org', '5.1.1']], $this->verp->encodeSigned('d1', self::KEY))));
     }
 
     public function testAnAbuseReportFindsItsDeliveryByTheReturnPathOfTheMessageItReturns(): void
@@ -232,7 +296,10 @@ final class BouncesTest extends TestCase
         self::assertTrue($locks->createLock(FetchBouncesHandler::LOCK)->acquire());
     }
 
-    private function handler(bool $withVerp = true): BounceHandler
+    /**
+     * @param list<Rule> $rules
+     */
+    private function handler(bool $withVerp = true, array $rules = []): BounceHandler
     {
         $authentic = new class implements ReportAuthenticator {
             #[Override]
@@ -242,7 +309,7 @@ final class BouncesTest extends TestCase
             }
         };
 
-        return new BounceHandler(new BounceParser(verp: $this->verp, authenticator: $authentic), $this->newsletter->subscribers, $this->newsletter->deliveries, $this->newsletter->suppressions, $this->newsletter->subscriptions, new ConfiguredSite(), $this->newsletter->clock, $withVerp ? $this->verp : null, self::KEY);
+        return new BounceHandler(new BounceParser(new Rules(...$rules), verp: $this->verp, authenticator: $authentic), $this->newsletter->subscribers, $this->newsletter->deliveries, $this->newsletter->suppressions, $this->newsletter->subscriptions, new ConfiguredSite(), $this->newsletter->clock, $withVerp ? $this->verp : null, self::KEY);
     }
 
     /**
@@ -292,6 +359,34 @@ final class BouncesTest extends TestCase
 
     private function dsn(string $recipient, string $status, string $deliveredTo): string
     {
+        return $this->report([[$recipient, $status]], $deliveredTo);
+    }
+
+    /**
+     * @param list<array{string, string}|array{string, string, string}> $recipients address, status, original recipient
+     */
+    private function report(array $recipients, string $deliveredTo): string
+    {
+        $fields = [];
+
+        foreach ($recipients as $recipient) {
+            [$address, $status] = $recipient;
+            $fields[] = '';
+
+            if (isset($recipient[2])) {
+                $fields[] = 'Original-Recipient: rfc822; '.$recipient[2];
+            }
+
+            $fields[] = 'Final-Recipient: rfc822; '.$address;
+            $fields[] = 'Action: '.match ($status[0]) {
+                '2' => 'delivered',
+                '5' => 'failed',
+                default => 'delayed',
+            };
+            $fields[] = 'Status: '.$status;
+            $fields[] = 'Diagnostic-Code: smtp; '.('2' === $status[0] ? '250 '.$status.' OK' : '550 '.$status.' No such user');
+        }
+
         return implode("\r\n", [
             'Delivered-To: '.$deliveredTo,
             'From: MAILER-DAEMON@mx.example.org',
@@ -308,11 +403,7 @@ final class BouncesTest extends TestCase
             'Content-Type: message/delivery-status',
             '',
             'Reporting-MTA: dns; mx.example.org',
-            '',
-            'Final-Recipient: rfc822; '.$recipient,
-            'Action: '.(str_starts_with($status, '5') ? 'failed' : 'delayed'),
-            'Status: '.$status,
-            'Diagnostic-Code: smtp; 550 '.$status.' No such user',
+            ...$fields,
             '',
             '--b--',
             '',
