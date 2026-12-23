@@ -1,0 +1,90 @@
+{
+    "name": "phil/user-blocks-bundle",
+    "description": "Keep unwanted members, groups, domains and words out of a member's way in Symfony: mutes, blocks and keyword filters, erased with the account.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "block",
+        "mute",
+        "keyword-filter",
+        "community",
+        "privacy",
+        "twig"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
+        "phil/user-blocks": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/orm": "^3.8",
+        "phil/bench": "^0.1@dev",
+        "phil/privacy-bundle": "^0.6@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2.2",
+        "symfony/console": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/http-foundation": "^8.2",
+        "symfony/http-kernel": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/routing": "^8.2",
+        "symfony/scheduler": "^8.2",
+        "symfony/security-core": "^8.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/service-contracts": "^3.6",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/yaml": "^8.2",
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the user-blocks tables to the schema the ORM generates, so that a migration creates them",
+        "phil/privacy-bundle": "For the member's measures and keyword filters in the export and the erasure of their data",
+        "symfony/console": "For the commands phil:user-blocks:purge and phil:user-blocks:instance",
+        "symfony/messenger": "To purge the ended measures by message",
+        "symfony/scheduler": "To purge the ended measures on a schedule",
+        "symfony/security-csrf": "For the member's settings page, with symfony/routing, symfony/security-core and twig/twig",
+        "twig/twig": "For the checks templates make: user_blocks_can_interact(), user_blocks_verdict(), user_blocks_measure()"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\UserBlocksBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\UserBlocksBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

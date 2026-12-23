@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4602fa7bd41db3b8eab1205164eab609fd016be77871ea420861863c7a32b9cd -->
+<!-- phil-dev source-sha256=b99050181726cbed79424b646fd12a3b1e34d3c22b6d76b227c25fc7216a855e -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -276,6 +276,7 @@ règles que suit un changement.
 | [`phil/ownership-transfer`](https://github.com/parler-haut-interagir-librement/ownership-transfer) | Confier une page, un cours ou un groupe à un autre membre : une offre qu'il accepte ou refuse, un rôle que l'ancien propriétaire garde, des transferts forcés par un administrateur, un historique. |
 | [`phil/ownership-transfer-bundle`](https://github.com/parler-haut-interagir-librement/ownership-transfer-bundle) | Confier des pages, des cours et des groupes à d'autres membres dans Symfony : offres derrière une connexion récente, pages pour accepter ou refuser, transferts dans Doctrine, offres expirées à l'horaire. |
 | [`phil/user-blocks`](https://github.com/parler-haut-interagir-librement/user-blocks) | Gardez hors du chemin d'un membre les membres, groupes, domaines et mots indésirables : sourdine, ignorer ou bloquer, filtres de mots-clés qui expirent, une vérification que lit chaque fonction. |
+| [`phil/user-blocks-bundle`](https://github.com/parler-haut-interagir-librement/user-blocks-bundle) | Tenez les membres, groupes, domaines et mots indésirables loin d'un membre, dans Symfony : sourdines, blocages et filtres de mots, effacés avec le compte. |
 | [`phil/profiles-bundle`](https://github.com/parler-haut-interagir-librement/profiles-bundle) | Laissez les membres choisir qui voit chaque partie de leur profil : public, membres ou moi seul, champs déclarés, annuaire sur adhésion, liens vérifiés par rel="me". |
 | [`phil/qa-bundle`](https://github.com/parler-haut-interagir-librement/qa-bundle) | Laissez les membres répondre aux questions des autres : votes sans votes contre, une réponse acceptée, doublons fermés vers une question canonique, tri Hot, réputation. |
 | [`phil/suggested-edits`](https://github.com/parler-haut-interagir-librement/suggested-edits) | Laisser les membres proposer une modification d'un message ou d'une page, qu'une personne qui relit accepte en entier ou changement par changement, même après que le contenu a changé. |

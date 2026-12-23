@@ -1,0 +1,97 @@
+{#
+ # The member's settings: the measures they hold, their keyword filters and the measures of the instance, with the
+ # forms that change them. Members are measured from their profile, not from here.
+ #
+ # restrictions: list of Restriction. filters: list of KeywordFilter. instance: list of {block: InstanceBlock, lifted:
+ # bool}. contexts: the cases of Context. error: why a change was refused, {message,
+ # parameters} of the translation, or null. title, keywords: the filter form as
+ # last sent.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_user_blocks' %}
+
+{% block title %}{{ 'settings.title'|trans }}{% endblock %}
+
+{% block main %}
+<h1>{{ 'settings.title'|trans }}</h1>
+{%- if error is not null %}
+<p class="phil-user-blocks__error" role="alert">{{ error.message|trans(error.parameters) }}</p>
+{%- endif %}
+
+<h2>{{ 'settings.measures'|trans }}</h2>
+{%- if restrictions is empty %}
+<p>{{ 'settings.no_measures'|trans }}</p>
+{%- else %}
+<ul>
+    {%- for restriction in restrictions %}
+    <li>
+        {{ ('level.' ~ restriction.level.value)|trans }} · {{ ('kind.' ~ restriction.target.kind.value)|trans }} <bdi>{{ restriction.target.value }}</bdi>
+        {%- if restriction.until is not null %} · {{ 'settings.until'|trans({'%date%': restriction.until|date('Y-m-d H:i')}) }}{% endif %}
+        <form method="post" action="{{ path('phil_user_blocks_settings') }}">
+            {{ include('@PhilUserBlocks/_hidden.html.twig', {action: 'lift', target: restriction.target}) }}
+            <button type="submit">{{ 'settings.lift'|trans }}</button>
+        </form>
+    </li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+
+{%- if instance is not empty %}
+<h2>{{ 'settings.instance'|trans }}</h2>
+<p>{{ 'settings.instance_help'|trans }}</p>
+<ul>
+    {%- for entry in instance %}
+    <li>
+        {{ ('level.' ~ entry.block.level.value)|trans }} · {{ ('kind.' ~ entry.block.target.kind.value)|trans }} <bdi>{{ entry.block.target.value }}</bdi>
+        {%- if entry.lifted %} · {{ 'settings.lifted_for_me'|trans }}{% endif %}
+        <form method="post" action="{{ path('phil_user_blocks_settings') }}">
+            {{ include('@PhilUserBlocks/_hidden.html.twig', {action: entry.lifted ? 'restore_instance' : 'lift_instance', target: entry.block.target}) }}
+            <button type="submit">{{ (entry.lifted ? 'settings.restore' : 'settings.lift_for_me')|trans }}</button>
+        </form>
+    </li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+
+<h2>{{ 'settings.filters'|trans }}</h2>
+{%- if filters is empty %}
+<p>{{ 'settings.no_filters'|trans }}</p>
+{%- else %}
+<ul>
+    {%- for filter in filters %}
+    <li>
+        {{ filter.definition.title }} · {{ ('action.' ~ filter.definition.action.value)|trans }}
+        <form method="post" action="{{ path('phil_user_blocks_settings') }}">
+            {{ include('@PhilUserBlocks/_hidden.html.twig', {action: 'remove_filter'}) }}
+            <input type="hidden" name="filter" value="{{ filter.id }}">
+            <button type="submit">{{ 'settings.remove'|trans }}</button>
+        </form>
+    </li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+
+<form method="post" action="{{ path('phil_user_blocks_settings') }}">
+    {{ include('@PhilUserBlocks/_hidden.html.twig', {action: 'add_filter'}) }}
+    <fieldset>
+        <legend>{{ 'settings.add_filter'|trans }}</legend>
+        <label>{{ 'settings.filter_title'|trans }} <input name="title" required maxlength="100" value="{{ title }}"></label>
+        <label>{{ 'settings.keywords'|trans }} <textarea name="keywords" required rows="4">{{ keywords }}</textarea></label>
+        <fieldset>
+            <legend>{{ 'settings.contexts'|trans }}</legend>
+            {%- for context in contexts %}
+            <label><input type="checkbox" name="contexts[]" value="{{ context.value }}" checked> {{ ('context.' ~ context.value)|trans }}</label>
+            {%- endfor %}
+        </fieldset>
+        <label>{{ 'settings.filter_action'|trans }}
+            <select name="filter_action">
+                <option value="warn">{{ 'action.warn'|trans }}</option>
+                <option value="hide">{{ 'action.hide'|trans }}</option>
+            </select>
+        </label>
+        <label>{{ 'settings.days'|trans }} <input type="number" name="days" min="0" max="3650" value="0"></label>
+        <button type="submit">{{ 'settings.save'|trans }}</button>
+    </fieldset>
+</form>
+{% endblock %}
