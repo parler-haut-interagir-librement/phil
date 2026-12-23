@@ -13,18 +13,23 @@ use Phil\NewsletterBundle\Application\Exception\NotFound;
 use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Application\Exception\SubscriptionRefused;
 use Phil\NewsletterBundle\Application\Message\SendConfirmation;
+use Phil\NewsletterBundle\Domain\Contract\ConsentRepository;
 use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
 use Phil\NewsletterBundle\Domain\Contract\EngagementRepository;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
 use Phil\NewsletterBundle\Domain\Contract\SubscriberRepository;
 use Phil\NewsletterBundle\Domain\Contract\SuppressionRepository;
 use Phil\NewsletterBundle\Domain\Enum\AudienceEventType;
+use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
 use Phil\NewsletterBundle\Domain\Enum\UnsubscribeReason;
+use Phil\NewsletterBundle\Domain\Model\ConsentRecord;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\Membership;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
@@ -37,6 +42,9 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * An address is validated by `phil/email-address` before anything is kept. An address that bounced or complained is
  * never subscribed again and is sent nothing. A list with a double opt-in keeps the subscription pending until the
  * link of the confirmation is followed; the confirmation goes out through Messenger.
+ *
+ * What the person agreed to is kept as proof before the subscription changes, so that no list ever receives an address
+ * whose consent was not recorded.
  */
 final readonly class Subscriptions
 {
@@ -46,6 +54,7 @@ final readonly class Subscriptions
         private SuppressionRepository $suppressions,
         private DeliveryRepository $deliveries,
         private EngagementRepository $engagement,
+        private ConsentRepository $consents,
         private EmailValidator $validator,
         private MessageBusInterface $bus,
         private EventDispatcherInterface $events,
@@ -56,10 +65,13 @@ final readonly class Subscriptions
     }
 
     /**
+     * @param ConsentEvidence $consent where the person asked for the list, the text they agreed to and the version of its
+     *                                 form; the default proves no text
+     *
      * @throws SubscriptionRefused when the address is refused
      * @throws SiteWithoutBaseUrl  when the site of the list has no base address
      */
-    public function subscribe(MailingList $list, string $email, ?string $externalId = null): SubscribeOutcome
+    public function subscribe(MailingList $list, string $email, ?string $externalId = null, ConsentEvidence $consent = new ConsentEvidence(ConsentSource::Application)): SubscribeOutcome
     {
         $this->urls?->baseUrl($list->site);
         $address = $this->validated($email);
@@ -93,6 +105,7 @@ final readonly class Subscriptions
 
         if ($list->doubleOptIn && SubscriberStatus::Active !== $subscriber->status && SubscriberStatus::Paused !== $subscriber->status) {
             $subscriber->awaitConfirmation();
+            $this->prove($subscriber, $list->id, ConsentAct::Requested, $consent, $now);
             $this->subscribers->save($subscriber);
             $this->subscribers->saveMembership(new Membership($subscriber->id, $list->id, MembershipStatus::Pending, $now));
 
@@ -111,6 +124,7 @@ final readonly class Subscriptions
         }
 
         $membership->activate($now);
+        $this->prove($subscriber, $list->id, ConsentAct::Given, $consent, $now);
         $this->subscribers->save($subscriber);
         $this->subscribers->saveMembership($membership);
 
@@ -128,7 +142,7 @@ final readonly class Subscriptions
      *
      * @return bool `false` when it was confirmed already, or the subscriber left meanwhile
      */
-    public function confirm(string $subscriberId, string $listId): bool
+    public function confirm(string $subscriberId, string $listId, ConsentEvidence $consent = new ConsentEvidence(ConsentSource::Confirmation)): bool
     {
         $subscriber = $this->subscriber($subscriberId);
         $membership = $this->subscribers->membership($subscriberId, $listId);
@@ -144,6 +158,7 @@ final readonly class Subscriptions
         }
 
         $membership->activate($now);
+        $this->prove($subscriber, $listId, ConsentAct::Given, $consent, $now);
         $this->subscribers->save($subscriber);
         $this->subscribers->saveMembership($membership);
         $this->announce(AudienceEventType::Confirmed, $subscriber, $listId, $now);
@@ -156,7 +171,7 @@ final readonly class Subscriptions
      *
      * @return bool `false` when they were on it already, or may not receive
      */
-    public function join(string $subscriberId, MailingList $list): bool
+    public function join(string $subscriberId, MailingList $list, ConsentEvidence $consent = new ConsentEvidence(ConsentSource::Application)): bool
     {
         $subscriber = $this->subscriber($subscriberId);
 
@@ -172,6 +187,7 @@ final readonly class Subscriptions
         }
 
         $membership->activate($now);
+        $this->prove($subscriber, $list->id, ConsentAct::Given, $consent, $now);
         $this->subscribers->saveMembership($membership);
         $this->announce(AudienceEventType::Confirmed, $subscriber, $list->id, $now);
 
@@ -184,7 +200,7 @@ final readonly class Subscriptions
      *
      * @return bool `false` when there was nothing to leave
      */
-    public function leave(string $subscriberId, ?string $listId = null, ?UnsubscribeReason $reason = null): bool
+    public function leave(string $subscriberId, ?string $listId = null, ?UnsubscribeReason $reason = null, ConsentSource $source = ConsentSource::Unsubscribe): bool
     {
         $subscriber = $this->subscriber($subscriberId);
         $now = $this->clock->now();
@@ -194,6 +210,7 @@ final readonly class Subscriptions
             if (MembershipStatus::Unsubscribed !== $membership->status && (null === $listId || $membership->listId === $listId)) {
                 $membership->leave($now);
                 $this->subscribers->saveMembership($membership);
+                $this->prove($subscriber, $membership->listId, ConsentAct::Withdrawn, new ConsentEvidence($source), $now);
                 $left = true;
             }
         }
@@ -243,10 +260,19 @@ final readonly class Subscriptions
 
     /**
      * Forgets a subscriber: their record, memberships, deliveries and clicks counted per recipient. An address that
-     * bounced or complained stays suppressed, as a keyed hash.
+     * bounced or complained stays suppressed, as a keyed hash, and so does the proof of the consents, withdrawn here,
+     * until `Consents::purge()` deletes it.
      */
     public function forget(Subscriber $subscriber): void
     {
+        $now = $this->clock->now();
+
+        foreach ($this->subscribers->memberships($subscriber->id) as $membership) {
+            if (MembershipStatus::Unsubscribed !== $membership->status) {
+                $this->prove($subscriber, $membership->listId, ConsentAct::Withdrawn, new ConsentEvidence(ConsentSource::Erasure), $now);
+            }
+        }
+
         if ($subscriber->isSuppressed()) {
             $this->suppressions->suppress($subscriber->site, $subscriber->emailKey(), $subscriber->status->value);
         }
@@ -254,7 +280,7 @@ final readonly class Subscriptions
         $this->engagement->forgetRecipientClicks($subscriber->id);
         $this->deliveries->removeOfSubscriber($subscriber->id);
         $this->subscribers->remove($subscriber->id);
-        $this->announce(AudienceEventType::Erased, $subscriber, null, $this->clock->now());
+        $this->announce(AudienceEventType::Erased, $subscriber, null, $now);
     }
 
     public function list(string $listId): MailingList
@@ -273,6 +299,11 @@ final readonly class Subscriptions
     public function announce(AudienceEventType $type, Subscriber $subscriber, ?string $listId, DateTimeImmutable $now): void
     {
         $this->events->dispatch(new AudienceChanged($type, $subscriber->id, $subscriber->site->key, $listId, $subscriber->externalId, $now));
+    }
+
+    private function prove(Subscriber $subscriber, string $listId, ConsentAct $act, ConsentEvidence $evidence, DateTimeImmutable $now): void
+    {
+        $this->consents->add($subscriber->site, $subscriber->emailKey(), new ConsentRecord($listId, $act, $evidence, $now));
     }
 
     private function validated(string $email): string

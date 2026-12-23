@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d4261ecb107a58b185401de81a9369c38eb01189c301b4e792aa803814d7815 -->
+<!-- phil-dev source-sha256=8b9f8a745a55473850b3e6ad9dcdbc3867539f0228f4d2f8dd6062bfc00e9070 -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -18,6 +18,7 @@ Les instants sont des horodatages Unix.
 | `phil_newsletter_unsubscribe_reason` | Les raisons de partir, un total par site, liste, raison et jour |
 | `phil_newsletter_suppression` | Les adresses supprimées, sous forme d'empreintes à clé |
 | `phil_newsletter_send_run` | Une ligne par tentative d'envoi d'une campagne : son état, ses comptes et ses dates |
+| `phil_newsletter_consent` | La preuve des consentements : une ligne par changement, l'adresse sous forme d'empreinte à clé |
 
 ```php
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
@@ -60,11 +61,17 @@ sites, les clés et les identifiants sont comparés tels qu'ils sont écrits : l
 | `phil_newsletter_unsubscribe_reason` | `site`, `list_id` |
 | `phil_newsletter_suppression` | `site`, `email_hash` |
 | `phil_newsletter_send_run` | `id`, `campaign_id` |
+| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id`, `act`, `source`, `form_version` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents.
 Les collations par défaut de PostgreSQL sont déterministes, égales seulement quand les octets le sont, et SQLite compare
 les octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.8
+
+La version 0.9 ajoute la table `phil_newsletter_consent`, vide, et ne touche à aucune autre. Avec l'ORM,
+`doctrine:migrations:diff` écrit la migration ; sans lui, `migrateSchema()` ci-dessus la crée.
 
 ### Mise à niveau depuis 0.2
 

@@ -62,7 +62,7 @@ final class NewsletterServicesTest extends TestCase
         'sites' => ['main' => ['base_url' => 'https://example.com'], 'shop' => ['base_url' => 'https://shop.example.com']],
         'default_profile' => '2024',
         'profiles' => [
-            '2024' => ['from' => 'news@example.com', 'from_name' => 'News', 'reply_to' => 'reply@example.com', 'transport' => 'bulk', 'unsubscribe_mailbox' => 'stop@example.com', 'window' => ['days' => [1, 2, 3], 'from' => '09:00', 'until' => '17:00', 'timezone' => 'America/Toronto'], 'daily_cap' => 1000, 'rate' => 30, 'domain_rates' => ['gmail.com' => 10], 'authentication' => ['dkim_selectors' => ['s1'], 'spf_includes' => ['_spf.example.net'], 'return_path' => 'rp.example.com']],
+            '2024' => ['from' => 'news@example.com', 'from_name' => 'News', 'identity' => ['name' => 'News Inc.', 'mailing_address' => '1 Main Street', 'contact' => '514 555-0100'], 'reply_to' => 'reply@example.com', 'transport' => 'bulk', 'unsubscribe_mailbox' => 'stop@example.com', 'window' => ['days' => [1, 2, 3], 'from' => '09:00', 'until' => '17:00', 'timezone' => 'America/Toronto'], 'daily_cap' => 1000, 'rate' => 30, 'domain_rates' => ['gmail.com' => 10], 'authentication' => ['dkim_selectors' => ['s1'], 'spf_includes' => ['_spf.example.net'], 'return_path' => 'rp.example.com']],
             'plain' => ['from' => 'plain@example.com'],
         ],
         'clicks' => ['minimum_seconds' => 4],
@@ -109,14 +109,14 @@ final class NewsletterServicesTest extends TestCase
         self::assertSame(SubscriptionRateLimiter::class, $container->getDefinition(NewsletterServices::SUBSCRIPTION_LIMITER)->getClass());
         self::assertSame(NewsletterServices::SUBSCRIPTION_LIMITER, (string) $container->getAlias(ConfirmationThrottle::class));
         self::assertSame(NewsletterServices::SUBSCRIPTION_LIMITER, (string) $container->getAlias(SubscriptionRateLimiter::class));
-        self::assertSame(ConfirmationThrottle::class, $this->reference($container->getDefinition(Subscriptions::class)->getArgument(9)), 'An application may alias its own throttle.');
-        self::assertSame(NewsletterServices::SUBSCRIPTION_LIMITER, $this->reference($container->getDefinition(SubscriptionController::class)->getArgument(8)));
+        self::assertSame(ConfirmationThrottle::class, $this->reference($container->getDefinition(Subscriptions::class)->getArgument(10)), 'An application may alias its own throttle.');
+        self::assertSame(NewsletterServices::SUBSCRIPTION_LIMITER, $this->reference($container->getDefinition(SubscriptionController::class)->getArgument(11)));
 
         $off = $this->load(['subscription' => ['rate_limit' => false]]);
         self::assertFalse($off->hasDefinition(NewsletterServices::SUBSCRIPTION_LIMITER));
         self::assertFalse($off->hasAlias(ConfirmationThrottle::class));
-        self::assertNull($off->getDefinition(Subscriptions::class)->getArgument(9));
-        self::assertNull($off->getDefinition(SubscriptionController::class)->getArgument(8));
+        self::assertNull($off->getDefinition(Subscriptions::class)->getArgument(10));
+        self::assertNull($off->getDefinition(SubscriptionController::class)->getArgument(11));
     }
 
     public function testTheCircuitBreakerIsOnByDefaultAndTurnedOffExplicitly(): void
@@ -135,8 +135,9 @@ final class NewsletterServicesTest extends TestCase
         self::assertSame(SendingCheck::class, $this->reference($this->load([])->getDefinition(SendRuns::class)->getArgument(6)));
 
         $off = $this->load(['before_sending' => false]);
-        self::assertNull($off->getDefinition(SendRuns::class)->getArgument(6));
-        self::assertSame([false, false, false], [$off->hasDefinition(SendingCheck::class), $off->hasDefinition(MailAuthCheck::class), $off->hasDefinition(TxtResolver::class)]);
+        self::assertSame(SendingCheck::class, $this->reference($off->getDefinition(SendRuns::class)->getArgument(6)), 'The identity of the sender is still checked.');
+        self::assertSame([null, null], [$off->getDefinition(SendingCheck::class)->getArgument(5), $off->getDefinition(SendingCheck::class)->getArgument(6)]);
+        self::assertSame([false, false], [$off->hasDefinition(MailAuthCheck::class), $off->hasDefinition(TxtResolver::class)]);
     }
 
     public function testTheResolverAndTheChecksOfTheApplicationAreKept(): void

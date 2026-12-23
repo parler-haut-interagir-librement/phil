@@ -17,6 +17,7 @@ are Unix timestamps.
 | `phil_newsletter_unsubscribe_reason` | The reasons to leave, a total per site, list, reason and day |
 | `phil_newsletter_suppression` | The suppressed addresses, as keyed hashes |
 | `phil_newsletter_send_run` | One row per attempt at sending a campaign: its state, its counts and its dates |
+| `phil_newsletter_consent` | The proof of the consents: one row per change, the address as a keyed hash |
 
 ```php
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
@@ -58,11 +59,17 @@ the site `Acme` is not `acme`.
 | `phil_newsletter_unsubscribe_reason` | `site`, `list_id` |
 | `phil_newsletter_suppression` | `site`, `email_hash` |
 | `phil_newsletter_send_run` | `id`, `campaign_id` |
+| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id`, `act`, `source`, `form_version` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation, given the
 connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL's
 default collations are deterministic, equal only when the bytes are, and SQLite compares bytes: their columns keep the
 default.
+
+### Upgrading from 0.8
+
+Version 0.9 adds the table `phil_newsletter_consent`, empty, and touches no other. With the ORM,
+`doctrine:migrations:diff` writes the migration; without it, `migrateSchema()` above creates it.
 
 ### Upgrading from 0.2
 

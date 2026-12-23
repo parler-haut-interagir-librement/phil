@@ -13,6 +13,7 @@
         <p>{{ 'confirmation.intro'|trans({'%list%': list_name}, 'phil_newsletter') }}</p>
         <p><a href="{{ confirm_url }}" style="display: inline-block; padding: 12px 20px; background: #18181b; color: #ffffff; border-radius: 6px; text-decoration: none;">{{ 'confirmation.button'|trans({}, 'phil_newsletter') }}</a></p>
         <p style="font-size: 13px; color: #52525b;">{{ 'confirmation.ignore'|trans({}, 'phil_newsletter') }}</p>
+        <p style="font-size: 13px; color: #52525b;">{{ sender.name }}<br>{{ sender.mailing_address|nl2br }}<br>{{ sender.contact }}</p>
     </div>
 </body>
 </html>

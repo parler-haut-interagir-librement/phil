@@ -608,7 +608,7 @@ final class SendRunsTest extends TestCase
             $this->newsletter->lists,
             $this->newsletter->templates,
             $this->newsletter->suppressions,
-            new SenderProfiles([new SenderProfile('default', 'news@example.com')], 'default'),
+            new SenderProfiles([new SenderProfile('default', 'news@example.com', identity: Newsletter::identity())], 'default'),
             new ScriptedThrottle(),
             $this->newsletter->renderer(),
             new MessageComposer(null, ''),

@@ -21,7 +21,7 @@ change them, and its CHANGELOG says how.
 
 The repositories are services too, by their interfaces under `Phil\NewsletterBundle\Domain\Contract`:
 `MailingListRepository`, `SubscriberRepository`, `CampaignRepository`, `DeliveryRepository`, `TemplateRepository`,
-`EngagementRepository`, `SuppressionRepository` and `SendRunRepository`. A `SendRunRepository` adds to a count in the
+`EngagementRepository`, `SuppressionRepository`, `SendRunRepository` and `ConsentRepository`. A `SendRunRepository` adds to a count in the
 store, never writes it over, and changes a run's state only from the state it was read in, so that the workers of one
 run lose nothing to each other.
 

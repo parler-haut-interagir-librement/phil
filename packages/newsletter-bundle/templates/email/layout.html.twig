@@ -30,6 +30,9 @@
                                 ·
                                 <a href="{{ unsubscribe_url|default('#') }}" style="color: #52525b;">{{ 'email.unsubscribe'|trans({}, 'phil_newsletter') }}</a>
                             </p>
+                            {% if sender is defined and sender is not null %}
+                                <p style="margin: 8px 0 0;">{{ sender.name }}<br>{{ sender.mailing_address|nl2br }}<br>{{ sender.contact }}</p>
+                            {% endif %}
                         </td>
                     </tr>
                 </table>

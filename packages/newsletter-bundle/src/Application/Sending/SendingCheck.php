@@ -16,11 +16,13 @@ use Phil\NewsletterBundle\Domain\Enum\PauseReason;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit;
+use Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity;
 use Psr\Clock\ClockInterface;
 
 /**
- * Whether a sender profile may start a campaign: the SPF, DKIM and DMARC of its domain pass and align, and the share
- * of its recent messages reported as spam is under the limit. A DNS lookup that fails blocks the profile as a missing
+ * Whether a sender profile may start a campaign: it says who sends, the SPF, DKIM and DMARC of its domain pass and
+ * align, and the share of its recent messages reported as spam is under the limit. A DNS lookup that fails blocks the
+ * profile as a missing
  * record does: mail sent unchecked costs a reputation, mail held costs a resumption.
  *
  * Each check asks the DNS again, so that a record just fixed is seen at once.
@@ -83,6 +85,7 @@ final readonly class SendingCheck
         }
 
         return new SendingVerdict($profile->name, match (true) {
+            !$profile->identity instanceof SenderIdentity => PauseReason::Identification,
             $report instanceof Report && !$report->canSend() => PauseReason::Authentication,
             true === $this->complaints?->isExceeded($sent, $complained) => PauseReason::Complaints,
             default => null,

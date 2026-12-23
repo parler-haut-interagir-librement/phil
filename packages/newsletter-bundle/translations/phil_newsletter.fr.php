@@ -18,6 +18,7 @@ return [
     'missing.title' => 'Ce lien ne fonctionne plus',
     'missing.text' => 'Il a peut-être expiré ou été copié en partie.',
     'subscribe.email' => 'Votre adresse courriel',
+    'subscribe.consent' => 'En vous inscrivant, vous acceptez de recevoir %list% par courriel de la part de %name%, %address%, %contact%. Vous pouvez vous désabonner en tout temps.',
     'subscribe.button' => 'S’abonner',
     'subscribe.sent' => 'Merci. Si une confirmation est nécessaire, vous la trouverez dans votre boîte de réception.',
     'subscribe.error.address' => 'Cette adresse ne peut pas recevoir nos messages.',

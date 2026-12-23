@@ -89,6 +89,12 @@ Phil\NewsletterBundle\Application\Campaigns
   argument 9: @event_dispatcher
   argument 10: @Phil\NewsletterBundle\Application\NewsletterUrls
   argument 11: @logger (null on invalid)
+Phil\NewsletterBundle\Application\Consents
+  class: (none)
+  public: no
+  argument 0: @Phil\NewsletterBundle\Domain\Contract\ConsentRepository
+  argument 1: @clock
+  argument 2: 3
 Phil\NewsletterBundle\Application\Content\ContentRenderer
   class: (none)
   public: no
@@ -311,12 +317,13 @@ Phil\NewsletterBundle\Application\Subscriptions
   argument 2: @Phil\NewsletterBundle\Domain\Contract\SuppressionRepository
   argument 3: @Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
   argument 4: @Phil\NewsletterBundle\Domain\Contract\EngagementRepository
-  argument 5: @Phil\EmailAddress\EmailValidator
-  argument 6: @messenger.default_bus
-  argument 7: @event_dispatcher
-  argument 8: @clock
-  argument 9: @Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle
-  argument 10: @Phil\NewsletterBundle\Application\NewsletterUrls
+  argument 5: @Phil\NewsletterBundle\Domain\Contract\ConsentRepository
+  argument 6: @Phil\EmailAddress\EmailValidator
+  argument 7: @messenger.default_bus
+  argument 8: @event_dispatcher
+  argument 9: @clock
+  argument 10: @Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle
+  argument 11: @Phil\NewsletterBundle\Application\NewsletterUrls
 Phil\NewsletterBundle\Application\Tracking\ClickTracker
   class: (none)
   public: no
@@ -331,6 +338,19 @@ Phil\NewsletterBundle\Domain\Contract\CampaignRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalCampaignRepository
   public: no
   argument 0: @doctrine.dbal.news_connection
+Phil\NewsletterBundle\Domain\Contract\ConsentRepository
+  class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalConsentRepository
+  public: no
+  argument 0: @doctrine.dbal.news_connection
+  argument 1: inline
+      class: string
+      public: no
+      factory: [
+          0 => 'Phil\\NewsletterBundle\\Application\\NewsletterKey'
+          1 => 'derive'
+        ]
+      argument 0: 'a-secret-of-sixteen-bytes'
+      argument 1: 'consent'
 Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalDeliveryRepository
   public: no
@@ -414,6 +434,15 @@ Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand
     ]
   argument 0: @Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler
   argument 1: true
+Phil\NewsletterBundle\Infrastructure\Console\PurgeConsentsCommand
+  class: (none)
+  public: no
+  tag console.command: [
+      0 => [
+        'command' => 'phil:newsletter:purge-consents'
+      ]
+    ]
+  argument 0: @Phil\NewsletterBundle\Application\Consents
 Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchemaListener
   class: (none)
   public: no
@@ -455,7 +484,10 @@ Phil\NewsletterBundle\Infrastructure\Http\SubscriptionController
   argument 5: @security.csrf.token_manager
   argument 6: @twig
   argument 7: @clock
-  argument 8: @phil_newsletter.subscription_limiter
+  argument 8: @Phil\NewsletterBundle\Application\Sending\SenderProfiles
+  argument 9: @translator
+  argument 10: '1'
+  argument 11: @phil_newsletter.subscription_limiter
 Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy
   class: (none)
   public: no
@@ -465,6 +497,7 @@ Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy
   argument 2: @Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
   argument 3: @Phil\NewsletterBundle\Domain\Contract\EngagementRepository
   argument 4: @Phil\NewsletterBundle\Application\Subscriptions
+  argument 5: @Phil\NewsletterBundle\Application\Consents
 Phil\NewsletterBundle\Infrastructure\RemoteEvent\MailerEventConsumer
   class: (none)
   public: no
@@ -529,6 +562,12 @@ phil_newsletter.profile.2024
       0 => '_spf.example.net'
     ]
   argument 12: 'rp.example.com'
+  argument 13: inline
+      class: Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity
+      public: no
+      argument 0: 'News Inc.'
+      argument 1: '1 Main Street'
+      argument 2: '514 555-0100'
 phil_newsletter.profile.plain
   class: Phil\NewsletterBundle\Application\Sending\SenderProfile
   public: no
@@ -566,6 +605,7 @@ phil_newsletter.profile.plain
   argument 10: []
   argument 11: []
   argument 12: 'bounce.example.com'
+  argument 13: NULL
 phil_newsletter.subscription_limiter
   class: Phil\NewsletterBundle\Infrastructure\RateLimiter\SubscriptionRateLimiter
   public: no

@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Application\Sending;
 
+use Phil\NewsletterBundle\Application\Exception\SenderNotIdentified;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
+use Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity;
 use Phil\NewsletterBundle\Domain\ValueObject\SendWindow;
 
 /**
  * Who a message comes from and how it goes out: the sender's address and name, the reply address, the one Mailer
  * transport it uses — never another, there is no rotation —, the hours it sends in, its daily ceiling, the pace per
- * recipient domain, and what the DNS of its domain should say before a campaign starts.
+ * recipient domain, what the DNS of its domain should say before a campaign starts, and who sends, which every message
+ * says: a profile that lacks it sends nothing.
  */
 final readonly class SenderProfile
 {
@@ -37,6 +40,7 @@ final readonly class SenderProfile
         public array $dkimSelectors = [],
         public array $spfIncludes = [],
         public ?string $returnPathDomain = null,
+        public ?SenderIdentity $identity = null,
     ) {
         $this->window = $window ?? SendWindow::always();
 
@@ -47,6 +51,16 @@ final readonly class SenderProfile
         if ($rate < 1 || (null !== $dailyCap && $dailyCap < 1) || [] !== array_filter($domainRates, static fn (int $limit): bool => $limit < 1)) {
             throw InvalidNewsletterValue::because(\sprintf('The rates and the daily ceiling of the sender profile "%s" are positive.', $name));
         }
+    }
+
+    /**
+     * Who sends the messages of the profile.
+     *
+     * @throws SenderNotIdentified when the profile does not say it
+     */
+    public function identified(): SenderIdentity
+    {
+        return $this->identity ?? throw SenderNotIdentified::of($this->name);
     }
 
     /**

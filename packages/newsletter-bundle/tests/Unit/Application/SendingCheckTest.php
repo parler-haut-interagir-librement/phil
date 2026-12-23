@@ -66,14 +66,14 @@ final class SendingCheckTest extends TestCase
      */
     public static function untrustedSenders(): iterable
     {
-        $profile = new SenderProfile('default', 'news@example.com', dkimSelectors: ['s1']);
+        $profile = new SenderProfile('default', 'news@example.com', dkimSelectors: ['s1'], identity: Newsletter::identity());
 
         yield 'no SPF' => [['example.com' => []] + SenderDns::records(), $profile, 'spf.missing'];
         yield 'no DKIM key' => [['s1._domainkey.example.com' => []] + SenderDns::records(), $profile, 'dkim.missing'];
         yield 'no DMARC' => [['_dmarc.example.com' => []] + SenderDns::records(), $profile, 'dmarc.missing'];
-        yield 'no DKIM selector named' => [SenderDns::records(), new SenderProfile('default', 'news@example.com'), 'dkim.no-selector'];
-        yield 'an SPF include missing' => [SenderDns::records(), new SenderProfile('default', 'news@example.com', dkimSelectors: ['s1'], spfIncludes: ['_spf.provider.example']), 'spf.include-missing'];
-        yield 'a return path without SPF' => [SenderDns::records(), new SenderProfile('default', 'news@example.com', dkimSelectors: ['s1'], returnPathDomain: 'bounces.example.org'), 'return-path.missing'];
+        yield 'no DKIM selector named' => [SenderDns::records(), new SenderProfile('default', 'news@example.com', identity: Newsletter::identity()), 'dkim.no-selector'];
+        yield 'an SPF include missing' => [SenderDns::records(), new SenderProfile('default', 'news@example.com', dkimSelectors: ['s1'], spfIncludes: ['_spf.provider.example'], identity: Newsletter::identity()), 'spf.include-missing'];
+        yield 'a return path without SPF' => [SenderDns::records(), new SenderProfile('default', 'news@example.com', dkimSelectors: ['s1'], returnPathDomain: 'bounces.example.org', identity: Newsletter::identity()), 'return-path.missing'];
     }
 
     /**
@@ -113,6 +113,30 @@ final class SendingCheckTest extends TestCase
 
         $withoutComplaints = new SendingCheck($this->newsletter->campaigns, $this->newsletter->lists, $this->profiles(), $this->newsletter->runs, $this->newsletter->clock, new MailAuthCheck(new StaticTxtResolver(SenderDns::records())), null)->profile(null);
         self::assertSame([null, 0, 0], [$withoutComplaints->blockedBy, $withoutComplaints->sent, $withoutComplaints->complained]);
+    }
+
+    public function testAProfileThatDoesNotSayWhoSendsIsHeldWhateverElseIsOffAndIsNotResumed(): void
+    {
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), 'ada@example.com');
+        $this->campaign('c1');
+        $check = new SendingCheck($this->newsletter->campaigns, $this->newsletter->lists, $this->profiles(new SenderProfile('default', 'news@example.com')), $this->newsletter->runs, $this->newsletter->clock, null, null);
+        $runs = $this->newsletter->sendRuns(check: $check);
+        self::assertSame(PauseReason::Identification, $this->check([], new SenderProfile('default', 'news@example.com'))->profile(null)->blockedBy, 'It is named before what the DNS lacks.');
+
+        new SendCampaignHandler($this->newsletter->campaigns, $this->newsletter->deliveries, new ListRecipients($this->newsletter->subscribers), $this->newsletter->bus, $this->newsletter->clock, $runs, false)(new SendCampaign('c1'));
+
+        $id = SendRun::idFor('c1', 1);
+        self::assertSame([SendRunStatus::Paused, PauseReason::Identification], [$runs->get($id)->status, $runs->get($id)->pauseReason]);
+
+        try {
+            $runs->resume($id);
+            self::fail('The run was resumed.');
+        } catch (SendingBlocked $sendingBlocked) {
+            self::assertStringContainsString('set phil_newsletter.profiles.default.identity', $sendingBlocked->getMessage());
+            self::assertSame(PauseReason::Identification, $sendingBlocked->verdict->blockedBy);
+        }
+
+        self::assertSame(SendRunStatus::Paused, $runs->get($id)->status);
     }
 
     public function testACampaignIsCheckedUnderItsOwnProfileElseItsLists(): void
@@ -211,8 +235,8 @@ final class SendingCheckTest extends TestCase
     private function profiles(?SenderProfile $default = null): SenderProfiles
     {
         return new SenderProfiles([
-            $default ?? new SenderProfile('default', 'news@example.com', dkimSelectors: ['s1']),
-            new SenderProfile('promo', 'offers@example.com', dkimSelectors: ['s1']),
+            $default ?? new SenderProfile('default', 'news@example.com', dkimSelectors: ['s1'], identity: Newsletter::identity()),
+            new SenderProfile('promo', 'offers@example.com', dkimSelectors: ['s1'], identity: Newsletter::identity()),
         ], 'default');
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=592060cd783d6540c774ab9ee4e87414bd3f8056773d99d96e3619e3680441ee -->
+<!-- phil-dev source-sha256=3a301305c6503eb14c3db279dca8aebc916e5dcd600dcaf7a760dc47fd3c15db -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -22,7 +22,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 
 Les dépôts sont aussi des services, par leurs interfaces sous `Phil\NewsletterBundle\Domain\Contract` :
 `MailingListRepository`, `SubscriberRepository`, `CampaignRepository`, `DeliveryRepository`, `TemplateRepository`,
-`EngagementRepository`, `SuppressionRepository` et `SendRunRepository`. Un `SendRunRepository` ajoute à un compte dans le
+`EngagementRepository`, `SuppressionRepository`, `SendRunRepository` et `ConsentRepository`. Un `SendRunRepository` ajoute à un compte dans le
 stockage, ne l'écrase jamais, et ne change l'état d'une exécution qu'à partir de l'état dans lequel il a été lu, pour que
 les *workers* d'une même exécution ne se fassent rien perdre les uns aux autres.
 

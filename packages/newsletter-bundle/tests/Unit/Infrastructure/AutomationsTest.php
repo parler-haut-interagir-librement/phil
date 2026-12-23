@@ -18,6 +18,7 @@ use Phil\NewsletterBundle\Application\Event\LinkClicked;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
 use Phil\NewsletterBundle\Domain\Enum\AudienceEventType;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
+use Phil\NewsletterBundle\Domain\Model\ConsentRecord;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
@@ -107,6 +108,7 @@ final class AutomationsTest extends TestCase
         self::assertSame(MembershipStatus::Active, $this->membershipStatus($id, $events->id));
         $action->compensate($context, $result);
         self::assertSame(MembershipStatus::Unsubscribed, $this->membershipStatus($id, $events->id));
+        self::assertSame(['given application', 'given automation', 'withdrawn automation'], $this->consents());
     }
 
     public function testUnsubscribeAndItsCompensation(): void
@@ -128,6 +130,7 @@ final class AutomationsTest extends TestCase
         self::assertSame(MembershipStatus::Unsubscribed, $this->membershipStatus($id, $events->id));
         $action->compensate($context, $result);
         self::assertSame(MembershipStatus::Active, $this->membershipStatus($id, $events->id));
+        self::assertSame(['given application', 'given application', 'withdrawn automation', 'given automation'], $this->consents());
     }
 
     public function testAnActionNeedsASubscriberAndAList(): void
@@ -215,5 +218,13 @@ final class AutomationsTest extends TestCase
 
         $action->execute($context);
         self::assertCount(1, $this->newsletter->bus->messages(SendDelivery::class));
+    }
+
+    /**
+     * @return list<string> the act and the source of each record of Ada
+     */
+    private function consents(): array
+    {
+        return array_map(static fn (ConsentRecord $record): string => $record->act->value.' '.$record->evidence->source->value, $this->newsletter->consents->history(Site::default(), 'ada@example.com'));
     }
 }

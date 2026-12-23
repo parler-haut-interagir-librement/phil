@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21d5ad218fd4905f6b84d414bba6f216d1a4df253d1d0eda15b0ad7fd2844bf4 -->
+<!-- phil-dev source-sha256=6562770f77201d1ff5a65872293cc54e9168fc87ca50f18be32eab74922dffa7 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -18,6 +18,7 @@ phil_newsletter:
             from: 'news@example.com'
             from_name: 'Example'
             reply_to: 'hello@example.com'
+            identity: { name: 'Example Inc.', mailing_address: '1 Main Street, Montréal QC H2X 1Y4', contact: 'hello@example.com' }
             transport: newsletter
             unsubscribe_mailbox: 'leave@example.com'
             window: { days: [1, 2, 3, 4, 5], from: '09:00', until: '17:00', timezone: 'America/Toronto' }
@@ -38,6 +39,9 @@ phil_newsletter:
             per_ip: { limit: 10, interval: '1 hour' }
             per_address: { limit: 5, interval: '1 hour' }
             resend_delay: '5 minutes'
+    consent:
+        form_version: '2026-12'
+        proof_years: 3
     webhooks:
         crm: { url: 'https://crm.example.com/hooks/newsletter', events: [confirmed, unsubscribed] }
     render_budget:
@@ -81,6 +85,8 @@ phil_newsletter:
 | `subscription.rate_limit.per_ip.limit`, `.interval` | `10`, `1 hour` | Les abonnements par adresse de client, ou par réseau IPv6 /64, dans chaque intervalle. |
 | `subscription.rate_limit.per_address.limit`, `.interval` | `5`, `1 hour` | Les abonnements par adresse saisie, sur chaque site, abonnée ou non, dans chaque intervalle. |
 | `subscription.rate_limit.resend_delay` | `5 minutes` | Le délai avant qu'une autre confirmation soit envoyée au même abonné. |
+| `consent.form_version` | `1` | La version du formulaire gardée avec chaque consentement, 64 caractères au plus : changez-la quand le texte ou le gabarit d'une page change. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement). |
+| `consent.proof_years` | `3` | Combien d'années la preuve d'un consentement est gardée après son retrait, de 3 à 10. |
 | `webhooks.<name>` | aucun | Les récepteurs des événements d'audience ; un `events` vide les envoie tous. Exige `phil/standard-webhooks-bundle`. |
 | `render_budget.max_value_bytes` | `1048576` (1 Mio) | Les octets de chaque chaîne que produit un rendu de gabarit. Voir [Les gabarits des administrateurs et des membres](campaigns.md#les-gabarits-des-administrateurs-et-des-membres). |
 | `render_budget.max_total_bytes` | `16777216` (16 Mio) | Les octets de toutes les chaînes d'un rendu ensemble. |
@@ -105,6 +111,7 @@ Chaque profil :
 | Clé | Valeur par défaut | Ce qu'elle fait |
 |---|---|---|
 | `from`, `from_name` | — , `''` | L'expéditeur. |
+| `identity.name`, `.mailing_address`, `.contact` | — | Qui envoie : le nom sous lequel il fait affaire, son adresse postale, et un numéro de téléphone, une adresse courriel ou une adresse web où le joindre, 500 caractères au plus chacun. Sans les trois, le profil n'envoie rien. Voir [L'identification de l'expéditeur](campaigns.md#lidentification-de-lexpéditeur). |
 | `reply_to` | `null` | L'adresse de réponse. |
 | `transport` | `null` | Un transport de `framework.mailer.transports`, choisi avec `X-Transport` ; sinon le transport par défaut. |
 | `unsubscribe_mailbox` | `null` | Une adresse ajoutée à `List-Unsubscribe` comme `mailto:`. |

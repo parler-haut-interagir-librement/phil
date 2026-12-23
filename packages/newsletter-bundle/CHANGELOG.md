@@ -10,12 +10,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.9.0-alpha.
 
-**To do when upgrading**: name the DKIM selectors of each sender profile, or turn the new check off; without them, the
-send run of every campaign is paused before its first message. Set `sites.<key>.base_url` for every site that has a
-list: without it, its lists and campaigns are refused. See [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
+**To do when upgrading**: give each sender profile an `identity`, without which nothing is sent; run the migration that
+adds the table `phil_newsletter_consent`, and schedule `phil:newsletter:purge-consents` each day; name the DKIM selectors
+of each profile, or turn the new check off, or the send run of every campaign is paused before its first message; set
+`sites.<key>.base_url` for every site that has a list: without it, its lists and campaigns are refused. See
+[Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
 
 ### Added
 
+- The identification of the sender: `profiles.<name>.identity` holds its name, mailing address and contact, which every
+  message shows, as Canada's anti-spam law asks. A template that does not show them gets them at the end of the message.
+  See [The identification of the sender](doc/campaigns.md#the-identification-of-the-sender).
+- The proof of consent: the provenance, the text shown, the version of the form and the date of each subscription,
+  confirmation and departure, in the table `phil_newsletter_consent`, the address as a keyed hash; `Consents` reads it,
+  `consent.form_version` and `consent.proof_years` set it, `phil:newsletter:purge-consents` deletes what is no longer
+  needed. See [The proof of consent](doc/subscriptions.md#the-proof-of-consent).
+- The subscription page shows who asks for the consent, for what, and how to withdraw it.
 - The check before sending: before a campaign queues its messages, the SPF, DKIM and DMARC of its sender profile are
   read in the DNS by `phil/mail-auth-check`, and the share of its recent messages reported as spam is read in its send
   runs. A profile that fails has its run paused, with the reason `authentication` or `complaints`, until an operator
@@ -28,7 +38,14 @@ list: without it, its lists and campaigns are refused. See [Upgrading to 0.9](do
 
 ### Changed
 
-- Requires `phil/mail-auth-check`.
+- **Break.** A sender profile without `identity` sends nothing: its campaigns are paused with the reason
+  `identification`, its confirmations and single templates throw `SenderNotIdentified`, and the subscription page of its
+  lists fails.
+- **Break.** `Subscriptions`, `SubscriptionController` and `NewsletterPrivacy` take new arguments, and
+  `ContentRenderer::template()` the identity of the sender: an application that builds or calls them itself follows
+  [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
+- The erasure of a subscriber keeps the proof of their consents, under a keyed hash, for the time of the prescription.
+- Requires `phil/mail-auth-check` and `symfony/translation-contracts`.
 - `SendRuns::resume()` checks the SPF, DKIM and DMARC of the profile again, and throws `SendingBlocked` when one fails.
 - `SendRunRepository` declares `totalOfProfile()`: a repository of the application's own implements it.
 

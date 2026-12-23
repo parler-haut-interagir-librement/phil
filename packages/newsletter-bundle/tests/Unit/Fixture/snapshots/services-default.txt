@@ -89,6 +89,12 @@ Phil\NewsletterBundle\Application\Campaigns
   argument 9: @event_dispatcher
   argument 10: @Phil\NewsletterBundle\Application\NewsletterUrls
   argument 11: @logger (null on invalid)
+Phil\NewsletterBundle\Application\Consents
+  class: (none)
+  public: no
+  argument 0: @Phil\NewsletterBundle\Domain\Contract\ConsentRepository
+  argument 1: @clock
+  argument 2: 3
 Phil\NewsletterBundle\Application\Content\ContentRenderer
   class: (none)
   public: no
@@ -264,12 +270,13 @@ Phil\NewsletterBundle\Application\Subscriptions
   argument 2: @Phil\NewsletterBundle\Domain\Contract\SuppressionRepository
   argument 3: @Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
   argument 4: @Phil\NewsletterBundle\Domain\Contract\EngagementRepository
-  argument 5: @Phil\EmailAddress\EmailValidator
-  argument 6: @messenger.default_bus
-  argument 7: @event_dispatcher
-  argument 8: @clock
-  argument 9: @Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle
-  argument 10: @Phil\NewsletterBundle\Application\NewsletterUrls
+  argument 5: @Phil\NewsletterBundle\Domain\Contract\ConsentRepository
+  argument 6: @Phil\EmailAddress\EmailValidator
+  argument 7: @messenger.default_bus
+  argument 8: @event_dispatcher
+  argument 9: @clock
+  argument 10: @Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle
+  argument 11: @Phil\NewsletterBundle\Application\NewsletterUrls
 Phil\NewsletterBundle\Application\Tracking\ClickTracker
   class: (none)
   public: no
@@ -284,6 +291,19 @@ Phil\NewsletterBundle\Domain\Contract\CampaignRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalCampaignRepository
   public: no
   argument 0: @doctrine.dbal.default_connection
+Phil\NewsletterBundle\Domain\Contract\ConsentRepository
+  class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalConsentRepository
+  public: no
+  argument 0: @doctrine.dbal.default_connection
+  argument 1: inline
+      class: string
+      public: no
+      factory: [
+          0 => 'Phil\\NewsletterBundle\\Application\\NewsletterKey'
+          1 => 'derive'
+        ]
+      argument 0: '%kernel.secret%'
+      argument 1: 'consent'
 Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalDeliveryRepository
   public: no
@@ -357,6 +377,15 @@ Phil\NewsletterBundle\Infrastructure\Automations\UnsubscribeAction
   argument 0: @Phil\NewsletterBundle\Application\Subscriptions
   argument 1: @Phil\NewsletterBundle\Domain\Contract\SubscriberRepository
   argument 2: @Phil\NewsletterBundle\Domain\Contract\MailingListRepository
+Phil\NewsletterBundle\Infrastructure\Console\PurgeConsentsCommand
+  class: (none)
+  public: no
+  tag console.command: [
+      0 => [
+        'command' => 'phil:newsletter:purge-consents'
+      ]
+    ]
+  argument 0: @Phil\NewsletterBundle\Application\Consents
 Phil\NewsletterBundle\Infrastructure\Http\ClickController
   class: (none)
   public: yes
@@ -389,7 +418,10 @@ Phil\NewsletterBundle\Infrastructure\Http\SubscriptionController
   argument 5: @security.csrf.token_manager
   argument 6: @twig
   argument 7: @clock
-  argument 8: @phil_newsletter.subscription_limiter
+  argument 8: @Phil\NewsletterBundle\Application\Sending\SenderProfiles
+  argument 9: @translator
+  argument 10: '1'
+  argument 11: @phil_newsletter.subscription_limiter
 Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy
   class: (none)
   public: no
@@ -399,6 +431,7 @@ Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy
   argument 2: @Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
   argument 3: @Phil\NewsletterBundle\Domain\Contract\EngagementRepository
   argument 4: @Phil\NewsletterBundle\Application\Subscriptions
+  argument 5: @Phil\NewsletterBundle\Application\Consents
 phil_newsletter.mail_domains
   class: Phil\EmailAddress\Dns\DnsGetRecordResolver
   public: no
@@ -439,6 +472,7 @@ phil_newsletter.profile.default
   argument 10: []
   argument 11: []
   argument 12: NULL
+  argument 13: NULL
 phil_newsletter.subscription_limiter
   class: Phil\NewsletterBundle\Infrastructure\RateLimiter\SubscriptionRateLimiter
   public: no

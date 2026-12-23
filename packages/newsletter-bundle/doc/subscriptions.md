@@ -92,7 +92,7 @@ store when it handles it.
 
 | Page | What it does |
 |---|---|
-| Subscription | A form with the address, a CSRF token and a hidden field robots fill in, under [the limits of the form](#the-limits-of-the-form). It gives the same answer whatever became of the address, so that nobody learns from it who is subscribed. |
+| Subscription | A form with the address, a CSRF token and a hidden field robots fill in, under [the limits of the form](#the-limits-of-the-form). It gives the same answer whatever became of the address, so that nobody learns from it who is subscribed. Above the button, the text of the consent says who asks for it, for what, and how to withdraw it. |
 | Confirmation | A button that confirms; following the link alone confirms nothing, since mail scanners follow links. |
 | Unsubscription | A choice between the list of the message and every list, and an optional reason. |
 | Preference center | The site's lists to tick, a pause of one, four or twelve weeks, coming back, leaving everything. |
@@ -101,6 +101,50 @@ The pages are Twig templates under `@PhilNewsletter/pages/`, extending `@PhilNew
 override that layout in `templates/bundles/PhilNewsletterBundle/pages/layout.html.twig` to wear the site's. Their
 texts are in the translation domain `phil_newsletter`, in English and French. A link that is not the newsletter's, or
 expired, gets a `404`. The pages are never cached, never indexed and send no referrer.
+
+## The proof of consent
+
+CASL (s. 13) puts the proof of consent on the sender. Each change leaves a row of it, which nothing changes afterwards,
+in the table `phil_newsletter_consent`:
+
+| Element | What is kept |
+|---|---|
+| What | `requested` while a double opt-in waits, `given` or `withdrawn` |
+| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application` or `erasure` |
+| Text | What the page showed, in the visitor's language, with the identity of the sender |
+| Version | The `consent.form_version` of the time |
+| Date | The instant of the change |
+
+The address is kept there as a keyed hash, never in clear: the history of an address one knows is found, the addresses
+are not.
+
+```php
+use Phil\NewsletterBundle\Application\Consents;
+
+foreach ($consents->history($site, 'ada@example.com') as $record) {
+    $record->act;                       // ConsentAct::Given
+    $record->evidence->source;          // ConsentSource::Form
+    $record->evidence->wording;         // "By subscribing, you agree…"
+    $record->evidence->formVersion;     // 2026-12
+    $record->at;
+}
+```
+
+An application that subscribes from a form of its own says what the person agreed to:
+
+```php
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
+
+$subscriptions->subscribe($list, $email, consent: new ConsentEvidence(ConsentSource::Application, $textShown, 'signup-3'));
+```
+
+Without `consent`, the row keeps only the provenance `application` and the date: it proves no express consent.
+
+The proof outlives the erasure of the subscriber, which adds a withdrawal to it, for as long as a claim may be made. The
+command `phil:newsletter:purge-consents`, to schedule each day, deletes the histories whose consent was withdrawn more
+than `consent.proof_years` years ago; that of a consent in force stays. A new `secret` makes the histories written
+before it impossible to find.
 
 ## One-click unsubscription
 

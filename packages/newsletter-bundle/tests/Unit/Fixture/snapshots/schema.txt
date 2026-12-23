@@ -22,6 +22,19 @@ phil_newsletter_click
   link_index integer(-) not null
   clicks bigint(-) not null
   primary campaign_id,link_index
+phil_newsletter_consent
+  id string(36) not null
+  site string(64) not null
+  email_hash string(64) not null
+  list_id string(36) not null
+  act string(16) not null
+  source string(16) not null
+  wording text(-) null
+  form_version string(64) null
+  recorded_at bigint(-) not null
+  primary id
+  index phil_newsletter_consent_i0 (site,email_hash,list_id,recorded_at)
+  index phil_newsletter_consent_i1 (act,recorded_at)
 phil_newsletter_delivery
   id string(32) not null
   subscriber_id string(36) not null

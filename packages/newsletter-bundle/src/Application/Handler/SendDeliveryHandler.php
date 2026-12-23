@@ -33,6 +33,7 @@ use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\Membership;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\Model\Template;
+use Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Transport\TransportInterface;
@@ -51,6 +52,8 @@ use Throwable;
  * transport — sends the message again once the limiter allows it, with neither a failure counted nor the delivery
  * changed: the circuit breaker of the send run never reads it as a refusal. A transport failure leaves the delivery to
  * retry and is thrown for Messenger's retries. What became of the message is counted in its send run.
+ *
+ * A sender profile that does not say who sends stops the message with `SenderNotIdentified`, its delivery left queued.
  *
  * The delivery is claimed before anything else — `sending` until it is saved again —, so that of two workers handed
  * the same message, by a redelivery or a duplicate, only one sends it and counts it.
@@ -123,6 +126,7 @@ final readonly class SendDeliveryHandler
         }
 
         $profile = $this->profiles->get($campaign->senderProfile ?? $list->senderProfile ?? null);
+        $sender = $profile->identified();
 
         if (!$profile->window->contains($now)) {
             $this->later($delivery, $profile->window->next($now)->getTimestamp() - $now->getTimestamp());
@@ -139,7 +143,7 @@ final readonly class SendDeliveryHandler
         }
 
         $unsubscribe = $this->urls->to(NewsletterUrls::UNSUBSCRIBE, $this->links->sign(LinkPurpose::Unsubscribe, $subscriber->id, $list->id ?? ''), $subscriber->site);
-        $rendered = $this->render($delivery, $subscriber, $campaign, $list, $unsubscribe);
+        $rendered = $this->render($delivery, $subscriber, $campaign, $list, $unsubscribe, $sender);
 
         if (!$rendered instanceof RenderedMessage) {
             $this->skip($delivery);
@@ -187,7 +191,7 @@ final readonly class SendDeliveryHandler
         return CampaignStatus::Cancelled !== $campaign->status && $membership instanceof Membership && $membership->isActive();
     }
 
-    private function render(Delivery $delivery, Subscriber $subscriber, ?Campaign $campaign, ?MailingList $list, string $unsubscribe): ?RenderedMessage
+    private function render(Delivery $delivery, Subscriber $subscriber, ?Campaign $campaign, ?MailingList $list, string $unsubscribe, SenderIdentity $sender): ?RenderedMessage
     {
         $context = [
             'list_name' => $list->name ?? '',
@@ -200,12 +204,12 @@ final readonly class SendDeliveryHandler
             $layout = null === $campaign->template ? null : $this->templates->find($campaign->site, $campaign->template);
             $track = ClickTracking::Off === $campaign->clickTracking ? null : fn (string $url): string => $this->urls->to(NewsletterUrls::CLICK, $this->clicks->token($campaign, $url, $delivery), $subscriber->site);
 
-            return $this->renderer->campaign($campaign->subject, $campaign->preheader, $campaign->body, $layout, $context, $track);
+            return $this->renderer->campaign($campaign->subject, $campaign->preheader, $campaign->body, $layout, $context, $track, $sender);
         }
 
         $template = null === $delivery->template ? null : $this->templates->find($subscriber->site, $delivery->template);
 
-        return $template instanceof Template ? $this->renderer->template($template, $context) : null;
+        return $template instanceof Template ? $this->renderer->template($template, $context, $sender) : null;
     }
 
     private function skip(Delivery $delivery): void

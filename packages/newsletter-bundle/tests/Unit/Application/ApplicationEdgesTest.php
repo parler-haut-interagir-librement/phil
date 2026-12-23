@@ -281,7 +281,7 @@ final class ApplicationEdgesTest extends TestCase
     public function testAMessageIsComposedAsBulkUnlessItIsNot(): void
     {
         $subscriber = new Subscriber('s1', Site::default(), 'ada@example.com', null, SubscriberStatus::Active, $this->newsletter->clock->now());
-        $profile = new SenderProfile('default', 'news@example.com');
+        $profile = new SenderProfile('default', 'news@example.com', identity: Newsletter::identity());
         $message = new RenderedMessage('S', '<p>H</p>', 'H');
         $composer = new MessageComposer();
 
@@ -322,10 +322,10 @@ final class ApplicationEdgesTest extends TestCase
         $renderer = $this->newsletter->renderer();
         $template = new Template('welcome', null, 'Hi {{ name }}', '<p>{{ name }} / {{ subject }} / {{ list_name }}</p>', $this->newsletter->clock->now());
 
-        $rendered = $renderer->template($template, ['name' => "O'Neil", 'list_name' => 'The news']);
+        $rendered = $renderer->template($template, ['name' => "O'Neil", 'list_name' => 'The news'], Newsletter::identity());
 
         self::assertSame("Hi O'Neil", $rendered->subject);
-        self::assertSame('<p>O&#039;Neil / Hi O&#039;Neil / The news</p>', $rendered->html);
+        self::assertStringStartsWith('<p>O&#039;Neil / Hi O&#039;Neil / The news</p><p ', $rendered->html);
         self::assertSame('"quoted" it\'s', $renderer->text('<p>&quot;quoted&quot; it&#039;s</p>'));
         self::assertSame("one\n\ntwo", $renderer->text("<p>one</p>\n\n\n\n<p>two</p>\n\n"));
     }
@@ -652,8 +652,8 @@ final class ApplicationEdgesTest extends TestCase
     private function profiles(): SenderProfiles
     {
         return new SenderProfiles([
-            new SenderProfile('default', 'news@example.com', 'Example'),
-            new SenderProfile('promo', 'promo@example.com'),
+            new SenderProfile('default', 'news@example.com', 'Example', identity: Newsletter::identity()),
+            new SenderProfile('promo', 'promo@example.com', identity: Newsletter::identity()),
         ], 'default');
     }
 

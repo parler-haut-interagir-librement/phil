@@ -47,7 +47,8 @@ a message should not hold. It is then laid out:
 - or by a template the campaign names, written by an administrator or a member, rendered in the sandbox.
 
 A layout reads `subject`, `preheader`, `content` — the body, already purified —, `list_name`, `site`,
-`unsubscribe_url` and `preferences_url`.
+`unsubscribe_url`, `preferences_url` and `sender` — its `name`, `mailing_address` and `contact`. See
+[The identification of the sender](#the-identification-of-the-sender).
 
 The text part of the message is drawn from its HTML by `TextPart`, which writes the address of every web link between
 angle brackets after its words: a reader of the text part still finds the links to unsubscribe, to the preference center
@@ -229,7 +230,8 @@ really signs with. An application that reads the DNS another way defines its own
 `Phil\MailAuthCheck\Contract\TxtResolver`, or its own `Phil\MailAuthCheck\MailAuthCheck` to add checks.
 
 `before_sending.authentication: false` leaves the DNS out, for a development machine or a domain checked elsewhere;
-`before_sending: false` turns the whole check off.
+`before_sending: false` leaves only the
+[identification of the sender](#the-identification-of-the-sender), which no option turns off.
 
 ## Sender profiles
 
@@ -243,7 +245,51 @@ Each message carries the profile's sender, `List-Unsubscribe` and `List-Unsubscr
 `Precedence: bulk` for a campaign, the delivery's id as Mailer metadata, which a provider's webhook sends back, and,
 with `bounces.verp`, a return path that names the delivery.
 
+## The identification of the sender
+
+Canada's anti-spam law (CASL, s. 6) asks every commercial message to say who sends it. The `identity` of a profile holds
+the three elements: the name, the mailing address and a way to reach the sender, all valid for at least 60 days after
+the message. It comes from the configuration, out of the reach of those who write the campaigns.
+
+```yaml
+phil_newsletter:
+    profiles:
+        news:
+            from: 'news@example.com'
+            identity:
+                name: 'Example Inc.'
+                mailing_address: '1 Main Street, Montréal QC H2X 1Y4'
+                contact: 'hello@example.com'
+```
+
+The house layout and the confirmation show it at the bottom of the message. A template of an administrator writes it
+where it likes, with `{{ sender.name }}`, `{{ sender.mailing_address }}` and `{{ sender.contact }}`; one that does not
+show the three in full gets it at the end of the message.
+
+A profile without `identity` sends nothing:
+
+- the run of a campaign is paused before its first message, with the reason `identification`, and is not resumed while
+  the identity is missing;
+- the confirmation of a double opt-in and a template sent on its own throw `SenderNotIdentified` in the worker:
+  Messenger does not retry them and keeps them in its failure transport, from where they leave once the identity is
+  configured;
+- the subscription page fails, since a request for consent says who makes it too.
+
+The preview of the editor refuses nothing.
+
 ## Upgrading to 0.9
+
+- **Every sender profile says who sends.** Give each an `identity`, with its `name`, `mailing_address` and `contact`,
+  before you deploy: without it, no campaign, confirmation or template leaves, and the subscription page fails. No
+  option turns this rule off.
+- **The table `phil_newsletter_consent` is added.** Run the migration before you deploy: every subscription and every
+  departure writes in it. Schedule `phil:newsletter:purge-consents` each day. The subscribers already there have no
+  proof: the bundle invents none. See [The proof of consent](subscriptions.md#the-proof-of-consent).
+- A `subscribe.html.twig` the application overrides shows `consent`, the text kept as proof, near the button.
+- `Subscriptions` takes the `ConsentRepository` after the `EngagementRepository`; `SubscriptionController`, the
+  `SenderProfiles`, the translator and the version of the form before the limiter; `NewsletterPrivacy`, the `Consents`;
+  `ContentRenderer::template()`, the `SenderIdentity`. The bundle wires them all; only an application that builds them
+  itself changes its calls.
 
 - **The check before sending is on by default.** Name the selectors the provider signs with in
   `profiles.<name>.authentication.dkim_selectors` of each profile, publish SPF and DMARC for its domain, then read
@@ -252,9 +298,9 @@ with `bounces.verp`, a return path that names the delivery.
 - **Each site needs its `base_url`.** A list, a subscription or a campaign of a site that `sites` leaves out is refused
   with `SiteWithoutBaseUrl`; the links of its messages took the host of the router before. Set
   `sites.<key>.base_url` for every site that has a list. See [Sites](subscriptions.md#sites).
-- No table changes: the new reason of a pause fits the column of the others.
 - `SendRunRepository` declares `totalOfProfile()`, `SendRuns` takes the `SendingCheck` as its last, optional
-  argument, and `SenderProfile` the DKIM selectors, the SPF includes and the return path as its last, optional ones.
+  argument, and `SenderProfile` the DKIM selectors, the SPF includes, the return path and the identity as its
+  last, optional ones.
 - `DbalMailingListRepository`, `Subscriptions` and `Campaigns` take the `NewsletterUrls` as an optional argument, and
   `Campaigns` a logger after it: code that builds them itself passes it to have the refusal.
 

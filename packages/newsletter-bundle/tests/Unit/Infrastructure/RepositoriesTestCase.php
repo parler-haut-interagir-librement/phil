@@ -7,6 +7,8 @@ namespace Phil\NewsletterBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Phil\NewsletterBundle\Domain\Enum\CampaignStatus;
 use Phil\NewsletterBundle\Domain\Enum\ClickTracking;
+use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\PauseReason;
@@ -15,12 +17,14 @@ use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
 use Phil\NewsletterBundle\Domain\Enum\UnsubscribeReason;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
+use Phil\NewsletterBundle\Domain\Model\ConsentRecord;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\Membership;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\Model\Template;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use PHPUnit\Framework\TestCase;
@@ -374,6 +378,54 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertCount(1, $rows);
         self::assertSame(hash_hmac('sha256', "default\0ada@example.com", Newsletter::KEY), $rows[0]['email_hash']);
         self::assertSame('bounced', $rows[0]['reason']);
+    }
+
+    public function testConsentsAreKeptInOrderUnderAKeyedHashOfTheAddress(): void
+    {
+        $consents = $this->newsletter->consents;
+        $now = $this->newsletter->clock->now();
+        $requested = new ConsentRecord('l1', ConsentAct::Requested, new ConsentEvidence(ConsentSource::Form, 'Je veux recevoir « Nouvelles ».', '2026-12'), $now);
+        $given = new ConsentRecord('l1', ConsentAct::Given, new ConsentEvidence(ConsentSource::Confirmation), $now);
+        $earlier = new ConsentRecord('l2', ConsentAct::Given, new ConsentEvidence(ConsentSource::Application), $now->modify('-1 day'));
+
+        foreach ([$requested, $given, $earlier] as $record) {
+            $consents->add(Site::default(), 'ada@example.com', $record);
+        }
+
+        self::assertEquals([$earlier, $requested, $given], $consents->history(Site::default(), 'ada@example.com'));
+        self::assertSame([], $consents->history(Site::of('shop'), 'ada@example.com'));
+        self::assertSame([], $consents->history(Site::default(), 'bob@example.com'));
+        self::assertSame([hash_hmac('sha256', "default\0ada@example.com", Newsletter::KEY)], $this->newsletter->connection->fetchFirstColumn('SELECT DISTINCT email_hash FROM phil_newsletter_consent'));
+    }
+
+    public function testOnlyTheHistoriesWithdrawnLongAgoArePurgedTheOldestFirst(): void
+    {
+        $consents = $this->newsletter->consents;
+        $before = $this->newsletter->clock->now();
+        $add = static function (string $email, string $list, ConsentAct $act, string $when, string $site = 'default') use ($consents, $before): void {
+            $consents->add(Site::of($site), $email, new ConsentRecord($list, $act, new ConsentEvidence(ConsentSource::Application), $before->modify($when)));
+        };
+
+        $add('older@example.com', 'l1', ConsentAct::Given, '-9 days');
+        $add('older@example.com', 'l1', ConsentAct::Withdrawn, '-8 days');
+        $add('older@example.com', 'l2', ConsentAct::Given, '-9 days');
+        $add('older@example.com', 'l1', ConsentAct::Given, '-9 days', 'shop');
+        $add('old@example.com', 'l1', ConsentAct::Given, '-3 days');
+        $add('old@example.com', 'l1', ConsentAct::Withdrawn, '-1 second');
+        $add('limit@example.com', 'l1', ConsentAct::Withdrawn, '+0 seconds');
+        $add('back@example.com', 'l1', ConsentAct::Withdrawn, '-5 days');
+        $add('back@example.com', 'l1', ConsentAct::Given, '-5 days');
+        $add('later@example.com', 'l1', ConsentAct::Withdrawn, '-5 days');
+        $add('later@example.com', 'l1', ConsentAct::Requested, '-4 days');
+
+        $lists = static fn (string $email, string $site = 'default'): array => array_map(static fn (ConsentRecord $record): string => $record->listId, $consents->history(Site::of($site), $email));
+
+        self::assertSame(1, $consents->purgeWithdrawnBefore($before, 1));
+        self::assertSame([['l2'], ['l1'], ['l1', 'l1']], [$lists('older@example.com'), $lists('older@example.com', 'shop'), $lists('old@example.com')]);
+
+        self::assertSame(1, $consents->purgeWithdrawnBefore($before, 10));
+        self::assertSame([[], ['l1'], ['l1', 'l1'], ['l1', 'l1']], [$lists('old@example.com'), $lists('limit@example.com'), $lists('back@example.com'), $lists('later@example.com')]);
+        self::assertSame(0, $consents->purgeWithdrawnBefore($before, 10));
     }
 
     public function testAListKeepsItsDoubleOptInAsOneOrZero(): void

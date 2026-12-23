@@ -28,6 +28,7 @@ use Phil\Markup\Markup;
 use Phil\NewsletterBundle\Application\ApprovalPolicy;
 use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
 use Phil\NewsletterBundle\Application\Campaigns;
+use Phil\NewsletterBundle\Application\Consents;
 use Phil\NewsletterBundle\Application\Content\ContentRenderer;
 use Phil\NewsletterBundle\Application\Content\RenderBudget;
 use Phil\NewsletterBundle\Application\Content\SandboxedTemplates;
@@ -57,6 +58,7 @@ use Phil\NewsletterBundle\Application\SignedLinks;
 use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Application\Tracking\ClickTracker;
 use Phil\NewsletterBundle\Domain\Contract\CampaignRepository;
+use Phil\NewsletterBundle\Domain\Contract\ConsentRepository;
 use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
 use Phil\NewsletterBundle\Domain\Contract\EngagementRepository;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
@@ -66,6 +68,7 @@ use Phil\NewsletterBundle\Domain\Contract\SuppressionRepository;
 use Phil\NewsletterBundle\Domain\Contract\TemplateRepository;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
 use Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit;
+use Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity;
 use Phil\NewsletterBundle\Domain\ValueObject\SendWindow;
 use Phil\NewsletterBundle\Infrastructure\Automations\AudienceTrigger;
 use Phil\NewsletterBundle\Infrastructure\Automations\LinkClickedTrigger;
@@ -73,7 +76,9 @@ use Phil\NewsletterBundle\Infrastructure\Automations\SendAction;
 use Phil\NewsletterBundle\Infrastructure\Automations\SubscribeAction;
 use Phil\NewsletterBundle\Infrastructure\Automations\UnsubscribeAction;
 use Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand;
+use Phil\NewsletterBundle\Infrastructure\Console\PurgeConsentsCommand;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalCampaignRepository;
+use Phil\NewsletterBundle\Infrastructure\Dbal\DbalConsentRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalDeliveryRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalEngagementRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalMailingListRepository;
@@ -174,9 +179,12 @@ final class NewsletterServices
         $limiter = self::subscriptionLimiter($services, self::array(self::array($config['subscription'])['rate_limit']), self::string($config['rate_limiter_storage']), $secret);
         $services->set(Subscriptions::class)->args([
             service(MailingListRepository::class), service(SubscriberRepository::class), service(SuppressionRepository::class), service(DeliveryRepository::class),
-            service(EngagementRepository::class), service(EmailValidator::class), service('messenger.default_bus'), service('event_dispatcher'), $clock, $limiter instanceof ReferenceConfigurator ? service(ConfirmationThrottle::class) : null,
+            service(EngagementRepository::class), service(ConsentRepository::class), service(EmailValidator::class), service('messenger.default_bus'), service('event_dispatcher'), $clock, $limiter instanceof ReferenceConfigurator ? service(ConfirmationThrottle::class) : null,
             service(NewsletterUrls::class),
         ]);
+        $consent = self::array($config['consent']);
+        $services->set(Consents::class)->args([service(ConsentRepository::class), $clock, self::integer($consent['proof_years'])]);
+        $services->set(PurgeConsentsCommand::class)->args([service(Consents::class)])->tag('console.command', ['command' => 'phil:newsletter:purge-consents']);
         $approval = self::array($config['approval']);
         $breaker = self::array($config['circuit_breaker']);
         $services->set(ApprovalPolicy::class)->args([true === $approval['required'], self::string($approval['role']), true === $approval['four_eyes']]);
@@ -205,7 +213,7 @@ final class NewsletterServices
         }
 
         self::handlers($services, $clock, true === $imap['enabled'], true === $config['check_mail_domain'], true === $approval['required']);
-        self::http($services, $clock, self::string($config['preview_role']), $limiter);
+        self::http($services, $clock, self::string($config['preview_role']), self::string($consent['form_version']), $limiter);
 
         if (true === $imap['enabled']) {
             $services->set(BounceMailbox::class, ImapBounceMailbox::class)
@@ -238,6 +246,7 @@ final class NewsletterServices
         $services->set(EngagementRepository::class, DbalEngagementRepository::class)->args([$connection]);
         $services->set(SendRunRepository::class, DbalSendRunRepository::class)->args([$connection]);
         $services->set(SuppressionRepository::class, DbalSuppressionRepository::class)->args([$connection, $clock, self::derivedKey($secret, 'suppression')]);
+        $services->set(ConsentRepository::class, DbalConsentRepository::class)->args([$connection, self::derivedKey($secret, 'consent')]);
     }
 
     /**
@@ -253,6 +262,7 @@ final class NewsletterServices
             $profile = self::array($profile);
             $window = self::array($profile['window']);
             $authentication = self::array($profile['authentication']);
+            $identity = self::array($profile['identity'] ?? []);
             $services->set('phil_newsletter.profile.'.$name, SenderProfile::class)
                 ->args([
                     (string) $name,
@@ -268,6 +278,7 @@ final class NewsletterServices
                     $authentication['dkim_selectors'],
                     $authentication['spf_includes'],
                     $authentication['return_path'] ?? $returnPath,
+                    [] === $identity ? null : inline_service(SenderIdentity::class)->args([$identity['name'], $identity['mailing_address'], $identity['contact']]),
                 ])
                 ->tag(self::PROFILE_TAG);
         }
@@ -276,29 +287,27 @@ final class NewsletterServices
     }
 
     /**
-     * The check before sending, when `before_sending` is on. The application's own `TxtResolver` or `MailAuthCheck` is
-     * used when it defines one.
+     * The check before sending: with `before_sending` off, that the sender is identified and nothing else. The
+     * application's own `TxtResolver` or `MailAuthCheck` is used when it defines one.
      *
      * @param array<array-key, mixed> $config
      */
-    private static function beforeSending(ServicesConfigurator $services, ContainerBuilder $builder, array $config, mixed $clock): ?ReferenceConfigurator
+    private static function beforeSending(ServicesConfigurator $services, ContainerBuilder $builder, array $config, mixed $clock): ReferenceConfigurator
     {
-        if (true !== $config['enabled']) {
-            return null;
-        }
+        $enabled = true === $config['enabled'];
 
-        if (!$builder->has(TxtResolver::class)) {
+        if ($enabled && !$builder->has(TxtResolver::class)) {
             $services->set(TxtResolver::class, DnsTxtResolver::class);
         }
 
-        if (!$builder->has(MailAuthCheck::class)) {
+        if ($enabled && !$builder->has(MailAuthCheck::class)) {
             $services->set(MailAuthCheck::class)->args([service(TxtResolver::class)]);
         }
 
         $services->set(SendingCheck::class)->args([
             service(CampaignRepository::class), service(MailingListRepository::class), service(SenderProfiles::class), service(SendRunRepository::class), $clock,
-            true === $config['authentication'] ? service(MailAuthCheck::class) : null,
-            inline_service(ComplaintLimit::class)->args([$config['complaint_rate'], self::integer($config['complaint_minimum']), self::integer($config['complaint_days'])]),
+            $enabled && true === $config['authentication'] ? service(MailAuthCheck::class) : null,
+            $enabled ? inline_service(ComplaintLimit::class)->args([$config['complaint_rate'], self::integer($config['complaint_minimum']), self::integer($config['complaint_days'])]) : null,
         ]);
 
         return service(SendingCheck::class);
@@ -329,12 +338,12 @@ final class NewsletterServices
         $services->set(NewsletterSchedule::class)->args([$mailbox])->tag('scheduler.schedule_provider', ['name' => NewsletterSchedule::NAME]);
     }
 
-    private static function http(ServicesConfigurator $services, mixed $clock, string $role, ?ReferenceConfigurator $limiter): void
+    private static function http(ServicesConfigurator $services, mixed $clock, string $role, string $formVersion, ?ReferenceConfigurator $limiter): void
     {
         $services->set(SubscriptionController::class)
             ->args([
                 service(Subscriptions::class), service(MailingListRepository::class), service(SubscriberRepository::class), service(SignedLinks::class),
-                service(CurrentSite::class), service('security.csrf.token_manager'), service('twig'), $clock, $limiter,
+                service(CurrentSite::class), service('security.csrf.token_manager'), service('twig'), $clock, service(SenderProfiles::class), service('translator'), $formVersion, $limiter,
             ])
             ->tag('controller.service_arguments')
             ->public();
@@ -363,7 +372,7 @@ final class NewsletterServices
 
         if (interface_exists(PersonalDataExporter::class)) {
             $services->set(NewsletterPrivacy::class)
-                ->args([service(SubscriberRepository::class), service(MailingListRepository::class), service(DeliveryRepository::class), service(EngagementRepository::class), service(Subscriptions::class)])
+                ->args([service(SubscriberRepository::class), service(MailingListRepository::class), service(DeliveryRepository::class), service(EngagementRepository::class), service(Subscriptions::class), service(Consents::class)])
                 ->autoconfigure();
         }
 

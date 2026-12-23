@@ -21,6 +21,9 @@ enum PauseReason: string
     /** Before the run sent: the SPF, DKIM or DMARC of its sender profile fails. */
     case Authentication = 'authentication';
 
+    /** Before the run sent: its sender profile does not say who sends. */
+    case Identification = 'identification';
+
     /** An operator paused it. */
     case Operator = 'operator';
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c791d5e70e2e27f43bd21442f326f6a74da843c505ba8b815af55c875494185 -->
+<!-- phil-dev source-sha256=278c82a93d2d2381b51f10763f07749918b50b0ffcfa3f54206d5d9591943cf3 -->
 # phil/newsletter-bundle
 
 **L'infolettre d'un site dans Symfony : on s'abonne, on confirme, on choisit ses listes, on se met en pause ou on s'en va ; les éditeurs écrivent en Markdown ; les messages partent par Symfony Mailer à un rythme que les fournisseurs de courriel acceptent.**
@@ -42,6 +42,8 @@ durée.
 | L'approbation avant l'envoi, par un rôle configurable, avec une règle facultative des quatre yeux ; une modification la retire | Implémenté et testé |
 | Les exécutions d'envoi, une par tentative, comptées par chaque *worker* ; un disjoncteur qui met une exécution en pause quand les échecs de transport, les rebonds ou les plaintes montent, jusqu'à ce qu'un opérateur la reprenne | Implémenté et testé |
 | Le contrôle avant envoi : le SPF, le DKIM et le DMARC du profil d'expéditeur, et ses plaintes récentes ; une exécution est retenue quand l'un d'eux échoue | Implémenté et testé |
+| L'expéditeur identifié dans chaque message, nom, adresse postale et moyen de contact ; rien ne part sans eux | Implémenté et testé |
+| La preuve du consentement : provenance, texte, version du formulaire et date, gardés le temps de la prescription | Implémenté et testé |
 | Une montée progressive du rythme après une pause, une reprise automatique, des essais sur une partie du public avant le reste | Hors du bundle : l'application les construit sur les exécutions d'envoi |
 | Le suivi des clics dans un total par défaut ou par destinataire, machines écartées | Implémenté et testé |
 | Rebonds d'une boîte IMAP et de `phil/bounce-parser`, VERP, webhooks de fournisseurs par RemoteEvent, suppression | Implémenté et testé |
@@ -86,7 +88,10 @@ phil_newsletter:
     sites:
         default: { base_url: 'https://example.com' }
     profiles:
-        default: { from: 'news@example.com', from_name: 'Example' }
+        default:
+            from: 'news@example.com'
+            from_name: 'Example'
+            identity: { name: 'Example Inc.', mailing_address: '1 Main Street, Montréal QC H2X 1Y4', contact: 'hello@example.com' }
 ```
 
 ```yaml

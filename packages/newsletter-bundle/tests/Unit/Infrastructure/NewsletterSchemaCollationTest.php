@@ -35,6 +35,7 @@ final class NewsletterSchemaCollationTest extends TestCase
             NewsletterSchema::REASONS => ['list_id', 'site'],
             NewsletterSchema::SUPPRESSIONS => ['email_hash', 'site'],
             NewsletterSchema::SEND_RUNS => ['campaign_id', 'id'],
+            NewsletterSchema::CONSENTS => ['email_hash', 'id', 'list_id', 'site'],
         ];
         ksort($expected);
 

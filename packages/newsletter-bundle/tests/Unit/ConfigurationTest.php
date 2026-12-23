@@ -36,6 +36,7 @@ final class ConfigurationTest extends TestCase
             ],
             'rate_limiter_storage' => 'cache.rate_limiter',
             'subscription' => ['rate_limit' => ['enabled' => true, 'per_ip' => ['limit' => 10, 'interval' => '1 hour'], 'per_address' => ['limit' => 5, 'interval' => '1 hour'], 'resend_delay' => '5 minutes']],
+            'consent' => ['form_version' => '1', 'proof_years' => 3],
             'webhooks' => [],
             'render_budget' => ['max_value_bytes' => 1_048_576, 'max_total_bytes' => 16_777_216, 'max_loop_items' => 10_000],
             'preview_role' => 'ROLE_ADMIN',
@@ -105,6 +106,41 @@ final class ConfigurationTest extends TestCase
                 self::fail('A budget of zero was accepted.');
             } catch (InvalidConfigurationException $invalidConfigurationException) {
                 self::assertStringContainsString('render_budget.'.$budget, $invalidConfigurationException->getMessage());
+            }
+        }
+    }
+
+    public function testTheProofOfAConsentIsKeptThreeToTenYears(): void
+    {
+        self::assertSame(['form_version' => '2026-12', 'proof_years' => 10], $this->process(['consent' => ['form_version' => '2026-12', 'proof_years' => 10]])['consent']);
+        self::assertSame(['form_version' => str_repeat('é', 64), 'proof_years' => 3], $this->process(['consent' => ['form_version' => str_repeat('é', 64)]])['consent']);
+
+        foreach ([['proof_years' => 2], ['proof_years' => 11], ['form_version' => ''], ['form_version' => str_repeat('v', 65)]] as $refused) {
+            try {
+                $this->process(['consent' => $refused]);
+                self::fail('Accepted: '.json_encode($refused));
+            } catch (InvalidConfigurationException $invalidConfigurationException) {
+                self::assertStringContainsString('phil_newsletter.consent.'.array_key_first($refused), $invalidConfigurationException->getMessage());
+            }
+        }
+    }
+
+    public function testTheIdentityOfAProfileIsWhole(): void
+    {
+        $identity = ['name' => 'News Inc.', 'mailing_address' => '1 Main Street', 'contact' => 'news@example.com'];
+        $profiles = $this->process(['profiles' => ['news' => ['from' => 'news@example.com', 'identity' => $identity]]])['profiles'];
+        self::assertIsArray($profiles);
+        self::assertIsArray($profiles['news']);
+        self::assertSame($identity, $profiles['news']['identity']);
+
+        foreach (array_keys($identity) as $part) {
+            foreach ([array_diff_key($identity, [$part => true]), [$part => ''] + $identity] as $refused) {
+                try {
+                    $this->process(['profiles' => ['news' => ['from' => 'news@example.com', 'identity' => $refused]]]);
+                    self::fail('An identity without its '.$part.' was accepted.');
+                } catch (InvalidConfigurationException $invalidConfigurationException) {
+                    self::assertStringContainsString($part, $invalidConfigurationException->getMessage());
+                }
             }
         }
     }

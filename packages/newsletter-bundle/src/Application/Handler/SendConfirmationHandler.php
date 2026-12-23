@@ -10,7 +10,6 @@ use Phil\EmailAddress\EmailAddress;
 use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\EmailAddress\MailDomain;
 use Phil\NewsletterBundle\Application\Content\ContentRenderer;
-use Phil\NewsletterBundle\Application\Content\RenderedMessage;
 use Phil\NewsletterBundle\Application\Message\SendConfirmation;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
@@ -40,6 +39,9 @@ use Twig\Environment;
  * Sends the confirmation of a double opt-in, with its signed link, valid seven days. The site's template
  * `confirmation`, or the shared one, is rendered in the sandbox; without one, the bundle's own template. A
  * subscription confirmed or left meanwhile gets nothing.
+ *
+ * Asking for a consent is itself a commercial message under CASL (s. 1(3)): a sender profile that does not say who sends
+ * stops it with `SenderNotIdentified`, the subscription left pending.
  *
  * With a resolver of mail domains, the domain of the address is asked first, here in the worker rather than during the
  * request that subscribed: a domain that receives no mail — no MX, A nor AAAA record, or a null MX — gets no
@@ -117,6 +119,8 @@ final readonly class SendConfirmationHandler
             return;
         }
 
+        $profile = $this->profiles->get($list->senderProfile);
+        $sender = $profile->identified();
         $mailDomain = $this->mailDomain($subscriber);
 
         if (false === $mailDomain?->acceptsMail()) {
@@ -139,15 +143,15 @@ final readonly class SendConfirmationHandler
         $template = $this->templates->find($list->site, self::TEMPLATE);
 
         if ($template instanceof Template) {
-            $rendered = $this->renderer->template($template, $context);
+            $rendered = $this->renderer->template($template, $context, $sender);
         } else {
+            $context['sender'] = $sender->toArray();
             $page = $this->twig->load(self::BUILT_IN);
-            $html = $page->renderBlock('html', $context);
-            $rendered = new RenderedMessage(trim($page->renderBlock('subject', $context)), $html, $this->renderer->text($html));
+            $rendered = $this->renderer->message(trim($page->renderBlock('subject', $context)), $page->renderBlock('html', $context), $sender);
         }
 
         try {
-            $this->transport->send($this->composer->compose('confirm-'.substr(hash('sha256', $subscriber->id.$list->id), 0, 24), $subscriber, $this->profiles->get($list->senderProfile), $rendered, '', $list, false));
+            $this->transport->send($this->composer->compose('confirm-'.substr(hash('sha256', $subscriber->id.$list->id), 0, 24), $subscriber, $profile, $rendered, '', $list, false));
         } catch (RateLimitExceededException $rateLimitExceededException) {
             $delay = (int) ceil(((float) $rateLimitExceededException->getRetryAfter()->format('U.u') - (float) $this->clock->now()->format('U.u')) * 1000);
 

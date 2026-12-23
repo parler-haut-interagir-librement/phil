@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6fc9f2f95c0b09ead1b664f7481458c02c76d80a992872b606c045b8adb4082d -->
+<!-- phil-dev source-sha256=b513f2ede4e2610bc95bdb05bc6cb1b248fa84b07b6ce5000334401e34194dab -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -96,7 +96,7 @@ stockage quand il le gère.
 
 | Page | Ce qu'elle fait |
 |---|---|
-| Abonnement | Un formulaire avec l'adresse, un jeton CSRF et un champ caché que les robots remplissent, sous [les limites du formulaire](#les-limites-du-formulaire). Il donne la même réponse quoi qu'il soit advenu de l'adresse, pour que personne n'y apprenne qui est abonné. |
+| Abonnement | Un formulaire avec l'adresse, un jeton CSRF et un champ caché que les robots remplissent, sous [les limites du formulaire](#les-limites-du-formulaire). Il donne la même réponse quoi qu'il soit advenu de l'adresse, pour que personne n'y apprenne qui est abonné. Au-dessus du bouton, le texte du consentement dit qui le demande, pour quoi et comment le retirer. |
 | Confirmation | Un bouton qui confirme ; suivre le lien seul ne confirme rien, puisque les analyseurs de courriel suivent les liens. |
 | Désinscription | Un choix entre la liste du message et toutes les listes, et une raison facultative. |
 | Centre de préférences | Les listes du site à cocher, une pause d'une, de quatre ou de douze semaines, le retour, le départ de tout. |
@@ -106,6 +106,51 @@ remplacez cette mise en page dans `templates/bundles/PhilNewsletterBundle/pages/
 site. Leurs textes sont dans le domaine de traduction `phil_newsletter`, en anglais et en français. Un lien qui n'est
 pas celui de l'infolettre, ou qui a expiré, reçoit un `404`. Les pages ne sont jamais mises en cache, jamais indexées et
 n'envoient aucun référent.
+
+## La preuve du consentement
+
+La LCAP (art. 13) met la preuve du consentement à la charge de l'expéditeur. Chaque changement en laisse une ligne, que
+rien ne modifie ensuite, dans la table `phil_newsletter_consent` :
+
+| Élément | Ce qui est gardé |
+|---|---|
+| Quoi | `requested` quand une double confirmation attend, `given` ou `withdrawn` |
+| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application` ou `erasure` |
+| Texte | Ce que la page montrait, dans la langue du visiteur, avec l'identité de l'expéditeur |
+| Version | Le `consent.form_version` du moment |
+| Date | L'instant du changement |
+
+L'adresse y est gardée comme une empreinte à clé, jamais en clair : on retrouve l'historique d'une adresse que l'on
+connaît, pas les adresses.
+
+```php
+use Phil\NewsletterBundle\Application\Consents;
+
+foreach ($consents->history($site, 'ada@example.com') as $record) {
+    $record->act;                       // ConsentAct::Given
+    $record->evidence->source;          // ConsentSource::Form
+    $record->evidence->wording;         // "By subscribing, you agree…"
+    $record->evidence->formVersion;     // 2026-12
+    $record->at;
+}
+```
+
+Une application qui abonne depuis son propre formulaire dit ce que la personne a accepté :
+
+```php
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
+
+$subscriptions->subscribe($list, $email, consent: new ConsentEvidence(ConsentSource::Application, $textShown, 'signup-3'));
+```
+
+Sans `consent`, la ligne ne garde que la provenance `application` et la date : ce n'est pas la preuve d'un consentement
+exprès.
+
+La preuve survit à l'effacement de l'abonné, qui y ajoute un retrait, le temps que dure le recours. La commande
+`phil:newsletter:purge-consents`, à planifier chaque jour, supprime les historiques dont le consentement est retiré
+depuis plus de `consent.proof_years` années ; celui d'un consentement en vigueur reste. Une nouvelle clé `secret` rend
+les historiques d'avant introuvables.
 
 ## La désinscription en un clic
 
