@@ -194,6 +194,8 @@ final class ConversationBundleTest extends WebTestCase
         $this->client->request('GET', '/messages/', server: ['HTTP_X_USER' => 'bob']);
         self::assertSelectorTextContains('.phil-conversation__entry', 'Muted');
 
+        $this->client->request('GET', '/messages/'.$id, server: ['HTTP_X_USER' => 'bob']);
+        self::assertSelectorExists('input[name="action"][value="block"]');
         $this->client->request('POST', '/messages/settings', ['_token' => 'csrf-token', 'action' => 'block', 'participant' => 'ada'], server: ['HTTP_X_USER' => 'bob'] + self::SAME_SITE);
         self::assertResponseRedirects('/messages/settings', 303);
         $this->client->request('GET', '/messages/settings', server: ['HTTP_X_USER' => 'bob']);
@@ -211,6 +213,7 @@ final class ConversationBundleTest extends WebTestCase
         $this->client->request('POST', '/messages/'.$id.'/reply', ['_token' => 'csrf-token', 'body' => 'Still there?'], server: ['HTTP_X_USER' => 'ada'] + self::SAME_SITE);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('[role="alert"]', 'This participant does not receive messages from you.');
+        self::assertSelectorExists('input[name="action"][value="block"]');
 
         $this->client->request('POST', '/messages/settings', ['_token' => 'csrf-token', 'action' => 'unblock', 'participant' => 'ada'], server: ['HTTP_X_USER' => 'bob'] + self::SAME_SITE);
         $this->client->request('GET', '/messages/settings', server: ['HTTP_X_USER' => 'bob']);
@@ -220,6 +223,30 @@ final class ConversationBundleTest extends WebTestCase
         self::assertResponseRedirects('/messages/', 303);
         $this->client->request('GET', '/messages/', server: ['HTTP_X_USER' => 'bob']);
         self::assertSelectorTextContains('.phil-conversation__empty', 'No conversation yet.');
+    }
+
+    public function testWithoutAListOfBlocksThePagesOfferNone(): void
+    {
+        self::ensureKernelShutdown();
+        $this->client = self::createClient(['environment' => 'without_blocks']);
+        $this->client->disableReboot();
+
+        $connection = self::getContainer()->get('doctrine.dbal.default_connection');
+        $this->assertInstanceOf(Connection::class, $connection);
+        Store::create($connection);
+        $id = $this->direct('ada', 'bob', 'Hi');
+
+        $this->client->request('GET', '/messages/'.$id, server: ['HTTP_X_USER' => 'bob']);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('input[value="block"]');
+        $this->client->request('GET', '/messages/settings', server: ['HTTP_X_USER' => 'bob']);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('main h2');
+
+        foreach (['block', 'unblock'] as $action) {
+            $this->client->request('POST', '/messages/settings', ['_token' => 'csrf-token', 'action' => $action, 'participant' => 'ada'], server: ['HTTP_X_USER' => 'bob'] + self::SAME_SITE);
+            self::assertResponseStatusCodeSame(400);
+        }
     }
 
     public function testALongConversationAndAFullInboxAreReadByPages(): void

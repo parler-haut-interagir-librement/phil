@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=002e8e4fd7b4660857291cdfebcb5dbd6e8b299d8de36b0fcb4e9dd0c81c3c6b -->
+<!-- phil-dev source-sha256=9ba02890e238ae505ecac15815967854db114c8aa021edc850208f11d9ef9aef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.6-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `phil_follow.user_blocks` nomme le service de `phil/user-blocks` dont le bundle suit les mesures : un blocage refuse
+  les suivis et les relations mutuelles entre deux membres et met fin à ceux qu'ils avaient, et personne n'est notifié
+  de l'activité d'un membre qu'il bloque, ignore ou met en sourdine. Voir [Les
+  blocages](doc/fr/following.md#les-blocages).
+- Le port `MemberInteractions`, pour une application qui garde ses blocages ailleurs.
 
 ### Modifié
 

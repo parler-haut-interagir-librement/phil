@@ -70,7 +70,7 @@ final class PhilConversationBundleTest extends TestCase
         self::assertTrue($container->getDefinition(ConversationPrivacy::class)->hasTag('phil_privacy.eraser'));
 
         $controller = $container->getDefinition(ConversationController::class);
-        self::assertSame(['@PhilConversation/layout.html.twig', null], \array_slice($controller->getArguments(), 6));
+        self::assertSame(['@PhilConversation/layout.html.twig', null], \array_slice($controller->getArguments(), 6, 2));
         self::assertTrue($controller->hasTag('controller.service_arguments'));
         self::assertNull($container->getDefinition(KitComponents::class)->getArgument(0));
         self::assertFalse($container->hasDefinition(NotifyParticipants::class), 'without the notifications bundle registered');

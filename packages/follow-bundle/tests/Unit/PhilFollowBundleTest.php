@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\FollowBundle\Tests\Unit;
 
+use Phil\FollowBundle\Application\AllInteractions;
 use Phil\FollowBundle\Application\Contract\FollowAccess;
 use Phil\FollowBundle\Application\Contract\FollowApproval;
+use Phil\FollowBundle\Application\Contract\MemberInteractions;
 use Phil\FollowBundle\Application\Contract\SubjectParents;
+use Phil\FollowBundle\Application\Follows;
 use Phil\FollowBundle\Application\Handler\FanOutActivityHandler;
 use Phil\FollowBundle\Application\Message\FanOutActivity;
+use Phil\FollowBundle\Application\Mutuals;
 use Phil\FollowBundle\Application\NoParents;
 use Phil\FollowBundle\Application\OpenAccess;
 use Phil\FollowBundle\Application\OpenFollowing;
@@ -21,7 +25,10 @@ use Phil\FollowBundle\Infrastructure\Http\FollowGuard;
 use Phil\FollowBundle\Infrastructure\Privacy\FollowPrivacy;
 use Phil\FollowBundle\Infrastructure\Scheduler\FollowSchedule;
 use Phil\FollowBundle\Infrastructure\Twig\FollowExtension;
+use Phil\FollowBundle\Infrastructure\UserBlocks\SeverOnBlock;
+use Phil\FollowBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\FollowBundle\PhilFollowBundle;
+use Phil\UserBlocks\Event\RestrictionAdded;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\TwigBundle\TwigBundle;
@@ -75,6 +82,22 @@ final class PhilFollowBundleTest extends TestCase
         $handler = $container->getDefinition(FanOutActivityHandler::class);
         self::assertSame([200, false, 60, 'app.bus'], [$handler->getArgument(8), $handler->getArgument(9), $handler->getArgument(10), $this->id($handler->getArgument(11))]);
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'follows']], $container->getDefinition(FollowSchemaListener::class)->getTag('doctrine.event_listener'));
+    }
+
+    public function testTheBlocksAreThoseOfTheServiceNamedOrNone(): void
+    {
+        $container = $this->load([]);
+        self::assertSame(AllInteractions::class, (string) $container->getAlias(MemberInteractions::class));
+        self::assertTrue($container->hasDefinition(AllInteractions::class));
+        self::assertFalse($container->hasDefinition(SeverOnBlock::class));
+
+        $container = $this->load([['user_blocks' => 'app.user_blocks', 'member_subject_type' => 'person']]);
+        self::assertSame(UserBlocksInteractions::class, (string) $container->getAlias(MemberInteractions::class));
+        self::assertEquals([new Reference('app.user_blocks')], $container->getDefinition(UserBlocksInteractions::class)->getArguments());
+        self::assertFalse($container->hasDefinition(AllInteractions::class));
+        $sever = $container->getDefinition(SeverOnBlock::class);
+        self::assertEquals([new Reference(Follows::class), new Reference(Mutuals::class), 'person'], $sever->getArguments());
+        self::assertSame([['event' => RestrictionAdded::class]], $sever->getTag('kernel.event_listener'));
     }
 
     public function testNamingTheOpenAccessRegistersIt(): void

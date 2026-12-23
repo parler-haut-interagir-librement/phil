@@ -117,8 +117,8 @@ final readonly class Conversations implements ConversationReader
     }
 
     /**
-     * Writes in a conversation the author takes part in. In a direct conversation, a block either way refuses the
-     * message, and the other participant gets the conversation back if they left it.
+     * Writes in a conversation the author takes part in. In a direct conversation, a block either way refuses
+     * the message, and the other participant gets the conversation back if they left it.
      *
      * @throws NotAParticipant     when the author is not an active participant
      * @throws InvalidConversation when the body is refused
@@ -136,7 +136,7 @@ final readonly class Conversations implements ConversationReader
                     continue;
                 }
 
-                if ($this->reception->blockedEitherWay($author, $participation->participant)) {
+                if (!$this->reception->mayWrite($author, $participation->participant)) {
                     throw WritingRefused::create();
                 }
 
@@ -366,7 +366,7 @@ final readonly class Conversations implements ConversationReader
         $this->repository->save($conversation);
 
         $recipients = [];
-        $notified = [];
+        $unmuted = [];
 
         foreach ($participations as $participation) {
             if ($participation->participant->equals($author)) {
@@ -382,10 +382,12 @@ final readonly class Conversations implements ConversationReader
 
             $recipients[] = $participation->participant->value;
 
-            if (!$participation->isMuted() && !$this->reception->settings($participation->participant)->hasBlocked($author)) {
-                $notified[] = $participation->participant->value;
+            if (!$participation->isMuted()) {
+                $unmuted[] = $participation->participant;
             }
         }
+
+        $notified = array_map(static fn (ParticipantId $recipient): string => $recipient->value, $this->reception->toNotify($author, $unmuted, $body));
 
         $this->events?->dispatch(new MessageSent($conversation->id->value, $message->id->value, $message->sequence(), $author->value, $recipients, $notified));
 

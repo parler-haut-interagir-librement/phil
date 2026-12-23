@@ -64,6 +64,7 @@ final class PhilFollowBundle extends AbstractBundle
             ->scalarNode('access')->info('The FollowAccess service; required with Symfony Security, every subject open otherwise.')->defaultNull()->end()
             ->scalarNode('approval')->info('The FollowApproval service, which names the approver of a locked subject; every subject open when null.')->defaultNull()->end()
             ->scalarNode('parents')->info('The SubjectParents service; no subject has parents when null.')->defaultNull()->end()
+            ->scalarNode('user_blocks')->info('The service, a Phil\\UserBlocks\\UserBlocks, whose blocks, ignores and mutes the follows, relationships and notifications follow; none when null.')->defaultNull()->end()
             ->arrayNode('inheritance')
                 ->addDefaultsIfNotSet()
                 ->children()
@@ -129,7 +130,7 @@ final class PhilFollowBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{connection: string, member_subject_type: string, batch_size: int, message_bus: ?string, current_member: ?string, access: ?string, approval: ?string, parents: ?string, inheritance: array{max_depth: int}, events: list<string>, auto_follow: array{created: bool, replied: bool, level: string}, mutual: array{enabled: bool, follow_each_other: bool}, followers: array{hidden_by_default: bool}, email: array{once_until_seen: bool, resend_after: int}, notifications: array{declare_types: bool, activity: string, quiet: string, requested: string, accepted: string, followed: string}, retention: array{activity_days: int}, schedule: array{enabled: bool, at: string, timezone: string}} $config */
+        /** @var array{connection: string, member_subject_type: string, batch_size: int, message_bus: ?string, current_member: ?string, access: ?string, approval: ?string, parents: ?string, user_blocks: ?string, inheritance: array{max_depth: int}, events: list<string>, auto_follow: array{created: bool, replied: bool, level: string}, mutual: array{enabled: bool, follow_each_other: bool}, followers: array{hidden_by_default: bool}, email: array{once_until_seen: bool, resend_after: int}, notifications: array{declare_types: bool, activity: string, quiet: string, requested: string, accepted: string, followed: string}, retention: array{activity_days: int}, schedule: array{enabled: bool, at: string, timezone: string}} $config */
         FollowServices::register($builder, $config);
     }
 

@@ -26,6 +26,7 @@ use Phil\FollowBundle\Infrastructure\Doctrine\DbalFollowRepository;
 use Phil\FollowBundle\Infrastructure\Doctrine\DbalFollowRequestRepository;
 use Phil\FollowBundle\Infrastructure\Doctrine\DbalMutualRepository;
 use Phil\FollowBundle\Infrastructure\Doctrine\FollowTables;
+use Phil\FollowBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\NotificationsBundle\Application\Channels;
 use Phil\NotificationsBundle\Application\Handler\SendNotificationHandler;
 use Phil\NotificationsBundle\Application\Message\SendNotification;
@@ -40,12 +41,15 @@ use Phil\NotificationsBundle\Infrastructure\Http\NullToasts;
 use Phil\NotificationsBundle\Infrastructure\Memory\InMemoryNotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Notifier\EmptyRecipientDirectory;
 use Phil\NotificationsBundle\Infrastructure\Notifier\PlainTranslator;
+use Phil\UserBlocks\InMemoryUserBlocksStore;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
  * The bundle on SQLite in memory, its tables created from their definition, its statements counted, the real
- * notifications of phil/notifications-bundle handing their messages to a recording bus, and the application's ports
- * set by each test.
+ * notifications of phil/notifications-bundle handing their messages to a recording bus, the blocks of phil/user-blocks in
+ * memory, and the application's ports set by each test.
  */
 final class Stage
 {
@@ -58,6 +62,12 @@ final class Stage
     public readonly RecordingBus $notificationBus;
 
     public readonly Ports $ports;
+
+    public readonly EventDispatcher $blockEvents;
+
+    public readonly UserBlocks $blocks;
+
+    public readonly UserBlocksInteractions $interactions;
 
     public readonly DbalFollowRepository $follows;
 
@@ -83,6 +93,9 @@ final class Stage
         $this->clock = new MockClock('2026-11-21 12:00:00 UTC');
         $this->notificationBus = new RecordingBus();
         $this->ports = new Ports();
+        $this->blockEvents = new EventDispatcher();
+        $this->blocks = new UserBlocks(new InMemoryUserBlocksStore(), $this->clock, $this->blockEvents);
+        $this->interactions = new UserBlocksInteractions($this->blocks);
         $this->follows = new DbalFollowRepository($this->connection);
         $this->requests = new DbalFollowRequestRepository($this->connection);
         $this->mutuals = new DbalMutualRepository($this->connection);
@@ -121,7 +134,7 @@ final class Stage
 
     public function follows(): Follows
     {
-        return new Follows($this->follows, $this->requests, $this->deliveries, $this->ports, $this->ports, $this->chain, $this->notifications, $this->clock);
+        return new Follows($this->follows, $this->requests, $this->deliveries, $this->ports, $this->ports, $this->chain, $this->notifications, $this->clock, interactions: $this->interactions);
     }
 
     public function requests(bool $followEachOther = true): FollowRequests
@@ -131,7 +144,7 @@ final class Stage
 
     public function mutuals(bool $enabled = true, bool $followEachOther = true): Mutuals
     {
-        return new Mutuals($this->mutuals, $this->requests, $this->requests($followEachOther), $this->notifications, $this->clock, $enabled);
+        return new Mutuals($this->mutuals, $this->requests, $this->requests($followEachOther), $this->notifications, $this->clock, $enabled, interactions: $this->interactions);
     }
 
     public function followers(bool $hiddenByDefault = false): Followers
@@ -141,12 +154,12 @@ final class Stage
 
     public function autoFollow(bool $onCreate = true, bool $onReply = true, FollowLevel $level = FollowLevel::Watching): AutoFollow
     {
-        return new AutoFollow($this->follows, $this->ports, $this->ports, $this->clock, $onCreate, $onReply, $level);
+        return new AutoFollow($this->follows, $this->ports, $this->ports, $this->clock, $onCreate, $onReply, $level, interactions: $this->interactions);
     }
 
     public function handler(int $batchSize = 500, bool $onceUntilSeen = true, int $resendAfter = 3600, ?RecordingBus $bus = null): FanOutActivityHandler
     {
-        return new FanOutActivityHandler($this->activities, $this->follows, $this->deliveries, $this->chain, $this->ports, $this->notifications, $this->clock, new FollowTypes(), $batchSize, $onceUntilSeen, $resendAfter, $bus);
+        return new FanOutActivityHandler($this->activities, $this->follows, $this->deliveries, $this->chain, $this->ports, $this->notifications, $this->clock, new FollowTypes(), $batchSize, $onceUntilSeen, $resendAfter, $bus, $this->interactions);
     }
 
     public function activities(?FanOutActivityHandler $handler = null, ?RecordingBus $bus = null): Activities

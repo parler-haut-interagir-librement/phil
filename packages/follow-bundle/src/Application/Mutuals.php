@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\FollowBundle\Application;
 
+use Phil\FollowBundle\Application\Contract\MemberInteractions;
 use Phil\FollowBundle\Application\Exception\FollowRefused;
 use Phil\FollowBundle\Domain\Contract\FollowRequestRepository;
 use Phil\FollowBundle\Domain\Contract\MutualRepository;
@@ -34,6 +35,7 @@ final readonly class Mutuals
         private bool $enabled = false,
         private FollowTypes $types = new FollowTypes(),
         private string $memberType = 'member',
+        private MemberInteractions $interactions = new AllInteractions(),
     ) {
     }
 
@@ -45,7 +47,8 @@ final readonly class Mutuals
     /**
      * Asks the other member to join a mutual relationship, or accepts the one they asked for.
      *
-     * @throws FollowRefused when relationships are turned off or the member asks themselves
+     * @throws FollowRefused when relationships are turned off, the member asks themselves, or a block stands between
+     *                       the two
      * @throws InvalidFollow when a member is not an identifier
      */
     public function request(string $member, string $other): FollowOutcome
@@ -54,6 +57,10 @@ final readonly class Mutuals
 
         if ($this->mutuals->exists($pair)) {
             return FollowOutcome::Done;
+        }
+
+        if (!$this->interactions->mayFollow($member, $other)) {
+            throw FollowRefused::noAccess();
         }
 
         $reverse = $this->requests->findPending($other, $this->memberSubject($member), RequestKind::Mutual);

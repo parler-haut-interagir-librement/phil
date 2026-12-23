@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bee5582bfd2d7ddb9a2dc86981f6a381b52a28edcad71501d39fd76050c4f113 -->
+<!-- phil-dev source-sha256=9e24f2100f9b71c361cab9192bbbe85afa894acaf5b0e6e8e3ce5a53681bc147 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -31,6 +31,17 @@ Chaque port est une interface de `Phil\FollowBundle\Application\Contract`, nomm�
 | `parentsOf(SubjectReference $subject): iterable<SubjectReference>` | Les parents, du plus proche au plus lointain ; lus jusqu'à `inheritance.max_depth` |
 
 `NoParents`, la valeur par défaut, n'en donne aucun.
+
+### `MemberInteractions` (`user_blocks`)
+
+| Méthode | Contrat |
+|---|---|
+| `mayFollow(string $member, string $other): bool` | Si le membre peut suivre l'autre, ou lui demander une relation mutuelle |
+| `toNotify(string $actor, list<string> $recipients): list<string>` | Les destinataires, 1 000 au plus, à notifier de ce que l'acteur a fait, dans l'ordre donné |
+
+`UserBlocksInteractions` lit phil/user-blocks quand `user_blocks` nomme son service ; `AllInteractions`, la valeur par
+défaut, laisse tout passer. Une application qui garde ses blocages ailleurs fait de l'interface un alias de son propre
+service, et appelle `Follows::unfollow()` et `Mutuals::end()` quand un membre en bloque un autre.
 
 ### `CurrentRecipient` (`current_member`)
 
@@ -71,5 +82,6 @@ choisit la forme du pluriel et `#` l'écrit.
 | ORM de Doctrine | Ajoute ses tables au schéma généré |
 | Symfony Messenger | Envoie les pages par des messages `FanOutActivity` |
 | Symfony Scheduler | Purge chaque jour, avec un verrou et un état quand ils existent |
+| phil/user-blocks | Suit ses blocages, ses mises en ignoré et ses sourdines, et met fin aux suivis de deux membres dont l'un bloque l'autre |
 | phil/privacy-bundle | Exporte et efface les enregistrements d'un membre |
 | Twig | Enregistre ses fonctions, ses gabarits et ses formulaires |

@@ -11,11 +11,14 @@ use Override;
 use Phil\FollowBundle\Application\Contract\FollowApproval;
 use Phil\FollowBundle\Application\OpenAccess;
 use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
+use Phil\UserBlocks\InMemoryUserBlocksStore;
+use Phil\UserBlocks\UserBlocks;
 use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcherInterface;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -24,7 +27,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 /**
  * An application as small as the bundle needs: FrameworkBundle with a router and a translator, DoctrineBundle with
  * the ORM on a SQLite file of the kernel's own — so that a request reads what an earlier one wrote —, Twig, the
- * notifications kept in memory, and the bundle with its routes, a member named by a header, the profile of `bob`
+ * notifications and the blocks of phil/user-blocks kept in memory, and the bundle with its routes, a member named by a header, the profile of `bob`
  * locked, and mutual relationships turned on.
  */
 final class TestKernel extends Kernel implements FollowApproval
@@ -107,6 +110,7 @@ final class TestKernel extends Kernel implements FollowApproval
             'approval' => 'kernel',
             'events' => ['reply.created'],
             'mutual' => ['enabled' => true],
+            'user_blocks' => UserBlocks::class,
         ]);
 
         $services = $container->services()->defaults()->autowire();
@@ -117,6 +121,8 @@ final class TestKernel extends Kernel implements FollowApproval
         $services->alias(EventDispatcherInterface::class, 'event_dispatcher');
         $services->alias(PsrEventDispatcherInterface::class, 'event_dispatcher');
         $services->set('clock', MockClock::class)->args(['2026-11-21 12:00:00 UTC'])->public();
+        $services->set(InMemoryUserBlocksStore::class);
+        $services->set(UserBlocks::class)->args([new Reference(InMemoryUserBlocksStore::class), new Reference('clock'), new Reference('event_dispatcher')])->public();
         $services->set(HeaderMember::class);
         $services->set(People::class);
         $services->set(PageController::class)->tag('controller.service_arguments')->public();

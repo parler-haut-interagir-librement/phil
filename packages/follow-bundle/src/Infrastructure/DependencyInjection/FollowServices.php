@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Phil\FollowBundle\Infrastructure\DependencyInjection;
 
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use LogicException;
 use Phil\FollowBundle\Application\Activities;
+use Phil\FollowBundle\Application\AllInteractions;
 use Phil\FollowBundle\Application\AutoFollow;
 use Phil\FollowBundle\Application\Contract\FollowAccess;
 use Phil\FollowBundle\Application\Contract\FollowApproval;
+use Phil\FollowBundle\Application\Contract\MemberInteractions;
 use Phil\FollowBundle\Application\Contract\SubjectParents;
 use Phil\FollowBundle\Application\Followers;
 use Phil\FollowBundle\Application\FollowRequests;
@@ -42,10 +45,14 @@ use Phil\FollowBundle\Infrastructure\Http\FollowGuard;
 use Phil\FollowBundle\Infrastructure\Privacy\FollowPrivacy;
 use Phil\FollowBundle\Infrastructure\Scheduler\FollowSchedule;
 use Phil\FollowBundle\Infrastructure\Twig\FollowExtension;
+use Phil\FollowBundle\Infrastructure\UserBlocks\SeverOnBlock;
+use Phil\FollowBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\RecipientDirectory;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
+use Phil\UserBlocks\Event\RestrictionAdded;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -54,7 +61,8 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
 
 /**
  * The bundle's services: each port on what the application names, else on the safe default, and each integration —
- * the schema listener, the forms and templates, the schedule, the privacy requests — only when what it needs is there.
+ * the schema listener, the forms and templates, the end of the follows on a block, the schedule, the privacy requests —
+ * only when what it needs is there.
  *
  * @phpstan-type Config array{
  *     connection: string,
@@ -65,6 +73,7 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
  *     access: ?string,
  *     approval: ?string,
  *     parents: ?string,
+ *     user_blocks: ?string,
  *     inheritance: array{max_depth: int},
  *     events: list<string>,
  *     auto_follow: array{created: bool, replied: bool, level: string},
@@ -160,11 +169,35 @@ final class FollowServices
             $container->setAlias($port, $named ?? $default);
         }
 
+        self::interactions($container, $config['user_blocks']);
+
         $notifications = $config['notifications'];
         $container->register(FollowTypes::class, FollowTypes::class)
             ->setArguments([$notifications['activity'], $notifications['quiet'], $notifications['requested'], $notifications['accepted'], $notifications['followed']]);
         $container->register(SubjectChain::class, SubjectChain::class)
             ->setArguments([new Reference(SubjectParents::class), $config['inheritance']['max_depth']]);
+    }
+
+    /**
+     * The blocks of the service the configuration names, or everything let through.
+     *
+     * @throws LogicException when blocks are named without phil/user-blocks
+     */
+    private static function interactions(ContainerBuilder $container, ?string $userBlocks): void
+    {
+        if (null === $userBlocks) {
+            $container->register(AllInteractions::class, AllInteractions::class);
+            $container->setAlias(MemberInteractions::class, AllInteractions::class);
+
+            return;
+        }
+
+        if (!class_exists(UserBlocks::class)) {
+            throw new LogicException('"phil_follow.user_blocks" reads the blocks of phil/user-blocks, which is not installed: run "composer require phil/user-blocks".');
+        }
+
+        $container->register(UserBlocksInteractions::class, UserBlocksInteractions::class)->setArguments([new Reference($userBlocks)]);
+        $container->setAlias(MemberInteractions::class, UserBlocksInteractions::class);
     }
 
     /**
@@ -176,6 +209,7 @@ final class FollowServices
         $notifications = new Reference(Notifications::class);
         $types = new Reference(FollowTypes::class);
         $member = $config['member_subject_type'];
+        $interactions = new Reference(MemberInteractions::class);
         $bus = new Reference($config['message_bus'] ?? 'messenger.default_bus', ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
         $container->register(Follows::class, Follows::class)
@@ -190,6 +224,7 @@ final class FollowServices
                 $clock,
                 $types,
                 $member,
+                $interactions,
             ])
             ->setPublic(true);
         $container->register(FollowRequests::class, FollowRequests::class)
@@ -214,6 +249,7 @@ final class FollowServices
                 $config['mutual']['enabled'],
                 $types,
                 $member,
+                $interactions,
             ])
             ->setPublic(true);
         $container->register(Followers::class, Followers::class)
@@ -229,6 +265,7 @@ final class FollowServices
                 $config['auto_follow']['replied'],
                 FollowLevel::from($config['auto_follow']['level']),
                 $member,
+                $interactions,
             ])
             ->setPublic(true);
 
@@ -246,6 +283,7 @@ final class FollowServices
                 $config['email']['once_until_seen'],
                 $config['email']['resend_after'],
                 $bus,
+                $interactions,
             ])
             ->addTag('messenger.message_handler', ['handles' => FanOutActivity::class]);
         $container->register(PurgeFollowRecordsHandler::class, PurgeFollowRecordsHandler::class)
@@ -292,6 +330,12 @@ final class FollowServices
                 ])
                 ->addTag('twig.attribute_extension')
                 ->addTag('twig.runtime');
+        }
+
+        if (null !== $config['user_blocks']) {
+            $container->register(SeverOnBlock::class, SeverOnBlock::class)
+                ->setArguments([new Reference(Follows::class), new Reference(Mutuals::class), $config['member_subject_type']])
+                ->addTag('kernel.event_listener', ['event' => RestrictionAdded::class]);
         }
 
         if ($config['schedule']['enabled'] && interface_exists(ScheduleProviderInterface::class)) {

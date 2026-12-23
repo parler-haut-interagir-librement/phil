@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0914bbae51ffca8ca8ed7d2bbbac952ceeebae5f2fa081c0b0f79da64b9a9d9f -->
+<!-- phil-dev source-sha256=28789df774a8528acb0327e83d64356feeb2337220f5eae976a8326b371eb58d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/qa-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `phil_qa.user_blocks` nomme le service de `phil/user-blocks` dont les blocages refusent les réponses et les votes
+  entre deux membres. Voyez [Les blocages](doc/fr/questions-and-answers.md#les-blocages).
+- Le port `InteractionsInterface`, pour une application qui garde ses blocages ailleurs.
 
 ## 0.2.1-alpha - 2026-12-22
 

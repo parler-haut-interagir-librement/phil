@@ -7,6 +7,7 @@ change them, and its CHANGELOG says how.
 |---|---|
 | Decide who asks, answers, votes and moderates | Implement `Phil\QaBundle\Application\Contract\QaPolicyInterface` — `refusal()` returns null to allow or the reason shown, `moderates()` names the moderators of a section — and name the service in `policy`. |
 | Send the recognitions elsewhere than `phil/reputation` | Implement `Phil\QaBundle\Application\Contract\RecognitionsInterface` and alias it to your service. |
+| Read the blocks elsewhere than in `phil/user-blocks` | Implement `Phil\QaBundle\Application\Contract\InteractionsInterface` — `mayAnswer()` and `mayVote()`, between a member and the author of a post — and alias it to your service. |
 | Tune the Hot sort or the sort of the answers | Build a `Phil\Ranking\Ranker` with your own `RankingPolicy` and name it in `ranker`. |
 | Keep the questions elsewhere than Doctrine | Alias `Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface` to your own service. |
 | React to a change | Listen to `QuestionAsked`, `QuestionClosed`, `QuestionReopened`, `QuestionDeleted`, `AnswerPosted`, `AnswerDeleted`, `AnswerAccepted`, `AnswerUnaccepted` or `AcceptanceReminderDue`; each carries identifiers only, so a listener reads the rest from the services. |

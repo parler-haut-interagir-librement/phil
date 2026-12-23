@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6cbceb51d4f5f74ff1af3a9fa04049fcf3d1763ee8a4c8f18ac2a72cf775616 -->
+<!-- phil-dev source-sha256=aecf7f7bdb6a495c76a4f93df239723eb0634f805d5957e4ca74c6f049a5ca51 -->
 # Suivre
 
 ## Les sujets
@@ -120,6 +120,21 @@ Une relation acceptée fait suivre chaque membre par l'autre au niveau de survei
 niveau — un membre qui ignore le reste ainsi — ou si `mutual.follow_each_other` est faux. Cesser de suivre l'autre, ou
 l'ignorer, laisse la relation telle quelle : seul `end()` y met fin.
 
+## Les blocages
+
+Quand `user_blocks` nomme le service de phil/user-blocks, un blocage entre deux membres, qui que ce soit qui l'ait pris,
+refuse que l'un suive l'autre ou lui demande une relation mutuelle. Le refus est le `FollowRefused` d'un sujet que l'on
+ne peut pas suivre, pour que personne n'apprenne qu'on l'a bloqué. Ignorer l'autre reste possible.
+
+Un blocage met fin, quand il est pris, à ce qui unissait les deux : leurs suivis l'un de l'autre, leur relation mutuelle
+et les demandes entre eux qui attendent encore. Le lever ne ramène rien. Le bundle apprend un blocage par l'événement
+`RestrictionAdded`, donc `UserBlocks` a besoin du répartiteur d'événements de l'application ; les suivis de deux membres
+dont l'un avait bloqué l'autre avant que l'option soit définie restent jusqu'à ce qu'on les supprime.
+
+Une mise en ignoré ou une sourdine ne refuse aucun suivi. Un membre n'apprend rien de l'activité dont l'acteur est un
+membre qu'il bloque, ignore ou met en sourdine, ni que ce membre le suit, et l'activité d'un acteur n'atteint personne
+qu'il bloque : voir [Livraison](delivery.md#les-pages).
+
 ## Les suivis automatiques
 
 Avec `auto_follow.created` ou `auto_follow.replied`, l'application appelle `AutoFollow` là où un membre crée ou répond :
@@ -130,7 +145,7 @@ $autoFollow->replied($author, new SubjectReference('thread', $thread->id));
 ```
 
 Le membre suit alors le sujet à `auto_follow.level`, sauf s'il a déjà choisi un niveau — ignorer compris —, si le sujet
-a un approbateur, ou s'il ne peut pas le suivre.
+a un approbateur, ou s'il ne peut pas le suivre, un blocage entre deux membres compris.
 
 ## Un membre suivi
 

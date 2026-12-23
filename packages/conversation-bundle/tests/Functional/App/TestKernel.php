@@ -6,6 +6,9 @@ namespace Phil\ConversationBundle\Tests\Functional\App;
 
 use Override;
 use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
+use Phil\UserBlocks\Contract\UserBlocksStoreInterface;
+use Phil\UserBlocks\InMemoryUserBlocksStore;
+use Phil\UserBlocks\UserBlocks;
 use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcherInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -21,8 +24,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 /**
  * An application as small as the bundle needs: FrameworkBundle with its CSRF protection and the translator in
  * English, DoctrineBundle on SQLite, the KeyManagement component with a local key, TwigBundle with the components and
- * the recipes `Button`, `Badge` and `Textarea` of the kit, the participant named by the `X-User` header, and the pages
- * under `/messages`.
+ * the recipes `Button`, `Badge` and `Textarea` of the kit, the participant named by the `X-User` header, the blocks of
+ * phil/user-blocks in memory — none in the environment `without_blocks` —, and the pages under `/messages`.
  */
 final class TestKernel extends Kernel
 {
@@ -37,7 +40,7 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return $this->base().'/cache';
+        return $this->base().'/cache/'.$this->environment;
     }
 
     #[Override]
@@ -105,6 +108,7 @@ final class TestKernel extends Kernel
             'encryption' => ['key' => 'k2026'],
             'current_participant' => HeaderParticipant::class,
             'limits' => ['page_size' => 3],
+            'user_blocks' => 'without_blocks' === $this->environment ? null : UserBlocks::class,
         ]);
 
         $services = $container->services()->defaults()->autowire();
@@ -115,6 +119,9 @@ final class TestKernel extends Kernel
         $services->alias(EventDispatcherInterface::class, 'event_dispatcher');
         $services->alias(PsrEventDispatcherInterface::class, 'event_dispatcher');
         $services->set('clock', MockClock::class)->args(['2026-11-13 10:00:00 UTC'])->public();
+        $services->set(InMemoryUserBlocksStore::class);
+        $services->alias(UserBlocksStoreInterface::class, InMemoryUserBlocksStore::class);
+        $services->set(UserBlocks::class)->args([new Reference(UserBlocksStoreInterface::class), new Reference('clock')])->public();
         $services->set(HeaderParticipant::class)->args([new Reference('request_stack')]);
     }
 

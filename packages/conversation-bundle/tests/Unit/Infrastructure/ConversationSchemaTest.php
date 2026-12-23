@@ -52,10 +52,6 @@ final class ConversationSchemaTest extends TestCase
                 'participant:string:1:190:0:0',
                 'who_can_write:string:1:16:0:0',
             ],
-            'phil_conversation_block' => [
-                'participant:string:1:190:0:0',
-                'blocked:string:1:190:0:0',
-            ],
         ], $this->columns($schema));
     }
 

@@ -6,7 +6,9 @@ namespace Phil\QaBundle;
 
 use LogicException;
 use Override;
+use Phil\QaBundle\Application\AllInteractions;
 use Phil\QaBundle\Application\Answers;
+use Phil\QaBundle\Application\Contract\InteractionsInterface;
 use Phil\QaBundle\Application\Contract\QaPolicyInterface;
 use Phil\QaBundle\Application\Contract\RecognitionsInterface;
 use Phil\QaBundle\Application\Posts;
@@ -20,8 +22,10 @@ use Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository;
 use Phil\QaBundle\Infrastructure\Policy\OpenQaPolicy;
 use Phil\QaBundle\Infrastructure\Recognition\NoRecognitions;
 use Phil\QaBundle\Integration\Reputation\ReputationRecognitions;
+use Phil\QaBundle\Integration\UserBlocks\UserBlocksInteractions;
 use Phil\Ranking\Ranker;
 use Phil\Reputation\Reputation;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -32,7 +36,8 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Questions and answers in a Symfony application: questions, answers and votes in Doctrine, the accepted answer, the
- * closing of duplicates, the Hot key of phil/ranking, and the recognitions of phil/reputation when it is installed.
+ * closing of duplicates, the Hot key of phil/ranking, and the recognitions of phil/reputation and the blocks of
+ * phil/user-blocks when their services are named.
  *
  * ```yaml
  * phil_qa:
@@ -102,6 +107,10 @@ final class PhilQaBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->scalarNode('user_blocks')
+                    ->info('The service, a Phil\UserBlocks\UserBlocks, whose blocks refuse the answers and votes between two members; none when null.')
+                    ->defaultNull()
+                ->end()
                 ->booleanNode('one_answer_per_member')
                     ->info('Whether a member answers a question once, and revises that answer afterwards.')
                     ->defaultTrue()
@@ -139,7 +148,7 @@ final class PhilQaBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, moderators: list<string>, ranker: ?string, reputation: array{service: ?string, kinds: array<string, ?string>}, one_answer_per_member: bool, reminder_days: ?int, stand_in: string} $config */
+        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, moderators: list<string>, ranker: ?string, reputation: array{service: ?string, kinds: array<string, ?string>}, user_blocks: ?string, one_answer_per_member: bool, reminder_days: ?int, stand_in: string} $config */
         $builder->setParameter('phil_qa.enabled', $config['enabled']);
 
         if (!$config['enabled']) {
@@ -178,6 +187,18 @@ final class PhilQaBundle extends AbstractBundle
             $services->alias(RecognitionsInterface::class, ReputationRecognitions::class)->public();
         }
 
+        if (null === $config['user_blocks']) {
+            $services->set(AllInteractions::class);
+            $services->alias(InteractionsInterface::class, AllInteractions::class);
+        } else {
+            if (!class_exists(UserBlocks::class)) {
+                throw new LogicException('phil_qa.user_blocks needs phil/user-blocks: composer require phil/user-blocks.');
+            }
+
+            $services->set(UserBlocksInteractions::class)->args([new Reference($config['user_blocks'])]);
+            $services->alias(InteractionsInterface::class, UserBlocksInteractions::class);
+        }
+
         if (null === $config['ranker']) {
             $services->set('phil_qa.ranker', Ranker::class);
         } else {
@@ -191,7 +212,7 @@ final class PhilQaBundle extends AbstractBundle
         $events = new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
         $services->set('phil_qa.clock', Clock::class)->factory(Clock::get(...));
-        $services->set(Posts::class)->args([$repository, new Reference(QaPolicyInterface::class), new Reference(RecognitionsInterface::class), $ranker]);
+        $services->set(Posts::class)->args([$repository, new Reference(QaPolicyInterface::class), new Reference(RecognitionsInterface::class), $ranker, new Reference(InteractionsInterface::class)]);
         $services->set(Questions::class)->args([$posts, $clock, $events])->public();
         $services->set(Answers::class)->args([$posts, $clock, $events, $config['one_answer_per_member']])->public();
         $services->set(Votes::class)->args([$posts, $clock])->public();

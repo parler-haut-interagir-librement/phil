@@ -46,7 +46,7 @@ abstract class ServerTestCase extends TestCase
 
         $this->connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
 
-        foreach ([ConversationTables::BLOCK, ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
+        foreach ([ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
             $this->connection->executeStatement('DROP TABLE IF EXISTS '.$table);
         }
 
@@ -140,11 +140,10 @@ abstract class ServerTestCase extends TestCase
         $store->conversations->reply($direct->id, Store::id('bob'), 'From bob');
         $store->conversations->startOpen(Store::id('ada'), null, 'Alone');
         $store->reception->allow(Store::id('ada'), WhoCanWrite::Contacts);
-        $store->reception->block(Store::id('bob'), Store::id('ada'));
 
         self::assertSame(WhoCanWrite::Contacts, $store->receptions->of(Store::id('ada'))->whoCanWrite());
         self::assertSame(['messages' => 2, 'participations' => 2, 'conversations' => 1], $store->repository->forget(Store::id('ada')));
-        self::assertSame(2, $store->receptions->forget(Store::id('ada')));
+        self::assertSame(1, $store->receptions->forget(Store::id('ada')));
         self::assertSame([null, 'From bob'], $this->bodies($store->repository->messages($direct->id, 5)));
         self::assertSame([$direct->id->value], $this->connection->fetchFirstColumn('SELECT id FROM '.ConversationTables::CONVERSATION));
     }

@@ -41,6 +41,11 @@ phil_qa:
         service: Phil\Reputation\Reputation
 ```
 
+## Blocks
+
+With `phil/user-blocks` installed, name its `UserBlocks` service in `user_blocks`: two members one of whom blocks the
+other neither answer nor vote for each other's posts. See [Questions and answers](questions-and-answers.md#blocks).
+
 ## The scheduled work
 
 Two methods of `QaMaintenance` belong in the application's scheduler: `refreshKeys()`, which keeps the Hot order of the

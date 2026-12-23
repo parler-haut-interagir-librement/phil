@@ -11,12 +11,16 @@ use Phil\QaBundle\Application\QaPages;
 use Phil\QaBundle\Application\Questions;
 use Phil\QaBundle\Application\Votes;
 use Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository;
+use Phil\QaBundle\Integration\UserBlocks\UserBlocksInteractions;
 use Phil\Ranking\Ranker;
+use Phil\UserBlocks\InMemoryUserBlocksStore;
+use Phil\UserBlocks\UserBlocks;
 use ReflectionClass;
 use Symfony\Component\Clock\MockClock;
 
 /**
- * The services over a memory store, a mock clock, a recording dispatcher and recording recognitions.
+ * The services over a memory store, a mock clock, a recording dispatcher, recording recognitions and the blocks of
+ * phil/user-blocks in memory.
  */
 final readonly class World
 {
@@ -27,6 +31,8 @@ final readonly class World
     public RecordingDispatcher $events;
 
     public RecordingRecognitions $recognitions;
+
+    public UserBlocks $blocks;
 
     public Questions $questions;
 
@@ -44,8 +50,9 @@ final readonly class World
         $this->clock = new MockClock('2026-12-02 10:00:00 UTC');
         $this->events = new RecordingDispatcher();
         $this->recognitions = new RecordingRecognitions();
+        $this->blocks = new UserBlocks(new InMemoryUserBlocksStore(), $this->clock);
         $ranker = new Ranker();
-        $posts = new Posts($this->repository, new SectionPolicy(), $this->recognitions, $ranker);
+        $posts = new Posts($this->repository, new SectionPolicy(), $this->recognitions, $ranker, new UserBlocksInteractions($this->blocks));
         $this->questions = new Questions($posts, $this->clock, $this->events);
         $this->answers = new Answers($posts, $this->clock, $this->events, $oneAnswerPerMember);
         $this->votes = new Votes($posts, $this->clock);

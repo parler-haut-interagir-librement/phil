@@ -17,8 +17,9 @@ Every public type of the package, with its role.
 | `Application\FollowTypes` | The keys of the notification types the bundle sends. |
 | `Application\SubjectChain` | A subject and its parents, nearest first, bounded. |
 | `Application\RecipientResolver` | Who among a page of follows hears of an activity. |
-| `Application\NoParents`, `OpenFollowing`, `OpenAccess` | The defaults of the ports. |
+| `Application\NoParents`, `OpenFollowing`, `OpenAccess`, `AllInteractions` | The defaults of the ports. |
 | `Application\Contract\FollowAccess`, `FollowApproval`, `SubjectParents` | The ports the application writes. |
+| `Application\Contract\MemberInteractions` | What the blocks, ignores and mutes let through between two members. |
 | `Application\Message\FanOutActivity`, `PurgeFollowRecords` | The messages. |
 | `Application\Handler\FanOutActivityHandler`, `PurgeFollowRecordsHandler` | Their handlers. |
 | `Application\Exception\FollowRefused`, `UnknownFollowRequest` | A change refused; a request that does not wait. |
@@ -32,5 +33,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Doctrine\FollowTables`, `FollowSchemaListener` | The tables, and their place in the ORM's schema. |
 | `Infrastructure\Http\FollowController`, `FollowGuard` | The forms, and their checks. |
 | `Infrastructure\Twig\FollowExtension` | The Twig functions. |
+| `Infrastructure\UserBlocks\UserBlocksInteractions` | The interactions over phil/user-blocks. |
+| `Infrastructure\UserBlocks\SeverOnBlock` | Ends the follows and the relationship of two members once one blocks the other. |
 | `Infrastructure\Privacy\FollowPrivacy` | The export and the erasure. |
 | `Infrastructure\Scheduler\FollowSchedule` | The schedule `phil_follow`. |

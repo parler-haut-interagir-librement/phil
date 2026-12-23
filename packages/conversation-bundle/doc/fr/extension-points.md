@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4bcd60f218d9ddb2d5fcaef4659a83c62d5aed8a42e002ed24c26b9ccf5c161b -->
+<!-- phil-dev source-sha256=d644b3b5e496b5af2594b92f42c935c184460ee3b468cfab4ea6f771fa9fa825 -->
 # Points d'extension
 
 Le bundle est dans ses versions `0.x` : les ports, les événements et les services ci-dessous peuvent changer dans une
@@ -51,6 +51,38 @@ Si deux participants sont des contacts, pour ceux qui ne reçoivent de nouvelles
 interface ContactRelation
 {
     public function areContacts(ParticipantId $one, ParticipantId $other): bool;
+}
+```
+
+## `ParticipantInteractions` et `BlockList`
+
+Qui peut écrire à qui, et qui est averti, selon les mesures que les membres prennent les uns envers les autres ; et les
+personnes qu'un participant bloque, que les pages montrent et changent. `UserBlocksInteractions` lit les deux dans
+phil/user-blocks quand [`user_blocks`](configuration.md#user_blocks) nomme son service ; sinon `AllInteractions` laisse
+tout passer, et il n'y a pas de `BlockList`. Une application qui garde ses blocages ailleurs fait des deux un alias de
+son propre service.
+
+```php
+interface ParticipantInteractions
+{
+    public function mayWrite(ParticipantId $author, ParticipantId $recipient): bool;
+
+    /**
+     * @param list<ParticipantId> $recipients
+     *
+     * @return list<ParticipantId>
+     */
+    public function toNotify(ParticipantId $author, array $recipients, string $body): array;
+}
+
+interface BlockList
+{
+    public function block(ParticipantId $participant, ParticipantId $other): void;
+
+    public function unblock(ParticipantId $participant, ParticipantId $other): void;
+
+    /** @return list<ParticipantId> */
+    public function blockedBy(ParticipantId $participant): array;
 }
 ```
 

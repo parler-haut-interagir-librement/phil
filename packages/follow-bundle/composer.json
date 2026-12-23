@@ -39,6 +39,7 @@
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/orm": "^3.7",
         "phil/privacy-bundle": "^0.6.4@dev",
+        "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
@@ -64,6 +65,7 @@
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",
         "phil/privacy-bundle": "For a member's follows, requests and relationships in the export and the erasure of their data",
+        "phil/user-blocks": "For the blocks, ignores and mutes between members, through phil_follow.user_blocks",
         "symfony/lock": "For the lock that keeps the schedule to one worker at a time, through lock.factory",
         "symfony/messenger": "To send activities to their followers in the background, a page at a time",
         "symfony/scheduler": "To purge the activities, claims and marks every day"

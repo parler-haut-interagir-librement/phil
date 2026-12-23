@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\QaBundle\Application;
 
 use DateTimeImmutable;
+use Phil\QaBundle\Application\Contract\InteractionsInterface;
 use Phil\QaBundle\Application\Contract\QaPolicyInterface;
 use Phil\QaBundle\Application\Contract\RecognitionsInterface;
 use Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface;
@@ -36,6 +37,7 @@ final readonly class Posts
         public QaPolicyInterface $policy,
         public RecognitionsInterface $recognitions,
         private Ranker $ranker,
+        public InteractionsInterface $interactions = new AllInteractions(),
     ) {
     }
 

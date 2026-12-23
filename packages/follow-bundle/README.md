@@ -27,6 +27,9 @@ $activities->publish(new SubjectReference('thread', $thread->id), 'reply.created
 - **Delivery** through `phil/notifications-bundle`: pages of followers, claims per member and activity so that a retry
   sends to no one twice, one notification on every channel until the member sees the subject, and the digest of the
   notifications bundle; see [Delivery](doc/delivery.md).
+- **Blocks**, with phil/user-blocks: a block refuses the follows and relationships between two members and ends those
+  they had, and no one hears of the activity of a member they block, ignore or mute; see
+  [Following](doc/following.md#blocks).
 - **Automatic follows**, when turned on, of what a member creates or replies to.
 - **Privacy**: followers hidden at each member's choice, never shown by the API nor the templates; export and erasure
   through phil/privacy-bundle; see [Privacy](doc/privacy.md).
@@ -41,6 +44,7 @@ $activities->publish(new SubjectReference('thread', $thread->id), 'reply.created
 |---|---|
 | Follows, levels, preferences by event, inheritance | Implemented and tested |
 | Requests, mutual relationships, automatic follows | Implemented and tested |
+| The blocks, ignores and mutes of phil/user-blocks | Implemented and tested |
 | Delivery by pages, claims, hold until seen, purge schedule | Implemented and tested |
 | Followers' visibility, export and erasure | Implemented and tested |
 | Templates and forms without JavaScript | Implemented and tested |

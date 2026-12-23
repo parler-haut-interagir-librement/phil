@@ -16,8 +16,7 @@ use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 /**
  * The tables of the conversations: `phil_conversation`, its sealed subject and the sequence of its last message;
  * `phil_conversation_participant`, each participant's reading, muting and departure; `phil_conversation_message`,
- * the sealed bodies numbered in the order they came; `phil_conversation_reception` and `phil_conversation_block`, the
- * reception settings. Each sealed text keeps the name of its master key beside it, so that a rotation finds the texts
+ * the sealed bodies numbered in the order they came; `phil_conversation_reception`, the reception settings. Each sealed text keeps the name of its master key beside it, so that a rotation finds the texts
  * of the previous keys. Moments are kept in UTC.
  */
 final class ConversationTables
@@ -29,8 +28,6 @@ final class ConversationTables
     public const string MESSAGE = 'phil_conversation_message';
 
     public const string RECEPTION = 'phil_conversation_reception';
-
-    public const string BLOCK = 'phil_conversation_block';
 
     private const int KEY_LENGTH = 190;
 
@@ -100,16 +97,6 @@ final class ConversationTables
                 ->addColumn(self::column('participant', Types::STRING, true, ParticipantId::MAX_LENGTH))
                 ->addColumn(self::column('who_can_write', Types::STRING, true, 16))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('participant')->create())
-                ->create());
-        }
-
-        if (!$schema->hasTable(self::BLOCK)) {
-            $editor->addTable(Table::editor()
-                ->setUnquotedName(self::BLOCK)
-                ->addColumn(self::column('participant', Types::STRING, true, ParticipantId::MAX_LENGTH))
-                ->addColumn(self::column('blocked', Types::STRING, true, ParticipantId::MAX_LENGTH))
-                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('participant', 'blocked')->create())
-                ->addIndex(Index::editor()->setUnquotedName('idx_phil_conversation_block_blocked')->setUnquotedColumnNames('blocked')->create())
                 ->create());
         }
 

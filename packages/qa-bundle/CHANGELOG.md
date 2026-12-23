@@ -6,6 +6,16 @@ All notable changes to `phil/qa-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `phil_qa.user_blocks` names the service of `phil/user-blocks` whose blocks refuse the answers and votes between two
+  members. See [Blocks](doc/questions-and-answers.md#blocks).
+- The port `InteractionsInterface`, for an application that keeps its blocks elsewhere.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Security

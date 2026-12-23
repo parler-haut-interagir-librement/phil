@@ -14,6 +14,7 @@ phil_follow:
     access: App\Follow\SubjectAccess  # a FollowAccess service; required with Symfony Security
     approval: App\Follow\LockedProfiles   # a FollowApproval service; every subject open when null
     parents: App\Follow\ForumParents  # a SubjectParents service; no parents when null
+    user_blocks: Phil\UserBlocks\UserBlocks  # the service whose blocks are followed; none when null
     inheritance:
         max_depth: 5                  # parents read, nearest first, 0 to 16
     events: [reply.created, poll.opened]  # the kinds of event offered at the custom level
@@ -54,6 +55,7 @@ phil_follow:
 | `access` | `null` | The `FollowAccess` service. Required with Symfony Security; `Phil\FollowBundle\Application\OpenAccess` opens every subject to every member. |
 | `approval` | `null` | The `FollowApproval` service, which names the approver of a locked subject; every subject is open when null. |
 | `parents` | `null` | The `SubjectParents` service; no subject has parents when null. |
+| `user_blocks` | `null` | The service, a `Phil\UserBlocks\UserBlocks`, whose [blocks](following.md#blocks), ignores and mutes the follows, relationships and notifications follow; none when null. It needs `phil/user-blocks`. |
 | `inheritance.max_depth` | `5` | How many parents of a subject are read, 0 to 16. |
 | `events` | `[]` | The kinds of event the templates offer a level for at the custom level. |
 | `auto_follow.created`, `auto_follow.replied` | `false` | Whether `AutoFollow` follows what a member creates, or replies to. |

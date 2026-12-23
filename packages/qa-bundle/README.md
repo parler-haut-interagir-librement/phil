@@ -18,6 +18,8 @@ questions that repeat another, and the page shows the accepted answer first, the
   where a few votes count less than many.
 - **Recognition**: a vote or an accepted answer recognizes its author through one interface; with `phil/reputation`,
   it becomes reputation under its daily cap, and withdrawing takes back exactly what was given.
+- **Blocks**, with `phil/user-blocks`: two members one of whom blocks the other neither answer nor vote for each other's
+  posts.
 - **Structured data**: the schema.org `QAPage` of a page, escaped for its `<script>` element.
 - **Erasure**: an erased member's votes are removed and their posts given to a stand-in, so that the answers of others
   keep their question.
@@ -35,7 +37,7 @@ questions that repeat another, and the page shows the accepted answer first, the
 | Stored Hot keys refreshed in batches; one reminder to accept an answer | Implemented and tested |
 | The schema.org `QAPage` | Implemented and tested |
 | Forgetting an erased member | Implemented and tested |
-| `phil/reputation` integration | Implemented and tested |
+| `phil/reputation` and `phil/user-blocks` integrations | Implemented and tested |
 | Twig templates of the listing and the page, in English and French | Implemented and tested |
 | Doctrine and memory stores; the bundle configuration `phil_qa` | Implemented and tested |
 

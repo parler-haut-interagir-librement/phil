@@ -6,6 +6,7 @@ namespace Phil\FollowBundle\Application;
 
 use Phil\FollowBundle\Application\Contract\FollowAccess;
 use Phil\FollowBundle\Application\Contract\FollowApproval;
+use Phil\FollowBundle\Application\Contract\MemberInteractions;
 use Phil\FollowBundle\Application\Exception\FollowRefused;
 use Phil\FollowBundle\Domain\Contract\DeliveryRepository;
 use Phil\FollowBundle\Domain\Contract\FollowRepository;
@@ -47,6 +48,7 @@ final readonly class Follows
         private ClockInterface $clock,
         private FollowTypes $types = new FollowTypes(),
         private string $memberType = 'member',
+        private MemberInteractions $interactions = new AllInteractions(),
     ) {
     }
 
@@ -54,7 +56,8 @@ final readonly class Follows
      * Follows the subject at the level, or changes the level of the member's follow.
      *
      * @throws InvalidFollow when the member is not an identifier
-     * @throws FollowRefused when the member follows themselves or may not follow the subject
+     * @throws FollowRefused when the member follows themselves or may not follow the subject, which a block between
+     *                       the two members refuses too
      */
     public function follow(string $member, SubjectReference $subject, FollowLevel $level = FollowLevel::Watching, EventPreferences $events = new EventPreferences()): FollowOutcome
     {
@@ -76,7 +79,7 @@ final readonly class Follows
         }
 
         if ($level->follows()) {
-            if ([] === $this->access->filter($subject, [$member])) {
+            if ([] === $this->access->filter($subject, [$member]) || ($this->isMember($subject) && !$this->interactions->mayFollow($member, $subject->id))) {
                 throw FollowRefused::noAccess();
             }
 
@@ -96,7 +99,7 @@ final readonly class Follows
             $this->follows->save(new Follow($member, $subject, $level, $events, $this->clock->now()));
         }
 
-        if ($level->follows() && $this->isMember($subject)) {
+        if ($level->follows() && $this->isMember($subject) && [] !== $this->interactions->toNotify($member, [$subject->id])) {
             $this->notifications->send($this->types->followed, $subject->id, $this->memberSubject($member), [], $member);
         }
 

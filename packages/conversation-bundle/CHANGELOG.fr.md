@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6168a3af5f8c90c192b92e1d999dd08968110c18bd1b8d5b94b45e767686082 -->
+<!-- phil-dev source-sha256=28c941ac64fe779fae5aac6b866db81c73e7d831612057ff19718182d3168d11 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,44 @@
 Tous les changements notables de `phil/conversation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `phil_conversation.user_blocks` nomme le service de `phil/user-blocks` dont le bundle suit les mesures : un blocage
+  refuse les messages entre deux membres dans les deux sens, une mise en ignoré ceux du membre ignoré, et une sourdine
+  ou un filtre de mots-clés fait taire la notification. La page d'une conversation et les réglages de réception y
+  bloquent et y débloquent. Voyez [qui peut écrire à qui](doc/fr/conversations.md#qui-peut-écrire-à-qui).
+- Les ports `ParticipantInteractions` et `BlockList`, pour une application qui garde ses blocages ailleurs.
+
+### Modifié
+
+- **Rupture.** L'exportation des données d'un membre n'a plus la clé `reception.blocked` : les blocages se lisent et
+  s'effacent dans phil/user-blocks. Voyez [Vie privée](doc/fr/integrations.md#vie-privée).
+
+### Corrigé
+
+- Une conversation ouverte charge les derniers messages chaque fois que sa connexion au hub Mercure s'ouvre : ceux qui
+  avaient été envoyés pendant une coupure manquaient jusqu'au suivant quand le hub ne les avait plus à rejouer. Un hub
+  qui répondait par une erreur laissait la page sans temps réel ; la connexion est rouverte. Voyez
+  [Temps réel](doc/fr/integrations.md#temps-réel).
+
+### Retiré
+
+- **Rupture.** Le bundle ne garde plus de liste de blocages : `Reception::block()`, `Reception::unblock()`,
+  `Reception::blockedEitherWay()`, `ReceptionSettings::blocked()`, `hasBlocked()`, `block()`, `unblock()` et
+  `MAX_BLOCKS`, le troisième argument de `ReceptionSettings`, `ConversationTables::BLOCK` et la table
+  `phil_conversation_block` ont disparu. Nommez `user_blocks` et copiez les blocages dans phil/user-blocks avant la
+  migration qui supprime la table, sinon les membres les perdent :
+
+  ```php
+  foreach ($connection->iterateAssociative('SELECT participant, blocked FROM phil_conversation_block') as $row) {
+      $userBlocks->block($row['participant'], $row['blocked']);
+  }
+  ```
 
 ## 0.2.2-alpha - 2026-12-22
 

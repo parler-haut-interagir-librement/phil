@@ -31,6 +31,17 @@ Each port is an interface of `Phil\FollowBundle\Application\Contract`, named in 
 
 `NoParents`, the default, gives none.
 
+### `MemberInteractions` (`user_blocks`)
+
+| Method | Contract |
+|---|---|
+| `mayFollow(string $member, string $other): bool` | Whether the member may follow the other, or ask them for a mutual relationship |
+| `toNotify(string $actor, list<string> $recipients): list<string>` | The recipients, 1,000 at most, to notify of what the actor did, in the order given |
+
+`UserBlocksInteractions` reads phil/user-blocks when `user_blocks` names its service; `AllInteractions`, the default,
+lets everything through. An application that keeps its blocks elsewhere aliases the interface to its own service, and
+calls `Follows::unfollow()` and `Mutuals::end()` when a member blocks another.
+
 ### `CurrentRecipient` (`current_member`)
 
 The `CurrentRecipient` of phil/notifications-bundle names the current member of the forms and templates; that bundle's
@@ -69,5 +80,6 @@ in its own `translations/<domain>+intl-icu.<locale>.*`, where `{count}` chooses 
 | Doctrine ORM | Adds its tables to the generated schema |
 | Symfony Messenger | Sends the pages by `FanOutActivity` messages |
 | Symfony Scheduler | Purges every day, with a lock and a state when they exist |
+| phil/user-blocks | Follows its blocks, ignores and mutes, and ends the follows of two members one of whom blocks the other |
 | phil/privacy-bundle | Exports and erases a member's records |
 | Twig | Registers its functions, templates and forms |

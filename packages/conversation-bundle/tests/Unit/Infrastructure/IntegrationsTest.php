@@ -139,7 +139,6 @@ final class IntegrationsTest extends TestCase
         $store->conversations->reply($group->id, Store::id('bob'), 'From bob');
         $store->conversations->mute($group->id, Store::id('ada'));
         $store->reception->allow(Store::id('ada'), WhoCanWrite::Contacts);
-        $store->reception->block(Store::id('ada'), Store::id('cy'));
 
         $privacy = new ConversationPrivacy($store->repository, $store->receptions);
 
@@ -154,14 +153,12 @@ final class IntegrationsTest extends TestCase
             'muted' => true,
         ]], $export['conversations']);
         self::assertSame([['conversation' => $group->id->value, 'id' => $store->repository->messagesBy(Store::id('ada'))[0]->id->value, 'sent_at' => '2026-11-13T10:00:00+00:00', 'body' => 'From ada']], $export['messages']);
-        self::assertSame(['who_can_write' => 'contacts', 'blocked' => ['cy']], $export['reception']);
+        self::assertSame(['who_can_write' => 'contacts'], $export['reception']);
 
         self::assertSame([], $privacy->export(DataSubject::fromString('nobody')));
         self::assertSame([], $privacy->export(DataSubject::fromString('ada@example.org')));
         $store->reception->allow(Store::id('dee'), WhoCanWrite::Nobody);
-        self::assertSame(['who_can_write' => 'nobody', 'blocked' => []], $privacy->export(DataSubject::fromString('dee'))['reception'] ?? null);
-        $store->reception->block(Store::id('eve'), Store::id('ada'));
-        self::assertSame(['who_can_write' => 'everyone', 'blocked' => ['ada']], $privacy->export(DataSubject::fromString('eve'))['reception'] ?? null);
+        self::assertSame(['who_can_write' => 'nobody'], $privacy->export(DataSubject::fromString('dee'))['reception'] ?? null);
     }
 
     public function testWhatIsKeptOfAMemberIsExportedWhateverIsMissing(): void
@@ -192,8 +189,6 @@ final class IntegrationsTest extends TestCase
     {
         $store = new Store();
         $group = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'Club', 'From ada');
-        $store->reception->block(Store::id('ada'), Store::id('cy'));
-        $store->reception->block(Store::id('bob'), Store::id('ada'));
 
         $privacy = new ConversationPrivacy($store->repository, $store->receptions);
 
@@ -205,17 +200,15 @@ final class IntegrationsTest extends TestCase
             'phil_conversation_message' => ErasureEffect::Redacted,
             'phil_conversation_participant' => ErasureEffect::Deleted,
             'phil_conversation_reception' => ErasureEffect::Deleted,
-            'phil_conversation_block' => ErasureEffect::Deleted,
         ], $report->effects);
         self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
-        self::assertSame([], $store->receptions->of(Store::id('bob'))->blocked());
         self::assertTrue($store->repository->messages($group->id, 5)[0]->isErased());
         self::assertSame('conversations', $privacy->erase(DataSubject::fromString('ada@example.org'))->module->value);
     }
 
     /**
-     * Read in the raw rows: the person's messages keep neither body nor author, their participations, settings and
-     * blocks are gone, and the key that pairs them with someone in a direct conversation is wiped from it.
+     * Read in the raw rows: the person's messages keep neither body nor author, their participations and
+     * settings are gone, and the key that pairs them with someone in a direct conversation is wiped from it.
      */
     public function testTheErasureLeavesNoValueOfTheMemberInTheRawRows(): void
     {
@@ -224,8 +217,6 @@ final class IntegrationsTest extends TestCase
 
         $direct = $store->conversations->startDirect(Store::id('ada'), Store::id('bob'), 'Hello bob');
         $store->reception->allow(Store::id('ada'), WhoCanWrite::Contacts);
-        $store->reception->block(Store::id('ada'), Store::id('cy'));
-        $store->reception->block(Store::id('bob'), Store::id('ada'));
 
         $report = self::assertErasureLeavesNoPersonalValue(
             $store->connection,
@@ -234,8 +225,6 @@ final class IntegrationsTest extends TestCase
             PersonalColumns::named(ConversationTables::MESSAGE, ConversationTables::MESSAGE, ['author', 'body', 'body_key'], ['author' => 'ada']),
             PersonalColumns::named(ConversationTables::PARTICIPANT, ConversationTables::PARTICIPANT, ['participant'], ['participant' => 'ada']),
             PersonalColumns::named(ConversationTables::RECEPTION, ConversationTables::RECEPTION, ['participant'], ['participant' => 'ada']),
-            PersonalColumns::named(ConversationTables::BLOCK, ConversationTables::BLOCK, ['participant'], ['participant' => 'ada']),
-            PersonalColumns::named(ConversationTables::BLOCK, ConversationTables::BLOCK, ['blocked'], ['blocked' => 'ada']),
             PersonalColumns::named(ConversationTables::CONVERSATION, ConversationTables::CONVERSATION, ['direct_key'], ['id' => $direct->id->value]),
         );
 
