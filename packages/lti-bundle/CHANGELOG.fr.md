@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff16f7d2bf0910259d95912b5b037bf8506c5458c04a5db0ff1dd148bc15f79f -->
+<!-- phil-dev source-sha256=d55eaf42f02510da11265ae95b9253dca91c3f1f19f3b7d84f66c62f43601536 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/lti-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.4-alpha.
+
+### Sécurité
+
+- Les dépendances de développement prennent `web-token/jwt-library` 4.3.1, la version de sécurité que `phil/lti` exige
+  déjà ; les versions 4.2 ne sont plus acceptées.
 
 ## 0.3.3-alpha - 2026-12-22
 
