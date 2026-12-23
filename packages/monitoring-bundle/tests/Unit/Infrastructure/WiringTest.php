@@ -294,11 +294,11 @@ final class WiringTest extends TestCase
     public function testTheQueueWaitOfTheConfiguration(): void
     {
         $container = $this->load(['queue_wait' => [
-            'async' => ['max_delay' => 600],
-            'mails' => ['connection' => 'queues', 'table' => 'ops.messages', 'queue_name' => 'mails', 'max_delay' => 0],
+            'async' => ['max_delay' => 600, 'max_age' => 1800],
+            'mails' => ['connection' => 'queues', 'table' => 'ops.messages', 'queue_name' => 'mails', 'redeliver_timeout' => 0, 'max_delay' => 0, 'max_age' => 0],
         ]]);
 
-        $readers = ['async' => [new Reference('doctrine.dbal.default_connection'), new Reference('clock'), 'messenger_messages', 'default'], 'mails' => [new Reference('doctrine.dbal.queues_connection'), new Reference('clock'), 'ops.messages', 'mails']];
+        $readers = ['async' => [new Reference('doctrine.dbal.default_connection'), new Reference('clock'), 'messenger_messages', 'default', 3600], 'mails' => [new Reference('doctrine.dbal.queues_connection'), new Reference('clock'), 'ops.messages', 'mails', 0]];
 
         foreach ($readers as $transport => $arguments) {
             $reader = $container->getDefinition('phil_monitoring.queue_wait.'.$transport);
@@ -308,10 +308,10 @@ final class WiringTest extends TestCase
 
         self::assertSame(['phil_monitoring.check.messenger_wait.async', 'phil_monitoring.check.messenger_wait.mails'], array_keys($container->findTaggedServiceIds('phil_monitoring.health_check')));
         self::assertSame(QueueWaitCheck::class, $container->getDefinition('phil_monitoring.check.messenger_wait.async')->getClass());
-        self::assertEquals([new Reference('phil_monitoring.queue_wait.async'), 'messenger_wait.async', 600], $container->getDefinition('phil_monitoring.check.messenger_wait.async')->getArguments());
-        self::assertEquals([new Reference('phil_monitoring.queue_wait.mails'), 'messenger_wait.mails', 0], $container->getDefinition('phil_monitoring.check.messenger_wait.mails')->getArguments());
+        self::assertEquals([new Reference('phil_monitoring.queue_wait.async'), 'messenger_wait.async', 600, 1800], $container->getDefinition('phil_monitoring.check.messenger_wait.async')->getArguments());
+        self::assertEquals([new Reference('phil_monitoring.queue_wait.mails'), 'messenger_wait.mails', 0, 0], $container->getDefinition('phil_monitoring.check.messenger_wait.mails')->getArguments());
         self::assertEquals(new ServiceLocatorArgument(['async' => new Reference('phil_monitoring.queue_wait.async'), 'mails' => new Reference('phil_monitoring.queue_wait.mails')]), $container->getDefinition(Queues::class)->getArgument(4));
-        self::assertNull($this->load(['queue_wait' => ['async' => []]])->getDefinition('phil_monitoring.check.messenger_wait.async')->getArgument(2));
+        self::assertEquals([new Reference('phil_monitoring.queue_wait.async'), 'messenger_wait.async', null, null], $this->load(['queue_wait' => ['async' => []]])->getDefinition('phil_monitoring.check.messenger_wait.async')->getArguments());
         self::assertTrue($this->load(['queue_wait' => ['high-priority' => [], 'Q_2' => ['table' => '_t9']]])->hasDefinition('phil_monitoring.queue_wait.high-priority'));
     }
 
@@ -344,6 +344,8 @@ final class WiringTest extends TestCase
             ['queues' => ['role' => '']],
             ['queues' => ['layout' => '']],
             ['queue_wait' => ['async' => ['max_delay' => -1]]],
+            ['queue_wait' => ['async' => ['max_age' => -1]]],
+            ['queue_wait' => ['async' => ['redeliver_timeout' => -1]]],
             ['queue_wait' => ['async' => ['connection' => '']]],
             ['queue_wait' => ['async' => ['queue_name' => '']]],
             ['queue_wait' => ['async' => ['table' => 'messages; DROP TABLE users']]],

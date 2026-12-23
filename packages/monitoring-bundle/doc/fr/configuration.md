@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0fc03580cf147629b67b20f7a7b00f7c48c58c180a65cd36d88781a0fea67621 -->
+<!-- phil-dev source-sha256=8085dbfa034e2f40dbbbcdbfac3d58e87854ca828eaa1f622c6527fe25f9a638 -->
 # Configuration
 
 Chaque clé de `phil_monitoring`, avec sa valeur par défaut :
@@ -47,7 +47,8 @@ phil_monitoring:
 
     queue_wait: {}              # transports of Doctrine whose wait is measured, by name:
                                 # { async: { connection: default, table: messenger_messages,
-                                #            queue_name: default, max_delay: 600 } }
+                                #            queue_name: default, redeliver_timeout: 3600,
+                                #            max_delay: 600, max_age: 3600 } }
 ```
 
 ## Les noms
@@ -72,6 +73,6 @@ construction.
 
 Un stockage de maintenance autre que `file` ou `cache`, un `retry_after` négatif, une tâche sans `every`, un `every`
 inférieur à 1 ou un `grace` négatif, une importance hors des quatre permises, un seuil négatif de messages ou d'espace
-libre, un répertoire sans chemin, un `failed_limit` hors de 1 à 1000, un `max_delay` négatif, une table qui n'est pas
-un identifiant — lettres, chiffres et soulignés, avec son schéma ou non —, et un identifiant de service, un fichier, un
-gabarit, un rôle, une mise en page, une connexion ou une file vide.
+libre, un répertoire sans chemin, un `failed_limit` hors de 1 à 1000, un `redeliver_timeout`, un `max_delay` ou un
+`max_age` négatif, une table qui n'est pas un identifiant — lettres, chiffres et soulignés, avec son schéma ou non —, et
+un identifiant de service, un fichier, un gabarit, un rôle, une mise en page, une connexion ou une file vide.

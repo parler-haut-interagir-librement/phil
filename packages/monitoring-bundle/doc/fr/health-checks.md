@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78359c24c7c94dc8070984322cb34258d8c921395056ac7dd4578a91c0d82ff5 -->
+<!-- phil-dev source-sha256=5338c5a48e372a51b8af9b4221b8eff10ba0d3b12816086960985c426f841921 -->
 # Vérifications de santé
 
 ## Les vérifications du bundle
@@ -10,7 +10,7 @@
 | `MessengerTransportCheck` | Le transport contient au plus son seuil de messages, ou ne peut pas les compter. | Il en contient plus que son seuil. | Le comptage lance une exception. |
 | `FilesystemCheck` | Le répertoire existe et est accessible en écriture, avec son espace libre quand un seuil est fixé. | Son disque a moins d'espace libre que le seuil. | Le répertoire est absent ou n'est pas accessible en écriture. |
 | `FlysystemCheck` | Un fichier sonde qui lui est propre, `.phil-monitoring-probe-` suivi de 16 chiffres hexadécimaux aléatoires, est écrit, relu puis supprimé à la racine du stockage, supprimé même s'il ne peut être relu : des vérifications simultanées ne se gênent jamais. | | Le stockage perd le fichier ou lance une exception. |
-| `QueueWaitCheck` | Aucun message n'est dû, ou le plus en retard l'est d'au plus son `max_delay`, ou aucun `max_delay` n'est fixé. | Le message le plus en retard l'est de plus que son `max_delay`. | La lecture lance une exception. |
+| `QueueWaitCheck` | Aucun message n'est dû, ou le plus en retard l'est d'au plus `max_delay` et le plus ancien a été envoyé il y a au plus `max_age` ; un seuil non fixé n'est pas vérifié. | Le message le plus en retard l'est de plus de `max_delay`, ou le plus ancien a été envoyé il y a plus de `max_age`. | La lecture lance une exception. |
 | `HeartbeatsCheck` | Aucune tâche déclarée n'est en retard. | Une tâche est en retard ; le résumé la nomme. | |
 
 Une vérification qui lance une exception compte comme hors service. Son exception est journalisée au niveau erreur,

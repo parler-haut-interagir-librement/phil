@@ -78,7 +78,7 @@ final class PhilMonitoringBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{clock: string, cache_pool: string, health: array{token: ?string, consecutive_failures: int, consecutive_successes: int, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}>} $config */
+        /** @var array{clock: string, cache_pool: string, health: array{token: ?string, consecutive_failures: int, consecutive_successes: int, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, redeliver_timeout: int, max_delay: ?int, max_age: ?int}>} $config */
         MonitoringServices::register($builder, $config);
     }
 
@@ -131,7 +131,7 @@ final class PhilMonitoringBundle extends AbstractBundle
     private function queueWait(ArrayNodeDefinition $queueWait): void
     {
         $queueWait
-            ->info('The transports of Doctrine whose wait is measured, by name: the page of the queues shows it, and the check "messenger_wait.<transport>" is degraded when a due message is late by more than max_delay seconds.')
+            ->info('The transports of Doctrine whose wait is measured, by name: the page of the queues shows it, and the check "messenger_wait.<transport>" is degraded when a due message is late by more than max_delay seconds, or was sent more than max_age seconds ago.')
             ->useAttributeAsKey('transport')
             ->normalizeKeys(false)
             ->arrayPrototype()
@@ -147,7 +147,9 @@ final class PhilMonitoringBundle extends AbstractBundle
                         ->end()
                     ->end()
                     ->scalarNode('queue_name')->info('The queue of the transport, its "queue_name" option.')->defaultValue('default')->cannotBeEmpty()->end()
-                    ->integerNode('max_delay')->info('The seconds a due message may wait before the check is degraded; null never degrades it.')->min(0)->defaultNull()->end()
+                    ->integerNode('redeliver_timeout')->info('The seconds after which a message taken by a worker is due again, the "redeliver_timeout" option of the transport.')->min(0)->defaultValue(3600)->end()
+                    ->integerNode('max_delay')->info('The seconds a due message may be late before the check is degraded; null never degrades it.')->min(0)->defaultNull()->end()
+                    ->integerNode('max_age')->info('The seconds since a due message was sent before the check is degraded, the delay its sender asked for included; null never degrades it.')->min(0)->defaultNull()->end()
                 ->end()
             ->end();
     }

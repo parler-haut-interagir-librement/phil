@@ -15,7 +15,7 @@ Neither the content of a message nor the text of its error is read: either may c
 ## The wait
 
 A count lets a single message waiting for an hour pass. For a transport of Doctrine under `queue_wait`, the page also
-shows, among the messages due — those no worker has taken whose `available_at` has passed —, two durations:
+shows, among the messages due — those no worker holds whose `available_at` has passed —, two durations:
 
 - the **age** of the oldest, since it was sent: `oldest sent 18 min ago`;
 - the **delay** of the most overdue, since its `available_at`: `most overdue late by 4 min`.
@@ -24,18 +24,31 @@ A message sent with a `DelayStamp` for 18:00 is not due before: it waits without
 Its age counts the delay its sender asked for, its delay does not, so the delay tells workers falling behind. A
 transport without messages due shows `no message due`; one outside `queue_wait`, `not measured`.
 
+A message a worker has taken is not due while it is handled. When the worker stops before the end, the message stays in
+the table, and Messenger delivers it again once the `redeliver_timeout` of the transport has passed: it is then due
+again, late since the end of that timeout, its age still counted from its sending.
+
 ```yaml
 phil_monitoring:
     queue_wait:
-        async: { max_delay: 600 }
-        mails: { connection: queues, table: messenger_messages, queue_name: mails }
+        async: { max_delay: 600, max_age: 3600 }
+        mails: { connection: queues, table: messenger_messages, queue_name: mails, redeliver_timeout: 7200 }
 ```
 
-`connection`, `table` and `queue_name` are those of the transport's DSN or options, `default`, `messenger_messages` and
-`default` unless set. Each transport registers the check `messenger_wait.<transport>`, degraded when its most overdue
-message is late by more than `max_delay` seconds, up whatever the wait without one. The dates of the table are written
-in UTC, and read in UTC whatever the time zone of PHP or of the clock; a date out of the format of the platform throws
-`InvalidValue`, so that the check is down rather than up with messages hidden.
+`connection`, `table`, `queue_name` and `redeliver_timeout` are those of the transport's DSN or options, `default`,
+`messenger_messages`, `default` and 3600 seconds unless set. Copy a `redeliver_timeout` changed on the transport: with a
+shorter one here, a message still being handled would count as due.
+
+Each transport registers the check `messenger_wait.<transport>`, degraded past either of two thresholds, in seconds, and
+up whatever the wait without them:
+
+- `max_delay`, when the most overdue message is late by more: the workers are stopped or fall behind;
+- `max_age`, when the oldest due message was sent longer ago. Unlike the delay, the age does not start over when a
+  message left by its worker is due again. It counts the delay of a `DelayStamp`: set `max_age` above the longest one
+  sent to the transport.
+
+The dates of the table are written in UTC, and read in UTC whatever the time zone of PHP or of the clock; a date out of
+the format of the platform throws `InvalidValue`, so that the check is down rather than up with messages hidden.
 
 Messenger gives no time for the messages of a receiver: for another transport — Redis, AMQP —, implement
 `QueueWaitReader` and register a `QueueWaitCheck` with it; the page measures only the transports of `queue_wait`.

@@ -70,7 +70,7 @@ final class MonitoringServices
     }
 
     /**
-     * @param array{clock: string, cache_pool: string, health: array{token: ?string, consecutive_failures: int, consecutive_successes: int, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}>} $config
+     * @param array{clock: string, cache_pool: string, health: array{token: ?string, consecutive_failures: int, consecutive_successes: int, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, redeliver_timeout: int, max_delay: ?int, max_age: ?int}>} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -202,7 +202,7 @@ final class MonitoringServices
     /**
      * Registers a reader and a check per transport whose wait is measured.
      *
-     * @param array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}> $config
+     * @param array<string, array{connection: string, table: string, queue_name: string, redeliver_timeout: int, max_delay: ?int, max_age: ?int}> $config
      *
      * @return array<string, Reference> the readers, by transport name
      */
@@ -213,9 +213,9 @@ final class MonitoringServices
         foreach ($config as $transport => $queue) {
             $id = 'phil_monitoring.queue_wait.'.$transport;
             $container->register($id, DoctrineQueueWaitReader::class)
-                ->setArguments([new Reference(\sprintf('doctrine.dbal.%s_connection', $queue['connection'])), $clock, $queue['table'], $queue['queue_name']]);
+                ->setArguments([new Reference(\sprintf('doctrine.dbal.%s_connection', $queue['connection'])), $clock, $queue['table'], $queue['queue_name'], $queue['redeliver_timeout']]);
             $readers[$transport] = new Reference($id);
-            self::check($container, QueueWaitCheck::class, [$readers[$transport], 'messenger_wait.'.$transport, $queue['max_delay']]);
+            self::check($container, QueueWaitCheck::class, [$readers[$transport], 'messenger_wait.'.$transport, $queue['max_delay'], $queue['max_age']]);
         }
 
         return $readers;
@@ -250,8 +250,8 @@ final class MonitoringServices
     /**
      * Registers one of the bundle's checks as `phil_monitoring.check.<name>`, its name its second argument.
      *
-     * @param class-string<HealthCheck>            $class
-     * @param array{0: mixed, 1: string, 2?: ?int} $arguments
+     * @param class-string<HealthCheck>                      $class
+     * @param array{0: mixed, 1: string, 2?: ?int, 3?: ?int} $arguments
      */
     private static function check(ContainerBuilder $container, string $class, array $arguments): void
     {

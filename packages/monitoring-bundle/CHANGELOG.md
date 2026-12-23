@@ -6,6 +6,22 @@ All notable changes to `phil/monitoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `queue_wait.<transport>.max_age`: the check `messenger_wait.<transport>` is also degraded when its oldest due message
+  was sent more than `max_age` seconds ago, beside `max_delay`; `QueueWaitCheck` takes it as its fourth argument. See
+  [Messenger queues](doc/queues.md#the-wait).
+- `queue_wait.<transport>.redeliver_timeout`, 3600 seconds by default as in Messenger: give it the value of the
+  transport when that one is changed. `DoctrineQueueWaitReader` takes it as its fifth argument.
+
+### Fixed
+
+- A message left by a worker that stopped is counted again in the wait of its transport once `redeliver_timeout` has
+  passed, when Messenger delivers it anew: it was left out until its removal, and the page could show a message and `no
+  message due` for the same transport. Its delay counts from the end of the timeout, its age from its sending.
+
 ## 0.5.1-alpha - 2026-12-22
 
 ### Fixed

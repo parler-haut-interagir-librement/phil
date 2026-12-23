@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a92441f1604f821168b0f44cfb7306c8c1a9ec3f4c9c8460abfcf0775be121af -->
+<!-- phil-dev source-sha256=d5b9b33ec82390d4d6f2e56e1c72bf75ac9d5bd0809da396cabbb133e61fa270 -->
 # Files d'attente Messenger
 
 ## La page
@@ -19,7 +19,7 @@ la console.
 ## L'attente
 
 Un nombre laisse passer un seul message qui attend depuis une heure. Pour un transport Doctrine sous `queue_wait`, la
-page montre aussi, parmi les messages dus — ceux qu'aucun *worker* n'a pris et dont l'`available_at` est passé —, deux
+page montre aussi, parmi les messages dus — ceux qu'aucun *worker* ne détient et dont l'`available_at` est passé —, deux
 durées :
 
 - l'**âge** du plus ancien, depuis son envoi : `oldest sent 18 min ago` ;
@@ -30,19 +30,32 @@ de 18 h. Son âge compte le délai que son expéditeur a demandé, son retard no
 prennent du retard. Un transport sans message dû affiche `no message due` ; un transport hors de `queue_wait`,
 `not measured`.
 
+Un message pris par un *worker* n'est pas dû pendant son traitement. Quand le *worker* s'arrête avant la fin, le message
+reste dans la table, et Messenger le livre de nouveau une fois écoulé le `redeliver_timeout` du transport : il est alors
+dû de nouveau, en retard depuis la fin de ce délai, son âge toujours compté depuis son envoi.
+
 ```yaml
 phil_monitoring:
     queue_wait:
-        async: { max_delay: 600 }
-        mails: { connection: queues, table: messenger_messages, queue_name: mails }
+        async: { max_delay: 600, max_age: 3600 }
+        mails: { connection: queues, table: messenger_messages, queue_name: mails, redeliver_timeout: 7200 }
 ```
 
-`connection`, `table` et `queue_name` sont ceux du DSN ou des options du transport, `default`, `messenger_messages` et
-`default` s'ils ne sont pas fixés. Chaque transport enregistre la vérification `messenger_wait.<transport>`, dégradée
-quand son message le plus en retard l'est de plus de `max_delay` secondes, en bonne santé quelle que soit l'attente sans
-seuil. Les dates de la table sont écrites en UTC, et lues en UTC quel que soit le fuseau horaire de PHP ou de
-l'horloge ; une date hors du format de la plateforme lance `InvalidValue`, pour que la vérification soit en panne plutôt
-qu'en bonne santé avec des messages cachés.
+`connection`, `table`, `queue_name` et `redeliver_timeout` sont ceux du DSN ou des options du transport, `default`,
+`messenger_messages`, `default` et 3600 secondes s'ils ne sont pas fixés. Recopiez un `redeliver_timeout` changé sur le
+transport : avec un délai plus court ici, un message encore en traitement compterait comme dû.
+
+Chaque transport enregistre la vérification `messenger_wait.<transport>`, dégradée au-delà de l'un ou l'autre de deux
+seuils, en secondes, et en bonne santé quelle que soit l'attente sans eux :
+
+- `max_delay`, quand le message le plus en retard l'est de plus : les *workers* sont arrêtés ou prennent du retard ;
+- `max_age`, quand le plus ancien message dû a été envoyé il y a plus longtemps. Contrairement au retard, l'âge ne
+  repart pas de zéro quand un message laissé par son *worker* est dû de nouveau. Il compte le délai d'un `DelayStamp` :
+  fixez `max_age` au-dessus du plus long envoyé au transport.
+
+Les dates de la table sont écrites en UTC, et lues en UTC quel que soit le fuseau horaire de PHP ou de l'horloge ; une
+date hors du format de la plateforme lance `InvalidValue`, pour que la vérification soit en panne plutôt qu'en bonne
+santé avec des messages cachés.
 
 Messenger ne donne aucune date pour les messages d'un récepteur : pour un autre transport — Redis, AMQP —, implémentez
 `QueueWaitReader` et enregistrez une `QueueWaitCheck` avec lui ; la page ne mesure que les transports de `queue_wait`.

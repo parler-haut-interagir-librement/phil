@@ -14,7 +14,7 @@ interface QueueWaitReader
 {
     /**
      * The wait of the messages due now; null when none is due — the transport is empty, or holds only messages delayed
-     * to later or taken by a worker.
+     * to later or in the hands of a worker.
      */
     public function wait(): ?QueueWait;
 }
