@@ -96,14 +96,14 @@ final readonly class PlanTerms
 
     /**
      * Whether an order of this total, opened at `$at`, may be paid under these terms: in their currency, at least their
-     * minimum, with two instalments or more before the deadline.
+     * minimum, with two instalments or more before the deadline, none of them zero.
      */
     public function offers(Money $total, DateTimeImmutable $at): bool
     {
         return $total->currency->code === $this->minimum->currency->code
-            && $total->isPositive()
             && $total->compare($this->minimum) >= 0
-            && $this->instalmentsAt($at) >= self::MIN_INSTALMENTS;
+            && $this->instalmentsAt($at) >= self::MIN_INSTALMENTS
+            && $total->minorUnits >= $this->instalmentsAt($at);
     }
 
     /**

@@ -78,16 +78,25 @@ final readonly class PaymentPlans
     /**
      * Pays a placed order in instalments under the named terms, then reads what its payments already hold.
      *
-     * @throws PaymentPlanRefused  when the order already has a plan, or the terms are unknown or do not offer one
+     * @param list<Money>|null $accepted the amounts of the schedule the buyer accepted: as a deadline nears, `preview()` a
+     *                                   moment earlier may have shown more instalments; `null` opens without comparing
+     *
+     * @throws PaymentPlanRefused  when the order already has a plan, the terms are unknown or do not offer one, or the
+     *                             schedule is no longer the one accepted
      * @throws DeferredSaleRefused when the order is not placed, or is already deferred otherwise
      */
-    public function open(Order $order, string $terms, DateTimeImmutable $at): PaymentPlan
+    public function open(Order $order, string $terms, DateTimeImmutable $at, ?array $accepted = null): PaymentPlan
     {
         if ($this->plans->find($order->number) instanceof PaymentPlan) {
             throw PaymentPlanRefused::alreadyOpen($order->number);
         }
 
         [$plan, $events] = PaymentPlan::open($order->number, $order->total(), $this->terms->get($terms), $at);
+
+        if (null !== $accepted && !$this->isSplitInto($plan, $accepted)) {
+            throw PaymentPlanRefused::scheduleChanged($order->number);
+        }
+
         $policy = new DeferredSalePolicy(Deposit::fixed($plan->instalments[0]->amount), BalanceTrigger::Manual, StockCommitment::OnOrder, Fulfilment::OnBalance);
         $this->sales->open($order, $policy, $at);
         array_push($events, ...$this->follow($plan, $order, $at));
@@ -261,6 +270,15 @@ final readonly class PaymentPlans
         $this->publish($events);
 
         return true;
+    }
+
+    /**
+     * @param list<Money> $amounts
+     */
+    private function isSplitInto(PaymentPlan $plan, array $amounts): bool
+    {
+        return \count($plan->instalments) === \count($amounts)
+            && array_all($plan->instalments, static fn (Instalment $instalment, int $index): bool => $instalment->amount->equals($amounts[$index]));
     }
 
     /**

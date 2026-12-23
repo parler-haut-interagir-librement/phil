@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf657a1b2654070f9e258e507d6361d74f2a4f93a4a58fad07a2f05200ef1001 -->
+<!-- phil-dev source-sha256=47f1eafef6eef9958b9175aac5ba90038fe033f54b0aa348177f6374f99c2f43 -->
 # phil/commerce-payment-plans-bundle
 
 **Le paiement en versements pour le noyau de commerce : montant minimal, date butoir, délai pour corriger un paiement
@@ -74,9 +74,15 @@ phil_commerce_payment_plans:
 ```
 
 ```php
+use Phil\CommercePaymentPlansBundle\Domain\Instalment;
+use Phil\Money\Money;
+
 $paymentPlans->offers($order, $clock->now());                    // the terms offered for this order
-$paymentPlans->preview($order, 'three_months', $clock->now());   // 66.67, 66.67, 66.66 for 200.00
-$entityManager->wrapInTransaction(static fn () => $paymentPlans->open($order, 'three_months', $clock->now()));
+$schedule = $paymentPlans->preview($order, 'three_months', $clock->now());   // 66.67, 66.67, 66.66 for 200.00
+
+// once the buyer accepts it, often in a later request: a schedule that changed since then is refused
+$accepted = array_map(static fn (Instalment $instalment): Money => $instalment->amount, $schedule);
+$entityManager->wrapInTransaction(static fn () => $paymentPlans->open($order, 'three_months', $clock->now(), $accepted));
 ```
 
 ## Prérequis

@@ -1,11 +1,12 @@
-<!-- phil-dev source-sha256=166e46057298a2b987a0ab31878b6b77abea8a98f1fbd3cd86529c38d65a0290 -->
+<!-- phil-dev source-sha256=21f36fc09a48c5b68670022d5cabc6bfd12471de98ae06b4889cef1abc18cb04 -->
 # Installation
 
 ```sh
 composer require phil/commerce-payment-plans-bundle
 ```
 
-Enregistrez ensuite le bundle dans `config/bundles.php`, après `PhilCommerceBundle` :
+La recette Flex inscrit le bundle et écrit `config/packages/phil_commerce_payment_plans.yaml` ;
+aucun plan offert tant que ses conditions n'y sont pas écrites. Sans Flex, enregistrez le bundle dans `config/bundles.php`, après `PhilCommerceBundle` :
 
 ```php
 Phil\CommercePaymentPlansBundle\PhilCommercePaymentPlansBundle::class => ['all' => true],

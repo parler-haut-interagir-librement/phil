@@ -34,11 +34,14 @@ The next version is 0.1.0-alpha.
 - `PaymentPlanRefused`, every refusal with its reason, and `PaymentPlanChanged`: a plan carries a version, and a copy read
   before another write is never stored over it.
 - A write asks for a transaction, so that a plan and its deferred sale are kept together or not at all.
+- `open()` takes the amounts the buyer accepted, and refuses a schedule that changed since; a total too small to put a cent
+  in each instalment is not offered the plan.
 - `amountToCharge()` leaves out the payments under way, and `lapse()` waits for their outcome.
 - An instalment a refund or a lost dispute makes due again has a whole correction period from then.
 - The fuzz target `schedule`.
 - The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`, without
   `roave/security-advisories`, Composer blocking vulnerable versions by itself.
+- The Flex recipe `recipe/0.1`: the bundle registered and its configuration written.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
 - Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer:

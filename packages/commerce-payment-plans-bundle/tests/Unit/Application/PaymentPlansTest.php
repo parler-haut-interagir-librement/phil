@@ -162,6 +162,33 @@ final class PaymentPlansTest extends TestCase
         self::assertRefused(fn (): mixed => $this->plans->open($order, 'three_months', $this->at), 'The order 1 is already paid in instalments.');
     }
 
+    public function testTheScheduleAcceptedOpensWhileItHolds(): void
+    {
+        $order = Orders::placed('1');
+        $plans = $this->plansUntil('2027-02-01 10:00:00');
+        $accepted = $this->amounts($plans->preview($order, 't', new DateTimeImmutable('2026-12-01 09:59:59')));
+
+        self::assertCount(3, $plans->open($order, 't', $this->at, $accepted)->instalments);
+    }
+
+    public function testAScheduleTheDeadlineShortenedSinceItWasAcceptedOpensNothing(): void
+    {
+        $order = Orders::placed('1');
+        $plans = $this->plansUntil('2027-02-01 10:00:00');
+        $accepted = $this->amounts($plans->preview($order, 't', $this->at));
+
+        self::assertRefused(static fn (): mixed => $plans->open($order, 't', new DateTimeImmutable('2026-12-01 10:00:01'), $accepted), 'The schedule of the order 1 is no longer the one accepted: show the new one.');
+        self::assertNull($this->sales->find('1'));
+        self::assertNull($plans->find('1'));
+    }
+
+    public function testAnotherTotalThanTheOneAcceptedOpensNothing(): void
+    {
+        $accepted = $this->amounts($this->plans->preview(Orders::placed('1'), 'three_months', $this->at));
+
+        self::assertRefused(fn (): mixed => $this->plans->open(Orders::placed('1', 10_001), 'three_months', $this->at, $accepted), 'is no longer the one accepted');
+    }
+
     public function testUnknownTermsOpenNothing(): void
     {
         try {
@@ -444,6 +471,23 @@ final class PaymentPlansTest extends TestCase
 
         self::assertSame(['1'], $plans->lapse($at));
         self::assertEquals($at, $this->store->find('2')?->correctBy());
+    }
+
+    private function plansUntil(string $deadline): PaymentPlans
+    {
+        $terms = new ConfiguredTerms(['t' => ['instalments' => 3, 'interval' => 'P1M', 'currency' => 'CAD', 'minimum' => '0', 'deadline' => $deadline, 'grace_days' => 7]]);
+
+        return new PaymentPlans($this->store, $terms, $this->sales, $this->payments, $this->commerce, $this->events);
+    }
+
+    /**
+     * @param list<Instalment> $instalments
+     *
+     * @return list<Money>
+     */
+    private function amounts(array $instalments): array
+    {
+        return array_map(static fn (Instalment $instalment): Money => $instalment->amount, $instalments);
     }
 
     /**

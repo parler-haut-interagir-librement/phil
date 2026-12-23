@@ -196,7 +196,17 @@ final class PlanTermsTest extends TestCase
         $terms = new PlanTerms('t', 3, 'P1M', self::cad(0));
 
         self::assertFalse($terms->offers(self::cad(0), new DateTimeImmutable('2026-12-01')));
-        self::assertTrue($terms->offers(self::cad(1), new DateTimeImmutable('2026-12-01')));
+        self::assertTrue($terms->offers(self::cad(10_000), new DateTimeImmutable('2026-12-01')));
+    }
+
+    public function testEveryInstalmentHoldsAtLeastOneCent(): void
+    {
+        $at = new DateTimeImmutable('2026-12-01');
+        $terms = new PlanTerms('t', 3, 'P1M', self::cad(0));
+
+        self::assertFalse($terms->offers(self::cad(2), $at));
+        self::assertTrue($terms->offers(self::cad(3), $at));
+        self::assertTrue(new PlanTerms('t', 3, 'P1M', self::cad(0), new DateTimeImmutable('2027-01-01'))->offers(self::cad(2), $at), 'The deadline leaves two instalments.');
     }
 
     public function testAPlanNeedsTwoInstalmentsBeforeTheDeadline(): void

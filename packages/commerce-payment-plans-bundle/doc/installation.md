@@ -4,7 +4,8 @@
 composer require phil/commerce-payment-plans-bundle
 ```
 
-Then register the bundle in `config/bundles.php`, after `PhilCommerceBundle`:
+The Flex recipe registers the bundle and writes `config/packages/phil_commerce_payment_plans.yaml`,
+no plan offered until its terms are written there. Without Flex, register the bundle in `config/bundles.php`, after `PhilCommerceBundle`:
 
 ```php
 Phil\CommercePaymentPlansBundle\PhilCommercePaymentPlansBundle::class => ['all' => true],

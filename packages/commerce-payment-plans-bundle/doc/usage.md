@@ -6,7 +6,8 @@ Every method takes the moment it acts at: no class reads the clock.
 
 At checkout, `PaymentPlans::offers($order, $now)` gives the terms offered for the order: in its currency, its total at
 least their minimum, with two instalments or more before their deadline. `preview($order, $terms, $now)` gives the
-schedule the buyer accepts: each `Instalment` with its position, amount and due date.
+schedule the buyer accepts: each `Instalment` with its position, amount and due date. A total too small to put at least
+one cent in each instalment is not offered the plan.
 
 For 100.00 CAD in three monthly instalments, the schedule is 33.34, 33.33 and 33.33: the cents left over go to the
 first instalments, and the same total always gives the same schedule. Opened on 31 January, the instalments fall on 31
@@ -16,11 +17,15 @@ January, the last day of February and 31 March.
 
 `open($order, $terms, $now)` opens the plan on a placed order and a deferred sale of `phil/commerce-bundle`: its deposit
 is the first instalment, its stock is committed from the order, and its goods leave only once it is settled. The
-application then takes the first instalment as it takes any payment of the order, and hands the order back:
+application then takes the first instalment as it takes any payment of the order, and hands the order back.
+
+The buyer accepts in one request and the plan opens in another: near a deadline, the schedule may lose an instalment in
+between. Keep the amounts shown, and give them as `$accepted`, a list of `Money`; when the schedule has changed, `open()`
+throws `PaymentPlanRefused`, nothing is opened, and the new schedule is shown to the buyer:
 
 ```php
-$entityManager->wrapInTransaction(static function () use ($paymentPlans, $order, $now): void {
-    $paymentPlans->open($order, 'three_months', $now);
+$entityManager->wrapInTransaction(static function () use ($paymentPlans, $order, $now, $accepted): void {
+    $paymentPlans->open($order, 'three_months', $now, $accepted);
 });
 // the buyer pays $paymentPlans->amountToCharge($order, $now) at checkout, then:
 $entityManager->wrapInTransaction(static fn () => $paymentPlans->recordPayments($order, $now));

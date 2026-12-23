@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bcf555f7688a46f03a3f9aa7d0254c91e95eb6a3fecf4db2072da5a00fa454d3 -->
+<!-- phil-dev source-sha256=52757e7e0d07c22bc5d27fb27ef5ee553ffdfe7707280e4d7035d7fa8d2db1fd -->
 # Utilisation
 
 Chaque méthode reçoit le moment où elle agit : aucune classe ne lit l'horloge.
@@ -7,7 +7,8 @@ Chaque méthode reçoit le moment où elle agit : aucune classe ne lit l'horloge
 
 À la caisse, `PaymentPlans::offers($order, $now)` donne les conditions offertes pour la commande : dans sa devise, son
 total au moins égal à leur minimum, avec deux versements ou plus avant leur date butoir. `preview($order, $terms, $now)`
-donne l'échéancier que l'acheteur accepte : chaque `Instalment` avec sa position, son montant et son échéance.
+donne l'échéancier que l'acheteur accepte : chaque `Instalment` avec sa position, son montant et son échéance. Le plan
+n'est pas offert pour un total trop petit pour mettre au moins un cent dans chaque versement.
 
 Pour 100,00 $ CA en trois versements mensuels, l'échéancier est de 33,34, 33,33 et 33,33 : les cents restants vont aux
 premiers versements, et le même total donne toujours le même échéancier. Ouverts le 31 janvier, les versements tombent
@@ -17,11 +18,16 @@ le 31 janvier, le dernier jour de février et le 31 mars.
 
 `open($order, $terms, $now)` ouvre le plan sur une commande passée et une vente différée de `phil/commerce-bundle` :
 son dépôt est le premier versement, son stock est engagé dès la commande, et ses biens ne partent qu'une fois la vente
-soldée. L'application prend ensuite le premier versement comme tout paiement de la commande, puis lui rend la commande :
+soldée. L'application prend ensuite le premier versement comme tout paiement de la commande, puis lui rend la commande.
+
+L'acheteur accepte dans une requête et le plan s'ouvre dans une autre : près d'une date butoir, l'échéancier peut perdre
+un versement entre les deux. Gardez les montants montrés et donnez-les en `$accepted`, une liste de `Money` ; si
+l'échéancier a changé, `open()` lance `PaymentPlanRefused`, rien n'est ouvert, et le nouvel échéancier est montré à
+l'acheteur :
 
 ```php
-$entityManager->wrapInTransaction(static function () use ($paymentPlans, $order, $now): void {
-    $paymentPlans->open($order, 'three_months', $now);
+$entityManager->wrapInTransaction(static function () use ($paymentPlans, $order, $now, $accepted): void {
+    $paymentPlans->open($order, 'three_months', $now, $accepted);
 });
 // the buyer pays $paymentPlans->amountToCharge($order, $now) at checkout, then:
 $entityManager->wrapInTransaction(static fn () => $paymentPlans->recordPayments($order, $now));

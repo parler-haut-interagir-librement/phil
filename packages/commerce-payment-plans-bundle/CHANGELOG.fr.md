@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3f69b1fedb2a22c0116013308aa9e56a57fa7b55a6939f75257e2081ab55125 -->
+<!-- phil-dev source-sha256=192913ee3d7a9be49d58242aaf0809c30edb4dc7e5cf358d3186b49c6e92316d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,12 +35,15 @@ La prochaine version est la 0.1.0-alpha.
 - `PaymentPlanRefused`, chaque refus avec sa raison, et `PaymentPlanChanged` : un plan porte une version, et une copie lue
   avant une autre écriture ne l'écrase jamais.
 - Une écriture demande une transaction, pour qu'un plan et sa vente différée soient gardés ensemble ou pas du tout.
+- `open()` reçoit les montants acceptés par l'acheteur et refuse un échéancier qui a changé depuis ; le plan n'est pas
+  offert pour un total trop petit pour mettre un cent dans chaque versement.
 - `amountToCharge()` retranche les paiements en cours, et `lapse()` attend leur résultat.
 - Un versement qu'un remboursement ou une contestation perdue rend de nouveau dû a un délai de correction entier à partir
   de là.
 - La cible de fuzzing `schedule`.
 - Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`, sans
   `roave/security-advisories`, Composer bloquant lui-même les versions vulnérables.
+- La recette Flex `recipe/0.1` : le bundle inscrit et sa configuration écrite.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
 - Exige `phil/ddd-bundle` 0.5 et `phil/ddd` 0.1, le vocabulaire commun des bundles qui ont une couche Domain :
