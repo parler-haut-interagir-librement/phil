@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71fb6c22bf26ac6645af0f130961199c8d113f84349e43aba8696a4cf9cb8a6d -->
+<!-- phil-dev source-sha256=fdb09eb72d201126cac8fbfd5c3208b46d4a60e6ff3941ec4f44998528db8352 -->
 # Reprises
 
 Une lecture qui échoue parce que le tiers est occupé ou brièvement injoignable peut passer un instant plus tard. Avec
@@ -24,9 +24,9 @@ tiers qui peine déjà.
 
 ## Ce qui repart
 
-- **La requête :** `GET`, `HEAD`, `PUT` ou `DELETE`, les méthodes idempotentes de la RFC 9110, ou une requête d'une
-  autre méthode qui porte un en-tête `Idempotency-Key`, que le tiers lit pour répondre à une deuxième requête comme à
-  la première. Un `POST` sans elle ne part jamais deux fois.
+- **La requête :** `GET`, `HEAD`, `OPTIONS`, `PUT` ou `DELETE`, les méthodes idempotentes de la RFC 9110, ou une requête
+  d'une autre méthode qui porte un en-tête `Idempotency-Key`, que le tiers lit pour répondre à une deuxième requête
+  comme à la première. Un `POST` sans elle ne part jamais deux fois.
 - **L'échec :** une erreur du transport (une connexion refusée ou coupée, le silence de l'hôte), ou une réponse
   `429 Too Many Requests`, `502 Bad Gateway`, `503 Service Unavailable` ou `504 Gateway Timeout`. Toute autre réponse
   est rendue telle quelle, une `500` comprise. Une adresse refusée, une chaîne de redirections trop longue et des
@@ -51,6 +51,10 @@ attendu ; un `Randomizer` d'un moteur fixe, donné en `random`, rend le tirage c
 
 ## Derrière un disjoncteur
 
-Une lecture reprise compte pour un seul appel dans son circuit seulement quand le disjoncteur garde l'appel à
-`SafeHttpClient` : demandez au disjoncteur avant, et notez l'issue après. Un client de `phil/circuit-breaker-bundle`
-donné à `SafeHttpClient` comme transport voit chaque essai comme un appel.
+Donnez le client de `phil/circuit-breaker-bundle` à `SafeHttpClient` comme transport : chaque essai, le premier et chaque
+reprise, est alors un appel du circuit, puisque chacun atteint le tiers. Un circuit peut s'ouvrir au milieu des
+reprises ; l'essai suivant est refusé avant de partir, et la lecture se termine par `FetchFailed`. Réglez
+`minimum_calls` en pensant aux reprises : une lecture reprise deux fois compte trois appels.
+
+Un disjoncteur interrogé avant l'appel à `SafeHttpClient`, l'issue notée après, compterait un seul appel pour les trois
+essais, et verrait comme sain un tiers qui échoue une fois sur deux.

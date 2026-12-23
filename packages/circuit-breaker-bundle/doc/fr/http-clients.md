@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a35ebf9cf0ee541b5355ef275378a0fe7ba5290af01292f8906115c149e6817 -->
+<!-- phil-dev source-sha256=e7563d04b2c9681ae5634db99dddafe445ed8260fe92008aa2211fbd08f69819 -->
 # Clients HTTP
 
 ## Un client derrière son circuit
@@ -34,6 +34,7 @@ derrière son propre circuit, pour qu'un partenaire en échec ne déclenche jama
   message, qu'un journal peut garder, nomme le circuit, la méthode et l'URL par sa seule origine, `/…` tenant lieu de
   ses informations d'utilisateur, de son chemin, de sa requête et de son fragment : `The circuit "http.payments" is
   open: POST https://pay.example.com/… was not sent.` Une URL relative au `base_uri` du client est `…`.
+- Une requête renvoyée est un autre appel : chaque reprise du `SafeHttpClient` de phil/safe-http sur ce client compte.
 - Une réponse `5xx` ou une erreur de transport est un échec.
 - Toute autre réponse, `4xx` compris, est un succès : un `4xx` est l'erreur de l'appelant, pas celle du tiers.
 

@@ -32,6 +32,7 @@
     },
     "require-dev": {
         "phil/monitoring-bundle": "^0.5@dev",
+        "phil/safe-http": "^0.5.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "symfony/cache": "^8.2.2",

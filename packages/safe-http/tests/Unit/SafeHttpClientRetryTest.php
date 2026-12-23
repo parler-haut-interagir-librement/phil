@@ -165,6 +165,7 @@ final class SafeHttpClientRetryTest extends TestCase
     public static function methods(): iterable
     {
         yield 'HEAD' => ['HEAD', [], 2];
+        yield 'OPTIONS' => ['OPTIONS', [], 2];
         yield 'PUT' => ['PUT', [], 2];
         yield 'DELETE' => ['DELETE', [], 2];
         yield 'POST' => ['POST', [], 1];

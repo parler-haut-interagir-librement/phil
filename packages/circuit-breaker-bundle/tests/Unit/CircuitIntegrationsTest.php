@@ -18,6 +18,9 @@ use Phil\CircuitBreakerBundle\Infrastructure\HttpClient\CircuitBreakingHttpClien
 use Phil\CircuitBreakerBundle\Infrastructure\HttpClient\Exception\CircuitOpen;
 use Phil\CircuitBreakerBundle\Infrastructure\Profiler\CircuitBreakerDataCollector;
 use Phil\CircuitBreakerBundle\Tests\Unit\Fixture\SwitchableOverride;
+use Phil\SafeHttp\Exception\FetchFailed;
+use Phil\SafeHttp\Retries;
+use Phil\SafeHttp\SafeHttpClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -165,6 +168,33 @@ final class CircuitIntegrationsTest extends TestCase
         self::assertSame(1, new CacheCircuitStateStore($this->pool)->load(CircuitKey::of('http.payments'))?->slowCalls, 'a request of exactly 500 ms is not slow');
         self::assertSame(200, $client->request('GET', 'https://pay.example.com/c')->getStatusCode());
         self::assertSame(CircuitState::Open, $breakers->get(CircuitKey::of('http.payments'))->state());
+    }
+
+    /**
+     * A read of phil/safe-http sent again is another call for the circuit of its transport, which opens in the middle of
+     * the retries and stops the next one before it leaves.
+     */
+    public function testEachRetryOfSafeHttpIsACallOfTheCircuit(): void
+    {
+        $sent = 0;
+        $inner = new MockHttpClient(static function () use (&$sent): MockResponse {
+            ++$sent;
+
+            return new MockResponse('down', ['http_code' => 503]);
+        });
+        $breakers = $this->breakers(CircuitPolicy::of(100, 2, 60, 30));
+        $client = new SafeHttpClient(new CircuitBreakingHttpClient($inner, $breakers, 'http.payments'), resolve: ['pay.example.com' => '93.184.215.14'], retries: new Retries(1), clock: $this->clock);
+
+        self::assertSame(503, $client->get('https://pay.example.com/a')->status);
+        self::assertSame(2, $sent);
+        self::assertSame(CircuitState::Open, $breakers->get(CircuitKey::of('http.payments'))->state());
+
+        try {
+            $client->get('https://pay.example.com/a');
+            self::fail('A read went through an open circuit.');
+        } catch (FetchFailed) {
+            self::assertSame(2, $sent);
+        }
     }
 
     /**

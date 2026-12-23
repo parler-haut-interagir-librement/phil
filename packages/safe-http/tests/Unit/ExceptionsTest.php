@@ -13,6 +13,7 @@ use Phil\SafeHttp\Exception\TooManyRedirects;
 use Phil\Url\ShownAddress;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
@@ -21,7 +22,7 @@ use Throwable;
 #[CoversClass(TooManyRedirects::class)]
 #[CoversClass(InvalidRequest::class)]
 #[CoversClass(RefusedRedirect::class)]
-#[CoversClass(ShownAddress::class)]
+#[UsesClass(ShownAddress::class)]
 final class ExceptionsTest extends TestCase
 {
     /**
