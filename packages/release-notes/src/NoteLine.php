@@ -38,7 +38,7 @@ final readonly class NoteLine
 
         // The other format characters stay: a joined emoji, a soft hyphen and Persian words hold some. One that turns the
         // direction could show a text that reads otherwise.
-        $refused = 1 !== preg_match('/^[^\p{Cc}\x{202A}-\x{202E}\x{2066}-\x{2069}]+$/uD', $text);
+        $refused = 1 !== preg_match('/^[^\p{Cc}\x{202A}-\x{202E}\x{2066}-\x{2069}]+$/u', $text);
 
         if ($refused || 1 !== preg_match('/[^\p{C}\p{Z}]/u', $text) || mb_strlen($text) > self::MAX_TEXT_LENGTH) {
             throw InvalidReleaseNote::because(\sprintf('A release note is one line of 1 to %d visible characters, without a control character nor one that turns the direction of the text; "%s" is not.', self::MAX_TEXT_LENGTH, mb_substr($text, 0, 40)));

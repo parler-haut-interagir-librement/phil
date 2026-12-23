@@ -13,6 +13,7 @@ use Phil\PressKitBundle\Infrastructure\Http\PressKitController;
 use Phil\PressKitBundle\Infrastructure\Memory\InMemoryPressKitStore;
 use Phil\PressKitBundle\Tests\Unit\Fixture\Kits;
 use Phil\PressKitBundle\Tests\Unit\Fixture\MemoryKitFiles;
+use Phil\PressKitBundle\Tests\Unit\Fixture\TemporaryFiles;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -25,6 +26,8 @@ use ZipArchive;
 #[CoversClass(PressKitController::class)]
 final class PressKitControllerTest extends TestCase
 {
+    use TemporaryFiles;
+
     private PressKitController $controller;
 
     private PressKitController $default;
@@ -124,13 +127,13 @@ final class PressKitControllerTest extends TestCase
     {
         $files = new MemoryKitFiles([Kits::LOGO => new KitFile('a.png', 'image/png', '12345')]);
         $controller = new PressKitController(new PressKits(new InMemoryPressKitStore(Kits::full()), new MockClock()), new PressKitArchive($files, maxBytes: 1), $files, new Environment(new ArrayLoader()));
-        $before = glob(sys_get_temp_dir().'/phil-press-kit-??????');
+        $before = self::temporaryFiles();
 
         try {
             $controller->archive('lantern');
             self::fail('The archive was written.');
         } catch (ArchiveFailed) {
-            self::assertSame($before, glob(sys_get_temp_dir().'/phil-press-kit-??????'));
+            self::assertNoTemporaryFileSince($before);
         }
     }
 }

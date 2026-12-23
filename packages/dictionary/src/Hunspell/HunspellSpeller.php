@@ -100,22 +100,22 @@ final readonly class HunspellSpeller implements Speller
     {
         $pieces = $dictionary->partsOf($word);
         $count = \count($pieces);
-        if (1 === $count || $count > 2 * self::MAX_BREAKS + 1) {
+        if (1 === $count || intdiv($count, 2) > self::MAX_BREAKS) {
             return false;
         }
-        // The pieces are parts at even places and cuts at odd ones; reached[n] tells that what comes before n is known.
-        $reached = [0 => true];
+        // The pieces are parts at even places and cuts at odd ones; what comes before a place reached is known.
+        $reached = [0];
         for ($end = 0; $end < $count; $end += 2) {
             for ($start = 0; $start <= $end; $start += 2) {
                 $part = implode('', \array_slice($pieces, $start, $end - $start + 1));
-                if (isset($reached[$start]) && ('' === $part || $this->isListed($part, $dictionary))) {
-                    $reached[$end + 2] = true;
+                if (\in_array($start, $reached, true) && ('' === $part || $this->isListed($part, $dictionary))) {
+                    $reached[] = $end + 2;
                     break;
                 }
             }
         }
 
-        return isset($reached[$count + 1]);
+        return \in_array($count + 1, $reached, true);
     }
 
     /**

@@ -17,6 +17,7 @@ use Phil\PressKitBundle\Domain\LogoVariant;
 use Phil\PressKitBundle\Domain\PressKit;
 use Phil\PressKitBundle\Tests\Unit\Fixture\Kits;
 use Phil\PressKitBundle\Tests\Unit\Fixture\MemoryKitFiles;
+use Phil\PressKitBundle\Tests\Unit\Fixture\TemporaryFiles;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -25,6 +26,8 @@ use ZipArchive;
 #[CoversClass(ArchiveFailed::class)]
 final class PressKitArchiveTest extends TestCase
 {
+    use TemporaryFiles;
+
     private string $path;
 
     #[Override]
@@ -51,11 +54,11 @@ final class PressKitArchiveTest extends TestCase
         ]);
 
         $shown = new ShownPressKit($kit, [$kit->releases[0]], [Kits::PHOTO => new KitMedium(4, 'Photo: X', 'CC-BY-4.0')]);
-        $temporary = $this->temporaryFiles();
+        $temporary = self::temporaryFiles();
 
         new PressKitArchive($files)->write($shown, $this->path);
 
-        self::assertSame($temporary, $this->temporaryFiles());
+        self::assertNoTemporaryFileSince($temporary);
         self::assertSame([
             'press-kit.md' => new PressKitText()->kit($shown, ['photos/01-night.jpg' => Kits::PHOTO]),
             'releases/2026-10-01-announce.md' => new PressKitText()->release($kit->releases[0]),
@@ -109,6 +112,19 @@ final class PressKitArchiveTest extends TestCase
         self::assertSame([], $files->asked, 'The known sizes are enough.');
     }
 
+    public function testAFileOfUnknownSizeCountsForNothingUntilItIsRead(): void
+    {
+        $kit = new PressKit('k', 'n', true, logos: [new Logo(Kits::LOGO, LogoVariant::Light), new Logo(Kits::DARK_LOGO, LogoVariant::Dark)]);
+        $archive = static fn (int $bytes): PressKitArchive => new PressKitArchive(new MemoryKitFiles([], [Kits::LOGO => new KitMedium($bytes)]), maxBytes: 10);
+
+        $archive(10)->write(new ShownPressKit($kit, []), $this->path);
+        self::assertSame(['press-kit.md'], array_keys($this->entries()));
+
+        $this->expectException(ArchiveFailed::class);
+
+        $archive(11)->write(new ShownPressKit($kit, []), $this->path);
+    }
+
     public function testFilesServedHeavierThanTheirKnownSizeAreRefused(): void
     {
         $files = new MemoryKitFiles(
@@ -116,7 +132,7 @@ final class PressKitArchiveTest extends TestCase
             [Kits::LOGO => new KitMedium(5), Kits::DARK_LOGO => new KitMedium(5)],
         );
         $kit = new PressKit('k', 'n', true, logos: [new Logo(Kits::LOGO, LogoVariant::Light), new Logo(Kits::DARK_LOGO, LogoVariant::Dark)]);
-        $temporary = $this->temporaryFiles();
+        $temporary = self::temporaryFiles();
 
         try {
             new PressKitArchive($files, maxBytes: 10)->write(new ShownPressKit($kit, []), $this->path);
@@ -127,7 +143,7 @@ final class PressKitArchiveTest extends TestCase
 
         self::assertFileDoesNotExist($this->path);
         self::assertSame([Kits::LOGO, Kits::DARK_LOGO], $files->asked);
-        self::assertSame($temporary, $this->temporaryFiles());
+        self::assertNoTemporaryFileSince($temporary);
     }
 
     public function testTheDefaultSizeAllowedIsAHundredMebibytes(): void
@@ -149,16 +165,6 @@ final class PressKitArchiveTest extends TestCase
         $this->expectExceptionObject(ArchiveFailed::unwritable($path));
 
         new PressKitArchive(new MemoryKitFiles())->write(new ShownPressKit(Kits::bare(), []), $path);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function temporaryFiles(): array
-    {
-        $files = glob(sys_get_temp_dir().'/phil-press-kit-??????');
-
-        return false === $files ? [] : $files;
     }
 
     /**

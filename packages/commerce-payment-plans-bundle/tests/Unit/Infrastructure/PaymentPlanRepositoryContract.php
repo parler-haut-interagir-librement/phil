@@ -200,4 +200,39 @@ abstract class PaymentPlanRepositoryContract extends TestCase
         self::assertSame([], $repository->pastCorrection(new DateTimeImmutable('2027-01-27T15:00:00Z'), 10));
         self::assertCount(1, $repository->pastCorrection(new DateTimeImmutable('2027-01-27T15:00:01Z'), 10));
     }
+
+    public function testEachWriteGivesThePlanItsNextVersion(): void
+    {
+        $repository = $this->repository();
+        $plan = $this->plan('A-1');
+        $repository->add($plan);
+        $repository->add($this->plan('A-2'));
+        self::assertSame(1, $repository->find('A-1')?->version());
+
+        $plan->recordPaid($this->cad(3_334), new DateTimeImmutable('2026-12-02'));
+        $repository->update($plan);
+
+        self::assertSame(2, $plan->version());
+        self::assertSame(2, $repository->find('A-1')?->version());
+        self::assertSame(1, $repository->find('A-2')?->version());
+        self::assertSame(0, $repository->find('A-2')->paid()->minorUnits);
+    }
+
+    public function testAPlanChangedButNotWrittenStaysAsItWasStored(): void
+    {
+        $repository = $this->repository();
+        $plan = $this->plan('A-1');
+        $at = new DateTimeImmutable('2026-12-02');
+        $repository->add($plan);
+
+        $plan->recordPaid($this->cad(3_334), $at);
+        self::assertSame(0, $repository->find('A-1')?->paid()->minorUnits);
+
+        $repository->update($plan);
+        $plan->recordPaid($this->cad(6_667), $at);
+        self::assertSame(3_334, $repository->find('A-1')?->paid()->minorUnits);
+
+        $repository->due(new DateTimeImmutable('2027-01-15'), 1)[0]->recordPaid($this->cad(10_000), $at);
+        self::assertSame(3_334, $repository->find('A-1')->paid()->minorUnits);
+    }
 }

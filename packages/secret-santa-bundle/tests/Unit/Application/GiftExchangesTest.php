@@ -697,4 +697,17 @@ final class GiftExchangesTest extends TestCase
 
         $exchanges->forget('ana');
     }
+
+    public function testThePartsStayAListPastAnotherPersonsExchange(): void
+    {
+        $store = self::createStub(ExchangeRepository::class);
+        $store->method('involving')->willReturn([
+            new Exchange('fete', 'olivia', ['Ana', 'ben'], Delivery::InPerson),
+            new Exchange('noel', 'olivia', ['ana', 'ben'], Delivery::InPerson),
+        ]);
+        $parts = new GiftExchanges($store, new Sealer(str_repeat('s', 32)), $this->clock)->partsOf('ana');
+
+        self::assertSame([0], array_keys($parts));
+        self::assertSame('noel', $parts[0]->exchange);
+    }
 }

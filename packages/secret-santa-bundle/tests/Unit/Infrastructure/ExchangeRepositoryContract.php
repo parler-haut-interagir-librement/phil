@@ -179,10 +179,14 @@ abstract class ExchangeRepositoryContract extends TestCase
         $repository->addQuestion($ben);
         $repository->addQuestion($fete);
 
+        $answered = new Question('dd', 'fete', 'ben', 1, 'v1.q', $at, 'v1.a');
+        $repository->addQuestion($answered);
+
         $repository->removeAnswersTo('noel', 'ben');
 
         self::assertEquals([new Question('bb', 'noel', 'ben', 1, 'v1.q', $at)], $repository->questionsFrom('noel', 'ben'));
         self::assertEquals([$ana], $repository->questionsFrom('noel', 'ana'));
+        self::assertEquals([$answered], $repository->questionsFrom('fete', 'ben'));
 
         $repository->removeQuestionsFrom('noel', 'ana');
 

@@ -11,6 +11,7 @@ use Phil\Indexnow\Key;
 use Phil\Indexnow\Outcome;
 use Phil\Indexnow\Site;
 use Phil\Indexnow\Submission;
+use Phil\Indexnow\SubmissionResult;
 use Phil\Indexnow\Tests\Unit\Fixture\RecordingLogger;
 use Phil\Indexnow\Tests\Unit\Fixture\RecordingSender;
 use Phil\Publishing\PagePublished;
@@ -211,6 +212,15 @@ final class IndexNowTest extends TestCase
             array_map(static fn (Submission $submission): array => $submission->urls, $sender->sent),
             'What was refused goes last.',
         );
+    }
+
+    public function testAFlushStoppedMidwayTellsOfEachRequestSent(): void
+    {
+        $indexNow = $this->indexNow(new RecordingSender(Outcome::Accepted, Outcome::Throttled));
+        $indexNow->queueUrl(Url::fromString('https://ph-il.ca/a'));
+        $indexNow->queueUrl(Url::fromString('https://tilttek.com/fr/b'));
+
+        self::assertSame([Outcome::Accepted, Outcome::Throttled], array_map(static fn (SubmissionResult $result): Outcome => $result->outcome, $indexNow->flush()));
     }
 
     public function testTheChunksLeftOfAHostGoBeforeTheOneRefused(): void

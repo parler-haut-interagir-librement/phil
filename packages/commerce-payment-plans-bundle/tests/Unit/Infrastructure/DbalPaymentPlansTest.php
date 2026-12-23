@@ -72,10 +72,13 @@ final class DbalPaymentPlansTest extends PaymentPlanRepositoryContract
         $queries = new class extends AbstractLogger {
             public int $reads = 0;
 
+            public string $last = '';
+
             #[Override]
             public function log($level, string|Stringable $message, array $context = []): void
             {
-                $this->reads += (int) str_starts_with(\is_string($context['sql'] ?? null) ? $context['sql'] : '', 'SELECT');
+                $this->last = \is_string($context['sql'] ?? null) ? $context['sql'] : '';
+                $this->reads += (int) str_starts_with($this->last, 'SELECT');
             }
         };
         $plans = $this->repository(new Middleware($queries));
@@ -90,6 +93,7 @@ final class DbalPaymentPlansTest extends PaymentPlanRepositoryContract
         $due = $plans->due(new DateTimeImmutable('2027-01-15'), 5);
 
         self::assertSame(2, $queries->reads);
+        self::assertStringEndsWith(' WHERE order_number IN (?, ?, ?) ORDER BY position', $queries->last, 'The other schedules stay in the table.');
         self::assertCount(3, $due);
 
         foreach ($due as $plan) {

@@ -22,6 +22,8 @@ final readonly class FilterForm
 {
     public const int MAX_DAYS = 3650;
 
+    private const int DAY = 86_400;
+
     private function __construct()
     {
     }
@@ -47,7 +49,9 @@ final readonly class FilterForm
             throw new FilterRefused('error.contexts');
         }
 
-        if (1 !== preg_match('/^\d{0,4}$/D', $days) || (int) $days > self::MAX_DAYS) {
+        $seconds = (int) $days * self::DAY;
+
+        if (1 !== preg_match('/^\d{0,4}$/', $days) || $seconds > self::MAX_DAYS * self::DAY) {
             throw new FilterRefused('error.days', ['%max%' => self::MAX_DAYS]);
         }
 
@@ -56,7 +60,7 @@ final readonly class FilterForm
             $keywords,
             $contexts,
             FilterAction::tryFrom($request->request->getString('filter_action')) ?? FilterAction::Warn,
-            (int) $days > 0 ? (int) $days * 86_400 : null,
+            $seconds > 0 ? $seconds : null,
         );
     }
 
@@ -66,7 +70,7 @@ final readonly class FilterForm
     private static function keywords(string $text): array
     {
         $lines = preg_split('/\R/u', $text);
-        $words = array_values(array_filter(array_map(trim(...), false === $lines ? [] : $lines), static fn (string $word): bool => '' !== $word));
+        $words = array_filter(array_map(trim(...), false === $lines ? [] : $lines), static fn (string $word): bool => '' !== $word);
 
         if ([] === $words || \count($words) > FilterDefinition::MAX_KEYWORDS) {
             throw new FilterRefused('error.keywords', ['%max%' => FilterDefinition::MAX_KEYWORDS]);
@@ -100,8 +104,16 @@ final readonly class FilterForm
      */
     private static function contexts(array $names): array
     {
-        $contexts = array_map(static fn (mixed $name): ?Context => \is_string($name) ? Context::tryFrom($name) : null, $names);
+        $contexts = [];
 
-        return array_values(array_filter($contexts, static fn (?Context $context): bool => $context instanceof Context));
+        foreach ($names as $name) {
+            $context = \is_string($name) ? Context::tryFrom($name) : null;
+
+            if ($context instanceof Context) {
+                $contexts[] = $context;
+            }
+        }
+
+        return $contexts;
     }
 }

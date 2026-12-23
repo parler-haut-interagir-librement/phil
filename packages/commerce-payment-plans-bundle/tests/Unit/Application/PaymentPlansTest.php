@@ -151,6 +151,7 @@ final class PaymentPlansTest extends TestCase
 
         self::assertSame(1, $plan->paidInstalments());
         self::assertSame(DeferredSaleState::AwaitingBalance, $this->sales->find('1')?->state());
+        self::assertSame([PaymentPlanOpened::class, InstalmentPaid::class], $this->events->classes());
     }
 
     public function testAnOrderIsPaidInInstalmentsOnce(): void
@@ -419,6 +420,30 @@ final class PaymentPlansTest extends TestCase
         self::assertSame(['1'], $plans->lapse(new DateTimeImmutable('2027-01-01')));
         self::assertSame(PlanStatus::Completed, $store->find('2')?->status());
         self::assertNotSame(DeferredSaleState::Cancelled, $this->sales->find('2')?->state());
+    }
+
+    public function testAPlanDueAgainWhileTheBatchRunsKeepsTheLastMomentOfItsCorrection(): void
+    {
+        $this->opened('1');
+        $this->opened('2', new DateTimeImmutable('2026-12-02 10:00:00'));
+        $listener = self::createStub(EventDispatcherInterface::class);
+        $listener->method('dispatch')->willReturnCallback(function (object $event): object {
+            $plan = $this->store->find('2');
+
+            if ($event instanceof PaymentPlanDefaulted && '1' === $event->orderNumber && $plan instanceof PaymentPlan) {
+                $refundedAt = new DateTimeImmutable('2026-12-13 10:00:00');
+                $plan->recordPaid(Money::of(3_334, Currency::of('CAD')), $refundedAt);
+                $plan->recordPaid(Money::of(0, Currency::of('CAD')), $refundedAt);
+                $this->store->update($plan);
+            }
+
+            return $event;
+        });
+        $plans = new PaymentPlans($this->store, new ConfiguredTerms([]), $this->sales, $this->payments, $this->commerce, $listener);
+        $at = new DateTimeImmutable('2026-12-20 10:00:00');
+
+        self::assertSame(['1'], $plans->lapse($at));
+        self::assertEquals($at, $this->store->find('2')?->correctBy());
     }
 
     /**

@@ -147,7 +147,7 @@ final class SettingsControllerTest extends TestCase
             'action' => 'add_filter',
             'title' => 'Spoilers',
             'keywords' => "ending\n\n  twist  \r\n   \n",
-            'contexts' => ['feed', 'mystery', 'discussion'],
+            'contexts' => ['mystery', 'feed', 'discussion'],
             'filter_action' => 'hide',
             'days' => '2',
         ]));

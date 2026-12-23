@@ -367,6 +367,8 @@ final class PaymentPlanTest extends TestCase
         self::assertSame($closedAt, $plan->closedAt());
         self::assertEquals(new DateTimeImmutable('2026-12-20'), $plan->dueAgainAt());
         self::assertSame(4, $plan->version());
+        self::assertSame(1, PaymentPlan::restore('B-2', 'two', $instalments, 3, $this->at, $this->cad(0), PlanStatus::Active, null)->version());
+        self::assertSame(1, $this->open()[0]->version());
     }
 
     public function testOnlyAnActivePlanIsOpen(): void

@@ -90,7 +90,7 @@ final readonly class PaymentPlans
         [$plan, $events] = PaymentPlan::open($order->number, $order->total(), $this->terms->get($terms), $at);
         $policy = new DeferredSalePolicy(Deposit::fixed($plan->instalments[0]->amount), BalanceTrigger::Manual, StockCommitment::OnOrder, Fulfilment::OnBalance);
         $this->sales->open($order, $policy, $at);
-        $events = [...$events, ...$this->follow($plan, $order, $at)];
+        array_push($events, ...$this->follow($plan, $order, $at));
         $this->plans->add($plan);
         $this->publish($events);
 
@@ -177,12 +177,14 @@ final readonly class PaymentPlans
 
         // Read past the limit: the plans waiting for a payment must not hold the others back.
         foreach ($this->plans->pastCorrection($at, self::MAX_BATCH) as $late) {
-            if (\count($lapsed) >= $limit) {
-                break;
+            if (!$this->lapsed($late->orderNumber, $at)) {
+                continue;
             }
 
-            if ($this->lapsed($late->orderNumber, $at)) {
-                $lapsed[] = $late->orderNumber;
+            $lapsed[] = $late->orderNumber;
+
+            if (\count($lapsed) === $limit) {
+                break;
             }
         }
 
@@ -262,14 +264,14 @@ final readonly class PaymentPlans
     }
 
     /**
-     * @return list<Payment> the order's payments that may still bring money
+     * @return array<int, Payment> the order's payments that may still bring money
      */
     private function underWay(string $orderNumber): array
     {
-        return array_values(array_filter(
+        return array_filter(
             $this->orderPayments->forOrder($orderNumber),
             static fn (Payment $payment): bool => $payment->counts() && !$payment->wasCaptured(),
-        ));
+        );
     }
 
     private function closeSale(string $orderNumber, DateTimeImmutable $at): void

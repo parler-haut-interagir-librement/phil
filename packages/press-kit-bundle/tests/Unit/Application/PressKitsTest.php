@@ -103,9 +103,10 @@ final class PressKitsTest extends TestCase
     public function testTheKitShownSaysWhatIsKnownOfItsMedia(): void
     {
         $photo = new KitMedium(4, 'Photo: X', 'CC-BY-4.0');
-        $kits = new PressKits(new InMemoryPressKitStore(Kits::full()), new MockClock(), new MemoryKitFiles([], [Kits::PHOTO => $photo]));
+        $portrait = new KitMedium(9);
+        $kits = new PressKits(new InMemoryPressKitStore(Kits::full()), new MockClock(), new MemoryKitFiles([], [Kits::PHOTO => $photo, Kits::PORTRAIT => $portrait]));
 
-        self::assertSame([Kits::PHOTO => $photo], $kits->shown('lantern')?->media);
+        self::assertEqualsCanonicalizing([Kits::PHOTO => $photo, Kits::PORTRAIT => $portrait], $kits->shown('lantern')?->media);
     }
 
     /**

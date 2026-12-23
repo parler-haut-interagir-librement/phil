@@ -366,6 +366,13 @@ final class HunspellDictionaryTest extends TestCase
         self::assertTrue($dictionary->isKnown('undos'));
     }
 
+    public function testASlashInTheFlagsOfAnAffixIsAFlag(): void
+    {
+        $affixes = "PFX C Y 1\nPFX C 0 re .\nSFX A Y 1\nSFX A 0 s/B/C .\n";
+
+        self::assertTrue(HunspellDictionary::fromStrings($affixes, 'chat/A')->isKnown('rechats'));
+    }
+
     public function testAffixClassesOfTheSameFlagAreKeptApartByKind(): void
     {
         $affixes = "PFX A Y 1\nSFX A Y 1\nPFX A 0 re .\nSFX A 0 s .\nSFX B Y 1\nSFX B 0 x .\n";
