@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f81f088df3036752c9b1ecb485830e0d6e52b2f11b57c39e1d5d212fbd5aef5e -->
+<!-- phil-dev source-sha256=ad52f08d958a10969dfd2b8a46dcbae18f32ec1ac5e3e2897b2128bdb33d0af8 -->
 # Installation
 
 ```sh
@@ -14,7 +14,7 @@ Phil\UserBlocksBundle\PhilUserBlocksBundle::class => ['all' => true],
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent et Doctrine DBAL 4.6 ou plus récent, avec phil/user-blocks. Chaque
+PHP 8.5 ou plus récent avec mbstring, Symfony 8.2 ou plus récent et Doctrine DBAL 4.6 ou plus récent, avec phil/user-blocks. Chaque
 paquet facultatif ajoute une partie quand il est installé :
 
 | Paquet | Ajoute |

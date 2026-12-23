@@ -92,7 +92,7 @@ final readonly class ReplyController
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.6 or later. symfony/messenger, symfony/scheduler,
+PHP 8.5 or later with mbstring, Symfony 8.2 or later and Doctrine DBAL 4.6 or later. symfony/messenger, symfony/scheduler,
 symfony/console, doctrine/orm and phil/privacy-bundle are optional: each part is wired when its package is installed.
 
 ## Contributing

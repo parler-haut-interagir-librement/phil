@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecb94fb3744e840c91e2b57a928328b08df94db83470cc5c1eeca1a6882fc632 -->
+<!-- phil-dev source-sha256=2af4fba852bceae8452ee0a2c5afe6342246e60895da77b97a24b43f2e1a2bc8 -->
 # phil/user-blocks-bundle
 
 **Tenez les membres, groupes, domaines et mots indésirables loin d'un membre, dans Symfony : mesures et filtres de
@@ -96,7 +96,7 @@ final readonly class ReplyController
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent et Doctrine DBAL 4.6 ou plus récent. symfony/messenger,
+PHP 8.5 ou plus récent avec mbstring, Symfony 8.2 ou plus récent et Doctrine DBAL 4.6 ou plus récent. symfony/messenger,
 symfony/scheduler, symfony/console, doctrine/orm et phil/privacy-bundle sont facultatifs : chaque partie se branche
 quand son paquet est installé.
 

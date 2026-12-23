@@ -13,7 +13,7 @@ Phil\UserBlocksBundle\PhilUserBlocksBundle::class => ['all' => true],
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.6 or later, with phil/user-blocks. Each optional package
+PHP 8.5 or later with mbstring, Symfony 8.2 or later and Doctrine DBAL 4.6 or later, with phil/user-blocks. Each optional package
 adds a part when it is installed:
 
 | Package | Adds |
