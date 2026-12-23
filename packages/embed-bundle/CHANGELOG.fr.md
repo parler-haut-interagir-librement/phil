@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81128bd263d93173637c12044fcec3d119676983a7f0aca73ab35f1ac71364df -->
+<!-- phil-dev source-sha256=125d2a8c26b984f02dde6f59064789ea98990c78147d2b71ee5890c364e3feae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/embed-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.6-alpha - 2026-12-22
 
 ### Sécurité
 

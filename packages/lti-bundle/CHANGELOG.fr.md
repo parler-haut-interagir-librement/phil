@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dcb22ce762c6dbe40543e222aec161e3d4862524b51f856d5ce319e1900b4743 -->
+<!-- phil-dev source-sha256=ff16f7d2bf0910259d95912b5b037bf8506c5458c04a5db0ff1dd148bc15f79f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/lti-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.3-alpha.
+## 0.3.3-alpha - 2026-12-22
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b13833fbd964004b274b8790e90a24ad3388de35309e6889867c404ffed26fe9 -->
+<!-- phil-dev source-sha256=f6792651cb08e4b57eef51cd241d6553c2912c334403bda19cc0c5da8719ea69 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/trade-in-bundle` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-22
 
 ### Modifié
 

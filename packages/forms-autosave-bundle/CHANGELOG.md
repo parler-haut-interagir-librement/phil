@@ -6,9 +6,7 @@ All notable changes to `phil/forms-autosave-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.4.2-alpha.
+## 0.4.2-alpha - 2026-12-22
 
 ### Removed
 

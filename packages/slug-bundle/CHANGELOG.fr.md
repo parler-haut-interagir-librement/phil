@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f2b68fb6611dae13d4a39f38c3b2d385d150ebf14fa9ac725c63d19d71750c0 -->
+<!-- phil-dev source-sha256=d2db2e9ef131dd7addd1b5490d0d86dea9c7cc81945220ffe3c3a3a0c2af38a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/slug-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-22
 
 ### Modifié
 

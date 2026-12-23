@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a50d556803c17d1bb4e83a3bb06a641ee850ee177134b1b20bd2d5e6333283b -->
+<!-- phil-dev source-sha256=c87cec015e7280f73b3d2461999586c4716dd599d7b184a84c76ddb6a2c8e5b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/money-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.3-alpha.
+## 0.2.3-alpha - 2026-12-22
 
 ### Sécurité
 

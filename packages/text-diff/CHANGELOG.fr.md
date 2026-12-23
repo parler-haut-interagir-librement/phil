@@ -7,7 +7,7 @@ Tous les changements notables de `phil/text-diff` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.1-alpha - 2026-12-22
 
 ### Modifié
 

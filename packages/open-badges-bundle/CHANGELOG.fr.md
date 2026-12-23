@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd9b2ba14fbdab109bfa819a7618cfa8740858f9a99c4f3ace27d3a17d8d0399 -->
+<!-- phil-dev source-sha256=adf8a62b5ba3090c9037ea728d8efbc6ed080b685408ceaf243d7249ced5ac73 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/open-badges-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.11-alpha - 2026-12-22
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8f911ea80dc664fd78856c7851fd2dbd90c6c9ec2660d7c90437ebb08760dc1 -->
+<!-- phil-dev source-sha256=20c9d2f15ba12cb64e430ddd14e91508dac0a1f72d127d643e86547647b3522a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/product-bundles` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

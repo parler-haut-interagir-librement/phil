@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=529b4b82e3a7df42a2632b6558c92583e9bb33074583e09e4ab0386b5a062a77 -->
+<!-- phil-dev source-sha256=06e1f621c27c5e6a03841fa1b324967a5576998de569884749644743f701beed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/forms-autosave-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.2-alpha.
+## 0.4.2-alpha - 2026-12-22
 
 ### Retiré
 

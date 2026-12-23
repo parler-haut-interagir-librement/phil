@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de5e8eb8b90344b488f7c7d8d6b691bb9b5a1c344163b1c1992ff4d2ae1a8623 -->
+<!-- phil-dev source-sha256=8ccd8dd3f0b5bb209f83c66bae464a041835de20c999edb680f5b96471eb720d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/latex-mathml` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-22
 
 ### Modifié
 

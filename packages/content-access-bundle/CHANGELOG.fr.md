@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bbc92f757431f207170a92be1a953d3363710888111481cf3c215b5126d0d91 -->
+<!-- phil-dev source-sha256=1eea5610269f264106e6f041164004434ea5c5d814ce4792773ed4bc26767d44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-access-bundle` seront consignés 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-22
 
 ### Modifié
 

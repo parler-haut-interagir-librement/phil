@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf89347c8170272142ae3556dc52098ca18cf15c23d1d217eb27593171d9f6f4 -->
+<!-- phil-dev source-sha256=f5f28cfb13cf5ee04b61d6ca696a93dd1e246f06b035f16f2b5a7bcf775919b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/seo-check` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-22
 
 ### Ajouté
 

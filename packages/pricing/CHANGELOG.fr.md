@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7e796f52f71bcb529f149f0e49dda26c6c70d204b377d4143c0e391d0c5c3a8 -->
+<!-- phil-dev source-sha256=063a5d0dcc7fcba521b5d724b2f451919bf9085d21e9fca1b3c7dcd424aa2d98 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/pricing` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

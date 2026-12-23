@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d48160b1b94b9c46146dcfa79645a654cf78b223a9608c1e140cf4d4bd36054 -->
+<!-- phil-dev source-sha256=e2a53b74fa65f349abf79f6733e2af95ae8842fffd25d74b27973913826d4316 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/incident-mode` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.2-alpha.
+## 0.2.2-alpha - 2026-12-22
 
 ### Corrigé
 

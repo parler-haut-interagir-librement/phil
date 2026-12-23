@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=266b01680b49094f745ced179e6906433aaa6155910aa15fdd1322b681e0e9be -->
+<!-- phil-dev source-sha256=825d9040af1569547e8de2453a3d9ed0a3e954e1aa8aa09e6baaa4e250a9432a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.1-alpha.
+## 0.5.1-alpha - 2026-12-22
 
 ### Modifié
 

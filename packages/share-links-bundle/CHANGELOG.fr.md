@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7df3013ebe36f1208f52d7c23984f92461697ff85e13a1204e129eb74ba7f163 -->
+<!-- phil-dev source-sha256=e6a0d83a22d350c7c83e66cac4bcdd70bafc82a46dd839e1347cfb49cc276ab8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/share-links-bundle` sont consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Sécurité
 

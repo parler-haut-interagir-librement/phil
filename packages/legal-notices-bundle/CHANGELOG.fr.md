@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e3ecb88e573e67293a17fcde18beac3712b101a982eca76e7f13b97218ccf665 -->
+<!-- phil-dev source-sha256=bd53ed401b0d1ab5ad8f8c16c4e3fe74102cbecf7ca8434ace440e01a20879ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/legal-notices-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.3-alpha - 2026-12-22
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10cb8aedf31b9f0287ecf0af1149e6234893a9fd475ea861d9c4ca4ca3b8bb76 -->
+<!-- phil-dev source-sha256=8386d54b184b55b64b2f925be662de6bd6dbd2f642e60f1c3f2658b950ad21d8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/accessibility-info` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-22
 
 ### Ajouté
 

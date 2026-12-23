@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70e994b2f30b52831c86aa86772a5f992401ce0eda4636b67955cf23525dd636 -->
+<!-- phil-dev source-sha256=39b0fdbcfd925ee9fa8bf9db49f691fefa909ed8bc0d613a78c6d3d4189f98bc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/assessment` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-22
 
 ### Corrigé
 

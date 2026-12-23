@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e80bc5c4be56cd588f6808f01234198d070e8c7299b4cc58cfc88cdb312d8ced -->
+<!-- phil-dev source-sha256=c9897212a0dbf6261f756655df8da06cb3506572066ebe3a34983a692efac59b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/verification-marks-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b795e719f10e3cddaeca0031884e3c1550965dcce62d9db9e3567124990a326 -->
+<!-- phil-dev source-sha256=5bef0e70ef955ef5da808f7ddaf45be0a7b0aaba76d6b5229ea6eccbe77dc3cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/phone-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.2-alpha.
+## 0.2.2-alpha - 2026-12-22
 
 ### Sécurité
 

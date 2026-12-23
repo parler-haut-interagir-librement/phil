@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39edc23421665107167bd4f0867f0953d1d79dc28d1bf13237a27988f2caaf1d -->
+<!-- phil-dev source-sha256=b763fbf3584af676614b4b64a21a32e9bd269f8402b5e193de07465fa5c277c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/footnotes-sidenotes` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

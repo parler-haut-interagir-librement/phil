@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8a9f716362b72dc584528c492f261aa48f4f769bd78df650532ac5e16702074 -->
+<!-- phil-dev source-sha256=c89071668fbdb119979f8b4ea12709ead82ced45f9ff739d8c34e786f83f77bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/commerce-product-template` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

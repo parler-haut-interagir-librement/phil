@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8439dda249de85d6b95a2f984637e29d2942692611abd9701fdb0dd63caddd3 -->
+<!-- phil-dev source-sha256=5ad1766b02e43396326c3de3b5e49eee10d2c8a80daf0274114cb0a460547a89 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/event-weather` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.2-alpha.
+## 0.2.2-alpha - 2026-12-22
 
 ### Corrigé
 

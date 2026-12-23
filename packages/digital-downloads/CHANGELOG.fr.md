@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10edcce33bacc57b6590d98dd2a44d2c1d1d05e8afaa89a66d39580a05217505 -->
+<!-- phil-dev source-sha256=6f5d0845d4042be36fbfa25d52b29a814f4bb35ac3cd3a4aad97eceea23ae89a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/digital-downloads` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-22
 
 ### Modifié
 

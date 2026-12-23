@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13462b81cecc3f9f86dba17895fdaf66a203591b31a2cdf0f643299454290294 -->
+<!-- phil-dev source-sha256=750b42a54b6922391db1160a569a227d3eab34a6bfe5141a85ad0c39140b815b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/survey-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.5-alpha.
+## 0.3.5-alpha - 2026-12-22
 
 ### Sécurité
 

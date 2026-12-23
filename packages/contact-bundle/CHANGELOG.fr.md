@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f7d25dcfc8f00d5ed46018055cc6f2d6ecc78683a29e8b81f1ee63b97bec7f4 -->
+<!-- phil-dev source-sha256=25ddd360347fa93d5bebf5cc2620ccd9ca1dd19ea745ab592fd7a1e8ea2c9c84 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/contact-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.4-alpha.
+## 0.2.4-alpha - 2026-12-22
 
 ### Modifié
 

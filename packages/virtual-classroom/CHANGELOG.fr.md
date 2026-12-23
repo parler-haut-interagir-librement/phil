@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5fbb3133fa207b1cd917aa80417031a0c20f69e6b4ecb12bf746e8b7da3e1df -->
+<!-- phil-dev source-sha256=12cd255be70612eabe35b027feadabd4a63af13552a1d307d26d339ebcd99a37 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/virtual-classroom` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-22
 
 ### Modifié
 

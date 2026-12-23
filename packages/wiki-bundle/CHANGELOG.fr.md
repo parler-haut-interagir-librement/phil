@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4056dba62ee1332c772fdac383623d661e2a343189dfb6fb79f8e56b9939f2a6 -->
+<!-- phil-dev source-sha256=b9bdd3270a56f67346182f255eb9a47f881fbb1602f4fd9a1887cc8674f182cc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.1-alpha.
+## 0.4.1-alpha - 2026-12-22
 
 ### Modifié
 

@@ -6,7 +6,7 @@ All notable changes to `phil/commerce-product-template` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.1-alpha - 2026-12-22
 
 ### Changed
 

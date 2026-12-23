@@ -6,7 +6,7 @@ All notable changes to `phil/paged-media-weasyprint` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.3-alpha - 2026-12-22
 
 ### Changed
 

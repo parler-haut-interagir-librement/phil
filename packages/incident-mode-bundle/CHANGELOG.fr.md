@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68556ad32602ef73b9129e8d4ea48824ac3b5338c222b0510b35fac2c2bd2d67 -->
+<!-- phil-dev source-sha256=fdf9f804cf4052ba4c1bb76dfaa46b0e73dc1ace69064702d53c791871daf204 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/incident-mode-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-22
 
 ### Modifié
 

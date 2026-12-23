@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=424978c1a22b722cdc468f00d136fd97b5e1b0f91083accd6e4703e9524e3cc6 -->
+<!-- phil-dev source-sha256=4524248746344ec678cdd91303effe09d33ffeb6b738794d437c26df0fc1d9b8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/idempotency` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.3-alpha.
+## 0.3.3-alpha - 2026-12-22
 
 ### Corrigé
 

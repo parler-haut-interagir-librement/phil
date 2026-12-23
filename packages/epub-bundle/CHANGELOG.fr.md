@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8bd0a7bef13f0c15c0760ca304c03eb146e1ad7fa5cebf3408679a85fcebc12 -->
+<!-- phil-dev source-sha256=d072997eb8a3f275b9e4daae354ae326f57febc84b432266e128743f89e660eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/epub-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-22
 
 ### Modifié
 

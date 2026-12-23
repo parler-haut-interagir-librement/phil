@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=505752a7b5a3decb1ef88ae8feaf84d4d106b46fa2fc3eb460651ce26afa6ac6 -->
+<!-- phil-dev source-sha256=ed2b1295532738f4ddc722aa9150eaa9df38959ba14df66e5d965bb4f210c223 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-22
 
 ### Ajouté
 

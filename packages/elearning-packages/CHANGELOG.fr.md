@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc45b87ba2c5af318ac27ffec954de8f06be11f5d14c72723b77a707b5fbb965 -->
+<!-- phil-dev source-sha256=4da78d80a386adf1c189ead0cfa5dfaf37eeeae00f6bc9ae54994dccc167a434 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/elearning-packages` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.3-alpha.
+## 0.2.3-alpha - 2026-12-22
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16782fed967ae415e40e36ee753dbf1327143a10b018446485501f3ca384dc84 -->
+<!-- phil-dev source-sha256=4f97f0f7d6920acf642b4fb86296fb62fb26820adbb61a44194fb99776a3bd41 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/reservation-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-22
 
 ### Modifié
 

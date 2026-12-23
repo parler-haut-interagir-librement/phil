@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0bb61f6ba3b26ecd411ca9423481bc29b5e920feecf598339e7ca56ae652c27 -->
+<!-- phil-dev source-sha256=c72bf0a22116952a07ffb30bc90690d0fec90aa00b0ba5d4452a1dcc7cfb7456 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/barcode-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-22
 
 ### Sécurité
 

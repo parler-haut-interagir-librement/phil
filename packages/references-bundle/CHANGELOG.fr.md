@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e7a3e664223bead3e5c1fbcaa429cd9d5a5df471d9aa0d5c6bcf09f19d531a2 -->
+<!-- phil-dev source-sha256=7c7eb6c3d46172fd9ce6d4a1f594503a4a89cb71db1564bdfadb6e79e557860e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/references-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-22
 
 La table d'usages gagne une colonne : voyez
 [Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02).

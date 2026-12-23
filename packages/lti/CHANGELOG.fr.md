@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e789debe5addb292bfc1002ebf9cb2a468224222b261135705ff0259799feb53 -->
+<!-- phil-dev source-sha256=55f6baae30d70bc5e48562328fb40d4b51d959a3153d0bb69f85254b11273c12 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/lti` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.3-alpha.
+## 0.3.3-alpha - 2026-12-22
 
 ### Corrigé
 

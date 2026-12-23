@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fb66c39c2fb3feb2c9ff0b3075df8d1625265b4e5948eebd8c018ee008ced87 -->
+<!-- phil-dev source-sha256=cd1b635d8f4607fc1ef9d211be1846516120cd4ffd5a9903f4ee2b74051420ff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ideas-bundle` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-22
 
 ### Modifié
 

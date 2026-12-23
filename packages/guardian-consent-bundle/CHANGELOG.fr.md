@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b52f4f5f82a962f69244e9bcae4156c5869522aa5a09237d15da42a63cca820 -->
+<!-- phil-dev source-sha256=98aa592f01aa4e540817aad27f9f14749cd74023425b65318d38fb770d7b79a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/guardian-consent-bundle` seront consigné
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Sécurité
 

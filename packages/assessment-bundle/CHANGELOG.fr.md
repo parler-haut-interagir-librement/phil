@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b7ead8912d5b174e3f37c593572e48a7620fb852d24cb52e111ec97d651ec46 -->
+<!-- phil-dev source-sha256=579e95f0d8b3f09324880e3647d195cadf095ca944dcca564a0a8cea74b95693 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/assessment-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

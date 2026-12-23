@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ab0acaf1aec8fc0b745a79eac62e7fc5e71b4402ada8201801b799c2b1d1681 -->
+<!-- phil-dev source-sha256=32916afcd9881afd9df5911b808a2c838628d743302e66168583d8614eccbbb9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-storefront-bundle` seront consig
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-22
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9746549104770e9f7c2c76e1abef69f493bfa6f510f32d9abbb3d0cf27ffc52e -->
+<!-- phil-dev source-sha256=1c94874bd188c3bd9d9beb0cb80fdc44bad5ff298a1b5324545e69e4fd79f8cf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/product-feeds` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

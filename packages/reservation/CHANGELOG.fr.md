@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a3fb17d1f496d52cc5cf2c1d0731c3dec4fb472ad9c1a583fbb0d2596543fce -->
+<!-- phil-dev source-sha256=ad8e7760296835fd8e62c10557436928d9fa9feaf7b6f828d4d93ae9053ab8a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/reservation` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-22
 
 ### Corrigé
 

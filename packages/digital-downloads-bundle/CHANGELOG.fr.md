@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf9cb4f3f8724dfb0a3d4247ac95d32f2d9d47bbe19aaebd1b5f4ee42af527e4 -->
+<!-- phil-dev source-sha256=fa2cb3ce390da919f2ca9c84568210b40b0c68727d75830ccf48ba24c7b1c8b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/digital-downloads-bundle` sont consignés
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Sécurité
 

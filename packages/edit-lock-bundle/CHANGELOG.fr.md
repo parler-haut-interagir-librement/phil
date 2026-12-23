@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec8a2696a3d2506d0d7a9ab71eebab3ed41a1307527ea8e1a3b8ffdbee9818e9 -->
+<!-- phil-dev source-sha256=b7a5ee7f2d76d17b7cdc3b9c5d40af61677a1cc7ecfd46ad6b32282709177530 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/edit-lock-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.3.2-alpha - 2026-12-22
 
 ### Sécurité
 

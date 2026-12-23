@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15a7b8d111b9191fad856b4b7dbdbcc8b29e8fdf9da131286e726d9e76b353bc -->
+<!-- phil-dev source-sha256=c5c3138a2c168266409b2747eafed7bb6337e362e5c68a45f2afc99d61decd44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/upload-scan-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.3-alpha.
+## 0.2.3-alpha - 2026-12-22
 
 ### Modifié
 

@@ -6,9 +6,7 @@ All notable changes to `phil/references-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-22
 
 The usage table gains a column: see
 [Upgrading from 0.2](doc/installation.md#upgrading-from-02).

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c373c3442ed1e354edfcfca6c25dd8379c6617ff81ab4a689dbb224ec677c79 -->
+<!-- phil-dev source-sha256=d21359421ffb8030cc579f0748aa3d6428dcd4191116f45ef9a1e07505ba5eac -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/feature-flags-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-22
 
 ### Modifié
 

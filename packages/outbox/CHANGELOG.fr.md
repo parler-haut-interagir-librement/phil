@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=021862b6dde2d7a19e39d432b3165c576767e4c49c8677918fb86fef275bd2ee -->
+<!-- phil-dev source-sha256=ca419981493592d3cc94b63c4b89a56de63b9acb9513fc2f3a92325f5d35a38e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/outbox` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.2-alpha.
+## 0.3.2-alpha - 2026-12-22
 
 ### Corrigé
 

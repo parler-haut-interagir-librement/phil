@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=799998f67b3d909398810fd29089a78a74072a383ca5f594ceef4d551e552641 -->
+<!-- phil-dev source-sha256=68bc5d8e3b429629d810270e9d5476ba67a9450f5ae22e6c77c845f36134ee19 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/age-gate-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Sécurité
 

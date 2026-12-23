@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79870900c842e33076a1e441925cf9f7352b4e432ad354a5f7af0ba894761416 -->
+<!-- phil-dev source-sha256=a38b9bd5080b915981300f51aab9296920859e3e3c8c11070b31cdb38939ea44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/media-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.7.1-alpha.
+## 0.7.1-alpha - 2026-12-22
 
 ### Modifié
 

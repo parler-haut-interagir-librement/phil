@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf68a3ff6a7c4bf942591e9eea0d269bbc3ff4435ea22b281816f02f4cc09e1d -->
+<!-- phil-dev source-sha256=7ea4e16d788c78c2ced5939e1bdf54b985cc4d76572848fc68a36053cc0631fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/geo-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-22
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04a878f62bc33b8a559efecd54c4c5eee8b82f96bbd20e6caad39b5a03155a68 -->
+<!-- phil-dev source-sha256=9ad020a23361cfc4ac0b9a20e284b9306c9d4758e091f9f9cdcdeef43dc71153 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/reviews-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.6-alpha.
+## 0.1.6-alpha - 2026-12-22
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1258217df242557cf62f91612f55b988eca8bb079999bdbac53c738fc184c306 -->
+<!-- phil-dev source-sha256=d16507d59167b82cf46505c4d0efa735597b400257a6adf735d0f4aaa1580c2d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/api-contract` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-22
 
 ### Ajouté
 

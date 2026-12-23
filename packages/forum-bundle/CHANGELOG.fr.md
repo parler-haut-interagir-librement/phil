@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44256585b014902b6e948d906329127810418b57fa0ef54eecb1ff4bee5a8011 -->
+<!-- phil-dev source-sha256=12ab07c9e243a9edff6171125e731b71e4ada5be99aff69e3908c51256242f6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/forum-bundle` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.3-alpha.
+## 0.2.3-alpha - 2026-12-22
 
 ### Modifié
 

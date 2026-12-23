@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f996d632f109c3231e5761c78f2d7e3ca561823af71c489639e4f4715cac8f15 -->
+<!-- phil-dev source-sha256=32a1ddbdf9278415dd9adcba957823c169b793a03acc2d78ab4ec4797c2b375a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/translation-memory` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-22
 
 ### Modifié
 

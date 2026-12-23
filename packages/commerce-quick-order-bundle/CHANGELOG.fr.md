@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7e8abe112f670014e3cf946d20d313d39c4f16a39e7cfa64fdfb316c4df6dca -->
+<!-- phil-dev source-sha256=88191320c9084a0317b92f04ea75854b2255c16cef72ffa19b91aaf3ceb3bcfb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/commerce-quick-order-bundle` seront consi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-18
+## 0.1.0-alpha - 2026-12-22
 
 ### Ajouté
 
@@ -78,4 +78,3 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-foundation` `CVE-2026-149603`
   (élevé), `CVE-2026-149628` (élevé), `CVE-2026-151726` (élevé), `CVE-2026-149601`, `CVE-2026-149602`,
   `CVE-2026-149622`, `CVE-2026-151222` et `CVE-2026-150267`.
-

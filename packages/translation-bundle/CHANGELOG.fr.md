@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dfee19cb08623c29e40939306da930e4f0a2cb672b234d2cc38fbddd271bc9d6 -->
+<!-- phil-dev source-sha256=3b3d606374a8d603018e711522275b224f63b33ecb566c34528c7072d3ef6037 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/translation-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.6-alpha - 2026-12-22
 
 ### Modifié
 

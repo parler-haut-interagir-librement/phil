@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=487a7074a03b45f8216ce8aa0efc7dc676eb58c093c77bd8bfb0a858bd4345b3 -->
+<!-- phil-dev source-sha256=934182e625c593e7a1a738f0ded0474595c75f13691339d0916ca606d19795bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/content-templates-bundle` sont consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-22
 
 ### Modifié
 

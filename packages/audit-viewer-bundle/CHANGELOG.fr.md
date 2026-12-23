@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=041a7dd295ce9e14271aed33a2bb5b46281ad6822b4a6c72769f2e38cb5ed651 -->
+<!-- phil-dev source-sha256=b940d3c6596cea2a696a66098afdc2c82bb3fcb412050d0e5e6e58e2020b1119 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/audit-viewer-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.2-alpha.
+## 0.2.2-alpha - 2026-12-22
 
 ### Sécurité
 

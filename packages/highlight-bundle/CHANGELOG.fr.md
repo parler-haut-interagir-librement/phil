@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c8a4c4e156d65c83e82262f336a4930462d3f0a2c0435bc9a9b0bd8223e7118 -->
+<!-- phil-dev source-sha256=a1c6432f3733a792eb1810eea5e15fffc0fde47481a4580972c579e06c3dfeb2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/highlight-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-22
 
 ### Modifié
 

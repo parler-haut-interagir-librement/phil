@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d09a19a62e25ce061da5da2719ddc7844cb48fd6d909889efe67bbd687be4e9 -->
+<!-- phil-dev source-sha256=6a7aa8d8cbe139ce64256875b4fce83c2aa31b14e42e1926790f3f2c2acbe0ca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/automations` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-22
 
 ### Corrigé
 

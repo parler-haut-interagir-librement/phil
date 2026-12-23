@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48101c1139f89704a5a2436da5374dfe6bc103efdf0a742a9e96b0c3bd37a9f4 -->
+<!-- phil-dev source-sha256=2c7985d56f616179cdf0b16c35347ebedfd5aa88e7bfcf3598a21eed703565be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,7 +8,7 @@ Tous les changements notables de `phil/qr-code-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/), et les versions suivent le
 [versionnage sémantique](https://semver.org/).
 
-## Non publié
+## 0.1.5-alpha - 2026-12-22
 
 ### Sécurité
 

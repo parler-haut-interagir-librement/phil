@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d643fbf075296a98ca5b231244babd43c7a0812379d56b07c16ed69deef9679 -->
+<!-- phil-dev source-sha256=dc235458d104f370d8c0d5c4922817524a2ff9394a55a8646d510f69b44e2d01 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/bulk-actions` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-22
 
 ### Modifié
 

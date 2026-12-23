@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf6fc33c41d5cc3b631874740ac9c4210cf79d18fb4f97dc064a9fe10380c170 -->
+<!-- phil-dev source-sha256=a83bb7e0bd1054557a5c6af69b1a2a9e1c577064730b36b930a73f4d60f9fc81 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/access-links` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.4-alpha.
+## 0.2.4-alpha - 2026-12-22
 
 ### Corrigé
 

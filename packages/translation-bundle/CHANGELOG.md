@@ -6,7 +6,7 @@ All notable changes to `phil/translation-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.6-alpha - 2026-12-22
 
 ### Changed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7fa1f436d01c9cecdc0f0d33c028b95b998a7b5faa6075296620ed691a062de -->
+<!-- phil-dev source-sha256=baa8126a5eb0aef17c7c87eb71def4bd6a05fcf63288304b3487137e2baae082 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,7 +8,7 @@ Tous les changements notables de `phil/svg-chart` sont consignés dans ce fichie
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/), et les versions suivent le
 [versionnage sémantique](https://semver.org/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-22
 
 ### Modifié
 

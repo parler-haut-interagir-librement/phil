@@ -6,7 +6,7 @@ All notable changes to `phil/content-templates-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.1-alpha - 2026-12-22
 
 ### Changed
 

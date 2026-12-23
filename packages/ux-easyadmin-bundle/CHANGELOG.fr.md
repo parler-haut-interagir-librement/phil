@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6525c158c6431c6822d443d6af5845e3b6d7e4e1cb4728b2549a79da29a5a788 -->
+<!-- phil-dev source-sha256=80b5be81dc5a4b939e5b583dd468754255da6fda896d7fa336628a6352fef727 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ux-easyadmin-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-22
 
 ### Modifié
 

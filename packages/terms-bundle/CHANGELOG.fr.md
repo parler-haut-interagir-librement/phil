@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=352901340ee84bd38306ca6c1363c917158e1077bf3b98407eca4c99b7f6ab9f -->
+<!-- phil-dev source-sha256=a1beb4e8504eaedd723ec68da65d6c005d90430385cae842315212271a605b74 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-22
 
 ### Modifié
 
