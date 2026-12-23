@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=949c2aa030dbde26f150dcb4417d9aad34fb6a2e918cc68b0009bdbb993e05c7 -->
+<!-- phil-dev source-sha256=6ac70a56ae548bd738b5385c15a310292d6d4d6a146614762a00bbda4886b3d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,15 @@ La prochaine version est la 0.7.3-alpha.
 - `phil_notifications.member_subject_type` : le type d'un sujet qui nomme un membre, `member` par défaut.
 - `MemberNotifications`, que les deux magasins du bundle implémentent, et `DbalPreferences::chosenBy()`, null pour un
   destinataire qui n'a jamais choisi.
+- `SendDigests` et `SendDigest` prennent `since`, jusqu'où le résumé regarde en arrière, comme `Digests::sweep()` et
+  `Digests::send()` ; `DigestFrequency::since()` le calcule.
+
+### Corrigé
+
+- Un résumé que Messenger retente ne perd plus les notifications sorties de sa fenêtre entre-temps : le message porte
+  jusqu'où il regarde en arrière. Le calendrier le compte depuis l'exécution prévue, pour qu'une exécution traitée en
+  retard ne laisse aucun trou après la précédente. Les messages déjà en file se lisent toujours. Voir
+  [Résumé et conservation](doc/fr/digest.md#un-résumé-retenté).
 
 ## 0.7.2-alpha - 2026-12-22
 

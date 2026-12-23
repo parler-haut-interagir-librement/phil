@@ -27,7 +27,7 @@ final readonly class DigestHandler
     public function sweep(SendDigests $message): void
     {
         try {
-            $this->digests->sweep($message->frequency);
+            $this->digests->sweep($message->frequency, $message->since);
         } catch (RateLimitExceededException $rateLimitExceededException) {
             throw $this->later($rateLimitExceededException);
         }
@@ -36,7 +36,7 @@ final readonly class DigestHandler
     public function send(SendDigest $message): void
     {
         try {
-            $this->digests->send($message->recipient, $message->frequency);
+            $this->digests->send($message->recipient, $message->frequency, $message->since);
         } catch (RateLimitExceededException $rateLimitExceededException) {
             throw $this->later($rateLimitExceededException);
         }

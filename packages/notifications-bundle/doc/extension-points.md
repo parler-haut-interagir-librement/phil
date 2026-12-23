@@ -210,8 +210,8 @@ alerts; it never receives an address.
 
 ## Messages
 
-`SendNotification`, `SendDigests`, `SendDigest` and `PurgeNotifications` carry identifiers only; the application
-routes them as it wishes. It leaves `SendEmailMessage`, `SmsMessage` and `ChatMessage` unrouted: they hold addresses
+`SendNotification`, `SendDigests`, `SendDigest` and `PurgeNotifications` carry identifiers only, and for the digests how
+far back they look; the application routes them as it wishes. It leaves `SendEmailMessage`, `SmsMessage` and `ChatMessage` unrouted: they hold addresses
 and text; see [Sending](sending.md#messenger).
 
 ## Templates and translations

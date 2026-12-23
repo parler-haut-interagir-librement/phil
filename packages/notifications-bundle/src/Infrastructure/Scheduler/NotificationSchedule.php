@@ -10,9 +10,11 @@ use Override;
 use Phil\NotificationsBundle\Application\Message\PurgeNotifications;
 use Phil\NotificationsBundle\Application\Message\SendDigests;
 use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
+use Symfony\Component\Scheduler\Generator\MessageContext;
 use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
+use Symfony\Component\Scheduler\Trigger\CallbackMessageProvider;
 
 /**
  * The schedule `phil_notifications`, run by `messenger:consume scheduler_phil_notifications`: the daily digests every
@@ -52,8 +54,8 @@ final class NotificationSchedule implements ScheduleProviderInterface
 
         if ($this->digests) {
             $schedule->add(
-                RecurringMessage::every('1 day', new SendDigests(DigestFrequency::Daily), new DateTimeImmutable($this->at, $zone)),
-                RecurringMessage::every('1 week', new SendDigests(DigestFrequency::Weekly), new DateTimeImmutable(\sprintf('%s %s', $this->weekday, $this->at), $zone)),
+                RecurringMessage::every('1 day', $this->digestsOf(DigestFrequency::Daily, $zone), new DateTimeImmutable($this->at, $zone)),
+                RecurringMessage::every('1 week', $this->digestsOf(DigestFrequency::Weekly, $zone), new DateTimeImmutable(\sprintf('%s %s', $this->weekday, $this->at), $zone)),
             );
         }
 
@@ -62,5 +64,18 @@ final class NotificationSchedule implements ScheduleProviderInterface
         }
 
         return $this->schedule = $schedule;
+    }
+
+    /**
+     * The digests look back from their planned run, not from the moment a worker gets to it: a run later in its day than
+     * the one before it would otherwise leave a gap between the two.
+     */
+    private function digestsOf(DigestFrequency $frequency, DateTimeZone $zone): CallbackMessageProvider
+    {
+        return new CallbackMessageProvider(
+            static fn (MessageContext $context): array => [new SendDigests($frequency, $frequency->since($context->triggeredAt->setTimezone($zone)))],
+            $frequency->value,
+            \sprintf('%s (%s)', SendDigests::class, $frequency->value),
+        );
     }
 }

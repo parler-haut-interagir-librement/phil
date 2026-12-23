@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Tests\Unit\Application;
 
+use DateTimeImmutable;
 use Phil\NotificationsBundle\Application\Message\PurgeNotifications;
 use Phil\NotificationsBundle\Application\Message\SendDigest;
 use Phil\NotificationsBundle\Application\Message\SendDigests;
@@ -12,6 +13,8 @@ use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
 use Phil\NotificationsBundle\Domain\Exception\InvalidNotification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\Serialization\PhpSerializer;
 
 #[CoversClass(SendNotification::class)]
 #[CoversClass(SendDigest::class)]
@@ -106,5 +109,37 @@ final class SendNotificationTest extends TestCase
         self::assertSame('42', $digest->recipient);
         self::assertSame(DigestFrequency::Daily, $digest->frequency);
         self::assertInstanceOf(PurgeNotifications::class, new PurgeNotifications());
+    }
+
+    public function testTheDigestMessagesKeepTheirInstantThroughAQueue(): void
+    {
+        $since = new DateTimeImmutable('2026-11-07 07:00:00.25 America/Toronto');
+        $serializer = new PhpSerializer();
+
+        foreach ([new SendDigest('42', DigestFrequency::Daily, $since), new SendDigests(DigestFrequency::Weekly, $since)] as $message) {
+            self::assertEquals($message, $serializer->decode($serializer->encode(new Envelope($message)))->getMessage());
+        }
+    }
+
+    /**
+     * A message put in the queue before the upgrade has no instant.
+     */
+    public function testTheDigestMessagesQueuedByAnEarlierVersionAreStillRead(): void
+    {
+        $serializer = new PhpSerializer();
+
+        foreach ([[new SendDigest('42', DigestFrequency::Daily), 3], [new SendDigests(DigestFrequency::Daily), 2]] as [$message, $properties]) {
+            $body = $serializer->encode(new Envelope($message))['body'];
+            self::assertIsString($body);
+            $class = addslashes($message::class);
+            $earlier = str_replace(['s:5:\"since\";N;', \sprintf('%s\":%d:{', $class, $properties)], ['', \sprintf('%s\":%d:{', $class, $properties - 1)], $body, $replaced);
+            self::assertSame(2, $replaced);
+
+            $read = $serializer->decode(['body' => $earlier])->getMessage();
+
+            self::assertEquals($message, $read);
+            self::assertInstanceOf($message::class, $read);
+            self::assertNull($read->since);
+        }
     }
 }

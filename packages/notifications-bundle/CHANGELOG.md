@@ -19,6 +19,15 @@ The next version is 0.7.3-alpha.
 - `phil_notifications.member_subject_type`: the type of a subject that names a member, `member` by default.
 - `MemberNotifications`, which both stores of the bundle implement, and `DbalPreferences::chosenBy()`, null for a
   recipient who never chose.
+- `SendDigests` and `SendDigest` take `since`, how far back the digest looks, as do `Digests::sweep()` and
+  `Digests::send()`; `DigestFrequency::since()` counts it.
+
+### Fixed
+
+- A digest Messenger tries again no longer loses the notifications that left its window meanwhile: the message carries
+  how far back it looks. The schedule counts it from the planned run, so that a run handled late leaves no gap after the
+  one before it. The messages already queued are still read. See
+  [Digest and retention](doc/digest.md#a-digest-tried-again).
 
 ## 0.7.2-alpha - 2026-12-22
 

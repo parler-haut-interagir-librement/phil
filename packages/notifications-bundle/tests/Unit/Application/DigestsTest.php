@@ -130,7 +130,7 @@ final class DigestsTest extends TestCase
 
         self::assertSame(Digests::PAGE + 1, $this->digests(bus: $bus)->sweep(DigestFrequency::Daily));
         self::assertCount(Digests::PAGE + 1, $bus->messages);
-        self::assertEquals(new SendDigest('r200', DigestFrequency::Daily), $bus->messages[200]);
+        self::assertEquals(new SendDigest('r200', DigestFrequency::Daily, $this->kit->clock->now()->modify('-1 day')), $bus->messages[200]);
         self::assertSame([], $this->sender->sent);
     }
 
@@ -146,7 +146,7 @@ final class DigestsTest extends TestCase
 
         self::assertSame(Digests::PAGE + 1, $this->digests(bus: $transport->bus())->sweep(DigestFrequency::Daily));
         self::assertSame([Digests::PAGE - 1, 2], $transport->sizes(), 'A recipient of another frequency gets nothing.');
-        self::assertEquals(new SendDigest('r201', DigestFrequency::Daily), array_last($transport->messages()));
+        self::assertEquals(new SendDigest('r201', DigestFrequency::Daily, $this->kit->clock->now()->modify('-1 day')), array_last($transport->messages()));
     }
 
     public function testTheHandlersCallTheDigests(): void
@@ -231,6 +231,61 @@ final class DigestsTest extends TestCase
 
         self::assertTrue($this->digests()->send('42', DigestFrequency::Daily));
         self::assertSame('a', $this->sender->sent[0][2][0]->notification->id);
+    }
+
+    public function testADigestTriedAgainStillHoldsTheNotificationsOfItsSweep(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-23 hours -59 minutes');
+        $bus = new RecordingBus();
+        $handler = new DigestHandler($this->digests(bus: $bus));
+        $handler->sweep(new SendDigests(DigestFrequency::Daily));
+        [$message] = $bus->messages;
+        self::assertInstanceOf(SendDigest::class, $message);
+        $this->sender->failure = new RuntimeException('The transport refused the digest.');
+
+        try {
+            $handler->send($message);
+            self::fail('Expected the failure of the transport.');
+        } catch (RuntimeException) {
+        }
+
+        $this->kit->clock->modify('+2 hours');
+        $handler->send($message);
+
+        self::assertCount(1, $this->sender->sent);
+        self::assertSame('a', $this->sender->sent[0][2][0]->notification->id);
+    }
+
+    public function testADigestTriedAgainStillLeavesOutWhatWasReadOrTurnedOffMeanwhile(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $since = $this->kit->clock->now()->modify('-1 day');
+        $this->keep('read', '42', '-23 hours')->markRead(new DateTimeImmutable());
+
+        self::assertFalse($this->digests()->send('42', DigestFrequency::Daily, $since));
+
+        $this->keep('a', '42', '-23 hours');
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Never);
+
+        self::assertFalse($this->digests()->send('42', DigestFrequency::Daily, $since));
+        self::assertFalse($this->digests()->send('42', DigestFrequency::Never, $since));
+        self::assertSame(0, $this->digests()->sweep(DigestFrequency::Never, $since));
+    }
+
+    public function testASweepTriedAgainLooksBackToTheSameInstantWithOrWithoutABus(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-23 hours -59 minutes');
+        $since = $this->kit->clock->now()->modify('-1 day');
+        $this->kit->clock->modify('+2 hours');
+        $bus = new RecordingBus();
+
+        new DigestHandler($this->digests(bus: $bus))->sweep(new SendDigests(DigestFrequency::Daily, $since));
+        self::assertEquals([new SendDigest('42', DigestFrequency::Daily, $since)], $bus->messages);
+
+        new DigestHandler($this->digests())->sweep(new SendDigests(DigestFrequency::Daily, $since));
+        self::assertCount(1, $this->sender->sent);
     }
 
     public function testTheRetentionPurgesInBatches(): void

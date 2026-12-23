@@ -27,6 +27,9 @@ use Throwable;
  *
  * The notifications are marked before the email goes, and given back when it fails: of two digests built at once — two
  * workers, a `SendDigest` delivered again —, each notification goes in the one whose mark lands, never in both.
+ *
+ * The messages carry how far back they look: one tried again hours later still holds the notifications its first try
+ * would have, which a window counted from the retry would lose.
  */
 final readonly class Digests
 {
@@ -48,11 +51,13 @@ final readonly class Digests
     }
 
     /**
+     * @param ?DateTimeImmutable $since how far back to look; the window of the frequency before now when null
+     *
      * @return int how many recipients a digest was sent to, or dispatched for
      */
-    public function sweep(DigestFrequency $frequency): int
+    public function sweep(DigestFrequency $frequency, ?DateTimeImmutable $since = null): int
     {
-        $since = $this->since($frequency);
+        $since = $this->since($frequency, $since);
 
         if (!$since instanceof DateTimeImmutable) {
             return 0;
@@ -77,9 +82,9 @@ final readonly class Digests
                 ++$sent;
 
                 if (!$batches instanceof BatchDispatcher) {
-                    $this->send($recipient, $frequency);
+                    $this->send($recipient, $frequency, $since);
                 } else {
-                    $messages[] = new SendDigest($recipient, $frequency);
+                    $messages[] = new SendDigest($recipient, $frequency, $since);
                 }
             }
 
@@ -90,11 +95,13 @@ final readonly class Digests
     }
 
     /**
+     * @param ?DateTimeImmutable $since how far back to look; the window of the frequency before now when null
+     *
      * @return bool whether a digest was sent
      */
-    public function send(string $recipient, DigestFrequency $frequency): bool
+    public function send(string $recipient, DigestFrequency $frequency, ?DateTimeImmutable $since = null): bool
     {
-        $since = $this->since($frequency);
+        $since = $this->since($frequency, $since);
         $settings = $this->preferences->settingsFor($recipient);
 
         if (!$since instanceof DateTimeImmutable || $frequency !== $settings->digest) {
@@ -126,10 +133,8 @@ final readonly class Digests
         return true;
     }
 
-    private function since(DigestFrequency $frequency): ?DateTimeImmutable
+    private function since(DigestFrequency $frequency, ?DateTimeImmutable $given): ?DateTimeImmutable
     {
-        $window = $frequency->window();
-
-        return null === $window ? null : $this->clock->now()->modify($window);
+        return DigestFrequency::Never === $frequency ? null : $given ?? $frequency->since($this->clock->now());
     }
 }
