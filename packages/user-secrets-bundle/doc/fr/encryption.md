@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c10655ebc20c5e59f076af2806f7278f4faaeb25755910423a8631298e69f7f0 -->
+<!-- phil-dev source-sha256=45bfe08b39943d76156c8dc3310b9c0e99250a6a34fa71434b075202788ec700 -->
 # Chiffrement et rotation des clés
 
 ## Ce qui est scellé
@@ -131,6 +131,22 @@ une autre clé maîtresse ou qui repose dans un ancien format.
 `KeyRotation::rotate($batchSize)` fait la même chose depuis le code et rend un `RotationReport` — les secrets scellés
 de nouveau, ceux sautés parce qu'un autre processus les a changés, ceux qui ne se sont pas ouverts — ;
 `KeyRotation::remaining()` compte ce qui reste, par clé.
+
+## Vérifier que chaque secret s'ouvre
+
+```sh
+bin/console phil:user-secrets:verify --batch=500
+```
+
+La commande ouvre chaque secret qui n'est pas révoqué, quelle que soit sa clé, et n'écrit rien : aucune valeur n'est
+affichée ni scellée de nouveau, et aucun événement n'est consigné. Elle nomme ceux qui ne s'ouvrent pas, par
+propriétaire, par nom et par clé maîtresse, puis se termine en échec. Lancez-la après une restauration, avant de retirer
+une clé, ou à intervalle régulier. Un KMS qui ne répond pas rend illisible chaque secret de ses clés : vérifiez-le avant
+de demander à qui que ce soit d'enregistrer un secret de nouveau.
+
+`SecretVerification::verify($batchSize)` fait la même chose depuis le code et rend un `VerificationReport`.
+
+## La commande du composant
 
 La commande `key-management:rewrap-data-keys` du composant enveloppe de nouveau les clés de données de son magasin de
 clés de données sous un autre client sans toucher aux charges utiles ; les enveloppes du bundle portent leur clé de

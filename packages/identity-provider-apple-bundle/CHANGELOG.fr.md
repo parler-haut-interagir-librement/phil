@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9012506bda80426106b8e2b479504863789e810a54ef4b7405543a1fe90a8b9 -->
+<!-- phil-dev source-sha256=98b5f77c75776be510150eadd572800b6a010a8dddd330c0aaf2d8837f55615f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/identity-provider-apple-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- **Rupture.** `AppleRedirect` porte le `state` de la connexion, et `AppleProvider::start()` rend un `ExternalStart`,
+  comme `phil/identity-provider-bundle` 0.9 le demande.
+
+### Sécurité
+
+- Exige `phil/identity-provider-bundle` 0.9.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-22
 

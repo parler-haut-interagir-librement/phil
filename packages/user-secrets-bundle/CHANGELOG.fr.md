@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b7bbab6f0e43ebe15152aba6e4c777763c1ec6719b176ac641b176611d402ab -->
+<!-- phil-dev source-sha256=0d11b74009adcee91dde132cc2074d526e06338eeff73b2c3efeb978c493bb52 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/user-secrets-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `phil:user-secrets:verify` ouvre chaque secret, quelle que soit sa clé, sans rien écrire, et liste par propriétaire, par
+  nom et par clé maîtresse ceux qui ne s'ouvrent pas. Jusqu'ici, seule une rotation vers une nouvelle clé les donnait.
+  Depuis le code, `SecretVerification::verify()` rend un `VerificationReport`.
+
+### Modifié
+
+- Sur MySQL et MariaDB, `BinaryKeysListener` associe `owner` et `name` en `utf8mb4_0900_bin`, qui demande MySQL
+  8.0.17, et en `utf8mb4_nopad_bin` sur MariaDB, et non plus en `utf8mb4_bin`, comme les autres clés de la famille.
+  Lancez `doctrine:migrations:diff` ; aucune clé ne change, puisqu'aucune des deux colonnes n'a jamais contenu
+  d'espace.
 
 ## 0.3.0-alpha - 2026-12-15
 

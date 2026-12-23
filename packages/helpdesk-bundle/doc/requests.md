@@ -134,7 +134,8 @@ The requesters' routes, from `config/routes.php`:
 |---|---|---|
 | `phil_helpdesk_requests` | `/` | The requester's requests and their status |
 | `phil_helpdesk_new` | `/new` | The form that opens a request: queue, subject, question |
-| `phil_helpdesk_request` | `/{id}` | A request: its queue, status and conversation, the forms that answer and close it |
+| `phil_helpdesk_request` | `/{id}` | A request: its queue, status and conversation, the forms that mark it read, answer and close it |
+| `phil_helpdesk_read` | `/{id}/read` | Posted by the form that marks the conversation read, up to the last message shown |
 | `phil_helpdesk_answer`, `phil_helpdesk_withdraw` | `/{id}/answer`, `/{id}/withdraw` | Posted by those forms |
 
 The agents' routes, from `config/routes_agents.php`, and grafted on the dashboards of EasyAdmin:
@@ -144,6 +145,10 @@ The agents' routes, from `config/routes_agents.php`, and grafted on the dashboar
 | `phil_helpdesk_desk` | `/` | The desk: the requests of the agent's queues, filtered by queue, status and "assigned to me" |
 | `phil_helpdesk_ticket` | `/{id}` | A request: its requester, queue, status, assignee and conversation, the forms that answer, assign, apply a transition and move it |
 | `phil_helpdesk_reply`, `phil_helpdesk_assign`, `phil_helpdesk_transition`, `phil_helpdesk_move` | `/{id}/reply`, `/{id}/assign`, `/{id}/transition/{transition}`, `/{id}/move` | Posted by those forms |
+
+Showing a request changes nothing: the Stimulus controller of phil/conversation-bundle, when the application has the
+[assets of that bundle](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/installation.md#the-assets),
+posts the form that marks it read as the page opens; without it, the requester presses its button.
 
 Every form is posted with Symfony's stateless CSRF token `phil_helpdesk`; a request a browser says comes from another site
 is refused. A refused change is said on the page, with the status 422. The pages are not cached; their labels come in

@@ -29,6 +29,7 @@ use Phil\ConventionBundle\PhilConventionBundle;
 use Phil\ConventionBundle\Tests\Unit\Fixture\InMemoryEvents;
 use Phil\ConventionBundle\Tests\Unit\Fixture\InMemoryVenues;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\Clock\Clock;
@@ -37,6 +38,7 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Lock\LockFactory;
@@ -129,7 +131,7 @@ final class PhilConventionBundleTest extends TestCase
         self::assertEquals([
             new Reference(ProgrammeStore::class),
             new Reference('phil_convention.clock'),
-            new Reference('lock.factory', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference('lock.factory'),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $programme->getArguments());
         self::assertSame(Clock::class, $container->getDefinition('phil_convention.clock')->getClass());
@@ -141,17 +143,26 @@ final class PhilConventionBundleTest extends TestCase
     public function testTheLockFactory(): void
     {
         self::assertEquals(new Reference('app.locks'), $this->load([['lock_factory' => 'app.locks']])->getDefinition(Programme::class)->getArgument(2));
-        self::assertNull($this->load([['lock_factory' => null]])->getDefinition(Programme::class)->getArgument(2));
     }
 
-    public function testTheDefaultLockFactoryIsLeftOutWhenFrameworkBundleRegistersNone(): void
+    #[TestWith([null])]
+    #[TestWith([''])]
+    public function testTheLockFactoryIsRequired(?string $factory): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('The sign-ups run under locks: name the service of a LockFactory, or configure framework.lock.');
+
+        $this->load([['lock_factory' => $factory]]);
+    }
+
+    public function testTheContainerIsRefusedWhenFrameworkBundleRegistersNoLockFactory(): void
     {
         $container = $this->load([['store' => 'memory', 'calendar' => false]]);
-        $container->compile(true);
 
-        $programme = $container->get(Programme::class);
-        self::assertInstanceOf(Programme::class, $programme);
-        self::assertNull(new ReflectionProperty(Programme::class, 'locks')->getValue($programme));
+        $this->expectException(ServiceNotFoundException::class);
+        $this->expectExceptionMessageIsOrContains('lock.factory');
+
+        $container->compile(true);
     }
 
     public function testTheDefaultLockFactoryIsUsedWhenRegistered(): void
@@ -235,6 +246,7 @@ final class PhilConventionBundleTest extends TestCase
         $container->setDefinition(Calendar::class, new Definition(Calendar::class)->setSynthetic(true));
         $container->setDefinition(DoctrineEventRepository::class, new Definition(InMemoryEvents::class)->setSynthetic(true));
         $container->setDefinition(DoctrineVenueRepository::class, new Definition(InMemoryVenues::class)->setSynthetic(true));
+        $container->setDefinition('lock.factory', new Definition(LockFactory::class, [new Definition(InMemoryStore::class)]));
         $container->compile(true);
         $container->set(Calendar::class, new Calendar($events));
         $container->set(DoctrineEventRepository::class, $events);
@@ -256,6 +268,7 @@ final class PhilConventionBundleTest extends TestCase
     {
         $container = $this->load([['calendar' => false]]);
         $container->setDefinition('doctrine.dbal.default_connection', new Definition(Connection::class)->setSynthetic(true));
+        $container->setDefinition('lock.factory', new Definition(LockFactory::class, [new Definition(InMemoryStore::class)]));
         $container->compile(true);
         $container->set('doctrine.dbal.default_connection', DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
 

@@ -331,7 +331,7 @@ final class MetadataTest extends TestCase
         self::assertSame(Stage::OKTA, $loader->fromUrl($url)->entityId);
         self::assertSame(Stage::OKTA, $loader->fromUrl($url)->entityId);
         self::assertSame(1, $fetcher->calls);
-        self::assertTrue($cache->hasItem('phil_saml_sp.metadata.'.hash('sha256', $url->toString())));
+        self::assertTrue($cache->hasItem('phil_saml_sp.metadata.'.hash('sha256', $url->toString().' ')));
 
         $loader->fromUrl($url, refresh: true);
         self::assertSame(2, $fetcher->calls);
@@ -350,7 +350,7 @@ final class MetadataTest extends TestCase
         } catch (InvalidMetadata) {
         }
 
-        self::assertFalse($cache->hasItem('phil_saml_sp.metadata.'.hash('sha256', $url->toString())));
+        self::assertFalse($cache->hasItem('phil_saml_sp.metadata.'.hash('sha256', $url->toString().' ')));
     }
 
     public function testTheLoaderWithoutCacheFetchesEachTime(): void
@@ -392,6 +392,75 @@ final class MetadataTest extends TestCase
         $expiries = new ReflectionProperty(ArrayAdapter::class, 'expiries')->getValue($cache);
         self::assertIsArray($expiries);
         self::assertEqualsWithDelta(microtime(true) + 60, array_first($expiries), 5);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function cacheDurations(): iterable
+    {
+        yield 'shorter than the lifetime' => ['PT10M', 600];
+        yield 'longer than the lifetime' => ['P1D', 3600];
+        yield 'shorter than a minute' => ['PT0S', 60];
+    }
+
+    #[DataProvider('cacheDurations')]
+    public function testTheCacheDurationBoundsTheLifetime(string $duration, int $expected): void
+    {
+        $cache = new ArrayAdapter();
+        $xml = str_replace('entityID=', 'cacheDuration="'.$duration.'" entityID=', self::okta());
+        new MetadataLoader(new CountingFetcher($xml), Stage::clock(), $cache, 3600)->fromUrl(Url::fromString('https://example.okta.com/app/metadata'));
+
+        $expiries = new ReflectionProperty(ArrayAdapter::class, 'expiries')->getValue($cache);
+        self::assertIsArray($expiries);
+        self::assertEqualsWithDelta(microtime(true) + $expected, array_first($expiries), 5);
+    }
+
+    public function testTheShortestCacheDurationOfTheAggregateTheEntityAndItsRoleIsKept(): void
+    {
+        $read = fn (string $aggregate, string $entity, string $role): ?int => new MetadataReader()->read('<md:EntitiesDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata"'.$aggregate.'>'
+            .str_replace(['entityID=', '<md:IDPSSODescriptor '], [$entity.' entityID=', '<md:IDPSSODescriptor'.$role.' '], $this->strip(self::okta()))
+            .'</md:EntitiesDescriptor>')->cacheDuration;
+
+        self::assertSame(60, $read(' cacheDuration="PT1M"', ' cacheDuration="PT2M"', ' cacheDuration="PT3M"'));
+        self::assertSame(60, $read(' cacheDuration="PT2M"', ' cacheDuration="PT1M"', ' cacheDuration="PT3M"'));
+        self::assertSame(60, $read(' cacheDuration="PT3M"', ' cacheDuration="PT2M"', ' cacheDuration="PT1M"'));
+        self::assertNull($read('', '', ''));
+    }
+
+    public function testEachEntityOfAnAggregateIsKeptForItsOwnDuration(): void
+    {
+        $xml = '<md:EntitiesDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata">'
+            .$this->strip(self::okta()).str_replace('entityID=', 'cacheDuration="PT5M" entityID=', $this->strip(self::okta('https://other.example')))
+            .'</md:EntitiesDescriptor>';
+        $cache = new ArrayAdapter();
+        $loader = new MetadataLoader(new CountingFetcher($xml), Stage::clock(), $cache, 3600);
+        $url = Url::fromString('https://federation.example/metadata');
+        $loader->fromUrl($url, Stage::OKTA);
+        $loader->fromUrl($url, 'https://other.example');
+
+        $expiries = new ReflectionProperty(ArrayAdapter::class, 'expiries')->getValue($cache);
+        self::assertIsArray($expiries);
+        self::assertEqualsWithDelta(microtime(true) + 3600, array_first($expiries), 5);
+        self::assertEqualsWithDelta(microtime(true) + 300, array_last($expiries), 5);
+    }
+
+    public function testAnAddressThatEndsAsAnEntityIdDoesNotShareItsCache(): void
+    {
+        $fetcher = new CountingFetcher(self::okta());
+        $loader = new MetadataLoader($fetcher, Stage::clock(), new ArrayAdapter());
+        $loader->fromUrl(Url::fromString('https://federation.example/metadata'), Stage::OKTA);
+        $loader->fromUrl(Url::fromString('https://federation.example/metadata'.Stage::OKTA));
+
+        self::assertSame(2, $fetcher->calls);
+    }
+
+    public function testACacheDurationThatIsNoneIsRefused(): void
+    {
+        $this->expectException(InvalidMetadata::class);
+        $this->expectExceptionMessageIsOrContains('The cacheDuration of the metadata is not a duration.');
+
+        new MetadataReader()->read(str_replace('entityID=', 'cacheDuration="a day" entityID=', self::okta()));
     }
 
     private function entra(): string

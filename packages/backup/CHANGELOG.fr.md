@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d605c2f73d44a50970bdad598436c8262a7790de4e0bd1cb07c9a9c68ad0ba16 -->
+<!-- phil-dev source-sha256=d5b651db10c6bd50e59645347f05d3c6f6a4698ba07805d2ef2ec4a1b6f4b3d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/backup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Sécurité
+
+- **Rupture.** `Backups` prend `requireSetManifest`, vrai par défaut : `restore()` et `verify()` refusent un fichier
+  chiffré sans le manifeste de son jeu, écrit avant la 0.3. Deux tels fichiers, renommés à partir de deux jeux,
+  étaient restaurés ensemble, ce que rien ne pouvait reconnaître. Passez `requireSetManifest: false` tant que la
+  rotation garde de tels jeux.
 
 ## 0.3.0-alpha - 2026-12-16
 

@@ -16,11 +16,13 @@ use Symfony\Contracts\Cache\ItemInterface;
 
 /**
  * Loads the metadata of an identity provider from XML or from its address, the fetched text kept in a cache for a
- * lifetime (a day by default) so that a sign-in never waits on the identity provider; metadata past its `validUntil`
- * is refused. `refresh` fetches it again, as the check command does.
+ * lifetime (a day by default) so that a sign-in never waits on the identity provider, or for its `cacheDuration` when
+ * that is shorter, a minute at least; metadata past its `validUntil` is refused. `refresh` fetches it again, as the check command does.
  */
 final readonly class MetadataLoader
 {
+    private const int SHORTEST = 60;
+
     public function __construct(
         private MetadataFetcher $fetcher,
         private ClockInterface $clock,
@@ -28,7 +30,7 @@ final readonly class MetadataLoader
         private int $lifetime = 86_400,
         private MetadataReader $reader = new MetadataReader(),
     ) {
-        if ($lifetime < 60 || $lifetime > 2_592_000) {
+        if ($lifetime < self::SHORTEST || $lifetime > 2_592_000) {
             throw new InvalidArgumentException(\sprintf('Metadata is cached 60 seconds to 30 days; %d seconds is not.', $lifetime));
         }
     }
@@ -56,16 +58,19 @@ final readonly class MetadataLoader
             return $this->fromXml($this->fetcher->fetch($url), $entityId, $trusted);
         }
 
-        $key = 'phil_saml_sp.metadata.'.hash('sha256', $url->toString());
+        // The entities of an aggregate each have their own cacheDuration.
+        $key = 'phil_saml_sp.metadata.'.hash('sha256', $url->toString().' '.$entityId);
 
         if ($refresh) {
             $this->cache->delete($key);
         }
 
-        $xml = $this->cache->get($key, function (ItemInterface $item) use ($url): string {
-            $item->expiresAfter($this->lifetime);
+        $xml = $this->cache->get($key, function (ItemInterface $item) use ($url, $entityId, $trusted): string {
+            $xml = $this->fetcher->fetch($url);
+            $metadata = $this->fromXml($xml, $entityId, $trusted);
+            $item->expiresAfter(min($this->lifetime, max(self::SHORTEST, $metadata->cacheDuration ?? $this->lifetime)));
 
-            return $this->fetcher->fetch($url);
+            return $xml;
         });
 
         try {

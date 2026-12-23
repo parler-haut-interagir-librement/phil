@@ -8,7 +8,7 @@ The module `totp` lets an account add an authenticator application, which comput
 `/account/two-factor`, after a recent proof, generates a secret of 160 bits and shows its `otpauth://` address — the
 link an application on the same device opens, the content of a QR code — and the secret in base32 for typing by hand.
 The secret is always encrypted by the KeyManagement component under `secrets.kms_key`, the account bound to it as
-additional authenticated data: the module refuses to start without the key, `secrets.allow_plaintext_secrets` or not. It
+additional authenticated data: the module refuses to start without the key. It
 counts for nothing until a first code confirms it. A code is accepted within `totp.window` periods before and after the
 current one, and once: the counter it matched is kept, and the same code, or an older one, never verifies again. Every
 counter of the window is computed, so that the time taken says nothing of which one matched. The counter is read again,

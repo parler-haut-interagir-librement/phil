@@ -16,7 +16,8 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `Application\GoogleSettings` | The client ID, the accepted Workspace domains, the profile, the prompt, the clock skew and the lifetime of a sign-in; the name, label, issuer and discovery address of Google. |
-| `Application\GoogleSignIn` | The authorization code flow: `start()` gives Google's address, `finish()` the identity. |
+| `Application\GoogleSignIn` | The authorization code flow: `start()` gives Google's address and the state, `finish()` the identity. |
+| `Application\GoogleRedirect` | The address `start()` sends the person to, and the state it carries. |
 | `Application\GoogleClaims` | The claims of a verified ID token mapped to the bundle's `ExternalIdentity`. |
 | `Application\SignInAttempts`, `Application\SignInAttempt` | The sign-ins waiting in the session, five at most, each taken once. |
 | `Application\TransmitterSettings` | A transmitter of security events and what the receiver accepts of it; `google()` is Google's. |

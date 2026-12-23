@@ -18,6 +18,7 @@ return [
     'new.subject' => 'Objet',
     'new.body' => 'Votre question',
     'new.send' => 'Envoyer la demande',
+    'request.mark_read' => 'Marquer comme lue',
     'request.answer' => 'Votre réponse',
     'request.send' => 'Envoyer',
     'request.close' => 'Fermer la demande',

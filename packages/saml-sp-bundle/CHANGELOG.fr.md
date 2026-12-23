@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27681b29aeacdd9682a1f2f9c1943f29fc45aa1123fd48f2b9ade2cd524bfcf1 -->
+<!-- phil-dev source-sha256=c76c2aaac89046724404ed36e82aa7daf81095b2c9a73d2bc45d6b0dca64370e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/saml-sp-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Exige `phil/saml-sp` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-22
 

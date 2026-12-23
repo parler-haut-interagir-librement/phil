@@ -12,11 +12,13 @@ use Phil\UserSecretsBundle\Application\Contract\TokenRefresher;
 use Phil\UserSecretsBundle\Application\Contract\TokenRevoker;
 use Phil\UserSecretsBundle\Application\Encryption\Envelope;
 use Phil\UserSecretsBundle\Application\KeyRotation;
+use Phil\UserSecretsBundle\Application\SecretVerification;
 use Phil\UserSecretsBundle\Application\UserSecrets;
 use Phil\UserSecretsBundle\Domain\Contract\StoredSecretRepository;
 use Phil\UserSecretsBundle\Infrastructure\Audit\LoggerAuditor;
 use Phil\UserSecretsBundle\Infrastructure\Console\GenerateKeyCommand;
 use Phil\UserSecretsBundle\Infrastructure\Console\RotateKeysCommand;
+use Phil\UserSecretsBundle\Infrastructure\Console\VerifySecretsCommand;
 use Phil\UserSecretsBundle\Infrastructure\DependencyInjection\KmsPass;
 use Phil\UserSecretsBundle\Infrastructure\DependencyInjection\RefreshLockPass;
 use Phil\UserSecretsBundle\Infrastructure\DependencyInjection\UserSecretsServices;
@@ -52,7 +54,7 @@ final class PhilUserSecretsBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('phil_user_secrets', $this->extension()->getAlias());
-        self::assertSame(['service_container', KeyManagementCipher::class, Envelope::class, DoctrineStoredSecretRepository::class, BinaryKeysListener::class, AuditTrail::class, UserSecrets::class, KeyRotation::class, GenerateKeyCommand::class, RotateKeysCommand::class, UserSecretsPrivacy::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', KeyManagementCipher::class, Envelope::class, DoctrineStoredSecretRepository::class, BinaryKeysListener::class, AuditTrail::class, UserSecrets::class, KeyRotation::class, SecretVerification::class, GenerateKeyCommand::class, RotateKeysCommand::class, VerifySecretsCommand::class, UserSecretsPrivacy::class], array_keys($container->getDefinitions()));
         self::assertSame(DataKeyGeneratorInterface::class, $container->getParameter(UserSecretsServices::KMS_PARAMETER));
         self::assertEquals([new Reference(DataKeyGeneratorInterface::class)], $container->getDefinition(KeyManagementCipher::class)->getArguments());
         self::assertEquals([new Reference(KeyManagementCipher::class), 'k1'], $container->getDefinition(Envelope::class)->getArguments());
@@ -63,6 +65,10 @@ final class PhilUserSecretsBundleTest extends TestCase
         self::assertEquals([new Reference(StoredSecretRepository::class), new Reference(Envelope::class), new Reference(AuditTrail::class), new Reference('clock'), new TaggedIteratorArgument(UserSecretsServices::REFRESHER_TAG), 60, new TaggedIteratorArgument(UserSecretsServices::REVOKER_TAG), null, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(UserSecrets::class)->getArguments());
         self::assertEquals([new Reference(StoredSecretRepository::class), new Reference(Envelope::class), new Reference(AuditTrail::class)], $container->getDefinition(KeyRotation::class)->getArguments());
         self::assertEquals([new Reference(KeyRotation::class)], $container->getDefinition(RotateKeysCommand::class)->getArguments());
+        self::assertEquals([new Reference(StoredSecretRepository::class), new Reference(Envelope::class)], $container->getDefinition(SecretVerification::class)->getArguments());
+        self::assertTrue($container->getDefinition(SecretVerification::class)->isPublic());
+        self::assertEquals([new Reference(SecretVerification::class)], $container->getDefinition(VerifySecretsCommand::class)->getArguments());
+        self::assertTrue($container->getDefinition(VerifySecretsCommand::class)->hasTag('console.command'));
         self::assertTrue($container->getDefinition(GenerateKeyCommand::class)->hasTag('console.command'));
         self::assertTrue($container->getDefinition(RotateKeysCommand::class)->hasTag('console.command'));
         self::assertEquals([new Reference(UserSecrets::class)], $container->getDefinition(UserSecretsPrivacy::class)->getArguments());

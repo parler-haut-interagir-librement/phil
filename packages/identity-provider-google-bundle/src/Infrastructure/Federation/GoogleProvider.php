@@ -8,6 +8,7 @@ use Override;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\ExternalIdentity;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\Contract\ExternalProvider;
+use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalStart;
 use Phil\IdentityProviderGoogleBundle\Application\GoogleSettings;
 use Phil\IdentityProviderGoogleBundle\Application\GoogleSignIn;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -42,13 +43,23 @@ final readonly class GoogleProvider implements ExternalProvider
      * @throws Refused when Google's endpoints cannot be read
      */
     #[Override]
-    public function start(Request $request, string $callbackUrl): RedirectResponse
+    public function start(Request $request, string $callbackUrl): ExternalStart
     {
         try {
-            return new RedirectResponse($this->signIn->start($request->getSession(), $callbackUrl));
+            $redirect = $this->signIn->start($request->getSession(), $callbackUrl);
         } catch (AuthenticationException) {
             throw Refused::because('external.failed');
         }
+
+        return new ExternalStart(new RedirectResponse($redirect->url), $redirect->state);
+    }
+
+    #[Override]
+    public function state(Request $request): ?string
+    {
+        $state = $request->query->all()['state'] ?? null;
+
+        return \is_string($state) ? $state : null;
     }
 
     #[Override]

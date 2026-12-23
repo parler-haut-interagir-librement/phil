@@ -30,7 +30,8 @@ use Throwable;
  * Each encrypted file states, in its authenticated manifest, the random identifier of its set, its role and whether
  * the set holds a media archive: before anything is restored, a file in the place of another role, the files of two
  * sets put together, or a set whose media archive is gone are refused, since anyone able to write to the backup
- * storage can rename files. Files encrypted before manifests are read without one, never beside a file that has one.
+ * storage can rename files. Files encrypted before manifests tell nothing of their set and are refused, unless
+ * `requireSetManifest` is false: they are then read, never beside a file that has a manifest.
  *
  * A copy in clear exists only while it is encrypted, decrypted or tested, as a temporary file of the backup
  * directory readable by its owner alone, removed whatever happens. Every file of a set is readable by its owner alone
@@ -46,6 +47,7 @@ final readonly class Backups
         private MediaArchive $media = new MediaArchive([]),
         private ?RotationPolicy $rotation = null,
         private bool $allowUnencrypted = false,
+        private bool $requireSetManifest = true,
     ) {
     }
 
@@ -294,6 +296,10 @@ final readonly class Backups
 
         try {
             $manifest = $this->cipher->decrypt($file, $clear);
+
+            if (!$manifest instanceof BackupManifest && $this->requireSetManifest) {
+                throw BackupFailed::because(\sprintf('The backup %s has no manifest of its set, which nothing then tells apart from another: it was encrypted before manifests, and such files are refused unless they are allowed.', $file));
+            }
 
             if ($manifest instanceof BackupManifest && $component !== $manifest->component) {
                 throw BackupFailed::because(\sprintf('The backup %s is the %s of its set, not its %s: its files were renamed.', $file, $manifest->component->describe(), $component->describe()));

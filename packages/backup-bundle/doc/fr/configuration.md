@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7fe3a51b365ccc77fb49522c7a185c628f088073f481cb46c21e6bf448e8ecfd -->
+<!-- phil-dev source-sha256=a1409e5236e0d1edcea29c044e720ea4081946261a90ade59282535cea9cf3be -->
 # Configuration
 
 Chaque clé de `phil_backup`, avec sa valeur par défaut :
@@ -15,6 +15,7 @@ phil_backup:
     allow_unencrypted: false                    # true, backups without a key are written in clear; with a key, older ones in clear are read
     media: {}                                   # { uploads: '%kernel.project_dir%/public/uploads' }
     require_media_manifest: false               # true, a media archive without a manifest (phil/backup 0.1) is refused
+    require_set_manifest: true                  # false, encrypted backups written before phil/backup 0.3 are read
     rotation: { last: 0, daily: 0, weekly: 0, monthly: 0 }
     restore:
         production_environments: [prod]
@@ -41,6 +42,7 @@ phil_backup:
 | `allow_unencrypted` | booléen | `false` | Si les sauvegardes peuvent être écrites en clair lorsque `key` est null. Une clé, lorsqu'elle est donnée, est toujours utilisée, et une sauvegarde en clair est alors refusée par `phil:backup:restore` et `phil:backup:verify` — quiconque peut écrire dans le stockage des sauvegardes aurait pu l'y déposer — sauf si cette option est vraie, pour les sauvegardes écrites avant la clé. |
 | `media` | table d'un nom vers un répertoire | `{}` | Les répertoires de médias sauvegardés à côté de la base de données, chacun sous un nom formé de lettres, de chiffres, de `-` et de `_`. |
 | `require_media_manifest` | booléen | `false` | Si `phil:backup:restore` et `phil:backup:verify` refusent une archive des médias écrite avant l'arrivée des manifestes, par phil/backup 0.1 : sans manifeste, un fichier remplacé ou supprimé depuis ne peut pas être reconnu. À activer une fois que tous les jeux gardés ont été écrits par phil/backup 0.2.0-alpha ou une version plus récente. |
+| `require_set_manifest` | booléen | `true` | Si `phil:backup:restore` et `phil:backup:verify` refusent une sauvegarde chiffrée sans le manifeste de son jeu, écrite avant phil/backup 0.3 : sans lui, un fichier d'un autre jeu renommé à côté ne peut pas être reconnu. À mettre à faux seulement tant que la rotation garde de telles sauvegardes. |
 | `rotation.last`, `daily`, `weekly`, `monthly` | entiers, 0 ou plus | `0` | Le nombre de jeux que garde chaque règle après chaque `phil:backup:create` ; tous à zéro, chaque jeu est gardé. Voir la rotation de phil/backup (`doc/rotation.md` de ce paquet). |
 | `restore.production_environments` | liste de chaînes | `[prod]` | Les environnements du noyau dans lesquels une restauration exige `PHIL_BACKUP_ALLOW_PRODUCTION_RESTORE` ; voir [restore-protection.md](restore-protection.md). |
 | `restore.keep_before_restore` | entier, 1 ou plus | `3` | Le nombre de jeux étiquetés `before-restore` gardés une fois une restauration réussie ; les plus anciens sont supprimés. |

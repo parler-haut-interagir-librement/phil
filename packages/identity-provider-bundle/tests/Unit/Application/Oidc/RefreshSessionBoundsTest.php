@@ -21,8 +21,8 @@ use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryAccountSessionRepo
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryClientRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryGrantRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySigningKeyRepository;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Query;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -195,7 +195,7 @@ final class RefreshSessionBoundsTest extends TestCase
 
     private function tokens(?Sessions $sessions): Tokens
     {
-        $keys = new SigningKeys($this->keyStore, new PlainSecretCipher(), $this->settings, $this->services->clock, new LockFactory(new InMemoryStore()), $this->services->journal);
+        $keys = new SigningKeys($this->keyStore, new RecordingCipher(), $this->settings, $this->services->clock, new LockFactory(new InMemoryStore()), $this->services->journal);
 
         return new Tokens($this->clients, $this->grants, $this->services->accounts, $keys, $this->settings, $this->services->clock, $this->services->journal, $this->store, $sessions);
     }

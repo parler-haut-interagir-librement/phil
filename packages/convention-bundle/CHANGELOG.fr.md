@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0fd035cb22d81b311469610ddbb5fa99a0b4337337a92a9e6b0253e3942a220 -->
+<!-- phil-dev source-sha256=5858b189e83916abca54e2bcf57c69cdce5fee6f444cc264356acdb0cba0e75d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/convention-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- **Rupture.** Les inscriptions se font toujours sous des verrous : `lock_factory: null` est refusé, et le conteneur
+  ne se construit pas sans le service `lock.factory`, dont l'absence était passée sous silence. Deux personnes
+  pouvaient prendre la dernière place, ou une personne deux places à la même heure. Configurez `framework.lock` avec
+  un magasin que tous les serveurs partagent.
 
 ## 0.1.1-alpha - 2026-12-22
 

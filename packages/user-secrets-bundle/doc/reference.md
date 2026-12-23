@@ -22,6 +22,8 @@
 | `Phil\UserSecretsBundle\Application\UserSecrets` | `final readonly class` | Storing, listing, reading, revoking, removing, erasing |
 | `Phil\UserSecretsBundle\Application\KeyRotation` | `final readonly class` | Sealing again under the current master key |
 | `Phil\UserSecretsBundle\Application\RotationReport` | `final readonly class` | What a key rotation did: re-sealed, skipped, unreadable |
+| `Phil\UserSecretsBundle\Application\SecretVerification` | `final readonly class` | Opening every secret without writing |
+| `Phil\UserSecretsBundle\Application\VerificationReport` | `final readonly class` | What a verification found: how many open, which do not |
 | `Phil\UserSecretsBundle\Application\SecretAccess` | `final readonly class` | A task run for an owner, with its purpose |
 | `Phil\UserSecretsBundle\Application\SecretSummary` | `final readonly class` | A secret without its value |
 | `Phil\UserSecretsBundle\Application\Contract\EnvelopeCipher` | interface | Envelope encryption under a named master key: the port to the KeyManagement component |
@@ -41,7 +43,7 @@
 | `Phil\UserSecretsBundle\Application\Exception\UnreadableSecret` | `final class` | A ciphertext that does not open, or one the KMS did not open |
 | `Phil\UserSecretsBundle\Application\Exception\SealingFailed` | `final class` | A value the KMS did not seal |
 | `Phil\UserSecretsBundle\Application\Exception\UnknownKey` | `final class` | A current key the KMS lacks |
-| `Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener` | `final class` | The owner and the name in `utf8mb4_bin` on MySQL and MariaDB |
+| `Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener` | `final class` | The owner and the name in a binary collation on MySQL and MariaDB |
 | `Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository` | `final readonly class` | The secrets in Doctrine |
 | `Phil\UserSecretsBundle\Infrastructure\Memory\InMemoryStoredSecretRepository` | `final class` | The secrets in an array |
 | `Phil\UserSecretsBundle\Infrastructure\Lock\SymfonyRefreshLock` | `final readonly class` | The refresh lock over Symfony's Lock component |
@@ -49,6 +51,7 @@
 | `Phil\UserSecretsBundle\Infrastructure\Audit\LoggerAuditor` | `final readonly class` | Events to a PSR-3 logger |
 | `Phil\UserSecretsBundle\Infrastructure\Console\GenerateKeyCommand` | `final class` | `phil:user-secrets:generate-key` |
 | `Phil\UserSecretsBundle\Infrastructure\Console\RotateKeysCommand` | `final class` | `phil:user-secrets:rotate` |
+| `Phil\UserSecretsBundle\Infrastructure\Console\VerifySecretsCommand` | `final class` | `phil:user-secrets:verify` |
 | `Phil\UserSecretsBundle\Infrastructure\DependencyInjection\UserSecretsServices` | `final class` | The services of the configuration |
 | `Phil\UserSecretsBundle\Infrastructure\DependencyInjection\KmsPass` | `final readonly class` | Stops the container when the KMS is not defined |
 | `Phil\UserSecretsBundle\Infrastructure\DependencyInjection\RefreshLockPass` | `final readonly class` | Gives `UserSecrets` the refresh lock when a lock factory is defined |

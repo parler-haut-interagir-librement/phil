@@ -12,8 +12,9 @@ Phil\ConventionBundle\PhilConventionBundle::class => ['all' => true],
 ```
 
 The package needs PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4. Without `phil/calendar-bundle`
-registered, turn the publishing off: `phil_convention.calendar: false`. For sign-ups that hold under a rush,
-configure `framework.lock` with a store every server shares (`symfony/lock` comes with the bundle); see
+registered, turn the publishing off: `phil_convention.calendar: false`. The sign-ups run under locks:
+configure `framework.lock` with a store every server shares (`symfony/lock` comes with the bundle), without which the
+container does not build; see
 [Several people at once](programme.md#several-people-at-once). To sell the seats of paid sessions, register
 `phil/commerce-bundle`; see [Paid sessions](programme.md#paid-sessions).
 

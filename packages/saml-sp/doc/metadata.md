@@ -11,7 +11,8 @@
 - the signing certificates: those of the `KeyDescriptor`s for signing and for any use, without repeats, in order —
   several during a certificate rollover;
 - `WantAuthnRequestsSigned`, and `validUntil` when it is there: the earliest of the `EntitiesDescriptor` that carries
-  the entity, of the entity and of its `IDPSSODescriptor`, since an expired aggregate expires every entity in it.
+  the entity, of the entity and of its `IDPSSODescriptor`, since an expired aggregate expires every entity in it;
+- `cacheDuration`, in seconds, when it is there: the shortest of the same three. A year counts 365 days and a month 28.
 
 When certificates are trusted, the root of the document must carry a signature that verifies with one of them, as
 Microsoft Entra ID signs its federation metadata. The document is read by `SafeXml` within the metadata budget: 4 MiB,
@@ -24,7 +25,8 @@ Every refusal is an `InvalidMetadata`.
 
 `MetadataLoader` reads metadata from XML, `fromXml()`, or from its address, `fromUrl()`, and refuses metadata past its
 `validUntil`. The text fetched is kept in a cache of the Symfony cache contracts for a lifetime, a day by default
-(60 seconds to 30 days), so that a sign-in never waits on the identity provider; metadata the reader refuses is
+(60 seconds to 30 days), so that a sign-in never waits on the identity provider. A shorter `cacheDuration` bounds
+that lifetime, a minute at least, so that a certificate withdrawn is no longer trusted. Metadata the reader refuses is
 removed from the cache at once. `fromUrl(..., refresh: true)` fetches it again.
 
 `SafeHttpMetadataFetcher` fetches through phil/safe-http: HTTPS only, private networks refused, redirects checked one

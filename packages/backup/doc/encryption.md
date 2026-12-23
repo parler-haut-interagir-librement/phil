@@ -95,5 +95,7 @@ rename files; before anything is written, `restore()` and `verify()` refuse:
 - a set whose media archive is gone: `The media archive of the backup … is missing: restore its database alone,
   without media, or find the archive.` `restore($set, media: false)` restores the database alone.
 
-Files encrypted before 0.3, in version 1 or 2, have no manifest: a set of two such files is read as before, never one
-of them beside a file that has a manifest. Re-encrypting old sets is not needed; they leave with the rotation.
+Files encrypted before 0.3, in version 1 or 2, have no manifest: nothing tells two of them, renamed from two sets, from
+those of one set, so `restore()` and `verify()` refuse them. While the rotation still keeps such sets,
+`new Backups(…, requireSetManifest: false)` reads them, never one of them beside a file that has a manifest; or restore
+the last of them once, then take a new backup.

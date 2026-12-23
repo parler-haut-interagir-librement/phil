@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b094315280683f1f3df5dd64d92d6ecd00b22ef0da9bfad0ea6234ea0e4a5c8 -->
+<!-- phil-dev source-sha256=329613f1fed3a31eba25b4e314b188e5a6afd9219e0ab34226a0307fc6b68028 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/live-chat` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/helpdesk-bundle` avant la 0.3.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-22
 

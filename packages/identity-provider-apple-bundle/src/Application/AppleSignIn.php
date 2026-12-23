@@ -87,7 +87,7 @@ final readonly class AppleSignIn
             'nonce' => $nonce,
         ];
 
-        return new AppleRedirect($url->toString().(null === $url->query ? '?' : '&').http_build_query($parameters, '', '&', \PHP_QUERY_RFC3986), $browser);
+        return new AppleRedirect($url->toString().(null === $url->query ? '?' : '&').http_build_query($parameters, '', '&', \PHP_QUERY_RFC3986), $browser, $state);
     }
 
     /**

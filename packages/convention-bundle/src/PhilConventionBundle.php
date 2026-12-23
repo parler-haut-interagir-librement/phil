@@ -87,8 +87,12 @@ final class PhilConventionBundle extends AbstractBundle
                     ->defaultNull()
                 ->end()
                 ->scalarNode('lock_factory')
-                    ->info('The service of the LockFactory the sign-ups and the scheduling run under, null for none. The default one is used when FrameworkBundle registers it; its store must be shared by every server.')
+                    ->info('The service of the LockFactory the sign-ups and the scheduling run under, never null: without locks, two people can take the last seat. FrameworkBundle registers the default one with framework.lock; its store must be shared by every server.')
                     ->defaultValue(self::DEFAULT_LOCK_FACTORY)
+                    ->validate()
+                        ->ifEmpty()
+                        ->thenInvalid('The sign-ups run under locks: name the service of a LockFactory, or configure framework.lock.')
+                    ->end()
                 ->end()
                 ->scalarNode('public_names')
                     ->info('The service of the PublicNames that gives the game masters their name in the frab export; null to list none.')
@@ -124,7 +128,7 @@ final class PhilConventionBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, store: 'doctrine'|'memory', connection: string, clock: string|null, lock_factory: string|null, public_names: string|null, commerce: array{tax_category: string}, calendar: array{enabled: bool, tags: list<string>}} $config */
+        /** @var array{enabled: bool, store: 'doctrine'|'memory', connection: string, clock: string|null, lock_factory: string, public_names: string|null, commerce: array{tax_category: string}, calendar: array{enabled: bool, tags: list<string>}} $config */
         $builder->setParameter('phil_convention.enabled', $config['enabled']);
 
         if (!$config['enabled']) {
@@ -155,13 +159,8 @@ final class PhilConventionBundle extends AbstractBundle
         }
 
         $store = new Reference(ProgrammeStore::class);
-        $locks = match ($config['lock_factory']) {
-            null => null,
-            self::DEFAULT_LOCK_FACTORY => new Reference(self::DEFAULT_LOCK_FACTORY, ContainerInterface::NULL_ON_INVALID_REFERENCE),
-            default => new Reference($config['lock_factory']),
-        };
         $events = new Reference(self::EVENT_DISPATCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE);
-        $services->set(Programme::class)->args([$store, new Reference('phil_convention.clock'), $locks, $events])->public();
+        $services->set(Programme::class)->args([$store, new Reference('phil_convention.clock'), new Reference($config['lock_factory']), $events])->public();
         $services->set(ProgrammeImport::class)->args([new Reference(Programme::class), $store])->public();
         $services->set(FrabExport::class)
             ->args([$store, null === $config['public_names'] ? null : new Reference($config['public_names'])])

@@ -63,8 +63,7 @@ phil_identity_provider:
 | `audit` | `auto` | `auto` writes to `phil/audit-bundle` when it is installed, `none` nowhere, or the id of an `AuditRecorder`. |
 | `activity.log` | `auto` | Where the [recent activity](activity.md) page reads: `auto` reads `phil/audit-bundle` when the events are written there, `none` turns the page off, or the id of an `ActivityLog`. |
 | `activity.days`, `activity.limit` | `90`, `50` | How far back the page reads, 1 to 3660 days, and the most events it shows, 1 to 500. |
-| `secrets.kms_key` | `null` | The key of the KeyManagement component that encrypts TOTP secrets and private signing keys. With the module `totp`, null is refused; with `oidc`, unless `secrets.allow_plaintext_secrets` is true. A key without `symfony/key-management` is refused. |
-| `secrets.allow_plaintext_secrets` | `false` | Whether the private signing keys may be kept in clear when no key is set, as in tests; the access controls of the database are then their only protection. TOTP secrets are always encrypted. |
+| `secrets.kms_key` | `null` | The key of the KeyManagement component that encrypts TOTP secrets and private signing keys. With the module `totp`, null is refused; with `oidc` too, unless the signing keys come from files or from a service (`oidc.signing_keys.source`). A key without `symfony/key-management` is refused. |
 | `secrets.encrypter`, `secrets.decrypter` | `key_management.encrypter`, `key_management.decrypter` | The services of the KeyManagement component. |
 
 ## Modules

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37bcc6fa9bedef9a9a2933827b98b3f574fe86eaee51c1f0fb2594e164ab9212 -->
+<!-- phil-dev source-sha256=4819e3e1b7364fa3fc6ad0e467939753b563226064a9316027d00cb7e9133e2f -->
 # phil/identity-provider-bundle
 
 **Une brique d'identité ouverte pour Symfony : des comptes, un module par façon de se connecter et un fournisseur OpenID Connect.**
@@ -45,7 +45,7 @@ le minimum sur les personnes — aucune adresse de leur connexion, aucun jeton d
 | Magasins Doctrine sur SQLite, MySQL 8.4 et PostgreSQL 17 ; magasins en mémoire pour les tests | Implémenté et testé |
 | Gabarits dessinés avec les recettes du kit, des contrôleurs Stimulus pour les clés d'accès, leur saisie automatique et leurs signaux | Implémenté et testé |
 | Export et effacement des données d'un compte par `phil/privacy-bundle` quand il est installé : sessions fermées, jetons, clés d'accès, seconds facteurs et identités liées supprimés, compte vidé sauf son identifiant | Implémenté et testé |
-| Piste d'audit par `phil/audit-bundle` quand il est installé ; secrets chiffrés par le composant KeyManagement, en clair seulement quand la configuration le dit | Implémenté et testé |
+| Piste d'audit par `phil/audit-bundle` quand il est installé ; secrets toujours chiffrés par le composant KeyManagement | Implémenté et testé |
 | Suite de conformité de l'OpenID Foundation : plans Basic OP, Config OP et RP-Initiated Logout OP, dans Docker | Exécutée et réussie — voir [Conformité OpenID](doc/fr/openid-conformance.md) |
 | Certification par l'OpenID Foundation, revue de sécurité par quelqu'un d'autre | Avant l'utilisation en production — voir [Modèle de menaces](doc/fr/threat-model.md) et [Guide du réviseur](doc/fr/security-review.md) |
 | Connexion entre appareils par code QR, authentification unique d'entreprise (SAML), comptes d'enfants avec un tuteur, comptes invités, comptes de service, usurpation d'identité auditée, octroi d'échange de jetons (RFC 8693), enregistrement dynamique de clients, objets de requête, SMS comme deuxième facteur, inscription par clé d'accès d'abord, suppression de compte | Prévu |

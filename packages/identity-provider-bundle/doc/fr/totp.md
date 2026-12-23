@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a93656f9b84baa7603a1b4952ba7984f200358caeccf2b2c5699d5b033545599 -->
+<!-- phil-dev source-sha256=c0655bab89711f3eb4650f35329ee53a9a35d0c22156bfddd542b99f60e0c66d -->
 # Application d'authentification et codes de récupération
 
 ## L'application d'authentification
@@ -9,7 +9,7 @@ unique fondés sur le temps (RFC 6238) : HMAC-SHA-1 du nombre de périodes de 30
 `/account/two-factor`, après une preuve récente, génère un secret de 160 bits et montre son adresse `otpauth://` — le
 lien qu'ouvre une application du même appareil, le contenu d'un code QR — ainsi que le secret en base32 pour le saisir à
 la main. Le secret est toujours chiffré par le composant KeyManagement sous `secrets.kms_key`, le compte lié à lui comme
-donnée authentifiée additionnelle : le module refuse de démarrer sans la clé, `secrets.allow_plaintext_secrets` ou non.
+donnée authentifiée additionnelle : le module refuse de démarrer sans la clé.
 Il ne compte pour rien tant qu'un premier code ne l'a pas confirmé. Un code est accepté dans les `totp.window` périodes
 avant et après la période courante, et une seule fois : le compteur qu'il a trouvé est conservé, et le même code, ou un
 plus ancien, ne se vérifie plus jamais. Chaque compteur de la fenêtre est calculé, de sorte que le temps pris ne dit

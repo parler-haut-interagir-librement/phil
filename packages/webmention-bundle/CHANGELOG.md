@@ -8,10 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.1-alpha.
+
 ### Changed
 
 - The development requirements take `phil/comments-bundle` 0.4 and `phil/moderation-bundle` 0.5, the minor versions
   their main branches open, and no earlier ones.
+
+### Security
+
+- The ceiling of the queue, `max_due`, holds when several mentions come at once: `DbalMentionStore::admit()` takes an
+  advisory lock of the database first, `pg_advisory_xact_lock` on PostgreSQL, `GET_LOCK` on MySQL and MariaDB. On
+  PostgreSQL, two requests could each count the queue before the other was committed, and a flood went past it. A
+  lock MySQL does not give within 5 seconds answers `429`, as a full queue does.
 
 ## 0.1.0-alpha - 2026-12-18
 

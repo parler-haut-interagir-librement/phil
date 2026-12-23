@@ -18,9 +18,12 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Clock\NativeClock;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\KeyManagement\KeyLoader\InMemoryKeyLoader;
+use Symfony\Component\KeyManagement\Local\SodiumKms;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -137,6 +140,9 @@ final class ConformanceKernel extends Kernel
             'mailer' => ['dsn' => 'null://null'],
         ]);
         $container->services()->set('logger', NullLogger::class);
+        $container->services()->set('conformance.kms', SodiumKms::class)->args([new Definition(InMemoryKeyLoader::class, [['conformance' => 'a key of the tests, of 32 bytes.']])]);
+        $container->services()->alias('key_management.encrypter', 'conformance.kms');
+        $container->services()->alias('key_management.decrypter', 'conformance.kms');
         $container->services()->set('clock', NativeClock::class)->public();
         // What bin/setup.php reaches to create the tables, the account, the clients and the first key.
         $container->services()->alias(self::ACCOUNTS, Accounts::class)->public();
@@ -174,7 +180,7 @@ final class ConformanceKernel extends Kernel
             'open_routes' => ['app_logout'],
             // The Basic profile plays a client without PKCE nor nonce (oidcc-ensure-request-without-nonce-succeeds-for-code-flow).
             'oidc' => ['issuer' => $this->issuer, 'require_nonce_without_pkce' => false],
-            'secrets' => ['allow_plaintext_secrets' => true],
+            'secrets' => ['kms_key' => 'conformance'],
             'audit' => 'none',
         ]);
     }

@@ -19,15 +19,13 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BinaryKeysListener::class)]
 final class BinaryKeysListenerTest extends TestCase
 {
-    private const array BINARY = ['charset' => 'utf8mb4', 'collation' => 'utf8mb4_bin'];
-
     public function testTheOwnerAndTheNameCompareByteForByteOnMySqlAndMariaDb(): void
     {
-        foreach (['8.4.0', '11.4.0-MariaDB'] as $version) {
+        foreach (['8.4.0' => 'utf8mb4_0900_bin', '11.4.0-MariaDB' => 'utf8mb4_nopad_bin'] as $version => $collation) {
             $metadata = self::manager(['driver' => 'pdo_mysql', 'serverVersion' => $version])->getClassMetadata(StoredSecret::class);
 
-            self::assertSame(self::BINARY, $metadata->getFieldMapping('owner')->options);
-            self::assertSame(self::BINARY, $metadata->getFieldMapping('name')->options);
+            self::assertSame(['charset' => 'utf8mb4', 'collation' => $collation], $metadata->getFieldMapping('owner')->options);
+            self::assertSame(['charset' => 'utf8mb4', 'collation' => $collation], $metadata->getFieldMapping('name')->options);
             self::assertNull($metadata->getFieldMapping('service')->options);
         }
     }

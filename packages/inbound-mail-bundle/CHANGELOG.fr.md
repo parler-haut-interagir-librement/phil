@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abce4c59f71b643569cb284b12ecff5e70ac52cb59756dd76b56e3b6d4228e84 -->
+<!-- phil-dev source-sha256=4773ba6bfa2d10a7916d686544d5c3c1284913b8a1153eb3dc883f78e2dd593f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.1.1-alpha.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/helpdesk-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `phil/helpdesk-bundle` avant la 0.3.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 

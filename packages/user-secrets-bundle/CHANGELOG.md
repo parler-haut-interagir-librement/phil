@@ -6,6 +6,22 @@ All notable changes to `phil/user-secrets-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `phil:user-secrets:verify` opens every secret, whatever its key, without writing anything, and lists by owner, name and
+  master key those that do not open. Until now only a rotation to a new key told them. From code,
+  `SecretVerification::verify()` returns a `VerificationReport`.
+
+### Changed
+
+- On MySQL and MariaDB, `BinaryKeysListener` maps `owner` and `name` in `utf8mb4_0900_bin`, which needs MySQL 8.0.17, and
+  in `utf8mb4_nopad_bin` on MariaDB, no longer in `utf8mb4_bin`, as the family's other keys. Run
+  `doctrine:migrations:diff`; no key changes, since neither column ever held a space.
+
 ## 0.3.0-alpha - 2026-12-15
 
 ### Changed

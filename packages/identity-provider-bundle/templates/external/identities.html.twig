@@ -21,12 +21,7 @@
     {% endif %}
     <ul>
         {% for provider in providers %}
-            <li>
-                <form method="post" action="{{ path('phil_identity_provider_external_link', {provider: provider.name}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
-                    {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'external.link_with'|trans({'%provider%': provider.label}, d), variant: 'outline'}) }}
-                </form>
-            </li>
+            <li><a href="{{ path('phil_identity_provider_external_link_confirm', {provider: provider.name}) }}">{{ 'external.link_with'|trans({'%provider%': provider.label}, d) }}</a></li>
         {% endfor %}
     </ul>
 {% endblock %}

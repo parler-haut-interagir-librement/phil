@@ -6,6 +6,20 @@ All notable changes to `phil/identity-provider-apple-bundle` will be documented 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- **Break.** `AppleRedirect` carries the state of the sign-in, and `AppleProvider::start()` returns an
+  `ExternalStart`, as `phil/identity-provider-bundle` 0.9 asks.
+
+### Security
+
+- Requires `phil/identity-provider-bundle` 0.9.0-alpha, its latest security release; earlier versions are no longer
+  accepted.
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Security

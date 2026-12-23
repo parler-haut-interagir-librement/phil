@@ -13,7 +13,6 @@ use Phil\IdentityProviderBundle\Application\Oidc\SigningKeys;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationPolicy;
 use Phil\IdentityProviderBundle\Infrastructure\Secret\KeyManagementSecretCipher;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -100,18 +99,19 @@ final class KeyAndAttestationServices
     }
 
     /**
-     * The modules "totp" and "oidc" keep secrets — the TOTP secrets, the private signing keys —, encrypted under
-     * `secrets.kms_key`. A TOTP secret is never kept in clear: whoever reads it makes the codes of the account, and
-     * whoever writes one chooses them. Only the signing keys may stay in clear, when `secrets.allow_plaintext_secrets`
-     * says so. A key without the KeyManagement component is refused rather than ignored.
+     * The modules "totp" and "oidc" keep secrets — the TOTP secrets, the private signing keys of the database —, never in
+     * clear: whoever reads one makes codes or tokens, and whoever writes one chooses them. They are encrypted under
+     * `secrets.kms_key`; a key without the KeyManagement component is refused rather than ignored. Signing keys that come
+     * from files or from a service are not kept by the bundle.
      *
-     * @param list<string>                                                $modules
-     * @param array{kms_key: ?string, allow_plaintext_secrets: bool, ...} $secrets
-     * @param bool                                                        $keyManagement whether `symfony/key-management` is installed
+     * @param list<string>                 $modules
+     * @param array{kms_key: ?string, ...} $secrets
+     * @param bool                         $keyManagement whether `symfony/key-management` is installed
+     * @param string                       $keySource     `oidc.signing_keys.source`
      *
      * @throws InvalidConfigurationException
      */
-    public static function assertSecrets(array $modules, array $secrets, bool $keyManagement): void
+    public static function assertSecrets(array $modules, array $secrets, bool $keyManagement, string $keySource): void
     {
         if (null !== $secrets['kms_key'] && !$keyManagement) {
             throw new InvalidConfigurationException('"secrets.kms_key" needs symfony/key-management: install it, the secrets are never kept in clear in its place.');
@@ -125,12 +125,14 @@ final class KeyAndAttestationServices
             throw new InvalidConfigurationException('The module "totp" keeps the secrets of the authenticator applications, always encrypted: set "secrets.kms_key", a key of symfony/key-management.');
         }
 
-        if (!$secrets['allow_plaintext_secrets'] && \in_array(Modules::OIDC, $modules, true)) {
-            throw new InvalidConfigurationException('The module "oidc" keeps the private signing keys: set "secrets.kms_key" to encrypt them, or "secrets.allow_plaintext_secrets" to true to keep them in clear.');
+        if (IdentityProviderServices::KEYS_DATABASE === $keySource && \in_array(Modules::OIDC, $modules, true)) {
+            throw new InvalidConfigurationException('The module "oidc" keeps the private signing keys in the database, always encrypted: set "secrets.kms_key", a key of symfony/key-management, or another "oidc.signing_keys.source".');
         }
     }
 
     /**
+     * The cipher of the secrets, with `secrets.kms_key`; without it, no module keeps any.
+     *
      * @param array{kms_key: ?string, encrypter: string, decrypter: string, ...} $secrets
      */
     public static function secretCipher(ContainerBuilder $container, array $secrets): void
@@ -138,8 +140,6 @@ final class KeyAndAttestationServices
         if (null !== $secrets['kms_key']) {
             $container->register(SecretCipher::class, KeyManagementSecretCipher::class)
                 ->setArguments([new Reference($secrets['encrypter']), new Reference($secrets['decrypter']), $secrets['kms_key']]);
-        } else {
-            $container->register(SecretCipher::class, PlainSecretCipher::class);
         }
     }
 }

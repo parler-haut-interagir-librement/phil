@@ -15,13 +15,14 @@ use Phil\IdentityProviderBundle\Application\Jose\LoadedKeys;
 use Phil\IdentityProviderBundle\Application\Jose\PrivateKey;
 use Phil\IdentityProviderBundle\Application\Journal;
 use Phil\IdentityProviderBundle\Domain\Contract\SigningKeyRepository;
+use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\SigningKey;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Lock\LockFactory;
 
 /**
- * The keys of the provider kept in its database, sealed by the key management service when `secrets.kms_key` is set,
- * and their rotation: the source of keys unless `oidc.signing_keys.source` names another.
+ * The keys of the provider kept in its database, sealed by the key management service under
+ * `secrets.kms_key`, and their rotation: the source of keys unless `oidc.signing_keys.source` names another.
  *
  * `rotate()`, run by `phil:identity-provider:rotate-keys` on a schedule, removes the retired keys past their retention,
  * activates the pending key once it has been published for `keyActivationDelay` — retiring the active one —, and
@@ -37,6 +38,9 @@ use Symfony\Component\Lock\LockFactory;
  *
  * The key that signs is decrypted and loaded once per process, then kept in `LoadedKeys` under its identifier, which
  * names one key for its whole life: a rotation names another key, which is loaded in turn.
+ *
+ * A key in clear signs nothing: whoever could write its row would have chosen it. `sealKeysKeptInClear()` seals those an
+ * earlier version kept so.
  */
 final readonly class SigningKeys implements SigningKeySource
 {
@@ -59,6 +63,8 @@ final readonly class SigningKeys implements SigningKeySource
     /**
      * The key that signs now.
      *
+     * @throws MalformedInput when the key is kept in clear
+     *
      * @phpstan-impure
      */
     #[Override]
@@ -76,7 +82,28 @@ final readonly class SigningKeys implements SigningKeySource
             return $active;
         });
 
-        return $this->loaded->get($active->kid(), fn (): PrivateKey => PrivateKey::fromMaterial($active->algorithm(), $active->kid(), $this->cipher->open($active->privateMaterial(), $this->context($active->kid()))));
+        return $this->loaded->get($active->kid(), fn (): PrivateKey => $this->open($active));
+    }
+
+    /**
+     * Seals the private keys an earlier version kept in clear, the retired ones too; under the lock of the keys, so that
+     * no rotation writes one meanwhile.
+     *
+     * @return int how many were sealed
+     */
+    public function sealKeysKeptInClear(): int
+    {
+        return $this->exclusively(function (): int {
+            $clear = array_filter($this->keys->all(), fn (SigningKey $key): bool => !$this->cipher->isEncrypted($key->privateMaterial()));
+
+            foreach ($clear as $key) {
+                $key->sealAgain($this->cipher->seal($this->cipher->open($key->privateMaterial(), $this->context($key->kid())), $this->context($key->kid())));
+            }
+
+            $this->keys->save(...$clear);
+
+            return \count($clear);
+        });
     }
 
     /**
@@ -223,6 +250,15 @@ final readonly class SigningKeys implements SigningKeySource
         $now = $this->clock->now()->getTimestamp();
 
         return array_values(array_filter($this->keys->all(), fn (SigningKey $key): bool => !$key->retiredAt() instanceof DateTimeImmutable || $key->retiredAt()->getTimestamp() + $this->settings->retiredKeyRetention >= $now));
+    }
+
+    private function open(SigningKey $key): PrivateKey
+    {
+        if (!$this->cipher->isEncrypted($key->privateMaterial())) {
+            throw MalformedInput::because(\sprintf('The signing key "%s" is kept in clear: run phil:identity-provider:seal-signing-keys.', $key->kid()));
+        }
+
+        return PrivateKey::fromMaterial($key->algorithm(), $key->kid(), $this->cipher->open($key->privateMaterial(), $this->context($key->kid())));
     }
 
     private function create(): SigningKey

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03047c82538b4222f44aa3b04bbb4095ff935ac1c82fe2e1e51b5dd0923c8145 -->
+<!-- phil-dev source-sha256=ab6c2e97d5eafacbce2ad5362474d3592fa5841a967a7ea42482718dd2d0b3d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,34 @@
 Tous les changements notables de `phil/identity-provider-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.0-alpha.
+
+### Ajouté
+
+- `phil:identity-provider:seal-signing-keys`, avec la source `database` : chiffre sous `secrets.kms_key` les clés de
+  signature qu'une version antérieure gardait en clair. À lancer une fois après la mise à jour.
+- `GET /account/identities/link/{provider}`, la page qui demande de confirmer la liaison d'une identité fédérée, où la
+  personne revient après une preuve récente ; la page des identités liées y mène.
+
+### Modifié
+
+- **Rupture.** `ExternalProvider::start()` rend un `ExternalStart`, la réponse et le `state` qu'elle porte, et le port
+  gagne `state()`, celui que le retour rapporte ; `LinkIntents::remember()` et `take()` le prennent.
+- **Rupture.** `secrets.allow_plaintext_secrets` et `PlainSecretCipher` disparaissent. `SecretCipher` n'est enregistré
+  qu'avec `secrets.kms_key`, et `SigningKeys` qu'avec la source `database`. Avec la source `file` ou `service`, le
+  module `oidc` démarre sans `secrets.kms_key`.
+
+### Sécurité
+
+- Une identité fédérée n'est liée que par la réponse du départ que la personne a confirmé, reconnue à son `state` : quand
+  elle avait laissé une liaison en plan chez le fournisseur, une page d'un autre site pouvait, dix minutes durant, la
+  renvoyer avec une identité à lui, qui était liée à son compte et pouvait ensuite s'y connecter (audit P-2).
+- Les clés privées de signature de la base de données sont toujours chiffrées, comme les secrets TOTP : le module `oidc`
+  refuse de démarrer sans `secrets.kms_key`, et une clé en clair ne signe rien, puisque quiconque pourrait écrire sa
+  ligne la choisirait. Voir [la mise à niveau](doc/fr/installation.md#mise-à-niveau-depuis-08).
 
 ## 0.8.1-alpha - 2026-12-22
 

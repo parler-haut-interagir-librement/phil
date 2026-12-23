@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53c6fb71e1db4bf78e60389cdee3f8ef6e5b9bf378720cdf0c90c09ac62f7b1e -->
+<!-- phil-dev source-sha256=d2eadd1fc2f0bc2575ff03982a469cd9d3ec7441b9cd94fa6546ed0fdd6f14a3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Afficher une demande ne marque plus sa conversation lue : `RequesterController::show()` écrivait l'état de lecture
+  sur un GET, qu'un lien, un préchargement ou une page d'un autre site déclenche. La page le soumet avec le jeton CSRF à
+  la nouvelle route `phil_helpdesk_read`, `/{id}/read`, jusqu'au dernier message qu'elle a montré. Le contrôleur de
+  `phil/conversation-bundle` soumet le formulaire à l'ouverture de la page ; sans lui, le demandeur emploie le bouton
+  « Marquer comme lue ». Une application qui surcharge `request.html.twig` y ajoute ce formulaire.
 
 ## 0.3.0-alpha - 2026-12-22
 

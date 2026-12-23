@@ -6,6 +6,20 @@ All notable changes to `phil/identity-provider-google-bundle` will be documented
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Changed
+
+- **Break.** `GoogleSignIn::start()` returns a `GoogleRedirect`, the address and its state, and
+  `GoogleProvider::start()` an `ExternalStart`, as `phil/identity-provider-bundle` 0.9 asks.
+
+### Security
+
+- Requires `phil/identity-provider-bundle` 0.9.0-alpha, its latest security release; earlier versions are no longer
+  accepted.
+
 ## 0.2.4-alpha - 2026-12-22
 
 ### Security

@@ -8,6 +8,7 @@ use Override;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\ExternalIdentity;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\Contract\ExternalProvider;
+use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalStart;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -30,9 +31,17 @@ final class FakeProvider implements ExternalProvider
     }
 
     #[Override]
-    public function start(Request $request, string $callbackUrl): RedirectResponse
+    public function start(Request $request, string $callbackUrl): ExternalStart
     {
-        return new RedirectResponse($callbackUrl.'?'.http_build_query($request->query->all()));
+        $state = bin2hex(random_bytes(16));
+
+        return new ExternalStart(new RedirectResponse($callbackUrl.'?'.http_build_query(['state' => $state] + $request->query->all())), $state);
+    }
+
+    #[Override]
+    public function state(Request $request): ?string
+    {
+        return $request->query->has('state') ? $request->query->getString('state') : null;
     }
 
     #[Override]

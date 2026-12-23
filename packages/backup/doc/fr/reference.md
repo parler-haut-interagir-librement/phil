@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=742a6d7b56425345a8a88204c5bc0b92efc9d58e55b5eed7dfa73098b1364064 -->
+<!-- phil-dev source-sha256=1b65b69e347cc4a5cccd2da2db2c471650e3b666b6141d40c1cb687fe57ec076 -->
 # Référence de l'API
 
 Chaque type sous `Phil\Backup\`. « Implémenté » signifie implémenté et couvert par des tests unitaires.
 
 | Type | Rôle | État |
 |---|---|---|
-| `Backups` | `client()`, `directory()`, `create()`, `prune()`, `keepLatest()`, `find()`, `restore()`, `verify()` | Implémenté |
+| `Backups` | constructeur `(…, $allowUnencrypted = false, $requireSetManifest = true)` ; `client()`, `directory()`, `create()`, `prune()`, `keepLatest()`, `find()`, `restore()`, `verify()` | Implémenté |
 | `Restoration` | `$mediaFiles`, `$removedFiles` | Implémenté |
 | `Verification` | `$restoredInto` (`?DatabaseIdentity`), `$mediaFiles` (`?int`), `$mediaInventory` (`?MediaInventory`) | Implémenté |
 | `Database\DatabaseIdentity` | `$platform`, `$host`, `$name` ; `describe()`, `isFile()`, `typedName()` | Implémenté |

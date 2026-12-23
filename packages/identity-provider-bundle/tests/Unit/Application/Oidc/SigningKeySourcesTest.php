@@ -17,17 +17,22 @@ use Phil\IdentityProviderBundle\Application\Oidc\FileSigningKeys;
 use Phil\IdentityProviderBundle\Application\Oidc\ProviderSettings;
 use Phil\IdentityProviderBundle\Application\Oidc\SigningKeys;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
+use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\SigningKey;
 use Phil\IdentityProviderBundle\Infrastructure\Console\RotateKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\SealKeyCommand;
+use Phil\IdentityProviderBundle\Infrastructure\Console\SealSigningKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySigningKeyRepository;
+use Phil\IdentityProviderBundle\Infrastructure\Secret\KeyManagementSecretCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\KeyManagement\KeyLoader\InMemoryKeyLoader;
+use Symfony\Component\KeyManagement\Local\SodiumKms;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 
@@ -41,6 +46,7 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 #[CoversClass(PrivateKey::class)]
 #[CoversClass(RotateKeysCommand::class)]
 #[CoversClass(SealKeyCommand::class)]
+#[CoversClass(SealSigningKeysCommand::class)]
 final class SigningKeySourcesTest extends TestCase
 {
     private string $directory;
@@ -277,6 +283,44 @@ final class SigningKeySourcesTest extends TestCase
     private static function all(InMemorySigningKeyRepository $store): array
     {
         return $store->all();
+    }
+
+    public function testAKeyKeptInClearSignsNothingUntilTheCommandSealsIt(): void
+    {
+        $services = new Services();
+        $store = new InMemorySigningKeyRepository();
+        $kms = new SodiumKms(new InMemoryKeyLoader(['k' => str_repeat('k', 32)]));
+        $cipher = new KeyManagementSecretCipher($kms, $kms, 'k');
+        $keys = new SigningKeys($store, $cipher, new ProviderSettings('https://id.example', SigningAlgorithm::Ed25519), $services->clock, new LockFactory(new InMemoryStore()));
+
+        foreach (['retired', 'active'] as $kid) {
+            $private = PrivateKey::generate(SigningAlgorithm::Ed25519, $kid);
+            $key = SigningKey::create($kid, SigningAlgorithm::Ed25519, 'plain.'.$private->material(), $private->publicJwk(), $services->clock->now());
+            $key->activate($services->clock->now());
+
+            if ('retired' === $kid) {
+                $key->retire($services->clock->now());
+            }
+
+            $store->save($key);
+        }
+
+        try {
+            $keys->active();
+            self::fail('A key in clear signed.');
+        } catch (MalformedInput $malformedInput) {
+            self::assertStringContainsString('"active" is kept in clear: run phil:identity-provider:seal-signing-keys', $malformedInput->getMessage());
+        }
+
+        $tester = new CommandTester(new Application()->addCommand(new SealSigningKeysCommand($keys)) ?? self::fail('No command.'));
+        self::assertSame(0, $tester->execute([]));
+        self::assertStringContainsString('Signing keys encrypted: 2.', $tester->getDisplay());
+        self::assertSame([true, true], array_map(static fn (SigningKey $key): bool => $cipher->isEncrypted($key->privateMaterial()), self::all($store)));
+        self::assertSame('active', $keys->active()->kid);
+
+        $sealed = array_map(static fn (SigningKey $key): string => $key->privateMaterial(), self::all($store));
+        self::assertSame(0, $keys->sealKeysKeptInClear());
+        self::assertSame($sealed, array_map(static fn (SigningKey $key): string => $key->privateMaterial(), self::all($store)));
     }
 
     public function testAKeyFileIsSealedForTheFileSource(): void

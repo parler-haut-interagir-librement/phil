@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04eac271369ca8472e82bec70bf12583099b01691315516c4e604bf6198154a5 -->
+<!-- phil-dev source-sha256=ef3156581e1af7e22075af64319a0a28dbfb50045f0659caa8f223c2b9e82ca6 -->
 # Référence
 
 ## `Phil\SamlSp\Provider`
@@ -44,7 +44,7 @@
 
 | Type | Rôle |
 |---|---|
-| `IdentityProviderMetadata` | Identifiant d'entité, services par liaison, certificats de signature, `validUntil` ; `singleSignOn()`, `singleLogout()`. |
+| `IdentityProviderMetadata` | Identifiant d'entité, services par liaison, certificats de signature, `validUntil`, `cacheDuration` ; `singleSignOn()`, `singleLogout()`. |
 | `MetadataReader` | Lit les métadonnées d'un fournisseur d'identité, leur signature vérifiée quand des certificats sont de confiance. |
 | `MetadataLoader` | Charge des métadonnées à partir du XML ou de leur adresse, en cache, les métadonnées expirées refusées. |
 | `ServiceProviderMetadata` | Écrit les métadonnées du fournisseur de service. |

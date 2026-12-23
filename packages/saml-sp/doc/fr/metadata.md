@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bec6f0184c037f73e5f6a65692fdcfff5856a43f291ec9b98f79c0fda1f6d39 -->
+<!-- phil-dev source-sha256=ff861f912e7c1699d8d3b74a61cad79116c2ab5fa43b03b79d20e8515d966553 -->
 # Métadonnées
 
 ## Lire les métadonnées d'un fournisseur d'identité
@@ -12,7 +12,9 @@
 - les certificats de signature : ceux des `KeyDescriptor` pour la signature et pour tout usage, sans répétition, dans
   l'ordre — plusieurs pendant un renouvellement de certificat ;
 - `WantAuthnRequestsSigned`, et `validUntil` quand il est là : le plus proche de l'`EntitiesDescriptor` qui porte
-  l'entité, de l'entité et de son `IDPSSODescriptor`, puisqu'un agrégat expiré fait expirer chaque entité qu'il porte.
+  l'entité, de l'entité et de son `IDPSSODescriptor`, puisqu'un agrégat expiré fait expirer chaque entité qu'il porte ;
+- `cacheDuration`, en secondes, quand il est là : le plus court des trois mêmes éléments. Une année compte 365 jours et
+  un mois, 28.
 
 Quand des certificats sont de confiance, la racine du document doit porter une signature qui se vérifie avec l'un
 d'eux, comme Microsoft Entra ID signe ses métadonnées de fédération. Le document est lu par `SafeXml` dans le budget des
@@ -26,7 +28,8 @@ Chaque refus est une `InvalidMetadata`.
 `MetadataLoader` lit des métadonnées à partir du XML, avec `fromXml()`, ou de leur adresse, avec `fromUrl()`, et refuse
 des métadonnées au-delà de leur `validUntil`. Le texte récupéré est gardé dans un cache des contrats de cache de
 Symfony pour une durée de vie, un jour par défaut (de 60 secondes à 30 jours), de sorte qu'une connexion n'attende
-jamais le fournisseur d'identité ; des métadonnées que le lecteur refuse sont retirées du cache aussitôt.
+jamais le fournisseur d'identité. Un `cacheDuration` plus court borne cette durée de vie, une minute au moins, pour
+qu'un certificat retiré ne soit plus de confiance. Des métadonnées que le lecteur refuse sont retirées du cache aussitôt.
 `fromUrl(..., refresh: true)` les récupère de nouveau.
 
 `SafeHttpMetadataFetcher` récupère par phil/safe-http : HTTPS seulement, réseaux privés refusés, redirections vérifiées

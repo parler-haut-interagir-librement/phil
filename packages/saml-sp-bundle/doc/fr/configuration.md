@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97a86a9892289000feaaac8e198af76684b76a1ebf3e98fc7d2d70c6a9f9a161 -->
+<!-- phil-dev source-sha256=25686bbd87ea0441f5fe5a880e88be0ee06fc3bf69d6d329f567b49e6e21ed25 -->
 # Configuration
 
 ```yaml
@@ -111,7 +111,7 @@ phil_saml_sp:
   réserves — ; mettez-le à `true` une fois son magasin reconnu comme partagé. Il ne lève pas le refus d'une réserve
   reconnue comme locale.
 - `metadata_lifetime`, `request_lifetime` : combien de temps les métadonnées récupérées et une requête en attente sont
-  gardées.
+  gardées ; un `cacheDuration` plus court dans les métadonnées borne la première durée.
 - `clock` : l'horloge PSR-20 de chaque contrôle de temps, et de l'expiration du témoin qui lie une connexion à son
   navigateur.
 - `http_client` : le client avec lequel les métadonnées sont récupérées, enveloppé par phil/safe-http.

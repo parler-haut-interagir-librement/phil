@@ -11,7 +11,7 @@ use SensitiveParameter;
 
 /**
  * A key the provider signs with, as a row of `phil_identity_signing_key`: its identifier and algorithm, its private
- * material as the store keeps it — encrypted when a key management service is configured —, its public JSON Web Key,
+ * material as the store keeps it — encrypted by the key management service —, its public JSON Web Key,
  * and when it was created, started signing and was retired.
  *
  * A key is published from its creation, so that clients have it in their cache before it signs; it signs once
@@ -33,7 +33,7 @@ final class SigningKey
         #[ORM\Column(name: 'algorithm', length: 10, enumType: SigningAlgorithm::class)]
         private readonly SigningAlgorithm $algorithm,
         #[ORM\Column(name: 'private_material', type: 'text')]
-        private readonly string $privateMaterial,
+        private string $privateMaterial,
         #[ORM\Column(name: 'public_jwk', type: 'json')]
         private readonly array $publicJwk,
         #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable')]
@@ -66,6 +66,14 @@ final class SigningKey
     public function privateMaterial(): string
     {
         return $this->privateMaterial;
+    }
+
+    /**
+     * The same material, encrypted again.
+     */
+    public function sealAgain(#[SensitiveParameter] string $privateMaterial): void
+    {
+        $this->privateMaterial = $privateMaterial;
     }
 
     /**

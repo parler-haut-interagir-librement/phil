@@ -1,10 +1,13 @@
 {#
  # A request, as its requester sees it: its subject, queue and status, its conversation, the form that answers and the
- # one that closes it.
+ # one that closes it. The form that marks the conversation read up to the last message shown is hidden when it already
+ # is: showing the page changes nothing, and the Stimulus controller of phil/conversation-bundle posts that form.
  #
- # ticket, conversation, messages, me, queue, error: what RequesterController gives.
+ # ticket, conversation, messages, participations, me, queue, error: what RequesterController gives.
  #}
 {% extends layout %}
+
+{%- set mine = participations|filter(p => p.participant.equals(me))|first -%}
 
 {% block title %}{{ conversation.subject }}{% endblock %}
 
@@ -12,8 +15,18 @@
 <p><a href="{{ path('phil_helpdesk_requests') }}">{{ 'requests.title'|trans({}, 'phil_helpdesk') }}</a></p>
 <h1>{{ conversation.subject }}</h1>
 <p class="phil-helpdesk__summary">{{ queue.label|trans({}, 'phil_helpdesk') }} {{ include('@PhilHelpdesk/_status.html.twig', {status: ticket.status}) }}</p>
-<div aria-live="polite">
-    {{- include('@PhilConversation/_messages.html.twig', {messages: messages, me: me}) }}
+<div data-controller="phil--conversation-bundle--thread">
+    <div aria-live="polite">
+        {{- include('@PhilConversation/_messages.html.twig', {messages: messages, me: me}) }}
+    </div>
+    {%- if messages is not empty %}
+    {%- set last = (messages|last).sequence %}
+    <form method="post" action="{{ path('phil_helpdesk_read', {id: ticket.conversation.value}) }}" class="phil-helpdesk__read" data-phil--conversation-bundle--thread-target="read"{% if mine and mine.readUpTo >= last %} hidden{% endif %}>
+        <input type="hidden" name="_token" value="{{ token }}">
+        <input type="hidden" name="up_to" value="{{ last }}">
+        {% component (phil_helpdesk_kit('Button')) with {type: 'submit', variant: 'ghost', size: 'sm'} %}{% block content %}{{ 'request.mark_read'|trans({}, 'phil_helpdesk') }}{% endblock %}{% endcomponent %}
+    </form>
+    {%- endif %}
 </div>
 {%- if error is not null %}
 <p class="phil-helpdesk__error" role="alert">{{ error }}</p>

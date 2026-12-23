@@ -30,8 +30,8 @@ use Twig\Environment;
 
 /**
  * The pages of the requesters, for the participant signed in: their requests, the form that opens one in a queue, and a
- * request with its conversation, the form that answers and the one that closes it. Every change is posted with a CSRF
- * token; a request of someone else is not found. Without a participant, the pages meet the firewall.
+ * request with its conversation, the forms that mark it read, answer and close it. Every change, the read state included,
+ * is posted with a CSRF token; a request of someone else is not found. Without a participant, the pages meet the firewall.
  */
 final readonly class RequesterController
 {
@@ -40,6 +40,8 @@ final readonly class RequesterController
     public const string NEW_ROUTE = 'phil_helpdesk_new';
 
     public const string REQUEST_ROUTE = 'phil_helpdesk_request';
+
+    public const string READ_ROUTE = 'phil_helpdesk_read';
 
     public const string ANSWER_ROUTE = 'phil_helpdesk_answer';
 
@@ -99,10 +101,26 @@ final readonly class RequesterController
     public function show(string $id): Response
     {
         $requester = $this->participant();
-        $ticket = $this->ticket($id, $requester);
-        $this->conversations->markRead($ticket->conversation, $requester);
 
-        return $this->page($ticket, $requester, null);
+        return $this->page($this->ticket($id, $requester), $requester, null);
+    }
+
+    /**
+     * The conversation read up to the sequence `up_to` the page showed: back to the request for the form, nothing for
+     * the page's script, which does not ask for HTML.
+     */
+    public function read(Request $request, string $id): Response
+    {
+        $requester = $this->participant();
+        $ticket = $this->ticket($id, $requester);
+        $this->trust($request);
+        $this->conversations->markRead($ticket->conversation, $requester, $request->request->getInt('up_to'));
+
+        if (\in_array('text/html', $request->getAcceptableContentTypes(), true)) {
+            return new RedirectResponse($this->urls->generate(self::REQUEST_ROUTE, ['id' => $ticket->conversation->value]), Response::HTTP_SEE_OTHER);
+        }
+
+        return new Response(null, Response::HTTP_NO_CONTENT, ['Cache-Control' => 'no-store']);
     }
 
     public function answer(Request $request, string $id): Response
@@ -141,6 +159,7 @@ final readonly class RequesterController
             'ticket' => $ticket,
             'conversation' => $this->conversations->open($ticket->conversation, $requester),
             'messages' => $this->conversations->thread($ticket->conversation, $requester),
+            'participations' => $this->conversations->participants($ticket->conversation),
             'me' => $requester,
             'queue' => $this->queues->get($ticket->queue()),
             'error' => $error,

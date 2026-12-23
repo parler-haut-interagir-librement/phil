@@ -85,18 +85,24 @@ The table `phil_user_secret` is keyed by `owner` and `name`; it holds `service`,
 `format`, `expires_at`, `created_at`, `updated_at`, `last_used_at`, `revoked_at` and `consent`, the identifier of the
 credential the owner gave, which a new store changes and a refresh keeps.
 
-On MySQL and MariaDB, whose default collations fold case and accents, `owner` and `name` take `utf8mb4_bin`: the owners
-`Alice` and `alice` are two owners. The other platforms compare strings exactly already. A row the store hands out for
-another owner is treated as absent all the same, so a table under another collation never mixes two owners up.
+On MySQL and MariaDB, whose default collations fold case and accents, `owner` and `name` take `utf8mb4_0900_bin` on
+MySQL (8.0.17 or later) and `utf8mb4_nopad_bin` on MariaDB: the owners `Alice` and `alice` are two owners. The other
+platforms compare strings exactly already. A row the store hands out for another owner is treated as absent all the
+same, so a table under another collation never mixes two owners up.
+
+### Upgrading from 0.3
+
+On MySQL and MariaDB, `bin/console doctrine:migrations:diff` changes the collation of `owner` and `name`, from
+`utf8mb4_bin`. Both compare byte for byte and neither column holds a space, so no key changes.
 
 ### Upgrading from 0.2
 
 `bin/console doctrine:migrations:diff` adds the nullable column `consent` and, on MySQL and MariaDB, changes the
 collation of `owner` and `name`. Under the former collation no two rows could differ by case alone, so the change
-cannot fail on duplicates. A secret that an owner differing by case stored over another's row was sealed for the
-owner who stored it, and no longer opens: rotating to a new master key opens every secret and lists those that do not,
-by owner and name ([key rotation](encryption.md)); ask their owners to store them again. A row without consent takes
-one at its next store.
+cannot fail on duplicates. A secret that an owner differing by case stored over another's row was sealed for the owner
+who stored it, and no longer opens: `bin/console phil:user-secrets:verify` lists those that do not, by owner and name
+([verification](encryption.md#verifying-that-every-secret-opens)); ask their owners to store them again. A row without
+consent takes one at its next store.
 
 ### Instants in UTC
 

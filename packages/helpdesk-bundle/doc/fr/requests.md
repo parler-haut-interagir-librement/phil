@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abde5561e543e52ed92bd0bd06e1f19dc3ae7e25c3e84bc75c64e9a6178985fb -->
+<!-- phil-dev source-sha256=ae4f34d99cde02c59e6b1a876239d44faa3b01d6894a317267d0ac472dd0d2d5 -->
 # Demandes
 
 ## Une demande est une conversation
@@ -140,6 +140,7 @@ Les routes des demandeurs, de `config/routes.php` :
 | `phil_helpdesk_requests` | `/` | Les demandes du demandeur et leur statut |
 | `phil_helpdesk_new` | `/new` | Le formulaire qui ouvre une demande : file, sujet, question |
 | `phil_helpdesk_request` | `/{id}` | Une demande : sa file, son statut et sa conversation, les formulaires qui y répondent et la ferment |
+| `phil_helpdesk_read` | `/{id}/read` | Soumise par le formulaire qui marque la conversation lue, jusqu'au dernier message montré |
 | `phil_helpdesk_answer`, `phil_helpdesk_withdraw` | `/{id}/answer`, `/{id}/withdraw` | Soumises par ces formulaires |
 
 Les routes des agents, de `config/routes_agents.php`, et greffées sur les tableaux de bord d'EasyAdmin :
@@ -149,6 +150,10 @@ Les routes des agents, de `config/routes_agents.php`, et greffées sur les table
 | `phil_helpdesk_desk` | `/` | Le bureau : les demandes des files de l'agent, filtrées par file, statut et « assignées à moi » |
 | `phil_helpdesk_ticket` | `/{id}` | Une demande : son demandeur, sa file, son statut, son responsable et sa conversation, les formulaires qui y répondent, l'assignent, appliquent une transition et la déplacent |
 | `phil_helpdesk_reply`, `phil_helpdesk_assign`, `phil_helpdesk_transition`, `phil_helpdesk_move` | `/{id}/reply`, `/{id}/assign`, `/{id}/transition/{transition}`, `/{id}/move` | Soumises par ces formulaires |
+
+Afficher une demande ne change rien : le contrôleur Stimulus de phil/conversation-bundle, quand l'application a les
+[ressources de ce bundle](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/fr/installation.md#les-ressources),
+soumet le formulaire qui la marque lue à l'ouverture de la page ; sans lui, le demandeur presse son bouton.
 
 Chaque formulaire est soumis avec le jeton CSRF sans état de Symfony `phil_helpdesk` ; une requête que le navigateur dit
 provenir d'un autre site est refusée. Un changement refusé est dit sur la page, avec le statut 422. Les pages ne sont pas

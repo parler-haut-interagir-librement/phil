@@ -264,6 +264,12 @@ final class SignatureTest extends TestCase
         yield 'bad signature value' => [$text('//ds:SignatureValue', ''), 'A digest or a signature value is not base64.'];
         yield 'other signature value' => [$text('//ds:SignatureValue', base64_encode(str_repeat('a', 256))), 'The signature does not verify with the certificates of the identity provider.'];
         yield 'signed info changed' => [$set('//ds:Reference', 'Id', 'x'), 'The signature does not verify with the certificates of the identity provider.'];
+        yield 'a relative namespace in SignedInfo' => [static function (DOMDocument $document): void {
+            Responses::first($document, '//ds:SignedInfo')->setAttributeNS('relative', 'x:y', '1');
+        }, 'The document of the signature cannot be canonicalised.'];
+        yield 'a relative namespace in the signed element' => [static function (DOMDocument $document): void {
+            Responses::first($document, '//saml:NameID')->setAttributeNS('relative', 'x:y', '1');
+        }, 'The document of the signature cannot be canonicalised.'];
         yield 'content changed' => [$text('//saml:NameID', 'mallory@example.org'), 'The digest of the signed element does not match its reference.'];
     }
 
@@ -282,6 +288,34 @@ final class SignatureTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         new SignatureVerifier()->verify($assertion, [Keys::certificate('entra')]);
+    }
+
+    public function testTheErrorHandlerIsGivenBack(): void
+    {
+        $document = Responses::entra();
+        $assertion = Responses::assertion($document);
+        TestSigner::sign($assertion, 'entra');
+        $before = get_error_handler();
+
+        new SignatureVerifier()->verify($assertion, [Keys::certificate('entra')]);
+
+        self::assertSame($before, get_error_handler());
+    }
+
+    public function testTheWarningOfLibxmlIsNotReported(): void
+    {
+        $document = Responses::entra();
+        $assertion = Responses::assertion($document);
+        TestSigner::sign($assertion, 'entra');
+        Responses::first($document, '//saml:NameID')->setAttributeNS('relative', 'x:y', '1');
+        error_clear_last();
+
+        try {
+            new SignatureVerifier()->verify($assertion, [Keys::certificate('entra')]);
+            self::fail('The document was canonicalised.');
+        } catch (InvalidSignature) {
+            self::assertNull(error_get_last());
+        }
     }
 
     public function testAnElementWithoutIdIsRefused(): void

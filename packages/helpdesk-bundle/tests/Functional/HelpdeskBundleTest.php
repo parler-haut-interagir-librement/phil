@@ -139,6 +139,36 @@ final class HelpdeskBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testOnlyAPostMarksTheConversationRead(): void
+    {
+        $id = $this->open('ada', 'billing');
+        $this->signIn('agent-1');
+        $this->client->request('POST', '/desk/'.$id.'/reply', ['_token' => 'csrf-token', 'body' => 'We are on it.'], server: self::SAME_SITE);
+
+        $this->signIn('ada');
+        $crawler = $this->client->request('GET', '/help/'.$id);
+        self::assertSame(1, $this->readUpTo('ada'), 'showing the page changes nothing');
+        self::assertSelectorExists('[data-controller="phil--conversation-bundle--thread"] form[data-phil--conversation-bundle--thread-target="read"]:not([hidden])');
+
+        $this->client->request('GET', '/help/'.$id.'/read');
+        self::assertResponseStatusCodeSame(405);
+        $this->client->request('POST', '/help/'.$id.'/read', ['up_to' => 2], server: self::SAME_SITE);
+        self::assertResponseStatusCodeSame(400);
+        $this->client->request('POST', '/help/'.$id.'/read', ['_token' => 'csrf-token', 'up_to' => 2], server: ['HTTP_SEC_FETCH_SITE' => 'cross-site'] + self::SAME_SITE);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame(1, $this->readUpTo('ada'));
+
+        $this->client->submit($crawler->filter('form.phil-helpdesk__read')->form(), [], ['HTTP_ACCEPT' => 'text/html'] + self::SAME_SITE);
+        self::assertResponseRedirects('/help/'.$id, 303);
+        self::assertSame(2, $this->readUpTo('ada'));
+        $this->client->request('GET', '/help/'.$id);
+        self::assertSelectorExists('form.phil-helpdesk__read[hidden]');
+
+        $this->client->request('POST', '/help/'.$id.'/read', ['_token' => 'csrf-token', 'up_to' => 2], server: ['HTTP_ACCEPT' => '*/*'] + self::SAME_SITE);
+        self::assertResponseStatusCodeSame(204);
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+    }
+
     public function testTheAgentsTakeAssignMoveAndFilter(): void
     {
         $id = $this->open('ada', 'billing');
@@ -186,7 +216,7 @@ final class HelpdeskBundleTest extends WebTestCase
         $this->signIn('agent-2');
         $this->client->request('GET', '/desk/');
         self::assertSelectorTextContains('.phil-helpdesk__empty', 'No request here.');
-        foreach ([['GET', '/desk/'.$id], ['POST', '/desk/'.$id.'/reply'], ['POST', '/desk/'.$id.'/assign'], ['POST', '/desk/'.$id.'/transition/close'], ['POST', '/desk/'.$id.'/move'], ['GET', '/help/'.$id], ['POST', '/help/'.$id.'/answer'], ['GET', '/desk/0192f0c1-5c5e-7a3b-9e1d-0123456789ab']] as [$method, $url]) {
+        foreach ([['GET', '/desk/'.$id], ['POST', '/desk/'.$id.'/reply'], ['POST', '/desk/'.$id.'/assign'], ['POST', '/desk/'.$id.'/transition/close'], ['POST', '/desk/'.$id.'/move'], ['GET', '/help/'.$id], ['POST', '/help/'.$id.'/answer'], ['POST', '/help/'.$id.'/read'], ['GET', '/desk/0192f0c1-5c5e-7a3b-9e1d-0123456789ab']] as [$method, $url]) {
             $this->client->request($method, $url, ['_token' => 'csrf-token', 'body' => 'Hi'], server: self::SAME_SITE);
             self::assertResponseStatusCodeSame(404, $method.' '.$url);
         }
@@ -265,6 +295,16 @@ final class HelpdeskBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(303);
 
         return substr((string) $this->client->getResponse()->headers->get('Location'), \strlen('/help/'));
+    }
+
+    private function readUpTo(string $participant): int
+    {
+        $connection = self::getContainer()->get('doctrine.dbal.default_connection');
+        $this->assertInstanceOf(Connection::class, $connection);
+        $readUpTo = $connection->fetchOne('SELECT read_up_to FROM '.ConversationTables::PARTICIPANT.' WHERE participant = ?', [$participant]);
+        $this->assertIsNumeric($readUpTo);
+
+        return (int) $readUpTo;
     }
 
     private function signIn(string $user): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af9630c2eed1024d6f1a9683d5c883f01f9ebf4a42e7da0b85344ef7a1ff8dd6 -->
+<!-- phil-dev source-sha256=2070f2b453c4f40777b4bfa2441a1c1c7180d6543ffab3940b34fed5190f7f70 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/identity-provider-google-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Modifié
+
+- **Rupture.** `GoogleSignIn::start()` rend un `GoogleRedirect`, l'adresse et son `state`, et `GoogleProvider::start()`
+  un `ExternalStart`, comme `phil/identity-provider-bundle` 0.9 le demande.
+
+### Sécurité
+
+- Exige `phil/identity-provider-bundle` 0.9.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.2.4-alpha - 2026-12-22
 

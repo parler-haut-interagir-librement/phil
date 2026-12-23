@@ -30,6 +30,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Security\SemaphorePasswordHasherF
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingSms;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mime\Email;
@@ -201,7 +202,7 @@ final class OtherMethodsTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/account/identities');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main ul', 'fake');
-        self::assertCount(1, $crawler->filter('form[method="post"][action="/account/identities/link/fake"]'));
+        self::assertCount(1, $crawler->filter('main a[href="/account/identities/link/fake"]'));
         $account = $this->accounts()->findByEmail('fake@example.com');
         self::assertNotNull($account);
         self::assertTrue($account->isEmailVerified());
@@ -230,7 +231,7 @@ final class OtherMethodsTest extends FunctionalTestCase
 
         $this->client->request('POST', '/account/identities/link/fake?sub=s-2');
         self::assertResponseStatusCodeSame(403);
-        $token = (string) $this->client->request('GET', '/account/identities')->filter('form[action="/account/identities/link/fake"] input[name="_token"]')->attr('value');
+        $token = (string) $this->client->request('GET', '/account/identities/link/fake')->filter('form[action="/account/identities/link/fake"] input[name="_token"]')->attr('value');
         $this->client->request('POST', '/account/identities/link/fake?sub=s-2', ['_token' => $token]);
         self::assertResponseRedirects();
         self::assertStringStartsWith('http://localhost/login/with/fake/callback?', $this->location());
@@ -242,6 +243,49 @@ final class OtherMethodsTest extends FunctionalTestCase
         $this->client->followRedirect();
         self::assertResponseRedirects('http://localhost/login', message: 'The intent links one identity, once.');
         self::assertNull($this->service(LinkedIdentityRepository::class)->find('fake', 's-3'));
+    }
+
+    public function testTheAnswerOfAnotherStartDoesNotTakeTheLinkLeftHalfway(): void
+    {
+        $this->account('ada@example.com');
+        $this->signIn();
+        $token = (string) $this->client->request('GET', '/account/identities/link/fake')->filter('form[action="/account/identities/link/fake"] input[name="_token"]')->attr('value');
+        $this->client->request('POST', '/account/identities/link/fake?sub=mine', ['_token' => $token]);
+
+        // The person stops at the provider; a page of another site sends them back with an identity of its own.
+        $this->client->request('GET', '/login/with/fake?sub=theirs');
+        $this->client->followRedirect();
+
+        self::assertResponseRedirects('http://localhost/login');
+        self::assertNull($this->service(LinkedIdentityRepository::class)->find('fake', 'theirs'));
+    }
+
+    public function testTheLinkIsConfirmedOnItsOwnPageWhereANewProofComesBack(): void
+    {
+        $this->client->request('GET', '/account/identities/link/fake');
+        self::assertResponseRedirects('http://localhost/login');
+
+        $this->account('ada@example.com');
+        $this->signIn();
+        $crawler = $this->client->request('GET', '/account/identities/link/fake');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('h1', 'Link with Fake');
+        self::assertCount(1, $crawler->filter('main a[href="/account/identities"]'));
+        self::assertNull($this->service(LinkedIdentityRepository::class)->find('fake', 's-1'));
+
+        self::assertCount(1, $crawler->filter('form[method="post"][action="/account/identities/link/fake"] input[name="_token"]'));
+
+        $this->service(MockClock::class, 'clock')->modify('+301 seconds');
+        $this->client->request('GET', '/account/identities/link/fake');
+        self::assertResponseRedirects('/reauthenticate');
+        $this->signIn();
+        self::assertResponseRedirects('http://localhost/account/identities/link/fake');
+        $crawler = $this->client->followRedirect();
+        $this->client->submit($crawler->selectButton('Link with Fake')->form());
+        self::assertStringStartsWith('http://localhost/login/with/fake/callback?state=', $this->location());
+
+        $this->client->request('GET', '/account/identities/link/unknown');
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testTheCommands(): void

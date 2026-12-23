@@ -187,7 +187,7 @@ final class PhilStandardWebhooksBundleTest extends TestCase
 
         self::assertSame(CachedSigningKeySource::class, (string) $container->getAlias(SigningKeySource::class));
         self::assertEquals([new Reference(SymfonySecretSigningKeys::class), new Reference('clock'), 60, 120], $container->getDefinition(CachedSigningKeySource::class)->getArguments());
-        self::assertEquals([new Reference('secrets.vault'), 'WEBHOOK_SIGNING_KEYS'], $container->getDefinition(SymfonySecretSigningKeys::class)->getArguments());
+        self::assertEquals([new Reference('secrets.vault'), 'WEBHOOK_SIGNING_KEYS', new Reference('secrets.local_vault', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(SymfonySecretSigningKeys::class)->getArguments());
     }
 
     public function testAKeyRingOfSecretsRotationGivesTheSigningKeys(): void

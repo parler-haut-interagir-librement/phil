@@ -7,7 +7,9 @@ namespace Phil\WebmentionBundle\Tests\Unit\Infrastructure;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
@@ -22,6 +24,7 @@ use Phil\WebmentionBundle\Domain\MentionKind;
 use Phil\WebmentionBundle\Domain\MentionStatus;
 use Phil\WebmentionBundle\Infrastructure\Doctrine\DbalMentionStore;
 use Phil\WebmentionBundle\Infrastructure\Doctrine\MentionTables;
+use Phil\WebmentionBundle\Tests\Fixtures\ServerOnSqlite;
 use Phil\WebmentionBundle\Tests\Fixtures\Web;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -142,6 +145,69 @@ final class DbalMentionStoreTest extends MentionStoreContract
         $this->expectExceptionObject(InvalidStoredMention::because('the row is not text.'));
 
         $this->store()->due(1);
+    }
+
+    public function testPostgreSqlAdmitsUnderALockOfTheTransaction(): void
+    {
+        $server = $this->server(new PostgreSQLPlatform());
+        $store = new DbalMentionStore($server->connection);
+
+        self::assertTrue($store->admit(Web::mention(), 1));
+        self::assertFalse($store->admit(Web::mention('https://source.example/2', id: str_repeat('b', 32)), 1));
+        self::assertSame(array_fill(0, 2, 'lock 7741082550316029 in a transaction'), $server->calls);
+        self::assertFalse($server->connection->isTransactionActive());
+    }
+
+    public function testMySqlAdmitsUnderALockOfTheDatabaseThenGivesItBack(): void
+    {
+        $server = $this->server(new MySQLPlatform());
+        $store = new DbalMentionStore($server->connection);
+        $name = 'phil_webmention.'.substr(hash('sha256', 'site'), 0, 40);
+
+        self::assertTrue($store->admit(Web::mention(), 1));
+        self::assertFalse($store->admit(Web::mention('https://source.example/2', id: str_repeat('b', 32)), 1));
+        self::assertSame(['lock '.$name.' 5', 'release '.$name, 'lock '.$name.' 5', 'release '.$name], $server->calls);
+    }
+
+    public function testALockGivenAsTextAdmitsTheMention(): void
+    {
+        self::assertTrue(new DbalMentionStore($this->server(new MySQLPlatform(), '1')->connection)->admit(Web::mention(), 1));
+    }
+
+    public function testAFailedAdmissionGivesTheLockBack(): void
+    {
+        $server = $this->server(new MySQLPlatform());
+        $server->connection->executeStatement('DROP TABLE '.MentionTables::MENTIONS);
+
+        try {
+            new DbalMentionStore($server->connection)->admit(Web::mention(), 1);
+            self::fail('The failure went unnoticed.');
+        } catch (Exception) {
+        }
+
+        self::assertSame('release phil_webmention.'.substr(hash('sha256', 'site'), 0, 40), array_last($server->calls));
+    }
+
+    #[TestWith([0])]
+    #[TestWith([null])]
+    public function testALockNotGivenRefusesTheMention(?int $lock): void
+    {
+        $server = $this->server(new MySQLPlatform(), $lock);
+
+        self::assertFalse(new DbalMentionStore($server->connection)->admit(Web::mention(), 1));
+        self::assertSame(['lock phil_webmention.'.substr(hash('sha256', 'site'), 0, 40).' 5'], $server->calls);
+        self::assertEquals(0, $server->connection->fetchOne('SELECT COUNT(*) FROM '.MentionTables::MENTIONS));
+    }
+
+    private function server(AbstractPlatform $platform, int|string|null $lock = 1): ServerOnSqlite
+    {
+        $server = new ServerOnSqlite($platform, $lock);
+
+        foreach (MentionTables::configure(Schema::editor()->create(), new SQLitePlatform())->toSql(new SQLitePlatform()) as $sql) {
+            $server->connection->executeStatement($sql);
+        }
+
+        return $server;
     }
 
     public function testTheTableIsAddedOnce(): void

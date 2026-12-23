@@ -30,7 +30,7 @@ use Symfony\Component\Security\Http\Util\TargetPathTrait;
  * The callback of a federated provider, `phil_identity_provider_external_callback`: the provider's package reads the
  * identity, `ExternalIdentities` finds, links or creates its account, and the account is signed in — or, already
  * signed in, keeps its session with the identity linked, only when the account page asked for that link (`LinkIntents`,
- * taken once). No method is stated: an external sign-in is not a second factor, and an account with an authenticator
+ * taken once, by the answer of the start it belongs to). No method is stated: an external sign-in is not a second factor, and an account with an authenticator
  * application is asked its code next.
  */
 final class ExternalAuthenticator extends AbstractAuthenticator implements InteractiveAuthenticatorInterface
@@ -68,7 +68,7 @@ final class ExternalAuthenticator extends AbstractAuthenticator implements Inter
             throw new CustomUserMessageAuthenticationException('external.unknown');
         }
 
-        $linkAsked = $current instanceof Account && $this->intents->take($request, $current, $provider->name());
+        $linkAsked = $current instanceof Account && $this->intents->take($request, $current, $provider->name(), $provider->state($request));
 
         try {
             $identity = $provider->finish($request, $this->urls->generate(self::ROUTE, ['provider' => $provider->name()], UrlGeneratorInterface::ABSOLUTE_URL));

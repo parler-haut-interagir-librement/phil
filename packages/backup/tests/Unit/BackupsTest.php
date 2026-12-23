@@ -389,10 +389,29 @@ final class BackupsTest extends TestCase
         self::assertNull($backups->verify($alone)->mediaFiles);
     }
 
-    public function testFilesEncryptedBeforeManifestsAreReadOnlyTogether(): void
+    public function testFilesEncryptedBeforeManifestsAreRefusedUnlessAllowed(): void
     {
         $cipher = new BackupCipher(BackupKey::generate());
         $backups = new Backups($this->client, $this->backups, $cipher, $this->media);
+        $set = $backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        $message = static fn (string $file): string => \sprintf('The backup %s has no manifest of its set, which nothing then tells apart from another: it was encrypted before manifests, and such files are refused unless they are allowed.', $file);
+
+        $this->unbind($cipher, $set->database);
+        $this->assertRefused(
+            $message($set->database),
+            static fn (): mixed => $backups->restore($set),
+            static fn (): mixed => $backups->restore($set, media: false),
+            static fn (): mixed => $backups->verify($set),
+        );
+
+        $this->unbind($cipher, (string) $set->media);
+        $this->assertRefused($message((string) $set->media), static fn (): mixed => $backups->restore($set));
+    }
+
+    public function testFilesEncryptedBeforeManifestsAreReadOnlyTogether(): void
+    {
+        $cipher = new BackupCipher(BackupKey::generate());
+        $backups = new Backups($this->client, $this->backups, $cipher, $this->media, requireSetManifest: false);
         $set = $backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
         $media = (string) $set->media;
         $current = $this->directory.'/current.enc';

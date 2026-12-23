@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=934182e625c593e7a1a738f0ded0474595c75f13691339d0916ca606d19795bd -->
+<!-- phil-dev source-sha256=c251d15a437478175d5c791d9c71ad347e05bfa6ec7c9e735bedd3e0013dbe54 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/content-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/helpdesk-bundle` avant la 0.3.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24d052a3cbdc2e9bc620f89d6496efbbf544a619b1e7c29e9ec1a6dab1af2660 -->
+<!-- phil-dev source-sha256=8571d4b5f6800f5afbb856a7842debe96a1f13279cd8268c0ffc68f2e43bf275 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_convention` :
@@ -23,7 +23,7 @@ phil_convention:
 | `store` | `doctrine` | Où la programmation est gardée : `doctrine`, dans les tables de la connexion, ou `memory`, pour les tests, vidé entre les requêtes. |
 | `connection` | `default` | La connexion Doctrine DBAL des tables. |
 | `clock` | `null` | Le service de l'horloge PSR-20 qui date les inscriptions ; `null` pour l'horloge de Symfony. |
-| `lock_factory` | `lock.factory` | Le service de la `LockFactory` sous laquelle se font les inscriptions et la programmation des séances ; `null` pour aucune. Le défaut ne sert que si FrameworkBundle l'enregistre (`framework.lock`) ; son magasin doit être partagé par tous les serveurs. Voir [Plusieurs personnes à la fois](programme.md#plusieurs-personnes-à-la-fois). |
+| `lock_factory` | `lock.factory` | Le service de la `LockFactory` sous laquelle se font les inscriptions et la programmation des séances. Il est obligatoire : `null` est refusé, et le conteneur ne se construit pas sans celui par défaut, que FrameworkBundle enregistre avec `framework.lock`. Son magasin doit être partagé par tous les serveurs. Voir [Plusieurs personnes à la fois](programme.md#plusieurs-personnes-à-la-fois). |
 | `public_names` | `null` | Le service d'un `PublicNames` qui donne aux meneurs leur nom dans l'export frab ; `null` n'en liste aucun. Voir [L'export frab](programme.md#lexport-frab). |
 | `commerce.tax_category` | `convention_seat` | La catégorie de taxe d'une place vendue, que le résolveur de taux de `phil/commerce-bundle` associe à un taux. Les places ne sont vendues que si ce bundle est enregistré. Voir [Séances payantes](programme.md#séances-payantes). |
 | `calendar.enabled` | `true` | Enregistre `ProgrammeCalendar`, qui publie les séances dans `phil/calendar-bundle` ; ce bundle doit alors être enregistré. `calendar: false` le coupe. |
