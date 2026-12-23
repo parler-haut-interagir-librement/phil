@@ -1,0 +1,67 @@
+{
+    "name": "phil/secret-santa-bundle",
+    "description": "Secret Santa in Symfony: gift exchanges sealed at rest, addresses shown to the giver alone, and an organizer who never sees the pairs.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "secret-santa",
+        "gift-exchange",
+        "privacy",
+        "community"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/secret-santa": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/orm": "^3.8",
+        "phil/privacy-bundle": "^0.6@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/yaml": "^8.2"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the tables of the exchanges to the schema the ORM generates, so that a migration creates them",
+        "phil/privacy-bundle": "For a person's address, questions and answers in the export and the erasure of their data"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\SecretSantaBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\SecretSantaBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
