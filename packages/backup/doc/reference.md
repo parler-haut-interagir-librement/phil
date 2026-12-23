@@ -4,7 +4,7 @@ Every type under `Phil\Backup\`. "Implemented" means implemented and covered by 
 
 | Type | Role | State |
 |---|---|---|
-| `Backups` | `client()`, `directory()`, `create()`, `prune()`, `keepLatest()`, `find()`, `restore()`, `verify()` | Implemented |
+| `Backups` | constructor `(…, $allowUnencrypted = false, $requireSetManifest = true)`; `client()`, `directory()`, `create()`, `prune()`, `keepLatest()`, `find()`, `restore()`, `verify()` | Implemented |
 | `Restoration` | `$mediaFiles`, `$removedFiles` | Implemented |
 | `Verification` | `$restoredInto` (`?DatabaseIdentity`), `$mediaFiles` (`?int`), `$mediaInventory` (`?MediaInventory`) | Implemented |
 | `Database\DatabaseIdentity` | `$platform`, `$host`, `$name`; `describe()`, `isFile()`, `typedName()` | Implemented |

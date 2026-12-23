@@ -72,7 +72,7 @@ final class PhilBackupBundleTest extends TestCase
         self::assertSame(['%kernel.environment%', ['prod']], $container->getDefinition(RestoreGuard::class)->getArguments());
         self::assertFalse($container->hasDefinition(BackupCipher::class));
         self::assertFalse($container->hasDefinition(RotationPolicy::class));
-        self::assertEquals([new Reference(PhilBackupBundle::DATABASE_CLIENT), new Reference(BackupDirectory::class), null, new Reference(MediaArchive::class), null, true], $container->getDefinition(Backups::class)->getArguments());
+        self::assertEquals([new Reference(PhilBackupBundle::DATABASE_CLIENT), new Reference(BackupDirectory::class), null, new Reference(MediaArchive::class), null, true, true], $container->getDefinition(Backups::class)->getArguments());
         self::assertTrue($container->getDefinition(Backups::class)->isPublic());
         $lock = new Reference(BackupLock::class);
         self::assertEquals([new Reference(Backups::class), null, $lock], $container->getDefinition(VerifyBackupCommand::class)->getArguments());
@@ -128,6 +128,7 @@ final class PhilBackupBundleTest extends TestCase
             'key' => '%env(PHIL_BACKUP_KEY)%',
             'media' => ['my-uploads' => '/srv/uploads', 'Documents_2' => '/srv/documents'],
             'require_media_manifest' => true,
+            'require_set_manifest' => false,
             'rotation' => ['last' => 3, 'daily' => 0, 'weekly' => 0, 'monthly' => 12],
             'restore' => ['production_environments' => ['prod', 'live'], 'keep_before_restore' => 1],
             'verify' => ['database' => 'shop_restore_test'],
@@ -144,6 +145,8 @@ final class PhilBackupBundleTest extends TestCase
         self::assertEquals([new Reference(BackupKey::class)], $container->getDefinition(BackupCipher::class)->getArguments());
         self::assertEquals(new Reference(BackupCipher::class), $container->getDefinition(Backups::class)->getArgument(2));
         self::assertEquals(new Reference(RotationPolicy::class), $container->getDefinition(Backups::class)->getArgument(4));
+        self::assertFalse($container->getDefinition(Backups::class)->getArgument(6));
+        self::assertTrue($this->load([])->getDefinition(Backups::class)->getArgument(6), 'required by default');
         self::assertSame('shop_restore_test', $container->getDefinition(VerifyBackupCommand::class)->getArgument(1));
         self::assertSame(1, $container->getDefinition(RestoreBackupCommand::class)->getArgument(2));
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cc68bcb76024881f093cbf7ff16f14fe0a8636dc17fdea3376ee3846618f140 -->
+<!-- phil-dev source-sha256=85c601bcc6a8311b8be6b4f36df394920c9fd79ed5a5e281f536aab8dc5d9b1d -->
 # Chiffrement
 
 ## Clés
@@ -102,6 +102,7 @@ peut y écrire peut renommer des fichiers ; avant d'écrire quoi que ce soit, `r
 - un jeu dont l'archive des médias a disparu : `The media archive of the backup … is missing: restore its database
   alone, without media, or find the archive.` `restore($set, media: false)` restaure la base de données seule.
 
-Les fichiers chiffrés avant la 0.3, en version 1 ou 2, n'ont pas de manifeste : un jeu de deux tels fichiers se lit
-comme avant, jamais l'un d'eux à côté d'un fichier qui en a un. Rechiffrer les anciens jeux n'est pas nécessaire ; ils
-partent avec la rotation.
+Les fichiers chiffrés avant la 0.3, en version 1 ou 2, n'ont pas de manifeste : rien ne distingue deux d'entre eux,
+renommés à partir de deux jeux, de ceux d'un même jeu, et `restore()` et `verify()` les refusent. Tant que la rotation
+garde de tels jeux, `new Backups(…, requireSetManifest: false)` les lit, jamais l'un d'eux à côté d'un fichier qui a un
+manifeste ; ou restaurez une fois le dernier d'entre eux, puis prenez une nouvelle sauvegarde.

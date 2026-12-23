@@ -6,6 +6,16 @@ All notable changes to `phil/backup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Security
+
+- **Break.** `Backups` takes `requireSetManifest`, true by default: `restore()` and `verify()` refuse an encrypted file
+  without the manifest of its set, written before 0.3. Two such files renamed from two sets were restored together, which
+  nothing could tell. Pass `requireSetManifest: false` while the rotation still keeps such sets.
+
 ## 0.3.0-alpha - 2026-12-16
 
 ### Security

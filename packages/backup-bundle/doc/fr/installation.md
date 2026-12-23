@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cdc07ee3fa0a535bad47f3297f293b20ab576015f5d1147779fbfb08d7571435 -->
+<!-- phil-dev source-sha256=9a85066aa57be5d410ab694c84563a7fcc56aff22bdbb08454cdb96106fcf3aa -->
 # Installation
 
 ## Prérequis
@@ -6,7 +6,7 @@
 | Prérequis | Contrainte | Pourquoi |
 |---|---|---|
 | PHP | `>=8.5` | Le plancher de chaque paquet PHIL. |
-| `phil/backup` | `^0.2@dev` | Les clients, le chiffreur, l'archive des médias, la rotation et la garde. |
+| `phil/backup` | `^0.4@dev` | Les clients, le chiffreur, l'archive des médias, la rotation et la garde. |
 | `doctrine/dbal` | `^4.5` | La connexion dont la plateforme choisit le client et dont les paramètres donnent les identifiants de connexion. |
 | `symfony/config`, `symfony/dependency-injection` | `^8.2` | L'arbre de configuration et la classe du bundle. |
 | `symfony/console` | `^8.2` | Les trois commandes. |
