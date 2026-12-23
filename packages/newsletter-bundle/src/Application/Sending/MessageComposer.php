@@ -60,7 +60,7 @@ final readonly class MessageComposer
         }
 
         if ($list instanceof MailingList) {
-            $headers->addTextHeader('List-Id', \sprintf('%s <%s.%s.%s>', $list->name, $list->key, $list->site->key, substr((string) strrchr($profile->from, '@'), 1)));
+            $headers->addTextHeader('List-Id', \sprintf('%s <%s.%s.%s>', $list->name, $list->key, $list->site->key, $profile->domain()));
         }
 
         if ($bulk) {

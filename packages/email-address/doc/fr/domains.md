@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f594ec53462c012b4df1fd853c2cf982ec120cf763981c40a38321dd94031974 -->
+<!-- phil-dev source-sha256=243f471c1f786698f75ff92aafab2e95da892c484c30da01f26ae7a5edb0ee85 -->
 # Domaines
 
 ## Domaines de premier niveau
@@ -51,7 +51,8 @@ parcourt les étiquettes du domaine, avec au plus une recherche par empreinte pa
 
 Chaque liste est un fichier PHP de `data/` ; `data/VERSION` contient une ligne par liste — son fichier, sa source et
 la version importée — et chaque importation réécrit sa ligne et garde les autres. Chaque fichier est écrit à côté de
-sa place puis déplacé, pour qu'aucun lecteur ne voie un demi-fichier. Les données sont importées, jamais modifiées à
+sa place puis déplacé, pour qu'aucun lecteur ne voie un demi-fichier. Une liste sans aucun domaine est refusée : la
+dernière importée reste, et le message nomme sa version. Les données sont importées, jamais modifiées à
 la main, et importées de nouveau à chaque version de la bibliothèque.
 
 ### Domaines jetables

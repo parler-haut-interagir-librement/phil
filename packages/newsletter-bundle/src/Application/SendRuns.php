@@ -9,7 +9,9 @@ use Phil\NewsletterBundle\Application\Event\SendRunCompleted;
 use Phil\NewsletterBundle\Application\Event\SendRunPaused;
 use Phil\NewsletterBundle\Application\Event\SendRunResumed;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
+use Phil\NewsletterBundle\Application\Exception\SendingBlocked;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
+use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
 use Phil\NewsletterBundle\Domain\Contract\SendRunRepository;
 use Phil\NewsletterBundle\Domain\Enum\PauseReason;
@@ -29,7 +31,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  *
  * Each count a worker adds is read back with the run: past a threshold of the breaker, the run is paused and
  * `SendRunPaused` dispatched; once every message it queued was sent or skipped, it is completed. A paused run sends
- * nothing until an operator resumes it, which queues again what it holds; there is no automatic resumption.
+ * nothing until an operator resumes it, which queues again what it holds; there is no automatic resumption. A run whose
+ * sender profile fails the check before sending is paused before its first message.
  */
 final readonly class SendRuns
 {
@@ -38,6 +41,7 @@ final readonly class SendRuns
 
     /**
      * @param BreakerPolicy|null $breaker `null` for no circuit breaker
+     * @param SendingCheck|null  $check   `null` for no check before sending
      */
     public function __construct(
         private SendRunRepository $runs,
@@ -46,6 +50,7 @@ final readonly class SendRuns
         private EventDispatcherInterface $events,
         private ClockInterface $clock,
         private ?BreakerPolicy $breaker = new BreakerPolicy(),
+        private ?SendingCheck $check = null,
     ) {
     }
 
@@ -102,6 +107,21 @@ final readonly class SendRuns
     }
 
     /**
+     * Pauses a run about to queue its messages when its sender profile may not send: the messages queued after are
+     * held, as those of any paused run.
+     *
+     * @throws NotFound when the sender profile of the campaign is not configured
+     */
+    public function holdUnlessSendable(SendRun $run): void
+    {
+        $reason = SendRunStatus::Running === $run->status ? $this->check?->campaign($run->campaignId)->blockedBy : null;
+
+        if ($reason instanceof PauseReason) {
+            $this->pauseFor($run, $reason);
+        }
+    }
+
+    /**
      * Every message of the run is queued: keeps how many, then completes the run if each was already sent or skipped.
      */
     public function queuedAll(string $runId): void
@@ -145,14 +165,23 @@ final readonly class SendRuns
 
     /**
      * An operator resumes a paused send run: what it holds is queued again, and the circuit breaker counts from here.
+     * The SPF, DKIM and DMARC of its sender profile are checked again first; its complaints are not, the operator who
+     * resumes the run having judged them.
      *
      * @throws NotFound               when there is no send run of that id
+     * @throws SendingBlocked         when the SPF, DKIM or DMARC of its sender profile fails
      * @throws InvalidNewsletterValue when the run is not paused
      */
     public function resume(string $runId): void
     {
         $run = $this->get($runId);
         $run->resume();
+
+        $verdict = $this->check?->campaign($run->campaignId);
+
+        if (PauseReason::Authentication === $verdict?->blockedBy) {
+            throw SendingBlocked::unauthenticated($verdict);
+        }
 
         if (!$this->runs->transition($run, SendRunStatus::Paused)) {
             return;

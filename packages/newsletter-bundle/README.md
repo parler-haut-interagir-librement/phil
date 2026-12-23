@@ -23,10 +23,11 @@ updates. One application may serve several sites, each with its own audience, sh
 follow-ups; with `phil/privacy-bundle`, its part of access and erasure requests; with
 `phil/standard-webhooks-bundle`, signed webhooks of its audience events to other services.
 
-The bundle stores its data in tables of a Doctrine DBAL connection, on PostgreSQL, MySQL, MariaDB or SQLite.
-Addresses are validated by `phil/email-address`, web addresses read by `phil/url`, Markdown compiled and purified by
-`phil/markup`. Messages, Messenger jobs and webhooks carry identifiers only; the signed links of messages are checked
-in constant time. The services keep nothing between requests, so the bundle runs on long-lived workers.
+The bundle stores its data in tables of a Doctrine DBAL connection, on PostgreSQL, MySQL, MariaDB or SQLite. Addresses
+are validated by `phil/email-address`, the DNS of a sender checked by `phil/mail-auth-check`, web addresses read by
+`phil/url`, Markdown compiled and purified by `phil/markup`. Messages, Messenger jobs and webhooks carry identifiers
+only; the signed links of messages are checked in constant time. The services keep nothing between requests, so the
+bundle runs on long-lived workers.
 
 ## Status
 
@@ -38,6 +39,7 @@ in constant time. The services keep nothing between requests, so the bundle runs
 | Sending through Messenger and Symfony Mailer, sender profiles with one transport each, send windows, daily ceilings, pace per recipient domain | Implemented and tested |
 | Approval before sending, by a configurable role, with an optional four-eyes rule; an edit withdraws it | Implemented and tested |
 | Send runs, one per attempt, counted by every worker; a circuit breaker that pauses a run when transport failures, bounces or complaints climb, until an operator resumes it | Implemented and tested |
+| The check before sending: SPF, DKIM and DMARC of the sender profile, and its recent complaints; a run is held when one fails | Implemented and tested |
 | A ramp of the pace after a pause, an automatic resumption, tests of a part of the audience before the rest | Not part of the bundle: the application builds them on the send runs |
 | Click tracking in a total by default or per recipient, machines left out | Implemented and tested |
 | Bounces from an IMAP mailbox and `phil/bounce-parser`, VERP, provider webhooks through RemoteEvent, suppression | Implemented and tested |
@@ -53,7 +55,7 @@ in constant time. The services keep nothing between requests, so the bundle runs
 | [Installation](doc/installation.md) | Requirements, the recipe, registering, the routes, the tables, the workers. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Subscriptions](doc/subscriptions.md) | Lists, the double opt-in, the limits of the form, the pages, leaving, pausing, the reasons, sites. |
-| [Campaigns](doc/campaigns.md) | Writing, approval, the Markdown editor, the layouts, sandboxed templates, sending, send runs and the circuit breaker, sender profiles, upgrading. |
+| [Campaigns](doc/campaigns.md) | Writing, approval, the Markdown editor, the layouts, sandboxed templates, sending, send runs and the circuit breaker, the check before sending, sender profiles, upgrading. |
 | [Tracking](doc/tracking.md) | Clicks in a total or per recipient, the machines left out, what is never tracked. |
 | [Bounces](doc/bounces.md) | The IMAP mailbox, VERP, provider webhooks, soft and hard bounces, suppression. |
 | [Integrations](doc/integrations.md) | Automations, privacy requests, audience webhooks, segments. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec1b4b2221d3fadfc85a479c7cd09020d1d6886ca261efdf98361409a15214b8 -->
+<!-- phil-dev source-sha256=8c791d5e70e2e27f43bd21442f326f6a74da843c505ba8b815af55c875494185 -->
 # phil/newsletter-bundle
 
 **L'infolettre d'un site dans Symfony : on s'abonne, on confirme, on choisit ses listes, on se met en pause ou on s'en va ; les éditeurs écrivent en Markdown ; les messages partent par Symfony Mailer à un rythme que les fournisseurs de courriel acceptent.**
@@ -25,10 +25,11 @@ pour les séquences de bienvenue et les suivis ; avec `phil/privacy-bundle`, sa 
 avec `phil/standard-webhooks-bundle`, des webhooks signés de ses événements d'audience vers d'autres services.
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
-Les adresses sont validées par `phil/email-address`, les adresses Web lues par `phil/url`, le Markdown compilé et
-assaini par `phil/markup`. Les messages, les tâches de Messenger et les webhooks ne portent que des identifiants ; les
-liens signés des messages sont vérifiés en temps constant. Les services ne gardent rien entre les requêtes, de sorte que
-le bundle fonctionne sur des *workers* de longue durée.
+Les adresses sont validées par `phil/email-address`, le DNS d'un expéditeur vérifié par `phil/mail-auth-check`, les
+adresses Web lues par `phil/url`, le Markdown compilé et assaini par `phil/markup`. Les messages, les tâches de
+Messenger et les webhooks ne portent que des identifiants ; les liens signés des messages sont vérifiés en temps
+constant. Les services ne gardent rien entre les requêtes, de sorte que le bundle fonctionne sur des *workers* de longue
+durée.
 
 ## État
 
@@ -40,6 +41,7 @@ le bundle fonctionne sur des *workers* de longue durée.
 | L'envoi par Messenger et Symfony Mailer, profils d'expéditeur à un transport chacun, fenêtres d'envoi, plafonds quotidiens, rythme par domaine de destinataire | Implémenté et testé |
 | L'approbation avant l'envoi, par un rôle configurable, avec une règle facultative des quatre yeux ; une modification la retire | Implémenté et testé |
 | Les exécutions d'envoi, une par tentative, comptées par chaque *worker* ; un disjoncteur qui met une exécution en pause quand les échecs de transport, les rebonds ou les plaintes montent, jusqu'à ce qu'un opérateur la reprenne | Implémenté et testé |
+| Le contrôle avant envoi : le SPF, le DKIM et le DMARC du profil d'expéditeur, et ses plaintes récentes ; une exécution est retenue quand l'un d'eux échoue | Implémenté et testé |
 | Une montée progressive du rythme après une pause, une reprise automatique, des essais sur une partie du public avant le reste | Hors du bundle : l'application les construit sur les exécutions d'envoi |
 | Le suivi des clics dans un total par défaut ou par destinataire, machines écartées | Implémenté et testé |
 | Rebonds d'une boîte IMAP et de `phil/bounce-parser`, VERP, webhooks de fournisseurs par RemoteEvent, suppression | Implémenté et testé |
@@ -55,7 +57,7 @@ le bundle fonctionne sur des *workers* de longue durée.
 | [Installation](doc/fr/installation.md) | Les prérequis, la recette, l'enregistrement, les routes, les tables, les *workers*. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Abonnements](doc/fr/subscriptions.md) | Les listes, la double confirmation, les limites du formulaire, les pages, le départ, la pause, les raisons, les sites. |
-| [Campagnes](doc/fr/campaigns.md) | L'écriture, l'approbation, l'éditeur Markdown, les mises en page, les gabarits en bac à sable, l'envoi, les exécutions d'envoi et le disjoncteur, les profils d'expéditeur, la mise à niveau. |
+| [Campagnes](doc/fr/campaigns.md) | L'écriture, l'approbation, l'éditeur Markdown, les mises en page, les gabarits en bac à sable, l'envoi, les exécutions d'envoi et le disjoncteur, le contrôle avant envoi, les profils d'expéditeur, la mise à niveau. |
 | [Suivi](doc/fr/tracking.md) | Les clics en total ou par destinataire, les machines écartées, ce qui n'est jamais suivi. |
 | [Rebonds](doc/fr/bounces.md) | La boîte IMAP, VERP, les webhooks de fournisseurs, les rebonds souples et durs, la suppression. |
 | [Intégrations](doc/fr/integrations.md) | Les automatisations, les demandes de vie privée, les webhooks d'audience, les segments. |

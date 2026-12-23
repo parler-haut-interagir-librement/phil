@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70a65c814f1db2d528745fa1d64243ad5b45b521f6db68e4674c656f676a0d9d -->
+<!-- phil-dev source-sha256=2822a3dd73c4250899f43c4874b3d2e42f541c4e08f7b85ad6f7dc8c1c47c9a5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/phone` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Corrigé
+
+- `MetadataImporter` refuse des métadonnées qui sont du XML mais ne contiennent aucun territoire, avec
+  `InvalidMetadata` : elle retirait tous les plans de numérotation. Les plans déjà importés restent, avec leur version
+  dans `data/VERSION`.
 
 ## 0.1.2-alpha - 2026-11-25
 

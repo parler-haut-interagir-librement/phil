@@ -27,11 +27,12 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Event\CampaignApproved` | `final readonly class` | A campaign was approved for sending, once saved |
 | `Phil\NewsletterBundle\Application\Event\LinkClicked` | `final readonly class` | A subscriber clicked a link of a campaign that counts clicks per recipient |
 | `Phil\NewsletterBundle\Application\Event\SendRunCompleted` | `final readonly class` | Every message a send run queued was sent or skipped, once saved |
-| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | `final readonly class` | A send run was paused, by its circuit breaker or by an operator, once saved |
+| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | `final readonly class` | A send run was paused, by the check before sending, its circuit breaker or an operator, once saved |
 | `Phil\NewsletterBundle\Application\Event\SendRunResumed` | `final readonly class` | An operator resumed a paused send run, once saved |
 | `Phil\NewsletterBundle\Application\Exception\ApprovalRefused` | `final class` | An approval of a campaign the current user may not give |
 | `Phil\NewsletterBundle\Application\Exception\LinkRefused` | `final class` | A link of the newsletter that is not signed by it, is for something else, or expired |
 | `Phil\NewsletterBundle\Application\Exception\NotFound` | `final class` | A list, a subscriber, a campaign or a template that is not there |
+| `Phil\NewsletterBundle\Application\Exception\SendingBlocked` | `final class` | A send run that is not resumed, because receivers would not trust the mail of its sender profile |
 | `Phil\NewsletterBundle\Application\Exception\SubscriptionRefused` | `final class` | An address the newsletter refuses |
 | `Phil\NewsletterBundle\Application\Exception\WebhookNotDelivered` | `final class` | An audience webhook the receiver did not accept |
 | `Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler` | `final readonly class` | Sends an audience event to a configured receiver, as a Standard Webhooks delivery |
@@ -54,6 +55,8 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Sending\MessageComposer` | `final readonly class` | Builds the email of one delivery |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfile` | `final readonly class` | Who a message comes from and how it goes out |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfiles` | `final readonly class` | The sender profiles of the configuration, by name, and the one a list or a campaign without its own uses |
+| `Phil\NewsletterBundle\Application\Sending\SendingCheck` | `final readonly class` | Whether a sender profile may start a campaign: its SPF, DKIM and DMARC, and the share of its recent messages reported as spam |
+| `Phil\NewsletterBundle\Application\Sending\SendingVerdict` | `final readonly class` | What the check before sending found for a sender profile |
 | `Phil\NewsletterBundle\Application\SignedLink` | `final readonly class` | What a signed link says, once its signature is checked |
 | `Phil\NewsletterBundle\Application\SignedLinks` | `final readonly class` | The links of the newsletter's messages and pages — confirm, unsubscribe, preferences, click —, signed so that nobody can make one for another subscriber |
 | `Phil\NewsletterBundle\Application\SubscribeOutcome` | enum | What a subscription did |
@@ -89,6 +92,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Domain\Model\Template` | `final class` | A template an administrator or a member wrote |
 | `Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy` | `final readonly class` | When a send run's circuit breaker pauses it |
 | `Phil\NewsletterBundle\Domain\ValueObject\CampaignApproval` | `final readonly class` | Who approved a campaign for sending, and when |
+| `Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit` | `final readonly class` | The share of its recent messages a sender profile may see reported as spam and still start a campaign |
 | `Phil\NewsletterBundle\Domain\ValueObject\SendWindow` | `final readonly class` | The hours a sender profile sends in |
 | `Phil\NewsletterBundle\Domain\ValueObject\Site` | `final readonly class` | The site a list, a subscriber, a campaign or a template belongs to |
 | `Phil\NewsletterBundle\Infrastructure\Automations\AudienceTrigger` | `final readonly class` | The triggers `newsletter.subscribed`, `newsletter.confirmed`, `newsletter.unsubscribed`, `newsletter.paused` and `newsletter.resumed` |

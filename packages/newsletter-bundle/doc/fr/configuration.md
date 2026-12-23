@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91fac3d9e3006e59ebade8cd83f4dc295e40f14656cfbbf07337e2b8d4f09f08 -->
+<!-- phil-dev source-sha256=d720375015870ff955835a5938b538486dd463f50bcb946d0969f048f89bd75e -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -24,6 +24,7 @@ phil_newsletter:
             daily_cap: 5000
             rate: 120
             domain_rates: { gmail.com: 60, outlook.com: 60 }
+            authentication: { dkim_selectors: [s1, s2], spf_includes: ['_spf.provider.example'], return_path: 'bounces.example.com' }
     clicks:
         minimum_seconds: 10
     bounces:
@@ -53,6 +54,11 @@ phil_newsletter:
         transport_failure_rate: 10
         bounce_rate: 5
         complaint_rate: 0.3
+    before_sending:             # "before_sending: false" turns it off
+        authentication: true
+        complaint_rate: 0.3
+        complaint_minimum: 100
+        complaint_days: 30
 ```
 
 | Option | Valeur par défaut | Ce qu'elle fait |
@@ -88,6 +94,11 @@ phil_newsletter:
 | `circuit_breaker.transport_failure_rate` | `10` | La part des tentatives que le transport de courriel a refusées, en pourcentage, au-delà de laquelle l'exécution se met en pause. |
 | `circuit_breaker.bounce_rate` | `5` | La part des messages envoyés qui ont rebondi, en pourcentage, au-delà de laquelle l'exécution se met en pause. |
 | `circuit_breaker.complaint_rate` | `0.3` | La part des messages envoyés signalés comme pourriel, en pourcentage, au-delà de laquelle l'exécution se met en pause. |
+| `before_sending.enabled` | `true` | Met en pause l'exécution d'une campagne avant son premier message quand son profil d'expéditeur ne peut pas envoyer ; `before_sending: false` le désactive. Voir [Le contrôle avant envoi](campaigns.md#le-contrôle-avant-envoi). |
+| `before_sending.authentication` | `true` | Si le SPF, le DKIM et le DMARC du profil, lus dans le DNS, doivent réussir et s'aligner. |
+| `before_sending.complaint_rate` | `0.3` | La part des messages récents du profil signalés comme pourriel, en pourcentage, au-delà de laquelle il est bloqué. |
+| `before_sending.complaint_minimum` | `100` | Les messages récents envoyés avant que cette part soit lue. |
+| `before_sending.complaint_days` | `30` | Sur combien de jours les exécutions d'envoi sont lues. |
 
 Chaque profil :
 
@@ -101,6 +112,9 @@ Chaque profil :
 | `daily_cap` | `null` | Le plus grand nombre de messages envoyés en une journée. |
 | `rate` | `120` | Messages par minute vers un domaine de destinataire. |
 | `domain_rates` | aucun | Messages par minute vers les domaines nommés. |
+| `authentication.dkim_selectors` | aucun | Les sélecteurs avec lesquels le transport signe, sans `._domainkey` ; sans aucun, `before_sending.authentication` bloque le profil. |
+| `authentication.spf_includes` | aucun | Les domaines que l'enregistrement SPF inclut, comme celui du fournisseur. |
+| `authentication.return_path` | le domaine de `bounces.verp` quand il est activé, sinon celui de `from` | Le domaine où vont les rebonds, quand le fournisseur le réécrit. |
 
 ## Le plafond du fournisseur
 

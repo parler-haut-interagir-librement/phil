@@ -15,7 +15,8 @@ use Phil\EmailAddress\SyntaxError;
  * and release in `VERSION`. The domains are checked, written in lowercase, without duplicates and sorted, so that two
  * imports of one release give the same file.
  *
- * Every line is read and checked before anything is written: a list with a bad line changes nothing.
+ * Every line is read and checked before anything is written: an empty list, or one with a bad line, changes nothing,
+ * and the last list imported stays with its release.
  */
 final readonly class TopLevelDomainsImporter
 {
@@ -26,7 +27,7 @@ final readonly class TopLevelDomainsImporter
     /**
      * @return int the number of domains written
      *
-     * @throws InvalidDomainList when the list names no release, a line is not a top-level domain, or a file cannot
+     * @throws InvalidDomainList when the list is empty or names no release, a line is not a top-level domain, or a file cannot
      *                           be written
      */
     public function import(string $list, string $directory, string $source = self::SOURCE): int
@@ -64,10 +65,15 @@ final readonly class TopLevelDomainsImporter
             throw InvalidDomainList::noRelease();
         }
 
+        $data = new DataDirectory($directory);
+
+        if ([] === $labels) {
+            throw InvalidDomainList::empty($data->release(self::DATA_FILE));
+        }
+
         // Sorting drops the keys.
         sort($labels, \SORT_STRING);
 
-        $data = new DataDirectory($directory);
         $data->writeList(self::DATA_FILE, self::class, $labels);
         $data->recordRelease(self::DATA_FILE, $source, $release);
 

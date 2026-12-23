@@ -101,7 +101,15 @@ final class SendRun
      */
     public function sinceResume(SendRunCounter $counter): int
     {
-        return $this->count($counter) - ($this->baseline[$counter->value] ?? 0);
+        return $this->count($counter) - $this->countAtResume($counter);
+    }
+
+    /**
+     * What the count was when an operator last resumed the run: 0 before, and for a count the breaker does not read.
+     */
+    public function countAtResume(SendRunCounter $counter): int
+    {
+        return $this->baseline[$counter->value] ?? 0;
     }
 
     /**

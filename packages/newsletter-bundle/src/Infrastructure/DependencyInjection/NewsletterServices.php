@@ -19,6 +19,9 @@ use Phil\EmailAddress\EmailValidator;
 use Phil\EmailAddress\SyntaxPolicy;
 use Phil\EmailAddress\TopLevelDomains;
 use Phil\EmailAddress\TypoSuggester;
+use Phil\MailAuthCheck\Contract\TxtResolver;
+use Phil\MailAuthCheck\Dns\DnsGetRecordResolver as DnsTxtResolver;
+use Phil\MailAuthCheck\MailAuthCheck;
 use Phil\Markup\Adapter\DefaultCompiler;
 use Phil\Markup\Adapter\SanitizerPurifier;
 use Phil\Markup\Markup;
@@ -48,6 +51,7 @@ use Phil\NewsletterBundle\Application\NewsletterUrls;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SenderProfile;
 use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
+use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Phil\NewsletterBundle\Application\SignedLinks;
 use Phil\NewsletterBundle\Application\Subscriptions;
@@ -61,6 +65,7 @@ use Phil\NewsletterBundle\Domain\Contract\SubscriberRepository;
 use Phil\NewsletterBundle\Domain\Contract\SuppressionRepository;
 use Phil\NewsletterBundle\Domain\Contract\TemplateRepository;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
+use Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit;
 use Phil\NewsletterBundle\Domain\ValueObject\SendWindow;
 use Phil\NewsletterBundle\Infrastructure\Automations\AudienceTrigger;
 use Phil\NewsletterBundle\Infrastructure\Automations\LinkClickedTrigger;
@@ -133,7 +138,7 @@ final class NewsletterServices
         $imap = self::array($bounces['imap']);
 
         self::repositories($services, $connection, $clock, $secret);
-        self::profiles($services, self::array($config['profiles']), self::string($config['default_profile']));
+        self::profiles($services, self::array($config['profiles']), self::string($config['default_profile']), true === $verp['enabled'] ? self::string($verp['domain']) : null);
 
         $services->set(CurrentSite::class, ConfiguredSite::class)->args([self::string($config['site'])]);
         $services->set(SignedLinks::class)->args([$secret, $clock]);
@@ -177,6 +182,7 @@ final class NewsletterServices
         $services->set(SendRuns::class)->args([
             service(SendRunRepository::class), service(DeliveryRepository::class), service('messenger.default_bus'), service('event_dispatcher'), $clock,
             true === $breaker['enabled'] ? inline_service(BreakerPolicy::class)->args([self::integer($breaker['minimum']), $breaker['transport_failure_rate'], $breaker['bounce_rate'], $breaker['complaint_rate']]) : null,
+            self::beforeSending($services, $builder, self::array($config['before_sending']), $clock),
         ]);
         $services->set(Campaigns::class)->args([
             service(CampaignRepository::class), service(DeliveryRepository::class), service(EngagementRepository::class), service('messenger.default_bus'), $clock,
@@ -235,15 +241,16 @@ final class NewsletterServices
     /**
      * @param array<array-key, mixed> $profiles
      */
-    private static function profiles(ServicesConfigurator $services, array $profiles, string $default): void
+    private static function profiles(ServicesConfigurator $services, array $profiles, string $default, ?string $returnPath): void
     {
         if ([] === $profiles) {
-            $profiles = [$default => ['from' => 'newsletter@example.com', 'from_name' => '', 'reply_to' => null, 'transport' => null, 'unsubscribe_mailbox' => null, 'window' => ['days' => [1, 2, 3, 4, 5, 6, 7], 'from' => '00:00', 'until' => '24:00', 'timezone' => 'UTC'], 'daily_cap' => null, 'rate' => 120, 'domain_rates' => []]];
+            $profiles = [$default => ['from' => 'newsletter@example.com', 'from_name' => '', 'reply_to' => null, 'transport' => null, 'unsubscribe_mailbox' => null, 'window' => ['days' => [1, 2, 3, 4, 5, 6, 7], 'from' => '00:00', 'until' => '24:00', 'timezone' => 'UTC'], 'daily_cap' => null, 'rate' => 120, 'domain_rates' => [], 'authentication' => ['dkim_selectors' => [], 'spf_includes' => [], 'return_path' => null]]];
         }
 
         foreach ($profiles as $name => $profile) {
             $profile = self::array($profile);
             $window = self::array($profile['window']);
+            $authentication = self::array($profile['authentication']);
             $services->set('phil_newsletter.profile.'.$name, SenderProfile::class)
                 ->args([
                     (string) $name,
@@ -256,11 +263,43 @@ final class NewsletterServices
                     $profile['rate'],
                     $profile['domain_rates'],
                     $profile['unsubscribe_mailbox'],
+                    $authentication['dkim_selectors'],
+                    $authentication['spf_includes'],
+                    $authentication['return_path'] ?? $returnPath,
                 ])
                 ->tag(self::PROFILE_TAG);
         }
 
         $services->set(SenderProfiles::class)->args([tagged_iterator(self::PROFILE_TAG), $default]);
+    }
+
+    /**
+     * The check before sending, when `before_sending` is on. The application's own `TxtResolver` or `MailAuthCheck` is
+     * used when it defines one.
+     *
+     * @param array<array-key, mixed> $config
+     */
+    private static function beforeSending(ServicesConfigurator $services, ContainerBuilder $builder, array $config, mixed $clock): ?ReferenceConfigurator
+    {
+        if (true !== $config['enabled']) {
+            return null;
+        }
+
+        if (!$builder->has(TxtResolver::class)) {
+            $services->set(TxtResolver::class, DnsTxtResolver::class);
+        }
+
+        if (!$builder->has(MailAuthCheck::class)) {
+            $services->set(MailAuthCheck::class)->args([service(TxtResolver::class)]);
+        }
+
+        $services->set(SendingCheck::class)->args([
+            service(CampaignRepository::class), service(MailingListRepository::class), service(SenderProfiles::class), service(SendRunRepository::class), $clock,
+            true === $config['authentication'] ? service(MailAuthCheck::class) : null,
+            inline_service(ComplaintLimit::class)->args([$config['complaint_rate'], self::integer($config['complaint_minimum']), self::integer($config['complaint_days'])]),
+        ]);
+
+        return service(SendingCheck::class);
     }
 
     private static function handlers(ServicesConfigurator $services, mixed $clock, bool $mailbox, bool $checkMailDomain, bool $approvalRequired): void

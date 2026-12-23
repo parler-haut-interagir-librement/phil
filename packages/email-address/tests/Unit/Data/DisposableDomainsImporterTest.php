@@ -78,10 +78,46 @@ final class DisposableDomainsImporterTest extends TestCase
         );
     }
 
-    public function testWritesAnEmptyList(): void
+    public function testAnEmptyListIsRefusedAndTheLastOneKeptWithItsRelease(): void
     {
-        self::assertSame(0, new DisposableDomainsImporter()->import("# nothing\n", $this->directory, 'v1'));
-        self::assertSame([], require $this->directory.'/disposable-domains.php');
+        new DisposableDomainsImporter()->import('a.example', $this->directory, '2026-11-30');
+        $list = file_get_contents($this->directory.'/disposable-domains.php');
+        $version = file_get_contents($this->directory.'/VERSION');
+
+        try {
+            new DisposableDomainsImporter()->import("# nothing\n", $this->directory, '2026-12-22');
+            self::fail('The list was imported.');
+        } catch (InvalidDomainList $invalidDomainList) {
+            self::assertSame('The list holds no domain: the list of release 2026-11-30 is kept.', $invalidDomainList->getMessage());
+        }
+
+        self::assertSame([$list, $version], [file_get_contents($this->directory.'/disposable-domains.php'), file_get_contents($this->directory.'/VERSION')]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function versionsWithoutAnImport(): iterable
+    {
+        yield 'no line of the list' => ["top-level-domains.php https://example.org/tlds 2026111000\n"];
+        yield 'a list never imported' => ["disposable-domains.php https://example.org/list none\n"];
+        yield 'a line without its release' => ["disposable-domains.php https://example.org/list\n"];
+    }
+
+    #[DataProvider('versionsWithoutAnImport')]
+    public function testAnEmptyListIsRefusedBeforeAnyImport(string $version): void
+    {
+        file_put_contents($this->directory.'/VERSION', $version);
+
+        try {
+            new DisposableDomainsImporter()->import('', $this->directory, 'v1');
+            self::fail('The list was imported.');
+        } catch (InvalidDomainList $invalidDomainList) {
+            self::assertSame('The list holds no domain: nothing is imported.', $invalidDomainList->getMessage());
+        }
+
+        self::assertSame($version, file_get_contents($this->directory.'/VERSION'));
+        self::assertSame(['VERSION'], array_map(basename(...), $this->files()));
     }
 
     public function testWritesNothingWhenALineIsNotADomain(): void

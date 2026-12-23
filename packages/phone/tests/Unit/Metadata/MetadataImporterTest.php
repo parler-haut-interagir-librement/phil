@@ -60,6 +60,7 @@ final class MetadataImporterTest extends TestCase
     public static function failedImports(): iterable
     {
         yield 'not xml' => ['<territory'];
+        yield 'no territory' => ['<phoneNumberMetadata><territories/></phoneNumberMetadata>'];
         yield 'a territory without its country code after a good one' => ['<t><territory id="CA" countryCode="1"><generalDesc><nationalNumberPattern>\d+</nationalNumberPattern></generalDesc></territory><territory id="US"/></t>'];
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Domain\Contract;
 
+use DateTimeImmutable;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
@@ -29,6 +30,12 @@ interface SendRunRepository
      * @return list<SendRun>
      */
     public function ofCampaign(string $campaignId): array;
+
+    /**
+     * The sum of a count over the send runs started since a moment under a sender profile: the campaign's, else its
+     * list's.
+     */
+    public function totalOfProfile(string $senderProfile, SendRunCounter $counter, DateTimeImmutable $since): int;
 
     /**
      * Adds to a count of the run.

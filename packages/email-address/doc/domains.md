@@ -47,7 +47,8 @@ the domain, at most one hash lookup a label.
 
 Each list is a PHP file in `data/`; `data/VERSION` holds one line per list — its file, its source and the release
 imported — and each import rewrites its own line and keeps the others. Each file is written beside its place and moved
-there, so that no reader sees half a file. The data is imported, never edited by hand, and imported again with each
+there, so that no reader sees half a file. A list without any domain is refused: the last one imported stays, and the
+message names its release. The data is imported, never edited by hand, and imported again with each
 version of the library.
 
 ### Disposable domains

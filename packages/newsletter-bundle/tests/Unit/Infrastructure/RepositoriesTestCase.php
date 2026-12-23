@@ -242,6 +242,48 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertSame(180, ($this->newsletter->runs->get($first->id)?->endedAt?->getTimestamp() ?? 0) - $at->getTimestamp());
     }
 
+    public function testTheRecentMessagesOfASenderProfileAndTheirComplaints(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $this->newsletter->lists->save(new MailingList('l1', Site::default(), 'news', 'News', true, 'default', $at));
+        $this->newsletter->lists->save(new MailingList('l2', Site::default(), 'offers', 'Offers', true, 'promo', $at));
+
+        foreach ([['c1', 'l1', null, 0], ['c2', 'l2', 'default', 60], ['c3', 'l2', null, 0], ['c4', 'l1', 'promo', 0], ['c5', 'l1', null, -1]] as $index => [$id, $list, $profile, $offset]) {
+            $this->newsletter->campaigns->save(new Campaign($id, Site::default(), $list, 'Hello', 'Hi', senderProfile: $profile));
+            $run = new SendRun(SendRun::idFor($id, 1), $id, 1, $at->modify($offset.' seconds'));
+            $this->newsletter->runs->create($run);
+            $this->newsletter->runs->add($run->id, SendRunCounter::Sent, 10 ** $index);
+            $this->newsletter->runs->add($run->id, SendRunCounter::Complained, 2 * 10 ** $index);
+        }
+
+        self::assertSame(11, $this->newsletter->runs->totalOfProfile('default', SendRunCounter::Sent, $at));
+        self::assertSame(22, $this->newsletter->runs->totalOfProfile('default', SendRunCounter::Complained, $at));
+        self::assertSame(1100, $this->newsletter->runs->totalOfProfile('promo', SendRunCounter::Sent, $at));
+        self::assertSame(0, $this->newsletter->runs->totalOfProfile('none', SendRunCounter::Sent, $at));
+    }
+
+    public function testASendRunIsKeptWithItsCountsAtItsLastResumption(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $counts = [SendRunCounter::Sent->value => 90, SendRunCounter::Failed->value => 80, SendRunCounter::Skipped->value => 70, SendRunCounter::Bounced->value => 60, SendRunCounter::Complained->value => 50];
+        $baseline = [SendRunCounter::Sent->value => 9, SendRunCounter::Failed->value => 8, SendRunCounter::Bounced->value => 7, SendRunCounter::Complained->value => 6];
+        $run = SendRun::restore(new SendRun('r1', 'c1', 1, $at), SendRunStatus::Running, null, 0, $counts, $baseline, null, null, null);
+        $this->newsletter->runs->create($run);
+        $this->newsletter->runs->create(new SendRun('r2', 'c2', 1, $at));
+
+        self::assertEquals($run, $this->newsletter->runs->get('r1'));
+
+        $run->pause(PauseReason::Operator, $at);
+        $this->newsletter->runs->transition($run, SendRunStatus::Running);
+        self::assertSame($baseline, $this->newsletter->runs->get('r1')?->baseline());
+
+        $this->newsletter->runs->queuedAll($run);
+        self::assertNull($this->newsletter->runs->get('r1')?->queuedAt);
+        $run->queuedAll(5, $at);
+        $this->newsletter->runs->queuedAll($run);
+        self::assertSame([5, 0], [$this->newsletter->runs->get('r1')?->queued, $this->newsletter->runs->get('r2')?->queued]);
+    }
+
     public function testTheDeliveriesOfASendRun(): void
     {
         $at = new DateTimeImmutable('@1800000000');

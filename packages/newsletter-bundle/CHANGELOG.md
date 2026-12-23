@@ -6,6 +6,30 @@ All notable changes to `phil/newsletter-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+**To do when upgrading**: name the DKIM selectors of each sender profile, or turn the new check off; without them, the
+send run of every campaign is paused before its first message. See
+[Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
+
+### Added
+
+- The check before sending: before a campaign queues its messages, the SPF, DKIM and DMARC of its sender profile are
+  read in the DNS by `phil/mail-auth-check`, and the share of its recent messages reported as spam is read in its send
+  runs. A profile that fails has its run paused, with the reason `authentication` or `complaints`, until an operator
+  resumes it. `before_sending` sets it, `before_sending: false` turns it off, and `profiles.<name>.authentication`
+  names the DKIM selectors, the SPF includes and the return path. See
+  [The check before sending](doc/campaigns.md#the-check-before-sending).
+- `SendingCheck` and its `SendingVerdict`, for a page of the application that shows what a profile lacks; the exception
+  `SendingBlocked`; `ComplaintLimit`; `PauseReason::Authentication`.
+- The Flex recipe 0.9 names a DKIM selector, and turns the check off in the environments `dev` and `test`.
+
+### Changed
+
+- Requires `phil/mail-auth-check`.
+- `SendRuns::resume()` checks the SPF, DKIM and DMARC of the profile again, and throws `SendingBlocked` when one fails.
+- `SendRunRepository` declares `totalOfProfile()`: a repository of the application's own implements it.
+
 ## 0.8.1-alpha - 2026-12-22
 
 ### Changed

@@ -41,6 +41,32 @@ final class RecipeTest extends TestCase
         self::assertFileExists(\dirname(__DIR__, 2).'/config/routes.php');
     }
 
+    public function testTheRecipeOfTheCheckBeforeSendingReadsNoDnsInDevelopmentNorInTests(): void
+    {
+        $recipe = \dirname(__DIR__, 2).'/recipe/0.9';
+        self::assertFileEquals(self::RECIPE.'/manifest.json', $recipe.'/manifest.json');
+        self::assertFileEquals(self::RECIPE.'/config/routes/phil_newsletter.yaml', $recipe.'/config/routes/phil_newsletter.yaml');
+
+        $config = Yaml::parseFile($recipe.'/config/packages/phil_newsletter.yaml');
+        self::assertIsArray($config);
+        self::assertSame(['phil_newsletter', 'when@dev', 'when@test'], array_keys($config));
+        self::assertSame(['phil_newsletter' => ['before_sending' => false]], $config['when@dev']);
+        self::assertSame($config['when@dev'], $config['when@test']);
+
+        $extension = new PhilNewsletterBundle()->getContainerExtension();
+        self::assertInstanceOf(ConfigurationExtensionInterface::class, $extension);
+        $configuration = $extension->getConfiguration([], new ContainerBuilder());
+        self::assertInstanceOf(ConfigurationInterface::class, $configuration);
+
+        $processed = new Processor()->processConfiguration($configuration, [$config['phil_newsletter'], ['before_sending' => false]]);
+
+        self::assertIsArray($processed['before_sending']);
+        self::assertFalse($processed['before_sending']['enabled']);
+        self::assertIsArray($processed['profiles']);
+        self::assertIsArray($processed['profiles']['default']);
+        self::assertSame(['dkim_selectors' => ['s1'], 'spf_includes' => [], 'return_path' => null], $processed['profiles']['default']['authentication']);
+    }
+
     public function testTheBundleAcceptsTheConfigurationOfTheRecipe(): void
     {
         $config = Yaml::parseFile(self::RECIPE.'/config/packages/phil_newsletter.yaml');

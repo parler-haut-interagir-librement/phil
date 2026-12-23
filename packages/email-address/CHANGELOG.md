@@ -6,6 +6,14 @@ All notable changes to `phil/email-address` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Fixed
+
+- The importers of disposable domains and of top-level domains refuse a list that holds no domain, a download cut short
+  or a page of comments, with `InvalidDomainList`: it emptied the bundled list, and nothing was checked any more. The
+  last list imported stays, with its release in `data/VERSION`, which the message names.
+
 ## 0.1.1-alpha - 2026-12-16
 
 ### Security

@@ -6,6 +6,12 @@ All notable changes to `phil/newsletter-archive-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Accepts `phil/newsletter-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Changed

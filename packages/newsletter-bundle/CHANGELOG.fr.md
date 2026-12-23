@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4429d603f5a2f4f57439c107895fd248e0a71c4ab1b24456e303d1097269d787 -->
+<!-- phil-dev source-sha256=d257a12c37b86ffe0b78dee5ea3d0cfd8ac1519b4891fac288737ba4af94ed2c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/newsletter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+**À faire à la mise à niveau** : nommer les sélecteurs DKIM de chaque profil d'expéditeur, ou désactiver le nouveau
+contrôle ; sans eux, l'exécution d'envoi de chaque campagne est mise en pause avant son premier message. Voir
+[Mise à niveau vers 0.9](doc/fr/campaigns.md#mise-à-niveau-vers-09).
+
+### Ajouté
+
+- Le contrôle avant envoi : avant qu'une campagne mette ses messages en file, le SPF, le DKIM et le DMARC de son profil
+  d'expéditeur sont lus dans le DNS par `phil/mail-auth-check`, et la part de ses messages récents signalés comme
+  pourriel est lue dans ses exécutions d'envoi. L'exécution d'un profil qui échoue est mise en pause, avec la raison
+  `authentication` ou `complaints`, jusqu'à ce qu'un opérateur la reprenne. `before_sending` le règle,
+  `before_sending: false` le désactive, et `profiles.<name>.authentication` nomme les sélecteurs DKIM, les inclusions
+  SPF et le chemin de retour. Voir [Le contrôle avant envoi](doc/fr/campaigns.md#le-contrôle-avant-envoi).
+- `SendingCheck` et son `SendingVerdict`, pour une page de l'application qui montre ce qui manque à un profil ;
+  l'exception `SendingBlocked` ; `ComplaintLimit` ; `PauseReason::Authentication`.
+- La recette Flex 0.9 nomme un sélecteur DKIM, et désactive le contrôle dans les environnements `dev` et `test`.
+
+### Modifié
+
+- Exige `phil/mail-auth-check`.
+- `SendRuns::resume()` vérifie de nouveau le SPF, le DKIM et le DMARC du profil, et lance `SendingBlocked` quand l'un
+  d'eux échoue.
+- `SendRunRepository` déclare `totalOfProfile()` : un dépôt propre à l'application l'implémente.
 
 ## 0.8.1-alpha - 2026-12-22
 

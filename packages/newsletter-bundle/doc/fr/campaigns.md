@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd9b1cca707bfb665acbb798a7b37059984ad402c4cad5a2941cd57263ce172f -->
+<!-- phil-dev source-sha256=930464448ecbd16b839acbf57565fb580bf4c4d1c099ac616cea1067c690562d -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -194,6 +194,61 @@ construit sur ces services. `SendRuns::pause()` retient pour un opérateur une e
 `circuit_breaker: false` désactive le disjoncteur ; les exécutions comptent, se terminent et répondent toujours à un
 opérateur.
 
+## Le contrôle avant envoi
+
+Un destinataire qui ne se fie pas à un expéditeur met ses courriels au pourriel, et chaque campagne envoyée ainsi abaisse
+la réputation du domaine. Avant qu'une campagne mette ses messages en file, `SendingCheck` lit :
+
+- **le SPF, le DKIM et le DMARC** du domaine de `from`, dans le DNS, avec `phil/mail-auth-check` : un enregistrement SPF
+  sous ses dix recherches avec les inclusions attendues, une clé utilisable à chaque sélecteur DKIM, un enregistrement
+  DMARC, et un chemin de retour aligné sur le domaine ou une signature DKIM sur laquelle s'appuyer. Un profil qui ne
+  nomme aucun sélecteur DKIM échoue, car les grands fournisseurs de courriel exigent une signature DKIM des envois en
+  nombre ;
+- **les plaintes** : parmi les messages envoyés par les exécutions que son profil a démarrées dans les `complaint_days`
+  derniers jours, dès qu'il y en a `complaint_minimum`, la part signalée comme pourriel, qui ne dépasse pas
+  `complaint_rate`, en pourcentage.
+
+Un profil qui échoue est bloqué : l'exécution est mise en pause avant son premier message, ses messages sont mis en file
+et retenus, et `SendRunPaused` est distribué avec la raison `authentication` ou `complaints`. Une recherche DNS qui
+échoue le bloque comme un enregistrement absent.
+
+```php
+use Phil\MailAuthCheck\Status;
+use Phil\NewsletterBundle\Application\Exception\SendingBlocked;
+use Phil\NewsletterBundle\Application\Sending\SendingCheck;
+
+$verdict = $sendingCheck->profile('news');  // or campaign($campaign->id)
+$verdict->canSend();
+$verdict->blockedBy;                        // PauseReason, or null
+$verdict->sent;                             // of late, and $verdict->complained
+
+foreach ($verdict->findings as $finding) {
+    if (Status::Fail === $finding->status) {
+        $finding->message;                  // what to publish, and where
+    }
+}
+
+try {
+    $sendRuns->resume($runId);
+} catch (SendingBlocked $blocked) {
+    $blocked->verdict;                      // the DNS is not fixed yet
+}
+```
+
+`SendRuns::resume()` relit le SPF, le DKIM et le DMARC et refuse de reprendre tant que l'un d'eux échoue. Elle ne relit
+pas les plaintes : l'opérateur qui reprend l'exécution les a jugées, et le disjoncteur surveille le reste de
+l'exécution. La campagne suivante du profil est retenue à son tour tant que la part reste au-dessus de la limite.
+
+Le contrôle lit le DNS chaque fois, dans le *worker* qui démarre la campagne ou la requête qui reprend une exécution, et
+ne garde rien. Il ne couvre que les campagnes : une confirmation de double adhésion et un gabarit envoyé seul partent
+sans contrôle, et une exécution déjà en cours n'est pas contrôlée de nouveau. La signature DKIM elle-même n'est pas
+lue : nommez les sélecteurs avec lesquels le transport signe vraiment. Une application qui lit le DNS autrement définit
+son propre `Phil\MailAuthCheck\Contract\TxtResolver`, ou son propre `Phil\MailAuthCheck\MailAuthCheck` pour ajouter des
+vérifications.
+
+`before_sending.authentication: false` laisse le DNS de côté, pour un poste de développement ou un domaine vérifié
+ailleurs ; `before_sending: false` désactive tout le contrôle.
+
 ## Les profils d'expéditeur
 
 Un profil est l'origine d'un message et sa façon de partir : l'expéditeur, l'adresse de réponse, l'unique transport de
@@ -205,6 +260,17 @@ campagne peut en nommer un autre ; un gabarit envoyé seul part avec le profil p
 Chaque message porte l'expéditeur du profil, `List-Unsubscribe` et `List-Unsubscribe-Post`, `List-Id`,
 `Precedence: bulk` pour une campagne, l'identifiant de l'envoi comme métadonnée de Mailer, que le webhook d'un
 fournisseur renvoie, et, avec `bounces.verp`, un chemin de retour qui nomme l'envoi.
+
+## Mise à niveau vers 0.9
+
+- **Le contrôle avant envoi est activé par défaut.** Nommez les sélecteurs avec lesquels le fournisseur signe dans
+  `profiles.<name>.authentication.dkim_selectors` de chaque profil, publiez le SPF et le DMARC de son domaine, puis
+  lisez `SendingCheck::profile()` avant la première campagne. Mettez `before_sending: false` dans les environnements qui
+  n'envoient aucun vrai courriel, `dev` et `test`, et pour envoyer comme avant.
+- Aucune table ne change : la nouvelle raison d'une pause tient dans la colonne des autres.
+- `SendRunRepository` déclare `totalOfProfile()`, `SendRuns` prend le `SendingCheck` comme dernier argument,
+  facultatif, et `SenderProfile` les sélecteurs DKIM, les inclusions SPF et le chemin de retour comme derniers
+  arguments, facultatifs.
 
 ## Mise à niveau vers 0.3
 

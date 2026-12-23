@@ -179,6 +179,58 @@ what it had not sent.
 
 `circuit_breaker: false` turns the breaker off; the runs still count, complete and answer an operator.
 
+## The check before sending
+
+A receiver that does not trust a sender puts its mail in the spam folder, and each campaign sent so lowers the
+reputation of the domain. Before a campaign queues its messages, `SendingCheck` reads:
+
+- **the SPF, DKIM and DMARC** of the domain of `from`, in the DNS, with `phil/mail-auth-check`: an SPF record under its
+  ten lookups with the expected includes, a usable key at each DKIM selector, a DMARC record, and a return path that
+  aligns with the domain or a DKIM signature to rest on. A profile that names no DKIM selector fails, since large
+  mailbox providers require a DKIM signature of bulk mail;
+- **the complaints**: of the messages sent by the runs its profile started in the last `complaint_days` days, once
+  there are `complaint_minimum`, the share reported as spam, which stays at or under `complaint_rate`, in percent.
+
+A profile that fails is blocked: the run is paused before its first message, its messages are queued and held, and
+`SendRunPaused` is dispatched with the reason `authentication` or `complaints`. A DNS lookup that fails blocks it as a
+missing record does.
+
+```php
+use Phil\MailAuthCheck\Status;
+use Phil\NewsletterBundle\Application\Exception\SendingBlocked;
+use Phil\NewsletterBundle\Application\Sending\SendingCheck;
+
+$verdict = $sendingCheck->profile('news');  // or campaign($campaign->id)
+$verdict->canSend();
+$verdict->blockedBy;                        // PauseReason, or null
+$verdict->sent;                             // of late, and $verdict->complained
+
+foreach ($verdict->findings as $finding) {
+    if (Status::Fail === $finding->status) {
+        $finding->message;                  // what to publish, and where
+    }
+}
+
+try {
+    $sendRuns->resume($runId);
+} catch (SendingBlocked $blocked) {
+    $blocked->verdict;                      // the DNS is not fixed yet
+}
+```
+
+`SendRuns::resume()` reads the SPF, DKIM and DMARC again and refuses to resume while one fails. It does not read the
+complaints again: the operator who resumes the run has judged them, and the circuit breaker watches the rest of the
+run. The next campaign of the profile is held in its turn while the share stays over the limit.
+
+The check reads the DNS each time, in the worker that starts the campaign or the request that resumes a run, and keeps
+nothing. It covers campaigns only: a confirmation of a double opt-in and a template sent on its own go out unchecked,
+and a run already sending is not checked again. The DKIM signature itself is not read: name the selectors the transport
+really signs with. An application that reads the DNS another way defines its own
+`Phil\MailAuthCheck\Contract\TxtResolver`, or its own `Phil\MailAuthCheck\MailAuthCheck` to add checks.
+
+`before_sending.authentication: false` leaves the DNS out, for a development machine or a domain checked elsewhere;
+`before_sending: false` turns the whole check off.
+
 ## Sender profiles
 
 A profile is who a message comes from and how it goes out: the sender, the reply address, the one Mailer transport it
@@ -190,6 +242,16 @@ with the default profile.
 Each message carries the profile's sender, `List-Unsubscribe` and `List-Unsubscribe-Post`, `List-Id`,
 `Precedence: bulk` for a campaign, the delivery's id as Mailer metadata, which a provider's webhook sends back, and,
 with `bounces.verp`, a return path that names the delivery.
+
+## Upgrading to 0.9
+
+- **The check before sending is on by default.** Name the selectors the provider signs with in
+  `profiles.<name>.authentication.dkim_selectors` of each profile, publish SPF and DMARC for its domain, then read
+  `SendingCheck::profile()` before the first campaign. Set `before_sending: false` in the environments that send no
+  real mail, `dev` and `test`, and to send as before.
+- No table changes: the new reason of a pause fits the column of the others.
+- `SendRunRepository` declares `totalOfProfile()`, `SendRuns` takes the `SendingCheck` as its last, optional
+  argument, and `SenderProfile` the DKIM selectors, the SPF includes and the return path as its last, optional ones.
 
 ## Upgrading to 0.3
 

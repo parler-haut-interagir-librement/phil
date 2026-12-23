@@ -77,6 +77,22 @@ final class TopLevelDomainsImporterTest extends TestCase
         self::assertSame([], $this->files());
     }
 
+    public function testAnEmptyListIsRefusedAndTheLastOneKeptWithItsRelease(): void
+    {
+        file_put_contents($this->directory.'/VERSION', "other.php https://example.org/other 1\n");
+        new TopLevelDomainsImporter()->import(self::LIST, $this->directory);
+
+        try {
+            new TopLevelDomainsImporter()->import("# Version 2026122200\n", $this->directory);
+            self::fail('The list was imported.');
+        } catch (InvalidDomainList $invalidDomainList) {
+            self::assertSame('The list holds no domain: the list of release 2026111000 is kept.', $invalidDomainList->getMessage());
+        }
+
+        self::assertSame(['aaa', 'ca', 'com', 'xn--p1ai'], require $this->directory.'/top-level-domains.php');
+        self::assertStringEndsWith(" 2026111000\n", (string) file_get_contents($this->directory.'/VERSION'));
+    }
+
     public function testRefusesAVersionThatDoesNotStartItsComment(): void
     {
         $this->expectExceptionObject(InvalidDomainList::noRelease());

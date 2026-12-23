@@ -9,16 +9,19 @@ use Phil\NewsletterBundle\Domain\ValueObject\SendWindow;
 
 /**
  * Who a message comes from and how it goes out: the sender's address and name, the reply address, the one Mailer
- * transport it uses — never another, there is no rotation —, the hours it sends in, its daily ceiling, and the pace
- * per recipient domain.
+ * transport it uses — never another, there is no rotation —, the hours it sends in, its daily ceiling, the pace per
+ * recipient domain, and what the DNS of its domain should say before a campaign starts.
  */
 final readonly class SenderProfile
 {
     public SendWindow $window;
 
     /**
-     * @param array<string, int> $domainRates messages per minute to a recipient domain, `gmail.com` => 60; every other
-     *                                        domain takes `$rate`, each counted on its own
+     * @param array<string, int> $domainRates      messages per minute to a recipient domain, `gmail.com` => 60; every other
+     *                                             domain takes `$rate`, each counted on its own
+     * @param list<string>       $dkimSelectors    the selectors its transport signs with, such as `s1`
+     * @param list<string>       $spfIncludes      the domains its SPF record should include, such as the provider's
+     * @param ?string            $returnPathDomain the domain bounces go to; the sender's when null
      */
     public function __construct(
         public string $name,
@@ -31,6 +34,9 @@ final readonly class SenderProfile
         public int $rate = 120,
         public array $domainRates = [],
         public ?string $unsubscribeMailbox = null,
+        public array $dkimSelectors = [],
+        public array $spfIncludes = [],
+        public ?string $returnPathDomain = null,
     ) {
         $this->window = $window ?? SendWindow::always();
 
@@ -41,6 +47,14 @@ final readonly class SenderProfile
         if ($rate < 1 || (null !== $dailyCap && $dailyCap < 1) || [] !== array_filter($domainRates, static fn (int $limit): bool => $limit < 1)) {
             throw InvalidNewsletterValue::because(\sprintf('The rates and the daily ceiling of the sender profile "%s" are positive.', $name));
         }
+    }
+
+    /**
+     * The domain of the sender's address.
+     */
+    public function domain(): string
+    {
+        return substr((string) strrchr($this->from, '@'), 1);
     }
 
     /**

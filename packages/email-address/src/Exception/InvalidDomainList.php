@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use Phil\EmailAddress\SyntaxError;
 
 /**
- * A list of domains holding an entry that is not a domain name, a release that cannot be recorded, or a data
+ * A list of domains that is empty or holds an entry that is not a domain name, a release that cannot be recorded, or a data
  * directory that cannot be written.
  */
 final class InvalidDomainList extends InvalidArgumentException implements EmailAddressException
@@ -26,6 +26,16 @@ final class InvalidDomainList extends InvalidArgumentException implements EmailA
     public static function notAWord(string $value): self
     {
         return new self(\sprintf('"%s" must be printable ASCII without spaces, to fit on its line of VERSION.', addcslashes($value, "\0..\37\177..\377")));
+    }
+
+    /**
+     * @param ?string $kept the release of the list left in place, `null` when none was ever imported
+     */
+    public static function empty(?string $kept): self
+    {
+        return new self(null === $kept
+            ? 'The list holds no domain: nothing is imported.'
+            : \sprintf('The list holds no domain: the list of release %s is kept.', $kept));
     }
 
     public static function noRelease(): self

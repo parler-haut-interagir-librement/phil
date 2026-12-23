@@ -23,6 +23,7 @@ phil_newsletter:
             daily_cap: 5000
             rate: 120
             domain_rates: { gmail.com: 60, outlook.com: 60 }
+            authentication: { dkim_selectors: [s1, s2], spf_includes: ['_spf.provider.example'], return_path: 'bounces.example.com' }
     clicks:
         minimum_seconds: 10
     bounces:
@@ -52,6 +53,11 @@ phil_newsletter:
         transport_failure_rate: 10
         bounce_rate: 5
         complaint_rate: 0.3
+    before_sending:             # "before_sending: false" turns it off
+        authentication: true
+        complaint_rate: 0.3
+        complaint_minimum: 100
+        complaint_days: 30
 ```
 
 | Option | Default | What it does |
@@ -87,6 +93,11 @@ phil_newsletter:
 | `circuit_breaker.transport_failure_rate` | `10` | The share of attempts the mail transport refused, in percent, past which the run pauses. |
 | `circuit_breaker.bounce_rate` | `5` | The share of messages sent that bounced, in percent, past which the run pauses. |
 | `circuit_breaker.complaint_rate` | `0.3` | The share of messages sent reported as spam, in percent, past which the run pauses. |
+| `before_sending.enabled` | `true` | Pauses the run of a campaign before its first message when its sender profile may not send; `before_sending: false` turns it off. See [The check before sending](campaigns.md#the-check-before-sending). |
+| `before_sending.authentication` | `true` | Whether the SPF, DKIM and DMARC of the profile, read in the DNS, must pass and align. |
+| `before_sending.complaint_rate` | `0.3` | The share of the recent messages of the profile reported as spam, in percent, past which it is blocked. |
+| `before_sending.complaint_minimum` | `100` | The recent messages sent before that share is read. |
+| `before_sending.complaint_days` | `30` | How many days back the send runs are read. |
 
 Each profile:
 
@@ -100,6 +111,9 @@ Each profile:
 | `daily_cap` | `null` | The messages sent at most in a day. |
 | `rate` | `120` | Messages per minute to one recipient domain. |
 | `domain_rates` | none | Messages per minute to the domains named. |
+| `authentication.dkim_selectors` | none | The selectors the transport signs with, without `._domainkey`; without one, `before_sending.authentication` blocks the profile. |
+| `authentication.spf_includes` | none | The domains the SPF record includes, such as the provider's. |
+| `authentication.return_path` | the domain of `bounces.verp` when it is on, else the domain of `from` | The domain bounces go to, when the provider rewrites it. |
 
 ## The provider's ceiling
 

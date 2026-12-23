@@ -16,7 +16,8 @@ use Phil\MailAuthCheck\SenderProfile;
 
 /**
  * The DKIM key of each expected selector, at `selector._domainkey.` of the sending domain: one record, `v=DKIM1`, a
- * key that is not revoked, RSA of at least 1024 bits (a warning under 2048) or Ed25519.
+ * key that is not revoked, RSA of at least 1024 bits (a warning under 2048) or Ed25519. A profile without a selector gets
+ * a warning, or fails when it mails in bulk.
  */
 final readonly class DkimCheck implements Check
 {
@@ -35,7 +36,9 @@ final readonly class DkimCheck implements Check
     public function run(SenderProfile $profile, TxtResolver $dns): array
     {
         if ([] === $profile->dkimSelectors) {
-            return [Finding::warning(self::NAME, 'dkim.no-selector', 'No DKIM selector is expected: DMARC then rests on SPF alignment alone, which forwarding breaks.')];
+            return [$profile->bulk
+                ? Finding::fail(self::NAME, 'dkim.no-selector', 'No DKIM selector is expected: large mailbox providers refuse bulk mail without a DKIM signature.')
+                : Finding::warning(self::NAME, 'dkim.no-selector', 'No DKIM selector is expected: DMARC then rests on SPF alignment alone, which forwarding breaks.')];
         }
 
         $findings = [];

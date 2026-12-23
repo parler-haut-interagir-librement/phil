@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f8739ed5e960b27586114c22c8f962b5265f87359eb92df6d94f5d026b0b4b4 -->
+<!-- phil-dev source-sha256=402eb86b13e7a19903a355d96243fda18e12de99724a7d964c8bdd470065d0a1 -->
 # Tests
 
 ## Les tests du bundle
@@ -7,7 +7,8 @@ La suite `tests/Unit` teste les règles du domaine — les états des abonnés, 
 d'envoi à travers les fuseaux horaires — ; les abonnements, les liens signés, l'envoi — mise en file une seule fois,
 vérifications à l'envoi, fenêtres, rythme, échecs de transport, confirmations —, l'approbation des campagnes et sa règle
 des quatre yeux, les exécutions d'envoi, leurs comptes, leur disjoncteur sur chacun de ses seuils et un *worker* qui perd
-une course pour l'état d'une exécution, les gabarits en bac à sable contre les fonctions, les méthodes, les propriétés,
+une course pour l'état d'une exécution, le contrôle avant envoi sur chaque enregistrement qui peut manquer à un
+expéditeur et sur ses plaintes récentes, avec le DNS en mémoire, les gabarits en bac à sable contre les fonctions, les méthodes, les propriétés,
 les balises, les filtres, l'opérateur d'intervalle, les grandes sorties et chaque budget d'un rendu, la réécriture des
 liens, le suivi des clics, les rebonds à partir de vraies notifications d'état de livraison, le client IMAP sur une
 paire de sockets, le limiteur

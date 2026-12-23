@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb2613237a2903e1709bbeaa39ff41dc5c4c876968347f92f441cd59a0937d08 -->
+<!-- phil-dev source-sha256=1168a923e1680e891f99af9e092322509ad0aadf548cc4b0dca37155f1472964 -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -28,11 +28,12 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Event\CampaignApproved` | `final readonly class` | Une campagne a été approuvée pour l'envoi, une fois sauvegardée |
 | `Phil\NewsletterBundle\Application\Event\LinkClicked` | `final readonly class` | Un abonné a cliqué sur un lien d'une campagne qui compte les clics par destinataire |
 | `Phil\NewsletterBundle\Application\Event\SendRunCompleted` | `final readonly class` | Chaque message qu'une exécution d'envoi a mis en file a été envoyé ou ignoré, une fois sauvegardée |
-| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | `final readonly class` | Une exécution d'envoi a été mise en pause, par son disjoncteur ou par un opérateur, une fois sauvegardée |
+| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | `final readonly class` | Une exécution d'envoi a été mise en pause, par le contrôle avant envoi, son disjoncteur ou un opérateur, une fois sauvegardée |
 | `Phil\NewsletterBundle\Application\Event\SendRunResumed` | `final readonly class` | Un opérateur a repris une exécution d'envoi en pause, une fois sauvegardée |
 | `Phil\NewsletterBundle\Application\Exception\ApprovalRefused` | `final class` | Une approbation de campagne que l'utilisateur courant n'a pas le droit de donner |
 | `Phil\NewsletterBundle\Application\Exception\LinkRefused` | `final class` | Un lien de l'infolettre qu'elle n'a pas signé, qui est pour autre chose, ou qui a expiré |
 | `Phil\NewsletterBundle\Application\Exception\NotFound` | `final class` | Une liste, un abonné, une campagne ou un gabarit qui n'existe pas |
+| `Phil\NewsletterBundle\Application\Exception\SendingBlocked` | `final class` | Une exécution d'envoi qui n'est pas reprise, parce que les destinataires ne se fieraient pas aux courriels de son profil d'expéditeur |
 | `Phil\NewsletterBundle\Application\Exception\SubscriptionRefused` | `final class` | Une adresse que l'infolettre refuse |
 | `Phil\NewsletterBundle\Application\Exception\WebhookNotDelivered` | `final class` | Un webhook d'audience que le récepteur n'a pas accepté |
 | `Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler` | `final readonly class` | Envoie un événement d'audience à un récepteur configuré, comme une livraison Standard Webhooks |
@@ -55,6 +56,8 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Sending\MessageComposer` | `final readonly class` | Construit le courriel d'un envoi |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfile` | `final readonly class` | Qui envoie un message et comment il part |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfiles` | `final readonly class` | Les profils d'expéditeur de la configuration, par nom, et celui qu'utilise une liste ou une campagne sans profil propre |
+| `Phil\NewsletterBundle\Application\Sending\SendingCheck` | `final readonly class` | Si un profil d'expéditeur peut démarrer une campagne : son SPF, son DKIM et son DMARC, et la part de ses messages récents signalés comme pourriel |
+| `Phil\NewsletterBundle\Application\Sending\SendingVerdict` | `final readonly class` | Ce que le contrôle avant envoi a trouvé pour un profil d'expéditeur |
 | `Phil\NewsletterBundle\Application\SignedLink` | `final readonly class` | Ce que dit un lien signé, une fois sa signature vérifiée |
 | `Phil\NewsletterBundle\Application\SignedLinks` | `final readonly class` | Les liens des messages et des pages de l'infolettre — confirmation, désinscription, préférences, clic —, signés pour que personne ne puisse en faire un pour un autre abonné |
 | `Phil\NewsletterBundle\Application\SubscribeOutcome` | enum | Ce qu'a fait un abonnement |
@@ -90,6 +93,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Domain\Model\Template` | `final class` | Un gabarit qu'un administrateur ou un membre a écrit |
 | `Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy` | `final readonly class` | Quand le disjoncteur d'une exécution d'envoi la met en pause |
 | `Phil\NewsletterBundle\Domain\ValueObject\CampaignApproval` | `final readonly class` | Qui a approuvé une campagne pour l'envoi, et quand |
+| `Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit` | `final readonly class` | La part de ses messages récents qu'un profil d'expéditeur peut voir signalée comme pourriel et démarrer quand même une campagne |
 | `Phil\NewsletterBundle\Domain\ValueObject\SendWindow` | `final readonly class` | Les heures d'envoi d'un profil d'expéditeur |
 | `Phil\NewsletterBundle\Domain\ValueObject\Site` | `final readonly class` | Le site auquel appartient une liste, un abonné, une campagne ou un gabarit |
 | `Phil\NewsletterBundle\Infrastructure\Automations\AudienceTrigger` | `final readonly class` | Les déclencheurs `newsletter.subscribed`, `newsletter.confirmed`, `newsletter.unsubscribed`, `newsletter.paused` et `newsletter.resumed` |

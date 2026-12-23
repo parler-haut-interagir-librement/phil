@@ -6,6 +6,9 @@ namespace Phil\NewsletterBundle\Tests\Unit;
 
 use ArrayObject;
 use Phil\EmailAddress\EmailValidator;
+use Phil\MailAuthCheck\Contract\TxtResolver;
+use Phil\MailAuthCheck\Dns\StaticTxtResolver;
+use Phil\MailAuthCheck\MailAuthCheck;
 use Phil\Markup\Markup;
 use Phil\NewsletterBundle\Application\ApprovalPolicy;
 use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
@@ -16,6 +19,7 @@ use Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler;
 use Phil\NewsletterBundle\Application\Handler\SendCampaignHandler;
 use Phil\NewsletterBundle\Application\NewsletterKey;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
+use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Application\Tracking\ClickTracker;
@@ -58,7 +62,7 @@ final class NewsletterServicesTest extends TestCase
         'sites' => ['main' => ['base_url' => 'https://example.com'], 'shop' => ['base_url' => 'https://shop.example.com']],
         'default_profile' => '2024',
         'profiles' => [
-            '2024' => ['from' => 'news@example.com', 'from_name' => 'News', 'reply_to' => 'reply@example.com', 'transport' => 'bulk', 'unsubscribe_mailbox' => 'stop@example.com', 'window' => ['days' => [1, 2, 3], 'from' => '09:00', 'until' => '17:00', 'timezone' => 'America/Toronto'], 'daily_cap' => 1000, 'rate' => 30, 'domain_rates' => ['gmail.com' => 10]],
+            '2024' => ['from' => 'news@example.com', 'from_name' => 'News', 'reply_to' => 'reply@example.com', 'transport' => 'bulk', 'unsubscribe_mailbox' => 'stop@example.com', 'window' => ['days' => [1, 2, 3], 'from' => '09:00', 'until' => '17:00', 'timezone' => 'America/Toronto'], 'daily_cap' => 1000, 'rate' => 30, 'domain_rates' => ['gmail.com' => 10], 'authentication' => ['dkim_selectors' => ['s1'], 'spf_includes' => ['_spf.example.net'], 'return_path' => 'rp.example.com']],
             'plain' => ['from' => 'plain@example.com'],
         ],
         'clicks' => ['minimum_seconds' => 4],
@@ -75,6 +79,7 @@ final class NewsletterServicesTest extends TestCase
         'preview_role' => 'ROLE_EDITOR',
         'approval' => ['required' => false, 'role' => 'ROLE_EDITOR_IN_CHIEF', 'four_eyes' => true],
         'circuit_breaker' => ['minimum' => 50, 'transport_failure_rate' => 20, 'bounce_rate' => 2.5, 'complaint_rate' => 0.1],
+        'before_sending' => ['authentication' => false, 'complaint_rate' => 0.2, 'complaint_minimum' => 500, 'complaint_days' => 7],
     ];
 
     public function testTheDefaultServices(): void
@@ -123,6 +128,26 @@ final class NewsletterServicesTest extends TestCase
         self::assertSame([true, 'ROLE_NEWSLETTER_APPROVER', false], $this->load([])->getDefinition(ApprovalPolicy::class)->getArguments());
         self::assertTrue($this->load([])->getDefinition(SendCampaignHandler::class)->getArgument(6));
         self::assertFalse($this->load(['approval' => ['required' => false]])->getDefinition(SendCampaignHandler::class)->getArgument(6));
+    }
+
+    public function testTheCheckBeforeSendingIsOnByDefaultAndTurnedOffExplicitly(): void
+    {
+        self::assertSame(SendingCheck::class, $this->reference($this->load([])->getDefinition(SendRuns::class)->getArgument(6)));
+
+        $off = $this->load(['before_sending' => false]);
+        self::assertNull($off->getDefinition(SendRuns::class)->getArgument(6));
+        self::assertSame([false, false, false], [$off->hasDefinition(SendingCheck::class), $off->hasDefinition(MailAuthCheck::class), $off->hasDefinition(TxtResolver::class)]);
+    }
+
+    public function testTheResolverAndTheChecksOfTheApplicationAreKept(): void
+    {
+        $builder = new ContainerBuilder();
+        $builder->register(TxtResolver::class, StaticTxtResolver::class);
+        $builder->register(MailAuthCheck::class, MailAuthCheck::class)->setArguments(['the-applications-own']);
+        $container = $this->load([], [], $builder);
+
+        self::assertSame(StaticTxtResolver::class, $container->getDefinition(TxtResolver::class)->getClass());
+        self::assertSame(['the-applications-own'], $container->getDefinition(MailAuthCheck::class)->getArguments());
     }
 
     public function testADurationOfTheLimitsIsADuration(): void
