@@ -108,8 +108,11 @@ test('a draft is written under its key, refused above the size, or when the brow
     assert.equal(writeDraft(storage, KEY, draft, bytes), 'saved');
     assert.equal(storage.getItem(storageKey(KEY)), json);
     assert.equal(bytes, json.length + 1, 'counted in bytes, not characters');
-    assert.equal(writeDraft(storage, KEY, draft, bytes - 1), 'tooLarge');
-    assert.equal(storage.getItem(storageKey(KEY)), null, 'the older draft is removed');
+    assert.equal(writeDraft(storage, KEY, { ...draft, fields: { a: ['éé'] } }, bytes), 'tooLargeKept');
+    assert.equal(storage.getItem(storageKey(KEY)), json, 'the older draft is kept');
+    assert.equal(writeDraft(new FakeStorage(), KEY, draft, bytes - 1), 'tooLarge');
+    assert.equal(writeDraft(null, KEY, draft, bytes - 1), 'tooLarge');
+    assert.equal(writeDraft(refusing, KEY, draft, bytes - 1), 'tooLarge');
     assert.equal(writeDraft(null, KEY, draft, bytes), 'unavailable');
     assert.equal(writeDraft(refusing, KEY, draft, bytes), 'unavailable');
 });

@@ -164,6 +164,23 @@ test('a browser that refuses storage is told, and a draft too large is not kept'
     assert.equal(storage.entries.size, 0);
 });
 
+test('a form grown too large keeps the draft saved before, says so, and gives it back', () => {
+    const storage = new FakeStorage();
+    const title = field('text', 'title', { value: '' });
+    const { controller, part } = mount([title], { maxBytesValue: 200 }, page(storage));
+    title.value = 'Short';
+    controller.save();
+    title.value = 'x'.repeat(200);
+    controller.save();
+
+    assert.equal(part('status').textContent, ENGLISH.tooLargeKept);
+    assert.deepEqual(stored(storage).fields, { title: ['Short'] });
+
+    const reopened = field('text', 'title', { value: '' });
+    mount([reopened], { maxBytesValue: 200 }, page(storage));
+    assert.equal(reopened.value, 'Short');
+});
+
 function serverAnswering(...answers) {
     const calls = [];
     globalThis.fetch = async (url, init) => {

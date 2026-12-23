@@ -41,6 +41,9 @@ discard, a conflict, a draft too large, or a browser that refuses storage. The n
 `message` and the buttons `useServer`, `discard` and `dismiss`, each shown only when it applies. The bundle's template
 and the kits' `AutosaveStatus` draw them; without them, the controller adds its own at the top of the form.
 
+A form that grows past `maxBytes` keeps the last draft saved below it, until it expires or the form is sent: the status
+says `tooLargeKept`, that the draft before the latest changes is still there, or `tooLarge` when there is none.
+
 ## The modules
 
 | Module | |

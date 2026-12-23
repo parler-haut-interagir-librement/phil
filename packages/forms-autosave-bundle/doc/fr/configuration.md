@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f302f84b19a880c3ea296e41be751673b0bcfbdef1a37dce078db1c5a4c258b3 -->
+<!-- phil-dev source-sha256=13177885513cf876bb2992f9007269c99b621a5f1936945b2301d9a30f811073 -->
 # Configuration
 
 ```yaml
@@ -24,7 +24,7 @@ phil_forms_autosave:
 | `secret` | non vide | Le changer donne une nouvelle clé à chaque formulaire : les brouillons conservés sous les anciennes clés ne sont plus trouvés |
 | `ttl` | 60 à 31 536 000 | Un brouillon plus ancien est retiré quand il est lu dans le navigateur, et purgé sur le serveur |
 | `debounce` | 100 à 10 000 | Le contrôleur enregistre quand personne n'a tapé pendant ce délai, et tout de suite quand le formulaire est envoyé ou la page quittée |
-| `max_bytes` | 1 024 à 4 194 304 | Un brouillon plus gros n'est pas conservé dans le navigateur, et l'état le dit |
+| `max_bytes` | 1 024 à 4 194 304 | Un brouillon plus gros n'est pas conservé dans le navigateur : celui d'avant reste, et l'état le dit |
 | `server.enabled` | | Active le stockage, ses points de terminaison, sa commande de purge et le mappage de sa table |
 | `server.store` | `doctrine`, `memory` | `memory` garde les brouillons dans le processus, vidés entre les requêtes |
 | `server.connection` | non vide | La connexion `doctrine.dbal.<name>_connection` |
