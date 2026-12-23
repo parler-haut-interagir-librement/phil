@@ -40,6 +40,11 @@ saved first, so a notifier that fails loses nothing.
 | Sensitive fields sealed through Symfony's KeyManagement component (`FieldSealer`, `KeyManagementFieldSealer`, `SealedValues`), refused without a sealer (`UnsealedSensitiveField`, `allow_unsealed_sensitive`) | Implemented and tested |
 | Conditions applied in the browser by `phil/form-logic`'s Stimulus controller (`LogicSteps`), when that library is installed | Implemented and tested |
 | `Submissions`, `Retention`, `EntryNotifier` | Implemented and tested |
+| Fields typed twice, required or frozen from a day | Implemented and tested |
+| Files attached to an entry, deleted with it (`EntryAttachments`, `AttachmentStore`) | Implemented and tested; the upload belongs to the application |
+| Personal links through `phil/access-links` (`PersonalLinks`) | Implemented and tested |
+| Abandonment counted by field, without a profile (`AbandonmentCounts`) | Implemented and tested |
+| Stateless CSRF token of the page | Implemented and tested |
 | `EntryType`, `FormController` and `config/routes.php` | Implemented and tested |
 | `EmailNotifier`, `WebhookNotifier` | Implemented and tested |
 | `DoctrineFormRepository`, `phil:forms:purge`, `phil:forms:reread-webhooks` | Implemented and tested |

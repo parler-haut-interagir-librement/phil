@@ -24,6 +24,12 @@ final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
+    /** The environment whose forms are protected from CSRF as the Flex recipe of Symfony does: sessions, `submit` stateless. */
+    public const string CSRF = 'csrf';
+
+    /** The environment that has the personal links and the count of the abandonments. */
+    public const string LINKS = 'links';
+
     #[Override]
     public function getProjectDir(): string
     {
@@ -33,19 +39,19 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/phil-forms-bundle-test/'.hash('xxh128', __DIR__).'/cache';
+        return sys_get_temp_dir().'/phil-forms-bundle-test/'.hash('xxh128', __DIR__).'/'.$this->environment.'/cache';
     }
 
     #[Override]
     public function getShareDir(): string
     {
-        return sys_get_temp_dir().'/phil-forms-bundle-test/'.hash('xxh128', __DIR__).'/share';
+        return sys_get_temp_dir().'/phil-forms-bundle-test/'.hash('xxh128', __DIR__).'/'.$this->environment.'/share';
     }
 
     #[Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir().'/phil-forms-bundle-test/'.hash('xxh128', __DIR__).'/log';
+        return sys_get_temp_dir().'/phil-forms-bundle-test/'.hash('xxh128', __DIR__).'/'.$this->environment.'/log';
     }
 
     private function configureContainer(ContainerConfigurator $container): void
@@ -56,8 +62,9 @@ final class TestKernel extends Kernel
             'http_method_override' => false,
             'handle_all_throwables' => true,
             'php_errors' => ['log' => true],
-            'form' => ['csrf_protection' => false],
-            'csrf_protection' => false,
+            'form' => ['csrf_protection' => self::CSRF === $this->environment ? ['token_id' => 'submit'] : false],
+            'csrf_protection' => self::CSRF === $this->environment ? ['stateless_token_ids' => ['submit']] : false,
+            'session' => ['enabled' => self::CSRF === $this->environment, 'storage_factory_id' => 'session.storage.factory.mock_file'],
             'translator' => ['fallbacks' => ['fr']],
             'default_locale' => 'fr',
             'mailer' => ['dsn' => 'null://null'],
@@ -70,6 +77,10 @@ final class TestKernel extends Kernel
         $container->extension('twig', ['strict_variables' => true]);
         $container->extension('phil_spam_protection', ['timing' => ['minimum' => 0, 'maximum' => 600], 'proof_of_work' => 4]);
         $container->import(__DIR__.'/config/packages/*.yaml');
+
+        if (self::LINKS === $this->environment) {
+            $container->extension('phil_forms', ['abandonment' => true, 'links' => ['keys' => ['a test key of thirty-two bytes, or more']]]);
+        }
 
         $services = $container->services();
         $services->set('logger', NullLogger::class);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e99febaac63fca77ab9984cd6300180c35309162060510b682d6339c7df3c96d -->
+<!-- phil-dev source-sha256=9810933da9b25908c53c709434d00a376cc39e65ff49f2f19265730bd23c7fe6 -->
 # La page
 
 `ContactFormController` affiche le formulaire et, une fois qu'un message est valide et envoyé, redirige vers la même
@@ -41,3 +41,28 @@ raison.
 
 `_form.html.twig` indique si le message est parti ou a échoué, et produit le rendu du formulaire. Les libellés sont dans
 le domaine de traduction `phil_contact_form`.
+
+## Protection contre le CSRF
+
+Quand l'application protège ses formulaires contre le CSRF, le jeton de celui-ci est **sans état** : le bundle lui donne
+un identifiant à lui, `phil_contact_form`, et l'ajoute à `framework.csrf_protection.stateless_token_ids`. La page
+n'ouvre aucune session, ne dépose aucun témoin, et un cache HTTP peut la garder. Le `token_id` que l'application fixe
+pour ses formulaires n'atteint pas les types de formulaire d'un bundle : c'est pourquoi le bundle nomme le sien.
+
+Symfony accepte alors un envoi selon sa provenance : `Sec-Fetch-Site: same-origin`, sinon un `Origin` ou un `Referer` du
+site ; le contrôleur Stimulus `csrf-protection` de sa recette ajoute un jeton aléatoire envoyé deux fois, pour les
+navigateurs qui n'envoient aucun des trois. Ce qui fait refuser un formulaire légitime, ou perdre l'avantage :
+
+| Piège | Ce qui arrive | Quoi faire |
+|---|---|---|
+| Un autre `csrf_token_id` donné au formulaire, absent de `stateless_token_ids` | Le jeton retourne dans la session : la page en ouvre une, et une page en cache porte le jeton de quelqu'un d'autre | Inscrire chaque identifiant qu'utilisent les formulaires de l'application |
+| Un mandataire inverse qui ne dit pas le schéma ou l'hôte | Un navigateur sans `Sec-Fetch-Site` est refusé : son `Origin` est `https://…`, et l'application se croit en `http://…` | Envoyer les en-têtes `X-Forwarded-*` et régler `framework.trusted_proxies` |
+| Un formulaire de `www.example.com` envoyé à `example.com` | `same-site` n'est pas `same-origin` : refusé, exprès, car un sous-domaine peut être en d'autres mains | Servir la page et son action depuis une seule origine |
+| `Referrer-Policy: no-referrer` | Le navigateur envoie `Origin: null` ; sans `Sec-Fetch-Site`, il est refusé à moins que le contrôleur ne tourne | `same-origin` ou `strict-origin-when-cross-origin` |
+| `check_header: true` | Le jeton doit aussi venir dans un en-tête, que seul JavaScript envoie une fois le contrôleur exécuté | Le laisser à `false` pour les formulaires envoyés sans JavaScript |
+| Un formulaire écrit à la main, ou `render_rest: false` sans `form._token` | Aucun jeton : refusé | Produire le formulaire avec `_form.html.twig`, ou le terminer par `form_end` |
+| Un test fonctionnel qui envoie sans avoir chargé la page | Aucune origine : refusé | Envoyer `HTTP_SEC_FETCH_SITE: same-origin` |
+
+Dans une session où le jeton envoyé deux fois a déjà été accepté, Symfony refuse une requête ultérieure qui ne l'a pas :
+un contrôleur chargé sur certaines pages seulement fait échouer les autres. Le refus est une erreur du formulaire
+entier, à son sommet, et sa raison est dans le journal, jamais sur la page.

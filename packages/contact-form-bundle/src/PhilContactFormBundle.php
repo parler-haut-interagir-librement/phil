@@ -72,13 +72,18 @@ final class PhilContactFormBundle extends AbstractBundle
     }
 
     /**
-     * The check runs while extensions prepend, the one moment the container knows every registered extension.
+     * The check runs while extensions prepend, the one moment the container knows every registered extension; the
+     * CSRF token of the form is declared stateless then too.
      */
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         if (!$builder->hasExtension('phil_spam_protection')) {
             throw new LogicException('PhilContactFormBundle protects its form with PhilSpamProtectionBundle, from phil/spam-protection-bundle: register it too.');
+        }
+
+        if ($builder->hasExtension('framework')) {
+            $container->extension('framework', ['csrf_protection' => ['stateless_token_ids' => [ContactFormType::CSRF_TOKEN_ID]]]);
         }
     }
 

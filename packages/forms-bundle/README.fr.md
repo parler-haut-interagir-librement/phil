@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dab0ec770a49cec6ebd85cd9ac63997d82fae1e2a53d8f22b9eabcc88bf1869c -->
+<!-- phil-dev source-sha256=749513d2c921645f9e922a3b05bede41e651de1fba23574ebf8063c7c15a55c2 -->
 # phil/forms-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forms-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forms-bundle)
@@ -46,6 +46,11 @@ notificateur qui échoue ne fait rien perdre.
 | Champs sensibles scellés par le composant KeyManagement de Symfony (`FieldSealer`, `KeyManagementFieldSealer`, `SealedValues`), refusés sans scelleur (`UnsealedSensitiveField`, `allow_unsealed_sensitive`) | Implémenté et testé |
 | Conditions appliquées dans le navigateur par le contrôleur Stimulus de `phil/form-logic` (`LogicSteps`), quand cette bibliothèque est installée | Implémenté et testé |
 | `Submissions`, `Retention`, `EntryNotifier` | Implémenté et testé |
+| Champs saisis deux fois, requis ou gelés à partir d'un jour | Implémenté et testé |
+| Fichiers joints à une entrée, supprimés avec elle (`EntryAttachments`, `AttachmentStore`) | Implémenté et testé ; le téléversement relève de l'application |
+| Liens personnels par `phil/access-links` (`PersonalLinks`) | Implémenté et testé |
+| Abandon compté par champ, sans profil (`AbandonmentCounts`) | Implémenté et testé |
+| Jeton CSRF sans état de la page | Implémenté et testé |
 | `EntryType`, `FormController` et `config/routes.php` | Implémenté et testé |
 | `EmailNotifier`, `WebhookNotifier` | Implémenté et testé |
 | `DoctrineFormRepository`, `phil:forms:purge`, `phil:forms:reread-webhooks` | Implémenté et testé |

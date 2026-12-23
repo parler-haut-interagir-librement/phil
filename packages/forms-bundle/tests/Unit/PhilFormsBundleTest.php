@@ -5,24 +5,35 @@ declare(strict_types=1);
 namespace Phil\FormsBundle\Tests\Unit;
 
 use LogicException;
+use Phil\AccessLinks\Dbal\DbalInvitationStore;
+use Phil\AccessLinks\TokenHasher;
+use Phil\FormsBundle\Application\Contract\PersonalLinks;
 use Phil\FormsBundle\Application\CurrentSubject;
 use Phil\FormsBundle\Application\EntryNotifier;
 use Phil\FormsBundle\Application\HmacEmailDigester;
 use Phil\FormsBundle\Application\Retention;
 use Phil\FormsBundle\Application\SealedValues;
 use Phil\FormsBundle\Application\Submissions;
+use Phil\FormsBundle\Domain\Contract\AbandonmentCounts;
+use Phil\FormsBundle\Domain\Contract\AttachmentStore;
 use Phil\FormsBundle\Domain\Contract\ChoicePlaces;
 use Phil\FormsBundle\Domain\Contract\ConditionEvaluator;
+use Phil\FormsBundle\Domain\Contract\EntryAttachments;
 use Phil\FormsBundle\Domain\Contract\FieldSealer;
 use Phil\FormsBundle\Domain\Logic\BasicConditions;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
+use Phil\FormsBundle\Infrastructure\AccessLinks\AccessLinksPersonalLinks;
+use Phil\FormsBundle\Infrastructure\AccessLinks\LinkSchemaListener;
 use Phil\FormsBundle\Infrastructure\Console\PurgeEntriesCommand;
 use Phil\FormsBundle\Infrastructure\Console\RereadWebhooksCommand;
 use Phil\FormsBundle\Infrastructure\DependencyInjection\FieldSealerPass;
 use Phil\FormsBundle\Infrastructure\DependencyInjection\FormsServices;
 use Phil\FormsBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineAbandonmentCounts;
+use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineAttachments;
 use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineFormRepository;
 use Phil\FormsBundle\Infrastructure\Form\EntryType;
+use Phil\FormsBundle\Infrastructure\Http\AbandonmentController;
 use Phil\FormsBundle\Infrastructure\Http\FormController;
 use Phil\FormsBundle\Infrastructure\KeyManagement\KeyManagementFieldSealer;
 use Phil\FormsBundle\Infrastructure\Mailer\EmailNotifier;
@@ -36,6 +47,7 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
@@ -57,11 +69,17 @@ final class PhilFormsBundleTest extends TestCase
         $repository = new Reference(FormRepository::class);
 
         self::assertSame('phil_forms', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineFormRepository::class, BinaryKeysListener::class, BasicConditions::class, HmacEmailDigester::class, SealedValues::class, Submissions::class, Retention::class, EntryType::class, FormController::class, EmailNotifier::class, PhilFormsBundle::WEBHOOK_CLIENT, WebhookNotifier::class, FormEntriesPrivacy::class, PurgeEntriesCommand::class, RereadWebhooksCommand::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineFormRepository::class, DoctrineAttachments::class, DoctrineAbandonmentCounts::class, BinaryKeysListener::class, BasicConditions::class, HmacEmailDigester::class, SealedValues::class, Submissions::class, Retention::class, EntryType::class, FormController::class, AbandonmentController::class, EmailNotifier::class, PhilFormsBundle::WEBHOOK_CLIENT, WebhookNotifier::class, FormEntriesPrivacy::class, PurgeEntriesCommand::class, RereadWebhooksCommand::class], array_keys($container->getDefinitions()));
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame(['%kernel.secret%'], $container->getDefinition(HmacEmailDigester::class)->getArguments());
         $digester = new Reference(HmacEmailDigester::class);
-        self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineFormRepository::class)->getArguments());
+        $entityManager = new Reference('doctrine.orm.entity_manager');
+        $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
+        self::assertEquals([$entityManager, new Reference(DoctrineAttachments::class)], $container->getDefinition(DoctrineFormRepository::class)->getArguments());
+        self::assertEquals([$entityManager, new Reference(AttachmentStore::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), $logger], $container->getDefinition(DoctrineAttachments::class)->getArguments());
+        self::assertSame([DoctrineAttachments::class, true], [(string) $container->getAlias(EntryAttachments::class), $container->getAlias(EntryAttachments::class)->isPublic()]);
+        self::assertEquals([$entityManager], $container->getDefinition(DoctrineAbandonmentCounts::class)->getArguments());
+        self::assertSame([DoctrineAbandonmentCounts::class, true], [(string) $container->getAlias(AbandonmentCounts::class), $container->getAlias(AbandonmentCounts::class)->isPublic()]);
         self::assertSame(DoctrineFormRepository::class, (string) $container->getAlias(FormRepository::class));
         self::assertTrue($container->getAlias(FormRepository::class)->isPublic());
         self::assertSame([DoctrineFormRepository::class, true], [(string) $container->getAlias(ChoicePlaces::class), $container->getAlias(ChoicePlaces::class)->isPublic()]);
@@ -73,12 +91,17 @@ final class PhilFormsBundleTest extends TestCase
         self::assertEquals([$repository, $clock, $digester, new TaggedIteratorArgument('phil_forms.notifier'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), $logic, $sealer, new Reference(ChoicePlaces::class), false], $container->getDefinition(Submissions::class)->getArguments());
         self::assertTrue($container->getDefinition(Submissions::class)->isPublic());
         self::assertEquals([$repository, $clock], $container->getDefinition(Retention::class)->getArguments());
+        $translator = new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE);
         self::assertTrue($container->getDefinition(EntryType::class)->hasTag('form.type'));
-        self::assertEquals([$sealer, false, true, $logic], $container->getDefinition(EntryType::class)->getArguments(), 'phil/form-logic installed, the conditions apply in the browser too');
+        self::assertEquals([$sealer, false, true, $logic, $clock, $translator], $container->getDefinition(EntryType::class)->getArguments(), 'phil/form-logic installed, the conditions apply in the browser too');
         $controller = $container->getDefinition(FormController::class);
-        self::assertEquals([$repository, new Reference(Submissions::class), new Reference('form.factory'), new Reference('twig'), 'forms/page.html.twig', new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(CurrentSubject::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $controller->getArguments());
+        self::assertEquals([$repository, new Reference(Submissions::class), new Reference('form.factory'), new Reference('twig'), 'forms/page.html.twig', $translator, new Reference(CurrentSubject::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(PersonalLinks::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), false], $controller->getArguments());
         self::assertTrue($controller->hasTag('controller.service_arguments'));
         self::assertTrue($controller->isPublic());
+        $abandonment = $container->getDefinition(AbandonmentController::class);
+        self::assertEquals([$repository, new Reference(AbandonmentCounts::class), false], $abandonment->getArguments());
+        self::assertSame([true, true], [$abandonment->hasTag('controller.service_arguments'), $abandonment->isPublic()]);
+        self::assertFalse($container->has(PersonalLinks::class), 'no key, no personal links');
         self::assertEquals([new Reference('mailer.transports'), 'site@example.com', '[Site] ', $logic], $container->getDefinition(EmailNotifier::class)->getArguments());
         self::assertTrue($container->getDefinition(EmailNotifier::class)->hasTag('phil_forms.notifier'));
         self::assertEquals([new Reference('phil_forms.webhook_client'), 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw', $clock], $container->getDefinition(WebhookNotifier::class)->getArguments());
@@ -86,15 +109,33 @@ final class PhilFormsBundleTest extends TestCase
         self::assertEquals([new Reference('http_client')], $container->getDefinition(PhilFormsBundle::WEBHOOK_CLIENT)->getArguments());
         self::assertTrue($container->getDefinition(WebhookNotifier::class)->hasTag('phil_forms.notifier'));
         $privacy = $container->getDefinition(FormEntriesPrivacy::class);
-        self::assertEquals([$repository, $digester, new Reference(SealedValues::class)], $privacy->getArguments());
+        self::assertEquals([$repository, $digester, new Reference(SealedValues::class), new Reference(EntryAttachments::class)], $privacy->getArguments());
         self::assertSame([true, true], [$privacy->hasTag('phil_privacy.exporter'), $privacy->hasTag('phil_privacy.eraser')]);
-        self::assertEquals([new Reference(Retention::class)], $container->getDefinition(PurgeEntriesCommand::class)->getArguments());
+        self::assertEquals([new Reference(Retention::class), new Reference(EntryAttachments::class)], $container->getDefinition(PurgeEntriesCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(PurgeEntriesCommand::class)->hasTag('console.command'));
         self::assertEquals([new Reference(FormRepository::class)], $container->getDefinition(RereadWebhooksCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(RereadWebhooksCommand::class)->hasTag('console.command'));
         self::assertTrue($container->getAutoconfiguredInstanceof()[EntryNotifier::class]->hasTag(PhilFormsBundle::NOTIFIER_TAG));
         self::assertSame(['phil_forms.notifier', 'phil_forms.webhook_client'], [PhilFormsBundle::NOTIFIER_TAG, PhilFormsBundle::WEBHOOK_CLIENT]);
         self::assertSame([false, false], [$container->getDefinition(BasicConditions::class)->isPublic(), $container->getDefinition(HmacEmailDigester::class)->isPublic()]);
+    }
+
+    public function testThePersonalLinksAndTheAbandonmentsAreConfigured(): void
+    {
+        $keys = [str_repeat('a', 32), str_repeat('b', 32)];
+        $container = $this->load([['abandonment' => true, 'links' => ['keys' => $keys]]]);
+        $store = new Reference(FormsServices::LINK_STORE);
+
+        self::assertTrue($container->getDefinition(FormController::class)->getArgument(8));
+        self::assertTrue($container->getDefinition(AbandonmentController::class)->getArgument(2));
+        self::assertSame([AccessLinksPersonalLinks::class, true], [(string) $container->getAlias(PersonalLinks::class), $container->getAlias(PersonalLinks::class)->isPublic()]);
+        $links = $container->getDefinition(AccessLinksPersonalLinks::class);
+        self::assertTrue($links->isPublic());
+        self::assertEquals([$store, new Definition(TokenHasher::class, $keys), new Reference('router'), new Reference('clock'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $links->getArguments());
+        self::assertSame(DbalInvitationStore::class, $container->getDefinition(FormsServices::LINK_STORE)->getClass());
+        self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(FormsServices::LINK_STORE)->getArguments());
+        self::assertEquals([$store], $container->getDefinition(LinkSchemaListener::class)->getArguments());
+        self::assertSame(['doctrine.event_listener' => [['event' => 'postGenerateSchema']]], $container->getDefinition(LinkSchemaListener::class)->getTags());
     }
 
     public function testSensitiveValuesAreSealedThroughKeyManagementWhenAMasterKeyIsNamed(): void
@@ -269,6 +310,13 @@ final class PhilFormsBundleTest extends TestCase
         $withoutDoctrine = $this->builder('phil_spam_protection');
         $extension->prepend($withoutDoctrine);
         self::assertSame([], $withoutDoctrine->getExtensionConfig('doctrine'));
+        self::assertSame([[], []], [$withoutDoctrine->getExtensionConfig('framework'), $withoutDoctrine->getExtensionConfig('asset_mapper')]);
+
+        $page = $this->builder('phil_spam_protection', 'framework', 'asset_mapper');
+        $extension->prepend($page);
+        self::assertSame([['csrf_protection' => ['stateless_token_ids' => ['phil_forms_entry']]]], $page->getExtensionConfig('framework'));
+        self::assertSame([['paths' => [PhilFormsBundle::CONTROLLERS_DIR => '@phil/forms-bundle']]], $page->getExtensionConfig('asset_mapper'));
+        self::assertFileExists(PhilFormsBundle::CONTROLLERS_DIR.'/abandonment_controller.js');
 
         $this->expectException(LogicException::class);
         $this->expectExceptionMessageIsOrContains('PhilFormsBundle protects its forms with PhilSpamProtectionBundle, from phil/spam-protection-bundle: register it too.');

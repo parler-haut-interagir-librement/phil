@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f3aa2f69f070e20dfdfee64b7d76641727a11380ba2f1c9b2da38a83af43cc9 -->
+<!-- phil-dev source-sha256=8e43b2539b685cd9ce191b10a3f9ee6a0a423523187430ed4070a433c5ccc794 -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -19,6 +19,8 @@
 | `symfony/security-core` | facultatif | La personne connectée est conservée avec ses entrées |
 | `symfony/key-management` | pour les champs sensibles | Les valeurs des champs sensibles scellées sous une clé maîtresse d'un KMS |
 | `phil/form-logic` | facultatif | Les conditions appliquées aussi dans le navigateur, et lues comme tout son sous-ensemble de JsonLogic |
+| `phil/access-links` | facultatif | Un lien à elle pour chaque personne, qui répond sans se connecter |
+| `symfony/asset-mapper` | facultatif | Servir le contrôleur qui compte les formulaires abandonnés |
 
 ```sh
 composer require phil/forms-bundle
@@ -58,6 +60,9 @@ phil_forms:
     sealing:
         key: null                               # a master key of the KMS; null: no sealer, sensitive fields refused
         kms: null                               # a client such as key_management.vault; null: the default client
+    abandonment: false                          # true counts, by field, the forms left without being sent
+    links:
+        keys: []                                # the keys of the personal links; none: no personal links
 ```
 
 ```yaml
@@ -69,13 +74,18 @@ phil_forms:
 
 ## Tables
 
-Avec DoctrineBundle, le bundle mappe lui-même ses entités. Les migrations de l'application créent trois tables :
+Avec DoctrineBundle, le bundle mappe lui-même ses entités. Les migrations de l'application créent cinq tables :
 
 | Table | Contenu |
 |---|---|
 | `phil_form` | Un formulaire : sa clé, son titre, ses champs (JSON), ses destinataires (JSON), ses autres notifications (`notifications`, JSON), son webhook, sa conservation, s'il est ouvert, le champ de courriel qui nomme la personne (`subject_field`) |
 | `phil_form_entry` | Une entrée : son formulaire, ses valeurs (JSON), sa date d'arrivée et sa date de suppression, sa langue, l'identifiant de la personne (`subject`) et l'empreinte de son adresse (`email_digest`), chacun indexé, et les champs dont les valeurs sont scellées (`sealed_fields`, JSON) |
 | `phil_form_choice_count` | Les places occupées dans un choix : son formulaire, son champ (`field_name`) et son choix, la clé, et le décompte (`taken`) |
+| `phil_form_attachment` | Un fichier joint à une entrée : sa référence, unique, et son entrée, nulle une fois l'entrée partie et le fichier encore à supprimer |
+| `phil_form_abandonment` | Les fois où un formulaire a été quitté après un champ : son formulaire et son champ (`field_name`), la clé, et le décompte (`abandoned`) |
+
+Avec `links.keys`, les deux tables de `phil/access-links` rejoignent le schéma de la connexion par défaut, et la
+migration les crée aussi.
 
 ### Collation des clés
 
@@ -91,11 +101,19 @@ MariaDB ; l'association elle-même reste la même sur toutes les plateformes.
 | `phil_form` | `id`, `form_key` |
 | `phil_form_entry` | `id`, `form`, `locale`, `subject`, `email_digest` |
 | `phil_form_choice_count` | `form`, `field_name`, `choice` |
+| `phil_form_attachment` | `id`, `entry`, `reference` |
+| `phil_form_abandonment` | `form`, `field_name` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ne distingue ni la casse ni les
 accents. Les collations par défaut de PostgreSQL sont déterministes, égales seulement quand les octets le sont, et
 SQLite compare les octets : leurs colonnes gardent la valeur par défaut.
+
+#### Mise à jour depuis la 0.4
+
+`doctrine:migrations:diff` écrit la migration qui crée `phil_form_attachment` et `phil_form_abandonment`. Exécutez-la
+avec le déploiement : le retrait d'un formulaire ou d'une entrée, et `phil:forms:purge`, les lisent quelle que soit la
+configuration.
 
 #### Mise à niveau depuis 0.1
 
@@ -148,6 +166,33 @@ l'ancienne collation, donc les colonnes d'une clé unique n'ont pas besoin de v�
 | `allow_unsealed_sensitive` | `false` | Conserve les valeurs sensibles telles qu'envoyées quand aucun scelleur n'est configuré, au lieu de refuser un formulaire qui a un champ sensible ; voir l'avertissement dans [Entrées et conservation](entries.md#conserver-les-valeurs-sensibles-telles-quenvoyees) |
 | `sealing.key` | `null` | La clé maîtresse du KMS qui scelle les valeurs sensibles ; null ne configure aucun scelleur |
 | `sealing.kms` | `null` | Le service d'un client du composant KeyManagement ; null pour son client par défaut |
+| `abandonment` | `false` | Compte, par champ, les fois où un formulaire est quitté sans être envoyé ; voir [Formulaires](forms.md#où-un-formulaire-est-abandonné) |
+| `links.keys` | `[]` | Les clés de l'empreinte à clé des liens personnels, au plus huit de 32 octets ou plus ; vide : aucun lien personnel. Voir [Formulaires](forms.md#un-lien-personnel) |
+
+## Protection contre le CSRF
+
+Quand l'application protège ses formulaires contre le CSRF, le jeton de celui-ci est **sans état** : le bundle lui donne
+un identifiant à lui, `phil_forms_entry`, et l'ajoute à `framework.csrf_protection.stateless_token_ids`. La page n'ouvre
+aucune session, ne dépose aucun témoin, et un cache HTTP peut la garder. Le `token_id` que l'application fixe pour ses
+formulaires n'atteint pas les types de formulaire d'un bundle : c'est pourquoi le bundle nomme le sien.
+
+Symfony accepte alors un envoi selon sa provenance : `Sec-Fetch-Site: same-origin`, sinon un `Origin` ou un `Referer` du
+site ; le contrôleur Stimulus `csrf-protection` de sa recette ajoute un jeton aléatoire envoyé deux fois, pour les
+navigateurs qui n'envoient aucun des trois. Ce qui fait refuser un formulaire légitime, ou perdre l'avantage :
+
+| Piège | Ce qui arrive | Quoi faire |
+|---|---|---|
+| Un autre `csrf_token_id` donné au formulaire, absent de `stateless_token_ids` | Le jeton retourne dans la session : la page en ouvre une, et une page en cache porte le jeton de quelqu'un d'autre | Inscrire chaque identifiant qu'utilisent les formulaires de l'application |
+| Un mandataire inverse qui ne dit pas le schéma ou l'hôte | Un navigateur sans `Sec-Fetch-Site` est refusé : son `Origin` est `https://…`, et l'application se croit en `http://…` | Envoyer les en-têtes `X-Forwarded-*` et régler `framework.trusted_proxies` |
+| Un formulaire de `www.example.com` envoyé à `example.com` | `same-site` n'est pas `same-origin` : refusé, exprès, car un sous-domaine peut être en d'autres mains | Servir la page et son action depuis une seule origine |
+| `Referrer-Policy: no-referrer` | Le navigateur envoie `Origin: null` ; sans `Sec-Fetch-Site`, il est refusé à moins que le contrôleur ne tourne | `same-origin` ou `strict-origin-when-cross-origin` |
+| `check_header: true` | Le jeton doit aussi venir dans un en-tête, que seul JavaScript envoie une fois le contrôleur exécuté | Le laisser à `false` pour les formulaires envoyés sans JavaScript |
+| Un formulaire écrit à la main, ou `render_rest: false` sans `form._token` | Aucun jeton : refusé | Produire le formulaire avec `_form.html.twig`, ou le terminer par `form_end` |
+| Un test fonctionnel qui envoie sans avoir chargé la page | Aucune origine : refusé | Envoyer `HTTP_SEC_FETCH_SITE: same-origin` |
+
+Dans une session où le jeton envoyé deux fois a déjà été accepté, Symfony refuse une requête ultérieure qui ne l'a pas :
+un contrôleur chargé sur certaines pages seulement fait échouer les autres. Le refus est une erreur du formulaire
+entier, à son sommet, et sa raison est dans le journal, jamais sur la page.
 
 ## Avec phil/form-logic
 

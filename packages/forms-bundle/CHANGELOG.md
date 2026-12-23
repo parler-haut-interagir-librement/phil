@@ -6,6 +6,32 @@ All notable changes to `phil/forms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+**To do when upgrading**: run `doctrine:migrations:diff`, then the migration it writes, with the deployment. It creates
+`phil_form_attachment` and `phil_form_abandonment`, which removing a form or an entry and `phil:forms:purge` read.
+
+### Added
+
+- Files attached to an entry leave with it: `EntryAttachments::attach()` lists the reference of a file the application
+  keeps, and the application's `AttachmentStore` deletes it once the entry is purged, erased or removed with its form. A
+  failure is tried again by `phil:forms:purge`, which fails while a file is left. A privacy export lists the references.
+- `confirmation` on a text, email or URL field: typed a second time, compared, never kept.
+- `requiredFrom` and `frozenFrom` on a field: required, or asked no more, from a day.
+- Personal links with `phil/access-links` and `links.keys`: a person answers without signing in, and the entry is about
+  them.
+- `abandonment: true` counts, by field, the forms left without being sent: a total, without a date, a value or anything
+  about the visitor.
+- The `<title>` of a refused form starts with the number of errors.
+
+### Fixed
+
+- The form's CSRF token is stateless, under its own identifier `phil_forms_entry`: it fell back to the session, whatever
+  the application's configuration, so the page started a session and could not be cached. The documentation lists the
+  traps of that protection.
+
 ## 0.4.4-alpha - 2026-12-22
 
 ### Security

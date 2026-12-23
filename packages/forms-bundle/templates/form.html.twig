@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ definition.title }}</title>
+    <title>{{ error_count ? 'phil_forms.title_errors'|trans({'%count%': error_count, '%title%': definition.title}, 'phil_forms') : definition.title }}</title>
 </head>
 <body>
     <h1>{{ definition.title }}</h1>

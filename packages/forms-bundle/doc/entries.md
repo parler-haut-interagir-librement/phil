@@ -125,3 +125,22 @@ bin/console phil:forms:purge --batch=500
 The command deletes the entries whose time is over, a batch at a time until none is left; run it every night by
 cron or a schedule. `Retention::purge($limit)` does the same from code. Removing a form through the repository
 removes its entries and its counts of places with it; an entry removed gives back the places it took.
+
+## Attached files
+
+The bundle takes no upload. An application that takes one keeps the file where it wants and attaches its reference to
+the entry; the file then leaves with the entry, whatever removes it — the purge, an erasure request, the removal of the
+entry or of its form:
+
+```php
+$repository->save($entry);
+$attachments->attach($entry, 'uploads/3f1c.pdf');   // EntryAttachments
+$attachments->of($entry);                           // ['uploads/3f1c.pdf']
+```
+
+The application says how a file is deleted, with a service aliased as `AttachmentStore`; without one, `attach()` refuses
+the file. A reference is personal data when it holds the name of the file: prefer a random one.
+
+The files are deleted after the database let the entry go, never before: a transaction rolled back keeps both. A file
+whose deletion failed, or whose entry was removed inside a transaction of the application's own, stays listed, and the
+next `phil:forms:purge` tries again; the command fails, with the number of files left, until none is.

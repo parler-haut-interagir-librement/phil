@@ -27,6 +27,8 @@ final class BinaryKeysListenerTest extends TestCase
         foreach (['8.4.0', '11.4.0-MariaDB'] as $version) {
             self::assertSame([
                 'phil_form' => ['form_key', 'id'],
+                'phil_form_abandonment' => ['field_name', 'form'],
+                'phil_form_attachment' => ['entry', 'id', 'reference'],
                 'phil_form_choice_count' => ['choice', 'field_name', 'form'],
                 'phil_form_entry' => ['email_digest', 'form', 'id', 'locale', 'subject'],
             ], $this->binaryColumns($this->schema(DriverManager::getConnection(['driver' => 'pdo_mysql', 'serverVersion' => $version]))), $version);

@@ -14,6 +14,7 @@ Development only.
 
 ### Changed
 
+- The development requirements accept `phil/forms-bundle` 0.5, the minor version its main branch opens, as well as 0.4.
 - The development requirements take Symfony UX 3.9 (`symfony/stimulus-bundle`), for its hardening of the requests the
   components answer.
 - The development requirements accept `phil/forms-bundle` 0.3, the minor version of its main branch and no earlier one,

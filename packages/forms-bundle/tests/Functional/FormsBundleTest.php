@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\FormsBundle\Tests\Functional;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\FormsBundle\Application\Contract\PersonalLinks;
+use Phil\FormsBundle\Domain\Contract\AbandonmentCounts;
 use Phil\FormsBundle\Domain\Field\FieldType;
 use Phil\FormsBundle\Domain\Model\Form;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
@@ -120,6 +123,7 @@ final class FormsBundleTest extends KernelTestCase
         $response = $this->handle(Request::create('/forms/inscription', 'POST', ['phil_form' => Forms::values()]));
 
         self::assertSame(422, $response->getStatusCode());
+        self::assertStringContainsString('<title>1 erreur : Inscription au tournoi</title>', (string) $response->getContent());
         self::assertSame([], $forms->entries($form));
         self::assertSame(404, $this->handle(Request::create('/forms/none'))->getStatusCode());
     }
@@ -154,6 +158,37 @@ final class FormsBundleTest extends KernelTestCase
         self::assertStringNotContainsString('data-form-logic', $html);
         self::assertStringNotContainsString('phil--form-logic--logic', $html);
         self::assertStringContainsString('name="phil_form[captain]"', $html, 'the field is rendered, the server deciding');
+    }
+
+    public function testAPersonalLinkOpensThePageThatCountsItsAbandonments(): void
+    {
+        self::ensureKernelShutdown();
+        self::bootKernel(['environment' => TestKernel::LINKS]);
+        $entityManager = $this->service('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
+        $forms = $this->service(FormRepository::class);
+        self::assertInstanceOf(FormRepository::class, $forms);
+        $form = $this->conditional();
+        $forms->save($form);
+        $links = $this->service(PersonalLinks::class);
+        self::assertInstanceOf(PersonalLinks::class, $links);
+
+        $url = $links->invite($form, 'member-7', new DateTimeImmutable('+1 week'));
+        $html = (string) $this->handle(Request::create($url))->getContent();
+        self::assertStringContainsString('data-controller="phil--form-logic--logic phil--forms-bundle--abandonment"', $html);
+        self::assertStringContainsString('data-phil--forms-bundle--abandonment-url-value="/forms/tournoi/abandonment"', $html);
+
+        self::assertSame(204, $this->handle(Request::create('/forms/tournoi/abandonment', 'POST', ['field' => 'team'], server: ['HTTP_SEC_FETCH_SITE' => 'same-origin']))->getStatusCode());
+        $counts = $this->service(AbandonmentCounts::class);
+        self::assertInstanceOf(AbandonmentCounts::class, $counts);
+        self::assertSame(['team' => 1, 'captain' => 0], $counts->of($form));
+
+        $links->answered($form, substr($url, (int) strrpos($url, '=') + 1), $form->submit([], new DateTimeImmutable()));
+        $answered = (string) $this->handle(Request::create($url))->getContent();
+        self::assertStringContainsString('<p class="phil-form__answered" role="status">Une réponse a déjà été envoyée avec ce lien.</p>', $answered);
+        self::assertStringNotContainsString('<form', $answered);
+        self::assertSame(404, $this->handle(Request::create('/forms/tournoi?token=none'))->getStatusCode());
     }
 
     private function conditional(): Form

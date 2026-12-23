@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\FormsBundle\Infrastructure\Http;
 
+use Phil\FormsBundle\Application\Contract\PersonalLinks;
 use Phil\FormsBundle\Application\CurrentSubject;
+use Phil\FormsBundle\Application\LinkAccess;
 use Phil\FormsBundle\Application\Submissions;
 use Phil\FormsBundle\Domain\Exception\InvalidEntry;
 use Phil\FormsBundle\Domain\Model\Form;
@@ -24,10 +26,17 @@ use Twig\Environment;
  * The page of a form: the form, then — once the entry is taken — a redirection to the page with `?sent=1`, so that
  * reloading sends nothing twice. A form that does not exist or takes no entry is a `404`; values the form refuses
  * come back with a message on each field — for a disqualifying choice, the form's own message —, and the choices
- * whose places are all taken are offered disabled.
+ * whose places are all taken are offered disabled. The page's title counts the errors.
+ *
+ * With the personal links configured, a `token` in the address is one: the entry is then about the link's recipient,
+ * whoever is signed in; a link that opens nothing is a `404`, and one already answered shows no form. Such a page is
+ * kept by no cache nor search engine, and its address never leaves the site.
  */
 final readonly class FormController
 {
+    /** The query parameter that carries the token of a personal link. */
+    public const string TOKEN = 'token';
+
     public function __construct(
         private FormRepository $forms,
         private Submissions $submissions,
@@ -36,6 +45,8 @@ final readonly class FormController
         private string $template,
         private ?TranslatorInterface $translator = null,
         private ?CurrentSubject $subject = null,
+        private ?PersonalLinks $links = null,
+        private bool $abandonment = false,
     ) {
     }
 
@@ -47,26 +58,64 @@ final readonly class FormController
             throw new NotFoundHttpException(\sprintf('There is no form "%s" taking entries.', $key));
         }
 
+        $token = null;
+        $access = null;
+
+        if ($this->links instanceof PersonalLinks && $request->query->has(self::TOKEN)) {
+            $token = $request->query->getString(self::TOKEN);
+            $access = $this->links->open($definition, $token) ?? throw new NotFoundHttpException('This personal link opens no form.');
+        }
+
         $form = $this->formFactory->createNamed('phil_form', EntryType::class, null, ['phil_form' => $definition, 'full_choices' => $this->submissions->fullChoices($definition)]);
-        $form->handleRequest($request);
+        $answered = $access instanceof LinkAccess && $access->answered;
+
+        if (!$answered) {
+            $form->handleRequest($request);
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array<string, mixed> $values */
             $values = $form->getData();
 
             try {
-                $this->submissions->submit($definition, $values, $request->getLocale(), $this->subject?->current());
+                $entry = $this->submissions->submit($definition, $values, $request->getLocale(), $access instanceof LinkAccess ? $access->recipient : $this->subject?->current());
 
-                return new RedirectResponse($request->getBaseUrl().$request->getPathInfo().'?sent=1', Response::HTTP_SEE_OTHER);
+                if ($this->links instanceof PersonalLinks && null !== $token) {
+                    $this->links->answered($definition, $token, $entry);
+                }
+
+                return $this->guarded(new RedirectResponse($request->getBaseUrl().$request->getPathInfo().'?sent=1', Response::HTTP_SEE_OTHER), $access);
             } catch (InvalidEntry $invalidEntry) {
                 $this->refuse($form, $definition, $values, $invalidEntry);
             }
         }
 
-        return new Response(
-            $this->twig->render($this->template, ['form' => $form->createView(), 'definition' => $definition, 'sent' => $request->query->getBoolean('sent')]),
+        return $this->guarded(new Response(
+            $this->twig->render($this->template, [
+                'form' => $form->createView(),
+                'definition' => $definition,
+                'sent' => $request->query->getBoolean('sent'),
+                'answered' => $answered,
+                'error_count' => $form->getErrors(true)->count(),
+                'abandonment_url' => $this->abandonment ? $request->getBaseUrl().$request->getPathInfo().'/abandonment' : null,
+            ]),
             $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK,
-        );
+        ), $access);
+    }
+
+    /**
+     * `same-origin` keeps the token from other sites as `no-referrer` does, but lets the browser name the origin of the
+     * form it sends, which the stateless CSRF check reads.
+     */
+    private function guarded(Response $response, ?LinkAccess $access): Response
+    {
+        if ($access instanceof LinkAccess) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+            $response->headers->set('Referrer-Policy', 'same-origin');
+            $response->headers->set('X-Robots-Tag', 'noindex');
+        }
+
+        return $response;
     }
 
     /**

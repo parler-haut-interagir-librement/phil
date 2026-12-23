@@ -42,6 +42,19 @@ are kept after the theme's own.
 </div>
 ```
 
+## The CSRF token
+
+The hidden field of the token is written by `form_end`, or by `form_rest`, outside any row, and keeps what Symfony puts
+on it: with a stateless token, `data-controller="csrf-protection"`, which its Stimulus controller needs. The theme adds
+nothing to it.
+
+- `form_end(form, {render_rest: false})` writes no token: write `{{ form_widget(form._token) }}` yourself, or every
+  submission is refused.
+- A refused token is an error of the form itself, not of a field: a page that writes its rows one by one shows it only
+  with `{{ form_errors(form) }}`. Without it, the form comes back with no explanation.
+- A stateless token takes a submission of the same origin only: one from another subdomain, or behind a proxy that hides
+  the scheme from an older browser, is refused. See Symfony's documentation on stateless CSRF protection.
+
 ## Accessibility
 
 - The label names the control by `for`; a compound field is a `fieldset` named by its `legend`, so each radio button

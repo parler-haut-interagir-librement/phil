@@ -14,7 +14,8 @@ use Phil\FormsBundle\Domain\Field\FieldType;
  * A field of a form: its name in the entry, its label, its type, whether it is required, its choices, and the longest
  * text it takes; then, when it has them, the condition under which it is asked, the tiers it is asked for, the
  * choices that disqualify an entry with their message, the capacity of its choices, whether its value is
- * sensitive, and for a birth date the ages it takes and the day they are counted on.
+ * sensitive, for a birth date the ages it takes and the day they are counted on, the days from which it is required and
+ * frozen, and the label of the second field in which its value is typed again.
  *
  * @phpstan-type FieldArray array{
  *     name: string,
@@ -31,6 +32,9 @@ use Phil\FormsBundle\Domain\Field\FieldType;
  *     min_age?: int,
  *     max_age?: int,
  *     reference_date?: string,
+ *     required_from?: string,
+ *     frozen_from?: string,
+ *     confirmation?: string,
  * }
  */
 final readonly class Field
@@ -66,6 +70,9 @@ final readonly class Field
         public ?int $minAge,
         public ?int $maxAge,
         public ?string $referenceDate,
+        public ?string $requiredFrom,
+        public ?string $frozenFrom,
+        public ?string $confirmation,
     ) {
     }
 
@@ -85,6 +92,11 @@ final readonly class Field
      *                                                    130, not under `$minAge`: a person of that age is accepted
      * @param string|null                  $referenceDate for a birth date with an age, the day the age is counted on,
      *                                                    `YYYY-MM-DD`; null: the day the entry comes
+     * @param string|null                  $requiredFrom  the day, `YYYY-MM-DD`, from which an optional field is required
+     * @param string|null                  $frozenFrom    the day, `YYYY-MM-DD`, from which the field is asked no more,
+     *                                                    after `$requiredFrom`; the entries already kept keep its value
+     * @param string|null                  $confirmation  for a text, email or URL field, the label of a second field of
+     *                                                    the page where the value is typed again: 1 to 255 characters
      */
     public static function of(
         string $name,
@@ -101,6 +113,9 @@ final readonly class Field
         ?int $minAge = null,
         ?int $maxAge = null,
         ?string $referenceDate = null,
+        ?string $requiredFrom = null,
+        ?string $frozenFrom = null,
+        ?string $confirmation = null,
     ): self {
         if (1 !== preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $name)) {
             throw InvalidForm::because(\sprintf('A field name is 1 to 64 lower-case letters, digits or "_", starting with a letter; "%s" is not.', $name));
@@ -128,8 +143,10 @@ final readonly class Field
         }
 
         self::checkAges($name, $type, $minAge, $maxAge, $referenceDate);
+        self::checkDays($name, $required, $requiredFrom, $frozenFrom);
+        $confirmation = self::confirmationLabel($name, $type, $confirmation);
 
-        return new self($name, $label, $type, $required, $choices, $maxLength ?? $default, $shownWhen, $tiers, $disqualifying, $capacities, $sensitive, $minAge, $maxAge, $referenceDate);
+        return new self($name, $label, $type, $required, $choices, $maxLength ?? $default, $shownWhen, $tiers, $disqualifying, $capacities, $sensitive, $minAge, $maxAge, $referenceDate, $requiredFrom, $frozenFrom, $confirmation);
     }
 
     /**
@@ -152,6 +169,9 @@ final readonly class Field
             $field['min_age'] ?? null,
             $field['max_age'] ?? null,
             $field['reference_date'] ?? null,
+            $field['required_from'] ?? null,
+            $field['frozen_from'] ?? null,
+            $field['confirmation'] ?? null,
         );
     }
 
@@ -162,41 +182,27 @@ final readonly class Field
      */
     public function toArray(): array
     {
-        $field = ['name' => $this->name, 'label' => $this->label, 'type' => $this->type->value, 'required' => $this->required, 'choices' => $this->choices, 'max_length' => $this->maxLength];
-
-        if (null !== $this->shownWhen) {
-            $field['shown_when'] = $this->shownWhen;
-        }
-
-        if ([] !== $this->tiers) {
-            $field['tiers'] = $this->tiers;
-        }
-
-        if ([] !== $this->disqualifying) {
-            $field['disqualifying'] = $this->disqualifying;
-        }
-
-        if ([] !== $this->capacities) {
-            $field['capacities'] = $this->capacities;
-        }
-
-        if ($this->sensitive) {
-            $field['sensitive'] = true;
-        }
-
-        if (null !== $this->minAge) {
-            $field['min_age'] = $this->minAge;
-        }
-
-        if (null !== $this->maxAge) {
-            $field['max_age'] = $this->maxAge;
-        }
-
-        if (null !== $this->referenceDate) {
-            $field['reference_date'] = $this->referenceDate;
-        }
-
-        return $field;
+        return [
+            'name' => $this->name,
+            'label' => $this->label,
+            'type' => $this->type->value,
+            'required' => $this->required,
+            'choices' => $this->choices,
+            'max_length' => $this->maxLength,
+            ...array_filter([
+                'shown_when' => $this->shownWhen,
+                'tiers' => $this->tiers,
+                'disqualifying' => $this->disqualifying,
+                'capacities' => $this->capacities,
+                'sensitive' => $this->sensitive,
+                'min_age' => $this->minAge,
+                'max_age' => $this->maxAge,
+                'reference_date' => $this->referenceDate,
+                'required_from' => $this->requiredFrom,
+                'frozen_from' => $this->frozenFrom,
+                'confirmation' => $this->confirmation,
+            ], static fn (mixed $value): bool => !\in_array($value, [null, [], false], true)),
+        ];
     }
 
     /**
@@ -208,6 +214,31 @@ final readonly class Field
     public function isFor(array $tiers): bool
     {
         return [] === $this->tiers || [] !== array_intersect($this->tiers, $tiers);
+    }
+
+    /**
+     * Whether an entry of that day must answer the field: always, or from its day on. The day is read in the time zone
+     * of `$on`; without one, only a field always required is.
+     */
+    public function isRequiredOn(?DateTimeImmutable $on): bool
+    {
+        return $this->required || $this->hasCome($this->requiredFrom, $on);
+    }
+
+    /**
+     * Whether an entry of that day is asked the field no more.
+     */
+    public function isFrozenOn(?DateTimeImmutable $on): bool
+    {
+        return $this->hasCome($this->frozenFrom, $on);
+    }
+
+    /**
+     * Days written `YYYY-MM-DD` compare as text in the order of time.
+     */
+    private function hasCome(?string $day, ?DateTimeImmutable $on): bool
+    {
+        return null !== $day && $on instanceof DateTimeImmutable && strcmp($on->format('Y-m-d'), $day) >= 0;
     }
 
     /**
@@ -264,7 +295,7 @@ final readonly class Field
         if (FieldType::Checkbox === $this->type) {
             $ticked = true === $submitted || '1' === $submitted;
 
-            return ['value' => $ticked, 'error' => $this->required && !$ticked ? 'required' : null];
+            return ['value' => $ticked, 'error' => $this->isRequiredOn($today) && !$ticked ? 'required' : null];
         }
 
         if (null !== $submitted && !\is_string($submitted)) {
@@ -274,7 +305,7 @@ final readonly class Field
         $value = trim((string) $submitted);
 
         if ('' === $value) {
-            return ['value' => null, 'error' => $this->required ? 'required' : null];
+            return ['value' => null, 'error' => $this->isRequiredOn($today) ? 'required' : null];
         }
 
         return ['value' => $value, 'error' => $this->problem($value, $today)];
@@ -385,6 +416,42 @@ final readonly class Field
         if (null !== $referenceDate && !self::isDate($referenceDate)) {
             throw InvalidForm::because(\sprintf('The reference date of "%s" is a date, YYYY-MM-DD; "%s" is not.', $name, $referenceDate));
         }
+    }
+
+    private static function checkDays(string $name, bool $required, ?string $requiredFrom, ?string $frozenFrom): void
+    {
+        foreach ([$requiredFrom, $frozenFrom] as $day) {
+            if (null !== $day && !self::isDate($day)) {
+                throw InvalidForm::because(\sprintf('The days from which "%s" is required and frozen are dates, YYYY-MM-DD; "%s" is not.', $name, $day));
+            }
+        }
+
+        if ($required && null !== $requiredFrom) {
+            throw InvalidForm::because(\sprintf('A field always required is not required from a day: "%s".', $name));
+        }
+
+        if (null !== $requiredFrom && null !== $frozenFrom && strcmp($requiredFrom, $frozenFrom) >= 0) {
+            throw InvalidForm::because(\sprintf('"%s" is required before the day it is frozen: %s is not before %s.', $name, $requiredFrom, $frozenFrom));
+        }
+    }
+
+    private static function confirmationLabel(string $name, FieldType $type, ?string $label): ?string
+    {
+        if (null === $label) {
+            return null;
+        }
+
+        if (!\in_array($type, [FieldType::Text, FieldType::Email, FieldType::Url], true)) {
+            throw InvalidForm::because(\sprintf('Only a field of one line of text is typed again to be confirmed: "%s".', $name));
+        }
+
+        $label = trim($label);
+
+        if ('' === $label || mb_strlen($label) > 255) {
+            throw InvalidForm::because(\sprintf('The label of the confirmation of "%s" is 1 to 255 characters.', $name));
+        }
+
+        return $label;
     }
 
     /**

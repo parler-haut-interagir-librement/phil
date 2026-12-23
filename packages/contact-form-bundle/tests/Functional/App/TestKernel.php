@@ -25,6 +25,9 @@ final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
+    /** The environment whose forms are protected from CSRF as the Flex recipe of Symfony does: sessions, `submit` stateless. */
+    public const string CSRF = 'csrf';
+
     /** The global sender of the site, which the Mailer adds to every email without a `From`. */
     public const string GLOBAL_FROM = 'Site <site@example.com>';
 
@@ -66,8 +69,9 @@ final class TestKernel extends Kernel
             'http_method_override' => false,
             'handle_all_throwables' => true,
             'php_errors' => ['log' => true],
-            'form' => ['csrf_protection' => false],
-            'csrf_protection' => false,
+            'form' => ['csrf_protection' => self::CSRF === $this->environment ? ['token_id' => 'submit'] : false],
+            'csrf_protection' => self::CSRF === $this->environment ? ['stateless_token_ids' => ['submit']] : false,
+            'session' => ['enabled' => self::CSRF === $this->environment, 'storage_factory_id' => 'session.storage.factory.mock_file'],
             'validation' => true,
             'translator' => ['fallbacks' => ['fr']],
             'default_locale' => 'fr',

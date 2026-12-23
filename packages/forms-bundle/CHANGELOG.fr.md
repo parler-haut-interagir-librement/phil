@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3679955c0394cb2f88034c4e89e9bd6d57c3dbeab90955066b0fc02578a5b331 -->
+<!-- phil-dev source-sha256=5f2948322119e2a674e3182cf90b31cd18cfd3ed6ab55e6672e48c725ed6d980 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,34 @@
 Tous les changements notables de `phil/forms-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+**À faire à la mise à jour** : exécutez `doctrine:migrations:diff`, puis la migration qu'elle écrit, avec le
+déploiement. Elle crée `phil_form_attachment` et `phil_form_abandonment`, que lisent le retrait d'un formulaire ou d'une
+entrée et `phil:forms:purge`.
+
+### Ajouté
+
+- Les fichiers joints à une entrée partent avec elle : `EntryAttachments::attach()` inscrit la référence d'un fichier
+  que garde l'application, et l'`AttachmentStore` de l'application le supprime une fois l'entrée supprimée, effacée ou
+  retirée avec son formulaire. Un échec est réessayé par `phil:forms:purge`, qui échoue tant qu'il reste un fichier. Une
+  exportation de vie privée liste les références.
+- `confirmation` sur un champ de texte, de courriel ou d'URL : saisi une seconde fois, comparé, jamais conservé.
+- `requiredFrom` et `frozenFrom` sur un champ : requis, ou plus demandé, à partir d'un jour.
+- Des liens personnels avec `phil/access-links` et `links.keys` : une personne répond sans se connecter, et l'entrée la
+  concerne.
+- `abandonment: true` compte, par champ, les formulaires quittés sans être envoyés : un total, sans date, ni valeur, ni
+  rien sur le visiteur.
+- Le `<title>` d'un formulaire refusé commence par le nombre d'erreurs.
+
+### Corrigé
+
+- Le jeton CSRF du formulaire est sans état, sous son propre identifiant `phil_forms_entry` : il retombait sur la
+  session, quelle que soit la configuration de l'application, si bien que la page ouvrait une session et ne pouvait être
+  mise en cache. La documentation énumère les pièges de cette protection.
 
 ## 0.4.4-alpha - 2026-12-22
 

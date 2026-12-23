@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f9d94ba722ca98b9deb7f7dcefc35742bf7e50dda5c668ff8f93615bd5f4fc4 -->
+<!-- phil-dev source-sha256=df8beee1169b7facabf4b807eca3ebb8dca5c340e38b57fef76ff11c97f6be2f -->
 # Le thème de formulaire
 
 `@PhilUx/form/phil_ux_layout.html.twig` est la mise en page en `div` de Symfony, dont les rangées sont écrites comme
@@ -43,6 +43,20 @@ Tout autre bloc est celui de Symfony. Les classes que l'application donne dans `
         aria-describedby="event_title_error1" aria-invalid="true">
 </div>
 ```
+
+## Le jeton CSRF
+
+Le champ caché du jeton est écrit par `form_end`, ou par `form_rest`, hors de toute rangée, et garde ce que Symfony y
+met : avec un jeton sans état, `data-controller="csrf-protection"`, dont son contrôleur Stimulus a besoin. Le thème n'y
+ajoute rien.
+
+- `form_end(form, {render_rest: false})` n'écrit aucun jeton : écrivez vous-même `{{ form_widget(form._token) }}`, sinon
+  chaque envoi est refusé.
+- Un jeton refusé est une erreur du formulaire lui-même, pas d'un champ : une page qui écrit ses rangées une à une ne la
+  montre qu'avec `{{ form_errors(form) }}`. Sans cela, le formulaire revient sans explication.
+- Un jeton sans état n'accepte qu'un envoi de la même origine : un envoi depuis un autre sous-domaine, ou derrière un
+  mandataire qui cache le schéma à un navigateur ancien, est refusé. Voir la documentation de Symfony sur la protection
+  CSRF sans état.
 
 ## Accessibilité
 

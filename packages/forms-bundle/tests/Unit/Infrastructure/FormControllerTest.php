@@ -21,6 +21,7 @@ use Phil\FormsBundle\Tests\Unit\Fixtures\Forms;
 use Phil\FormsBundle\Tests\Unit\Fixtures\SpamProtectionOption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -31,6 +32,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms as FormFactories;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -248,6 +250,78 @@ final class FormControllerTest extends TestCase
         self::assertNull($plain->createView()->vars['phil_form_logic_steps'], 'without phil/form-logic, the page is rendered as it always was');
     }
 
+    public function testAConfirmationIsTypedOnceMoreAndNeverKept(): void
+    {
+        $form = Form::create('confirme', 'Confirmé', [
+            Field::of('email', 'Courriel', FieldType::Email, true, confirmation: 'Courriel, de nouveau'),
+            Field::of('nick', 'Surnom', FieldType::Text, maxLength: 20, confirmation: 'Surnom, de nouveau'),
+            Field::of('team', 'Équipe', FieldType::Text),
+        ]);
+        $factory = $this->formFactory(new EntryType(translator: $this->translator()));
+        $built = $factory->create(EntryType::class, null, ['phil_form' => $form]);
+
+        self::assertSame(['email', '_confirm_email', 'nick', '_confirm_nick', 'team'], array_keys($built->all()));
+        $confirmation = $built->get('_confirm_nick')->getConfig();
+        self::assertSame(['Surnom, de nouveau', false, false, ['maxlength' => 20, 'autocomplete' => 'off']], [$confirmation->getOption('label'), $confirmation->getOption('required'), $confirmation->getMapped(), $confirmation->getOption('attr')]);
+        self::assertSame(['autocomplete' => 'off'], array_diff_key((array) $built->get('_confirm_email')->getConfig()->getOption('attr'), ['maxlength' => true]));
+        self::assertInstanceOf(EmailType::class, $built->get('_confirm_email')->getConfig()->getType()->getInnerType());
+        self::assertTrue($built->get('_confirm_email')->isRequired());
+
+        $built->submit(['email' => ' ada@example.com', '_confirm_email' => 'ada@example.com ']);
+        self::assertCount(0, $built->getErrors(true), 'spaces around are not part of the value, and nothing confirms nothing');
+        self::assertSame(['email' => 'ada@example.com', 'nick' => null, 'team' => null], $built->getData());
+
+        $different = $factory->create(EntryType::class, null, ['phil_form' => $form]);
+        $different->submit(['email' => 'ada@example.com', '_confirm_email' => 'ada@exemple.com', 'nick' => 'Ada']);
+        self::assertSame(['Pas pareil', 'Pas pareil'], [$different->get('_confirm_email')->getErrors()[0]->getMessage(), $different->get('_confirm_nick')->getErrors()[0]->getMessage()]);
+        self::assertCount(2, $different->getErrors(true), 'on the confirmations only');
+
+        $plain = $this->formFactory()->create(EntryType::class, null, ['phil_form' => $form]);
+        $plain->submit(['email' => 'ada@example.com']);
+        self::assertSame('phil_forms.error.confirmation', $plain->get('_confirm_email')->getErrors()[0]->getMessage());
+    }
+
+    public function testTheConfirmationOfAConditionalFieldFollowsItInTheBrowser(): void
+    {
+        $form = Form::create('confirme', 'Confirmé', [
+            Field::of('reply', 'Une réponse ?', FieldType::Checkbox),
+            Field::of('email', 'Courriel', FieldType::Email, shownWhen: ['==' => [['var' => 'reply'], true]], confirmation: 'De nouveau'),
+        ]);
+        $built = $this->formFactory(new EntryType(browserConditions: true))->create(EntryType::class, null, ['phil_form' => $form]);
+
+        self::assertSame('phil_forms_entry', $built->getConfig()->getOption('csrf_token_id'));
+        self::assertSame(['data-form-logic-field' => 'email'], $built->get('_confirm_email')->getConfig()->getOption('row_attr'));
+    }
+
+    public function testAFieldIsRequiredThenGoneAsItsDaysCome(): void
+    {
+        $form = Form::create('camp', 'Camp', [
+            Field::of('bio', 'Biographie', FieldType::Text, requiredFrom: '2027-03-01'),
+            Field::of('shirt', 'Chandail', FieldType::Choice, choices: ['P', 'G'], requiredFrom: '2027-03-01', frozenFrom: '2027-06-01'),
+            Field::of('print', 'Texte', FieldType::Text, shownWhen: ['==' => [['var' => 'shirt'], 'G']]),
+        ]);
+        $on = fn (string $day): FormInterface => $this->formFactory(new EntryType(browserConditions: true, clock: new MockClock($day)))->create(EntryType::class, null, ['phil_form' => $form]);
+
+        $early = $on('2027-02-28');
+        self::assertSame([false, false, ''], [$early->isRequired() && $early->get('bio')->isRequired(), $early->get('shirt')->isRequired(), $early->get('shirt')->getConfig()->getOption('placeholder')]);
+        $due = $on('2027-03-01');
+        self::assertSame([true, true, null], [$due->get('bio')->isRequired(), $due->get('shirt')->isRequired(), $due->get('shirt')->getConfig()->getOption('placeholder')]);
+        self::assertSame([['field' => 'print', 'when' => ['==' => [['var' => 'shirt'], 'G']]]], $due->createView()->vars['phil_form_logic_steps']);
+        $frozen = $on('2027-06-01');
+        self::assertSame(['bio', 'print'], array_keys($frozen->all()));
+        self::assertSame([['field' => 'print', 'when' => false]], $frozen->createView()->vars['phil_form_logic_steps']);
+    }
+
+    public function testThePageCountsItsErrorsAndNamesWhereItsAbandonmentsGo(): void
+    {
+        $page = new Environment(new ArrayLoader(['page' => '{{ error_count }}|{{ abandonment_url ?? "none" }}|{{ answered ? "answered" : "open" }}']));
+        $controller = fn (bool $abandonment): FormController => new FormController($this->repository, $this->submissions(false), $this->formFactory(), $page, 'page', abandonment: $abandonment);
+
+        self::assertSame('0|none|open', $controller(false)(Request::create('/forms/inscription'), 'inscription')->getContent());
+        self::assertSame('3|/site/forms/inscription/abandonment|open', $controller(true)(Request::create('/site/forms/inscription', 'POST', ['phil_form' => ['email' => 'x']], server: ['SCRIPT_NAME' => '/site/index.php', 'SCRIPT_FILENAME' => 'index.php', 'PHP_SELF' => '/site/index.php']), 'inscription')->getContent());
+        self::assertSame('0|none|open', new FormController($this->repository, $this->submissions(false), $this->formFactory(), $page, 'page')(Request::create('/forms/inscription'), 'inscription')->getContent(), 'off by default');
+    }
+
     private function submissions(bool $places): Submissions
     {
         return new Submissions($this->repository, new NativeClock(), new HmacEmailDigester('key'), places: $places ? $this->repository : null);
@@ -288,7 +362,7 @@ final class FormControllerTest extends TestCase
     {
         $translator = new Translator('fr');
         $translator->addLoader('array', new TranslationLoader());
-        $translator->addResource('array', ['phil_forms.error.required' => 'Obligatoire', 'phil_forms.error.email' => 'Pas un courriel', 'phil_forms.error.closed' => 'Fermé', 'phil_forms.error.birth_date' => 'Pas une date de naissance', 'phil_forms.error.disqualified' => 'Disqualifié', 'phil_forms.error.too_young' => 'Au moins %age% ans', 'phil_forms.error.too_old' => 'Au plus %age% ans'], 'fr', 'phil_forms');
+        $translator->addResource('array', ['phil_forms.error.required' => 'Obligatoire', 'phil_forms.error.email' => 'Pas un courriel', 'phil_forms.error.closed' => 'Fermé', 'phil_forms.error.confirmation' => 'Pas pareil', 'phil_forms.error.birth_date' => 'Pas une date de naissance', 'phil_forms.error.disqualified' => 'Disqualifié', 'phil_forms.error.too_young' => 'Au moins %age% ans', 'phil_forms.error.too_old' => 'Au plus %age% ans'], 'fr', 'phil_forms');
 
         return $translator;
     }

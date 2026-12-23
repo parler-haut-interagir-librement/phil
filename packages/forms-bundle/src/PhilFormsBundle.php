@@ -9,6 +9,7 @@ use Override;
 use Phil\FormsBundle\Application\CurrentSubject;
 use Phil\FormsBundle\Infrastructure\DependencyInjection\FieldSealerPass;
 use Phil\FormsBundle\Infrastructure\DependencyInjection\FormsServices;
+use Phil\FormsBundle\Infrastructure\Form\EntryType;
 use Phil\FormsBundle\Infrastructure\Security\TokenCurrentSubject;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -29,6 +30,8 @@ final class PhilFormsBundle extends AbstractBundle
 
     /** The HTTP client of webhooks: the application's, refusing hosts on the server's own network. */
     public const string WEBHOOK_CLIENT = FormsServices::WEBHOOK_CLIENT;
+
+    public const string CONTROLLERS_DIR = __DIR__.'/../assets/src';
 
     #[Override]
     protected string $extensionAlias = 'phil_forms';
@@ -87,6 +90,20 @@ final class PhilFormsBundle extends AbstractBundle
                     ->info('Keeps the values of sensitive fields as sent when no sealer is configured, instead of refusing a form with a sensitive field. A conscious choice: those values then lie in the database in the clear.')
                     ->defaultFalse()
                 ->end()
+                ->booleanNode('abandonment')
+                    ->info('Counts, for each field of a form, the visits that left the page after touching it last: a total by field, never the values nor who. Needs the Stimulus controller of the bundle.')
+                    ->defaultFalse()
+                ->end()
+                ->arrayNode('links')
+                    ->info('The personal links to a form, through phil/access-links.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('keys')
+                            ->info("The keys of the links' keyed hash, 32 bytes or more each: the first hashes, every key finds; up to eight, for a rotation. None: no personal links.")
+                            ->scalarPrototype()->cannotBeEmpty()->end()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('sealing')
                     ->info("How the values of sensitive fields are sealed, through Symfony's KeyManagement component.")
                     ->addDefaultsIfNotSet()
@@ -114,13 +131,22 @@ final class PhilFormsBundle extends AbstractBundle
 
     /**
      * The check runs while extensions prepend, the one moment the container knows every registered extension; the
-     * entities are mapped then too.
+     * entities are mapped then too, the CSRF token of the forms declared stateless, and the Stimulus controller mapped.
      */
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         if (!$builder->hasExtension('phil_spam_protection')) {
             throw new LogicException('PhilFormsBundle protects its forms with PhilSpamProtectionBundle, from phil/spam-protection-bundle: register it too.');
+        }
+
+        if ($builder->hasExtension('framework')) {
+            $container->extension('framework', ['csrf_protection' => ['stateless_token_ids' => [EntryType::CSRF_TOKEN_ID]]]);
+        }
+
+        // AssetMapperBundle has its own extension since Symfony 8.2; `framework.asset_mapper` is only an alias of it.
+        if ($builder->hasExtension('asset_mapper')) {
+            $container->extension('asset_mapper', ['paths' => [self::CONTROLLERS_DIR => '@phil/forms-bundle']]);
         }
 
         if ($builder->hasExtension('doctrine')) {
@@ -139,7 +165,7 @@ final class PhilFormsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{sender: ?string, subject_prefix: string, webhook_secret: ?string, template: string, digest_key: string, allow_unsealed_sensitive: bool, sealing: array{key: ?string, kms: ?string}} $config */
+        /** @var array{sender: ?string, subject_prefix: string, webhook_secret: ?string, template: string, digest_key: string, allow_unsealed_sensitive: bool, sealing: array{key: ?string, kms: ?string}, abandonment: bool, links: array{keys: list<string>}} $config */
         FormsServices::register($builder, $config);
     }
 }

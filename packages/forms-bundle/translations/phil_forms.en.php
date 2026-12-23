@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'phil_forms.send' => 'Send',
     'phil_forms.sent' => 'Thank you: your answer was sent.',
+    'phil_forms.answered' => 'This form was already answered with this link.',
+    'phil_forms.title_errors' => '%count% error: %title%|%count% errors: %title%',
     'phil_forms.email_intro' => 'A new answer to “%form%”',
     'phil_forms.yes' => 'Yes',
     'phil_forms.withheld' => 'Withheld: a sensitive value',
@@ -20,6 +22,7 @@ return [
     'phil_forms.error.choice' => 'This is not one of the choices.',
     'phil_forms.error.disqualified' => 'This answer does not allow an entry.',
     'phil_forms.error.full' => 'There is no place left for this choice.',
+    'phil_forms.error.confirmation' => 'This is not the same as the field above.',
     'phil_forms.error.type' => 'This value is not accepted.',
     'phil_forms.error.closed' => 'This form takes no more answers.',
 ];

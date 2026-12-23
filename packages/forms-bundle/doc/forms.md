@@ -70,6 +70,36 @@ the age as `%age%`. A birth date is never after the day the entry comes, whateve
 Only a birth date has ages; an age out of 0 to 130, `minAge` above `maxAge`, a reference date without an age, or one
 that is not a date, is refused with `InvalidForm`.
 
+## A field typed twice
+
+An address with a typo loses the person. `confirmation` asks for the value a second time, under the label it gives:
+
+```php
+Field::of('email', 'Email', FieldType::Email, required: true, confirmation: 'Email, once more');
+```
+
+The page shows the second field right after the first, and refuses the form when the two differ, with
+`phil_forms.error.confirmation` on the second. It is never kept: it has no name in the entry. Only `Text`, `Email` and
+`Url` fields take one. It belongs to the page: `Submissions::submit()`, called from code, asks for no confirmation.
+
+## A field required or frozen from a day
+
+```php
+Field::of('bio', 'Biography', FieldType::Textarea, requiredFrom: '2027-03-01');
+Field::of('shirt', 'Shirt size', FieldType::Choice, choices: ['S', 'M', 'L'], frozenFrom: '2027-06-01');
+```
+
+| Option | Key in the definition | From that day on, the day included |
+|---|---|---|
+| `requiredFrom` | `required_from` | The field is required; before, it may be left empty |
+| `frozenFrom` | `frozen_from` | The field is asked no more, and a value sent for it is not kept |
+
+The day is `YYYY-MM-DD`, read in the time zone of the clock `Submissions` and the page receive. The entries already kept
+do not change: a frozen field keeps the values given before its day. A condition that reads a frozen field reads a field
+that was not asked, so it does not hold. A field required from the start takes no `requiredFrom`, and `requiredFrom`
+comes before `frozenFrom`; anything else is refused with `InvalidForm`. `Form::fieldsFor($tiers, $at)` gives the fields
+asked at a moment.
+
 ## Questions asked under a condition
 
 A field may be asked only when a condition on the fields **before it** holds:
@@ -232,3 +262,57 @@ fields inspected and the scope `form-{key}`. An entry taken redirects to `?sent=
 message on each field — the form's own message for a disqualifying choice —, `422`. The choices whose places are all
 taken are offered disabled. The page is `@PhilForms/form.html.twig`; an application's own extends its layout and
 includes `@PhilForms/_form.html.twig`, which receives `form`, `definition` and `sent`.
+
+## A personal link
+
+With `phil/access-links`, a form is sent to people one by one, each by a link they answer without signing in:
+
+```yaml
+# config/packages/phil_forms.yaml
+phil_forms:
+    links:
+        keys: ['%env(FORMS_LINKS_KEY)%']   # 32 bytes or more; the first hashes, every key finds
+```
+
+```php
+$url = $personalLinks->invite($form, 'member-7', new DateTimeImmutable('+2 weeks'));   // PersonalLinks
+```
+
+The application sends the address. The entry is about the link's recipient, `member-7`, even when someone else is signed
+in on that browser; the recipient is an identifier, never an email address. A person is invited once to a form. A link
+that is unknown, revoked, of another form, or closed without an answer is a `404`; one already answered says so and
+shows no form. Opening a link changes nothing, since mail clients open links too.
+
+- The link proves only that its bearer received it: it opens no session, and whoever it is forwarded to can answer.
+- Two submissions of one link at the very same moment may both be kept; the link notes one of them.
+- The page of a link is sent with `Cache-Control: no-store`, `Referrer-Policy: same-origin` and `X-Robots-Tag: noindex`,
+  and the redirection after sending drops the token from the address. The web server's access log still holds it.
+
+`AccessLinksPersonalLinks::of($form)` gives the library itself, to revoke a link, issue it again, or count the answers.
+
+## Where a form is left
+
+With `abandonment: true`, the bundle counts, for each field, how many times the form was left just after it was touched:
+
+```php
+$counts->of($form);      // AbandonmentCounts: ['name' => 2, 'email' => 14, 'message' => 0]
+$counts->reset($form);   // from zero again, after a change of the questions
+```
+
+A total by field is all there is: no date, no value, no visitor, no cookie, so no profile can be drawn from it. The
+Stimulus controller `phil--forms-bundle--abandonment` sends the name of the last field touched as the page is left,
+once, and nothing when the form is sent or was never touched. AssetMapper finds it; the application enables it in
+`assets/controllers.json`:
+
+```json
+{
+    "controllers": {
+        "@phil/forms-bundle": {
+            "abandonment": { "enabled": true, "fetch": "eager" }
+        }
+    }
+}
+```
+
+The route `/forms/{key}/abandonment` takes a request of the site's own pages only. Anyone can still post to it from a
+script: read the counts as an indication, and put a rate limit before the route if they matter.

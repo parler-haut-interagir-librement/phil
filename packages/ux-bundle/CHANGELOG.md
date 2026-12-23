@@ -6,6 +6,17 @@ All notable changes to `phil/ux-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+Documentation and tests only.
+
+### Changed
+
+- The documentation of the form theme says what loses the CSRF token of a form or hides its refusal, and the tests hold
+  that the theme keeps a stateless token as Symfony writes it.
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Changed
