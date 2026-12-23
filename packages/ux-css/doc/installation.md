@@ -46,6 +46,9 @@ framework:
 <link rel="stylesheet" href="{{ asset('phil-ux/phil-ux.css') }}">
 ```
 
+`asset-map:compile` takes every sheet of `dist/`, those the site does not link included: each names no other file, so it
+compiles in strict mode with no `excluded_patterns`.
+
 Or from npm, through the importmap:
 
 ```sh

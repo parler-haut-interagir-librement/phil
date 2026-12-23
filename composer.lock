@@ -5238,7 +5238,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-css",
-                "reference": "beb0ba0be924996ed0adb7378cea5e98fcb338ab"
+                "reference": "311c260f6d4e1ee6074158e09a51b88e883fc6cf"
             },
             "require": {
                 "php": ">=8.5"
@@ -5246,7 +5246,8 @@
             "require-dev": {
                 "ext-dom": "*",
                 "ext-libxml": "*",
-                "phpunit/phpunit": "^13.4"
+                "phpunit/phpunit": "^13.4",
+                "symfony/asset-mapper": "^8.2"
             },
             "type": "library",
             "extra": {

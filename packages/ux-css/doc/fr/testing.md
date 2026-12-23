@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=487845d45494c07efff98e2adadd4a2c764b9898973e88c10c1431d8b1badf73 -->
+<!-- phil-dev source-sha256=005abc867dba2a24fba9dded4453369df2d827a0367976749f00454a35f9c71f -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -12,6 +12,7 @@
 | Le thème | La règle de contraste sur les jetons du paquet, la numérotation de la palette, la grille de chaque rôle dans les deux schémas, couleurs et dimensions dans des couches séparées, les échelles en tailles de t-shirt et leurs multiplicateurs, les cibles tactiles |
 | Les familles | Une feuille par famille de Tailwind CSS et d'Open Props sauf celles de la palette, treize tons numérotés selon la clarté, la règle de contraste avec la palette et entre elles, la couche `phil.palette`, le crédit de la source, `dist/families/` à jour |
 | Les couleurs des marques | Un jeton par genre d'adresse de `phil/url` sauf le site web, en OKLCH dans sRGB, chacun la couleur hexadécimale écrite à côté, les couleurs d'Open Props gardées, celle d'Instagram d'après Simple Icons, un halo là où une marque tombe sous 3:1 sur une surface, l'icône habillée et jamais le texte, les couleurs forcées, `dist/social.css` à jour |
+| AssetMapper | Chaque feuille de `dist/` compilée par son compilateur CSS en mode strict, comme le fait `asset-map:compile` en production, et laissée telle quelle |
 | Les feuilles de style | Les couches et les imports de l'entrée, chaque `var()` déclaré ou muni d'un repli, chaque classe nommée `isX` ou `hasX` et documentée, une animation seulement là où le mouvement réduit est traité, les éléments et le balisage des formulaires de Symfony habillés, les composants dont le kit dépend, aucune couleur propre ni lecture de la palette dans les couches, les directions logiques, le repli d'impression, les tonalités et les tailles en dernier |
 
 ```sh
