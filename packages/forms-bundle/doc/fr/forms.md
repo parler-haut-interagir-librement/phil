@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df0f717d73f9e96717ea9911e2ce494ff066725c01a5c5000ba8a1b4194e027a -->
+<!-- phil-dev source-sha256=b54cb91f13165df5208091439e251f3a5c9ac37c32f897868664fd54486ee675 -->
 # Formulaires
 
 ## Définir un formulaire
@@ -74,6 +74,38 @@ jamais après le jour où l'entrée arrive, quelle que soit la date de référen
 
 Seule une date de naissance a des âges ; un âge hors de 0 à 130, `minAge` au-dessus de `maxAge`, une date de référence
 sans âge, ou qui n'est pas une date, est refusé avec `InvalidForm`.
+
+## Un champ saisi deux fois
+
+Une adresse mal tapée fait perdre la personne. `confirmation` demande la valeur une seconde fois, sous le libellé donné
+:
+
+```php
+Field::of('email', 'Email', FieldType::Email, required: true, confirmation: 'Email, once more');
+```
+
+La page affiche le second champ juste après le premier, et refuse le formulaire quand les deux diffèrent, avec
+`phil_forms.error.confirmation` sur le second. Il n'est jamais conservé : il n'a pas de nom dans l'entrée. Seuls les
+champs `Text`, `Email` et `Url` en prennent un. Il relève de la page : `Submissions::submit()`, appelé depuis le code,
+ne demande aucune confirmation.
+
+## Un champ requis ou gelé à partir d'un jour
+
+```php
+Field::of('bio', 'Biography', FieldType::Textarea, requiredFrom: '2027-03-01');
+Field::of('shirt', 'Shirt size', FieldType::Choice, choices: ['S', 'M', 'L'], frozenFrom: '2027-06-01');
+```
+
+| Option | Clé dans la définition | À partir de ce jour, inclus |
+|---|---|---|
+| `requiredFrom` | `required_from` | Le champ est requis ; avant, il peut rester vide |
+| `frozenFrom` | `frozen_from` | Le champ n'est plus demandé, et une valeur envoyée pour lui n'est pas conservée |
+
+Le jour s'écrit `YYYY-MM-DD` et se lit dans le fuseau horaire de l'horloge que reçoivent `Submissions` et la page. Les
+entrées déjà conservées ne changent pas : un champ gelé garde les valeurs données avant son jour. Une condition qui lit
+un champ gelé lit un champ qui n'a pas été demandé : elle ne tient donc pas. Un champ requis dès le départ ne prend pas
+de `requiredFrom`, et `requiredFrom` précède `frozenFrom` ; tout le reste est refusé avec `InvalidForm`.
+`Form::fieldsFor($tiers, $at)` donne les champs demandés à un moment.
 
 ## Questions posées sous une condition
 
@@ -246,3 +278,63 @@ refusées reviennent avec un message sur chaque champ (le message propre au form
 `422`. Les choix dont toutes les places sont prises sont offerts désactivés. La page est `@PhilForms/form.html.twig` ;
 celle d'une application étend sa mise en page et inclut `@PhilForms/_form.html.twig`, qui reçoit `form`, `definition` et
 `sent`.
+
+## Un lien personnel
+
+Avec `phil/access-links`, un formulaire est envoyé aux personnes une à une, chacune par un lien auquel elle répond sans
+se connecter :
+
+```yaml
+# config/packages/phil_forms.yaml
+phil_forms:
+    links:
+        keys: ['%env(FORMS_LINKS_KEY)%']   # 32 bytes or more; the first hashes, every key finds
+```
+
+```php
+$url = $personalLinks->invite($form, 'member-7', new DateTimeImmutable('+2 weeks'));   // PersonalLinks
+```
+
+L'application envoie l'adresse. L'entrée concerne le destinataire du lien, `member-7`, même quand quelqu'un d'autre est
+connecté dans ce navigateur ; le destinataire est un identifiant, jamais une adresse courriel. Une personne est invitée
+une seule fois à un formulaire. Un lien inconnu, révoqué, d'un autre formulaire, ou clos sans réponse donne un `404` ;
+un lien qui a déjà sa réponse le dit et n'affiche pas de formulaire. Ouvrir un lien ne change rien, car les logiciels de
+courriel ouvrent aussi les liens.
+
+- Le lien prouve seulement que son porteur l'a reçu : il n'ouvre aucune session, et quiconque le reçoit par transfert
+  peut répondre.
+- Deux envois du même lien exactement au même moment peuvent être conservés tous les deux ; le lien retient l'un d'eux.
+- La page d'un lien part avec `Cache-Control: no-store`, `Referrer-Policy: same-origin` et `X-Robots-Tag: noindex`, et
+  la redirection après l'envoi retire le jeton de l'adresse. Le journal d'accès du serveur web le contient quand même.
+
+`AccessLinksPersonalLinks::of($form)` donne la bibliothèque elle-même, pour révoquer un lien, l'émettre de nouveau ou
+compter les réponses.
+
+## Où un formulaire est abandonné
+
+Avec `abandonment: true`, le bundle compte, pour chaque champ, combien de fois le formulaire a été quitté juste après
+que ce champ a été touché :
+
+```php
+$counts->of($form);      // AbandonmentCounts: ['name' => 2, 'email' => 14, 'message' => 0]
+$counts->reset($form);   // from zero again, after a change of the questions
+```
+
+Il n'y a qu'un total par champ : ni date, ni valeur, ni visiteur, ni témoin de connexion ; aucun profil ne peut donc en
+être tiré. Le contrôleur Stimulus `phil--forms-bundle--abandonment` envoie le nom du dernier champ touché quand la page
+est quittée, une seule fois, et rien quand le formulaire est envoyé ou n'a jamais été touché. AssetMapper le trouve ;
+l'application l'active dans `assets/controllers.json` :
+
+```json
+{
+    "controllers": {
+        "@phil/forms-bundle": {
+            "abandonment": { "enabled": true, "fetch": "eager" }
+        }
+    }
+}
+```
+
+La route `/forms/{key}/abandonment` n'accepte que les requêtes des pages du site. N'importe qui peut encore y envoyer
+une requête par un script : lisez ces totaux comme une indication, et placez une limite de débit devant la route s'ils
+comptent.

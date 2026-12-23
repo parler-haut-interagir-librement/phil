@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=227412e157103480c3292b797efabdb82427ffe58e0b239f00c8309808ed25be -->
+<!-- phil-dev source-sha256=bc2ab646de98ee4ecea543d353d225055c9205bff518980853ebe9b06529ab15 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/ux-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+Documentation et tests seulement.
+
+### Modifié
+
+- La documentation du thème de formulaire dit ce qui fait perdre le jeton CSRF d'un formulaire ou cache son refus, et
+  les tests vérifient que le thème garde un jeton sans état tel que Symfony l'écrit.
 
 ## 0.1.4-alpha - 2026-12-22
 

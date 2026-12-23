@@ -16,6 +16,7 @@ use Phil\SpamProtectionBundle\PhilSpamProtectionBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\FrameworkBundle\DependencyInjection\FrameworkExtension;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
@@ -110,6 +111,11 @@ final class PhilContactFormBundleTest extends TestCase
         $container->registerExtension($extension);
         self::assertInstanceOf(PrependExtensionInterface::class, $extension);
         $extension->prepend($container);
+        self::assertSame([], $container->getExtensionConfig('framework'));
+
+        $container->registerExtension(new FrameworkExtension());
+        $extension->prepend($container);
+        self::assertSame([['csrf_protection' => ['stateless_token_ids' => ['phil_contact_form']]]], $container->getExtensionConfig('framework'));
 
         $this->expectException(LogicException::class);
         $this->expectExceptionMessageIsOrContains('PhilContactFormBundle protects its form with PhilSpamProtectionBundle, from phil/spam-protection-bundle: register it too.');

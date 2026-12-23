@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bac5fff052e18e7dc1e82cb3094a436579cdd97985f509f5254c3b2841e2702a -->
+<!-- phil-dev source-sha256=9ba2145af42cbb976ecec31aa162b82b17a3a1bfecfd3bf645b238b35ad9b41c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.6-alpha.
+
+### Modifié
+
+- Accepte `phil/forms-bundle` 0.5, la version mineure qu'ouvre sa branche principale, ainsi que la 0.4 dès la 0.4.4.
 
 ### Corrigé
 

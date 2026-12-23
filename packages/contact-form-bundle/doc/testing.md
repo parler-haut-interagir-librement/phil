@@ -6,6 +6,7 @@
 | `ContactFormController`, `ContactFormType`, `ContactMessage` | The page, a sent message, an incomplete one, a transport that is down, options, every check |
 | `PhilContactFormBundle` | The services, the configuration and its refusals, the spam protection required |
 | `GlobalSenderPass` | A sender of the bundle, the global `From` header in any case, headers it cannot read, neither |
+| CSRF protection | The page without session nor cookie; the submission taken or refused by `Sec-Fetch-Site`, `Origin` and `Referer`, each trap of [The page](page.md#csrf-protection) that a request shows |
 
 A functional suite boots a kernel with FrameworkBundle — a mailer that sends nowhere, `SendEmailMessage` routed to an
 asynchronous transport in memory —, TwigBundle, the spam protection and the bundle under `/contact`:

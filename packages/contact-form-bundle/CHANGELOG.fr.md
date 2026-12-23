@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a42918c393d6040ad00b774104a5f267ab9237c9a9c4c7bdb14fd3ab9528fe01 -->
+<!-- phil-dev source-sha256=002d3d0a59c3651300cec6f2782e33396ec84900c607047bebaed0541ae89e79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/contact-form-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+### Corrigé
+
+- Le jeton CSRF du formulaire est sans état, sous son propre identifiant `phil_contact_form` : il retombait sur la
+  session, quelle que soit la configuration de l'application, si bien que la page ouvrait une session et ne pouvait être
+  mise en cache. La documentation énumère les pièges de cette protection.
 
 ## 0.2.4-alpha - 2026-12-22
 

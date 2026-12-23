@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ee850b9b23403172ebe9b93a1cb159d955e294aa7f144d8babce1a7cab3e47e -->
+<!-- phil-dev source-sha256=4f5db21946332a19d94bacf182b986e688b0c48bf72769268b7c369200e19428 -->
 # Points d'extension
 
 Ce qu'une application implémente, étiquette, configure ou surcharge. La protection contre le pourriel vient de
@@ -67,6 +67,44 @@ au-delà de la capacité, et rend les places quand des entrées sont retirées.
 | `release(Form $form, string $field, string $choice): void` | Rend une place, jamais en dessous de zéro |
 | `taken(Form $form, string $field, string $choice): int` | Les places occupées |
 
+### `AttachmentStore`
+
+`Phil\FormsBundle\Domain\Contract\AttachmentStore` : là où l'application garde les fichiers joints aux entrées. Le
+bundle n'en fournit aucun : l'application crée un alias du port vers son service. Voir [Entrées et
+conservation](entries.md#fichiers-joints).
+
+| Méthode | Contrat |
+|---|---|
+| `delete(string $reference): void` | Supprime le fichier, un fichier déjà parti comptant comme supprimé ; un échec est lancé, et la suppression réessayée à la prochaine suppression périodique |
+
+### `EntryAttachments`
+
+`Phil\FormsBundle\Domain\Contract\EntryAttachments` : les références jointes aux entrées, un alias de
+`DoctrineAttachments`.
+
+| Méthode | Contrat |
+|---|---|
+| `attach(Entry $entry, string $reference): void` | Lève `InvalidAttachment` pour une référence vide, de plus de 255 caractères ou déjà jointe, ou sans `AttachmentStore` |
+| `of(Entry $entry): list<string>` | Les références, dans l'ordre où elles ont été jointes |
+| `clean(): int` | Supprime les fichiers dont l'entrée est partie ; combien il en reste, leur suppression ayant échoué |
+
+### `PersonalLinks`
+
+`Phil\FormsBundle\Application\Contract\PersonalLinks` : les liens qui ouvrent un formulaire pour une personne,
+`AccessLinksPersonalLinks` une fois `links.keys` réglé. Voir [Formulaires](forms.md#un-lien-personnel).
+
+| Méthode | Contrat |
+|---|---|
+| `invite(Form $form, string $recipient, DateTimeImmutable $closesAt): string` | L'adresse à envoyer, une seule fois pour une personne et un formulaire |
+| `open(Form $form, string $token): ?LinkAccess` | Le destinataire et s'il a répondu, ou null pour un lien qui n'ouvre rien ; ne change rien |
+| `answered(Form $form, string $token, Entry $entry): void` | Note l'entrée ; ne lance rien pour un lien clos entre-temps, l'entrée étant conservée |
+
+### `AbandonmentCounts`
+
+`Phil\FormsBundle\Domain\Contract\AbandonmentCounts` : combien de fois un formulaire a été quitté après chaque champ, un
+alias de `DoctrineAbandonmentCounts` : `add()`, `of()` et `reset()`. Voir
+[Formulaires](forms.md#où-un-formulaire-est-abandonné).
+
 ### `FormRepository`
 
 `Phil\FormsBundle\Domain\Repository\FormRepository` : les formulaires et les entrées, un alias public de
@@ -90,13 +128,19 @@ est le HMAC-SHA256 de l'adresse sans espaces aux extrémités et en minuscules, 
 | `digest_key` | La clé des empreintes d'adresses ; la changer rend les entrées déjà conservées introuvables pour les demandes par adresse |
 | `sealing.key`, `sealing.kms` | La clé maîtresse et le client du composant KeyManagement de Symfony qui scellent les valeurs sensibles ; sans clé, pas de scelleur |
 | `allow_unsealed_sensitive` | Conserve les valeurs sensibles telles qu'envoyées quand aucun scelleur n'est configuré, au lieu de refuser le formulaire |
+| `abandonment` | Compte, par champ, les formulaires quittés sans être envoyés |
+| `links.keys` | Les clés des liens personnels ; aucune, pas de lien personnel |
 
 ## Gabarits
 
 | Gabarit | Comment une application le surcharge |
 |---|---|
-| `@PhilForms/form.html.twig` | `template`, ou sa propre page qui étend sa mise en page et inclut `@PhilForms/_form.html.twig` avec `form`, `definition` et `sent` |
+| `@PhilForms/form.html.twig` | `template`, ou sa propre page qui étend sa mise en page et inclut `@PhilForms/_form.html.twig` avec `form`, `definition` et `sent`, et, pour ce qu'elles ajoutent, `answered`, `error_count` et `abandonment_url` |
 | `@PhilForms/email/entry.html.twig`, `.txt.twig` | Surchargé comme tout gabarit de bundle |
+
+Le `<title>` de la page commence par le nombre d'erreurs quand un envoi est refusé, pour qu'un lecteur d'écran le dise
+en premier : une page de l'application fait de même avec `error_count` et `phil_forms.title_errors`, dont les paramètres
+sont `%count%` et `%title%`.
 
 ## Services
 

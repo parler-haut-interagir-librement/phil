@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'phil_forms.send' => 'Envoyer',
     'phil_forms.sent' => 'Merci : votre réponse a été envoyée.',
+    'phil_forms.answered' => 'Une réponse a déjà été envoyée avec ce lien.',
+    'phil_forms.title_errors' => '%count% erreur : %title%|%count% erreurs : %title%',
     'phil_forms.email_intro' => 'Une nouvelle réponse à « %form% »',
     'phil_forms.yes' => 'Oui',
     'phil_forms.withheld' => 'Retenue : une valeur sensible',
@@ -20,6 +22,7 @@ return [
     'phil_forms.error.choice' => 'Ce n’est pas l’un des choix.',
     'phil_forms.error.disqualified' => 'Cette réponse ne permet pas de s’inscrire.',
     'phil_forms.error.full' => 'Il ne reste aucune place pour ce choix.',
+    'phil_forms.error.confirmation' => 'Ce n’est pas la même chose que dans le champ précédent.',
     'phil_forms.error.type' => 'Cette valeur n’est pas acceptée.',
     'phil_forms.error.closed' => 'Ce formulaire ne prend plus de réponses.',
 ];

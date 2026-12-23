@@ -1,0 +1,24 @@
+{
+    "name": "@phil/forms-bundle",
+    "description": "The abandonment controller: the name of the last field touched, sent when a form is left without being sent, never a value",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/abandonment_controller.js",
+    "symfony": {
+        "controllers": {
+            "abandonment": {
+                "main": "src/abandonment_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

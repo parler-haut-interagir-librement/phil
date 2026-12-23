@@ -6,10 +6,12 @@ namespace Phil\FormsBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\FormsBundle\Domain\Contract\ChoicePlaces;
+use Phil\FormsBundle\Domain\Model\AbandonmentCount;
 use Phil\FormsBundle\Domain\Model\ChoiceCount;
 use Phil\FormsBundle\Domain\Model\Entry;
 use Phil\FormsBundle\Domain\Model\Form;
@@ -24,6 +26,7 @@ final readonly class DoctrineFormRepository implements FormRepository, ChoicePla
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private ?DoctrineAttachments $attachments = null,
     ) {
     }
 
@@ -39,26 +42,37 @@ final readonly class DoctrineFormRepository implements FormRepository, ChoicePla
 
     /**
      * A form leaves with its entries and its counts, whether or not the database enforces its foreign keys; an entry
-     * gives back the places it took.
+     * gives back the places it took. The files attached to the entries are deleted once the database has let the entries
+     * go: a transaction rolled back keeps both. Inside a transaction of the application, whose end is not known here,
+     * they wait for the next `clean()`, which `phil:forms:purge` runs.
      */
     #[Override]
     public function remove(Form|Entry ...$objects): void
     {
         $connection = $this->entityManager->getConnection();
 
-        foreach ($objects as $object) {
-            if ($object instanceof Form) {
-                // By the table: the entries of a form are many, and none of them is loaded to be removed.
-                $connection->delete($this->table(Entry::class), ['form' => $object->id]);
-                $connection->delete($this->table(ChoiceCount::class), ['form' => $object->id]);
-            } else {
-                $this->giveBack($object);
+        $connection->transactional(function (Connection $connection) use ($objects): void {
+            foreach ($objects as $object) {
+                $this->attachments?->detach($object);
+
+                if ($object instanceof Form) {
+                    // By the table: the entries of a form are many, and none of them is loaded to be removed.
+                    $connection->delete($this->table(Entry::class), ['form' => $object->id]);
+                    $connection->delete($this->table(ChoiceCount::class), ['form' => $object->id]);
+                    $connection->delete($this->table(AbandonmentCount::class), ['form' => $object->id]);
+                } else {
+                    $this->giveBack($object);
+                }
+
+                $this->entityManager->remove($object);
             }
 
-            $this->entityManager->remove($object);
-        }
+            $this->entityManager->flush();
+        });
 
-        $this->entityManager->flush();
+        if (!$connection->isTransactionActive()) {
+            $this->attachments?->clean();
+        }
     }
 
     #[Override]

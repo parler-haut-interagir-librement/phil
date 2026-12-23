@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8350ba92398307bf51fd3ea3f9bbfe003d50ef7b28fd82b6a5d9ca0fff36f64 -->
+<!-- phil-dev source-sha256=48138b354e8492fc3b188beb5499974fc53fd0293d5edd5898d811e614743283 -->
 # Entrées et conservation
 
 ## Ce qui est conservé
@@ -135,3 +135,24 @@ La commande supprime les entrées dont le temps est écoulé, un lot à la fois,
 exécutez-la chaque nuit par cron ou par un planificateur. `Retention::purge($limit)` fait la même chose depuis le code.
 Retirer un formulaire par le dépôt retire avec lui ses entrées et ses décomptes de places ; une entrée retirée rend
 les places qu'elle occupait.
+
+## Fichiers joints
+
+Le bundle ne reçoit aucun téléversement. Une application qui en reçoit garde le fichier où elle veut et joint sa
+référence à l'entrée ; le fichier part alors avec l'entrée, quoi qui la retire — la suppression périodique, une demande
+d'effacement, le retrait de l'entrée ou de son formulaire :
+
+```php
+$repository->save($entry);
+$attachments->attach($entry, 'uploads/3f1c.pdf');   // EntryAttachments
+$attachments->of($entry);                           // ['uploads/3f1c.pdf']
+```
+
+L'application dit comment un fichier se supprime, par un service dont `AttachmentStore` est l'alias ; sans lui,
+`attach()` refuse le fichier. Une référence est un renseignement personnel quand elle contient le nom du fichier :
+préférez-en une aléatoire.
+
+Les fichiers sont supprimés une fois que la base de données a laissé partir l'entrée, jamais avant : une transaction
+annulée garde les deux. Un fichier dont la suppression a échoué, ou dont l'entrée a été retirée dans une transaction de
+l'application, reste inscrit, et le prochain `phil:forms:purge` réessaie ; la commande échoue, avec le nombre de
+fichiers restants, tant qu'il en reste.

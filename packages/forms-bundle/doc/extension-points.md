@@ -64,6 +64,43 @@ gives places back when entries are removed.
 | `release(Form $form, string $field, string $choice): void` | Gives a place back, never below none |
 | `taken(Form $form, string $field, string $choice): int` | The places taken |
 
+### `AttachmentStore`
+
+`Phil\FormsBundle\Domain\Contract\AttachmentStore` — where the application keeps the files attached to entries. The
+bundle has none of its own: the application aliases the port to its service. See [Entries and
+retention](entries.md#attached-files).
+
+| Method | Contract |
+|---|---|
+| `delete(string $reference): void` | Deletes the file, one already gone counting as deleted; a failure is thrown, and the deletion tried again at the next purge |
+
+### `EntryAttachments`
+
+`Phil\FormsBundle\Domain\Contract\EntryAttachments` — the references attached to entries, an alias of
+`DoctrineAttachments`.
+
+| Method | Contract |
+|---|---|
+| `attach(Entry $entry, string $reference): void` | Throws `InvalidAttachment` for a reference empty, over 255 characters or already attached, or without an `AttachmentStore` |
+| `of(Entry $entry): list<string>` | The references, in the order they were attached |
+| `clean(): int` | Deletes the files whose entry is gone; how many are left, their deletion having failed |
+
+### `PersonalLinks`
+
+`Phil\FormsBundle\Application\Contract\PersonalLinks` — the links that open a form for one person,
+`AccessLinksPersonalLinks` once `links.keys` is set. See [Forms](forms.md#a-personal-link).
+
+| Method | Contract |
+|---|---|
+| `invite(Form $form, string $recipient, DateTimeImmutable $closesAt): string` | The address to send, once for a person and a form |
+| `open(Form $form, string $token): ?LinkAccess` | The recipient and whether they answered, or null for a link that opens nothing; changes nothing |
+| `answered(Form $form, string $token, Entry $entry): void` | Notes the entry; never throws for a link closed meanwhile, the entry being kept |
+
+### `AbandonmentCounts`
+
+`Phil\FormsBundle\Domain\Contract\AbandonmentCounts` — how many times a form was left after each field, an alias of
+`DoctrineAbandonmentCounts`: `add()`, `of()` and `reset()`. See [Forms](forms.md#where-a-form-is-left).
+
 ### `FormRepository`
 
 `Phil\FormsBundle\Domain\Repository\FormRepository` — forms and entries, a public alias of `DoctrineFormRepository`.
@@ -86,13 +123,19 @@ HMAC-SHA256 of the address trimmed and lower-cased, under a key derived from `di
 | `digest_key` | The key of the addresses' digests; changing it loses the entries already kept to requests by address |
 | `sealing.key`, `sealing.kms` | The master key and the client of Symfony's KeyManagement component that seal sensitive values; no key, no sealer |
 | `allow_unsealed_sensitive` | Keeps sensitive values as sent when no sealer is configured, instead of refusing the form |
+| `abandonment` | Counts, by field, the forms left without being sent |
+| `links.keys` | The keys of the personal links; none, no personal links |
 
 ## Templates
 
 | Template | How an application overrides it |
 |---|---|
-| `@PhilForms/form.html.twig` | `template`, or a page of its own that extends its layout and includes `@PhilForms/_form.html.twig` with `form`, `definition` and `sent` |
+| `@PhilForms/form.html.twig` | `template`, or a page of its own that extends its layout and includes `@PhilForms/_form.html.twig` with `form`, `definition` and `sent`, and, for what they add, `answered`, `error_count` and `abandonment_url` |
 | `@PhilForms/email/entry.html.twig`, `.txt.twig` | Overridden as any bundle template |
+
+The page's `<title>` starts with the number of errors when a submission is refused, so that a screen reader says it
+first: a page of the application does the same with `error_count` and `phil_forms.title_errors`, whose placeholders are
+`%count%` and `%title%`.
 
 ## Services
 

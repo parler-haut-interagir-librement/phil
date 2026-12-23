@@ -44,6 +44,7 @@
         "ext-intl": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
+        "phil/access-links": "^0.2@dev",
         "phil/bench": "^0.1@dev",
         "phil/form-logic": "^0.1@dev",
         "phil/privacy-bundle": "^0.6@dev",
@@ -65,6 +66,7 @@
         "symfony/rate-limiter": "^8.2",
         "symfony/routing": "^8.2.2",
         "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
         "symfony/stimulus-bundle": "^3.9",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.8",
@@ -80,8 +82,10 @@
         "symfony/security-core": "<8.2.2"
     },
     "suggest": {
+        "phil/access-links": "To send each person a link of their own to a form, which they answer without signing in",
         "phil/form-logic": "To show and hide the fields in the browser as the form is filled, and to read the conditions as its whole JsonLogic subset, with JsonLogicConditions",
         "phil/privacy-bundle": "For access and erasure requests that find the entries about a person",
+        "symfony/asset-mapper": "To serve the controller that counts, by field, the forms left without being sent",
         "symfony/console": "For phil:forms:purge",
         "symfony/http-client": "To post entries to a webhook",
         "symfony/key-management": "To seal the values of sensitive fields by envelope encryption under a master key of a KMS",
@@ -103,7 +107,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

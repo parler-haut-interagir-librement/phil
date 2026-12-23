@@ -11,6 +11,8 @@ use Doctrine\ORM\Mapping\JoinColumnMapping;
 use Doctrine\ORM\Mapping\ManyToOneAssociationMapping;
 use Doctrine\Persistence\Mapping\RuntimeReflectionService;
 use Phil\FormsBundle\Domain\Field\FieldType;
+use Phil\FormsBundle\Domain\Model\AbandonmentCount;
+use Phil\FormsBundle\Domain\Model\Attachment;
 use Phil\FormsBundle\Domain\Model\ChoiceCount;
 use Phil\FormsBundle\Domain\Model\Entry;
 use Phil\FormsBundle\Domain\Model\Form;
@@ -25,6 +27,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Form::class)]
 #[CoversClass(Entry::class)]
 #[CoversClass(ChoiceCount::class)]
+#[CoversClass(Attachment::class)]
+#[CoversClass(AbandonmentCount::class)]
 final class MappingTest extends TestCase
 {
     public function testTheTables(): void
@@ -69,6 +73,19 @@ final class MappingTest extends TestCase
         $countForm = $count->getAssociationMapping('form');
         self::assertInstanceOf(ManyToOneAssociationMapping::class, $countForm);
         self::assertSame([['form', 'id', false, 'CASCADE']], array_map(static fn (JoinColumnMapping $column): array => [$column->name, $column->referencedColumnName, $column->nullable, $column->onDelete], $countForm->joinColumns));
+        $attachment = $this->metadata(Attachment::class);
+        self::assertSame(['phil_form_attachment', ['id' => ['id', 'string', 36, false, true], 'reference' => ['reference', 'string', 255, false, null]]], [$attachment->getTableName(), $this->columns($attachment)]);
+        self::assertSame([['columns' => ['reference']]], array_values($attachment->table['uniqueConstraints'] ?? []));
+        $attachmentEntry = $attachment->getAssociationMapping('entry');
+        self::assertInstanceOf(ManyToOneAssociationMapping::class, $attachmentEntry);
+        self::assertSame([['entry', 'id', true, 'SET NULL']], array_map(static fn (JoinColumnMapping $column): array => [$column->name, $column->referencedColumnName, $column->nullable, $column->onDelete], $attachmentEntry->joinColumns));
+
+        $abandonment = $this->metadata(AbandonmentCount::class);
+        self::assertSame(['phil_form_abandonment', ['field' => ['field_name', 'string', 64, false, null], 'abandoned' => ['abandoned', 'integer', null, false, null]]], [$abandonment->getTableName(), $this->columns($abandonment)]);
+        self::assertSame(['form', 'field'], $abandonment->getIdentifierFieldNames());
+        $abandonmentForm = $abandonment->getAssociationMapping('form');
+        self::assertInstanceOf(ManyToOneAssociationMapping::class, $abandonmentForm);
+        self::assertSame([['form', 'id', false, 'CASCADE']], array_map(static fn (JoinColumnMapping $column): array => [$column->name, $column->referencedColumnName, $column->nullable, $column->onDelete], $abandonmentForm->joinColumns));
         self::assertSame([['columns' => ['purge_after']], ['columns' => ['subject']], ['columns' => ['email_digest']]], array_values($entry->table['indexes'] ?? []));
         $mapping = $entry->getAssociationMapping('form');
         self::assertInstanceOf(ManyToOneAssociationMapping::class, $mapping);

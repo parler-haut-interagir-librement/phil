@@ -289,10 +289,12 @@ final class Form
     /**
      * The values kept for an entry, one per field asked, in the form's order; refused with every reason at once. A
      * field is asked when it is for one of `$tiers` — or for every entry —, and when its condition holds for the
-     * values before it, every field it reads having been asked: a field not asked keeps no value, whatever was sent.
+     * values before it, every field it reads having been asked, and until the day it is frozen: a field not asked keeps
+     * no value, whatever was sent.
      *
      * @param array<array-key, mixed> $submitted
-     * @param DateTimeImmutable|null  $at        when the entry comes, which bounds a birth date
+     * @param DateTimeImmutable|null  $at        when the entry comes, which bounds a birth date and says which fields are
+     *                                           required or frozen
      * @param list<string>            $tiers     the tiers of the entry
      *
      * @return array<string, string|bool|null>
@@ -308,7 +310,7 @@ final class Form
         $errors = [];
 
         foreach ($this->fields() as $field) {
-            if (!$field->isFor($tiers) || !$this->holds($field->shownWhen, $values, $logic)) {
+            if (!$field->isFor($tiers) || $field->isFrozenOn($at) || !$this->holds($field->shownWhen, $values, $logic)) {
                 continue;
             }
 
@@ -426,15 +428,16 @@ final class Form
     }
 
     /**
-     * The fields an entry for these tiers may ask, before their conditions.
+     * The fields an entry for these tiers may ask, before their conditions; with a moment, without the fields frozen
+     * then.
      *
      * @param list<string> $tiers
      *
      * @return list<Field>
      */
-    public function fieldsFor(array $tiers): array
+    public function fieldsFor(array $tiers, ?DateTimeImmutable $at = null): array
     {
-        return array_values(array_filter($this->fields(), static fn (Field $field): bool => $field->isFor($tiers)));
+        return array_values(array_filter($this->fields(), static fn (Field $field): bool => $field->isFor($tiers) && !$field->isFrozenOn($at)));
     }
 
     /**

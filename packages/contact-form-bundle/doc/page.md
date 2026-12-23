@@ -39,3 +39,28 @@ extending its layout and including the form:
 
 `_form.html.twig` says when the message left or failed, and renders the form. Labels are in the `phil_contact_form`
 translation domain.
+
+## CSRF protection
+
+When the application protects its forms from CSRF, this one's token is **stateless**: the bundle gives it an identifier
+of its own, `phil_contact_form`, and adds it to `framework.csrf_protection.stateless_token_ids`. The page starts no
+session, sets no cookie, and an HTTP cache may keep it. The `token_id` the application sets for its forms does not reach
+the form types of a bundle, which is why the bundle names its own.
+
+Symfony then accepts a submission by where it comes from: `Sec-Fetch-Site: same-origin`, else an `Origin` or `Referer`
+of the site; the `csrf-protection` Stimulus controller of its recipe adds a random token sent twice, for browsers that
+send none of them. What gets a legitimate form refused, or loses the benefit:
+
+| Trap | What happens | What to do |
+|---|---|---|
+| Another `csrf_token_id` given to the form, absent from `stateless_token_ids` | The token goes back to the session: the page starts one, and a cached page carries someone else's token | List every identifier the application's forms use |
+| A reverse proxy that does not say the scheme or the host | A browser without `Sec-Fetch-Site` is refused: its `Origin` is `https://…`, and the application believes it is `http://…` | Send the `X-Forwarded-*` headers and set `framework.trusted_proxies` |
+| A form on `www.example.com` that posts to `example.com` | `same-site` is not `same-origin`: refused, on purpose, since a subdomain may be in other hands | Serve the page and its action from one origin |
+| `Referrer-Policy: no-referrer` | The browser sends `Origin: null`; one without `Sec-Fetch-Site` is refused unless the controller runs | `same-origin` or `strict-origin-when-cross-origin` |
+| `check_header: true` | The token must also come in a header, which only JavaScript sends once the controller has run | Leave it `false` for forms sent without JavaScript |
+| A form written by hand, or `render_rest: false` without `form._token` | No token: refused | Render the form with `_form.html.twig`, or end it with `form_end` |
+| A functional test that posts without having loaded the page | No origin at all: refused | Send `HTTP_SEC_FETCH_SITE: same-origin` |
+
+In a session where the token sent twice was once accepted, Symfony refuses a later request that lacks it: a controller
+that loads on some pages only makes the others fail. The refusal is an error of the whole form, at its top, and the
+reason is in the log, never on the page.

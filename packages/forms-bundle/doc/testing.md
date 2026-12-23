@@ -13,6 +13,10 @@
 | The Flex recipe | The bundle registered, its configuration read as the bundle's defaults, the routes under `/forms` |
 | `FormEntriesPrivacy`, `TokenCurrentSubject` | Export and erasure by identifier and by address, an erasure run twice, sealed values opened or listed as unreadable; the user signed in |
 | `BinaryKeysListener` | The keys in `utf8mb4_bin` in the schema generated for MySQL and MariaDB, the default collation on SQLite, the options a field already has kept |
+| `DoctrineAttachments` | Files deleted with their entry, by its removal, its form's, the purge and an erasure; none before the end of a transaction, none after a rollback; a failure logged without the reference and tried again; references refused |
+| `AccessLinksPersonalLinks` | The entry about the recipient whoever is signed in; a link of another form, unknown, closed, answered; the headers of the page, the token gone from the redirection |
+| `AbandonmentController`, `DoctrineAbandonmentCounts` | Requests of the same origin only, known fields only, a form closed or the option off a `404`; totals by field, reset, gone with the form; the Stimulus controller, run by Node's test runner |
+| CSRF protection | The page without session nor cookie; the submission taken or refused by `Sec-Fetch-Site`, `Origin` and `Referer`, each trap of [Installation](installation.md#csrf-protection) that a request shows |
 
 The suite `tests/Integration` runs `BinaryKeysListener` on a real MySQL 8.4 and PostgreSQL 17: four form keys that differ only by case or accent are four forms, each found by its own key only, and on
 MySQL the keys are in `utf8mb4_bin` and the tables of the previous version reach it through the schema diff. Each

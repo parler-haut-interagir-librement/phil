@@ -6,6 +6,16 @@ All notable changes to `phil/contact-form-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.5-alpha.
+
+### Fixed
+
+- The form's CSRF token is stateless, under its own identifier `phil_contact_form`: it fell back to the session,
+  whatever the application's configuration, so the page started a session and could not be cached. The documentation
+  lists the traps of that protection.
+
 ## 0.2.4-alpha - 2026-12-22
 
 ### Security

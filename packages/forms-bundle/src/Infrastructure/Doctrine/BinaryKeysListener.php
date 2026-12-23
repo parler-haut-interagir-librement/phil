@@ -6,6 +6,8 @@ namespace Phil\FormsBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
+use Phil\FormsBundle\Domain\Model\AbandonmentCount;
+use Phil\FormsBundle\Domain\Model\Attachment;
 use Phil\FormsBundle\Domain\Model\ChoiceCount;
 use Phil\FormsBundle\Domain\Model\Entry;
 use Phil\FormsBundle\Domain\Model\Form;
@@ -27,6 +29,8 @@ final readonly class BinaryKeysListener
         Form::class => ['id', 'key'],
         Entry::class => ['id', 'locale', 'subject', 'emailDigest'],
         ChoiceCount::class => ['field', 'choice'],
+        AbandonmentCount::class => ['field'],
+        Attachment::class => ['id', 'reference'],
     ];
 
     public function loadClassMetadata(LoadClassMetadataEventArgs $event): void

@@ -6,6 +6,7 @@ namespace Phil\FormsBundle\Infrastructure\Console;
 
 use Override;
 use Phil\FormsBundle\Application\Retention;
+use Phil\FormsBundle\Domain\Contract\EntryAttachments;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -16,13 +17,16 @@ use Symfony\Component\Console\Output\OutputInterface;
  *     bin/console phil:forms:purge --batch=500.
  *
  * Run every night by cron or a schedule: the entries whose retention is over are deleted, a batch at a time until
- * none is left.
+ * none is left, then the attached files still waiting to be — one whose deletion failed, or whose entry left in a
+ * transaction of the application. A file that still cannot be deleted fails the command, and is tried again the next
+ * time.
  */
 #[AsCommand(name: 'phil:forms:purge', description: 'Deletes the form entries kept past their retention')]
 final class PurgeEntriesCommand extends Command
 {
     public function __construct(
         private readonly Retention $retention,
+        private readonly ?EntryAttachments $attachments = null,
     ) {
         parent::__construct();
     }
@@ -52,6 +56,18 @@ final class PurgeEntriesCommand extends Command
         } while ($deleted === (int) $batch);
 
         $output->writeln(\sprintf('%d entry(ies) deleted.', $total));
+
+        if (!$this->attachments instanceof EntryAttachments) {
+            return Command::SUCCESS;
+        }
+
+        $left = $this->attachments->clean();
+
+        if ($left > 0) {
+            $output->writeln(\sprintf('<error>%d attached file(s) could not be deleted; the next run tries again.</error>', $left));
+
+            return Command::FAILURE;
+        }
 
         return Command::SUCCESS;
     }

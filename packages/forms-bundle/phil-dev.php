@@ -54,6 +54,7 @@ return [
             // SQLite gives the count as the integer it is; MySQL and PostgreSQL give a numeric string, which the cast turns in one.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
+                    '\\$counts\\[\\$field->name\\] = \\(int\\).*',
                     'return is_numeric\\(\\$taken\\) \\? \\(int\\) \\$taken : 0;',
                     '\\$years = \\(int\\) substr\\(\\$on, 0, 4\\).*',
                 ],
@@ -65,8 +66,8 @@ return [
             'IncrementInteger' => ['ignoreSourceCodeByRegex' => ['\\$years = \\(int\\) substr\\(\\$on, 0, 4\\).*']],
         ],
     ],
-    // The entry point of the browser suite's application.
-    'js' => ['paths' => ['tests/Browser/App/assets']],
+    // The abandonment controller and its tests; the entry point of the browser suite's application.
+    'js' => ['paths' => ['assets/src', 'tests/js', 'tests/Browser/App/assets']],
     'docs' => [
         'public' => true,
         // The keyed digests of the addresses, the domain's mail policy, the library the sealed values rest on, and the

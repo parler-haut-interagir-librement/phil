@@ -7,6 +7,7 @@ namespace Phil\FormsBundle\Infrastructure\Privacy;
 use DateTimeInterface;
 use Override;
 use Phil\FormsBundle\Application\SealedValues;
+use Phil\FormsBundle\Domain\Contract\EntryAttachments;
 use Phil\FormsBundle\Domain\Exception\UnreadableValue;
 use Phil\FormsBundle\Domain\Model\Entry;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
@@ -23,7 +24,8 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * were known by, or by the digest of the address in a form's designated email field — the request's subject
  * being then that address. An address reaches only the entries sent without an identifier: one that a signed-in
  * person sent stays theirs, whatever address they typed. The values kept sealed are exported opened; one that no
- * longer opens is left out, its field named under `unreadable`. Erasing deletes the entries.
+ * longer opens is left out, its field named under `unreadable`; the references of the files attached to the entry are
+ * exported under `attachments`. Erasing deletes the entries, and their files with them.
  */
 final readonly class FormEntriesPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -37,6 +39,7 @@ final readonly class FormEntriesPrivacy implements PersonalDataExporter, Persona
         private FormRepository $forms,
         private EmailDigester $digester,
         ?SealedValues $values = null,
+        private ?EntryAttachments $attachments = null,
     ) {
         $this->values = $values ?? new SealedValues();
     }
@@ -74,6 +77,12 @@ final readonly class FormEntriesPrivacy implements PersonalDataExporter, Persona
         } catch (UnreadableValue) {
             $exported['values'] = array_diff_key($entry->values, array_flip($entry->sealed));
             $exported['unreadable'] = $entry->sealed;
+        }
+
+        $attachments = $this->attachments?->of($entry) ?? [];
+
+        if ([] !== $attachments) {
+            $exported['attachments'] = $attachments;
         }
 
         return $exported;

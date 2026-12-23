@@ -18,6 +18,8 @@
 | `symfony/security-core` | optional | The person signed in is kept with their entries |
 | `symfony/key-management` | for sensitive fields | The values of sensitive fields sealed under a master key of a KMS |
 | `phil/form-logic` | optional | The conditions applied in the browser too, and read as its whole subset of JsonLogic |
+| `phil/access-links` | optional | A link of their own for each person, answered without signing in |
+| `symfony/asset-mapper` | optional | Serving the controller that counts the forms left |
 
 ```sh
 composer require phil/forms-bundle
@@ -56,6 +58,9 @@ phil_forms:
     sealing:
         key: null                               # a master key of the KMS; null: no sealer, sensitive fields refused
         kms: null                               # a client such as key_management.vault; null: the default client
+    abandonment: false                          # true counts, by field, the forms left without being sent
+    links:
+        keys: []                                # the keys of the personal links; none: no personal links
 ```
 
 ```yaml
@@ -67,13 +72,18 @@ phil_forms:
 
 ## Tables
 
-With DoctrineBundle, the bundle maps its entities itself. The application's migrations create three tables:
+With DoctrineBundle, the bundle maps its entities itself. The application's migrations create five tables:
 
 | Table | Holds |
 |---|---|
 | `phil_form` | A form: its key, title, fields (JSON), recipients (JSON), other notifications (`notifications`, JSON), webhook, retention, whether it is open, the email field that names the person (`subject_field`) |
 | `phil_form_entry` | An entry: its form, values (JSON), when it came and when it is deleted, its language, the identifier of the person (`subject`) and the digest of their address (`email_digest`), each indexed, and the fields whose values are sealed (`sealed_fields`, JSON) |
 | `phil_form_choice_count` | The places taken in a choice: its form, field (`field_name`) and choice, the key, and the count (`taken`) |
+| `phil_form_attachment` | A file attached to an entry: its reference, unique, and its entry, null once the entry is gone and the file is still to delete |
+| `phil_form_abandonment` | The times a form was left after a field: its form and field (`field_name`), the key, and the count (`abandoned`) |
+
+With `links.keys` set, the two tables of `phil/access-links` join the schema of the default connection, and the
+migration creates them too.
 
 ### Collation of the keys
 
@@ -89,11 +99,18 @@ the mapping itself stays the same on every platform.
 | `phil_form` | `id`, `form_key` |
 | `phil_form_entry` | `id`, `form`, `locale`, `subject`, `email_digest` |
 | `phil_form_choice_count` | `form`, `field_name`, `choice` |
+| `phil_form_attachment` | `id`, `entry`, `reference` |
+| `phil_form_abandonment` | `form`, `field_name` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation, given the
 connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL's
 default collations are deterministic, equal only when the bytes are, and SQLite compares bytes: their columns keep the
 default.
+
+#### Upgrading from 0.4
+
+`doctrine:migrations:diff` writes the migration that creates `phil_form_attachment` and `phil_form_abandonment`. Run it
+with the deployment: removing a form or an entry, and `phil:forms:purge`, read them whatever the configuration.
 
 #### Upgrading from 0.1
 
@@ -144,6 +161,33 @@ the columns of a unique key need no check.
 | `allow_unsealed_sensitive` | `false` | Keeps sensitive values as sent when no sealer is configured, instead of refusing a form with a sensitive field; see the warning in [Entries and retention](entries.md#keeping-sensitive-values-as-sent) |
 | `sealing.key` | `null` | The master key of the KMS that seals sensitive values; null configures no sealer |
 | `sealing.kms` | `null` | The service of a client of the KeyManagement component; null for its default client |
+| `abandonment` | `false` | Counts, by field, the times a form is left without being sent; see [Forms](forms.md#where-a-form-is-left) |
+| `links.keys` | `[]` | The keys of the personal links' keyed hash, up to eight of 32 bytes or more; empty: no personal links. See [Forms](forms.md#a-personal-link) |
+
+## CSRF protection
+
+When the application protects its forms from CSRF, this one's token is **stateless**: the bundle gives it an identifier
+of its own, `phil_forms_entry`, and adds it to `framework.csrf_protection.stateless_token_ids`. The page starts no
+session, sets no cookie, and an HTTP cache may keep it. The `token_id` the application sets for its forms does not reach
+the form types of a bundle, which is why the bundle names its own.
+
+Symfony then accepts a submission by where it comes from: `Sec-Fetch-Site: same-origin`, else an `Origin` or `Referer`
+of the site; the `csrf-protection` Stimulus controller of its recipe adds a random token sent twice, for browsers that
+send none of them. What gets a legitimate form refused, or loses the benefit:
+
+| Trap | What happens | What to do |
+|---|---|---|
+| Another `csrf_token_id` given to the form, absent from `stateless_token_ids` | The token goes back to the session: the page starts one, and a cached page carries someone else's token | List every identifier the application's forms use |
+| A reverse proxy that does not say the scheme or the host | A browser without `Sec-Fetch-Site` is refused: its `Origin` is `https://…`, and the application believes it is `http://…` | Send the `X-Forwarded-*` headers and set `framework.trusted_proxies` |
+| A form on `www.example.com` that posts to `example.com` | `same-site` is not `same-origin`: refused, on purpose, since a subdomain may be in other hands | Serve the page and its action from one origin |
+| `Referrer-Policy: no-referrer` | The browser sends `Origin: null`; one without `Sec-Fetch-Site` is refused unless the controller runs | `same-origin` or `strict-origin-when-cross-origin` |
+| `check_header: true` | The token must also come in a header, which only JavaScript sends once the controller has run | Leave it `false` for forms sent without JavaScript |
+| A form written by hand, or `render_rest: false` without `form._token` | No token: refused | Render the form with `_form.html.twig`, or end it with `form_end` |
+| A functional test that posts without having loaded the page | No origin at all: refused | Send `HTTP_SEC_FETCH_SITE: same-origin` |
+
+In a session where the token sent twice was once accepted, Symfony refuses a later request that lacks it: a controller
+that loads on some pages only makes the others fail. The refusal is an error of the whole form, at its top, and the
+reason is in the log, never on the page.
 
 ## With phil/form-logic
 

@@ -17,6 +17,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Twig\Environment;
 
@@ -37,6 +39,8 @@ final class UxBundleTest extends KernelTestCase
      */
     private static array $themes = [];
 
+    private static bool $csrf = false;
+
     #[Override]
     protected function setUp(): void
     {
@@ -46,6 +50,7 @@ final class UxBundleTest extends KernelTestCase
 
         self::$config = [];
         self::$themes = [];
+        self::$csrf = false;
     }
 
     /**
@@ -54,7 +59,7 @@ final class UxBundleTest extends KernelTestCase
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
-        return new TestKernel(self::$config, self::$themes);
+        return new TestKernel(self::$config, self::$themes, self::$csrf);
     }
 
     public function testARowIsAField(): void
@@ -123,6 +128,33 @@ final class UxBundleTest extends KernelTestCase
         $form->addError(new FormError('Try again.'));
 
         self::assertStringStartsWith('<div id="event"><div class="isFieldError" data-slot="field-error"><p id="event_error1">Try again.</p></div>', $this->render($form));
+    }
+
+    public function testTheStatelessCsrfTokenIsWrittenForItsControllerOutsideAnyField(): void
+    {
+        self::$csrf = true;
+        self::bootKernel();
+
+        $page = $this->render($this->form());
+        self::assertStringEndsWith('<input type="hidden" id="event__token" name="event[_token]" data-controller="csrf-protection" value="csrf-token" /></div>', $page);
+        self::assertStringNotContainsString('isField" data-slot="field"><input type="hidden"', $page);
+    }
+
+    public function testARefusedCsrfTokenIsSaidAtTheTopOfTheForm(): void
+    {
+        self::$csrf = true;
+        self::bootKernel();
+        $requests = self::getContainer()->get('request_stack');
+        self::assertInstanceOf(RequestStack::class, $requests);
+        $error = '<div id="event"><div class="isFieldError" data-slot="field-error"><p id="event_error1">The CSRF token is invalid. Please try to resubmit the form.</p></div>';
+
+        foreach (['same-origin' => false, 'same-site' => true, 'cross-site' => true] as $site => $refused) {
+            $requests->push(Request::create('/', 'POST', server: ['HTTP_SEC_FETCH_SITE' => $site]));
+            $form = $this->form();
+            $form->submit(['title' => 'Bal', 'format' => 'online', '_token' => 'csrf-token']);
+            self::assertSame($refused, str_starts_with($this->render($form), $error), $site);
+            $requests->pop();
+        }
     }
 
     public function testTheThemesOfTheApplicationWin(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5a5e977afaab65d7e88b0f27a087201275491ea445f4d932ff78d27b162443d -->
+<!-- phil-dev source-sha256=7416d8d85677222372535525fed3e3e5a74be8cbb42b5eb4695cb1a578339c4a -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -14,6 +14,10 @@
 | La recette Flex | Le bundle enregistré, sa configuration lue comme les valeurs par défaut du bundle, les routes sous `/forms` |
 | `FormEntriesPrivacy`, `TokenCurrentSubject` | L'exportation et l'effacement par identifiant et par adresse, un effacement exécuté deux fois, les valeurs scellées ouvertes ou listées comme illisibles ; l'utilisateur connecté |
 | `BinaryKeysListener` | Les clés en `utf8mb4_bin` dans le schéma généré pour MySQL et MariaDB, la collation par défaut sur SQLite, les options qu'un champ a déjà conservées |
+| `DoctrineAttachments` | Les fichiers supprimés avec leur entrée, par son retrait, celui de son formulaire, la suppression périodique et un effacement ; aucun avant la fin d'une transaction, aucun après une annulation ; un échec journalisé sans la référence et réessayé ; les références refusées |
+| `AccessLinksPersonalLinks` | L'entrée au sujet du destinataire, peu importe qui est connecté ; un lien d'un autre formulaire, inconnu, clos, déjà répondu ; les en-têtes de la page, le jeton absent de la redirection |
+| `AbandonmentController`, `DoctrineAbandonmentCounts` | Les requêtes de la même origine seulement, les champs connus seulement, un `404` pour un formulaire fermé ou l'option désactivée ; les totaux par champ, remis à zéro, partis avec le formulaire ; le contrôleur Stimulus, exécuté par le lanceur de tests de Node |
+| Protection contre le CSRF | La page sans session ni témoin de connexion ; l'envoi accepté ou refusé selon `Sec-Fetch-Site`, `Origin` et `Referer`, chaque piège d'[Installation](installation.md#protection-contre-le-csrf) qu'une requête montre |
 
 La suite `tests/Integration` exécute `BinaryKeysListener` sur un vrai MySQL 8.4 et un vrai PostgreSQL 17 : quatre clés de
 formulaire qui ne diffèrent que par la casse ou l'accent sont quatre formulaires, chacun trouvé par sa seule clé, et sur
