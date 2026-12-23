@@ -1,8 +1,7 @@
 /*
  * phil-ux — the colours of the brands, which a site imports only if it shows the icons of social networks and other
- * platforms. Not part of phil-ux.css; import it after it:
- *
- *     @import url("phil-ux/social.css");
+ * platforms. Not part of phil-ux.css; it comes after it. No import is written out in this comment: AssetMapper would
+ * follow it, since it does not skip a comment that opens a file.
  *
  * One token per kind of address of phil/url, `--phil-social-<kind>`, the value of its `KnownUrlType` (a website has
  * none). `--phil-brand-*` stays the brand of the site. An element marked `data-url-type="<kind>"`, as the `link_tag()`

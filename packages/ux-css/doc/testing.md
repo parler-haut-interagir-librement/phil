@@ -11,6 +11,7 @@
 | The theme | The contrast rule on the package's tokens, the numbering of the palette, the grid of each role in both schemes, colours and dimensions in separate layers, the t-shirt scales and their multipliers, the touch targets |
 | The families | A sheet per family of Tailwind CSS and Open Props but those of the palette, thirteen tones numbered by lightness, the contrast rule with the palette and each other, the `phil.palette` layer, the credit of the source, `dist/families/` up to date |
 | The colours of the brands | A token per kind of address of `phil/url` but the website, in OKLCH within sRGB, each the hexadecimal colour written beside it, the colours of Open Props kept, that of Instagram after Simple Icons, a halo where a brand falls below 3:1 on a surface, the icon dressed and never the text, forced colours, `dist/social.css` up to date |
+| AssetMapper | Each sheet of `dist/` compiled by its CSS compiler in strict mode, as `asset-map:compile` does in production, and left unchanged |
 | The stylesheets | The entry's layers and imports, every `var()` declared or with a fallback, every class named `isX` or `hasX` and documented, an animation only where reduced motion is handled, the elements and Symfony's form markup dressed, the components the kit relies on, no colour of their own nor palette read in the layers, logical directions, the print fallback, the tones and sizes last |
 
 ```sh

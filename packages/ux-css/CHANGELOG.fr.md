@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c3e14875690007a97de835146f7af1078ca85ddcba90bce50d2ea1497b754cc -->
+<!-- phil-dev source-sha256=c999aee67756a3a1e9ffb893e0fc93b30d491223c7d2c5c7c0b487b75dfdb7c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,6 +37,9 @@ La prochaine version est la 0.9.0-alpha.
 
 ### Corrigé
 
+- `dist/social.css` n'arrête plus `asset-map:compile` en production : son commentaire d'ouverture donnait un exemple
+  d'import, qu'AssetMapper suivait jusqu'à un fichier qui n'existe pas. Un site qui écartait la feuille par
+  `excluded_patterns` peut retirer ce réglage.
 - Un bouton occupé dont le libellé est dans un élément, comme celui d'`AnimatedButton`, garde son nom pour les lecteurs
   d'écran : le libellé est caché par son opacité, plus par `visibility: hidden`.
 - Là où le système force ses couleurs, ce qui est enfoncé, courant, coché ou sélectionné se voit de nouveau, dans les

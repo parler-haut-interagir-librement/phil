@@ -35,6 +35,9 @@ The next version is 0.9.0-alpha.
 
 ### Fixed
 
+- `dist/social.css` no longer stops `asset-map:compile` in production: its opening comment gave an example of an import,
+  which AssetMapper followed to a file that does not exist. A site that left the sheet out with `excluded_patterns` can
+  drop that setting.
 - A busy button whose label is in an element, as that of `AnimatedButton`, keeps its name for screen readers: the
   label is hidden by its opacity, no longer by `visibility: hidden`.
 - Where the system forces its colours, what is pressed, current, checked or selected shows again, in the colours of a

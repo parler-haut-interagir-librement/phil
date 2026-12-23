@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ccbc791869fd9ceaea185a165348ee309e51f9ffa6adf181c98000c0082e5fb7 -->
+<!-- phil-dev source-sha256=eff9579d497887e68bf4505480974a59d457ac885b97878467d6a07ec36cbd13 -->
 # Installation
 
 ## Prérequis
@@ -46,6 +46,9 @@ framework:
 ```twig
 <link rel="stylesheet" href="{{ asset('phil-ux/phil-ux.css') }}">
 ```
+
+`asset-map:compile` prend toutes les feuilles de `dist/`, même celles que le site ne lie pas : aucune ne nomme un autre
+fichier, elles se compilent donc en mode strict sans `excluded_patterns`.
 
 Ou depuis npm, par l'importmap :
 
