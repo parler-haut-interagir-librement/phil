@@ -58,6 +58,8 @@ store-backed encrypter (`key_management.stored_envelope_encrypter`) with `Tenant
   replaced by `#` and its own SHA-256.
 - **Read from the mapping.** `TenantEncryptedColumns` reads the encrypted columns of every entity manager once, on the
   first encryption, and keeps them: the mapping is the same for every request and every message.
+  Out of debug mode, they are also kept in `cache.system` for the next process, under a key that carries the build of
+  the container; `cache:clear` reads the mapping again.
 - **One key, one kind of entity.** A key named by a column of a tenant-scoped entity and by a column of an entity
   every tenant shares stops the first encryption with `MisconfiguredTenantScope`: give each column a key of its own.
 

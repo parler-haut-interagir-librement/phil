@@ -98,8 +98,9 @@ and `phpunit/phpunit` come from `require-dev`.
 ## Benchmarks
 
 The benchmarks in `tests/Benchmark` measure the Doctrine filter per generated statement and per inheritance
-hierarchy, the parsing of a tenant reference, and a read through a pool scoped to the tenant against the same read on
-the pool itself. Run them from the monorepo root:
+hierarchy, the guard of the writes per entity, the parsing of a tenant reference, a read through a pool scoped to the
+tenant against the same read on the pool itself, the first look at the encrypted columns, with and without the cache,
+and a worker that serves two tenants in turn. Run them from the monorepo root:
 
 ```bash
 composer bench -- packages/tenancy-bundle/tests/Benchmark

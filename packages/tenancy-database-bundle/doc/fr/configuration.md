@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51c5c7981514a220cfb63402dac053460b145ab8df15cc0565d707281bcc629f -->
+<!-- phil-dev source-sha256=98d7d38556a471e2d5185731985ab7a8d2705c8990374fd10a95e46c981264a9 -->
 # Configuration
 
 ```yaml
@@ -53,7 +53,7 @@ phil_tenancy_database:
 | `phil_tenancy_database.store_connection` | avec un stockage `dbal` et sans `store_connection` ; fermée à la réinitialisation du noyau |
 | `StoreSchemaListener` | avec un stockage `dbal`, à l'écoute de `postGenerateSchema` pour la connexion dont le schéma contient les tables |
 | `TenantAvailabilityGuard` | toujours |
-| `RefuseUnavailableTenant` | toujours, à l'écoute de `kernel.request` deux fois : après `ResolveHostTenant` et avant le pare-feu, puis après `ResolveActiveTenant` |
+| `RefuseUnavailableTenant` | toujours, à l'écoute de `kernel.request` deux fois : après `ResolveHostTenant` et avant le pare-feu, puis après `ResolveActiveTenant`, où une requête encore dans le locataire déjà vérifié ne l'est pas de nouveau |
 | `RefuseUnavailableTenantMiddleware` | quand Messenger est installé ; autoconfiguré, sur chaque bus par son `#[AsMessageMiddleware]`, après le middleware du locataire |
 | `RollBackOpenTransactionsMiddleware` | quand Messenger est installé ; autoconfiguré, sur chaque bus par son `#[AsMessageMiddleware]`, après le middleware du locataire. Annule ce qu'un message qu'un *worker* a consommé a laissé ouvert, dans le processus qui l'a traité. Voir [`--concurrency`](connection.md#messengerconsume---concurrency) |
 | `RefuseTenantConnectionTransport` | quand DoctrineBundle déclare le transport Doctrine de Messenger ; décore `messenger.transport.doctrine.factory` et refuse un transport sur `connection`. Voir [Messenger](connection.md#la-file-reste-hors-de-la-connexion-qui-suit-le-locataire) |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0417820ed461170c5768452397c5438e5463ebe273f34c88935160e88cd16019 -->
+<!-- phil-dev source-sha256=5409f4c993d94ac157d6b350851baf8304a3acde8bc8ace217a1eb8fbee3ecf8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/tenancy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.3.2-alpha.
+
+### Modifié
+
+- Hors du mode debug, les colonnes chiffrées des entités limitées au locataire sont gardées dans `cache.system`, par
+  compilation du conteneur. Avec les [clés de données par locataire](doc/fr/tenant-keys.md), chaque processus chargeait
+  les métadonnées de toutes les entités à son premier flush : sous PHP-FPM, 2,5 ms par requête qui écrit, pour
+  100 entités, et moins de 0,1 ms maintenant. Seul le mappage est gardé, jamais les données d'un locataire.
+  `TenantEncryptedColumns` reçoit le cache et la compilation en arguments facultatifs.
 
 ## 0.3.1-alpha - 2026-12-22
 

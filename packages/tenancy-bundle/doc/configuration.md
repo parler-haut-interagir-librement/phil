@@ -133,7 +133,7 @@ phil_tenancy:
 | `Infrastructure\Http\SwitchActiveTenant` | `reachable_tenants` set | The controller of the `phil_tenancy_switch` route |
 | `Infrastructure\Http\ResolveActiveTenant` | `reachable_tenants` set, `request.enabled` | The request listener |
 | `Infrastructure\Twig\TenancyExtension` | `reachable_tenants` set, `twig/twig` installed | `active_tenant()`, `reachable_tenants()` |
-| `Infrastructure\KeyManagement\TenantEncryptedColumns` | `tenant_keys.enabled`, `key_management.store` configured, the Doctrine ORM bridge of KeyManagement installed | The encrypted columns of the tenant-scoped entities, read once from the mapping |
+| `Infrastructure\KeyManagement\TenantEncryptedColumns` | `tenant_keys.enabled`, `key_management.store` configured, the Doctrine ORM bridge of KeyManagement installed | The encrypted columns of the tenant-scoped entities, read once from the mapping; out of debug mode, kept in `cache.system` |
 | `Infrastructure\KeyManagement\TenantScopedEnvelopes` | the same | Decorates `key_management.stored_envelope_encrypter` |
 | `Infrastructure\KeyManagement\TenantKeyGuard` | the same | A listener of every flush, tagged `doctrine.event_listener` |
 | `Infrastructure\KeyManagement\TenantDataKeys` | the same; public | `destroy()`, on the connection and the table of `key_management.store` |

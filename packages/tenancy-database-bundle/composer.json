@@ -38,6 +38,7 @@
         "ext-pcntl": "*",
         "doctrine/collections": "^3.1",
         "doctrine/doctrine-bundle": "^3.4",
+        "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
         "symfony/console": "^8.2",

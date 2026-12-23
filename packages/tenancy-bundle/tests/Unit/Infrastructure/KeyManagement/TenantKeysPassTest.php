@@ -12,8 +12,10 @@ use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantKeyGuard;
 use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantKeysPass;
 use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantScopedEnvelopes;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Parameter;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\KeyManagement\Bridge\DoctrineDbal\DataKeyStore;
 use Symfony\Component\KeyManagement\StoredEnvelopeEncrypter;
@@ -48,6 +50,43 @@ final class TenantKeysPassTest extends TestCase
         self::assertTrue($container->getDefinition(TenantDataKeys::class)->isPublic());
         self::assertTrue($container->getDefinition(DestroyTenantKeysCommand::class)->hasTag('console.command'));
         self::assertEquals([new Reference(TenantDataKeys::class)], $container->getDefinition(DestroyTenantKeysCommand::class)->getArguments());
+    }
+
+    public function testTheColumnsAreKeptInTheSystemCacheOutOfDebugMode(): void
+    {
+        $container = $this->container();
+        $container->register('cache.system');
+        $container->setParameter('kernel.debug', false);
+
+        new TenantKeysPass()->process($container);
+
+        self::assertEquals(
+            [new Reference('doctrine'), new Reference('cache.system'), new Parameter('container.build_id')],
+            $container->getDefinition(TenantEncryptedColumns::class)->getArguments(),
+        );
+    }
+
+    /**
+     * @param bool|null $debug `null` for a container without the parameter
+     */
+    #[TestWith([true, true])]
+    #[TestWith([null, true])]
+    #[TestWith([false, false])]
+    public function testTheColumnsAreReadAgainByEachProcessOtherwise(?bool $debug, bool $cache): void
+    {
+        $container = $this->container();
+
+        if (null !== $debug) {
+            $container->setParameter('kernel.debug', $debug);
+        }
+
+        if ($cache) {
+            $container->register('cache.system');
+        }
+
+        new TenantKeysPass()->process($container);
+
+        self::assertEquals([new Reference('doctrine')], $container->getDefinition(TenantEncryptedColumns::class)->getArguments());
     }
 
     public function testNothingIsRegisteredWhenTurnedOff(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb19e859961418e98e18c52f3cfa69c93b77400a50b6c97388c3027bb4aa9878 -->
+<!-- phil-dev source-sha256=fe6ac1b3659baf4e750566e802b83652601a82559d05530f045b37411d82a7da -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_tenancy`. Chaque clé est facultative. Une clé inconnue arrête le noyau avec
@@ -134,7 +134,7 @@ phil_tenancy:
 | `Infrastructure\Http\SwitchActiveTenant` | `reachable_tenants` réglé | Le contrôleur de la route `phil_tenancy_switch` |
 | `Infrastructure\Http\ResolveActiveTenant` | `reachable_tenants` réglé, `request.enabled` | L'écouteur de requêtes |
 | `Infrastructure\Twig\TenancyExtension` | `reachable_tenants` réglé, `twig/twig` installé | `active_tenant()`, `reachable_tenants()` |
-| `Infrastructure\KeyManagement\TenantEncryptedColumns` | `tenant_keys.enabled`, `key_management.store` configuré, le pont Doctrine ORM de KeyManagement installé | Les colonnes chiffrées des entités limitées au locataire, lues une seule fois dans le mappage |
+| `Infrastructure\KeyManagement\TenantEncryptedColumns` | `tenant_keys.enabled`, `key_management.store` configuré, le pont Doctrine ORM de KeyManagement installé | Les colonnes chiffrées des entités limitées au locataire, lues une seule fois dans le mappage ; hors du mode debug, gardées dans `cache.system` |
 | `Infrastructure\KeyManagement\TenantScopedEnvelopes` | les mêmes | Décore `key_management.stored_envelope_encrypter` |
 | `Infrastructure\KeyManagement\TenantKeyGuard` | les mêmes | Un écouteur de chaque `flush`, étiqueté `doctrine.event_listener` |
 | `Infrastructure\KeyManagement\TenantDataKeys` | les mêmes ; public | `destroy()`, sur la connexion et la table de `key_management.store` |

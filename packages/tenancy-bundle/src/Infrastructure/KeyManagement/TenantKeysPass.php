@@ -10,6 +10,7 @@ use Phil\TenancyBundle\Infrastructure\Console\DestroyTenantKeysCommand;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Parameter;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
 
@@ -29,6 +30,8 @@ final readonly class TenantKeysPass implements CompilerPassInterface
     public const string ENCRYPTER = 'key_management.stored_envelope_encrypter';
 
     public const string STORE = 'key_management.store';
+
+    private const string CACHE = 'cache.system';
 
     /**
      * The positions of the connection and of the table among the arguments of Symfony's `DataKeyStore`.
@@ -54,7 +57,7 @@ final readonly class TenantKeysPass implements CompilerPassInterface
         $store = $container->getDefinition(self::STORE);
 
         $container->register(TenantEncryptedColumns::class, TenantEncryptedColumns::class)
-            ->setArguments([new Reference('doctrine')]);
+            ->setArguments([new Reference('doctrine'), ...$this->cache($container)]);
         $container->register(TenantScopedEnvelopes::class, TenantScopedEnvelopes::class)
             ->setDecoratedService(self::ENCRYPTER)
             ->setArguments([new Reference('.inner'), new Reference(TenantContext::class), new Reference(TenantEncryptedColumns::class)]);
@@ -70,5 +73,20 @@ final readonly class TenantKeysPass implements CompilerPassInterface
                 ->setArguments([new Reference(TenantDataKeys::class)])
                 ->addTag('console.command');
         }
+    }
+
+    /**
+     * The cache of the columns read from the mapping, and the build of the container their key carries. In debug mode,
+     * nothing is kept: an attribute may change between two requests without a new container.
+     *
+     * @return list<Reference|Parameter>
+     */
+    private function cache(ContainerBuilder $container): array
+    {
+        if (!$container->has(self::CACHE) || !$container->hasParameter('kernel.debug') || false !== $container->getParameter('kernel.debug')) {
+            return [];
+        }
+
+        return [new Reference(self::CACHE), new Parameter('container.build_id')];
     }
 }

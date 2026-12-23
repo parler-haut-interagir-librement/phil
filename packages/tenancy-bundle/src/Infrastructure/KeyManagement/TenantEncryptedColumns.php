@@ -12,6 +12,7 @@ use Phil\TenancyBundle\Infrastructure\Doctrine\TenantColumn;
 use Phil\TenancyBundle\Infrastructure\Exception\MisconfiguredTenantScope;
 use ReflectionProperty;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
+use Symfony\Contracts\Cache\CacheInterface;
 
 /**
  * The columns of the tenant-scoped entities that carry `#[Encrypted]`, read once from the metadata of every entity
@@ -23,16 +24,24 @@ use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
  *
  * The metadata is read on the first question, then kept for the life of the service: it is the mapping of the
  * application, the same for every request and every message, never the data of one of them.
+ *
+ * With a cache, the answer is also kept from one process to the next: under PHP-FPM, each request that flushes would
+ * otherwise load the metadata of every entity. The key carries the build of the container, so that a new container reads
+ * the mapping again.
  */
 final class TenantEncryptedColumns
 {
+    private const string CACHE_KEY = 'phil_tenancy.encrypted_columns.';
+
     /**
-     * @var array{scopes: array<string, true>, fields: array<string, list<string>>}|null
+     * @var array{scopes: array<string, class-string>, fields: array<string, list<string>>}|null
      */
     private ?array $columns = null;
 
     public function __construct(
         private readonly ManagerRegistry $doctrine,
+        private readonly ?CacheInterface $cache = null,
+        private readonly string $build = '',
     ) {
     }
 
@@ -61,15 +70,17 @@ final class TenantEncryptedColumns
     }
 
     /**
-     * @return array{scopes: array<string, true>, fields: array<string, list<string>>}
+     * @return array{scopes: array<string, class-string>, fields: array<string, list<string>>}
      */
     private function columns(): array
     {
-        return $this->columns ??= $this->find();
+        return $this->columns ??= $this->cache instanceof CacheInterface
+            ? $this->cache->get(self::CACHE_KEY.$this->build, $this->find(...))
+            : $this->find();
     }
 
     /**
-     * @return array{scopes: array<string, true>, fields: array<string, list<string>>}
+     * @return array{scopes: array<string, class-string>, fields: array<string, list<string>>}
      */
     private function find(): array
     {
@@ -114,7 +125,7 @@ final class TenantEncryptedColumns
             throw MisconfiguredTenantScope::sharedKey($scope, $entity, $shared[$scope]);
         }
 
-        return ['scopes' => array_fill_keys(array_keys($scoped), true), 'fields' => $fields];
+        return ['scopes' => $scoped, 'fields' => $fields];
     }
 
     /**
