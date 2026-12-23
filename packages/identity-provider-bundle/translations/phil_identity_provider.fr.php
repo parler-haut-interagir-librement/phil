@@ -151,6 +151,8 @@ return [
     'reauthenticate.provider' => 'Confirmer avec %provider%',
     'external.linked' => 'lié le %date%',
     'external.link_with' => 'Lier avec %provider%',
+    'external.link_intro' => 'Vous allez vous connecter à %provider%. Quiconque détient ce compte pourra ensuite se connecter au vôtre.',
+    'external.back' => 'Retour aux comptes liés',
     'consent.title' => '%client% demande un accès',
     'consent.intro' => '%client% demande à :',
     'scope.openid' => 'Savoir qui vous êtes sur ce site',

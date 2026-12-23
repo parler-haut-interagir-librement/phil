@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0972b93e14c5080c7b46a7a3a231664f65739c3f2d77c7a628260fee8cd0589a -->
+<!-- phil-dev source-sha256=6174d25e175b8a9e215996c5b841f3b7749ef51ccd64f47c48a147d6d0b2e6af -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -17,7 +17,8 @@ Chaque type public du paquet, avec son rôle.
 | Type | Rôle |
 |---|---|
 | `Application\GoogleSettings` | L'identifiant client, les domaines Workspace acceptés, le profil, le `prompt`, le décalage d'horloge et la durée de vie d'une connexion ; le nom, le libellé, l'émetteur et l'adresse de découverte de Google. |
-| `Application\GoogleSignIn` | Le flux du code d'autorisation : `start()` donne l'adresse de Google, `finish()` l'identité. |
+| `Application\GoogleSignIn` | Le flux du code d'autorisation : `start()` donne l'adresse de Google et le `state`, `finish()` l'identité. |
+| `Application\GoogleRedirect` | L'adresse vers laquelle `start()` envoie la personne, et le `state` qu'elle porte. |
 | `Application\GoogleClaims` | Les revendications d'un jeton d'identité vérifié transposées en `ExternalIdentity` du bundle. |
 | `Application\SignInAttempts`, `Application\SignInAttempt` | Les connexions qui attendent dans la session, cinq au plus, chacune prise une seule fois. |
 | `Application\TransmitterSettings` | Un émetteur d'événements de sécurité et ce que le récepteur en accepte ; `google()` est celui de Google. |

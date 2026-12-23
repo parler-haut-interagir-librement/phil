@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=638b38fd2aeb23a104d7269fe6bf08e580c9e2b62124825c91ccc4ccc869f705 -->
+<!-- phil-dev source-sha256=77c0eb0f929561708c3a8c6902b5c40d74ca812668528bc59160e1ef817d1b50 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -17,7 +17,7 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Application\AppleSettings` | Le Services ID, l'identifiant d'équipe, l'identifiant de clé, les portées, l'écart d'horloge et la durée d'une connexion ; le nom, le libellé, l'émetteur, les adresses et les domaines dont Apple est l'autorité. |
 | `Application\AppleSignIn` | Le flux du code d'autorisation : `start()` donne l'adresse d'Apple et le cookie du navigateur, `finish()` l'identité. |
-| `Application\AppleRedirect` | L'adresse vers laquelle `start()` envoie la personne, et la valeur du cookie du navigateur. |
+| `Application\AppleRedirect` | L'adresse vers laquelle `start()` envoie la personne, la valeur du cookie du navigateur et le `state`. |
 | `Application\AppleClaims` | Les revendications d'un jeton d'identité vérifié, et le champ `user`, transposés en l'`ExternalIdentity` du bundle. |
 | `Application\SignInAttempts`, `Application\SignInAttempt` | Les connexions en attente dans le pool de cache sous le SHA-256 de leur état, chacune prise une seule fois. |
 | `Application\ClientSecret` | L'authentification client du client OpenID Connect de Symfony : un secret client signé ES256 à chaque requête, `client_secret_post`. |

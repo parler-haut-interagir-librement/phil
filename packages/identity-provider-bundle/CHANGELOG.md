@@ -6,6 +6,34 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.9.0-alpha.
+
+### Added
+
+- `phil:identity-provider:seal-signing-keys`, with the source `database`: encrypts under `secrets.kms_key` the signing
+  keys an earlier version kept in clear. To run once after the upgrade.
+- `GET /account/identities/link/{provider}`, the page that asks to confirm the link of a federated identity, where the
+  person comes back after a recent proof; the page of the linked identities leads to it.
+
+### Changed
+
+- **Break.** `ExternalProvider::start()` returns an `ExternalStart`, the answer and the `state` it carries, and the port
+  gains `state()`, the one the callback brings back; `LinkIntents::remember()` and `take()` take it.
+- **Break.** `secrets.allow_plaintext_secrets` and `PlainSecretCipher` are gone. `SecretCipher` is registered only with
+  `secrets.kms_key`, and `SigningKeys` only with the source `database`. With the source `file` or `service`, the module
+  `oidc` starts without `secrets.kms_key`.
+
+### Security
+
+- A federated identity is linked only by the answer of the start the person confirmed, told by its `state`: when they had
+  left a link halfway at the provider, a page of another site could, for ten minutes, send them back with an identity of
+  its own, which was linked to their account and could then sign in to it (audit P-2).
+- The private signing keys of the database are always encrypted, as the TOTP secrets are: the module `oidc` refuses to
+  start without `secrets.kms_key`, and a key in clear signs nothing, since whoever could write its row would choose it.
+  See [upgrading](doc/installation.md#upgrading-from-08).
+
 ## 0.8.1-alpha - 2026-12-22
 
 ### Changed

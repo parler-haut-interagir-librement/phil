@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d4ac9dd810bc5c0302198b6df0e852f98d0a4e4a7c77935ddef84f72b9f2e3f -->
+<!-- phil-dev source-sha256=ed554890cc0c094f6d0120614caeadc28ab99fb87629bc0da1c3216837cd770d -->
 # Fournisseurs fédérés
 
 Le module `external` lie aux comptes des identités de fournisseurs fédérés — Google, GitHub, un autre fournisseur
@@ -11,15 +11,23 @@ jetons.
 ```php
 use Phil\IdentityProviderBundle\Application\ExternalIdentity;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\Contract\ExternalProvider;
+use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalStart;
 
 final class ExampleProvider implements ExternalProvider
 {
     public function name(): string { return 'example'; }
     public function label(): string { return 'Example'; }
 
-    public function start(Request $request, string $callbackUrl): Response
+    public function start(Request $request, string $callbackUrl): ExternalStart
     {
-        // Redirect to the provider with a state and a PKCE challenge kept in the session.
+        // Redirect to the provider with a new random state and a PKCE challenge, both kept in the session.
+        return new ExternalStart(new RedirectResponse($url), $state);
+    }
+
+    public function state(Request $request): ?string
+    {
+        // The state of the answer, as it came; in the query here, in the body for a provider that posts it.
+        return $request->query->has('state') ? $request->query->getString('state') : null;
     }
 
     public function finish(Request $request, string $callbackUrl): ExternalIdentity
@@ -31,7 +39,8 @@ final class ExampleProvider implements ExternalProvider
 ```
 
 `/login/with/{provider}` appelle `start()` ; le fournisseur revient à `/login/with/{provider}/callback`, auquel
-l'`ExternalAuthenticator` du pare-feu répond en appelant `finish()`.
+l'`ExternalAuthenticator` du pare-feu répond en appelant `finish()`. Le fournisseur vérifie lui-même son état dans
+`finish()` ; le bundle le lit aussi, par `state()`, pour savoir à quel départ une liaison appartient.
 
 ## Les règles
 
@@ -56,8 +65,11 @@ code ensuite.
 `/account/identities` liste les identités liées au compte, offre les fournisseurs installés, et en délie une après une
 preuve récente — jamais la dernière façon de se connecter d'un compte sans mot de passe ni clé d'accès.
 
-Une nouvelle identité est liée par le formulaire de cette page, `POST /account/identities/link/{provider}`, après une
-preuve récente (`PHIL_STEP_UP`) et avec son jeton CSRF : il garde dans la session l'intention de lier ce fournisseur à ce
-compte, dix minutes (`LinkIntents`), puis lance le fournisseur. Le retour prend l'intention, une fois, et ne lie que pour
-le compte et le fournisseur qu'elle nomme. Une session seule qui atteint le retour — une page d'un autre site qui envoie
+Une nouvelle identité est liée depuis sa propre page, `GET /account/identities/link/{provider}`, qui demande une preuve
+récente (`PHIL_STEP_UP`) — la personne y revient une fois qu'elle l'a donnée — et dit ce que la liaison permet. Son
+bouton, `POST /account/identities/link/{provider}`, exige la preuve récente et le jeton CSRF : il lance le fournisseur et
+garde dans la session l'intention de lier ce fournisseur à ce compte, avec le `state` de ce départ, dix minutes
+(`LinkIntents`). Le retour prend l'intention, une fois, et ne lie que pour le compte et le fournisseur qu'elle nomme,
+quand la réponse rapporte le même `state` : une liaison laissée en plan chez le fournisseur ne sert pas la réponse d'un
+autre départ. Une session seule qui atteint le retour — une page d'un autre site qui envoie
 la personne connectée chez un fournisseur, avec une identité à lui — ne lie rien.

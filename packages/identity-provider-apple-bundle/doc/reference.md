@@ -16,7 +16,7 @@ Every public type of the package, with its role.
 |---|---|
 | `Application\AppleSettings` | The Services ID, the team ID, the key ID, the scopes, the clock skew and the lifetime of a sign-in; Apple's name, label, issuer, addresses and authoritative domains. |
 | `Application\AppleSignIn` | The authorization code flow: `start()` gives Apple's address and the browser cookie, `finish()` the identity. |
-| `Application\AppleRedirect` | The address `start()` sends the person to, and the value of the browser cookie. |
+| `Application\AppleRedirect` | The address `start()` sends the person to, the value of the browser cookie and the state. |
 | `Application\AppleClaims` | The claims of a verified ID token, and the `user` field, mapped to the bundle's `ExternalIdentity`. |
 | `Application\SignInAttempts`, `Application\SignInAttempt` | The sign-ins waiting in the cache pool under the SHA-256 of their state, each taken once. |
 | `Application\ClientSecret` | The client authentication of Symfony's OpenID Connect client: a client secret signed ES256 at each request, `client_secret_post`. |

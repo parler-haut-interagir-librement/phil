@@ -11,8 +11,8 @@ use Phil\IdentityProviderBundle\Domain\Oidc\ClientAuthMethod;
 use Phil\IdentityProviderBundle\Domain\Oidc\SubjectType;
 use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\MetadataController;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySigningKeyRepository;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\DatedDelegations;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -162,7 +162,7 @@ final class MetadataControllerTest extends TestCase
     {
         $services = new Services();
 
-        return new SigningKeys(new InMemorySigningKeyRepository(), new PlainSecretCipher(), $settings, $services->clock, new LockFactory(new InMemoryStore()), $services->journal);
+        return new SigningKeys(new InMemorySigningKeyRepository(), new RecordingCipher(), $settings, $services->clock, new LockFactory(new InMemoryStore()), $services->journal);
     }
 
     private function urls(): UrlGenerator

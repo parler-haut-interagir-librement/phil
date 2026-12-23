@@ -40,6 +40,7 @@ final class AppleSignInTest extends TestCase
             self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{43}$/D', $random);
         }
 
+        self::assertSame($parameters['state'], $redirect->state);
         self::assertNotSame($parameters['state'], $parameters['nonce']);
         self::assertNotSame($parameters['state'], $redirect->browser);
         self::assertIsString($parameters['state']);

@@ -14,8 +14,7 @@ Doctrine ORM 3.7 or later and `web-token/jwt-library` 4.2 or later; the Rate Lim
 registrations and, with `login_limiter`, the sign-ins per identifier. The Mailer component sends its emails, the
 Notifier component its text messages, the KeyManagement component encrypts its secrets, StimulusBundle serves its passkey controller, and Symfony UX Twig Component with the recipes of the kit draws its
 pages: each is optional. The modules `totp` and `oidc` keep secrets, and refuse to start without `secrets.kms_key`:
-the TOTP secrets are always encrypted, and only the signing keys may stay in clear, with
-`secrets.allow_plaintext_secrets: true`.
+neither the TOTP secrets nor the signing keys of the database are ever kept in clear.
 
 ## The bundle
 
@@ -26,6 +25,16 @@ Phil\IdentityProviderBundle\PhilIdentityProviderBundle::class => ['all' => true]
 
 The bundle maps the tables of the modules turned on for Doctrine and prepends the password hasher of its users:
 Argon2id (`sodium`). Generate the migration of the tables with `bin/console doctrine:migrations:diff`.
+
+## Upgrading from 0.8
+
+- `secrets.allow_plaintext_secrets` is gone: remove it, and set `secrets.kms_key` (see [the key](totp.md)), in the test
+  environment too when it turns on `totp` or `oidc`. Then run `bin/console phil:identity-provider:seal-signing-keys` once,
+  right after the upgrade: a signing key kept in clear signs nothing until then. A key that was in clear is in the
+  backups of the database too: renew it, with `phil:identity-provider:rotate-keys --now`.
+- `ExternalProvider::start()` returns an `ExternalStart`, the answer and its `state`, and `state()` reads the one the
+  callback brings back: a provider of your own adds both. With a template of your own for `external/identities`, link to
+  the route `phil_identity_provider_external_link_confirm`.
 
 ## Upgrading from 0.5
 

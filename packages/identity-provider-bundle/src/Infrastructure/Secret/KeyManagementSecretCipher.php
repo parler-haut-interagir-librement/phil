@@ -15,14 +15,14 @@ use Symfony\Component\KeyManagement\EncrypterInterface;
 
 /**
  * Secrets encrypted by the KeyManagement component of Symfony under the configured key, the context as additional
- * authenticated data: `kms.<key id>.<ciphertext>`, both in base64url. A signing key kept in clear before the key was
- * configured still opens, so that the encryption can be turned on without a migration; it is sealed again at its
- * next write. A TOTP secret in clear is refused by `SecondFactors`, after `isEncrypted()`, until
- * `phil:identity-provider:seal-totp-secrets` seals it.
+ * authenticated data: `kms.<key id>.<ciphertext>`, both in base64url. A value an earlier version kept in clear, `plain.<value>`, still
+ * opens, for the commands that seal it: `SecondFactors` and `SigningKeys` refuse it before, after `isEncrypted()`.
  */
 final readonly class KeyManagementSecretCipher implements SecretCipher
 {
     public const string PREFIX = 'kms.';
+
+    private const string CLEAR_PREFIX = 'plain.';
 
     public function __construct(
         private EncrypterInterface $encrypter,
@@ -42,8 +42,8 @@ final readonly class KeyManagementSecretCipher implements SecretCipher
     #[Override]
     public function open(string $sealed, string $context): string
     {
-        if (str_starts_with($sealed, PlainSecretCipher::PREFIX)) {
-            return substr($sealed, \strlen(PlainSecretCipher::PREFIX));
+        if (str_starts_with($sealed, self::CLEAR_PREFIX)) {
+            return substr($sealed, \strlen(self::CLEAR_PREFIX));
         }
 
         $parts = explode('.', substr($sealed, \strlen(self::PREFIX)));

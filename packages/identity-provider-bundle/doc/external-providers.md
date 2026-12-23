@@ -10,15 +10,23 @@ tokens.
 ```php
 use Phil\IdentityProviderBundle\Application\ExternalIdentity;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\Contract\ExternalProvider;
+use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalStart;
 
 final class ExampleProvider implements ExternalProvider
 {
     public function name(): string { return 'example'; }
     public function label(): string { return 'Example'; }
 
-    public function start(Request $request, string $callbackUrl): Response
+    public function start(Request $request, string $callbackUrl): ExternalStart
     {
-        // Redirect to the provider with a state and a PKCE challenge kept in the session.
+        // Redirect to the provider with a new random state and a PKCE challenge, both kept in the session.
+        return new ExternalStart(new RedirectResponse($url), $state);
+    }
+
+    public function state(Request $request): ?string
+    {
+        // The state of the answer, as it came; in the query here, in the body for a provider that posts it.
+        return $request->query->has('state') ? $request->query->getString('state') : null;
     }
 
     public function finish(Request $request, string $callbackUrl): ExternalIdentity
@@ -30,7 +38,8 @@ final class ExampleProvider implements ExternalProvider
 ```
 
 `/login/with/{provider}` calls `start()`; the provider comes back to `/login/with/{provider}/callback`, which the
-firewall's `ExternalAuthenticator` answers by calling `finish()`.
+firewall's `ExternalAuthenticator` answers by calling `finish()`. The provider checks its state itself in `finish()`; the
+bundle reads it too, through `state()`, to tell which start a link belongs to.
 
 ## The rules
 
@@ -53,8 +62,10 @@ An external sign-in states no method: an account with an authenticator applicati
 `/account/identities` lists the identities linked to the account, offers the providers installed, and unlinks one after
 a recent proof — never the last way to sign in of an account without a password nor a passkey.
 
-A new identity is linked by the form of that page, `POST /account/identities/link/{provider}`, after a recent proof
-(`PHIL_STEP_UP`) and with its CSRF token: it keeps in the session the intent to link that provider to that account,
-for ten minutes (`LinkIntents`), then starts the provider. The callback takes the intent, once, and links only for the
-account and the provider it names. A session alone that reaches the callback — a page of another site that sends the
+A new identity is linked from a page of its own, `GET /account/identities/link/{provider}`, which asks for a recent proof
+(`PHIL_STEP_UP`) — the person comes back to it once they gave one — and says what the link allows. Its button,
+`POST /account/identities/link/{provider}`, needs the recent proof and the CSRF token: it starts the provider and keeps
+in the session the intent to link that provider to that account, with the `state` of that start, for ten minutes
+(`LinkIntents`). The callback takes the intent, once, and links only for the account and the provider it names, when the
+answer brings back the same `state`: a link left halfway at the provider does not serve the answer of another start. A session alone that reaches the callback — a page of another site that sends the
 signed-in person to a provider, with an identity of its own — links nothing.

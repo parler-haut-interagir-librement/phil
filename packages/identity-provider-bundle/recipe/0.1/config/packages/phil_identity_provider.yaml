@@ -22,4 +22,3 @@ phil_identity_provider:
 when@test:
     phil_identity_provider:
         store: memory
-        secrets: { allow_plaintext_secrets: true }

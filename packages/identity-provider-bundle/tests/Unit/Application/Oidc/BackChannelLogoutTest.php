@@ -29,7 +29,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySigningKeyReposito
 use Phil\IdentityProviderBundle\Infrastructure\Messenger\MessengerLogoutNotifier;
 use Phil\IdentityProviderBundle\Infrastructure\Messenger\SendLogoutToken;
 use Phil\IdentityProviderBundle\Infrastructure\Messenger\SendLogoutTokenHandler;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -285,7 +285,7 @@ final class BackChannelLogoutTest extends TestCase
 
     private function keys(): SigningKeys
     {
-        return new SigningKeys($this->keyStore, new PlainSecretCipher(), $this->settings, $this->services->clock, new LockFactory(new InMemoryStore()), $this->services->journal);
+        return new SigningKeys($this->keyStore, new RecordingCipher(), $this->settings, $this->services->clock, new LockFactory(new InMemoryStore()), $this->services->journal);
     }
 
     private function registry(): ClientRegistry

@@ -16,7 +16,6 @@ use Phil\IdentityProviderBundle\Infrastructure\Mailer\MailerAccountMailer;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryAccountRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Notifier\NotifierSmsSender;
 use Phil\IdentityProviderBundle\Infrastructure\Secret\KeyManagementSecretCipher;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserChecker;
 use Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserProvider;
 use Phil\IdentityProviderBundle\Infrastructure\Security\DeviceName;
@@ -48,7 +47,6 @@ use Throwable;
 
 #[CoversClass(DeviceName::class)]
 #[CoversClass(Proofs::class)]
-#[CoversClass(PlainSecretCipher::class)]
 #[CoversClass(KeyManagementSecretCipher::class)]
 #[CoversClass(NotifierSmsSender::class)]
 #[CoversClass(MailerAccountMailer::class)]
@@ -99,12 +97,8 @@ final class AdaptersTest extends TestCase
         self::assertFalse(Proofs::provenSince(null, ['pwd'], 0));
     }
 
-    public function testThePlainCipherAndTheKeyManagementCipher(): void
+    public function testTheKeyManagementCipher(): void
     {
-        $plain = new PlainSecretCipher();
-        self::assertSame('plain.secret', $plain->seal('secret', 'ctx'));
-        self::assertSame('secret', $plain->open('plain.secret', 'other'));
-
         $kms = new SodiumKms(new InMemoryKeyLoader(['key' => sodium_crypto_aead_xchacha20poly1305_ietf_keygen()]));
         $cipher = new KeyManagementSecretCipher($kms, $kms, 'key');
         $sealed = $cipher->seal('secret', 'totp:a');
@@ -113,11 +107,11 @@ final class AdaptersTest extends TestCase
         self::assertStringNotContainsString('secret', $sealed);
         self::assertSame('secret', $cipher->open($sealed, 'totp:a'));
         self::assertSame('kept', $cipher->open('plain.kept', 'totp:a'));
-        self::assertSame([false, false, true, false], [$plain->isEncrypted('plain.secret'), $plain->isEncrypted($sealed), $cipher->isEncrypted($sealed), $cipher->isEncrypted('plain.kept')]);
+        self::assertSame([true, false], [$cipher->isEncrypted($sealed), $cipher->isEncrypted('plain.kept')]);
 
-        foreach ([[$plain, $sealed], [$cipher, 'kms.one-part'], [$cipher, 'other.a.b']] as [$opener, $value]) {
+        foreach (['kms.one-part', 'other.a.b'] as $value) {
             try {
-                $opener->open($value, 'totp:a');
+                $cipher->open($value, 'totp:a');
                 self::fail('Opened.');
             } catch (MalformedInput $malformedInput) {
                 self::assertNotSame('', $malformedInput->getMessage());

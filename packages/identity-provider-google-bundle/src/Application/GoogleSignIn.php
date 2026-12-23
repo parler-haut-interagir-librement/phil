@@ -47,11 +47,12 @@ final readonly class GoogleSignIn
     }
 
     /**
-     * The address that sends the person to Google, which will send them back to the callback.
+     * The address that sends the person to Google, which will send them back to the callback, and the state of the
+     * sign-in.
      *
      * @throws AuthenticationException when Google's discovery document cannot be read or announces no secure endpoint
      */
-    public function start(SessionInterface $session, string $callbackUrl): string
+    public function start(SessionInterface $session, string $callbackUrl): GoogleRedirect
     {
         $endpoint = $this->discovery->getSecureEndpoint('authorization_endpoint');
         $state = $this->random();
@@ -80,7 +81,7 @@ final readonly class GoogleSignIn
 
         $this->attempts->save($session, $state, new SignInAttempt($nonce, $verifier, $callbackUrl, $this->clock->now()->getTimestamp()));
 
-        return $url->toString().(null === $url->query ? '?' : '&').http_build_query($parameters, '', '&', \PHP_QUERY_RFC3986);
+        return new GoogleRedirect($url->toString().(null === $url->query ? '?' : '&').http_build_query($parameters, '', '&', \PHP_QUERY_RFC3986), $state);
     }
 
     /**

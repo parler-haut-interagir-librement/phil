@@ -44,6 +44,7 @@
 | `Domain\Encoding\Base64Url`, `Base32`, `Der` | Encodings. |
 | `Domain\Exception\*` | The exceptions, all implementing `IdentityProviderException`; `VerificationFailed` and `AuthorizationError` also implement `Phil\Ddd\Exception\DomainError`. A value a model or a setting refuses throws `Phil\Ddd\Exception\InvalidValue`. |
 | `Infrastructure\Federation\Contract\ExternalProvider` | The port of federated providers. |
+| `Infrastructure\Federation\ExternalStart` | What it starts with: the answer that sends the person to the provider, and its `state`. |
 
 ## Services for the firewall
 
@@ -72,7 +73,7 @@
 | `sessions` | `_sessions` `/account/sessions`, `_sessions_close`, `_sessions_close_others`, `_consent_withdraw` with `oidc` |
 | `step_up` | `_reauthenticate` `/reauthenticate` |
 | `activity` | `_activity` `/account/activity` |
-| `external` | `_external` `/account/identities`, `_external_unlink`, `_external_link` `/account/identities/link/{provider}` (POST), `_external_start` `/login/with/{provider}`, `_external_callback` `/login/with/{provider}/callback` |
+| `external` | `_external` `/account/identities`, `_external_unlink`, `_external_link_confirm` `/account/identities/link/{provider}` (GET), `_external_link` (POST), `_external_start` `/login/with/{provider}`, `_external_callback` `/login/with/{provider}/callback` |
 | `oidc` | `_oidc_discovery`, `_oidc_jwks`, `_oidc_authorize`, `_oidc_consent`, `_oidc_token`, `_oidc_revoke`, `_oidc_introspect`, `_oidc_userinfo`, `_oidc_end_session` |
 
 Every name starts with `phil_identity_provider`.
@@ -100,6 +101,7 @@ process.
 | `phil:identity-provider:client:disable` | Disables a client, or rotates its secret with `--rotate-secret`. |
 | `phil:identity-provider:rotate-keys` | Rotates the signing keys of the database; `--now` activates the pending key at once; with `oidc.signing_keys.automatic_rotation: false`, only `--force` or `--now` rotates. |
 | `phil:identity-provider:seal-key` | Seals a private key file under `secrets.kms_key`, for the file source of signing keys; with `secrets.kms_key` set. |
+| `phil:identity-provider:seal-signing-keys` | Encrypts under `secrets.kms_key` the signing keys an earlier version kept in clear in the database, which sign nothing until then; with the source `database`. |
 | `phil:identity-provider:seal-totp-secrets` | Encrypts under `secrets.kms_key` the TOTP secrets an earlier version kept in clear, which open no code until then; with the module `totp`. |
 | `phil:identity-provider:purge` | Removes expired codes, tokens, client assertions, link tokens and marks of revoked families, and closed or idle sessions. |
 

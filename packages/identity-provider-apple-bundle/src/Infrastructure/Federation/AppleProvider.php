@@ -10,6 +10,7 @@ use Phil\IdentityProviderAppleBundle\Application\AppleSignIn;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\ExternalIdentity;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\Contract\ExternalProvider;
+use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalStart;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -52,7 +53,7 @@ final readonly class AppleProvider implements ExternalProvider
      * @throws Refused when Apple's endpoints cannot be read, or the attempt cannot be kept
      */
     #[Override]
-    public function start(Request $request, string $callbackUrl): RedirectResponse
+    public function start(Request $request, string $callbackUrl): ExternalStart
     {
         try {
             $redirect = $this->signIn->start($request->cookies->getString(self::COOKIE), $callbackUrl);
@@ -73,7 +74,15 @@ final readonly class AppleProvider implements ExternalProvider
             Cookie::SAMESITE_NONE,
         ));
 
-        return $response;
+        return new ExternalStart($response, $redirect->state);
+    }
+
+    #[Override]
+    public function state(Request $request): ?string
+    {
+        $state = $request->request->all()['state'] ?? null;
+
+        return \is_string($state) ? $state : null;
     }
 
     #[Override]

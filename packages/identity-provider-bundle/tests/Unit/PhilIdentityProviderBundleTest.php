@@ -39,6 +39,7 @@ use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
 use Phil\IdentityProviderBundle\Infrastructure\Audit\NullAuditRecorder;
 use Phil\IdentityProviderBundle\Infrastructure\Console\RotateKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\SealKeyCommand;
+use Phil\IdentityProviderBundle\Infrastructure\Console\SealSigningKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\IdentityProviderServices;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\KeyAndAttestationServices;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
@@ -51,7 +52,6 @@ use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryLinkTokenRepositor
 use Phil\IdentityProviderBundle\Infrastructure\Messenger\SendLogoutTokenHandler;
 use Phil\IdentityProviderBundle\Infrastructure\Notifier\NotifierSmsSender;
 use Phil\IdentityProviderBundle\Infrastructure\Secret\KeyManagementSecretCipher;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Phil\IdentityProviderBundle\Infrastructure\Security\LoginRateLimiter;
 use Phil\IdentityProviderBundle\Infrastructure\Security\RegistrationRateLimiter;
 use Phil\IdentityProviderBundle\Infrastructure\Twig\KitComponents;
@@ -90,7 +90,6 @@ final class PhilIdentityProviderBundleTest extends TestCase
 
         self::assertTrue($container->getParameter('phil_identity_provider.enabled'));
         self::assertSame(DoctrineAccountRepository::class, $container->getDefinition(AccountRepository::class)->getClass());
-        self::assertSame(PlainSecretCipher::class, $container->getDefinition(SecretCipher::class)->getClass());
         self::assertSame(NullAuditRecorder::class, $container->getDefinition(AuditRecorder::class)->getClass());
         self::assertSame([['accounts', 'password', 'sessions', 'step_up']], $container->getDefinition(Modules::class)->getArguments());
         self::assertFalse($container->hasDefinition(PasskeyRepository::class));
@@ -129,7 +128,7 @@ final class PhilIdentityProviderBundleTest extends TestCase
         $container = $this->load([[
             'store' => 'memory',
             'modules' => ['oidc' => true],
-            'secrets' => ['allow_plaintext_secrets' => true],
+            'secrets' => ['kms_key' => 'identity'],
             'oidc' => ['issuer' => 'https://example.com', 'extra_scopes' => ['a', 'a', 'b'], 'client_authentication' => ['methods' => ['none', 'none', 'private_key_jwt']]],
         ]]);
 
@@ -144,7 +143,7 @@ final class PhilIdentityProviderBundleTest extends TestCase
         $container = $this->load([[
             'store' => 'memory',
             'modules' => ['oidc' => true],
-            'secrets' => ['allow_plaintext_secrets' => true],
+            'secrets' => ['kms_key' => 'identity'],
             'oidc' => ['issuer' => 'https://example.com', 'client_authentication' => ['legacy_assertion_audiences' => true], 'require_nonce_without_pkce' => false],
         ]]);
 
@@ -154,7 +153,7 @@ final class PhilIdentityProviderBundleTest extends TestCase
 
     public function testTheBackChannelLogoutNeedsItsServicesOnlyWhenTurnedOn(): void
     {
-        $base = ['store' => 'memory', 'modules' => ['oidc' => true], 'secrets' => ['allow_plaintext_secrets' => true], 'oidc' => ['issuer' => 'https://example.com']];
+        $base = ['store' => 'memory', 'modules' => ['oidc' => true], 'secrets' => ['kms_key' => 'identity'], 'oidc' => ['issuer' => 'https://example.com']];
 
         self::assertFalse($this->load([$base])->hasDefinition(LogoutNotifier::class));
 
@@ -170,7 +169,7 @@ final class PhilIdentityProviderBundleTest extends TestCase
 
     public function testTheClaimsProvidersAreTaggedByAutoconfiguration(): void
     {
-        $container = $this->load([['store' => 'memory', 'modules' => ['oidc' => true], 'secrets' => ['allow_plaintext_secrets' => true], 'oidc' => ['issuer' => 'https://example.com']]]);
+        $container = $this->load([['store' => 'memory', 'modules' => ['oidc' => true], 'secrets' => ['kms_key' => 'identity'], 'oidc' => ['issuer' => 'https://example.com']]]);
 
         self::assertArrayHasKey(ClaimsProvider::class, $container->getAutoconfiguredInstanceof());
         self::assertTrue($container->getAutoconfiguredInstanceof()[ClaimsProvider::class]->hasTag(IdentityProviderServices::CLAIMS_PROVIDER_TAG));
@@ -203,7 +202,7 @@ final class PhilIdentityProviderBundleTest extends TestCase
             [['modules' => ['oidc' => true]], 'oidc.issuer'],
             [['modules' => ['recovery_codes' => true]], 'turn on "totp"'],
             [['modules' => ['totp' => true]], 'secrets.kms_key'],
-            [['modules' => ['totp' => true], 'secrets' => ['allow_plaintext_secrets' => true]], 'always encrypted'],
+            [['modules' => ['oidc' => true], 'oidc' => ['issuer' => 'https://example.com'], 'secrets' => ['allow_plaintext_secrets' => true]], 'allow_plaintext_secrets'],
             [['modules' => ['oidc' => true], 'oidc' => ['issuer' => 'https://example.com']], 'secrets.kms_key'],
         ] as [$config, $message]) {
             try {
@@ -215,36 +214,31 @@ final class PhilIdentityProviderBundleTest extends TestCase
         }
     }
 
-    public function testSecretsInClearOnlyWhenTheConfigurationSaysSo(): void
+    public function testNoSecretIsEverKeptInClear(): void
     {
-        $container = $this->load([['store' => 'memory', 'modules' => ['oidc' => true], 'oidc' => ['issuer' => 'https://example.com'], 'secrets' => ['allow_plaintext_secrets' => true]]]);
-        self::assertSame(PlainSecretCipher::class, $container->getDefinition(SecretCipher::class)->getClass());
+        self::assertFalse($this->load([])->hasDefinition(SecretCipher::class));
+        self::assertSame(KeyManagementSecretCipher::class, $this->load([['modules' => ['totp' => true], 'secrets' => ['kms_key' => 'identity']]])->getDefinition(SecretCipher::class)->getClass());
 
-        $container = $this->load([['modules' => ['totp' => true], 'secrets' => ['kms_key' => 'identity', 'allow_plaintext_secrets' => true]]]);
-        self::assertSame(KeyManagementSecretCipher::class, $container->getDefinition(SecretCipher::class)->getClass());
+        KeyAndAttestationServices::assertSecrets([Modules::ACCOUNTS], ['kms_key' => null], false, 'database');
+        KeyAndAttestationServices::assertSecrets([Modules::TOTP, Modules::OIDC], ['kms_key' => 'identity'], true, 'database');
+        KeyAndAttestationServices::assertSecrets([Modules::OIDC], ['kms_key' => null], false, 'file');
+        KeyAndAttestationServices::assertSecrets([Modules::OIDC], ['kms_key' => null], false, 'service');
 
-        KeyAndAttestationServices::assertSecrets([Modules::ACCOUNTS], ['kms_key' => null, 'allow_plaintext_secrets' => false], false);
-        KeyAndAttestationServices::assertSecrets([Modules::TOTP], ['kms_key' => 'identity', 'allow_plaintext_secrets' => false], true);
-        KeyAndAttestationServices::assertSecrets([Modules::OIDC], ['kms_key' => null, 'allow_plaintext_secrets' => true], false);
-
-        foreach ([[Modules::ACCOUNTS, Modules::TOTP], [Modules::TOTP, Modules::OIDC]] as $modules) {
+        foreach ([
+            [[Modules::ACCOUNTS, Modules::TOTP], 'database', '"totp"'],
+            [[Modules::TOTP, Modules::OIDC], 'service', '"totp"'],
+            [[Modules::ACCOUNTS, Modules::OIDC], 'database', '"oidc"'],
+        ] as [$modules, $source, $message]) {
             try {
-                KeyAndAttestationServices::assertSecrets($modules, ['kms_key' => null, 'allow_plaintext_secrets' => true], true);
-                self::fail('TOTP secrets kept in clear.');
+                KeyAndAttestationServices::assertSecrets($modules, ['kms_key' => null], true, $source);
+                self::fail('Secrets kept in clear.');
             } catch (InvalidConfigurationException $invalidConfigurationException) {
-                self::assertStringContainsString('"totp"', $invalidConfigurationException->getMessage());
+                self::assertStringContainsString($message, $invalidConfigurationException->getMessage());
             }
         }
 
-        try {
-            KeyAndAttestationServices::assertSecrets([Modules::ACCOUNTS, Modules::OIDC], ['kms_key' => null, 'allow_plaintext_secrets' => false], true);
-            self::fail('Signing keys kept in clear without saying so.');
-        } catch (InvalidConfigurationException $invalidConfigurationException) {
-            self::assertStringContainsString('"oidc"', $invalidConfigurationException->getMessage());
-        }
-
         $this->expectExceptionObject(new InvalidConfigurationException('"secrets.kms_key" needs symfony/key-management: install it, the secrets are never kept in clear in its place.'));
-        KeyAndAttestationServices::assertSecrets([Modules::TOTP], ['kms_key' => 'identity', 'allow_plaintext_secrets' => true], false);
+        KeyAndAttestationServices::assertSecrets([Modules::TOTP], ['kms_key' => 'identity'], false, 'database');
     }
 
     public function testTheSignInLimiter(): void
@@ -557,13 +551,14 @@ final class PhilIdentityProviderBundleTest extends TestCase
 
     public function testTheSourcesOfTheSigningKeys(): void
     {
-        $oidc = ['modules' => ['oidc' => true], 'oidc' => ['issuer' => 'https://example.com'], 'secrets' => ['allow_plaintext_secrets' => true]];
-        $container = $this->load([$oidc]);
+        $oidc = ['modules' => ['oidc' => true], 'oidc' => ['issuer' => 'https://example.com']];
+        $container = $this->load([$this->merged($oidc, ['secrets' => ['kms_key' => 'identity']])]);
         self::assertSame(SigningKeys::class, (string) $container->getAlias(SigningKeySource::class));
         self::assertTrue($container->getAlias(SigningKeySource::class)->isPublic());
         self::assertTrue($container->getDefinition(RotateKeysCommand::class)->getArgument(1));
-        self::assertFalse($container->hasDefinition(SealKeyCommand::class));
-        self::assertFalse($this->load([$this->merged($oidc, ['oidc' => ['signing_keys' => ['automatic_rotation' => false]]])])->getDefinition(RotateKeysCommand::class)->getArgument(1));
+        self::assertEquals([new Reference(SigningKeys::class)], $container->getDefinition(SealSigningKeysCommand::class)->getArguments());
+        self::assertTrue($container->getDefinition(SealSigningKeysCommand::class)->hasTag('console.command'));
+        self::assertFalse($this->load([$this->merged($oidc, ['secrets' => ['kms_key' => 'identity'], 'oidc' => ['signing_keys' => ['automatic_rotation' => false]]])])->getDefinition(RotateKeysCommand::class)->getArgument(1));
 
         $container = $this->load([$this->merged($oidc, ['oidc' => ['algorithm' => 'EdDSA', 'signing_keys' => ['source' => 'file', 'files' => ['/keys/current.pem', ['path' => '/keys/previous.pem', 'kid' => 'previous']]]]])]);
         self::assertSame(FileSigningKeys::class, (string) $container->getAlias(SigningKeySource::class));
@@ -573,6 +568,9 @@ final class PhilIdentityProviderBundleTest extends TestCase
         self::assertInstanceOf(Definition::class, $algorithm);
         self::assertSame(['Ed25519'], $algorithm->getArguments());
         self::assertNull($file->getArgument(2));
+        self::assertFalse($container->hasDefinition(SigningKeys::class));
+        self::assertFalse($container->hasDefinition(SealKeyCommand::class));
+        self::assertFalse($container->hasDefinition(SealSigningKeysCommand::class));
         self::assertFalse($container->hasDefinition(RotateKeysCommand::class));
 
         $sealed = $this->load([$this->merged($oidc, ['secrets' => ['kms_key' => 'identity'], 'oidc' => ['signing_keys' => ['source' => 'file', 'sealed' => true, 'files' => ['/keys/current.sealed']]]])]);
@@ -591,10 +589,13 @@ final class PhilIdentityProviderBundleTest extends TestCase
             [['source' => 'file'], 'needs "files"'],
             [['source' => 'service'], 'needs "service"'],
             [['source' => 'file', 'files' => ['/k'], 'sealed' => true], '"oidc.signing_keys.sealed"'],
-            [['sealed' => true], '"oidc.signing_keys.sealed"'],
-        ] as [$keys, $message]) {
+            [['sealed' => true], 'always encrypted'],
+            [['sealed' => true], '"oidc.signing_keys.sealed"', ['kms_key' => 'identity']],
+        ] as $case) {
+            [$keys, $message] = $case;
+
             try {
-                $this->load([$this->merged($oidc, ['oidc' => ['signing_keys' => $keys]])]);
+                $this->load([$this->merged($oidc, ['oidc' => ['signing_keys' => $keys], 'secrets' => $case[2] ?? []])]);
                 self::fail($message);
             } catch (InvalidConfigurationException $invalid) {
                 self::assertStringContainsString($message, $invalid->getMessage());

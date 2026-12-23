@@ -8,7 +8,6 @@ Phil\IdentityProviderBundle\Application\Contract\AfterResponse = Phil\IdentityPr
 Phil\IdentityProviderBundle\Application\Contract\AuditRecorder = Phil\IdentityProviderBundle\Infrastructure\Audit\NullAuditRecorder private ()
 Phil\IdentityProviderBundle\Application\Contract\ChallengeStore = Phil\IdentityProviderBundle\Infrastructure\Security\SessionChallengeStore private (@request_stack)
 Phil\IdentityProviderBundle\Application\Contract\LinkOrigin = Phil\IdentityProviderBundle\Infrastructure\Routing\RouterLinkOrigin private (@router, '%phil_identity_provider.public_origin%', '%kernel.debug%')
-Phil\IdentityProviderBundle\Application\Contract\SecretCipher = Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher private ()
 Phil\IdentityProviderBundle\Application\Contract\Transactions = Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineTransactions private (@doctrine.orm.default_entity_manager)
 Phil\IdentityProviderBundle\Application\Journal = Phil\IdentityProviderBundle\Application\Journal private (@Phil\IdentityProviderBundle\Application\Contract\AuditRecorder, @?event_dispatcher)
 Phil\IdentityProviderBundle\Application\Modules = Phil\IdentityProviderBundle\Application\Modules private (['accounts', 'password', 'sessions', 'step_up'])

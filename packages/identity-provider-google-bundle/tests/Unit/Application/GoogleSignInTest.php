@@ -24,7 +24,8 @@ final class GoogleSignInTest extends TestCase
     public function testTheAuthorizationRequestCarriesAStateANonceAndAPkceChallenge(): void
     {
         $harness = new SignInHarness();
-        $url = $harness->signIn->start($harness->session, 'https://example.com/login/with/google/callback');
+        $redirect = $harness->signIn->start($harness->session, 'https://example.com/login/with/google/callback');
+        $url = $redirect->url;
 
         self::assertStringStartsWith('https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=1234-test.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fexample.com%2Flogin%2Fwith%2Fgoogle%2Fcallback&scope=openid%20email&state=', $url);
         parse_str(substr($url, (int) strpos($url, '?') + 1), $parameters);
@@ -39,6 +40,7 @@ final class GoogleSignInTest extends TestCase
             self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{43}$/D', $parameters[$random]);
         }
 
+        self::assertSame($parameters['state'], $redirect->state);
         self::assertNotSame($parameters['state'], $parameters['nonce']);
         $held = $harness->session->get(SignInAttempts::PREFIX.$parameters['state']);
         self::assertIsArray($held);
@@ -64,7 +66,7 @@ final class GoogleSignInTest extends TestCase
         $harness = new SignInHarness();
         $harness->google->answers[FakeGoogle::DISCOVERY] = new MockResponse((string) json_encode(['authorization_endpoint' => 'https://accounts.google.com/o/oauth2/v2/auth?flow=x'] + (array) json_decode(FakeGoogle::fixture('google-openid-configuration.json'), true)), ['response_headers' => ['content-type: application/json']]);
 
-        self::assertStringStartsWith('https://accounts.google.com/o/oauth2/v2/auth?flow=x&response_type=code&', $harness->signIn->start($harness->session, 'https://example.com/cb'));
+        self::assertStringStartsWith('https://accounts.google.com/o/oauth2/v2/auth?flow=x&response_type=code&', $harness->signIn->start($harness->session, 'https://example.com/cb')->url);
     }
 
     public function testAnAuthorizationEndpointThatIsNotAnAddressStopsTheStart(): void

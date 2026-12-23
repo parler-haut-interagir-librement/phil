@@ -75,6 +75,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Console\PurgeCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\ReplaceClientKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\RotateKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\SealKeyCommand;
+use Phil\IdentityProviderBundle\Infrastructure\Console\SealSigningKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Console\SealTotpSecretsCommand;
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineAccountAddressRepository;
@@ -207,7 +208,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *     sessions: array{touch_interval: non-negative-int, idle_timeout: non-negative-int, max_age: non-negative-int},
  *     external: array{link_verified_email: bool, register: bool},
  *     oidc: array{issuer: ?string, algorithm: string, code_lifetime: positive-int, access_token_lifetime: positive-int, id_token_lifetime: positive-int, refresh_token_lifetime: positive-int, key_activation_delay: non-negative-int, retired_key_retention: non-negative-int, allow_localhost: bool, lock_factory: string, signing_keys: array{source: string, automatic_rotation: bool, files: list<array{path: string, kid: ?string}>, sealed: bool, service: ?string}, extra_scopes: list<string>, client_authentication: array{methods: non-empty-list<string>, clock_skew: int<0, 300>, assertion_max_lifetime: int<1, 3600>, legacy_assertion_audiences: bool}, require_nonce_without_pkce: bool, actor_chain_limit: int<1, 5>, token_exchange: bool, refresh_token_bound_to_session: bool, session_max_age: ?positive-int, id_token: array{acr: ?string, idp: ?string, session_start: bool}, subject: array{type: string, salt: ?string}, backchannel_logout: array{enabled: bool, bus: string, http_client: string, timeout: positive-int}},
- *     secrets: array{kms_key: ?string, allow_plaintext_secrets: bool, encrypter: string, decrypter: string},
+ *     secrets: array{kms_key: ?string, encrypter: string, decrypter: string},
  *     audit: string,
  *     activity: array{log: string, days: positive-int, limit: positive-int},
  * }
@@ -310,7 +311,7 @@ final class IdentityProviderServices
     {
         $modules = array_keys(array_filter($config['modules']));
         self::assertModules($modules, $config);
-        KeyAndAttestationServices::assertSecrets($modules, $config['secrets'], interface_exists(EncrypterInterface::class));
+        KeyAndAttestationServices::assertSecrets($modules, $config['secrets'], interface_exists(EncrypterInterface::class), $config['oidc']['signing_keys']['source']);
         $clock = new Reference($config['clock']);
 
         $activity = self::activityLog($container, $config);
@@ -811,9 +812,13 @@ final class IdentityProviderServices
             $config['oidc']['actor_chain_limit'],
             $config['oidc']['token_exchange'],
         ]);
-        $container->register(SigningKeys::class, SigningKeys::class)
-            ->setArguments([new Reference(SigningKeyRepository::class), new Reference(SecretCipher::class), new Reference(ProviderSettings::class), $clock, new Reference($config['oidc']['lock_factory']), $journal])
-            ->setPublic(true);
+
+        if (self::KEYS_DATABASE === $config['oidc']['signing_keys']['source']) {
+            $container->register(SigningKeys::class, SigningKeys::class)
+                ->setArguments([new Reference(SigningKeyRepository::class), new Reference(SecretCipher::class), new Reference(ProviderSettings::class), $clock, new Reference($config['oidc']['lock_factory']), $journal])
+                ->setPublic(true);
+        }
+
         KeyAndAttestationServices::signingKeySource($container, $config['oidc']['signing_keys'], $config['oidc']['algorithm'], null !== $config['secrets']['kms_key']);
         $container->register(ClientRegistry::class, ClientRegistry::class)
             ->setArguments([new Reference(ClientRepository::class), $clock, new Reference(ProviderSettings::class), $journal, $config['oidc']['allow_localhost']])
@@ -855,6 +860,9 @@ final class IdentityProviderServices
             if (self::KEYS_DATABASE === $config['oidc']['signing_keys']['source']) {
                 $container->register(RotateKeysCommand::class, RotateKeysCommand::class)
                     ->setArguments([new Reference(SigningKeys::class), $config['oidc']['signing_keys']['automatic_rotation']])
+                    ->addTag('console.command');
+                $container->register(SealSigningKeysCommand::class, SealSigningKeysCommand::class)
+                    ->setArguments([new Reference(SigningKeys::class)])
                     ->addTag('console.command');
             }
 

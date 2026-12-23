@@ -1,0 +1,14 @@
+{% extends layout %}
+{% set d = 'phil_identity_provider' %}
+
+{% block title %}{{ 'external.link_with'|trans({'%provider%': provider.label}, d) }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'external.link_with'|trans({'%provider%': provider.label}, d) }}</h1>
+    <p>{{ 'external.link_intro'|trans({'%provider%': provider.label}, d) }}</p>
+    <form method="post" action="{{ path('phil_identity_provider_external_link', {provider: provider.name}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
+        {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'external.link_with'|trans({'%provider%': provider.label}, d)}) }}
+    </form>
+    <p><a href="{{ path('phil_identity_provider_external') }}">{{ 'external.back'|trans({}, d) }}</a></p>
+{% endblock %}

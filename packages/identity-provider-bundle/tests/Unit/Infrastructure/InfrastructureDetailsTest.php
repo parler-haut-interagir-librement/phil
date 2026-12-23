@@ -16,6 +16,7 @@ use Phil\IdentityProviderBundle\Domain\Security\RecoveryCodes;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\Contract\ExternalProvider;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalProviders;
+use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalStart;
 use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\ClientCredentials;
 use Phil\IdentityProviderBundle\Infrastructure\Mailer\MailerAccountMailer;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryPasskeyRepository;
@@ -209,9 +210,15 @@ final class InfrastructureDetailsTest extends TestCase
             }
 
             #[Override]
-            public function start(Request $request, string $callbackUrl): Response
+            public function start(Request $request, string $callbackUrl): ExternalStart
             {
-                return new Response();
+                return new ExternalStart(new Response(), 'state');
+            }
+
+            #[Override]
+            public function state(Request $request): ?string
+            {
+                return null;
             }
 
             #[Override]

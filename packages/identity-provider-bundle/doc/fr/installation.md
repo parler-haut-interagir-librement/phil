@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7125c5a568e273eee59354673c9eebcc51e08b6304715ea9713566f5ebf02eb1 -->
+<!-- phil-dev source-sha256=d98b6bdea0b7a3a332589730728c96492432945ba35c751b130397ac860e41da -->
 # Installation
 
 ```sh
@@ -18,8 +18,8 @@ inscriptions et, avec `login_limiter`, les connexions par identifiant. Le compos
 composant Notifier ses messages texte, le composant KeyManagement chiffre ses secrets, StimulusBundle sert son
 contrôleur de clés d'accès, et Symfony UX Twig Component avec les recettes du kit dessine ses pages : chacun est
 facultatif. Les modules `totp` et `oidc` gardent des secrets, et
-refusent de démarrer sans `secrets.kms_key` : les secrets TOTP sont toujours chiffrés, et seules les clés de signature
-peuvent rester en clair, avec `secrets.allow_plaintext_secrets: true`.
+refusent de démarrer sans `secrets.kms_key` : ni les secrets TOTP ni les clés de signature de la base
+de données ne sont jamais gardés en clair.
 
 ## Le bundle
 
@@ -30,6 +30,17 @@ Phil\IdentityProviderBundle\PhilIdentityProviderBundle::class => ['all' => true]
 
 Le bundle associe à Doctrine les tables des modules activés et préconfigure le hacheur de mots de passe de ses
 utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/console doctrine:migrations:diff`.
+
+## Mise à niveau depuis 0.8
+
+- `secrets.allow_plaintext_secrets` disparaît : retirez-le, et réglez `secrets.kms_key` (voir [la clé](totp.md)), dans
+  l'environnement de test aussi quand il active `totp` ou `oidc`. Lancez ensuite une fois
+  `bin/console phil:identity-provider:seal-signing-keys`, juste après la mise à jour : une clé de signature gardée en
+  clair ne signe rien d'ici là. Une clé qui était en clair l'est aussi dans les sauvegardes de la base : renouvelez-la,
+  par `phil:identity-provider:rotate-keys --now`.
+- `ExternalProvider::start()` rend un `ExternalStart`, la réponse et son `state`, et `state()` lit celui que le retour
+  rapporte : un fournisseur à vous ajoute les deux. Avec un gabarit à vous pour `external/identities`, faites le lien
+  vers la route `phil_identity_provider_external_link_confirm`.
 
 ## Mise à niveau depuis 0.5
 

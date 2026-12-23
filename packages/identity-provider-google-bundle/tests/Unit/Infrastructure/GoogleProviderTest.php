@@ -32,7 +32,8 @@ final class GoogleProviderTest extends TestCase
         $request = new Request();
         $request->setSession($harness->session);
 
-        $response = $provider->start($request, 'https://example.com/login/with/google/callback');
+        $start = $provider->start($request, 'https://example.com/login/with/google/callback');
+        $response = $start->response;
         self::assertInstanceOf(RedirectResponse::class, $response);
         parse_str(substr($response->getTargetUrl(), (int) strpos($response->getTargetUrl(), '?') + 1), $parameters);
         self::assertSame('https://example.com/login/with/google/callback', $parameters['redirect_uri']);
@@ -42,7 +43,17 @@ final class GoogleProviderTest extends TestCase
         $callback = new Request(['state' => $parameters['state'], 'code' => 'c'], ['state' => 'posted', 'code' => 'posted']);
         $callback->setSession($harness->session);
 
+        self::assertSame($parameters['state'], $start->state);
+        self::assertSame($start->state, $provider->state($callback));
         self::assertSame(FakeGoogle::SUBJECT, $provider->finish($callback, 'https://example.com/login/with/google/callback')->subject);
+    }
+
+    public function testAnAnswerWithoutAStateHasNone(): void
+    {
+        $provider = new GoogleProvider(new SignInHarness()->signIn);
+
+        self::assertNull($provider->state(new Request([], ['state' => 'posted'])));
+        self::assertNull($provider->state(new Request(['state' => ['a']])));
     }
 
     public function testGoogleUnreachableRefusesTheStart(): void

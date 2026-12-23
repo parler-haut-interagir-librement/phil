@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=961b017edb0e010a73333c4e14d0ed91c28b63abfbaed55254b7983eb6e0cb12 -->
+<!-- phil-dev source-sha256=9ed72ca269d624fed07a9ef5c1e06fcf0a2906c12163f7738fa6f1c9233e0ffd -->
 # Référence
 
 ## Types publics
@@ -45,6 +45,7 @@
 | `Domain\Encoding\Base64Url`, `Base32`, `Der` | Encodages. |
 | `Domain\Exception\*` | Les exceptions, qui implémentent toutes `IdentityProviderException` ; `VerificationFailed` et `AuthorizationError` implémentent aussi `Phil\Ddd\Exception\DomainError`. Une valeur qu'un modèle ou un réglage refuse lève `Phil\Ddd\Exception\InvalidValue`. |
 | `Infrastructure\Federation\Contract\ExternalProvider` | Le port des fournisseurs fédérés. |
+| `Infrastructure\Federation\ExternalStart` | Ce par quoi il commence : la réponse qui envoie la personne chez le fournisseur, et son `state`. |
 
 ## Services pour le pare-feu
 
@@ -73,7 +74,7 @@
 | `sessions` | `_sessions` `/account/sessions`, `_sessions_close`, `_sessions_close_others`, `_consent_withdraw` avec `oidc` |
 | `step_up` | `_reauthenticate` `/reauthenticate` |
 | `activity` | `_activity` `/account/activity` |
-| `external` | `_external` `/account/identities`, `_external_unlink`, `_external_link` `/account/identities/link/{provider}` (POST), `_external_start` `/login/with/{provider}`, `_external_callback` `/login/with/{provider}/callback` |
+| `external` | `_external` `/account/identities`, `_external_unlink`, `_external_link_confirm` `/account/identities/link/{provider}` (GET), `_external_link` (POST), `_external_start` `/login/with/{provider}`, `_external_callback` `/login/with/{provider}/callback` |
 | `oidc` | `_oidc_discovery`, `_oidc_jwks`, `_oidc_authorize`, `_oidc_consent`, `_oidc_token`, `_oidc_revoke`, `_oidc_introspect`, `_oidc_userinfo`, `_oidc_end_session` |
 
 Chaque nom commence par `phil_identity_provider`.
@@ -101,6 +102,7 @@ horaire du processus.
 | `phil:identity-provider:client:disable` | Désactive un client, ou renouvelle son secret avec `--rotate-secret`. |
 | `phil:identity-provider:rotate-keys` | Fait tourner les clés de signature de la base de données ; `--now` active tout de suite la clé en attente ; avec `oidc.signing_keys.automatic_rotation: false`, seuls `--force` ou `--now` font tourner les clés. |
 | `phil:identity-provider:seal-key` | Scelle un fichier de clé privée sous `secrets.kms_key`, pour la source `file` des clés de signature ; avec `secrets.kms_key` réglé. |
+| `phil:identity-provider:seal-signing-keys` | Chiffre sous `secrets.kms_key` les clés de signature qu'une version antérieure gardait en clair dans la base, qui ne signent rien d'ici là ; avec la source `database`. |
 | `phil:identity-provider:seal-totp-secrets` | Chiffre sous `secrets.kms_key` les secrets TOTP qu'une version antérieure gardait en clair, qui n'ouvrent aucun code d'ici là ; avec le module `totp`. |
 | `phil:identity-provider:purge` | Retire les codes, les jetons, les assertions de client, les jetons de lien et les marques de familles révoquées expirés et les sessions fermées ou inactives. |
 

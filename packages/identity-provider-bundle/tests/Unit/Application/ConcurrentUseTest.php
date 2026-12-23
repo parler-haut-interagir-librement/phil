@@ -25,7 +25,6 @@ use Phil\IdentityProviderBundle\Domain\Oidc\Pkce;
 use Phil\IdentityProviderBundle\Domain\Security\RecoveryCodes;
 use Phil\IdentityProviderBundle\Domain\Totp\Totp;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryClientRepository;
-use Phil\IdentityProviderBundle\Infrastructure\Secret\PlainSecretCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingFactors;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\InterleavedFactors;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\InterleavedGrants;
@@ -299,7 +298,7 @@ final class ConcurrentUseTest extends TestCase
         $at = $this->services->clock->now();
         $this->keyStore->inner->save($this->key('a', $at, $at), $this->key('b', $at, $at));
 
-        self::assertSame('b', new SigningKeys($this->keyStore, new PlainSecretCipher(), $this->settings, $this->services->clock, $this->locks)->active()->kid);
+        self::assertSame('b', new SigningKeys($this->keyStore, new RecordingCipher(), $this->settings, $this->services->clock, $this->locks)->active()->kid);
     }
 
     public function testAnExpiredRefreshTokenIsRefusedWithoutBeingTakenForAReuse(): void
@@ -317,7 +316,7 @@ final class ConcurrentUseTest extends TestCase
     private function key(string $kid, DateTimeImmutable $createdAt, ?DateTimeImmutable $activatedAt = null): SigningKey
     {
         $private = PrivateKey::generate(SigningAlgorithm::ES256, $kid);
-        $key = SigningKey::create($kid, SigningAlgorithm::ES256, new PlainSecretCipher()->seal($private->material(), 'signing-key:'.$kid), $private->publicJwk(), $createdAt);
+        $key = SigningKey::create($kid, SigningAlgorithm::ES256, new RecordingCipher()->seal($private->material(), 'signing-key:'.$kid), $private->publicJwk(), $createdAt);
 
         if ($activatedAt instanceof DateTimeImmutable) {
             $key->activate($activatedAt);
@@ -345,7 +344,7 @@ final class ConcurrentUseTest extends TestCase
 
     private function keys(): SigningKeys
     {
-        return new SigningKeys($this->keyStore, new PlainSecretCipher(), $this->settings, $this->services->clock, $this->locks, $this->services->journal);
+        return new SigningKeys($this->keyStore, new RecordingCipher(), $this->settings, $this->services->clock, $this->locks, $this->services->journal);
     }
 
     private function tokens(): Tokens

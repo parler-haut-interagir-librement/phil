@@ -66,7 +66,7 @@ final readonly class SignInHarness
      */
     public function start(string $callback = 'https://example.com/login/with/google/callback'): array
     {
-        $url = $this->signIn->start($this->session, $callback);
+        $url = $this->signIn->start($this->session, $callback)->url;
         parse_str((string) Url::fromString($url)->query, $parameters);
 
         return $parameters;
