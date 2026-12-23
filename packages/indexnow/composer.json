@@ -1,0 +1,60 @@
+{
+    "name": "phil/indexnow",
+    "description": "Tells search engines through IndexNow which pages went online, changed or went offline: canonical, indexable addresses only, batched and sent once.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "indexnow",
+        "seo",
+        "search engines",
+        "publishing",
+        "sitemap"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "phil/publishing": "^0.1@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
+        "psr/log": "^3.0",
+        "symfony/http-client-contracts": "^3.8"
+    },
+    "require-dev": {
+        "phil/bench": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/http-client": "^8.2.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\Indexnow\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\Indexnow\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
