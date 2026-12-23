@@ -64,17 +64,23 @@ final readonly class Bookmarks
      * as it is.
      *
      * @param ?DateTimeImmutable $keptAt when the member kept it elsewhere, for an import: a later date gives now
+     * @param ?string            $listId one of the member's lists; none when null
      *
      * @throws TargetNotAllowed when the type is not bookmarked or the policy refuses
      * @throws LimitReached     when the member keeps as many bookmarks as allowed
+     * @throws ListNotFound     when the member has no list by that identifier
      */
-    public function add(string $member, Target $target, string $label, ?DateTimeImmutable $keptAt = null): Bookmark
+    public function add(string $member, Target $target, string $label, ?DateTimeImmutable $keptAt = null, string $note = '', ?string $listId = null): Bookmark
     {
         $member = Identifier::member($member);
         $label = Identifier::label($label);
         $this->allow($member, $target);
 
-        [$bookmark, $added] = $this->repository->transactional(function () use ($member, $target, $label, $keptAt): array {
+        if (null !== $listId) {
+            $this->list($member, $listId);
+        }
+
+        [$bookmark, $added] = $this->repository->transactional(function () use ($member, $target, $label, $keptAt, $note, $listId): array {
             $kept = $this->repository->findByTarget($member, $target);
 
             if ($kept instanceof Bookmark) {
@@ -87,6 +93,9 @@ final readonly class Bookmarks
 
             $now = $this->clock->now();
             $bookmark = new Bookmark(new Ulid()->toBase32(), $member, $target, $label, $keptAt instanceof DateTimeImmutable ? min($keptAt, $now) : $now);
+            $bookmark->annotate($note);
+            $bookmark->file($listId);
+
             $this->repository->save($bookmark);
 
             return [$bookmark, true];

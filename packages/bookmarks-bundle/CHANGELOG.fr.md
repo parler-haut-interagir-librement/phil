@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e91c53da417abd336219019c41f6983914eb327aa9a9a13838850caa90081506 -->
+<!-- phil-dev source-sha256=ef9f5722cf8d19c322554458541b1c1e5b4f25a213ec838ac5613004c2456c51 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,16 @@ La prochaine version est la 0.2.2-alpha.
   de ses demandes d'accès et d'effacement, qui les laissaient de côté tant que l'application n'écrivait pas les siens.
 - `BookmarkMaintenance::export()` donne la date de partage d'une liste (`shared_at`) et celle de l'envoi d'un rappel
   (`reminded_at`).
+- `BookmarkFiles::omissions()` dit quels signets le fichier exporté laisse de côté faute d'adresse, et lesquels il
+  contient sans leur rappel ; `@PhilBookmarks/export.html.twig` les montre avant le téléchargement. L'export les
+  laissait de côté sans le dire. Voir [Fichiers de signets](doc/fr/bookmark-files.md#lexport).
+- `Bookmarks::add()` prend `note` et `listId`, écrits avec le signet.
+
+### Corrigé
+
+- Un import qu'arrête un abonné de `BookmarkAdded` ne perd plus la note et la liste du signet où il s'est arrêté :
+  l'import relancé le laissait sans elles, comme déjà gardé. Voir
+  [Fichiers de signets](doc/fr/bookmark-files.md#limport).
 
 ## 0.2.1-alpha - 2026-12-22
 

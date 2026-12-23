@@ -23,6 +23,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Scheduler\Generator\MessageContext;
 use Symfony\Component\Scheduler\RecurringMessage;
+use Symfony\Component\Scheduler\Trigger\CallbackMessageProvider;
 use Symfony\Component\Scheduler\Trigger\TriggerInterface;
 
 #[CoversClass(NotificationSchedule::class)]
@@ -37,8 +38,14 @@ final class ScheduleTest extends TestCase
 
         self::assertSame($schedule, $provider->getSchedule());
         self::assertCount(3, $messages);
-        self::assertEquals(new SendDigests(DigestFrequency::Daily), $this->message($messages[0]));
-        self::assertEquals(new SendDigests(DigestFrequency::Weekly), $this->message($messages[1]));
+
+        foreach (['daily', 'weekly'] as $index => $frequency) {
+            $digests = $messages[$index]->getProvider();
+            self::assertInstanceOf(CallbackMessageProvider::class, $digests);
+            self::assertSame($frequency, $digests->getId());
+            self::assertSame(SendDigests::class.' ('.$frequency.')', (string) $digests);
+        }
+
         self::assertEquals(new PurgeNotifications(), $this->message($messages[2]));
 
         $zone = new DateTimeZone('America/Toronto');
@@ -48,6 +55,19 @@ final class ScheduleTest extends TestCase
         $weekly = $this->next($messages[1]->getTrigger(), $after->modify('+1 week'));
         self::assertSame('Friday 06:30 America/Toronto', new DateTimeImmutable($weekly)->setTimezone($zone)->format('l H:i').' America/Toronto');
         self::assertStringEndsWith('America/Toronto', $weekly);
+    }
+
+    /**
+     * Each digest looks back to the run before it, however late the worker reads it and whatever the time change.
+     */
+    public function testTheDigestsLookBackFromTheirPlannedRun(): void
+    {
+        [$daily, $weekly] = new NotificationSchedule('06:30', 'friday', '02:15', 'America/Toronto')->getSchedule()->getRecurringMessages();
+        $planned = new DateTimeImmutable('2026-11-01 11:30 UTC');
+
+        self::assertEquals(new SendDigests(DigestFrequency::Daily, new DateTimeImmutable('2026-10-31 06:30 America/Toronto')), $this->message($daily, $planned));
+        self::assertEquals(new SendDigests(DigestFrequency::Weekly, new DateTimeImmutable('2026-10-25 06:30 America/Toronto')), $this->message($weekly, $planned));
+        self::assertNotSame($daily->getId(), $weekly->getId());
     }
 
     public function testTheScheduleHasDefaults(): void
@@ -82,9 +102,9 @@ final class ScheduleTest extends TestCase
         self::assertStringContainsString('1 notifications deleted.', $output->fetch());
     }
 
-    private function message(RecurringMessage $message): object
+    private function message(RecurringMessage $message, DateTimeImmutable $triggeredAt = new DateTimeImmutable()): object
     {
-        $context = new MessageContext('phil_notifications', $message->getId(), $message->getTrigger(), new DateTimeImmutable());
+        $context = new MessageContext('phil_notifications', $message->getId(), $message->getTrigger(), $triggeredAt);
 
         foreach ($message->getMessages($context) as $one) {
             return $one;

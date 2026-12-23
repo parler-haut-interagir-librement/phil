@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Phil\BookmarksBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use Override;
 use Phil\BookmarksBundle\Application\BookmarkFiles;
 use Phil\BookmarksBundle\Application\BookmarkLists;
 use Phil\BookmarksBundle\Application\Bookmarks;
+use Phil\BookmarksBundle\Application\Netscape\ExportOmissions;
 use Phil\BookmarksBundle\Application\Netscape\ImportPreview;
 use Phil\BookmarksBundle\Application\Netscape\ImportRow;
 use Phil\BookmarksBundle\Application\Netscape\ImportStatus;
@@ -19,11 +21,15 @@ use Phil\BookmarksBundle\Domain\Model\Bookmark;
 use Phil\BookmarksBundle\Domain\ValueObject\Target;
 use Phil\BookmarksBundle\Infrastructure\Links\LinkTargets;
 use Phil\BookmarksBundle\Tests\Unit\Fixture\AssertsThrown;
+use Phil\BookmarksBundle\Tests\Unit\Fixture\RecordingRepository;
 use Phil\BookmarksBundle\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use RuntimeException;
 
 #[CoversClass(BookmarkFiles::class)]
+#[CoversClass(ExportOmissions::class)]
 #[CoversClass(ImportPreview::class)]
 #[CoversClass(ImportRow::class)]
 final class BookmarkFilesTest extends TestCase
@@ -242,6 +248,60 @@ final class BookmarkFilesTest extends TestCase
 
         self::assertThrown(LimitReached::class, 'A member keeps at most 2 lists.', static fn (): ImportPreview => $files->import('ana', $twoFolders));
         self::assertCount(1, $world->lists->lists('ana'));
+    }
+
+    /**
+     * A subscriber of BookmarkAdded that fails stops the import; the import run again finishes it.
+     */
+    public function testAnImportStoppedByASubscriberLosesNoNoteNorListOnceRunAgain(): void
+    {
+        $repository = new RecordingRepository();
+        $events = new class implements EventDispatcherInterface {
+            public int $left = 1;
+
+            #[Override]
+            public function dispatch(object $event): object
+            {
+                if (0 === $this->left--) {
+                    throw new RuntimeException('The subscriber failed.');
+                }
+
+                return $event;
+            }
+        };
+        $files = new BookmarkFiles(new Bookmarks($repository, $this->world->policy, $this->world->clock, $events), new BookmarkLists($repository, $this->world->policy, $this->world->clock), $repository, new LinkTargets());
+
+        self::assertThrown(RuntimeException::class, 'The subscriber failed.', static fn (): ImportPreview => $files->import('ana', self::FILE));
+        $again = $files->import('ana', self::FILE);
+
+        self::assertSame(2, $again->count(ImportStatus::Kept));
+        self::assertSame(1, $again->count(ImportStatus::New));
+        [$list] = $repository->lists('ana');
+        [$first, $second] = [$repository->findByTarget('ana', new Target('link', 'https://example.org/programme/2025')), $repository->findByTarget('ana', new Target('link', 'https://example.org/programme/2026'))];
+        self::assertSame("For the 2025 cohort.\n\nRead the second part first.", $first?->note());
+        self::assertSame('For the 2026 cohort.', $second?->note());
+        self::assertSame([$list->id(), $list->id()], [$first->listId(), $second->listId()]);
+        self::assertSame(3, $repository->count('ana'));
+    }
+
+    public function testTheExportSaysWhatItsFileLeavesOut(): void
+    {
+        $lesson = $this->world->bookmarks->add('ana', World::lesson(), 'Lesson');
+        $this->world->bookmarks->remind('ana', $lesson->id(), $this->world->clock->now()->modify('+1 day'));
+        $dated = $this->world->bookmarks->add('ana', new Target('link', 'https://example.org/dated'), 'Dated');
+        $this->world->bookmarks->remind('ana', $dated->id(), $this->world->clock->now()->modify('+1 day'));
+        $this->world->bookmarks->add('ana', new Target('link', 'https://example.org/'), 'Example');
+        $this->world->bookmarks->add('bob', World::lesson('2'), 'Bob');
+
+        $omissions = $this->files->omissions('ana');
+
+        self::assertSame([$lesson], $omissions->withoutAddress);
+        self::assertSame([$dated], $omissions->withoutReminder);
+        self::assertFalse($omissions->isEmpty());
+        self::assertTrue($this->files->omissions('carl')->isEmpty());
+        self::assertFalse($this->files->omissions('bob')->isEmpty());
+        self::assertFalse(new ExportOmissions([], [$dated])->isEmpty());
+        self::assertThrown(InvalidBookmark::class, 'A member', fn (): ExportOmissions => $this->files->omissions(' '));
     }
 
     public function testTheExportLeavesOutTheTargetsWithoutAddressAndKeepsTheEmptyListsOut(): void

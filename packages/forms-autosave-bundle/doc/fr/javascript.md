@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a16016132ddaf6b09fed3bdcc8226d648b19cb73aa29b496150435038c876faa -->
+<!-- phil-dev source-sha256=57569070a27aed333c4a79b3ce10cbfc53f6d8c2f603974b2860f1f3dcfddacd -->
 # JavaScript
 
 ## Le contrôleur
@@ -44,6 +44,10 @@ une restauration, un abandon, un conflit, un brouillon trop gros ou un navigateu
 cible `notice`, avec son `message` et les boutons `useServer`, `discard` et `dismiss`, chacun affiché seulement quand il
 s'applique. Le gabarit du bundle et l'`AutosaveStatus` des trousses les dessinent ; sans eux, le contrôleur ajoute les
 siens en haut du formulaire.
+
+Un formulaire qui grossit au-delà de `maxBytes` garde le dernier brouillon conservé en deçà, jusqu'à son échéance ou à
+l'envoi du formulaire : l'état dit `tooLargeKept`, que le brouillon d'avant les derniers changements est toujours là, ou
+`tooLarge` quand il n'y en a aucun.
 
 ## Les modules
 

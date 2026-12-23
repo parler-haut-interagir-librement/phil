@@ -30,6 +30,14 @@ two workers without a shared lock, a `SendDigest` Messenger delivers again —, 
 mark lands: the other holds the rest, or is not sent. A worker stopped between the mark and the email loses those
 notifications for the digest; the centre still shows them.
 
+### A digest tried again
+
+`SendDigests` and `SendDigest` carry in `since` how far back they look. A message Messenger tries again hours later
+still holds the notifications its first try would have, except those read meanwhile, and the recipient's choice is read
+again: one who turned the digest off gets none. The schedule counts `since` from the planned run, so that a run the
+worker reaches late leaves no gap after the one before it. A message without `since` — dispatched by the application, or
+queued by a version before 0.7.3 — looks back from the moment it is handled.
+
 ## The links of a digest
 
 The footer of a digest links to the application's page of notification preferences when `digest.preferences_route`

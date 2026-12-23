@@ -44,6 +44,12 @@ spam sent to the bounce address, a reply written by a person — is ignored: mar
 like a handled report. Turn `bounces.verp` on with `bounces.imap`: the bundle accepts the mailbox without it, and
 `phil:newsletter:fetch-bounces` then warns that its reports change no subscriber.
 
+A server that delivers a message to one recipient and refuses it to another says both in one report. When the results
+of a report differ, only what it says of the subscriber of the delivery counts, by its final or its original recipient:
+delivered, nothing changes; delayed or refused, that result applies. A report that does not name the subscriber, names
+them with two results, or was decided by a rule of `phil/bounce-parser`, which reads the whole message, is left for
+review.
+
 ## Providers' webhooks
 
 A provider that posts its events — through Symfony's Webhook component and the provider's Mailer bridge — reaches

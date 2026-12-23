@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9f7cc51d8ad378e5967c016b68291134ac9eebda7084ca4dd6838d7c98ff8de -->
+<!-- phil-dev source-sha256=918462bc64f3bcfba8c54d03577643de3ea9cdce2ff13eba34ac6126a9ca6e8a -->
 # Fichiers de signets
 
 `BookmarkFiles` lit et écrit les fichiers de signets Netscape que chaque navigateur, Shaarli et linkding exportent et
@@ -43,6 +43,9 @@ Les étiquettes sont montrées dans l'aperçu et ne sont pas gardées : un signe
 Rien n'est écrit quand les signets ou les listes dépasseraient les limites du membre : `import()` lance `LimitReached`
 avant sa première écriture. Un fichier de plus de 16 Mio, ou de plus de 100 000 liens, lance `InvalidBookmark`.
 
+Chaque signet s'écrit d'un coup avec sa note et sa liste. Quand un abonné de `BookmarkAdded` lance une exception,
+l'import s'arrête là : les signets déjà écrits sont complets, et le même fichier importé de nouveau ajoute le reste.
+
 Le fichier est du HTML que personne ne vérifie : il est lu par ses balises, jamais analysé comme un document, et chaque
 texte est décodé, débarrassé de l'UTF-8 invalide et des caractères de contrôle. Le lecteur est fuzzé
 (`phil-dev fuzz netscape`).
@@ -59,6 +62,19 @@ return new Response($files->export($memberId), headers: [
 Chaque liste est un dossier, par nom, puis viennent les signets hors liste ; dans chacun, le plus ancien d'abord, avec
 sa note, sa date et `PRIVATE="1"`. Une cible sans adresse est laissée de côté, et une liste sans signet aussi. Un fichier
 exporté puis importé de nouveau par un autre membre, ou dans une autre application, redonne le même fichier.
+
+Le format contient des adresses et aucun rappel : `omissions()` dit quels signets le fichier laisse de côté faute
+d'adresse, et lesquels y sont sans le rappel qui attend. Montrez-les avant le téléchargement, avec
+`@PhilBookmarks/export.html.twig` ; l'export d'une demande d'accès les contient tous
+([Rappels et vie privée](reminders-and-privacy.md#export-et-effacement)).
+
+```php
+$omissions = $files->omissions($memberId);
+
+$omissions->withoutAddress;  // the bookmarks that are not in the file
+$omissions->withoutReminder; // the bookmarks in the file whose reminder is not
+$omissions->isEmpty();
+```
 
 ## Les adresses
 

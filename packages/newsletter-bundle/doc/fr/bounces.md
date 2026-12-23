@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf5f402da0730a6c18785724452e47d8888c16041195bcddba01b11c7750997a -->
+<!-- phil-dev source-sha256=46f91e4934bbf15279361ebf6c51c7819cd5bb9d052f0fc4a1be4872a31708bb -->
 # Rebonds
 
 Un rebond change l'abonné dont il s'agit :
@@ -47,6 +47,12 @@ message que le parseur ne reconnaît pas — un pourriel envoyé à l'adresse de
 personne — est ignoré : marqué lu, ou supprimé avec `delete: true`, comme un rapport traité. Activez `bounces.verp` avec
 `bounces.imap` : le bundle accepte la boîte sans lui, et `phil:newsletter:fetch-bounces` avertit alors que ses rapports
 ne changent aucun abonné.
+
+Un serveur qui remet un message à un destinataire et le refuse à un autre dit les deux dans un seul rapport. Quand les
+résultats d'un rapport diffèrent, seul compte ce qu'il dit de l'abonné de l'envoi, par son destinataire final ou
+d'origine : remis, rien ne change ; retardé ou refusé, ce résultat s'applique. Un rapport qui ne nomme pas l'abonné, qui
+le nomme avec deux résultats, ou qu'a tranché une règle de `phil/bounce-parser`, qui lit tout le message, est laissé à
+la revue.
 
 ## Les webhooks des fournisseurs
 

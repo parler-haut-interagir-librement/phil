@@ -47,6 +47,31 @@ final class BookmarksTest extends TestCase
         self::assertEquals([new BookmarkAdded($bookmark->id(), 'ana', 'lesson', '1')], $this->world->events->take());
     }
 
+    public function testABookmarkIsAddedWithItsNoteAndItsListInOneWrite(): void
+    {
+        $list = $this->world->lists->create('ana', 'Exam');
+        $this->world->repository->takeSaved();
+
+        $bookmark = $this->world->bookmarks->add('ana', World::lesson(), 'Vectors', note: 'Read twice.', listId: $list->id());
+
+        self::assertSame('Read twice.', $bookmark->note());
+        self::assertSame($list->id(), $bookmark->listId());
+        self::assertSame([$bookmark->id()], $this->world->repository->takeSaved());
+
+        $this->world->bookmarks->add('ana', World::lesson(), 'Vectors', note: 'Another.');
+
+        self::assertSame('Read twice.', $bookmark->note(), 'a bookmark kept stays as it is');
+        self::assertSame($list->id(), $bookmark->listId());
+    }
+
+    public function testABookmarkIsNotAddedToTheListOfAnother(): void
+    {
+        $list = $this->world->lists->create('bob', 'Exam');
+
+        self::assertThrown(ListNotFound::class, '', fn (): Bookmark => $this->world->bookmarks->add('ana', World::lesson(), 'Vectors', listId: $list->id()));
+        self::assertSame(0, $this->world->bookmarks->count('ana'));
+    }
+
     public function testAddingTwiceAnswersTheBookmarkKept(): void
     {
         $kept = $this->world->add();

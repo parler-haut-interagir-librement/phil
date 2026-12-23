@@ -23,7 +23,7 @@ phil_forms_autosave:
 | `secret` | not empty | Changing it gives every form a new key: the drafts kept under the old ones are no longer found |
 | `ttl` | 60 to 31,536,000 | A draft older than this is removed when read in the browser, and purged on the server |
 | `debounce` | 100 to 10,000 | The controller saves once nobody typed for this long, and at once when the form is sent or the page left |
-| `max_bytes` | 1,024 to 4,194,304 | A larger draft is not kept in the browser, and the status says so |
+| `max_bytes` | 1,024 to 4,194,304 | A larger draft is not kept in the browser: the one saved before it stays, and the status says so |
 | `server.enabled` | | Turns on the store, its endpoints, its purge command and the mapping of its table |
 | `server.store` | `doctrine`, `memory` | `memory` keeps drafts in the process, emptied between requests |
 | `server.connection` | not empty | The connection `doctrine.dbal.<name>_connection` |

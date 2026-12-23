@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.9.0-alpha.
+
 **To do when upgrading**: name the DKIM selectors of each sender profile, or turn the new check off; without them, the
 send run of every campaign is paused before its first message. See
 [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
@@ -29,6 +31,12 @@ send run of every campaign is paused before its first message. See
 - Requires `phil/mail-auth-check`.
 - `SendRuns::resume()` checks the SPF, DKIM and DMARC of the profile again, and throws `SendingBlocked` when one fails.
 - `SendRunRepository` declares `totalOfProfile()`: a repository of the application's own implements it.
+
+### Fixed
+
+- A bounce report that says a message was delivered to one recipient and refused to another no longer suppresses the
+  subscriber it was delivered to: only what the report says of the subscriber of the delivery counts, and a report that
+  does not tell is left for review. See [Bounces](doc/bounces.md#the-bounce-mailbox).
 
 ## 0.8.1-alpha - 2026-12-22
 

@@ -22,6 +22,7 @@ final readonly class AutosaveLabels
         'discarded' => 'The draft was discarded.',
         'conflict' => 'A newer draft was saved from another device or tab.',
         'tooLarge' => 'This form is too large to be kept as a draft.',
+        'tooLargeKept' => 'This form is now too large to be kept as a draft. The draft saved before your latest changes is still there.',
         'unavailable' => 'Drafts cannot be kept in this browser.',
         'discard' => 'Discard the draft',
         'dismiss' => 'Keep it',

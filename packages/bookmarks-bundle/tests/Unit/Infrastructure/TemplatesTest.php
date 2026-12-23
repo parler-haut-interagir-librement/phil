@@ -6,6 +6,7 @@ namespace Phil\BookmarksBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Phil\BookmarksBundle\Application\BookmarkFiles;
+use Phil\BookmarksBundle\Application\Netscape\ExportOmissions;
 use Phil\BookmarksBundle\Application\Netscape\ImportStatus;
 use Phil\BookmarksBundle\Application\SharedBookmark;
 use Phil\BookmarksBundle\Application\SharedList;
@@ -179,6 +180,29 @@ final class TemplatesTest extends TestCase
         self::assertStringNotContainsString('Nouvelle', $html);
         self::assertStringContainsString('Laissé de côté : aucun contenu ici à cette adresse', $html);
         self::assertStringContainsString('Le fichier ne contient aucun lien.', $this->render('import', ['preview' => $files->preview('ana', '')], 'fr'));
+    }
+
+    public function testTheExportSaysWhatItsFileLeavesOut(): void
+    {
+        $lesson = $this->bookmark(self::BOOKMARK, new Target('lesson', '1'), 'Vectors <1>');
+        $dated = $this->bookmark(self::REMOVED, new Target('link', 'https://example.org/'), 'Example');
+        $dated->remind(new DateTimeImmutable('2026-12-09 08:00 UTC'), new DateTimeImmutable('2026-12-02 UTC'));
+
+        $override = '{% extends "@PhilBookmarks/export.html.twig" %}{% block download %}<a>download</a>{% endblock %}';
+
+        $html = $this->render('override', ['omissions' => new ExportOmissions([$lesson], [$dated])], 'en', $override);
+
+        self::assertStringContainsString('<title>Before the export</title>', $html);
+        self::assertMatchesRegularExpression('/<h2>1 bookmark is not in the file: it has no web address.<\/h2>\s+<ul>\s+<li>Vectors &lt;1&gt;<\/li>/', $html);
+        self::assertMatchesRegularExpression('/<h2>1 bookmark is in the file without its reminder.<\/h2>\s+<ul>\s+<li>\s+Example\s+· reminder on <time datetime="2026-12-09T08:00:00\+00:00">2026-12-09 08:00<\/time>/', $html);
+        self::assertStringContainsString('<a>download</a>', $html);
+        self::assertStringNotContainsString('all your bookmarks', $html);
+
+        $html = $this->render('override', ['omissions' => new ExportOmissions([], [])], 'fr', $override);
+
+        self::assertStringContainsString('Le fichier contient tous vos signets.', $html);
+        self::assertStringContainsString('<a>download</a>', $html);
+        self::assertStringNotContainsString('<h2>', $html);
     }
 
     public function testTheButtonSaysWhetherTheTargetIsKept(): void

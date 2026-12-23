@@ -92,16 +92,14 @@ export function readDraft(storage, key, version, ttl, now) {
 }
 
 /**
- * Keeps a draft: `saved`; `tooLarge` above `maxBytes` once encoded, the older draft then removed; `unavailable` when
- * the browser refuses.
+ * Keeps a draft: `saved`; above `maxBytes` once encoded, `tooLargeKept` when an older draft stays in its place,
+ * `tooLarge` when there is none; `unavailable` when the browser refuses.
  */
 export function writeDraft(storage, key, draft, maxBytes) {
     const json = JSON.stringify({ v: 1, ...draft });
 
     if (new TextEncoder().encode(json).length > maxBytes) {
-        removeDraft(storage, key);
-
-        return 'tooLarge';
+        return hasDraft(storage, key) ? 'tooLargeKept' : 'tooLarge';
     }
 
     try {
@@ -115,6 +113,14 @@ export function writeDraft(storage, key, draft, maxBytes) {
     }
 
     return 'saved';
+}
+
+function hasDraft(storage, key) {
+    try {
+        return null !== (storage?.getItem(storageKey(key)) ?? null);
+    } catch {
+        return false;
+    }
 }
 
 export function removeDraft(storage, key) {

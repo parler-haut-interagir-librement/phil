@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\BookmarksBundle\Application;
 
+use DateTimeImmutable;
 use Phil\BookmarksBundle\Application\Contract\TargetLinksInterface;
+use Phil\BookmarksBundle\Application\Netscape\ExportOmissions;
 use Phil\BookmarksBundle\Application\Netscape\ImportPreview;
 use Phil\BookmarksBundle\Application\Netscape\ImportRow;
 use Phil\BookmarksBundle\Application\Netscape\ImportStatus;
@@ -137,9 +139,9 @@ final readonly class BookmarkFiles
                 continue;
             }
 
-            $bookmark = $this->bookmarks->add($member, $row->target, $row->label, $row->entry->addedAt);
-            $this->bookmarks->annotate($member, $bookmark->id(), $row->note);
-            $this->bookmarks->file($member, $bookmark->id(), null === $row->list ? null : $listIds[Identifier::nameKey($row->list)]);
+            // In one write: a subscriber of BookmarkAdded that fails stops the import, and the import run again leaves the
+            // bookmarks already kept as they are.
+            $this->bookmarks->add($member, $row->target, $row->label, $row->entry->addedAt, $row->note, null === $row->list ? null : $listIds[Identifier::nameKey($row->list)]);
         }
 
         return $preview;
@@ -147,7 +149,8 @@ final readonly class BookmarkFiles
 
     /**
      * The member's bookmarks as a Netscape file: each list as a folder, by name, then the bookmarks in no list, each the
-     * oldest first, with its note and its date, marked private. A target without an address is left out.
+     * oldest first, with its note and its date, marked private. A target without an address is left out, and so are the
+     * reminders: `omissions()` says which.
      */
     public function export(string $member, string $title = 'Bookmarks'): string
     {
@@ -180,6 +183,23 @@ final readonly class BookmarkFiles
         }
 
         return $this->writer->write([...array_merge(...array_values($filed)), ...$loose], $title);
+    }
+
+    /** What the file of `export()` leaves out, to tell the member before they rely on it. */
+    public function omissions(string $member): ExportOmissions
+    {
+        $withoutAddress = [];
+        $withoutReminder = [];
+
+        foreach ($this->repository->allOf(Identifier::member($member)) as $bookmark) {
+            if (null === $this->links->urlOf($bookmark->target())) {
+                $withoutAddress[] = $bookmark;
+            } elseif ($bookmark->remindAt() instanceof DateTimeImmutable) {
+                $withoutReminder[] = $bookmark;
+            }
+        }
+
+        return new ExportOmissions($withoutAddress, $withoutReminder);
     }
 
     /**

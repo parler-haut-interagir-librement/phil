@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d257a12c37b86ffe0b78dee5ea3d0cfd8ac1519b4891fac288737ba4af94ed2c -->
+<!-- phil-dev source-sha256=1a555e9e1728d2b645d2e6982dd027ba48b959ce0afbbc0cd54d2346e75384aa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/newsletter-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.9.0-alpha.
 
 **À faire à la mise à niveau** : nommer les sélecteurs DKIM de chaque profil d'expéditeur, ou désactiver le nouveau
 contrôle ; sans eux, l'exécution d'envoi de chaque campagne est mise en pause avant son premier message. Voir
@@ -31,6 +33,12 @@ contrôle ; sans eux, l'exécution d'envoi de chaque campagne est mise en pause 
 - `SendRuns::resume()` vérifie de nouveau le SPF, le DKIM et le DMARC du profil, et lance `SendingBlocked` quand l'un
   d'eux échoue.
 - `SendRunRepository` déclare `totalOfProfile()` : un dépôt propre à l'application l'implémente.
+
+### Corrigé
+
+- Un rapport de rebond qui dit un message remis à un destinataire et refusé à un autre ne supprime plus l'abonné à qui
+  il a été remis : seul compte ce que le rapport dit de l'abonné de l'envoi, et un rapport qui ne le dit pas est laissé
+  à la revue. Voir [Rebonds](doc/fr/bounces.md#la-boîte-des-rebonds).
 
 ## 0.8.1-alpha - 2026-12-22
 

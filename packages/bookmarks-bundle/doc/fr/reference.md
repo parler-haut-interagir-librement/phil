@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad23204ca58522722bc535d725e68846de360d29661d2fa57ec4edf52649376f -->
+<!-- phil-dev source-sha256=4b45214b04c6592f31c140f27482c375a591b64041a108fa6863f43ee0d4d2dc -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -8,10 +8,11 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\BookmarksBundle\PhilBookmarksBundle` | Le bundle : sa configuration `phil_bookmarks` et ses services. |
 | `Phil\BookmarksBundle\Application\Bookmarks` | Les signets d'un membre : ajouter, retirer, basculer, obtenir, trouver, parmi, lister, compter, annoter, rappeler, ranger ; la limite, et si un membre peut mettre une cible en signet. Service public. |
 | `Phil\BookmarksBundle\Application\BookmarkLists` | Les listes d'un membre : créer, renommer, supprimer, obtenir, lister, partager, cesser de partager, lire une liste partagée ; la limite. Service public. |
-| `Phil\BookmarksBundle\Application\BookmarkFiles` | Les fichiers de signets Netscape d'un membre : aperçu, import, export. Service public. |
+| `Phil\BookmarksBundle\Application\BookmarkFiles` | Les fichiers de signets Netscape d'un membre : aperçu, import, export, ce que l'export laisse de côté. Service public. |
 | `Phil\BookmarksBundle\Application\Netscape\NetscapeReader` | Lit les liens d'un fichier de signets Netscape, leurs notes et leurs dossiers. |
 | `Phil\BookmarksBundle\Application\Netscape\NetscapeWriter` | Écrit des liens en fichier de signets Netscape. |
 | `Phil\BookmarksBundle\Application\Netscape\NetscapeEntry` | Un lien d'un fichier : adresse, titre, note, dossiers, date, confidentialité, étiquettes. |
+| `Phil\BookmarksBundle\Application\Netscape\ExportOmissions` | Ce que le fichier d'un membre laisse de côté : les signets sans adresse, et les rappels. |
 | `Phil\BookmarksBundle\Application\Netscape\ImportPreview` | Ce que fait un import : chaque lien avec son résultat, et les listes qu'il crée. |
 | `Phil\BookmarksBundle\Application\Netscape\ImportRow` | Un lien tel que l'import le traite : statut, cible, libellé, note, liste. |
 | `Phil\BookmarksBundle\Application\Netscape\ImportStatus` | Ce que l'import fait d'un lien : `new`, `kept`, `repeated`, `unlinked`, `refused`. |

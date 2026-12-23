@@ -6,6 +6,16 @@ All notable changes to `phil/forms-autosave-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.3-alpha.
+
+### Fixed
+
+- A form that grows too large to be kept no longer erases the draft saved in the browser before: it stays, and the
+  status says so with the new label `tooLargeKept`, in English and French. See
+  [The status](doc/javascript.md#the-status).
+
 ## 0.4.2-alpha - 2026-12-22
 
 ### Removed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=328e0a716a7679c98b2c8f3fb0b4e1ff56f8680855a159fcb027319d7f835953 -->
+<!-- phil-dev source-sha256=c02223a31367f67a58537706da608a5a4041d15a8f7608b4a3e8be3fcc4543c9 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -32,6 +32,15 @@ même destinataire sont construits en même temps — deux *workers* sans verrou
 livre de nouveau —, chaque notification va dans celui dont la marque aboutit : l'autre tient le reste, ou n'est pas
 envoyé. Un *worker* arrêté entre la marque et le courriel perd ces notifications pour le résumé ; le centre les montre
 toujours.
+
+### Un résumé retenté
+
+`SendDigests` et `SendDigest` portent dans `since` jusqu'où ils regardent en arrière. Un message que Messenger retente
+des heures plus tard contient encore les notifications qu'aurait eues son premier essai, sauf celles lues entre-temps, et
+le choix du destinataire est relu : qui a désactivé le résumé n'en reçoit pas. Le calendrier compte `since` depuis
+l'exécution prévue, pour qu'une exécution que le *worker* atteint en retard ne laisse aucun trou après la précédente. Un
+message sans `since` — envoyé par l'application, ou mis en file par une version antérieure à la 0.7.3 — regarde en
+arrière depuis le moment où il est traité.
 
 ## Les liens d'un résumé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06e1f621c27c5e6a03841fa1b324967a5576998de569884749644743f701beed -->
+<!-- phil-dev source-sha256=244b222bd1d3d98fbeb94b67498b3ca3a1f71e8294e39492786511f40e3e9855 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/forms-autosave-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.3-alpha.
+
+### Corrigé
+
+- Un formulaire devenu trop long pour être gardé n'efface plus le brouillon conservé auparavant dans le navigateur : il
+  reste, et l'état le dit par le nouveau libellé `tooLargeKept`, en anglais et en français. Voir
+  [L'état](doc/fr/javascript.md#létat).
 
 ## 0.4.2-alpha - 2026-12-22
 

@@ -9,6 +9,7 @@ return [
     'phil_forms_autosave.discarded' => 'The draft was discarded.',
     'phil_forms_autosave.conflict' => 'A newer draft was saved from another device or tab.',
     'phil_forms_autosave.tooLarge' => 'This form is too large to be kept as a draft.',
+    'phil_forms_autosave.tooLargeKept' => 'This form is now too large to be kept as a draft. The draft saved before your latest changes is still there.',
     'phil_forms_autosave.unavailable' => 'Drafts cannot be kept in this browser.',
     'phil_forms_autosave.discard' => 'Discard the draft',
     'phil_forms_autosave.dismiss' => 'Keep it',

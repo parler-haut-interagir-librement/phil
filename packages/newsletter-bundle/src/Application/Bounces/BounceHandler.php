@@ -8,6 +8,7 @@ use Phil\BounceParser\BounceAction;
 use Phil\BounceParser\BounceKind;
 use Phil\BounceParser\BounceParser;
 use Phil\BounceParser\BounceReport;
+use Phil\BounceParser\Recipient;
 use Phil\BounceParser\Verp;
 use Phil\NewsletterBundle\Application\Contract\CurrentSite;
 use Phil\NewsletterBundle\Application\SendRuns;
@@ -34,6 +35,9 @@ use SensitiveParameter;
  * returns. A recognised report that names no such delivery, or that the parser leaves to review, changes nothing and is
  * left for an operator to review; a message the parser does not recognise is ignored. A provider's event, posted through its signed webhook, finds the delivery by the metadata of
  * the message, else the subscriber by the address on the current site.
+ *
+ * A report whose recipients had different results — delivered to one, refused for another — counts for what it says of
+ * the subscriber of the delivery, never for its worst result; it is left to review when it does not tell which is theirs.
  *
  * A hard bounce or a complaint suppresses the address; soft bounces are counted, and the address is suppressed at the
  * threshold; a request to leave unsubscribes; anything else changes nothing. The bounce or complaint of a delivery is
@@ -81,7 +85,13 @@ final readonly class BounceHandler
             return [BounceOutcome::Review];
         }
 
-        return [$this->apply($kind, $this->subscribers->get($delivery->subscriberId), $delivery)];
+        $subscriber = $this->subscribers->get($delivery->subscriberId);
+
+        if ($subscriber instanceof Subscriber && $this->recipientsDiffer($report)) {
+            return [$this->applyOwnResult($report, $subscriber, $delivery)];
+        }
+
+        return [$this->apply($kind, $subscriber, $delivery)];
     }
 
     /**
@@ -110,6 +120,46 @@ final readonly class BounceHandler
         $deliveryId = $this->verp->decodeSigned($tag, $this->verpKey);
 
         return null === $deliveryId ? null : $this->deliveries->get($deliveryId);
+    }
+
+    private function recipientsDiffer(BounceReport $report): bool
+    {
+        return \count($this->kindsOf($report->recipients)) > 1;
+    }
+
+    private function applyOwnResult(BounceReport $report, Subscriber $subscriber, Delivery $delivery): BounceOutcome
+    {
+        $own = $this->kindsOf(array_filter(
+            $report->recipients,
+            static fn (Recipient $recipient): bool => \in_array($subscriber->emailKey(), [Subscriber::keyOf($recipient->address), Subscriber::keyOf($recipient->originalRecipient ?? '')], true),
+        ));
+
+        if ([BounceKind::Delivered] === $own) {
+            return BounceOutcome::Ignored;
+        }
+
+        // A rule reads the whole message: it does not say which recipient it decided for.
+        if (1 !== \count($own) || null !== $report->rule) {
+            return BounceOutcome::Review;
+        }
+
+        return $this->apply($own[0], $subscriber, $delivery);
+    }
+
+    /**
+     * @param array<Recipient> $recipients
+     *
+     * @return list<BounceKind> each kind once
+     */
+    private function kindsOf(array $recipients): array
+    {
+        $kinds = [];
+
+        foreach ($recipients as $recipient) {
+            $kinds[$recipient->kind->value] = $recipient->kind;
+        }
+
+        return array_values($kinds);
     }
 
     private function apply(BounceKind $kind, ?Subscriber $subscriber, ?Delivery $delivery): BounceOutcome

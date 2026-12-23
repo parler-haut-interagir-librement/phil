@@ -9,6 +9,7 @@ return [
     'phil_forms_autosave.discarded' => 'Le brouillon a été abandonné.',
     'phil_forms_autosave.conflict' => 'Un brouillon plus récent a été gardé depuis un autre appareil ou onglet.',
     'phil_forms_autosave.tooLarge' => 'Ce formulaire est trop long pour être gardé en brouillon.',
+    'phil_forms_autosave.tooLargeKept' => 'Ce formulaire est maintenant trop long pour être gardé en brouillon. Le brouillon d’avant vos derniers changements est toujours là.',
     'phil_forms_autosave.unavailable' => 'Ce navigateur ne peut pas garder de brouillon.',
     'phil_forms_autosave.discard' => 'Abandonner le brouillon',
     'phil_forms_autosave.dismiss' => 'Le garder',

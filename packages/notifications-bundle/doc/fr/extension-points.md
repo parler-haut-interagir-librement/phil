@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0866c4fce9cc9859e3660e4faa6b5ad6cd35d5659ee26faadfb13cf560c1bb97 -->
+<!-- phil-dev source-sha256=234800753e893a8fe48d8d74008e2954a5714685483aebd587e326fdb895a46c -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -215,8 +215,8 @@ destinataire, le mode, le statut, les canaux qui ont pris la notification et la 
 
 ## Messages
 
-`SendNotification`, `SendDigests`, `SendDigest` et `PurgeNotifications` ne portent que des identifiants ; l'application
-les achemine comme elle le souhaite. Elle laisse `SendEmailMessage`, `SmsMessage` et `ChatMessage` sans acheminement :
+`SendNotification`, `SendDigests`, `SendDigest` et `PurgeNotifications` ne portent que des identifiants, et pour
+les résumés jusqu'où ils regardent en arrière ; l'application les achemine comme elle le souhaite. Elle laisse `SendEmailMessage`, `SmsMessage` et `ChatMessage` sans acheminement :
 ils contiennent des adresses et du texte ; voir [Envoi](sending.md#messenger).
 
 ## Gabarits et traductions

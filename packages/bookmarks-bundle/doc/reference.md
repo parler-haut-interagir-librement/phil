@@ -7,10 +7,11 @@ Every public type of the package, with its role.
 | `Phil\BookmarksBundle\PhilBookmarksBundle` | The bundle: its configuration `phil_bookmarks` and its services. |
 | `Phil\BookmarksBundle\Application\Bookmarks` | A member's bookmarks: add, remove, toggle, get, find, among, list, count, annotate, remind, file; the limit and whether a member may bookmark a target. Public service. |
 | `Phil\BookmarksBundle\Application\BookmarkLists` | A member's lists: create, rename, delete, get, list, share, unshare, read a shared list; the limit. Public service. |
-| `Phil\BookmarksBundle\Application\BookmarkFiles` | The Netscape bookmark files of a member: preview, import, export. Public service. |
+| `Phil\BookmarksBundle\Application\BookmarkFiles` | The Netscape bookmark files of a member: preview, import, export, what the export leaves out. Public service. |
 | `Phil\BookmarksBundle\Application\Netscape\NetscapeReader` | Reads the links of a Netscape bookmark file, their notes and folders. |
 | `Phil\BookmarksBundle\Application\Netscape\NetscapeWriter` | Writes links as a Netscape bookmark file. |
 | `Phil\BookmarksBundle\Application\Netscape\NetscapeEntry` | One link of a file: address, title, note, folders, date, privacy, tags. |
+| `Phil\BookmarksBundle\Application\Netscape\ExportOmissions` | What the file of a member leaves out: the bookmarks without an address, and the reminders. |
 | `Phil\BookmarksBundle\Application\Netscape\ImportPreview` | What an import does: each link with its outcome, and the lists it creates. |
 | `Phil\BookmarksBundle\Application\Netscape\ImportRow` | One link as the import treats it: status, target, label, note, list. |
 | `Phil\BookmarksBundle\Application\Netscape\ImportStatus` | What the import does with a link: `new`, `kept`, `repeated`, `unlinked`, `refused`. |

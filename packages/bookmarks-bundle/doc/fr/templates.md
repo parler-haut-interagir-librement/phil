@@ -1,7 +1,7 @@
-<!-- phil-dev source-sha256=8fac0ef933bdf5e3bce3b272e61e02d3c8221bf87eb07f8bde57e08b00f65a95 -->
+<!-- phil-dev source-sha256=445d6390096cc5f5730e6266a05b176f4b68564b71f5bdad0bb02fbf5b3e41e0 -->
 # Gabarits
 
-Le bundle livre quatre gabarits Twig et leurs messages anglais et français, dans le domaine `phil_bookmarks`. Il n'a ni
+Le bundle livre cinq gabarits Twig et leurs messages anglais et français, dans le domaine `phil_bookmarks`. Il n'a ni
 route ni contrôleur : l'application affiche les gabarits depuis ses propres contrôleurs, pour le membre connecté, et
 met ses propres formulaires, avec leurs jetons CSRF, dans les blocs que les gabarits laissent vides. TwigBundle trouve
 les gabarits sous `@PhilBookmarks`.
@@ -57,6 +57,15 @@ return $this->render('@PhilBookmarks/import.html.twig', ['preview' => $files->im
 Chaque lien du fichier montre son titre, son adresse, sa date, sa note, ses étiquettes, la liste où il va, qu'il est
 gardé privé — et que le fichier le marquait public, s'il le faisait — et son résultat. Le bloc `confirm` contient le
 formulaire d'import de l'application, montré seulement pour un aperçu qui a un lien à importer.
+
+## L'export
+
+```php
+return $this->render('@PhilBookmarks/export.html.twig', ['omissions' => $files->omissions($member)]);
+```
+
+La page énumère les signets que le fichier laisse de côté faute d'adresse, et ceux qu'il contient sans leur rappel, ou
+dit que le fichier contient tout. Le bloc `download` contient le lien de l'application vers le fichier.
 
 ## Le bouton
 

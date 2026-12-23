@@ -1,6 +1,6 @@
 # Templates
 
-The bundle ships four Twig templates and their English and French messages, in the `phil_bookmarks` domain. It has no
+The bundle ships five Twig templates and their English and French messages, in the `phil_bookmarks` domain. It has no
 route and no controller: the application renders the templates from its own controllers, for the member signed in,
 and puts its own forms, with their CSRF tokens, in the blocks the templates leave empty. TwigBundle finds the templates
 under `@PhilBookmarks`.
@@ -56,6 +56,15 @@ return $this->render('@PhilBookmarks/import.html.twig', ['preview' => $files->im
 Each link of the file shows its title, address, date, note, tags, the list it goes to, that it is kept private — and
 that the file marked it public, when it did — and its outcome. The `confirm` block holds the application's form to
 import, shown only for a preview with a link to import.
+
+## The export
+
+```php
+return $this->render('@PhilBookmarks/export.html.twig', ['omissions' => $files->omissions($member)]);
+```
+
+The page lists the bookmarks the file leaves out for want of an address, and those it holds without their reminder, or
+says that the file holds everything. The `download` block holds the application's link to the file.
 
 ## The button
 
