@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fa50d7ff8d5beb1298eb2ab33245b48068ce6443075dbd8a4ddffd72ce54745 -->
+<!-- phil-dev source-sha256=1498e2cffe47ed8f6da434a6c605365619cc0c084873343d87457716afacb949 -->
 # Tests
 
 ## Les tests du paquet
@@ -84,6 +84,20 @@ d'identité vide, aucune transaction ouverte, la première facture de son propre
 locataires utilisent, et seulement les éléments de cache de son propre locataire ; le gestionnaire d'entités est vidé
 quand le locataire est entré et quand il est quitté à `kernel.terminate` ; les écritures des requêtes qui ont lancé
 une exception sont annulées.
+
+## Bancs d'essai
+
+Les bancs d'essai de `tests/Benchmark` mesurent la vérification d'une requête dans un locataire et les requêtes SQL
+qu'elle envoie, les placements lus de la configuration, l'ouverture d'identifiants scellés, et un worker qui sert deux
+locataires tour à tour : la connexion rouverte à chaque changement, comparée à une connexion gardée par locataire.
+Lancez-les à partir de la racine du monodépôt :
+
+```bash
+composer bench -- packages/tenancy-database-bundle/tests/Benchmark
+```
+
+Les connexions sont mesurées sur des fichiers SQLite, et aussi sur MySQL et PostgreSQL quand `PHIL_TEST_MYSQL_URL` et
+`PHIL_TEST_POSTGRESQL_URL`, que `phil-dev services env` affiche, sont définies.
 
 ## Tester une application
 

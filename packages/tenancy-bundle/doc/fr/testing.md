@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db99aea48266ef36248b3438848dee22044c9f990a315b967a8d8b27f5fe5a46 -->
+<!-- phil-dev source-sha256=df625e96325616e1a84b90fa4c9055af3658f7277f9dd19ac9952a6ce71628bc -->
 # Tests
 
 ## Comment le bundle est testé
@@ -101,8 +101,9 @@ vendor/bin/phpunit --no-configuration tests
 ## Bancs d'essai
 
 Les bancs d'essai de `tests/Benchmark` mesurent le filtre Doctrine par instruction produite et par hiérarchie
-d'héritage, l'analyse d'une référence de locataire, et une lecture par un pool limité au locataire comparée à la même
-lecture sur le pool lui-même. Lancez-les à partir de la racine du monodépôt :
+d'héritage, la garde des écritures par entité, l'analyse d'une référence de locataire, une lecture par un pool limité au
+locataire comparée à la même lecture sur le pool lui-même, la première lecture des colonnes chiffrées, avec et sans le
+cache, et un worker qui sert deux locataires tour à tour. Lancez-les à partir de la racine du monodépôt :
 
 ```bash
 composer bench -- packages/tenancy-bundle/tests/Benchmark

@@ -21,7 +21,9 @@ use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantScopedEnvelopes;
 use Phil\TenancyBundle\Tests\Functional\TenantKeys\Entity\Customer;
 use Phil\TenancyBundle\Tests\Functional\TenantKeys\Entity\Supplier;
 use Phil\TenancyBundle\Tests\Functional\TenantKeys\TenantKeysKernel;
+use Phil\TenancyBundle\Tests\Unit\Infrastructure\Cache\Fixture\TemporaryDirectory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\ApplicationTester;
@@ -56,12 +58,17 @@ final class TenantKeysTest extends KernelTestCase
         /** @var array<string, mixed> $configuration */
         $configuration = $options['configuration'] ?? [];
 
-        return new TenantKeysKernel('test', true, $configuration);
+        $directory = $options['directory'] ?? null;
+
+        return new TenantKeysKernel('test', false !== ($options['debug'] ?? true), $configuration, \is_string($directory) ? $directory : null);
     }
+
+    private TemporaryDirectory $directory;
 
     #[Override]
     protected function setUp(): void
     {
+        $this->directory = new TemporaryDirectory();
         FunctionalTestCase::skipWithoutEventDispatcher();
         self::bootKernel();
         $manager = $this->manager();
@@ -82,6 +89,12 @@ final class TenantKeysTest extends KernelTestCase
         $manager->persist(new Supplier('Paper & Co'));
         $manager->flush();
         $manager->clear();
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        $this->directory->remove();
     }
 
     public function testEachTenantHasDataKeysOfItsOwnForEachColumn(): void
@@ -124,6 +137,39 @@ final class TenantKeysTest extends KernelTestCase
         self::bootKernel();
 
         self::assertSame(['555-0202', 'Pays by cheque'], $this->customer('wholesale'));
+
+        $this->expectException(DataKeyNotFoundException::class);
+        $this->customer('retail');
+    }
+
+    /**
+     * Out of debug mode, the encrypted columns come from the cache in the second kernel, a second process here, which
+     * serves the two tenants one after the other: each still writes under its own keys.
+     */
+    public function testTheColumnsKeptInTheCacheGiveEachTenantItsOwnKeys(): void
+    {
+        foreach (['first', 'second'] as $process) {
+            self::ensureKernelShutdown();
+            self::bootKernel(['debug' => false, 'directory' => $this->directory->path]);
+
+            foreach (['retail', 'wholesale'] as $tenant) {
+                $this->within($tenant, static function (EntityManagerInterface $manager) use ($tenant, $process): void {
+                    $customers = $manager->getRepository(Customer::class)->findAll();
+                    self::assertCount(1, $customers);
+                    $customers[0]->note = $process.' note of '.$tenant;
+                    $manager->flush();
+                });
+            }
+        }
+
+        $cache = self::getContainer()->get('cache.system');
+        self::assertInstanceOf(CacheItemPoolInterface::class, $cache);
+        $build = self::getContainer()->getParameter('container.build_id');
+        self::assertIsString($build);
+        self::assertTrue($cache->hasItem('phil_tenancy.encrypted_columns.'.$build));
+
+        self::assertSame(2, $this->service(TenantDataKeys::class)->destroy(TenantId::fromString('retail')));
+        self::assertSame(['555-0202', 'second note of wholesale'], $this->customer('wholesale'));
 
         $this->expectException(DataKeyNotFoundException::class);
         $this->customer('retail');

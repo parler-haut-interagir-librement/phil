@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25703427538a422976447973c1e2eb861c934b43f6f6c4c75e18cf67c30ddd7f -->
+<!-- phil-dev source-sha256=2d45898334607edadd19bb3204278b57e0e3cece848e5149cddf793c3e36079d -->
 # Clés de données par locataire
 
 Le KeyManagement de Symfony chiffre une colonne au repos avec `#[Encrypted]`. Avec son magasin de clés de données, les
@@ -63,6 +63,8 @@ avec `TenantScopedEnvelopes` :
   magasin est remplacée par `#` et son propre SHA-256.
 - **Lu dans le mappage.** `TenantEncryptedColumns` lit les colonnes chiffrées de chaque gestionnaire d'entités une seule
   fois, au premier chiffrement, et les conserve : le mappage est le même pour chaque requête et chaque message.
+  Hors du mode debug, elles sont aussi gardées dans `cache.system` pour le processus suivant, sous une clé qui porte la
+  compilation du conteneur ; `cache:clear` fait relire le mappage.
 - **Une clé, un seul genre d'entité.** Une clé nommée par une colonne d'une entité limitée au locataire et par une
   colonne d'une entité que tous les locataires partagent arrête le premier chiffrement avec
   `MisconfiguredTenantScope` : donnez à chaque colonne une clé qui lui est propre.

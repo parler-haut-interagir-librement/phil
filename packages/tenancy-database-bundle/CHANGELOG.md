@@ -6,6 +6,16 @@ All notable changes to `phil/tenancy-database-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Changed
+
+- A request whose host serves a tenant is checked once instead of twice, as long as it stays in that tenant: three SQL
+  queries instead of six with the placements and the suspensions in the database. A request that goes on in another
+  tenant, that of its account, is still checked for that one.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Security

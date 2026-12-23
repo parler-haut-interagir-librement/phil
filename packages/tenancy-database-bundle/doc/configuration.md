@@ -52,7 +52,7 @@ phil_tenancy_database:
 | `phil_tenancy_database.store_connection` | with a `dbal` store and no `store_connection`; closed with the kernel's reset |
 | `StoreSchemaListener` | with a `dbal` store, listening to `postGenerateSchema` for the connection whose schema holds the tables |
 | `TenantAvailabilityGuard` | always |
-| `RefuseUnavailableTenant` | always, listening to `kernel.request` twice: after `ResolveHostTenant` and before the firewall, then after `ResolveActiveTenant` |
+| `RefuseUnavailableTenant` | always, listening to `kernel.request` twice: after `ResolveHostTenant` and before the firewall, then after `ResolveActiveTenant`, where a request still in the tenant already checked is not checked again |
 | `RefuseUnavailableTenantMiddleware` | when Messenger is installed; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, after the tenant middleware |
 | `RollBackOpenTransactionsMiddleware` | when Messenger is installed; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, after the tenant middleware. Rolls back what a message a worker consumed left open, in the process that handled it. See [`--concurrency`](connection.md#messengerconsume---concurrency) |
 | `RefuseTenantConnectionTransport` | when DoctrineBundle declares the Doctrine transport of Messenger; decorates `messenger.transport.doctrine.factory` and refuses a transport on `connection`. See [Messenger](connection.md#the-queue-stays-off-the-connection-that-follows-the-tenant) |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06fd04f74e90a598277055cbde36e2d685a8467875591afcd88645a9093c6b37 -->
+<!-- phil-dev source-sha256=111d7157b54960cda5825d1e2b1f76c239db68dc6a8c5d6412a1c2e66e02deca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/tenancy-database-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- Une requête dont l'hôte sert un locataire est vérifiée une fois au lieu de deux, tant qu'elle reste dans ce
+  locataire : trois requêtes SQL au lieu de six avec les placements et les suspensions dans la base. Une requête qui
+  continue dans un autre locataire, celui de son compte, est toujours vérifiée pour celui-là.
 
 ## 0.2.1-alpha - 2026-12-22
 

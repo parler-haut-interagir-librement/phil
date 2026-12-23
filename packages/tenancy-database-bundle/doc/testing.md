@@ -79,6 +79,19 @@ Each request finds the database of its tenant selected, an empty identity map, n
 of its own tenant on a key both tenants use, and only its own tenant's cache items; the entity manager is cleared as
 the tenant is entered and as it is left at `kernel.terminate`; the writes of the requests that threw are rolled back.
 
+## Benchmarks
+
+The benchmarks in `tests/Benchmark` measure the check of a request in a tenant and the SQL queries it sends, the
+placements read from the configuration, the opening of sealed credentials, and a worker that serves two tenants in turn:
+the connection opened again at each change, against one connection kept per tenant. Run them from the monorepo root:
+
+```bash
+composer bench -- packages/tenancy-database-bundle/tests/Benchmark
+```
+
+The connections are measured on SQLite files, and on MySQL and PostgreSQL too when `PHIL_TEST_MYSQL_URL` and
+`PHIL_TEST_POSTGRESQL_URL`, which `phil-dev services env` prints, are set.
+
 ## Testing an application
 
 - **Isolation**: seed two tenants, one shared and one dedicated, with rows on the same keys; enter one, then the other,

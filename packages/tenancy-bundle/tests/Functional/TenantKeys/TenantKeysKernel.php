@@ -21,8 +21,10 @@ final class TenantKeysKernel extends Kernel
 
     /**
      * @param array<string, mixed> $configuration laid over the `phil_tenancy` configuration
+     * @param string|null          $directory     where the cache and the logs go: out of debug mode, a container is
+     *                                            never refreshed, and must not outlive the test
      */
-    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $configuration = [])
+    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $configuration = [], private readonly ?string $directory = null)
     {
         parent::__construct($environment, $debug);
     }
@@ -36,13 +38,18 @@ final class TenantKeysKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/phil-tenancy-bundle-test/tenant-keys/'.$this->fingerprint().'/cache';
+        return $this->directory().'/cache';
     }
 
     #[Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir().'/phil-tenancy-bundle-test/tenant-keys/'.$this->fingerprint().'/log';
+        return $this->directory().'/log';
+    }
+
+    private function directory(): string
+    {
+        return $this->directory ?? sys_get_temp_dir().'/phil-tenancy-bundle-test/tenant-keys/'.$this->fingerprint();
     }
 
     private function fingerprint(): string

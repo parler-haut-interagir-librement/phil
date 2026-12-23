@@ -18,6 +18,7 @@ use Phil\TenancyBundle\Tests\Unit\Infrastructure\KeyManagement\Fixture\Entity\Te
 use Phil\TenancyBundle\Tests\Unit\Infrastructure\KeyManagement\Fixture\EntityManagers;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 #[CoversClass(TenantEncryptedColumns::class)]
 #[CoversClass(MisconfiguredTenantScope::class)]
@@ -98,6 +99,48 @@ final class TenantEncryptedColumnsTest extends TestCase
         $registry->method('getManagers')->willReturn([self::createStub(ObjectManager::class), EntityManagers::of([__DIR__.'/Fixture/Entity'])]);
 
         self::assertTrue(new TenantEncryptedColumns($registry)->covers('note.title'));
+    }
+
+    public function testTheColumnsAreKeptFromOneProcessToTheNext(): void
+    {
+        $cache = new ArrayAdapter();
+        self::assertTrue(new TenantEncryptedColumns($this->registry(EntityManagers::of([__DIR__.'/Fixture/Entity'])), $cache, 'build1')->covers('note.title'));
+
+        $doctrine = $this->createMock(ManagerRegistry::class);
+        $doctrine->expects(self::never())->method('getManagers');
+        $next = new TenantEncryptedColumns($doctrine, $cache, 'build1');
+
+        self::assertTrue($next->covers('note.title'));
+        self::assertFalse($next->covers('shared.title'));
+        self::assertSame(['address.street'], $next->fieldsOf(TenantCard::class));
+        self::assertSame([], $next->fieldsOf(SharedNote::class));
+        self::assertTrue($cache->hasItem('phil_tenancy.encrypted_columns.build1'));
+    }
+
+    public function testANewContainerReadsTheMappingAgain(): void
+    {
+        $cache = new ArrayAdapter();
+        $before = self::createStub(ManagerRegistry::class);
+        $before->method('getManagers')->willReturn([]);
+        self::assertFalse(new TenantEncryptedColumns($before, $cache, 'build1')->covers('note.title'));
+
+        self::assertTrue(new TenantEncryptedColumns($this->registry(EntityManagers::of([__DIR__.'/Fixture/Entity'])), $cache, 'build2')->covers('note.title'));
+    }
+
+    public function testARefusedMappingIsNeverKept(): void
+    {
+        $cache = new ArrayAdapter();
+
+        for ($process = 1; $process <= 2; ++$process) {
+            $columns = new TenantEncryptedColumns($this->registry(EntityManagers::of([__DIR__.'/Fixture/Entity', __DIR__.'/Fixture/Conflict'])), $cache);
+
+            try {
+                $columns->covers('note.title');
+                self::fail('The mapping was not refused.');
+            } catch (MisconfiguredTenantScope) {
+                self::assertFalse($cache->hasItem('phil_tenancy.encrypted_columns.'));
+            }
+        }
     }
 
     /**

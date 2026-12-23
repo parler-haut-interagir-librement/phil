@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Tests\Benchmark;
 
-use Doctrine\Persistence\ManagerRegistry;
-use Doctrine\Persistence\ObjectManager;
-use Doctrine\Persistence\ObjectRepository;
-use LogicException;
 use Phil\Bench\Attribute\Groups;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantEncryptedColumns;
 use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantScopedEnvelopes;
-use stdClass;
+use Phil\TenancyBundle\Tests\Benchmark\Fixture\Registry;
 use Symfony\Component\KeyManagement\StoredEnvelopeEncrypter;
 use Symfony\Component\KeyManagement\Test\InMemoryDataKeyStore;
 
@@ -31,68 +27,11 @@ final readonly class TenantScopedEnvelopesBench
 
     public function __construct()
     {
-        $registry = new class implements ManagerRegistry {
-            public function getDefaultConnectionName(): string
-            {
-                return 'default';
-            }
-
-            public function getConnection(?string $name = null): stdClass
-            {
-                return new stdClass();
-            }
-
-            public function getConnections(): array
-            {
-                return [];
-            }
-
-            public function getConnectionNames(): array
-            {
-                return [];
-            }
-
-            public function getDefaultManagerName(): string
-            {
-                return 'default';
-            }
-
-            public function getManager(?string $name = null): ObjectManager
-            {
-                throw new LogicException('No manager.');
-            }
-
-            public function getManagers(): array
-            {
-                return [];
-            }
-
-            public function resetManager(?string $name = null): ObjectManager
-            {
-                throw new LogicException('No manager.');
-            }
-
-            public function getManagerNames(): array
-            {
-                return [];
-            }
-
-            public function getRepository(string $persistentObject, ?string $persistentManagerName = null): ObjectRepository
-            {
-                throw new LogicException('No manager.');
-            }
-
-            public function getManagerForClass(string $class): ?ObjectManager
-            {
-                return null;
-            }
-        };
-
         $this->inner = new StoredEnvelopeEncrypter(new InMemoryDataKeyStore());
         $tenants = new TenantContext();
         $tenants->enter(TenantId::fromString('retail'));
 
-        $this->envelopes = new TenantScopedEnvelopes($this->inner, $tenants, new TenantEncryptedColumns($registry));
+        $this->envelopes = new TenantScopedEnvelopes($this->inner, $tenants, new TenantEncryptedColumns(new Registry()));
     }
 
     public function benchStoreAlone(): void
