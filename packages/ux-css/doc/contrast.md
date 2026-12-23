@@ -15,8 +15,8 @@ The tokens of phil-ux are tested against a contrast rule, and a site runs the sa
 - **The states**, for every role, in both schemes: under the pointer and pressed, `on-loud` on `fill-loud` and
   `on-quiet` on `fill-quiet` still reach 4.5:1, the fill mixed towards the text by `--phil-mix-hover` and
   `--phil-mix-active`; the text of the page reaches 4.5:1 on `fill-quiet`, for a row or an item under the pointer, and
-  the focus ring 3:1, for one drawn inside a row. Disabled, at `--phil-opacity-disabled` over the surface, both pairs
-  and the text of the page reach 3:1: WCAG asks nothing of a disabled control, but it is still read.
+  the focus ring 3:1, for one drawn inside a row. The disabled state has no threshold, as in WCAG: a pair of the site
+  may name it, and is then read at `--phil-opacity-disabled` over the surface.
 
 The ratios are those of WCAG 2.2, success criteria 1.4.3 and 1.4.11: the relative luminance of each colour, converted
 from OKLCH through OKLab to linear sRGB and clipped to the gamut. A fill is mixed in OKLCH, as `color-mix()` does, and an

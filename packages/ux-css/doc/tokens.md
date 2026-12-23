@@ -36,7 +36,7 @@ system's own, nothing downloaded —, `--phil-focus-width` and `--phil-focus-off
 | `--phil-check-size` | 1.5rem | A check box, a radio, the height of a switch |
 | `--phil-panel-sm`, `-md`, `-lg` | 20rem, 32rem, 48rem | The width of a menu, a dialog, a sheet |
 | `--phil-z-raised`, `--phil-z-overlay` | 1, 10 | Stacking inside the page |
-| `--phil-opacity-disabled` | 0.62 | What is disabled, its text at 3:1 or more, a skeleton's pulse |
+| `--phil-opacity-disabled` | 0.55 | What is disabled, a skeleton's pulse |
 | `--phil-mix-hover`, `--phil-mix-active` | 12 %, 24 % | How far a fill moves towards the text colour |
 
 ## The palette

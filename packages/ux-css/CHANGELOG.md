@@ -13,9 +13,8 @@ The next version is 0.9.0-alpha.
 ### Added
 
 - `ContrastRule` checks the states too: the fill of each role mixed towards the text under the pointer and when pressed,
-  the text and the focus ring on a quiet fill, and both pairs of a role disabled, at 3:1 or more. `State` names the
-  state of a `Pair`, at rest by default, and a `Violation` says it. `Oklch::mixedWith()` and `Oklch::over()` compute the
-  colours seen.
+  the text and the focus ring on a quiet fill. `State` names the state of a `Pair`, at rest by default, or disabled for
+  a pair of the site, and a `Violation` says it. `Oklch::mixedWith()` and `Oklch::over()` compute the colours seen.
 - The target of browsers, Baseline newly available, with a table of what only some browsers have and of what a page does
   without it.
 - `isStandalone` and `isWanted`, on a link: one that stands alone, and one to a page still to be written.
@@ -26,7 +25,6 @@ The next version is 0.9.0-alpha.
 
 ### Changed
 
-- `--phil-opacity-disabled` goes from `0.55` to `0.62`: the text of a disabled button reaches 3:1, where it had 2.6:1.
 - A checked `isToggle` takes the loud border of the brand: its fill alone stood too close to the surface to tell it from
   one that is off (WCAG 1.4.11).
 - A selected `isTableRow` or `isTreeItem` takes the loud border of the brand, at 3:1, for the same reason. Every

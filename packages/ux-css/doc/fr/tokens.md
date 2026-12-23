@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8f5c3e576723e331adfdec5fb6c9dcbb41c6d3231068af81f14495575e7adbd -->
+<!-- phil-dev source-sha256=e205f813271c296eb6829dd5dc4f48a34fa5e38259c0e24fdaac81906cd34a4a -->
 # Jetons
 
 Chaque jeton est une propriété personnalisée de `:root` nommée `--phil-*`, dans l'un de trois fichiers :
@@ -38,7 +38,7 @@ celles du système, rien de téléchargé —, `--phil-focus-width` et `--phil-f
 | `--phil-check-size` | 1.5rem | Une case à cocher, un bouton radio, la hauteur d'un interrupteur |
 | `--phil-panel-sm`, `-md`, `-lg` | 20rem, 32rem, 48rem | La largeur d'un menu, d'un dialogue, d'un panneau latéral |
 | `--phil-z-raised`, `--phil-z-overlay` | 1, 10 | L'empilement dans la page |
-| `--phil-opacity-disabled` | 0.62 | Ce qui est désactivé, son texte à 3:1 ou plus, la pulsation d'un squelette |
+| `--phil-opacity-disabled` | 0.55 | Ce qui est désactivé, la pulsation d'un squelette |
 | `--phil-mix-hover`, `--phil-mix-active` | 12 %, 24 % | De combien un remplissage va vers la couleur du texte |
 
 ## La palette
