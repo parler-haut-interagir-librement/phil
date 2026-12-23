@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=237e3856ad9ceed1b95c23b048651c334c963884f5e78bce6b363d505c0f3012 -->
+<!-- phil-dev source-sha256=3987b8c765b720375f3ad155621d0406b357352dc46d0f472b3279f9ea381e1d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/email-address` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Corrigé
+
+- Les importateurs des domaines jetables et des domaines de premier niveau refusent une liste sans aucun domaine, un
+  téléchargement interrompu ou une page de commentaires, avec `InvalidDomainList` : elle vidait la liste fournie, et plus
+  rien n'était vérifié. La dernière liste importée reste, avec sa version dans `data/VERSION`, que le message nomme.
 
 ## 0.1.1-alpha - 2026-12-16
 

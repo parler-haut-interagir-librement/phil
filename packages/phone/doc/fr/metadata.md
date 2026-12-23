@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=342c07401bc99657226aa7864def2eda1059436951054c3f1d2d76100d8bc8c8 -->
+<!-- phil-dev source-sha256=f48dd237a02542470edf022f0b79fe219fe13f2c1874a8f0994305515d95f05a -->
 # Métadonnées
 
 Les plans de numérotation sont ceux de [libphonenumber](https://github.com/google/libphonenumber),
@@ -18,7 +18,7 @@ numéros courts, ni numéros d'exemple.
 2. `php bin/import-metadata.php path/to/PhoneNumberMetadata.xml` : `data/` est remplacé. Chaque territoire est lu
    avant que quoi que ce soit ne soit écrit, chaque fichier est écrit à côté de son nom puis renommé par-dessus, et
    les plans que les nouvelles métadonnées n'ont plus sont retirés en dernier. Des métadonnées qui ne sont pas celles
-   de libphonenumber, ou un fichier qui ne peut pas être écrit, laissent les données intactes, et l'importation
-   échoue avec une `InvalidMetadata`.
+   de libphonenumber ou ne contiennent aucun territoire, ou un fichier qui ne peut pas être écrit, laissent les
+   données intactes, et l'importation échoue avec une `InvalidMetadata`.
 3. Écrivez l'étiquette dans `data/VERSION`, et dans le CHANGELOG.
 4. Exécutez les tests : un plan modifié peut changer un numéro des tests, qui suivent alors le plan.

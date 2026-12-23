@@ -5,7 +5,8 @@
 The suite `tests/Unit` tests the domain's rules — subscribers' states, campaigns, deliveries, send windows across time
 zones —; the subscriptions, the signed links, the sending — queueing once, the checks at sending, windows, pace,
 transport failures, confirmations —, the approval of campaigns and its four-eyes rule, the send runs, their counts,
-their circuit breaker on each of its thresholds and a worker that loses a race for a run's state, the sandboxed
+their circuit breaker on each of its thresholds and a worker that loses a race for a run's state, the check
+before sending on each record a sender may lack and on its recent complaints, with the DNS in memory, the sandboxed
 templates against functions, methods, properties, tags, filters, the range operator, large outputs and each budget of
 a render, the link rewriting, the click tracker, the bounces from real delivery status notifications, the IMAP client
 over a socket pair,

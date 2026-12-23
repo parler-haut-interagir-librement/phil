@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=893be4c62556fdf90883c4378b200c4dc9b9e25b2c4d75789a46314fc5409297 -->
+<!-- phil-dev source-sha256=b261f8077540e2dd50f3ff336ecb9cafb95d7dfae48010ac2bc958a8272bb7a1 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. L'espace de noms est `Phil\MailAuthCheck`.
@@ -7,7 +7,7 @@ Chaque type public du paquet, avec son rôle. L'espace de noms est `Phil\MailAut
 
 | Type | Rôle |
 |---|---|
-| `SenderProfile` | Ce qu'un expéditeur attend : domaine d'envoi, chemin de retour, sélecteurs DKIM, inclusions SPF, politique DMARC minimale. Noms en ASCII minuscule, doublons retirés, au plus 16 sélecteurs et 16 inclusions. |
+| `SenderProfile` | Ce qu'un expéditeur attend : domaine d'envoi, chemin de retour, sélecteurs DKIM, inclusions SPF, politique DMARC minimale, envoi en nombre ou non. Noms en ASCII minuscule, doublons retirés, au plus 16 sélecteurs et 16 inclusions. |
 | `MailAuthCheck` | Exécute dans l'ordre les vérifications d'un profil et réunit leurs constats ; `defaultChecks()` donne SPF, DKIM, DMARC et chemin de retour. |
 | `Report` | Les constats d'un profil : `canSend()`, `failures()`, `warnings()`, `forCheck()`. |
 | `Finding` | Un constat : sa vérification, son `Status`, son code stable et son message. |
@@ -82,7 +82,7 @@ Les codes du chemin de retour sont ceux de SPF avec `return-path.` à la place d
 | `spf.all-softfail` | Réussite | L'enregistrement se termine par `~all`. |
 | `spf.all-fail` | Réussite | L'enregistrement se termine par `-all`. |
 | `return-path.same-domain` | Réussite | Le chemin de retour est le domaine d'envoi. |
-| `dkim.no-selector` | Avertissement | Le profil n'attend aucun sélecteur DKIM. |
+| `dkim.no-selector` | Avertissement, ou échec pour un envoi en nombre | Le profil n'attend aucun sélecteur DKIM. |
 | `dkim.lookup-failed` | Échec | La clé n'a pas pu être lue. |
 | `dkim.missing` | Échec | Aucun enregistrement au sélecteur. |
 | `dkim.multiple` | Échec | Plus d'un enregistrement TXT au sélecteur. |

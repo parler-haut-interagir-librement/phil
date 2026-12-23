@@ -24,6 +24,13 @@ final class DkimCheckTest extends TestCase
         );
     }
 
+    public function testBulkMailWithoutSelectorFails(): void
+    {
+        $findings = new DkimCheck()->run(new SenderProfile('example.org', bulk: true), new StaticTxtResolver([]));
+
+        self::assertEquals([Finding::fail('dkim', 'dkim.no-selector', 'No DKIM selector is expected: large mailbox providers refuse bulk mail without a DKIM signature.')], $findings);
+    }
+
     /**
      * @return iterable<string, array{list<string>, list<array{string, string, string}>}>
      */

@@ -63,6 +63,12 @@ final class SenderProfileTest extends TestCase
         new SenderProfile('example.org', spfIncludes: array_map(static fn (int $i): string => 'i'.$i.'.example', range(1, 17)));
     }
 
+    public function testASenderDoesNotMailInBulkUnlessItSaysSo(): void
+    {
+        self::assertFalse(new SenderProfile('example.org')->bulk);
+        self::assertTrue(new SenderProfile('example.org', bulk: true)->bulk);
+    }
+
     public function testAnInvalidReturnPathIsRefused(): void
     {
         $this->expectException(InvalidDomain::class);

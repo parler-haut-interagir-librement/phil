@@ -16,6 +16,7 @@ use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
 use Phil\NewsletterBundle\Domain\ValueObject\CampaignApproval;
+use Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SendRun::class)]
 #[CoversClass(SendRunStatus::class)]
 #[CoversClass(BreakerPolicy::class)]
+#[CoversClass(ComplaintLimit::class)]
 #[CoversClass(CampaignApproval::class)]
 #[CoversClass(Campaign::class)]
 final class SendRunTest extends TestCase
@@ -137,6 +139,7 @@ final class SendRunTest extends TestCase
         $run->resume();
         self::assertSame([SendRunStatus::Running, null, null], [$run->status, $run->pauseReason, $run->pausedAt]);
         self::assertSame([SendRunCounter::Sent->value => 5, SendRunCounter::Failed->value => 2, SendRunCounter::Bounced->value => 1, SendRunCounter::Complained->value => 1], $run->baseline());
+        self::assertSame([5, 0], [$run->countAtResume(SendRunCounter::Sent), $run->countAtResume(SendRunCounter::Skipped)]);
 
         foreach ([SendRunCounter::Sent, SendRunCounter::Failed, SendRunCounter::Bounced, SendRunCounter::Complained] as $counter) {
             self::assertSame(0, $run->sinceResume($counter));
@@ -206,6 +209,26 @@ final class SendRunTest extends TestCase
         $run = SendRun::restore(new SendRun('r', 'c', 1, $this->at), SendRunStatus::Running, null, 1, [SendRunCounter::Sent->value => 1, SendRunCounter::Bounced->value => 1], [], null, null, null);
         self::assertSame(PauseReason::Bounces, new BreakerPolicy(1, 100.0, 99.9, 100.0)->tripped($run));
         self::assertNull(new BreakerPolicy(1, 100.0, 100.0, 100.0)->tripped($run));
+    }
+
+    public function testTheLimitOfTheComplaintsOfAProfile(): void
+    {
+        $limit = new ComplaintLimit();
+        self::assertSame([0.3, 100, 30], [$limit->rate, $limit->minimum, $limit->days]);
+        self::assertSame([0.0, 1, 1], [new ComplaintLimit(0.0)->rate, new ComplaintLimit(100.0, 1)->minimum, new ComplaintLimit(days: 1)->days]);
+
+        self::assertFalse($limit->isExceeded(99, 99));
+        self::assertTrue($limit->isExceeded(100, 1));
+        self::assertFalse($limit->isExceeded(1000, 3));
+        self::assertTrue($limit->isExceeded(1000, 4));
+        self::assertTrue(new ComplaintLimit(1.0)->isExceeded(10_000, 101));
+
+        foreach ([-0.1, 100.1] as $rate) {
+            $this->refused('The complaint rate of a sender profile is a percentage, from 0 to 100.', static fn (): ComplaintLimit => new ComplaintLimit($rate));
+        }
+
+        $this->refused('The minimum and the days of a complaint limit are positive.', static fn (): ComplaintLimit => new ComplaintLimit(minimum: 0));
+        $this->refused('The minimum and the days of a complaint limit are positive.', static fn (): ComplaintLimit => new ComplaintLimit(days: 0));
     }
 
     private function refused(string $message, Closure $change): void

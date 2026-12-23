@@ -22,6 +22,7 @@ $profile = new SenderProfile(
     dkimSelectors: ['s1'],                  // without "._domainkey"
     spfIncludes: ['_spf.provider.example'], // what the providers ask you to include
     minimumPolicy: DmarcPolicy::Quarantine, // "none" by default
+    bulk: true,                             // a newsletter: a DKIM selector is then required
 );
 
 $report = new MailAuthCheck()->check($profile);

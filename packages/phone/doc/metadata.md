@@ -14,7 +14,7 @@ types'. The library reads only what it uses: no carrier codes, no short numbers,
 1. Download `resources/PhoneNumberMetadata.xml` at a release tag of libphonenumber.
 2. `php bin/import-metadata.php path/to/PhoneNumberMetadata.xml`: `data/` is replaced. Every territory is read
    before anything is written, each file is written beside its name and renamed over it, and the plans the new
-   metadata no longer has are removed last: metadata that is not libphonenumber's, or a file that cannot be written,
-   leaves the data whole, and the import fails with an `InvalidMetadata`.
+   metadata no longer has are removed last: metadata that is not libphonenumber's or holds no territory, or
+   a file that cannot be written, leaves the data whole, and the import fails with an `InvalidMetadata`.
 3. Write the tag in `data/VERSION`, and in the CHANGELOG.
 4. Run the tests: a plan that changed may change a number of the tests, which then follow the plan.

@@ -23,6 +23,13 @@ Phil\EmailAddress\EmailValidator
           0 => 'Phil\\EmailAddress\\TopLevelDomains'
           1 => 'bundled'
         ]
+Phil\MailAuthCheck\Contract\TxtResolver
+  class: Phil\MailAuthCheck\Dns\DnsGetRecordResolver
+  public: no
+Phil\MailAuthCheck\MailAuthCheck
+  class: (none)
+  public: no
+  argument 0: @Phil\MailAuthCheck\Contract\TxtResolver
 Phil\Markup\Markup
   class: (none)
   public: no
@@ -255,6 +262,7 @@ Phil\NewsletterBundle\Application\SendRuns
       argument 1: 20
       argument 2: 2.5
       argument 3: 0.1
+  argument 6: @Phil\NewsletterBundle\Application\Sending\SendingCheck
 Phil\NewsletterBundle\Application\Sending\MessageComposer
   class: (none)
   public: no
@@ -273,6 +281,21 @@ Phil\NewsletterBundle\Application\Sending\SenderProfiles
   public: no
   argument 0: tagged phil_newsletter.sender_profile
   argument 1: '2024'
+Phil\NewsletterBundle\Application\Sending\SendingCheck
+  class: (none)
+  public: no
+  argument 0: @Phil\NewsletterBundle\Domain\Contract\CampaignRepository
+  argument 1: @Phil\NewsletterBundle\Domain\Contract\MailingListRepository
+  argument 2: @Phil\NewsletterBundle\Application\Sending\SenderProfiles
+  argument 3: @Phil\NewsletterBundle\Domain\Contract\SendRunRepository
+  argument 4: @clock
+  argument 5: NULL
+  argument 6: inline
+      class: Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit
+      public: no
+      argument 0: 0.2
+      argument 1: 500
+      argument 2: 7
 Phil\NewsletterBundle\Application\SignedLinks
   class: (none)
   public: no
@@ -495,6 +518,13 @@ phil_newsletter.profile.2024
       'gmail.com' => 10
     ]
   argument 9: 'stop@example.com'
+  argument 10: [
+      0 => 's1'
+    ]
+  argument 11: [
+      0 => '_spf.example.net'
+    ]
+  argument 12: 'rp.example.com'
 phil_newsletter.profile.plain
   class: Phil\NewsletterBundle\Application\Sending\SenderProfile
   public: no
@@ -529,6 +559,9 @@ phil_newsletter.profile.plain
   argument 7: 120
   argument 8: []
   argument 9: NULL
+  argument 10: []
+  argument 11: []
+  argument 12: 'bounce.example.com'
 phil_newsletter.subscription_limiter
   class: Phil\NewsletterBundle\Infrastructure\RateLimiter\SubscriptionRateLimiter
   public: no

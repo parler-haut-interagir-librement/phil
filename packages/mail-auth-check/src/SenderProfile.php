@@ -36,6 +36,9 @@ final readonly class SenderProfile
      * @param list<string> $dkimSelectors    the selectors, without `._domainkey`, such as `s1` or `mail.2026`
      * @param list<string> $spfIncludes      the domains the SPF records should include, such as a provider's
      *                                       `_spf.provider.example`
+     * @param bool         $bulk             whether the sender mails in bulk, a newsletter for one: large mailbox
+     *                                       providers then require a DKIM signature, and a profile without a selector
+     *                                       fails
      *
      * @throws InvalidDomain  when a name is not a valid host name
      * @throws InvalidProfile when more than 16 selectors or includes are given
@@ -46,6 +49,7 @@ final readonly class SenderProfile
         array $dkimSelectors = [],
         array $spfIncludes = [],
         public DmarcPolicy $minimumPolicy = DmarcPolicy::None,
+        public bool $bulk = false,
     ) {
         if (\count($dkimSelectors) > self::MAX_SELECTORS) {
             throw InvalidProfile::tooMany('DKIM selectors', self::MAX_SELECTORS);

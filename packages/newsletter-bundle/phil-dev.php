@@ -10,11 +10,11 @@ use Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler;
 return [
     'paths' => ['src', 'tests'],
     'deptrac' => [
-        // The application layer reads the published libraries it requires — bounce reports, addresses, Markdown,
+        // The application layer reads the published libraries it requires — bounce reports, addresses, mail authentication, Markdown,
         // webhook ids, URLs — and Symfony; the infrastructure integrates the optional phil/automations,
         // phil/privacy-bundle and phil/standard-webhooks-bundle, required in development and suggested.
         'ruleset' => [
-            'PhilNewsletterBundleApplication' => ['PhilNewsletterBundleDomain', 'DefaultAllowed', 'Forbidden', 'PhilBounceParser', 'PhilEmailAddress', 'PhilMarkup', 'PhilMarkupAdapter', 'PhilStandardWebhooks', 'PhilUrl'],
+            'PhilNewsletterBundleApplication' => ['PhilNewsletterBundleDomain', 'DefaultAllowed', 'Forbidden', 'PhilBounceParser', 'PhilEmailAddress', 'PhilMailAuthCheck', 'PhilMarkup', 'PhilMarkupAdapter', 'PhilStandardWebhooks', 'PhilUrl'],
         ],
     ],
     'fuzz' => [
@@ -56,9 +56,11 @@ return [
                     'foreach \\(explode\\(. ., trim\\(substr\\(\\$line, 8\\)\\)\\) as \\$uid\\) \\{',
                 ],
             ],
-            // Twig's own defaults: `autoescape` is `html`, `cache` and `strict_variables` are false.
+            // Twig's own defaults: `autoescape` is `html`, `cache` and `strict_variables` are false. SQLite adds the
+            // digits of a text to a number; the types of an addition serve the servers of the Integration suite.
             'ArrayItemRemoval' => [
                 'ignoreSourceCodeByRegex' => [
+                    '\\[ParameterType::INTEGER, ParameterType::STRING\\],',
                     '\\$environment = new Environment\\(new ArrayLoader\\(\\), .*',
                 ],
             ],
@@ -116,8 +118,10 @@ return [
                     '\\$days = array_values\\(array_unique\\(\\$days\\)\\);',
                 ],
             ],
+            // DBAL types the rows an UPDATE changed `int|string`; each driver the bundle is tested on gives an integer.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
+                    'return 1 === \\(int\\) \\$this->connection->update\\(NewsletterSchema::SEND_RUNS, \\[',
                     '\\$minutes = \\(int\\) \\$local->format\\(.G.\\) \\* 60.*',
                     'return \\(int\\) \\$parts\\[1\\] \\* 60 \\+ \\(int\\) \\$parts\\[2\\];',
                 ],
@@ -160,7 +164,7 @@ return [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],
     ],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['HMAC', 'VERP', 'IMAP', 'DBAL', 'preheader', 'Preheader', 'RemoteEvent']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['DMARC', 'HMAC', 'VERP', 'IMAP', 'DBAL', 'preheader', 'Preheader', 'RemoteEvent']],
     // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
     'psalm' => [
         'suppress' => [

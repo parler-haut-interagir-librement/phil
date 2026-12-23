@@ -19,6 +19,8 @@ final readonly class DataDirectory
 {
     public const string VERSION_FILE = 'VERSION';
 
+    private const string NEVER_IMPORTED = 'none';
+
     public function __construct(
         private string $path,
         private Filesystem $filesystem = new Filesystem(),
@@ -62,6 +64,28 @@ final readonly class DataDirectory
      */
     public function recordRelease(string $file, string $source, string $release): void
     {
+        $lines = $this->versionLines();
+        $lines[$file] = $file.' '.$source.' '.$release;
+        ksort($lines, \SORT_STRING);
+
+        $this->dump(self::VERSION_FILE, implode("\n", $lines)."\n");
+    }
+
+    /**
+     * The release imported of one list; `null` before its first import, which `VERSION` writes `none`.
+     */
+    public function release(string $file): ?string
+    {
+        $release = explode(' ', $this->versionLines()[$file] ?? '')[2] ?? self::NEVER_IMPORTED;
+
+        return self::NEVER_IMPORTED === $release ? null : $release;
+    }
+
+    /**
+     * @return array<string, string> the lines of `VERSION`, by the file each names
+     */
+    private function versionLines(): array
+    {
         $lines = [];
         $current = is_file($this->path.'/'.self::VERSION_FILE) ? (string) file_get_contents($this->path.'/'.self::VERSION_FILE) : '';
 
@@ -73,10 +97,7 @@ final readonly class DataDirectory
             }
         }
 
-        $lines[$file] = $file.' '.$source.' '.$release;
-        ksort($lines, \SORT_STRING);
-
-        $this->dump(self::VERSION_FILE, implode("\n", $lines)."\n");
+        return $lines;
     }
 
     private function dump(string $file, string $content): void

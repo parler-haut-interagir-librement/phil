@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e543ff5e804fa4cfc3e4988702ed0a9eeee8801adefeaf4f172668a47b24414a -->
+<!-- phil-dev source-sha256=592060cd783d6540c774ab9ee4e87414bd3f8056773d99d96e3619e3680441ee -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -16,6 +16,8 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | `Phil\NewsletterBundle\Application\Contract\AudienceWebhookSender` | `send(string $url, string $body, string $id)`, qui lève `WebhookNotDelivered` | `StandardWebhooksAudienceSender`, avec `webhooks` |
 | `Phil\EmailAddress\EmailValidator` | Le validateur d'adresses pendant la requête ; celui de l'application quand elle en définit un | La syntaxe, les domaines de premier niveau et les domaines jetables, pas de DNS |
 | `phil_newsletter.mail_domains` | Le `Phil\EmailAddress\Contract\MailDomainResolver` que le worker de confirmation interroge, avec `check_mail_domain` | `DnsGetRecordResolver` ; celui de l'application en décorant le service |
+| `Phil\MailAuthCheck\Contract\TxtResolver` | `txt(string $asciiName): list<string>`, comment le contrôle avant envoi lit le DNS ; celui de l'application quand elle en définit un | `DnsGetRecordResolver` de `phil/mail-auth-check` |
+| `Phil\MailAuthCheck\MailAuthCheck` | Les vérifications du SPF, du DKIM et du DMARC avant une campagne ; celles de l'application quand elle les définit | Les quatre vérifications de `phil/mail-auth-check` |
 | `Phil\Markup\Markup` | Le compilateur de Markdown ; celui de l'application quand elle en définit un | Le compilateur et l'assainisseur par défaut de `phil/markup` |
 
 Les dépôts sont aussi des services, par leurs interfaces sous `Phil\NewsletterBundle\Domain\Contract` :
@@ -31,7 +33,7 @@ les *workers* d'une même exécution ne se fassent rien perdre les uns aux autre
 | `Phil\NewsletterBundle\Application\Event\AudienceChanged` | Après la sauvegarde de chaque changement d'un abonné : son type, l'identifiant de l'abonné, le site, la liste et l'identifiant externe |
 | `Phil\NewsletterBundle\Application\Event\LinkClicked` | Après le comptage d'un clic par destinataire |
 | `Phil\NewsletterBundle\Application\Event\CampaignApproved` | Après la sauvegarde d'une approbation : l'identifiant de la campagne et l'instant |
-| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | Après la mise en pause d'une exécution d'envoi, par son disjoncteur ou par un opérateur : les identifiants de l'exécution et de la campagne, le `PauseReason` et l'instant |
+| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | Après la mise en pause d'une exécution d'envoi, par le contrôle avant envoi, son disjoncteur ou un opérateur : les identifiants de l'exécution et de la campagne, le `PauseReason` et l'instant |
 | `Phil\NewsletterBundle\Application\Event\SendRunResumed` | Après la reprise d'une exécution d'envoi par un opérateur : les identifiants de l'exécution et de la campagne et l'instant |
 | `Phil\NewsletterBundle\Application\Event\SendRunCompleted` | Après que chaque message d'une exécution d'envoi a été envoyé ou ignoré : les identifiants de l'exécution et de la campagne et l'instant |
 

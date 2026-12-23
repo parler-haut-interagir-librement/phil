@@ -41,7 +41,37 @@ final class ConfigurationTest extends TestCase
             'preview_role' => 'ROLE_ADMIN',
             'approval' => ['required' => true, 'role' => 'ROLE_NEWSLETTER_APPROVER', 'four_eyes' => false],
             'circuit_breaker' => ['enabled' => true, 'minimum' => 100, 'transport_failure_rate' => 10.0, 'bounce_rate' => 5.0, 'complaint_rate' => 0.3],
+            'before_sending' => ['enabled' => true, 'authentication' => true, 'complaint_rate' => 0.3, 'complaint_minimum' => 100, 'complaint_days' => 30],
         ], $this->process([]));
+    }
+
+    public function testTheCheckBeforeSendingIsTurnedOffExplicitlyAndItsValuesAreBounded(): void
+    {
+        self::assertSame(['enabled' => false, 'authentication' => true, 'complaint_rate' => 0.3, 'complaint_minimum' => 100, 'complaint_days' => 30], $this->process(['before_sending' => false])['before_sending']);
+        $lowest = ['authentication' => false, 'complaint_rate' => 0.0, 'complaint_minimum' => 1, 'complaint_days' => 1];
+        self::assertSame($lowest + ['enabled' => true], $this->process(['before_sending' => $lowest])['before_sending']);
+
+        foreach (['complaint_rate' => [-0.1, 100.1], 'complaint_minimum' => [0], 'complaint_days' => [0]] as $option => $values) {
+            foreach ($values as $value) {
+                try {
+                    $this->process(['before_sending' => [$option => $value]]);
+                    self::fail('An invalid limit was accepted.');
+                } catch (InvalidConfigurationException $invalidConfigurationException) {
+                    self::assertStringContainsString('before_sending.'.$option, $invalidConfigurationException->getMessage());
+                }
+            }
+        }
+
+        self::assertSame(['complaint_rate' => 100.0, 'enabled' => true, 'authentication' => true, 'complaint_minimum' => 100, 'complaint_days' => 30], $this->process(['before_sending' => ['complaint_rate' => 100.0]])['before_sending']);
+
+        foreach (['dkim_selectors', 'spf_includes'] as $names) {
+            try {
+                $this->process(['profiles' => ['news' => ['from' => 'news@example.com', 'authentication' => [$names => ['']]]]]);
+                self::fail('An empty name was accepted.');
+            } catch (InvalidConfigurationException $invalidConfigurationException) {
+                self::assertStringContainsString($names, $invalidConfigurationException->getMessage());
+            }
+        }
     }
 
     public function testTheCircuitBreakerIsTurnedOffExplicitlyAndItsRatesArePercentages(): void
@@ -101,6 +131,7 @@ final class ConfigurationTest extends TestCase
             'daily_cap' => null,
             'rate' => 120,
             'domain_rates' => [],
+            'authentication' => ['dkim_selectors' => [], 'spf_includes' => [], 'return_path' => null],
         ], $profiles['news'] ?? null);
     }
 

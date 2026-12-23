@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b22dcdb1ebb85d47cb70ad8f737511cf16f32c0b82d711246d3d4425d0ac69e -->
+<!-- phil-dev source-sha256=47e348f7edefaaa4bb0077069114e7dc760465615d796385c429294cf2a380b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/mail-auth-check` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `SenderProfile` prend `bulk`, `false` par défaut : un expéditeur qui envoie en nombre, une infolettre par exemple,
+  échoue (`dkim.no-selector`) quand il n'attend aucun sélecteur DKIM, car les grands fournisseurs de courriel exigent
+  une signature DKIM des envois en nombre. Les autres expéditeurs gardent l'avertissement.
 
 ## 0.1.0-alpha - 2026-11-24
 

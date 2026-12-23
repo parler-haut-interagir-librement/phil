@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Tests\Functional\App;
 
 use Override;
+use Phil\MailAuthCheck\Contract\TxtResolver;
+use Phil\MailAuthCheck\Dns\StaticTxtResolver;
+use Phil\NewsletterBundle\Tests\Unit\Fixture\SenderDns;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -84,10 +87,11 @@ final class TestKernel extends Kernel
         $container->extension('phil_newsletter', [
             'check_mail_domain' => false,
             'sites' => ['default' => ['base_url' => 'https://example.com']],
-            'profiles' => ['default' => ['from' => 'news@example.com', 'from_name' => 'Example']],
+            'profiles' => ['default' => ['from' => 'news@example.com', 'from_name' => 'Example', 'authentication' => ['dkim_selectors' => ['s1']]]],
             'bounces' => ['verp' => ['domain' => 'example.com'], 'remote_event_consumers' => ['mail_provider']],
             'approval' => ['four_eyes' => true],
         ]);
+        $container->services()->set(TxtResolver::class, StaticTxtResolver::class)->args([SenderDns::records()]);
         $container->services()->alias('test.connection', 'doctrine.dbal.default_connection')->public();
     }
 

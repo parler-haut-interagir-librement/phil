@@ -28,7 +28,8 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * holds; handling the message again once it is sent queues nothing. A new attempt at a run still queuing, after a batch
  * the transport refused, first queues again the deliveries of the run still to send: their messages may never have
  * left, and the claim of `SendDeliveryHandler` sends twice-queued ones once. A campaign that awaits its approval is not
- * started.
+ * started, and one whose sender profile fails the check before sending has its run paused first: its messages are queued
+ * and held.
  */
 #[AsMessageHandler]
 final readonly class SendCampaignHandler
@@ -70,6 +71,7 @@ final readonly class SendCampaignHandler
         $now = $this->clock->now();
 
         if (SendRunStatus::Cancelled !== $run->status) {
+            $this->runs->holdUnlessSendable($run);
             // A new attempt finds the deliveries an earlier one created, whose messages a refused batch may have lost.
             $this->runs->queuePending($run->id);
             $batches = new BatchDispatcher($this->bus);

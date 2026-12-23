@@ -23,6 +23,13 @@ Phil\EmailAddress\EmailValidator
           0 => 'Phil\\EmailAddress\\TopLevelDomains'
           1 => 'bundled'
         ]
+Phil\MailAuthCheck\Contract\TxtResolver
+  class: Phil\MailAuthCheck\Dns\DnsGetRecordResolver
+  public: no
+Phil\MailAuthCheck\MailAuthCheck
+  class: (none)
+  public: no
+  argument 0: @Phil\MailAuthCheck\Contract\TxtResolver
 Phil\Markup\Markup
   class: (none)
   public: no
@@ -208,6 +215,7 @@ Phil\NewsletterBundle\Application\SendRuns
       argument 1: 10.0
       argument 2: 5.0
       argument 3: 0.3
+  argument 6: @Phil\NewsletterBundle\Application\Sending\SendingCheck
 Phil\NewsletterBundle\Application\Sending\MessageComposer
   class: (none)
   public: no
@@ -226,6 +234,21 @@ Phil\NewsletterBundle\Application\Sending\SenderProfiles
   public: no
   argument 0: tagged phil_newsletter.sender_profile
   argument 1: 'default'
+Phil\NewsletterBundle\Application\Sending\SendingCheck
+  class: (none)
+  public: no
+  argument 0: @Phil\NewsletterBundle\Domain\Contract\CampaignRepository
+  argument 1: @Phil\NewsletterBundle\Domain\Contract\MailingListRepository
+  argument 2: @Phil\NewsletterBundle\Application\Sending\SenderProfiles
+  argument 3: @Phil\NewsletterBundle\Domain\Contract\SendRunRepository
+  argument 4: @clock
+  argument 5: @Phil\MailAuthCheck\MailAuthCheck
+  argument 6: inline
+      class: Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit
+      public: no
+      argument 0: 0.3
+      argument 1: 100
+      argument 2: 30
 Phil\NewsletterBundle\Application\SignedLinks
   class: (none)
   public: no
@@ -409,6 +432,9 @@ phil_newsletter.profile.default
   argument 7: 120
   argument 8: []
   argument 9: NULL
+  argument 10: []
+  argument 11: []
+  argument 12: NULL
 phil_newsletter.subscription_limiter
   class: Phil\NewsletterBundle\Infrastructure\RateLimiter\SubscriptionRateLimiter
   public: no

@@ -23,8 +23,8 @@ final class MetadataImporter
     /**
      * Replaces the data in `$directory` with the plans of `$xml`.
      *
-     * Every territory is read before anything is written, so metadata that is not libphonenumber's leaves the data in
-     * place. Each file is written beside its final name and renamed over it, and only then are the plans the new
+     * Every territory is read before anything is written, so metadata that is not libphonenumber's, or that holds no
+     * territory, leaves the data in place. Each file is written beside its final name and renamed over it, and only then are the plans the new
      * metadata no longer has removed: a failure leaves every file whole, the old plan or the new one.
      *
      * @return int the number of territories written
@@ -56,6 +56,10 @@ final class MetadataImporter
 
             unset($territory['mainCountryForCode']);
             $files[$file.'.php'] = $territory;
+        }
+
+        if ([] === $files) {
+            throw InvalidMetadata::noTerritory();
         }
 
         $count = \count($files);

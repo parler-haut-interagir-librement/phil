@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d95b90e874b5ffa9251907002f16d35285aba3ce62c41114b64db001a307cd03 -->
+<!-- phil-dev source-sha256=e8be348256fddc11bee063fc894640cba5329c0418e4d6270da9fdac7c728679 -->
 # Installation
 
 ```sh
@@ -23,6 +23,7 @@ $profile = new SenderProfile(
     dkimSelectors: ['s1'],                  // without "._domainkey"
     spfIncludes: ['_spf.provider.example'], // what the providers ask you to include
     minimumPolicy: DmarcPolicy::Quarantine, // "none" by default
+    bulk: true,                             // a newsletter: a DKIM selector is then required
 );
 
 $report = new MailAuthCheck()->check($profile);

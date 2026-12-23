@@ -21,6 +21,11 @@ final class InvalidMetadata extends RuntimeException implements PhoneException
         return new self(\sprintf('The territory "%s" of the phone number metadata has no identifier or country code.', $id));
     }
 
+    public static function noTerritory(): self
+    {
+        return new self('The phone number metadata holds no territory: the plans already imported are kept.');
+    }
+
     public static function unwritable(string $file): self
     {
         return new self(\sprintf('The phone number plan "%s" cannot be written.', $file));

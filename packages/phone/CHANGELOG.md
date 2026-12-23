@@ -6,6 +6,13 @@ All notable changes to `phil/phone` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Fixed
+
+- `MetadataImporter` refuses metadata that is XML but holds no territory, with `InvalidMetadata`: it removed every
+  numbering plan. The plans already imported stay, with their release in `data/VERSION`.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Added

@@ -6,7 +6,7 @@ Every public type of the package, with its role. The namespace is `Phil\MailAuth
 
 | Type | Role |
 |---|---|
-| `SenderProfile` | What a sender expects: sending domain, return path, DKIM selectors, SPF includes, minimum DMARC policy. Names in lowercase ASCII, duplicates dropped, at most 16 selectors and 16 includes. |
+| `SenderProfile` | What a sender expects: sending domain, return path, DKIM selectors, SPF includes, minimum DMARC policy, whether it mails in bulk. Names in lowercase ASCII, duplicates dropped, at most 16 selectors and 16 includes. |
 | `MailAuthCheck` | Runs the checks of a profile in order and gathers their findings; `defaultChecks()` gives SPF, DKIM, DMARC and return path. |
 | `Report` | The findings of one profile: `canSend()`, `failures()`, `warnings()`, `forCheck()`. |
 | `Finding` | One finding: its check, `Status`, stable code and message. |
@@ -81,7 +81,7 @@ The codes of the return path are those of SPF with `return-path.` in place of `s
 | `spf.all-softfail` | Pass | The record ends with `~all`. |
 | `spf.all-fail` | Pass | The record ends with `-all`. |
 | `return-path.same-domain` | Pass | The return path is the sending domain. |
-| `dkim.no-selector` | Warning | The profile expects no DKIM selector. |
+| `dkim.no-selector` | Warning, or Fail for bulk mail | The profile expects no DKIM selector. |
 | `dkim.lookup-failed` | Fail | The key could not be read. |
 | `dkim.missing` | Fail | No record at the selector. |
 | `dkim.multiple` | Fail | More than one TXT record at the selector. |

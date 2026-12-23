@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Tests\Unit\Application;
 
+use DateTimeImmutable;
 use Override;
 use Phil\BounceParser\BounceKind;
 use Phil\BounceParser\BounceParser;
@@ -477,6 +478,12 @@ final class SendRunsTest extends TestCase
             public function ofCampaign(string $campaignId): array
             {
                 return $this->inner->ofCampaign($campaignId);
+            }
+
+            #[Override]
+            public function totalOfProfile(string $senderProfile, SendRunCounter $counter, DateTimeImmutable $since): int
+            {
+                return $this->inner->totalOfProfile($senderProfile, $counter, $since);
             }
 
             #[Override]

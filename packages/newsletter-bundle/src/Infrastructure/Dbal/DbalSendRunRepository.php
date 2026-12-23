@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Infrastructure\Dbal;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Override;
@@ -48,7 +49,7 @@ final readonly class DbalSendRunRepository implements SendRunRepository
         }
 
         foreach (SendRun::BREAKER_COUNTERS as $counter) {
-            $row['base_'.$counter->value] = $run->baseline()[$counter->value] ?? 0;
+            $row['base_'.$counter->value] = $run->countAtResume($counter);
         }
 
         return Sql::insertUnlessPresent($this->connection, NewsletterSchema::SEND_RUNS, $row, ['id']);
@@ -66,6 +67,15 @@ final readonly class DbalSendRunRepository implements SendRunRepository
     public function ofCampaign(string $campaignId): array
     {
         return array_map($this->run(...), $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE campaign_id = ? ORDER BY run_number', self::COLUMNS, NewsletterSchema::SEND_RUNS), [$campaignId]));
+    }
+
+    #[Override]
+    public function totalOfProfile(string $senderProfile, SendRunCounter $counter, DateTimeImmutable $since): int
+    {
+        return Sql::integer($this->connection->fetchOne(
+            \sprintf('SELECT COALESCE(SUM(r.%s), 0) FROM %s r INNER JOIN %s c ON c.id = r.campaign_id INNER JOIN %s l ON l.id = c.list_id WHERE r.started_at >= ? AND COALESCE(c.sender_profile, l.sender_profile) = ?', $counter->value, NewsletterSchema::SEND_RUNS, NewsletterSchema::CAMPAIGNS, NewsletterSchema::LISTS),
+            [$since->getTimestamp(), $senderProfile],
+        ));
     }
 
     #[Override]
@@ -87,17 +97,15 @@ final readonly class DbalSendRunRepository implements SendRunRepository
     #[Override]
     public function transition(SendRun $run, SendRunStatus $from): bool
     {
-        $baseline = $run->baseline();
-
         return 1 === (int) $this->connection->update(NewsletterSchema::SEND_RUNS, [
             'status' => $run->status->value,
             'pause_reason' => $run->pauseReason?->value,
             'paused_at' => $run->pausedAt?->getTimestamp(),
             'ended_at' => $run->endedAt?->getTimestamp(),
-            'base_sent' => $baseline[SendRunCounter::Sent->value] ?? 0,
-            'base_failed' => $baseline[SendRunCounter::Failed->value] ?? 0,
-            'base_bounced' => $baseline[SendRunCounter::Bounced->value] ?? 0,
-            'base_complained' => $baseline[SendRunCounter::Complained->value] ?? 0,
+            'base_sent' => $run->countAtResume(SendRunCounter::Sent),
+            'base_failed' => $run->countAtResume(SendRunCounter::Failed),
+            'base_bounced' => $run->countAtResume(SendRunCounter::Bounced),
+            'base_complained' => $run->countAtResume(SendRunCounter::Complained),
         ], ['id' => $run->id, 'status' => $from->value]);
     }
 
