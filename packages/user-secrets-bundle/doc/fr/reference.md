@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f41d33f455ba08687efbb1a406d57bea667ad8984b9db855961a6edf917b630 -->
+<!-- phil-dev source-sha256=87a77c62a8fddb8233ff32c82da2274d92a6c2d822c1abc50939fb14a437b8c0 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -23,6 +23,8 @@
 | `Phil\UserSecretsBundle\Application\UserSecrets` | `final readonly class` | Stocker, lister, lire, révoquer, supprimer, effacer |
 | `Phil\UserSecretsBundle\Application\KeyRotation` | `final readonly class` | Sceller de nouveau sous la clé maîtresse courante |
 | `Phil\UserSecretsBundle\Application\RotationReport` | `final readonly class` | Ce qu'a fait une rotation des clés : scellés de nouveau, sautés, illisibles |
+| `Phil\UserSecretsBundle\Application\SecretVerification` | `final readonly class` | Ouvrir chaque secret sans rien écrire |
+| `Phil\UserSecretsBundle\Application\VerificationReport` | `final readonly class` | Ce qu'a trouvé une vérification : combien s'ouvrent, lesquels ne s'ouvrent pas |
 | `Phil\UserSecretsBundle\Application\SecretAccess` | `final readonly class` | Une tâche exécutée pour un propriétaire, avec son but |
 | `Phil\UserSecretsBundle\Application\SecretSummary` | `final readonly class` | Un secret sans sa valeur |
 | `Phil\UserSecretsBundle\Application\Contract\EnvelopeCipher` | interface | Le chiffrement par enveloppe sous une clé maîtresse nommée : le port vers le composant KeyManagement |
@@ -42,7 +44,7 @@
 | `Phil\UserSecretsBundle\Application\Exception\UnreadableSecret` | `final class` | Un texte chiffré qui ne s'ouvre pas, ou que le KMS n'a pas ouvert |
 | `Phil\UserSecretsBundle\Application\Exception\SealingFailed` | `final class` | Une valeur que le KMS n'a pas scellée |
 | `Phil\UserSecretsBundle\Application\Exception\UnknownKey` | `final class` | Une clé courante qui manque au KMS |
-| `Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener` | `final class` | Le propriétaire et le nom en `utf8mb4_bin` sur MySQL et MariaDB |
+| `Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener` | `final class` | Le propriétaire et le nom dans une collation binaire sur MySQL et MariaDB |
 | `Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository` | `final readonly class` | Les secrets dans Doctrine |
 | `Phil\UserSecretsBundle\Infrastructure\Memory\InMemoryStoredSecretRepository` | `final class` | Les secrets dans un tableau |
 | `Phil\UserSecretsBundle\Infrastructure\Lock\SymfonyRefreshLock` | `final readonly class` | Le verrou d'actualisation sur le composant Lock de Symfony |
@@ -50,6 +52,7 @@
 | `Phil\UserSecretsBundle\Infrastructure\Audit\LoggerAuditor` | `final readonly class` | Les événements vers un journaliseur PSR-3 |
 | `Phil\UserSecretsBundle\Infrastructure\Console\GenerateKeyCommand` | `final class` | `phil:user-secrets:generate-key` |
 | `Phil\UserSecretsBundle\Infrastructure\Console\RotateKeysCommand` | `final class` | `phil:user-secrets:rotate` |
+| `Phil\UserSecretsBundle\Infrastructure\Console\VerifySecretsCommand` | `final class` | `phil:user-secrets:verify` |
 | `Phil\UserSecretsBundle\Infrastructure\DependencyInjection\UserSecretsServices` | `final class` | Les services de la configuration |
 | `Phil\UserSecretsBundle\Infrastructure\DependencyInjection\KmsPass` | `final readonly class` | Arrête le conteneur quand le KMS n'est pas défini |
 | `Phil\UserSecretsBundle\Infrastructure\DependencyInjection\RefreshLockPass` | `final readonly class` | Donne à `UserSecrets` le verrou d'actualisation quand une fabrique de verrous est définie |

@@ -10,11 +10,13 @@ use Phil\UserSecretsBundle\Application\Contract\TokenRefresher;
 use Phil\UserSecretsBundle\Application\Contract\TokenRevoker;
 use Phil\UserSecretsBundle\Application\Encryption\Envelope;
 use Phil\UserSecretsBundle\Application\KeyRotation;
+use Phil\UserSecretsBundle\Application\SecretVerification;
 use Phil\UserSecretsBundle\Application\UserSecrets;
 use Phil\UserSecretsBundle\Domain\Contract\StoredSecretRepository;
 use Phil\UserSecretsBundle\Infrastructure\Audit\LoggerAuditor;
 use Phil\UserSecretsBundle\Infrastructure\Console\GenerateKeyCommand;
 use Phil\UserSecretsBundle\Infrastructure\Console\RotateKeysCommand;
+use Phil\UserSecretsBundle\Infrastructure\Console\VerifySecretsCommand;
 use Phil\UserSecretsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository;
 use Phil\UserSecretsBundle\Infrastructure\KeyManagement\KeyManagementCipher;
@@ -29,7 +31,7 @@ use Symfony\Component\KeyManagement\DataKeyGeneratorInterface;
 /**
  * The bundle's services: the cipher over a client of Symfony's KeyManagement component — the one the configuration
  * names, or the component's default client —, the envelope, the store, the audit trail, `UserSecrets` with the token
- * refreshers and revokers found by autoconfiguration, the key rotation, the optional logger auditor, and the commands
+ * refreshers and revokers found by autoconfiguration, the key rotation and the verification, the optional logger auditor, and the commands
  * when the console is. The refresh lock is added by {@see RefreshLockPass} when a lock factory is defined.
  */
 final class UserSecretsServices
@@ -114,6 +116,9 @@ final class UserSecretsServices
         $container->register(KeyRotation::class, KeyRotation::class)
             ->setArguments([new Reference(StoredSecretRepository::class), new Reference(Envelope::class), new Reference(AuditTrail::class)])
             ->setPublic(true);
+        $container->register(SecretVerification::class, SecretVerification::class)
+            ->setArguments([new Reference(StoredSecretRepository::class), new Reference(Envelope::class)])
+            ->setPublic(true);
 
         if (true === $config['log_events']) {
             $container->register(LoggerAuditor::class, LoggerAuditor::class)
@@ -125,6 +130,9 @@ final class UserSecretsServices
             $container->register(GenerateKeyCommand::class, GenerateKeyCommand::class)->addTag('console.command');
             $container->register(RotateKeysCommand::class, RotateKeysCommand::class)
                 ->setArguments([new Reference(KeyRotation::class)])
+                ->addTag('console.command');
+            $container->register(VerifySecretsCommand::class, VerifySecretsCommand::class)
+                ->setArguments([new Reference(SecretVerification::class)])
                 ->addTag('console.command');
         }
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5cef1773f0f192b3c3042c1793f4f291b649dc492fbe6b589f66259890d0500a -->
+<!-- phil-dev source-sha256=2f5c7cbfbf6096e3fb1881ee0b478a73ef3f395cbfa08b7c78ac7edca97703d6 -->
 # Installation
 
 ## Prérequis
@@ -89,18 +89,24 @@ La table `phil_user_secret` a pour clé `owner` et `name` ; elle contient `servi
 justificatif que le propriétaire a donné, qu'un nouvel enregistrement change et qu'une actualisation garde.
 
 Sur MySQL et MariaDB, dont les collations par défaut confondent la casse et les accents, `owner` et `name` prennent
-`utf8mb4_bin` : les propriétaires `Alice` et `alice` sont deux propriétaires. Les autres plateformes comparent déjà les
+`utf8mb4_0900_bin` sur MySQL (8.0.17 ou plus récent) et `utf8mb4_nopad_bin` sur MariaDB : les propriétaires `Alice`
+et `alice` sont deux propriétaires. Les autres plateformes comparent déjà les
 chaînes exactement. Une ligne que le stockage rend pour un autre propriétaire est tout de même traitée comme absente :
 une table sous une autre collation ne confond jamais deux propriétaires.
+
+### Migrer depuis 0.3
+
+Sur MySQL et MariaDB, `bin/console doctrine:migrations:diff` change la collation de `owner` et de `name`, qui était
+`utf8mb4_bin`. Les deux comparent octet par octet et aucune des colonnes ne contient d'espace : aucune clé ne change.
 
 ### Migrer depuis 0.2
 
 `bin/console doctrine:migrations:diff` ajoute la colonne facultative `consent` et, sur MySQL et MariaDB, change la
 collation de `owner` et de `name`. Sous l'ancienne collation, deux lignes ne pouvaient différer par la casse seule : le
 changement ne peut donc pas échouer sur un doublon. Un secret qu'un propriétaire différant par la casse a enregistré
-par-dessus la ligne d'un autre a été scellé pour celui qui l'a enregistré et ne s'ouvre plus : une rotation vers une
-nouvelle clé maîtresse ouvre chaque secret et liste ceux qui ne s'ouvrent pas, par propriétaire et par nom
-([rotation des clés](encryption.md)) ; demandez à leurs propriétaires de les enregistrer de nouveau. Une ligne sans
+par-dessus la ligne d'un autre a été scellé pour celui qui l'a enregistré et ne s'ouvre plus :
+`bin/console phil:user-secrets:verify` liste ceux qui ne s'ouvrent pas, par propriétaire et par nom
+([vérification](encryption.md#vérifier-que-chaque-secret-souvre)) ; demandez à leurs propriétaires de les enregistrer de nouveau. Une ligne sans
 consentement en prend un à son prochain enregistrement.
 
 ### Les instants en UTC

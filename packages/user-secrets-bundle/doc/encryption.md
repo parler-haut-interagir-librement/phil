@@ -125,6 +125,21 @@ sealed or that rests in an earlier format.
 those skipped because another process changed them, those that did not open —; `KeyRotation::remaining()` counts what
 is left, by key.
 
+## Verifying that every secret opens
+
+```sh
+bin/console phil:user-secrets:verify --batch=500
+```
+
+The command opens every secret that is not revoked, whatever its key, and writes nothing: no value is printed or sealed
+again, and no event is recorded. It names those that do not open by owner, name and master key, and then ends in
+failure. Run it after a restore, before retiring a key, or on a schedule. A KMS that does not answer makes every secret of
+its keys unreadable: check it before asking anyone to store a secret again.
+
+`SecretVerification::verify($batchSize)` does the same from code and returns a `VerificationReport`.
+
+## The component's own command
+
 The component's own `key-management:rewrap-data-keys` rewraps the data keys of its data key store under another
 client without touching the payloads; the bundle's envelopes carry their wrapped data key, so their rotation is the
 command above.
