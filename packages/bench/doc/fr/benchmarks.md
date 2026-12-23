@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2fe7a42936d69caf5aa344cf5d1e3acaa4c7e43126249f6af22be092178eb42e -->
+<!-- phil-dev source-sha256=de5aee8b940dd26efd5695586bb4a6ffb2fda9e1bfa92b1df5b14691589908ca -->
 # Bancs d'essai
 
 ## Écrire un banc
@@ -183,8 +183,9 @@ fichiers ; `tests` par défaut.
 | `--storage` | Le dossier des références, à laisser hors du dépôt | `var/bench` |
 | `--format` | `table`, un tableau par classe dès qu'elle est mesurée, ou `json` | `table` |
 
-`--revs=1 --iterations=1 --warmup=0` vérifie vite que chaque banc fonctionne encore. OPcache est éteint en ligne de
-commande, sauf si `php.ini` dit autre chose : `--ini=opcache.enable_cli=1` mesure avec lui.
+`--revs=1 --iterations=1 --warmup=0` vérifie vite que chaque banc fonctionne encore. En mode *worker*, `--revs` est
+porté au nombre de locataires, car il faut une requête à chacun. OPcache est éteint en ligne de commande, sauf si
+`php.ini` dit autre chose : `--ini=opcache.enable_cli=1` mesure avec lui.
 
 Le statut est 0 quand chaque sujet a été mesuré, 1 quand l'un d'eux a échoué ou régressé, 2 quand une option est
 invalide ou que la référence ne peut pas servir.
@@ -196,10 +197,13 @@ git switch main && vendor/bin/phil-bench run --baseline
 git switch my-branch && vendor/bin/phil-bench run --compare
 ```
 
-Une mesure de temps appartient à la machine qui l'a prise : la référence est un fichier au nom de la machine, et elle est
-refusée quand la version de PHP ou les réglages `--ini` ont changé. La machine est reconnue par une empreinte de son nom
-d'hôte. Un conteneur en a un nouveau à chaque démarrage : nommez-le par la variable `PHIL_BENCH_MACHINE`. Une exécution
-remplace les sujets qu'elle a mesurés, et garde les autres.
+Une mesure de temps appartient à la machine qui l'a prise : la référence est un fichier au nom de la machine. La machine
+est reconnue par une empreinte de son nom d'hôte. Un conteneur en a un nouveau à chaque démarrage : nommez-le par la
+variable `PHIL_BENCH_MACHINE`.
+
+Chaque ensemble de réglages `--ini` a sa propre référence : donnez à `--compare` les mêmes qu'à `--baseline`. Une
+exécution remplace les sujets qu'elle a mesurés, et garde les autres. Quand la version de PHP a changé, `--compare` refuse
+la référence, et `--baseline` la remplace en entier : mesurez de nouveau tous les sujets.
 
 Un sujet est plus lent, ou plus rapide, quand deux conditions sont réunies :
 
@@ -237,15 +241,15 @@ final class ProductListBudgetTest extends TestCase
 
     public function testAPageStaysWithinItsBudget(): void
     {
-        self::assertWithinBudget(new Budget(queries: 3, retainedMemory: 1024), ProductListBench::class, 'benchFirstPage');
+        self::assertWithinBudget(new Budget(queries: 3, peakMemory: 16 * 1024 ** 2), ProductListBench::class, 'benchFirstPage');
     }
 }
 ```
 
 Un `Budget` limite les requêtes SQL d'un appel, la mémoire de pointe en octets, la mémoire qu'une requête retient en
 octets, et le temps en millisecondes. Chaque jeu de paramètres du sujet est mesuré dans son propre processus, une
-itération, et le message nomme ce qui dépasse. Une limite qui ne peut pas être vérifiée, comme des requêtes que personne
-ne compte, échoue.
+itération, et le message nomme ce qui dépasse. Une limite qui ne peut pas être vérifiée échoue : `queries` demande un banc
+qui implémente `CountsQueries`, et `retainedMemory`, un sujet en [mode *worker*](#mode-worker).
 
 Les comptes et la mémoire dépendent peu de la machine. Un temps en dépend : donnez-lui plusieurs fois ce que vous mesurez,
 pour attraper un changement d'échelle et non une machine occupée. `RunSettings`, en dernier argument, demande plus

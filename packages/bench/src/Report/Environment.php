@@ -17,8 +17,9 @@ final readonly class Environment
     /**
      * @param string $machine     letters, digits, dots, dashes and underscores: the baseline file has it in its name
      * @param string $description the system, the PHP version and the settings
+     * @param string $settings    a fingerprint of the settings, empty without any: the baseline file has it in its name
      */
-    public function __construct(public string $machine, public string $description)
+    public function __construct(public string $machine, public string $description, public string $settings = '')
     {
     }
 
@@ -37,8 +38,11 @@ final readonly class Environment
             throw new InvalidSetting(\sprintf('%s holds letters, digits, dots, dashes and underscores, "%s" given.', self::MACHINE_VARIABLE, $name));
         }
 
-        $settings = array_map(static fn (string $setting, string $value): string => $setting.'='.$value, array_keys($ini), $ini);
+        $settings = implode(', ', array_map(static fn (string $setting, string $value): string => $setting.'='.$value, array_keys($ini), $ini));
+        $system = php_uname('s').' '.php_uname('m').', PHP '.\PHP_VERSION;
 
-        return new self($name, implode(', ', [php_uname('s').' '.php_uname('m'), 'PHP '.\PHP_VERSION, ...$settings]));
+        return '' === $settings
+            ? new self($name, $system)
+            : new self($name, $system.', '.$settings, substr(hash('sha256', $settings), 0, 12));
     }
 }

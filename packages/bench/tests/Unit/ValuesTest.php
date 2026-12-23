@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Bench\Tests\Unit;
 
+use Phil\Bench\Attribute\WorkerMode;
 use Phil\Bench\Exception\InvalidSetting;
 use Phil\Bench\Measurement;
 use Phil\Bench\RunSettings;
@@ -93,5 +94,23 @@ final class ValuesTest extends TestCase
 
         self::assertEquals($variant, new RunSettings()->applyTo($variant));
         self::assertEquals(new Variant('f', 'C', 'm', 's', 1, 2, 0, ['g'], ['b'], ['a']), new RunSettings(revolutions: 1, iterations: 2, warmup: 0)->applyTo($variant));
+    }
+
+    public function testReplacedRevolutionsLeaveARequestToEachTenant(): void
+    {
+        $twoTenants = new Variant('f', 'C', 'm', revolutions: 10, workerMode: new WorkerMode(tenants: ['north', 'south']));
+        $noTenant = new Variant('f', 'C', 'm', revolutions: 10, workerMode: new WorkerMode());
+
+        self::assertSame(2, new RunSettings(revolutions: 1)->applyTo($twoTenants)->revolutions);
+        self::assertSame(3, new RunSettings(revolutions: 3)->applyTo($twoTenants)->revolutions);
+        self::assertSame(10, new RunSettings()->applyTo($twoTenants)->revolutions);
+        self::assertSame(1, new RunSettings(revolutions: 1)->applyTo($noTenant)->revolutions);
+    }
+
+    public function testAnAttributeWithTooFewRevolutionsIsLeftToTheWorkerToRefuse(): void
+    {
+        $variant = new Variant('f', 'C', 'm', revolutions: 1, workerMode: new WorkerMode(tenants: ['north', 'south']));
+
+        self::assertSame(1, new RunSettings()->applyTo($variant)->revolutions);
     }
 }

@@ -70,9 +70,34 @@ final class BaselineStoreTest extends TestCase
         self::assertSame(['C::benchB'], array_keys($this->store('PHP 8.6.0')->load()));
     }
 
+    public function testOtherIniSettingsHaveABaselineOfTheirOwn(): void
+    {
+        $directory = $this->directory.'/deep';
+        $default = new BaselineStore(Environment::current(), $directory);
+        $opcache = new BaselineStore(Environment::current(['opcache.enable_cli' => '1', 'precision' => '12']), $directory);
+        $sameSettings = new BaselineStore(Environment::current(['precision' => '12', 'opcache.enable_cli' => '1']), $directory);
+        $otherValue = new BaselineStore(Environment::current(['opcache.enable_cli' => '1', 'precision' => '14']), $directory);
+
+        $default->save([$this->measured('benchA', $this->series(1))]);
+        $opcache->save([$this->measured('benchB', $this->series(2))]);
+        $otherValue->save([$this->measured('benchC', $this->series(3))]);
+
+        self::assertSame(['C::benchA'], array_keys($default->load()));
+        self::assertSame(['C::benchB'], array_keys($sameSettings->load()));
+        self::assertSame(['C::benchC'], array_keys($otherValue->load()));
+    }
+
+    public function testAMachineNameNeverLeadsToTheBaselineOfOtherSettings(): void
+    {
+        $settings = Environment::current(['precision' => '12'])->settings;
+
+        self::assertSame(substr(hash('sha256', 'precision=12'), 0, 12), $settings);
+        self::assertSame('var/bench/baseline-mac+'.$settings.'.json', new BaselineStore(new Environment('mac', 'PHP', $settings))->file);
+    }
+
     public function testAMissingBaselineSaysHowToMakeIt(): void
     {
-        $this->expectExceptionObject(new InvalidBaseline(\sprintf('No baseline of this machine at "%s/deep/baseline-mac.json": measure it with --baseline.', $this->directory)));
+        $this->expectExceptionObject(new InvalidBaseline(\sprintf('No baseline of this machine with these settings at "%s/deep/baseline-mac.json": measure it with --baseline.', $this->directory)));
 
         $this->store()->load();
     }

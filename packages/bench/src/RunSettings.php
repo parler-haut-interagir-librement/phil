@@ -18,6 +18,7 @@ final readonly class RunSettings
     /**
      * @param string       $filter            a part of the name of the variants to measure, whatever its case
      * @param list<string> $groups            the variants of any of these groups; every variant when empty
+     * @param int|null     $revolutions       raised to one request for each tenant of a subject in worker mode
      * @param float        $threshold         the relative deviation, in percent, above which a series is measured again
      * @param int          $retries           how many more series an unstable variant may take
      * @param int          $minimumIterations raises the iterations of the subjects that have fewer; $iterations wins over it
@@ -47,6 +48,8 @@ final readonly class RunSettings
 
     public function applyTo(Variant $variant): Variant
     {
-        return $variant->with($this->revolutions, $this->iterations ?? max($variant->iterations, $this->minimumIterations), $this->warmup);
+        $revolutions = null === $this->revolutions ? null : max($this->revolutions, \count($variant->workerMode->tenants ?? []));
+
+        return $variant->with($revolutions, $this->iterations ?? max($variant->iterations, $this->minimumIterations), $this->warmup);
     }
 }

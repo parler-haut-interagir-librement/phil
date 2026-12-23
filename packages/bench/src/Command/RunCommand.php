@@ -46,7 +46,7 @@ final class RunCommand
         string $filter = '',
         #[Option('Only the subjects of this group')]
         array $group = [],
-        #[Option('Replaces the revolutions of every subject')]
+        #[Option('Replaces the revolutions of every subject, with at least one for each tenant')]
         ?int $revs = null,
         #[Option('Replaces the iterations of every subject')]
         ?int $iterations = null,
