@@ -6,7 +6,7 @@ composer require phil/rate-limit
 
 The package needs PHP 8.5 or later, `symfony/config` and `symfony/dependency-injection` 8.2 or later. It suggests
 `symfony/rate-limiter`, whose limiters it guards; neither the rate limiter nor `symfony/cache` is required, since the
-library names their classes without loading them.
+guard names their classes without loading them. `StrictCacheStorage` alone needs `symfony/rate-limiter` and `psr/cache`.
 
 ## In a bundle
 

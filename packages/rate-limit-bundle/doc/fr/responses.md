@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=368413a73a64e8db24534b36301d78e895f14524e6e54f024063c829174f4ff1 -->
+<!-- phil-dev source-sha256=71b24cb9430f58177bf5a65c4c4a565aab12dbd7fd8b65a760153f0e525c0feb -->
 # Réponses
 
 ## Une requête acceptée
@@ -38,12 +38,20 @@ Un refus de l'attribut de Symfony sur un limiteur de la configuration `rate_limi
 {"type": "about:blank", "title": "Too many requests", "status": 429, "detail": "Too many requests. Try again in 12 seconds.", "retry_after": 12}
 ```
 
-À une autre requête, avec Twig, le corps est `error_template`, rendu avec `locale`, `title`, `detail`, `retry_after` et
-`limiter`. Sans Twig, la page d'erreur de Symfony répond, avec les mêmes en-têtes. Le titre et le détail sont traduits
-dans le domaine `phil_rate_limit` ; le bundle fournit l'anglais et le français.
+À une autre requête, avec Twig, le corps est `error_template`, rendu avec `locale`, `title`, `detail`, `retry_after`,
+`limiter` et `status`. Sans Twig, la page d'erreur de Symfony répond, avec les mêmes en-têtes. Le titre et le détail
+sont traduits dans le domaine `phil_rate_limit` ; le bundle fournit l'anglais et le français.
 
 Redéfinissez la page dans `templates/bundles/PhilRateLimitBundle/too_many_requests.html.twig`, ou nommez un autre
 gabarit.
+
+## Un stockage qui tombe
+
+`RateLimitUnavailable`, une `ServiceUnavailableHttpException`, est levée quand le stockage d'un limiteur tombe et que le
+limiteur refuse ce qu'il ne peut pas compter, selon son `on_store_failure`. Elle reçoit la réponse `503 Service
+Unavailable` avec `Retry-After: 60`, par le même problème en JSON ou la même page, qui lit 503 dans `status`, et sans
+aucun en-tête de limite. Aucun `RateLimitExceeded` n'est distribué, mais `RateLimitStoreFailed`. Voir
+[Quand le stockage tombe](configuration.md#quand-le-stockage-tombe).
 
 ## Les événements
 

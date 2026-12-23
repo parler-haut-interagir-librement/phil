@@ -31,3 +31,6 @@ Too many submissions of this form. Try again in 412 seconds.
 ```
 
 The error's cause is the `TooManyRequests` exception, and `RateLimitExceeded` is dispatched as for any refusal.
+
+When the storage of the limiter fails and the limiter refuses, as `auto` and `deny` do, the error is
+`This form cannot be received for now. Try again in 60 seconds.`, and its cause `RateLimitUnavailable`.

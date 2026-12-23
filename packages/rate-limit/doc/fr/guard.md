@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef6f3213bbf42e15d6ad051302f7cf9e90a01ea314b9714a005b650b82ad1d43 -->
+<!-- phil-dev source-sha256=fda4449d62e8f2d5a3d75a1bab4732273744831cca49a5f1d387fec5e0f383ba -->
 # La garde
 
 `RateLimitGuard` fait échouer la construction du conteneur sur une limite de débit qui ne limiterait rien. Elle vérifie
@@ -53,7 +53,7 @@ Un magasin dont le service n'est pas défini est laissé au conteneur, qui le si
 |---|---|
 | Un enfant de `cache.adapter.filesystem`, `cache.adapter.apcu`, `cache.adapter.array` ou `cache.adapter.system`, directement ou par d'autres pools | Oui |
 | Une définition de `FilesystemAdapter`, `PhpFilesAdapter`, `ApcuAdapter`, `ArrayAdapter` ou `InMemoryStorage`, sa classe donnée ou lue d'un paramètre | Oui |
-| Un `CacheStorage` dont le premier argument, ou `$pool`, est une référence à un pool local | Oui |
+| Un `CacheStorage` ou un `StrictCacheStorage` dont le premier argument, ou `$pool`, est une référence à un pool local | Oui |
 | Une `RateLimiterFactory` dont le deuxième argument, ou `$storage`, est une référence à un stockage local | Oui |
 | Un limiteur de la configuration du framework, `limiter.<nom>`, enfant de l'abstrait `limiter`, dont le stockage est local | Oui |
 | Un `RateLimiterBuilder`, comme le `limiter_builder` du framework, dont le premier argument, ou `$storage`, est une référence à un stockage local | Oui |
@@ -89,3 +89,25 @@ Ce que la garde ne peut pas voir :
 - un stockage choisi à l'exécution, une fois le conteneur compilé.
 
 Un tel limiteur est vérifié par son auteur : donnez-lui un service de stockage du conteneur, et surveillez ce service.
+
+## Un magasin qui tombe
+
+La garde voit où un magasin compte, pas s'il répond. Quand son serveur est en panne, un pool de `symfony/cache`
+journalise l'erreur sur le canal `cache`, répond comme si la clé était neuve, et rend `false` quand on lui demande
+d'enregistrer. Le `CacheStorage` de Symfony ignore ce `false` : la limite laisse donc passer toutes les requêtes.
+`StrictCacheStorage` compte dans le même pool et lève `Exception\StoreUnavailable`, une `RuntimeException`, quand un
+décompte n'est pas enregistré ou pas supprimé :
+
+```php
+use Phil\RateLimit\StrictCacheStorage;
+
+$services->set('acme.rate_limit.storage', StrictCacheStorage::class)->args([service('cache.limits')]);
+```
+
+Un limiteur enregistre chaque coup qu'il accepte : un pool qui ne garde rien fait donc échouer la première consommation.
+L'appelant attrape l'exception et refuse la requête ou la laisse passer ; phil/rate-limit-bundle le fait par son option
+`on_store_failure`. Il lui faut `symfony/rate-limiter` et `psr/cache`. Les clés de ses éléments ne sont pas celles de
+`CacheStorage` : les décomptes repartent de zéro une fois, quand l'un remplace l'autre.
+
+Une panne reste invisible : un pool qui ne peut pas lire un décompte, puis enregistre le nouveau. Le décompte repart de
+zéro.

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Phil\RateLimitBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
+use Phil\RateLimitBundle\Application\RateLimitEnforcer;
 use Phil\RateLimitBundle\Domain\ValueObject\Decision;
 use Phil\RateLimitBundle\Infrastructure\Http\TooManyRequestsResponder;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -105,6 +107,43 @@ final class TooManyRequestsResponderTest extends TestCase
         new TooManyRequestsResponder()->onKernelException($negative);
 
         self::assertSame(0, $this->retryAfter($negative));
+    }
+
+    public function testAFailedStorageIsAnsweredServiceUnavailable(): void
+    {
+        $unavailable = new RateLimitUnavailable('api', 60);
+        $translator = new Translator('fr');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', require \dirname(__DIR__, 3).'/translations/phil_rate_limit.fr.php', 'fr', 'phil_rate_limit');
+
+        $json = $this->event($unavailable, $this->request(accept: 'application/json'));
+        new TooManyRequestsResponder()->onKernelException($json);
+
+        self::assertSame(503, $json->getResponse()?->getStatusCode());
+        self::assertSame('{"type":"about:blank","title":"Service unavailable","status":503,"detail":"The service is unavailable for now. Try again in 60 seconds.","retry_after":60}', $json->getResponse()->getContent());
+        self::assertSame('60', $json->getResponse()->headers->get('Retry-After'));
+
+        $page = $this->event($unavailable, $this->request());
+        new TooManyRequestsResponder(new Environment(new TwigLoader(['mine.html.twig' => '{{ status }}|{{ title }}|{{ detail }}|{{ retry_after }}|{{ limiter }}']), ['strict_variables' => true]), 'mine.html.twig', $translator)->onKernelException($page);
+
+        self::assertSame(503, $page->getResponse()?->getStatusCode());
+        self::assertSame('503|Service indisponible|Le service est indisponible pour le moment. Réessayez dans 60 secondes.|60|api', $page->getResponse()->getContent());
+        self::assertSame('60', $page->getResponse()->headers->get('Retry-After'));
+    }
+
+    /**
+     * Without Twig, Symfony answers: the limiter that accepted the request before must not write its headers either.
+     */
+    public function testAFailedStorageForgetsTheDecisionKeptBefore(): void
+    {
+        $request = $this->request();
+        $request->attributes->set(RateLimitEnforcer::DECISION_ATTRIBUTE, Decision::accepted(5, 4, 60));
+
+        $event = $this->event(new RateLimitUnavailable('api', 60), $request);
+        new TooManyRequestsResponder()->onKernelException($event);
+
+        self::assertNull($event->getResponse());
+        self::assertFalse($request->attributes->has(RateLimitEnforcer::DECISION_ATTRIBUTE));
     }
 
     public function testAnotherExceptionIsLeftAlone(): void

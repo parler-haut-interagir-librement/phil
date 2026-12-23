@@ -51,7 +51,7 @@ A store whose service is not defined is left to the container, which reports it 
 |---|---|
 | A child of `cache.adapter.filesystem`, `cache.adapter.apcu`, `cache.adapter.array` or `cache.adapter.system`, directly or through other pools | Yes |
 | A definition of `FilesystemAdapter`, `PhpFilesAdapter`, `ApcuAdapter`, `ArrayAdapter` or `InMemoryStorage`, its class given or read from a parameter | Yes |
-| A `CacheStorage` whose first argument, or `$pool`, is a reference to a local pool | Yes |
+| A `CacheStorage` or a `StrictCacheStorage` whose first argument, or `$pool`, is a reference to a local pool | Yes |
 | A `RateLimiterFactory` whose second argument, or `$storage`, is a reference to a local storage | Yes |
 | A limiter of the framework's configuration, `limiter.<name>`, a child of the abstract `limiter` whose storage is local | Yes |
 | A `RateLimiterBuilder`, such as the framework's `limiter_builder`, whose first argument, or `$storage`, is a reference to a local storage | Yes |
@@ -84,3 +84,23 @@ What the guard cannot see:
 - a storage chosen at runtime, after the container is compiled.
 
 Such a limiter is checked by its author: give it a storage service of the container, and watch that service.
+
+## A store that fails
+
+The guard sees where a store counts, not whether it answers. When its server is down, a pool of `symfony/cache` logs the
+error on the `cache` channel, answers as if the key were new, and returns `false` when it is asked to save. Symfony's
+`CacheStorage` ignores that `false`, so the limit lets every request through. `StrictCacheStorage` counts in the same
+pool and throws `Exception\StoreUnavailable`, a `RuntimeException`, when a count is not saved or not deleted:
+
+```php
+use Phil\RateLimit\StrictCacheStorage;
+
+$services->set('acme.rate_limit.storage', StrictCacheStorage::class)->args([service('cache.limits')]);
+```
+
+A limiter saves each hit it accepts, so a pool that keeps nothing fails the first consumption. The caller catches the
+exception and refuses the request or lets it through; phil/rate-limit-bundle does so by its `on_store_failure` option. It
+needs `symfony/rate-limiter` and `psr/cache`. The keys of its items are not those of `CacheStorage`: the counts start
+afresh once when one replaces the other.
+
+One failure stays unseen: a pool that cannot read a count, then saves the new one. The count starts afresh.

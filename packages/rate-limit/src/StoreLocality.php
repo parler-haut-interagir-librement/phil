@@ -22,8 +22,8 @@ use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
  *
  * A pool is local when it ends on the filesystem, APCu, array or system adapter of `symfony/cache`, by its parent or
  * its class, the first being that of `cache.app` by default. A storage is local when it is the `InMemoryStorage` of
- * `symfony/rate-limiter`, and a `CacheStorage` is as local as the pool it is given. A rate limiter factory is as local
- * as its storage: a `RateLimiterFactory` defined by hand, or a limiter of the framework's configuration, `limiter.<name>`,
+ * `symfony/rate-limiter`, and a `CacheStorage` or a `StrictCacheStorage` is as local as the pool it is given. A rate
+ * limiter factory is as local as its storage: a `RateLimiterFactory` defined by hand, or a limiter of the framework's configuration, `limiter.<name>`,
  * a child of the abstract `limiter` given its storage. Any other service is taken as
  * shared. Aliases are followed; a chain of more than 32 services, or one that loops, is taken as shared and left to
  * the container.
@@ -95,7 +95,7 @@ final readonly class StoreLocality
             }
 
             $pool = match ($class) {
-                CacheStorage::class => $this->poolOf($definition->getArguments()),
+                CacheStorage::class, StrictCacheStorage::class => $this->poolOf($definition->getArguments()),
                 RateLimiterFactory::class => $this->storageOf($definition->getArguments()),
                 RateLimiterBuilder::class => $this->builderStorageOf($definition->getArguments()),
                 default => null,
@@ -112,7 +112,7 @@ final readonly class StoreLocality
     }
 
     /**
-     * The pool a `CacheStorage` is given, by position or by name.
+     * The pool a `CacheStorage` or a `StrictCacheStorage` is given, by position or by name.
      *
      * @param array<array-key, mixed> $arguments
      */

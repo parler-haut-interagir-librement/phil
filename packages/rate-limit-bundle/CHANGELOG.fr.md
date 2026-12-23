@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3493fe49bdc60293453fee0d642c22fd3553f5f74fccaae766478ea5367dbde7 -->
+<!-- phil-dev source-sha256=620a2d1d939cc1b2246e73608cdfe1eabcf782d32c857a48ad7bd9e6a06cc637 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/rate-limit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- Une requête refusée parce que le stockage de son limiteur est tombé reçoit la réponse `503 Service Unavailable` avec
+  `Retry-After: 60`, et non plus 429 : le client n'a rien fait de mal. `RateLimitEnforcer` lève alors
+  `RateLimitUnavailable`, une `ServiceUnavailableHttpException`, au lieu de `TooManyRequests` : du code qui attrape
+  celle-ci pour traiter une panne attrape les deux. Un formulaire reçoit sa propre erreur, « Ce formulaire ne peut pas
+  être reçu pour le moment. »
+- Un pool de cache qui tombe est un stockage qui tombe : les limiteurs comptent dans le `StrictCacheStorage` de
+  `phil/rate-limit`, pour que `on_store_failure` s'applique quand le serveur d'un pool de `symfony/cache` est en panne,
+  là où toutes les requêtes passaient. Les décomptes repartent de zéro une fois, à la mise à jour.
+- Le bannissement progressif suit la même règle : un refus qui ne peut pas être compté contre sa clé garde son 429, et
+  un bannissement qui ne peut pas être lu refuse la requête ou la laisse passer selon le `on_store_failure` du limiteur
+  de pénalité, là où l'exception atteignait le visiteur. `BanList` lève une `RuntimeException` quand elle ne peut pas
+  lire ou garder un bannissement.
+- La page d'un refus reçoit aussi `status`, 429 ou 503.
+- Demande `phil/rate-limit` 0.1.4-alpha.
+
+### Corrigé
+
+- Un limiteur en observation laisse passer la requête quand son stockage tombe, comme il le fait pour tout refus.
 
 ## 0.3.3-alpha - 2026-12-22
 

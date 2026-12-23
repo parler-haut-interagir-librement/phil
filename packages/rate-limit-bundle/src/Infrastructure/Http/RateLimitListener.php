@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\RateLimitBundle\Infrastructure\Http;
 
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Phil\RateLimitBundle\Application\RateLimitEnforcer;
 use Phil\RateLimitBundle\Application\RateLimitRules;
@@ -37,7 +38,8 @@ final readonly class RateLimitListener
     }
 
     /**
-     * @throws TooManyRequests when a limiter refuses the request
+     * @throws TooManyRequests      when a limiter refuses the request
+     * @throws RateLimitUnavailable when the storage of a limiter fails and it refuses what it cannot count
      */
     public function onKernelController(ControllerEvent $event): void
     {

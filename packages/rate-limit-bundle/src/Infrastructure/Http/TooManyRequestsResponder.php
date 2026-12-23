@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\RateLimitBundle\Infrastructure\Http;
 
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
+use Phil\RateLimitBundle\Application\RateLimitEnforcer;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +24,9 @@ use Twig\Environment;
  * A refusal of Symfony's `#[RateLimit]` on a limiter of the framework's `rate_limiter` configuration is answered the
  * same way, with its `Retry-After` alone: the bundle does not know that limiter's policy.
  *
+ * A request refused because the storage of its limiter failed is answered `503 Service Unavailable` the same way, with
+ * its `Retry-After` and no rate-limit header, not even of a limiter that accepted it before.
+ *
  * A request asks for JSON when its format is JSON, or when its first acceptable type is.
  */
 final readonly class TooManyRequestsResponder
@@ -29,6 +34,10 @@ final readonly class TooManyRequestsResponder
     public const string TITLE = 'Too many requests';
 
     public const string DETAIL = 'Too many requests. Try again in %seconds% seconds.';
+
+    public const string UNAVAILABLE_TITLE = 'Service unavailable';
+
+    public const string UNAVAILABLE_DETAIL = 'The service is unavailable for now. Try again in %seconds% seconds.';
 
     public const string DOMAIN = 'phil_rate_limit';
 
@@ -42,10 +51,17 @@ final readonly class TooManyRequestsResponder
     public function onKernelException(ExceptionEvent $event): void
     {
         $exception = $event->getThrowable();
+        $request = $event->getRequest();
+        [$status, $title, $detail] = [Response::HTTP_TOO_MANY_REQUESTS, self::TITLE, self::DETAIL];
 
         if ($exception instanceof TooManyRequests) {
             $seconds = $exception->decision->retryAfter;
             $limiter = $exception->decision->limiter;
+        } elseif ($exception instanceof RateLimitUnavailable) {
+            $seconds = $exception->retryAfter;
+            $limiter = $exception->limiter;
+            [$status, $title, $detail] = [Response::HTTP_SERVICE_UNAVAILABLE, self::UNAVAILABLE_TITLE, self::UNAVAILABLE_DETAIL];
+            $request->attributes->remove(RateLimitEnforcer::DECISION_ATTRIBUTE);
         } elseif ($exception instanceof TooManyRequestsHttpException && $exception->getPrevious() instanceof RateLimitExceededException) {
             $retryAfter = $exception->getHeaders()['Retry-After'] ?? 0;
             $seconds = is_numeric($retryAfter) ? max(0, (int) $retryAfter) : 0;
@@ -54,14 +70,13 @@ final readonly class TooManyRequestsResponder
             return;
         }
 
-        $request = $event->getRequest();
-        $title = $this->translated(self::TITLE, []);
-        $detail = $this->translated(self::DETAIL, ['%seconds%' => (string) $seconds]);
+        $title = $this->translated($title, []);
+        $detail = $this->translated($detail, ['%seconds%' => (string) $seconds]);
 
         if ($this->wantsJson($request)) {
-            $response = new JsonResponse(['type' => 'about:blank', 'title' => $title, 'status' => Response::HTTP_TOO_MANY_REQUESTS, 'detail' => $detail, 'retry_after' => $seconds], Response::HTTP_TOO_MANY_REQUESTS, ['Content-Type' => 'application/problem+json']);
+            $response = new JsonResponse(['type' => 'about:blank', 'title' => $title, 'status' => $status, 'detail' => $detail, 'retry_after' => $seconds], $status, ['Content-Type' => 'application/problem+json']);
         } elseif ($this->twig instanceof Environment) {
-            $response = new Response($this->twig->render($this->template, ['locale' => $request->getLocale(), 'title' => $title, 'detail' => $detail, 'retry_after' => $seconds, 'limiter' => $limiter]), Response::HTTP_TOO_MANY_REQUESTS);
+            $response = new Response($this->twig->render($this->template, ['locale' => $request->getLocale(), 'title' => $title, 'detail' => $detail, 'retry_after' => $seconds, 'limiter' => $limiter, 'status' => $status]), $status);
         } else {
             return;
         }

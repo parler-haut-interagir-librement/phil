@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\RateLimitBundle\Infrastructure\Http;
 
 use Phil\RateLimitBundle\Application\Banishment;
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 
@@ -23,7 +24,8 @@ final readonly class BanListener
     }
 
     /**
-     * @throws TooManyRequests while the request's key is banned
+     * @throws TooManyRequests      while the request's key is banned
+     * @throws RateLimitUnavailable when the ban cannot be read and the penalty limiter refuses what it cannot count
      */
     public function onKernelRequest(RequestEvent $event): void
     {

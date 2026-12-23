@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fac44fb3d609263b9ccca0ae392f34008babe75392379c12ac9401bcf52ff63f -->
+<!-- phil-dev source-sha256=34026740fa616cb87c4fa3bd1c10753d85659cc6cb0de1c2d30bf8eb0836542f -->
 # phil/rate-limit-bundle
 
 **Des limites de débit déclarées sur les contrôleurs, les routes et les formulaires Symfony.**
@@ -20,6 +20,7 @@ navigateur, une erreur sur le formulaire. Chaque refus est réparti comme un év
 | Les limiteurs à fenêtre fixe, à fenêtre glissante, à seau de jetons, composés et par fabrique, vérifiés à la construction | Implémenté et testé |
 | Les clés `ip`, `user`, `user_or_ip`, `ip_route` et celles de l'application, le réseau avec phil/ip-anonymizer | Implémenté et testé |
 | `429` avec `Retry-After`, les en-têtes `RateLimit` du brouillon ou anciens, le problème en JSON, la page Twig en anglais et en français | Implémenté et testé |
+| Un stockage qui tombe : `503` avec `Retry-After`, ou la requête laissée passer, selon `on_store_failure` | Implémenté et testé |
 | Les soumissions de formulaire limitées par nom de formulaire | Implémenté et testé |
 | L'événement `RateLimitExceeded` et le `RateLimitExceededEvent` de Symfony, les limiteurs d'autres paquets par étiquette | Implémenté et testé |
 | Les limiteurs en observation : l'événement `RateLimitObserved` et un avertissement, sans refus | Implémenté et testé |

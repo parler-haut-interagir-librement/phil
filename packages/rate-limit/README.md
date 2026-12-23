@@ -20,8 +20,12 @@ phil/rate-limit turns both into errors of the container build:
   pool, or a rate limiter factory or `RateLimiterBuilder` given such a storage. An application on one server says so,
   and its stores are not noted.
 
-It reads the service definitions only: limiting stays the work of `symfony/rate-limiter`, which the library neither
-wraps nor replaces. Several bundles share one hidden parameter and one check, however many of them add the pass.
+A third trap shows only the day the store fails: a pool of `symfony/cache` swallows the error, and the limit lets every
+request through. `StrictCacheStorage` counts in the same pool and throws `StoreUnavailable` instead, for the application
+to decide.
+
+The guard reads the service definitions only: limiting stays the work of `symfony/rate-limiter`, which the library
+neither wraps nor replaces. Several bundles share one hidden parameter and one check, however many of them add the pass.
 
 It is a plain PHP library whose requirements are `symfony/config` and `symfony/dependency-injection`; the cache and the
 rate limiter components are named by their classes and need not be installed.

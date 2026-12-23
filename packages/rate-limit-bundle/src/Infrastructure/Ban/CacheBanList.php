@@ -8,6 +8,7 @@ use Override;
 use Phil\RateLimitBundle\Application\Contract\BanList;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
+use RuntimeException;
 use Symfony\Component\Clock\Clock;
 
 /**
@@ -36,7 +37,10 @@ final readonly class CacheBanList implements BanList
     public function ban(string $key, int $seconds): void
     {
         $item = $this->pool->getItem($this->itemKeyOf($key));
-        $this->pool->save($item->set($this->now() + $seconds)->expiresAfter($seconds));
+
+        if (!$this->pool->save($item->set($this->now() + $seconds)->expiresAfter($seconds))) {
+            throw new RuntimeException('The cache pool did not save a ban.');
+        }
     }
 
     private function itemKeyOf(string $key): string

@@ -48,6 +48,12 @@ final readonly class TestController
         return new Response('second');
     }
 
+    #[RateLimit('down')]
+    public function down(): Response
+    {
+        return new Response('let through');
+    }
+
     #[RateLimit('framework_limit')]
     public function framework(): Response
     {

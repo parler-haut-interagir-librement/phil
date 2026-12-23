@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5ea99c7e93f3ecad19439d326e22cb5264ebc68c933569b8db3c9c22b8a6635 -->
+<!-- phil-dev source-sha256=986cf5c32371184aa12eb574e7dc417fafa4c67563f74db42bd4aefe45ec076f -->
 # phil/rate-limit
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/rate-limit/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/rate-limit)
@@ -20,9 +20,13 @@ phil/rate-limit fait de ces deux cas des erreurs de construction du conteneur :
   `CacheStorage` qui reçoit un tel pool, ou une fabrique de limiteurs ou un `RateLimiterBuilder` qui reçoit un tel
   stockage. Une application sur un seul serveur le dit, et ses magasins ne sont pas notés.
 
-Elle ne lit que les définitions de services : limiter reste le travail de `symfony/rate-limiter`, que la bibliothèque
-n'enveloppe ni ne remplace. Plusieurs bundles partagent un seul paramètre caché et une seule vérification, quel que soit
-le nombre d'entre eux qui ajoutent la passe.
+Un troisième piège ne se voit que le jour où le magasin tombe : un pool de `symfony/cache` avale l'erreur, et la limite
+laisse passer toutes les requêtes. `StrictCacheStorage` compte dans le même pool et lève plutôt `StoreUnavailable`, pour
+que l'application décide.
+
+La garde ne lit que les définitions de services : limiter reste le travail de `symfony/rate-limiter`, que la
+bibliothèque n'enveloppe ni ne remplace. Plusieurs bundles partagent un seul paramètre caché et une seule vérification,
+quel que soit le nombre d'entre eux qui ajoutent la passe.
 
 C'est une simple bibliothèque PHP dont les prérequis sont `symfony/config` et `symfony/dependency-injection` ; les
 composants cache et rate limiter sont nommés par leurs classes et n'ont pas à être installés.

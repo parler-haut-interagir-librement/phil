@@ -8,6 +8,7 @@ use DateMalformedStringException;
 use DateTimeImmutable;
 use Phil\IpAnonymizer\Truncation;
 use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimit\StrictCacheStorage;
 use Phil\RateLimitBundle\Application\AbuseReporter;
 use Phil\RateLimitBundle\Application\Banishment;
 use Phil\RateLimitBundle\Application\Contract\KeyResolver;
@@ -43,7 +44,6 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\RateLimiter\CompoundRateLimiterFactory;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
-use Symfony\Component\RateLimiter\Storage\CacheStorage;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Throwable;
 
@@ -277,7 +277,7 @@ final class RateLimitServices
 
             if (null === $limiter['storage']) {
                 $pool = $limiter['cache_pool'] ?? $config['cache_pool'];
-                $container->register($storage, CacheStorage::class)->setArguments([new Reference($pool)]);
+                $container->register($storage, StrictCacheStorage::class)->setArguments([new Reference($pool)]);
                 $required[$pool] = $path.' (its cache pool)';
                 self::watch($container, $pool, $path.'.cache_pool', $limiter, $config);
             } else {

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\RateLimitBundle\Tests\Unit\Infrastructure;
 
 use Phil\RateLimitBundle\Infrastructure\Ban\CacheBanList;
+use Phil\RateLimitBundle\Tests\Unit\Fixture\UnsavingPool;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -36,6 +38,13 @@ final class CacheBanListTest extends TestCase
 
         $bans->ban('ip:abc', 60);
         self::assertSame(60, $bans->secondsLeft('ip:abc'), 'A new ban replaces the one before.');
+    }
+
+    public function testABanThePoolDoesNotKeepIsAFailure(): void
+    {
+        $this->expectExceptionObject(new RuntimeException('The cache pool did not save a ban.'));
+
+        new CacheBanList(new UnsavingPool(new ArrayAdapter()), new MockClock())->ban('ip:abc', 60);
     }
 
     public function testTheItemExpiresWithTheBan(): void

@@ -216,6 +216,22 @@ final class RateLimitBundleTest extends WebTestCase
         self::assertFalse($subscriber->observed[0]->decision->accepted);
     }
 
+    public function testACacheServerThatIsDownRefusesAWriteAndLetsAReadThrough(): void
+    {
+        foreach (['first', 'past the limit of one'] as $request) {
+            $this->client->request('GET', '/down');
+            self::assertResponseIsSuccessful($request);
+        }
+
+        $this->client->request('POST', '/down');
+
+        self::assertResponseStatusCodeSame(503);
+        self::assertResponseHeaderSame('Retry-After', '60');
+        self::assertResponseNotHasHeader('RateLimit', 'The limiter of the class accepted the request, the refusal does not show it.');
+        self::assertStringContainsString('<title>Service indisponible</title>', (string) $this->client->getResponse()->getContent());
+        self::assertSame([], $this->subscriber()->events);
+    }
+
     public function testAFormIsLimitedByItsName(): void
     {
         $this->client->request('POST', '/contact', ['contact' => []]);

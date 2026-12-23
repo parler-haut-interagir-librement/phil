@@ -9,21 +9,29 @@ use Phil\RateLimitBundle\Application\AbuseReporter;
 use Phil\RateLimitBundle\Application\Banishment;
 use Phil\RateLimitBundle\Application\Event\AbuseDetected;
 use Phil\RateLimitBundle\Application\Event\KeyBanned;
+use Phil\RateLimitBundle\Application\Event\RateLimitStoreFailed;
+use Phil\RateLimitBundle\Application\Exception\RateLimitUnavailable;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Phil\RateLimitBundle\Application\KeyResolvers;
 use Phil\RateLimitBundle\Application\Limiters;
 use Phil\RateLimitBundle\Application\RateLimitEnforcer;
+use Phil\RateLimitBundle\Application\RateLimitHeaders;
 use Phil\RateLimitBundle\Domain\ValueObject\Decision;
 use Phil\RateLimitBundle\Infrastructure\Ban\CacheBanList;
+use Phil\RateLimitBundle\Tests\Unit\Fixture\FailingLimiter;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\HeaderKey;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\Locator;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\RecordingEvents;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\ScriptedLimiter;
+use Phil\RateLimitBundle\Tests\Unit\Fixture\UnsavingPool;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
+use RuntimeException;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\PdoAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -172,6 +180,93 @@ final class BanishmentTest extends TestCase
         $banishment->penalize($this->request());
 
         self::assertSame(60, $bans->secondsLeft('alice'));
+    }
+
+    /**
+     * The refusal being answered stands: a penalty that cannot be counted is reported, and bans nothing.
+     */
+    public function testAPenaltyWhoseStorageFailsIsReportedAndLeavesTheRefusal(): void
+    {
+        $failure = new RuntimeException('Connection refused');
+        $bans = new CacheBanList(new ArrayAdapter(), $this->clock);
+        $limiters = new Limiters(new Locator(['penalty' => new FailingLimiter($failure), 'api' => new ScriptedLimiter(1)]), ['penalty' => ['key' => 'header', 'amount' => 1], 'api' => ['key' => 'header', 'amount' => 1]]);
+        $banishment = new Banishment($limiters, $this->keys(), $bans, 'penalty', 3600, $this->events, $this->logger);
+        $enforcer = new RateLimitEnforcer($limiters, $this->keys(), new RateLimitHeaders(), banishment: $banishment);
+        $request = $this->request();
+        $request->attributes->set('_route', 'search');
+
+        $enforcer->consume($request, 'api', 'alice', 1);
+
+        try {
+            $enforcer->consume($request, 'api', 'alice', 1);
+            self::fail('The limiter that counts still refuses.');
+        } catch (TooManyRequests $tooManyRequests) {
+            self::assertSame('api', $tooManyRequests->decision->limiter);
+        }
+
+        self::assertEquals([new RateLimitStoreFailed('penalty', true, 'search')], $this->events->events);
+        self::assertSame([[LogLevel::ERROR, 'The storage of the ban by "{limiter}" failed: {outcome}.', ['limiter' => 'penalty', 'outcome' => 'the refusal was not counted against its key', 'route' => 'search', 'exception' => $failure]]], $this->logger->records);
+        self::assertSame(0, $bans->secondsLeft('alice'));
+    }
+
+    public function testABanThatIsNotKeptIsReportedAsAFailedStorageNotAsABan(): void
+    {
+        $abuses = new RecordingEvents();
+        $banishment = new Banishment($this->limiters(new ScriptedLimiter(1)), $this->keys(), new CacheBanList(new UnsavingPool(new ArrayAdapter()), $this->clock), 'penalty', 3600, $this->events, $this->logger, new AbuseReporter(events: $abuses));
+
+        $banishment->penalize($this->request());
+        $banishment->penalize($this->request());
+
+        self::assertEquals([new RateLimitStoreFailed('penalty', true)], $this->events->events);
+        self::assertSame([LogLevel::ERROR], array_column($this->logger->records, 0));
+        self::assertSame([], $abuses->events);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, bool, bool}>
+     */
+    public static function unreadBans(): iterable
+    {
+        yield 'auto lets a GET through' => ['auto', 'GET', false, false];
+        yield 'auto refuses a POST' => ['auto', 'POST', false, true];
+        yield 'deny refuses a GET' => ['deny', 'GET', false, true];
+        yield 'allow lets a POST through' => ['allow', 'POST', false, false];
+        yield 'a penalty in observation refuses nothing' => ['deny', 'POST', true, false];
+    }
+
+    /**
+     * A pool on a database throws when it cannot be opened, where the others answer that the key is not there.
+     */
+    #[DataProvider('unreadBans')]
+    public function testABanThatCannotBeReadFollowsTheSettingOfThePenaltyLimiter(string $setting, string $method, bool $observe, bool $denied): void
+    {
+        $limiters = new Limiters(new Locator(['penalty' => $this->penalty]), ['penalty' => ['key' => 'header', 'amount' => 1, 'observe' => $observe, 'on_store_failure' => $setting]]);
+        $banishment = new Banishment($limiters, $this->keys(), new CacheBanList(new PdoAdapter('sqlite:/nonexistent/limits.db'), $this->clock), 'penalty', 3600, $this->events, $this->logger);
+        $request = $this->request();
+        $request->setMethod($method);
+        $request->attributes->set('_route', 'search');
+
+        try {
+            $banishment->check($request);
+            self::assertFalse($denied, 'The request should have been refused.');
+        } catch (RateLimitUnavailable $rateLimitUnavailable) {
+            self::assertTrue($denied, 'The request should have gone through.');
+            self::assertSame(['penalty', 60], [$rateLimitUnavailable->limiter, $rateLimitUnavailable->retryAfter]);
+            self::assertInstanceOf(RuntimeException::class, $rateLimitUnavailable->getPrevious());
+        }
+
+        self::assertEquals([new RateLimitStoreFailed('penalty', $denied, 'search')], $this->events->events);
+        self::assertSame([$denied ? 'the request was refused' : 'the request was let through'], array_map(static fn (array $record): mixed => $record[2]['outcome'] ?? null, $this->logger->records));
+    }
+
+    public function testAFailedStorageNeedsNeitherADispatcherNorALogger(): void
+    {
+        $bans = new CacheBanList(new ArrayAdapter(), $this->clock);
+        $limiters = new Limiters(new Locator(['penalty' => new FailingLimiter()]), ['penalty' => ['key' => 'header', 'amount' => 1]]);
+
+        new Banishment($limiters, $this->keys(), $bans, 'penalty', 60)->penalize($this->request());
+
+        self::assertSame(0, $bans->secondsLeft('alice'));
     }
 
     private function banishment(?ScriptedLimiter $penalty = null, int $amount = 1, bool $observe = false): Banishment

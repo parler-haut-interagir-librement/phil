@@ -6,6 +6,29 @@ All notable changes to `phil/rate-limit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Changed
+
+- A request refused because the storage of its limiter failed is answered `503 Service Unavailable` with
+  `Retry-After: 60`, where it was answered 429: the client did nothing wrong. `RateLimitEnforcer` then throws
+  `RateLimitUnavailable`, a `ServiceUnavailableHttpException`, instead of `TooManyRequests`: code that catches the latter
+  to handle an outage catches both. A form gets an error of its own, `This form cannot be received for now.`
+- A cache pool that fails is a storage that fails: the limiters count in the `StrictCacheStorage` of `phil/rate-limit`,
+  so that `on_store_failure` applies when the server of a pool of `symfony/cache` is down, where every request went
+  through. The counts start afresh once at the upgrade.
+- The progressive ban follows the same rule: a refusal that cannot be counted against its key keeps its 429, and a ban
+  that cannot be read refuses the request or lets it through as the penalty limiter's `on_store_failure` says, where the
+  exception reached the visitor. `BanList` throws a `RuntimeException` when it cannot read or keep a ban.
+- The page of a refusal also receives `status`, 429 or 503.
+- Requires `phil/rate-limit` 0.1.4-alpha.
+
+### Fixed
+
+- A limiter in observation lets the request through when its storage fails, as it does for any refusal.
+
 ## 0.3.3-alpha - 2026-12-22
 
 ### Security

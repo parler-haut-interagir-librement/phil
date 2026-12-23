@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90b49391904b9e2c42a747192de1eb063973ab78dd79ac8145ea900927fa57f8 -->
+<!-- phil-dev source-sha256=8fe90807a0a561b73f75808439e67a063fb3a51e95fb87554ff04082318d0576 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -52,8 +52,8 @@ automatiquement sont des stratégies sous leur identifiant ; une étiquette `phi
 
 | Méthode | Contrat |
 |---|---|
-| `secondsLeft(string $key): int` | Les secondes qui restent au bannissement de la clé, `0` quand elle n'est pas bannie |
-| `ban(string $key, int $seconds): void` | Bannit la clé à partir de maintenant, en remplaçant un bannissement en cours |
+| `secondsLeft(string $key): int` | Les secondes qui restent au bannissement de la clé, `0` quand elle n'est pas bannie ; une `RuntimeException` quand le bannissement ne peut pas être lu |
+| `ban(string $key, int $seconds): void` | Bannit la clé à partir de maintenant, en remplaçant un bannissement en cours ; une `RuntimeException` quand il ne peut pas être gardé |
 
 ### `ClientAnonymizer`
 

@@ -33,7 +33,7 @@ return [
                     '\$rules\[\(string\) \$form\]\[\] = .*',
                     // The seconds in the parameters of a message: strtr() and the translator read an integer as its
                     // digits, so the cast changes nothing; it only serves the array<string, string> of the contracts.
-                    '\$detail = \$this->translated\(self::DETAIL, \[.%seconds%. => \(string\) \$seconds\]\);',
+                    '\$detail = \$this->translated\(\$detail, \[.%seconds%. => \(string\) \$seconds\]\);',
                 ],
             ],
             'DecrementInteger' => [

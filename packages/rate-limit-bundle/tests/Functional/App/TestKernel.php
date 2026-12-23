@@ -6,10 +6,14 @@ namespace Phil\RateLimitBundle\Tests\Functional\App;
 
 use Override;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\RecordingLogger;
+use Phil\RateLimitBundle\Tests\Unit\Fixture\UnsavingPool;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle with forms and the translator in `fr`, TwigBundle,
@@ -79,6 +83,7 @@ final class TestKernel extends Kernel
                 'forms' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '10 minutes'],
                 'watched' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 minute', 'observe' => true],
                 'articles' => ['policy' => 'fixed_window', 'limit' => 4, 'interval' => '1 minute'],
+                'down' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 minute', 'cache_pool' => 'test.down_pool'],
                 'shared' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 minute'],
             ],
             'forms' => ['contact' => 'forms'],
@@ -94,6 +99,7 @@ final class TestKernel extends Kernel
         // The 429 responses the tests ask for are logged; the default logger would print them.
         $services = $container->services();
         $services->set('logger', RecordingLogger::class)->public();
+        $services->set('test.down_pool', UnsavingPool::class)->args([inline_service(ArrayAdapter::class)]);
         $services->set(RecordingSubscriber::class)->autoconfigure()->public();
         $services->set(TestController::class)->autowire()->tag('controller.service_arguments')->public();
     }
@@ -108,6 +114,7 @@ final class TestKernel extends Kernel
         $routes->add('article', '/articles/{id}')->controller([TestController::class, 'article']);
         $routes->add('first', '/first')->controller([TestController::class, 'first']);
         $routes->add('second', '/second')->controller([TestController::class, 'second']);
+        $routes->add('down', '/down')->controller([TestController::class, 'down']);
         $routes->add('framework', '/framework')->controller([TestController::class, 'framework']);
         $routes->add('ruled', '/ruled')->controller([TestController::class, 'search'])->defaults(['_rate_limit' => 'api']);
         $routes->add('api', '/api')->controller([TestController::class, 'api'])->defaults(['_rate_limit' => 'api', '_format' => 'json']);

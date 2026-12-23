@@ -19,6 +19,7 @@ page to a browser, an error on the form. Each refusal is dispatched as an event,
 | Fixed window, sliding window, token bucket, compound and factory limiters, checked at build | Implemented and tested |
 | Keys `ip`, `user`, `user_or_ip`, `ip_route` and the application's, the network with phil/ip-anonymizer | Implemented and tested |
 | `429` with `Retry-After`, draft or legacy `RateLimit` headers, problem JSON, Twig page in English and French | Implemented and tested |
+| A storage that fails: `503` with `Retry-After`, or the request let through, as `on_store_failure` says | Implemented and tested |
 | Form submissions limited by form name | Implemented and tested |
 | The `RateLimitExceeded` event and Symfony's `RateLimitExceededEvent`, limiters of other packages by tag | Implemented and tested |
 | Limiters in observation: the `RateLimitObserved` event and a warning, without refusing | Implemented and tested |

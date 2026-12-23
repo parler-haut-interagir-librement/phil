@@ -6,6 +6,8 @@ Every public type of the package, with its role.
 |---|---|
 | `Phil\RateLimit\RateLimitGuard` | The compiler pass; `requireComponent()`, `watch()` and `watched()` for the bundles that build rate limits |
 | `Phil\RateLimit\StoreLocality` | Whether a cache pool or a storage service keeps its data on the server, read from the definitions |
+| `Phil\RateLimit\StrictCacheStorage` | A storage of `symfony/rate-limiter` over a PSR-6 pool that throws when the pool did not keep a count |
+| `Phil\RateLimit\Exception\StoreUnavailable` | What it throws, a `RuntimeException` |
 
 ## `RateLimitGuard`
 

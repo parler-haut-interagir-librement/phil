@@ -6,6 +6,17 @@ All notable changes to `phil/rate-limit` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Added
+
+- `StrictCacheStorage`, a storage of `symfony/rate-limiter` over a PSR-6 pool that throws `StoreUnavailable`, a
+  `RuntimeException`, when the pool did not save or delete a count. The pools of `symfony/cache` catch the errors of their
+  server and answer `false`, which Symfony's `CacheStorage` ignores: with Redis down, a limit then lets every request
+  through. `StoreLocality` finds it as local as its pool.
+
 ## 0.1.3-alpha - 2026-12-18
 
 ### Security

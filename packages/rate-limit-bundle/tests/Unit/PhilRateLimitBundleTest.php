@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use LogicException;
 use Phil\IpAnonymizer\Truncation;
 use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimit\StrictCacheStorage;
 use Phil\RateLimitBundle\Application\AbuseReporter;
 use Phil\RateLimitBundle\Application\Banishment;
 use Phil\RateLimitBundle\Application\Contract\KeyResolver;
@@ -46,7 +47,6 @@ use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\RateLimiter\CompoundRateLimiterFactory;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
-use Symfony\Component\RateLimiter\Storage\CacheStorage;
 
 #[CoversClass(PhilRateLimitBundle::class)]
 #[CoversClass(RateLimitServices::class)]
@@ -150,7 +150,7 @@ final class PhilRateLimitBundleTest extends TestCase
 
         self::assertSame(RateLimiterFactory::class, $container->getDefinition('phil_rate_limit.factory.api')->getClass());
         self::assertEquals([['id' => 'phil_rate_limit.api', 'policy' => 'sliding_window', 'limit' => 100, 'interval' => '1 minute'], new Reference('phil_rate_limit.storage.api'), new Reference('lock.factory')], $container->getDefinition('phil_rate_limit.factory.api')->getArguments());
-        self::assertSame(CacheStorage::class, $container->getDefinition('phil_rate_limit.storage.api')->getClass());
+        self::assertSame(StrictCacheStorage::class, $container->getDefinition('phil_rate_limit.storage.api')->getClass());
         self::assertEquals([new Reference('cache.limits')], $container->getDefinition('phil_rate_limit.storage.api')->getArguments());
         self::assertEquals([new Reference('cache.login')], $container->getDefinition('phil_rate_limit.storage.login')->getArguments());
         self::assertEquals(new Reference('lock.login'), $container->getDefinition('phil_rate_limit.factory.login')->getArgument(2));
