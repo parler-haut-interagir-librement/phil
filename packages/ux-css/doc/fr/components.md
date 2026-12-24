@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c68b79ccba3560877e6c188276a6f9f58334b734efd6c6c5ee0b5584e4a83f49 -->
+<!-- phil-dev source-sha256=e61818c48c9d0435d4a1352773848de0e1b42761d4bebfb15a689a8b4a90ee28 -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -205,8 +205,9 @@ premier ; `hasActivityCalendar` contient le calendrier et `isActivityLegend`, le
 ## Tableaux
 
 `isStriped` raye les rangées d'un tableau, `hasHover` éclaire celle qui est sous le pointeur, et `isScrollable` est la
-boîte qui fait défiler un tableau trop large pour la page, quand un `figure` ne convient pas. Les classes supposent un
-tableau de données à un seul niveau d'en-têtes de colonne, aucun fusionné : voir
+boîte qui fait défiler un tableau trop large pour la page, quand un `figure` ne convient pas. Une `isTableRow`
+sélectionnée garde son propre remplissage parmi les rayures et sous le pointeur. Les classes supposent un tableau de
+données à un seul niveau d'en-têtes de colonne, aucun fusionné : voir
 [Tableaux de données](elements.md#tableaux-de-données).
 
 ## Codes QR et code coloré

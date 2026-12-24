@@ -235,6 +235,16 @@ final class StylesheetTest extends TestCase
         self::assertMatchesRegularExpression('/^\.isTreeItem\[aria-selected="true"\] > \.isTreeRow \{[^}]*border-color: var\(--phil-color-brand-border-loud\);/m', $css);
     }
 
+    public function testStripesAndHoverLeaveASelectedRowAlone(): void
+    {
+        $css = $this->read('layers/components.css');
+        $exclusion = ':where(:not(.isTableRow[aria-selected="true"]))';
+
+        foreach (['.isStriped tbody tr:nth-child(even)%s {', '.hasHover tbody tr:hover%s {', '.hasHover tbody tr:hover%s :is(td, th) {'] as $selector) {
+            self::assertStringContainsString("\n".\sprintf($selector, $exclusion), $css, $selector);
+        }
+    }
+
     public function testThePrintFallbackOfUjoShowsOnlyOnPaper(): void
     {
         $css = $this->read('layers/components.css');

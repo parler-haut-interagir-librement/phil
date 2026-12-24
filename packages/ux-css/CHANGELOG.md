@@ -53,6 +53,8 @@ The next version is 0.9.0-alpha.
   selection: a button, a toggle, a reaction, a page, a tab, a step, a row of a table or of a tree. `progress` and
   `meter`, which disappeared, have an edge and a value; the swatches of a colour picker, the legend of a chart and the
   levels of an activity calendar keep their colours; a busy button hides its label under its ring.
+- A selected `isTableRow` keeps its fill in an `isStriped` table, where every other one took the fill of the stripes, and
+  its colours under the pointer in a `hasHover` one, where the system forces them.
 
 ## 0.8.0-alpha - 2026-12-22
 

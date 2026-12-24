@@ -3886,20 +3886,23 @@
 
     .isActivityLegend > [data-level="0"] { background-color: var(--phil-color-activity-0); }
 
-    /* A table that scrolls in a box of its own, its rows striped or lit under the pointer. */
+    /*
+     * A table that scrolls in a box of its own, its rows striped or lit under the pointer, but for a selected one, which
+     * keeps its fill.
+     */
     .isScrollable {
         overflow-x: auto;
     }
 
-    .isStriped tbody tr:nth-child(even) {
+    .isStriped tbody tr:nth-child(even):where(:not(.isTableRow[aria-selected="true"])) {
         background-color: var(--phil-color-surface-raised);
     }
 
-    .hasHover tbody tr:hover {
+    .hasHover tbody tr:hover:where(:not(.isTableRow[aria-selected="true"])) {
         background-color: var(--phil-color-brand-fill-quiet);
     }
 
-    .hasHover tbody tr:hover :is(td, th) {
+    .hasHover tbody tr:hover:where(:not(.isTableRow[aria-selected="true"])) :is(td, th) {
         color: var(--phil-color-brand-on-quiet);
     }
 

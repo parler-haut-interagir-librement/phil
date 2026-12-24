@@ -667,6 +667,19 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * The stripes leave its fill to a selected row, and keep theirs for the others.
+     */
+    #[DataProvider('modes')]
+    public function testASelectedRowKeepsItsFillAmongStripes(string $page): void
+    {
+        $this->open($page);
+        $this->perform('const body = document.querySelector("#rest .isTableBody"); body.closest("table").classList.add("isStriped"); for (let copy = 0; copy < 3; copy++) { body.append(body.firstElementChild.cloneNode(true)); } window.rows = [...body.children]; window.rows[0].setAttribute("aria-selected", "true"); window.rows[1].setAttribute("aria-selected", "true"); window.fill = (row) => getComputedStyle(row).backgroundColor');
+
+        self::assertTrue($this->read('fill(rows[1]) === fill(rows[0])'), 'two selected rows, one of them striped');
+        self::assertFalse($this->read('fill(rows[3]) === fill(rows[2]) || fill(rows[3]) === fill(rows[1])'), 'a striped row that is not selected');
+    }
+
+    /**
      * Where the system forces its colours, every fill is dropped and every border drawn: what is on, current, chosen or
      * selected still differs from what is not, a gauge has an edge and a value, a swatch its colour.
      */
@@ -699,6 +712,12 @@ final class InteractiveRecipesTest extends BrowserTestCase
             self::assertSame(2, $this->read('new Set([...document.querySelectorAll("#bars .isChartSwatch")].map((swatch) => getComputedStyle(swatch).backgroundColor)).size'), 'the legend of a chart');
             self::assertSame(5, $this->read('new Set([...document.querySelectorAll("#own .isActivityCalendar .isActivityCalendarDay")].map((day) => getComputedStyle(day).backgroundColor)).size'), 'the levels of a calendar');
             self::assertSame('rgba(0, 0, 0, 0)', $this->read('look("#button-busy", "color")'), 'the label under the ring of a busy button');
+
+            $this->perform('const body = document.querySelector("#rest .isTableBody"); body.append(body.firstElementChild.cloneNode(true)); body.lastElementChild.setAttribute("aria-selected", "true"); body.lastElementChild.classList.add("isStripedRow"); body.closest("table").classList.add("isStriped")');
+            self::assertSame([true, true], $this->read('[look(".isStripedRow", "backgroundColor") === system("Highlight"), look(".isStripedRow", "color") === system("HighlightText")]'), 'a chosen row among stripes');
+            $this->perform('document.querySelector(".isStripedRow").closest("table").classList.replace("isStriped", "hasHover")');
+            $this->force(['hover']);
+            self::assertSame([true, true], $this->read('[look(".isStripedRow", "backgroundColor") === system("Highlight"), look(".isStripedRow > *", "color") === system("HighlightText")]'), 'a chosen row under the pointer');
         } finally {
             $this->emulate([]);
         }
