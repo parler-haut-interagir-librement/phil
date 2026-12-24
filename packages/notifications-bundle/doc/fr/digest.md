@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd38b76de4b102376df3b42289fc67582d93f0f3bb9f3146b3285bacb82fbaa0 -->
+<!-- phil-dev source-sha256=7f2f06c9ed6865ce7bc1b1242429e86ab12ea03d536a9b9bb9ae0509167d6c40 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -10,7 +10,8 @@ laquelle une autre est regroupée après son résumé revient dans le suivant. U
 centre : un type sans le canal `site` est envoyé par courriel sur-le-champ.
 
 Il laisse de côté ce dont le destinataire ne reçoit pas de courriel : les types sans le canal `email`, et ceux dont il a
-refusé le courriel, `type:email` ou `*:email` dans ses refus. Le centre les montre toujours.
+refusé le courriel, `type:email` ou `*:email` dans ses refus. Il laisse aussi de côté les types réglés `digest: false`,
+envoyés par courriel sur-le-champ. Le centre les montre tous.
 
 `Digests::sweep()` trouve les destinataires qui ont de telles notifications, une page à la fois, et envoie à chacun de
 ceux qui ont choisi cette fréquence son résumé, par un message `SendDigest` chacun quand un bus les porte, les messages

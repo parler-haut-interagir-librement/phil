@@ -34,6 +34,7 @@ The next version is 0.8.0-alpha.
 
 ### Fixed
 
+- A notification of a type with `digest: false` is emailed at once and no longer comes back in the digest.
 - A digest Messenger tries again no longer loses the notifications that left its window meanwhile: the message carries
   how far back it looks. The schedule counts it from the planned run, so that a run handled late leaves no gap after the
   one before it. The messages already queued are still read. See

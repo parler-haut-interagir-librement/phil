@@ -22,12 +22,13 @@ use Throwable;
 
 /**
  * The email digests: a sweep finds, a page at a time, the recipients with unread notifications no digest held, changed
- * within the frequency's window — or since the last sweep, when the application missed some —, and sends each who chose that frequency their digest — through one message each when a
- * bus carries them, the messages of a page sent to the transport in one batch through Messenger's `BatchDispatcher`. A
- * digest holds the oldest unread notifications first, up to the limit: the next digest holds the
- * rest, and a notification collapsed into after it was sent comes back.
+ * within the frequency's window — or since the last sweep, when the application missed some —, and sends each who chose
+ * that frequency their digest — through one message each when a bus carries them, the messages of a page sent to the
+ * transport in one batch through Messenger's `BatchDispatcher`. A digest holds the oldest unread notifications first, up
+ * to the limit: the next digest holds the rest, and a notification collapsed into after it was sent comes back.
  *
- * It leaves out the notifications the recipient gets no email for: their type sends none, or they turned it off.
+ * It leaves out the notifications the recipient gets no email for — their type sends none, or they turned it off —, and
+ * those of a type with `digest: false`, which are emailed at once.
  *
  * The notifications are marked before the email goes, and given back when it fails: of two digests built at once — two
  * workers, a `SendDigest` delivered again —, each notification goes in the one whose mark lands, never in both.
@@ -120,7 +121,7 @@ final readonly class Digests
         }
 
         $contact = $this->directory->contact($recipient);
-        $notifications = $this->repository->undigested($recipient, $since, $this->limit, $this->emailed($settings));
+        $notifications = $this->repository->undigested($recipient, $since, $this->limit, $this->held($settings));
 
         if (!$contact instanceof RecipientInterface || [] === $notifications) {
             return false;
@@ -145,14 +146,14 @@ final readonly class Digests
     }
 
     /**
-     * @return list<string> the types the recipient gets by email
+     * @return list<string> the types whose emails the digest replaces for the recipient
      */
-    private function emailed(RecipientSettings $settings): array
+    private function held(RecipientSettings $settings): array
     {
         $keys = [];
 
         foreach ($this->types->all() as $type) {
-            if (\in_array(Channels::EMAIL, $type->channels, true) && $settings->allows($type->key, Channels::EMAIL)) {
+            if ($type->digest && \in_array(Channels::EMAIL, $type->channels, true) && $settings->allows($type->key, Channels::EMAIL)) {
                 $keys[] = $type->key;
             }
         }

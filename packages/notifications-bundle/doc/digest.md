@@ -8,7 +8,8 @@ oldest first, up to `digest.limit`. A notification collapsed into after its dige
 holds only what the centre keeps: a type without the `site` channel is emailed at once.
 
 It leaves out what the recipient gets no email for: the types without the `email` channel, and those the recipient
-turned email off for, `type:email` or `*:email` in their opt-outs. The centre still shows them.
+turned email off for, `type:email` or `*:email` in their opt-outs. It leaves out the types with `digest: false` as well,
+emailed at once. The centre still shows them all.
 
 `Digests::sweep()` finds the recipients with such notifications a page at a time, and sends each who chose that
 frequency their digest — through one `SendDigest` message each when a bus carries them, the messages of a page sent to

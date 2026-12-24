@@ -12,6 +12,7 @@ use Phil\NotificationsBundle\Application\Handler\DigestHandler;
 use Phil\NotificationsBundle\Application\Handler\PurgeNotificationsHandler;
 use Phil\NotificationsBundle\Application\Message\SendDigest;
 use Phil\NotificationsBundle\Application\Message\SendDigests;
+use Phil\NotificationsBundle\Application\Message\SendNotification;
 use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
 use Phil\NotificationsBundle\Application\Preferences\RecipientSettings;
@@ -50,6 +51,7 @@ final class DigestsTest extends TestCase
             new NotificationType('comment.replied', [Channels::SITE, Channels::EMAIL]),
             new NotificationType('comment.liked', [Channels::SITE, Channels::EMAIL]),
             new NotificationType('site.only'),
+            new NotificationType('order.shipped', [Channels::SITE, Channels::EMAIL], digest: false),
         );
         $this->sender = new RecordingDigests();
     }
@@ -306,6 +308,20 @@ final class DigestsTest extends TestCase
         self::assertTrue($this->digests(1)->send('42', DigestFrequency::Daily));
         self::assertSame(['emailed'], $this->held(0), 'What is left out takes no place in the limit.');
         self::assertFalse($this->digests()->send('42', DigestFrequency::Daily));
+    }
+
+    public function testATypeEmailedAtOnceIsNotEmailedAgainByTheDigest(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->kit->dispatcher()->deliver(new SendNotification('order.shipped', ['42']), '42');
+        self::assertCount(1, $this->kit->notifier->sent);
+
+        self::assertFalse($this->digests()->send('42', DigestFrequency::Daily));
+
+        $this->keep('held', '42', '-1 hour');
+
+        self::assertTrue($this->digests(1)->send('42', DigestFrequency::Daily));
+        self::assertSame(['held'], $this->held(0));
     }
 
     public function testADigestHoldsEveryTypeTheRecipientGetsByEmail(): void

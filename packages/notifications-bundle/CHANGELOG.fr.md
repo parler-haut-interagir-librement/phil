@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d563eb9b7f3e7dcac7e9f345fe70fe75e25728334073a9e6053d7fea2a9b806 -->
+<!-- phil-dev source-sha256=1aa88657b50d2db53f0c9c2798c3b9bd1fc95e9c6b6700005fe6d37f8b5a2c86 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,7 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Corrigé
 
+- Une notification d'un type réglé `digest: false` part par courriel sur-le-champ et ne revient plus dans le résumé.
 - Un résumé que Messenger retente ne perd plus les notifications sorties de sa fenêtre entre-temps : le message porte
   jusqu'où il regarde en arrière. Le calendrier le compte depuis l'exécution prévue, pour qu'une exécution traitée en
   retard ne laisse aucun trou après la précédente. Les messages déjà en file se lisent toujours. Voir
