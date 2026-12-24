@@ -12,6 +12,7 @@ The next version is 0.3.4-alpha.
 
 ### Security
 
+- Requires `phil/lti` 0.3.4-alpha, its latest security release; earlier versions are no longer accepted.
 - The development requirements take `web-token/jwt-library` 4.3.1, the security release `phil/lti` requires already; the
   4.2 versions are no longer accepted.
 
