@@ -10,7 +10,7 @@
 {%- set _ratio = ratio is not iterable and (ratio ~ '') matches '/^\\d+(\\.\\d+)?(\\s*\\/\\s*\\d+(\\.\\d+)?)?$/' ? (ratio ~ '')|replace({' ': ''}) : '1' -%}
 {%- set _parts = _ratio|split('/') -%}
 {%- set _class = {'16/9': 'hasRatio16x9', '4/3': 'hasRatio4x3', '3/2': 'hasRatio3x2', '1/1': 'hasRatio1x1', '1': 'hasRatio1x1', '21/9': 'hasRatio21x9', '3/4': 'hasRatio3x4', '2/3': 'hasRatio2x3', '9/16': 'hasRatio9x16'}[_ratio] ?? null -%}
-<div data-slot="aspect-ratio" data-ratio-width="{{ _parts[0] }}" data-ratio-height="{{ _parts[1] ?? 1 }}"{{ attributes.defaults({class: ('isAspectRatio ' ~ _class)|trim}) }}>
+<div data-slot="aspect-ratio" data-ratio-width="{{ _parts[0] }}" data-ratio-height="{{ _parts[1] ?? 1 }}"{{ attributes.defaults(_class is null ? {} : {class: _class}) }}>
 {##- What fills the box, typically an image or a video. -#}
 {%- block content %}{% endblock -%}
 </div>

@@ -57,7 +57,7 @@ final class PreviewTest extends KitTestCase
         self::assertStringContainsString('data-preview-width-label-value="{width} pixels"', $html);
         self::assertStringContainsString('data-controller="preview"', $html);
         self::assertStringContainsString('data-action="theme-switcher:change-&gt;preview#paint"', $html);
-        self::assertStringContainsString('<div class="isButtonGroup" role="group" aria-label="Width of the example" hidden data-preview-target="sizes">', $html);
+        self::assertStringContainsString('<div data-slot="button-group" role="group" aria-label="Width of the example" hidden data-preview-target="sizes">', $html);
         self::assertStringContainsString('data-preview-size-param="320" data-action="preview#size">320 pixels</button>', $html);
         self::assertStringContainsString('data-preview-size-param="768" data-action="preview#size">768 pixels</button>', $html);
         self::assertStringContainsString('data-preview-size-param="0" data-action="preview#size">Full width</button>', $html);

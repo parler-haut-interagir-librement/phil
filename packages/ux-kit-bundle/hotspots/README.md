@@ -46,12 +46,12 @@ image and its points.
 
 ## Where a point stands
 
-A point is a `li` of class `isHotspot`, over the image, with two classes, `hasHotspotX20 hasHotspotY30`, which place it
-to the nearest five per cent, and two attributes, `data-x="20" data-y="30"`, which phil-ux reads through a typed
-`attr()` where the browser does, Chromium 133 and later: the point then stands exactly where it was asked. Elsewhere,
-it stands to the nearest five per cent of the width and of the height, as a class can say it without an inline style,
-which a strict Content Security Policy would drop. Place the points with that margin in mind: the centre of a room,
-not its corner.
+A point is a `li` of `data-slot` `hotspot`, over the image, with two classes, `hasHotspotX20 hasHotspotY30`, which place
+it to the nearest five per cent, and two attributes, `data-x="20" data-y="30"`, which phil-ux reads through a typed
+`attr()` where the browser does, Chromium 133 and later: the point then stands exactly where it was asked. Elsewhere, it
+stands to the nearest five per cent of the width and of the height, as a class can say it without an inline style, which
+a strict Content Security Policy would drop. Place the points with that margin in mind: the centre of a room, not its
+corner.
 
 The place is physical, from the left and from the top, the same right to left: an image is not mirrored.
 

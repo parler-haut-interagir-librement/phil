@@ -15,8 +15,8 @@
     ## ''|'confetti'|'fireworks'|'lasers'|'balloons'|'shooting-stars'|'streamers'|'coins'|'bubbles'|'aurora'|'spotlight'|'trophy' The effect the `Celebration` of the page plays once the prize is revealed; none when empty.
     effect = ''
 -%}
-<div data-scratch-card-message-value="{{ message }}" data-scratch-card-threshold-value="{{ threshold }}" data-scratch-card-effect-value="{{ effect }}" data-scratch-card-color-value="--phil-color-neutral-fill-loud"{{ attributes.defaults({class: 'isScratchCard', 'data-controller': 'scratch-card'}) }}>
-<div class="isScratchCardPrize" data-scratch-card-target="prize">
+<div data-scratch-card-message-value="{{ message }}" data-scratch-card-threshold-value="{{ threshold }}" data-scratch-card-effect-value="{{ effect }}" data-scratch-card-color-value="--phil-color-neutral-fill-loud" data-slot="scratch-card"{{ attributes.defaults({'data-controller': 'scratch-card'}) }}>
+<div data-slot="scratch-card-prize" data-scratch-card-target="prize">
 {##- The prize, decided by the server. -#}
 {%- block content %}{% endblock -%}
-</div><template data-scratch-card-target="stage"><canvas class="isScratchCardCover" aria-hidden="true" data-action="pointerdown->scratch-card#press pointermove->scratch-card#scratch pointerup->scratch-card#release pointercancel->scratch-card#release"></canvas></template><button type="button" class="isScratchCardButton" data-scratch-card-target="button" data-action="scratch-card#reveal" hidden>{{ label ?? 'scratch_card.reveal'|trans({}, 'phil_ux_kit') }}</button><p class="isScratchCardMessage" role="status" aria-live="polite" data-scratch-card-target="message"></p></div>
+</div><template data-scratch-card-target="stage"><canvas data-slot="scratch-card-cover" aria-hidden="true" data-action="pointerdown->scratch-card#press pointermove->scratch-card#scratch pointerup->scratch-card#release pointercancel->scratch-card#release"></canvas></template><button type="button" data-slot="scratch-card-button" data-scratch-card-target="button" data-action="scratch-card#reveal" hidden>{{ label ?? 'scratch_card.reveal'|trans({}, 'phil_ux_kit') }}</button><p data-slot="scratch-card-message" role="status" aria-live="polite" data-scratch-card-target="message"></p></div>

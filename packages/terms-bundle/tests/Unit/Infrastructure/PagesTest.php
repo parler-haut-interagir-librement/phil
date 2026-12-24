@@ -46,7 +46,7 @@ final class PagesTest extends TestCase
         self::assertStringContainsString('<p>Terms <b></p>', str_replace('&lt;b&gt;', '<b>', $html));
         self::assertStringContainsString('<input type="checkbox" data-slot="checkbox" id="phil-terms-accept-terms" name="accept[terms]" value="1" required', $html);
         self::assertStringContainsString('<input type="checkbox" data-slot="checkbox" id="phil-terms-accept-privacy" name="accept[privacy]" value="2" required', $html);
-        self::assertStringContainsString('<label data-slot="field-label" class="isFieldLabel" for="phil-terms-accept-terms">I have read and I accept version 1 of the terms of use</label>', $html);
+        self::assertStringContainsString('<label data-slot="field-label" for="phil-terms-accept-terms">I have read and I accept version 1 of the terms of use</label>', $html);
         self::assertStringContainsString('type="submit">Accept and continue</button>', $html);
         self::assertStringNotContainsString('data-slot="alert"', $html);
         self::assertStringNotContainsString('checked', $html);

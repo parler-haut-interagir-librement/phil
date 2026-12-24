@@ -14,12 +14,12 @@
     ## string|null The word at the high end of the legend, which needs both ends.
     moreLabel = null
 -%}
-<div{{ attributes.defaults({class: 'hasActivityCalendar'}) }}>
-    <ol class="isActivityCalendar" aria-label="{{ label }}" tabindex="0">
-        {%- if offset > 0 -%}{%- for blank in 1..min(offset, 6) -%}<li class="isActivityCalendarBlank" aria-hidden="true"></li>{%- endfor -%}{%- endif -%}
-        {%- for day in days -%}<li class="isActivityCalendarDay" data-level="{{ max(0, min(4, day.level)) }}"><span class="isVisuallyHidden">{{ day.label }}</span></li>{%- endfor -%}
+<div data-slot="activity-calendar"{{ attributes }}>
+    <ol data-slot="activity-calendar-days" aria-label="{{ label }}" tabindex="0">
+        {%- if offset > 0 -%}{%- for blank in 1..min(offset, 6) -%}<li data-slot="activity-calendar-blank" aria-hidden="true"></li>{%- endfor -%}{%- endif -%}
+        {%- for day in days -%}<li data-slot="activity-calendar-day" data-level="{{ max(0, min(4, day.level)) }}"><span class="isVisuallyHidden">{{ day.label }}</span></li>{%- endfor -%}
     </ol>
     {%- if lessLabel is not null and moreLabel is not null -%}
-        <p class="isActivityLegend"><span>{{ lessLabel }}</span>{%- for level in 0..4 -%}<span class="isActivityCalendarDay" data-level="{{ level }}" aria-hidden="true"></span>{%- endfor -%}<span>{{ moreLabel }}</span></p>
+        <p data-slot="activity-calendar-legend"><span>{{ lessLabel }}</span>{%- for level in 0..4 -%}<span data-slot="activity-calendar-day" data-level="{{ level }}" aria-hidden="true"></span>{%- endfor -%}<span>{{ moreLabel }}</span></p>
     {%- endif -%}
 </div>

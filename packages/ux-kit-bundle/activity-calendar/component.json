@@ -3,14 +3,7 @@
     "summary": "Activity over time: a cell per day in columns of weeks, each day read through its words.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "hasActivityCalendar",
-        "isActivityCalendar",
-        "isActivityCalendarBlank",
-        "isActivityCalendarDay",
-        "isVisuallyHidden",
-        "isActivityLegend"
-    ],
+    "classes": ["isVisuallyHidden"],
     "pattern": {
         "apg": null,
         "html": "A div that holds an ol, one li per day."

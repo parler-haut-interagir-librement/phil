@@ -13,7 +13,7 @@
 {%- endset -%}
 {%- if _content|trim is not empty or errors is not empty -%}
 {%- set _for = inject('field.for') -%}
-<div data-slot="field-error"{{ attributes.defaults(_for is null ? {class: 'isFieldError'} : {class: 'isFieldError', id: _for ~ '-error'}) }}>
+<div data-slot="field-error"{{ attributes.defaults(_for is null ? {} : {id: _for ~ '-error'}) }}>
 {%- if _content|trim is not empty -%}
 {{ _content }}
 {%- elseif errors|length == 1 -%}

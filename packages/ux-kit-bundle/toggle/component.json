@@ -3,7 +3,7 @@
     "summary": "A button that stays pressed, on a checkbox submitted with the form.",
     "lot": "A",
     "element": "label",
-    "classes": ["isSmall", "isLarge", "isToggle", "isOutline", "isToggleInput"],
+    "classes": ["isSmall", "isLarge", "isOutline"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
         "html": "A label around an input of type checkbox."

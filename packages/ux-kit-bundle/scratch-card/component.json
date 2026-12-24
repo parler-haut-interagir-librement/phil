@@ -3,13 +3,7 @@
     "summary": "A prize under a cover to scratch away, or revealed at once by a button.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isScratchCard",
-        "isScratchCardPrize",
-        "isScratchCardCover",
-        "isScratchCardButton",
-        "isScratchCardMessage"
-    ],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "A div around the prize, a canvas in a template, a button and a status region."

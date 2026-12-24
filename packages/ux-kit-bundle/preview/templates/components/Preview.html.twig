@@ -29,7 +29,7 @@
     <div data-slot="preview-bar">
         <h{{ _level }} id="{{ id }}-title" data-slot="preview-title">{{ title }}</h{{ _level }}>
         {%- if src is not null -%}
-        <div class="isButtonGroup" role="group" aria-label="{{ 'preview.widths'|trans({}, 'phil_ux_kit') }}" hidden data-preview-target="sizes">
+        <div data-slot="button-group" role="group" aria-label="{{ 'preview.widths'|trans({}, 'phil_ux_kit') }}" hidden data-preview-target="sizes">
             {%- for width in [320, 768] -%}
             <button type="button" class="isGhost isSmall" data-preview-size-param="{{ width }}" data-action="preview#size">{{ 'preview.width'|trans({width: width}, 'phil_ux_kit') }}</button>
             {%- endfor -%}

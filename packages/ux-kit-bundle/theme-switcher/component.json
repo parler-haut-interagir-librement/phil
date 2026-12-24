@@ -3,7 +3,7 @@
     "summary": "The choice of the colour scheme: light, dark or that of the system.",
     "lot": "A",
     "element": "fieldset",
-    "classes": ["isThemeSwitcher", "isToggleGroup", "isVisuallyHidden", "isToggle", "isOutline", "isToggleInput"],
+    "classes": ["isThemeSwitcher", "isVisuallyHidden", "isOutline"],
     "pattern": {
         "apg": null,
         "html": "A fieldset of three inputs of type radio, and a script for the head."

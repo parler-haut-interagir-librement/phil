@@ -148,13 +148,13 @@ role on it: `role="list"`, redundant in the other browsers and harmless there, o
 
 | Component | On | Role |
 |---|---|---|
-| `isStepper`, `isTimeline`, `isPodiumPlaces`, `isActivityCalendar` | an `ol` | `list` |
-| `isFileInputList`, `isItemGroup`, `isHotspotsList`, `isCarousel` | a `ul` | `list` |
+| `stepper`, `timeline`, `podium-places`, `activity-calendar-days` | an `ol` | `list` |
+| `file-input-list`, `item-group`, `hotspots-list`, `isCarousel` | a `ul` | `list` |
 | `isGallery` | the `ul` it holds | `list` |
-| `isFieldError` | the `ul` it is or holds, its bullets inherited | `list` |
-| `isChartLegend` | a `ul` | `list`, or `aria-hidden="true"` when a table carries the same data |
-| `isDropdownMenu` | a `ul` of links, or a menu | `list`; `menu` around `menuitem` |
-| `isTree`, `isTreeGroup` | a `ul` | `tree`, `group` |
+| `field-error` | the `ul` it is or holds, its bullets inherited | `list` |
+| `chart-legend` | a `ul` | `list`, or `aria-hidden="true"` when a table carries the same data |
+| `dropdown-menu-content`, `dropdown-menu-sub-content` | a `ul` of links, or a menu | `list`; `menu` around `menuitem` |
+| `tree`, `tree-group` | a `ul` | `tree`, `group` |
 
 The lists of a `nav` keep their semantics without a role. The errors Symfony writes under a field, a plain `ul` the
 base dresses without bullets, carry none: the form theme decides, and one error alone loses little.

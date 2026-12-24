@@ -3,7 +3,7 @@
     "summary": "Toggles that belong together: radio buttons for one choice, checkboxes for several.",
     "lot": "A",
     "element": "div",
-    "classes": ["isToggle", "isOutline", "isSmall", "isLarge", "isToggleGroup", "isToggleInput"],
+    "classes": ["isOutline", "isSmall", "isLarge"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
         "html": "A div with role group around labels, each with an input of type radio or checkbox."

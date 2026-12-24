@@ -26,10 +26,10 @@
         {%- set _y = _span > 0 ? (height - _pad - (_value - _low) * (height - 2 * _pad) / _span)|round(2) : height / 2 -%}
         {%- set _points = _points|merge([_x ~ ',' ~ _y]) -%}
     {%- endfor -%}
-    <svg role="img" aria-label="{{ label }}" viewBox="0 0 {{ width }} {{ height }}" width="{{ width }}" height="{{ height }}"{{ attributes.defaults({class: 'isSparkline'}) }}>
-        {%- if area and _count > 1 -%}<polygon class="isSparklineArea" points="{{ _pad }},{{ height }} {{ _points|join(' ') }} {{ width - _pad }},{{ height }}"></polygon>{%- endif -%}
-        <polyline class="isSparklineLine" points="{{ _points|join(' ') }}"></polyline>
+    <svg role="img" aria-label="{{ label }}" viewBox="0 0 {{ width }} {{ height }}" width="{{ width }}" height="{{ height }}" data-slot="sparkline"{{ attributes }}>
+        {%- if area and _count > 1 -%}<polygon data-slot="sparkline-area" points="{{ _pad }},{{ height }} {{ _points|join(' ') }} {{ width - _pad }},{{ height }}"></polygon>{%- endif -%}
+        <polyline data-slot="sparkline-line" points="{{ _points|join(' ') }}"></polyline>
         {%- set _last = _points|last|split(',') -%}
-        <circle class="isSparklineDot" cx="{{ _last[0] }}" cy="{{ _last[1] }}" r="2"></circle>
+        <circle data-slot="sparkline-dot" cx="{{ _last[0] }}" cy="{{ _last[1] }}" r="2"></circle>
     </svg>
 {%- endif -%}

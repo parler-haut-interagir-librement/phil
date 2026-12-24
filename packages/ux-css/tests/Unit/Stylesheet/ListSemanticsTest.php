@@ -24,7 +24,23 @@ final class ListSemanticsTest extends TestCase
     public function testTheComponentsThatTakeTheBulletsOffAListAreFound(): void
     {
         self::assertSame(
-            ['.isGallery > ul', '.isHotspotsList', '.isDropdownMenu', '.isCarousel', '.isStepper', '.isActivityCalendar', '.isPodiumPlaces', '.isTree', '.isTreeGroup', '.isFileInputList', '.isChartLegend', '.isFieldError', '.isItemGroup', '.isTimeline'],
+            [
+                '.isGallery > ul',
+                '[data-slot="hotspots-list"]',
+                '[data-slot="dropdown-menu-content"]',
+                '[data-slot="dropdown-menu-sub-content"]',
+                '.isCarousel',
+                '[data-slot="stepper"]',
+                '[data-slot="activity-calendar-days"]',
+                '[data-slot="podium-places"]',
+                '[data-slot="tree"]',
+                '[data-slot="tree-group"]',
+                '[data-slot="file-input-list"]',
+                '[data-slot="chart-legend"]',
+                '[data-slot="field-error"]',
+                '[data-slot="item-group"]',
+                '[data-slot="timeline"]',
+            ],
             $this->selectorsWithoutBullets(),
         );
     }
@@ -35,8 +51,8 @@ final class ListSemanticsTest extends TestCase
             $rule = $this->section($this->read($page), $heading);
 
             foreach ($this->selectorsWithoutBullets() as $selector) {
-                $class = ltrim(explode(' ', $selector)[0], '.');
-                self::assertStringContainsString('`'.$class.'`', $rule, \sprintf('%s does not name %s', $page, $class));
+                $name = trim((string) preg_replace('/^\[data-slot=|\]$/', '', explode(' ', $selector)[0]), '."');
+                self::assertStringContainsString('`'.$name.'`', $rule, \sprintf('%s does not name %s', $page, $name));
             }
         }
     }
@@ -81,7 +97,7 @@ final class ListSemanticsTest extends TestCase
 
         foreach ($rules[1] as $rule) {
             foreach (explode(',', $rule) as $selector) {
-                $selector = trim($selector);
+                $selector = trim(str_replace([':where(', ')'], '', $selector));
 
                 if (!str_ends_with($selector, 'summary')) {
                     $selectors[] = $selector;

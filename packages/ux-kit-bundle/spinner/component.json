@@ -3,7 +3,7 @@
     "summary": "What shows while something loads.",
     "lot": "A",
     "element": "span",
-    "classes": ["isSpinner", "isVisuallyHidden"],
+    "classes": ["isVisuallyHidden"],
     "pattern": {
         "apg": null,
         "html": "A span with role status around hidden words."

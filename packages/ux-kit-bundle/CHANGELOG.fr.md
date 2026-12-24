@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e062f41e75ac785cf498ef25e732f097661393b85f9be8d3126b722b23f43f75 -->
+<!-- phil-dev source-sha256=0b62ca3cd3b0c95449d4584e57e2dfe981ecaa28c69af2184707cab081c92ab9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -58,6 +58,14 @@ La prochaine version est la 0.11.0-alpha.
   `data-slot`. Une copie de recette installée plus tôt garde son apparence avec `phil/ux-css` 0.9 : ses éléments et ses
   `data-slot` sont les mêmes. `LoginForm` et `SignupForm` sont à réinstaller : leurs parties n'avaient pas de
   `data-slot`.
+- **Rupture.** Les recettes n'écrivent plus de classe pour un composant ou une partie que son `data-slot` nomme déjà :
+  les [notes de mise à niveau](https://github.com/ph-il/ux-css/blob/main/UPGRADE.fr.md) de `phil/ux-css` les listent,
+  composant par composant. Les tonalités, les tailles, les apparences, les côtés et les états restent des classes, et
+  les `data-slot` ne changent pas. Les recettes et `phil/ux-css` 0.9 vont ensemble : installez de nouveau les copies,
+  les gabarits, les contrôleurs et les cœurs d'une recette d'un coup.
+- **Rupture.** Le contrôleur de `DatePicker` donne aux cellules qu'il crée le `data-slot` `date-picker-day` et
+  `date-picker-weekday`, et celui de `FileInput` donne à chaque fichier de sa liste `file-input-item` : les attributs
+  `data-date-picker-day-class`, `data-date-picker-weekday-class` et `data-file-input-item-class` disparaissent.
 
 ### Ajouté
 

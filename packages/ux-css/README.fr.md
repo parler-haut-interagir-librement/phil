@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5282baf64226b996107f56163ad03d4b475a2f911203619f1c2aeff6092e7c5f -->
+<!-- phil-dev source-sha256=7057443b4d6d088b27daf16d20b2a5fd9faa75f1fc187b0eb4f2438a9728928c -->
 # phil/ux-css
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-css/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-css)
@@ -33,8 +33,8 @@ Les recettes du kit PHIL UX pour le Symfony UX Toolkit tirent leur apparence de 
 | Mise en page | `isStack`, `isCluster`, `isGrid`, `isCenter`, `isNarrow`, `isSplit`, `isFullHeight`, `isCover`, `isBleed`, `hasEntrance` | Implémenté |
 | Composants d'affichage | `isEyebrow`, `isHeadline`, `isReveal` (le dévoilement par découpage), `isLogo`, `isProse`, `isReaction`, `isReactionPicker` | Implémenté |
 | Tonalités et tailles | `isPrimary`, `isNeutral`, `isDanger`, `isSuccess`, `isWarning`, `isInfo`, `isSmall`, `isLarge` | Implémenté et testé |
-| Apparences des boutons | `isButton`, `isSecondary`, `isGhost`, `isOutline`, `isLoading`, `hasIcon`, `isIconOnly`, `isButtonGroup` | Implémenté et testé |
-| Composants d'interface | `isBadge`, `isAlert`, `isCard`, `isEmptyState`, `isTabs`, `isSheet`, `isSwitch`, `isTooltip`, `isDropdown`, `isAccordion`, `isBreadcrumb`, `isPagination`, `isStepper`, `isCarousel`, `isSpinner`, `isSkeleton`, `isAvatar`, `isSeparator`, `isActivityCalendar`, `isQrCode`, `isField`, `isItem`, `isToggle`, `isRadioGroup`, `isScrollArea`, `isAspectRatio`, `isKbdGroup`, `isChart`, `isLoginForm`, `isSignupForm` | Implémenté et testé |
+| Apparences des boutons | `isButton`, `isSecondary`, `isGhost`, `isOutline`, `isLoading`, `hasIcon`, `isIconOnly` | Implémenté et testé |
+| Composants d'interface | `isBadge`, `isCard`, `isSheet`, `isCarousel`, `isSeparator`, `isQrCode`, `isRadioGroup`, `isLoginForm`, `isSignupForm` ; par leur `data-slot` : `alert`, `empty`, `tabs`, `tooltip-content`, `dropdown-menu`, `accordion`, `breadcrumb`, `pagination`, `stepper`, `spinner`, `skeleton`, `avatar`, `activity-calendar-days`, `field`, `item`, `toggle`, `scroll-area`, `aspect-ratio`, `kbd-group`, `chart`, `button-group` | Implémenté et testé |
 | Code coloré, repli d'impression | Les classes `hl-*` en rôles de couleur ; `.ujo-print-fallback` affiché sur papier seulement | Implémenté et testé |
 | Recette Symfony Flex | Dans le dépôt de recettes de PHIL : associe `dist/` dans AssetMapper | Implémenté |
 | Utilitaires | `isVisuallyHidden`, `isSkipLink`, `isMuted`, `isGrow` | Implémenté |
@@ -54,6 +54,7 @@ Les recettes du kit PHIL UX pour le Symfony UX Toolkit tirent leur apparence de 
 | [Composants](doc/fr/components.md) | Tonalités et tailles, boutons, chaque composant, les utilitaires. |
 | [La règle de contraste](doc/fr/contrast.md) | La règle, et comment un site vérifie ses surcharges avec elle. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'un site change, et comment. |
+| [Mise à niveau](UPGRADE.fr.md) | D'une version mineure à la suivante, ce qu'un site change. |
 | [Tests](doc/fr/testing.md) | Comment le paquet est testé. |
 | [Référence](doc/fr/reference.md) | Chaque fichier et chaque type du paquet. |
 

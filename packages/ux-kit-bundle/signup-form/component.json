@@ -3,16 +3,7 @@
     "summary": "A sign-up form in a card: an optional name, the email address, the new password with its rule and its repetition, each field naming its errors.",
     "lot": "A",
     "element": "section",
-    "classes": [
-        "isCard",
-        "isSignupForm",
-        "isStack",
-        "isField",
-        "isDanger",
-        "isFieldDescription",
-        "isFieldError",
-        "isPrimary"
-    ],
+    "classes": ["isCard", "isSignupForm", "isStack", "isDanger", "isPrimary"],
     "pattern": {
         "apg": null,
         "html": "A section named by its h2, around a form sent by POST; no script."

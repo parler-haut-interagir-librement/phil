@@ -30,9 +30,9 @@
 {%- set _checked = isScoped ? {light: 'light', dark: 'dark'}[theme] : 'system' -%}
 {%- set _choices = {light: lightLabel ?? 'theme_switcher.light'|trans({}, 'phil_ux_kit'), dark: darkLabel ?? 'theme_switcher.dark'|trans({}, 'phil_ux_kit')} -%}
 {%- if not isScoped %}{% set _choices = _choices|merge({system: systemLabel ?? 'theme_switcher.system'|trans({}, 'phil_ux_kit')}) %}{% endif -%}
-<fieldset hidden {% if isScoped %}data-theme-switcher-scope-value="{{ scope }}"{% else %}data-theme-switcher-key-value="{{ storageKey }}"{% endif %}{{ attributes.defaults({class: 'isThemeSwitcher isToggleGroup', 'data-controller': 'theme-switcher'}) }}>
+<fieldset hidden {% if isScoped %}data-theme-switcher-scope-value="{{ scope }}"{% else %}data-theme-switcher-key-value="{{ storageKey }}"{% endif %} data-slot="toggle-group"{{ attributes.defaults({class: 'isThemeSwitcher', 'data-controller': 'theme-switcher'}) }}>
     <legend class="isVisuallyHidden">{{ label ?? 'theme_switcher.label'|trans({}, 'phil_ux_kit') }}</legend>
     {%- for choice, text in _choices -%}
-    <label class="isToggle isOutline"><input type="radio" class="isToggleInput" name="{{ name }}" value="{{ choice }}"{{ choice is same as(_checked) ? ' checked' }} data-theme-switcher-target="option" data-action="theme-switcher#choose">{{ text }}</label>
+    <label data-slot="toggle" class="isOutline"><input type="radio" data-slot="toggle-input" name="{{ name }}" value="{{ choice }}"{{ choice is same as(_checked) ? ' checked' }} data-theme-switcher-target="option" data-action="theme-switcher#choose">{{ text }}</label>
     {%- endfor -%}
 </fieldset>

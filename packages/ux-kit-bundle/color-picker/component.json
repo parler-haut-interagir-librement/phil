@@ -3,13 +3,7 @@
     "summary": "The colour well of the browser, its hexadecimal value and swatches.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isColorPicker",
-        "isColorPickerWell",
-        "isColorPickerValue",
-        "isColorPickerSwatches",
-        "isColorPickerSwatch"
-    ],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "A div around an input of type color, a text field and buttons."

@@ -12,13 +12,13 @@
     ## string|null Where the item leads.
     href = null
 -%}
-<li role="treeitem" tabindex="-1" aria-selected="{{ selected ? 'true' : 'false' }}"{% if branch %} aria-expanded="{{ expanded ? 'true' : 'false' }}"{% endif %} data-value="{{ value ?? label }}" data-tree-target="item"{{ attributes.defaults({class: 'isTreeItem'}) }}>
-    <span class="isTreeRow">
-        {%- if branch -%}<span class="isTreeToggle" aria-hidden="true" data-tree-target="toggle"></span>{%- endif -%}
-        {%- if href is not null -%}<a class="isTreeLabel" href="{{ href }}" tabindex="-1" data-tree-target="link">{{ label }}</a>{%- else -%}<span class="isTreeLabel">{{ label }}</span>{%- endif -%}
+<li role="treeitem" tabindex="-1" aria-selected="{{ selected ? 'true' : 'false' }}"{% if branch %} aria-expanded="{{ expanded ? 'true' : 'false' }}"{% endif %} data-value="{{ value ?? label }}" data-tree-target="item" data-slot="tree-item"{{ attributes }}>
+    <span data-slot="tree-row">
+        {%- if branch -%}<span data-slot="tree-toggle" aria-hidden="true" data-tree-target="toggle"></span>{%- endif -%}
+        {%- if href is not null -%}<a data-slot="tree-label" href="{{ href }}" tabindex="-1" data-tree-target="link">{{ label }}</a>{%- else -%}<span data-slot="tree-label">{{ label }}</span>{%- endif -%}
     </span>
     {%- if branch -%}
-        <ul class="isTreeGroup" role="group">
+        <ul data-slot="tree-group" role="group">
         {##- The items this branch holds, each a `Tree:Item`. -#}
         {%- block content %}{% endblock -%}
         </ul>

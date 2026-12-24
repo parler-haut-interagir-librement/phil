@@ -3,7 +3,7 @@
     "summary": "A placeholder for content on its way.",
     "lot": "A",
     "element": "div",
-    "classes": ["isSkeleton"],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "An empty div."

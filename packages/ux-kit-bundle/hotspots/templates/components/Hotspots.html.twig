@@ -50,16 +50,16 @@
         and not (spot.href|replace(_controls) matches '#^[[:cntrl:] ]*(javascript:|vbscript:|data:)#i')
         and (spot.x ?? '') matches '#^[0-9]+([.][0-9]+)?$#'
         and (spot.y ?? '') matches '#^[0-9]+([.][0-9]+)?$#') -%}
-    {%- set _root = {id: attributes.all.id ?? null, class: ['isHotspots', attributes.all.class ?? null]|filter(name => name is not empty)|join(' ')} -%}
+    {%- set _root = {id: attributes.all.id ?? null, class: attributes.all.class ?? null, 'data-slot': 'hotspots'} -%}
     <twig:Image:Figure :caption="caption" :credit="credit" :license="license" :licenseHref="licenseHref">
         <div {{ html_attr(_root) }}>
             <twig:Picture :src="src" :alt="alt" :width="width" :height="height" :sources="sources" :srcset="srcset" :sizes="sizes" :priority="priority" :placeholder="placeholder" :frame="(frame ?? '')|split(' ')|filter(word => word is not same as('token'))|join(' ')" :pixelated="pixelated" />
             {%- if _spots is not empty -%}
-                <ul role="list" class="isHotspotsList" aria-label="{{ label }}">
+                <ul role="list" data-slot="hotspots-list" aria-label="{{ label }}">
                     {%- for spot in _spots -%}
                         {%- set _x = min(100, spot.x) -%}
                         {%- set _y = min(100, spot.y) -%}
-                        <li {{ html_attr({class: ['isHotspot', _xs[((_x / 5)|round * 5) ~ ''], _ys[((_y / 5)|round * 5) ~ '']]|join(' '), 'data-x': _x, 'data-y': _y}) }}><a href="{{ spot.href }}">{{ spot.label }}</a></li>
+                        <li {{ html_attr({'data-slot': 'hotspot', class: _xs[((_x / 5)|round * 5) ~ ''] ~ ' ' ~ _ys[((_y / 5)|round * 5) ~ ''], 'data-x': _x, 'data-y': _y}) }}><a href="{{ spot.href }}">{{ spot.label }}</a></li>
                     {%- endfor -%}
                 </ul>
             {%- endif -%}

@@ -3,16 +3,7 @@
     "summary": "Where the page sits in the site: a named navigation, an ordered list of links, the current page last.",
     "lot": "A",
     "element": "nav",
-    "classes": [
-        "isBreadcrumb",
-        "isBreadcrumbEllipsis",
-        "isVisuallyHidden",
-        "isBreadcrumbItem",
-        "isBreadcrumbLink",
-        "isBreadcrumbList",
-        "isBreadcrumbPage",
-        "isBreadcrumbSeparator"
-    ],
+    "classes": ["isVisuallyHidden"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/",
         "html": "A nav around an ol of a, the current page a span with aria-current=\"page\"."

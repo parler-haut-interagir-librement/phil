@@ -3,7 +3,7 @@
     "summary": "A box whose content scrolls inside it, with thin scroll bars.",
     "lot": "A",
     "element": "div",
-    "classes": ["isScrollArea", "isVertical", "isHorizontal"],
+    "classes": ["isVertical", "isHorizontal"],
     "pattern": {
         "apg": null,
         "html": "A div that scrolls; with label, a region in the tab order."

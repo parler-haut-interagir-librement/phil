@@ -3,7 +3,7 @@
     "summary": "A short label, which a button can take away.",
     "lot": "A",
     "element": "span",
-    "classes": ["isTag", "isTagLabel", "isTagRemove"],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "A span, with a hidden field and a button when asked."

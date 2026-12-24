@@ -9,7 +9,8 @@
     label = null
 -%}
 {%- set _orientation = orientation in ['vertical', 'horizontal', 'both'] ? orientation : 'vertical' -%}
-<div data-slot="scroll-area" data-orientation="{{ _orientation }}"{% if label is not null %} role="region" aria-label="{{ label }}" tabindex="0"{% endif %}{{ attributes.defaults({class: 'isScrollArea' ~ ({vertical: ' isVertical', horizontal: ' isHorizontal'}[_orientation] ?? '')}) }}>
+{%- set _class = {vertical: 'isVertical', horizontal: 'isHorizontal'}[_orientation] ?? null -%}
+<div data-slot="scroll-area" data-orientation="{{ _orientation }}"{% if label is not null %} role="region" aria-label="{{ label }}" tabindex="0"{% endif %}{{ attributes.defaults(_class is null ? {} : {class: _class}) }}>
 {##- The content that scrolls. -#}
 {%- block content %}{% endblock -%}
 </div>

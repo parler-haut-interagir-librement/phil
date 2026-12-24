@@ -3,7 +3,7 @@
     "summary": "Two pictures one above the other, the first cut where a slider says.",
     "lot": "A",
     "element": "div",
-    "classes": ["isBeforeAfter", "isBeforeAfterAfter", "isBeforeAfterBefore", "isBeforeAfterRange"],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "A div around two boxes and an input of type range."

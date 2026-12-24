@@ -3,7 +3,7 @@
     "summary": "The steps of a process: the finished ones marked, the current one announced.",
     "lot": "A",
     "element": "ol",
-    "classes": ["isStepper", "isStepperItem", "isDone", "isVisuallyHidden", "isStepperLabel"],
+    "classes": ["isDone", "isVisuallyHidden"],
     "pattern": {
         "apg": null,
         "html": "An ol of li, the current one with aria-current=\"step\"."

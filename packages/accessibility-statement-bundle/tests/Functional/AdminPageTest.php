@@ -76,8 +76,8 @@ final class AdminPageTest extends WebTestCase
         self::assertStringContainsString('<title>Accessibility statement: administration</title>', $html);
         self::assertStringContainsString('<table data-slot="table">', $html);
         self::assertStringContainsString('<a href="/accessibility/v1" aria-current="page">Version 1, 2026-11-01</a>', $html);
-        self::assertStringContainsString('<div role="group" data-slot="field" data-orientation="vertical" class="isField">', $html);
-        self::assertStringContainsString('<label data-slot="field-label" class="isFieldLabel" for="phil-accessibility-admin-statement">The statement, in JSON</label>', $html);
+        self::assertStringContainsString('<div role="group" data-slot="field" data-orientation="vertical">', $html);
+        self::assertStringContainsString('<label data-slot="field-label" for="phil-accessibility-admin-statement">The statement, in JSON</label>', $html);
         self::assertStringNotContainsString('data-slot="alert"', $html);
         $draft = $crawler->filter('textarea[name="statement"]')->text();
         self::assertSame(2, StatementReader::fromJson($draft)->version);

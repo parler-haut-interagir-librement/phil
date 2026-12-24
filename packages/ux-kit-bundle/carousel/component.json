@@ -3,19 +3,7 @@
     "summary": "Slides in a row, on native scroll snapping, with buttons and an automatic play on request.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isCarouselFrame",
-        "isVertical",
-        "hasCenteredSlides",
-        "hasEndSlides",
-        "isCarouselToggle",
-        "isCarouselViewport",
-        "isCarouselTrack",
-        "isCarouselSlide",
-        "isCarouselNext",
-        "isVisuallyHidden",
-        "isCarouselPrevious"
-    ],
+    "classes": ["isVertical", "hasCenteredSlides", "hasEndSlides", "isVisuallyHidden"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/",
         "html": "A div around a group that scrolls and buttons."

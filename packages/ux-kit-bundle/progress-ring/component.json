@@ -3,14 +3,7 @@
     "summary": "Progress as a ring, with the percentage in its centre.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isProgressRing",
-        "isIndeterminate",
-        "isProgressRingImage",
-        "isProgressRingTrack",
-        "isProgressRingValue",
-        "isProgressRingText"
-    ],
+    "classes": ["isIndeterminate"],
     "pattern": {
         "apg": null,
         "html": "A div with role progressbar around an svg."

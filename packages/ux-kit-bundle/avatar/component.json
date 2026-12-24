@@ -3,16 +3,7 @@
     "summary": "The picture of a person over the initials that show when it is missing or broken, without a script.",
     "lot": "A",
     "element": "span",
-    "classes": [
-        "isSmall",
-        "isLarge",
-        "isAvatar",
-        "isAvatarBadge",
-        "isAvatarFallback",
-        "isAvatarGroup",
-        "isAvatarGroupCount",
-        "isAvatarImage"
-    ],
+    "classes": ["isSmall", "isLarge"],
     "pattern": {
         "apg": null,
         "html": "A span around an img and the initials."

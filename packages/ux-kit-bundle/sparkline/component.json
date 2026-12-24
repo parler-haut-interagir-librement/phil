@@ -3,7 +3,7 @@
     "summary": "A small line of values, drawn by the server.",
     "lot": "A",
     "element": "svg",
-    "classes": ["isSparkline", "isSparklineArea", "isSparklineLine", "isSparklineDot"],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "An svg with role img."

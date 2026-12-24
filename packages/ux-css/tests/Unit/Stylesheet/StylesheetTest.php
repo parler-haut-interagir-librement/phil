@@ -28,19 +28,52 @@ final class StylesheetTest extends TestCase
      * The names the recipes of the kit rely on.
      */
     private const array COMPONENTS = [
-        'isPrimary', 'isSecondary', 'isGhost', 'isDanger', 'isOutline', 'isSmall', 'isLarge', 'isLoading', 'hasIcon',
-        'isBadge', 'isButtonGroup', 'isCard', 'isEmptyState', 'isTabs', 'isAlert', 'isSheet', 'isSwitch', 'isTooltip',
-        'isPagination', 'isCarousel', 'isSpinner', 'isSkeleton', 'isAvatar', 'isSeparator', 'isBreadcrumb',
-        'isAccordion', 'isDropdown', 'isStepper', 'isActivityCalendar', 'isLink',
-        'isDialogClose', 'isSheetClose', 'isTabList', 'isTab', 'isTabPanel',
-        'isDropdownItem', 'isAccordionItem', 'isAlertTitle', 'isAvatarImage', 'isBreadcrumbItem', 'isPaginationLink',
-        'isCarouselFrame', 'isCarouselViewport', 'isTooltipWrapper',
-        'isCopyButton', 'isAnimatedButton', 'hasShine', 'hasLift', 'hasArrow', 'isStepperItem', 'isStepperLabel', 'isActivityCalendarDay',
-        'isTree', 'isTreeItem', 'isRating', 'isRatingStar', 'isNumberInput', 'isFileInput', 'isFileInputZone', 'isTag', 'isTagRemove',
-        'isStandalone', 'isWanted', 'isProgressRing', 'isSparkline', 'isBeforeAfter', 'isColorPicker', 'isDatePicker', 'isDatePickerDay',
-        'hasRange', 'isDatePickerPart', 'isDatePickerMonths', 'isDatePickerCalendar',
-        'isThemeSwitcher', 'isStickyHeader', 'hasHideOnScroll', 'isTimeline', 'isTimelineItem', 'isTimelineDate',
-        'isTimelineContent', 'isErrorSummary', 'isErrorSummaryTitle',
+        'isPrimary', 'isSecondary', 'isGhost', 'isDanger', 'isOutline', 'isSmall', 'isLarge', 'isLoading',
+        'hasIcon', 'isBadge', 'isCard', 'isSheet', 'isCarousel', 'isSeparator', 'isLink', 'isDialogClose',
+        'isSheetClose', 'isCopyButton', 'isAnimatedButton', 'hasShine', 'hasLift', 'hasArrow', 'isStandalone',
+        'isWanted', 'hasRange', 'isThemeSwitcher', 'isStickyHeader', 'hasHideOnScroll', 'isErrorSummary',
+        'isErrorSummaryTitle',
+    ];
+
+    /**
+     * The components and the parts of the kit the sheet dresses by their data-slot.
+     */
+    private const array SLOTS = [
+        'accordion', 'activity-calendar', 'activity-calendar-blank', 'activity-calendar-day',
+        'activity-calendar-days', 'activity-calendar-legend', 'alert', 'alert-action', 'alert-description',
+        'alert-title', 'aspect-ratio', 'avatar', 'avatar-badge', 'avatar-fallback', 'avatar-group',
+        'avatar-group-count', 'avatar-image', 'before-after', 'before-after-after', 'before-after-before',
+        'before-after-range', 'breadcrumb', 'breadcrumb-ellipsis', 'breadcrumb-item', 'breadcrumb-link',
+        'breadcrumb-list', 'breadcrumb-page', 'breadcrumb-separator', 'button-group', 'button-group-text',
+        'carousel', 'carousel-content', 'carousel-item', 'carousel-next', 'carousel-previous',
+        'carousel-toggle', 'carousel-track', 'chart', 'chart-axis', 'chart-bar', 'chart-caption', 'chart-data',
+        'chart-grid', 'chart-image', 'chart-legend', 'chart-line', 'chart-series', 'chart-swatch',
+        'chart-table', 'chart-tick', 'color-picker', 'color-picker-swatch', 'color-picker-swatches',
+        'color-picker-value', 'color-picker-well', 'date-picker', 'date-picker-calendar', 'date-picker-day',
+        'date-picker-field', 'date-picker-grid', 'date-picker-header', 'date-picker-heading',
+        'date-picker-month', 'date-picker-months', 'date-picker-panel', 'date-picker-part',
+        'date-picker-trigger', 'date-picker-weekday', 'dropdown-menu', 'dropdown-menu-content',
+        'dropdown-menu-group', 'dropdown-menu-indicator', 'dropdown-menu-label', 'dropdown-menu-radio-group',
+        'dropdown-menu-separator', 'dropdown-menu-shortcut', 'dropdown-menu-sub', 'dropdown-menu-sub-content',
+        'dropdown-menu-sub-icon', 'empty', 'empty-content', 'empty-description', 'empty-header', 'empty-icon',
+        'empty-title', 'field', 'field-content', 'field-description', 'field-error', 'field-group',
+        'field-label', 'field-legend', 'field-separator', 'field-set', 'field-title', 'file-input',
+        'file-input-clear', 'file-input-error', 'file-input-field', 'file-input-hint', 'file-input-item',
+        'file-input-label', 'file-input-list', 'file-input-zone', 'hotspot', 'hotspots', 'hotspots-list',
+        'item', 'item-actions', 'item-content', 'item-description', 'item-footer', 'item-group', 'item-header',
+        'item-media', 'item-separator', 'item-title', 'kbd-group', 'number-input', 'number-input-field',
+        'number-input-step', 'pagination', 'pagination-content', 'pagination-ellipsis', 'pagination-item',
+        'pagination-link', 'podium', 'podium-message', 'podium-name', 'podium-place', 'podium-places',
+        'podium-score', 'podium-step', 'popover-content', 'progress-ring', 'progress-ring-image',
+        'progress-ring-text', 'progress-ring-track', 'progress-ring-value', 'rating', 'rating-clear',
+        'rating-icon', 'rating-legend', 'rating-star', 'rating-stars', 'scratch-card', 'scratch-card-button',
+        'scratch-card-cover', 'scratch-card-message', 'scratch-card-prize', 'scroll-area', 'seasonal-decor',
+        'seasonal-decor-canvas', 'seasonal-decor-close', 'seasonal-decor-counter', 'seasonal-decor-egg',
+        'seasonal-decor-poppy', 'skeleton', 'sparkline', 'sparkline-area', 'sparkline-dot', 'sparkline-line',
+        'spinner', 'stepper', 'stepper-item', 'stepper-label', 'tabs', 'tag', 'tag-label', 'tag-remove',
+        'timeline', 'timeline-content', 'timeline-date', 'timeline-item', 'toggle', 'toggle-group',
+        'toggle-group-item', 'toggle-input', 'tooltip-arrow', 'tooltip-content', 'tooltip-wrapper', 'tree',
+        'tree-group', 'tree-item', 'tree-label', 'tree-row', 'tree-toggle',
     ];
 
     /**
@@ -52,6 +85,42 @@ final class StylesheetTest extends TestCase
         'isSheetTitle', 'isSheetDescription', 'isSheetFooter', 'isCollapsible', 'isCollapsibleTrigger', 'isCollapsibleContent',
         'isCredit', 'isLicense', 'isCreation', 'isDescription', 'isImage',
         'isCardHeader', 'isCardBody', 'isCardTitle', 'isCardDescription', 'isCardFooter', 'isCardAction',
+        'hasActivityCalendar', 'isAccordion', 'isAccordionContent', 'isAccordionItem', 'isAccordionTrigger',
+        'isActivityCalendar', 'isActivityCalendarBlank', 'isActivityCalendarDay', 'isActivityLegend', 'isAlert',
+        'isAlertAction', 'isAlertDescription', 'isAlertTitle', 'isAspectRatio', 'isAvatar', 'isAvatarBadge',
+        'isAvatarFallback', 'isAvatarGroup', 'isAvatarGroupCount', 'isAvatarImage', 'isBeforeAfter',
+        'isBeforeAfterAfter', 'isBeforeAfterBefore', 'isBeforeAfterRange', 'isBreadcrumb',
+        'isBreadcrumbEllipsis', 'isBreadcrumbItem', 'isBreadcrumbLink', 'isBreadcrumbList', 'isBreadcrumbPage',
+        'isBreadcrumbSeparator', 'isButtonGroup', 'isButtonGroupText', 'isCarouselFrame', 'isCarouselNext',
+        'isCarouselPrevious', 'isCarouselSlide', 'isCarouselToggle', 'isCarouselTrack', 'isCarouselViewport',
+        'isChart', 'isChartAxis', 'isChartBar', 'isChartCaption', 'isChartData', 'isChartGrid', 'isChartImage',
+        'isChartLegend', 'isChartLine', 'isChartSeries', 'isChartSwatch', 'isChartTable', 'isChartTick',
+        'isColorPicker', 'isColorPickerSwatch', 'isColorPickerSwatches', 'isColorPickerValue',
+        'isColorPickerWell', 'isDatePicker', 'isDatePickerCalendar', 'isDatePickerDay', 'isDatePickerField',
+        'isDatePickerGrid', 'isDatePickerHeader', 'isDatePickerHeading', 'isDatePickerMonth',
+        'isDatePickerMonths', 'isDatePickerPanel', 'isDatePickerPart', 'isDatePickerTrigger',
+        'isDatePickerWeekday', 'isDropdown', 'isDropdownGroup', 'isDropdownIndicator', 'isDropdownItem',
+        'isDropdownLabel', 'isDropdownMenu', 'isDropdownSeparator', 'isDropdownShortcut', 'isDropdownSub',
+        'isDropdownSubIcon', 'isEmptyContent', 'isEmptyDescription', 'isEmptyHeader', 'isEmptyMedia',
+        'isEmptyState', 'isEmptyTitle', 'isField', 'isFieldContent', 'isFieldDescription', 'isFieldError',
+        'isFieldGroup', 'isFieldLabel', 'isFieldLegend', 'isFieldSeparator', 'isFieldSet', 'isFieldTitle',
+        'isFileInput', 'isFileInputClear', 'isFileInputError', 'isFileInputField', 'isFileInputHint',
+        'isFileInputItem', 'isFileInputLabel', 'isFileInputList', 'isFileInputZone', 'isHotspot', 'isHotspots',
+        'isHotspotsList', 'isItem', 'isItemActions', 'isItemContent', 'isItemDescription', 'isItemFooter',
+        'isItemGroup', 'isItemHeader', 'isItemMedia', 'isItemSeparator', 'isItemTitle', 'isKbdGroup',
+        'isNumberInput', 'isNumberInputField', 'isNumberInputStep', 'isPagination', 'isPaginationEllipsis',
+        'isPaginationItem', 'isPaginationLink', 'isPaginationList', 'isPodium', 'isPodiumMessage',
+        'isPodiumName', 'isPodiumPlace', 'isPodiumPlaces', 'isPodiumScore', 'isPodiumStep', 'isPopover',
+        'isProgressRing', 'isProgressRingImage', 'isProgressRingText', 'isProgressRingTrack',
+        'isProgressRingValue', 'isRating', 'isRatingClear', 'isRatingIcon', 'isRatingLegend', 'isRatingStar',
+        'isRatingStars', 'isScratchCard', 'isScratchCardButton', 'isScratchCardCover', 'isScratchCardMessage',
+        'isScratchCardPrize', 'isScrollArea', 'isSeasonalDecor', 'isSeasonalDecorCanvas',
+        'isSeasonalDecorClose', 'isSeasonalDecorCounter', 'isSeasonalDecorPoppy', 'isSeasonalEgg', 'isSkeleton',
+        'isSparkline', 'isSparklineArea', 'isSparklineDot', 'isSparklineLine', 'isSpinner', 'isStepper',
+        'isStepperItem', 'isStepperLabel', 'isSwitch', 'isTab', 'isTabList', 'isTabPanel', 'isTabs', 'isTag',
+        'isTagLabel', 'isTagRemove', 'isTimeline', 'isTimelineContent', 'isTimelineDate', 'isTimelineItem',
+        'isToggle', 'isToggleGroup', 'isToggleInput', 'isTooltip', 'isTooltipArrow', 'isTooltipWrapper',
+        'isTree', 'isTreeGroup', 'isTreeItem', 'isTreeLabel', 'isTreeRow', 'isTreeToggle',
     ];
 
     public function testTheEntryImportsEachFileIntoItsLayerInOrder(): void
@@ -101,7 +170,7 @@ final class StylesheetTest extends TestCase
 
         foreach (array_unique($classes) as $class) {
             if (!\in_array($class, self::FOREIGN_CLASSES, true) && !str_starts_with($class, 'hl-') && !str_starts_with($class, 'ujo-')) {
-                self::assertMatchesRegularExpression('/^(is|has)[A-Z][A-Za-z]*$/', $class);
+                self::assertMatchesRegularExpression('/^(is|has)[A-Z][A-Za-z0-9]*$/', $class);
             }
         }
 
@@ -205,23 +274,45 @@ final class StylesheetTest extends TestCase
         foreach (self::COMPONENTS as $class) {
             self::assertStringContainsString('.'.$class, $css, $class);
         }
+
+        foreach (self::SLOTS as $slot) {
+            self::assertStringContainsString('[data-slot="'.$slot.'"]', $css, $slot);
+        }
     }
 
     /**
      * The sheet reads a part by its `data-slot` only under `:where()`, at no specificity, so that a site overrides it
-     * without a fight (the semantic CSS of 2026-11-24, point 10); never another marker of the recipes.
+     * without a fight; never another marker of the recipes. The pages and a column of joined buttons are the exception:
+     * their links and their `hr` carry a class of their own, a look or `isVertical`, which they must win over.
      */
     public function testTheSheetReadsTheSlotsOfTheRecipesOnlyUnderWhere(): void
     {
         foreach ($this->files() as $file) {
             $css = (string) preg_replace('#/\*.*?\*/#s', '', $this->read($file));
-            preg_match_all('/^.*data-slot.*$/m', $css, $lines);
+            preg_match_all('/[^{};]*data-slot[^{};]*(?=\{)/', $css, $rules);
 
-            foreach ($lines[0] as $line) {
-                self::assertStringStartsWith(':where(', trim($line), $file.': '.$line);
+            foreach ($rules[0] as $rule) {
+                $bare = (string) preg_replace('/:where(\((?:[^()]++|(?1))*\))/', '', $rule);
+                $bare = str_replace(['[data-slot="pagination"] ', '[data-slot="button-group"].isVertical >'], '', $bare);
+
+                self::assertStringNotContainsString('data-slot', $bare, $file.': '.trim($rule));
             }
 
             self::assertStringNotContainsString('data-side', $css, $file);
+        }
+    }
+
+    public function testEverySlotOfTheComponentsIsDocumented(): void
+    {
+        $pages = [
+            'en' => file_get_contents(self::PACKAGE.'doc/components.md'),
+            'fr' => file_get_contents(self::PACKAGE.'doc/fr/components.md'),
+        ];
+
+        foreach (self::SLOTS as $slot) {
+            foreach ($pages as $locale => $page) {
+                self::assertStringContainsString('`'.$slot.'`', (string) $page, $locale.': '.$slot);
+            }
         }
     }
 
@@ -336,7 +427,7 @@ final class StylesheetTest extends TestCase
         $css = $this->read('layers/components.css');
 
         self::assertMatchesRegularExpression('/^tr\[aria-selected="true"\][^{}]*\{[^}]*outline: [^;]*var\(--phil-color-brand-border-loud\);/m', $css);
-        self::assertMatchesRegularExpression('/^\.isTreeItem\[aria-selected="true"\] > \.isTreeRow \{[^}]*border-color: var\(--phil-color-brand-border-loud\);/m', $css);
+        self::assertMatchesRegularExpression('/^:where\(\[data-slot="tree-item"\]\)\[aria-selected="true"\] > :where\(\[data-slot="tree-row"\]\) \{[^}]*border-color: var\(--phil-color-brand-border-loud\);/m', $css);
     }
 
     public function testStripesAndHoverLeaveASelectedRowAlone(): void
@@ -364,8 +455,8 @@ final class StylesheetTest extends TestCase
 
         self::assertNotFalse($default);
         self::assertGreaterThan($default, strpos($css, "\n.isPrimary {"));
-        self::assertGreaterThan(strrpos($css, '.isAlert'), strpos($css, "\n.isDanger {"));
-        self::assertGreaterThan(strrpos($css, '.isAvatar'), strpos($css, "\n.isSmall {"));
+        self::assertGreaterThan(strrpos($css, '[data-slot="alert"]'), strpos($css, "\n.isDanger {"));
+        self::assertGreaterThan(strrpos($css, '[data-slot="avatar"]'), strpos($css, "\n.isSmall {"));
     }
 
     /**

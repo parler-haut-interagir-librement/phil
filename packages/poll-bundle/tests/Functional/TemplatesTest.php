@@ -73,22 +73,22 @@ final class TemplatesTest extends KernelTestCase
         self::assertSame($poll->id, $form->attr('data-phil-poll'));
         self::assertSame('tok', $page->filter('input[type="hidden"][name="_token"]')->attr('value'));
 
-        $fieldset = $page->filter('fieldset[data-slot="field-set"].isFieldSet');
+        $fieldset = $page->filter('fieldset[data-slot="field-set"]');
         self::assertSame($id.'-help', $fieldset->attr('aria-describedby'));
         self::assertNull($fieldset->attr('disabled'));
-        self::assertSame('Tea or coffee?', $fieldset->filter('legend[data-slot="field-legend"][data-variant="legend"].isFieldLegend')->text());
-        self::assertSame('Choose one option.', $page->filter('#'.$id.'-help[data-slot="field-description"].isFieldDescription')->text());
+        self::assertSame('Tea or coffee?', $fieldset->filter('legend[data-slot="field-legend"][data-variant="legend"]')->text());
+        self::assertSame('Choose one option.', $page->filter('#'.$id.'-help[data-slot="field-description"]')->text());
 
         $group = $page->filter('[role="radiogroup"][data-slot="radio-group"].isRadioGroup');
         self::assertSame($id.'-question', $group->attr('aria-labelledby'));
         self::assertSame('Tea or coffee?', $group->filter('#'.$id.'-question')->text());
-        self::assertCount(3, $group->filter('[role="group"][data-slot="field"][data-orientation="horizontal"].isField.isHorizontal'));
+        self::assertCount(3, $group->filter('[role="group"][data-slot="field"][data-orientation="horizontal"].isHorizontal'));
         $radios = $group->filter('input[type="radio"][data-slot="radio-group-item"][name="choice"]');
         self::assertSame(['tea', 'coffee', ''], $radios->each(static fn (Crawler $radio): ?string => $radio->attr('value')));
         self::assertSame([$id.'-tea', $id.'-coffee', $id.'--blank'], $radios->each(static fn (Crawler $radio): ?string => $radio->attr('id')));
         self::assertSame([null, null, null], $radios->each(static fn (Crawler $radio): ?string => $radio->attr('checked')));
         self::assertSame([null, null, null], $radios->each(static fn (Crawler $radio): ?string => $radio->attr('required')), 'A poll accepting a blank ballot requires no choice.');
-        self::assertSame('Coffee & milk', $page->filter('label[data-slot="field-label"].isFieldLabel[for="'.$id.'-coffee"]')->text());
+        self::assertSame('Coffee & milk', $page->filter('label[data-slot="field-label"][for="'.$id.'-coffee"]')->text());
         self::assertStringContainsString('>Coffee &amp; milk</label>', $html);
         self::assertSame('Blank ballot', $page->filter('label[for="'.$id.'--blank"]')->text());
 

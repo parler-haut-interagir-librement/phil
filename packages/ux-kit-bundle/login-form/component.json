@@ -3,7 +3,7 @@
     "summary": "A sign-in form in a card, for the form login of Symfony Security: the last user name written back, the error of the last attempt, the CSRF token and the links around it.",
     "lot": "A",
     "element": "section",
-    "classes": ["isCard", "isLoginForm", "isStack", "isAlert", "isDanger", "isLoginFormForgot", "isPrimary"],
+    "classes": ["isCard", "isLoginForm", "isStack", "isDanger", "isLoginFormForgot", "isPrimary"],
     "pattern": {
         "apg": null,
         "html": "A section named by its h2, around a form sent by POST; no script."

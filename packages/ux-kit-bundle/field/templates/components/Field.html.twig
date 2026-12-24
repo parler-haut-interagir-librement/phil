@@ -18,7 +18,8 @@
 {%- set _describedBy = for is null ? [] : (described ? [for ~ '-description'] : [])|merge(invalid ? [for ~ '-error'] : []) -%}
 {%- do provide('field.for', for) -%}
 {%- do provide('field.control', for is null ? {} : {id: for}|merge(_describedBy is empty ? {} : {'aria-describedby': _describedBy|join(' ')})|merge(invalid ? {'aria-invalid': 'true'} : {})) -%}
-<div role="group" data-slot="field" data-orientation="{{ _orientation }}"{% if invalid %} data-invalid="true"{% endif %}{{ attributes.defaults({class: 'isField' ~ ({horizontal: ' isHorizontal', responsive: ' isResponsive'}[_orientation] ?? '') ~ (invalid ? ' isDanger' : '')}) }}>
+{%- set _class = (({horizontal: 'isHorizontal', responsive: 'isResponsive'}[_orientation] ?? '') ~ (invalid ? ' isDanger' : ''))|trim -%}
+<div role="group" data-slot="field" data-orientation="{{ _orientation }}"{% if invalid %} data-invalid="true"{% endif %}{{ attributes.defaults(_class is same as('') ? {} : {class: _class}) }}>
 {##- A `Field:Label`, the control, and optionally a `Field:Description` and a `Field:Error`. -#}
 {%- block content %}{% endblock -%}
 </div>

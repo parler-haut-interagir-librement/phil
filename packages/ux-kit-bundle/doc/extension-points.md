@@ -10,7 +10,7 @@
 | The choice of the illustration | The `seed` prop: a day of the year, an identifier, a fixed number in tests |
 | The content of the coming soon page | The `content` block |
 | More fields in a sign-in or sign-up form | The `content` block of `LoginForm` and `SignupForm`; their field names and identifiers as props |
-| The colours of the series of a chart | The tones of phil-ux, `isPrimary` to `isNeutral`, whose `--phil-tone-*` tokens the application's stylesheet overrides; the dashes on `.isChartLine.isInfo` and the others |
+| The colours of the series of a chart | The tones of phil-ux, `isPrimary` to `isNeutral`, whose `--phil-tone-*` tokens the application's stylesheet overrides; the dashes on `[data-slot="chart-line"].isInfo` and the others |
 | The names of the copies | The `ux_toolkit` configuration of the application: directories and subdirectory |
 | The names a bundle calls the recipes by | `phil_ux_kit.components.subdirectory`, that of `ux_toolkit` when null: see [Installation](installation.md#the-recipes-a-bundle-calls) |
 | The page of the bundles | The blocks of `@PhilUxKit/layout.html.twig`, or `templates/bundles/PhilUxKitBundle/layout.html.twig` in its place |

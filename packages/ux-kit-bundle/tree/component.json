@@ -3,7 +3,7 @@
     "summary": "A tree of items to open, fold and choose.",
     "lot": "A",
     "element": "ul",
-    "classes": ["isTree", "isTreeItem", "isTreeRow", "isTreeToggle", "isTreeLabel", "isTreeGroup"],
+    "classes": [],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/treeview/",
         "html": "A ul of li, their branches ul."

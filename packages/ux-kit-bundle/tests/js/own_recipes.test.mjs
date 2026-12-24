@@ -331,7 +331,6 @@ const fileInput = ({ accept = '', multiple = true, maxSize = 0, files = [] } = {
         targets: { zone: [zone], input: [input], list: [list], error: [error], clear: [clear] },
         values: { maxSize, rejectedLabel: 'Left: {count}' },
     });
-    controller.itemClasses = ['row'];
     controller.draggingClasses = ['drag'];
 
     return { controller, input, zone, error, clear, list };
@@ -342,7 +341,7 @@ test('file input: what it holds is listed as text', () => {
     const { controller, error, clear, list } = fileInput({ files: [file] });
     controller.list();
     assert.equal(list.children[0].textContent, '<b>.png (2 kB)');
-    assert.equal(list.children[0].classes.has('row'), true);
+    assert.equal(list.children[0].dataset.slot, 'file-input-item');
     assert.equal(clear.hidden, false);
     assert.equal(error.textContent, '');
 });
@@ -709,8 +708,6 @@ const datePicker = ({ value = '2026-03-15', min = '', max = '', firstDay = 1 } =
         },
         values: { locale: 'en', firstDay },
     });
-    controller.dayClasses = ['day'];
-    controller.weekdayClasses = ['weekday'];
     const open = () => controller.toggled({ newState: 'open' });
     const dayEvent = (name, extra = {}) => ({
         key: name,
@@ -749,7 +746,7 @@ test('date picker: opened on its date, written in its language, its place left t
     assert.equal(day.get('2026-03-15').getAttribute('aria-label'), 'Sunday, March 15, 2026');
     assert.equal(day.get('2026-02-23').dataset.outside, 'true');
     assert.equal(day.get('2026-03-01').dataset.outside, undefined);
-    assert.equal(day.get('2026-03-01').classes.has('day'), true);
+    assert.equal(day.get('2026-03-01').dataset.slot, 'date-picker-day');
     assert.equal(listeners.window.size, 0);
 
     controller.toggled({ newState: 'closed' });
@@ -946,8 +943,6 @@ const rangePicker = ({ value = '2026-03-15', end = '2026-03-18', min = '', max =
             rangeEndLabel: 'end of the range',
         },
     });
-    controller.dayClasses = ['day'];
-    controller.weekdayClasses = ['weekday'];
     const open = () => controller.toggled({ newState: 'open' });
     const on = (date) => ({ target: { closest: () => days.get(date) ?? null } });
     const press = (key, extra = {}) => {

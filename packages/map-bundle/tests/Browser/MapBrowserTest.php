@@ -71,7 +71,7 @@ final class MapBrowserTest extends TestCase
             [true, true, true, true],
             $this->read('[...document.querySelectorAll(".phil-map-canvas")].map((m) => m.classList.contains("hasScript") && m.offsetHeight > 0)'),
         );
-        self::assertSame(['Main hall <&>', 'Park'], $this->read('[...document.querySelectorAll("#venues .isItemTitle")].map((t) => t.textContent.trim())'));
+        self::assertSame(['Main hall <&>', 'Park'], $this->read('[...document.querySelectorAll("#venues [data-slot=item-title]")].map((t) => t.textContent.trim())'));
         self::assertSame(['region', 'Our venues', 'venues-list'], $this->read('["role", "aria-label", "aria-describedby"].map((a) => document.querySelector("#venues .phil-map-canvas").getAttribute(a))'));
     }
 

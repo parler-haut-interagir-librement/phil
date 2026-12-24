@@ -3,11 +3,7 @@
     "summary": "An example: its scene, light or dark apart from the page, and its code to copy.",
     "lot": "A",
     "element": "section",
-    "classes": [
-        "isButtonGroup",
-        "isGhost",
-        "isSmall"
-    ],
+    "classes": ["isGhost", "isSmall"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/",
         "html": "A section, a details for its code and, with src, an iframe beside a separator."

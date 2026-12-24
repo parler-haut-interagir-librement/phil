@@ -3,7 +3,7 @@
     "summary": "The links between the pages of a list, their words translated, the end that leads nowhere marked as disabled.",
     "lot": "A",
     "element": "nav",
-    "classes": ["isPagination", "isPaginationList", "isPaginationItem", "isPaginationLink", "isPaginationEllipsis"],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "A nav holding a list of links, aria-current=\"page\" on the current one (WAI-ARIA 1.2); a link without href, of role=\"link\" and aria-disabled=\"true\", where there is no page to go to."

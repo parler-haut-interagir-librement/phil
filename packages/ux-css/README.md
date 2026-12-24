@@ -30,8 +30,8 @@ The recipes of the PHIL UX kit for the Symfony UX Toolkit take their look from t
 | Layout | `isStack`, `isCluster`, `isGrid`, `isCenter`, `isNarrow`, `isSplit`, `isFullHeight`, `isCover`, `isBleed`, `hasEntrance` | Implemented |
 | Display components | `isEyebrow`, `isHeadline`, `isReveal` (the clip reveal), `isLogo`, `isProse`, `isReaction`, `isReactionPicker` | Implemented |
 | Tones and sizes | `isPrimary`, `isNeutral`, `isDanger`, `isSuccess`, `isWarning`, `isInfo`, `isSmall`, `isLarge` | Implemented and tested |
-| Button looks | `isButton`, `isSecondary`, `isGhost`, `isOutline`, `isLoading`, `hasIcon`, `isIconOnly`, `isButtonGroup` | Implemented and tested |
-| Interface components | `isBadge`, `isAlert`, `isCard`, `isEmptyState`, `isTabs`, `isSheet`, `isSwitch`, `isTooltip`, `isDropdown`, `isAccordion`, `isBreadcrumb`, `isPagination`, `isStepper`, `isCarousel`, `isSpinner`, `isSkeleton`, `isAvatar`, `isSeparator`, `isActivityCalendar`, `isQrCode`, `isField`, `isItem`, `isToggle`, `isRadioGroup`, `isScrollArea`, `isAspectRatio`, `isKbdGroup`, `isChart`, `isLoginForm`, `isSignupForm` | Implemented and tested |
+| Button looks | `isButton`, `isSecondary`, `isGhost`, `isOutline`, `isLoading`, `hasIcon`, `isIconOnly` | Implemented and tested |
+| Interface components | `isBadge`, `isCard`, `isSheet`, `isCarousel`, `isSeparator`, `isQrCode`, `isRadioGroup`, `isLoginForm`, `isSignupForm`; by their `data-slot`: `alert`, `empty`, `tabs`, `tooltip-content`, `dropdown-menu`, `accordion`, `breadcrumb`, `pagination`, `stepper`, `spinner`, `skeleton`, `avatar`, `activity-calendar-days`, `field`, `item`, `toggle`, `scroll-area`, `aspect-ratio`, `kbd-group`, `chart`, `button-group` | Implemented and tested |
 | Highlighted code, print fallback | The `hl-*` classes in colour roles; `.ujo-print-fallback` shown only on paper | Implemented and tested |
 | Symfony Flex recipe | In the recipes repository of PHIL: maps `dist/` in AssetMapper | Implemented |
 | Utilities | `isVisuallyHidden`, `isSkipLink`, `isMuted`, `isGrow` | Implemented |
@@ -51,6 +51,7 @@ The recipes of the PHIL UX kit for the Symfony UX Toolkit take their look from t
 | [Components](doc/components.md) | Tones and sizes, buttons, every component, the utilities. |
 | [The contrast rule](doc/contrast.md) | The rule, and how a site checks its overrides with it. |
 | [Extension points](doc/extension-points.md) | What a site changes, and how. |
+| [Upgrade](UPGRADE.md) | From one minor version to the next, what a site changes. |
 | [Testing](doc/testing.md) | How the package is tested. |
 | [Reference](doc/reference.md) | Every file and type of the package. |
 

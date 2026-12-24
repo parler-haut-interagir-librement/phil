@@ -13,7 +13,7 @@
 {%- do provide('dropdownMenu.align', align) -%}
 {%- do provide('dropdownMenu.triggerId', 'dropdown-menu-' ~ id ~ '-trigger') -%}
 {%- do provide('dropdownMenu.contentId', 'dropdown-menu-' ~ id ~ '-content') -%}
-<div data-slot="dropdown-menu" data-state="{{ open ? 'open' : 'closed' }}" data-dropdown-menu-open-value="{{ open ? 'true' : 'false' }}"{{ attributes.defaults({class: 'isDropdown', 'data-controller': 'dropdown-menu'}) }}>
+<div data-slot="dropdown-menu" data-state="{{ open ? 'open' : 'closed' }}" data-dropdown-menu-open-value="{{ open ? 'true' : 'false' }}"{{ attributes.defaults({'data-controller': 'dropdown-menu'}) }}>
 {##- A `DropdownMenu:Trigger` and a `DropdownMenu:Content`. -#}
 {%- block content %}{% endblock -%}
 </div>

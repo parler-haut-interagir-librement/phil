@@ -8,7 +8,7 @@ import { sifted, sizeText } from './file_input_core.js';
 export default class extends Controller {
     static targets = ['zone', 'input', 'list', 'error', 'clear'];
 
-    static classes = ['item', 'dragging'];
+    static classes = ['dragging'];
 
     static values = {
         maxSize: { type: Number, default: 0 },
@@ -79,7 +79,7 @@ export default class extends Controller {
         this.listTarget.replaceChildren(
             ...files.map((file) => {
                 const item = document.createElement('li');
-                item.classList.add(...this.itemClasses);
+                item.dataset.slot = 'file-input-item';
                 item.textContent = `${file.name} (${sizeText(file.size, locale)})`;
 
                 return item;

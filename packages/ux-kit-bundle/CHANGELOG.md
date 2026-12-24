@@ -55,6 +55,14 @@ The next version is 0.11.0-alpha.
   of `phil/ux-css` gives. A page styled by one of them reads the element or the `data-slot` instead. A copy of a recipe
   installed earlier keeps its look with `phil/ux-css` 0.9: its elements and its `data-slot` are the same. `LoginForm`
   and `SignupForm` are to be installed again: their parts had no `data-slot`.
+- **Break.** The recipes no longer write a class for a component or a part that its `data-slot` names already: the
+  [upgrade notes](https://github.com/ph-il/ux-css/blob/main/UPGRADE.md) of `phil/ux-css` list them, component by
+  component. The tones, the sizes, the looks, the sides and the states stay classes, and the `data-slot` do not change.
+  The recipes and `phil/ux-css` 0.9 go together: install the copies again, the templates, the controllers and the cores
+  of a recipe at once.
+- **Break.** The controller of `DatePicker` gives the cells it creates the `data-slot` `date-picker-day` and
+  `date-picker-weekday`, and that of `FileInput` gives each file of its list `file-input-item`: the attributes
+  `data-date-picker-day-class`, `data-date-picker-weekday-class` and `data-file-input-item-class` are gone.
 
 ### Added
 

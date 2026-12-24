@@ -1,9 +1,13 @@
-<!-- phil-dev source-sha256=e861435b89c2a7c44f1104a20912a4d8ce2c64b36516e2cff809c3b2f6ccb42e -->
+<!-- phil-dev source-sha256=309867d497c66f01e8f7ba2405e8f3370105fc86ebc39053f2d9a67cd3fbd6ed -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
 Chaque classe dit ce qu'est l'élément ou ce qu'il a ; les recettes du kit PHIL UX écrivent ces noms, et seuls Twig et
 Stimulus viennent avec elles.
+
+Un nom qui commence par `is` ou `has` est une classe. Tout autre, comme `tabs` ou `date-picker-day`, est une valeur de
+`data-slot`, qui nomme un composant ou l'une de ses parties : `<div data-slot="tabs">`. Ses règles sont sous
+`:where()` : une seule classe d'un site suffit à les remplacer.
 
 ## Tonalités et tailles
 
@@ -49,8 +53,8 @@ soit son apparence. Un survol ou un appui mêle le remplissage vers la couleur d
 le libellé. Les propriétés personnalisées `--phil-button-fill`, `--phil-button-fill-hover`, `--phil-button-fill-active`,
 `--phil-button-on` et `--phil-button-border` changent un bouton.
 
-`isButtonGroup` joint des boutons côte à côte, qui partagent leurs bordures, celui qui a le focus ou qui est enfoncé
-au-dessus de ses voisins ; `isVertical` les empile. `isButtonGroupText` est du texte simple parmi eux, à leur hauteur.
+`button-group` joint des boutons côte à côte, qui partagent leurs bordures, celui qui a le focus ou qui est enfoncé
+au-dessus de ses voisins ; `isVertical` les empile. `button-group-text` est du texte simple parmi eux, à leur hauteur.
 
 ## Pastilles et alertes
 
@@ -65,8 +69,6 @@ dans sa propre couleur ; ses parties sont `data-slot="alert-title"`, `"alert-des
 sous `:where()`, pour qu'un site les surcharge sans lutte. Une classe de tonalité la colore, `isLoud` la rend pleine,
 et une icône placée en premier se met dans une colonne à elle, sans classe. Son `role` est celui de la page : aucun
 pour un avis rendu avec la page, `status` pour un avis écrit plus tard, `alert` seulement pour un avis urgent.
-`isAlert`, `isAlertTitle`, `isAlertDescription` et `isAlertAction` habillent de même le balisage écrit à la main, en
-attendant qu'il passe par la recette `Alert` du kit PHIL UX.
 
 ```html
 <div data-slot="alert" class="isWarning">
@@ -97,11 +99,11 @@ Un `article` est une carte, une surface avec une bordure et une ombre ; `isCard`
 `data-slot="card-content"` l'espace qui reste, et un `header` et un `footer` directs d'une Card ou d'un `isCard` sont
 séparés par un filet. Un `isCardLink` couvre toute la carte et y déplace l'anneau de focus.
 
-`isEmptyState` : un cadre en tirets, un titre et ce qu'il faut faire, centrés.
+`empty` : un cadre en tirets, un titre et ce qu'il faut faire, centrés.
 
 ## Onglets
 
-`isTabs` contient un élément de `role="tablist"`, ses boutons `role="tab"` et ses panneaux `role="tabpanel"` ;
+`tabs` contient un élément de `role="tablist"`, ses boutons `role="tab"` et ses panneaux `role="tabpanel"` ;
 `aria-selected` marque l'onglet, et la barre défile quand elle ne tient pas. Le clavier est celui du contrôleur.
 
 ## Panneaux latéraux
@@ -111,38 +113,38 @@ sinon, qui glisse là où le navigateur sait animer la couche supérieure. `--ph
 
 ## Interrupteurs
 
-`isSwitch`, ou `role="switch"` seul, sur un `input type="checkbox"` : une piste et un curseur, dans la marque quand il
-est coché, qui suivent le sens d'écriture et sont repeints sous les couleurs forcées.
+Un `input type="checkbox"` de `role="switch"` : une piste et un curseur, dans la marque quand il est coché, qui suivent
+le sens d'écriture et sont repeints sous les couleurs forcées.
 
 ## Infobulles
 
-`isTooltip` : la bulle, inversée. Dans un `popover` de classe `isTooltipWrapper`, un contrôleur l'affiche et la feuille de
-style la place (voir [Les panneaux placés contre un bouton](#les-panneaux-placés-contre-un-bouton)). Dans une boîte
-`hasTooltip`, elle s'affiche au survol et au focus sans JavaScript ; la fermer avec Échap demande le contrôleur.
+`tooltip-content` : la bulle, inversée. Dans un `popover` qui est un `tooltip-wrapper`, un contrôleur l'affiche et la
+feuille de style la place (voir [Les panneaux placés contre un bouton](#les-panneaux-placés-contre-un-bouton)). Dans une
+boîte `hasTooltip`, elle s'affiche au survol et au focus sans JavaScript ; la fermer avec Échap demande le contrôleur.
 
 ## Menus
 
-`isDropdown`, sur un `details` ou un conteneur, contient un `isDropdownMenu` qui s'ouvre sous son bouton, ou un
-`popover` [placé contre lui](#les-panneaux-placés-contre-un-bouton). Ses liens, ses boutons et ses `role="menuitem"` sont des cibles de pleine largeur ; un
-`hr` les sépare. Une liste de liens prend `role="list"`, un menu de `role="menuitem"` le rôle `menu` (voir [Les listes
-sans puces](elements.md#les-listes-sans-puces)).
+`dropdown-menu`, sur un `details` ou un conteneur, contient un `dropdown-menu-content` qui s'ouvre sous son bouton, ou
+un `popover` [placé contre lui](#les-panneaux-placés-contre-un-bouton). Ses liens, ses boutons et ses `role="menuitem"`
+sont des cibles de pleine largeur ; un `hr` les sépare. Une liste de liens prend `role="list"`, un menu de
+`role="menuitem"` le rôle `menu` (voir [Les listes sans puces](elements.md#les-listes-sans-puces)).
 
 ```html
-<details class="isDropdown">
+<details data-slot="dropdown-menu">
     <summary class="isButton isSecondary">Actions</summary>
-    <ul role="list" class="isDropdownMenu"><li><a href="/edit">Edit</a></li></ul>
+    <ul role="list" data-slot="dropdown-menu-content"><li><a href="/edit">Edit</a></li></ul>
 </details>
 ```
 
 ## Les panneaux placés contre un bouton
 
-Un `isPopover`, un `isDropdownMenu`, un `isDatePickerPanel` ou un `isTooltipWrapper` qui a l'attribut `popover` se tient
-contre ce qui l'a ouvert, par le seul CSS d'ancrage, et le suit pendant que la page défile. L'ancre est le bouton qui
-nomme le panneau dans `popovertarget`, ou la `source` qu'un script donne à `showPopover()`.
+Un `popover-content`, un `dropdown-menu-content`, un `date-picker-panel` ou un `tooltip-wrapper` qui a l'attribut
+`popover` se tient contre ce qui l'a ouvert, par le seul CSS d'ancrage, et le suit pendant que la page défile. L'ancre
+est le bouton qui nomme le panneau dans `popovertarget`, ou la `source` qu'un script donne à `showPopover()`.
 
 | Classe, sur le panneau | Où il va |
 |---|---|
-| aucune | Sous son bouton ; une infobulle, au-dessus ; un sous-menu dans un `isDropdownSub`, à côté de son élément |
+| aucune | Sous son bouton ; une infobulle, au-dessus ; un sous-menu dans un `dropdown-menu-sub`, à côté de son élément |
 | `isTop`, `isBottom` | Au-dessus, au-dessous (`isBottom` pour une infobulle) |
 | `isStart`, `isEnd` | À côté, du côté du début ou de la fin du sens de lecture |
 | `isAlignedStart`, `isAlignedCenter`, `isAlignedEnd` | Son bord de début sur celui du bouton, son milieu sur le milieu, son bord de fin sur la fin ; pas pour une infobulle, toujours au milieu |
@@ -152,43 +154,43 @@ contient, et dans un navigateur sans CSS d'ancrage, il se pose au bas de l'écra
 
 ```html
 <button type="button" popovertarget="filters">Filtres</button>
-<div id="filters" class="isPopover isAlignedStart" popover>…</div>
+<div id="filters" data-slot="popover-content" class="isAlignedStart" popover>…</div>
 ```
 
 ## Accordéons
 
-Un élément marqué `data-slot="accordion"`, ou `isAccordion`, contient des `details` qui se lisent comme un tout,
-séparés par des filets. Un `name` partagé entre eux en garde un seul ouvert à la fois, nativement.
+Un élément marqué `data-slot="accordion"` contient des `details` qui se lisent comme un tout, séparés par des filets. Un
+`name` partagé entre eux en garde un seul ouvert à la fois, nativement.
 
 ## Parcours dans les pages
 
-`isBreadcrumb`, sur un `nav` qui contient une liste : un séparateur entre les éléments, dessiné et caché aux lecteurs
+`breadcrumb`, sur un `nav` qui contient une liste : un séparateur entre les éléments, dessiné et caché aux lecteurs
 d'écran.
 
-`isPagination`, sur un `nav` qui contient une liste de liens ou de boutons, chacun une cible tactile ; `aria-current`
+`pagination`, sur un `nav` qui contient une liste de liens ou de boutons, chacun une cible tactile ; `aria-current`
 marque la page et `aria-disabled="true"` un lien qui ne mène nulle part.
 
-`isStepper`, sur un `ol role="list"` : des étapes numérotées reliées par une ligne, la courante
-`aria-current="step"`, les terminées `isDone` ; elles se lisent de haut en bas sur un téléphone. `isStepperItem` et
-`isStepperLabel` sont les parties d'une étape. Le rôle garde le nombre d'étapes dans Safari, qui le perd avec les puces.
+`stepper`, sur un `ol role="list"` : des étapes numérotées reliées par une ligne, la courante `aria-current="step"`, les
+terminées `isDone` ; elles se lisent de haut en bas sur un téléphone. `stepper-item` et `stepper-label` sont les parties
+d'une étape. Le rôle garde le nombre d'étapes dans Safari, qui le perd avec les puces.
 
 ```html
-<ol role="list" class="isStepper" aria-label="Order">
-    <li class="isStepperItem isDone"><span class="isStepperLabel">Cart</span></li>
-    <li class="isStepperItem" aria-current="step"><span class="isStepperLabel">Delivery</span></li>
-    <li class="isStepperItem"><span class="isStepperLabel">Payment</span></li>
+<ol role="list" data-slot="stepper" aria-label="Order">
+    <li data-slot="stepper-item" class="isDone"><span data-slot="stepper-label">Cart</span></li>
+    <li data-slot="stepper-item" aria-current="step"><span data-slot="stepper-label">Delivery</span></li>
+    <li data-slot="stepper-item"><span data-slot="stepper-label">Payment</span></li>
 </ol>
 ```
 
 ## Attentes et espaces réservés
 
-`isSpinner` : un anneau de la taille du texte qui l'entoure ; donnez-lui `role="status"` et un nom. `isSkeleton` : la
+`spinner` : un anneau de la taille du texte qui l'entoure ; donnez-lui `role="status"` et un nom. `skeleton` : la
 place pulsante de ce qui se charge encore. Sous le mouvement réduit, les deux restent immobiles.
 
 ## Avatars, séparateurs, carrousels
 
-`isAvatar` : une image ronde, ou des initiales sur le neutre discret, à la taille d'un contrôle : `isSmall` et
-`isLarge` s'appliquent.
+`avatar` : une image ronde, ou des initiales sur le neutre discret, à la taille d'un contrôle : `isSmall` et `isLarge`
+s'appliquent.
 
 Un séparateur est un `hr` ; `isSeparator`, sur un `div`, trace un filet de part et d'autre d'un court libellé.
 `isVertical` dresse l'un ou l'autre dans une rangée.
@@ -198,10 +200,10 @@ Un séparateur est un `hr` ; `isSeparator`, sur un `div`, trace un filet de part
 
 ## Le calendrier d'activité
 
-`isActivityCalendar` : une case par jour, sept rangées, autant de colonnes qu'il y a de semaines. Chaque enfant dit son
-niveau par `data-level`, de 0 à 4, et son sens par un titre ou un libellé : deux niveaux d'écart atteignent 3:1, la
-couleur n'est donc jamais seule. `isActivityCalendarDay` est un jour et `isActivityCalendarBlank` une case vide avant le
-premier ; `hasActivityCalendar` contient le calendrier et `isActivityLegend`, les cinq niveaux entre deux mots.
+`activity-calendar-days` : une case par jour, sept rangées, autant de colonnes qu'il y a de semaines. Chaque enfant dit
+son niveau par `data-level`, de 0 à 4, et son sens par un titre ou un libellé : deux niveaux d'écart atteignent 3:1, la
+couleur n'est donc jamais seule. `activity-calendar-day` est un jour et `activity-calendar-blank` une case vide avant le
+premier ; `activity-calendar` contient le calendrier et `activity-calendar-legend`, les cinq niveaux entre deux mots.
 
 ## Tableaux
 
@@ -428,19 +430,19 @@ le bouton de la vignette garde le cadre d'un bouton du système.
 
 ## Des points sur une image
 
-`isHotspots` contient une image et un `isHotspotsList`, chaque point un `isHotspot` posé sur l'image à sa place, son
-lien une pastille de texte en `--phil-color-on-veil` sur `--phil-color-veil`, d'au moins 24 pixels de haut. La place
-vient de `hasHotspotX` et `hasHotspotY` suivis d'un multiple de cinq, `hasHotspotX0` à `hasHotspotX100`, qui posent
+`hotspots` contient une image et un `hotspots-list`, chaque point un `hotspot` posé sur l'image à sa place, son lien une
+pastille de texte en `--phil-color-on-veil` sur `--phil-color-veil`, d'au moins 24 pixels de haut. La place vient de
+`hasHotspotX` et `hasHotspotY` suivis d'un multiple de cinq, `hasHotspotX0` à `hasHotspotX100`, qui posent
 `--phil-hotspot-x` et `--phil-hotspot-y` ; là où le navigateur type `attr()`, Chromium 133 et après, les `data-x` et
 `data-y` du point, des pourcentages sans leur signe, le placent exactement. La place se compte depuis la gauche et
 depuis le haut, la même de droite à gauche : la liste est disposée de gauche à droite, chaque lien lisant ses mots dans
 leur sens. Sous 36rem, les points se lisent en liste sous l'image.
 
 ```html
-<div class="isHotspots">
+<div data-slot="hotspots">
     <img src="/plan.png" alt="The plan of the hall" width="800" height="400">
-    <ul role="list" class="isHotspotsList" aria-label="Rooms">
-        <li class="isHotspot hasHotspotX75 hasHotspotY65" data-x="72.5" data-y="64"><a href="/bar">Bar</a></li>
+    <ul role="list" data-slot="hotspots-list" aria-label="Rooms">
+        <li data-slot="hotspot" class="hasHotspotX75 hasHotspotY65" data-x="72.5" data-y="64"><a href="/bar">Bar</a></li>
     </ul>
 </div>
 ```
@@ -475,34 +477,34 @@ remplit sa cellule.
 
 ## Les parties des composants
 
-Une partie est habillée par son élément, par son `data-slot` ou par sa classe, selon ce que dit le tableau, pour qu'une
-page écrite à la main et les recettes du kit PHIL UX se lisent de la même façon.
+Une partie est habillée par son élément ou par son `data-slot`, selon ce que dit le tableau, pour qu'une page écrite à
+la main et les recettes du kit PHIL UX se lisent de la même façon.
 
 | Composant | Parties |
 |---|---|
-| Alerte | `isAlertTitle`, `isAlertDescription`, `isAlertAction` |
-| Avatar | `isAvatarImage`, `isAvatarFallback`, `isAvatarBadge`, sur le bord de l'image ; `isAvatarGroup` les fait se chevaucher, `isAvatarGroupCount` compte ceux qui sont laissés de côté |
+| Alerte | `alert-title`, `alert-description`, `alert-action` |
+| Avatar | `avatar-image`, `avatar-fallback`, `avatar-badge`, sur le bord de l'image ; `avatar-group` les fait se chevaucher, `avatar-group-count` compte ceux qui sont laissés de côté |
 | Carte | Les `data-slot` `card-header`, `card-title`, `card-description`, `card-action` au bout de l'en-tête, `card-content` et `card-footer` ; `isSmall` sur la carte les resserre |
-| État vide | `isEmptyHeader`, `isEmptyMedia`, `isEmptyTitle`, `isEmptyDescription`, `isEmptyContent` |
-| Onglets | `isTabList`, `isTab`, `isTabPanel` ; sur le panneau, `isCurrent` dit lequel s'affiche tant qu'un script n'a pas encore tourné ; `isVertical` sur le `isTabs` |
-| Accordéon | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`, ou les `data-slot` `accordion-item`, `accordion-trigger` et `accordion-content` |
+| État vide | `empty-header`, `empty-icon`, `empty-title`, `empty-description`, `empty-content` |
+| Onglets | Les éléments de `role="tablist"`, `role="tab"` et `role="tabpanel"` ; sur le panneau, `isCurrent` dit lequel s'affiche tant qu'un script n'a pas encore tourné ; `isVertical` sur le `tabs` |
+| Accordéon | `accordion`, ses `details`, leur `summary` et ce qui le suit |
 | Dialogue | Un `dialog` ; `hasDialog` garde dans la ligne ce qui l'ouvre ; les `data-slot` `dialog-header`, `dialog-title`, `dialog-description` et `dialog-footer`, ou les mêmes en `alert-dialog-` ; `isDialogClose` dans le coin |
 | Panneau latéral | Les `data-slot` `sheet-header`, `sheet-title`, `sheet-description` et `sheet-footer` ; `isSheetClose` dans le coin |
-| Bulle | `hasPopover` garde dans la ligne ce qui l'ouvre ; `isPopover` est le panneau, avec `isTop`, `isStart`, `isEnd`, `isAlignedStart` ou `isAlignedEnd` |
-| Infobulle | `isTooltipWrapper`, la bulle nue qui contient le `isTooltip` ; `isTooltipArrow`, dessinée sur le bord qui fait face au déclencheur là où le navigateur a des ancres ; `isBottom`, `isStart` ou `isEnd` sur le conteneur, et `--phil-tooltip-offset` pour plus d'écart |
-| Menu déroulant | `isDropdownItem` avec `isDanger` ou `isInset`, `isDropdownIndicator`, `isDropdownLabel`, `isDropdownSeparator`, `isDropdownGroup`, `isDropdownShortcut`, `isDropdownSub`, `isDropdownSubIcon` |
+| Bulle | `hasPopover` garde dans la ligne ce qui l'ouvre ; `popover-content` est le panneau, avec `isTop`, `isStart`, `isEnd`, `isAlignedStart` ou `isAlignedEnd` |
+| Infobulle | `tooltip-wrapper`, la bulle nue qui contient le `tooltip-content` ; `tooltip-arrow`, dessinée sur le bord qui fait face au déclencheur là où le navigateur a des ancres ; `isBottom`, `isStart` ou `isEnd` sur le conteneur, et `--phil-tooltip-offset` pour plus d'écart |
+| Menu déroulant | `dropdown-menu-item` avec `isDanger` ou `isInset`, `dropdown-menu-indicator`, `dropdown-menu-label`, `dropdown-menu-separator`, `dropdown-menu-group`, `dropdown-menu-radio-group`, `dropdown-menu-shortcut`, `dropdown-menu-sub` autour de son `dropdown-menu-sub-content`, `dropdown-menu-sub-icon` |
 | Liste de choix | Aucune classe : la couche de base habille le `select` ; le `data-slot` `select` avec `data-size="sm"` prend la petite taille |
-| Fil d'Ariane | `isBreadcrumbList`, `isBreadcrumbItem`, `isBreadcrumbLink`, `isBreadcrumbPage`, `isBreadcrumbEllipsis` ; `isBreadcrumbSeparator`, un élément qui remplace le séparateur dessiné |
-| Pagination | `isPaginationList`, `isPaginationItem`, `isPaginationLink`, `isPaginationEllipsis` |
-| Carrousel à boutons | `isCarouselFrame` autour de `isCarouselViewport`, qui défile, `isCarouselTrack` et `isCarouselSlide` ; `isCarouselPrevious`, `isCarouselNext`, `isCarouselToggle` ; `isVertical`, `hasCenteredSlides` ou `hasEndSlides` sur le cadre |
+| Fil d'Ariane | `breadcrumb-list`, `breadcrumb-item`, `breadcrumb-link`, `breadcrumb-page`, `breadcrumb-ellipsis` ; `breadcrumb-separator`, un élément qui remplace le séparateur dessiné |
+| Pagination | `pagination-content`, `pagination-item`, `pagination-link`, `pagination-ellipsis` |
+| Carrousel à boutons | `carousel` autour de `carousel-content`, qui défile, `carousel-track` et `carousel-item` ; `carousel-previous`, `carousel-next`, `carousel-toggle` ; `isVertical`, `hasCenteredSlides` ou `hasEndSlides` sur le cadre |
 | Tableau | Ses éléments, sans classe : `data-slot="table"` sur le `table` met la légende sous lui, centre les cellules et ferme la dernière rangée sans filet ; `aria-selected="true"` donne à tout `tr` le remplissage discret de la marque et sa bordure forte, à 3:1 |
-| Rapport d'aspect | `isAspectRatio`, son image ou sa vidéo le couvrant, tenu au rapport de sa classe, `hasRatio16x9`, `hasRatio4x3`, `hasRatio3x2`, `hasRatio1x1`, `hasRatio21x9`, `hasRatio3x4`, `hasRatio2x3`, `hasRatio9x16`, ou de ses `data-ratio-width` et `data-ratio-height` par un `attr()` typé là où le navigateur en lit un, sinon à `--phil-aspect-ratio`, sinon un carré |
+| Rapport d'aspect | `aspect-ratio`, son image ou sa vidéo le couvrant, tenu au rapport de sa classe, `hasRatio16x9`, `hasRatio4x3`, `hasRatio3x2`, `hasRatio1x1`, `hasRatio21x9`, `hasRatio3x4`, `hasRatio2x3`, `hasRatio9x16`, ou de ses `data-ratio-width` et `data-ratio-height` par un `attr()` typé là où le navigateur en lit un, sinon à `--phil-aspect-ratio`, sinon un carré |
 | Repliable | Un `details` ; le `data-slot` `collapsible-trigger` garde son résumé à la largeur de ses mots, `collapsible-content` espace ce qu'il ouvre |
-| Touches | `isKbdGroup`, les éléments `kbd` d'un raccourci côte à côte ; chaque touche est habillée par la base sans classe |
-| Champ | `isField`, empilé, ou côte à côte avec `isHorizontal`, ou avec `isResponsive` sur un conteneur de 40rem ou plus ; `isDanger` sur lui colore les bordures de son contrôle ; `isFieldLabel`, `isFieldDescription`, `isFieldError`, `isFieldSet`, `isFieldLegend`, `isFieldGroup`, `isFieldContent`, `isFieldTitle`, `isFieldSeparator` avec une ligne de chaque côté de son texte |
-| Élément de liste | `isItem`, avec `isOutline`, `isMuted` ou `isSmall`, éclairé sous le pointeur quand c'est un lien ; `isItemMedia` avec `hasIcon` ou `hasImage`, `isItemContent`, `isItemTitle`, `isItemDescription`, `isItemActions`, `isItemHeader`, `isItemFooter`, `isItemGroup`, `isItemSeparator` |
-| Zone de défilement | `isScrollArea`, des barres de défilement fines, un anneau de focus quand le clavier la fait défiler ; `isVertical` ou `isHorizontal` la tient à un axe |
-| Bouton à bascule | `isToggle`, avec `isOutline`, `isSmall` ou `isLarge` : un libellé enfoncé quand son `isToggleInput` est coché, avec la bordure forte de la marque, son anneau de focus autour de lui ; `isToggleGroup` |
+| Touches | `kbd-group`, les éléments `kbd` d'un raccourci côte à côte ; chaque touche est habillée par la base sans classe |
+| Champ | `field`, empilé, ou côte à côte avec `isHorizontal`, ou avec `isResponsive` sur un conteneur de 40rem ou plus ; `isDanger` sur lui colore les bordures de son contrôle ; `field-label`, `field-description`, `field-error`, `field-set`, `field-legend`, `field-group`, `field-content`, `field-title`, `field-separator` avec une ligne de chaque côté de son texte |
+| Élément de liste | `item`, avec `isOutline`, `isMuted` ou `isSmall`, éclairé sous le pointeur quand c'est un lien ; `item-media` avec `hasIcon` ou `hasImage`, `item-content`, `item-title`, `item-description`, `item-actions`, `item-header`, `item-footer`, `item-group`, `item-separator` |
+| Zone de défilement | `scroll-area`, des barres de défilement fines, un anneau de focus quand le clavier la fait défiler ; `isVertical` ou `isHorizontal` la tient à un axe |
+| Bouton à bascule | `toggle`, avec `isOutline`, `isSmall` ou `isLarge` : un libellé enfoncé quand son `toggle-input` est coché, avec la bordure forte de la marque, son anneau de focus autour de lui ; `toggle-group`, dont chaque bouton est un `toggle-group-item` |
 | Groupe de boutons radio | `isRadioGroup`, chaque bouton radio à côté de son libellé ; en rangée qui passe à la ligne avec `isHorizontal` |
 | Connexion et inscription | `isLoginForm`, `isSignupForm`, sur un `isCard` d'une largeur de lecture, le bouton de soumission d'un bord à l'autre ; `isLoginFormForgot` |
 
@@ -527,30 +529,30 @@ s'écrit aussi.
 
 ## Les recettes propres au kit
 
-Chaque recette écrit l'une de ces classes sur chacune de ses parties.
+Chaque recette écrit l'un de ces noms sur chacune de ses parties.
 
-| Recette | Classes |
+| Recette | Classes et `data-slot` |
 |---|---|
 | Bouton de copie | `isCopyButton`, `isCopyButtonTrigger` |
 | Célébration | `isCelebration`, `isCelebrationSound`, le bouton de ses sons, enfoncé tant qu'ils sont activés et omis sur papier, `isCelebrationMessage`, `isCelebrationCanvas`, posé sur la page sans prendre de clic et jamais dessiné en mouvement réduit |
-| Décor de saison | `isSeasonalDecor`, qui ne prend aucune place ; `isSeasonalDecorCanvas`, posé sur la page sans prendre de clic ; `isSeasonalDecorPoppy`, fixé dans un coin du bas ; `isSeasonalDecorClose`, le bouton qui le ferme, dans l'autre ; `isSeasonalEgg`, un œuf de la chasse, une cible de 2,75 rem ; `isSeasonalDecorCounter`, caché tant qu'il est vide |
-| Podium | `isPodium`, `isPodiumPlaces`, `isPodiumPlace` avec `data-place` de 1 à 3, la deuxième, la première et la troisième côte à côte ; `isPodiumName`, `isPodiumScore`, `isPodiumStep`, sa hauteur selon la place ; `isPodiumMessage`. `data-state="waiting"` garde les marches et les noms en bas, `rising` les lève, la troisième d'abord, seulement sans mouvement réduit |
-| Carte à gratter | `isScratchCard`, `isScratchCardPrize`, `isScratchCardCover`, le canvas sur le prix, gratté sans faire défiler ; `isScratchCardButton`, `isScratchCardMessage`, caché tant qu'il est vide |
+| Décor de saison | `seasonal-decor`, qui ne prend aucune place ; `seasonal-decor-canvas`, posé sur la page sans prendre de clic ; `seasonal-decor-poppy`, fixé dans un coin du bas ; `seasonal-decor-close`, le bouton qui le ferme, dans l'autre ; `seasonal-decor-egg`, un œuf de la chasse, une cible de 2,75 rem ; `seasonal-decor-counter`, caché tant qu'il est vide |
+| Podium | `podium`, `podium-places`, `podium-place` avec `data-place` de 1 à 3, la deuxième, la première et la troisième côte à côte ; `podium-name`, `podium-score`, `podium-step`, sa hauteur selon la place ; `podium-message`. `data-state="waiting"` garde les marches et les noms en bas, `rising` les lève, la troisième d'abord, seulement sans mouvement réduit |
+| Carte à gratter | `scratch-card`, `scratch-card-prize`, `scratch-card-cover`, le canvas sur le prix, gratté sans faire défiler ; `scratch-card-button`, `scratch-card-message`, caché tant qu'il est vide |
 | Bouton animé | `isAnimatedButton` avec `hasShine`, `hasLift` ou `hasArrow` ; `isAnimatedButtonLabel`, `isAnimatedButtonArrow` |
-| Arbre | `isTree`, `isTreeItem`, dont `aria-selected="true"` donne à son `isTreeRow` le remplissage discret de la marque et sa bordure forte, à 3:1, `isTreeToggle`, `isTreeLabel`, `isTreeGroup` |
-| Note | `isRating`, avec `isReadonly` pour la note seule ; `isRatingLegend`, `isRatingStars`, `isRatingStar`, avec `isFilled` ou `isHalf` en lecture seule ; `isRatingIcon`, `isRatingClear` |
-| Champ numérique | `isNumberInput`, `isNumberInputField`, `isNumberInputStep` |
-| Champ de fichiers | `isFileInput`, `isFileInputZone`, avec `isDragging` pendant un glisser ; `isFileInputField`, `isFileInputLabel`, `isFileInputHint`, `isFileInputList`, `isFileInputItem`, `isFileInputError`, `isFileInputClear` |
-| Étiquette | `isTag`, sur laquelle une tonalité s'applique ; `isTagLabel`, `isTagRemove` |
+| Arbre | `tree`, `tree-item`, dont `aria-selected="true"` donne à son `tree-row` le remplissage discret de la marque et sa bordure forte, à 3:1, `tree-toggle`, `tree-label`, `tree-group` |
+| Note | `rating`, avec `isReadonly` pour la note seule ; `rating-legend`, `rating-stars`, `rating-star`, avec `isFilled` ou `isHalf` en lecture seule ; `rating-icon`, `rating-clear` |
+| Champ numérique | `number-input`, `number-input-field`, `number-input-step` |
+| Champ de fichiers | `file-input`, `file-input-zone`, avec `isDragging` pendant un glisser ; `file-input-field`, `file-input-label`, `file-input-hint`, `file-input-list`, `file-input-item`, `file-input-error`, `file-input-clear` |
+| Étiquette | `tag`, sur laquelle une tonalité s'applique ; `tag-label`, `tag-remove` |
 | Lien | Sur un `a` : `isStandalone`, souligné sous le pointeur et au focus seulement ; `isWanted`, en tirets, une page encore à créer |
-| Anneau de progression | `isProgressRing`, avec `isIndeterminate` sans valeur ; `isProgressRingImage`, `isProgressRingTrack`, `isProgressRingValue`, `isProgressRingText` |
-| Courbe miniature | `isSparkline`, `isSparklineLine`, `isSparklineArea`, `isSparklineDot` |
-| Graphique | `isChart`, `isChartCaption`, `isChartImage`, `isChartGrid`, `isChartAxis`, `isChartTick`, `isChartSeries` et `isChartBar`, `isChartLine`, `isChartLegend`, `isChartSwatch`, `isChartTable`, `isChartData`.js. Chaque série, sa ligne et sa pastille prennent une tonalité — `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger`, `isNeutral` — et la ligne de chaque tonalité sauf `isPrimary` un tiret à elle |
-| Avant-après | `isBeforeAfter`, `isBeforeAfterAfter`, `isBeforeAfterBefore`, `isBeforeAfterRange` ; la coupe se tient à `--phil-before-after-position` |
-| Sélecteur de couleur | `isColorPicker`, `isColorPickerWell`, `isColorPickerValue`, `isColorPickerSwatches`, `isColorPickerSwatch` |
-| Sélecteur de date | `isDatePicker`, `isDatePickerField`, `isDatePickerTrigger`, `isDatePickerPanel`, `isDatePickerHeader`, `isDatePickerHeading`, `isDatePickerMonth`, `isDatePickerGrid`, `isDatePickerWeekday`, `isDatePickerDay` ; avec `hasRange`, deux champs dans des étiquettes `isDatePickerPart` et deux mois dans `isDatePickerMonths`, chacun un `isDatePickerCalendar`, côte à côte là où le panneau les tient et empilés là où il ne les tient pas ; les jours de la plage, marqués par `data-range` (`start`, `within`, `end`), remplis et soulignés, le début et la fin remplis plus fort et en gras |
-| Sélecteur de thème | `isThemeSwitcher`, un `fieldset` sans cadre qui tient un `isToggleGroup` de trois étiquettes `isToggle`, claire, sombre et celle du système |
+| Anneau de progression | `progress-ring`, avec `isIndeterminate` sans valeur ; `progress-ring-image`, `progress-ring-track`, `progress-ring-value`, `progress-ring-text` |
+| Courbe miniature | `sparkline`, `sparkline-line`, `sparkline-area`, `sparkline-dot` |
+| Graphique | `chart`, `chart-caption`, `chart-image`, `chart-grid`, `chart-axis`, `chart-tick`, `chart-series` et `chart-bar`, `chart-line`, `chart-legend`, `chart-swatch`, `chart-table`, `chart-data`.js. Chaque série, sa ligne et sa pastille prennent une tonalité — `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger`, `isNeutral` — et la ligne de chaque tonalité sauf `isPrimary` un tiret à elle |
+| Avant-après | `before-after`, `before-after-after`, `before-after-before`, `before-after-range` ; la coupe se tient à `--phil-before-after-position` |
+| Sélecteur de couleur | `color-picker`, `color-picker-well`, `color-picker-value`, `color-picker-swatches`, `color-picker-swatch` |
+| Sélecteur de date | `date-picker`, `date-picker-field`, `date-picker-trigger`, `date-picker-panel`, `date-picker-header`, `date-picker-heading`, `date-picker-month`, `date-picker-grid`, `date-picker-weekday`, `date-picker-day` ; avec `hasRange`, deux champs dans des étiquettes `date-picker-part` et deux mois dans `date-picker-months`, chacun un `date-picker-calendar`, côte à côte là où le panneau les tient et empilés là où il ne les tient pas ; les jours de la plage, marqués par `data-range` (`start`, `within`, `end`), remplis et soulignés, le début et la fin remplis plus fort et en gras |
+| Sélecteur de thème | `isThemeSwitcher`, un `fieldset` sans cadre qui tient un `toggle-group` de trois étiquettes `toggle`, claire, sombre et celle du système |
 | Aperçu | Aucune classe, mais les emplacements `preview`, `preview-bar`, `preview-title`, `preview-stage`, qui prend la surface et le texte de son propre `data-theme`, `preview-frame` et `preview-handle`, une cible de 1,5rem |
 | Bac à sable | Aucune classe, mais les emplacements `playground`, `playground-controls`, ses champs côte à côte, et `playground-status` |
 | En-tête collant | `isStickyHeader`, en haut de l'écran pendant que la page défile, la marge de défilement de la racine tenue à `--phil-sticky-header-size` pour que les ancres et le focus s'arrêtent dessous ; avec `hasHideOnScroll`, écarté par `data-hidden` quand le lecteur descend, d'un coup là où le mouvement est réduit |
-| Frise | `isTimeline`, `isTimelineItem` avec son marqueur et le trait vers le suivant, `isTimelineDate`, `isTimelineContent` ; `--phil-timeline-marker` est la taille d'un marqueur |
+| Frise | `timeline`, `timeline-item` avec son marqueur et le trait vers le suivant, `timeline-date`, `timeline-content` ; `--phil-timeline-marker` est la taille d'un marqueur |

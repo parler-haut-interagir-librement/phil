@@ -3,7 +3,7 @@
     "summary": "Dated entries down a line, each with its marker, its date and its content.",
     "lot": "A",
     "element": "ol",
-    "classes": ["isTimeline", "isTimelineItem", "isTimelineDate", "isTimelineContent"],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "An ol of li, each with a time."

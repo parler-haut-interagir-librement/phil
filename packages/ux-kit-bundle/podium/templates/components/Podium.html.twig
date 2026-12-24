@@ -17,12 +17,12 @@
     ## bool Whether they rise as soon as the podium comes into view; otherwise by the action `podium#rise`.
     autoplay = true
 -%}
-<div data-podium-message-value="{{ message }}" data-podium-effect-value="{{ effect }}" data-podium-autoplay-value="{{ autoplay ? 'true' : 'false' }}"{{ attributes.defaults({class: 'isPodium', 'data-controller': 'podium'}) }}>
-<ol class="isPodiumPlaces" aria-label="{{ label ?? 'podium.label'|trans({}, 'phil_ux_kit') }}">
+<div data-podium-message-value="{{ message }}" data-podium-effect-value="{{ effect }}" data-podium-autoplay-value="{{ autoplay ? 'true' : 'false' }}" data-slot="podium"{{ attributes.defaults({'data-controller': 'podium'}) }}>
+<ol data-slot="podium-places" aria-label="{{ label ?? 'podium.label'|trans({}, 'phil_ux_kit') }}">
 {%- for place in places|slice(0, 3) -%}
-<li class="isPodiumPlace" data-place="{{ loop.index }}"><span class="isPodiumName">{{ place.name }}</span>{% if (place.score ?? null) is not null %}<span class="isPodiumScore">{{ place.score }}</span>{% endif %}<span class="isPodiumStep" aria-hidden="true">{{ loop.index }}</span></li>
+<li data-slot="podium-place" data-place="{{ loop.index }}"><span data-slot="podium-name">{{ place.name }}</span>{% if (place.score ?? null) is not null %}<span data-slot="podium-score">{{ place.score }}</span>{% endif %}<span data-slot="podium-step" aria-hidden="true">{{ loop.index }}</span></li>
 {%- endfor -%}
 </ol>
 {##- What follows the podium: a button with `data-action="podium#rise"`, or the rest of the ranking. -#}
 {%- block content %}{% endblock -%}
-<p class="isPodiumMessage" role="status" aria-live="polite" data-podium-target="message"></p></div>
+<p data-slot="podium-message" role="status" aria-live="polite" data-podium-target="message"></p></div>

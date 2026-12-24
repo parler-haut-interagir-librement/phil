@@ -3,17 +3,7 @@
     "summary": "A box kept to a ratio, its picture or video covering it, without a style attribute.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "hasRatio16x9",
-        "hasRatio4x3",
-        "hasRatio3x2",
-        "hasRatio1x1",
-        "hasRatio21x9",
-        "hasRatio3x4",
-        "hasRatio2x3",
-        "hasRatio9x16",
-        "isAspectRatio"
-    ],
+    "classes": ["hasRatio16x9", "hasRatio4x3", "hasRatio3x2", "hasRatio1x1", "hasRatio21x9", "hasRatio3x4", "hasRatio2x3", "hasRatio9x16"],
     "pattern": {
         "apg": null,
         "html": "A div around an image or a video."

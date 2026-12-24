@@ -3,23 +3,7 @@
     "summary": "One entry of a list: its media, its title and description, its actions.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isOutline",
-        "isMuted",
-        "isItem",
-        "isSmall",
-        "isItemActions",
-        "isItemContent",
-        "isItemDescription",
-        "isItemFooter",
-        "isItemGroup",
-        "isItemHeader",
-        "isItemMedia",
-        "hasIcon",
-        "hasImage",
-        "isItemSeparator",
-        "isItemTitle"
-    ],
+    "classes": ["isOutline", "isMuted", "isSmall", "hasIcon", "hasImage"],
     "pattern": {
         "apg": null,
         "html": "A div, an li in an Item:Group, or an a."
