@@ -30,6 +30,8 @@ final class CalDavTest extends TestCase
 {
     private const array RESOLVE = ['dav.example.com' => '93.184.215.14'];
 
+    private const string MEETING = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTART:20261110T190000Z\r\nDTEND:20261110T200000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
     public function testBusyTimesAreAskedByAFreeBusyReport(): void
     {
         $recorder = new Recorder(new MockResponse("BEGIN:VCALENDAR\r\nBEGIN:VFREEBUSY\r\nFREEBUSY:20261110T190000Z/20261110T200000Z\r\nEND:VFREEBUSY\r\nEND:VCALENDAR\r\n"));
@@ -90,6 +92,110 @@ final class CalDavTest extends TestCase
         $this->expectExceptionObject(InvalidCalendarData::because('A CalDAV answer is an XML multistatus without a document type.'));
 
         [...$this->calDav($recorder)->busy($this->connection(), Credentials::none(), $this->window())];
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function failedResources(): iterable
+    {
+        $status = static fn (string $line): string => '<d:response><d:href>/z.ics</d:href><d:status>'.$line.'</d:status></d:response>';
+
+        yield 'busy for now' => [$status('HTTP/1.1 503 Service Unavailable'), 503];
+        yield 'an error' => [$status("\n  HTTP/1.1 500 Internal Server Error\n"), 500];
+        yield 'forbidden' => [$status('HTTP/1.1 403 Forbidden'), 403];
+        yield 'moved' => [$status('HTTP/2 301'), 301];
+        yield 'just below a success' => [$status('HTTP/1.1 199 Early'), 199];
+        yield 'just above a success' => [$status('HTTP/1.1 300 Multiple Choices'), 300];
+        yield 'an answer cut by the server' => ['<d:response><d:href>/</d:href><d:status>HTTP/1.1 507 Insufficient Storage</d:status><d:error><d:number-of-matches-within-limits/></d:error></d:response>', 507];
+        yield 'the calendar data alone' => ['<d:response><d:href>/z.ics</d:href><d:propstat><d:prop><d:getetag>"1"</d:getetag></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat><d:propstat><d:prop><c:calendar-data/></d:prop><d:status>HTTP/1.1 503 Service Unavailable</d:status></d:propstat></d:response>', 503];
+    }
+
+    #[DataProvider('failedResources')]
+    public function testOneEventTheServerCouldNotGiveFailsTheWholeRead(string $failed, int $status): void
+    {
+        foreach ([[$failed, $this->response(self::MEETING)], [$this->response(self::MEETING), $failed]] as $responses) {
+            try {
+                $this->read(...$responses);
+                self::fail('Read.');
+            } catch (ProviderFailed $providerFailed) {
+                self::assertSame(\sprintf('The calendar service "caldav" answered in part: HTTP %d for one of its events.', $status), $providerFailed->getMessage());
+                self::assertSame(['caldav', null], [$providerFailed->provider, $providerFailed->status]);
+                self::assertFalse($providerFailed->isUnauthorized(), 'one event refused is not the credentials refused');
+            }
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function harmlessStatuses(): iterable
+    {
+        yield 'not found' => ['<d:response><d:href>/z.ics</d:href><d:status>HTTP/1.1 404 Not Found</d:status></d:response>'];
+        yield 'gone' => ['<d:response><d:href>/z.ics</d:href><d:status>HTTP/1.1 410 Gone</d:status></d:response>'];
+        yield 'without calendar data' => ['<d:response><d:href>/z.ics</d:href><d:propstat><d:prop><c:calendar-data/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response>'];
+        yield 'any success' => ['<d:response><d:href>/z.ics</d:href><d:status>HTTP/1.1 299 Fine</d:status></d:response>'];
+        yield 'another property failed' => ['<d:response><d:href>/z.ics</d:href><d:propstat><d:prop><d:displayname/></d:prop><d:status>HTTP/1.1 503 Service Unavailable</d:status></d:propstat></d:response>'];
+    }
+
+    #[DataProvider('harmlessStatuses')]
+    public function testAnEventThatIsGoneLeavesTheOthersRead(string $other): void
+    {
+        foreach ([[$other, $this->response(self::MEETING)], [$this->response(self::MEETING), $other]] as $responses) {
+            self::assertSame([['2026-11-10T19:00:00Z', '2026-11-10T20:00:00Z']], $this->times($this->read(...$responses)));
+        }
+    }
+
+    public function testAnotherPropertyThatFailedBesideTheCalendarDataChangesNothing(): void
+    {
+        foreach (['404 Not Found', '503 Service Unavailable'] as $status) {
+            $other = '<d:propstat><d:prop><d:displayname/></d:prop><d:status>HTTP/1.1 '.$status.'</d:status></d:propstat>';
+            $response = str_replace('</d:response>', $other.'</d:response>', $this->response(self::MEETING));
+
+            self::assertSame([['2026-11-10T19:00:00Z', '2026-11-10T20:00:00Z']], $this->times($this->read($response)));
+        }
+    }
+
+    public function testTheNamespacesAreKnownWhateverTheirPrefixes(): void
+    {
+        $answer = static fn (string $status): string => '<multistatus xmlns="DAV:"><response><href>/x.ics</href><propstat><prop><data:calendar-data xmlns:data="urn:ietf:params:xml:ns:caldav">'.self::MEETING.'</data:calendar-data></prop><status>'.$status.'</status></propstat></response></multistatus>';
+        $missing = new MockResponse('', ['http_code' => 501]);
+        $calDav = $this->calDav(new Recorder($missing, new MockResponse($answer('HTTP/1.1 200 OK'), ['http_code' => 207]), clone $missing, new MockResponse($answer('HTTP/1.1 503 Service Unavailable'), ['http_code' => 207])));
+
+        self::assertCount(1, [...$calDav->busy($this->connection(), Credentials::none(), $this->window())]);
+
+        $this->expectExceptionObject(ProviderFailed::partial('caldav', 503));
+        [...$calDav->busy($this->connection(), Credentials::none(), $this->window())];
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function otherRoots(): iterable
+    {
+        yield 'another element' => ['<d:error xmlns:d="DAV:"/>'];
+        yield 'another namespace' => ['<multistatus xmlns="urn:x"/>'];
+    }
+
+    #[DataProvider('otherRoots')]
+    public function testAnAnswerThatIsNoMultistatusIsNotAnEmptyCalendar(string $body): void
+    {
+        $recorder = new Recorder(new MockResponse('', ['http_code' => 501]), new MockResponse($body, ['http_code' => 207]));
+        $this->expectExceptionObject(InvalidCalendarData::because('The root of a CalDAV answer is DAV:multistatus.'));
+
+        [...$this->calDav($recorder)->busy($this->connection(), Credentials::none(), $this->window())];
+    }
+
+    public function testAStatusThatCannotBeReadIsRefused(): void
+    {
+        foreach (['BROKEN HTTP/1.1 200 OK', 'HTTP/1.1 OK', 'HTTP/1.1 2000', ''] as $line) {
+            try {
+                $this->read($this->response(self::MEETING), '<d:response><d:href>/z.ics</d:href><d:status>'.$line.'</d:status></d:response>');
+                self::fail($line);
+            } catch (InvalidCalendarData $invalidCalendarData) {
+                self::assertSame('A status of a CalDAV answer cannot be read.', $invalidCalendarData->getMessage());
+            }
+        }
     }
 
     public function testTheRepeatedEventsOfAllTheCalendarDataShareOneBudget(): void
@@ -268,9 +374,27 @@ final class CalDavTest extends TestCase
         return "BEGIN:VCALENDAR\r\nBEGIN:VFREEBUSY\r\n".str_repeat('FREEBUSY:'.$period."\r\n", $count)."END:VFREEBUSY\r\nEND:VCALENDAR\r\n";
     }
 
+    /**
+     * The busy periods of a `calendar-query` answered with these responses.
+     *
+     * @return array<BusyPeriod>
+     */
+    private function read(string ...$responses): array
+    {
+        $body = '<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'.implode('', $responses).'</d:multistatus>';
+        $recorder = new Recorder(new MockResponse('', ['http_code' => 501]), new MockResponse($body, ['http_code' => 207]));
+
+        return [...$this->calDav($recorder)->busy($this->connection(), Credentials::none(), $this->window())];
+    }
+
+    private function response(string $calendar): string
+    {
+        return '<d:response><d:href>/x.ics</d:href><d:propstat><d:prop><c:calendar-data>'.htmlspecialchars($calendar, \ENT_XML1 | \ENT_QUOTES).'</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>';
+    }
+
     private function multistatus(string ...$calendars): string
     {
-        $responses = array_map(static fn (string $calendar): string => '<d:response><d:href>/x.ics</d:href><d:propstat><d:prop><c:calendar-data>'.htmlspecialchars($calendar, \ENT_XML1 | \ENT_QUOTES).'</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>', $calendars);
+        $responses = array_map($this->response(...), $calendars);
 
         return '<?xml version="1.0" encoding="utf-8"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'.implode('', $responses).'<d:response><d:href>/y</d:href><x:calendar-data xmlns:x="urn:other">BEGIN:VCALENDAR</x:calendar-data></d:response></d:multistatus>';
     }

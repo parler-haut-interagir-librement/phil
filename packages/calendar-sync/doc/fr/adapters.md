@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=485dae1320af0b65af3a2ee2904c328a5b4ee21474a4a4b4717d100ec29e6994 -->
+<!-- phil-dev source-sha256=046a27a9b12baf90799f23b57f9c96a90c707b98cfdd934a746a6d3a2ffdad2d -->
 # Adaptateurs
 
 Chaque adaptateur envoie une requête à la fois, sans mandataire — pas même celui de l'environnement, qui résoudrait
@@ -32,7 +32,9 @@ Radicale.
   devienne un chemin, et supprimés à cette adresse ; un `404` ou un `410` en réponse à un retrait n'est pas une erreur.
 - **Transport** : le `NoPrivateNetworkHttpClient` de Symfony autour du client donné, de sorte qu'un hôte qui est un
   réseau privé, ou qui s'y résout, est refusé. `resolve` fixe un hôte à une adresse, quand même vérifiée.
-- **Multistatus** : lu avec `ext-dom`, sans accès au réseau ; un type de document est refusé.
+- **Multistatus** : lu avec `ext-dom`, sans accès au réseau ; un type de document est refusé. Le statut de chaque
+  événement est lu : un `404` et un `410` disent qu'il n'existe plus, et tout autre échec, un `503` pour un seul
+  événement ou un `507` pour une réponse coupée, fait échouer toute la lecture par `ProviderFailed`.
 
 ## `google` : Google Calendar
 

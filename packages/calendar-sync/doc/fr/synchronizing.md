@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f88f3175f556e9b5a252ac72d2cdc346f8028a9f7ff15b8b5f59169446790574 -->
+<!-- phil-dev source-sha256=544ab644d0ea3169785c4f9d8946caed229ce7fd5ddc1b3d5044bf2c06682a13 -->
 # Synchronisation
 
 ## Les connexions
@@ -34,8 +34,9 @@ qui remplace ce que la connexion avait dans cette fenêtre. Une plage jointe n'e
 qu'elle joint le sont.
 
 Quand le service échoue, ou que sa réponse est illisible, l'exception est levée avant que le dépôt soit appelé : les
-plages lues en dernier restent telles qu'elles étaient. Un calendrier qui donne plus de 10 000 plages dans une fenêtre
-est refusé plutôt que lu à moitié, car un calendrier à moitié lu laisserait libres des heures qui ne le sont pas.
+plages lues en dernier restent telles qu'elles étaient. Un calendrier qui donne plus de 10 000 plages dans une fenêtre,
+ou un serveur CalDAV qui échoue pour un de ses événements, est refusé plutôt que lu à moitié, car un calendrier à moitié
+lu laisserait libres des heures qui ne le sont pas.
 
 Une `BusyPeriod` contient un début, une fin, en UTC, et si elle est provisoire. Rien d'autre n'est lu du calendrier,
 donc rien d'autre ne peut être stocké.
@@ -77,7 +78,7 @@ envoyé pour un événement supprimé depuis le retire.
 | Exception | Quand |
 |---|---|
 | `UnknownConnection` | La connexion est inconnue, ou aucun adaptateur de son nom n'est enregistré pour ce qui a été demandé |
-| `ProviderFailed` | Le service a refusé les identifiants de connexion, répondu par une erreur, refusé la requête, ou n'a pas répondu |
+| `ProviderFailed` | Le service a refusé les identifiants de connexion, répondu par une erreur, refusé la requête, répondu en partie, ou n'a pas répondu |
 | `InvalidCalendarData` | Sa réponse n'est pas celle qu'elle devrait être, ou dépasse la taille permise |
 | `InvalidSync` | Une valeur est refusée : une fenêtre, une connexion, un événement, des identifiants de connexion, une adresse de calendrier |
 

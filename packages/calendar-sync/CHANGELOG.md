@@ -16,6 +16,16 @@ The next version is 0.1.8-alpha.
   of many of them filled the memory before the whole was refused. They now share one budget, as the repeated events do
   (audit P-50).
 
+### Fixed
+
+- A CalDAV answer that gives some events and fails for another (a `503` for one resource of a `207`, a `507` for an
+  answer cut short) was read as if it were whole: `refreshBusy()` replaced the window with it, and a busy time looked
+  free. The read now throws `ProviderFailed` (`ProviderFailed::partial()`, whose `status` is null) and the store stays
+  as it was; `404` and `410` still say that the event no longer exists. A read that used to succeed on such an answer now
+  throws an exception `refreshBusy()` already documents.
+- A CalDAV answer whose root is not `DAV:multistatus` is refused with `InvalidCalendarData`, instead of read as an empty
+  calendar.
+
 ## 0.1.7-alpha - 2026-12-22
 
 ### Fixed

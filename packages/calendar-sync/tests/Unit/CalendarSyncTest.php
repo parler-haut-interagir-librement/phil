@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use LogicException;
 use Override;
+use Phil\CalendarSync\Adapter\CalDav;
 use Phil\CalendarSync\BusyPeriod;
 use Phil\CalendarSync\CalendarConnection;
 use Phil\CalendarSync\CalendarSync;
@@ -29,6 +30,8 @@ use Phil\CalendarSync\OutboundEvent;
 use Phil\CalendarSync\SyncWindow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 #[CoversClass(CalendarSync::class)]
 #[CoversClass(RefreshBusyTimes::class)]
@@ -67,6 +70,38 @@ final class CalendarSyncTest extends TestCase
             self::fail('Read.');
         } catch (ProviderFailed) {
             self::assertSame([], $this->fakes->stored);
+        }
+    }
+
+    public function testACalDavAnswerInPartLeavesTheStoreAsItWas(): void
+    {
+        $event = static fn (string $day): string => "<d:response><d:href>/{$day}.ics</d:href><d:propstat><d:prop><c:calendar-data>BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:{$day}\nDTSTART:{$day}T190000Z\nDTEND:{$day}T200000Z\nEND:VEVENT\nEND:VCALENDAR</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>";
+        $answer = static fn (string $responses): MockResponse => new MockResponse('<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'.$responses.'</d:multistatus>', ['http_code' => 207]);
+        $noReport = new MockResponse('', ['http_code' => 501]);
+        $client = new MockHttpClient([
+            $noReport,
+            $answer($event('20261110').$event('20261111')),
+            clone $noReport,
+            $answer($event('20261110').'<d:response><d:href>/20261111.ics</d:href><d:status>HTTP/1.1 503 Service Unavailable</d:status></d:response>'),
+        ]);
+        $connections = new class implements ConnectionRepository {
+            #[Override]
+            public function find(string $id): CalendarConnection
+            {
+                return new CalendarConnection($id, CalDav::NAME, 'https://dav.example.com/calendars/jane/');
+            }
+        };
+        $sync = new CalendarSync($connections, $this->fakes, $this->fakes, [new CalDav($client, ['dav.example.com' => '93.184.215.14'])]);
+        $window = SyncWindow::days(new DateTimeImmutable('2026-11-10T00:00:00Z'), 7);
+
+        self::assertCount(2, $sync->refreshBusy('c1', $window));
+
+        try {
+            $sync->refreshBusy('c1', $window);
+            self::fail('Read.');
+        } catch (ProviderFailed) {
+            self::assertCount(1, $this->fakes->stored, 'nothing replaced the two periods read before');
+            self::assertCount(2, $this->fakes->stored[0][2]);
         }
     }
 

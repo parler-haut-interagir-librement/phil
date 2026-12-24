@@ -31,8 +31,8 @@ them to the window, sorts them and joins those that overlap or touch, then gives
 replaces what the connection had in that window. A joined period is tentative only when all it joins are.
 
 When the service fails, or its answer cannot be read, the exception is thrown before the store is called: the periods
-read last stay as they were. A calendar that gives more than 10,000 periods in a window is refused rather than half
-read, as a calendar half read would leave times free that are not.
+read last stay as they were. A calendar that gives more than 10,000 periods in a window, or a CalDAV server that fails
+for one of its events, is refused rather than half read, as a calendar half read would leave times free that are not.
 
 A `BusyPeriod` holds a start, an end, in UTC, and whether it is tentative. Nothing else is read from the calendar, so
 nothing else can be stored.
@@ -74,7 +74,7 @@ deleted since removes it.
 | Exception | When |
 |---|---|
 | `UnknownConnection` | The connection is unknown, or no adapter of its name is registered for what was asked |
-| `ProviderFailed` | The service refused the credentials, answered an error, refused the request, or did not answer |
+| `ProviderFailed` | The service refused the credentials, answered an error, refused the request, answered in part, or did not answer |
 | `InvalidCalendarData` | Its answer is not what it should be, or is larger than allowed |
 | `InvalidSync` | A value is refused: a window, a connection, an event, credentials, a calendar address |
 

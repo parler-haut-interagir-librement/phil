@@ -38,6 +38,15 @@ final class ProviderFailed extends RuntimeException implements CalendarSyncExcep
     }
 
     /**
+     * An answer that gives some events and not another. `status` stays null: a `403` for one event is not the
+     * credentials refused.
+     */
+    public static function partial(string $provider, int $status): self
+    {
+        return new self(\sprintf('The calendar service "%s" answered in part: HTTP %d for one of its events.', $provider, $status), $provider);
+    }
+
+    /**
      * An answer that refuses what was asked: the code of its reason, kept only when it is a short word, as `notFound`.
      */
     public static function refused(string $provider, string $reason): self
