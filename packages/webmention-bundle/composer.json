@@ -41,6 +41,7 @@
         "symfony/routing": "^8.2.2"
     },
     "require-dev": {
+        "ext-pdo_sqlite": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/comments-bundle": "^0.4@dev",
         "phil/moderation-bundle": "^0.5@dev",
