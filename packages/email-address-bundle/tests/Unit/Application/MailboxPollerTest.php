@@ -50,23 +50,24 @@ final class MailboxPollerTest extends TestCase
         self::assertSame([50], $mailbox->limits);
     }
 
-    public function testAMessageWhoseIngestionThrowsIsNotAcknowledged(): void
+    public function testAMessageWhoseIngestionThrowsIsDecidedByTheNextPoll(): void
     {
         $mailbox = $this->mailbox(['a' => 'postfix-hard.eml']);
+        $dispatcher = new RecordingDispatcher();
+        $dispatcher->failure = new RuntimeException('The listener failed.');
+
+        $poller = $this->poller($mailbox, $dispatcher);
+
         try {
-            $this->poller($mailbox, new class implements EventDispatcherInterface {
-                #[Override]
-                public function dispatch(object $event): object
-                {
-                    throw new RuntimeException('The listener failed.');
-                }
-            })->poll();
+            $poller->poll();
             self::fail('The failure of the listener reaches the caller.');
         } catch (RuntimeException $runtimeException) {
             self::assertSame('The listener failed.', $runtimeException->getMessage());
         }
 
         self::assertSame([], $mailbox->acknowledged);
+        self::assertSame(['a' => [BounceDecision::Suspend]], $poller->poll());
+        self::assertSame(['a'], $mailbox->acknowledged);
     }
 
     /**

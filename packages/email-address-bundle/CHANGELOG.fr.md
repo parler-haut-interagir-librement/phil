@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afe411a2238f58a79ae2fec3285b780276f574fbf2322a93aec7b1bcdaac1000 -->
+<!-- phil-dev source-sha256=c9367e5c2661ef87db34bb5f6cc33fbe643a38b74acb322eab5d03f1a63b5602 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.0-alpha.
 
+### Modifié
+
+- **Rupture.** `BounceHistoryRepository` gagne `release()`, qui rend une revendication, et `recordSoftBounce()` reçoit la
+  clé de l'avis en deuxième argument, pour qu'un avis consigné deux fois ne compte qu'une fois. Votre propre
+  implémentation ajoute les deux. Les rebonds temporaires déjà dans le pool de cache comptent toujours.
+
 ### Corrigé
 
+- Une décision de rebond n'est plus perdue quand un écouteur de `BounceDecided` échoue : l'avis restait marqué comme
+  décidé, sa réception suivante donnait `Duplicate`, et l'adresse n'était jamais suspendue. L'avis est maintenant décidé
+  et annoncé de nouveau quand il revient, et son rebond temporaire compte une seule fois. Un écouteur peut donc voir une
+  décision deux fois : il la reconnaît par `$event->notice->key()`.
 - `MaildirBounceMailbox` ne charge plus les noms d'un dossier `new/` entier pour en lire les premiers messages : il ne
   garde que les noms des plus anciens, autant que la limite. Une boîte inondée de rebonds ne remplit plus la mémoire de
   la commande qui la lit. Un message illisible ne compte plus dans la limite.

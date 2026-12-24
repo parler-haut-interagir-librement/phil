@@ -18,6 +18,6 @@ The bundle collects no tagged services of its own. `MailerEventConsumer` is tagg
 name of `bounces.remote_event_consumers`; `ForwardBounceDecision` listens to `BounceDecided` when `bounces.message_bus`
 is set.
 
-A `BounceHistoryRepository` must claim a key once while its claim lasts, count a subject's soft bounces within the
-window it is given, and forget them on demand; the bundle's tests of `CacheBounceHistoryRepository` show what each
-method answers.
+A `BounceHistoryRepository` must claim a key once while its claim lasts, release it on demand, count each notice once
+among a subject's soft bounces within the window it is given, and forget them on demand; the bundle's tests of
+`CacheBounceHistoryRepository` show what each method answers.

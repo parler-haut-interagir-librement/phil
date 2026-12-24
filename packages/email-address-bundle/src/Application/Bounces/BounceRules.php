@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\EmailAddressBundle\Application\Bounces;
 
 use DateInterval;
+use DateTimeImmutable;
 use InvalidArgumentException;
 use Phil\EmailAddressBundle\Domain\BounceDecision;
 use Phil\EmailAddressBundle\Domain\Contract\BounceHistoryRepository;
@@ -26,7 +27,8 @@ use Throwable;
  * - a notice that names neither an address nor a recipient, or that asks for review, goes to review.
  *
  * Each notice is decided once: the same report received again — a provider that retries its webhook, a message
- * piped twice — is a `Duplicate`, and nothing is dispatched. The rules keep no state of their own between calls:
+ * piped twice — is a `Duplicate`, and nothing is dispatched. When a listener fails, the notice is no longer taken for
+ * decided: received again, it is decided and announced again, to every listener. The rules keep no state of their own between calls:
  * the history repository does.
  */
 final readonly class BounceRules
@@ -69,6 +71,9 @@ final readonly class BounceRules
         $this->window = $window;
     }
 
+    /**
+     * @throws Throwable what a listener or the history throws; the notice can then be applied again
+     */
     public function apply(BounceNotice $notice): BounceDecision
     {
         $now = $this->clock->now();
@@ -77,6 +82,17 @@ final readonly class BounceRules
             return BounceDecision::Duplicate;
         }
 
+        try {
+            return $this->decide($notice, $now);
+        } catch (Throwable $throwable) {
+            $this->release($notice);
+
+            throw $throwable;
+        }
+    }
+
+    private function decide(BounceNotice $notice, DateTimeImmutable $now): BounceDecision
+    {
         $subject = $notice->subject();
         $softBounces = 0;
 
@@ -85,18 +101,28 @@ final readonly class BounceRules
         } else {
             $decision = match ($notice->kind) {
                 NoticeKind::Hard => BounceDecision::Suspend,
-                NoticeKind::Soft => ($softBounces = $this->history->recordSoftBounce($subject, $now, $now->sub($this->window))) >= $this->softBounceThreshold ? BounceDecision::Suspend : BounceDecision::Count,
+                NoticeKind::Soft => ($softBounces = $this->history->recordSoftBounce($subject, $notice->key(), $now, $now->sub($this->window))) >= $this->softBounceThreshold ? BounceDecision::Suspend : BounceDecision::Count,
                 NoticeKind::Complaint, NoticeKind::Unsubscribe => $notice->authenticated ? BounceDecision::Unsubscribe : BounceDecision::Review,
                 NoticeKind::Review => BounceDecision::Review,
             };
         }
 
+        $this->dispatcher->dispatch(new BounceDecided($notice, $decision, $softBounces));
+
+        // Once announced only: a notice taken again after a failure still finds the soft bounces before it.
         if (null !== $subject && \in_array($decision, [BounceDecision::Suspend, BounceDecision::Unsubscribe], true)) {
             $this->history->forgetSoftBounces($subject);
         }
 
-        $this->dispatcher->dispatch(new BounceDecided($notice, $decision, $softBounces));
-
         return $decision;
+    }
+
+    private function release(BounceNotice $notice): void
+    {
+        try {
+            $this->history->release($notice->key());
+        } catch (Throwable) {
+            // The caller is told of the failure that stopped the decision, not of this one.
+        }
     }
 }

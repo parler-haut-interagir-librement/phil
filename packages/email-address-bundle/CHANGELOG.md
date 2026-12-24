@@ -10,8 +10,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Changed
+
+- **Break.** `BounceHistoryRepository` gains `release()`, which gives up a claim, and `recordSoftBounce()` takes the key
+  of the notice as its second argument, so that a notice recorded twice counts once. An implementation of your own adds
+  both. The soft bounces the cache pool already holds still count.
+
 ### Fixed
 
+- A bounce decision is no longer lost when a listener of `BounceDecided` fails: the notice stayed marked as decided, its
+  next reception was a `Duplicate`, and the address was never suspended. The notice is now decided and announced again
+  when it comes back, and its soft bounce counts once. A listener can therefore see a decision twice: it recognizes it by
+  `$event->notice->key()`.
 - `MaildirBounceMailbox` no longer loads the names of a whole `new/` folder to read its first messages: it holds the
   names of the oldest ones only, as many as the limit. A mailbox flooded with bounces no longer fills the memory of the
   command that reads it. A message it cannot read no longer counts within the limit.
