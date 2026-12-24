@@ -91,7 +91,7 @@ final class EncryptedExportArchiveWritingTest extends TestCase
                 ArchiveFiles::$append = static fn (string $bytes): ?int => \strlen($bytes) > SealedStream::CHUNK ? 3 : null;
             },
             'the disk fills up at the last chunk' => static function (): void {
-                ArchiveFiles::$append = static fn (string $bytes): ?int => 22 === \strlen($bytes) ? 3 : null;
+                ArchiveFiles::$append = static fn (string $bytes): ?int => 18 === \strlen($bytes) ? 3 : null;
             },
             'the file does not close' => static function (): void {
                 ArchiveFiles::$close = static fn (): bool => false;
@@ -106,6 +106,24 @@ final class EncryptedExportArchiveWritingTest extends TestCase
             $fail();
             $this->assertRefused(fn () => $this->archive()->write(self::A, [str_repeat('a', SealedStream::CHUNK), 'b'], new DateTimeImmutable('2026-02-01T00:00:00Z')));
         }
+    }
+
+    public function testNothingIsWrittenElsewhereWhenTheDirectoryRefusesTheFile(): void
+    {
+        if (0 === posix_getuid()) {
+            self::markTestSkipped('Root writes in any directory.');
+        }
+
+        mkdir($this->directory, 0o500);
+        $written = [];
+        ArchiveFiles::$write = static function (string $file) use (&$written): null {
+            $written[] = $file;
+
+            return null;
+        };
+
+        $this->assertRefused();
+        self::assertSame([], $written);
     }
 
     public function testAStreamThatCannotBeOpenedReadsAsAbsent(): void

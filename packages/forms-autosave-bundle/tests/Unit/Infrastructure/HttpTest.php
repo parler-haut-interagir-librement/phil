@@ -92,6 +92,7 @@ final class HttpTest extends TestCase
             '{',
             '"text"',
             '{"version":"v","fields":{"a":[["b"]]}}',
+            '{"version":"v","fields":{},"more":[[[]]]}',
             ['revision' => '1', 'version' => 'v', 'fields' => []],
             '{"revision":1.5,"version":"v","fields":{}}',
             ['fields' => []],

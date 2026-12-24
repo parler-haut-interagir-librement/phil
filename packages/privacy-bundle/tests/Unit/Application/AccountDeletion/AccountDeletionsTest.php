@@ -10,6 +10,7 @@ use Monolog\LogRecord;
 use Override;
 use Phil\PrivacyBundle\Application\AccountDeletion\AccountDeletions;
 use Phil\PrivacyBundle\Application\AccountDeletion\DeletionWorkflow;
+use Phil\PrivacyBundle\Application\Contract\ExportArchive;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
 use Phil\PrivacyBundle\Application\Exception\AccountDeletionBusy;
@@ -163,6 +164,16 @@ final class AccountDeletionsTest extends TestCase
         self::assertCount(3, $archive->files[$deletion->id][0]);
         self::assertSame(['members.json', 'posts.json', 'README.txt'], array_keys(Unzip::files((string) $archive->get($deletion->id))));
         self::assertSame('2026-02-07', $archive->files[$deletion->id][1]->format('Y-m-d'));
+    }
+
+    public function testAnArchiveThatDoesNotStreamIsGivenTheWholeExport(): void
+    {
+        $service = $this->streamedService($this->archive, [new FixedExporter('members', ['name' => 'Ada']), new FixedExporter('posts', [])]);
+        $deletion = $service->request($this->subject);
+        $this->clock->modify('+30 days');
+        $service->advance($deletion->id);
+
+        self::assertSame(['members.json', 'posts.json', 'README.txt'], array_keys(Unzip::files($this->archive->files[$deletion->id][0])));
     }
 
     public function testAStreamedExportWhoseLockWasTakenOverDuringItsLastModuleIsNotPublished(): void
@@ -583,7 +594,7 @@ final class AccountDeletionsTest extends TestCase
     /**
      * @param list<PersonalDataExporter> $exporters
      */
-    private function streamedService(StreamedExportArchive $archive, array $exporters): AccountDeletions
+    private function streamedService(ExportArchive $archive, array $exporters): AccountDeletions
     {
         return new AccountDeletions($this->store, DeletionWorkflow::create(), $this->locks, new SubjectExport($exporters), new SubjectErasure([$this->eraser]), $archive, $this->clock, 'P30D', 'P7D', package: new ExportPackage(new PlainExportReadme(), $this->clock));
     }

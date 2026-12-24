@@ -113,7 +113,7 @@ final readonly class EncryptedExportArchive implements StreamingExportArchive
 
         // What a process killed while it wrote left behind; a day is longer than any export takes.
         foreach ($this->files(self::TEMPORARY.'*') as $path) {
-            if ((int) filemtime($path) <= $now->getTimestamp() - 86400) {
+            if (filemtime($path) <= $now->getTimestamp() - 86400) {
                 new Filesystem()->remove($path);
             }
         }
@@ -162,9 +162,7 @@ final readonly class EncryptedExportArchive implements StreamingExportArchive
         $stream = new SealedStream($this->key, $reference);
 
         try {
-            foreach ($stream->open($in) as $chunk) {
-                sodium_memzero($chunk);
-            }
+            iterator_count($stream->open($in));
         } catch (InvalidPrivacyValue) {
             return null;
         }

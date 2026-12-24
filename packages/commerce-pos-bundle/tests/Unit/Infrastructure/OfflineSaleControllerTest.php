@@ -211,6 +211,7 @@ final class OfflineSaleControllerTest extends TestCase
 
         foreach ($this->log->getRecords() as $record) {
             self::assertIsString($record->context['reason']);
+            self::assertGreaterThanOrEqual(400, $record->context['status']);
             $reasons[] = $record->context['reason'];
         }
 

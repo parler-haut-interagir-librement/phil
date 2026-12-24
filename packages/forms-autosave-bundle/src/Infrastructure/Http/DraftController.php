@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\FormsAutosaveBundle\Infrastructure\Http;
 
 use DateTimeInterface;
-use JsonException;
 use Phil\ApiContract\Problem\ProblemDetails;
 use Phil\ApiContractBundle\Infrastructure\Http\ProblemDetailsResponse;
 use Phil\FormsAutosaveBundle\Application\Contract\DraftOwner;
@@ -67,15 +66,9 @@ final readonly class DraftController
                 throw DraftTooLarge::above($this->maxBytes);
             }
 
-            try {
-                $json = json_decode($body, true, 4, \JSON_THROW_ON_ERROR);
-            } catch (JsonException) {
-                throw InvalidDraft::because('The body is a JSON object.');
-            }
-
-            if (!\is_array($json)) {
-                throw InvalidDraft::because('The body is a JSON object.');
-            }
+            // Anything but an object has no version, which `DraftContent` refuses.
+            $json = json_decode($body, true, 4);
+            $json = \is_array($json) ? $json : [];
 
             $revision = $json['revision'] ?? null;
 

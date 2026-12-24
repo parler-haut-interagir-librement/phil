@@ -19,8 +19,8 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * An export written and read piece by piece. A chunk of the file is its length on four bytes and 17 bytes more than what
- * it holds, after 32 bytes of magic and header.
+ * An export written and read piece by piece. A chunk of the file has 17 bytes more than what it holds, after 32 bytes of
+ * magic and header.
  */
 #[CoversClass(EncryptedExportArchive::class)]
 #[CoversClass(SealedStream::class)]
@@ -32,7 +32,7 @@ final class StreamedExportTest extends TestCase
 
     private const int START = 32;
 
-    private const int FULL = 4 + SealedStream::CHUNK + 17;
+    private const int FULL = SealedStream::CHUNK + 17;
 
     private string $directory;
 
@@ -81,7 +81,7 @@ final class StreamedExportTest extends TestCase
         self::assertSame($chunks, array_map(strlen(...), $read));
         self::assertSame(implode('', $pieces), implode('', $read));
         self::assertSame(implode('', $pieces), $this->archive->get(self::A));
-        self::assertSame(self::START + array_sum($chunks) + 21 * \count($chunks), filesize($this->path()));
+        self::assertSame(self::START + array_sum($chunks) + 17 * \count($chunks), filesize($this->path()));
         self::assertStringStartsWith("PHILEXP\x01", (string) file_get_contents($this->path()));
     }
 
@@ -99,14 +99,12 @@ final class StreamedExportTest extends TestCase
     {
         yield 'cut in its header' => [static fn (string $file): string => substr($file, 0, self::START - 1)];
         yield 'cut after its header' => [static fn (string $file): string => substr($file, 0, self::START)];
-        yield 'cut in a length' => [static fn (string $file): string => substr($file, 0, self::START + self::FULL + 3)];
         yield 'cut in a chunk' => [static fn (string $file): string => substr($file, 0, -1)];
         yield 'its last chunk removed' => [static fn (string $file): string => substr($file, 0, self::START + 2 * self::FULL)];
         yield 'its first chunk removed' => [static fn (string $file): string => substr($file, 0, self::START).substr($file, self::START + self::FULL)];
         yield 'two chunks swapped' => [static fn (string $file): string => substr($file, 0, self::START).substr($file, self::START + self::FULL, self::FULL).substr($file, self::START, self::FULL).substr($file, self::START + 2 * self::FULL)];
         yield 'a byte altered in the last chunk' => [static fn (string $file): string => substr($file, 0, -1).\chr(\ord(substr($file, -1)[0]) ^ 1)];
-        yield 'an empty chunk' => [static fn (string $file): string => substr($file, 0, self::START).pack('N', 0).substr($file, self::START)];
-        yield 'a length past the largest chunk' => [static fn (string $file): string => substr($file, 0, self::START).pack('N', SealedStream::CHUNK + 18).substr($file, self::START + 4)];
+        yield 'an empty chunk' => [static fn (string $file): string => substr($file, 0, self::START).str_repeat("\0", 17).substr($file, self::START)];
         yield 'something after its end' => [static fn (string $file): string => $file.'a'];
     }
 
@@ -121,6 +119,14 @@ final class StreamedExportTest extends TestCase
 
         self::assertNull($this->archive->read(self::A));
         self::assertNull($this->archive->get(self::A));
+    }
+
+    public function testNothingFollowsALastChunkThatIsFull(): void
+    {
+        $this->write([str_repeat('a', SealedStream::CHUNK)]);
+        file_put_contents($this->path(), 'a', \FILE_APPEND);
+
+        self::assertNull($this->archive->read(self::A));
     }
 
     public function testAnExportOpensUnderItsOwnReferenceAndSecretOnly(): void

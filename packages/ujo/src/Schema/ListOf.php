@@ -32,10 +32,12 @@ final readonly class ListOf implements Sized
 
         $count = \count($value);
 
-        if (null !== $this->min && $count < $this->min || null !== $this->max && $count > $this->max) {
+        $exceeded = null !== $this->max && $count > $this->max ? $this->max : null;
+
+        if (null !== $exceeded || null !== $this->min && $count < $this->min) {
             $reason = \sprintf('%d items, where %d to %s are expected', $count, $this->min ?? 0, $this->max ?? 'any number');
 
-            throw null !== $this->max && $count > $this->max ? InvalidDocument::exceeding($path, $reason, $this->max) : InvalidDocument::at($path, $reason);
+            throw null === $exceeded ? InvalidDocument::at($path, $reason) : InvalidDocument::exceeding($path, $reason, $exceeded);
         }
 
         $normalized = [];

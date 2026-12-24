@@ -35,6 +35,17 @@ final class SubjectExportTest extends TestCase
         );
     }
 
+    public function testAModuleIsAskedWhenItsSectionIsRead(): void
+    {
+        $asked = new InterruptingModule('billing', static function (): void {
+        });
+        $sections = new SubjectExport([$asked])->sections(DataSubject::fromString('s-1'));
+
+        self::assertSame(0, $asked->calls);
+        self::assertSame('billing', $sections->key());
+        self::assertSame(1, $asked->calls);
+    }
+
     public function testNoModuleMeansAnEmptyExport(): void
     {
         self::assertSame([], new SubjectExport([])->export(DataSubject::fromString('s-1')));

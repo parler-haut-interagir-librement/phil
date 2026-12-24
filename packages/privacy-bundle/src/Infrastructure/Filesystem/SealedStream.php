@@ -10,7 +10,7 @@ use SensitiveParameter;
 
 /**
  * A file sealed chunk by chunk with libsodium's secret stream (XChaCha20-Poly1305): the magic `PHILEXP` and a byte of
- * version, the header of the stream, then each chunk as its length on four bytes, big-endian, and its ciphertext.
+ * version, the header of the stream, then the ciphertext of each chunk, all of the same length but the last.
  *
  * Every chunk is authenticated with the magic, the version and the context the file was sealed for, and the last one
  * carries the final tag: a file altered, cut short, extended, its chunks moved, or given for another context, is refused.
@@ -88,23 +88,16 @@ final readonly class SealedStream
         $state = sodium_crypto_secretstream_xchacha20poly1305_init_pull($header, $this->key);
 
         do {
-            $length = unpack('N', str_pad($this->take($in, 4), 4, "\xFF"))[1] ?? null;
+            $opened = sodium_crypto_secretstream_xchacha20poly1305_pull($state, $this->take($in, self::CHUNK + \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES), self::MAGIC.$this->context);
 
-            // Refused before anything that large is read.
-            if (!\is_int($length) || $length > self::CHUNK + \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES) {
+            if (false === $opened) {
                 throw $this->damaged();
             }
 
-            $opened = sodium_crypto_secretstream_xchacha20poly1305_pull($state, $this->take($in, $length), self::MAGIC.$this->context);
-
-            if (!\is_array($opened) || !\is_string($opened[0] ?? null)) {
-                throw $this->damaged();
-            }
-
-            yield $opened[0];
+            yield \is_string($opened[0] ?? null) ? $opened[0] : '';
         } while (\SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL !== ($opened[1] ?? null));
 
-        if ('' !== $this->take($in, 1)) {
+        if (false !== fgetc($in)) {
             throw $this->damaged();
         }
     }
@@ -114,9 +107,7 @@ final readonly class SealedStream
      */
     private function push($out, string &$state, string $chunk, int $tag): bool
     {
-        $sealed = sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, self::MAGIC.$this->context, $tag);
-
-        return $this->put($out, pack('N', \strlen($sealed)).$sealed);
+        return $this->put($out, sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, self::MAGIC.$this->context, $tag));
     }
 
     /**

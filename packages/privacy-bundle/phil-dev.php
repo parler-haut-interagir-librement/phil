@@ -77,7 +77,7 @@ return [
             // The length of the salt drawn for an anonymisation (`random_bytes(32)`), and of the secret nobody holds that
             // retires a request's link: 31 or 33 random bytes give a value as unpredictable, never kept, which no test
             // can measure. And the 4 GiB limit of the plain ZIP format in
-            // ZipFile::add(): a test would need more than 4 GiB in memory to reach it.
+            // ZipFile::file(): a test would need more than 4 GiB in memory to reach it.
             // And the batch of a purge of the register of incidents, and the fallback of a correction's number, which a
             // NOT NULL INTEGER column never reaches. And the umask of a new file, 0o077: 0o076 leaves out only the others'
             // bit of execution, which fopen() never asks for, creating 0666 at most.
@@ -88,7 +88,7 @@ return [
                     'is_numeric\\(\\$row\\[\'sequence\'\\]\\) \\? \\(int\\) \\$row\\[\'sequence\'\\] : 0,',
                     '\\$salt \\?\\?= random_bytes\\(32\\);',
                     '.*\'token_hash\' => hash\\(\'sha256\', random_bytes\\(32\\)\\).*',
-                    'if \\(\\$offset \\+ 30 \\+ \\\\strlen\\(\\$name\\) \\+ \\\\strlen\\(\\$compressed\\) > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
+                    'if \\(\\$offset \\+ \\$length > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
                 ],
             ],
             // The salt, the secret and the ZIP limit, as for `DecrementInteger`. And the depth of the consent cookie's JSON: its
@@ -102,7 +102,7 @@ return [
                     '\\$salt \\?\\?= random_bytes\\(32\\);',
                     '.*\'token_hash\' => hash\\(\'sha256\', random_bytes\\(32\\)\\).*',
                     '\\$data = json_decode\\(sodium_base642bin\\(\\$payload, .*\\), true, 3, \\\\JSON_THROW_ON_ERROR\\);',
-                    'if \\(\\$offset \\+ 30 \\+ \\\\strlen\\(\\$name\\) \\+ \\\\strlen\\(\\$compressed\\) > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
+                    'if \\(\\$offset \\+ \\$length > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
                 ],
             ],
             // The reindexing of the steps' modules and the casts of the effects' store names, which only give PHPStan its
@@ -151,18 +151,18 @@ return [
             'LogicalOr' => [
                 'ignoreSourceCodeByRegex' => [
                     'if \\(!class_exists\\(Command::class\\) \\|\\| !class_exists\\(Connection::class\\)\\) \\{',
-                    'if \\(\\$offset \\+ 30 \\+ \\\\strlen\\(\\$name\\) \\+ \\\\strlen\\(\\$compressed\\) > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
+                    'if \\(\\$offset \\+ \\$length > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
                 ],
             ],
             // The ZIP limit, as for `DecrementInteger`.
             'Plus' => [
                 'ignoreSourceCodeByRegex' => [
-                    'if \\(\\$offset \\+ 30 \\+ \\\\strlen\\(\\$name\\) \\+ \\\\strlen\\(\\$compressed\\) > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
+                    'if \\(\\$offset \\+ \\$length > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
                 ],
             ],
             'GreaterThan' => [
                 'ignoreSourceCodeByRegex' => [
-                    'if \\(\\$offset \\+ 30 \\+ \\\\strlen\\(\\$name\\) \\+ \\\\strlen\\(\\$compressed\\) > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
+                    'if \\(\\$offset \\+ \\$length > self::MAX_BYTES \\|\\| \\\\strlen\\(\\$content\\) > self::MAX_BYTES\\) \\{',
                 ],
             ],
             // The date parts of the archive's headers come from DateTimeImmutable::format() as decimal strings, which
