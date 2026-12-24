@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Phil\MimeReader\Headers;
 use Phil\MimeReader\Internal\EncodedWords;
 use Phil\MimeReader\Internal\TransferDecoder;
 use Phil\MimeReader\MimeReader;
@@ -36,9 +37,6 @@ return [
                     // line breaks that follow the last field, changes nothing it reads.
                     '.*null !== \$crlf => .*',
                     '.*null !== \$lf => .*',
-                    // A delimiter starts with `-` and a real one follows a line break: none starts one octet after a refused
-                    // one.
-                    '.*\$at = \$found \+ 1;',
                     // The tokens of `preg_split()` number one more than a multiple of five: the last text is the only one
                     // with fewer than five tokens after it, whichever bound of that comparison.
                     '.*if \(\$i \+ 4 < \$count\).*',
@@ -78,15 +76,18 @@ return [
                     TransferDecoder::class.'::base64',
                     TransferDecoder::class.'::quotedPrintable',
                     MimeReader::class.'::bodies',
+                    // The empty line one more pass reads at the end of the header text holds no field.
+                    Headers::class.'::parse',
                 ],
             ],
             // A value without any encoded word is read by the general path as the fast path reads it.
             'ReturnRemoval' => [
                 'ignore' => [EncodedWords::class.'::decode'],
             ],
-            // Going on after the budget is spent adds no child, as stopping does.
+            // Going on after the budget is spent adds no child, as stopping does; going on after the last field allowed
+            // reads no other name, only longer.
             'Break_' => [
-                'ignore' => [MimeReader::class.'::part'],
+                'ignore' => [MimeReader::class.'::part', Headers::class.'::parse'],
             ],
             // `(.*)` with the `s` flag takes the end of the text whole, `$` or not.
             'PregMatchRemoveDollar' => [

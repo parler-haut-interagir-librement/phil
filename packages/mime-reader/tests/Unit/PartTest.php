@@ -191,6 +191,17 @@ final class PartTest extends TestCase
         self::assertSame([], Part::create(new Headers())->fieldGroups());
     }
 
+    public function testTheGroupsPastTheLimitAreNotSplit(): void
+    {
+        $part = Part::create(new Headers(), 'message/delivery-status', body: str_repeat("A: 1\n\n", 200_000));
+        $part->fieldGroups(1);
+
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        self::assertCount(1, $part->fieldGroups(1));
+        self::assertLessThan(4_194_304, memory_get_peak_usage() - $before);
+    }
+
     private function encoded(string $encoding, string $body): Part
     {
         return Part::read(new Headers(), 'application/octet-stream', [], $encoding, "x\n".$body."\ny", 2, \strlen($body), [], null, false);

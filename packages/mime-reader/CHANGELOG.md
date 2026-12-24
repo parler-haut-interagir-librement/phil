@@ -6,6 +6,21 @@ All notable changes to `phil/mime-reader` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- A line that repeats the boundary of its multipart without starting with it was read again to its end for each
+  repetition: 200 KB of it took close to half a second, a time that grew with the square of the length. The reader now
+  looks for delimiters at the starts of lines only (audit P-39).
+- The header lines of a part were all split before `maxHeaders` applied, so a header of 5 MB took more than 70 MB of
+  memory. Fields are read one at a time up to that limit, and `Limits` gains `maxHeaderBytes`, 1 MiB by default: past
+  it, the header lines are not read, the field cut there is left out and the part is marked incomplete (audit P-76).
+- `Part::fieldGroups()` split the whole body before `$groups` applied: it now reads one group at a time and stops at the
+  last one asked for.
+
 ## 0.1.0-alpha - 2026-11-20
 
 ### Added

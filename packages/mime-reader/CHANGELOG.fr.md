@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=627eb78aa169c0b1be08320f49185e38fa4f8bf460fb7c7a5cc3ed7a3282fb10 -->
+<!-- phil-dev source-sha256=4dfac32d0a7291790f376ce39bccfda9c39468065ee65345765754a6f0b2e250 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/mime-reader` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Une ligne qui répétait la frontière de sa multipartie sans commencer par elle était relue jusqu'à sa fin à chaque
+  répétition : 200 Ko prenaient près d'une demi-seconde, un temps qui croissait comme le carré de la longueur. Le lecteur
+  ne cherche maintenant les délimiteurs qu'au début des lignes (audit P-39).
+- Les lignes d'en-tête d'une partie étaient toutes découpées avant que `maxHeaders` s'applique : un en-tête de 5 Mo
+  prenait plus de 70 Mo de mémoire. Les champs sont lus un à la fois jusqu'à cette limite, et `Limits` gagne
+  `maxHeaderBytes`, 1 MiB par défaut : au-delà, les lignes d'en-tête ne sont pas lues, le champ coupé à cet endroit est
+  écarté et la partie est marquée incomplète (audit P-76).
+- `Part::fieldGroups()` découpait tout le corps avant que `$groups` s'applique : elle lit maintenant un groupe à la fois
+  et s'arrête au dernier demandé.
 
 ## 0.1.0-alpha - 2026-11-20
 

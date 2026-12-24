@@ -5,7 +5,7 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `MimeReader` | Reads a raw message, from a string or a stream, into its tree of parts |
-| `Limits` | The octets, depth, parts, header fields and parameters read in one message |
+| `Limits` | The octets, depth, parts, header lines, header fields and parameters read in one message |
 | `Part` | A message or one of its parts: header fields, type, parameters, body decoded on demand, child parts, held message |
 | `Headers` | The header fields of a part or a group of report fields, unfolded, with decoding, parameters and address lists |
 | `HeaderValue` | A header value with its parameters, sections and character sets joined and decoded |
