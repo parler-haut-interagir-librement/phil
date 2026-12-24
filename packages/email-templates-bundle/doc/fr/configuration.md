@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec623f214b414e83a8a68580ac44a97edded7e93437707241affa0203b073933 -->
+<!-- phil-dev source-sha256=c8f68166d76a7783a5b04e24c7fe8358a321fdebe220c00a2ac92380cbf63bb6 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_email_templates` :
@@ -44,8 +44,8 @@ phil_email_templates:
 | `embeds.max_bytes` | `1048576` | La plus grande image, en octets. |
 | `from` | `null` | L'expéditeur d'un courriel composé sans expéditeur : `shop@example.com` ou `Shop <shop@example.com>`. |
 | `commercial.templates` | `[]` | Les clés des gabarits dont les courriels sont commerciaux, qui ne partent pas sans leur expéditeur. Voir [Les courriels commerciaux](rendering.md#les-courriels-commerciaux). |
-| `commercial.sender` | aucun | Qui envoie pour tout site que `sites` ne nomme pas : `name`, `mailing_address` et `contact`, tous les trois requis, 500 caractères au plus chacun. |
-| `commercial.sites.<site>` | aucun | Qui envoie pour un site, par son identifiant, avec les mêmes clés. |
+| `commercial.sender` | aucun | Qui envoie, pour une application d'un seul site, refusé avec `commercial.sites` ou un site par locataire : `name`, `mailing_address` et `contact`, tous les trois requis, 500 caractères au plus chacun. |
+| `commercial.sites.<site>` | aucun | Qui envoie pour un site, par son identifiant, avec les mêmes clés. Un site qu'il ne nomme pas n'envoie aucun courriel commercial. |
 | `max_html_bytes` | `1048576` | Le plus grand courriel produit, en octets de HTML ; un corps plus grand est refusé lui aussi. |
 | `sandbox.filters`, `sandbox.functions` | `[]` | Les filtres et les fonctions des extensions Twig étiquetées `phil_email_templates.sandbox_extension` que le bac à sable autorise. |
 | `sandbox.cache` | `true` | Si les gabarits compilés sont mis en cache sous `%kernel.cache_dir%/phil_email_templates/twig`. |

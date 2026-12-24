@@ -49,3 +49,4 @@ are fiction: keep them so.
 - The images under `embeds.directory`: anything in it may be embedded.
 - Rate and recipients of what it sends.
 - The list of the commercial templates, `commercial.templates`: one that is not in it leaves without saying who sends it.
+- With several sites, the sender of each, `commercial.sites`: a site without its own sends no commercial email.

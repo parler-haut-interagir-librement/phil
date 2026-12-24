@@ -114,12 +114,7 @@ final readonly class EmailTemplatesServices
         $container->register(TemplateResolver::class, TemplateResolver::class)
             ->setArguments([new Reference(TemplateStore::class), new Reference(DefaultTemplates::class), new Definition(Locale::class)->setFactory([Locale::class, 'fromString'])->setArguments([$config['default_locale']])])
             ->setPublic(true);
-        $sender = static fn (array $identity): Definition => new Definition(SenderIdentity::class, [$identity['name'], $identity['mailing_address'], $identity['contact']]);
-        $container->register(CommercialTemplates::class, CommercialTemplates::class)->setArguments([
-            $config['commercial']['templates'],
-            isset($config['commercial']['sender']) ? $sender($config['commercial']['sender']) : null,
-            array_map($sender, $config['commercial']['sites']),
-        ]);
+        self::commercial($container, $config, $bundles);
         $container->register(EmailRenderer::class, EmailRenderer::class)
             ->setArguments([
                 new Reference(TemplateResolver::class),
@@ -200,11 +195,44 @@ final readonly class EmailTemplatesServices
      * @param Config       $config
      * @param list<string> $bundles
      */
+    private static function commercial(ContainerBuilder $container, array $config, array $bundles): void
+    {
+        $commercial = $config['commercial'];
+
+        if (isset($commercial['sender'])) {
+            if ([] !== $commercial['sites'] || self::isTenanted($config, $bundles)) {
+                throw new InvalidConfigurationException('"phil_email_templates.commercial.sender" says who sends for an application of one site only: with several sites, or a site per tenant, name the sender of each in "commercial.sites".');
+            }
+
+            $commercial['sites'] = [$config['site'] ?? '' => $commercial['sender']];
+        }
+
+        $container->register(CommercialTemplates::class, CommercialTemplates::class)->setArguments([
+            $commercial['templates'],
+            array_map(static fn (array $identity): Definition => new Definition(SenderIdentity::class, [$identity['name'], $identity['mailing_address'], $identity['contact']]), $commercial['sites']),
+        ]);
+    }
+
+    /**
+     * @param Config       $config
+     * @param list<string> $bundles
+     */
+    private static function isTenanted(array $config, array $bundles): bool
+    {
+        return match ($config['site_scope']) {
+            'tenancy' => true,
+            'auto' => null === $config['site'] && class_exists(TenantContext::class) && \in_array('PhilTenancyBundle', $bundles, true),
+            default => false,
+        };
+    }
+
+    /**
+     * @param Config       $config
+     * @param list<string> $bundles
+     */
     private static function scope(ContainerBuilder $container, array $config, array $bundles): void
     {
-        $tenancy = class_exists(TenantContext::class) && \in_array('PhilTenancyBundle', $bundles, true);
-
-        if ('tenancy' === $config['site_scope'] || ('auto' === $config['site_scope'] && $tenancy && null === $config['site'])) {
+        if (self::isTenanted($config, $bundles)) {
             $container->register(TenancySiteScope::class, TenancySiteScope::class)->setArguments([new Reference(TenantContext::class)]);
             $container->setAlias(SiteScope::class, TenancySiteScope::class)->setPublic(true);
 

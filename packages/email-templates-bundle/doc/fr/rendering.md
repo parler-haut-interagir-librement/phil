@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bf07eefa6dce88adbf15633db099c170e6d171736f7a425e8dcbcac1734e0d5 -->
+<!-- phil-dev source-sha256=6790ebddd12739a7d0caacc5d9231cf1caaf6793edf7d6d8b5fa26150914a189 -->
 # Rendu et envoi
 
 ## Produire le rendu sans envoyer
@@ -53,12 +53,16 @@ panier, si. L'application nomme les siens dans `commercial.templates`, hors de p
 
 Pour ces gabarits, `render()`, et donc `EmailComposer` et `SendTemplatedEmail` :
 
-- lance `SenderNotIdentified` quand ni `commercial.sites` ni `commercial.sender` ne dit qui envoie pour le site : rien ne
-  part ;
+- lance `SenderNotIdentified` quand la configuration ne dit pas qui envoie pour le site : rien ne part ;
 - lance `RenderingFailed` quand le courriel, une fois mis en page, ne montre pas les trois éléments au complet. Une
   mise en page de l'application écrit `sender.name`, `sender.mailing_address` et `sender.contact` quand `sender` n'est
   pas nul ;
 - ajoute l'expéditeur à la fin d'une partie texte écrite à la main qui ne le montre pas.
+
+Une application d'un seul site dit qui envoie dans `commercial.sender`. Avec plusieurs sites, ou un site par locataire,
+chacun a le sien dans `commercial.sites`, et celui qui n'en a pas n'envoie aucun courriel commercial : aucun site
+n'envoie jamais sous le nom d'un autre. `commercial.sender` est alors refusé à la compilation du conteneur, et un
+courriel hors de tout locataire l'est à l'envoi.
 
 L'aperçu montre l'expéditeur quand il est configuré, et ne refuse pas son absence. Le lien de désabonnement et la preuve
 du consentement restent à l'application : `phil/newsletter-bundle` les fournit.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02c9f131aaa72b27b91c96bb233ebcd6aed6b919c856019d563e8c899639f7b9 -->
+<!-- phil-dev source-sha256=a3c1ce0402ad6537963ec0051b91e4fb86debe6ff87a7407d120c13d72e1b63e -->
 # Sécurité
 
 Les gabarits sont écrits par des gens à qui l'application confie ses courriels, non son serveur. Le bundle garde ce
@@ -54,3 +54,5 @@ Les valeurs d'exemple des schémas sont fictives : gardez-les ainsi.
 - Le débit et les destinataires de ce qu'elle envoie.
 - La liste des gabarits commerciaux, `commercial.templates` : un gabarit qui n'y est pas part sans dire qui
   l'envoie.
+- Avec plusieurs sites, l'expéditeur de chacun, `commercial.sites` : un site sans le sien n'envoie aucun courriel
+  commercial.

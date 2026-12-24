@@ -137,7 +137,7 @@ final class PhilEmailTemplatesBundle extends AbstractBundle
                                 ->validate()->ifTrue(static fn (string $key): bool => 1 !== preg_match('/^[a-z][a-z0-9_.-]{0,63}$/D', $key))->thenInvalid('A template key is 1 to 64 lowercase letters, digits, "_", "." or "-", starting with a letter; %s is not.')->end()
                             ->end()
                         ->end()
-                        ->append($this->identify(new ArrayNodeDefinition('sender'))->info('Who sends for every site that "sites" does not name.'))
+                        ->append($this->identify(new ArrayNodeDefinition('sender'))->info('Who sends, for an application of one site only; with several, each is named in "sites".'))
                         ->append($this->senders())
                     ->end()
                 ->end()

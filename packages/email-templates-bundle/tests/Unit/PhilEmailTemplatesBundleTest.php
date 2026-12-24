@@ -222,20 +222,53 @@ final class PhilEmailTemplatesBundleTest extends TestCase
         self::assertSame('twig', (string) $container->getAlias(EmailTemplatesServices::LAYOUT_TWIG));
     }
 
+    private const array SENDER = ['name' => 'Shop Inc.', 'mailing_address' => '1 Main Street', 'contact' => 'https://example.com'];
+
     public function testTheCommercialTemplatesAndTheirSendersAreWired(): void
     {
-        self::assertSame([[], null, []], $this->load([])->getDefinition(CommercialTemplates::class)->getArguments());
+        self::assertSame([[], []], $this->load([])->getDefinition(CommercialTemplates::class)->getArguments());
 
-        $sender = ['name' => 'Shop Inc.', 'mailing_address' => '1 Main Street', 'contact' => 'https://example.com'];
         $longest = 'a'.str_repeat('b', 63);
-        $container = $this->load([['commercial' => ['templates' => ['promo', $longest], 'sender' => $sender, 'sites' => ['my-shop' => ['name' => 'Mine'] + $sender]]]]);
+        $container = $this->load([['commercial' => ['templates' => ['promo', $longest], 'sites' => ['my-shop' => ['name' => 'Mine'] + self::SENDER]]]], ['PhilTenancyBundle' => true]);
 
         self::assertEquals([
             ['promo', $longest],
-            new Definition(SenderIdentity::class, ['Shop Inc.', '1 Main Street', 'https://example.com']),
             ['my-shop' => new Definition(SenderIdentity::class, ['Mine', '1 Main Street', 'https://example.com'])],
         ], $container->getDefinition(CommercialTemplates::class)->getArguments());
         self::assertEquals(new Reference(CommercialTemplates::class), $container->getDefinition(EmailRenderer::class)->getArgument(7));
+    }
+
+    public function testTheOnlySenderIsTheOneOfTheOnlySite(): void
+    {
+        $identity = new Definition(SenderIdentity::class, array_values(self::SENDER));
+
+        foreach ([[['site' => 'main'], 'main'], [[], ''], [['site_scope' => 'fixed'], '']] as [$config, $site]) {
+            $container = $this->load([['commercial' => ['sender' => self::SENDER]] + $config], [] === $config ? [] : ['PhilTenancyBundle' => true]);
+
+            self::assertEquals([$site => $identity], $container->getDefinition(CommercialTemplates::class)->getArgument(1));
+        }
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, array<string, bool>}>
+     */
+    public static function severalSites(): iterable
+    {
+        yield 'sites' => [['commercial' => ['sender' => self::SENDER, 'sites' => ['shop' => self::SENDER]]], []];
+        yield 'the tenancy named' => [['site_scope' => 'tenancy', 'commercial' => ['sender' => self::SENDER]], []];
+        yield 'the tenancy found' => [['commercial' => ['sender' => self::SENDER]], ['PhilTenancyBundle' => true]];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, bool>  $bundles
+     */
+    #[DataProvider('severalSites')]
+    public function testOneSenderForSeveralSitesIsRefused(array $config, array $bundles): void
+    {
+        $this->expectExceptionObject(new InvalidConfigurationException('"phil_email_templates.commercial.sender" says who sends for an application of one site only: with several sites, or a site per tenant, name the sender of each in "commercial.sites".'));
+
+        $this->load([$config], $bundles);
     }
 
     public function testDisabled(): void
