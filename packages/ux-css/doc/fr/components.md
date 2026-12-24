@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ff3d5144ee491d7b591f8b9459f1e8977918555f838f5175f86c5270c43e9e5 -->
+<!-- phil-dev source-sha256=2aa769ec304fbdab74d49c870bb718860ee8e30cfd4a19e4cf07d06f27929fec -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -514,6 +514,16 @@ page écrite à la main et les recettes du kit PHIL UX se lisent de la même fa�
 | `isSkipLink` | Caché jusqu'à ce qu'il ait le focus : le lien qui saute la navigation |
 | `isMuted` | La couleur du texte atténué |
 | `isGrow` | Grandit pour prendre l'espace qui reste dans un conteneur flex |
+| `isTruncate` | Coupe le texte après deux lignes ; `hasThreeLines`, `hasFourLines` et `hasFiveLines` en gardent plus, `--phil-truncate-lines` autant qu'on veut. La coupe se lève quand un lien à l'intérieur a le focus, et sur papier |
+| `isBillboard` | Sur l'enveloppe d'une ligne de texte : la taille de son enfant suit la largeur dont il dispose, jusqu'à `--phil-billboard-size` |
+| `isLift` | Soulevé sous le pointeur ou avec le focus ; l'ombre seule sous mouvement réduit |
+| `isAttention` | Bat une fois en entrant dans la page ; avec `hasShake`, une secousse |
+| `isEnter` | Apparaît en fondu et monte, une fois, en entrant dans la page |
+
+Un texte coupé par `isTruncate` doit rester entier à portée, dans un `details` ou sur la page vers laquelle il mène : un
+`title` seul ne se lit ni au toucher ni au clavier. Aucune de ces classes ne bouge quoi que ce soit sous mouvement
+réduit, où l'élément est là d'un coup. Une animation ne dit rien à un lecteur d'écran : ce que montre `isAttention`
+s'écrit aussi.
 
 ## Les recettes propres au kit
 

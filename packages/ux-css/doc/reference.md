@@ -36,8 +36,8 @@
 | Lists and boxes | `isItem` `isItemGroup` `isScrollArea` `isAspectRatio` `isKbdGroup` |
 | Charts | `isChart` `isChartImage` `isChartSeries` `isChartBar` `isChartLine` `isChartLegend` `isChartTable` |
 | Display | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
-| Layout | `isStack` `isCluster` `isGrid` `isCenter` `isNarrow` `isSplit` `isFullHeight` `isCover` `isCoverBody` `isBleed` `hasEntrance` |
-| Utilities | `isVisuallyHidden` `isSkipLink` `isMuted` `isGrow` |
+| Layout | `isStack` `isCluster` `isGrid` `isCenter` `isNarrow` `isSplit` `isFullHeight` `isCover` `isCoverBody` `isBleed` `hasEntrance` `isMasonry` `isSection` `isShallow` `isDeep` |
+| Utilities | `isVisuallyHidden` `isSkipLink` `isMuted` `isGrow` `isTruncate` `hasThreeLines` `hasFourLines` `hasFiveLines` `isBillboard` `isLift` `isAttention` `hasShake` `isEnter` |
 
 ## Types
 

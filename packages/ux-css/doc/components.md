@@ -503,6 +503,15 @@ by hand and the recipes of the PHIL UX kit read the same.
 | `isSkipLink` | Hidden until it has the focus: the link past the navigation |
 | `isMuted` | The muted text colour |
 | `isGrow` | Grows to take the space left in a flex container |
+| `isTruncate` | Cuts the text after two lines; `hasThreeLines`, `hasFourLines` and `hasFiveLines` keep more, `--phil-truncate-lines` any number. The cut goes while a link inside has the focus, and on paper |
+| `isBillboard` | On the wrapper of a line of text: the size of its child follows the width it has, up to `--phil-billboard-size` |
+| `isLift` | Raised under the pointer or with the focus; the shadow alone under reduced motion |
+| `isAttention` | Beats once when it enters the page; with `hasShake`, it shakes once |
+| `isEnter` | Fades in and rises once when it enters the page |
+
+A text cut by `isTruncate` must stay within reach whole, in a `details` or on the page it links to: a `title` alone is
+read neither by touch nor by the keyboard. None of these classes moves anything under reduced motion, where the element
+is there at once. An animation says nothing to a screen reader: what `isAttention` points at is also written.
 
 ## Recipes of the kit of its own
 

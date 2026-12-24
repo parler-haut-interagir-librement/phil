@@ -32,3 +32,108 @@
 .isGrow {
     flex-grow: 1;
 }
+
+/* Text cut after two lines, or as many as `--phil-truncate-lines`. A link cut with it would take the focus unseen: the
+   cut goes while something inside is focused, and on paper. */
+.isTruncate {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--phil-truncate-lines, 2);
+    line-clamp: var(--phil-truncate-lines, 2);
+}
+
+.isTruncate.hasThreeLines {
+    --phil-truncate-lines: 3;
+}
+
+.isTruncate.hasFourLines {
+    --phil-truncate-lines: 4;
+}
+
+.isTruncate.hasFiveLines {
+    --phil-truncate-lines: 5;
+}
+
+.isTruncate:has(:focus-visible) {
+    display: block;
+    overflow: visible;
+}
+
+@media print {
+    .isTruncate {
+        display: block;
+        overflow: visible;
+    }
+}
+
+/* A line of text sized to its container, on the wrapper. The size mixes `rem` and `cqi`, and its maximum stays within
+   2.5 times its minimum: with `cqi` alone, a zoom would not enlarge the text (WCAG 1.4.4). */
+.isBillboard {
+    container-type: inline-size;
+    inline-size: 100%;
+}
+
+.isBillboard > * {
+    font-size: clamp(var(--phil-text-xl), 1rem + 6cqi, var(--phil-billboard-size, calc(var(--phil-text-xl) * 2.5)));
+    line-height: 1.1;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+
+/* Raised under the pointer or with the focus. The move stays small: the bottom edge must not slip from under the
+   pointer, which would drop it again. */
+.isLift:is(:hover, :focus-visible, :has(:focus-visible)) {
+    box-shadow: var(--phil-shadow-lg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .isLift {
+        transition:
+            translate var(--phil-duration-sm) var(--phil-ease-out),
+            box-shadow var(--phil-duration-sm) var(--phil-ease-out);
+    }
+
+    .isLift:is(:hover, :focus-visible, :has(:focus-visible)) {
+        translate: 0 calc(-1 * var(--phil-space-3xs));
+    }
+
+    /* Each plays once. `scale` and `translate` leave the `transform` of a component alone. */
+    .isAttention {
+        animation: phil-attention var(--phil-duration-lg) var(--phil-ease-in-out);
+    }
+
+    .isAttention.hasShake {
+        animation-name: phil-shake;
+    }
+
+    /* Hidden by the first image of the animation alone: where it does not play, the element is there. */
+    .isEnter {
+        animation: phil-enter var(--phil-duration-md) var(--phil-ease-out);
+    }
+}
+
+@keyframes phil-attention {
+    50% {
+        scale: 1.05;
+    }
+}
+
+@keyframes phil-shake {
+    20%,
+    60% {
+        translate: calc(-1 * var(--phil-space-2xs)) 0;
+    }
+
+    40%,
+    80% {
+        translate: var(--phil-space-2xs) 0;
+    }
+}
+
+@keyframes phil-enter {
+    from {
+        opacity: 0;
+        translate: 0 var(--phil-space-sm);
+    }
+}

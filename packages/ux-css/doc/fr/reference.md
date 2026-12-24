@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e74615cbc059b954f550fa07d5868ef4842aea317bc01918a682a250d50ecc1 -->
+<!-- phil-dev source-sha256=cfd52e143edde52e53036189decb6fff77384586f51bcda26e6acf199aff2c42 -->
 # Référence
 
 ## Fichiers
@@ -37,8 +37,8 @@
 | Listes et boîtes | `isItem` `isItemGroup` `isScrollArea` `isAspectRatio` `isKbdGroup` |
 | Graphiques | `isChart` `isChartImage` `isChartSeries` `isChartBar` `isChartLine` `isChartLegend` `isChartTable` |
 | Affichage | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
-| Mise en page | `isStack` `isCluster` `isGrid` `isCenter` `isNarrow` `isSplit` `isFullHeight` `isCover` `isCoverBody` `isBleed` `hasEntrance` |
-| Utilitaires | `isVisuallyHidden` `isSkipLink` `isMuted` `isGrow` |
+| Mise en page | `isStack` `isCluster` `isGrid` `isCenter` `isNarrow` `isSplit` `isFullHeight` `isCover` `isCoverBody` `isBleed` `hasEntrance` `isMasonry` `isSection` `isShallow` `isDeep` |
+| Utilitaires | `isVisuallyHidden` `isSkipLink` `isMuted` `isGrow` `isTruncate` `hasThreeLines` `hasFourLines` `hasFiveLines` `isBillboard` `isLift` `isAttention` `hasShake` `isEnter` |
 
 ## Types
 

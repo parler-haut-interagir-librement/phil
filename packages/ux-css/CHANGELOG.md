@@ -25,6 +25,9 @@ The next version is 0.9.0-alpha.
 - The base dresses four more elements: `article` as a card, `output` in tabular figures, `[role="group"]` around
   controls as a row, and `[aria-busy="true"]` under a ring, still usable. The `article` that holds the `h1` is the page
   itself and takes no frame; an `article` that was bare until now, an answer or a review, gains one.
+- `isSection`, with `isShallow` and `isDeep`, and `isMasonry` among the layout classes; `isTruncate`, `isBillboard`,
+  `isLift`, `isAttention`, with `hasShake`, and `isEnter` among the utilities. None moves anything under reduced motion.
+- A page of the custom properties the classes read, each with its default and whether a site sets it.
 
 ### Changed
 

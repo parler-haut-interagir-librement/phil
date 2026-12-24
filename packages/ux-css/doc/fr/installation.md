@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eff9579d497887e68bf4505480974a59d457ac885b97878467d6a07ec36cbd13 -->
+<!-- phil-dev source-sha256=0497e933d9a915d163cf835ff60f2fdbb39be21d6470fffe2d58d4787a6cbac6 -->
 # Installation
 
 ## Prérequis
@@ -19,6 +19,7 @@ ont tous sert tel quel. Ce que seuls certains ont sert là où la page fonctionn
 | `interpolate-size` | Un `details` qui s'ouvre à sa hauteur avec une animation | Il s'ouvre d'un coup |
 | Un `attr()` typé | Une couleur, un rapport ou une place lus d'un attribut `data-*` | La valeur de la variante, ou la propriété que pose une classe |
 | `::scroll-marker`, `::scroll-button()` | Les marqueurs et les boutons d'une galerie en carrousel | La rangée défile au toucher, au pointeur et aux flèches |
+| `display: grid-lanes` | Les colonnes d'`isMasonry` remplies sans trou | Une grille, chaque rangée à la hauteur de son plus grand enfant |
 
 Une fonction quitte ce tableau quand Baseline la compte comme « newly available ».
 
