@@ -41,6 +41,9 @@ final class MappingTest extends TestCase
         self::assertSame(64, $metadata->fieldMappings['idempotencyKey']->length);
         self::assertSame(254, $metadata->fieldMappings['email']->length);
         self::assertSame(255, $metadata->fieldMappings['claimedBy']->length);
+        self::assertSame(255, $metadata->fieldMappings['claimLink']->length);
+        self::assertTrue($metadata->fieldMappings['claimLink']->nullable);
+        self::assertTrue($metadata->fieldMappings['claimSentAt']->nullable);
     }
 
     /**

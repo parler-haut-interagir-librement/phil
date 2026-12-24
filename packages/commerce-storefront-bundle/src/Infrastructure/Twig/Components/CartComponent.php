@@ -31,9 +31,9 @@ final class CartComponent
     use DefaultActionTrait;
 
     /**
-     * The quantities typed, by the line's position in the cart.
+     * The quantities typed, by `lineKey()`: a position would name another line once the cart changed in another tab.
      *
-     * @var array<int, int|string>
+     * @var array<string, int|string>
      */
     #[LiveProp(writable: true)]
     public array $quantities = [];
@@ -73,37 +73,63 @@ final class CartComponent
     }
 
     /**
-     * Applies the quantities typed, each line whose quantity changed.
+     * The key of a line in `quantities`: a hash, since a reference may hold a dot or a bracket, which mean something in
+     * `data-model`, after a letter, since PHP turns a key of digits into an integer.
+     */
+    public function lineKey(OrderLine $line): string
+    {
+        return 'l'.substr(hash('sha256', $line->reference->value()), 0, 32);
+    }
+
+    /**
+     * Applies the quantities typed, each line whose quantity changed; none of them when a line shown has left the cart.
      */
     #[LiveAction]
     public function save(#[LiveArg] string $token): void
     {
-        $this->change($token, function (ActiveCart $active, ?string $cookie): void {
-            foreach ($active->order->lines() as $index => $line) {
-                $quantity = $this->quantities[$index] ?? null;
+        $this->change($token, function (ActiveCart $active, ?string $cookie): bool {
+            $lines = [];
+
+            foreach ($active->order->lines() as $line) {
+                $lines[$this->lineKey($line)] = $line;
+            }
+
+            if ([] !== array_diff_key($this->quantities, $lines)) {
+                return false;
+            }
+
+            foreach ($lines as $key => $line) {
+                $quantity = $this->quantities[$key] ?? null;
                 $quantity = \is_int($quantity) || (\is_string($quantity) && 1 === preg_match('/^\d{1,4}$/D', $quantity)) ? (int) $quantity : null;
 
                 if (null !== $quantity && $quantity !== $line->quantity) {
                     $this->carts->changeQuantity($cookie, $line->reference->value(), $quantity);
                 }
             }
-        });
-    }
 
-    #[LiveAction]
-    public function remove(#[LiveArg] int $index, #[LiveArg] string $token): void
-    {
-        $this->change($token, function (ActiveCart $active, ?string $cookie) use ($index): void {
-            $line = $active->order->lines()[$index] ?? null;
-
-            if (null !== $line) {
-                $this->carts->remove($cookie, $line->reference->value());
-            }
+            return true;
         });
     }
 
     /**
-     * @param Closure(ActiveCart, string|null): void $change
+     * @param string $line the value of the line's reference, as the cart page names it
+     */
+    #[LiveAction]
+    public function remove(#[LiveArg] string $line, #[LiveArg] string $token): void
+    {
+        $this->change($token, function (ActiveCart $active, ?string $cookie) use ($line): bool {
+            if (!array_any($active->order->lines(), static fn (OrderLine $held): bool => $held->reference->value() === $line)) {
+                return false;
+            }
+
+            $this->carts->remove($cookie, $line);
+
+            return true;
+        });
+    }
+
+    /**
+     * @param Closure(ActiveCart, string|null): bool $change whether the cart still held the lines the page showed
      */
     private function change(string $token, Closure $change): void
     {
@@ -118,8 +144,7 @@ final class CartComponent
                 return;
             }
 
-            $change($active, $cookie);
-            $this->notice = $this->trans('storefront.cart.updated');
+            $this->notice = $this->trans($change($active, $cookie) ? 'storefront.cart.updated' : 'storefront.cart.changed');
         } catch (DomainError) {
             $this->notice = $this->trans('storefront.refused.update');
         }
@@ -128,13 +153,17 @@ final class CartComponent
     }
 
     /**
-     * @return array<int, int>
+     * @return array<string, int>
      */
     private function currentQuantities(): array
     {
-        $active = $this->getCart();
+        $quantities = [];
 
-        return $active instanceof ActiveCart ? array_map(static fn (OrderLine $line): int => $line->quantity, $active->order->lines()) : [];
+        foreach ($this->getCart()?->order->lines() ?? [] as $line) {
+            $quantities[$this->lineKey($line)] = $line->quantity;
+        }
+
+        return $quantities;
     }
 
     private function trans(string $key): string

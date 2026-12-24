@@ -51,6 +51,12 @@ final class Checkout
     #[ORM\Column(name: 'claimed_at', nullable: true)]
     private ?DateTimeImmutable $claimedAt = null;
 
+    #[ORM\Column(name: 'claim_link', length: 255, nullable: true)]
+    private ?string $claimLink = null;
+
+    #[ORM\Column(name: 'claim_sent_at', nullable: true)]
+    private ?DateTimeImmutable $claimSentAt = null;
+
     private function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'order_number', length: 64)]
@@ -167,6 +173,30 @@ final class Checkout
     public function claimedAt(): ?DateTimeImmutable
     {
         return $this->claimedAt;
+    }
+
+    /**
+     * Keeps the identifier of the claim link issued for the order, never the link itself, so that another one is issued
+     * when it could not be sent.
+     */
+    public function keepClaimLink(string $id): void
+    {
+        $this->claimLink = $id;
+    }
+
+    public function claimLink(): ?string
+    {
+        return $this->claimLink;
+    }
+
+    public function claimLinkSent(DateTimeImmutable $at): void
+    {
+        $this->claimSentAt = $at;
+    }
+
+    public function claimSentAt(): ?DateTimeImmutable
+    {
+        return $this->claimSentAt;
     }
 
     /**

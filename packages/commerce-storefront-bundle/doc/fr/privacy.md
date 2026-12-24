@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d481cc2f651699e60c80572679420f510690218e71146eb8fc1505988cd836f -->
+<!-- phil-dev source-sha256=69355a2a1cb37fbb8cc23c089bdbe231e676e1b649ee7bf7a2617e9017c60a62 -->
 # Vie privée
 
 La vitrine conserve ce qu'exige une vente, là où la vente a lieu, aussi longtemps que l'application le fixe.
@@ -26,8 +26,12 @@ affichée que lorsque le `CustomerAccounts` de l'application crée de telles fic
 | Méthode de paiement, clé d'idempotence, moments | `phil_storefront_checkout` | Avec la commande |
 | Lignes, taxes, totaux, paiements | Les tables du noyau | Comme l'application conserve ses commandes |
 | Le client qui a revendiqué une commande | `phil_storefront_checkout` | Avec la commande |
+| L'identifiant d'une revendication, jamais son lien, et le moment où son courriel est parti | `phil_storefront_checkout` | Avec la commande |
 | L'empreinte du jeton d'un lien de revendication, le numéro de la commande | Les tables de `phil/access-links` | Jusqu'à ce que l'application supprime les invitations closes |
 | Le SHA-256 du jeton d'un lien de paiement, le numéro de la commande, ses moments | La table `phil_commerce_payment_link` du noyau | Avec la commande |
+
+L'empreinte de la commande relue n'est que dans le formulaire de la page : elle est comparée à la passation et jamais
+stockée.
 
 L'oubli efface les adresses et la demande de compte ; la commande garde ce qu'exige la comptabilité.
 

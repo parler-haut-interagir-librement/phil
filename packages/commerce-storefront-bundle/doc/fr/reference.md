@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29b198ae2a33140f94505c89614f6a8b3b6c87012fede417233d12b4e1840b88 -->
+<!-- phil-dev source-sha256=bb1db49c37df09c87785dbd3455441e7a4db1c75fc3f2b0c9a577ad459db6abc -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent sous `Phil\CommerceStorefrontBundle`.
@@ -8,12 +8,13 @@ Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent so
 | Type | Rôle |
 |---|---|
 | `Domain\Model\Cart` | Le panier d'un navigateur : le SHA-256 de son jeton, le numéro de sa commande, son canal, ses moments. Table `phil_storefront_cart`. |
-| `Domain\Model\Checkout` | Ce qu'un acheteur a donné au passage à la caisse, à côté de la commande : adresses, demande de compte, clé d'idempotence, passation, revendication, oubli. Table `phil_storefront_checkout`. |
+| `Domain\Model\Checkout` | Ce qu'un acheteur a donné au passage à la caisse, à côté de la commande : adresses, demande de compte, clé d'idempotence, passation, revendication et son lien, oubli. Table `phil_storefront_checkout`. |
 | `Domain\Repository\CartRepository`, `Domain\Repository\CheckoutRepository` | Leurs contrats de persistance. |
 | `Domain\ValueObject\ShippingAddress` | Une adresse de livraison, nettoyée et bornée, avec sa subdivision (`CA-QC`). |
 | `Domain\ValueObject\EmailAddress` | Une adresse courriel, de 254 caractères au plus. |
 | `Domain\ValueObject\CatalogueFilter` | Les filtres de la liste, lus d'une chaîne de requête et écrits dans une chaîne de requête. |
 | `Domain\ValueObject\DeliveryOption` | Une méthode de livraison offerte au passage à la caisse et son coût. |
+| `Domain\Exception\ReviewOutdated` | La commande n'est pas celle que l'acheteur a relue : rien n'est passé. |
 | `Domain\Exception\StorefrontRefused` | Une étape refusée, par une règle qui ne nomme aucune valeur. |
 
 ## Application
@@ -24,9 +25,10 @@ Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent so
 | `Application\ProductDetails`, `Application\ProductView`, `Application\VariantView` | La page d'un produit. |
 | `Application\DisplayPrices` | Le prix unitaire qu'une page affiche, d'après les résolveurs du noyau. |
 | `Application\Carts`, `Application\ActiveCart` | Les paniers : ouvrir, trouver, ajouter, changer, retirer. |
-| `Application\CheckoutFlow`, `Application\Placement` | Le passage à la caisse : coordonnées, livraison, modes que le noyau accepte en ce moment, nouveaux prix acceptés, passation et paiement. |
+| `Application\CheckoutFlow`, `Application\Placement` | Le passage à la caisse : coordonnées, livraison et s'il en reste une à choisir, modes que le noyau accepte en ce moment, nouveaux prix acceptés, passation et paiement. |
 | `Application\PaymentRetries` | Payer de nouveau une commande dont le paiement a échoué ou a été abandonné, par les liens de paiement du noyau. |
-| `Application\GuestClaims` | La revendication de la commande d'un invité. |
+| `Application\ReviewFingerprint` | Le SHA-256 de ce que la révision montre d'une commande. |
+| `Application\GuestClaims`, `Application\ClaimLink` | La revendication de la commande d'un invité, et un de ses liens avec son identifiant. |
 | `Application\Message\SendClaimLink`, `Application\Handler\SendClaimLinkHandler` | La demande d'un lien de revendication, qui ne porte que le numéro de la commande et la locale, et son gestionnaire, qui lit la commande et envoie le lien. |
 | `Application\ImmediateClaimLinkRequests` | Envoie le lien de revendication pendant la requête, quand `claims.bus` est `null`. |
 | `Application\CustomerOrderList` | Les commandes d'un client, et qui peut en voir une. |

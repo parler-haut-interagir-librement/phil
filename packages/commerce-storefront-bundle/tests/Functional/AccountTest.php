@@ -221,7 +221,7 @@ final class AccountTest extends StorefrontTestCase
         $this->addToCart('MAP');
         $this->giveDetails();
         $page = $this->client->request('GET', '/shop/checkout/review');
-        $this->client->request('POST', '/shop/checkout/place', ['_token' => $this->token($page), 'idempotency_key' => (string) $page->filter('input[name=idempotency_key]')->attr('value'), 'payment_method' => $paymentMethod]);
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($page, $paymentMethod));
         self::assertResponseRedirects('/shop/checkout/complete', 303);
         $this->entityManager()->clear();
         $cart = $this->entityManager()->find(Cart::class, hash('sha256', (string) $this->client->getCookieJar()->get('phil_cart')?->getValue()));

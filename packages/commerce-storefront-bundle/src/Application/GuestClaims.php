@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStorefrontBundle\Application;
 
+use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
@@ -38,6 +39,10 @@ final readonly class GuestClaims
      * Sends the link for a guest's order; does nothing for an order that has a customer, has no address any more, or
      * was sent a link already.
      *
+     * The link is marked as sent once the sender took it: a failure of the sender is thrown, and the next call issues
+     * another link and sends it. The email therefore leaves at least once: a commit that fails after it sends a second
+     * one, and both links open.
+     *
      * @return bool whether a link was sent
      */
     public function send(string $orderNumber, ?string $locale = null): bool
@@ -46,17 +51,19 @@ final readonly class GuestClaims
         $checkout = $this->checkouts->find($orderNumber);
         $email = $checkout?->email();
 
-        if (!$order instanceof Order || OrderState::Placed !== $order->state() || null !== $order->customer() || null !== $checkout?->claimedBy() || !$email instanceof EmailAddress) {
+        if (!$order instanceof Order || OrderState::Placed !== $order->state() || null !== $order->customer() || null !== $checkout?->claimedBy() || $checkout?->claimSentAt() instanceof DateTimeImmutable || !$email instanceof EmailAddress) {
             return false;
         }
 
-        $url = $this->links->issue($orderNumber, $this->clock->now()->modify(\sprintf('+%d days', $this->validDays)));
+        $link = $this->linkFor($checkout);
 
-        if (null === $url) {
+        if (!$link instanceof ClaimLink) {
             return false;
         }
 
-        $this->sender->send($email, $url, $orderNumber, $locale);
+        $this->sender->send($email, $link->url, $orderNumber, $locale);
+        $checkout->claimLinkSent($this->clock->now());
+        $this->work->commit();
 
         return true;
     }
@@ -98,5 +105,27 @@ final readonly class GuestClaims
         $this->links->consume($token, $customer);
 
         return $number;
+    }
+
+    /**
+     * The first link of the order, its identifier committed before anything is sent, or another one when the first was
+     * issued and never sent.
+     */
+    private function linkFor(Checkout $checkout): ?ClaimLink
+    {
+        $id = $checkout->claimLink();
+
+        if (null !== $id) {
+            return $this->links->reissue($id);
+        }
+
+        $link = $this->links->issue($checkout->orderNumber, $this->clock->now()->modify(\sprintf('+%d days', $this->validDays)));
+
+        if ($link instanceof ClaimLink) {
+            $checkout->keepClaimLink($link->id);
+            $this->work->commit();
+        }
+
+        return $link;
     }
 }

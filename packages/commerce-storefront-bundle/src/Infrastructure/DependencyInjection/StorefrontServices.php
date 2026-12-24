@@ -232,7 +232,7 @@ final class StorefrontServices
             service('phil_commerce_storefront.claims.format'),
             service('clock'),
         ]);
-        $services->set(AccessLinksClaimLinks::class)->args([service('phil_commerce_storefront.claims.links')]);
+        $services->set(AccessLinksClaimLinks::class)->args([service('phil_commerce_storefront.claims.links'), service('clock')]);
         $services->alias(ClaimLinks::class, AccessLinksClaimLinks::class);
         $services->set(MailerClaimLinkSender::class)->args([service('mailer.transports'), service('twig'), service('translator'), $claims['from']]);
         $services->alias(ClaimLinkSender::class, MailerClaimLinkSender::class);

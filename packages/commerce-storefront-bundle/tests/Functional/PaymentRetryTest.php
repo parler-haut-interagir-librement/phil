@@ -180,11 +180,7 @@ final class PaymentRetryTest extends StorefrontTestCase
 
     private function place(Crawler $review, string $method): void
     {
-        $this->client->request('POST', '/shop/checkout/place', [
-            '_token' => $this->token($review),
-            'idempotency_key' => (string) $review->filter('input[name=idempotency_key]')->attr('value'),
-            'payment_method' => $method,
-        ]);
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($review, $method));
     }
 
     private function order(): Order

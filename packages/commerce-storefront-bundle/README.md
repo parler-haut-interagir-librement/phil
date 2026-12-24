@@ -18,7 +18,8 @@ quantities change without a reload through a Live Component.
   stored hashed; idle carts swept by a daily command.
 - **Checkout**: the address and the delivery, the core's taxes, the payment through the configured
   `PaymentGateway`, a second submission without effect, and a confirmation page without tracking. A price changed,
-  a line no longer sold or a method withdrawn is shown at the review and blocks the order until the buyer resolves it.
+  a line no longer sold or a method withdrawn is shown at the review and blocks the order until the buyer resolves
+  it, and an order changed since the review is shown again instead of being placed.
 - **Pay again**: an order whose payment failed or was given up is paid later through a time-limited payment link,
   its items and prices kept, from the confirmation or from the order's page in the customer's account.
 - **Guest checkout**: the email and address kept with the order only; no customer record unless the buyer asks for
@@ -49,6 +50,7 @@ quantities change without a reload through a Live Component.
 | [Privacy](doc/privacy.md) | What is kept for a guest and a customer, and for how long. |
 | [Extension points](doc/extension-points.md) | The ports to implement, the templates to override, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests, and the servers its integration tests read. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 | [Reference](doc/reference.md) | Every class, service, route and template of the bundle. |
 
 ## Quick start

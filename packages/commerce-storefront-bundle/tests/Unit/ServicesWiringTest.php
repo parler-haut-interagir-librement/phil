@@ -293,7 +293,7 @@ final class ServicesWiringTest extends TestCase
             $prefix.'page' => [Url::class, [self::CLAIMS_PAGE, true], false],
             $prefix.'format' => [LinkFormat::class, ['@'.$prefix.'page'], false],
             $prefix.'links' => [AccessLinks::class, ['@'.$prefix.'store', '@'.$prefix.'hasher', '@'.$prefix.'format', '@clock'], false],
-            AccessLinksClaimLinks::class => [AccessLinksClaimLinks::class, ['@'.$prefix.'links'], false],
+            AccessLinksClaimLinks::class => [AccessLinksClaimLinks::class, ['@'.$prefix.'links', '@clock'], false],
             MailerClaimLinkSender::class => [MailerClaimLinkSender::class, ['@mailer.transports', '@twig', '@translator', 'shop@example.com'], false],
             GuestClaims::class => [GuestClaims::class, [
                 '@'.ClaimLinks::class,
