@@ -23,12 +23,15 @@ The next version is 0.3.0-alpha.
 
 - Takes `phil/privacy-bundle` 0.6.4, its latest security fix, in development, and refuses the earlier versions when
   installed.
-- Accepts `phil/notifications-bundle` 0.8, the minor version released with it, as well as 0.7.2.
 
 ### Fixed
 
 - The export of a member's data gives the level and the preferences by event of the requests they sent that still wait:
   only the follows already accepted had them.
+
+### Security
+
+- Requires `phil/notifications-bundle` 0.8.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.2.5-alpha - 2026-12-22
 
