@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6a26641f28e628147f391089ae5fc8543e341e40d4ded8c733d35cb3eb35372 -->
+<!-- phil-dev source-sha256=9a331c0dce0b895515f709c606bccc46c5c8fae08fa1e429a04a594fdd5938dc -->
 # Sondages et réponses
 
 `SchedulingPolls` est le service de l'application : il crée les sondages, inscrit les répondants, ouvre leurs liens et
@@ -54,7 +54,9 @@ $issued->url;      // the personal link, to show or send
 | Locale | Facultative ; une étiquette de langue, `fr` ou `fr_CA`, la langue du courriel |
 
 Un sondage clôturé, dont l'échéance est passée, ou qui a déjà `max_respondents` refuse un nouveau répondant avec
-`AnswerRefused`. Un nom ou une adresse refusé ne laisse aucune invitation derrière lui.
+`AnswerRefused`. Un nom ou une adresse refusé ne laisse aucune invitation derrière lui. Les places sont comptées de
+nouveau à l'écriture du répondant, si bien que des personnes qui se joignent au même moment n'en prennent jamais plus que
+`max_respondents` ; l'invitation de la personne alors refusée est révoquée.
 
 Le lien est une invitation de `phil/access-links` à la campagne `scheduling-poll:<poll>`, son destinataire étant
 l'identifiant du répondant : aucun nom ni aucune adresse n'atteint la bibliothèque. Son jeton, de 256 bits, est montré

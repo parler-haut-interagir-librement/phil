@@ -6,6 +6,7 @@ namespace Phil\SchedulingPollBundle\Tests\Unit\Fixture;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
@@ -88,11 +89,14 @@ final readonly class Fixtures
         return new self($polls, new InMemoryRespondentRepository($polls), $invitations ?? new InMemoryInvitationStore(), lifetime: $lifetime, maxRespondents: $maxRespondents);
     }
 
-    public static function doctrine(?EntityManager $entityManager = null, ?MockClock $clock = null): self
+    /**
+     * @param positive-int $maxRespondents
+     */
+    public static function doctrine(?EntityManager $entityManager = null, ?MockClock $clock = null, int $maxRespondents = 500): self
     {
         $entityManager ??= self::entityManager();
 
-        return new self(new DoctrineSchedulingPollRepository($entityManager), new DoctrineRespondentRepository($entityManager), new DbalInvitationStore($entityManager->getConnection()), $entityManager, $clock);
+        return new self(new DoctrineSchedulingPollRepository($entityManager), new DoctrineRespondentRepository($entityManager), new DbalInvitationStore($entityManager->getConnection()), $entityManager, $clock, maxRespondents: $maxRespondents);
     }
 
     /**
@@ -100,10 +104,18 @@ final readonly class Fixtures
      */
     public static function entityManager(?string $path = null, bool $schema = true): EntityManager
     {
+        return self::entityManagerOn(DriverManager::getConnection(null === $path ? ['driver' => 'pdo_sqlite', 'memory' => true] : ['driver' => 'pdo_sqlite', 'path' => $path]), $schema);
+    }
+
+    /**
+     * An entity manager on this connection, its tables made — those of the links too — unless they are there.
+     */
+    public static function entityManagerOn(Connection $connection, bool $schema = true): EntityManager
+    {
         $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
         $config->enableNativeLazyObjects(true);
 
-        $entityManager = new EntityManager(DriverManager::getConnection(null === $path ? ['driver' => 'pdo_sqlite', 'memory' => true] : ['driver' => 'pdo_sqlite', 'path' => $path]), $config);
+        $entityManager = new EntityManager($connection, $config);
 
         if (!$schema) {
             return $entityManager;

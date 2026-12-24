@@ -55,7 +55,9 @@ $issued->url;      // the personal link, to show or send
 | Locale | Optional; a language tag, `fr` or `fr_CA`, the language of the mail |
 
 A poll closed, past its deadline, or that has `max_respondents` already, refuses a new respondent with `AnswerRefused`.
-A name or an address refused leaves no invitation behind.
+A name or an address refused leaves no invitation behind. The places are counted again as the respondent is written, so
+that people who join at the same moment never take more than `max_respondents`; the invitation of the one refused then is
+revoked.
 
 The link is an invitation of `phil/access-links` to the campaign `scheduling-poll:<poll>`, its recipient the
 respondent's identifier: no name and no address reach the library. Its token, 256 bits, is shown once in `IssuedLink`

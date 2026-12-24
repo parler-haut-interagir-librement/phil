@@ -33,7 +33,7 @@ Every public type of the package, with its role.
 | `Domain\Model\Slot` | A date of a poll, mapped for Doctrine. |
 | `Domain\Model\Respondent` | A respondent and their answers, mapped for Doctrine. |
 | `Domain\Contract\SchedulingPollRepository` | Port: where the polls and their slots are kept. |
-| `Domain\Contract\RespondentRepository` | Port: where the respondents are kept. |
+| `Domain\Contract\RespondentRepository` | Port: where the respondents are kept, never more than a poll takes. |
 | `Domain\Tally\AvailabilityCount` | The count on `phil/poll`, and its tie-break. |
 | `Domain\Tally\SlotTally` | What one date gathered, and its place. |
 | `Domain\Exception\SchedulingPollException` | Every exception of the bundle. |

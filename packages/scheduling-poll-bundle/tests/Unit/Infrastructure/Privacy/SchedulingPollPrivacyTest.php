@@ -146,7 +146,7 @@ final class SchedulingPollPrivacyTest extends TestCase
         $poll = $test->poll();
         $test->polls->join($poll->id, 'Mallory', null, ResourceReference::of('user', 'not@an@address'));
         $now = new DateTimeImmutable(Fixtures::NOW);
-        $test->respondentStore->add(new Respondent(Uuid::v7()->toRfc4122(), Uuid::v7()->toRfc4122(), bin2hex(random_bytes(16)), 'Ghost', $now, 'ghost@example.org'));
+        $test->respondentStore->add(new Respondent(Uuid::v7()->toRfc4122(), Uuid::v7()->toRfc4122(), bin2hex(random_bytes(16)), 'Ghost', $now, 'ghost@example.org'), 1);
         $privacy = new SchedulingPollPrivacy($test->respondentStore, $test->pollStore);
 
         self::assertSame([], $privacy->export(DataSubject::fromString('not@an@address')));

@@ -20,7 +20,8 @@ use Phil\SchedulingPollBundle\Domain\Model\SchedulingPoll;
 /**
  * The respondents in the table `phil_scheduling_poll_respondent`. A respondent is read again from its table each time;
  * every change is one `UPDATE` whose condition is the state it changes from: an answer only while the respondent is
- * not revoked and its poll is open, a notice only once, an erasure only once.
+ * not revoked and its poll is open, a notice only once, an erasure only once. A respondent is added under a lock of the
+ * row of its poll, which those joining at the same moment wait for.
  */
 final readonly class DoctrineRespondentRepository implements RespondentRepository
 {
@@ -34,10 +35,21 @@ final readonly class DoctrineRespondentRepository implements RespondentRepositor
     }
 
     #[Override]
-    public function add(Respondent $respondent): void
+    public function add(Respondent $respondent, int $max): bool
     {
-        $this->entityManager->persist($respondent);
-        $this->entityManager->flush();
+        return $this->entityManager->wrapInTransaction(function () use ($respondent, $max): bool {
+            // Locks the row of the poll until the commit, on SQLite too, which has no FOR UPDATE. It comes before any
+            // read: under REPEATABLE READ, MySQL would otherwise count from a view older than the lock.
+            $this->entityManager->getConnection()->executeStatement('UPDATE '.self::POLLS.' SET title = title WHERE id = ?', [$respondent->poll], [ParameterType::STRING]);
+
+            if ($this->count($respondent->poll) >= $max) {
+                return false;
+            }
+
+            $this->entityManager->persist($respondent);
+
+            return true;
+        });
     }
 
     #[Override]

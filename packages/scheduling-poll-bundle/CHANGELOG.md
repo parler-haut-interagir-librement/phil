@@ -8,14 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
 
 ### Changed
 
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
+- **Break.** `Domain\Contract\RespondentRepository::add()` takes the most respondents its poll may have, and returns whether
+  the respondent was added: a store of the application counts and writes in one atomic step.
 
 ### Security
 
+- People who join a poll at the same moment no longer pass `max_respondents`: the places are counted again as the
+  respondent is written, under a lock of the row of the poll. Whoever finds no place left is refused as before, and the
+  invitation made for them is revoked.
 - Requires `phil/calendar-sync` 0.1.8-alpha, its latest security release, at least; earlier versions are no longer
   accepted.
 

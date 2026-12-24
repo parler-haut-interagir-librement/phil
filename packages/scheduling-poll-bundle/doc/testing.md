@@ -18,6 +18,10 @@ The functional suite, under `tests/Functional`, boots a small application — Fr
 TwigBundle, TwigComponentBundle with the recipes of the PHIL UX kit — and requests the pages: joining, answering without
 JavaScript, a link that opens nothing, a closed poll and the organizer's table.
 
+The integration suite, under `tests/Integration`, runs on real servers, read from the environment and skipped without
+it: `PHIL_TEST_MYSQL_URL` for MySQL 8.4 and `PHIL_TEST_POSTGRESQL_URL` for PostgreSQL 17. Concurrent processes join one
+poll and never take more places than it has.
+
 The tests of the Stimulus controllers, under `tests/js`, run with Node's test runner, Stimulus resolved to a stub.
 
 ## Testing code that uses the bundle

@@ -89,12 +89,35 @@ final class RepositoriesTest extends TestCase
      * @param Closure(): Fixtures $fixtures
      */
     #[DataProvider('stores')]
+    public function testARespondentIsAddedOnlyWhileItsPollHasAPlace(Closure $fixtures): void
+    {
+        $test = $fixtures();
+        $now = new DateTimeImmutable(Fixtures::NOW);
+        $first = $test->poll()->id;
+        $second = $test->poll()->id;
+        $respondent = static fn (string $poll): Respondent => new Respondent(Uuid::v7()->toRfc4122(), $poll, bin2hex(random_bytes(16)), 'Bob', $now);
+
+        self::assertTrue($test->respondentStore->add($respondent($first), 2));
+        self::assertTrue($test->respondentStore->add($respondent($first), 2));
+        self::assertTrue($test->respondentStore->add($respondent($second), 2));
+
+        $refused = $respondent($first);
+        self::assertFalse($test->respondentStore->add($refused, 2));
+        self::assertNull($test->respondentStore->get($refused->id));
+        self::assertSame(2, $test->respondentStore->count($first));
+        self::assertTrue($test->respondentStore->add($refused, 3));
+    }
+
+    /**
+     * @param Closure(): Fixtures $fixtures
+     */
+    #[DataProvider('stores')]
     public function testARespondentOfAPollThatIsGoneCannotAnswerAndIsNotErased(Closure $fixtures): void
     {
         $test = $fixtures();
         $now = new DateTimeImmutable(Fixtures::NOW);
         $orphan = new Respondent(Uuid::v7()->toRfc4122(), Uuid::v7()->toRfc4122(), bin2hex(random_bytes(16)), 'Ghost', $now, 'ghost@example.org');
-        $test->respondentStore->add($orphan);
+        self::assertTrue($test->respondentStore->add($orphan, 1));
 
         self::assertFalse($test->respondentStore->answer($orphan->id, [], null, $now));
         self::assertSame(0, $test->respondentStore->eraseClosedBefore($now->modify('+1 year'), $now->modify('+1 year')));

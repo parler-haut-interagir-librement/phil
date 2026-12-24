@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=140c9885575e03d943691d524d26053486008ced62bca88ab59774c29496ad00 -->
+<!-- phil-dev source-sha256=e571f3bdd22f5bd04a0cf8010e913a6fd6c280f8249fe4891cd607170569d4db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,15 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Modifié
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
   plus ancienne.
+- **Rupture.** `Domain\Contract\RespondentRepository::add()` prend le plus grand nombre de répondants que son sondage peut
+  avoir, et dit si le répondant a été ajouté : un dépôt de l'application compte et écrit d'un seul geste atomique.
 
 ### Sécurité
 
+- Des personnes qui se joignent à un sondage au même moment ne dépassent plus `max_respondents` : les places sont comptées
+  de nouveau à l'écriture du répondant, sous un verrou de la ligne du sondage. Qui n'y trouve plus de place est refusé
+  comme avant, et l'invitation créée pour lui est révoquée.
 - Exige au moins `phil/calendar-sync` 0.1.8-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
 

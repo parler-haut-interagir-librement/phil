@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6de124aca7aff335cf8bbc79f830738bdbea5ef2434fe796897439fcf6dea835 -->
+<!-- phil-dev source-sha256=ad402cf1a049ab36fc07b93456297e61a1cfd123842e9cfbcc65a09e5b942f68 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -34,7 +34,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Model\Slot` | Une date d'un sondage, avec sa correspondance Doctrine. |
 | `Domain\Model\Respondent` | Un répondant et ses réponses, avec sa correspondance Doctrine. |
 | `Domain\Contract\SchedulingPollRepository` | Port : où sont conservés les sondages et leurs plages. |
-| `Domain\Contract\RespondentRepository` | Port : où sont conservés les répondants. |
+| `Domain\Contract\RespondentRepository` | Port : où sont conservés les répondants, jamais plus qu'un sondage n'en prend. |
 | `Domain\Tally\AvailabilityCount` | Le décompte sur `phil/poll`, et son bris d'égalité. |
 | `Domain\Tally\SlotTally` | Ce qu'une date a rassemblé, et sa place. |
 | `Domain\Exception\SchedulingPollException` | Chaque exception du bundle. |
