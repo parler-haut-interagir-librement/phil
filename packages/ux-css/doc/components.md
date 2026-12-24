@@ -109,13 +109,14 @@ following the writing direction and repainted under forced colours.
 
 ## Tooltips
 
-`isTooltip`: the bubble, inverted. As a `popover`, a controller places it. Inside a `hasTooltip` box it shows on hover
-and on focus without JavaScript; dismissing it with Escape takes the controller.
+`isTooltip`: the bubble, inverted. In a `popover` of class `isTooltipWrapper`, a controller shows it and the stylesheet
+places it (see [Panels placed against a button](#panels-placed-against-a-button)). Inside a `hasTooltip` box it shows on
+hover and on focus without JavaScript; dismissing it with Escape takes the controller.
 
 ## Menus
 
-`isDropdown`, on a `details` or a wrapper, holds an `isDropdownMenu` that opens under its button, or a `popover` that a
-controller places. Its links, buttons and `role="menuitem"` are full-width targets; an `hr` separates them. A list of
+`isDropdown`, on a `details` or a wrapper, holds an `isDropdownMenu` that opens under its button, or a `popover`
+[placed against it](#panels-placed-against-a-button). Its links, buttons and `role="menuitem"` are full-width targets; an `hr` separates them. A list of
 links takes `role="list"`, a menu of `role="menuitem"` the role `menu` (see [Lists without
 bullets](elements.md#lists-without-bullets)).
 
@@ -124,6 +125,27 @@ bullets](elements.md#lists-without-bullets)).
     <summary class="isButton isSecondary">Actions</summary>
     <ul role="list" class="isDropdownMenu"><li><a href="/edit">Edit</a></li></ul>
 </details>
+```
+
+## Panels placed against a button
+
+An `isPopover`, an `isDropdownMenu`, an `isDatePickerPanel` or an `isTooltipWrapper` with the attribute `popover` stands
+against what opened it, by anchor positioning alone, and follows it while the page scrolls. The anchor is the button that
+names the panel in `popovertarget`, or the `source` a script gives `showPopover()`.
+
+| Class, on the panel | Where it goes |
+|---|---|
+| none | Under its button; a tooltip, over it; a submenu in an `isDropdownSub`, beside its item |
+| `isTop`, `isBottom` | Over it, under it (`isBottom` for a tooltip) |
+| `isStart`, `isEnd` | Beside it, on the start or the end side of the reading direction |
+| `isAlignedStart`, `isAlignedCenter`, `isAlignedEnd` | Its start edge on that of the button, its middle on the middle, its end edge on the end; not for a tooltip, always in the middle |
+
+A panel with no room where it goes is pushed back into the screen, then goes to the other side; where no side holds it,
+and in a browser without anchor positioning, it lies at the foot of the screen.
+
+```html
+<button type="button" popovertarget="filters">Filters</button>
+<div id="filters" class="isPopover isAlignedStart" popover>…</div>
 ```
 
 ## Accordions
@@ -453,8 +475,8 @@ same; the alert, above, is dressed by its `data-slot` first, as the other compon
 | Accordion | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`, or the `data-slot` `accordion-item`, `accordion-trigger` and `accordion-content` |
 | Dialog | `hasDialog` keeps what opens it in the line; `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter`, `isDialogClose` in the corner |
 | Sheet | `isSheetHeader`, `isSheetTitle`, `isSheetDescription`, `isSheetFooter`, `isSheetClose` |
-| Popover | `hasPopover` keeps what opens it in the line; `isPopover` is the panel |
-| Tooltip | `isTooltipWrapper`, the bare popover that holds the `isTooltip`; `isTooltipArrow`, drawn on the edge facing the trigger once the controller has written `isTop`, `isBottom`, `isStart` or `isEnd` on the bubble |
+| Popover | `hasPopover` keeps what opens it in the line; `isPopover` is the panel, with `isTop`, `isStart`, `isEnd`, `isAlignedStart` or `isAlignedEnd` |
+| Tooltip | `isTooltipWrapper`, the bare popover that holds the `isTooltip`; `isTooltipArrow`, drawn on the edge facing the trigger where the browser has anchors; `isBottom`, `isStart` or `isEnd` on the wrapper, and `--phil-tooltip-offset` for more room |
 | Dropdown menu | `isDropdownItem` with `isDanger` or `isInset`, `isDropdownIndicator`, `isDropdownLabel`, `isDropdownSeparator`, `isDropdownGroup`, `isDropdownShortcut`, `isDropdownSub`, `isDropdownSubIcon` |
 | Select | No class: the `select` is dressed by the base layer; the `data-slot` `select` with `data-size="sm"` takes the small size |
 | Breadcrumb | `isBreadcrumbList`, `isBreadcrumbItem`, `isBreadcrumbLink`, `isBreadcrumbPage`, `isBreadcrumbEllipsis`; `isBreadcrumbSeparator`, an item that replaces the drawn separator |

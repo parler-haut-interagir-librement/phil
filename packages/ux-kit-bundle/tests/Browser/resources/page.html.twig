@@ -69,6 +69,10 @@
             <twig:Tooltip:Trigger><twig:Button id="tip" {{ ...tooltip_trigger_attrs }}>Hover</twig:Button></twig:Tooltip:Trigger>
             <twig:Tooltip:Content>Explained</twig:Tooltip:Content>
         </twig:Tooltip>
+        <twig:Tooltip id="aside">
+            <twig:Tooltip:Trigger><twig:Button {{ ...tooltip_trigger_attrs }}>Aside</twig:Button></twig:Tooltip:Trigger>
+            <twig:Tooltip:Content side="right" :sideOffset="4">Beside it</twig:Tooltip:Content>
+        </twig:Tooltip>
         <label><twig:Switch id="switch" /> Notify</label>
     </section>
     <section id="select">

@@ -68,9 +68,9 @@ export class FakeElement {
         return selector === ':popover-open' && this.popoverOpen;
     }
 
-    showPopover() {
+    showPopover(options) {
         this.popoverOpen = true;
-        this.calls.push(['showPopover']);
+        this.calls.push(['showPopover', options]);
     }
 
     hidePopover() {

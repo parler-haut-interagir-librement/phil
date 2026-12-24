@@ -18,7 +18,6 @@ import NumberInputController from '../../number-input/assets/controllers/number_
 import RelativeTimeController from '../../relative-time/assets/controllers/relative_time_controller.js';
 import { relative, relativeText } from '../../relative-time/assets/controllers/relative_time_core.js';
 import TagController from '../../tag/assets/controllers/tag_controller.js';
-import { sideClasses } from '../../tooltip/assets/controllers/tooltip_controller.js';
 import TreeController from '../../tree/assets/controllers/tree_controller.js';
 import { browser, FakeElement, stimulate } from './fake.mjs';
 
@@ -28,15 +27,6 @@ beforeEach(() => {
 });
 
 const element = (properties = {}) => Object.assign(new FakeElement(), properties);
-
-test('tooltip: the class of each side, mirrored right to left', () => {
-    assert.deepEqual(sideClasses('top', false), { isTop: true, isBottom: false, isStart: false, isEnd: false });
-    assert.deepEqual(sideClasses('bottom', true), { isTop: false, isBottom: true, isStart: false, isEnd: false });
-    assert.equal(sideClasses('left', false).isStart, true);
-    assert.equal(sideClasses('left', true).isEnd, true);
-    assert.equal(sideClasses('right', false).isEnd, true);
-    assert.equal(sideClasses('right', true).isStart, true);
-});
 
 const copyButton = (values = {}) => {
     const trigger = element({ hidden: true });
@@ -701,7 +691,7 @@ const datePicker = ({ value = '2026-03-15', min = '', max = '', firstDay = 1 } =
     };
 
     const input = element({ value, min, max });
-    const trigger = new FakeElement({ rect: { top: 100, bottom: 140, left: 800, right: 840 } });
+    const trigger = new FakeElement();
     const panel = new FakeElement();
     const heading = new FakeElement();
     const weekdays = replaceable();
@@ -739,7 +729,7 @@ test('date picker: the button shows where the popover exists', () => {
     assert.equal(trigger.hidden, false);
 });
 
-test('date picker: opened on its date, written in its language and placed', () => {
+test('date picker: opened on its date, written in its language, its place left to the stylesheet', () => {
     const { controller, trigger, panel, heading, weekdays, focused, days, day } = datePicker();
     controller.toggled({ newState: 'open' });
     days();
@@ -749,7 +739,7 @@ test('date picker: opened on its date, written in its language and placed', () =
     assert.equal(weekdays.children[0].textContent, 'Mon');
     assert.equal(weekdays.children[0].abbr, 'Monday');
     assert.equal(weekdays.children[0].scope, 'col');
-    assert.equal(panel.style.inset, '146px auto auto 740px');
+    assert.equal(panel.style.inset, undefined);
     assert.equal(day.get('2026-03-15').tabIndex, 0);
     assert.equal(day.get('2026-03-16').tabIndex, -1);
     assert.equal(day.get('2026-03-15').getAttribute('aria-pressed'), 'true');
@@ -757,16 +747,10 @@ test('date picker: opened on its date, written in its language and placed', () =
     assert.equal(day.get('2026-02-23').dataset.outside, 'true');
     assert.equal(day.get('2026-03-01').dataset.outside, undefined);
     assert.equal(day.get('2026-03-01').classes.has('day'), true);
-    assert.equal(listeners.window.has('scroll'), true);
+    assert.equal(listeners.window.size, 0);
 
     controller.toggled({ newState: 'closed' });
     assert.equal(trigger.getAttribute('aria-expanded'), 'false');
-    assert.equal(listeners.window.has('scroll'), false);
-
-    controller.toggled({ newState: 'open' });
-    listeners.window.get('resize')();
-    controller.disconnect();
-    assert.equal(listeners.window.has('resize'), false);
 });
 
 test('date picker: an empty field opens on today, marked', () => {
@@ -938,7 +922,7 @@ const rangePicker = ({ value = '2026-03-15', end = '2026-03-18', min = '', max =
     endInput.removeAttribute = (name) => {
         endInput[name] = undefined;
     };
-    const trigger = new FakeElement({ rect: { top: 100, bottom: 140, left: 800, right: 840 } });
+    const trigger = new FakeElement();
     const panel = new FakeElement();
     const statusTarget = new FakeElement();
     const controller = stimulate(DatePickerController, {

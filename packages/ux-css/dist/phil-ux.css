@@ -945,7 +945,7 @@
         scrollbar-gutter: stable;
     }
 
-    /* Popovers: a panel over the page, centred by the browser until a controller places it and sets data-placed. */
+    /* Popovers: a panel over the page, centred by the browser; those of the components stand against what opens them. */
     [popover] {
         max-inline-size: min(var(--phil-panel-md), calc(100vw - var(--phil-space-xl)));
         padding: var(--phil-space-md);
@@ -954,12 +954,6 @@
         border: var(--phil-border-sm) solid var(--phil-color-border);
         border-radius: var(--phil-radius-lg);
         box-shadow: var(--phil-shadow-lg);
-    }
-
-    [popover][data-placed] {
-        position: fixed;
-        inset: auto;
-        margin: 0;
     }
 
     /* Disclosures. A summary is a touch target; where the browser can animate to height: auto, the content opens. */
@@ -2938,9 +2932,103 @@
         inset-inline-end: var(--phil-space-xs);
     }
 
-    /* A popover a controller places against what opens it. */
+    /* A panel in a popover, placed against what opens it. */
     .isPopover {
         min-inline-size: min(var(--phil-panel-sm), calc(100vw - var(--phil-space-xl)));
+    }
+
+    /*
+     * The one way a panel is placed: against what opened its popover, which the browser gives it as its anchor, on the side
+     * and with the alignment of its component, or those of `isTop`, `isBottom`, `isStart`, `isEnd` and `isAligned…`. Where
+     * it does not fit, it is pushed back into the screen, then goes to the other side, and lies at the foot of the screen
+     * where no side holds it, as it does in a browser without anchors.
+     */
+    :is(.isPopover, .isDropdownMenu, .isDatePickerPanel, .isTooltipWrapper)[popover] {
+        --phil-anchored-side: self-block-end;
+        --phil-anchored-opposite: self-block-start;
+        --phil-anchored-align: span-all;
+
+        position: fixed;
+        inset-block: auto 0;
+        inset-inline: 0;
+        max-block-size: 100dvh;
+        margin-block: 0;
+        margin-inline: auto;
+    }
+
+    @supports (position-area: self-block-end span-self-inline-end) {
+        :is(.isPopover, .isDropdownMenu, .isDatePickerPanel, .isTooltipWrapper)[popover] {
+            inset: auto;
+            margin-block: var(--phil-space-2xs);
+            margin-inline: 0;
+            position-area: var(--phil-anchored-side) var(--phil-anchored-align);
+            position-try-fallbacks: var(--phil-anchored-side) span-all, flip-block, var(--phil-anchored-opposite) span-all, --phil-anchored-sheet;
+        }
+
+        :is(.isPopover, .isDropdownMenu)[popover]:is(.isStart, .isEnd),
+        .isDropdownSub > .isDropdownMenu[popover] {
+            margin-block: 0;
+            margin-inline: var(--phil-space-3xs);
+            position-try-fallbacks: var(--phil-anchored-side) span-all, flip-inline, var(--phil-anchored-opposite) span-all, self-block-end span-all, --phil-anchored-sheet;
+        }
+    }
+
+    @position-try --phil-anchored-sheet {
+        position-area: none;
+        inset-block: auto 0;
+        inset-inline: 0;
+        margin-block: 0;
+        margin-inline: auto;
+    }
+
+    .isTooltipWrapper[popover],
+    :is(.isPopover, .isDropdownMenu)[popover].isTop {
+        --phil-anchored-side: self-block-start;
+        --phil-anchored-opposite: self-block-end;
+    }
+
+    .isTooltipWrapper[popover].isBottom {
+        --phil-anchored-side: self-block-end;
+    }
+
+    :is(.isPopover, .isDropdownMenu, .isTooltipWrapper)[popover].isStart {
+        --phil-anchored-side: self-inline-start;
+        --phil-anchored-opposite: self-inline-end;
+    }
+
+    :is(.isPopover, .isDropdownMenu, .isTooltipWrapper)[popover].isEnd,
+    .isDropdownSub > .isDropdownMenu[popover] {
+        --phil-anchored-side: self-inline-end;
+        --phil-anchored-opposite: self-inline-start;
+    }
+
+    /* From the start of the trigger towards the end of the page, or the reverse; along the block axis beside it. */
+    .isDropdownMenu[popover],
+    .isPopover[popover].isAlignedStart {
+        --phil-anchored-align: span-self-inline-end;
+    }
+
+    .isDatePickerPanel[popover],
+    :is(.isPopover, .isDropdownMenu)[popover].isAlignedEnd {
+        --phil-anchored-align: span-self-inline-start;
+    }
+
+    .isDropdownMenu[popover].isAlignedCenter {
+        --phil-anchored-align: span-all;
+    }
+
+    .isDropdownMenu[popover]:is(.isStart, .isEnd),
+    .isPopover[popover]:is(.isStart, .isEnd).isAlignedStart,
+    .isDropdownSub > .isDropdownMenu[popover] {
+        --phil-anchored-align: span-self-block-end;
+    }
+
+    :is(.isPopover, .isDropdownMenu)[popover]:is(.isStart, .isEnd).isAlignedEnd {
+        --phil-anchored-align: span-self-block-start;
+    }
+
+    .isDropdownMenu[popover]:is(.isStart, .isEnd).isAlignedCenter {
+        --phil-anchored-align: span-all;
     }
 
     /* A dialog as a panel against an edge: the end side by default, `isStart`, `isTop` or `isBottom` otherwise. */
@@ -3047,7 +3135,7 @@
         margin-inline-start: var(--phil-check-size);
     }
 
-    /* A tooltip: a popover its controller places, or, in a `hasTooltip` box, shown on hover and on focus without one. */
+    /* A tooltip: a popover its controller shows, or, in a `hasTooltip` box, shown on hover and on focus without one. */
     .isTooltip {
         max-inline-size: var(--phil-panel-sm);
         padding-block: var(--phil-space-2xs);
@@ -3067,7 +3155,7 @@
         display: inline-block;
     }
 
-    /* The popover a controller places holds the tooltip and is not a panel of its own. */
+    /* The popover that holds the tooltip is not a panel of its own. */
     .isTooltipWrapper {
         overflow: visible;
         padding: 0;
@@ -3077,51 +3165,99 @@
     }
 
     /*
-     * The arrow shows once the controller has written the side the bubble went to, on the edge that faces the trigger:
-     * `isStart` and `isEnd` being logical, the edges are too, and right to left needs nothing more.
+     * The arrow: a square on each side of the trigger, half under the edge the bubble has there. The margin of the wrapper is
+     * on the side of the trigger alone and turns over with the bubble, so that its margin box cuts the other square. It
+     * points at the trigger even where the bubble was pushed back into the screen.
      */
-    .isTooltip:is(.isTop, .isBottom, .isStart, .isEnd) {
-        position: relative;
-    }
-
     .isTooltipArrow {
-        --phil-tooltip-arrow: var(--phil-space-xs);
-
-        position: absolute;
         display: none;
-        inline-size: var(--phil-tooltip-arrow);
-        block-size: var(--phil-tooltip-arrow);
-        background-color: inherit;
-        translate: var(--phil-tooltip-arrow-x, 0) var(--phil-tooltip-arrow-y, 0);
-        rotate: 45deg;
     }
 
-    .isTooltip:is(.isTop, .isBottom, .isStart, .isEnd) > .isTooltipArrow {
-        display: block;
+    @supports (position-area: self-block-end span-self-inline-end) {
+        .hasTooltip {
+            anchor-scope: --phil-tooltip;
+        }
+
+        :where([data-slot="tooltip-trigger"]) {
+            anchor-name: --phil-tooltip;
+        }
+
+        .isTooltipWrapper[popover] {
+            --phil-tooltip-arrow: var(--phil-space-xs);
+            --phil-tooltip-gap: calc(var(--phil-tooltip-arrow) + var(--phil-tooltip-offset, 0px));
+
+            margin-block: 0 var(--phil-tooltip-gap);
+            margin-inline: 0;
+            clip-path: inset(0) margin-box;
+            position-try-fallbacks: flip-block, --phil-tooltip-below, --phil-anchored-sheet;
+        }
+
+        .isTooltipWrapper[popover].isBottom {
+            margin-block: var(--phil-tooltip-gap) 0;
+        }
+
+        .isTooltipWrapper[popover]:is(.isStart, .isEnd) {
+            margin-block: 0;
+            position-try-fallbacks: flip-inline, --phil-tooltip-below, --phil-anchored-sheet;
+        }
+
+        .isTooltipWrapper[popover].isStart {
+            margin-inline: 0 var(--phil-tooltip-gap);
+        }
+
+        .isTooltipWrapper[popover].isEnd {
+            margin-inline: var(--phil-tooltip-gap) 0;
+        }
+
+        .isTooltipWrapper > .isTooltip {
+            box-shadow: none;
+        }
+
+        .isTooltipWrapper .isTooltipArrow {
+            display: contents;
+        }
+
+        .isTooltipWrapper .isTooltipArrow::before,
+        .isTooltipWrapper .isTooltipArrow::after {
+            --phil-tooltip-edge: calc(var(--phil-tooltip-gap) - var(--phil-tooltip-arrow) / 2);
+            --phil-tooltip-middle: calc(anchor(center, -100vmax) - var(--phil-tooltip-arrow) / 2);
+
+            content: "";
+            position: fixed;
+            inset-inline-start: var(--phil-tooltip-middle);
+            inline-size: var(--phil-tooltip-arrow);
+            block-size: var(--phil-tooltip-arrow);
+            background-color: var(--phil-color-text);
+            position-anchor: --phil-tooltip;
+            rotate: 45deg;
+        }
+
+        .isTooltipWrapper .isTooltipArrow::before {
+            inset-block-start: calc(anchor(self-end, -100vmax) + var(--phil-tooltip-edge));
+        }
+
+        .isTooltipWrapper .isTooltipArrow::after {
+            inset-block-end: calc(anchor(self-start, -100vmax) + var(--phil-tooltip-edge));
+        }
+
+        .isTooltipWrapper:is(.isStart, .isEnd) .isTooltipArrow::before,
+        .isTooltipWrapper:is(.isStart, .isEnd) .isTooltipArrow::after {
+            inset-block: var(--phil-tooltip-middle) auto;
+        }
+
+        .isTooltipWrapper:is(.isStart, .isEnd) .isTooltipArrow::before {
+            inset-inline: calc(anchor(self-end, -100vmax) + var(--phil-tooltip-edge)) auto;
+        }
+
+        .isTooltipWrapper:is(.isStart, .isEnd) .isTooltipArrow::after {
+            inset-inline: auto calc(anchor(self-start, -100vmax) + var(--phil-tooltip-edge));
+        }
     }
 
-    .isTooltip:is(.isTop, .isBottom) > .isTooltipArrow {
-        inset-inline-start: calc(50% - var(--phil-tooltip-arrow) / 2);
-    }
-
-    .isTooltip.isTop > .isTooltipArrow {
-        inset-block-end: calc(var(--phil-tooltip-arrow) / -2);
-    }
-
-    .isTooltip.isBottom > .isTooltipArrow {
-        inset-block-start: calc(var(--phil-tooltip-arrow) / -2);
-    }
-
-    .isTooltip:is(.isStart, .isEnd) > .isTooltipArrow {
-        inset-block-start: calc(50% - var(--phil-tooltip-arrow) / 2);
-    }
-
-    .isTooltip.isStart > .isTooltipArrow {
-        inset-inline-end: calc(var(--phil-tooltip-arrow) / -2);
-    }
-
-    .isTooltip.isEnd > .isTooltipArrow {
-        inset-inline-start: calc(var(--phil-tooltip-arrow) / -2);
+    @position-try --phil-tooltip-below {
+        position-area: self-block-end span-all;
+        margin-block: var(--phil-tooltip-gap) 0;
+        margin-inline: 0;
     }
 
     .hasTooltip > .isTooltip:not([popover]) {
@@ -4728,7 +4864,7 @@
         outline-offset: var(--phil-border-sm);
     }
 
-    /* A date field and its button; the month opens in a popover the controller places. */
+    /* A date field and its button; the month opens in a popover. */
     .isDatePicker {
         display: inline-flex;
         gap: var(--phil-space-2xs);
@@ -4758,9 +4894,7 @@
     }
 
     .isDatePickerPanel {
-        position: fixed;
         inline-size: min(var(--phil-panel-sm), calc(100vw - var(--phil-space-xl)));
-        margin: 0;
         padding: var(--phil-space-xs);
         background-color: var(--phil-color-surface-raised);
         border: var(--phil-border-sm) solid var(--phil-color-border);

@@ -19,7 +19,7 @@ final class OverlayRecipesTest extends KitTestCase
 
         self::assertStringStartsWith('<div data-slot="popover" data-state="closed" data-popover-open-value="false" data-popover-name-value="g" class="hasPopover" data-controller="popover" data-action="popover:open@window-&gt;popover#handleGroupOpen click@window-&gt;popover#handleOutsideClick keydown.esc@window-&gt;popover#handleEscape">', $html);
         self::assertStringContainsString('<button data-slot="popover-trigger" type="button" data-popover-target="trigger" data-action="click-&gt;popover#toggle" aria-haspopup="dialog" data-state="closed" popovertarget="p">Open</button>', $html);
-        self::assertStringContainsString('<div id="p" popover role="dialog" data-slot="popover-content" data-popover-target="content" data-side="top" data-align="end" data-state="closed" class="isPopover" data-action="toggle-&gt;popover#sync" aria-label="Filters">x</div>', $html);
+        self::assertStringContainsString('<div id="p" popover role="dialog" data-slot="popover-content" data-popover-target="content" data-side="top" data-align="end" data-state="closed" class="isPopover isTop isAlignedEnd" data-action="toggle-&gt;popover#sync" aria-label="Filters">x</div>', $html);
     }
 
     public function testAPopoverOpenOrWithAGeneratedId(): void
@@ -59,6 +59,38 @@ final class OverlayRecipesTest extends KitTestCase
         yield 'bottom' => ['bottom', 'isSheet isBottom'];
     }
 
+    /**
+     * The stylesheet alone places the panels: their side and their alignment are classes it knows, none by default.
+     *
+     * @param list<string> $classes
+     */
+    #[DataProvider('places')]
+    public function testTheSideAndTheAlignmentOfAPanelAreClassesOfTheStylesheet(string $panel, array $classes): void
+    {
+        self::assertStringContainsString('class="'.implode(' ', $classes).'"', $this->render($panel));
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function places(): iterable
+    {
+        $popover = '<twig:Popover id="p"><twig:Popover:Content %s>x</twig:Popover:Content></twig:Popover>';
+        $menu = '<twig:DropdownMenu id="m" %s><twig:DropdownMenu:Content>x</twig:DropdownMenu:Content></twig:DropdownMenu>';
+        $tooltip = '<twig:Tooltip id="t"><twig:Tooltip:Content %s>x</twig:Tooltip:Content></twig:Tooltip>';
+
+        yield 'popover' => [\sprintf($popover, ''), ['isPopover']];
+        yield 'popover, left and start' => [\sprintf($popover, 'side="left" align="start"'), ['isPopover', 'isStart', 'isAlignedStart']];
+        yield 'popover, right' => [\sprintf($popover, 'side="right"'), ['isPopover', 'isEnd']];
+        yield 'menu' => [\sprintf($menu, ''), ['isDropdownMenu']];
+        yield 'menu, top and center' => [\sprintf($menu, 'side="top" align="center"'), ['isDropdownMenu', 'isTop', 'isAlignedCenter']];
+        yield 'menu, left and end' => [\sprintf($menu, 'side="left" align="end"'), ['isDropdownMenu', 'isStart', 'isAlignedEnd']];
+        yield 'menu, right' => [\sprintf($menu, 'side="right"'), ['isDropdownMenu', 'isEnd']];
+        yield 'tooltip' => [\sprintf($tooltip, ''), ['isTooltipWrapper']];
+        yield 'tooltip, bottom' => [\sprintf($tooltip, 'side="bottom"'), ['isTooltipWrapper', 'isBottom']];
+        yield 'tooltip, left' => [\sprintf($tooltip, 'side="left"'), ['isTooltipWrapper', 'isStart']];
+    }
+
     #[DataProvider('edges')]
     public function testTheEdgeOfASheetIsAClassOfTheStylesheet(string $side, string $class): void
     {
@@ -82,7 +114,7 @@ final class OverlayRecipesTest extends KitTestCase
         $html = $this->render('<twig:Tooltip id="t" :delayDuration="200"><twig:Tooltip:Trigger><twig:Button {{ ...tooltip_trigger_attrs }}>B</twig:Button></twig:Tooltip:Trigger><twig:Tooltip:Content side="right" :sideOffset="4">Tip</twig:Tooltip:Content></twig:Tooltip>');
 
         self::assertSame(
-            '<div id="t" data-slot="tooltip" data-tooltip-delay-duration-value="200" data-tooltip-wrapper-selector-value="#t_wrapper" data-tooltip-content-selector-value="#t_content" data-tooltip-arrow-selector-value="#t_arrow" class="hasTooltip" data-controller="tooltip"><button data-slot="tooltip-trigger" type="button" id="t_trigger" aria-describedby="t_content" data-tooltip-target="trigger" data-action="mouseenter-&gt;tooltip#show mouseleave-&gt;tooltip#hide focus-&gt;tooltip#show blur-&gt;tooltip#hide">B</button><div id="t_wrapper" class="isTooltipWrapper" popover="manual" role="presentation" data-slot="tooltip-wrapper" data-side="right" data-side-offset="4" data-tooltip-target="wrapper" data-action="mouseenter->tooltip#show mouseleave->tooltip#hide"><div id="t_content" role="tooltip" data-slot="tooltip-content" data-side="right" data-tooltip-target="content" class="isTooltip">Tip<span id="t_arrow" class="isTooltipArrow" data-side="right" data-tooltip-target="arrow" aria-hidden="true"></span></div></div></div>',
+            '<div id="t" data-slot="tooltip" data-tooltip-delay-duration-value="200" data-tooltip-wrapper-selector-value="#t_wrapper" class="hasTooltip" data-controller="tooltip"><button data-slot="tooltip-trigger" type="button" id="t_trigger" aria-describedby="t_content" data-tooltip-target="trigger" data-action="mouseenter-&gt;tooltip#show mouseleave-&gt;tooltip#hide focus-&gt;tooltip#show blur-&gt;tooltip#hide">B</button><div id="t_wrapper" class="isTooltipWrapper isEnd" popover="manual" role="presentation" data-slot="tooltip-wrapper" data-side="right" data-side-offset="4" data-tooltip-target="wrapper" data-action="mouseenter->tooltip#show mouseleave->tooltip#hide"><div id="t_content" role="tooltip" data-slot="tooltip-content" class="isTooltip">Tip<span class="isTooltipArrow" aria-hidden="true"></span></div></div></div>',
             $html,
         );
     }

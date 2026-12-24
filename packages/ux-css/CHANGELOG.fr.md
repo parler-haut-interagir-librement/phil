@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c999aee67756a3a1e9ffb893e0fc93b30d491223c7d2c5c7c0b487b75dfdb7c0 -->
+<!-- phil-dev source-sha256=04648e66bf06f659b51ea1507044b6c8ba0fa77905b355185af1574c08eafd0d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,11 @@ La prochaine version est la 0.9.0-alpha.
   ce qu'une page fait sans.
 - `isStandalone` et `isWanted`, sur un lien : celui qui est seul, et celui d'une page encore à créer.
 
+- La place d'un `isPopover`, d'un `isDropdownMenu`, d'un `isDatePickerPanel` et d'un `isTooltipWrapper` qui ont l'attribut
+  `popover`, par le CSS d'ancrage, contre ce qui les a ouverts : `isTop`, `isBottom`, `isStart` et `isEnd` pour le côté,
+  `isAlignedStart`, `isAlignedCenter` et `isAlignedEnd` le long de celui-ci. Sans place à cet endroit, le panneau est
+  repoussé dans l'écran, passe de l'autre côté ou se pose au bas de l'écran, comme dans un navigateur sans ancres.
+
 ### Modifié
 
 - `--phil-opacity-disabled` passe de `0.55` à `0.62` : le texte d'un bouton désactivé atteint 3:1, alors qu'il était à
@@ -34,6 +39,9 @@ La prochaine version est la 0.9.0-alpha.
 
 - **Rupture.** `hasFloatingLabel`, `hasChartJs`, `isChartCanvas` et `isRelativeTime`, avec les recettes ou le balisage du
   kit qui les écrivaient.
+- **Rupture.** `[popover][data-placed]`, `--phil-tooltip-arrow-x` et `--phil-tooltip-arrow-y`, qu'un contrôleur écrivait
+  avec la place qu'il avait calculée. La flèche d'une infobulle demande son `isTooltipWrapper` et un
+  `data-slot="tooltip-trigger"` dans la boîte `hasTooltip` ; les côtés s'écrivent sur le conteneur, plus sur la bulle.
 
 ### Corrigé
 

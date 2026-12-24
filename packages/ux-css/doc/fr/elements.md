@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b348052fca3b044f1cd39f4d21dc14d53643dfe8911366a0f1feaa8a52a71df5 -->
+<!-- phil-dev source-sha256=273d5cad7915a3016359e269a197bbd40baaf712ba4fcafb4f059afec4089493 -->
 # Éléments
 
 La couche de base, `phil.base`, habille les éléments HTML sans classe.
@@ -112,7 +112,7 @@ de plusieurs rangées d'en-têtes.
 | `dialog > footer` | Ses actions au bout de la ligne |
 | `dialog::backdrop` | `--phil-color-backdrop` |
 | `html:has(dialog:modal)` | Tient la page immobile derrière une fenêtre modale |
-| `[popover]` | Un panneau, centré par le navigateur jusqu'à ce qu'un contrôleur le place et pose `data-placed` |
+| `[popover]` | Un panneau, centré par le navigateur ; ceux des composants se tiennent [contre leur bouton](components.md#les-panneaux-placés-contre-un-bouton) |
 
 Ils apparaissent et disparaissent en fondu là où le navigateur sait animer la couche supérieure.
 

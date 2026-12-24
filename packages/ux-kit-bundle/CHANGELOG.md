@@ -33,6 +33,16 @@ The next version is 0.11.0-alpha.
   `closedby="closerequest"` by default, and `closedby="any"` with `isLightDismiss`.
 - **Break.** `Field:Error` and the error of `LoginForm` take no `role="alert"` any more: an error rendered with the page is
   read through its control, which names it; a page that writes one later gives it the role.
+- **Break.** `Popover`, `DropdownMenu` and its submenu, `Tooltip` and `DatePicker` are placed by the stylesheet alone, by
+  anchor positioning, against the button that opened them: the controllers compute no place any more, and `placement()`,
+  `sideClasses()`, `data-placed` and the listeners of `scroll` and `resize` are gone. `side` and `align` become classes,
+  `isTop`, `isStart`, `isAlignedEnd`…, that need `phil/ux-css` `^0.9`: a copy of a recipe takes its templates, its
+  controllers and the stylesheet together. A panel no side of the screen holds, and any in a browser without anchors,
+  lies at the foot of the screen.
+- **Break.** `side="left"` and `side="right"` of `Popover`, `DropdownMenu` and `Tooltip` are the start and the end of the
+  reading direction, as for `Sheet`: right to left, `left` is on the right.
+- **Break.** `Tooltip` has no `content` nor `arrow` target, no `contentSelector` nor `arrowSelector` value, and its arrow
+  no identifier.
 - Every recipe requires `symfony/ux-twig-component` and `symfony/stimulus-bundle` at `^3.9`, and the kit `phil/ux-css` at
   `^0.9`: `^0.6.3` left out every version since 0.7. The bundle requires the `intl` extension of PHP.
 
@@ -58,6 +68,7 @@ The next version is 0.11.0-alpha.
 
 - `RelativeTime` past its `limit` while the page is open shows the date again; it kept the last time from now.
 - The days of `ActivityCalendar` no longer repeat their label in a `title`.
+- A `Tooltip` and an open submenu follow what opened them while the page scrolls; they stayed where it had been.
 
 ## 0.10.0-alpha - 2026-12-22
 

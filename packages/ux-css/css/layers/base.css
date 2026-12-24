@@ -609,7 +609,7 @@ html:has(dialog:modal) {
     scrollbar-gutter: stable;
 }
 
-/* Popovers: a panel over the page, centred by the browser until a controller places it and sets data-placed. */
+/* Popovers: a panel over the page, centred by the browser; those of the components stand against what opens them. */
 [popover] {
     max-inline-size: min(var(--phil-panel-md), calc(100vw - var(--phil-space-xl)));
     padding: var(--phil-space-md);
@@ -618,12 +618,6 @@ html:has(dialog:modal) {
     border: var(--phil-border-sm) solid var(--phil-color-border);
     border-radius: var(--phil-radius-lg);
     box-shadow: var(--phil-shadow-lg);
-}
-
-[popover][data-placed] {
-    position: fixed;
-    inset: auto;
-    margin: 0;
 }
 
 /* Disclosures. A summary is a touch target; where the browser can animate to height: auto, the content opens. */

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16ccf64022cb1747e5e879187e59cdcb65de9e734d6f8a58534df098a8f082f9 -->
+<!-- phil-dev source-sha256=df9a188389d3d2dd30251934eb1c5ec2320e2311f9841fd172a83847eb3849ad -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -115,13 +115,14 @@ est coché, qui suivent le sens d'écriture et sont repeints sous les couleurs f
 
 ## Infobulles
 
-`isTooltip` : la bulle, inversée. En `popover`, un contrôleur la place. Dans une boîte `hasTooltip`, elle s'affiche au
-survol et au focus sans JavaScript ; la fermer avec Échap demande le contrôleur.
+`isTooltip` : la bulle, inversée. Dans un `popover` de classe `isTooltipWrapper`, un contrôleur l'affiche et la feuille de
+style la place (voir [Les panneaux placés contre un bouton](#les-panneaux-placés-contre-un-bouton)). Dans une boîte
+`hasTooltip`, elle s'affiche au survol et au focus sans JavaScript ; la fermer avec Échap demande le contrôleur.
 
 ## Menus
 
 `isDropdown`, sur un `details` ou un conteneur, contient un `isDropdownMenu` qui s'ouvre sous son bouton, ou un
-`popover` qu'un contrôleur place. Ses liens, ses boutons et ses `role="menuitem"` sont des cibles de pleine largeur ; un
+`popover` [placé contre lui](#les-panneaux-placés-contre-un-bouton). Ses liens, ses boutons et ses `role="menuitem"` sont des cibles de pleine largeur ; un
 `hr` les sépare. Une liste de liens prend `role="list"`, un menu de `role="menuitem"` le rôle `menu` (voir [Les listes
 sans puces](elements.md#les-listes-sans-puces)).
 
@@ -130,6 +131,27 @@ sans puces](elements.md#les-listes-sans-puces)).
     <summary class="isButton isSecondary">Actions</summary>
     <ul role="list" class="isDropdownMenu"><li><a href="/edit">Edit</a></li></ul>
 </details>
+```
+
+## Les panneaux placés contre un bouton
+
+Un `isPopover`, un `isDropdownMenu`, un `isDatePickerPanel` ou un `isTooltipWrapper` qui a l'attribut `popover` se tient
+contre ce qui l'a ouvert, par le seul CSS d'ancrage, et le suit pendant que la page défile. L'ancre est le bouton qui
+nomme le panneau dans `popovertarget`, ou la `source` qu'un script donne à `showPopover()`.
+
+| Classe, sur le panneau | Où il va |
+|---|---|
+| aucune | Sous son bouton ; une infobulle, au-dessus ; un sous-menu dans un `isDropdownSub`, à côté de son élément |
+| `isTop`, `isBottom` | Au-dessus, au-dessous (`isBottom` pour une infobulle) |
+| `isStart`, `isEnd` | À côté, du côté du début ou de la fin du sens de lecture |
+| `isAlignedStart`, `isAlignedCenter`, `isAlignedEnd` | Son bord de début sur celui du bouton, son milieu sur le milieu, son bord de fin sur la fin ; pas pour une infobulle, toujours au milieu |
+
+Un panneau sans place là où il va est repoussé dans l'écran, puis passe de l'autre côté ; là où aucun côté ne le
+contient, et dans un navigateur sans CSS d'ancrage, il se pose au bas de l'écran.
+
+```html
+<button type="button" popovertarget="filters">Filtres</button>
+<div id="filters" class="isPopover isAlignedStart" popover>…</div>
 ```
 
 ## Accordéons
@@ -465,8 +487,8 @@ la même façon ; l'alerte, plus haut, est habillée d'abord par son `data-slot`
 | Accordéon | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`, ou les `data-slot` `accordion-item`, `accordion-trigger` et `accordion-content` |
 | Dialogue | `hasDialog` garde dans la ligne ce qui l'ouvre ; `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter`, `isDialogClose` dans le coin |
 | Panneau latéral | `isSheetHeader`, `isSheetTitle`, `isSheetDescription`, `isSheetFooter`, `isSheetClose` |
-| Bulle | `hasPopover` garde dans la ligne ce qui l'ouvre ; `isPopover` est le panneau |
-| Infobulle | `isTooltipWrapper`, la bulle nue qui contient le `isTooltip` ; `isTooltipArrow`, dessinée sur le bord qui fait face au déclencheur une fois que le contrôleur a écrit `isTop`, `isBottom`, `isStart` ou `isEnd` sur la bulle |
+| Bulle | `hasPopover` garde dans la ligne ce qui l'ouvre ; `isPopover` est le panneau, avec `isTop`, `isStart`, `isEnd`, `isAlignedStart` ou `isAlignedEnd` |
+| Infobulle | `isTooltipWrapper`, la bulle nue qui contient le `isTooltip` ; `isTooltipArrow`, dessinée sur le bord qui fait face au déclencheur là où le navigateur a des ancres ; `isBottom`, `isStart` ou `isEnd` sur le conteneur, et `--phil-tooltip-offset` pour plus d'écart |
 | Menu déroulant | `isDropdownItem` avec `isDanger` ou `isInset`, `isDropdownIndicator`, `isDropdownLabel`, `isDropdownSeparator`, `isDropdownGroup`, `isDropdownShortcut`, `isDropdownSub`, `isDropdownSubIcon` |
 | Liste de choix | Aucune classe : la couche de base habille le `select` ; le `data-slot` `select` avec `data-size="sm"` prend la petite taille |
 | Fil d'Ariane | `isBreadcrumbList`, `isBreadcrumbItem`, `isBreadcrumbLink`, `isBreadcrumbPage`, `isBreadcrumbEllipsis` ; `isBreadcrumbSeparator`, un élément qui remplace le séparateur dessiné |

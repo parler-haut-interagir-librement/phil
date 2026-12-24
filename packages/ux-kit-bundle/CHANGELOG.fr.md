@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39dda6b2273a884c430e090a197b0be67e966cf8ab45269a348ca0f214c0eda5 -->
+<!-- phil-dev source-sha256=bdbf6bd48551df455d3456c292481e7adc38bc157de837b21cd1fe4a4c8b8af5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,16 @@ La prochaine version est la 0.11.0-alpha.
   contiennent : `closedby="closerequest"` par défaut, et `closedby="any"` avec `isLightDismiss`.
 - **Rupture.** `Field:Error` et l'erreur de `LoginForm` ne prennent plus `role="alert"` : une erreur rendue avec la page
   se lit par son contrôle, qui la nomme ; une page qui en écrit une plus tard lui donne le rôle.
+- **Rupture.** `Popover`, `DropdownMenu` et son sous-menu, `Tooltip` et `DatePicker` sont placés par la seule feuille de
+  style, par le CSS d'ancrage, contre le bouton qui les a ouverts : les contrôleurs ne calculent plus de place, et
+  `placement()`, `sideClasses()`, `data-placed` et les écouteurs de `scroll` et de `resize` disparaissent. `side` et
+  `align` deviennent des classes, `isTop`, `isStart`, `isAlignedEnd`…, qui exigent `phil/ux-css` `^0.9` : une copie d'une
+  recette prend ensemble ses gabarits, ses contrôleurs et la feuille de style. Un panneau qu'aucun côté de l'écran ne
+  contient, et tous ceux d'un navigateur sans ancres, se pose au bas de l'écran.
+- **Rupture.** `side="left"` et `side="right"` de `Popover`, de `DropdownMenu` et de `Tooltip` sont le début et la fin du
+  sens de lecture, comme pour `Sheet` : de droite à gauche, `left` est à droite.
+- **Rupture.** `Tooltip` n'a plus de cible `content` ni `arrow`, plus de valeur `contentSelector` ni `arrowSelector`, et
+  sa flèche plus d'identifiant.
 - Chaque recette exige `symfony/ux-twig-component` et `symfony/stimulus-bundle` en `^3.9`, et le kit `phil/ux-css` en
   `^0.9` : `^0.6.3` écartait toutes les versions depuis la 0.7. Le bundle exige l'extension `intl` de PHP.
 
@@ -61,6 +71,7 @@ La prochaine version est la 0.11.0-alpha.
 - `RelativeTime` qui dépasse sa `limit` pendant que la page est ouverte remontre la date ; elle gardait le dernier temps
   écoulé.
 - Les jours d'`ActivityCalendar` ne répètent plus leur étiquette dans un `title`.
+- Un `Tooltip` et un sous-menu ouvert suivent ce qui les a ouverts pendant que la page défile ; ils restaient où il était.
 
 ## 0.10.0-alpha - 2026-12-22
 
