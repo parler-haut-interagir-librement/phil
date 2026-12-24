@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import ErrorSummaryController, { caption } from '../../error-summary/assets/controllers/error_summary_controller.js';
+import ErrorSummaryController from '../../error-summary/assets/controllers/error_summary_controller.js';
+import { caption } from '../../error-summary/assets/controllers/error_summary_core.js';
 import { browser, FakeElement, stimulate } from './fake.mjs';
 
 beforeEach(() => {

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { hiddenAfter, SIZE } from './sticky_header_core.js';
 
 /*
  * The sticky header: it keeps `--phil-sticky-header-size` on the root at its height, which the scroll padding of the
@@ -6,24 +7,6 @@ import { Controller } from '@hotwired/stimulus';
  * down and shows when they scroll up or near the top; hidden, it is `inert`, its links out of the reach of the keyboard
  * and of screen readers. It never hides where motion is reduced, nor while it holds the focus.
  */
-export const SIZE = '--phil-sticky-header-size';
-
-/** Whether the header is hidden after a scroll from `last` to `y`, given its height and the threshold. */
-export function hiddenAfter({ y, last, height, threshold, hidden }) {
-    if (y <= height) {
-        return false;
-    }
-
-    if (y - last > threshold) {
-        return true;
-    }
-
-    if (last - y > threshold) {
-        return false;
-    }
-
-    return hidden;
-}
 
 export default class extends Controller {
     static values = {

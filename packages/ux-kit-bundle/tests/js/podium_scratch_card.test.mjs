@@ -2,21 +2,24 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
-import PodiumController, { CELEBRATE as PODIUM_CELEBRATE, lasting, ORDER, RISE, STAGGER } from '../../podium/assets/controllers/podium_controller.js';
+import PodiumController, { CELEBRATE as PODIUM_CELEBRATE } from '../../podium/assets/controllers/podium_controller.js';
+import { lasting, ORDER, RISE, STAGGER } from '../../podium/assets/controllers/podium_core.js';
 import ScratchCardController, {
     CELEBRATE,
+    FADE,
+    STAGE,
+} from '../../scratch-card/assets/controllers/scratch_card_controller.js';
+import {
     cellsUnder,
     COLUMNS,
-    FADE,
     HIGHEST,
     LOWEST,
     RADIUS,
     ROWS,
-    STAGE,
     share,
     spoken,
     THRESHOLD,
-} from '../../scratch-card/assets/controllers/scratch_card_controller.js';
+} from '../../scratch-card/assets/controllers/scratch_card_core.js';
 import { browser, FakeElement, stimulate } from './fake.mjs';
 
 let timers;

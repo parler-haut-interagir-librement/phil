@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { position } from './before_after_core.js';
 
 /*
  * Moves the cut where the slider stands, through a custom property: nothing is written in the markup, which a strict
@@ -12,6 +13,6 @@ export default class extends Controller {
     }
 
     move() {
-        this.element.style.setProperty('--phil-before-after-position', `${this.rangeTarget.value}%`);
+        this.element.style.setProperty('--phil-before-after-position', position(this.rangeTarget.value));
     }
 }

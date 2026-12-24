@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import ImagePreviewController, { blurred, isPreview } from '../../image/assets/controllers/image_preview_controller.js';
+import ImagePreviewController from '../../image/assets/controllers/image_preview_controller.js';
+import { blurred, isPreview } from '../../image/assets/controllers/image_preview_core.js';
 import { FakeElement, stimulate } from './fake.mjs';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';

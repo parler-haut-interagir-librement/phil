@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import StickyHeaderController, {
-    hiddenAfter,
-    SIZE,
-} from '../../sticky-header/assets/controllers/sticky_header_controller.js';
-import ThemeSwitcherController, {
-    apply,
-    stored,
-} from '../../theme-switcher/assets/controllers/theme_switcher_controller.js';
+import StickyHeaderController from '../../sticky-header/assets/controllers/sticky_header_controller.js';
+import { hiddenAfter, SIZE } from '../../sticky-header/assets/controllers/sticky_header_core.js';
+import ThemeSwitcherController, { apply } from '../../theme-switcher/assets/controllers/theme_switcher_controller.js';
+import { stored } from '../../theme-switcher/assets/controllers/theme_switcher_core.js';
 import { browser, FakeElement, stimulate } from './fake.mjs';
 
 let listeners;
@@ -62,15 +58,38 @@ const switcher = (key = 'theme') => {
     return { controller, element, options };
 };
 
+const read = () => globalThis.localStorage;
+
 const checked = (options) => options.filter((option) => option.checked).map((option) => option.value);
 
 test('theme switcher: the stored scheme, else the system', () => {
     storage({ theme: 'dark', other: 'sepia' });
-    assert.equal(stored('theme'), 'dark');
-    assert.equal(stored('other'), 'system');
-    assert.equal(stored('missing'), 'system');
+    assert.equal(stored(read, 'theme'), 'dark');
+    assert.equal(stored(read, 'other'), 'system');
+    assert.equal(stored(read, 'missing'), 'system');
     storage({}, true);
-    assert.equal(stored('theme'), 'system');
+    assert.equal(stored(read, 'theme'), 'system');
+});
+
+test('theme switcher: a storage the browser refuses as soon as it is named', () => {
+    Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        get() {
+            throw new Error('SecurityError');
+        },
+    });
+
+    try {
+        assert.equal(stored(read, 'theme'), 'system');
+        const { controller, element, options } = switcher();
+        controller.connect();
+        assert.equal(element.hidden, false);
+        assert.deepEqual(checked(options), ['system']);
+        controller.choose({ target: options[1] });
+        assert.equal(root.dataset.theme, 'dark', 'the choice holds for the page');
+    } finally {
+        Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: undefined });
+    }
 });
 
 test('theme switcher: writes the scheme on the root, or takes it away', () => {

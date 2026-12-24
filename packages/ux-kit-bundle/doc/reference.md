@@ -32,21 +32,26 @@
 | `src/Test/BrowserTestCase.php` | `Phil\UxKitBundle\Test\BrowserTestCase`: one headless Chrome on the page of the recipes of a kit, its modes plain and under the strict policy, which fails a test on anything the browser refused, and the helpers of a browser test |
 | `src/Test/Screenshots.php` | `Phil\UxKitBundle\Test\Screenshots`: the screenshot of a part of a page compared with its reference, both at a scale of its CSS width, within a tolerance, on GD |
 | `src/Test/RecipesPage.php` | `Phil\UxKitBundle\Test\RecipesPage`: the web root of every recipe of a kit, in each mode plain and under a strict Content Security Policy, with its stylesheet, that of its page, its controllers and the modules beside them, Stimulus and the files of its `media` directory |
+| `assets/listbox_core.js` | The core of a list box with a single choice, until its recipe comes: the keys, the moves going around |
+| `assets/toolbar_core.js` | The core of a toolbar, until its recipe comes: the arrows of its orientation, stopping at the ends |
 | `logo/manifest.json`, `logo/README.md` | The `Logo` recipe |
 | `logo/templates/components/Logo.html.twig` | The `Logo` component |
 | `animated-headline/manifest.json`, `animated-headline/README.md` | The `AnimatedHeadline` recipe |
 | `animated-headline/templates/components/AnimatedHeadline.html.twig` | The `AnimatedHeadline` component |
-| `animated-headline/assets/controllers/animated_headline_controller.js` | The Stimulus controller `animated-headline`, `next()`, `timing()` and `BUDGET` |
+| `animated-headline/assets/controllers/animated_headline_controller.js` | The Stimulus controller `animated-headline` |
+| `animated-headline/assets/controllers/animated_headline_core.js` | Its core: `next()`, `timing()` and `BUDGET` |
 | `illustration/manifest.json`, `illustration/README.md` | The `Illustration` recipe |
 | `illustration/templates/components/Illustration.html.twig` | The `Illustration` component |
 | `image/manifest.json`, `image/README.md` | The `Image` recipe |
 | `image/templates/components/` | The `Image` and `Picture` components, and `Image:Figure`, the figure of their description, caption, credit, license and creation |
 | `image/assets/controllers/image_preview_controller.js` | The Stimulus controller `image-preview`, which paints the blurred preview of an image through the CSSOM until it has loaded |
+| `image/assets/controllers/image_preview_core.js` | Its core: which previews are painted, `isPreview()`, and their blur, `blurred()` |
 | `gallery/manifest.json`, `gallery/README.md` | The `Gallery` recipe |
 | `gallery/templates/components/Gallery.html.twig` | The `Gallery` component |
 | `lightbox/manifest.json`, `lightbox/README.md` | The `Lightbox` recipe |
 | `lightbox/templates/components/Lightbox.html.twig` | The `Lightbox` component |
 | `lightbox/assets/controllers/lightbox_controller.js` | The Stimulus controller `lightbox`, which opens and closes the dialog where the browser runs neither the invokers nor `closedby` |
+| `lightbox/assets/controllers/lightbox_core.js` | Its core: what the browser runs itself, and where a click fell |
 | `hotspots/manifest.json`, `hotspots/README.md` | The `Hotspots` recipe |
 | `hotspots/templates/components/Hotspots.html.twig` | The `Hotspots` component |
 | `hero/manifest.json`, `hero/README.md` | The `Hero` recipe |
@@ -76,31 +81,31 @@
 | `empty/templates/components/` | The `Empty` component and its parts |
 | `popover/manifest.json`, `popover/README.md` | The `Popover` recipe |
 | `popover/templates/components/` | The `Popover` component and its parts |
-| `popover/assets/controllers/` | The Stimulus controller of the recipe |
+| `popover/assets/controllers/` | The Stimulus controller of the recipe and its core, `popover_core.js` |
 | `qr-code/manifest.json`, `qr-code/README.md` | The `QrCode` recipe |
 | `qr-code/templates/components/` | The `QrCode` component and its parts |
 | `tabs/manifest.json`, `tabs/README.md` | The `Tabs` recipe |
 | `tabs/templates/components/` | The `Tabs` component and its parts |
-| `tabs/assets/controllers/` | The Stimulus controller of the recipe |
+| `tabs/assets/controllers/` | The Stimulus controller of the recipe and its core, `tabs_core.js` |
 | `accordion/manifest.json`, `accordion/README.md` | The `Accordion` recipe |
 | `accordion/component.json` | The manifest of the `Accordion` component, checked against the recipe |
 | `accordion/templates/components/` | The `Accordion` component and its parts |
 | `dialog/manifest.json`, `dialog/README.md` | The `Dialog` recipe |
 | `dialog/templates/components/` | The `Dialog` component and its parts |
-| `dialog/assets/controllers/` | The Stimulus controller of the recipe |
+| `dialog/assets/controllers/` | The Stimulus controller of the recipe and its core, `dialog_core.js` |
 | `sheet/manifest.json`, `sheet/README.md` | The `Sheet` recipe |
 | `sheet/templates/components/` | The `Sheet` component and its parts |
 | `switch/manifest.json`, `switch/README.md` | The `Switch` recipe |
 | `switch/templates/components/` | The `Switch` component and its parts |
 | `tooltip/manifest.json`, `tooltip/README.md` | The `Tooltip` recipe |
 | `tooltip/templates/components/` | The `Tooltip` component and its parts |
-| `tooltip/assets/controllers/` | The Stimulus controller of the recipe |
+| `tooltip/assets/controllers/` | The Stimulus controller of the recipe and its core, `tooltip_core.js` |
 | `pagination/manifest.json`, `pagination/README.md` | The `Pagination` recipe |
 | `pagination/component.json` | The manifest of the `Pagination` component, checked against the recipe |
 | `pagination/templates/components/` | The `Pagination` component and its parts |
 | `carousel/manifest.json`, `carousel/README.md` | The `Carousel` recipe |
 | `carousel/templates/components/` | The `Carousel` component and its parts |
-| `carousel/assets/controllers/` | The Stimulus controller of the recipe |
+| `carousel/assets/controllers/` | The Stimulus controller of the recipe and its core, `carousel_core.js` |
 | `spinner/manifest.json`, `spinner/README.md` | The `Spinner` recipe |
 | `spinner/templates/components/` | The `Spinner` component and its parts |
 | `skeleton/manifest.json`, `skeleton/README.md` | The `Skeleton` recipe |
@@ -128,35 +133,39 @@
 | `breadcrumb/templates/components/` | The `Breadcrumb` component and its parts |
 | `dropdown-menu/manifest.json`, `dropdown-menu/README.md` | The `DropdownMenu` recipe |
 | `dropdown-menu/templates/components/` | The `DropdownMenu` component and its parts |
-| `dropdown-menu/assets/controllers/` | The Stimulus controller of the recipe |
+| `dropdown-menu/assets/controllers/` | The Stimulus controller of the recipe and its core, `dropdown_menu_core.js` |
 | `table/manifest.json`, `table/README.md` | The `Table` recipe |
 | `table/templates/components/` | The `Table` component and its parts |
 | `composer.json` | `phil/ux-kit-bundle`, for the tests and for bundles that render the recipes in theirs |
 | `color-picker/manifest.json`, `color-picker/README.md` | The `ColorPicker` recipe |
 | `color-picker/templates/components/` | The `ColorPicker` component |
-| `color-picker/assets/controllers/` | The Stimulus controller of the recipe |
+| `color-picker/assets/controllers/` | The Stimulus controller of the recipe and its core, `color_picker_core.js` |
 | `date-picker/manifest.json`, `date-picker/README.md` | The `DatePicker` recipe |
 | `date-picker/templates/components/` | The `DatePicker` component: a date, or with `range` the start and the end of a range on two months |
-| `date-picker/assets/controllers/` | The Stimulus controller of the recipe, and its functions `iso`, `parse`, `weeks`, `addMonths`, `monthOf`, `shownFrom` and `ordered` |
+| `date-picker/assets/controllers/` | The Stimulus controller of the recipe and its core, `date_picker_core.js`: `iso`, `parse`, `weeks`, `addMonths`, `monthOf`, `shownFrom`, `ordered`, `destination`, `clamp`, `allowed` and `edge` |
 | `copy-button/manifest.json`, `copy-button/README.md` | The `CopyButton` recipe |
 | `copy-button/templates/components/` | The `CopyButton` component |
-| `copy-button/assets/controllers/` | The Stimulus controller of the recipe |
+| `copy-button/assets/controllers/` | The Stimulus controller of the recipe and its core, `copy_button_core.js` |
 | `celebration/manifest.json`, `celebration/README.md` | The `Celebration` recipe |
 | `celebration/templates/components/` | The `Celebration` component |
 | `celebration/assets/controllers/celebration_controller.js` | The Stimulus controller `celebration`: the message, the choice of the person, the fatigue of the session, the budget of the device, the Turbo Streams, the canvas and the worker, the wave, the images of the site, the button of the sounds and the vibration |
+| `celebration/assets/controllers/celebration_core.js` | Its core: what an event asks for, how much of it plays, what is said, how long it runs and vibrates |
 | `celebration/assets/controllers/celebration_effects.js` | The pieces of each effect, `EFFECTS`, the effects that move the page rather than draw, `DOM_EFFECTS`, and the rhythms of the lasers, the fireworks, the applause and the drum roll |
 | `celebration/assets/controllers/celebration_sounds.js` | The sounds of the effects, made by the Web Audio API on the device, and whether the person turned them on, in the local storage |
 | `celebration/assets/controllers/celebration_worker.js` | The painter, `Painter`: the motion and the drawing of the pieces frame by frame, in a worker on an `OffscreenCanvas` or on the page |
 | `seasonal-decor/manifest.json`, `seasonal-decor/README.md` | The `SeasonalDecor` recipe |
 | `seasonal-decor/templates/components/` | The `SeasonalDecor` component, and its poppy |
 | `seasonal-decor/assets/controllers/seasonal_decor_controller.js` | The Stimulus controller `seasonal-decor`: the canvas, the still picture, the closing remembered, the egg hunt, the secret code |
+| `seasonal-decor/assets/controllers/seasonal_decor_core.js` | Its core: the duration, the keys of the secret code, the eggs of the hunt |
 | `seasonal-decor/assets/controllers/seasonal_decor_shapes.js` | The decors, `DECORS`: how their pieces move, their colours, and how each is drawn |
 | `podium/manifest.json`, `podium/README.md` | The `Podium` recipe |
 | `podium/templates/components/` | The `Podium` component |
 | `podium/assets/controllers/podium_controller.js` | The Stimulus controller `podium`: the states of the rise, its message, the celebration of the page |
+| `podium/assets/controllers/podium_core.js` | Its core: the order and the times of the places |
 | `scratch-card/manifest.json`, `scratch-card/README.md` | The `ScratchCard` recipe |
 | `scratch-card/templates/components/` | The `ScratchCard` component |
 | `scratch-card/assets/controllers/scratch_card_controller.js` | The Stimulus controller `scratch-card`: the cover, the share scratched away on its grid, the reveal, its message and its focus |
+| `scratch-card/assets/controllers/scratch_card_core.js` | Its core: the cells under a stroke, the share that reveals the prize |
 | `animated-button/manifest.json`, `animated-button/README.md` | The `AnimatedButton` recipe |
 | `animated-button/templates/components/` | The `AnimatedButton` component |
 | `stepper/manifest.json`, `stepper/README.md` | The `Stepper` recipe |
@@ -165,21 +174,21 @@
 | `activity-calendar/templates/components/` | The `ActivityCalendar` component |
 | `tree/manifest.json`, `tree/README.md` | The `Tree` recipe |
 | `tree/templates/components/` | The `Tree` component and its parts |
-| `tree/assets/controllers/` | The Stimulus controller of the recipe |
+| `tree/assets/controllers/` | The Stimulus controller of the recipe and its core, `tree_core.js` |
 | `rating/manifest.json`, `rating/README.md` | The `Rating` recipe |
 | `rating/templates/components/` | The `Rating` component |
 | `number-input/manifest.json`, `number-input/README.md` | The `NumberInput` recipe |
 | `number-input/templates/components/` | The `NumberInput` component |
-| `number-input/assets/controllers/` | The Stimulus controller of the recipe |
+| `number-input/assets/controllers/` | The Stimulus controller of the recipe and its core, `number_input_core.js` |
 | `file-input/manifest.json`, `file-input/README.md` | The `FileInput` recipe |
 | `file-input/templates/components/` | The `FileInput` component |
-| `file-input/assets/controllers/` | The Stimulus controller of the recipe |
+| `file-input/assets/controllers/` | The Stimulus controller of the recipe and its core, `file_input_core.js` |
 | `tag/manifest.json`, `tag/README.md` | The `Tag` recipe |
 | `tag/templates/components/` | The `Tag` component |
-| `tag/assets/controllers/` | The Stimulus controller of the recipe |
+| `tag/assets/controllers/` | The Stimulus controller of the recipe and its core, `tag_core.js` |
 | `relative-time/manifest.json`, `relative-time/README.md` | The `RelativeTime` recipe |
 | `relative-time/templates/components/` | The `RelativeTime` component |
-| `relative-time/assets/controllers/` | The Stimulus controller of the recipe |
+| `relative-time/assets/controllers/` | The Stimulus controller of the recipe and its core, `relative_time_core.js` |
 | `link/manifest.json`, `link/README.md` | The `Link` recipe |
 | `link/templates/components/` | The `Link` component |
 | `highlight/manifest.json`, `highlight/README.md` | The `Highlight` recipe |
@@ -195,7 +204,7 @@
 | `sparkline/templates/components/` | The `Sparkline` component |
 | `before-after/manifest.json`, `before-after/README.md` | The `BeforeAfter` recipe |
 | `before-after/templates/components/` | The `BeforeAfter` component |
-| `before-after/assets/controllers/` | The Stimulus controller of the recipe |
+| `before-after/assets/controllers/` | The Stimulus controller of the recipe and its core, `before_after_core.js` |
 | `alert-dialog/manifest.json`, `alert-dialog/README.md` | The `AlertDialog` recipe |
 | `alert-dialog/templates/components/` | The `AlertDialog` component and its parts |
 | `aspect-ratio/manifest.json`, `aspect-ratio/README.md` | The `AspectRatio` recipe |
@@ -206,7 +215,7 @@
 | `field/templates/components/` | The `Field` component and its parts |
 | `error-summary/manifest.json`, `error-summary/README.md` | The `ErrorSummary` recipe |
 | `error-summary/templates/components/` | The `ErrorSummary` component |
-| `error-summary/assets/controllers/` | The Stimulus controller of the recipe |
+| `error-summary/assets/controllers/` | The Stimulus controller of the recipe and its core, `error_summary_core.js` |
 | `item/manifest.json`, `item/README.md` | The `Item` recipe |
 | `item/templates/components/` | The `Item` component and its parts |
 | `kbd/manifest.json`, `kbd/README.md` | The `Kbd` recipe |
@@ -229,9 +238,9 @@
 | `chart/templates/components/` | The `Chart` component |
 | `theme-switcher/manifest.json`, `theme-switcher/README.md` | The `ThemeSwitcher` recipe |
 | `theme-switcher/templates/components/` | The `ThemeSwitcher` component and its `Script` |
-| `theme-switcher/assets/controllers/` | The Stimulus controller of the recipe |
+| `theme-switcher/assets/controllers/` | The Stimulus controller of the recipe and its core, `theme_switcher_core.js` |
 | `sticky-header/manifest.json`, `sticky-header/README.md` | The `StickyHeader` recipe |
 | `sticky-header/templates/components/` | The `StickyHeader` component |
-| `sticky-header/assets/controllers/` | The Stimulus controller of the recipe |
+| `sticky-header/assets/controllers/` | The Stimulus controller of the recipe and its core, `sticky_header_core.js` |
 | `timeline/manifest.json`, `timeline/README.md` | The `Timeline` recipe |
 | `timeline/templates/components/` | The `Timeline` component and its `Item` |

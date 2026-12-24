@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import CarouselController, { direction, slideLabel, standing } from '../../carousel/assets/controllers/carousel_controller.js';
+import CarouselController from '../../carousel/assets/controllers/carousel_controller.js';
+import { direction, slideLabel, standing } from '../../carousel/assets/controllers/carousel_core.js';
 import { browser, FakeElement, keydown, stimulate } from './fake.mjs';
 
 beforeEach(() => {

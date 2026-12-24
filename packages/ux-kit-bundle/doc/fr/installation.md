@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4fccc8c6682ae056ca565f171e7ad2b1415203abef42869e472d65501226549 -->
+<!-- phil-dev source-sha256=6d9f2a91d4391d2056e11a8e378721ee017dfed53f8d7b6abcc12fb6d03a6cbb -->
 # Installation
 
 ## La feuille de style
@@ -133,7 +133,7 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 |---|---|---|
 | Logo | `logo/templates/components/Logo.html.twig` | `templates/components/Logo.html.twig` |
 | AnimatedHeadline | `animated-headline/templates/components/AnimatedHeadline.html.twig` | `templates/components/AnimatedHeadline.html.twig` |
-| AnimatedHeadline | `animated-headline/assets/controllers/animated_headline_controller.js` | `assets/controllers/animated_headline_controller.js` |
+| AnimatedHeadline | `animated-headline/assets/controllers/` | `assets/controllers/` |
 | Illustration | `illustration/templates/components/Illustration.html.twig` | `templates/components/Illustration.html.twig` |
 | Image | `image/templates/components/` | `templates/components/` |
 | Image | `image/assets/controllers/` | `assets/controllers/` |
