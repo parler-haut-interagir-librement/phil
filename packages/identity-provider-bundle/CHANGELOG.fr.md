@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0a52b8cf3e949476c4f0ef64b4c1042a8e10528ee01ae1b4dbb9911256adcb4 -->
+<!-- phil-dev source-sha256=891d62c05070418ff7d1d31dd1c1464c3981e178c3f5ae699c45184d581e27f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,6 +37,9 @@ La prochaine version est la 0.9.0-alpha.
 
 ### Sécurité
 
+- Refuse `spomky-labs/pki-framework` avant la 1.6.5, que `web-token/jwt-library` installe : les versions antérieures
+  ont des avis de sécurité, le dernier `GHSA-p4fv-3wh4-fgcj` du 2026-12-23, par lequel une chaîne de certificats coûte
+  des secondes de processeur.
 - Un nouveau mot de passe, changé, réinitialisé ou retiré, abandonne le changement d'adresse en attente et met fin à son
   lien. Quelqu'un qui avait inscrit l'adresse d'une autre personne, ou volé le mot de passe, pouvait garder ce lien, le
   suivre après que la personne avait réinitialisé le mot de passe, et reprendre le compte.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98b5f77c75776be510150eadd572800b6a010a8dddd330c0aaf2d8837f55615f -->
+<!-- phil-dev source-sha256=ba44e60b83b0cd0fb647f6461580f34b64b7f0590afc287171dad7d005664e39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,9 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
+- Refuse `spomky-labs/pki-framework` avant la 1.6.5, que `web-token/jwt-library` installe : les versions antérieures
+  ont des avis de sécurité, le dernier `GHSA-p4fv-3wh4-fgcj` du 2026-12-23, par lequel une chaîne de certificats coûte
+  des secondes de processeur.
 - Exige `phil/identity-provider-bundle` 0.9.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
   plus acceptées.
 

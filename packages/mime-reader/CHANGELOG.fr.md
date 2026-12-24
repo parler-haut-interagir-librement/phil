@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4dfac32d0a7291790f376ce39bccfda9c39468065ee65345765754a6f0b2e250 -->
+<!-- phil-dev source-sha256=01937ae18c499fe5092ff1432fdd276850950b57a212e060330f17ec357e35fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,18 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
+- Une pièce jointe pouvait échapper à l'analyse : un message écrit pour que le logiciel de son destinataire montre un
+  fichier, alors que le lecteur n'en trouvait aucun et n'en disait rien. Un commentaire à côté de `boundary`, d'un type,
+  d'une disposition ou d'un encodage de transfert, des guillemets autour de l'un d'eux et une espace avant les
+  deux-points d'un champ sont maintenant lus comme le veut la RFC 5322, et `boundary` n'est plus décodé comme des mots
+  encodés.
+- Une partie est maintenant marquée `incomplete` aussi quand elle peut se lire de plusieurs façons : un champ qui dit
+  comment la lire, ou un paramètre, donné deux fois avec des valeurs différentes ; une section de paramètre manquante ;
+  un commentaire jamais fermé ; des champs au-delà de `maxHeaders` ou des paramètres au-delà de `maxParameters`, écartés
+  jusqu'ici sans rien dire ; un retour chariot seul dans les lignes d'en-tête ; une multipartie dont le type est
+  illisible, sans frontière utilisable ou dont le texte ne contient aucune partie ; une partie ouverte après la ligne de
+  fin ; un encodage de transfert inconnu ; un `message/partial`. Une application qui retient ou refuse les messages
+  incomplets n'a rien à changer ; celle qui ignore `incomplete` devrait le vérifier avant de se fier à `attachments()`.
 - Une ligne qui répétait la frontière de sa multipartie sans commencer par elle était relue jusqu'à sa fin à chaque
   répétition : 200 Ko prenaient près d'une demi-seconde, un temps qui croissait comme le carré de la longueur. Le lecteur
   ne cherche maintenant les délimiteurs qu'au début des lignes (audit P-39).
@@ -22,6 +34,15 @@ La prochaine version est la 0.1.1-alpha.
   écarté et la partie est marquée incomplète (audit P-76).
 - `Part::fieldGroups()` découpait tout le corps avant que `$groups` s'applique : elle lit maintenant un groupe à la fois
   et s'arrête au dernier demandé.
+
+### Ajouté
+
+- `HeaderValue::$incomplete` et `Headers::$incomplete`, qui disent la même chose d'un champ et des lignes d'en-tête.
+
+### Modifié
+
+- `HeaderValue::$value` ne contient plus les guillemets qui l'entourent ni ses commentaires. Les valeurs de `filename` et
+  de `name` gardent leurs parenthèses, puisque des logiciels écrivent `filename=report (1).pdf` sans guillemets.
 
 ## 0.1.0-alpha - 2026-11-20
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a24154cea4791ce2788142a1564b2ac8f677747a2d1396ea49a0eaa509bfcad7 -->
+<!-- phil-dev source-sha256=97d50b43a70fadf4768cfb3b91ac937a79d2c3e37cc7458a130ec66368d23048 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,7 +23,8 @@ La prochaine version est la 0.1.1-alpha.
 - Refuse `phil/helpdesk-bundle` avant la 0.3.1-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 - Exige au moins `phil/mime-reader` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
-  acceptées.
+  acceptées. Un message écrit pour cacher une pièce jointe à l'analyse est maintenant retenu comme `truncated`, ou sa
+  pièce jointe est trouvée et analysée.
 
 ## 0.1.0-alpha - 2026-12-18
 

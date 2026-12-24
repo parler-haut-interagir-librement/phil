@@ -340,6 +340,15 @@ final class InboundMailReceiverTest extends TestCase
         self::assertSame([Reason::Truncated], $receipt->reasons, 'a cut inside a held message counts');
     }
 
+    public function testAMessageThatCanBeReadInSeveralWaysIsHeld(): void
+    {
+        $twoBoundaries = Mail::raw(['Content-Type' => 'multipart/mixed; boundary=a; boundary=b'], "--a\r\nContent-Type: application/zip\r\n\r\nPK\r\n--a--\r\n--b\r\n\r\nHi\r\n--b--\r\n");
+        $receipt = $this->receiver()->receive($twoBoundaries, ['support@example.com']);
+
+        self::assertSame(Outcome::Held, $receipt->outcome);
+        self::assertSame([Reason::Truncated], $receipt->reasons);
+    }
+
     public function testAMessageNestedTooDeeplyIsHeldForThatReason(): void
     {
         $held = Mail::raw(['Content-Type' => 'message/rfc822', 'Message-ID' => '<m2@x>'], "Content-Type: multipart/mixed; boundary=\"b\"\r\n\r\n--b\r\n\r\nHi\r\n--b--\r\n");
@@ -364,7 +373,7 @@ final class InboundMailReceiverTest extends TestCase
         $receipt = $this->receiver(reader: new MimeReader(new Limits(maxBytes: 400)), maxDepth: 1)->receive(Mail::raw(['Message-ID' => '<m7@x>'], str_repeat('x', 1000)), ['support@example.com']);
         self::assertSame([Reason::Truncated], $receipt->reasons, 'a text cut at the depth limit is no container');
 
-        $receipt = $this->receiver(reader: new MimeReader(new Limits(maxDepth: 3)), maxDepth: 2)->receive(Mail::raw(['Content-Type' => 'message/rfc822', 'Message-ID' => '<m8@x>'], "Content-Type: multipart/mixed; boundary=\"b\"\r\n\r\nNo boundary.\r\n"), ['support@example.com']);
+        $receipt = $this->receiver(reader: new MimeReader(new Limits(maxDepth: 3)), maxDepth: 2)->receive(Mail::raw(['Content-Type' => 'message/rfc822', 'Message-ID' => '<m8@x>'], "Content-Type: multipart/mixed; boundary=\"b\"\r\n\r\n\r\n"), ['support@example.com']);
         self::assertSame(Outcome::Delivered, $receipt->outcome, 'a multipart without parts, read whole at the depth limit');
     }
 

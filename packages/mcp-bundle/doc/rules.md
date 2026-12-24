@@ -10,6 +10,7 @@
 | The tool reads, or `allow_writes` is on | `WritesDisabled` | The site only allows tools that read. |
 | The token is within its rate limit; this call counts | `RateLimited` | Too many calls: wait. |
 | The session does not complete the lethal trifecta | `LethalTrifecta` | Start a new session for the tool. |
+| Without a session, the token does not reach the three | `LethalToken` | Use a token with narrower scopes, or a client that keeps a session. |
 | A person approved this call, if the tool writes | `ApprovalRequired`, `ApprovalDenied` | The approval it waits for, or that it was refused. |
 
 A refusal is a tool error the agent reads, `isError` set, never a protocol error: the agent learns why, and nothing of
@@ -23,6 +24,15 @@ Before any of these, a request over HTTP without an access token granting `acces
 An agent that reads private data, reads text an outsider wrote, and can send data out can be told by that text to
 send the data away. Each tool declares what it exposes; the session of the MCP server keeps what its calls exposed, and
 the call that would complete the three is refused. The session goes on: the tools that do not complete it still run.
+
+Since its revision 2026-07-28, the protocol has no session, and the client chooses the revision. Nothing then tells what
+an agent read before, so the bundle looks at what its token could have read: a tool that sends data out is refused to a
+token whose scopes also reach a tool with private data and one with outside text. The tools that only read still run. To
+serve only the revisions that keep a session, set `protocol_versions: ['2025-11-25']` on the server, under
+`mcp.servers`, in the configuration of symfony/mcp-bundle.
+
+The rule is not airtight: a new session starts from nothing, so an agent can read in one, or without any, and send in
+the next. Only separate tokens close that way: one whose scopes read, another whose scopes send.
 
 ## Approvals
 

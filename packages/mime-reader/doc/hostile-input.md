@@ -16,9 +16,33 @@ throws on a message, it never does more work than its limits allow, and it never
 
 Each is at least 1; `InvalidLimits` says so otherwise. A part cut by a limit is marked `incomplete`: the message cut at
 `maxBytes`, a multipart whose parts ran past `maxParts`, a container at `maxDepth` whose parts are left unread and kept
-as its body, a part whose header lines ran past `maxHeaderBytes`. The parts read before the limit are kept. A header
+as its body, a part whose header lines ran past `maxHeaderBytes`, `maxHeaders` or `maxParameters`. The parts read before the limit are kept. A header
 field that `maxHeaderBytes` cuts is left out whole, since half a boundary would split the parts elsewhere; the body still
 starts after the empty line.
+
+## Hidden attachments
+
+A sender can write a message that two programs read differently, so that the recipient sees a file the analysis never
+saw. The reader finds what the standards let it find: comments beside a type, a boundary, a disposition or a transfer
+encoding are skipped, as is white space before the colon of a field. What remains open to several readings marks the
+part `incomplete`:
+
+- `Content-Type`, `Content-Disposition` or `Content-Transfer-Encoding` given twice with different values, or a parameter
+  given twice; `filename` beside `filename*` is a common courtesy and does not count;
+- a section of a parameter missing, a comment never closed, a boundary percent-encoded or outside ASCII;
+- a carriage return alone in the header lines, which some programs take for a line break;
+- a `multipart/` or `message/` type that cannot be read, a multipart without a usable boundary, or one whose text holds
+  no part;
+- a part opened after the closing line of its multipart;
+- a transfer encoding other than `7bit`, `8bit`, `binary`, `base64` and `quoted-printable`;
+- a `message/partial`, whose file comes in pieces over several messages.
+
+Before trusting `attachments()`, look for `incomplete` on every part, those of held messages included, and hold or refuse
+the message that has it:
+
+```php
+$doubtful = array_any(iterator_to_array($message->walk(true), false), static fn (Part $part): bool => $part->incomplete);
+```
 
 ## Bounded work
 

@@ -65,7 +65,8 @@ Declare every exposure the tool has, whatever its access:
 | `Exfiltration` | The tool can send data off the site: an e-mail, a request to an address the agent gives, a public post. |
 
 The bundle refuses the call that would give one session all three, and so never calls a tool that has all three,
-unless `allow_lethal_trifecta` is on.
+unless `allow_lethal_trifecta` is on. Without a session, it goes by the scopes of the token: see
+[Rules](rules.md#the-lethal-trifecta). Give the tools that send data out a scope of their own.
 
 ## The result
 

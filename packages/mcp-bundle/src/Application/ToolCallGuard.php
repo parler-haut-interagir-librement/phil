@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The site's rules, checked before every tool call, in this order: the server is on, an API token authenticated the
  * call and grants the server and the tool, the tool reads or the site allows writes, the caller is within its limit,
- * the session does not complete the lethal trifecta, and a person approved the call if it writes.
+ * the session, or without one the token, does not complete the lethal trifecta, and a person approved the call if it writes.
  *
  * Every decision is logged with the tool and the caller, never with the arguments, which may hold private data, and
  * kept in the journal when there is one.
@@ -91,7 +91,7 @@ final readonly class ToolCallGuard
         $after = $session->with($tool->exposures);
 
         if ($after->isLethal() && !$this->lethalTrifectaAllowed) {
-            throw $refuse(Refusal::LethalTrifecta);
+            throw $refuse($session->remembered ? Refusal::LethalTrifecta : Refusal::LethalToken);
         }
 
         if ($tool->writes()) {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=529cf3f78286ef593c37c6667e572a9d5ca0d30f145523cb0138f146cf49c62d -->
+<!-- phil-dev source-sha256=f80d648952c5d082475e5f82c827a4dbb2ef374d17a9dda98270f404315619f6 -->
 # Règles
 
 `ToolCallGuard` vérifie chaque appel avant que l'outil s'exécute, dans cet ordre, et s'arrête au premier refus :
@@ -11,6 +11,7 @@
 | L'outil lit, ou `allow_writes` est ouvert | `WritesDisabled` | Le site ne permet que les outils qui lisent. |
 | Le jeton est dans sa limite de débit ; cet appel compte | `RateLimited` | Trop d'appels : attendre. |
 | La session ne complète pas la triade létale | `LethalTrifecta` | Ouvrir une nouvelle session pour l'outil. |
+| Sans session, le jeton n'atteint pas les trois | `LethalToken` | Employer un jeton aux portées plus étroites, ou un client qui garde une session. |
 | Une personne a approuvé cet appel, si l'outil écrit | `ApprovalRequired`, `ApprovalDenied` | L'approbation qu'il attend, ou qu'il a été refusé. |
 
 Un refus est une erreur d'outil que l'agent lit, `isError` levé, jamais une erreur de protocole : l'agent apprend
@@ -26,6 +27,17 @@ Un agent qui lit des données privées, lit du texte écrit par quelqu'un du deh
 peut être poussé par ce texte à envoyer les données ailleurs. Chaque outil déclare ce qu'il expose ; la session du
 serveur MCP garde ce que ses appels ont exposé, et l'appel qui compléterait les trois est refusé. La session continue :
 les outils qui ne la complètent pas s'exécutent encore.
+
+Depuis sa révision 2026-07-28, le protocole n'a plus de session, et c'est le client qui choisit la révision. Rien ne dit
+alors ce qu'un agent a lu avant ; le bundle regarde donc ce que son jeton aurait pu lire : un outil qui envoie des
+données est refusé à un jeton dont les portées atteignent aussi un outil aux données privées et un autre au texte
+extérieur. Les outils qui ne font que lire s'exécutent encore. Pour ne servir que les révisions qui gardent une session,
+mettez `protocol_versions: ['2025-11-25']` sur le serveur, sous `mcp.servers`, dans la configuration de
+symfony/mcp-bundle.
+
+La règle n'est pas étanche : une session neuve part de rien, donc un agent peut lire dans l'une, ou sans session, puis
+envoyer dans la suivante. Seuls des jetons séparés ferment ce chemin : l'un dont les portées lisent, l'autre dont les
+portées envoient.
 
 ## Approbations
 

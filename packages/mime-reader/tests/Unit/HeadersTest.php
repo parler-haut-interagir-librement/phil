@@ -44,7 +44,20 @@ final class HeadersTest extends TestCase
         $headers = Headers::parse("A: 1\nB: 2\nC: 3", 2);
 
         self::assertSame([['A', '1'], ['B', '2']], $headers->fields);
+        self::assertTrue($headers->incomplete);
         self::assertSame([['A', '1 more']], Headers::parse("A: 1\n more\nB: 2", 1)->fields);
+        self::assertFalse(Headers::parse("A: 1\n more\n", 1)->incomplete);
+    }
+
+    public function testWhiteSpaceBeforeTheColonIsNotPartOfTheName(): void
+    {
+        self::assertSame([['A', '1'], ['B', ':2']], Headers::parse("A : 1\nB \t::2\nc d: 3\n: 4")->fields);
+    }
+
+    public function testACarriageReturnAloneIsReported(): void
+    {
+        self::assertFalse(Headers::parse("A: 1\r\nB: 2\r\n")->incomplete);
+        self::assertTrue(Headers::parse("A: 1\rB: 2\r\n")->incomplete);
     }
 
     public function testNamesAreComparedWithoutCase(): void
@@ -58,6 +71,7 @@ final class HeadersTest extends TestCase
         self::assertTrue($headers->has('x-a'));
         self::assertFalse($headers->has('x-b'));
         self::assertSame([], new Headers()->fields);
+        self::assertFalse(new Headers()->incomplete);
     }
 
     public function testDecodedValuesAreUtf8(): void
@@ -77,7 +91,7 @@ final class HeadersTest extends TestCase
         $headers = new Headers([['Content-Type', 'text/plain; charset=utf-8; format=flowed']]);
 
         self::assertEquals(new HeaderValue('text/plain', ['charset' => 'utf-8', 'format' => 'flowed']), $headers->parameterized('content-type'));
-        self::assertEquals(new HeaderValue('text/plain', ['charset' => 'utf-8']), $headers->parameterized('Content-Type', 1));
+        self::assertEquals(new HeaderValue('text/plain', ['charset' => 'utf-8'], true), $headers->parameterized('Content-Type', 1));
         self::assertNull($headers->parameterized('Content-Disposition'));
     }
 

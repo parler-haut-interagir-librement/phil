@@ -54,7 +54,8 @@
         "symfony/routing": "^8.2.2"
     },
     "conflict": {
-        "phil/saml-sp-bundle": "<0.2.1"
+        "phil/saml-sp-bundle": "<0.2.1",
+        "spomky-labs/pki-framework": "<1.6.5"
     },
     "suggest": {
         "phil/saml-sp-bundle": "To sign people in through the SAML identity provider of their organisation, into the accounts of the UserProvisioner"

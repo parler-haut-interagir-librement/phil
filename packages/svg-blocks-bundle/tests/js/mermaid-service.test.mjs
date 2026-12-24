@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CHROMIUM_ARGS, createLimiter, drawAlone, isJson, mermaidConfig, readBody, reason, svgId, withTimeout } from '../../docker/mermaid/lib.mjs';
 
@@ -159,6 +160,8 @@ test('names each diagram after its code', () => {
 
 test('gives the reason without the files of the service', () => {
     assert.equal(reason(new Error('Parse error on line 1\n    at parse (/srv/mermaid/node_modules/x.js:1:1)\nExpecting X (file:///srv/a.js)')), 'Parse error on line 1');
+    // The frames of Mermaid's code, served to the page by mermaid-cli.
+    assert.equal(reason(new Error('No diagram type\ndetectType (https://mermaid-cli-intercept.invalid/srv/mermaid/x.mjs:5760:9)')), 'No diagram type');
     assert.equal(reason('plain'), 'plain');
     assert.equal(reason(new Error('x'.repeat(600))).length, 500);
 });
@@ -169,4 +172,41 @@ test('accepts JSON alone', () => {
     assert.equal(isJson('application/jsonp'), false);
     assert.equal(isJson('text/plain'), false);
     assert.equal(isJson(undefined), false);
+});
+
+const image = (file) => readFileSync(new URL(`../../docker/mermaid/${file}`, import.meta.url), 'utf8');
+
+/** Whether a version is the floor or later, compared number by number: 11.9 comes before 11.16. */
+function atLeast(version, floor) {
+    const [left, right] = [version, floor].map((text) => text.split('.').map(Number));
+    const difference = left.map((number, i) => number - right[i]).find((number) => number !== 0);
+
+    return difference === undefined || difference > 0;
+}
+
+test('compares versions by their numbers', () => {
+    assert.ok(atLeast('11.16.1', '11.16.1'));
+    assert.ok(atLeast('12.0.0', '11.16.1'));
+    assert.ok(!atLeast('11.9.9', '11.16.1'));
+});
+
+test('locks every copy of Mermaid past its security fixes, and the Puppeteer asked for', () => {
+    const { packages } = JSON.parse(image('package-lock.json'));
+    const { dependencies } = JSON.parse(image('package.json'));
+    const versions = (name) => Object.entries(packages).filter(([path]) => path.endsWith(`node_modules/${name}`)).map(([, { version }]) => version);
+    const mermaid = versions('mermaid');
+
+    assert.ok(mermaid.length > 0);
+    assert.deepEqual(mermaid.filter((version) => !atLeast(version, '11.16.1')), []);
+    assert.ok(atLeast(dependencies.mermaid.replace('^', ''), '11.16.1'));
+    assert.deepEqual(versions('puppeteer'), [dependencies.puppeteer]);
+});
+
+test('builds from the lock file, on a Node.js release with its security fixes', () => {
+    const dockerfile = image('Dockerfile');
+    const node = /^FROM node:([\d.]+)-/m.exec(dockerfile)?.[1] ?? '0.0.0';
+
+    assert.ok(atLeast(node, '24.24.0'), node);
+    assert.match(dockerfile, /^COPY package\.json package-lock\.json /m);
+    assert.match(dockerfile, /^RUN npm ci .*--ignore-scripts/m);
 });

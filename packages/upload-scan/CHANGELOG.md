@@ -6,6 +6,15 @@ All notable changes to `phil/upload-scan` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- The documentation asks for ClamAV 1.5.5, or 1.4.7 on the 1.4 line, the security releases of 2026-11-18: they fix ten
+  vulnerabilities the versions it named have. Update your clamd.
+
 ## 0.1.2-alpha - 2026-12-15
 
 ### Security

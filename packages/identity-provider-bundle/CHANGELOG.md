@@ -36,6 +36,8 @@ The next version is 0.9.0-alpha.
 
 ### Security
 
+- Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have
+  advisories, the last one `GHSA-p4fv-3wh4-fgcj` of 2026-12-23, by which a chain of certificates costs seconds of CPU.
 - A new password, changed, reset or removed, drops the change of address that waits and ends its link. Someone who had
   registered the address of another person, or stolen the password, could keep that link, follow it after the owner had
   reset the password, and take the account back.

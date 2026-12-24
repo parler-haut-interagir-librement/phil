@@ -28,6 +28,9 @@ volumes:
     clamav-signatures:
 ```
 
+Run ClamAV 1.5.5 or later, or 1.4.7 or later on the 1.4 line. The tag `stable` follows the latest release, but an image
+already downloaded stays as it was: run `docker compose pull clamav` to update it.
+
 ```yaml
 # config/packages/phil_upload_scan.yaml
 phil_upload_scan:

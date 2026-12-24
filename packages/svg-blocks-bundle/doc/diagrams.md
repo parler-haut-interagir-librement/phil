@@ -2,7 +2,7 @@
 
 ## The service
 
-`docker/mermaid` holds the Mermaid service: Node.js 22, Chromium from Debian, `@mermaid-js/mermaid-cli` and a small
+`docker/mermaid` holds the Mermaid service: Node.js 24, Chromium from Debian, `@mermaid-js/mermaid-cli` and a small
 HTTP server, `server.mjs`, with the parts that need no browser in `lib.mjs`, run as the unprivileged user 1000.
 
 | Request | Answer |
@@ -45,10 +45,10 @@ Building the image downloads, and only then:
 
 | What | From | Size, approximately |
 |---|---|---|
-| The base image `node:22.11.0-bookworm-slim` | Docker's public registry, `registry-1.docker.io/library/node` | 75 MB compressed |
+| The base image `node:24.24.0-bookworm-slim` | Docker's public registry, `registry-1.docker.io/library/node` | 75 MB compressed |
 | `chromium`, `chromium-common` and their libraries | Debian bookworm, `deb.debian.org` | 150 to 250 MB of packages |
 | `fonts-dejavu-core`, `fonts-noto-core` | Debian bookworm, `deb.debian.org` | 40 MB |
-| `@mermaid-js/mermaid-cli` 11.4.2, `puppeteer` 23.11.1 and their dependencies, Mermaid among them | npm, `registry.npmjs.org` | 60 MB unpacked |
+| `@mermaid-js/mermaid-cli` 11.17.1, `mermaid` 11.17.2, `puppeteer` 25.16.0 and their dependencies, at the versions of `package-lock.json` | npm, `registry.npmjs.org` | 465 MB unpacked |
 
 Puppeteer downloads no browser of its own: it drives Debian's. The sizes depend on the day's packages and are measured
 at the first build.
@@ -88,8 +88,9 @@ call it.
    gained; Docker's default seccomp profile filters system calls; V8 runs without its JIT, which removes the class of
    exploits that write executable code. What remains is the kernel's surface under that profile.
 6. **The supply chain.** The base image, Debian's Chromium, Mermaid and Puppeteer come from their registries at build
-   time; npm runs no install script. Pin the base image by its digest and build from a lock file where the image is
-   built for production; rebuild for each security update of Chromium.
+   time; npm installs the versions of the lock file and runs no install script. Pin the base image by its digest where
+   the image is built for production; rebuild for each security update of Chromium and each release of this bundle
+   that names one: an image already built stays as it was.
 7. **Information in errors.** Mermaid's refusal is sent without the stack frames that name files of the service, at
    most 500 characters. The code of a diagram is never logged.
 

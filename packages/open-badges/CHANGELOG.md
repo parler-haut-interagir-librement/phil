@@ -12,6 +12,8 @@ The next version is 0.7.0-alpha.
 
 ### Security
 
+- Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have
+  advisories, the last one `GHSA-p4fv-3wh4-fgcj` of 2026-12-23, by which a chain of certificates costs seconds of CPU.
 - A document secured with `eddsa-rdfc-2022` verifies only when its keys say what its signature covers. The signature is
   over the RDF dataset, while the document is read by its short keys, so that the holder of a genuine credential could
   show another name, another recipient or no status, and keep the signature:

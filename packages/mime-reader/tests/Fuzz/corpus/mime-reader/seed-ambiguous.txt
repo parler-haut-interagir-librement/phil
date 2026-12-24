@@ -1,0 +1,13 @@
+Content-Type: multipart/mixed (c); boundary=A; boundary*0=B
+Content-Transfer-Encoding: "7bit"
+
+--A
+Content-Type : application/zip
+Content-Disposition: attachment (a(b)c); filename=report (1).zip
+
+PK
+--A--
+--A
+
+x
+--A--

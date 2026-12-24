@@ -21,7 +21,8 @@ final readonly class Part
      * @param array<string, string> $parameters the parameters of its type, by name in lowercase
      * @param string                $encoding   its transfer encoding in lowercase, empty when none is given
      * @param list<Part>            $parts
-     * @param bool                  $incomplete whether a limit cut this part: octets, depth or parts left unread
+     * @param bool                  $incomplete whether a limit cut this part, or its structure can be read in several ways:
+     *                                          another reader could find in it what this one does not
      */
     private function __construct(
         public Headers $headers,

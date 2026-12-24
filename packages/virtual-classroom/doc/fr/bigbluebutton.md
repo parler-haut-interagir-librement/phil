@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b992f7709b3471a0afc348dbe3096ca8745f0b82a7a3a2e4f7be6f166f54560d -->
+<!-- phil-dev source-sha256=87e494b0a50959734da68d863e15de5b74cde4275a1531d962468a5ece6aac56 -->
 # BigBlueButton
 
 `Phil\VirtualClassroom\BigBlueButton\BigBlueButton` joint un serveur BigBlueButton par son API.
@@ -63,6 +63,16 @@ L'assiduité lit `meeting_id`, puis le `ext_user_id` de chaque participant — l
 `joins` et ses `leaves` : des instants en secondes ou en millisecondes, sous forme de nombres, de chiffres, de dates
 RFC 3339 ou d'objets avec un `timestamp`. Au plus 1000 participants et 200 séjours chacun sont lus ; une notification
 de 1 Mio au plus.
+
+## Version du serveur
+
+Employez BigBlueButton 3.0.41 ou plus récent, ou 4.0.3 ou plus récent sur la ligne 4.0. Avant elles, un participant
+pouvait lire les présentations d'autres salles, et un serveur pouvait tourner avec un secret par défaut connu
+(GHSA-w798-9jg2-xphx). C'est le serveur qu'il faut mettre à jour, pas cette bibliothèque.
+
+Ces versions n'envoient plus l'assiduité ni les enregistrements prêts à une adresse interne (GHSA-ffgw-mj4p-rqcf). Une
+application sur un réseau privé cesse de les recevoir une fois le serveur mis à jour : donnez-lui une adresse https
+publique, ou interrogez régulièrement `presences()` et `recordings()`.
 
 ## Limites
 

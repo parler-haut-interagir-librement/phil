@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d55eaf42f02510da11265ae95b9253dca91c3f1f19f3b7d84f66c62f43601536 -->
+<!-- phil-dev source-sha256=17520fff7fa0628734ecbf362626af2af077f10afc6e211116a10180b0ecefda -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,7 @@ La prochaine version est la 0.3.4-alpha.
 
 ### Sécurité
 
+- Exige `phil/lti` 0.3.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 - Les dépendances de développement prennent `web-token/jwt-library` 4.3.1, la version de sécurité que `phil/lti` exige
   déjà ; les versions 4.2 ne sont plus acceptées.
 

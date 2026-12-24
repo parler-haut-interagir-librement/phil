@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac68acdd7c79f0f7b64390cfd34e14530546ceed79b115ed87275c866f5b5b42 -->
+<!-- phil-dev source-sha256=28b1d7680ac5009548dba4b59d0a856ae8c2678c8d92157ea4d590bd1feb4ee2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/paged-media` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- La documentation demande Gotenberg 9.13.0 au moins : avant, un document piégé pouvait faire appeler au serveur des
+  adresses de son choix. Mettez votre serveur à jour.
 
 ## 0.2.1-alpha - 2026-12-18
 

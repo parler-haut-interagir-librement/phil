@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b916d332074094d2781dca7d95c6b6b2f1f4ac97b0619ca44d5b7dc0994d654 -->
+<!-- phil-dev source-sha256=5b310209c64eedf7af6fbd03968acd85d92a4c7180ee3054bd390791582aaf5c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/groups-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Refuse `symfony/security-core` avant la 8.2.2 quand il est installé : les pages des groupes s'en servent, et les
+  versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont plus
+  acceptées. Les avis corrigés : `CVE-2026-149612`, `CVE-2026-151742` et `CVE-2026-149627`.
 
 ## 0.3.0-alpha - 2026-12-22
 

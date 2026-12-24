@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c764a44338bcfec4be0904ec9c622b3ea5509304e93feb047fcb3b73b05ccbab -->
+<!-- phil-dev source-sha256=70b256df70c742c6350f6de92a91f2780413a805fe3c84be06c3525267e018f6 -->
 # Recevoir du courrier
 
 ## Le port
@@ -143,9 +143,10 @@ Les vérifications se font dans cet ordre :
 4. Un auteur authentifié que l'annuaire des expéditeurs ne connaît pas est retenu, rejeté ou accepté, selon
    `unknown_sender`.
 5. Un destinataire qui porte un jeton de réponse à la signature fausse retient le message.
-6. Un message coupé par une limite du lecteur est retenu, `truncated` ; un message dont les parties s'imbriquent plus
-   profondément que `max_depth` l'est aussi, `too_deeply_nested`, pour qu'un modérateur distingue une poupée russe d'un
-   gros message.
+6. Un message coupé par une limite du lecteur est retenu, `truncated`, comme celui qu'un autre logiciel pourrait lire
+   autrement, par exemple une multipartie à deux frontières : une pièce jointe pourrait s'y cacher. Un message dont les
+   parties s'imbriquent plus profondément que `max_depth` l'est aussi, `too_deeply_nested`, pour qu'un modérateur
+   distingue une poupée russe d'un gros message.
 7. Chaque pièce jointe est analysée, celles d'un message transféré (`message/rfc822`) aussi : une pièce infectée
    rejette le message, une pièce qui n'a pas pu être analysée le retient.
 

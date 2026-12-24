@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=205156d87d36c60fb96aa37b1bd44c6da7a6f67603d2c5a7306d267c03def143 -->
+<!-- phil-dev source-sha256=2f527cb51bee560b31e4bdf48b3fbfeadf42ebbdca2db8f3d21211f7b472e5d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,18 @@ Tous les changements notables de `phil/document-preview` seront consignés dans 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- La visionneuse scriptée demande `pdfjs-dist` 6.2.108 au moins, qui corrige CVE-2026-16633 (GHSA-hq66-cqwq-w95j) : un
+  PDF piégé pouvait exécuter du code dans la page quand les scripts des PDF sont actifs, ce que cette visionneuse ne
+  fait jamais. Les versions 5 ne sont plus acceptées : la faille est dans les dernières, et aucune version 5 ne la
+  corrige. **Mettez votre importmap à jour**, `php bin/console importmap:require 'pdfjs-dist@^6.2.108'`, et servez le
+  worker de la même version. L'option `isEvalSupported`, que PDF.js 6 n'a plus, est retirée.
+- La documentation demande Gotenberg 9.13.0 au moins : avant, un document piégé pouvait faire appeler au serveur des
+  adresses de son choix. Mettez votre serveur à jour.
 
 ### Modifié
 

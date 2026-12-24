@@ -6,6 +6,23 @@ All notable changes to `phil/mcp-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- The refusal of the lethal trifecta did nothing for a client of the protocol revision 2026-07-28, which has no session:
+  the calls made before were forgotten, and the tool that sends data out ran after private data and outside text were
+  read. Without a session, a tool that sends data out is now refused, as `Refusal::LethalToken`, to a token whose scopes
+  also reach private data and outside text.
+
+### Changed
+
+- **Breaking**: a token that reaches the three exposures loses the tools that send data out when its client keeps no
+  session. Give the agent a token with narrower scopes, or a client that keeps a session; `allow_lethal_trifecta: true`
+  still allows everything. `Refusal` has one more case, which a `match` over it must handle.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41ba9cd346a20895598aa1b5f9c808c56076af991bbfc240b04ac80619337a71 -->
+<!-- phil-dev source-sha256=b674c3fd66c3a0de64e4ed3cc087d9b26f661d0ff586653d27f7a7c4ba031ca8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.8-alpha.
 
 ### Modifié
 
+- La documentation demande BigBlueButton 3.0.41 ou 4.0.3 au moins, qui corrigent une fuite de présentations entre
+  salles, et dit que ces versions n'envoient plus l'assiduité ni les enregistrements prêts à une adresse interne.
 - Les dépendances de développement prennent `phil/courses-bundle` 0.9, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
 

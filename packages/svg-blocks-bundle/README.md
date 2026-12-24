@@ -26,7 +26,7 @@ It is a Symfony bundle on `phil/svg-blocks`. Every service is the library's own 
 | `HtmlRenderer` of `phil/ujo-bundle` decorated to write trusted drawings | Implemented and tested |
 | Preview endpoint, stateless CSRF, and its Stimulus controller, fetched lazily and mapped in AssetMapperBundle | Implemented and tested; pure modules under Node |
 | Background pass: `RenderDeferredMarkup`, its handler, `MarkupScheduler`, the `MarkupDocuments` port | Implemented and tested |
-| Mermaid service: security review, confined Dockerfile and compose file, HTTP server with queue, deadlines and size limits | Implemented and tested under Node; image not built |
+| Mermaid service: security review, confined Dockerfile and compose file, HTTP server with queue, deadlines and size limits | Implemented and tested under Node; image built, diagrams drawn |
 
 ## Documentation
 

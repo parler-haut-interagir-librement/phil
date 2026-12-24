@@ -6,6 +6,15 @@ All notable changes to `phil/lti` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.4-alpha.
+
+### Security
+
+- Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have
+  advisories, the last one `GHSA-p4fv-3wh4-fgcj` of 2026-12-23, by which a chain of certificates costs seconds of CPU.
+
 ## 0.3.3-alpha - 2026-12-22
 
 ### Fixed

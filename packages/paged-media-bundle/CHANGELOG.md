@@ -8,8 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.1-alpha.
+
 ### Changed
 
+- The documentation asks for Gotenberg 9.13.0 at least: before it, a crafted document could make the server call
+  addresses of its choice. Update your server.
 - The development requirements take `phil/ujo` 0.3, the minor version published on 2026-12-18, and no earlier one.
 
 ## 0.3.0-alpha - 2026-12-18

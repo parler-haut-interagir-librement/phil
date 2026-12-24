@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78a0461bfe5a4bb51b90d56ec64fe66891e82431b96c616367171ab3adc94711 -->
+<!-- phil-dev source-sha256=35777f7f744fc6cf237835ff264ae250ccefa3c6330d79cad57b93d1256cef18 -->
 # phil/mcp-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mcp-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mcp-bundle)
@@ -20,7 +20,8 @@ protocole à lui, seulement les règles du site, vérifiées avant chaque appel 
   et chaque appel de l'un d'eux attend alors que le propriétaire du jeton l'approuve sur une page du site, puis
   s'exécute une fois, un verrou empêchant deux appels identiques d'utiliser tous deux une approbation ;
 - une session qui réunirait des données privées, du texte venu de l'extérieur du site et un moyen d'envoyer des données
-  au dehors — la « triade létale » — se voit refuser l'appel qui la compléterait ;
+  au dehors — la « triade létale » — se voit refuser l'appel qui la compléterait, et sans session un
+  jeton qui atteint les trois ne peut rien envoyer ;
 - chaque décision est journalisée avec l'outil et l'appelant, jamais avec les arguments, et gardée dans la piste de
   phil/audit-bundle quand il est installé.
 

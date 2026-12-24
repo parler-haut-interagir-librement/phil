@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e73d363b7f1326ef0dbed5da6387df2b4cf082c671bf2d46dfddbfc55e4961a6 -->
+<!-- phil-dev source-sha256=1ae9c667df4fa5bee93c9ad2592acc1e948f032478cf310136e6bd83ba7a4712 -->
 # Installation
 
 ```sh
@@ -51,3 +51,7 @@ $schema = ClassroomTables::for($connection->getDatabasePlatform())->configure($s
 Les serveurs rappellent l'application : les routes du webhook doivent leur être accessibles, en https, sous l'hôte
 public de l'application. Réglez l'URI par défaut du routeur, `framework.router.default_uri`, pour que les adresses
 écrites depuis la console ou un *worker* nomment cet hôte.
+
+Employez BigBlueButton 3.0.41 ou plus récent, ou 4.0.3 ou plus récent sur la ligne 4.0, qui corrigent une fuite de
+présentations entre salles. Ces versions n'envoient plus l'assiduité ni les enregistrements prêts à une adresse
+interne : derrière une telle adresse, l'application cesse de les recevoir.

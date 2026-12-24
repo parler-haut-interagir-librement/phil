@@ -34,7 +34,7 @@ name `upload_scan`:
 
 | clamd | Status | Summary |
 |---|---|---|
-| answers `VERSION` | `up` | The version clamd states, such as `ClamAV 1.4.1/27450/Sun Nov  8 09:30:02 2026` |
+| answers `VERSION` | `up` | The version clamd states, such as `ClamAV 1.5.5/27450/Sun Nov  8 09:30:02 2026` |
 | does not answer | `degraded` | The antivirus does not answer: uploads are refused or flagged. |
 
 The site works without its antivirus, so the check never answers `down`: a monitor does not take the site out of

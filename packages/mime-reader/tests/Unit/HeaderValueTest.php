@@ -80,4 +80,51 @@ final class HeaderValueTest extends TestCase
     {
         self::assertSame(['n' => 'x'], HeaderValue::parse('v; n*999=x; n*1000=y')->parameters);
     }
+
+    public function testCommentsAreRemovedOutsideQuotesAndFileNames(): void
+    {
+        $value = HeaderValue::parse('a/b(x);c="(1)";d=2(y)3;(z)e=4;filename=report (1).pdf;Name*=\'\'r(2);f=5(=;)');
+
+        self::assertSame('a/b', $value->value);
+        self::assertSame(['c' => '(1)', 'd' => '2 3', 'e' => '4', 'filename' => 'report (1).pdf', 'f' => '5', 'name' => 'r(2)'], $value->parameters);
+        self::assertFalse($value->incomplete);
+        self::assertSame('filename=x', HeaderValue::parse('filename=x(c)')->value);
+        self::assertSame('a', HeaderValue::parse('a(\\)); c=1')->value);
+        self::assertSame(['x' => 'name=1'], HeaderValue::parse('v; x=name=1(c)')->parameters);
+        self::assertSame(['filename' => 'a=(b)'], HeaderValue::parse('v; filename=a=(b)')->parameters);
+    }
+
+    public function testACommentNeverClosedHidesNoParameter(): void
+    {
+        $value = HeaderValue::parse('a/b; c=1 (x; d=2');
+
+        self::assertSame(['c' => '1 (x', 'd' => '2'], $value->parameters);
+        self::assertTrue($value->incomplete);
+    }
+
+    public function testABoundaryIsNotDecodedAsEncodedWords(): void
+    {
+        self::assertSame(['boundary' => '=?utf-8?q?A?='], HeaderValue::parse('v; boundary="=?utf-8?q?A?="')->parameters);
+        self::assertSame(['boundary' => 'a?'], HeaderValue::parse("v; boundary=a\xff")->parameters);
+        self::assertTrue(HeaderValue::parse("v; boundary=a\xff")->incomplete);
+        self::assertTrue(HeaderValue::parse("v; boundary*=''a%FF")->incomplete);
+        self::assertFalse(HeaderValue::parse('v; boundary*0="a ~"')->incomplete);
+        self::assertFalse(HeaderValue::parse("v; charset=a\xff; x*=''a%FF")->incomplete);
+    }
+
+    public function testAFileNameInBothFormsIsNotReported(): void
+    {
+        self::assertFalse(HeaderValue::parse("v; filename=e.pdf; filename*=UTF-8''%C3%A9.pdf")->incomplete);
+        self::assertFalse(HeaderValue::parse("v; name=e.pdf; name*=UTF-8''%C3%A9.pdf")->incomplete);
+        self::assertTrue(HeaderValue::parse('v; filename=a.pdf; filename=b.exe')->incomplete);
+        self::assertTrue(HeaderValue::parse('v; charset=a; charset*0=b; n*1=y; n*0=x')->incomplete);
+        self::assertFalse(HeaderValue::parse('v; n*1=y; n*0=x')->incomplete);
+        self::assertTrue(HeaderValue::parse('v; n*0=x; n*0*=x')->incomplete);
+    }
+
+    public function testTheLimitReachedIsReported(): void
+    {
+        self::assertFalse(HeaderValue::parse('v; a=1; b=2', 2)->incomplete);
+        self::assertTrue(HeaderValue::parse('v; a=1; b=2; c=3', 2)->incomplete);
+    }
 }

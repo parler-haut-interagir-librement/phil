@@ -25,6 +25,7 @@ final class RefusalTest extends TestCase
         yield 'writes disabled' => [Refusal::WritesDisabled, 'The tool "events.cancel" changes the site, and this site only allows tools that read.'];
         yield 'rate limited' => [Refusal::RateLimited, 'Too many tool calls: wait before calling again.'];
         yield 'lethal trifecta' => [Refusal::LethalTrifecta, 'The tool "events.cancel" would let this session combine private data, outside text and a way to send data out; start a new session for it.'];
+        yield 'lethal token' => [Refusal::LethalToken, 'Without a session, the API token could combine private data, outside text and the way the tool "events.cancel" sends data out; use a token with narrower scopes, or a client that keeps a session.'];
         yield 'approval required' => [Refusal::ApprovalRequired, 'The tool "events.cancel" changes the site and waits for a person to approve the call a1; call it again with the same arguments once approved.'];
         yield 'approval denied' => [Refusal::ApprovalDenied, 'A person refused the call a1 of the tool "events.cancel"; do not try it again.'];
     }

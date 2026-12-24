@@ -55,6 +55,9 @@
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2"
     },
+    "conflict": {
+        "spomky-labs/pki-framework": "<1.6.5"
+    },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "autoload": {

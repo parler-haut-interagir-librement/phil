@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55f6baae30d70bc5e48562328fb40d4b51d959a3153d0bb69f85254b11273c12 -->
+<!-- phil-dev source-sha256=1249fdee968162e1989d0a1fcd4c3627bfbafbd134aefee7cf5c7f48a4083db0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/lti` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.4-alpha.
+
+### Sécurité
+
+- Refuse `spomky-labs/pki-framework` avant la 1.6.5, que `web-token/jwt-library` installe : les versions antérieures
+  ont des avis de sécurité, le dernier `GHSA-p4fv-3wh4-fgcj` du 2026-12-23, par lequel une chaîne de certificats coûte
+  des secondes de processeur.
 
 ## 0.3.3-alpha - 2026-12-22
 

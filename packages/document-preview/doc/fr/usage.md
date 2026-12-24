@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=067e7c6de2647d0f9cee3acfbd44c110cac887307fa56ed9757b9135f7de2725 -->
+<!-- phil-dev source-sha256=c1282a4e03048c267a64a33584dcf89f1d2c47350f162399eab92021878345b6 -->
 # Utilisation
 
 ## Vérifier un téléversement
@@ -104,8 +104,9 @@ tient un bouton, écrit `hidden` :
   depuis la page d'ouverture, cinquante au plus, chacune un `canvas` nommé comme les images ;
 - quand PDF.js échoue, les images restent et le bouton revient ; sans JavaScript, le bouton ne paraît jamais.
 
-PDF.js lit le document avec `isEvalSupported: false` : un PDF téléversé par n'importe qui n'exécute aucun code dans la
-page.
+Le contrôleur ne fait que dessiner les pages sur un `canvas` et n'active jamais les scripts d'un PDF. Gardez
+`pdfjs-dist` à 6.2.108 ou plus récent : avant, PDF.js avec ces scripts actifs laissait un PDF piégé exécuter du code
+dans la page (CVE-2026-16633).
 
 Le contrôleur est livré dans `assets/` et déclare `pdfjs-dist` dans son importmap. Le worker est à servir par
 l'application, `pdfjs-dist/build/pdf.worker.min.mjs` de la même version ; la Content-Security-Policy de la page demande

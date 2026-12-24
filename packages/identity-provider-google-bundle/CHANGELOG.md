@@ -17,6 +17,8 @@ The next version is 0.3.0-alpha.
 
 ### Security
 
+- Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have
+  advisories, the last one `GHSA-p4fv-3wh4-fgcj` of 2026-12-23, by which a chain of certificates costs seconds of CPU.
 - Requires `phil/identity-provider-bundle` 0.9.0-alpha, its latest security release; earlier versions are no longer
   accepted.
 

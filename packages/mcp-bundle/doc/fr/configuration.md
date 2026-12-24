@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c84b8c5140d1100e5021e00457c05130027f4c8ea959cc707ec12667c4a7826 -->
+<!-- phil-dev source-sha256=332196faaf7627e4b201e0ee1a3743d62b96007c8f7360c0814c37db6acea959 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_mcp` :
@@ -32,7 +32,7 @@ phil_mcp:
 | `enabled` | `false` | Si les agents peuvent appeler les outils. Éteint, aucun outil n'est listé et chaque appel est refusé. |
 | `access_scope` | `mcp` | La portée qu'un jeton d'API doit détenir pour appeler un outil, en plus de la portée de l'outil. |
 | `allow_writes` | `false` | Si les outils qui modifient le site sont listés ; chaque appel de l'un d'eux attend encore l'approbation d'une personne. |
-| `allow_lethal_trifecta` | `false` | Si une session peut réunir données privées, texte extérieur et moyen de sortie. Laissez-la fermée. |
+| `allow_lethal_trifecta` | `false` | Si une session, ou un jeton employé sans session, peut réunir données privées, texte extérieur et moyen de sortie. Laissez-la fermée. |
 | `approval_ttl` | `900` | Combien de secondes une approbation attend sa décision, puis son appel ; 60 au moins. |
 | `rate_limit.limit` | `60` | Les appels qu'un jeton peut faire dans l'intervalle, sur une fenêtre glissante ; 1 au moins. |
 | `rate_limit.interval` | `1 minute` | La fenêtre, telle que PHP lit une durée. |

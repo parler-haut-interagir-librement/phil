@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12cd255be70612eabe35b027feadabd4a63af13552a1d307d26d339ebcd99a37 -->
+<!-- phil-dev source-sha256=0db2296e7fb14fcd5eb7916c980428f856a0b71e04c2cebe9bbed39e5bed4a39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/virtual-classroom` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- La documentation demande BigBlueButton 3.0.41 ou 4.0.3 au moins, qui corrigent une fuite de présentations entre
+  salles, et dit que ces versions n'envoient plus l'assiduité ni les enregistrements prêts à une adresse interne.
 
 ## 0.1.3-alpha - 2026-12-22
 

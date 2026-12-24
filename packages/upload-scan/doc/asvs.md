@@ -24,4 +24,4 @@ package leaves.
 | 5.2.4 Quotas per user | 3 | The application's storage |
 | 5.2.5 Archives with symbolic links refused | 3 | The code that unpacks an archive; clamd does not judge links |
 | 5.2.6 Images of too many pixels refused | 3 | The `Image` constraint's `maxPixels` |
-| clamd's version and limits | — | Run ClamAV 1.5.4 or later (1.4.6 on the 1.4 line) with `AlertExceedsMax yes` |
+| clamd's version and limits | — | Run ClamAV 1.5.5 or later (1.4.7 on the 1.4 line) with `AlertExceedsMax yes` |

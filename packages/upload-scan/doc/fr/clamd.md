@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ff4f80cdaf1a211b198a32c409283505a2f3deca59e8da19245a50b9e7ed2e4 -->
+<!-- phil-dev source-sha256=20469e28638c66a7b8c969ffdcec663c6fa9e82a010fabee5aacc8c36389eb25 -->
 # clamd
 
 `ClamdScanner` analyse par clamd, le démon de ClamAV, selon le protocole que documente clamd. La bibliothèque le parle
@@ -121,8 +121,8 @@ entier. Le test d'intégration de la bibliothèque envoie les deux archives à u
 
 ## Les versions
 
-Analysez avec ClamAV 1.5.4 ou plus récent, ou 1.4.6 ou plus récent sur la ligne à long terme 1.4 : ces versions, du
-2026-08-07, corrigent sept vulnérabilités du moteur, plusieurs dans les analyseurs des formats qu'un téléversement
+Analysez avec ClamAV 1.5.5 ou plus récent, ou 1.4.7 ou plus récent sur la ligne à long terme 1.4 : ces versions, du
+2026-11-18, corrigent dix vulnérabilités du moteur, plusieurs dans les analyseurs des formats qu'un téléversement
 transporte. `version()` répond la version du moteur, comme `ClamAV 1.5.5/28189/…` : une vérification de santé qui la lit
 montre un clamd plus ancien.
 

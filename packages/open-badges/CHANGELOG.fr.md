@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7fb01d6ab991b532a948280e2a1e201ecb39243a5eef8bd5436438ed93d066c3 -->
+<!-- phil-dev source-sha256=4b6889a0e688e44db0cca1ef8f9239519a412e8a3d7a31831f8f869993db343f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ La prochaine version est la 0.7.0-alpha.
 
 ### Sécurité
 
+- Refuse `spomky-labs/pki-framework` avant la 1.6.5, que `web-token/jwt-library` installe : les versions antérieures
+  ont des avis de sécurité, le dernier `GHSA-p4fv-3wh4-fgcj` du 2026-12-23, par lequel une chaîne de certificats coûte
+  des secondes de processeur.
 - Un document sécurisé par `eddsa-rdfc-2022` ne se vérifie que si ses clés disent ce que couvre sa signature. La
   signature porte sur le jeu de données RDF, alors que le document est lu par ses clés courtes : le titulaire d'un titre
   authentique pouvait montrer un autre nom, un autre destinataire ou aucun état, et garder la signature :

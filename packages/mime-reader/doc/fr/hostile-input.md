@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11193a0e0b309808cda60d9cf620e8461e27a523ae9ecc5dd545dd41c030ac07 -->
+<!-- phil-dev source-sha256=af1cfd9423f5fe74b8bcc712415a66544ba311f13baa276f9b7fac3586830488 -->
 # Entrée hostile
 
 Une boîte de courriel ouverte au monde reçoit des messages écrits pour casser leur lecteur. Le lecteur respecte trois
@@ -19,9 +19,33 @@ permettent, et il n'agit jamais sur ce qu'un message contient.
 Chacune vaut au moins 1 ; sinon `InvalidLimits` le dit. Une partie coupée par une limite est marquée `incomplete` : le
 message coupé à `maxBytes`, une multipartie dont les parties ont dépassé `maxParts`, un conteneur à `maxDepth` dont les
 parties restent non lues et sont gardées comme son corps, une partie dont les lignes d'en-tête ont dépassé
-`maxHeaderBytes`. Les parties lues avant la limite sont conservées. Un champ d'en-tête que `maxHeaderBytes` coupe est
+`maxHeaderBytes`, `maxHeaders` ou `maxParameters`. Les parties lues avant la limite sont conservées. Un champ d'en-tête que `maxHeaderBytes` coupe est
 écarté en entier, puisqu'une moitié de frontière découperait les parties ailleurs ; le corps commence toujours après la
 ligne vide.
+
+## Les pièces jointes cachées
+
+Un expéditeur peut écrire un message que deux logiciels lisent différemment, de sorte que le destinataire voie un fichier
+que l'analyse n'a jamais vu. Le lecteur trouve ce que les normes permettent de trouver : les commentaires à côté d'un
+type, d'une frontière, d'une disposition ou d'un encodage de transfert sont sautés, comme l'espace avant les deux-points
+d'un champ. Ce qui peut encore se lire de plusieurs façons marque la partie `incomplete` :
+
+- `Content-Type`, `Content-Disposition` ou `Content-Transfer-Encoding` donné deux fois avec des valeurs différentes, ou
+  un paramètre donné deux fois ; `filename` à côté de `filename*` est une politesse courante et ne compte pas ;
+- une section de paramètre manquante, un commentaire jamais fermé, une frontière encodée en pourcentage ou hors ASCII ;
+- un retour chariot seul dans les lignes d'en-tête, que certains logiciels prennent pour une fin de ligne ;
+- un type `multipart/` ou `message/` illisible, une multipartie sans frontière utilisable, ou dont le texte ne contient
+  aucune partie ;
+- une partie ouverte après la ligne de fin de sa multipartie ;
+- un encodage de transfert autre que `7bit`, `8bit`, `binary`, `base64` et `quoted-printable` ;
+- un `message/partial`, dont le fichier arrive en morceaux dans plusieurs messages.
+
+Avant de vous fier à `attachments()`, cherchez `incomplete` sur chaque partie, celles des messages contenus comprises, et
+retenez ou refusez le message qui le porte :
+
+```php
+$doubtful = array_any(iterator_to_array($message->walk(true), false), static fn (Part $part): bool => $part->incomplete);
+```
 
 ## Un travail borné
 

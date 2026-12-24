@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f9d7e33884d847bf32696cd8d968736e0eb7d4980e53c11ae26f3c3ed10c1d7 -->
+<!-- phil-dev source-sha256=c189ae5bfdbe1da9fc68094bcd0a5738508162cef1a319fb867a76011606c85a -->
 # Installation
 
 ## Prérequis
@@ -22,6 +22,10 @@ communiquer :
 composer require symfony/http-client
 docker run --rm -p 3000:3000 gotenberg/gotenberg:9
 ```
+
+Prenez Gotenberg 9.13.0 ou plus récent : avant, un document piégé pouvait faire appeler au serveur des adresses de son
+choix. L'étiquette `gotenberg/gotenberg:9` suit la dernière 9, mais une image déjà téléchargée reste comme elle était :
+lancez `docker pull gotenberg/gotenberg:9`.
 
 ## Installer
 

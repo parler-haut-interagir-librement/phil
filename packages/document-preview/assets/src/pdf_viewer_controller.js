@@ -29,8 +29,7 @@ export default class extends Controller {
         try {
             const pdfjs = await import('pdfjs-dist');
             pdfjs.GlobalWorkerOptions.workerSrc = this.workerValue;
-            // No `eval` for fonts: a PDF uploaded by anyone must not run code in the page (CVE-2024-4367).
-            const document = await pdfjs.getDocument({ url: this.srcValue, isEvalSupported: false }).promise;
+            const document = await pdfjs.getDocument({ url: this.srcValue }).promise;
             const canvases = [];
 
             for (const number of pagesToDraw(document.numPages, this.pageValue)) {

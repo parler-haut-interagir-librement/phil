@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e27d8bfc3e4c270995c5d1b9d688a4ea631bfcc3e283776c99f5d1b3ea3cdce4 -->
+<!-- phil-dev source-sha256=4f02ae27c3bd6522b8ea36af15ad1bf48cdcd08cceda3ac3446406d43974d070 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,8 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.1-alpha.
+
 ### Modifié
 
+- La documentation demande Gotenberg 9.13.0 au moins : avant, un document piégé pouvait faire appeler au serveur des
+  adresses de son choix. Mettez votre serveur à jour.
 - Les dépendances de développement prennent `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
   ancienne.
 

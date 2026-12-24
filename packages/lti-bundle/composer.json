@@ -24,7 +24,7 @@
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
-        "phil/lti": "^0.3.3@dev",
+        "phil/lti": "^0.3.4@dev",
         "phil/safe-http": "^0.5.1@dev",
         "phil/url": "^0.1.6@dev || ^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",

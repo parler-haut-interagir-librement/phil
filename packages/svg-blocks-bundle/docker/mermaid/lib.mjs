@@ -150,7 +150,7 @@ export function svgId(code) {
 export function reason(error) {
     return String(error?.message ?? error)
         .split('\n')
-        .filter((line) => !/^\s+at |\((?:file:|\/)/.test(line))
+        .filter((line) => !/^\s+at |\((?:file:|\/)|\(\S+:\d+:\d+\)$/.test(line))
         .join('\n')
         .trim()
         .slice(0, 500);
