@@ -100,6 +100,10 @@ The next version is 0.11.0-alpha.
 
 ### Fixed
 
+- `BrowserTestCase::open()` shows a page that moves, whatever the machine or Panther says of `prefers-reduced-motion`:
+  run without `PANTHER_NO_REDUCED_MOTION`, a suite failed on everything it meant to watch moving. A test that wants
+  reduced motion asks for it with `emulate()`, new in the class as `command()` is, which a suite no longer writes
+  itself: a private method of either name in a class that extends it is to be removed.
 - `RelativeTime` past its `limit` while the page is open shows the date again; it kept the last time from now.
 - The days of `ActivityCalendar` no longer repeat their label in a `title`.
 - A `Tooltip` and an open submenu follow what opened them while the page scrolls; they stayed where it had been.

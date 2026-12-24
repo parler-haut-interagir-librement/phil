@@ -128,8 +128,8 @@ composer test:browser
 
 It needs Chrome and the `chromedriver` of the system on the `PATH`, of the same major version as Chrome: `brew install
 --cask chromedriver` on macOS, `apt install chromium-driver` on Debian.
-`PANTHER_NO_HEADLESS=1` shows the window; `phpunit.browser.dist.xml` sets `PANTHER_NO_REDUCED_MOTION`, so that what the
-suite watches moves. Without the driver the suite fails with Panther's message. The page is written
+`PANTHER_NO_HEADLESS=1` shows the window. `BrowserTestCase::open()` shows a page that moves, whatever the machine or
+Panther says of `prefers-reduced-motion`; a test asks for the contrary with `emulate()`. Without the driver the suite fails with Panther's message. The page is written
 under the temporary directory by `RecipesPage`, with the media files of `tests/Browser/resources/media`, a two-second
 WebM clip and its WebVTT captions, the real `@hotwired/stimulus`, pinned with `axe-core` in
 `tests/Browser/package.json` and its lock file and installed by the script: development dependencies of these tests,
@@ -195,7 +195,9 @@ The suite pins its own `@hotwired/stimulus` and requires, for development, what 
 suggests. Each test then opens one of `modes()`, or of `strictModes()`, the same pages under the strict policy, where
 `open()` and the end of the test fail on anything the browser refused, and drives the page with `open()`, `focus()`,
 `press()`, `click()`, `clickBeside()`, a real click on the backdrop beside an element, `read()`, `perform()`,
-`waitUntil()` and `waitForFocus()`. A suite that returns the directory of its references from `screenshots()` compares
+`waitUntil()` and `waitForFocus()`. `emulate()` sets the media features of its next pages, as `forced-colors` or
+`prefers-reduced-motion`, which is `no-preference` otherwise, and `command()` sends any command of the DevTools protocol.
+A suite that returns the directory of its references from `screenshots()` compares
 parts of its page with `assertLooksLike()`; it then requires `ext-gd` for development.
 
 ## Without a browser

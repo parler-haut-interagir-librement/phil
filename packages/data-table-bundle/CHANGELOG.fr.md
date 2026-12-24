@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d62bb7b9e34c74941641b62c2325e581a0842301803b1d513e9931354fe15326 -->
+<!-- phil-dev source-sha256=7210751786063a60c321291fbae86753c18d66e1b63b2a41c07ab368f8e23470 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,18 @@ La prochaine version est la 0.3.0-alpha.
   `phil_ux_kit()` à la place de `phil_data_table_kit()` dans un gabarit qui remplace l'un de ceux du bundle.
 - Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
   l'application n'a pas installées, avec les commandes qui les installent.
+
+### Corrigé
+
+- Une ligne sélectionnée a un bord à 3:1, comme dans `phil/ux-css`, qui reste là où le système force ses couleurs : son
+  fond seul était trop proche de la page pour dire la sélection (WCAG 1.4.11).
+- La feuille de style lisait six jetons que `phil/ux-css` ne déclare pas, et gardait donc leur repli clair dans une page
+  sombre, où une ligne sélectionnée était claire sous un texte clair. Elle lit ceux qui sont déclarés :
+  `--phil-color-brand-fill-quiet` et `--phil-color-brand-on-quiet` pour une ligne sélectionnée,
+  `--phil-color-neutral-border-loud`, `--phil-color-surface-raised`, `--phil-color-danger-on-quiet`, `--phil-space-sm` et
+  `--phil-space-md`. Une application qui donnait une valeur à `--phil-color-accent-soft`, `--phil-color-border-strong`,
+  `--phil-color-surface-muted`, `--phil-color-danger`, `--phil-space-s` ou `--phil-space-m` pour ce tableau la donne à
+  ceux-ci.
 
 ## 0.2.1-alpha - 2026-12-22
 

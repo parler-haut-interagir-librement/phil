@@ -19,6 +19,17 @@ The next version is 0.3.0-alpha.
 - The recipes the templates call are declared in `composer.json`: the kit logs those the application has not installed,
   with the commands that install them.
 
+### Fixed
+
+- A selected row has an edge at 3:1, as in `phil/ux-css`, which stays where the system forces its colours: its fill
+  alone stood too close to the page to say the selection (WCAG 1.4.11).
+- The stylesheet read six tokens `phil/ux-css` does not declare, and so kept their light fallback in a dark page, where a
+  selected row was light under a light text. It reads the declared ones: `--phil-color-brand-fill-quiet` and
+  `--phil-color-brand-on-quiet` for a selected row, `--phil-color-neutral-border-loud`, `--phil-color-surface-raised`,
+  `--phil-color-danger-on-quiet`, `--phil-space-sm` and `--phil-space-md`. An application that gave a value to
+  `--phil-color-accent-soft`, `--phil-color-border-strong`, `--phil-color-surface-muted`, `--phil-color-danger`,
+  `--phil-space-s` or `--phil-space-m` for this table gives it to these.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed
