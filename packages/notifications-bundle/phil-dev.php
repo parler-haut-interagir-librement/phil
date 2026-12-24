@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Phil\NotificationsBundle\Application\WebPushMessage;
+
 /*
  * What the shared development tooling reads of this package: its paths and its exceptions to the shared
  * configurations, nothing else.
@@ -34,6 +36,10 @@ return [
             // result is the same refusal.
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$details = false === \\$key \\? false : openssl_pkey_get_details\\(\\$key\\);.*'],
+            ],
+            // A payload that fits is left as it is: going on to the next field finds it fits, and changes nothing either.
+            'Break_' => [
+                'ignore' => [WebPushMessage::class.'::payload'],
             ],
             // `fanOut()` takes its channels in any key order and puts them in a list itself, before it hands them to the
             // Notifier: the list made here only keeps the contract of the parameter.

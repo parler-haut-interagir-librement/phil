@@ -37,8 +37,8 @@ résumé ne la tient encore, et les rend au résumé suivant quand l'expéditeur
 même destinataire sont construits en même temps — deux *workers* sans verrou partagé, un `SendDigest` que Messenger
 livre de nouveau —, chaque notification va dans celui dont la marque aboutit : l'autre tient le reste, ou n'est pas
 envoyé. Celle qu'on lit, archive ou regroupe pendant que le résumé se construit est laissée de côté ; la dernière
-revient dans le suivant. Un *worker* arrêté entre la marque et le courriel perd ces notifications pour le résumé ; le centre les montre
-toujours.
+revient dans le suivant. Un *worker* arrêté entre la marque et le courriel perd ces notifications pour le résumé ; le
+centre les montre toujours.
 
 ### Un résumé retenté
 

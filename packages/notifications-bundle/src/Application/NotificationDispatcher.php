@@ -258,7 +258,7 @@ final readonly class NotificationDispatcher
             }
         }
 
-        $notifierChannels = array_values(array_diff($channels, [Channels::WEB_PUSH]));
+        $notifierChannels = array_diff($channels, [Channels::WEB_PUSH]);
 
         if ([] !== $notifierChannels) {
             $contact = $this->directory->contact($recipient);

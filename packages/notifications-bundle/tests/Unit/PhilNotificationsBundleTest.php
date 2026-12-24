@@ -407,8 +407,8 @@ final class PhilNotificationsBundleTest extends TestCase
 
     public function testTheServicesOfTheChatterTransports(): void
     {
-        $container = $this->load([['chat_services' => ['the-team' => 'slack', 'slack' => 'other']]]);
-        self::assertSame([['the-team' => 'slack', 'slack' => 'other']], $container->getDefinition(ChatMessages::class)->getArguments());
+        $container = $this->load([['chat_services' => ['the-team' => 'slack', 'slack' => 'other', 'news' => 'discord']]]);
+        self::assertSame([['the-team' => 'slack', 'slack' => 'other', 'news' => 'discord']], $container->getDefinition(ChatMessages::class)->getArguments());
 
         $this->expectException(InvalidConfigurationException::class);
         $this->load([['chat_services' => ['team' => 'teams']]]);
