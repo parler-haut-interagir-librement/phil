@@ -26,6 +26,7 @@ final class NotificationTablesCollationTest extends TestCase
             NotificationTables::NOTIFICATIONS => ['actor', 'group_key', 'id', 'recipient', 'subject_id', 'subject_type', 'type'],
             NotificationTables::PREFERENCES => ['recipient'],
             NotificationTables::PUSH_SUBSCRIPTIONS => ['id', 'recipient'],
+            NotificationTables::DIGEST_RUNS => [],
         ];
         ksort($expected);
 

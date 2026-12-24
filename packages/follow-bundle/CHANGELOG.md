@@ -23,6 +23,7 @@ The next version is 0.3.0-alpha.
 
 - Takes `phil/privacy-bundle` 0.6.4, its latest security fix, in development, and refuses the earlier versions when
   installed.
+- Accepts `phil/notifications-bundle` 0.8, the minor version released with it, as well as 0.7.2.
 
 ### Fixed
 

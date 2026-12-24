@@ -6,7 +6,7 @@
 |---|---|
 | `digest` | `never` — email as each notification comes —, `daily` or `weekly` |
 | `quietHours` | `QuietHours::of('22:00', '07:00', 'America/Toronto')`, or none |
-| `optOuts` | `type:channel` or `*:channel` |
+| `optOuts` | `type:channel` or `*:channel`; with `email`, the digest leaves them out too |
 | `locale` | The locale their notifications are written in; the current one when null |
 
 ## Where they are kept

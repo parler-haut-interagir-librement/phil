@@ -8,12 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.2-alpha.
+
 ### Changed
 
-- The development requirements take `phil/notifications-bundle` 0.7, the minor version published on 2026-12-16, and no
-  earlier one.
 - The development requirements take `phil/moderation-bundle` 0.5, the minor version its main branch opens, and no
   earlier one.
+- The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
+  one.
 
 ## 0.1.1-alpha - 2026-12-11
 

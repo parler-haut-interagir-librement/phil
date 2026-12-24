@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c02223a31367f67a58537706da608a5a4041d15a8f7608b4a3e8be3fcc4543c9 -->
+<!-- phil-dev source-sha256=dd38b76de4b102376df3b42289fc67582d93f0f3bb9f3146b3285bacb82fbaa0 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -8,6 +8,9 @@ d'un type qui le permet, un seul courriel qui contient ses notifications non lue
 pas, changées dans la journée ou la semaine, la plus ancienne en premier, jusqu'à `digest.limit`. Une notification dans
 laquelle une autre est regroupée après son résumé revient dans le suivant. Un résumé ne contient que ce que garde le
 centre : un type sans le canal `site` est envoyé par courriel sur-le-champ.
+
+Il laisse de côté ce dont le destinataire ne reçoit pas de courriel : les types sans le canal `email`, et ceux dont il a
+refusé le courriel, `type:email` ou `*:email` dans ses refus. Le centre les montre toujours.
 
 `Digests::sweep()` trouve les destinataires qui ont de telles notifications, une page à la fois, et envoie à chacun de
 ceux qui ont choisi cette fréquence son résumé, par un message `SendDigest` chacun quand un bus les porte, les messages
@@ -39,8 +42,18 @@ toujours.
 des heures plus tard contient encore les notifications qu'aurait eues son premier essai, sauf celles lues entre-temps, et
 le choix du destinataire est relu : qui a désactivé le résumé n'en reçoit pas. Le calendrier compte `since` depuis
 l'exécution prévue, pour qu'une exécution que le *worker* atteint en retard ne laisse aucun trou après la précédente. Un
-message sans `since` — envoyé par l'application, ou mis en file par une version antérieure à la 0.7.3 — regarde en
+message sans `since` — envoyé par l'application, ou mis en file par une version antérieure à la 0.8.0 — regarde en
 arrière depuis le moment où il est traité.
+
+### Après une panne
+
+Avec `store: dbal`, le bundle garde jusqu'où il a balayé chaque fréquence dans `phil_notification_digest_run`, sans
+donnée personnelle. Le premier balayage après une panne — un calendrier arrêté pendant des jours, un balayage qui a
+échoué — regarde jusqu'au dernier au lieu d'un jour ou d'une semaine, et ses résumés contiennent les jours manqués. Un
+balayage compte une fois chaque page envoyée ou mise en file, depuis le moment où il a commencé ; celui qui lève une
+exception ne compte pas. Le premier balayage d'une fréquence regarde sa fenêtre habituelle, et la conservation borne la
+panne la plus longue. Une application qui a son propre magasin nomme son `DigestRuns` sous cet alias ; `store: memory`
+ne garde rien.
 
 ## Les liens d'un résumé
 

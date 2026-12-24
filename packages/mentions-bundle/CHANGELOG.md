@@ -6,6 +6,14 @@ All notable changes to `phil/mentions-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Changed
+
+- Accepts `phil/notifications-bundle` 0.8, the minor version released with it, as well as 0.7.2.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Added

@@ -59,7 +59,7 @@ final class WebPushServicesTest extends TestCase
         self::assertSame(DbalPushSubscriptions::class, (string) $container->getAlias(PushSubscriptions::class));
         self::assertTrue($container->getAlias(PushSubscriptions::class)->isPublic());
         self::assertEquals([new Reference('doctrine.dbal.default_connection'), new Reference('clock'), 10], $container->getDefinition(DbalPushSubscriptions::class)->getArguments());
-        self::assertEquals([new Reference('doctrine.dbal.default_connection'), false, true], $container->getDefinition(NotificationSchemaListener::class)->getArguments());
+        self::assertEquals([new Reference('doctrine.dbal.default_connection'), false, true, true], $container->getDefinition(NotificationSchemaListener::class)->getArguments());
         self::assertEquals([new Reference(PushSubscriptions::class), PushSubscriber::PUSH_SERVICES], $container->getDefinition(PushSubscriber::class)->getArguments());
         self::assertTrue($container->getDefinition(PushSubscriber::class)->isPublic());
 

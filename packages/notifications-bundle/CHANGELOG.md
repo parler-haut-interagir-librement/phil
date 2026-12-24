@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.7.3-alpha.
+The next version is 0.8.0-alpha.
 
 ### Added
 
@@ -21,6 +21,16 @@ The next version is 0.7.3-alpha.
   recipient who never chose.
 - `SendDigests` and `SendDigest` take `since`, how far back the digest looks, as do `Digests::sweep()` and
   `Digests::send()`; `DigestFrequency::since()` counts it.
+- The first digest after an outage holds the days missed: with `store: dbal`, the port `DigestRuns` keeps up to when each
+  frequency was swept. See [After an outage](doc/digest.md#after-an-outage).
+
+### Changed
+
+- **Break.** With `store: dbal`, a migration creates the table `phil_notification_digest_run`; the digests fail without
+  it. See [Upgrading from 0.7](doc/installation.md#upgrading-from-07).
+- **Break.** A digest leaves out the types without the `email` channel, and those the recipient turned email off for:
+  it held them, so that who refused the emails of a type still got it by email. They take no place in `digest.limit`.
+- **Break.** `Digests` takes the `NotificationTypes`, and `NotificationRepository::undigested()` the types to keep.
 
 ### Fixed
 

@@ -24,7 +24,7 @@ final readonly class SendDigest
     }
 
     /**
-     * Reads a message queued before 0.7.3 too, which has no `since`.
+     * Reads a message queued before 0.8.0 too, which has no `since`.
      *
      * @param array{recipient: string, frequency: DigestFrequency, since?: ?DateTimeImmutable} $data
      */

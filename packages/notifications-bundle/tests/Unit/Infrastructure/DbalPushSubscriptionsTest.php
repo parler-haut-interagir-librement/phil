@@ -100,7 +100,7 @@ final class DbalPushSubscriptionsTest extends PushSubscriptionsTestCase
         self::assertTrue($table->getColumn('subscribed_at')->getNotnull());
         self::assertTrue($table->hasIndex('phil_notification_push_subscriptions_recipient'));
         self::assertSame(['recipient', 'subscribed_at'], array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $table->getIndex('phil_notification_push_subscriptions_recipient')->getIndexedColumns()));
-        self::assertCount(2, NotificationTables::configure($with->getSchema(), false, true)->getTables());
+        self::assertCount(3, NotificationTables::configure($with->getSchema(), false, true)->getTables());
     }
 
     #[Override]

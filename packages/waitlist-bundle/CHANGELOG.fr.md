@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48e95b013f8b4634a357816c36d290df57e1702378c54e359a132e5883d964e2 -->
+<!-- phil-dev source-sha256=c3b7f2d9a7db307c88d74fe161416bf58fb5e216d56225e1a8c175b02ab4f577 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/waitlist-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.2.1-alpha - 2026-12-22
 

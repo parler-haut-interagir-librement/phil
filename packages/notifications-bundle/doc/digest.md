@@ -7,6 +7,9 @@ it, one email holding their unread notifications the last digest did not hold, c
 oldest first, up to `digest.limit`. A notification collapsed into after its digest comes back in the next one. A digest
 holds only what the centre keeps: a type without the `site` channel is emailed at once.
 
+It leaves out what the recipient gets no email for: the types without the `email` channel, and those the recipient
+turned email off for, `type:email` or `*:email` in their opt-outs. The centre still shows them.
+
 `Digests::sweep()` finds the recipients with such notifications a page at a time, and sends each who chose that
 frequency their digest — through one `SendDigest` message each when a bus carries them, the messages of a page sent to
 the transport in one batch through Messenger's `BatchDispatcher`. `MailerDigestSender` writes it
@@ -36,7 +39,16 @@ notifications for the digest; the centre still shows them.
 still holds the notifications its first try would have, except those read meanwhile, and the recipient's choice is read
 again: one who turned the digest off gets none. The schedule counts `since` from the planned run, so that a run the
 worker reaches late leaves no gap after the one before it. A message without `since` — dispatched by the application, or
-queued by a version before 0.7.3 — looks back from the moment it is handled.
+queued by a version before 0.8.0 — looks back from the moment it is handled.
+
+### After an outage
+
+With `store: dbal`, the bundle keeps up to when it swept each frequency in `phil_notification_digest_run`, without
+personal data. The first sweep after an outage — a scheduler stopped for days, a sweep that failed — looks back to the
+last one instead of a day or a week, and its digests hold the days missed. A sweep counts once every page is sent or
+dispatched, from the moment it started; one that throws is not counted. The first sweep of a frequency looks back its
+usual window, and the retention bounds the longest outage. An application with a store of its own names its `DigestRuns`
+under that alias; `store: memory` keeps nothing.
 
 ## The links of a digest
 

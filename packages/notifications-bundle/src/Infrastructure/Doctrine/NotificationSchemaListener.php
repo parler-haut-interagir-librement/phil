@@ -17,6 +17,7 @@ final readonly class NotificationSchemaListener
         private Connection $connection,
         private bool $preferences = true,
         private bool $pushSubscriptions = false,
+        private bool $digestRuns = true,
     ) {
     }
 
@@ -26,6 +27,6 @@ final readonly class NotificationSchemaListener
             return;
         }
 
-        $event->setSchema(NotificationTables::configure($event->getSchema(), $this->preferences, $this->pushSubscriptions, $this->connection->getDatabasePlatform()));
+        $event->setSchema(NotificationTables::configure($event->getSchema(), $this->preferences, $this->pushSubscriptions, $this->connection->getDatabasePlatform(), $this->digestRuns));
     }
 }

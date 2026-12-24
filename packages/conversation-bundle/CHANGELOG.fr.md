@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=971f34d4b02b9e51edeed288e18802a190a78ead47d4bd8d0a046d6d663f8ba7 -->
+<!-- phil-dev source-sha256=9a1113ee3021a9d3c1286963ae08f978ac6186b5bba380167fa9d74ecaae69d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,8 @@ La prochaine version est la 0.3.0-alpha.
   la collation `utf8mb4_bin`. `ConversationTables::configure()` accepte la plateforme en second argument ; une
   application qui l'appelle la donne. Voyez
   [Mettre à niveau depuis la 0.2](doc/fr/installation.md#mettre-à-niveau-depuis-la-02).
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ### Corrigé
 

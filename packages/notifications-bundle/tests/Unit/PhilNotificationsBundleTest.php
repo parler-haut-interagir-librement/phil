@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Phil\NotificationsBundle\Application\CheckedCurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\AudienceProvider;
 use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
+use Phil\NotificationsBundle\Application\Contract\DigestRuns;
 use Phil\NotificationsBundle\Application\Contract\DigestSender;
 use Phil\NotificationsBundle\Application\Contract\DigestUnsubscriber;
 use Phil\NotificationsBundle\Application\Contract\NotificationPreferences;
@@ -41,6 +42,7 @@ use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Console\PurgeCommand;
 use Phil\NotificationsBundle\Infrastructure\DependencyInjection\NotificationsPass;
 use Phil\NotificationsBundle\Infrastructure\DependencyInjection\NotificationsServices;
+use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalDigestRuns;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalNotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPreferences;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\NotificationSchemaListener;
@@ -121,7 +123,7 @@ final class PhilNotificationsBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(DbalPreferences::class));
 
         $listener = $container->getDefinition(NotificationSchemaListener::class);
-        self::assertEquals([new Reference('doctrine.dbal.default_connection'), false, false], $listener->getArguments());
+        self::assertEquals([new Reference('doctrine.dbal.default_connection'), false, false, true], $listener->getArguments());
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'default']], $listener->getTag('doctrine.event_listener'));
 
         $defaults = $container->getDefinition(ConfiguredPreferences::class)->getArgument(0);
@@ -219,8 +221,10 @@ final class PhilNotificationsBundleTest extends TestCase
         self::assertSame([], $container->getDefinition(NullToasts::class)->getArguments());
         self::assertSame('app.digests', (string) $container->getAlias(DigestSender::class));
         self::assertFalse($container->hasDefinition(MailerDigestSender::class));
-        self::assertSame(20, $container->getDefinition(Digests::class)->getArgument(6));
-        self::assertNull($container->getDefinition(Digests::class)->getArgument(7));
+        self::assertSame(20, $container->getDefinition(Digests::class)->getArgument(7));
+        self::assertNull($container->getDefinition(Digests::class)->getArgument(8));
+        self::assertNull($container->getDefinition(Digests::class)->getArgument(9));
+        self::assertFalse($container->hasAlias(DigestRuns::class));
     }
 
     public function testTheDbalPreferencesWithTheirDefaults(): void
@@ -240,7 +244,7 @@ final class PhilNotificationsBundleTest extends TestCase
         self::assertSame(['22:00', '07:00', 'America/Toronto'], $quiet->getArguments());
 
         $listener = $container->getDefinition(NotificationSchemaListener::class);
-        self::assertEquals([new Reference('doctrine.dbal.other_connection'), true, false], $listener->getArguments());
+        self::assertEquals([new Reference('doctrine.dbal.other_connection'), true, false, false], $listener->getArguments());
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'other']], $listener->getTag('doctrine.event_listener'));
     }
 
@@ -323,13 +327,17 @@ final class PhilNotificationsBundleTest extends TestCase
         self::assertEquals([
             new Reference(NotificationRepository::class),
             new Reference(NotificationPreferences::class),
+            new Reference(NotificationTypes::class),
             new Reference(RecipientDirectory::class),
             new Reference(NotificationRenderer::class),
             new Reference(DigestSender::class),
             new Reference('clock'),
             50,
             new Reference('messenger.default_bus', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(DigestRuns::class),
         ], $digests->getArguments());
+        self::assertSame(DbalDigestRuns::class, (string) $container->getAlias(DigestRuns::class));
+        self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(DbalDigestRuns::class)->getArguments());
         $handler = $container->getDefinition(DigestHandler::class);
         self::assertEquals([new Reference(Digests::class)], $handler->getArguments());
         self::assertSame([['handles' => SendDigests::class, 'method' => 'sweep'], ['handles' => SendDigest::class, 'method' => 'send']], $handler->getTag('messenger.message_handler'));
@@ -429,8 +437,8 @@ final class PhilNotificationsBundleTest extends TestCase
     public function testTheBoundsOfTheConfiguration(): void
     {
         $container = $this->load([['store' => 'dbal', 'digest' => ['weekday' => 'monday', 'limit' => 1], 'retention' => ['read_days' => 1, 'unread_days' => 1]]]);
-        self::assertSame(1, $container->getDefinition(Digests::class)->getArgument(6));
-        self::assertSame(500, $this->load([['digest' => ['limit' => 500]]])->getDefinition(Digests::class)->getArgument(6));
+        self::assertSame(1, $container->getDefinition(Digests::class)->getArgument(7));
+        self::assertSame(500, $this->load([['digest' => ['limit' => 500]]])->getDefinition(Digests::class)->getArgument(7));
 
         foreach ([['digest' => ['limit' => 0]], ['digest' => ['limit' => 501]], ['retention' => ['read_days' => 0]], ['retention' => ['unread_days' => 0]]] as $config) {
             try {

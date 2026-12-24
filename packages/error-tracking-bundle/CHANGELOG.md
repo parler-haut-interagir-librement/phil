@@ -14,6 +14,8 @@ The next version is 0.2.4-alpha.
 
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.3.3.
+- The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
+  one.
 
 ## 0.2.3-alpha - 2026-12-22
 

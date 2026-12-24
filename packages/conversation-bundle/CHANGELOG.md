@@ -27,6 +27,8 @@ The next version is 0.3.0-alpha.
   `phil_conversation_reception`, and `author` of `phil_conversation_message`, take the `utf8mb4` character set and the
   `utf8mb4_bin` collation. `ConversationTables::configure()` takes the platform as an optional second argument; an
   application that calls it gives it. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
+- The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
+  one.
 
 ### Fixed
 

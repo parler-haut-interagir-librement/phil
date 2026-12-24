@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use Phil\NotificationsBundle\Application\Channels;
+use Phil\NotificationsBundle\Application\Contract\DigestRuns;
 use Phil\NotificationsBundle\Application\Digests;
 use Phil\NotificationsBundle\Application\Handler\DigestHandler;
 use Phil\NotificationsBundle\Application\Handler\PurgeNotificationsHandler;
@@ -22,6 +24,7 @@ use Phil\NotificationsBundle\Tests\Unit\Fixture\CountingPurges;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Directory;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingBus;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingDigests;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\Runs;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -43,7 +46,11 @@ final class DigestsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->kit = new Kit(new NotificationType('comment.replied'));
+        $this->kit = new Kit(
+            new NotificationType('comment.replied', [Channels::SITE, Channels::EMAIL]),
+            new NotificationType('comment.liked', [Channels::SITE, Channels::EMAIL]),
+            new NotificationType('site.only'),
+        );
         $this->sender = new RecordingDigests();
     }
 
@@ -288,6 +295,99 @@ final class DigestsTest extends TestCase
         self::assertCount(1, $this->sender->sent);
     }
 
+    public function testADigestLeavesOutWhatTheRecipientGetsNoEmailFor(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily, optOuts: ['comment.liked:email', 'comment.replied:web_push']);
+        $this->keep('no-email', '42', '-4 hours', 'site.only');
+        $this->keep('refused', '42', '-3 hours', 'comment.liked');
+        $this->keep('undeclared', '42', '-2 hours', 'gone.type');
+        $this->keep('emailed', '42', '-1 hour');
+
+        self::assertTrue($this->digests(1)->send('42', DigestFrequency::Daily));
+        self::assertSame(['emailed'], $this->held(0), 'What is left out takes no place in the limit.');
+        self::assertFalse($this->digests()->send('42', DigestFrequency::Daily));
+    }
+
+    public function testARecipientWhoRefusesEveryEmailGetsNoDigest(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily, optOuts: ['*:email']);
+        $this->keep('a', '42', '-1 hour');
+
+        self::assertFalse($this->digests()->send('42', DigestFrequency::Daily));
+    }
+
+    public function testTheSweepAfterAnOutageTakesUpTheDaysMissed(): void
+    {
+        $runs = new Runs();
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('before-the-first', '42', '-25 hours');
+        $this->keep('a', '42', '-1 hour');
+
+        self::assertSame(1, $this->digests(runs: $runs)->sweep(DigestFrequency::Daily));
+        self::assertSame(['a'], $this->held(0));
+        self::assertEquals(['daily' => $this->kit->clock->now()], $runs->covered);
+
+        $this->kit->clock->modify('+4 days');
+        $this->keep('day-2', '42', '-71 hours');
+        $this->keep('day-3', '42', '-47 hours');
+
+        self::assertSame(1, $this->digests(runs: $runs)->sweep(DigestFrequency::Daily, $this->kit->clock->now()->modify('-1 day')));
+        self::assertSame(['day-2', 'day-3'], $this->held(1));
+        self::assertSame(0, $this->digests(runs: $runs)->sweep(DigestFrequency::Daily));
+    }
+
+    public function testTheWindowHoldsWhenTheLastSweepIsMoreRecent(): void
+    {
+        $runs = new Runs();
+        $runs->covered = ['daily' => $this->kit->clock->now()->modify('-1 hour')];
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-23 hours');
+
+        self::assertSame(1, $this->digests(runs: $runs)->sweep(DigestFrequency::Daily));
+    }
+
+    public function testEachFrequencyTakesUpItsOwnOutageAndNeverRecordsNothing(): void
+    {
+        $runs = new Runs();
+        $runs->covered = ['daily' => $this->kit->clock->now()->modify('-30 days'), 'weekly' => $this->kit->clock->now()->modify('-14 days')];
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Weekly);
+        $this->keep('three-weeks', '42', '-21 days');
+        $this->keep('ten-days', '42', '-10 days');
+        $bus = new RecordingBus();
+
+        self::assertSame(0, $this->digests(bus: $bus, runs: $runs)->sweep(DigestFrequency::Never));
+        self::assertSame(1, $this->digests(bus: $bus, runs: $runs)->sweep(DigestFrequency::Weekly));
+        self::assertEquals([new SendDigest('42', DigestFrequency::Weekly, $this->kit->clock->now()->modify('-14 days'))], $bus->messages);
+        self::assertEquals(['daily' => $this->kit->clock->now()->modify('-30 days'), 'weekly' => $this->kit->clock->now()], $runs->covered);
+    }
+
+    public function testASweepThatFailsIsNotRecorded(): void
+    {
+        $runs = new Runs();
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-1 hour');
+        $this->sender->failure = new RuntimeException('Refused.');
+
+        try {
+            $this->digests(runs: $runs)->sweep(DigestFrequency::Daily);
+            self::fail('The failure of the sender goes up.');
+        } catch (RuntimeException) {
+            self::assertSame([], $runs->covered);
+        }
+    }
+
+    public function testTheSweepIsRecordedFromItsStart(): void
+    {
+        $runs = new Runs();
+        $startedAt = $this->kit->clock->now();
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-1 hour');
+        $this->sender->during = fn () => $this->kit->clock->sleep(60);
+
+        self::assertSame(1, $this->digests(runs: $runs)->sweep(DigestFrequency::Daily));
+        self::assertEquals(['daily' => $startedAt], $runs->covered);
+    }
+
     public function testTheRetentionPurgesInBatches(): void
     {
         $this->keep('read-old', '42', '-91 days')->markRead(new DateTimeImmutable());
@@ -346,16 +446,24 @@ final class DigestsTest extends TestCase
         return $ids;
     }
 
-    private function keep(string $id, string $recipient, string $ago): Notification
+    /**
+     * @return list<string>
+     */
+    private function held(int $digest): array
     {
-        return $this->kit->repository->record(new Notification($id, 'comment.replied', $recipient, null, $this->kit->clock->now()->modify($ago)), false);
+        return array_map(static fn (RenderedNotification $n): string => $n->notification->id, $this->sender->sent[$digest][2]);
+    }
+
+    private function keep(string $id, string $recipient, string $ago, string $type = 'comment.replied'): Notification
+    {
+        return $this->kit->repository->record(new Notification($id, $type, $recipient, null, $this->kit->clock->now()->modify($ago)), false);
     }
 
     /**
      * @param positive-int $limit
      */
-    private function digests(int $limit = 50, ?MessageBusInterface $bus = null, ?NotificationRepository $repository = null): Digests
+    private function digests(int $limit = 50, ?MessageBusInterface $bus = null, ?NotificationRepository $repository = null, ?DigestRuns $runs = null): Digests
     {
-        return new Digests($repository ?? $this->kit->repository, $this->kit->preferences, new Directory(), $this->kit->renderer(), $this->sender, $this->kit->clock, $limit, $bus);
+        return new Digests($repository ?? $this->kit->repository, $this->kit->preferences, $this->kit->types, new Directory(), $this->kit->renderer(), $this->sender, $this->kit->clock, $limit, $bus, $runs);
     }
 }

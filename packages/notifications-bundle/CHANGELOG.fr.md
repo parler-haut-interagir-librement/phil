@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ac70a56ae548bd738b5385c15a310292d6d4d6a146614762a00bbda4886b3d7 -->
+<!-- phil-dev source-sha256=7d563eb9b7f3e7dcac7e9f345fe70fe75e25728334073a9e6053d7fea2a9b806 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.7.3-alpha.
+La prochaine version est la 0.8.0-alpha.
 
 ### Ajouté
 
@@ -22,6 +22,17 @@ La prochaine version est la 0.7.3-alpha.
   destinataire qui n'a jamais choisi.
 - `SendDigests` et `SendDigest` prennent `since`, jusqu'où le résumé regarde en arrière, comme `Digests::sweep()` et
   `Digests::send()` ; `DigestFrequency::since()` le calcule.
+- Le premier résumé après une panne contient les jours manqués : avec `store: dbal`, le port `DigestRuns` garde jusqu'où
+  chaque fréquence a été balayée. Voir [Après une panne](doc/fr/digest.md#après-une-panne).
+
+### Modifié
+
+- **Rupture.** Avec `store: dbal`, une migration crée la table `phil_notification_digest_run` ; les résumés échouent sans
+  elle. Voir [Mise à niveau depuis 0.7](doc/fr/installation.md#mise-à-niveau-depuis-07).
+- **Rupture.** Un résumé laisse de côté les types sans le canal `email`, et ceux dont le destinataire a refusé le
+  courriel : il les contenait, si bien que qui refusait les courriels d'un type le recevait quand même par courriel. Ils
+  ne prennent aucune place dans `digest.limit`.
+- **Rupture.** `Digests` prend les `NotificationTypes`, et `NotificationRepository::undigested()` les types à garder.
 
 ### Corrigé
 

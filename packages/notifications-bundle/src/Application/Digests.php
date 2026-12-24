@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Application;
 
 use DateTimeImmutable;
+use Phil\NotificationsBundle\Application\Contract\DigestRuns;
 use Phil\NotificationsBundle\Application\Contract\DigestSender;
 use Phil\NotificationsBundle\Application\Contract\NotificationPreferences;
 use Phil\NotificationsBundle\Application\Contract\RecipientDirectory;
 use Phil\NotificationsBundle\Application\Message\SendDigest;
 use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
+use Phil\NotificationsBundle\Application\Preferences\RecipientSettings;
 use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Domain\Model\Notification;
 use Psr\Clock\ClockInterface;
@@ -20,10 +22,12 @@ use Throwable;
 
 /**
  * The email digests: a sweep finds, a page at a time, the recipients with unread notifications no digest held, changed
- * within the frequency's window, and sends each who chose that frequency their digest — through one message each when a
+ * within the frequency's window — or since the last sweep, when the application missed some —, and sends each who chose that frequency their digest — through one message each when a
  * bus carries them, the messages of a page sent to the transport in one batch through Messenger's `BatchDispatcher`. A
  * digest holds the oldest unread notifications first, up to the limit: the next digest holds the
  * rest, and a notification collapsed into after it was sent comes back.
+ *
+ * It leaves out the notifications the recipient gets no email for: their type sends none, or they turned it off.
  *
  * The notifications are marked before the email goes, and given back when it fails: of two digests built at once — two
  * workers, a `SendDigest` delivered again —, each notification goes in the one whose mark lands, never in both.
@@ -41,17 +45,20 @@ final readonly class Digests
     public function __construct(
         private NotificationRepository $repository,
         private NotificationPreferences $preferences,
+        private NotificationTypes $types,
         private RecipientDirectory $directory,
         private NotificationRenderer $renderer,
         private DigestSender $sender,
         private ClockInterface $clock,
         private int $limit,
         private ?MessageBusInterface $bus = null,
+        private ?DigestRuns $runs = null,
     ) {
     }
 
     /**
-     * @param ?DateTimeImmutable $since how far back to look; the window of the frequency before now when null
+     * @param ?DateTimeImmutable $since how far back to look, further when the last sweep is older; the window of the
+     *                                  frequency before now when null
      *
      * @return int how many recipients a digest was sent to, or dispatched for
      */
@@ -63,6 +70,8 @@ final readonly class Digests
             return 0;
         }
 
+        $startedAt = $this->clock->now();
+        $since = min($since, $this->runs?->coveredUntil($frequency) ?? $since);
         $sent = 0;
         $after = null;
 
@@ -91,6 +100,8 @@ final readonly class Digests
             $batches?->dispatch($messages);
         } while (self::PAGE === \count($recipients));
 
+        $this->runs?->record($frequency, $startedAt);
+
         return $sent;
     }
 
@@ -109,7 +120,7 @@ final readonly class Digests
         }
 
         $contact = $this->directory->contact($recipient);
-        $notifications = $this->repository->undigested($recipient, $since, $this->limit);
+        $notifications = $this->repository->undigested($recipient, $since, $this->limit, $this->emailed($settings));
 
         if (!$contact instanceof RecipientInterface || [] === $notifications) {
             return false;
@@ -131,6 +142,22 @@ final readonly class Digests
         }
 
         return true;
+    }
+
+    /**
+     * @return list<string> the types the recipient gets by email
+     */
+    private function emailed(RecipientSettings $settings): array
+    {
+        $keys = [];
+
+        foreach ($this->types->all() as $type) {
+            if (\in_array(Channels::EMAIL, $type->channels, true) && $settings->allows($type->key, Channels::EMAIL)) {
+                $keys[] = $type->key;
+            }
+        }
+
+        return $keys;
     }
 
     private function since(DigestFrequency $frequency, ?DateTimeImmutable $given): ?DateTimeImmutable

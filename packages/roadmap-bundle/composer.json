@@ -35,7 +35,7 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
-        "phil/notifications-bundle": "^0.7@dev",
+        "phil/notifications-bundle": "^0.8@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/ranking": "^0.1@dev",
         "phpunit/phpunit": "^13.4",

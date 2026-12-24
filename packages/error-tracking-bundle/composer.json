@@ -47,7 +47,7 @@
         "monolog/monolog": "^3.13",
         "phil/dev-tools": "^0.9@alpha",
         "phil/monitoring-bundle": "^0.5@dev",
-        "phil/notifications-bundle": "^0.7@dev",
+        "phil/notifications-bundle": "^0.8@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/rate-limit-bundle": "^0.3.3@dev || ^0.4@dev",
         "phpunit/phpunit": "^13.4",

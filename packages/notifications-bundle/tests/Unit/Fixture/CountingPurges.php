@@ -68,9 +68,9 @@ final class CountingPurges implements NotificationRepository
     }
 
     #[Override]
-    public function undigested(string $recipient, DateTimeImmutable $since, int $limit): array
+    public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array
     {
-        $undigested = $this->inner->undigested($recipient, $since, $limit);
+        $undigested = $this->inner->undigested($recipient, $since, $limit, $types);
         $this->inner->markDigested($recipient, $this->rivalMarks, $since);
 
         return $undigested;
