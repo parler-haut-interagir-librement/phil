@@ -21,6 +21,10 @@ The base layer, `phil.base`, dresses the HTML elements without a class.
 | `dt`, `dd` | A medium term, its description flush with it |
 | `kbd`, `abbr[title]` | A key on the raised surface; a dotted underline |
 | `time` | Tabular figures: its digits keep their width when a script writes it again |
+| `article` | A card: the surface, a border, a radius, a shadow and its padding. The one that holds the `h1` is the page itself and takes no frame |
+| `output` | Tabular figures: a computed value keeps its width while it changes |
+| `[role="group"]` around buttons, inputs or selects | A row that wraps; a group of anything else keeps its layout |
+| `[aria-busy="true"]` | A ring over the region, which stays usable; not `html`, `body` nor a button, which has [its own](components.md#buttons) |
 | `[hidden]` | Hidden, whatever display a class sets; `until-found` is left to the browser |
 
 ## Forms

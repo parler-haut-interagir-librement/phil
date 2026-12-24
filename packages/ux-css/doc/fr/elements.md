@@ -22,6 +22,10 @@ La couche de base, `phil.base`, habille les éléments HTML sans classe.
 | `dt`, `dd` | Un terme en graisse moyenne, sa description alignée sur lui |
 | `kbd`, `abbr[title]` | Une touche sur la surface surélevée ; un soulignement pointillé |
 | `time` | Des chiffres tabulaires : ils gardent leur largeur quand un script le réécrit |
+| `article` | Une carte : la surface, une bordure, un rayon, une ombre et son espacement. Celui qui contient le `h1` est la page elle-même et ne prend pas de cadre |
+| `output` | Des chiffres tabulaires : une valeur calculée garde sa largeur pendant qu'elle change |
+| `[role="group"]` autour de boutons, d'`input` ou de `select` | Une rangée qui passe à la ligne ; un groupe d'autre chose garde sa disposition |
+| `[aria-busy="true"]` | Un anneau par-dessus la région, qui reste utilisable ; ni `html`, ni `body`, ni un bouton, qui a [le sien](components.md#boutons) |
 | `[hidden]` | Caché, quel que soit l'affichage qu'une classe définit ; `until-found` est laissé au navigateur |
 
 ## Formulaires

@@ -25,6 +25,9 @@ La prochaine version est la 0.9.0-alpha.
   `popover`, par le CSS d'ancrage, contre ce qui les a ouverts : `isTop`, `isBottom`, `isStart` et `isEnd` pour le côté,
   `isAlignedStart`, `isAlignedCenter` et `isAlignedEnd` le long de celui-ci. Sans place à cet endroit, le panneau est
   repoussé dans l'écran, passe de l'autre côté ou se pose au bas de l'écran, comme dans un navigateur sans ancres.
+- La base habille quatre éléments de plus : `article` en carte, `output` en chiffres tabulaires, `[role="group"]` autour de
+  contrôles en rangée, et `[aria-busy="true"]` sous un anneau, toujours utilisable. L'`article` qui contient le `h1` est la
+  page elle-même et ne prend pas de cadre ; un `article` nu jusqu'ici, une réponse ou un avis, en gagne un.
 
 ### Modifié
 

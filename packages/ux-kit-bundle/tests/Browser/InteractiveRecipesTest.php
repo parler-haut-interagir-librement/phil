@@ -1713,6 +1713,57 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * An `article` is a card by its element, but for the one that holds the title of the page; a Card stays one whatever
+     * its title.
+     */
+    #[DataProvider('modes')]
+    public function testAnArticleIsACardUnlessItIsThePage(string $page): void
+    {
+        $this->open($page);
+        $this->perform('window.frame = (selector) => { const style = getComputedStyle(document.querySelector(selector)); return [style.borderTopStyle, style.paddingTop, style.boxShadow !== "none"]; }');
+
+        self::assertSame(['solid', '16px', true], $this->read('frame("#bare-article")'));
+        self::assertSame('0px', $this->read('getComputedStyle(document.querySelector("#bare-article > :last-child")).marginBottom'));
+        self::assertSame(['none', '0px', false], $this->read('frame("#page-article")'));
+        self::assertSame(['solid', '0px', true], $this->read('frame("#titled-card")'), 'a Card spaces its parts itself');
+    }
+
+    /**
+     * A region that is loading turns a ring and still answers, for a form of filters says it while its answer comes; the
+     * page, which Turbo marks at each visit, draws none, and a dialog or a popover stays in its place.
+     */
+    #[DataProvider('modes')]
+    public function testABusyRegionShowsARingAndStaysUsable(string $page): void
+    {
+        $this->open($page);
+        $this->perform('window.ring = (selector) => getComputedStyle(document.querySelector(selector), "::after").animationName; document.querySelector("#busy-region-button").addEventListener("click", () => { window.answered = true; }); ["html", "body", "#busy-region", "#dialog-modal"].forEach((selector) => document.querySelector(selector).setAttribute("aria-busy", "true")); document.body.insertAdjacentHTML("beforeend", "<div id=busy-popover popover aria-busy=true>Loading</div>")');
+
+        self::assertSame(['none', 'none', 'phil-spin'], $this->read('["html", "body", "#busy-region"].map(ring)'));
+
+        $this->click('#busy-region-button');
+        self::assertTrue($this->read('window.answered === true'));
+
+        $this->perform('document.querySelector("#dialog-modal").showModal(); document.querySelector("#busy-popover").showPopover()');
+        self::assertSame(['fixed', 'fixed', 'phil-spin'], $this->read('[getComputedStyle(document.querySelector("#dialog-modal")).position, getComputedStyle(document.querySelector("#busy-popover")).position, ring("#busy-popover")]'));
+    }
+
+    /**
+     * A group of buttons is a row by its role; the recipes that carry the role for something else keep their layout, and
+     * the buttons of a ButtonGroup stay soldered.
+     */
+    #[DataProvider('modes')]
+    public function testAGroupOfControlsIsARowAndTheRecipesKeepTheirs(string $page): void
+    {
+        $this->open($page);
+        $this->perform('document.querySelector("#carousel [data-slot=carousel-item]").append(document.createElement("button")); document.body.insertAdjacentHTML("beforeend", "<div id=menu-group class=isDropdownGroup role=group><button></button></div>"); window.look = (selector, property) => getComputedStyle(document.querySelector(selector))[property]');
+
+        self::assertSame(['flex', '8px'], $this->read('[look("#bare-group", "display"), look("#bare-group", "columnGap")]'));
+        self::assertSame(['tabular-nums'], $this->read('[look("#bare-output", "fontVariantNumeric")]'));
+        self::assertSame(['block', 'block', '0px'], $this->read('[look("#carousel [data-slot=carousel-item]", "display"), look("#menu-group", "display"), look("#soldered", "columnGap")]'));
+        self::assertTrue($this->read('(() => { const [first, second] = [...document.querySelectorAll("#soldered > button")].map((button) => button.getBoundingClientRect()); return Math.abs(Math.max(first.left, second.left) - Math.min(first.right, second.right)) <= 1.5; })()'), 'the buttons share their border');
+    }
+
+    /**
      * That a panel stands on a side of its trigger, within `room` pixels of it and never over it, and, when `edge` is
      * given, that this edge of both is the same.
      */

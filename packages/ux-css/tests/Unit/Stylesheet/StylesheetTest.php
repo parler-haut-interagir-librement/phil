@@ -136,8 +136,18 @@ final class StylesheetTest extends TestCase
         $css = $this->read('layers/base.css');
         $selectors = (string) preg_replace('/\{[^{}]*\}/', '{}', (string) preg_replace('#/\*.*?\*/#s', '', $css));
 
-        foreach (['fieldset', 'legend', 'label', 'select', 'textarea', 'button', 'table', 'caption', 'dialog', '::backdrop', 'details', 'summary', 'nav', 'progress', 'meter', '[popover]', 'kbd', 'abbr', 'time', '[type="checkbox"]', '[type="radio"]', '[type="range"]', '[type="file"]', '[type="color"]', ':disabled', ':user-valid', ':user-invalid', '[aria-invalid="true"]', '[aria-current]'] as $selector) {
+        foreach (['fieldset', 'legend', 'label', 'select', 'textarea', 'button', 'table', 'caption', 'dialog', '::backdrop', 'details', 'summary', 'nav', 'progress', 'meter', '[popover]', 'kbd', 'abbr', 'time', '[type="checkbox"]', '[type="radio"]', '[type="range"]', '[type="file"]', '[type="color"]', ':disabled', ':user-valid', ':user-invalid', '[aria-invalid="true"]', '[aria-current]', 'article', 'output', '[aria-busy="true"]', '[role="group"]'] as $selector) {
             self::assertStringContainsString($selector, $selectors, $selector);
+        }
+    }
+
+    /**
+     * Turbo marks the page at each visit, and a button turns a ring of its own.
+     */
+    public function testTheRingOfABusyRegionLeavesThePageAndTheButtonsOut(): void
+    {
+        foreach (['layers/base.css', 'layers/components.css'] as $file) {
+            self::assertStringContainsString("\n".('layers/base.css' === $file ? '' : '    ').':where([aria-busy="true"]:not(html, body, button, [role="button"]))::after {', $this->read($file), $file);
         }
     }
 

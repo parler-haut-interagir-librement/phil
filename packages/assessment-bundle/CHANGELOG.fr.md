@@ -7,6 +7,15 @@ Tous les changements notables de `phil/assessment-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Les questions d'un résultat, d'une tentative à corriger et de la page d'une question sont des cartes par leur `article`,
+  sans la classe `isCard`. Elles demandent `phil/ux-css` 0.9 : avec une version antérieure, elles perdent leur cadre.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Modifié

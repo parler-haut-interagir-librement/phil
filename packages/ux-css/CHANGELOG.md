@@ -22,6 +22,9 @@ The next version is 0.9.0-alpha.
   `popover`, by anchor positioning, against what opened it: `isTop`, `isBottom`, `isStart` and `isEnd` for the side,
   `isAlignedStart`, `isAlignedCenter` and `isAlignedEnd` along it. With no room there, it is pushed back into the screen,
   goes to the other side, or lies at the foot of the screen, as it does in a browser without anchors.
+- The base dresses four more elements: `article` as a card, `output` in tabular figures, `[role="group"]` around controls
+  as a row, and `[aria-busy="true"]` under a ring, still usable. The `article` that holds the `h1` is the page itself and
+  takes no frame; an `article` that was bare until now, an answer or a review, gains one.
 
 ### Changed
 

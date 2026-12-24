@@ -1091,7 +1091,8 @@ summary.isReaction {
 
 /*
  * Waiting: the content stays in place, so nothing jumps, under a spinner of the colour it would have had. A button
- * says it by `aria-busy`, which the Button recipe writes; anything else by `isLoading`.
+ * says it by `aria-busy`, which the Button recipe writes; anything else that waits without answering, by `isLoading`. A
+ * region that stays usable is dressed by its `aria-busy` in the base layer.
  */
 .isLoading,
 :is(button, [role="button"], .isButton)[aria-busy="true"] {
@@ -1125,12 +1126,6 @@ summary.isReaction {
     opacity: 0;
 }
 
-@keyframes phil-spin {
-    to {
-        rotate: 1turn;
-    }
-}
-
 .isSpinner {
     display: inline-block;
     inline-size: 1.5em;
@@ -1146,6 +1141,8 @@ summary.isReaction {
 .isButtonGroup {
     display: inline-flex;
     flex-wrap: wrap;
+    gap: 0;
+    align-items: stretch;
 }
 
 .isButtonGroup > * {
@@ -1359,6 +1356,7 @@ summary.isReaction {
     flex-direction: column;
     overflow: hidden;
     margin-block-end: var(--phil-space-md);
+    padding: 0;
     background-color: var(--phil-color-surface);
     border: var(--phil-border-sm) solid var(--phil-color-border);
     border-radius: var(--phil-radius-lg);
@@ -2063,6 +2061,10 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
 }
 
+.isDropdownGroup {
+    display: block;
+}
+
 .isDropdownGroup + .isDropdownGroup {
     margin-block-start: var(--phil-space-2xs);
     padding-block-start: var(--phil-space-2xs);
@@ -2254,6 +2256,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 }
 
 .isCarouselSlide {
+    display: block;
     flex: 0 0 var(--phil-carousel-item, 100%);
     scroll-snap-align: start;
 }
@@ -4076,6 +4079,7 @@ code {
     display: grid;
     gap: var(--phil-space-2xs);
     align-content: start;
+    align-items: normal;
 }
 
 .isField.isHorizontal {
@@ -4335,6 +4339,7 @@ a.isItem:hover {
 .isToggleGroup {
     display: inline-flex;
     flex-wrap: wrap;
+    align-items: stretch;
     gap: var(--phil-space-3xs);
 }
 
@@ -4533,7 +4538,8 @@ a.isItem:hover {
 
     /* The gap that makes a ring turn, and the label under the ring of a busy button. */
     .isSpinner,
-    .isLoading::after {
+    .isLoading::after,
+    :where([aria-busy="true"]:not(html, body, button, [role="button"]))::after {
         border-inline-end-color: Canvas;
     }
 

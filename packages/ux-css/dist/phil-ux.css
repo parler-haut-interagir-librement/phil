@@ -872,6 +872,68 @@
     }
 
     /*
+     * A card, and what it holds. The article that holds the title of the page is the page itself: it takes no frame.
+     */
+    :where(article:not(:has(h1))) {
+        margin-block-end: var(--phil-space-md);
+        padding: var(--phil-space-md);
+        background-color: var(--phil-color-surface);
+        border: var(--phil-border-sm) solid var(--phil-color-border);
+        border-radius: var(--phil-radius-lg);
+        box-shadow: var(--phil-shadow-sm);
+    }
+
+    :where(article:not(:has(h1))) > :last-child {
+        margin-block-end: 0;
+    }
+
+    /* A computed value, whose figures keep their width while they change. */
+    output {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* A row of controls that go together; a group of anything else, a slide or the branch of a tree, keeps its layout. */
+    :where([role="group"]:has(> :is(button, [role="button"], input, select))) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--phil-space-xs);
+    }
+
+    /*
+     * A region that is loading, under a spinner: still usable, since a form of filters says it while its answer comes. Not
+     * the page, which Turbo marks at each visit, nor a button, which has its own. A dialog and a popover already have a
+     * place, which `position: relative` would take from them.
+     */
+    :where([aria-busy="true"]:not(html, body, button, [role="button"])) {
+        cursor: progress;
+    }
+
+    :where([aria-busy="true"]:not(html, body, button, [role="button"], dialog, [popover])) {
+        position: relative;
+    }
+
+    :where([aria-busy="true"]:not(html, body, button, [role="button"]))::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        inline-size: 1.25em;
+        block-size: 1.25em;
+        margin: auto;
+        border: var(--phil-border-md) solid var(--phil-spinner-color, currentcolor);
+        border-inline-end-color: transparent;
+        border-radius: var(--phil-radius-full);
+        animation: phil-spin var(--phil-duration-loop) linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes phil-spin {
+        to {
+            rotate: 1turn;
+        }
+    }
+
+    /*
      * Dialogs. Modal or not, centred by the browser, at most the height of the screen and scrolling inside. They and the
      * backdrop fade in and out where the browser can animate the top layer; elsewhere they simply appear. A modal dialog
      * holds the page still behind it.
@@ -2408,7 +2470,8 @@
 
     /*
      * Waiting: the content stays in place, so nothing jumps, under a spinner of the colour it would have had. A button
-     * says it by `aria-busy`, which the Button recipe writes; anything else by `isLoading`.
+     * says it by `aria-busy`, which the Button recipe writes; anything else that waits without answering, by `isLoading`. A
+     * region that stays usable is dressed by its `aria-busy` in the base layer.
      */
     .isLoading,
     :is(button, [role="button"], .isButton)[aria-busy="true"] {
@@ -2442,12 +2505,6 @@
         opacity: 0;
     }
 
-    @keyframes phil-spin {
-        to {
-            rotate: 1turn;
-        }
-    }
-
     .isSpinner {
         display: inline-block;
         inline-size: 1.5em;
@@ -2463,6 +2520,8 @@
     .isButtonGroup {
         display: inline-flex;
         flex-wrap: wrap;
+        gap: 0;
+        align-items: stretch;
     }
 
     .isButtonGroup > * {
@@ -2676,6 +2735,7 @@
         flex-direction: column;
         overflow: hidden;
         margin-block-end: var(--phil-space-md);
+        padding: 0;
         background-color: var(--phil-color-surface);
         border: var(--phil-border-sm) solid var(--phil-color-border);
         border-radius: var(--phil-radius-lg);
@@ -3380,6 +3440,10 @@
         border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
     }
 
+    .isDropdownGroup {
+        display: block;
+    }
+
     .isDropdownGroup + .isDropdownGroup {
         margin-block-start: var(--phil-space-2xs);
         padding-block-start: var(--phil-space-2xs);
@@ -3571,6 +3635,7 @@
     }
 
     .isCarouselSlide {
+        display: block;
         flex: 0 0 var(--phil-carousel-item, 100%);
         scroll-snap-align: start;
     }
@@ -5393,6 +5458,7 @@
         display: grid;
         gap: var(--phil-space-2xs);
         align-content: start;
+        align-items: normal;
     }
 
     .isField.isHorizontal {
@@ -5652,6 +5718,7 @@
     .isToggleGroup {
         display: inline-flex;
         flex-wrap: wrap;
+        align-items: stretch;
         gap: var(--phil-space-3xs);
     }
 
@@ -5850,7 +5917,8 @@
 
         /* The gap that makes a ring turn, and the label under the ring of a busy button. */
         .isSpinner,
-        .isLoading::after {
+        .isLoading::after,
+        :where([aria-busy="true"]:not(html, body, button, [role="button"]))::after {
             border-inline-end-color: Canvas;
         }
 
