@@ -33,7 +33,7 @@ final class SqliteStoreTest extends DbalStoreTestCase
 {
     private const string LOOSE_LISTS = 'CREATE TABLE phil_curated_list (id, owner_id, title, description, access, ranked, created_at, updated_at)';
 
-    private const string LOOSE_ENTRIES = 'CREATE TABLE phil_curated_list_entry (id, list_id, item_type, item_id, note, added_by, added_at, updated_at, position TEXT)';
+    private const string LOOSE_ENTRIES = 'CREATE TABLE phil_curated_list_entry (id, list_id, item_type, item_id, note, added_by, added_at, updated_at, position TEXT, note_by)';
 
     #[Override]
     protected function url(): string
@@ -66,7 +66,8 @@ final class SqliteStoreTest extends DbalStoreTestCase
         self::assertSame(['list_id', 'position'], $this->index($schema, 'phil_curated_list_entry', 'phil_curated_list_entry_by_position'));
         self::assertSame(['item_type', 'item_id'], $this->index($schema, 'phil_curated_list_entry', 'phil_curated_list_entry_by_item'));
         self::assertSame(['added_by'], $this->index($schema, 'phil_curated_list_entry', 'phil_curated_list_entry_by_adder'));
-        self::assertSame(['id', 'list_id', 'item_type', 'item_id', 'note', 'added_by', 'added_at', 'updated_at', 'position'], $this->columns($schema, 'phil_curated_list_entry'));
+        self::assertSame(['id', 'list_id', 'item_type', 'item_id', 'note', 'added_by', 'added_at', 'updated_at', 'position', 'note_by'], $this->columns($schema, 'phil_curated_list_entry'));
+        self::assertSame([191, false], [$entries->getColumn('note_by')->getLength(), $entries->getColumn('note_by')->getNotnull()]);
         self::assertSame(32, $entries->getColumn('item_type')->getLength());
         self::assertSame(191, $entries->getColumn('item_id')->getLength());
         self::assertSame(1000, $entries->getColumn('note')->getLength());
@@ -203,7 +204,7 @@ final class SqliteStoreTest extends DbalStoreTestCase
 
         self::assertSame([
             'SELECT id FROM phil_curated_list WHERE id = ? -- FOR UPDATE',
-            'SELECT id, list_id, item_type, item_id, note, added_by, added_at, updated_at FROM phil_curated_list_entry WHERE list_id = ? AND item_type = ? AND item_id = ? ORDER BY position',
+            'SELECT id, list_id, item_type, item_id, note, note_by, added_by, added_at, updated_at FROM phil_curated_list_entry WHERE list_id = ? AND item_type = ? AND item_id = ? ORDER BY position',
             'SELECT COUNT(*) FROM phil_curated_list_entry WHERE list_id = ?',
             'SELECT COALESCE(MAX(position), 0) FROM phil_curated_list_entry WHERE list_id = ?',
             'INSERT INTO phil_curated_list_entry',

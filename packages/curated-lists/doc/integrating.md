@@ -110,7 +110,9 @@ an attachment named after the list.
 ## A member's data and the erasure of content
 
 - `exportOf($member)` gives the lists the member owns with their entries, and the entries they added to other lists,
-  for the export of their data.
+  for the export of their data. The note of such an entry is left out when another member wrote it, or when its author
+  is not known.
 - `forgetMember($member)` deletes the lists they own with their entries, takes them off the collaborators of every
-  list, and removes every entry they added. Nothing is dispatched: the erasure of an account is not a change to report.
+  list, removes every entry they added, and empties the notes they wrote on the entries of others. Nothing is
+  dispatched: the erasure of an account is not a change to report.
 - `forgetItem($item)` takes a content off every list when the application deletes it; nothing is dispatched.

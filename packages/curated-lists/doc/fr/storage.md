@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98e82b2eb6cb94ab496f47658ceeea8ac3bcbfe3be2d80340584c677e0cab3e6 -->
+<!-- phil-dev source-sha256=4b03c1db2a2f8135a53feca48dfa300a5bad013b2f86da68962b3fd3c2508511 -->
 # Stockage
 
 ## Le port
@@ -29,7 +29,7 @@ exigé : une application qui garde ses listes en base l'installe.
 |---|---|---|
 | `phil_curated_list` | `id`, `owner_id`, `title`, `description`, `access`, `ranked`, `created_at`, `updated_at` (en UTC) | Clé primaire sur `id` ; index sur `owner_id` et `created_at` |
 | `phil_curated_list_collaborator` | `list_id`, `member_id`, `position` | Clé primaire sur `list_id` et `member_id` ; index sur `member_id` |
-| `phil_curated_list_entry` | `id`, `list_id`, `item_type`, `item_id`, `note`, `added_by`, `added_at`, `updated_at`, `position` | Clé primaire sur `id` ; clé unique sur `list_id`, `item_type` et `item_id` ; index sur `list_id` et `position`, sur `item_type` et `item_id`, et sur `added_by` |
+| `phil_curated_list_entry` | `id`, `list_id`, `item_type`, `item_id`, `note`, `added_by`, `added_at`, `updated_at`, `position`, `note_by` | Clé primaire sur `id` ; clé unique sur `list_id`, `item_type` et `item_id` ; index sur `list_id` et `position`, sur `item_type` et `item_id`, et sur `added_by` |
 | `phil_curated_list_owner` | `owner_id` | Clé primaire sur `owner_id` |
 
 Les identifiants se comparent octet par octet : sur MySQL, dont la collation par défaut ignore la casse, les
@@ -51,6 +51,16 @@ Une migration de Doctrine Migrations l'appelle sur le schéma qu'elle reçoit ; 
 depuis un écouteur de `postGenerateSchema`, pour que `doctrine:schema:update` et `make:migration` voient les tables. Un
 nom de table est vérifié avant d'atteindre le SQL : jusqu'à 40 lettres minuscules, chiffres ou `_`, sans chiffre en
 tête, ce qui laisse la place des suffixes dans les 63 octets de PostgreSQL.
+
+### Monter depuis la 0.1
+
+La version 0.2 ajoute une colonne qui peut être nulle, `note_by`, à la table des entrées : qui a écrit la note.
+`configureSchema()` l'ajoute à une table qui ne l'a pas ; une migration écrite comme ci-dessus, ou générée par
+`make:migration` avec l'ORM, l'apporte donc. Lancez la migration avant que le nouveau code ne serve des requêtes.
+
+Les lignes écrites avant gardent un auteur nul. Une entrée jamais modifiée depuis son ajout a la note de qui l'a ajoutée ;
+une entrée modifiée a pu voir sa note réécrite par n'importe qui : son auteur est inconnu, et `exportOf()` omet cette
+note des contributions jusqu'à ce que quelqu'un l'écrive de nouveau.
 
 ### Les bornes sous des requêtes simultanées
 

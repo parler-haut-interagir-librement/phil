@@ -11,6 +11,7 @@ use Doctrine\DBAL\Tools\DsnParser;
 use Override;
 use Phil\CuratedLists\Contract\CuratedListsStoreInterface;
 use Phil\CuratedLists\Dbal\DbalCuratedListsStore;
+use Phil\CuratedLists\Entry;
 use Phil\CuratedLists\Tests\Unit\StoreTestCase;
 
 /**
@@ -59,6 +60,42 @@ abstract class DbalStoreTestCase extends StoreTestCase
     protected function newStore(): CuratedListsStoreInterface
     {
         return new DbalCuratedListsStore($this->connection());
+    }
+
+    public function testTheEntriesOfVersion01KeepTheirNotesAndTheAuthorsThatCanBeKnown(): void
+    {
+        $platform = $this->connection()->getDatabasePlatform();
+        $store = new DbalCuratedListsStore($this->connection());
+        $this->connection()->executeStatement('DROP TABLE phil_curated_list_entry');
+        $old = $store->configureSchema(Schema::editor()->create())->getTable('phil_curated_list_entry')->edit()->dropColumnByUnquotedName('note_by')->create();
+
+        foreach (Schema::editor()->addTable($old)->create()->toSql($platform) as $statement) {
+            $this->connection()->executeStatement($statement);
+        }
+
+        foreach ([['E1', 'As added.', '10:00:00'], ['E2', 'Changed since.', '11:00:00'], ['E3', '', '10:00:00']] as $position => [$id, $note, $updated]) {
+            $this->connection()->insert('phil_curated_list_entry', ['id' => $id, 'list_id' => 'L1', 'item_type' => 'game', 'item_id' => $id, 'note' => $note, 'added_by' => 'bob', 'added_at' => '2026-12-04 10:00:00', 'updated_at' => '2026-12-04 '.$updated, 'position' => $position]);
+        }
+
+        $schemaManager = $this->connection()->createSchemaManager();
+        $current = $schemaManager->introspectSchema();
+        $wanted = $store->configureSchema($current);
+
+        foreach ($platform->getAlterSchemaSQL($schemaManager->createComparator()->compareSchemas($current, $wanted)) as $statement) {
+            $this->connection()->executeStatement($statement);
+        }
+
+        self::assertSame(
+            [['As added.', 'bob'], ['Changed since.', null], ['', null]],
+            array_map(static fn (Entry $entry): array => [$entry->note, $entry->noteBy], $store->entriesOf('L1')),
+        );
+        $migrated = $schemaManager->introspectSchema();
+        self::assertSame($migrated, $store->configureSchema($migrated));
+        self::assertFalse($migrated->getTable('phil_curated_list_entry')->getColumn('note_by')->getNotnull());
+        self::assertSame(
+            $migrated->getTable('phil_curated_list_entry')->getColumn('added_by')->getCollation(),
+            $migrated->getTable('phil_curated_list_entry')->getColumn('note_by')->getCollation(),
+        );
     }
 
     protected function connection(): Connection

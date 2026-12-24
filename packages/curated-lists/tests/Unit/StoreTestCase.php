@@ -165,7 +165,7 @@ abstract class StoreTestCase extends TestCase
         $this->store()->reorder('L1', ['E3', 'E1', 'E2']);
         self::assertEquals([$third, $first, $second], $this->store()->entriesOf('L1'));
 
-        $annotated = $first->withNote("Good.\nVery.", $this->at('11:00'));
+        $annotated = $first->withNote("Good.\nVery.", $this->at('11:00'), 'bob');
         $this->store()->saveEntry($annotated);
         self::assertEquals([$third, $annotated, $second], $this->store()->entriesOf('L1'));
 
@@ -227,7 +227,7 @@ abstract class StoreTestCase extends TestCase
         $entry = $this->entry('E1', 'L1', '1');
         $this->store()->removeEntry('L1', 'E1');
 
-        $this->store()->saveEntry($entry->withNote('Late.', $this->at('11:00')));
+        $this->store()->saveEntry($entry->withNote('Late.', $this->at('11:00'), 'ada'));
 
         self::assertSame([], $this->store()->entriesOf('L1'));
     }
@@ -306,6 +306,30 @@ abstract class StoreTestCase extends TestCase
 
         $this->list('L5', 'bob', 1);
         self::assertNotNull($this->store()->find('L5'));
+    }
+
+    public function testTheAuthorOfANoteIsKept(): void
+    {
+        $this->list('L1', 'ada');
+        $written = new Entry('E1', 'L1', new ItemRef('game', '1'), 'Mine.', 'bob', $this->at(), $this->at());
+        $this->store()->addEntry($written, 1000);
+        self::assertSame('bob', $this->store()->findEntry('L1', 'E1')?->noteBy);
+
+        $this->store()->saveEntry($written->withNote('Hers.', $this->at('11:00'), 'ada'));
+        self::assertSame(['Hers.', 'ada'], [$this->store()->findEntry('L1', 'E1')?->note, $this->store()->findEntry('L1', 'E1')?->noteBy]);
+    }
+
+    public function testForgettingAMemberEmptiesTheNotesTheyWroteOnTheEntriesOfOthers(): void
+    {
+        $this->list('L1', 'ada');
+        $theirs = $this->entry('E1', 'L1', '1', 'ada');
+        $this->store()->saveEntry($theirs->withNote('By bob.', $this->at('11:00'), 'bob'));
+        $kept = $this->entry('E2', 'L1', '2', 'ada')->withNote('By ada.', $this->at('11:00'), 'ada');
+        $this->store()->saveEntry($kept);
+
+        $this->store()->forget('bob');
+
+        self::assertEquals([$theirs->withNote('', $this->at('11:00'), 'bob'), $kept], $this->store()->entriesOf('L1'));
     }
 
     public function testForgettingAnItemTakesItOffEveryList(): void

@@ -637,6 +637,28 @@ final class CuratedListsTest extends TestCase
         self::assertSame(['lists' => [], 'contributions' => []], $this->lists->exportOf('cy'));
     }
 
+    public function testTheExportOfAFormerCollaboratorLeavesOutTheNotesAnotherMemberWrote(): void
+    {
+        $list = $this->make();
+        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $mine = $this->lists->add('bob', $list->id, $this->game('1'), 'By bob.');
+        $rewritten = $this->lists->add('bob', $list->id, $this->game('2'), 'By bob too.');
+        $bare = $this->lists->add('bob', $list->id, $this->game('3'));
+        $this->lists->removeCollaborator('ada', $list->id, 'bob');
+        $this->clock->modify('+1 day');
+        $rewritten = $this->lists->annotate('ada', $list->id, $rewritten->id, 'Bob left the club.');
+
+        $expected = $rewritten->toArray();
+        unset($expected['note']);
+
+        self::assertSame([
+            ['list' => $list->id] + $mine->toArray(),
+            ['list' => $list->id] + $expected,
+            ['list' => $list->id] + $bare->toArray(),
+        ], $this->lists->exportOf('bob')['contributions']);
+        self::assertSame([$mine->toArray(), $rewritten->toArray(), $bare->toArray()], $this->lists->exportOf('ada')['lists'][0]['entries'] ?? null);
+    }
+
     public function testForgettingAMemberErasesTheirListsPlacesAndEntriesWithoutAnEvent(): void
     {
         $own = $this->make(owner: 'bob');

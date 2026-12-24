@@ -6,6 +6,29 @@ All notable changes to `phil/curated-lists` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- **Breaking**: `Entry::withNote()` takes the member who writes the note as its third argument. `Entry` has a last
+  property, `noteBy`, and a store of your own keeps it with the note.
+- `DbalCuratedListsStore` keeps the author of a note in a new column, `note_by`, of `phil_curated_list_entry`;
+  `configureSchema()` adds it to a table that lacks it.
+- `forgetMember()` also empties the notes the member wrote on the entries of others.
+
+### Fixed
+
+- `exportOf()` gave a member the notes another member had written on the entries they once added to a list, even after
+  they had left it. Such an entry now comes without its `note`, as does one whose note has an author the store does not
+  know.
+
+### To do when upgrading
+
+- Make and run a migration for the new column: see "Upgrading from 0.1" in [doc/storage.md](doc/storage.md).
+- Read `note` as optional in the `contributions` of `exportOf()`.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added
