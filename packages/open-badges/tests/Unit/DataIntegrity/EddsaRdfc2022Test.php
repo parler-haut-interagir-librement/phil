@@ -7,6 +7,7 @@ namespace Phil\OpenBadges\Tests\Unit\DataIntegrity;
 use DateTimeImmutable;
 use Jose\Component\Core\JWK;
 use Phil\OpenBadges\Achievement;
+use Phil\OpenBadges\Context;
 use Phil\OpenBadges\Contract\VerificationKey;
 use Phil\OpenBadges\CredentialIssuer;
 use Phil\OpenBadges\DataIntegrity\DidKeyMethods;
@@ -21,6 +22,7 @@ use Phil\OpenBadges\Key\Ed25519Key;
 use Phil\OpenBadges\Key\Ed25519Signer;
 use Phil\OpenBadges\Key\RsaSigner;
 use Phil\OpenBadges\Recipient;
+use Phil\OpenBadges\Status\StatusListEntry;
 use Phil\OpenBadges\Tests\Unit\Key\Ed25519KeyTest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -35,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 final class EddsaRdfc2022Test extends TestCase
 {
     private const string METHOD = 'did:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2#z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2';
+
+    private const string ALIASES = 'https://example.org/aliases';
 
     private const string PROOF_VALUE = 'z2YwC8z3ap7yx1nZYCg4L3j3ApHsF8kgPdSb5xoS1VR7vPG3F561B52hYnQF9iseabecm3ijx4K1FBTQsCZahKZme';
 
@@ -98,7 +102,7 @@ final class EddsaRdfc2022Test extends TestCase
         }];
         yield 'a changed creation' => [static fn (array $secured): array => array_replace_recursive($secured, ['proof' => ['created' => '2023-02-24T23:36:39Z']])];
         yield 'a truncated signature' => [static fn (array $secured): array => array_replace_recursive($secured, ['proof' => ['proofValue' => substr(self::PROOF_VALUE, 0, -1)]])];
-        yield 'another context' => [static fn (array $secured): array => ['@context' => ['https://www.w3.org/ns/credentials/v2', 'https://www.w3.org/ns/credentials/examples/v2', ['alumniOf' => 'https://example.org/other']]] + $secured];
+        yield 'another context' => [static fn (array $secured): array => ['@context' => ['https://www.w3.org/ns/credentials/v2', 'https://www.w3.org/ns/credentials/examples/v2', 'https://example.org/other']] + $secured];
     }
 
     /**
@@ -120,14 +124,15 @@ final class EddsaRdfc2022Test extends TestCase
     public static function periodsOutsideTheirFields(): iterable
     {
         $vocabulary = 'https://www.w3.org/2018/credentials#';
-        $expires = ['@id' => $vocabulary.'validUntil', '@type' => 'http://www.w3.org/2001/XMLSchema#dateTime'];
 
-        yield 'an expiry under its IRI' => [[$vocabulary.'validUntil' => '2023-06-01T00:00:00Z'], 'validUntil'];
-        yield 'an expiry under an alias' => [['@context' => ['https://www.w3.org/ns/credentials/v2', 'https://www.w3.org/ns/credentials/examples/v2', ['expires' => $expires]], 'expires' => '2023-06-01T00:00:00Z'], 'validUntil'];
-        yield 'a second expiry' => [['validUntil' => '2033-01-01T00:00:00Z', $vocabulary.'validUntil' => '2023-06-01T00:00:00Z'], 'validUntil'];
-        yield 'an expiry under its IRI after a start that is no string' => [['validFrom' => 3, $vocabulary.'validUntil' => '2023-06-01T00:00:00Z'], 'validUntil'];
-        yield 'a start under its IRI' => [[$vocabulary.'validFrom' => '2033-01-01T00:00:00Z'], 'validFrom'];
-        yield 'a start in a value object' => [['validFrom' => null, $vocabulary.'validFrom' => ['@value' => '2033-01-01T00:00:00Z', '@type' => 'http://www.w3.org/2001/XMLSchema#dateTime']], 'validFrom'];
+        $aliases = static fn (string $alias, mixed $moment): array => ['@context' => ['https://www.w3.org/ns/credentials/v2', 'https://www.w3.org/ns/credentials/examples/v2', self::ALIASES], $alias => $moment];
+
+        yield 'an expiry under an alias' => [$aliases('expires', '2023-06-01T00:00:00Z'), 'validUntil'];
+        yield 'a second expiry' => [['validUntil' => '2033-01-01T00:00:00Z', ...$aliases('expires', '2023-06-01T00:00:00Z')], 'validUntil'];
+        yield 'an expiry under an alias after a start that is no string' => [['validFrom' => 3, ...$aliases('expires', '2023-06-01T00:00:00Z')], 'validUntil'];
+        yield 'a start under an alias' => [$aliases('starts', '2033-01-01T00:00:00Z'), 'validFrom'];
+        yield 'a start in a value object' => [['validFrom' => null, ...$aliases('starts', ['@value' => '2033-01-01T00:00:00Z', '@type' => 'http://www.w3.org/2001/XMLSchema#dateTime'])], 'validFrom'];
+        yield 'an expiry in another node of the same identifier' => [['credentialSubject' => ['id' => 'urn:uuid:58172aac-d8ba-11ed-83dd-0b3aef56cc33', $vocabulary.'validUntil' => '2023-06-01T00:00:00Z']], 'validUntil'];
     }
 
     /**
@@ -352,9 +357,180 @@ final class EddsaRdfc2022Test extends TestCase
         }
     }
 
+    /**
+     * What a holder writes over the signed credential, the quads left as they were signed.
+     *
+     * @return iterable<string, array{callable(array<array-key, mixed>): array<array-key, mixed>, string}>
+     */
+    public static function rewritten(): iterable
+    {
+        $ob = 'https://purl.imsglobal.org/spec/vc/ob/vocab.html#';
+        $vc = 'https://www.w3.org/2018/credentials#';
+        $official = [Context::CREDENTIALS_V2, Context::OPEN_BADGES];
+        $written = 'The JSON-LD contexts of a secured credential are URLs: a context written in the document is refused.';
+        $first = 'The first JSON-LD context of a secured credential is "https://www.w3.org/ns/credentials/v2".';
+        $twoIdentifiers = 'A JSON-LD node has one identifier: two of its keys give one.';
+        $term = static fn (string $written): string => \sprintf('A secured credential writes "%s" with the term its contexts have for it.', $written);
+
+        yield 'a context of its own' => [static fn (array $secured): array => [...$secured, '@context' => ['name' => 'https://schema.org/name']], $first];
+        yield 'no context' => [static fn (array $secured): array => array_diff_key($secured, ['@context' => true]), $first];
+        yield 'an empty list of contexts' => [static fn (array $secured): array => [...$secured, '@context' => []], $first];
+        yield 'another first context' => [static fn (array $secured): array => [...$secured, '@context' => array_reverse($official)], $first];
+        yield 'a context written after the official ones' => [static fn (array $secured): array => [...$secured, '@context' => [...$official, ['forged' => '@type']], 'forged' => 'AchievementCredential'], $written];
+        yield 'a context cleared' => [static fn (array $secured): array => [...$secured, '@context' => [...$official, null]], $written];
+        yield 'a context written in a node' => [self::inside(['credentialSubject'], static fn (array $subject): array => ['@context' => ['forged' => '@type'], 'forged' => 'AchievementSubject', ...$subject]), $written];
+        yield 'a context written in the proof' => [self::inside(['proof'], static fn (array $proof): array => [...$proof, '@context' => ['https://www.w3.org/ns/credentials/v2', ['forged' => '@type']]]), $written];
+        yield 'a second identifier of the credential' => [static fn (array $secured): array => ['@id' => $secured['id'], ...$secured, 'id' => 'urn:uuid:forged'], $twoIdentifiers];
+        yield 'an identifier beside a blank one' => [self::inside(['credentialSubject'], static fn (array $subject): array => ['@id' => '_:x', 'id' => 'did:example:thief', ...$subject]), $twoIdentifiers];
+        yield 'an identifier after a blank one' => [self::inside(['credentialSubject'], static fn (array $subject): array => [...$subject, '@id' => '_:x', 'id' => 'did:example:thief']), $twoIdentifiers];
+        yield 'a second identifier of the achievement' => [self::inside(['credentialSubject', 'achievement'], static fn (array $achievement): array => ['@id' => $achievement['id'], ...$achievement, 'id' => 'https://example.org/badges/forged']), $twoIdentifiers];
+        yield 'an identifier under its keyword' => [self::inside(['credentialSubject', 'achievement'], static fn (array $achievement): array => self::renamed($achievement, 'id', '@id')), $term('@id')];
+        yield 'a type under its keyword' => [static fn (array $secured): array => self::renamed($secured, 'type', '@type'), $term('@type')];
+        yield 'a type under its IRI' => [self::inside(['credentialSubject'], static fn (array $subject): array => [...$subject, 'type' => [$ob.'AchievementSubject']]), $term($ob.'AchievementSubject')];
+        yield 'a status under its IRI' => [static fn (array $secured): array => self::renamed($secured, 'credentialStatus', $vc.'credentialStatus'), $term($vc.'credentialStatus')];
+        yield 'a status under its IRI beside a null one' => [static fn (array $secured): array => ['credentialStatus' => null, ...self::renamed($secured, 'credentialStatus', $vc.'credentialStatus')], $term($vc.'credentialStatus')];
+        yield 'an issuer under its IRI' => [static fn (array $secured): array => self::renamed($secured, 'issuer', $vc.'issuer'), $term($vc.'issuer')];
+        yield 'a hash marked under its IRI' => [self::inside(['credentialSubject', 'identifier', 0], static fn (array $identity): array => self::renamed($identity, 'hashed', $ob.'hashed')), $term($ob.'hashed')];
+        yield 'a second cryptosuite under its IRI in the proof' => [self::inside(['proof'], static fn (array $proof): array => [...$proof, 'https://w3id.org/security#cryptosuite' => 'eddsa-rdfc-2022']), $term('https://w3id.org/security#cryptosuite')];
+    }
+
+    /**
+     * @param callable(array<array-key, mixed>): array<array-key, mixed> $rewrite
+     */
+    #[DataProvider('rewritten')]
+    public function testKeysThatDoNotSayWhatWasSignedAreRefused(callable $rewrite, string $reason): void
+    {
+        $signer = Ed25519Signer::fromSeed(str_repeat("\1", 32));
+        $method = 'https://example.org/issuer#key-1';
+        $suite = new EddsaRdfc2022();
+        $methods = new DidKeyMethods([$method => $signer->verificationKey()]);
+        $secured = $suite->sign($this->badge($signer), $signer, $method, new DateTimeImmutable('2026-11-07 10:00:00 UTC'));
+
+        self::assertArrayNotHasKey('proof', $suite->verify($secured, $methods));
+
+        $this->expectExceptionObject(InvalidCredential::because($reason));
+        $suite->verify($rewrite($secured), $methods);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string, string, string}>
+     */
+    public static function aliasesOfTheType(): iterable
+    {
+        $ob = 'https://purl.imsglobal.org/spec/vc/ob/vocab.html#';
+
+        yield 'an invented name' => ['name', 'https://schema.org/name', 'achievement', 'Doctorate', $ob.'Achievement'];
+        yield 'another recipient' => ['identityHash', $ob.'identityHash', 'identifier', 'sha256$'.hash('sha256', 'thief@example.orgsaltsalt'), $ob.'IdentityObject'];
+    }
+
+    /**
+     * The signed value kept under its IRI, its term made an alias of `@var`, and the invented value a name of a type
+     * already signed: the quads, and the signature over them, stay the same.
+     */
+    #[DataProvider('aliasesOfTheType')]
+    public function testAnInventedValueUnderAnAliasOfTheTypeIsRefused(string $term, string $iri, string $node, string $invented, string $type): void
+    {
+        $signer = Ed25519Signer::fromSeed(str_repeat("\1", 32));
+        $method = 'https://example.org/issuer#key-1';
+        $suite = new EddsaRdfc2022();
+        $secured = $suite->sign($this->badge($signer), $signer, $method, new DateTimeImmutable('2026-11-07 10:00:00 UTC'));
+        $forged = self::everywhere($secured, static fn (array $one): array => \array_key_exists($term, $one) ? self::renamed($one, $term, $iri) : $one);
+        $forged = self::inside('identifier' === $node ? ['credentialSubject', $node, 0] : ['credentialSubject', $node], static fn (array $one): array => [...$one, $term => $invented])($forged);
+
+        $contexts = [];
+
+        foreach ([Context::CREDENTIALS_V2, Context::OPEN_BADGES] as $url) {
+            $context = self::everywhere(new BundledContexts()->load($url), static fn (array $one): array => \array_key_exists($term, $one) ? [...array_diff_key($one, ['@protected' => true]), $term => '@type'] : array_diff_key($one, ['@protected' => true]))['@context'];
+            self::assertIsArray($context);
+            $contexts = [...$contexts, ...(array_is_list($context) ? $context : [$context])];
+        }
+
+        $forged['@context'] = [...$contexts, [$term => '@type', $invented => $type]];
+
+        self::assertSame($suite->canonicalize(array_diff_key($secured, ['proof' => true])), $suite->canonicalize(array_diff_key($forged, ['proof' => true])));
+
+        $this->expectException(InvalidCredential::class);
+        $suite->verify($forged, new DidKeyMethods([$method => $signer->verificationKey()]));
+    }
+
+    public function testContextsNamedByUrlInANodeOrTheProofVerify(): void
+    {
+        $suite = $this->suite();
+        $secured = $suite->sign($this->alumni(), $this->signer(), self::METHOD, new DateTimeImmutable('2023-02-24T23:36:38Z'));
+        $secured = self::inside(['proof'], static fn (array $proof): array => [...$proof, '@context' => ['https://www.w3.org/ns/credentials/v2']])($secured);
+        $secured = self::inside(['credentialSubject'], static fn (array $subject): array => [...$subject, '@context' => 'https://www.w3.org/ns/credentials/v2'])($secured);
+
+        self::assertSame($secured['credentialSubject'], $suite->verify($secured, new DidKeyMethods())['credentialSubject'] ?? null);
+
+        $single = ['@context' => 'https://www.w3.org/ns/credentials/v2', 'type' => ['VerifiableCredential'], 'issuer' => 'https://vc.example/issuers/5678', 'credentialSubject' => ['id' => 'did:example:abcdefgh']];
+        self::assertSame($single, $suite->verify($suite->sign($single, $this->signer(), self::METHOD, new DateTimeImmutable('2023-02-24T23:36:38Z')), new DidKeyMethods()));
+    }
+
+    /**
+     * @param list<int|string>                                           $path
+     * @param callable(array<array-key, mixed>): array<array-key, mixed> $rewrite
+     *
+     * @return callable(array<array-key, mixed>): array<array-key, mixed>
+     */
+    private static function inside(array $path, callable $rewrite): callable
+    {
+        return static function (array $secured) use ($path, $rewrite): array {
+            $node = &$secured;
+
+            foreach ($path as $key) {
+                self::assertIsArray($node[$key]);
+                $node = &$node[$key];
+            }
+
+            self::assertIsArray($node);
+            $node = $rewrite($node);
+
+            return $secured;
+        };
+    }
+
+    /**
+     * @param array<array-key, mixed> $node
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function renamed(array $node, string $key, string $name): array
+    {
+        $value = $node[$key];
+        unset($node[$key]);
+
+        return [...$node, $name => $value];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function badge(Ed25519Signer $signer): array
+    {
+        return new CredentialIssuer(new Issuer('https://example.org/issuer', 'Example', 'https://example.org'), $signer)
+            ->credential(new Achievement('https://example.org/badges/gold', 'Gold', 'Fifty comments.', 'Comment on fifty items.'), Recipient::email('ada@example.org', 'saltsalt'), 'urn:uuid:3f6f2c1e-8a4b-4c1d-9e2f-5a6b7c8d9e0f', new DateTimeImmutable('2026-11-07 10:00:00 UTC'), status: new StatusListEntry('https://example.org/status/1', 3));
+    }
+
+    /**
+     * @param array<array-key, mixed>                                    $tree
+     * @param callable(array<array-key, mixed>): array<array-key, mixed> $rewrite
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function everywhere(array $tree, callable $rewrite): array
+    {
+        return array_map(static fn (mixed $value): mixed => \is_array($value) ? self::everywhere($value, $rewrite) : $value, $rewrite($tree));
+    }
+
     private function suite(): EddsaRdfc2022
     {
-        return new EddsaRdfc2022(new BundledContexts(['https://www.w3.org/ns/credentials/examples/v2' => ['@context' => ['@vocab' => 'https://www.w3.org/ns/credentials/examples#']]]));
+        $moment = static fn (string $field): array => ['@id' => 'https://www.w3.org/2018/credentials#'.$field, '@type' => 'http://www.w3.org/2001/XMLSchema#dateTime'];
+
+        return new EddsaRdfc2022(new BundledContexts([
+            'https://www.w3.org/ns/credentials/examples/v2' => ['@context' => ['@vocab' => 'https://www.w3.org/ns/credentials/examples#']],
+            'https://example.org/other' => ['@context' => ['alumniOf' => 'https://example.org/other#alumniOf']],
+            self::ALIASES => ['@context' => ['expires' => $moment('validUntil'), 'starts' => $moment('validFrom')]],
+        ]));
     }
 
     private function signer(): Ed25519Signer

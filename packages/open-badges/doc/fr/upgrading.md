@@ -1,5 +1,19 @@
-<!-- phil-dev source-sha256=471074e30ef679ee512cc82791d64156b68ee40fee2a5b801b5ee7e99251e2e4 -->
+<!-- phil-dev source-sha256=dc96705ec8d48fcadce1010635e9b1659cf78ecc3d1b4cc3ff4a0b711f91334f -->
 # Mise à niveau
+
+## De 0.6 à 0.7
+
+L'API est la même ; ce que le vérificateur accepte d'un document sécurisé par `eddsa-rdfc-2022` est plus strict. Un
+titre émis par la bibliothèque se vérifie comme avant, et les jetons ne sont pas touchés.
+
+- Le `@context` du document, de ses nœuds et de sa preuve ne contient que des URL, et le premier du document est
+  `https://www.w3.org/ns/credentials/v2`. Une application qui signe ou accepte ses propres termes les publie dans un
+  document de contexte, le nomme par son URL et le donne au vérificateur :
+  `new BundledContexts(['https://example.org/contexts/v1' => $decodedContext])`, ou l'option `contexts` de
+  `phil/open-badges-bundle`.
+- Une propriété ou un type est écrit avec son terme quand les contextes en ont un : `credentialStatus`, et non
+  `https://www.w3.org/2018/credentials#credentialStatus`, `id` et `type`, et non `@id` et `@type`.
+- Un nœud a un seul identifiant, et un `@list` n'a aucune autre clé à côté de lui, à la signature aussi.
 
 ## De 0.4 à 0.5
 

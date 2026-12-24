@@ -1,5 +1,19 @@
 # Upgrading
 
+## From 0.6 to 0.7
+
+The API is the same; what the verifier accepts of a document secured with `eddsa-rdfc-2022` is stricter. A credential
+the library issued verifies as before, and tokens are not concerned.
+
+- The `@context` of the document, of its nodes and of its proof holds only URLs, and the first one of the document is
+  `https://www.w3.org/ns/credentials/v2`. An application that signs or accepts terms of its own publishes them in a
+  context document, names it by its URL, and gives it to the verifier:
+  `new BundledContexts(['https://example.org/contexts/v1' => $decodedContext])`, or the `contexts` option of
+  `phil/open-badges-bundle`.
+- A property or a type is written with its term when the contexts have one: `credentialStatus`, not
+  `https://www.w3.org/2018/credentials#credentialStatus`, `id` and `type`, not `@id` and `@type`.
+- A node has one identifier, and a `@list` has no other key beside it, when signing too.
+
 ## From 0.4 to 0.5
 
 Ed25519 keys sign with the `alg` `Ed25519` of RFC 9864, no longer `EdDSA`, which it deprecates. The signature bytes

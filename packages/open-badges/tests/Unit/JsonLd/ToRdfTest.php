@@ -328,15 +328,27 @@ final class ToRdfTest extends TestCase
 
     public function testTheSubjectOfTheDocumentsNodeComesWithItsQuads(): void
     {
-        $rdf = new ToRdf(new BundledContexts());
-        $nested = ['@context' => ['@vocab' => self::EX], 'a' => ['b' => '1']];
+        $rdf = new ToRdf(new BundledContexts(['https://example.org/vocab' => ['@context' => ['@vocab' => self::EX]]]));
+        $nested = ['@context' => 'https://example.org/vocab', 'a' => ['b' => '1']];
 
-        self::assertSame(['_:b0', [['_:b1', '<'.self::EX.'b>', '"1"', ''], ['_:b0', '<'.self::EX.'a>', '_:b1', '']]], $rdf->rooted($nested));
-        self::assertSame($rdf->rooted($nested)[1], $rdf->quads($nested));
-        self::assertSame(['<https://example.org/node>', []], $rdf->rooted(['@id' => 'https://example.org/node']));
+        self::assertSame(['_:b0', [['_:b1', '<'.self::EX.'b>', '"1"', ''], ['_:b0', '<'.self::EX.'a>', '_:b1', '']]], $rdf->received($nested));
+        self::assertSame($rdf->received($nested)[1], $rdf->quads($nested));
+        self::assertSame(['<https://example.org/node>', []], $rdf->received(['@id' => 'https://example.org/node']));
 
         $this->expectExceptionObject(InvalidCredential::because('A JSON-LD document read as a credential is an object.'));
-        $rdf->rooted([]);
+        $rdf->received([]);
+    }
+
+    public function testANodeHasOneIdentifier(): void
+    {
+        $this->expectExceptionObject(InvalidCredential::because('A JSON-LD node has one identifier: two of its keys give one.'));
+        new ToRdf(new BundledContexts())->quads(['@context' => ['id' => '@id'], '@id' => '_:x', 'id' => 'https://example.org/node']);
+    }
+
+    public function testAListObjectHasNothingBesideItsList(): void
+    {
+        $this->expectExceptionObject(InvalidCredential::because('A JSON-LD list object has "@list" and nothing else.'));
+        new ToRdf(new BundledContexts())->quads(['@context' => ['@vocab' => self::EX], 'a' => ['@list' => ['1'], 'b' => '2']]);
     }
 
     public function testADocumentYieldsAtMostSoManyQuads(): void

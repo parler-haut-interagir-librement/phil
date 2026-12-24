@@ -7,12 +7,14 @@ namespace Phil\OpenBadges\DataIntegrity;
 use DateTimeImmutable;
 use DateTimeZone;
 use Jose\Component\Core\JWK;
+use Phil\OpenBadges\Context;
 use Phil\OpenBadges\Contract\ContextLoader;
 use Phil\OpenBadges\Contract\VerificationMethods;
 use Phil\OpenBadges\Encoding\Base58Btc;
 use Phil\OpenBadges\Exception\InvalidBadge;
 use Phil\OpenBadges\Exception\InvalidCredential;
 use Phil\OpenBadges\JsonLd\BundledContexts;
+use Phil\OpenBadges\JsonLd\ReceivedKeys;
 use Phil\OpenBadges\JsonLd\ToRdf;
 use Phil\OpenBadges\Jwt\Algorithms;
 use Phil\OpenBadges\Key\Ed25519Signer;
@@ -26,7 +28,9 @@ use Throwable;
  * is made and checked by the `Ed25519` algorithm of `web-token/jwt-library`, over those bytes.
  *
  * The documents are read as JSON-LD through the contexts the loader gives — by default only the bundled ones —, in
- * safe mode: a property that no context defines is refused, since it would be left out of the signature.
+ * safe mode: a property that no context defines is refused, since it would be left out of the signature. A document
+ * verified names its contexts by URL, Verifiable Credentials 2.0 first, and writes what they define with their terms:
+ * whoever reads its keys reads what was signed.
  */
 final readonly class EddsaRdfc2022
 {
@@ -67,7 +71,7 @@ final readonly class EddsaRdfc2022
             'proofPurpose' => 'assertionMethod',
         ];
 
-        return [...$document, 'proof' => [...$options, 'proofValue' => 'z'.Base58Btc::encode($signer->signatureAlgorithm()->sign($signer->jwk(), $this->hashData($this->rdf->quads($document), $options, $document['@context'])))]];
+        return [...$document, 'proof' => [...$options, 'proofValue' => 'z'.Base58Btc::encode($signer->signatureAlgorithm()->sign($signer->jwk(), $this->hashData($this->rdf->quads($document), $this->rdf->quads(['@context' => $document['@context'], ...$options]))))]];
     }
 
     /**
@@ -103,8 +107,18 @@ final readonly class EddsaRdfc2022
             throw InvalidCredential::because('The signature of the credential does not verify.');
         }
 
-        [$root, $quads] = $this->rdf->rooted($document);
-        $data = $this->hashData($quads, $proof, $document['@context'] ?? null);
+        $context = $document['@context'] ?? null;
+
+        if (Context::CREDENTIALS_V2 !== (\is_array($context) ? $context[0] ?? null : $context)) {
+            throw InvalidCredential::because(\sprintf('The first JSON-LD context of a secured credential is "%s".', Context::CREDENTIALS_V2));
+        }
+
+        if (\array_key_exists('@context', $proof)) {
+            ReceivedKeys::checkContexts($proof['@context']);
+        }
+
+        [$root, $quads] = $this->rdf->received($document);
+        $data = $this->hashData($quads, $this->rdf->received([...$proof, '@context' => $context])[1]);
         // The library refuses a key whose `alg` is `EdDSA`, the former name of Ed25519.
         $members = $key->jwk()->all();
         unset($members['alg']);
@@ -165,13 +179,10 @@ final readonly class EddsaRdfc2022
 
     /**
      * @param list<array{string, string, string, string}> $documentQuads
-     * @param array<array-key, mixed>                     $options
+     * @param list<array{string, string, string, string}> $optionsQuads
      */
-    private function hashData(array $documentQuads, array $options, mixed $context): string
+    private function hashData(array $documentQuads, array $optionsQuads): string
     {
-        unset($options['@context']);
-        $options['@context'] = $context;
-
-        return hash('sha256', $this->canonicalize($options), true).hash('sha256', Canonicalizer::canonicalize($documentQuads), true);
+        return hash('sha256', Canonicalizer::canonicalize($optionsQuads), true).hash('sha256', Canonicalizer::canonicalize($documentQuads), true);
     }
 }

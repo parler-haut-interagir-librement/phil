@@ -6,6 +6,25 @@ All notable changes to `phil/open-badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.0-alpha.
+
+### Security
+
+- A document secured with `eddsa-rdfc-2022` verifies only when its keys say what its signature covers. The signature is
+  over the RDF dataset, while the document is read by its short keys, so that the holder of a genuine credential could
+  show another name, another recipient or no status, and keep the signature:
+  - its contexts are URLs, Verifiable Credentials 2.0 first: a context written in the document, one of its nodes or its
+    proof is refused, since it could give `name` or `identityHash` another meaning;
+  - a node where two keys give the identifier, `@id` beside `id`, is refused, when signing too, as is a `@list` with
+    keys beside it;
+  - a property or a type the contexts have a term for is written with that term: a revoked credential whose
+    `credentialStatus` was written under its full IRI verified with no status to read.
+
+  A credential the library issued verifies as before; the [upgrade notes](doc/upgrading.md) say what another issuer's
+  document must follow.
+
 ## 0.6.0-alpha - 2026-12-18
 
 ### Changed

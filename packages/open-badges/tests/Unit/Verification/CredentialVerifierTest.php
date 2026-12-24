@@ -97,8 +97,19 @@ final class CredentialVerifierTest extends TestCase
         $credential['https://www.w3.org/2018/credentials#validUntil'] = '2026-12-01T00:00:00Z';
         $secured = new EddsaRdfc2022()->sign($credential, $this->signer(), self::METHOD, new DateTimeImmutable('2026-11-07 UTC'));
 
-        $this->expectExceptionObject(InvalidCredential::because('The signed "validUntil" of the credential is not its "validUntil" string.'));
+        $this->expectExceptionObject(InvalidCredential::because('A secured credential writes "https://www.w3.org/2018/credentials#validUntil" with the term its contexts have for it.'));
         $this->verifier()->verify((string) json_encode($secured), new DateTimeImmutable('2027-11-07 UTC'));
+    }
+
+    public function testARevocableCredentialDoesNotHideItsStatus(): void
+    {
+        $credential = $this->issuer()->credential($this->achievement(), Recipient::did('did:example:ada'), self::ID, new DateTimeImmutable('2026-11-07 UTC'), status: new StatusListEntry('https://example.org/status/1', 3));
+        $secured = new EddsaRdfc2022()->sign($credential, $this->signer(), self::METHOD, new DateTimeImmutable('2026-11-07 UTC'));
+        $secured['https://www.w3.org/2018/credentials#credentialStatus'] = $secured['credentialStatus'] ?? null;
+        unset($secured['credentialStatus']);
+
+        $this->expectExceptionObject(InvalidCredential::because('A secured credential writes "https://www.w3.org/2018/credentials#credentialStatus" with the term its contexts have for it.'));
+        $this->verifier()->verify((string) json_encode($secured), new DateTimeImmutable('2026-11-08 UTC'));
     }
 
     public function testAPeriodIsMadeOfMoments(): void
