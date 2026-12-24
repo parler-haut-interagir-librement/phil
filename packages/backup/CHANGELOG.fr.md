@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5b651db10c6bd50e59645347f05d3c6f6a4698ba07805d2ef2ec4a1b6f4b3d4 -->
+<!-- phil-dev source-sha256=c15ae7b2e6619b24054cb496bebf3411be0a9fbd909f4818caec740bc9629975 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.0-alpha.
+
+### Corrigé
+
+- Une sauvegarde est sur le disque avant de recevoir son nom : `BackupDirectory::publish()` synchronise le fichier
+  temporaire, puis le répertoire sur les systèmes qui le permettent. Après une panne de courant, une sauvegarde nommée
+  pouvait être vide, et la rotation supprimait ensuite la bonne. Un contenu que le disque ne prend pas fait échouer la
+  sauvegarde.
+- `TarWriter::close()` échoue quand les derniers octets de l'archive ne peuvent pas être écrits, sur un disque plein
+  par exemple, et laisse l'archive déjà en place. L'échec était ignoré et le fichier tronqué prenait le chemin.
 
 ### Sécurité
 

@@ -9,10 +9,14 @@ use Phil\Backup\Exception\BackupFailed;
 use Phil\Backup\Media\TarEntry;
 use Phil\Backup\Media\TarReader;
 use Phil\Backup\Media\TarWriter;
+use Phil\Backup\Tests\Unit\Fixture\Closings;
 use Phil\Backup\Tests\Unit\Fixture\Files;
 use Phil\Backup\Tests\Unit\Fixture\LyingFile;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+
+require_once __DIR__.'/../Fixture/fclose.php';
 
 /**
  * The ustar archives: what is written is read back, and what the reader does not expect is refused.
@@ -214,6 +218,28 @@ final class TarTest extends TestCase
         unset($writer);
 
         self::assertSame([], Files::entries($this->directory));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnArchiveWhoseLastBytesAreLostLeavesTheOneOfYesterday(): void
+    {
+        file_put_contents($this->directory.'/archive.tar', 'an archive of yesterday');
+        $writer = TarWriter::create($this->directory.'/archive.tar');
+        Closings::$refused = true;
+
+        try {
+            $writer->close();
+            self::fail('The disk is full.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The archive %s/archive.tar cannot be written.', $this->directory), $backupFailed->getMessage());
+        } finally {
+            Closings::$refused = false;
+        }
+
+        $writer->discard();
+
+        self::assertSame(['archive.tar'], Files::entries($this->directory));
+        self::assertSame('an archive of yesterday', file_get_contents($this->directory.'/archive.tar'));
     }
 
     public function testAnArchiveThatCannotTakeItsPathIsRemoved(): void

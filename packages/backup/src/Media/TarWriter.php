@@ -120,10 +120,11 @@ final class TarWriter
     public function close(): void
     {
         $this->write(str_repeat("\0", 1024));
-        fclose($this->stream);
+        // The last bytes may reach the disk only here: a full disk or a quota shows as a failed fclose().
+        $closed = fclose($this->stream);
         $this->done = true;
 
-        if (!@rename($this->temporary, $this->file)) {
+        if (!$closed || !@rename($this->temporary, $this->file)) {
             unlink($this->temporary);
 
             throw BackupFailed::because(\sprintf('The archive %s cannot be written.', $this->file));

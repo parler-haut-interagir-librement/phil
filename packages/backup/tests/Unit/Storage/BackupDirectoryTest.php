@@ -14,6 +14,7 @@ use Phil\Backup\Tests\Unit\Fixture\Files;
 use Phil\Backup\Tests\Unit\Fixture\HardLinks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/../Fixture/link.php';
@@ -21,8 +22,8 @@ require_once __DIR__.'/../Fixture/link.php';
 /**
  * Sets named, found, read from their names and removed.
  *
- * The tests without hard links run in a process of their own: PHP keeps the first function it finds for `link()` and
- * `rename()` in the namespace of `BackupDirectory`, and a process that published a backup before this file was loaded,
+ * The tests that steer `HardLinks` run in a process of their own: PHP keeps the first function it finds for `link()`,
+ * `rename()` and `fsync()` in the namespace of `BackupDirectory`, and a process that published a backup before this file was loaded,
  * as a ParaTest worker running another test first does, keeps the global ones and never reaches `HardLinks`.
  */
 #[CoversClass(BackupDirectory::class)]
@@ -315,6 +316,62 @@ final class BackupDirectoryTest extends TestCase
 
             self::assertFileDoesNotExist($file);
         }
+    }
+
+    /**
+     * The content reaches the disk before the file has its name, the directory once it has it.
+     */
+    #[RunInSeparateProcess]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testABackupIsOnTheDiskBeforeItHasItsName(bool $withoutHardLinks): void
+    {
+        HardLinks::$refused = $withoutHardLinks;
+        HardLinks::$watched = $this->directory.'/app.sql';
+        $backups = new BackupDirectory($this->directory);
+        $file = $backups->temporary();
+
+        $backups->publish($file, $this->directory.'/app.sql');
+
+        self::assertSame([[$file, false], [$this->directory, true]], HardLinks::$syncs);
+    }
+
+    #[RunInSeparateProcess]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testAContentTheDiskDoesNotTakeIsNeverPublished(bool $withoutHardLinks): void
+    {
+        HardLinks::$refused = $withoutHardLinks;
+        $backups = new BackupDirectory($this->directory);
+        $file = $backups->temporary();
+        HardLinks::$unsynced = static fn (string $path): bool => $path === $file;
+
+        try {
+            $backups->publish($file, $this->directory.'/app.sql');
+            self::fail('The disk took nothing.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The backup %s/app.sql cannot be written.', $this->directory), $backupFailed->getMessage());
+        }
+
+        self::assertFileDoesNotExist($this->directory.'/app.sql');
+        self::assertFileExists($file, 'The caller removes a temporary file that cannot take its name.');
+    }
+
+    /**
+     * Windows and some network file systems synchronize no directory.
+     */
+    #[RunInSeparateProcess]
+    public function testADirectoryThatCannotBeSynchronizedKeepsTheBackup(): void
+    {
+        $backups = new BackupDirectory($this->directory);
+        $file = $backups->temporary();
+        file_put_contents($file, 'dump');
+        HardLinks::$unsynced = fn (string $path): bool => $path === $this->directory;
+
+        $backups->publish($file, $this->directory.'/app.sql');
+
+        self::assertCount(2, HardLinks::$syncs);
+        self::assertSame('dump', file_get_contents($this->directory.'/app.sql'));
     }
 
     public function testADirectoryThatCannotBeUsedIsNamed(): void

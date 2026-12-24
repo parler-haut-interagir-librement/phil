@@ -49,6 +49,11 @@ A copy in
 clear exists only while a file is encrypted, decrypted or tested, as another temporary file of the directory. Every
 temporary file is removed whatever happens.
 
+A file is on the disk before it takes its name (`fsync()`), so that a power failure leaves no empty backup under a good
+name for the rotation to prefer to an older one; a content the disk does not take fails the backup. The directory is
+synchronized next. Windows and some network file systems cannot synchronize a directory: the backup is kept, but the
+name given in the last seconds before a power failure may be lost there.
+
 A directory reached through a symbolic link is used where the link points: its temporary files are created there.
 
 ## Names

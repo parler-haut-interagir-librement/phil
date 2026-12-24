@@ -8,7 +8,7 @@ use Closure;
 use Phil\Backup\Tests\Unit\Fixture\HardLinks;
 
 /*
- * `link()` and `rename()` as `BackupDirectory` calls them, steered by `HardLinks`. PHP looks a function up in the
+ * `link()`, `rename()` and `fsync()` as `BackupDirectory` calls them, steered by `HardLinks`. PHP looks a function up in the
  * namespace of the call before the global one, and keeps what it found for every later call: this file is loaded
  * before `BackupDirectory` publishes anything, so the tests that steer `HardLinks` run in a process of their own.
  */
@@ -40,4 +40,22 @@ function rename(string $from, string $to): bool
     $global = 'rename';
 
     return $global($from, $to);
+}
+
+/**
+ * @param resource $stream
+ */
+function fsync($stream): bool
+{
+    $path = stream_get_meta_data($stream)['uri'] ?? '';
+    clearstatcache();
+    HardLinks::$syncs[] = [$path, file_exists(HardLinks::$watched)];
+
+    if (HardLinks::$unsynced instanceof Closure && (HardLinks::$unsynced)($path)) {
+        return false;
+    }
+
+    $global = 'fsync';
+
+    return $global($stream);
 }

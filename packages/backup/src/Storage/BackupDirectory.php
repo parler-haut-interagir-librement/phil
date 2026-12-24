@@ -105,8 +105,29 @@ final readonly class BackupDirectory
      * whole, with the temporary file's mode, and an existing file is never replaced. On a file system without hard
      * links, the name is first claimed by an empty file created only when the name is free, which the temporary file
      * then replaces: two writers of one name at once never overwrite each other, the second fails.
+     *
+     * The content is on the disk before the file has its name, so that a power failure never leaves a named backup that
+     * is empty or cut short; a content the disk does not take fails the backup. The directory follows, on the systems
+     * that can synchronize one: elsewhere, the name itself may be lost with the last seconds before the failure.
      */
     public function publish(string $temporary, string $file): void
+    {
+        if (!$this->synchronize($temporary, 'r+')) {
+            throw BackupFailed::because(\sprintf('The backup %s cannot be written.', $file));
+        }
+
+        $this->name($temporary, $file);
+        $this->synchronize($this->path, 'r');
+    }
+
+    private function synchronize(string $path, string $mode): bool
+    {
+        $stream = @fopen($path, $mode);
+
+        return \is_resource($stream) && @fsync($stream);
+    }
+
+    private function name(string $temporary, string $file): void
     {
         if (@link($temporary, $file)) {
             unlink($temporary);
