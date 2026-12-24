@@ -6,6 +6,7 @@ namespace Phil\ProfilesBundle\Infrastructure\Html;
 
 use Dom\Element;
 use Dom\HTMLDocument;
+use Phil\SafeHttp\HtmlGuard;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
 use Uri\WhatWg\Url as WhatWgUrl;
@@ -15,7 +16,8 @@ use Uri\WhatWg\Url as WhatWgUrl;
  * the token `me`, their `href` resolved against the page's address. A link that does not read as a web address on a
  * public host is skipped.
  *
- * Bounded: the HTML is read up to 512 KiB, and at most 500 such links are kept.
+ * Bounded: the HTML is read up to 512 KiB, and at most 500 such links are kept. A page whose tree would take too much
+ * memory or time, as HtmlGuard says, has none.
  */
 final class RelMe
 {
@@ -42,7 +44,13 @@ final class RelMe
      */
     public static function links(string $html, Url $page): array
     {
-        $document = HTMLDocument::createFromString(substr($html, 0, self::MAX_BYTES), \LIBXML_NOERROR, 'UTF-8');
+        $html = substr($html, 0, self::MAX_BYTES);
+
+        if (!HtmlGuard::accepts($html)) {
+            return [];
+        }
+
+        $document = HTMLDocument::createFromString($html, \LIBXML_NOERROR, 'UTF-8');
         $base = WhatWgUrl::parse($page->toString());
         $links = [];
 

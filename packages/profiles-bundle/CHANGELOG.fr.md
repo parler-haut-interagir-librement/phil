@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b82e4589bcd1aa4ba208bb81a36fdaf1cf1e65057638b967607c50a8d77651fa -->
+<!-- phil-dev source-sha256=b94b1bedbce01be0a5c450a867fc58e375433240ed75986633d7387f58ff9fc4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.2.3-alpha.
+
+### Sécurité
+
+- Les liens `rel="me"` d'une page dont l'arbre prendrait trop de mémoire ou de temps ne sont pas lus, comme `HtmlGuard`
+  de `phil/safe-http` 0.5.3-alpha, maintenant exigé, le dit avant l'analyse : une telle page ne renvoie pas. Une page de
+  9 Kio, 250 éléments de mise en forme laissés ouverts avant 1 700 paragraphes, prenait 180 Mio et tuait le processus
+  qui vérifiait les liens d'un membre, ce qu'aucun `catch` ne voit ; des éléments imbriqués ou des attributs le
+  retenaient des minutes.
 
 ### Ajouté
 

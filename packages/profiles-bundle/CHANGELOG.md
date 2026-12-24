@@ -10,6 +10,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.3-alpha.
 
+### Security
+
+- The `rel="me"` links of a page whose tree would take too much memory or time are not read, as `HtmlGuard` of
+  `phil/safe-http` 0.5.3-alpha, now required, tells before the page is parsed: such a page does not link back. A page of
+  9 KiB, 250 formatting elements left open before 1,700 paragraphs, took 180 MiB and killed the process that verified
+  the links of a member, which no `catch` sees; nested elements or attributes held it for minutes.
+
 ### Added
 
 - `ProfilesPrivacy`: with `phil/privacy-bundle` 0.6.4 or later, a member's profile, fields and former names are part of
