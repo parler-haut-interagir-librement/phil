@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSubscriptionBundle\Domain\Exception;
 
+use DateTimeImmutable;
 use DomainException;
 use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionState;
 use Phil\Ddd\Exception\DomainError;
@@ -46,6 +47,11 @@ final class SubscriptionRefused extends DomainException implements DomainError
     public static function periodOver(string $id): self
     {
         return new self(\sprintf('The period of the subscription %s is over: it changes tier with its renewal.', $id));
+    }
+
+    public static function severalPeriodsPaid(string $id, DateTimeImmutable $lastPeriod): self
+    {
+        return new self(\sprintf('The subscription %s is paid for more than one period: it changes tier at once from %s, when the last one starts, or with its renewal.', $id, $lastPeriod->format('Y-m-d')));
     }
 
     public static function withoutSeats(string $code): self

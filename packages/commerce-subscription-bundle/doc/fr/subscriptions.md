@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01eb762a8920c5ccefbe839efc566f5660da2de031a748aaf179765fd906afbf -->
+<!-- phil-dev source-sha256=3e88a62bc2acb6ce9d06753e965969e1e5a27169e1c5d8b720332f2f569daa60 -->
 # Abonnements
 
 Un abonnement lie un abonné à une offre. **Chaque période est payée par une commande du noyau** : le module passe la
@@ -79,7 +79,7 @@ $subscriptions->paymentFailed($subscription, $order->number, $clock->now());
 | `cancel(subscription, at)` | Actif ou à l'essai : se termine à la fin de la période payée, et n'est plus dû. En attente ou en souffrance : se termine maintenant. Terminé : refusé |
 | `resume(subscription)` | Reprend une annulation avant la fin de la période |
 | `changeTo(subscription, offerCode)` | Le palier auquel la période suivante est commandée, dans la famille ; le palier actuel annule un changement. Refusé pour une autre famille, une autre devise, un palier retiré, un abonnement terminé ou un abonnement qui attend un paiement |
-| `changeNow(subscription, offerCode, number, taxZone, at)` | Le palier changé maintenant, sur une commande à part, la partie inutilisée de la période créditée — voir [Changer de palier sur-le-champ](proration.md) |
+| `changeNow(subscription, offerCode, number, taxZone, at)` | Le palier changé maintenant, sur une commande à part, la partie inutilisée de la période créditée ; refusé avant la dernière de plusieurs périodes payées — voir [Changer de palier sur-le-champ](proration.md) |
 
 **Annuler pendant que la commande de la période suivante attend son paiement** laisse l'issue à ce paiement, pour
 qu'aucun argent ne soit prélevé pour rien : payé, la période est accordée — l'abonné garde ce qu'il a payé — et

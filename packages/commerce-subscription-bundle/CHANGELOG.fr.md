@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b7e6176dbfb84e1a8663f83b3ebc4a5ec1ad609daa235a0348c2da214a7ae13 -->
+<!-- phil-dev source-sha256=61d89b32c761c6214192be8db3d4609495c47a9d6cbd407ff055efa020256d01 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,15 @@ La prochaine version est la 0.4.1-alpha.
   d'envoi des avantages lisent l'adresse où expédie l'abonnement de chaque membre, par son port
   `DeliveryAddressProvider`. De plusieurs abonnements avec une adresse, le plus récent qui donne accès répond, ou le plus
   récent quand aucun ne donne accès. Le service `DeliveryAddressProvider` de l'application le remplace.
+
+### Sécurité
+
+- Un cadeau de plusieurs périodes ne passe plus à un palier supérieur pour le prix d'une seule :
+  `Subscriptions::changeNow()` facturait et créditait une seule période, alors que le nouveau palier durait pour toutes
+  celles qui étaient payées. Avant le début de la dernière période payée, elle lève maintenant `SubscriptionRefused`, vers
+  n'importe quel palier ; vers un palier d'une autre périodicité, les autres périodes payées étaient perdues. Une
+  application qui offre le changement à qui a reçu un cadeau attrape l'exception et offre `changeTo()`, qui attend le
+  renouvellement.
 
 ## 0.4.0-alpha - 2026-12-18
 

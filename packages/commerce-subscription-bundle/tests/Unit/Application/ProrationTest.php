@@ -26,12 +26,14 @@ use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\Offer\BillingUnit;
 use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionState;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\BillingPeriod;
+use Phil\CommerceSubscriptionBundle\Domain\ValueObject\StableIdentifier;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemoryOffers;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemorySubscriptions;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -95,6 +97,36 @@ final class ProrationTest extends TestCase
         self::assertSame(3_000, $subscription->periodAmount()->minorUnits);
         self::assertSame(0, $subscription->carriedCredit()->minorUnits);
         self::assertSame(SubscriptionState::Active, $subscription->state());
+    }
+
+    /**
+     * One refused leaves nothing behind: no order, no change waiting.
+     */
+    #[DataProvider('giftPayers')]
+    public function testAGiftPaidForSeveralPeriodsOrdersNoChange(?string $payer): void
+    {
+        $gift = Subscription::fromGift($this->offer('basic', 1, 1_000, BillingUnit::Month), StableIdentifier::of('account-1', 'beneficiary'), $payer, 3, Money::of(1_000, Currency::of('CAD')), $this->at('2026-04-01'));
+
+        if (null === $payer) {
+            $gift->resume();
+        }
+
+        try {
+            $this->subscriptions()->changeNow($gift, 'premium', 'C-1', null, $this->at('2026-04-11'));
+            self::fail('A gift of several periods changed tier for the price of one.');
+        } catch (SubscriptionRefused) {
+            self::assertNull($gift->awaitedOrder());
+            self::assertNull($gift->pendingChange());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string|null}>
+     */
+    public static function giftPayers(): iterable
+    {
+        yield 'renewed by its buyer' => ['buyer-1'];
+        yield 'ended at its term, then resumed' => [null];
     }
 
     /**

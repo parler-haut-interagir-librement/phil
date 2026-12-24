@@ -51,7 +51,8 @@ username, which they may change and someone else may take after them. `StableIde
 
 `redeem(code, beneficiary, at)` starts the beneficiary's subscription, active at once for the periods paid, whatever
 the offer's trial, even if the offer was withdrawn since. Its `periodAmount()` is one period's share of what the buyer
-paid, which a later change of tier credits from.
+paid, which a later change of tier credits from. A gift of several periods changes tier at once only from the start of
+the last one: before it, `changeNow()` is refused, and `changeTo()` changes the tier at the renewal.
 
 ## When the periods paid are over
 

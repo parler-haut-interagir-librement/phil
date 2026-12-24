@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6720d2e9f9c025a535e5bf89baf9fa7fea1d0abab3a70e08e3d06ccd1231ed4d -->
+<!-- phil-dev source-sha256=65cc7388f5d32d7fe9c262eecf775fe41afe00ae15c2dfe45fe500947b9da913 -->
 # Changer de palier sur-le-champ
 
 `Subscriptions::changeTo()` change de palier au renouvellement suivant. `Subscriptions::changeNow()` le change
@@ -63,12 +63,16 @@ d'une période de 1 000 yens.
 | À l'essai | Change de palier sur-le-champ, sans commande ; l'essai garde sa fin et donne les fonctionnalités du nouveau palier | `null` |
 | Vers un palier inférieur | Attend le renouvellement suivant, comme `changeTo()`, sauf si `immediate_downgrades` est activée | `null` |
 | Vers son palier actuel | Annule un changement qui attend le renouvellement | `null` |
+| Payé pour plusieurs périodes, comme peut l'être un cadeau, avant le début de la dernière | Refusé : le changement se redemande pendant la dernière période payée, ou attend le renouvellement avec `changeTo()` | — |
 | En souffrance, annulé, ou qui attend une commande | Refusé : la période en retard se règle, ou l'annulation se reprend, d'abord | — |
 
 Un palier est inférieur quand son rang est plus bas. Avec `immediate_downgrades`, un changement vers un palier
 inférieur est commandé et calculé au prorata de la même façon : son crédit dépasse d'ordinaire le prix du nouveau
 palier, la commande est donc nulle et le reste est reporté. Une commande dont le total est nul n'a rien à prélever :
 l'application la confirme sur-le-champ avec `paid()`.
+
+Un refus est une `SubscriptionRefused` : une page qui offre `changeNow()` l'attrape, et offre plutôt `changeTo()` à qui a
+reçu un cadeau payé pour plusieurs périodes.
 
 ## Pendant que le changement est attendu
 

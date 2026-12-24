@@ -17,6 +17,14 @@ The next version is 0.4.1-alpha.
   `DeliveryAddressProvider`. Of several subscriptions with an address, the newest that grants access answers, or the
   newest when none does. An application's own `DeliveryAddressProvider` service replaces it.
 
+### Security
+
+- A gift of several periods no longer moves to a higher tier for the price of one: `Subscriptions::changeNow()` charged
+  and credited a single period, while the new tier lasted for all those paid. Before the last period paid starts, it now
+  throws `SubscriptionRefused`, towards any tier; to a tier of another period, the other periods paid were lost. An
+  application that offers the change to the holder of a gift catches the exception and offers `changeTo()`, which waits
+  for the renewal.
+
 ## 0.4.0-alpha - 2026-12-18
 
 ### Changed

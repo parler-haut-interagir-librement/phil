@@ -575,7 +575,8 @@ final class Subscription
      * `awaitChangePayment()` records, and the unused part of the current period is credited.
      *
      * Only an active subscription that awaits no order and is not cancelled changes at once. A trial changes with
-     * `switchDuringTrial()`, and a period already over renews at the new tier with `changeTo()`.
+     * `switchDuringTrial()`, and a period already over renews at the new tier with `changeTo()`. Paid for several
+     * periods, as a gift may be, it changes at once from the start of the last one.
      */
     public function startImmediateChange(Offer $offer, DateTimeImmutable $at): void
     {
@@ -591,6 +592,11 @@ final class Subscription
 
         if ($at >= $end) {
             throw SubscriptionRefused::periodOver($this->id);
+        }
+
+        // The proration below counts one period only; a single one paid before it starts, after a trial, is that one.
+        if ($this->periodsSinceAnchor > 1 && $at < $start) {
+            throw SubscriptionRefused::severalPeriodsPaid($this->id, $start);
         }
 
         $length = $end->getTimestamp() - $start->getTimestamp();
