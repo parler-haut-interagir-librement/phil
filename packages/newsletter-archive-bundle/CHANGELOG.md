@@ -8,8 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.5-alpha.
+
 ### Security
 
+- Refuses `phil/social-cards` before 0.1.4-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 - Requires `phil/newsletter-bundle` 0.9, which refuses the lists of a site without a `base_url` instead of linking their
   messages to the host of the router; earlier versions are no longer accepted.
 
