@@ -1,0 +1,11 @@
+SET UTF-8
+TRY esianrt
+REP 1
+REP ^f$ ph
+PFX R Y 1
+PFX R 0 re .
+SFX S Y 2
+SFX S 0 s [^sy]
+SFX S y ies [^aeiou]y
+SFX D N 1
+SFX D 0 ed/S [^e]

@@ -1,0 +1,10 @@
+# The plans of phil/commerce-payment-plans-bundle: see vendor/phil/commerce-payment-plans-bundle/doc/installation.md for
+# the tables and vendor/phil/commerce-payment-plans-bundle/doc/configuration.md for every option.
+phil_commerce_payment_plans:
+    # No order is offered a plan until terms are written here.
+    plans: {}
+    #     three_months:
+    #         instalments: 3
+    #         interval: P1M
+    #         currency: CAD
+    #         minimum: '150.00'

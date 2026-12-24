@@ -1,0 +1,9 @@
+{# The credit and the license of a medium, `medium`, for the journalist who publishes it. #}
+{% trans_default_domain 'phil_press_kit' %}
+{% if medium.credit ?? medium.license ?? false %}
+    <span class="phil-press-kit-credit">
+        {%- if medium.credit %}{{ medium.credit }}{% endif %}
+        {%- if medium.credit and medium.license %} — {% endif %}
+        {%- if medium.license %}{{ medium.license == constant('Phil\\PressKitBundle\\Application\\KitMedium::ALL_RIGHTS_RESERVED') ? 'phil_press_kit.all_rights_reserved'|trans : medium.license }}{% endif -%}
+    </span>
+{% endif %}

@@ -318,9 +318,9 @@
         --phil-z-raised: 1;
         --phil-z-overlay: 10;
 
-        /* States: how much of itself a disabled control keeps, its text at 3:1 or more, though WCAG exempts it; how far a
-           hover or a press mixes a fill towards the text colour. The contrast rule reads the three. */
-        --phil-opacity-disabled: 0.62;
+        /* States: how much of itself a disabled control keeps, whose contrast WCAG exempts; how far a hover or a press
+           mixes a fill towards the text colour. The contrast rule reads the three. */
+        --phil-opacity-disabled: 0.55;
         --phil-mix-hover: 12%;
         --phil-mix-active: 24%;
 

@@ -1,0 +1,49 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/commerce-payment-plans-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## Unreleased
+
+The next version is 0.1.0-alpha.
+
+### Added
+
+- `PlanTerms` and `ConfiguredTerms`: the terms of `phil_commerce_payment_plans.plans` — 2 to 24 instalments, an
+  interval of days, weeks, months or years, a minimum order total taxes and shipping included, a deadline that caps
+  the count, a correction period of 0 to 60 days —, read once so that terms the configuration gets wrong stop the
+  container.
+- `Instalment` and the schedule: the total split evenly, the cents left over on the first instalments, the same total
+  always giving the same schedule; a month counted from the 31st falls on the last day of a shorter month without
+  drifting.
+- `PaymentPlan` and `PlanStatus`: the schedule and correction period copied when the plan opens, so a change to the
+  terms reaches only later orders; instalments paid as the payments cover them, early payment, refunds, completion;
+  declines, default after the correction period, cancellation.
+- `PaymentPlans`: the terms offered for an order, the schedule previewed, the plan opened on a deferred sale of
+  `phil/commerce-bundle` whose deposit is the first instalment, goods put aside and shipped only once settled; the
+  plans due and their amount, declines, the lapse of plans past their correction period and cancellation, each
+  releasing the goods.
+- The events `PaymentPlanOpened`, `InstalmentPaid`, `InstalmentDeclined`, `PaymentPlanCompleted`,
+  `PaymentPlanDefaulted` and `PaymentPlanCancelled`.
+- `DbalPaymentPlans`, `PaymentPlanTables` and `SchemaListener`: the tables `phil_commerce_payment_plan` and
+  `phil_commerce_payment_plan_instalment` through DBAL, added to the schema the ORM generates. `InMemoryPaymentPlans`
+  for the store `memory`.
+- `PaymentPlanRefused`, every refusal with its reason, and `PaymentPlanChanged`: a plan carries a version, and a copy read
+  before another write is never stored over it.
+- A write asks for a transaction, so that a plan and its deferred sale are kept together or not at all.
+- `open()` takes the amounts the buyer accepted, and refuses a schedule that changed since; a total too small to put a cent
+  in each instalment is not offered the plan.
+- `amountToCharge()` leaves out the payments under way, and `lapse()` waits for their outcome.
+- An instalment a refund or a lost dispute makes due again has a whole correction period from then.
+- The fuzz target `schedule`.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`, without
+  `roave/security-advisories`, Composer blocking vulnerable versions by itself.
+- The Flex recipe `recipe/0.1`: the bundle registered and its configuration written.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+- Requires `phil/ddd-bundle` 0.5 and `phil/ddd` 0.1, the shared vocabulary of the bundles with a Domain layer:
+  `PaymentPlanRefused` implements `Phil\Ddd\Exception\DomainError`, and the events implement
+  `Phil\Ddd\Event\DomainEvent`.

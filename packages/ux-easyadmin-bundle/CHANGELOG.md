@@ -12,8 +12,7 @@ The next version is 0.1.6-alpha.
 
 ### Changed
 
-- `assets/styles/phil-ux-easyadmin.css`: rebuilt on the tokens of `phil/ux-css` 0.9, where what is disabled is less
-  faint, its text at 3:1 or more.
+- `assets/styles/phil-ux-easyadmin.css`: rebuilt on the tokens of `phil/ux-css` 0.9. The look does not change.
 
 ## 0.1.5-alpha - 2026-12-22
 

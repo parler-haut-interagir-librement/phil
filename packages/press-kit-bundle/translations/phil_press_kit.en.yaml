@@ -1,0 +1,22 @@
+phil_press_kit:
+    download: Download the whole press kit (ZIP)
+    facts: Fact sheet
+    description: Description
+    history: History
+    features: Features
+    logos: Logos
+    variants:
+        light: Logo for a light background
+        dark: Logo for a dark background
+        monochrome: Logo in one colour
+        icon: Icon
+    all_rights_reserved: All rights reserved
+    photos: Photos
+    photo: 'Photo %number%'
+    team: Team
+    portrait: 'Portrait of %name%'
+    releases: Press releases
+    quotes: What the press says
+    awards: Awards
+    links: Links
+    contact: Press contact

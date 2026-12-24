@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ddbd78096d94a54a370b593a151e7655c0a2d83973db9b7a6c54d5135595a26 -->
+<!-- phil-dev source-sha256=441190802d61dd8bedd5455551dd6e3ba0b731b845fbf09fd14ee4fc07a071da -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,7 @@ La prochaine version est la 0.1.6-alpha.
 
 ### Modifié
 
-- `assets/styles/phil-ux-easyadmin.css` : refaite sur les jetons de `phil/ux-css` 0.9, où ce qui est désactivé est moins
-  pâle, son texte à 3:1 ou plus.
+- `assets/styles/phil-ux-easyadmin.css` : refaite sur les jetons de `phil/ux-css` 0.9. L'apparence ne change pas.
 
 ## 0.1.5-alpha - 2026-12-22
 

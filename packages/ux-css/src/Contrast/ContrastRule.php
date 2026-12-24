@@ -22,8 +22,8 @@ use Phil\UxCss\Token\TokenSheet;
  *   control's edge, a gauge, a switch) reach 3:1 on both surfaces.
  * - **The states**, in both schemes, for every role: under the pointer and pressed, `on-loud` on `fill-loud` and
  *   `on-quiet` on `fill-quiet` still reach 4.5:1, the fill mixed towards the text of the page; the text of the page, a
- *   link or a row under the pointer, 4.5:1 on `fill-quiet`; the focus ring, drawn inside a row, 3:1 on `fill-quiet`;
- *   disabled, both pairs and the text on the surface reach 3:1, which WCAG does not ask, so that they can be read.
+ *   link or a row under the pointer, 4.5:1 on `fill-quiet`; the focus ring, drawn inside a row, 3:1 on `fill-quiet`.
+ *   The disabled state has no threshold, as in WCAG.
  * - **The pairs a site adds**, through the constructor, in the state they name.
  *
  * The states read `--phil-mix-hover`, `--phil-mix-active` and `--phil-opacity-disabled` where the sheet declares them,
@@ -87,7 +87,6 @@ final readonly class ContrastRule
             new Pair('--phil-color-activity-4', $surface, self::NON_TEXT),
             new Pair('--phil-color-activity-3', '--phil-color-activity-1', self::NON_TEXT),
             new Pair('--phil-color-activity-4', '--phil-color-activity-2', self::NON_TEXT),
-            new Pair(self::TEXT_COLOR, $surface, self::NON_TEXT, State::Disabled),
         ];
 
         foreach ($sheet->roles() as $role) {
@@ -106,7 +105,6 @@ final readonly class ContrastRule
             foreach (['quiet', 'loud'] as $part) {
                 $pairs[] = new Pair($prefix.'-on-'.$part, $prefix.'-fill-'.$part, self::TEXT, State::Hover);
                 $pairs[] = new Pair($prefix.'-on-'.$part, $prefix.'-fill-'.$part, self::TEXT, State::Active);
-                $pairs[] = new Pair($prefix.'-on-'.$part, $prefix.'-fill-'.$part, self::NON_TEXT, State::Disabled);
             }
         }
 
@@ -220,7 +218,7 @@ final readonly class ContrastRule
         [$property, $default, $towards] = match ($state) {
             State::Hover => ['--phil-mix-hover', 0.12, self::TEXT_COLOR],
             State::Active => ['--phil-mix-active', 0.24, self::TEXT_COLOR],
-            State::Disabled => ['--phil-opacity-disabled', 0.62, self::SURFACE],
+            State::Disabled => ['--phil-opacity-disabled', 0.55, self::SURFACE],
         };
 
         $share = $sheet->has($property) ? $this->share((string) $sheet->value($property)) : $default;

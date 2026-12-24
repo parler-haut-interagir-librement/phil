@@ -1,0 +1,6 @@
+<input type="hidden" name="_token" value="{{ token }}">
+<input type="hidden" name="action" value="{{ action }}">
+{%- if target is defined %}
+<input type="hidden" name="kind" value="{{ target.kind.value }}">
+<input type="hidden" name="target" value="{{ target.value }}">
+{%- endif %}

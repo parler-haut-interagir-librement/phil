@@ -1,0 +1,74 @@
+{
+    "name": "phil/roadmap-bundle",
+    "description": "A public roadmap in now, next and later columns, ordered by the supports of linked ideas; items shipped with their release notes.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "roadmap",
+        "ideas",
+        "feedback",
+        "feature-requests",
+        "community"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/ideas-bundle": "^0.2@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "phil/notifications-bundle": "^0.7@dev",
+        "phil/privacy-bundle": "^0.6@dev",
+        "phil/ranking": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2.2",
+        "symfony/messenger": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "twig/twig": "<3.32.1"
+    },
+    "suggest": {
+        "phil/notifications-bundle": "To tell the authors of the linked ideas that their idea is on the roadmap, and the item moved, shipped or dropped",
+        "phil/privacy-bundle": "To give the items and the links of an erased member to the stand-in with their account",
+        "symfony/twig-bundle": "For the templates of the roadmap, of an item and of the items shipped or dropped"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\RoadmapBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\RoadmapBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

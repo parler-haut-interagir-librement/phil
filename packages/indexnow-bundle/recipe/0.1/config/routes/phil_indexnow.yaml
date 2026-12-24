@@ -1,0 +1,3 @@
+# The key file of each site, at /{key}.txt.
+phil_indexnow:
+    resource: '@PhilIndexnowBundle/config/routes.php'

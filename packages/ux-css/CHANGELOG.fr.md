@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c915c5872fd6fb44137633e6b84f17ccbee63a32a5027e503eccfaef358713f6 -->
+<!-- phil-dev source-sha256=cccd721f06b69ed59f1a56d8c1e0b276598464a4a16e9d25689d88be52765e6f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,9 +14,9 @@ La prochaine version est la 0.9.0-alpha.
 ### Ajouté
 
 - `ContrastRule` vérifie aussi les états : le remplissage de chaque rôle mêlé à la couleur du texte sous le pointeur et
-  enfoncé, le texte et l'anneau de focus sur un remplissage discret, et les deux paires d'un rôle désactivées, à 3:1 ou
-  plus. `State` nomme l'état d'une `Pair`, au repos par défaut, et une `Violation` le dit. `Oklch::mixedWith()` et
-  `Oklch::over()` calculent les couleurs vues.
+  enfoncé, le texte et l'anneau de focus sur un remplissage discret. `State` nomme l'état d'une `Pair`, au repos par
+  défaut, ou désactivé pour une paire du site, et une `Violation` le dit. `Oklch::mixedWith()` et `Oklch::over()`
+  calculent les couleurs vues.
 - La cible de navigateurs, Baseline « newly available », avec un tableau de ce que seuls certains navigateurs ont et de
   ce qu'une page fait sans.
 - `isStandalone` et `isWanted`, sur un lien : celui qui est seul, et celui d'une page encore à créer.
@@ -28,8 +28,6 @@ La prochaine version est la 0.9.0-alpha.
 
 ### Modifié
 
-- `--phil-opacity-disabled` passe de `0.55` à `0.62` : le texte d'un bouton désactivé atteint 3:1, alors qu'il était à
-  2,6:1.
 - Un `isToggle` coché prend la bordure forte de la marque : son remplissage seul était trop proche de la surface pour le
   distinguer d'un autre qui ne l'est pas (WCAG 1.4.11).
 - Une `isTableRow` ou un `isTreeItem` sélectionné prend la bordure forte de la marque, à 3:1, pour la même raison. Chaque

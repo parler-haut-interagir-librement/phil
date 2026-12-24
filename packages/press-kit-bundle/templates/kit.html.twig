@@ -1,0 +1,145 @@
+{# A published press kit: include it in a page of the application, with the kit as `press_kit`. #}
+{% trans_default_domain 'phil_press_kit' %}
+{% set kit = press_kit.kit %}
+{# The headings are in the language of the page, the texts of the kit in its own when it says it. #}
+{% set lang %}{% if kit.language %} lang="{{ kit.language }}"{% endif %}{% endset %}
+<article class="phil-press-kit" lang="{{ app.request.locale|default('en') }}">
+    <header>
+        <h1{{ lang }}>{{ kit.name }}</h1>
+        <p><a class="phil-press-kit-archive" href="{{ path('phil_press_kit_archive', {key: kit.key}) }}" download>{{ 'phil_press_kit.download'|trans }}</a></p>
+    </header>
+    {% if kit.facts is not empty %}
+        <section class="phil-press-kit-facts" aria-labelledby="phil-press-kit-facts">
+            <h2 id="phil-press-kit-facts">{{ 'phil_press_kit.facts'|trans }}</h2>
+            <dl{{ lang }}>
+                {% for fact in kit.facts %}
+                    <dt>{{ fact.label }}</dt>
+                    <dd>{{ fact.value }}</dd>
+                {% endfor %}
+            </dl>
+        </section>
+    {% endif %}
+    {% if kit.description %}
+        <section class="phil-press-kit-description" aria-labelledby="phil-press-kit-description">
+            <h2 id="phil-press-kit-description">{{ 'phil_press_kit.description'|trans }}</h2>
+            <p{{ lang }}>{{ kit.description|nl2br }}</p>
+        </section>
+    {% endif %}
+    {% if kit.history %}
+        <section class="phil-press-kit-history" aria-labelledby="phil-press-kit-history">
+            <h2 id="phil-press-kit-history">{{ 'phil_press_kit.history'|trans }}</h2>
+            <p{{ lang }}>{{ kit.history|nl2br }}</p>
+        </section>
+    {% endif %}
+    {% if kit.features is not empty %}
+        <section class="phil-press-kit-features" aria-labelledby="phil-press-kit-features">
+            <h2 id="phil-press-kit-features">{{ 'phil_press_kit.features'|trans }}</h2>
+            <ul>
+                {% for feature in kit.features %}
+                    <li{{ lang }}>{{ feature }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if kit.logos is not empty %}
+        <section class="phil-press-kit-logos" aria-labelledby="phil-press-kit-logos">
+            <h2 id="phil-press-kit-logos">{{ 'phil_press_kit.logos'|trans }}</h2>
+            <ul>
+                {% for logo in kit.logos %}
+                    {# Two logos of one variant and one label are numbered: a link says which file it is. #}
+                    {% set alike = kit.logos|filter(other => other.variant == logo.variant and other.label == logo.label) %}
+                    {% set number = kit.logos|slice(0, loop.index)|filter(other => other.variant == logo.variant and other.label == logo.label)|length %}
+                    <li data-variant="{{ logo.variant.value }}">
+                        <a href="{{ path('phil_press_kit_file', {key: kit.key, medium: logo.medium}) }}" download>{{ ('phil_press_kit.variants.' ~ logo.variant.value)|trans }}{% if logo.label %} (<span{{ lang }}>{{ logo.label }}</span>){% endif %}{% if alike|length > 1 %} {{ number }}{% endif %}</a>
+                        {{ include('@PhilPressKit/_credit.html.twig', {medium: press_kit.media[logo.medium] ?? null}, with_context: false) }}
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if kit.logoGuidelines %}
+                <p class="phil-press-kit-guidelines"{{ lang }}>{{ kit.logoGuidelines|nl2br }}</p>
+            {% endif %}
+        </section>
+    {% endif %}
+    {% if kit.photos is not empty %}
+        <section class="phil-press-kit-photos" aria-labelledby="phil-press-kit-photos">
+            <h2 id="phil-press-kit-photos">{{ 'phil_press_kit.photos'|trans }}</h2>
+            <ul>
+                {% for photo in kit.photos %}
+                    <li>
+                        <a href="{{ path('phil_press_kit_file', {key: kit.key, medium: photo.medium}) }}" download{% if photo.caption %}{{ lang }}{% endif %}>{{ photo.caption ?? ('phil_press_kit.photo'|trans({'%number%': loop.index})) }}</a>
+                        {{ include('@PhilPressKit/_credit.html.twig', {medium: press_kit.media[photo.medium] ?? null}, with_context: false) }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if kit.biographies is not empty %}
+        <section class="phil-press-kit-team" aria-labelledby="phil-press-kit-team">
+            <h2 id="phil-press-kit-team">{{ 'phil_press_kit.team'|trans }}</h2>
+            {% for biography in kit.biographies %}
+                <section class="phil-press-kit-biography">
+                    <h3{{ lang }}>{{ biography.name }}{% if biography.role %}, <span class="phil-press-kit-role">{{ biography.role }}</span>{% endif %}</h3>
+                    <p{{ lang }}>{{ biography.text|nl2br }}</p>
+                    {% if biography.portrait %}
+                        <p><a href="{{ path('phil_press_kit_file', {key: kit.key, medium: biography.portrait}) }}" download>{{ 'phil_press_kit.portrait'|trans({'%name%': biography.name}) }}</a>
+                        {{ include('@PhilPressKit/_credit.html.twig', {medium: press_kit.media[biography.portrait] ?? null}, with_context: false) }}</p>
+                    {% endif %}
+                </section>
+            {% endfor %}
+        </section>
+    {% endif %}
+    {% if press_kit.releases is not empty %}
+        <section class="phil-press-kit-releases" aria-labelledby="phil-press-kit-releases">
+            <h2 id="phil-press-kit-releases">{{ 'phil_press_kit.releases'|trans }}</h2>
+            {% for release in press_kit.releases %}
+                <article class="phil-press-kit-release" id="release-{{ release.key }}"{{ lang }}>
+                    <h3>{{ release.title }}</h3>
+                    <p><time datetime="{{ release.date|date('Y-m-d', false) }}">{{ release.date|date('Y-m-d', false) }}</time>{% if release.dateline %} — {{ release.dateline }}{% endif %}</p>
+                    {% if release.summary %}<p><strong>{{ release.summary }}</strong></p>{% endif %}
+                    <p>{{ release.body|nl2br }}</p>
+                </article>
+            {% endfor %}
+            {# The page the releases are read on, without its query, which may hold a token or a tracker. #}
+            {% set news_articles = press_kit.newsArticles(app.request.schemeAndHttpHost ~ app.request.baseUrl ~ app.request.pathInfo, app.request.locale|default('en')) %}
+            {# Escaped for a script element by NewsArticles, so printed as is. #}
+            <script type="application/ld+json">{{ news_articles|raw }}</script>
+        </section>
+    {% endif %}
+    {% if kit.quotes is not empty %}
+        <section class="phil-press-kit-quotes" aria-labelledby="phil-press-kit-quotes">
+            <h2 id="phil-press-kit-quotes">{{ 'phil_press_kit.quotes'|trans }}</h2>
+            {% for quote in kit.quotes %}
+                <figure{{ lang }}>
+                    <blockquote{% if quote.url %} cite="{{ quote.url }}"{% endif %}><p>{{ quote.text|nl2br }}</p></blockquote>
+                    <figcaption>{% if quote.url %}<a href="{{ quote.url }}">{{ quote.source }}</a>{% else %}{{ quote.source }}{% endif %}</figcaption>
+                </figure>
+            {% endfor %}
+        </section>
+    {% endif %}
+    {% if kit.awards is not empty %}
+        <section class="phil-press-kit-awards" aria-labelledby="phil-press-kit-awards">
+            <h2 id="phil-press-kit-awards">{{ 'phil_press_kit.awards'|trans }}</h2>
+            <ul>
+                {% for award in kit.awards %}
+                    <li{{ lang }}>{{ award }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if kit.links is not empty %}
+        <section class="phil-press-kit-links" aria-labelledby="phil-press-kit-links">
+            <h2 id="phil-press-kit-links">{{ 'phil_press_kit.links'|trans }}</h2>
+            <ul>
+                {% for link in kit.links %}
+                    <li><a href="{{ link.url }}"{{ lang }}>{{ link.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if kit.contactName or kit.contactEmail %}
+        <section class="phil-press-kit-contact" aria-labelledby="phil-press-kit-contact">
+            <h2 id="phil-press-kit-contact">{{ 'phil_press_kit.contact'|trans }}</h2>
+            <p>{{ kit.contactName }}{% if kit.contactEmail %} <a href="mailto:{{ kit.contactEmail }}">{{ kit.contactEmail }}</a>{% endif %}</p>
+        </section>
+    {% endif %}
+</article>

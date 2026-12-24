@@ -1,0 +1,5 @@
+# The roadmap of phil/roadmap-bundle: see vendor/phil/roadmap-bundle/doc/installation.md for the tables and
+# vendor/phil/roadmap-bundle/doc/configuration.md for every option.
+phil_roadmap:
+    # The identifiers of the members who edit every roadmap: nobody until one is written here, or a policy is named.
+    editors: []

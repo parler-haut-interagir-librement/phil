@@ -1,0 +1,52 @@
+{#
+    The items shipped, the latest first, from RoadmapPages::shipped(), or those dropped, from RoadmapPages::dropped().
+    The application renders it from its own controller:
+      board           the title of the board
+      items           the items of the page
+      dropped         whether the items are those dropped; false by default
+      item_urls       the address of each item's page, by item id; the title alone when absent
+      board_url       the address of the roadmap, for the way back; none by default
+      previous_url    the address of the previous page, when there is one
+      next_url        the address of the next page, when there is one
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    A shipped item shows its release, linked to its notes when they have an address; a dropped one, its reason.
+#}
+{% extends layout|default('@PhilRoadmap/layout.html.twig') %}
+
+{% trans_default_domain 'phil_roadmap' %}
+
+{% set item_urls = item_urls|default({}) %}
+{% set heading = (dropped|default(false) ? 'changelog.dropped' : 'changelog.shipped')|trans({board: board}) %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {% if board_url|default(null) is not null %}<p><a href="{{ board_url }}">{{ 'item.back'|trans }}</a></p>{% endif %}
+
+    <h1>{{ heading }}</h1>
+
+    {% if items is empty %}
+        <p>{{ 'changelog.empty'|trans }}</p>
+    {% else %}
+        <ol>
+            {% for item in items %}
+                <li>
+                    {% if item_urls[item.id] is defined %}<a href="{{ item_urls[item.id] }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}
+                    · {{ ('item_state.' ~ item.state.value)|trans }}
+                    {% if item.release is not null %}
+                        · {% if item.releaseUrl is not null %}<a href="{{ item.releaseUrl }}">{{ item.release }}</a>{% else %}{{ item.release }}{% endif %}
+                    {% endif %}
+                    {% if item.closedAt is not null %}· <time datetime="{{ item.closedAt|date('Y-m-d\\TH:i:sP') }}">{{ item.closedAt|date('Y-m-d') }}</time>{% endif %}
+                    {% if item.reason is not null %}<p style="white-space: pre-line">{{ item.reason }}</p>{% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+
+    {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+        <nav aria-label="{{ 'changelog.pages'|trans }}">
+            {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev">{{ 'changelog.previous'|trans }}</a>{% endif %}
+            {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next">{{ 'changelog.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

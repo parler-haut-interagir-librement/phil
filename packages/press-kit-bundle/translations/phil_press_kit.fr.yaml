@@ -1,0 +1,22 @@
+phil_press_kit:
+    download: Télécharger toute la trousse de presse (ZIP)
+    facts: Fiche
+    description: Description
+    history: Historique
+    features: Caractéristiques
+    logos: Logos
+    variants:
+        light: Logo pour fond clair
+        dark: Logo pour fond foncé
+        monochrome: Logo d'une seule couleur
+        icon: Icône
+    all_rights_reserved: Tous droits réservés
+    photos: Photos
+    photo: 'Photo %number%'
+    team: Équipe
+    portrait: 'Portrait de %name%'
+    releases: Communiqués
+    quotes: Ce qu'en dit la presse
+    awards: Prix
+    links: Liens
+    contact: Relations de presse

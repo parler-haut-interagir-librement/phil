@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1268177c45fbe66996a865fcddcc68924f04dc8ef5984f63464da7ee566262cc -->
+<!-- phil-dev source-sha256=bc31b6cfb2d3fdcefd4cfa8ccebbb375e7afabeb235c23c6c7d5dd3d4cfdd08e -->
 # La règle de contraste
 
 Les jetons de phil-ux sont testés contre une règle de contraste, et un site passe la même règle sur ses surcharges.
@@ -18,9 +18,8 @@ Les jetons de phil-ux sont testés contre une règle de contraste, et un site pa
 - **Les états**, pour chaque rôle, dans les deux schémas : sous le pointeur et enfoncé, `on-loud` sur `fill-loud` et
   `on-quiet` sur `fill-quiet` atteignent encore 4,5:1, le remplissage mêlé à la couleur du texte par `--phil-mix-hover`
   et `--phil-mix-active` ; le texte de la page atteint 4,5:1 sur `fill-quiet`, pour une ligne ou un élément sous le
-  pointeur, et l'anneau de focus 3:1, pour celui qui se dessine dans une ligne. Désactivés, à `--phil-opacity-disabled`
-  sur la surface, les deux paires et le texte de la page atteignent 3:1 : les WCAG ne demandent rien d'un contrôle
-  désactivé, mais on le lit quand même.
+  pointeur, et l'anneau de focus 3:1, pour celui qui se dessine dans une ligne. L'état désactivé n'a pas de seuil, comme
+  dans les WCAG : une paire du site peut le nommer, et se lit alors à `--phil-opacity-disabled` sur la surface.
 
 Les rapports sont ceux des WCAG 2.2, critères de succès 1.4.3 et 1.4.11 : la luminance relative de chaque couleur,
 convertie d'OKLCH par OKLab en sRGB linéaire et écrêtée à la gamme. Un remplissage est mêlé en OKLCH, comme le fait

@@ -63,7 +63,6 @@ final class ContrastRuleTest extends TestCase
             new Pair('--phil-color-activity-4', '--phil-color-surface', 3.0),
             new Pair('--phil-color-activity-3', '--phil-color-activity-1', 3.0),
             new Pair('--phil-color-activity-4', '--phil-color-activity-2', 3.0),
-            new Pair('--phil-color-text', '--phil-color-surface', 3.0, State::Disabled),
             new Pair('--phil-color-x-on-quiet', '--phil-color-x-fill-quiet', 4.5),
             new Pair('--phil-color-x-on-loud', '--phil-color-x-fill-loud', 4.5),
             new Pair('--phil-color-x-on-quiet', '--phil-color-surface', 4.5),
@@ -76,10 +75,8 @@ final class ContrastRuleTest extends TestCase
             new Pair('--phil-color-focus', '--phil-color-x-fill-quiet', 3.0),
             new Pair('--phil-color-x-on-quiet', '--phil-color-x-fill-quiet', 4.5, State::Hover),
             new Pair('--phil-color-x-on-quiet', '--phil-color-x-fill-quiet', 4.5, State::Active),
-            new Pair('--phil-color-x-on-quiet', '--phil-color-x-fill-quiet', 3.0, State::Disabled),
             new Pair('--phil-color-x-on-loud', '--phil-color-x-fill-loud', 4.5, State::Hover),
             new Pair('--phil-color-x-on-loud', '--phil-color-x-fill-loud', 4.5, State::Active),
-            new Pair('--phil-color-x-on-loud', '--phil-color-x-fill-loud', 3.0, State::Disabled),
             $extra,
         ], $pairs);
     }
@@ -103,7 +100,7 @@ final class ContrastRuleTest extends TestCase
     {
         $violations = new ContrastRule()->check(TokenSheet::fromCss(':root { --phil-color-text: oklch(0 0 0); }'));
 
-        self::assertCount(28, $violations);
+        self::assertCount(26, $violations);
         self::assertEquals(
             new Violation('--phil-color-text', '--phil-color-surface', Scheme::Light, null, 4.5, '--phil-color-surface does not resolve to an OKLCH colour'),
             $violations[0],
@@ -136,8 +133,11 @@ final class ContrastRuleTest extends TestCase
             --app-on: light-dark(oklch(0.95 0 0), oklch(0.1 0 0));
         }', $css)));
 
-        self::assertSame([], $check(''));
-        self::assertSame(['--app-on on --app-fill (light, disabled): 2.60:1, below 3.0:1', '--app-on on --app-fill (dark, disabled): 2.88:1, below 3.0:1'], $check(':root { --phil-opacity-disabled: 0.55; }'));
+        $tooFaint = ['--app-on on --app-fill (light, disabled): 2.60:1, below 3.0:1', '--app-on on --app-fill (dark, disabled): 2.88:1, below 3.0:1'];
+
+        self::assertSame($tooFaint, $check(''));
+        self::assertSame($tooFaint, $check(':root { --phil-opacity-disabled: 0.55; }'));
+        self::assertSame([], $check(':root { --phil-opacity-disabled: 0.62; }'));
         self::assertSame([], $check(':root { --phil-opacity-disabled: 1; }'));
         self::assertSame([], $check(':root { --phil-opacity-disabled: 100%; }'));
     }

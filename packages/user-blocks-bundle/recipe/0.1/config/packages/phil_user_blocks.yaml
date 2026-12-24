@@ -1,0 +1,11 @@
+# The measures and keyword filters of phil/user-blocks-bundle: see vendor/phil/user-blocks-bundle/doc/installation.md
+# for the tables and vendor/phil/user-blocks-bundle/doc/configuration.md for every option.
+phil_user_blocks:
+    purge:
+        # The ended measures and filters removed each day at 04:00 UTC, by Symfony Scheduler.
+        schedule:
+            enabled: true
+    # The member's settings page, once SecurityBundle and TwigBundle are there and its routes are imported behind the
+    # firewall: see vendor/phil/user-blocks-bundle/doc/settings.md.
+    # settings:
+    #     enabled: true
