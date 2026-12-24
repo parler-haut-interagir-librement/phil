@@ -79,6 +79,27 @@ final class RendererTest extends TestCase
         self::assertSame('Grace replied on event 7', $renderer->render($this->notification(), 'fr')->body);
     }
 
+    /**
+     * An actor erased or whom the directory no longer names leaves no hole in a template that asks.
+     */
+    public function testATemplateKnowsWhetherTheActorHasAName(): void
+    {
+        $translator = Translator::make();
+        $translator->addResource('array', ['comment.replied.title' => '{actor_known, select, yes {{actor} replied} other {A reply}}'], 'fr', 'phil_notifications+intl-icu');
+
+        $types = new NotificationTypes(new NotificationType('comment.replied'));
+
+        self::assertSame('Grace replied', new NotificationRenderer($translator, $types, new Directory())->render($this->notification(), 'fr')->title);
+
+        foreach ([[], ['17' => '']] as $names) {
+            self::assertSame('A reply', new NotificationRenderer($translator, $types, new Directory(names: $names))->render($this->notification(), 'fr')->title);
+        }
+
+        $erased = $this->notification();
+        $erased->forgetActor();
+        self::assertSame('A reply', new NotificationRenderer($translator, $types, new Directory())->render($erased, 'fr')->title);
+    }
+
     public function testTheTypeNamesItsTemplates(): void
     {
         $renderer = new NotificationRenderer(Translator::make(), new NotificationTypes(new NotificationType('event.created', title: 'custom.title', body: 'custom.body')), new Directory());

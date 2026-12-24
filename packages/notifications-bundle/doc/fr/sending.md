@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c142f5d71d12bbc411338aec335cfcc7ebaf7795b17348f0cc2c2b902efad74 -->
+<!-- phil-dev source-sha256=d4719f11674a270831b88a1eaba7aa34afbd771787d16e335534805a690ca159 -->
 # Envoi
 
 ## Types
@@ -16,6 +16,10 @@ comment.replied.body: '{count, plural, one {Une réponse} other {# réponses}}'
 Chaque gabarit reçoit `%actor%` (le nom de l'acteur tiré de l'annuaire), `%subject%` (le libellé du sujet tiré de son
 résolveur), `%count%` (combien de notifications il représente après regroupement) et chaque entrée de données par sa
 clé. Avec un domaine ICU, les mêmes valeurs sont nommées sans les signes de pourcentage.
+
+`%actor%` est vide quand il n'y a pas d'acteur, quand l'annuaire ne donne aucun nom, ou une fois le membre effacé.
+`%actor_known%` le dit, `yes` ou `no`, pour qu'un message ICU s'en passe : `{actor_known, select, yes {{actor} a
+répondu} other {Une nouvelle réponse}}`.
 
 ### Le regroupement
 

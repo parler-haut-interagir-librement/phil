@@ -16,6 +16,10 @@ Each template receives `%actor%` — the actor's name from the directory —, `%
 resolver —, `%count%` — how many notifications it stands for after collapsing — and each data entry by its key.
 With an ICU domain, the same values are named without the percent signs.
 
+`%actor%` is empty when there is no actor, when the directory gives no name, or once the member was erased.
+`%actor_known%` says it, `yes` or `no`, for an ICU message to do without: `{actor_known, select, yes {{actor} replied}
+other {A new reply}}`.
+
 ### Collapsing
 
 With `collapse: true`, a notification joins the recipient's unread one of the same type, about the same subject and from

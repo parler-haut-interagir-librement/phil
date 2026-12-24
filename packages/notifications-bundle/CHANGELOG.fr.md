@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3cef14667fe017d830cfeb03c62f4255d9b339e5a72d2870e19af24a2cc5c35d -->
+<!-- phil-dev source-sha256=ac2ecbcb50abd1af308d3ca3e3dba6a349ac789f11d0f384a033788cb1261c1e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,7 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Ajouté
 
+- Un gabarit lit `%actor_known%`, `yes` ou `no` : si l'acteur a un nom à afficher.
 - `NotificationsPrivacy` : avec `phil/privacy-bundle` 0.6.4 ou plus récent, les notifications, les préférences et les
   abonnements de poussée d'un membre font partie de ses demandes d'accès et d'effacement, qui les laissaient de côté tant
   que l'application n'écrivait pas les siens. L'effacement supprime aussi les notifications que les autres ont reçues au

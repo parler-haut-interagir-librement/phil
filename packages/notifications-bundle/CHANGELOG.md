@@ -12,6 +12,7 @@ The next version is 0.8.0-alpha.
 
 ### Added
 
+- A template reads `%actor_known%`, `yes` or `no`: whether the actor has a name to show.
 - `NotificationsPrivacy`: with `phil/privacy-bundle` 0.6.4 or later, a member's notifications, preferences and push
   subscriptions are part of their access and erasure requests, which left them out until the application wrote its own
   exporter and eraser. The erasure also deletes the notifications the others received about the member, and removes the
@@ -50,10 +51,6 @@ The next version is 0.8.0-alpha.
   session changed nothing, without a word.
 - Marking a notification read removes its “(unread)” mark, marking them all read removes their buttons as well, and the
   count the bell gives screen readers follows the number shown. The focus is no longer lost with the button pressed.
-- A `fan_out` notification that no channel took — no address, no sender, a push refused — is no longer counted as sent,
-  nor held as delivered by the window of duplicates; a refusal is tried again by Messenger.
-- A recipient the directory gives an address for one channel only is served on it: the missing address of the other,
-  email or SMS, made the whole delivery throw. It is skipped as `no_contact`.
 - A `fan_out` notification that no channel took — no address, no sender, a push refused — is no longer counted as sent,
   nor held as delivered by the window of duplicates; a refusal is tried again by Messenger.
 - A recipient the directory gives an address for one channel only is served on it: the missing address of the other,
