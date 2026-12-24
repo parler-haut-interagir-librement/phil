@@ -14,7 +14,6 @@ use Phil\SearchBundle\Application\SearchIndex;
 use Phil\SearchBundle\Application\SynonymExpander;
 use Phil\SearchBundle\Infrastructure\Console\ReindexCommand;
 use Phil\SearchBundle\Infrastructure\Console\SynonymsCommand;
-use Phil\SearchBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\SearchBundle\Infrastructure\Doctrine\DbalSearchIndex;
 use Phil\SearchBundle\Infrastructure\Doctrine\IndexOnFlushListener;
 use Phil\SearchBundle\Infrastructure\Doctrine\SearchSchemaListener;
@@ -26,7 +25,6 @@ use Phil\SearchBundle\Infrastructure\Outbox\RemoveDocument;
 use Phil\SearchBundle\Infrastructure\Outbox\SearchOutboxCodec;
 use Phil\SearchBundle\Infrastructure\SearchSynonyms\SynonymStoreProvider;
 use Phil\SearchBundle\Infrastructure\Twig\Components\SearchFiltersComponent;
-use Phil\SearchBundle\Infrastructure\Twig\KitComponents;
 use Phil\SearchLoupe\LoupeIndex;
 use Phil\SearchSynonyms\Application\Contract\SynonymStore;
 use Phil\SearchSynonyms\Infrastructure\Store\FileSynonymStore;
@@ -100,7 +98,6 @@ final class PhilSearchBundle extends AbstractBundle
     #[Override]
     public function build(ContainerBuilder $container): void
     {
-        $container->addCompilerPass(new KitSubdirectoryPass());
     }
 
     #[Override]
@@ -197,10 +194,6 @@ final class PhilSearchBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
-                ->scalarNode('kit_subdirectory')
-                    ->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null.')
-                    ->defaultNull()
-                ->end()
             ->end()
             ->validate()
                 ->ifTrue($this->lacksMeilisearchUrl(...))
@@ -233,7 +226,7 @@ final class PhilSearchBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{adapter: string, connection: string, meilisearch: array{url: ?string, key: ?string, http_client: string, timeout: float, max_duration: float}, loupe: array{directory: string, lock: array{factory: ?string, ttl: float}}, index_entities: string, batch: int, synonyms: array{languages: list<string>, directory: ?string, store: ?string, rejected_forms: list<string>}, kit_subdirectory: ?string} $config */
+        /** @var array{adapter: string, connection: string, meilisearch: array{url: ?string, key: ?string, http_client: string, timeout: float, max_duration: float}, loupe: array{directory: string, lock: array{factory: ?string, ttl: float}}, index_entities: string, batch: int, synonyms: array{languages: list<string>, directory: ?string, store: ?string, rejected_forms: list<string>}} $config */
         $builder->registerForAutoconfiguration(DocumentProvider::class)->addTag(self::PROVIDER_TAG);
         $builder->registerForAutoconfiguration(SynonymProvider::class)->addTag(self::SYNONYM_PROVIDER_TAG);
         $services = $container->services();
@@ -282,8 +275,7 @@ final class PhilSearchBundle extends AbstractBundle
         }
 
         if (class_exists(AsTwigComponent::class)) {
-            $services->set(KitComponents::class)->args([$config['kit_subdirectory']]);
-            $services->set(SearchFiltersComponent::class)->args([new Reference(KitComponents::class)])->autoconfigure();
+            $services->set(SearchFiltersComponent::class)->autoconfigure();
         }
     }
 

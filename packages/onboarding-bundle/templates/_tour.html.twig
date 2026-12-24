@@ -52,11 +52,11 @@
         <p class="phil-onboarding-tour__progress" data-phil--onboarding-bundle--tour-target="progress"></p>
         <div class="phil-onboarding-tour__content" data-phil--onboarding-bundle--tour-target="content"></div>
         <div class="phil-onboarding-tour__actions">
-            {% component (phil_onboarding_kit('Button')) with {variant: 'secondary', size: 'sm', 'data-phil--onboarding-bundle--tour-target': 'previous', 'data-action': 'phil--onboarding-bundle--tour#previous'} %}{% block content %}{{ 'tour.previous'|trans({}, 'phil_onboarding') }}{% endblock %}{% endcomponent %}
-            {% component (phil_onboarding_kit('Button')) with {variant: 'ghost', size: 'sm', 'data-phil--onboarding-bundle--tour-target': 'skip', 'data-action': 'phil--onboarding-bundle--tour#skip'} %}{% block content %}{{ 'tour.skip'|trans({}, 'phil_onboarding') }}{% endblock %}{% endcomponent %}
-            {% component (phil_onboarding_kit('Button')) with {size: 'sm', 'data-phil--onboarding-bundle--tour-target': 'next', 'data-action': 'phil--onboarding-bundle--tour#next'} %}{% block content %}{{ 'tour.next'|trans({}, 'phil_onboarding') }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Button')) with {variant: 'secondary', size: 'sm', 'data-phil--onboarding-bundle--tour-target': 'previous', 'data-action': 'phil--onboarding-bundle--tour#previous'} %}{% block content %}{{ 'tour.previous'|trans({}, 'phil_onboarding') }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Button')) with {variant: 'ghost', size: 'sm', 'data-phil--onboarding-bundle--tour-target': 'skip', 'data-action': 'phil--onboarding-bundle--tour#skip'} %}{% block content %}{{ 'tour.skip'|trans({}, 'phil_onboarding') }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Button')) with {size: 'sm', 'data-phil--onboarding-bundle--tour-target': 'next', 'data-action': 'phil--onboarding-bundle--tour#next'} %}{% block content %}{{ 'tour.next'|trans({}, 'phil_onboarding') }}{% endblock %}{% endcomponent %}
         </div>
-        {% component (phil_onboarding_kit('Button')) with {variant: 'ghost', size: 'icon-sm', class: 'phil-onboarding-tour__end', 'aria-label': 'tour.end'|trans({}, 'phil_onboarding'), 'data-action': 'phil--onboarding-bundle--tour#end'} %}{% block content %}<span aria-hidden="true">×</span>{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {variant: 'ghost', size: 'icon-sm', class: 'phil-onboarding-tour__end', 'aria-label': 'tour.end'|trans({}, 'phil_onboarding'), 'data-action': 'phil--onboarding-bundle--tour#end'} %}{% block content %}<span aria-hidden="true">×</span>{% endblock %}{% endcomponent %}
     </div>
     <p class="phil-onboarding-visually-hidden" role="status" data-phil--onboarding-bundle--tour-target="status"></p>
 </div>

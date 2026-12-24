@@ -39,10 +39,8 @@ Every public type of the package, with its role.
 | `Infrastructure\Gd\GdImageTiler` | The tiler on GD. |
 | `Infrastructure\Reservation\ReservationBoothAvailability` | The booths' states from `phil/reservation-bundle`. |
 | `Infrastructure\Console\TileImageCommand` | `phil:map:tile-image`. |
-| `Infrastructure\Twig\MapExtension` | `phil_map()` and `phil_map_kit()`. |
-| `Infrastructure\Twig\KitComponents` | The names under which the recipes of the kit are installed. |
+| `Infrastructure\Twig\MapExtension` | `phil_map()`. |
 | `Infrastructure\DependencyInjection\MapServices` | Registers the services. |
-| `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Names the recipes after the Toolkit's subdirectory. |
 | `Infrastructure\DependencyInjection\BoothAvailabilityPass` | Puts `phil/reservation-bundle`'s availability in place when it is a service. |
 
 | File | Role |

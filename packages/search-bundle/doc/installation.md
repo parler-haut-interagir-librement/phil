@@ -10,7 +10,7 @@
 | `phil/search-loupe` | optional | Loupe; a package of its own, since Loupe requires a package under the GNU GPL |
 | `phil/search-synonyms` | optional | Lists of synonyms in files or the application's store |
 | `symfony/ux-twig-component`, `twig/twig`, `symfony/translation` | optional | The `PhilSearchFilters` component |
-| `phil/ux-kit-bundle` | optional | The recipes Badge, Button, Checkbox and Field the component draws with, through the Symfony UX Toolkit |
+| `phil/ux-kit-bundle` | ^0.11 | The recipes Badge, Button, Checkbox and Field the component draws with, through the Symfony UX Toolkit |
 | `symfony/stimulus-bundle`, `symfony/asset-mapper` | optional | The `filters` controller |
 | `symfony/console` | optional | `phil:search:reindex`, `phil:search:synonyms` |
 
@@ -22,6 +22,7 @@ composer require phil/search-bundle
 // config/bundles.php
 return [
     // ...
+    Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
     Phil\SearchBundle\PhilSearchBundle::class => ['all' => true],
 ];
 ```
@@ -49,7 +50,6 @@ phil_search:
         store: ~             # or the service of a store of phil/search-synonyms
         rejected_forms: []   # the services giving the forms a vocabulary rejects
         languages: []        # the languages whose synonyms Meilisearch is given
-    kit_subdirectory: ~      # where the recipes of the kit are; the Toolkit's subdirectory when null
 ```
 
 `adapter: meilisearch` without a URL, `adapter: loupe` without `phil/search-loupe`, `synonyms.directory` without

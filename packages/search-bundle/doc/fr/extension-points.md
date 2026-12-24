@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5be688b9f15b2ae2ee5a1d7a879db24eb1bb34bc3b5eebc213be47693b2c3b16 -->
+<!-- phil-dev source-sha256=b1d5bb1522ac41237da75e76856712041c5f7fb8533130ee51073c87bafccef2 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou utilise.
@@ -86,7 +86,6 @@ requête de plus par recherche.
 | `batch` | Le nombre de documents qu'une reconstruction écrit à la fois |
 | `synonyms.directory`, `synonyms.store`, `synonyms.rejected_forms` | L'origine des synonymes |
 | `synonyms.languages` | Les langues que reçoit un moteur qui garde des synonymes |
-| `kit_subdirectory` | L'emplacement des recettes du kit |
 
 ## Gabarits et contrôleur
 

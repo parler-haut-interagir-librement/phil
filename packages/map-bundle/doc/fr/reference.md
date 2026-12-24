@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98669857d8cc0ad776b0f13f4f37d868c1de5bf7d3dcf6386b8ccf6904a77b69 -->
+<!-- phil-dev source-sha256=3929e85a2729064f01b8ed98e5f91b600436854132601ea25aeb397c31c0eb7f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -40,10 +40,8 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Gd\GdImageTiler` | Le découpeur sur GD. |
 | `Infrastructure\Reservation\ReservationBoothAvailability` | Les états des kiosques tirés de `phil/reservation-bundle`. |
 | `Infrastructure\Console\TileImageCommand` | `phil:map:tile-image`. |
-| `Infrastructure\Twig\MapExtension` | `phil_map()` et `phil_map_kit()`. |
-| `Infrastructure\Twig\KitComponents` | Les noms sous lesquels les recettes du kit sont installées. |
+| `Infrastructure\Twig\MapExtension` | `phil_map()`. |
 | `Infrastructure\DependencyInjection\MapServices` | Enregistre les services. |
-| `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Nomme les recettes d'après le sous-répertoire du Toolkit. |
 | `Infrastructure\DependencyInjection\BoothAvailabilityPass` | Met en place la disponibilité de `phil/reservation-bundle` lorsqu'elle est un service. |
 
 | Fichier | Rôle |

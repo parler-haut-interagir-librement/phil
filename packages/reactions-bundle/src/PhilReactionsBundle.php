@@ -9,7 +9,6 @@ use Phil\ReactionsBundle\Application\ReactionsPerMember;
 use Phil\ReactionsBundle\Domain\Status\Audience;
 use Phil\ReactionsBundle\Domain\ValueObject\ReactionDefinition;
 use Phil\ReactionsBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
-use Phil\ReactionsBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\ReactionsBundle\Infrastructure\DependencyInjection\ReactionsServices;
 use Phil\ReactionsBundle\Infrastructure\Http\ReactionGuard;
 use Phil\ReactionsBundle\Infrastructure\Settings\SettingsVisibility;
@@ -48,7 +47,6 @@ final class PhilReactionsBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new CsrfProtectionPass());
-        $container->addCompilerPass(new KitSubdirectoryPass());
     }
 
     #[Override]
@@ -97,7 +95,6 @@ final class PhilReactionsBundle extends AbstractBundle
             ->scalarNode('rate_limiter')->info('The rate limiter factory holding back a member.')->cannotBeEmpty()->defaultValue('limiter.'.self::LIMITER)->end()
             ->booleanNode('messenger')->info('Whether the events are also sent on the message bus.')->defaultFalse()->end()
             ->integerNode('per_member')->info('How many reactions a member gives one content: 1, which a new reaction replaces, or up to '.ReactionsPerMember::MAX.', each code once.')->min(1)->max(ReactionsPerMember::MAX)->defaultValue(1)->end()
-            ->scalarNode('kit_subdirectory')->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null. To set in an environment without the Toolkit.')->defaultNull()->end()
         ->end();
     }
 
@@ -151,7 +148,7 @@ final class PhilReactionsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, unicode: list<array<string, mixed>>, custom: list<array<string, mixed>>, order: list<string>, visibility: array{panel: string, counts: string, names: string}, access: ?string, current_member: ?string, member_names: ?string, visibility_policy: ?string, user_blocks: ?string, content_authors: ?string, rate_limiter: string, messenger: bool, kit_subdirectory: ?string, per_member: int} $config */
+        /** @var array{store: string, connection: string, unicode: list<array<string, mixed>>, custom: list<array<string, mixed>>, order: list<string>, visibility: array{panel: string, counts: string, names: string}, access: ?string, current_member: ?string, member_names: ?string, visibility_policy: ?string, user_blocks: ?string, content_authors: ?string, rate_limiter: string, messenger: bool, per_member: int} $config */
         ReactionsServices::register($builder, $config);
     }
 

@@ -9,7 +9,6 @@ use Phil\ReactionsBundle\Application\View\ReactionItem;
 use Phil\ReactionsBundle\Domain\Model\Reaction;
 use Phil\ReactionsBundle\Infrastructure\Http\ReactionGuard;
 use Phil\ReactionsBundle\Infrastructure\Twig\Components\ReactionsComponent;
-use Phil\ReactionsBundle\Infrastructure\Twig\KitComponents;
 use Phil\ReactionsBundle\Tests\Fixtures\Stage;
 use Phil\ReactionsBundle\Tests\Fixtures\Tokens;
 use Phil\Resource\ResourceReference;
@@ -57,7 +56,7 @@ final class ReactionsComponentTest extends TestCase
         $translator = new IdentityTranslator();
         $translator->setLocale('de');
 
-        $this->component = new ReactionsComponent($this->stage->reactions, $this->stage->board, $this->stage, $guard, new KitComponents('ui'), $this->requests, $translator);
+        $this->component = new ReactionsComponent($this->stage->reactions, $this->stage->board, $this->stage, $guard, $this->requests, $translator);
         $this->responder = new LiveResponder();
         $this->component->setLiveResponder($this->responder);
         $this->article = ResourceReference::of('article', '1');
@@ -84,7 +83,6 @@ final class ReactionsComponentTest extends TestCase
         self::assertSame('good', $this->component->getToken());
         self::assertStringContainsString('content=article%3A1', $this->component->getFormAction());
         self::assertStringContainsString('back=%2Fpage%3Fa%3D1', $this->component->getFormAction());
-        self::assertSame('ui:ReactionButton', $this->component->kit('ReactionButton'));
         self::assertSame('de', $this->component->getLocale());
         self::assertSame(['like', 'thanks', 'not_useful'], array_map(static fn (ReactionItem $item): string => $item->code, $this->component->getPanel()->bar));
     }

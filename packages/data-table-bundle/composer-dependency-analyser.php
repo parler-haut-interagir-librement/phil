@@ -16,4 +16,5 @@ return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
     ->ignoreErrorsOnPackages(['doctrine/orm', 'phil/data-table-export', 'phil/settings-bundle', 'symfony/asset-mapper', 'symfony/security-core'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
-    ->ignoreErrorsOnPackages(['symfony/translation'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);
+    ->ignoreErrorsOnPackages(['symfony/translation'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
+    ->ignoreErrorsOnPackage('phil/ux-kit-bundle', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);

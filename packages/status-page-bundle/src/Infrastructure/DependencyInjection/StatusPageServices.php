@@ -27,7 +27,6 @@ use Phil\StatusPageBundle\Infrastructure\Records\JsonFileRecords;
 use Phil\StatusPageBundle\Infrastructure\Scheduler\StatusPageSchedule;
 use Phil\StatusPageBundle\Infrastructure\Source\DeclaredStatuses;
 use Phil\StatusPageBundle\Infrastructure\Source\MonitoringStatuses;
-use Phil\StatusPageBundle\Infrastructure\Twig\KitComponents;
 use Phil\StatusPageBundle\Infrastructure\Twig\StatusPageExtension;
 use Phil\StatusPageBundle\Infrastructure\Twig\TwigPageRenderer;
 use Phil\Url\Url;
@@ -53,7 +52,6 @@ use Symfony\Component\Scheduler\Schedule;
  *     history_days: int,
  *     cache_max_age: int,
  *     layout: string,
- *     kit_subdirectory: ?string,
  *     monitoring: array{cache_ttl: int, cache_pool: string},
  *     components: array<string, ComponentConfig>,
  *     records: array{service: ?string, file: ?string, incidents: mixed, maintenances: mixed},
@@ -97,10 +95,7 @@ final readonly class StatusPageServices
         $container->register(JsonDocument::class, JsonDocument::class);
         $container->register(AtomFeed::class, AtomFeed::class);
 
-        // The subdirectory of the Toolkit is read by KitSubdirectoryPass when the configuration names none.
-        $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
         $container->register(StatusPageExtension::class, StatusPageExtension::class)
-            ->setArguments([new Reference(KitComponents::class)])
             ->addTag('twig.attribute_extension')
             ->addTag('twig.runtime');
         $container->register(TwigPageRenderer::class, TwigPageRenderer::class)

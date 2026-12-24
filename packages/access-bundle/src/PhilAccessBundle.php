@@ -10,7 +10,6 @@ use Phil\AccessBundle\Domain\Status\Visibility;
 use Phil\AccessBundle\Domain\ValueObject\SharingLevels;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
-use Phil\AccessBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsController;
 use Phil\ResourcePermissions\Dbal\DbalTupleStore;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -136,10 +135,6 @@ final class PhilAccessBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
-                ->scalarNode('kit_subdirectory')
-                    ->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null. To set in an environment without the Toolkit.')
-                    ->defaultNull()
-                ->end()
             ->end();
     }
 
@@ -157,7 +152,7 @@ final class PhilAccessBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, table: string, partition: string, space: string, item_kinds: list<string>, sharing_levels: list<string>, default_visibility: string, groups: array<string, array{entry_points: list<string>, duration: ?string}>, budget: array{max_depth: int, max_reads: int, max_fan_out: int, max_candidates: int}, current_member: ?string, view_as: array{redirect: string, read_only: bool}, easyadmin: array{actions: ?array<string, string>}, kit_subdirectory: ?string} $config */
+        /** @var array{store: string, connection: string, table: string, partition: string, space: string, item_kinds: list<string>, sharing_levels: list<string>, default_visibility: string, groups: array<string, array{entry_points: list<string>, duration: ?string}>, budget: array{max_depth: int, max_reads: int, max_fan_out: int, max_candidates: int}, current_member: ?string, view_as: array{redirect: string, read_only: bool}, easyadmin: array{actions: ?array<string, string>}} $config */
         AccessServices::register($builder, $config);
     }
 
@@ -165,6 +160,5 @@ final class PhilAccessBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new CsrfProtectionPass(ViewAsController::class, ViewAsController::TOKEN_ID));
-        $container->addCompilerPass(new KitSubdirectoryPass());
     }
 }

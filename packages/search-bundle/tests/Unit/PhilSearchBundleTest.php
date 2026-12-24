@@ -14,7 +14,6 @@ use Phil\SearchBundle\Application\SearchIndex;
 use Phil\SearchBundle\Application\SynonymExpander;
 use Phil\SearchBundle\Infrastructure\Console\ReindexCommand;
 use Phil\SearchBundle\Infrastructure\Console\SynonymsCommand;
-use Phil\SearchBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\SearchBundle\Infrastructure\Doctrine\DbalSearchIndex;
 use Phil\SearchBundle\Infrastructure\Doctrine\IndexOnFlushListener;
 use Phil\SearchBundle\Infrastructure\Doctrine\SearchSchemaListener;
@@ -26,7 +25,6 @@ use Phil\SearchBundle\Infrastructure\Outbox\RemoveDocument;
 use Phil\SearchBundle\Infrastructure\Outbox\SearchOutboxCodec;
 use Phil\SearchBundle\Infrastructure\SearchSynonyms\SynonymStoreProvider;
 use Phil\SearchBundle\Infrastructure\Twig\Components\SearchFiltersComponent;
-use Phil\SearchBundle\Infrastructure\Twig\KitComponents;
 use Phil\SearchBundle\PhilSearchBundle;
 use Phil\SearchBundle\Tests\Unit\Fixtures\LoupeIndexStub;
 use Phil\SearchSynonyms\Application\Contract\SynonymStore;
@@ -51,7 +49,6 @@ final class PhilSearchBundleTest extends TestCase
         $connection = new Reference('doctrine.dbal.content_connection');
 
         self::assertSame('phil_search', $this->extension()->getAlias());
-        self::assertSame(['service_container', DbalSearchIndex::class, SearchSchemaListener::class, SynonymExpander::class, Search::class, IndexOnFlushListener::class, ReindexCommand::class, SynonymsCommand::class, KitComponents::class, SearchFiltersComponent::class], array_keys($container->getDefinitions()));
         self::assertEquals([$connection], $container->getDefinition(DbalSearchIndex::class)->getArguments());
         self::assertSame(DbalSearchIndex::class, (string) $container->getAlias(SearchIndex::class));
         self::assertEquals([$connection], $container->getDefinition(SearchSchemaListener::class)->getArguments());
@@ -62,8 +59,7 @@ final class PhilSearchBundleTest extends TestCase
         self::assertTrue($container->getAutoconfiguredInstanceof()[SynonymProvider::class]->hasTag(PhilSearchBundle::SYNONYM_PROVIDER_TAG));
         self::assertEquals([new Reference(Search::class)], $container->getDefinition(SynonymsCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(SynonymsCommand::class)->hasTag('console.command'));
-        self::assertSame([null], $container->getDefinition(KitComponents::class)->getArguments());
-        self::assertEquals([new Reference(KitComponents::class)], $container->getDefinition(SearchFiltersComponent::class)->getArguments());
+        self::assertEquals([], $container->getDefinition(SearchFiltersComponent::class)->getArguments());
         self::assertTrue($container->getDefinition(SearchFiltersComponent::class)->isAutoconfigured());
         self::assertFalse($container->hasDefinition(SynonymStoreProvider::class));
         self::assertTrue($container->getDefinition(Search::class)->isPublic());
@@ -180,7 +176,7 @@ final class PhilSearchBundleTest extends TestCase
 
     public function testTheSynonyms(): void
     {
-        $container = $this->load([['synonyms' => ['languages' => ['fr', 'en'], 'directory' => '/srv/synonyms', 'rejected_forms' => ['app.taxonomy_forms', 'app.other_forms']], 'kit_subdirectory' => 'ui']]);
+        $container = $this->load([['synonyms' => ['languages' => ['fr', 'en'], 'directory' => '/srv/synonyms', 'rejected_forms' => ['app.taxonomy_forms', 'app.other_forms']]]]);
 
         self::assertSame(['fr', 'en'], $container->getDefinition(Search::class)->getArgument(4));
         self::assertSame(['/srv/synonyms'], $container->getDefinition(FileSynonymStore::class)->getArguments());
@@ -191,7 +187,6 @@ final class PhilSearchBundleTest extends TestCase
         self::assertEquals([new Reference('app.taxonomy_forms')], $container->getDefinition('phil_search.rejected_forms.0')->getArguments());
         self::assertEquals([new Reference('app.other_forms')], $container->getDefinition('phil_search.rejected_forms.1')->getArguments());
         self::assertTrue($container->getDefinition('phil_search.rejected_forms.1')->hasTag('phil_search.synonym_provider'));
-        self::assertSame(['ui'], $container->getDefinition(KitComponents::class)->getArguments());
 
         $store = $this->load([['synonyms' => ['store' => 'app.synonyms']]]);
         self::assertEquals([new Reference('app.synonyms')], $store->getDefinition(SynonymStoreProvider::class)->getArguments());
@@ -229,7 +224,6 @@ final class PhilSearchBundleTest extends TestCase
         $without = new ContainerBuilder();
         $extension->prepend($without);
         self::assertSame([], $without->getExtensionConfig('asset_mapper'));
-        self::assertContains(KitSubdirectoryPass::class, array_map(static fn (object $pass): string => $pass::class, $builder->getCompilerPassConfig()->getBeforeOptimizationPasses()));
     }
 
     /**

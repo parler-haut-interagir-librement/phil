@@ -2,7 +2,7 @@
  # A table: its controls, the question of an action, the count in a live region, the rows and the pagination. Every
  # control is a plain link or a plain form the component takes over when it can, so the table works the same without
  # JavaScript. The roles repeat what the elements say because a stacked table, drawn in blocks, would lose it. The
- # buttons are the Button recipe of the kit, named by phil_data_table_kit().
+ # buttons are the Button recipe of the kit, named by phil_ux_kit().
  #}
 {%- set view = this.view -%}
 {%- set domain = 'phil_data_table' -%}
@@ -65,7 +65,7 @@
                     {%- if view.hasRowActions %}
                     <td class="phil-data-table__actions" role="cell" data-label="{{ 'table.actions'|trans({}, domain) }}">
                         {%- for action in line.actions -%}
-                            {%- component (phil_data_table_kit('Button')) with {as: 'a', variant: 'secondary', size: 'sm', href: action.href, 'data-phil-focus': 'ask:' ~ action.name ~ ':' ~ line.id, 'data-action': 'live#action:prevent', 'data-live-action-param': 'ask', 'data-live-command-param': action.name, 'data-live-row-param': line.id|json_encode, 'data-live-token-param': this.token} -%}
+                            {%- component (phil_ux_kit('Button')) with {as: 'a', variant: 'secondary', size: 'sm', href: action.href, 'data-phil-focus': 'ask:' ~ action.name ~ ':' ~ line.id, 'data-action': 'live#action:prevent', 'data-live-action-param': 'ask', 'data-live-command-param': action.name, 'data-live-row-param': line.id|json_encode, 'data-live-token-param': this.token} -%}
                                 {%- block content %}{{ action.label }}<span class="phil-data-table__hidden"> — {{ line.label }}</span>{% endblock -%}
                             {%- endcomponent -%}
                         {%- endfor -%}

@@ -25,4 +25,5 @@ return new Configuration()
         'symfony/messenger',
         'symfony/scheduler',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
-    ->ignoreErrorsOnPackage('symfony/ux-twig-component', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);
+    ->ignoreErrorsOnPackage('symfony/ux-twig-component', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
+    ->ignoreErrorsOnPackage('phil/ux-kit-bundle', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);

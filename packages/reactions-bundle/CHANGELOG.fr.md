@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed2b1295532738f4ddc722aa9150eaa9df38959ba14df66e5d965bb4f210c223 -->
+<!-- phil-dev source-sha256=62729d8ab6c88441e77657c5d22e1956e2ad03f1cfb0064f4a9c93fb37723aff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Modifié
+
+- **Rupture.** Le bundle exige `phil/ux-kit-bundle` 0.11, dont le bundle est à enregistrer, et nomme les recettes par
+  son `phil_ux_kit()`. L'option `phil_reactions.kit_subdirectory`, la classe `KitComponents` et
+  la méthode `kit()` du composant disparaissent : écrivez `phil_ux_kit.components.subdirectory` à la place de l'option, et
+  `phil_ux_kit()` à la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
+- Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
+  l'application n'a pas installées, avec les commandes qui les installent.
 
 ## 0.2.0-alpha - 2026-12-22
 

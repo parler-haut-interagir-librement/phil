@@ -11,7 +11,6 @@ use Phil\AccessBundle\Infrastructure\Console\PurgeCommand;
 use Phil\AccessBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\AccessBundle\Infrastructure\Session\SessionViewAsStore;
 use Phil\AccessBundle\Infrastructure\Tenancy\TenancyTupleScope;
-use Phil\AccessBundle\Infrastructure\Twig\KitComponents;
 use Phil\AccessBundle\Tests\Fixtures\Stage;
 use Phil\Resource\ResourceReference;
 use Phil\ResourcePermissions\Exception\UnscopedTuples;
@@ -34,7 +33,6 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(TokenCurrentMember::class)]
 #[CoversClass(SessionViewAsStore::class)]
 #[CoversClass(PurgeCommand::class)]
-#[CoversClass(KitComponents::class)]
 #[CoversClass(NoCurrentMember::class)]
 #[CoversClass(TenancyTupleScope::class)]
 final class AdaptersTest extends TestCase
@@ -136,12 +134,5 @@ final class AdaptersTest extends TestCase
         $this->expectExceptionMessageIs('The access tuples are partitioned by tenant, and no tenant is active: enter one, or give a command its --tenant.');
 
         $scope->partition();
-    }
-
-    public function testKitNames(): void
-    {
-        self::assertSame('Alert', new KitComponents()->name('Alert'));
-        self::assertSame('ui:Alert:Title', new KitComponents('ui')->name('Alert:Title'));
-        self::assertSame('ui:kit:Badge', new KitComponents('/ui/kit/')->name('Badge'));
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f7b63d32924efc567194837f51c42b470ee14449eb7ce131bc6be446799faba -->
+<!-- phil-dev source-sha256=1b8b58c43140a5efb73a8a57c7c07f298f5bc1518963fb6bd58ce60a56bdc75e -->
 # Référence
 
 | Type | Rôle |
@@ -33,8 +33,8 @@
 | `Infrastructure\Doctrine\DoctrineDataSource` | Des lignes tirées d'un QueryBuilder |
 | `Infrastructure\Http\TableGuard`, `TableController` | Les vérifications d'une modification ; les routes des simples formulaires |
 | `Infrastructure\Http\TableExportController`, `Infrastructure\Export\TableExports` | L'export d'un tableau ; ses liens et ses vérifications |
-| `Infrastructure\DependencyInjection\DataTablesPass`, `CsrfProtectionPass`, `KitSubdirectoryPass` | Les tableaux par nom ; la protection CSRF exigée ; le sous-répertoire des recettes |
-| `Infrastructure\Twig\DataTableExtension`, `KitComponents` | `phil_data_table_kit()`, le nom d'une recette du kit ; `phil_data_table_cell()`, une cellule en bloc |
+| `Infrastructure\DependencyInjection\DataTablesPass`, `CsrfProtectionPass` | Les tableaux par nom ; la protection CSRF exigée |
+| `Infrastructure\Twig\DataTableExtension` | `phil_data_table_cell()`, une cellule en bloc |
 | `Infrastructure\Twig\CellBlocks` | Les cellules en bloc dessinées par un `Twig\BlockChain` des thèmes de cellules et du gabarit de la colonne, gardé pour la requête et abandonné par `kernel.reset` |
 | `Infrastructure\Security\AuthorizationCheckerAccess` | Les *voters* de Symfony Security |
 | `Infrastructure\Settings\SettingsTablePreferences` | Les préférences dans phil/settings-bundle |

@@ -35,7 +35,6 @@ use Phil\AccessBundle\Infrastructure\Tenancy\TenancyTupleScope;
 use Phil\AccessBundle\Infrastructure\Twig\AccessExtension;
 use Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent;
 use Phil\AccessBundle\Infrastructure\Twig\Components\ViewAsBannerComponent;
-use Phil\AccessBundle\Infrastructure\Twig\KitComponents;
 use Phil\ResourcePermissions\Budget;
 use Phil\ResourcePermissions\Contract\RelationCheck;
 use Phil\ResourcePermissions\Contract\TupleScope;
@@ -75,7 +74,6 @@ use Symfony\Component\DependencyInjection\Reference;
  *     current_member: ?string,
  *     view_as: array{redirect: string, read_only: bool},
  *     easyadmin: array{actions: ?array<string, string>},
- *     kit_subdirectory: ?string,
  * }
  */
 final class AccessServices
@@ -114,12 +112,11 @@ final class AccessServices
         }
 
         if (self::isEnabled($container, 'TwigComponentBundle')) {
-            $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
             $container->register(ViewAsBannerComponent::class, ViewAsBannerComponent::class)
-                ->setArguments([new Reference(ViewAs::class), new Reference(KitComponents::class), new Reference('router'), new Reference('security.csrf.token_manager')])
+                ->setArguments([new Reference(ViewAs::class), new Reference('router'), new Reference('security.csrf.token_manager')])
                 ->setAutoconfigured(true);
             $container->register(AccessSummaryComponent::class, AccessSummaryComponent::class)
-                ->setArguments([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(Sharing::class), new Reference(SharingLevels::class), new Reference(KitComponents::class)])
+                ->setArguments([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(Sharing::class), new Reference(SharingLevels::class)])
                 ->setAutoconfigured(true);
         }
 

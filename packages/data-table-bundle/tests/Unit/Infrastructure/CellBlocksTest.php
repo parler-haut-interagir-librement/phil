@@ -7,7 +7,6 @@ namespace Phil\DataTableBundle\Tests\Unit\Infrastructure;
 use Phil\DataTableBundle\Application\View\CellView;
 use Phil\DataTableBundle\Infrastructure\Twig\CellBlocks;
 use Phil\DataTableBundle\Infrastructure\Twig\DataTableExtension;
-use Phil\DataTableBundle\Infrastructure\Twig\KitComponents;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
@@ -76,7 +75,7 @@ final class CellBlocksTest extends TestCase
 
     public function testTheTwigFunctionDrawsTheCellThroughTheThemes(): void
     {
-        $extension = new DataTableExtension(new KitComponents(), new CellBlocks(['theme.html.twig']));
+        $extension = new DataTableExtension(new CellBlocks(['theme.html.twig']));
 
         self::assertSame('<i>DUNE</i>', $extension->cell($this->twig(), $this->cell('title', 'Dune')));
     }

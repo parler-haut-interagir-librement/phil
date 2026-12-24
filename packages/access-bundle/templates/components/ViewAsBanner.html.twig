@@ -9,10 +9,10 @@
 {%- set action = this.stopAction -%}
 {%- set token = this.token -%}
 {%- set kit = {
-    Alert: this.kit('Alert'),
-    AlertTitle: this.kit('Alert:Title'),
-    AlertDescription: this.kit('Alert:Description'),
-    Button: this.kit('Button'),
+    Alert: phil_ux_kit('Alert'),
+    AlertTitle: phil_ux_kit('Alert:Title'),
+    AlertDescription: phil_ux_kit('Alert:Description'),
+    Button: phil_ux_kit('Button'),
 } -%}
 <div{{ attributes.defaults({class: 'phil-access-view-as'}) }}>
     {% component (kit.Alert) %}

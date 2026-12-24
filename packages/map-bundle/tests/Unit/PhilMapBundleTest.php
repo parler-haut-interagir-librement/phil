@@ -20,13 +20,11 @@ use Phil\MapBundle\Domain\ValueObject\TilePath;
 use Phil\MapBundle\Domain\ValueObject\TileSource;
 use Phil\MapBundle\Infrastructure\Console\TileImageCommand;
 use Phil\MapBundle\Infrastructure\DependencyInjection\BoothAvailabilityPass;
-use Phil\MapBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\MapBundle\Infrastructure\DependencyInjection\MapServices;
 use Phil\MapBundle\Infrastructure\Gd\GdImageTiler;
 use Phil\MapBundle\Infrastructure\Http\TileProxyController;
 use Phil\MapBundle\Infrastructure\Pmtiles\PmtilesLayer;
 use Phil\MapBundle\Infrastructure\Reservation\ReservationBoothAvailability;
-use Phil\MapBundle\Infrastructure\Twig\KitComponents;
 use Phil\MapBundle\Infrastructure\Twig\MapExtension;
 use Phil\MapBundle\PhilMapBundle;
 use Phil\ReservationBundle\Application\Reservations;
@@ -44,9 +42,7 @@ use Symfony\Component\DependencyInjection\Reference;
 
 #[CoversClass(PhilMapBundle::class)]
 #[CoversClass(MapServices::class)]
-#[CoversClass(KitSubdirectoryPass::class)]
 #[CoversClass(BoothAvailabilityPass::class)]
-#[CoversClass(KitComponents::class)]
 final class PhilMapBundleTest extends TestCase
 {
     public function testTheDefaults(): void
@@ -64,7 +60,6 @@ final class PhilMapBundleTest extends TestCase
         self::assertSame([1000, 3], $container->getDefinition(PrivacyGrid::class)->getArguments());
         self::assertSame([40_000_000, 256], $container->getDefinition(GdImageTiler::class)->getArguments());
         self::assertSame([true], \array_slice($container->getDefinition(DirectTiles::class)->getArguments(), 1));
-        self::assertSame([null], $container->getDefinition(KitComponents::class)->getArguments());
         self::assertTrue($container->getDefinition(TileImageCommand::class)->hasTag('console.command'));
 
         self::assertSame([TileSource::class, 'of'], $container->getDefinition(TileSource::class)->getFactory());
@@ -83,7 +78,7 @@ final class PhilMapBundleTest extends TestCase
         self::assertSame(GdImageTiler::class, (string) $container->getAlias(ImageTiler::class));
         self::assertEquals([new Reference(ImageTiler::class)], $container->getDefinition(TileImageCommand::class)->getArguments());
         $extension = $container->getDefinition(MapExtension::class);
-        self::assertEquals([new Reference(KitComponents::class)], $extension->getArguments());
+        self::assertEquals([], $extension->getArguments());
         self::assertTrue($extension->hasTag('twig.attribute_extension'));
         self::assertTrue($extension->hasTag('twig.runtime'));
     }
@@ -144,7 +139,6 @@ final class PhilMapBundleTest extends TestCase
             'neighbourhood' => ['cell_metres' => 250, 'minimum' => 5],
             'booths' => ['availability' => 'app.booths'],
             'image_tiles' => ['max_pixels' => 1000, 'tile_size' => 512],
-            'kit_subdirectory' => 'kit',
         ]]);
 
         self::assertSame(DirectTiles::class, (string) $container->getAlias(BaseLayer::class));
@@ -158,7 +152,6 @@ final class PhilMapBundleTest extends TestCase
         self::assertSame([false], \array_slice($container->getDefinition(DirectTiles::class)->getArguments(), 1));
         self::assertSame([250, 5], $container->getDefinition(PrivacyGrid::class)->getArguments());
         self::assertSame([1000, 512], $container->getDefinition(GdImageTiler::class)->getArguments());
-        self::assertSame(['kit'], $container->getDefinition(KitComponents::class)->getArguments());
     }
 
     public function testNoTiles(): void
@@ -271,36 +264,11 @@ final class PhilMapBundleTest extends TestCase
         self::assertSame([], $container->getExtensions());
     }
 
-    public function testTheKitIsNamedAfterTheToolkit(): void
-    {
-        $container = $this->load([]);
-        $container->setParameter('.ux_toolkit.components.subdirectory', 'ui/kit');
-        new KitSubdirectoryPass()->process($container);
-
-        self::assertSame(['ui/kit'], $container->getDefinition(KitComponents::class)->getArguments());
-        self::assertSame('ui:kit:Item', new KitComponents('/ui/kit/')->name('Item'));
-        self::assertSame('Item', new KitComponents()->name('Item'));
-
-        $named = $this->load([['kit_subdirectory' => 'mine']]);
-        $named->setParameter('.ux_toolkit.components.subdirectory', 'ui');
-        new KitSubdirectoryPass()->process($named);
-        self::assertSame(['mine'], $named->getDefinition(KitComponents::class)->getArguments());
-
-        $without = $this->load([]);
-        new KitSubdirectoryPass()->process($without);
-        self::assertSame([''], $without->getDefinition(KitComponents::class)->getArguments());
-
-        $nothing = new ContainerBuilder();
-        new KitSubdirectoryPass()->process($nothing);
-        self::assertFalse($nothing->hasDefinition(KitComponents::class));
-    }
-
     public function testTheBundleAddsItsPass(): void
     {
         $container = new ContainerBuilder();
         new PhilMapBundle()->build($container);
 
-        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof KitSubdirectoryPass));
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof BoothAvailabilityPass));
     }
 

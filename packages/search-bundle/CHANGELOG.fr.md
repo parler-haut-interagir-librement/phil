@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1309ec1e9761e7fb48971df748aaab1fadf7a79ed3731d381383252ab691cdb -->
+<!-- phil-dev source-sha256=8924f923b3f0773085bc2eb0ba7f40873f338d2711093a5f0a5183bd8c7b858f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/search-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+### Modifié
+
+- **Rupture.** Le bundle exige `phil/ux-kit-bundle` 0.11, dont le bundle est à enregistrer, et nomme les recettes par
+  son `phil_ux_kit()`. L'option `phil_search.kit_subdirectory`, la classe `KitComponents` et
+  la méthode `kit()` du composant disparaissent : écrivez `phil_ux_kit.components.subdirectory` à la place de l'option, et
+  `phil_ux_kit()` à la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
+- Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
+  l'application n'a pas installées, avec les commandes qui les installent.
 
 ## 0.5.1-alpha - 2026-12-22
 

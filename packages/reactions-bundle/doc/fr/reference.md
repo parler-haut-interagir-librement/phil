@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8fa0d05057125336c2fa5b5941226af28e0e96a92b9f35dff4546e89c48af39 -->
+<!-- phil-dev source-sha256=28a2f6c43b95a08b0bd39dba2262b1ab527a2531250d49f0ff89bcdaf9971deb -->
 # Référence
 
 | Type ou fichier | Rôle |
@@ -34,8 +34,8 @@
 | `Infrastructure\Settings\SettingsVisibility` | La visibilité parmi les réglages |
 | `Infrastructure\Http\ReactionController`, `ReactionGuard` | Le simple formulaire et ses vérifications |
 | `Infrastructure\Twig\Components\ReactionsComponent` | Le Live Component `PhilReactions`, et la langue dans laquelle sa liste de noms est écrite |
-| `Infrastructure\Twig\KitComponents`, `ReactionsTwig` | Les noms des recettes ; `reactions_preload` |
-| `Infrastructure\DependencyInjection\*` | `ReactionsServices`, avec l'extension de twig/intl-extra quand TwigExtraBundle est absent ; `CsrfProtectionPass`, `KitSubdirectoryPass` |
+| `Infrastructure\Twig\ReactionsTwig` | `reactions_preload` |
+| `Infrastructure\DependencyInjection\*` | `ReactionsServices`, avec l'extension de twig/intl-extra quand TwigExtraBundle est absent ; `CsrfProtectionPass` |
 | `config/routes.php` | La route du simple formulaire |
 | `templates/components/Reactions.html.twig`, `templates/stopped.html.twig` | Le composant et la page d'une réaction arrêtée |
 | `translations/phil_reactions.{en,fr}.php` | Les textes |

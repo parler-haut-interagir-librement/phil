@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Phil\MapBundle\PhilMapBundle;
+use Phil\UxKitBundle\PhilUxKitBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\UX\Map\UXMapBundle;
@@ -15,5 +16,6 @@ return [
     TwigComponentBundle::class => ['all' => true],
     StimulusBundle::class => ['all' => true],
     UXMapBundle::class => ['all' => true],
+    PhilUxKitBundle::class => ['all' => true],
     PhilMapBundle::class => ['all' => true],
 ];

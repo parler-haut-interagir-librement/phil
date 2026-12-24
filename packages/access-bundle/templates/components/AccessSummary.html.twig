@@ -8,14 +8,14 @@
 {%- set visibility = this.visibility -%}
 {%- set shares = this.shares -%}
 {%- set kit = {
-    Badge: this.kit('Badge'),
-    Table: this.kit('Table'),
-    TableCaption: this.kit('Table:Caption'),
-    TableHeader: this.kit('Table:Header'),
-    TableBody: this.kit('Table:Body'),
-    TableRow: this.kit('Table:Row'),
-    TableHead: this.kit('Table:Head'),
-    TableCell: this.kit('Table:Cell'),
+    Badge: phil_ux_kit('Badge'),
+    Table: phil_ux_kit('Table'),
+    TableCaption: phil_ux_kit('Table:Caption'),
+    TableHeader: phil_ux_kit('Table:Header'),
+    TableBody: phil_ux_kit('Table:Body'),
+    TableRow: phil_ux_kit('Table:Row'),
+    TableHead: phil_ux_kit('Table:Head'),
+    TableCell: phil_ux_kit('Table:Cell'),
 } -%}
 <section{{ attributes.defaults({class: 'phil-access-summary'}) }}>
     <p class="phil-access-summary__visibility">

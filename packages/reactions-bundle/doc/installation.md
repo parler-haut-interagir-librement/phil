@@ -21,6 +21,7 @@ Security too. The recipe lives in the recipes repository of PHIL, read once the 
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\ReactionsBundle\PhilReactionsBundle::class => ['all' => true],
 ```
 
@@ -56,7 +57,9 @@ php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagi
 ```
 
 The components are found under the components subdirectory of the `ux_toolkit` configuration. In an environment where
-the Toolkit is not enabled, as production often is, repeat it in the option `kit_subdirectory`.
+the Toolkit is not enabled, as production often is, repeat it in the option `phil_ux_kit.components.subdirectory`.
+
+The kit, whose bundle is registered beside this one, warns of a recipe that is missing when the container is built.
 
 ## The Stimulus controllers and the stylesheet
 

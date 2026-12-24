@@ -9,7 +9,6 @@ phil_status_page:
     history_days: 90                 # the days of resolved incidents shown, 0 to 366
     cache_max_age: 60                # the seconds browsers and shared caches keep the answers; 0 = ask each time
     layout: '@PhilStatusPage/layout.html.twig'   # the layout of the served page: blocks "title" and "content"
-    kit_subdirectory: ~              # the components subdirectory of the kit's recipes; the Toolkit's when null
     monitoring:
         cache_ttl: 60                # the seconds the states read from the checks are kept; 0 = run them each view
         cache_pool: cache.app

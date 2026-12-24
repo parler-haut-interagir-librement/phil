@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=42c5eae80fc3ca747d135fed91844067bdc46b307d6bf4529a951183ed984321 -->
+<!-- phil-dev source-sha256=96ce2f0386f05c93ada9c5574a06df8e6821dd9feed919585cecb8b4e8a439c4 -->
 # Installation
 
 ## Prérequis
@@ -9,6 +9,7 @@ activée : sinon, le conteneur s'arrête avec un message qui le dit. Le bundle a
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\DataTableBundle\PhilDataTableBundle::class => ['all' => true],
 ```
 
@@ -42,9 +43,12 @@ de Symfony UX ; rien n'est rendu depuis `vendor/` :
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Les gabarits l'appellent par `phil_data_table_kit('Button')`, sous le sous-répertoire des composants de la
+Les gabarits l'appellent par `phil_ux_kit('Button')`, sous le sous-répertoire des composants de la
 configuration `ux_toolkit` ; dans un environnement où le Toolkit n'est pas activé, comme l'est souvent la production,
-répétez-le dans `kit_subdirectory`.
+répétez-le dans `phil_ux_kit.components.subdirectory`.
+
+Le kit, dont le bundle est enregistré à côté de celui-ci, avertit d'une recette qui manque à la construction du
+conteneur.
 
 ## Ressources
 
@@ -65,7 +69,6 @@ phil_data_table:
     access: ~        # a TableAccess service; Symfony Security when installed, refusing every attribute otherwise
     preferences: ~   # a TablePreferences service; phil/settings-bundle when installed, nothing kept otherwise
     cell_themes: []  # templates whose blocks draw the cells of Column::block() before the column's own template
-    kit_subdirectory: ~  # where the recipes of the kit are installed; the subdirectory of ux_toolkit when null
 ```
 
 Sans Symfony Security et sans `access`, chaque attribut de *voter* est refusé : les actions et la modification ne sont

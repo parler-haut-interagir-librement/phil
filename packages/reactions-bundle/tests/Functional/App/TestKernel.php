@@ -9,11 +9,8 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\ReactionsBundle\Domain\Model\Reaction;
 use Phil\ReactionsBundle\Domain\Repository\ReactionRepository;
-use Phil\ReactionsBundle\Infrastructure\Twig\KitComponents;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
-use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
-use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -24,7 +21,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  * reactions are kept by the Doctrine store in a SQLite file of the kernel's own, so that a request reads what an earlier
  * one wrote, in a worker or a process per request alike. With a project directory, AssetMapperBundle is registered too.
  */
-final class TestKernel extends Kernel implements CompilerPassInterface
+final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
@@ -68,12 +65,6 @@ final class TestKernel extends Kernel implements CompilerPassInterface
     public function getLogDir(): string
     {
         return $this->root().'/log';
-    }
-
-    #[Override]
-    public function process(ContainerBuilder $container): void
-    {
-        $container->getDefinition(KitComponents::class)->setPublic(true);
     }
 
     private function root(): string

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cad9d1d4e501e7200af0dfbd1ad963258812c24ab7c965bdf378e839a0754a98 -->
+<!-- phil-dev source-sha256=c7b75ac5a5a4a6c01e6e606a09332608eec613e5fade9977ecebf6fde6c413ae -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -26,5 +26,4 @@
 | `Infrastructure\Console\ReindexCommand`, `SynonymsCommand` | commandes de console | `phil:search:reindex`, `phil:search:synonyms` |
 | `Infrastructure\SearchSynonyms\SynonymStoreProvider` | adaptateur | Le magasin de `phil/search-synonyms` sous forme de `SynonymProvider` |
 | `Infrastructure\Twig\Components\SearchFiltersComponent` | composant Twig | `PhilSearchFilters` |
-| `Infrastructure\Twig\KitComponents`, `Infrastructure\DependencyInjection\KitSubdirectoryPass` | services | Les noms des recettes du kit |
 | `assets/src/filters_controller.js` | contrôleur Stimulus | `phil--search-bundle--filters` |

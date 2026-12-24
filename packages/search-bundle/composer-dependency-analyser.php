@@ -23,4 +23,5 @@ return new Configuration()
     ->ignoreUnknownClasses([LoupeIndex::class, LoupeFactory::class])
     ->ignoreUnknownFunctions([
         'Symfony\Component\DependencyInjection\Loader\Configurator\service',
-    ]);
+    ])
+    ->ignoreErrorsOnPackage('phil/ux-kit-bundle', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);

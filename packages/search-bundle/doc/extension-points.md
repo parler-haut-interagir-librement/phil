@@ -84,7 +84,6 @@ search.
 | `batch` | How many documents a rebuild writes at a time |
 | `synonyms.directory`, `synonyms.store`, `synonyms.rejected_forms` | Where the synonyms come from |
 | `synonyms.languages` | The languages an engine that keeps synonyms is given |
-| `kit_subdirectory` | Where the recipes of the kit are |
 
 ## Templates and controller
 

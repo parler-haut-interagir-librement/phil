@@ -6,7 +6,6 @@ namespace Phil\StatusPageBundle;
 
 use Override;
 use Phil\StatusPageBundle\Domain\Status\ComponentStatus;
-use Phil\StatusPageBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\StatusPageBundle\Infrastructure\DependencyInjection\MonitoringPass;
 use Phil\StatusPageBundle\Infrastructure\DependencyInjection\StatusPageServices;
 use Phil\StatusPageBundle\Infrastructure\Scheduler\StatusPageSchedule;
@@ -53,7 +52,6 @@ final class PhilStatusPageBundle extends AbstractBundle
     #[Override]
     public function build(ContainerBuilder $container): void
     {
-        $container->addCompilerPass(new KitSubdirectoryPass());
         $container->addCompilerPass(new MonitoringPass());
     }
 
@@ -75,7 +73,6 @@ final class PhilStatusPageBundle extends AbstractBundle
                 ->integerNode('history_days')->info('The days of resolved incidents the page shows.')->min(0)->max(366)->defaultValue(90)->end()
                 ->integerNode('cache_max_age')->info('The seconds browsers and shared caches may keep the page, its JSON and its feed; 0 makes them ask each time.')->min(0)->defaultValue(60)->end()
                 ->scalarNode('layout')->info('The Twig layout the served page extends; it defines the "title" and "content" blocks.')->defaultValue(TwigPageRenderer::LAYOUT)->cannotBeEmpty()->end()
-                ->scalarNode('kit_subdirectory')->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null. To set in an environment without the Toolkit.')->defaultNull()->end()
                 ->arrayNode('monitoring')
                     ->addDefaultsIfNotSet()
                     ->children()

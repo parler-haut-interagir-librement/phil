@@ -23,7 +23,6 @@ use Phil\MapBundle\Infrastructure\Console\TileImageCommand;
 use Phil\MapBundle\Infrastructure\Gd\GdImageTiler;
 use Phil\MapBundle\Infrastructure\Http\TileProxyController;
 use Phil\MapBundle\Infrastructure\Pmtiles\PmtilesLayer;
-use Phil\MapBundle\Infrastructure\Twig\KitComponents;
 use Phil\MapBundle\Infrastructure\Twig\MapExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -42,7 +41,6 @@ use Symfony\Component\DependencyInjection\Reference;
  *     neighbourhood: array{cell_metres: int, minimum: int},
  *     booths: array{availability: ?string},
  *     image_tiles: array{max_pixels: int, tile_size: int},
- *     kit_subdirectory: ?string
  * }
  */
 final class MapServices
@@ -97,10 +95,7 @@ final class MapServices
             ->setArguments([new Reference(ImageTiler::class)])
             ->addTag('console.command');
 
-        // The subdirectory of the Toolkit is read by KitSubdirectoryPass when the configuration names none.
-        $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
         $container->register(MapExtension::class, MapExtension::class)
-            ->setArguments([new Reference(KitComponents::class)])
             ->addTag('twig.attribute_extension')
             ->addTag('twig.runtime');
     }

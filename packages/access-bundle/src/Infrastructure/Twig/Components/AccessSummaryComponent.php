@@ -10,7 +10,6 @@ use Phil\AccessBundle\Application\Items;
 use Phil\AccessBundle\Application\Sharing;
 use Phil\AccessBundle\Application\View\Share;
 use Phil\AccessBundle\Domain\ValueObject\SharingLevels;
-use Phil\AccessBundle\Infrastructure\Twig\KitComponents;
 use Phil\Resource\ResourceReference;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
@@ -29,7 +28,6 @@ final class AccessSummaryComponent
         private readonly Items $items,
         private readonly Sharing $sharing,
         private readonly SharingLevels $levels,
-        private readonly KitComponents $kit,
     ) {
     }
 
@@ -58,10 +56,5 @@ final class AccessSummaryComponent
     public function shares(): array
     {
         return $this->item instanceof ResourceReference ? $this->sharing->shares($this->item) : [];
-    }
-
-    public function kit(string $recipe): string
-    {
-        return $this->kit->name($recipe);
     }
 }

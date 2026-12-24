@@ -7,6 +7,7 @@ container stops with a message saying so otherwise. The bundle adds its token to
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\DataTableBundle\PhilDataTableBundle::class => ['all' => true],
 ```
 
@@ -40,9 +41,11 @@ UX Toolkit; nothing is rendered from `vendor/`:
 php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-The templates call it through `phil_data_table_kit('Button')`, under the components subdirectory of the
+The templates call it through `phil_ux_kit('Button')`, under the components subdirectory of the
 `ux_toolkit` configuration; in an environment where the Toolkit is not enabled, as production often is, repeat it in
-`kit_subdirectory`.
+`phil_ux_kit.components.subdirectory`.
+
+The kit, whose bundle is registered beside this one, warns of a recipe that is missing when the container is built.
 
 ## Assets
 
@@ -63,7 +66,6 @@ phil_data_table:
     access: ~        # a TableAccess service; Symfony Security when installed, refusing every attribute otherwise
     preferences: ~   # a TablePreferences service; phil/settings-bundle when installed, nothing kept otherwise
     cell_themes: []  # templates whose blocks draw the cells of Column::block() before the column's own template
-    kit_subdirectory: ~  # where the recipes of the kit are installed; the subdirectory of ux_toolkit when null
 ```
 
 Without Symfony Security and without `access`, every voter attribute is refused: actions and editing are not offered.

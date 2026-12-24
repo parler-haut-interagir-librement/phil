@@ -21,7 +21,6 @@ use Phil\AccessBundle\Domain\ValueObject\SharingLevels;
 use Phil\AccessBundle\Infrastructure\Console\PurgeCommand;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
-use Phil\AccessBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\AccessBundle\Infrastructure\EasyAdmin\EasyAdminAccessVoter;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsController;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsGuard;
@@ -31,7 +30,6 @@ use Phil\AccessBundle\Infrastructure\Tenancy\TenancyTupleScope;
 use Phil\AccessBundle\Infrastructure\Twig\AccessExtension;
 use Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent;
 use Phil\AccessBundle\Infrastructure\Twig\Components\ViewAsBannerComponent;
-use Phil\AccessBundle\Infrastructure\Twig\KitComponents;
 use Phil\AccessBundle\PhilAccessBundle;
 use Phil\ResourcePermissions\Budget;
 use Phil\ResourcePermissions\Contract\TupleScope;
@@ -63,7 +61,6 @@ use Symfony\Component\Security\Csrf\CsrfTokenManager;
 #[CoversClass(PhilAccessBundle::class)]
 #[CoversClass(AccessServices::class)]
 #[CoversClass(CsrfProtectionPass::class)]
-#[CoversClass(KitSubdirectoryPass::class)]
 final class PhilAccessBundleTest extends TestCase
 {
     public function testTheDefaults(): void
@@ -93,7 +90,6 @@ final class PhilAccessBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(AccessVoter::class));
         self::assertFalse($container->hasDefinition(EasyAdminAccessVoter::class));
         self::assertFalse($container->hasDefinition(AccessExtension::class));
-        self::assertFalse($container->hasDefinition(KitComponents::class));
         self::assertArrayHasKey(ModelContributor::class, $container->getAutoconfiguredInstanceof());
         self::assertTrue($container->getAutoconfiguredInstanceof()[ModelContributor::class]->hasTag(AccessServices::CONTRIBUTOR_TAG));
         $contributors = $container->getDefinition(Model::class)->getArgument(2);
@@ -115,7 +111,6 @@ final class PhilAccessBundleTest extends TestCase
             'view_as' => ['redirect' => '/admin', 'read_only' => false],
             'partition' => 'single',
             'easyadmin' => ['actions' => ['edit' => 'edit']],
-            'kit_subdirectory' => 'kit',
         ]], ['SecurityBundle' => true, 'EasyAdminBundle' => true, 'TwigBundle' => true, 'TwigComponentBundle' => true]);
 
         self::assertSame(InMemoryTupleStore::class, $container->getDefinition(TupleStore::class)->getClass());
@@ -131,7 +126,6 @@ final class PhilAccessBundleTest extends TestCase
         self::assertTrue($container->getDefinition(EasyAdminAccessVoter::class)->hasTag('security.voter'));
         self::assertTrue($container->getDefinition(AccessVoter::class)->hasTag('security.voter'));
         self::assertTrue($container->getDefinition(AccessExtension::class)->isAutoconfigured());
-        self::assertSame(['kit'], $container->getDefinition(KitComponents::class)->getArguments());
         self::assertTrue($container->getDefinition(ViewAsBannerComponent::class)->isAutoconfigured());
         self::assertTrue($container->getDefinition(AccessSummaryComponent::class)->isAutoconfigured());
 
@@ -249,31 +243,6 @@ final class PhilAccessBundleTest extends TestCase
         new CsrfProtectionPass(ViewAsController::class, ViewAsController::TOKEN_ID)->process($with);
 
         self::assertFalse($without->hasDefinition(ViewAsController::class));
-    }
-
-    public function testTheKitSubdirectory(): void
-    {
-        $pass = new KitSubdirectoryPass();
-        $none = new ContainerBuilder();
-        $pass->process($none);
-        self::assertFalse($none->hasDefinition(KitComponents::class));
-
-        $toolkit = new ContainerBuilder();
-        $toolkit->setParameter('.ux_toolkit.components.subdirectory', 'ui');
-        $toolkit->register(KitComponents::class)->setArguments([null]);
-        $pass->process($toolkit);
-        self::assertSame('ui', $toolkit->getDefinition(KitComponents::class)->getArgument(0));
-
-        $alone = new ContainerBuilder();
-        $alone->register(KitComponents::class)->setArguments([null]);
-        $pass->process($alone);
-        self::assertSame('', $alone->getDefinition(KitComponents::class)->getArgument(0));
-
-        $set = new ContainerBuilder();
-        $set->setParameter('.ux_toolkit.components.subdirectory', 'ui');
-        $set->register(KitComponents::class)->setArguments(['kit']);
-        $pass->process($set);
-        self::assertSame('kit', $set->getDefinition(KitComponents::class)->getArgument(0));
     }
 
     public function testTheStatelessTokenIsPrepended(): void

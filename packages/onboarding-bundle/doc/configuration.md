@@ -8,7 +8,6 @@ phil_onboarding:
     current_user: ~               # a CurrentUser service; Symfony Security's user by default
     tour_preference: ~            # a TourPreference service; see below
     answer_grants: ~              # the AnswerGrants service; required when a choice grants a role or a subscription
-    kit_subdirectory: ~           # where the recipe Button is; the subdirectory of ux_toolkit when null
     flows:
         author:
             title: onboarding.author.title
@@ -48,7 +47,6 @@ phil_onboarding:
 | `current_user` | `null` | The `CurrentUser` service naming whose progress a request shows; `SecurityCurrentUser` when null. |
 | `tour_preference` | `null` | The `TourPreference` service saying who wants the tours; the setting `onboarding.tours` when `phil/settings-bundle` is installed, `AlwaysTours` otherwise. |
 | `answer_grants` | `null` | The `AnswerGrants` service granting the roles and subscriptions of the answers; `NoAnswerGrants` when null, which the container refuses once a choice grants something. |
-| `kit_subdirectory` | `null` | Where the recipe `Button` of the kit is, under the components directory; the subdirectory of `ux_toolkit` when null. |
 | `flows` | `{}` | The flows, by identifier. |
 
 ## A flow

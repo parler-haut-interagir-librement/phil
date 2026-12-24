@@ -74,7 +74,7 @@ Without JavaScript, the tour does not show: the checklist is the way through the
 The buttons are the recipe `Button` of the kit, installed in the application by the Symfony UX Toolkit — see
 [Installation](installation.md#the-recipe-of-the-kit) —, which dresses them: `secondary` to tick a step, `ghost` to skip
 it, put the list away or start it again, `default` to answer and to go on in the tour, all of size `sm`, and an
-`icon-sm` button to end the tour. A template calls it with `{% component (phil_onboarding_kit('Button')) %}`, the
+`icon-sm` button to end the tour. A template calls it with `{% component (phil_ux_kit('Button')) %}`, the
 function giving the name it has under the Toolkit's components subdirectory. The bundle's stylesheet,
 `phil-onboarding/onboarding.css`, lays out the checklist, the questions and the panel, hides the texts meant for screen
 readers (`phil-onboarding-visually-hidden`) and draws the highlight (`phil-onboarding-highlight`), with `Highlight` in

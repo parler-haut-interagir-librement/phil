@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63c9dc47864043685e376d1f1db30656ead962b62f622ceae3f24baa2207c0e1 -->
+<!-- phil-dev source-sha256=1864cf1aeaa4a660c727d8df3e3d7d1b2129a8b1b9f5586c81671e56539fd3b7 -->
 # Référence
 
 | Classe ou fichier | Nature | Rôle |
@@ -32,10 +32,9 @@
 | `Phil\OnboardingBundle\Infrastructure\Privacy\OnboardingPrivacy` | `final readonly class` | La progression d'un utilisateur dans l'exportation et l'effacement de `phil/privacy-bundle` |
 | `Phil\OnboardingBundle\Infrastructure\Security\SecurityCurrentUser` | `final readonly class` | L'utilisateur courant de Symfony Security |
 | `Phil\OnboardingBundle\Infrastructure\Settings\SettingsTourPreference` | `final readonly class` | Le réglage `onboarding.tours` de `phil/settings-bundle` |
-| `Phil\OnboardingBundle\Infrastructure\Twig\OnboardingView`, `OnboardingExtension` | `final class` | Ce que les gabarits affichent ; les fonctions Twig, dont `phil_onboarding_kit()` |
-| `Phil\OnboardingBundle\Infrastructure\Twig\KitComponents` | `final readonly class` | Le nom d'une recette du kit sous le sous-répertoire des composants du Toolkit |
+| `Phil\OnboardingBundle\Infrastructure\Twig\OnboardingView`, `OnboardingExtension` | `final class` | Ce que les gabarits affichent ; les fonctions Twig |
 | `Phil\OnboardingBundle\Infrastructure\Twig\ChecklistComponent`, `TourComponent` | `final class` | `PhilOnboarding:Checklist`, `PhilOnboarding:Tour` |
-| `Phil\OnboardingBundle\Infrastructure\DependencyInjection\OnboardingServices`, `OnboardingPass`, `KitSubdirectoryPass` | `final class` | Les services ; les déclarations par attributs, les vérificateurs, les accords et les écouteurs ; le sous-répertoire des recettes |
+| `Phil\OnboardingBundle\Infrastructure\DependencyInjection\OnboardingServices`, `OnboardingPass` | `final class` | Les services ; les déclarations par attributs, les vérificateurs, les accords et les écouteurs ; le sous-répertoire des recettes |
 | `config/routes.php` | routes | Les points de terminaison |
 | `templates/_checklist.html.twig`, `_tour.html.twig`, `_question.html.twig`, `components/*.html.twig` | gabarits | La liste de contrôle, la visite, le formulaire d'une question et leurs composants |
 | `assets/src/tour_controller.js`, `assets/styles/onboarding.css` | ressources | Le contrôleur Stimulus et la feuille de style |

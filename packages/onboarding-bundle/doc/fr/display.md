@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea5c59815cb2dc6d909288808a86537b2151c54d1d888bd4bc13e071a7d5e789 -->
+<!-- phil-dev source-sha256=f5fc5ac43e32036dc11b25c9b1d46bdc84914cc6501cc0b815a821873f9740a0 -->
 # La liste de contrôle et la visite
 
 ## Dans un gabarit
@@ -79,7 +79,7 @@ Sans JavaScript, la visite ne s'affiche pas : la liste de contrôle permet alors
 Les boutons sont la recette `Button` du kit, installée dans l'application par le Symfony UX Toolkit — voyez
 [Installation](installation.md#la-recette-du-kit) —, qui les habille : `secondary` pour cocher une étape, `ghost` pour
 la passer, ranger la liste ou la recommencer, `default` pour répondre et continuer dans la visite, tous de taille `sm`,
-et un bouton `icon-sm` pour terminer la visite. Un gabarit l'appelle par `{% component (phil_onboarding_kit('Button')) %}`,
+et un bouton `icon-sm` pour terminer la visite. Un gabarit l'appelle par `{% component (phil_ux_kit('Button')) %}`,
 la fonction donnant le nom qu'elle porte sous le sous-répertoire des composants du Toolkit. La feuille de style du
 bundle, `phil-onboarding/onboarding.css`, met en page la liste de contrôle, les questions et le panneau, cache les
 textes destinés aux lecteurs d'écran (`phil-onboarding-visually-hidden`) et dessine la mise en évidence

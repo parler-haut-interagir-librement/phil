@@ -16,7 +16,6 @@ use Phil\OnboardingBundle\Domain\Attribute\AsOnboardingFlow;
 use Phil\OnboardingBundle\Domain\Attribute\AsOnboardingStep;
 use Phil\OnboardingBundle\Domain\Exception\InvalidFlow;
 use Phil\OnboardingBundle\Domain\Repository\ProgressRepository;
-use Phil\OnboardingBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\OnboardingBundle\Infrastructure\DependencyInjection\OnboardingPass;
 use Phil\OnboardingBundle\Infrastructure\DependencyInjection\OnboardingServices;
 use Phil\OnboardingBundle\Infrastructure\Doctrine\BinaryKeysListener;
@@ -28,7 +27,6 @@ use Phil\OnboardingBundle\Infrastructure\Privacy\OnboardingPrivacy;
 use Phil\OnboardingBundle\Infrastructure\Security\SecurityCurrentUser;
 use Phil\OnboardingBundle\Infrastructure\Settings\SettingsTourPreference;
 use Phil\OnboardingBundle\Infrastructure\Twig\ChecklistComponent;
-use Phil\OnboardingBundle\Infrastructure\Twig\KitComponents;
 use Phil\OnboardingBundle\Infrastructure\Twig\OnboardingExtension;
 use Phil\OnboardingBundle\Infrastructure\Twig\OnboardingView;
 use Phil\OnboardingBundle\Infrastructure\Twig\TourComponent;
@@ -54,8 +52,6 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
 #[CoversClass(PhilOnboardingBundle::class)]
-#[CoversClass(KitSubdirectoryPass::class)]
-#[CoversClass(KitComponents::class)]
 #[CoversClass(NoAnswerGrants::class)]
 #[CoversClass(OnboardingServices::class)]
 #[CoversClass(OnboardingPass::class)]
@@ -90,7 +86,6 @@ final class PhilOnboardingBundleTest extends TestCase
         ], $container->getDefinition(Onboarding::class)->getArguments());
         self::assertSame(NoAnswerGrants::class, (string) $container->getAlias(AnswerGrants::class));
         self::assertTrue($container->hasDefinition(NoAnswerGrants::class));
-        self::assertSame([null], $container->getDefinition(KitComponents::class)->getArguments());
         self::assertTrue($container->getDefinition(Onboarding::class)->isPublic());
         self::assertEquals([new Reference(FlowCatalog::class), new Reference(Onboarding::class), new Reference(CurrentUser::class)], $container->getDefinition(EventCompletion::class)->getArguments());
         self::assertEquals([new Reference('security.csrf.token_manager')], $container->getDefinition(OnboardingRequest::class)->getArguments());
@@ -108,7 +103,7 @@ final class PhilOnboardingBundleTest extends TestCase
             new Reference(TourPreference::class),
         ], $container->getDefinition(OnboardingView::class)->getArguments());
         self::assertTrue($container->getDefinition(OnboardingView::class)->isPublic());
-        self::assertEquals([new Reference(OnboardingView::class), new Reference(KitComponents::class)], $container->getDefinition(OnboardingExtension::class)->getArguments());
+        self::assertEquals([new Reference(OnboardingView::class)], $container->getDefinition(OnboardingExtension::class)->getArguments());
         self::assertTrue($container->getDefinition(OnboardingExtension::class)->hasTag('twig.attribute_extension'));
         self::assertTrue($container->getDefinition(OnboardingExtension::class)->hasTag('twig.runtime'));
 
@@ -128,7 +123,6 @@ final class PhilOnboardingBundleTest extends TestCase
             'current_user' => 'app.user',
             'tour_preference' => 'app.tours',
             'answer_grants' => 'app.grants',
-            'kit_subdirectory' => 'ui',
             'flows' => [
                 'first-steps' => [
                     'title' => 'T',
@@ -150,7 +144,6 @@ final class PhilOnboardingBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(AlwaysTours::class));
         self::assertSame('app.grants', (string) $container->getAlias(AnswerGrants::class));
         self::assertFalse($container->hasDefinition(NoAnswerGrants::class));
-        self::assertSame(['ui'], $container->getDefinition(KitComponents::class)->getArguments());
         self::assertSame([
             ['first-steps' => ['title' => 'T', 'description' => null, 'translation_domain' => 'messages']],
             [
@@ -366,21 +359,6 @@ final class PhilOnboardingBundleTest extends TestCase
         self::assertSame(NoAnswerGrants::class, (string) $container->getAlias(AnswerGrants::class));
     }
 
-    public function testTheKitSubdirectoryOfTheToolkit(): void
-    {
-        self::assertSame(['ui'], $this->subdirectory([], 'ui'));
-        self::assertSame([''], $this->subdirectory([], null));
-        self::assertSame(['mine'], $this->subdirectory(['kit_subdirectory' => 'mine'], 'ui'));
-        self::assertSame([''], $this->subdirectory([], 42));
-
-        $bare = new ContainerBuilder();
-        new KitSubdirectoryPass()->process($bare);
-        self::assertSame(['service_container'], array_keys($bare->getDefinitions()));
-        self::assertSame('ui:Button', new KitComponents('/ui/')->name('Button'));
-        self::assertSame('ui:forms:Button', new KitComponents('ui/forms')->name('Button'));
-        self::assertSame('Button', new KitComponents()->name('Button'));
-    }
-
     public function testTheCsrfProtectionIsRequired(): void
     {
         $this->expectException(LogicException::class);
@@ -395,24 +373,6 @@ final class PhilOnboardingBundleTest extends TestCase
         new OnboardingPass()->process($container);
 
         self::assertSame(['service_container'], array_keys($container->getDefinitions()));
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     *
-     * @return array<array-key, mixed>
-     */
-    private function subdirectory(array $config, string|int|null $toolkit): array
-    {
-        $container = $this->load($config);
-
-        if (null !== $toolkit) {
-            $container->setParameter('.ux_toolkit.components.subdirectory', $toolkit);
-        }
-
-        new KitSubdirectoryPass()->process($container);
-
-        return $container->getDefinition(KitComponents::class)->getArguments();
     }
 
     private function compile(ContainerBuilder $container): void

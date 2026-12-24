@@ -11,7 +11,6 @@ use Phil\OnboardingBundle\Application\Onboarding;
 use Phil\OnboardingBundle\Infrastructure\Http\OnboardingRequest;
 use Phil\OnboardingBundle\Infrastructure\Memory\InMemoryProgressRepository;
 use Phil\OnboardingBundle\Infrastructure\Twig\ChecklistComponent;
-use Phil\OnboardingBundle\Infrastructure\Twig\KitComponents;
 use Phil\OnboardingBundle\Infrastructure\Twig\OnboardingExtension;
 use Phil\OnboardingBundle\Infrastructure\Twig\OnboardingView;
 use Phil\OnboardingBundle\Infrastructure\Twig\TourComponent;
@@ -96,12 +95,6 @@ final class TwigTest extends TestCase
     public function tours(): bool
     {
         return $this->tours;
-    }
-
-    public function testTheKitNameFollowsTheSubdirectory(): void
-    {
-        self::assertSame('ui:Button', new OnboardingExtension($this->view, new KitComponents('ui'))->kit('Button'));
-        self::assertSame('Button', new OnboardingExtension($this->view)->kit('Button'));
     }
 
     public function testTheChecklistOfAUser(): void

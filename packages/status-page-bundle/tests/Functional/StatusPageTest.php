@@ -11,7 +11,6 @@ use Phil\StatusPageBundle\Infrastructure\Console\PushCommand;
 use Phil\StatusPageBundle\Infrastructure\Http\StatusPageController;
 use Phil\StatusPageBundle\Infrastructure\Messenger\PushStatusSnapshotHandler;
 use Phil\StatusPageBundle\Infrastructure\Scheduler\StatusPageSchedule;
-use Phil\StatusPageBundle\Infrastructure\Twig\KitComponents;
 use Phil\StatusPageBundle\Infrastructure\Twig\StatusPageExtension;
 use Phil\StatusPageBundle\Infrastructure\Twig\TwigPageRenderer;
 use Phil\StatusPageBundle\Tests\Functional\App\TestKernel;
@@ -31,7 +30,6 @@ use Symfony\Component\Scheduler\Schedule;
 #[CoversClass(StatusPageController::class)]
 #[CoversClass(TwigPageRenderer::class)]
 #[CoversClass(StatusPageExtension::class)]
-#[CoversClass(KitComponents::class)]
 #[CoversClass(PushCommand::class)]
 #[CoversClass(PushStatusSnapshotHandler::class)]
 #[CoversClass(StatusPageSchedule::class)]

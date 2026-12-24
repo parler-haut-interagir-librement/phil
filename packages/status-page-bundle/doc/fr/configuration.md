@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6397bd3cab8dab7d4cfa8f45cd04409e88e765e8f626568354a43f7bdc194a77 -->
+<!-- phil-dev source-sha256=df484caa85e53c2fa2d7a051658697d0901350b929abce29661256f366df3239 -->
 # Configuration
 
 ```yaml
@@ -10,7 +10,6 @@ phil_status_page:
     history_days: 90                 # the days of resolved incidents shown, 0 to 366
     cache_max_age: 60                # the seconds browsers and shared caches keep the answers; 0 = ask each time
     layout: '@PhilStatusPage/layout.html.twig'   # the layout of the served page: blocks "title" and "content"
-    kit_subdirectory: ~              # the components subdirectory of the kit's recipes; the Toolkit's when null
     monitoring:
         cache_ttl: 60                # the seconds the states read from the checks are kept; 0 = run them each view
         cache_pool: cache.app

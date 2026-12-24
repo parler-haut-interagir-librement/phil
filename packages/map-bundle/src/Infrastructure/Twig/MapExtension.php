@@ -9,8 +9,7 @@ use Twig\Attribute\AsTwigFunction;
 use Twig\Environment;
 
 /**
- * `phil_map(view)`, a map with its label and the list of what it shows, and `phil_map_kit()`, the name under which a
- * recipe of the kit is installed, for the templates of the bundle.
+ * `phil_map(view)`, a map with its label and the list of what it shows.
  */
 final readonly class MapExtension
 {
@@ -18,11 +17,6 @@ final readonly class MapExtension
 
     /** The elements the title of the list may be. */
     public const array HEADINGS = ['h2', 'h3', 'h4', 'h5', 'h6', 'p'];
-
-    public function __construct(
-        private KitComponents $kit,
-    ) {
-    }
 
     /**
      * @param array<string, scalar> $attributes added to the map's element; `id` names the figure, `heading` the
@@ -37,11 +31,5 @@ final readonly class MapExtension
         unset($attributes['id'], $attributes['heading'], $attributes['data-controller']);
 
         return $twig->render(self::TEMPLATE, ['view' => $view, 'id' => $id, 'heading' => $heading, 'attributes' => $attributes]);
-    }
-
-    #[AsTwigFunction(name: 'phil_map_kit')]
-    public function kit(string $recipe): string
-    {
-        return $this->kit->name($recipe);
     }
 }

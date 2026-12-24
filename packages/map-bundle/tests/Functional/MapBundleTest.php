@@ -113,7 +113,6 @@ final class MapBundleTest extends KernelTestCase
         self::assertMatchesRegularExpression('/^phil-map-[0-9a-f]{8}$/', (string) $html->filter('figure')->attr('id'));
         self::assertCount(1, $html->filter('figcaption > h2'));
         self::assertSame('phil--map-bundle--map symfony--ux-leaflet-map--map', $html->filter('[data-controller]')->attr('data-controller'));
-        self::assertSame('ui:Item', $extension->kit('Item'));
     }
 
     public function testTheServicesOfTheDefaults(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d3d2e42e269e5031594b0a63e71f69d108f3a66211ee5b4e99a149ee7b67083 -->
+<!-- phil-dev source-sha256=df8eb0c26af2b7bacd265efeab9acad1dd0cc55f198976932c54e5cd2e95804d -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -11,7 +11,7 @@
 | `phil/search-loupe` | facultatif | Loupe ; un paquet à part, puisque Loupe exige un paquet sous licence GNU GPL |
 | `phil/search-synonyms` | facultatif | Des listes de synonymes dans des fichiers ou le magasin de l'application |
 | `symfony/ux-twig-component`, `twig/twig`, `symfony/translation` | facultatif | Le composant `PhilSearchFilters` |
-| `phil/ux-kit-bundle` | facultatif | Les recettes Badge, Button, Checkbox et Field avec lesquelles le composant se dessine, par le Toolkit de Symfony UX |
+| `phil/ux-kit-bundle` | ^0.11 | Les recettes Badge, Button, Checkbox et Field avec lesquelles le composant se dessine, par le Toolkit de Symfony UX |
 | `symfony/stimulus-bundle`, `symfony/asset-mapper` | facultatif | Le contrôleur `filters` |
 | `symfony/console` | facultatif | `phil:search:reindex`, `phil:search:synonyms` |
 
@@ -23,6 +23,7 @@ composer require phil/search-bundle
 // config/bundles.php
 return [
     // ...
+    Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
     Phil\SearchBundle\PhilSearchBundle::class => ['all' => true],
 ];
 ```
@@ -50,7 +51,6 @@ phil_search:
         store: ~             # or the service of a store of phil/search-synonyms
         rejected_forms: []   # the services giving the forms a vocabulary rejects
         languages: []        # the languages whose synonyms Meilisearch is given
-    kit_subdirectory: ~      # where the recipes of the kit are; the Toolkit's subdirectory when null
 ```
 
 `adapter: meilisearch` sans URL, `adapter: loupe` sans `phil/search-loupe`, `synonyms.directory` sans

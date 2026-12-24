@@ -1,13 +1,14 @@
-<!-- phil-dev source-sha256=6790010f67ce09f5ae38dab3ebdf37e558d74045796a5c794038db88b7d15d9e -->
+<!-- phil-dev source-sha256=d3a63bcef45d0fab98fe55ce6c365d51b0cbab9f981ff8c193e76bfe1ea952ab -->
 # Installation
 
 ```sh
 composer require phil/access-bundle
 ```
 
-Enregistrez ensuite le bundle dans `config/bundles.php` :
+Enregistrez ensuite le bundle, et celui du kit PHIL UX qu'il exige, dans `config/bundles.php` :
 
 ```php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\AccessBundle\PhilAccessBundle::class => ['all' => true],
 ```
 
@@ -47,7 +48,8 @@ qui purge chaque locataire à tour de rôle ; voir [Locataires](tenants.md#purge
 
 ## Les recettes du kit
 
-La bannière et le résumé dessinent les recettes `Alert`, `Badge`, `Button` et `Table` :
+La bannière et le résumé dessinent les recettes `Alert`, `Badge`, `Button` et `Table` ; un avertissement donne celles
+qui manquent à la construction du conteneur :
 
 ```sh
 php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle

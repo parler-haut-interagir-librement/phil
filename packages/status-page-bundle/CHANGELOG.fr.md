@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ab81fac14b9f9263b98aec0e9b808d4b8ff04b1e30a87badbfc2a7da64c26f9 -->
+<!-- phil-dev source-sha256=c5a7e6e9f33cd27c2629a5c7e0a8d2a349b59249c2dcd1eb9f9cdee62d5d1974 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 
+- **Rupture.** Le bundle exige `phil/ux-kit-bundle` 0.11, dont le bundle est à enregistrer, et nomme les recettes par
+  son `phil_ux_kit()`. L'option `phil_status_page.kit_subdirectory`, la classe `KitComponents` et
+  `phil_status_kit()` disparaissent : écrivez `phil_ux_kit.components.subdirectory` à la place de l'option, et
+  `phil_ux_kit()` à la place de `phil_status_kit()` dans un gabarit qui remplace l'un de ceux du bundle.
+- Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
+  l'application n'a pas installées, avec les commandes qui les installent.
 - Les styles d'un instantané enregistré sans feuille de style trouvent les cartes par leur `data-slot`, que toute
   version de la recette Card écrit : `phil/ux-kit-bundle` 0.11 n'écrit plus `isCard` ni `isCardTitle`.
 
