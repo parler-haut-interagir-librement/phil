@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8055b50a632ee4c5131b1e8e797a3487100ad032717f8cb16ba9627394421bac -->
+<!-- phil-dev source-sha256=d023505dbf92e635e3dde22a33d5997d265c2e81bf0dc46cb40f287b51087425 -->
 # Mises en relation
 
 `Phil\MatchmakingBundle\Application\Matchmaking` est le service principal ; `ContactCards` échange les contacts par
@@ -23,7 +23,8 @@ L'âge minimal d'une annonce, et celui de la configuration, s'appliquent en plus
 `draft()` garde une nouvelle recherche vue de son seul auteur ; `submit()` la publie, ou l'envoie aux modérateurs quand
 `moderation` vaut `before_publication`. `draft()` et `edit()` prennent tous deux un `AcceptanceMode` facultatif ; sans
 lui, une recherche garde le mode qu'elle avait, ou le `default_acceptance` du site. `edit()`, `extend()` et `close()`
-suivent les règles de `phil/listings`. Une annonce d'une autre sorte, ou aucune, est une `UnknownListing`.
+suivent les règles de `phil/listings` : sous `before_publication`, une recherche publiée ou expirée retourne aux
+modérateurs une fois modifiée. Une annonce d'une autre sorte, ou aucune, est une `UnknownListing`.
 
 ## Chercher
 

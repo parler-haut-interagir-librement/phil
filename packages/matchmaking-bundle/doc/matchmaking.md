@@ -22,7 +22,8 @@ A listing's minimum age, and the one of the configuration, still apply on top: a
 `draft()` keeps a new search seen by its author only; `submit()` publishes it, or sends it to the moderators when
 `moderation` is `before_publication`. Both `draft()` and `edit()` take an optional `AcceptanceMode`; without one, a
 search keeps the mode it had, or the site's `default_acceptance`. `edit()`, `extend()` and `close()` follow the rules
-of `phil/listings`. A listing of another kind, or none, is an `UnknownListing`.
+of `phil/listings`: under `before_publication`, a published or expired search goes back to the
+moderators once edited. A listing of another kind, or none, is an `UnknownListing`.
 
 ## Searching
 

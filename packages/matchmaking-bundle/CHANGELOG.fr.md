@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45edd08c04d14b6c7dc96fdfcb1192a9b0120452332b3e93480b9a9d21a46b09 -->
+<!-- phil-dev source-sha256=45dcd9b11ecd7a48dc49da6b7c8decf0d156ede5e666f83881285236b4fc9806 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.1.3-alpha.
 
-### Modifié
+### Sécurité
 
-- Accepte `phil/listings` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
+- Exige `phil/listings` 0.2 : avec `moderation: before_publication`, une recherche modifiée une fois expirée retourne aux
+  modérateurs. Avec 0.1, qui n'est plus accepté, la prolonger montrait le nouveau texte sans qu'un modérateur l'ait lu.
 
 ## 0.1.2-alpha - 2026-12-22
 
