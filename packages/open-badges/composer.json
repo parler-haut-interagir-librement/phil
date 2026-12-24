@@ -42,6 +42,9 @@
         "symfony/http-client": "^8.2.2",
         "symfony/http-client-contracts": "^3.8"
     },
+    "conflict": {
+        "spomky-labs/pki-framework": "<1.6.5"
+    },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "autoload": {
