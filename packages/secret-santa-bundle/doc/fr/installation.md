@@ -21,7 +21,7 @@ Donnez-lui un secret à lui, de 32 octets ou plus, gardé aussi longtemps que le
 illisibles chaque tirage, adresse, question et réponse gardés.
 
 ```sh
-php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'   # puis SECRET_SANTA_SECRET=... dans vos secrets
+php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'   # then SECRET_SANTA_SECRET=... in your secrets
 ```
 
 ## Les tables

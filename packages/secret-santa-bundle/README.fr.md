@@ -49,11 +49,11 @@ phil_secret_santa:
 ```
 
 ```php
-$exchanges->open('bureau-2026', $organizer, $participants, Delivery::ByPost, new DateTimeImmutable('2026-12-10'));
-$exchanges->draw('bureau-2026', $organizer);
+$exchanges->open('office-2026', $organizer, $participants, Delivery::ByPost, new DateTimeImmutable('2026-12-10'));
+$exchanges->draw('office-2026', $organizer);
 
-$receiver = $exchanges->receiverOf('bureau-2026', $me);
-$exchanges->ask('bureau-2026', $me, 'Quelle taille portes-tu ?');
+$receiver = $exchanges->receiverOf('office-2026', $me);
+$exchanges->ask('office-2026', $me, 'Which size do you wear?');
 ```
 
 ## Prérequis
