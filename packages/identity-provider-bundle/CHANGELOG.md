@@ -49,6 +49,8 @@ The next version is 0.9.0-alpha.
 - The private signing keys of the database are always encrypted, as the TOTP secrets are: the module `oidc` refuses to
   start without `secrets.kms_key`, and a key in clear signs nothing, since whoever could write its row would choose it.
   See [upgrading](doc/installation.md#upgrading-from-08).
+- Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 
 ## 0.8.1-alpha - 2026-12-22
 

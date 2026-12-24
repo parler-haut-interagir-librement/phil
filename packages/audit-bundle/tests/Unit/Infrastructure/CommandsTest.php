@@ -129,6 +129,33 @@ final class CommandsTest extends TestCase
         self::assertStringContainsString("\n    \"explained\": 1,\n", $verify->getDisplay(), 'The explained breaks of every segment add up.');
     }
 
+    public function testAnchorsThatCannotBeReadFailTheVerificationAndThePurge(): void
+    {
+        $rows = new InMemoryAuditRows();
+        $clock = new MockClock('2026-11-04 12:00 UTC');
+        $trail = new AuditTrail($rows, new JsonSerializer(), $clock);
+        $trail->record('orders', ['order' => 1]);
+
+        $file = sys_get_temp_dir().'/phil-audit-'.bin2hex(random_bytes(4)).'.jsonl';
+        file_put_contents($file, 'damaged');
+        $store = new JsonLinesAnchorStore($file);
+        $reason = \sprintf('Line 1 of %s is not an anchor: the file was damaged or changed.', $file);
+        $verify = new CommandTester(new VerifyCommand(new TrailVerification($rows, $store)));
+
+        self::assertSame(Command::FAILURE, $verify->execute([]));
+        self::assertSame($reason." No segment was verified.\n", $verify->getDisplay());
+        self::assertSame(Command::FAILURE, $verify->execute(['--format' => 'json']));
+        self::assertSame(['segments' => [], 'broken' => 0, 'explained' => 0, 'holds' => false, 'error' => $reason], json_decode($verify->getDisplay(), true, flags: \JSON_THROW_ON_ERROR));
+        self::assertStringContainsString("\n    \"holds\": false,\n", $verify->getDisplay());
+
+        $clock->modify('+8 years');
+        $purge = new CommandTester(new PurgeCommand(new Purging($rows, $rows, $store, $trail, $clock, 'audit.purges'), $clock, 'P7Y'));
+
+        self::assertSame(Command::FAILURE, $purge->execute([]));
+        self::assertSame($reason." Nothing more was purged.\n", $purge->getDisplay());
+        self::assertCount(1, $rows->rows['orders']);
+    }
+
     public function testAnAnchoredRestoreHoldsButIsSaid(): void
     {
         $rows = new InMemoryAuditRows();

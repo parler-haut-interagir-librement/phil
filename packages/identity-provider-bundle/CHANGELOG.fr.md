@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=891d62c05070418ff7d1d31dd1c1464c3981e178c3f5ae699c45184d581e27f1 -->
+<!-- phil-dev source-sha256=12e7c4f87148f57c47837b9c5c61466a323d0338c2b7e7f5958a12a790edb5d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -52,6 +52,8 @@ La prochaine version est la 0.9.0-alpha.
 - Les clés privées de signature de la base de données sont toujours chiffrées, comme les secrets TOTP : le module `oidc`
   refuse de démarrer sans `secrets.kms_key`, et une clé en clair ne signe rien, puisque quiconque pourrait écrire sa
   ligne la choisirait. Voir [la mise à niveau](doc/fr/installation.md#mise-à-niveau-depuis-08).
+- Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.8.1-alpha - 2026-12-22
 

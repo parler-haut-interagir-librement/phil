@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3aba373dcf676baef8b61ebb4de384d1d71ff43fd73c4d87099c90290cec251a -->
+<!-- phil-dev source-sha256=39696185d3aaf3c6a6ba576e6d4cc5c6c4876f35712ac790c5cd7fffd968d7c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.9.0-alpha.
   plus acceptées. Un manifeste trop gros est refusé avant d'être décompressé, `tincan.xml` compris (audit P-41).
 - Les fichiers qu'un manifeste SCORM nomme sont bornés par `import.limits.references`, 50 000 par défaut, et ce que leur
   résolution lit par `import.limits.reference_bytes`, 16 Mio par défaut (audit P-87).
+- Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.8.0-alpha - 2026-12-22
 

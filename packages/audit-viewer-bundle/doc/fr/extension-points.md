@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db3e1bce9824c6563a639d6a7727d0bedf0a30f59cf766400c7399d034cb1f10 -->
+<!-- phil-dev source-sha256=a74ac35fbf9e7dafe4162aa149084442f23a363727443dbfc7af365c3dfedfc9 -->
 # Points d'extension
 
 ## La politique d'accès
@@ -141,7 +141,7 @@ s'appliquent donc. Pour en changer un, surchargez-le dans `templates/bundles/Phi
 | `row.html.twig` | Une ligne | `row` (`AuditRow`), `fields` (tableau ou `null`), `timezone` |
 | `history.html.twig` | Un historique | `subject` (`Subject`), `page`, `fields` (un par ligne), `timezone`, `viewer` (si le journal peut aussi être lu) |
 | `chain.html.twig` | La chaîne | `sites` (des listes de `SegmentStatus` par locataire, `''` pour les segments partagés, en premier), `timezone` |
-| `segment.html.twig` | Un segment | `status` (`SegmentStatus`, vérifié), `timezone` |
+| `segment.html.twig` | Un segment | `status` (`SegmentStatus`, vérifié, ou à l'état `unverified` quand les ancres ne se lisent pas), `timezone` |
 | `_rows.html.twig`, `_fields.html.twig` | Le tableau des lignes, une charge utile | `rows`; `fields` et `row` |
 
 ## Les traductions

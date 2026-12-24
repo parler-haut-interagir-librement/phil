@@ -6,8 +6,8 @@
     {% set route = ea().dashboardRouteName ~ '_audit_' %}
     {% set state = status.state().value %}
 
-    <div class="alert {{ state == 'broken' ? 'alert-danger' : (state == 'explained' ? 'alert-warning' : 'alert-success') }}" role="status">
-        {{ ('state.' ~ state)|trans({'%count%': status.breaks|length}, 'phil_audit_viewer') }}
+    <div class="alert {{ state in ['broken', 'unverified'] ? 'alert-danger' : (state == 'explained' ? 'alert-warning' : 'alert-success') }}" role="status">
+        {{ (state == 'unverified' ? 'segment.unreadable_anchors' : 'state.' ~ state)|trans({'%count%': status.breaks|length}, 'phil_audit_viewer') }}
     </div>
 
     {% if status.breaks is not empty %}

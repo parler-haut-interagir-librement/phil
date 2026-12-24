@@ -59,5 +59,6 @@ return [
     'state.unverified' => 'Not verified.',
     'break.alarm' => 'alarm',
     'break.explained' => 'explained',
+    'segment.unreadable_anchors' => 'The anchors cannot be read: the segment was not verified. Run phil:audit:verify on the server for the reason.',
     'segment.head' => 'Head: row #%sequence%, recorded at',
 ];

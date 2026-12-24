@@ -49,6 +49,14 @@ final class TestKernel extends Kernel
         return sys_get_temp_dir().'/phil-audit-viewer-test/'.hash('xxh128', __DIR__).'/log';
     }
 
+    /**
+     * The file of the anchors: absent, unless a test writes one.
+     */
+    public static function anchorFile(): string
+    {
+        return sys_get_temp_dir().'/phil-audit-viewer-test/'.hash('xxh128', __DIR__).'/anchors.jsonl';
+    }
+
     private function configureContainer(ContainerConfigurator $container): void
     {
         $container->extension('framework', [
@@ -69,7 +77,7 @@ final class TestKernel extends Kernel
         $container->extension('twig', ['strict_variables' => true]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components']);
         $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///%kernel.cache_dir%/audit.sqlite'], 'orm' => ['mappings' => ['App' => ['type' => 'attribute', 'dir' => __DIR__.'/Entity', 'prefix' => 'Phil\\AuditViewerBundle\\Tests\\Functional\\App\\Entity', 'is_bundle' => false]]]]);
-        $container->extension('phil_audit', ['serializer' => JsonSerializer::class]);
+        $container->extension('phil_audit', ['serializer' => JsonSerializer::class, 'anchor_file' => self::anchorFile()]);
         $container->extension('phil_audit_viewer', ['export_role' => 'ROLE_AUDIT_EXPORT', 'history_role' => 'ROLE_CLERK', 'page_size' => 2, 'timezone' => 'America/Toronto', 'export_limit' => 3]);
 
         $services = $container->services();

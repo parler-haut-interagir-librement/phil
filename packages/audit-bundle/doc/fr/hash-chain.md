@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8d251df4d4e98e8553d7ad20e8fa4f2de83edbf41086989ee2d38d992230e7b -->
+<!-- phil-dev source-sha256=05beb8379800da3e669425e9f07837d0be76d2a1ec7df96819484e1b4db18a19 -->
 # La chaîne d'empreintes
 
 **État : implémentée, sauf l'opération d'effacement.** Cette page énonce la conception et, section par section, ce que
@@ -108,7 +108,9 @@ chaque tête ancrée a été trouvée et les lignes de discontinuité : sa mémo
 restaurations, pas avec les lignes. La commande affiche chaque rupture et se termine en échec à la moindre alarme :
 surveillez son code de sortie. Avec `--format=json`, elle écrit chaque segment avec son état (`holds`, `explained`,
 `broken`) et ses ruptures — séquence, raison, expliquée ou non —, puis `broken`, `explained` et `holds`, avec le même
-code de sortie. Les faits d'une ligne n'y sont jamais.
+code de sortie. Les faits d'une ligne n'y sont jamais. Des ancres qui ne se lisent pas
+([anchoring.md](anchoring.md#le-stockage-par-fichier)) font échouer la commande avant qu'un segment soit vérifié :
+`segments` est vide, `holds` faux, et `error` donne la raison.
 
 ### Symfony AI Mate
 

@@ -7,6 +7,7 @@ namespace Phil\AuditBundle\Infrastructure\Console;
 use Override;
 use Phil\AuditBundle\Application\TrailVerification;
 use Phil\AuditBundle\Domain\Chain\ChainBreak;
+use Phil\AuditBundle\Domain\Exception\UnreadableAnchors;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -22,7 +23,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * discontinuity accounts for — fails too, until someone has reviewed it: `--accept-explained` then lets the command
  * succeed when every break is explained. A break that no discontinuity explains fails whatever the options. With
  * --format=json, each segment with its state and its breaks — sequence, reason, whether explained — and never the facts
- * of a row.
+ * of a row. Anchors that cannot be read fail it too, with the reason, in `error` of the JSON: nothing was verified.
  */
 #[AsCommand(name: 'phil:audit:verify', description: 'Verifies the hash chain of the audit trail against its anchors')]
 final class VerifyCommand extends Command
@@ -50,9 +51,19 @@ final class VerifyCommand extends Command
         $tenant = $input->getOption('tenant');
         $broken = 0;
         $explained = 0;
-        $verified = $this->verification->verify([] === $segments ? null : $segments, \is_string($tenant) ? $tenant : null);
+        $json = 'json' === $input->getOption('format');
 
-        if ('json' === $input->getOption('format')) {
+        try {
+            $verified = $this->verification->verify([] === $segments ? null : $segments, \is_string($tenant) ? $tenant : null);
+        } catch (UnreadableAnchors $unreadableAnchors) {
+            $output->writeln($json
+                ? json_encode(['segments' => [], 'broken' => 0, 'explained' => 0, 'holds' => false, 'error' => $unreadableAnchors->getMessage()], \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR)
+                : $unreadableAnchors->getMessage().' No segment was verified.', OutputInterface::OUTPUT_RAW);
+
+            return Command::FAILURE;
+        }
+
+        if ($json) {
             return $this->json($output, $verified, true === $input->getOption('accept-explained'));
         }
 

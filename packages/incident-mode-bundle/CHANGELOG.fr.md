@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdf9f804cf4052ba4c1bb76dfaa46b0e73dc1ace69064702d53c791871daf204 -->
+<!-- phil-dev source-sha256=7bb63191d853a6ce6f5d741a1bc01081da58f07508b7c18105edf6e0358d1cba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/incident-mode-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-22
 

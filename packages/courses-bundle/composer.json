@@ -55,7 +55,7 @@
         "ext-zip": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phil/audit-bundle": "^0.4@dev",
+        "phil/audit-bundle": "^0.4.2@dev",
         "phil/certificates-bundle": "^0.3@dev",
         "phil/commerce-bundle": "^0.6@dev",
         "phil/dev-tools": "^0.9@alpha",
@@ -89,6 +89,7 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/audit-bundle": "<0.4.2",
         "symfony/security-core": "<8.2.2",
         "twig/twig": "<3.32.1"
     },

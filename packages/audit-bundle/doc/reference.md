@@ -35,7 +35,7 @@ Every type under `Phil\AuditBundle\`, by layer.
 |---|---|---|
 | `CanonicalSerializer` | `version()` and `serialize($fields)`: the frozen bytes a row hash is taken over | Port only; no implementation shipped, on purpose |
 | `AnchorWriter` | `write($segment, $periodEnd, $firstHash, $headHash)` to append-only storage | Port |
-| `AnchorReader` | `anchors($segment)`: the anchors written, oldest first | Port |
+| `AnchorReader` | `anchors($segment)`: the anchors written, oldest first; throws `UnreadableAnchors` rather than leave one out | Port |
 | `AuditRowRepository` | Where rows are appended, read in order (`rows()`, `rowsAfter()`), and the two ends of a segment (`first()`, `head()`) read on the key | Port |
 | `SegmentPurger` | `purge($segment, $throughSequence)`: removes the rows up to a sequence, never one after it | Port |
 | `AuditLogReader` | `page()`, `row()` | Port |
@@ -47,6 +47,7 @@ Every type under `Phil\AuditBundle\`, by layer.
 | Type | Role | State |
 |---|---|---|
 | `ChainConflict` | A place in a segment taken twice | Exception |
+| `UnreadableAnchors` | Anchors written that cannot be read back whole; `in($place)`, `atLine($file, $line)` | Exception |
 | `ExportedFact` | What a dashboard receives of a row, identifiers only; `of()`, `toArray()`, `$unixNanos` | Implemented and tested |
 
 ### `Domain\Read`
@@ -96,7 +97,8 @@ Every type under `Phil\AuditBundle\`, by layer.
 
 ## Errors
 
-`ChainConflict` (a `DomainError`) for a place in a segment taken twice; `ExportFailed` (a `RuntimeException`) for a
+`ChainConflict` (a `DomainError`) for a place in a segment taken twice; `UnreadableAnchors`
+(a `DomainError`) for anchors that cannot be read back; `ExportFailed` (a `RuntimeException`) for a
 batch of facts that did not land. `Salt::fromBytes()`, `Commitment::fromBytes()`, `AuditRow::append()`, `Facts`,
 `Subject`, `SiteSegment::of()`, `AuditQuery` and `Cursor::fromToken()` throw
 `Phil\Ddd\Exception\InvalidValue` from `phil/ddd-bundle`.
