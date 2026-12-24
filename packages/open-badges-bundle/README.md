@@ -45,6 +45,7 @@ public side of the issuer.
 | [Extension points](doc/extension-points.md) | `StatusLists`, the layout, the trusted keys, the verification methods, the contexts, the limit on the checks. |
 | [Testing](doc/testing.md) | The bundle's tests, and testing an application that issues badges. |
 | [Reference](doc/reference.md) | Every class of the bundle, with its role. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

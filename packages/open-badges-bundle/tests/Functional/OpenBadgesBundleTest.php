@@ -145,6 +145,18 @@ final class OpenBadgesBundleTest extends WebTestCase
         self::assertSelectorTextContains('section', 'a JSON Web Token');
     }
 
+    public function testARevokedBadgeThatHidesItsStatusIsNotValid(): void
+    {
+        $client = self::createClient(server: self::SERVER);
+        $secured = $this->secured(7);
+        $hidden = str_replace('"credentialStatus":', '"https://www.w3.org/2018/credentials#credentialStatus":', $secured);
+        self::assertNotSame($secured, $hidden);
+        $client->request('POST', '/open-badges/verify', ['credential' => $hidden]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('section.fails h2', 'This credential does not verify.');
+    }
+
     public function testTheVerificationPageReadsBakedImages(): void
     {
         $client = self::createClient(server: self::SERVER);
@@ -288,14 +300,14 @@ final class OpenBadgesBundleTest extends WebTestCase
         return $this->credentials()->issue($this->achievement(), Recipient::email('ada@example.org', 'saltsalt'), 'urn:uuid:3f6f2c1e-8a4b-4c1d-9e2f-5a6b7c8d9e0f', new DateTimeImmutable('2026-01-01 UTC'), status: null === $revocationIndex ? null : $urls->entry('main', $revocationIndex));
     }
 
-    private function secured(): string
+    private function secured(int $revocationIndex = 8): string
     {
         $urls = self::getContainer()->get(StatusListUrls::class);
         $securing = self::getContainer()->get(Securing::class);
         self::assertInstanceOf(StatusListUrls::class, $urls);
         self::assertInstanceOf(Securing::class, $securing);
 
-        return $securing->secure($this->credentials()->credential($this->achievement(), Recipient::email('ada@example.org', 'saltsalt'), 'urn:uuid:3f6f2c1e-8a4b-4c1d-9e2f-5a6b7c8d9e0f', new DateTimeImmutable('2026-01-01 UTC'), status: $urls->entry('main', 8)))->content;
+        return $securing->secure($this->credentials()->credential($this->achievement(), Recipient::email('ada@example.org', 'saltsalt'), 'urn:uuid:3f6f2c1e-8a4b-4c1d-9e2f-5a6b7c8d9e0f', new DateTimeImmutable('2026-01-01 UTC'), status: $urls->entry('main', $revocationIndex)))->content;
     }
 
     private function file(string $name, string $content): UploadedFile

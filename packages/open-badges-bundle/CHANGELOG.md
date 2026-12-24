@@ -6,6 +6,18 @@ All notable changes to `phil/open-badges-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Security
+
+- Requires `phil/open-badges` 0.7.0-alpha, its latest security release; earlier versions are no longer accepted. The
+  verification page and the verifier refuse a document secured with a Data Integrity proof whose keys could say
+  something else than what its issuer signed: a context written in the document, `@id` beside `id`, or a known property
+  under its full IRI, which showed a revoked badge as valid. The [upgrade notes](UPGRADE.md) give the steps for an
+  application that has terms of its own.
+
 ## 0.1.11-alpha - 2026-12-22
 
 ### Security
