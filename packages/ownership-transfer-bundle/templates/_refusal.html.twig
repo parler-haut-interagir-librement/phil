@@ -4,5 +4,5 @@
  # Variables: refusal, domain.
  #}
 {%- if refusal is not null %}
-<p class="isAlert isWarning" role="alert">{{ refusal.message|trans({}, domain) }}</p>
+<p data-slot="alert" class="isWarning" role="alert">{{ refusal.message|trans({}, domain) }}</p>
 {%- endif %}

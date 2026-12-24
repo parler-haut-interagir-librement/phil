@@ -3,25 +3,7 @@
     "summary": "A menu of actions opened by a button, on the popover API.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isDropdown",
-        "isDropdownItem",
-        "isDropdownIndicator",
-        "isTop",
-        "isStart",
-        "isEnd",
-        "isAlignedCenter",
-        "isAlignedEnd",
-        "isDropdownMenu",
-        "isDropdownGroup",
-        "isDanger",
-        "isInset",
-        "isDropdownLabel",
-        "isDropdownSeparator",
-        "isDropdownShortcut",
-        "isDropdownSub",
-        "isDropdownSubIcon"
-    ],
+    "classes": ["isTop", "isStart", "isEnd", "isAlignedCenter", "isAlignedEnd", "isDanger", "isInset"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
         "html": "A div around a button with popovertarget and a div with popover, holding buttons or links."

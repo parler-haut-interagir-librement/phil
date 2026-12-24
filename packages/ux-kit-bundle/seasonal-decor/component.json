@@ -3,14 +3,7 @@
     "summary": "A decor for the holidays of the year, off by default, that a button closes.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isSeasonalDecor",
-        "isSeasonalDecorPoppy",
-        "isSeasonalDecorCanvas",
-        "isSeasonalEgg",
-        "isSeasonalDecorCounter",
-        "isSeasonalDecorClose"
-    ],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "A div around templates, a status region and a button."

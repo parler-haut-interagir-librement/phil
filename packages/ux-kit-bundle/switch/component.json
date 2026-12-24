@@ -3,7 +3,7 @@
     "summary": "An on and off control: a checkbox with the role switch.",
     "lot": "A",
     "element": "input",
-    "classes": ["isSwitch", "isSmall"],
+    "classes": ["isSmall"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
         "html": "An input of type checkbox with role switch."

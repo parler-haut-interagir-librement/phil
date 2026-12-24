@@ -20,7 +20,7 @@
         {%- endif %}
     </ul>
     {%- if refused is not null %}
-    <p class="isAlert isWarning" role="alert">{{ refused|trans({}, domain) }}</p>
+    <p data-slot="alert" class="isWarning" role="alert">{{ refused|trans({}, domain) }}</p>
     {%- endif %}
     {%- if attempts is not empty %}
     <h2>{{ 'assessment.your_attempts'|trans({}, domain) }}</h2>

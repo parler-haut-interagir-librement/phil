@@ -3,7 +3,7 @@
     "summary": "A panel opened by a button, on the HTML popover API.",
     "lot": "A",
     "element": "div",
-    "classes": ["hasPopover", "isPopover", "isTop", "isStart", "isEnd", "isAlignedStart", "isAlignedEnd"],
+    "classes": ["hasPopover", "isTop", "isStart", "isEnd", "isAlignedStart", "isAlignedEnd"],
     "pattern": {
         "apg": null,
         "html": "A div around a button with popovertarget and a div with popover."

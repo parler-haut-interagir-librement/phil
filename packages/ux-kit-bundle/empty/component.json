@@ -3,14 +3,7 @@
     "summary": "What a list shows when it has nothing: a picture, a title, a sentence, and what to do.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isEmptyState",
-        "isEmptyContent",
-        "isEmptyDescription",
-        "isEmptyHeader",
-        "isEmptyMedia",
-        "isEmptyTitle"
-    ],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "A div around a header, p elements and buttons."

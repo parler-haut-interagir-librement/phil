@@ -3,7 +3,7 @@
     "summary": "Buttons that belong together, joined.",
     "lot": "A",
     "element": "div",
-    "classes": ["isButtonGroup", "isVertical", "isButtonGroupText"],
+    "classes": ["isVertical"],
     "pattern": {
         "apg": null,
         "html": "A div with role group around buttons."

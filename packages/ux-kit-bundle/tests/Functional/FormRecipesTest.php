@@ -30,8 +30,8 @@ final class FormRecipesTest extends KitTestCase
 
     public function testASwitchIsACheckboxWithItsRole(): void
     {
-        self::assertSame('<input type="checkbox" role="switch" data-slot="switch" data-size="default" class="isSwitch" name="n">', $this->render('<twig:Switch name="n" />'));
-        self::assertSame('<input type="checkbox" role="switch" data-slot="switch" data-size="sm" checked class="isSwitch isSmall">', $this->render('<twig:Switch size="sm" :checked="true" />'));
+        self::assertSame('<input type="checkbox" role="switch" data-slot="switch" data-size="default" name="n">', $this->render('<twig:Switch name="n" />'));
+        self::assertSame('<input type="checkbox" role="switch" data-slot="switch" data-size="sm" checked class="isSmall">', $this->render('<twig:Switch size="sm" :checked="true" />'));
     }
 
     public function testASelectIsTheNativeSelectWithItsOptionsAndGroups(): void

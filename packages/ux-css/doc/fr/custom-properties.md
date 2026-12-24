@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9afbf0562424062887de8fd02e233b6a5f29b1d3b1ceb01e1e6bc287c26fa616 -->
+<!-- phil-dev source-sha256=00bad194ffd83d4dbbe82c99b6e2115e4084719514b7adb17be775b6861f8300 -->
 # Propriétés personnalisées
 
 Les classes lisent leurs mesures et leurs couleurs dans des [jetons](tokens.md), et certaines dans une propriété à elles,
@@ -52,7 +52,7 @@ elle-même, et elle peut changer ou disparaître dans n'importe quelle version.
 
 | Propriété | Ce que c'est | Par défaut | À régler |
 |---|---|---|---|
-| `--phil-aspect-ratio` | Le rapport d'`isAspectRatio` | `1` | Oui |
+| `--phil-aspect-ratio` | Le rapport d'`aspect-ratio` | `1` | Oui |
 | `--phil-image-ratio` | Le rapport de `hasRatio` | `auto` | Oui |
 | `--phil-image-placeholder` | Le ton derrière une image qui se charge, avec `hasPlaceholder` | `--phil-color-surface-raised` | Oui |
 | `--phil-image-radius` | Les coins de `hasRounded` | `--phil-radius-md` | Oui |
@@ -72,7 +72,7 @@ elle-même, et elle peut changer ou disparaître dans n'importe quelle version.
 | `--phil-gallery-ring` | La place de l'anneau de focus autour de ses images | calculé | Non |
 | `--phil-hotspot-x` | La place d'un point d'intérêt en travers de l'image, que donne sa classe ou son `data-x` | `50%` | Oui |
 | `--phil-hotspot-y` | Sa place en hauteur | `50%` | Oui |
-| `--phil-before-after-position` | L'endroit de la coupe d'`isBeforeAfter`, qu'écrit son contrôleur | `50%` | Oui |
+| `--phil-before-after-position` | L'endroit de la coupe de `before-after`, qu'écrit son contrôleur | `50%` | Oui |
 | `--phil-before-after-handle` | La taille de sa poignée | `--phil-control-sm` | Non |
 
 ## Contenu
@@ -91,9 +91,9 @@ elle-même, et elle peut changer ou disparaître dans n'importe quelle version.
 | `--phil-hl-comment` | Un commentaire | `--phil-color-text-muted` | Oui |
 | `--phil-hl-name` | Un nom | `--phil-color-info-on-quiet` | Oui |
 | `--phil-hl-markup` | Une balise | `--phil-color-danger-on-quiet` | Oui |
-| `--phil-timeline-marker` | La taille d'un marqueur d'`isTimeline` | `--phil-space-sm` | Oui |
+| `--phil-timeline-marker` | La taille d'un marqueur de `timeline` | `--phil-space-sm` | Oui |
 | `--phil-step-size` | La taille du marqueur d'une étape | `--phil-control-sm` | Non |
-| `--phil-activity-cell` | Le côté d'un jour d'`isActivityCalendar` | `--phil-space-sm` | Oui |
+| `--phil-activity-cell` | Le côté d'un jour d'`activity-calendar-days` | `--phil-space-sm` | Oui |
 | `--phil-carousel-item` | La largeur d'une diapositive | `100%` | Oui |
 | `--phil-carousel-gap` | L'écart entre les diapositives | `--phil-space-md` | Oui |
 | `--phil-carousel-size` | La plus grande hauteur d'un carrousel vertical | `--phil-panel-sm` | Oui |

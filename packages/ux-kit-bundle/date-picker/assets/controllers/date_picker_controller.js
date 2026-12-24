@@ -27,8 +27,6 @@ import {
 export default class extends Controller {
     static targets = ['input', 'end', 'trigger', 'panel', 'heading', 'weekdays', 'weeks', 'status'];
 
-    static classes = ['day', 'weekday'];
-
     static values = {
         locale: String,
         firstDay: { type: Number, default: -1 },
@@ -208,7 +206,7 @@ export default class extends Controller {
                     cell.scope = 'col';
                     cell.abbr = full.format(time);
                     cell.textContent = short.format(time);
-                    cell.classList.add(...this.weekdayClasses);
+                    cell.dataset.slot = 'date-picker-weekday';
 
                     return cell;
                 }),
@@ -244,7 +242,7 @@ export default class extends Controller {
         button.dataset.date = iso(time);
         button.textContent = number.format(time);
         button.disabled = !allowed(time, bounds);
-        button.classList.add(...this.dayClasses);
+        button.dataset.slot = 'date-picker-day';
 
         if (button.dataset.date === today) {
             button.setAttribute('aria-current', 'date');

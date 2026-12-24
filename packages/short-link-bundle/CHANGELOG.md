@@ -14,6 +14,9 @@ The next version is 0.1.6-alpha.
 
 - The list of the links writes a plain table, marked `data-slot="table"`, without the classes `isTable…` that
   `phil/ux-css` 0.9 no longer has.
+- The fields, the notice and the pagination of the administration are marked by the `data-slot` of the kit, `field`,
+  `alert`, `pagination` and their parts, without the classes `isField…`, `isAlert…` and `isPagination…`, which
+  `phil/ux-css` 0.9 no longer has. They need `phil/ux-css` 0.9: with an earlier one, they lose their look.
 
 ### Security
 

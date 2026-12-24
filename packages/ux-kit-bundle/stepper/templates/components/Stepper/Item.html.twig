@@ -6,9 +6,9 @@
     ## string|null What screen readers read before the name of a finished step.
     doneLabel = null
 -%}
-<li{{ attributes.defaults({class: 'isStepperItem' ~ (state is same as('done') ? ' isDone' : '')}|merge(state is same as('current') ? {'aria-current': 'step'} : {})) }}>
+<li data-slot="stepper-item"{{ attributes.defaults({done: {class: 'isDone'}, current: {'aria-current': 'step'}}[state] ?? {}) }}>
     {%- if state is same as('done') and doneLabel is not null -%}<span class="isVisuallyHidden">{{ doneLabel }}</span>{%- endif -%}
-    {%- if href is not null -%}<a class="isStepperLabel" href="{{ href }}">{%- else -%}<span class="isStepperLabel">{%- endif -%}
+    {%- if href is not null -%}<a data-slot="stepper-label" href="{{ href }}">{%- else -%}<span data-slot="stepper-label">{%- endif -%}
     {##- The name of the step. -#}
     {%- block content %}{% endblock -%}
     {%- if href is not null -%}</a>{%- else -%}</span>{%- endif -%}

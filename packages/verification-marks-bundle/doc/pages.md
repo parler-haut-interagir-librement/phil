@@ -75,7 +75,7 @@ organizations of its store are named, archived ones too.
 
 The pages extend `@PhilVerificationMarks/layout.html.twig`, a whole HTML page, unless `layout` names the application's
 template, which defines the blocks `title` and `content`. The markup takes the classes of the PHIL UX kit (`isStack`,
-`isAlert`, `isBadge`) and loads no script.
+`isBadge`) and its `data-slot="alert"`, and loads no script.
 
 The messages are in the domain `phil_verification_marks`, in English and in French. An application that shows the marks
 its own way replaces `_marks.html.twig` at `templates/bundles/PhilVerificationMarksBundle/_marks.html.twig`: the pages

@@ -14,7 +14,7 @@
 <section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
     <h1>{{ view.title }}</h1>
     {%- if refused is not null %}
-    <p class="isAlert isWarning" role="alert">{{ refused|trans({}, domain) }}</p>
+    <p data-slot="alert" class="isWarning" role="alert">{{ refused|trans({}, domain) }}</p>
     {%- endif %}
     <form id="phil-assessment-form" class="phil-assessment__form isStack" method="post" action="{{ path('phil_assessment_answer', {id: view.attempt.id}) }}" novalidate
         {%- if view.secondsLeft is not null %} data-controller="{{ timer }}" data-{{ timer }}-seconds-value="{{ view.secondsLeft }}" data-{{ timer }}-messages-value="{{ {10: 'attempt.announce.minutes'|trans({'%count%': 10}, domain), 5: 'attempt.announce.minutes'|trans({'%count%': 5}, domain), 1: 'attempt.announce.minutes'|trans({'%count%': 1}, domain), 0: 'attempt.announce.ended'|trans({}, domain)}|json_encode }}"{% endif %}>

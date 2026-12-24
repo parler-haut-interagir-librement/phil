@@ -20,21 +20,23 @@
 | `bin/build.php` | Writes `dist/phil-ux.css` and `dist/tokens.json` from `css/`, and copies the sheets imported on demand |
 | `package.json` | The npm package `@phil/ux-css`, its style `dist/phil-ux.css`, and `tokens.json` |
 
-## Classes
+## Classes and `data-slot`
 
-| Family | Classes |
+A name in `is` or `has` is a class; any other is a value of `data-slot`.
+
+| Family | Names |
 |---|---|
 | Tones | `isPrimary` `isNeutral` `isDanger` `isSuccess` `isWarning` `isInfo` |
 | Sizes | `isSmall` `isLarge` |
-| Buttons | `isButton` `isSecondary` `isGhost` `isOutline` `isLoading` `hasIcon` `isIconOnly` `isButtonGroup` |
-| Status | `isBadge` `isAlert` `isLoud` `isSpinner` `isSkeleton` |
-| Surfaces | `isCard` `isCardMedia` `isCardLink` `isEmptyState` `isSheet` `isStart` `isTop` `isBottom` |
-| Controls | `isSwitch` `isTabs` `isDropdown` `isDropdownMenu` `isTooltip` `hasTooltip` `isAccordion` |
-| Paths | `isBreadcrumb` `isPagination` `isStepper` `isDone` |
-| Content | `isAvatar` `isSeparator` `isVertical` `isCarousel` `isActivityCalendar` `isStriped` `hasHover` `isScrollable` `isQrCode` `isQrCodeCaption` |
-| Forms | `isField` `isHorizontal` `isResponsive` `isFieldSet` `isToggle` `isToggleInput` `isToggleGroup` `isRadioGroup` `isLoginForm` `isSignupForm` |
-| Lists and boxes | `isItem` `isItemGroup` `isScrollArea` `isAspectRatio` `isKbdGroup` |
-| Charts | `isChart` `isChartImage` `isChartSeries` `isChartBar` `isChartLine` `isChartLegend` `isChartTable` |
+| Buttons | `isButton` `isSecondary` `isGhost` `isOutline` `isLoading` `hasIcon` `isIconOnly` `button-group` |
+| Status | `isBadge` `alert` `isLoud` `spinner` `skeleton` |
+| Surfaces | `isCard` `isCardMedia` `isCardLink` `empty` `isSheet` `isStart` `isTop` `isBottom` |
+| Controls | `role="switch"` `tabs` `dropdown-menu` `dropdown-menu-content` `tooltip-content` `hasTooltip` `accordion` |
+| Paths | `breadcrumb` `pagination` `stepper` `isDone` |
+| Content | `avatar` `isSeparator` `isVertical` `isCarousel` `activity-calendar-days` `isStriped` `hasHover` `isScrollable` `isQrCode` `isQrCodeCaption` |
+| Forms | `field` `isHorizontal` `isResponsive` `field-set` `toggle` `toggle-input` `toggle-group` `isRadioGroup` `isLoginForm` `isSignupForm` |
+| Lists and boxes | `item` `item-group` `scroll-area` `aspect-ratio` `kbd-group` |
+| Charts | `chart` `chart-image` `chart-series` `chart-bar` `chart-line` `chart-legend` `chart-table` |
 | Display | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
 | Layout | `isStack` `isCluster` `isGrid` `isCenter` `isNarrow` `isSplit` `isFullHeight` `isCover` `isCoverBody` `isBleed` `hasEntrance` `isMasonry` `isSection` `isShallow` `isDeep` |
 | Utilities | `isVisuallyHidden` `isSkipLink` `isMuted` `isGrow` `isTruncate` `hasThreeLines` `hasFourLines` `hasFiveLines` `isBillboard` `isLift` `isAttention` `hasShake` `isEnter` |

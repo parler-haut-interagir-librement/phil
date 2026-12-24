@@ -23,8 +23,8 @@
 {%- do provide('toggleGroup.type', _multiple ? 'checkbox' : 'radio') -%}
 {%- do provide('toggleGroup.value', value is null ? [] : (value is iterable ? value : [value])) -%}
 {%- do provide('toggleGroup.disabled', disabled) -%}
-{%- do provide('toggleGroup.class', 'isToggle' ~ (variant is same as('outline') ? ' isOutline' : '') ~ ({sm: ' isSmall', lg: ' isLarge'}[size] ?? '')) -%}
-<div role="group" aria-label="{{ label }}" data-slot="toggle-group" data-type="{{ _multiple ? 'multiple' : 'single' }}"{{ attributes.defaults({class: 'isToggleGroup'}) }}>
+{%- do provide('toggleGroup.class', ((variant is same as('outline') ? 'isOutline' : '') ~ ({sm: ' isSmall', lg: ' isLarge'}[size] ?? ''))|trim) -%}
+<div role="group" aria-label="{{ label }}" data-slot="toggle-group" data-type="{{ _multiple ? 'multiple' : 'single' }}"{{ attributes }}>
 {##- The toggles, each a `ToggleGroup:Item`. -#}
 {%- block content %}{% endblock -%}
 </div>

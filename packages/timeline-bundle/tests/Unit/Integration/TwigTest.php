@@ -39,17 +39,17 @@ final class TwigTest extends TestCase
         self::assertStringContainsString('<section class="phil-timeline__era" id="timeline-career-era-studies">', $html);
         self::assertStringContainsString('<h3>Studies</h3>', $html);
         self::assertStringContainsString('<p class="phil-timeline__era-span">1994 to 1999</p>', $html);
-        self::assertStringContainsString('<ol class="isTimeline" aria-label="Studies">', $html);
-        self::assertStringContainsString('<li class="isTimelineItem" id="timeline-career-entered-thesis" data-thread="work" data-place="quebec">', $html);
-        self::assertStringContainsString('<time class="isTimelineDate" datetime="1998-06">June 1998</time>', $html);
+        self::assertStringContainsString('<ol data-slot="timeline" aria-label="Studies">', $html);
+        self::assertStringContainsString('<li data-slot="timeline-item" id="timeline-career-entered-thesis" data-thread="work" data-place="quebec">', $html);
+        self::assertStringContainsString('<time data-slot="timeline-date" datetime="1998-06">June 1998</time>', $html);
         self::assertStringContainsString('<p class="phil-timeline__title"><strong><a href="/thesis?a=1&amp;b=2">A thesis &lt;b&gt;</a></strong></p>', $html);
         self::assertStringContainsString('<p class="phil-timeline__thread">Thread: Work</p>', $html);
         self::assertStringContainsString('<p class="phil-timeline__place">Place: Québec</p>', $html);
         self::assertStringContainsString('<p>On &lt;timelines&gt;</p>', $html);
         self::assertStringContainsString('<h3>Outside the periods</h3>', $html);
-        self::assertStringContainsString('<span class="isTimelineDate">1820s</span>', $html);
+        self::assertStringContainsString('<span data-slot="timeline-date">1820s</span>', $html);
         self::assertStringContainsString('<p class="phil-timeline__title"><strong>The 1820s</strong></p>', $html);
-        self::assertStringContainsString('<span class="isTimelineDate">2001 to 2003</span>', $html);
+        self::assertStringContainsString('<span data-slot="timeline-date">2001 to 2003</span>', $html);
         self::assertStringNotContainsString('phil-timeline__truncated', $html);
         self::assertStringNotContainsString('Thread: Talks', $html);
         self::assertLessThan(strpos($html, 'Outside the periods'), strpos($html, 'Studies'));
@@ -67,7 +67,7 @@ final class TwigTest extends TestCase
         self::assertStringContainsString('<section class="phil-timeline__lane" data-thread="talks">', $html);
         self::assertStringContainsString('<section class="phil-timeline__lane">', $html);
         self::assertStringContainsString('<h4>Other entries</h4>', $html);
-        self::assertStringContainsString('<ol class="isTimeline" aria-label="Other entries">', $html);
+        self::assertStringContainsString('<ol data-slot="timeline" aria-label="Other entries">', $html);
         self::assertStringNotContainsString('phil-timeline__era', $html);
     }
 
@@ -76,7 +76,7 @@ final class TwigTest extends TestCase
         $html = $this->render("{{ timeline('plain', {level: 9}) }}");
 
         self::assertStringContainsString('<h6 id="timeline-plain-title">Plain</h6>', $html);
-        self::assertStringContainsString('<ol class="isTimeline" aria-label="Plain">', $html);
+        self::assertStringContainsString('<ol data-slot="timeline" aria-label="Plain">', $html);
         self::assertStringContainsString('<p class="phil-timeline__truncated">Only the first 1 entries are shown.</p>', $html);
         self::assertStringNotContainsString('phil-timeline__era', $html);
         self::assertStringNotContainsString('<h7', $html);
@@ -113,7 +113,7 @@ final class TwigTest extends TestCase
         self::assertStringContainsString('<section class="phil-timeline__place-group" id="chronicle-career-place-quebec" data-place="quebec" data-latitude="46.81" data-longitude="-71.21">', $html);
         self::assertStringContainsString('<section class="phil-timeline__place-group" id="chronicle-career-place-home" data-place="home">', $html);
         self::assertStringContainsString('<h3>Québec</h3>', $html);
-        self::assertStringContainsString('<li class="isTimelineItem" id="chronicle-career-entered-thesis" data-thread="work" data-place="quebec">', $html);
+        self::assertStringContainsString('<li data-slot="timeline-item" id="chronicle-career-entered-thesis" data-thread="work" data-place="quebec">', $html);
         self::assertStringContainsString('<h3>Without a place</h3>', $html);
         self::assertStringNotContainsString('id="timeline-', $html);
         self::assertStringNotContainsString('phil-timeline__truncated', $html);

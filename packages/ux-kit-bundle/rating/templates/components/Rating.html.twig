@@ -22,15 +22,15 @@
 -%}
 {%- set _max = max(1, min(max, 10)) -%}
 {%- if name is null -%}
-    <span role="img" aria-label="{{ label }} {{ starLabel is null ? 'rating.star'|trans({value: value, max: _max}, 'phil_ux_kit') : starLabel|replace({'{value}': value, '{max}': _max}) }}"{{ attributes.defaults({class: 'isRating isReadonly'}) }}>
-        {%- for star in 1.._max -%}<span class="isRatingStar{{ value >= star ? ' isFilled' : (value >= star - 0.5 ? ' isHalf' : '') }}" aria-hidden="true">&#9733;</span>{%- endfor -%}
+    <span role="img" aria-label="{{ label }} {{ starLabel is null ? 'rating.star'|trans({value: value, max: _max}, 'phil_ux_kit') : starLabel|replace({'{value}': value, '{max}': _max}) }}" data-slot="rating"{{ attributes.defaults({class: 'isReadonly'}) }}>
+        {%- for star in 1.._max -%}<span data-slot="rating-star"{% if value >= star - 0.5 %} class="{{ value >= star ? 'isFilled' : 'isHalf' }}"{% endif %} aria-hidden="true">&#9733;</span>{%- endfor -%}
     </span>
 {%- else -%}
-    <fieldset{{ attributes.defaults({class: 'isRating'}|merge(disabled ? {disabled: true} : {})) }}>
-        <legend class="isRatingLegend">{{ label }}</legend>
-        <div class="isRatingStars">
-            {%- if clearLabel is not null -%}<label class="isRatingClear"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="0"{% if value <= 0 %} checked{% endif %}><span>{{ clearLabel }}</span></label>{%- endif -%}
-            {%- for star in 1.._max -%}<label class="isRatingStar"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="{{ star }}"{% if value == star %} checked{% endif %}{% if required %} required{% endif %}><span class="isRatingIcon" aria-hidden="true">&#9733;</span><span class="isVisuallyHidden">{{ starLabel is null ? 'rating.star'|trans({value: star, max: _max}, 'phil_ux_kit') : starLabel|replace({'{value}': star, '{max}': _max}) }}</span></label>{%- endfor -%}
+    <fieldset data-slot="rating"{{ attributes.defaults(disabled ? {disabled: true} : {}) }}>
+        <legend data-slot="rating-legend">{{ label }}</legend>
+        <div data-slot="rating-stars">
+            {%- if clearLabel is not null -%}<label data-slot="rating-clear"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="0"{% if value <= 0 %} checked{% endif %}><span>{{ clearLabel }}</span></label>{%- endif -%}
+            {%- for star in 1.._max -%}<label data-slot="rating-star"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="{{ star }}"{% if value == star %} checked{% endif %}{% if required %} required{% endif %}><span data-slot="rating-icon" aria-hidden="true">&#9733;</span><span class="isVisuallyHidden">{{ starLabel is null ? 'rating.star'|trans({value: star, max: _max}, 'phil_ux_kit') : starLabel|replace({'{value}': star, '{max}': _max}) }}</span></label>{%- endfor -%}
         </div>
     </fieldset>
 {%- endif -%}

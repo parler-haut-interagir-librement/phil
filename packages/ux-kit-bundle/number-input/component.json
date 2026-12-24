@@ -3,7 +3,7 @@
     "summary": "A number field with a button on each side.",
     "lot": "A",
     "element": "div",
-    "classes": ["isNumberInput", "isNumberInputStep", "isNumberInputField"],
+    "classes": [],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",
         "html": "A div around an input of type number and two buttons."

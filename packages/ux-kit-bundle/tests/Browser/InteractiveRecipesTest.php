@@ -231,7 +231,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->perform('document.querySelector("[data-slot=dropdown-menu]").style.cssText = "position: absolute; inset-inline-start: 0"');
         $this->focus('#dropdown-menu-actions-trigger');
         $this->press(WebDriverKeys::ARROW_DOWN);
-        $this->waitForFocus('#dropdown-menu-actions-content .isDropdownItem');
+        $this->waitForFocus('#dropdown-menu-actions-content [data-slot=dropdown-menu-item]');
         $this->press(WebDriverKeys::ARROW_DOWN);
         $this->waitForFocus('#more');
         $this->press($this->isRightToLeft($page) ? WebDriverKeys::ARROW_LEFT : WebDriverKeys::ARROW_RIGHT);
@@ -265,7 +265,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->perform('document.querySelector("[data-slot=dropdown-menu]").style.cssText = "position: absolute; inset-inline-start: 0"');
         $this->focus('#dropdown-menu-actions-trigger');
         $this->press(WebDriverKeys::ARROW_DOWN);
-        $this->waitForFocus('#dropdown-menu-actions-content .isDropdownItem');
+        $this->waitForFocus('#dropdown-menu-actions-content [data-slot=dropdown-menu-item]');
         $this->press(WebDriverKeys::ARROW_DOWN);
         $this->waitForFocus('#more');
         $this->press($forward);
@@ -310,7 +310,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->press($forward);
         $this->waitForFocus('#tab-second');
 
-        self::assertSame(['none', 'block', 'none'], $this->read('[...document.querySelectorAll(".isTabPanel")].map((panel) => getComputedStyle(panel).display)'));
+        self::assertSame(['none', 'block', 'none'], $this->read('[...document.querySelectorAll("[data-slot=tabs-content]")].map((panel) => getComputedStyle(panel).display)'));
         self::assertSame('true', $this->read('document.querySelector("#tab-second").getAttribute("aria-selected")'));
     }
 
@@ -350,18 +350,18 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $forward = $this->isRightToLeft($page) ? WebDriverKeys::ARROW_LEFT : WebDriverKeys::ARROW_RIGHT;
 
         $this->open($page);
-        $this->waitUntil('!document.querySelector(".isCarouselNext").hidden');
-        $this->click('.isCarouselNext');
-        $this->waitUntil('Math.abs(document.querySelector(".isCarouselViewport").scrollLeft) > 0');
+        $this->waitUntil('!document.querySelector("[data-slot=carousel-next]").hidden');
+        $this->click('[data-slot=carousel-next]');
+        $this->waitUntil('Math.abs(document.querySelector("[data-slot=carousel-content]").scrollLeft) > 0');
 
-        $position = $this->read('Math.abs(document.querySelector(".isCarouselViewport").scrollLeft)');
+        $position = $this->read('Math.abs(document.querySelector("[data-slot=carousel-content]").scrollLeft)');
         self::assertIsNumeric($position);
 
-        $this->focus('.isCarouselViewport');
+        $this->focus('[data-slot=carousel-content]');
         $this->press($forward);
-        $this->waitUntil(\sprintf('Math.abs(document.querySelector(".isCarouselViewport").scrollLeft) > %F', $position));
+        $this->waitUntil(\sprintf('Math.abs(document.querySelector("[data-slot=carousel-content]").scrollLeft) > %F', $position));
 
-        self::assertSame(['1 of 3', '2 of 3', '3 of 3'], $this->read('[...document.querySelectorAll("#carousel .isCarouselSlide")].map((slide) => slide.getAttribute("aria-label"))'));
+        self::assertSame(['1 of 3', '2 of 3', '3 of 3'], $this->read('[...document.querySelectorAll("#carousel [data-slot=carousel-item]")].map((slide) => slide.getAttribute("aria-label"))'));
     }
 
     /**
@@ -474,7 +474,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->press($back);
         $this->waitUntil('document.querySelector("#notes").getAttribute("aria-expanded") === "false"');
 
-        self::assertSame('none', $this->read('getComputedStyle(document.querySelector("#notes > .isTreeGroup")).display'));
+        self::assertSame('none', $this->read('getComputedStyle(document.querySelector("#notes > [data-slot=tree-group]")).display'));
 
         $this->press(WebDriverKeys::SPACE);
         $this->waitUntil('document.querySelector("#notes").getAttribute("aria-selected") === "true"');
@@ -486,12 +486,12 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $forward = $this->isRightToLeft($page) ? WebDriverKeys::ARROW_LEFT : WebDriverKeys::ARROW_RIGHT;
 
         $this->open($page);
-        $this->waitUntil('!document.querySelector(".isDatePickerTrigger").hidden');
-        $this->focus('.isDatePickerTrigger');
+        $this->waitUntil('!document.querySelector("[data-slot=date-picker-trigger]").hidden');
+        $this->focus('[data-slot=date-picker-trigger]');
         $this->press(WebDriverKeys::ENTER);
         $this->waitForFocus('[data-date="2026-03-15"]');
 
-        self::assertSame('March 2026', $this->read('document.querySelector(".isDatePickerHeading").textContent'));
+        self::assertSame('March 2026', $this->read('document.querySelector("[data-slot=date-picker-heading]").textContent'));
         self::assertTrue($this->read('document.querySelector("[data-date=\'2026-03-01\']").disabled'));
 
         $this->press($forward);
@@ -501,10 +501,10 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->press(WebDriverKeys::PAGE_DOWN);
         $this->waitForFocus('[data-date="2026-04-23"]');
 
-        self::assertSame('April 2026', $this->read('document.querySelector(".isDatePickerHeading").textContent'));
+        self::assertSame('April 2026', $this->read('document.querySelector("[data-slot=date-picker-heading]").textContent'));
 
         $this->press(WebDriverKeys::ENTER);
-        $this->waitForFocus('.isDatePickerTrigger');
+        $this->waitForFocus('[data-slot=date-picker-trigger]');
 
         self::assertSame('2026-04-23', $this->read('document.querySelector("#start").value'));
         self::assertFalse($this->read('document.querySelector("#start-panel").matches(":popover-open")'));
@@ -520,12 +520,12 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $forward = $this->isRightToLeft($page) ? WebDriverKeys::ARROW_LEFT : WebDriverKeys::ARROW_RIGHT;
 
         $this->open($page);
-        $this->waitUntil('!document.querySelector("#range .isDatePickerTrigger").hidden');
-        $this->focus('#range .isDatePickerTrigger');
+        $this->waitUntil('!document.querySelector("#range [data-slot=date-picker-trigger]").hidden');
+        $this->focus('#range [data-slot=date-picker-trigger]');
         $this->press(WebDriverKeys::ENTER);
         $this->waitForFocus('#stay-panel [data-date="2026-03-15"]');
 
-        self::assertSame(['March 2026', 'April 2026'], $this->read('[...document.querySelectorAll("#stay-panel .isDatePickerHeading")].map((heading) => heading.textContent)'));
+        self::assertSame(['March 2026', 'April 2026'], $this->read('[...document.querySelectorAll("#stay-panel [data-slot=date-picker-heading]")].map((heading) => heading.textContent)'));
         self::assertSame('end', $this->read('document.querySelector("#stay-panel [data-date=\'2026-03-18\']").dataset.range'));
         self::assertSame('true', $this->read('document.querySelector("#stay-panel [data-date=\'2026-03-16\']").parentElement.getAttribute("aria-selected")'));
 
@@ -539,13 +539,13 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->press(WebDriverKeys::PAGE_DOWN);
         $this->waitForFocus('#stay-panel [data-date="2026-04-16"]');
 
-        self::assertSame(['March 2026', 'April 2026'], $this->read('[...document.querySelectorAll("#stay-panel .isDatePickerHeading")].map((heading) => heading.textContent)'));
+        self::assertSame(['March 2026', 'April 2026'], $this->read('[...document.querySelectorAll("#stay-panel [data-slot=date-picker-heading]")].map((heading) => heading.textContent)'));
         self::assertSame('end', $this->read('document.activeElement.dataset.range'));
         self::assertSame('Thursday, April 16, 2026, end of the range', $this->read('document.activeElement.getAttribute("aria-label")'));
         self::assertSame(1, $this->read('document.querySelectorAll("#stay-panel [data-date][tabindex=\'0\']").length'));
 
         $this->press(WebDriverKeys::ENTER);
-        $this->waitForFocus('#range .isDatePickerTrigger');
+        $this->waitForFocus('#range [data-slot=date-picker-trigger]');
 
         self::assertSame('2026-03-16', $this->read('document.querySelector("#stay").value'));
         self::assertSame('2026-04-16', $this->read('document.querySelector("#stay-end").value'));
@@ -555,7 +555,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->press(WebDriverKeys::ENTER);
         $this->waitForFocus('#stay-panel [data-date="2026-03-16"]');
         $this->press(WebDriverKeys::ESCAPE);
-        $this->waitForFocus('#range .isDatePickerTrigger');
+        $this->waitForFocus('#range [data-slot=date-picker-trigger]');
     }
 
     /**
@@ -569,8 +569,8 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         self::assertSame([], $this->axe('#range'));
 
-        $this->waitUntil('!document.querySelector("#range .isDatePickerTrigger").hidden');
-        $this->focus('#range .isDatePickerTrigger');
+        $this->waitUntil('!document.querySelector("#range [data-slot=date-picker-trigger]").hidden');
+        $this->focus('#range [data-slot=date-picker-trigger]');
         $this->press(WebDriverKeys::ENTER);
         $this->waitForFocus('#stay-panel [data-date="2026-03-15"]');
 
@@ -711,7 +711,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             $this->open($page);
             $this->waitUntil('!document.querySelector("#framed [role=separator]").hidden');
 
-            self::assertSame([], $this->read('[...document.querySelectorAll("#previews *, #playgrounds *, #billboard *")].filter((part) => !part.closest("pre") && !part.matches(".isVisuallyHidden, .isToggleInput") && (part.getBoundingClientRect().right > document.documentElement.clientWidth + 1 || part.getBoundingClientRect().left < -1)).map((part) => part.outerHTML.slice(0, 80))'));
+            self::assertSame([], $this->read('[...document.querySelectorAll("#previews *, #playgrounds *, #billboard *")].filter((part) => !part.closest("pre") && !part.matches(".isVisuallyHidden, [data-slot=toggle-input]") && (part.getBoundingClientRect().right > document.documentElement.clientWidth + 1 || part.getBoundingClientRect().left < -1)).map((part) => part.outerHTML.slice(0, 80))'));
         } finally {
             $this->browser()->manage()->window()->setSize(new WebDriverDimension(1280, 800));
         }
@@ -809,8 +809,8 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->open($page);
         $this->perform('const probe = document.createElement("i"); probe.style.cssText = "color: var(--phil-color-brand-border-loud); transition: none"; document.body.append(probe); window.edge = getComputedStyle(probe).color');
 
-        self::assertTrue($this->read('getComputedStyle(document.querySelector("#align .isToggle:has(:checked)")).borderTopColor === window.edge'));
-        self::assertFalse($this->read('getComputedStyle(document.querySelector("#align .isToggle:not(:has(:checked))")).borderTopColor === window.edge'));
+        self::assertTrue($this->read('getComputedStyle(document.querySelector("#align [data-slot=toggle-group-item]:has(:checked)")).borderTopColor === window.edge'));
+        self::assertFalse($this->read('getComputedStyle(document.querySelector("#align [data-slot=toggle-group-item]:not(:has(:checked))")).borderTopColor === window.edge'));
     }
 
     /**
@@ -821,24 +821,24 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testASelectedRowHasTheLoudEdgeOfTheBrand(string $page): void
     {
         $this->open($page);
-        $this->perform('const probe = document.createElement("i"); probe.style.transition = "none"; document.body.append(probe); const colour = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; }; window.edge = colour("--phil-color-brand-border-loud"); window.ring = colour("--phil-color-focus"); window.row = document.querySelector("#rest tbody tr"); window.report = document.querySelector("#report"); window.look = (element, property) => getComputedStyle(element)[property]; window.boxes = () => JSON.stringify([...document.querySelectorAll("#rest [data-slot=table] tr, #tree .isTreeRow")].map((row) => row.getBoundingClientRect())); window.before = window.boxes(); window.row.setAttribute("aria-selected", "true"); window.report.setAttribute("aria-selected", "true")');
+        $this->perform('const probe = document.createElement("i"); probe.style.transition = "none"; document.body.append(probe); const colour = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; }; window.edge = colour("--phil-color-brand-border-loud"); window.ring = colour("--phil-color-focus"); window.row = document.querySelector("#rest tbody tr"); window.report = document.querySelector("#report"); window.look = (element, property) => getComputedStyle(element)[property]; window.boxes = () => JSON.stringify([...document.querySelectorAll("#rest [data-slot=table] tr, #tree [data-slot=tree-row]")].map((row) => row.getBoundingClientRect())); window.before = window.boxes(); window.row.setAttribute("aria-selected", "true"); window.report.setAttribute("aria-selected", "true")');
 
         self::assertTrue($this->read('look(row, "outlineStyle") === "solid" && look(row, "outlineColor") === edge'), 'the row of the table');
-        self::assertTrue($this->read('look(report.querySelector(".isTreeRow"), "borderTopStyle") === "solid" && look(report.querySelector(".isTreeRow"), "borderTopColor") === edge'), 'the row of the tree');
-        self::assertFalse($this->read('look(document.querySelector("#photos > .isTreeRow"), "borderTopColor") === edge'), 'another row of the tree');
+        self::assertTrue($this->read('look(report.querySelector("[data-slot=tree-row]"), "borderTopStyle") === "solid" && look(report.querySelector("[data-slot=tree-row]"), "borderTopColor") === edge'), 'the row of the tree');
+        self::assertFalse($this->read('look(document.querySelector("#photos > [data-slot=tree-row]"), "borderTopColor") === edge'), 'another row of the tree');
         self::assertTrue($this->read('boxes() === before'), 'nothing moves');
 
         $this->focus('#docs');
         $this->press(WebDriverKeys::ARROW_DOWN);
         $this->waitForFocus('#report');
-        self::assertSame(['solid', '-4px'], $this->read('[look(report.querySelector(".isTreeRow"), "outlineStyle"), look(report.querySelector(".isTreeRow"), "outlineOffset")]'), 'the ring inside the edge');
+        self::assertSame(['solid', '-4px'], $this->read('[look(report.querySelector("[data-slot=tree-row]"), "outlineStyle"), look(report.querySelector("[data-slot=tree-row]"), "outlineOffset")]'), 'the ring inside the edge');
         $this->perform('window.report.setAttribute("aria-selected", "false"); window.row.tabIndex = 0; window.row.focus()');
-        self::assertSame('-2px', $this->read('(() => { report.focus(); const offset = look(report.querySelector(".isTreeRow"), "outlineOffset"); row.focus(); return offset; })()'), 'the ring of a row that is not selected');
+        self::assertSame('-2px', $this->read('(() => { report.focus(); const offset = look(report.querySelector("[data-slot=tree-row]"), "outlineOffset"); row.focus(); return offset; })()'), 'the ring of a row that is not selected');
         self::assertTrue($this->read('row.matches(":focus-visible") && look(row, "outlineColor") === ring'), 'the ring of the row of the table');
 
         $this->perform('window.row.blur(); window.row.setAttribute("aria-selected", "false")');
         self::assertSame('none', $this->read('look(row, "outlineStyle")'));
-        self::assertFalse($this->read('look(report.querySelector(".isTreeRow"), "borderTopColor") === edge'));
+        self::assertFalse($this->read('look(report.querySelector("[data-slot=tree-row]"), "borderTopColor") === edge'));
     }
 
     /**
@@ -869,23 +869,23 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
             foreach ([
                 'a pressed button' => '#button-pressed',
-                'a toggle that is on' => '#align .isToggle:has(:checked)',
+                'a toggle that is on' => '#align [data-slot=toggle-group-item]:has(:checked)',
                 'a reaction given' => '#others .isReaction[aria-pressed=true]',
                 'the current page' => '#pagination-first [aria-current=page]',
                 'a chosen row' => '.isChosen',
-                'a chosen item of a tree' => '#report > .isTreeRow',
+                'a chosen item of a tree' => '#report > [data-slot=tree-row]',
             ] as $what => $selector) {
                 self::assertTrue($this->read(\sprintf('look(%1$s, "backgroundColor") === system("Highlight") && look(%1$s, "color") === system("HighlightText")', json_encode($selector, \JSON_THROW_ON_ERROR))), $what);
             }
 
             self::assertSame(['solid', true], $this->read('[look(".isChosen", "outlineStyle"), look(".isChosen", "outlineColor") === system("CanvasText")]'), 'the edge of a chosen row');
-            self::assertSame(['solid', true, true], $this->read('[look("#report > .isTreeRow", "borderTopStyle"), look("#report > .isTreeRow", "borderTopColor") === system("Highlight"), look("#photos > .isTreeRow", "borderTopColor") === system("Canvas")]'), 'the edge of an item of a tree, chosen or not');
-            self::assertTrue($this->read('look(".isStepper > [aria-current=step]", "backgroundColor", "::before") === system("Highlight")'), 'the current step');
+            self::assertSame(['solid', true, true], $this->read('[look("#report > [data-slot=tree-row]", "borderTopStyle"), look("#report > [data-slot=tree-row]", "borderTopColor") === system("Highlight"), look("#photos > [data-slot=tree-row]", "borderTopColor") === system("Canvas")]'), 'the edge of an item of a tree, chosen or not');
+            self::assertTrue($this->read('look("[data-slot=stepper] > [aria-current=step]", "backgroundColor", "::before") === system("Highlight")'), 'the current step');
             self::assertTrue($this->read('look("#tabs [aria-selected=true]", "borderBlockEndColor") === system("Highlight") && look("#tabs [aria-selected=false]", "borderBlockEndColor") === system("Canvas")'), 'the tab shown');
             self::assertTrue($this->read('look("#native progress", "borderTopStyle") === "solid" && look("#native progress", "borderTopColor") === system("CanvasText")'), 'the edge of a gauge');
-            self::assertSame(['rgb(153, 51, 102)', 'rgb(51, 102, 153)'], $this->read('[...document.querySelectorAll("#own .isColorPickerSwatch")].map((swatch) => getComputedStyle(swatch).backgroundColor)'), 'the swatches');
-            self::assertSame(2, $this->read('new Set([...document.querySelectorAll("#bars .isChartSwatch")].map((swatch) => getComputedStyle(swatch).backgroundColor)).size'), 'the legend of a chart');
-            self::assertSame(5, $this->read('new Set([...document.querySelectorAll("#own .isActivityCalendar .isActivityCalendarDay")].map((day) => getComputedStyle(day).backgroundColor)).size'), 'the levels of a calendar');
+            self::assertSame(['rgb(153, 51, 102)', 'rgb(51, 102, 153)'], $this->read('[...document.querySelectorAll("#own [data-slot=color-picker-swatch]")].map((swatch) => getComputedStyle(swatch).backgroundColor)'), 'the swatches');
+            self::assertSame(2, $this->read('new Set([...document.querySelectorAll("#bars [data-slot=chart-swatch]")].map((swatch) => getComputedStyle(swatch).backgroundColor)).size'), 'the legend of a chart');
+            self::assertSame(5, $this->read('new Set([...document.querySelectorAll("#own [data-slot=activity-calendar-days] [data-slot=activity-calendar-day]")].map((day) => getComputedStyle(day).backgroundColor)).size'), 'the levels of a calendar');
             self::assertSame('rgba(0, 0, 0, 0)', $this->read('look("#button-busy", "color")'), 'the label under the ring of a busy button');
 
             $this->perform('const body = document.querySelector("#rest tbody"); body.append(body.firstElementChild.cloneNode(true)); body.lastElementChild.setAttribute("aria-selected", "true"); body.lastElementChild.classList.add("isStripedRow"); body.closest("table").classList.add("isStriped")');
@@ -1046,7 +1046,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testANumberInputStopsAtItsLimits(string $page): void
     {
         $this->open($page);
-        $this->waitUntil('!document.querySelector(".isNumberInputStep").hidden');
+        $this->waitUntil('!document.querySelector("[data-slot=number-input-step]").hidden');
         $this->click('[aria-label="Increase"]');
         $this->waitUntil('document.querySelector("#guests").value === "3"');
 
@@ -1057,12 +1057,12 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testAColourPickerKeepsItsPartsInStep(string $page): void
     {
         $this->open($page);
-        $this->waitUntil('!document.querySelector(".isColorPickerSwatch").hidden');
+        $this->waitUntil('!document.querySelector("[data-slot=color-picker-swatch]").hidden');
 
         self::assertSame('true', $this->read('document.querySelector("[aria-label=Blue]").getAttribute("aria-pressed")'));
 
         $this->click('[aria-label="Plum"]');
-        $this->waitUntil('document.querySelector(".isColorPickerValue").value === "#993366"');
+        $this->waitUntil('document.querySelector("[data-slot=color-picker-value]").value === "#993366"');
 
         self::assertSame('#993366', $this->read('document.querySelector("#accent").value'));
         self::assertSame('true', $this->read('document.querySelector("[aria-label=Plum]").getAttribute("aria-pressed")'));
@@ -1072,10 +1072,10 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testATagGoesAwayAndTheFocusStaysNearby(string $page): void
     {
         $this->open($page);
-        $this->waitUntil('!document.querySelector("#tag-one .isTagRemove").hidden');
-        $this->focus('#tag-one .isTagRemove');
+        $this->waitUntil('!document.querySelector("#tag-one [data-slot=tag-remove]").hidden');
+        $this->focus('#tag-one [data-slot=tag-remove]');
         $this->press(WebDriverKeys::ENTER);
-        $this->waitForFocus('#tag-two .isTagRemove');
+        $this->waitForFocus('#tag-two [data-slot=tag-remove]');
 
         self::assertNull($this->read('document.querySelector("#tag-one")'));
     }
@@ -1085,11 +1085,11 @@ final class InteractiveRecipesTest extends BrowserTestCase
     {
         $this->open($page);
         $this->perform('const t = new DataTransfer(); t.items.add(new File(["x"], "a.png")); t.items.add(new File(["x"], "b.txt")); const i = document.querySelector("#photos-field"); i.files = t.files; i.dispatchEvent(new Event("change", {bubbles: true}));');
-        $this->waitUntil('document.querySelectorAll(".isFileInputItem").length === 1');
+        $this->waitUntil('document.querySelectorAll("[data-slot=file-input-item]").length === 1');
 
         self::assertSame(1, $this->read('document.querySelector("#photos-field").files.length'));
-        self::assertStringContainsString('1', (string) json_encode($this->read('document.querySelector(".isFileInputError").textContent')));
-        self::assertFalse($this->read('document.querySelector(".isFileInputClear").hidden'));
+        self::assertStringContainsString('1', (string) json_encode($this->read('document.querySelector("[data-slot=file-input-error]").textContent')));
+        self::assertFalse($this->read('document.querySelector("[data-slot=file-input-clear]").hidden'));
     }
 
     #[DataProvider('modes')]
@@ -1197,11 +1197,11 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->open($page);
 
         self::assertNotSame(
-            $this->read('getComputedStyle(document.querySelector("#bars [data-series=\'1\'] .isChartBar")).fill'),
-            $this->read('getComputedStyle(document.querySelector("#bars [data-series=\'2\'] .isChartBar")).fill'),
+            $this->read('getComputedStyle(document.querySelector("#bars [data-series=\'1\'] [data-slot=chart-bar]")).fill'),
+            $this->read('getComputedStyle(document.querySelector("#bars [data-series=\'2\'] [data-slot=chart-bar]")).fill'),
         );
-        self::assertSame('none', $this->read('getComputedStyle(document.querySelector("#lines .isChartLine[data-series=\'1\']")).strokeDasharray'));
-        self::assertNotSame('none', $this->read('getComputedStyle(document.querySelector("#lines .isChartLine[data-series=\'2\']")).strokeDasharray'));
+        self::assertSame('none', $this->read('getComputedStyle(document.querySelector("#lines [data-slot=chart-line][data-series=\'1\']")).strokeDasharray'));
+        self::assertNotSame('none', $this->read('getComputedStyle(document.querySelector("#lines [data-slot=chart-line][data-series=\'2\']")).strokeDasharray'));
 
         $this->browser()->manage()->window()->setSize(new WebDriverDimension(375, 800));
         $this->open($page);
@@ -1375,16 +1375,15 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
-     * What the kit writes and the stylesheet does not dress would show here: a part with no class of its own.
+     * What the kit writes and the stylesheet does not dress would show here.
      */
-    public function testEveryPartOfThePageCarriesAClassOfTheSheet(): void
+    public function testEveryPartOfThePageIsDressedByTheSheet(): void
     {
         $this->open('index.html');
 
-        // A part may be dressed by its element, a button, or by its data-slot, as the CSS of phil-ux wants it, rather
-        // than by a class.
+        // The parts named here are dressed by their element or by their role.
         $this->perform('const rules = (list) => [...list].flatMap((rule) => [rule, ...(rule.cssRules ? rules(rule.cssRules) : [])]); window.dressed = rules([...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])).map((rule) => rule.selectorText ?? "").join(" ")');
-        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "select-option", "select-optgroup", "alert-dialog-trigger", "accordion-item", "accordion-trigger", "accordion-content", "kbd", "progress", "radio-group-item", "dialog-content", "alert-dialog-content", "collapsible", "separator", "table-caption", "table-header", "table-body", "table-footer", "table-row", "table-head", "table-cell"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
+        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "select-option", "select-optgroup", "alert-dialog-trigger", "accordion-item", "accordion-trigger", "accordion-content", "kbd", "progress", "radio-group-item", "dialog-content", "alert-dialog-content", "collapsible", "separator", "table-caption", "table-header", "table-body", "table-footer", "table-row", "table-head", "table-cell", "switch", "tabs-list"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
     }
 
     /**
@@ -1543,13 +1542,13 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         self::assertSame(
             [[20, 30], [72.5, 64]],
-            $this->read('(() => { const image = document.querySelector("#plan img").getBoundingClientRect(); return [...document.querySelectorAll("#plan .isHotspot")].map((point) => { const box = point.getBoundingClientRect(); return [Math.round(((box.left + box.width / 2) - image.left) / image.width * 200) / 2, Math.round(((box.top + box.height / 2) - image.top) / image.height * 200) / 2]; }); })()'),
+            $this->read('(() => { const image = document.querySelector("#plan img").getBoundingClientRect(); return [...document.querySelectorAll("#plan [data-slot=hotspot]")].map((point) => { const box = point.getBoundingClientRect(); return [Math.round(((box.left + box.width / 2) - image.left) / image.width * 200) / 2, Math.round(((box.top + box.height / 2) - image.top) / image.height * 200) / 2]; }); })()'),
         );
 
         $this->browser()->manage()->window()->setSize(new WebDriverDimension(375, 800));
         $this->open($page);
 
-        self::assertTrue($this->read('(() => { const image = document.querySelector("#plan img").getBoundingClientRect(); return [...document.querySelectorAll("#plan .isHotspot")].every((point) => point.getBoundingClientRect().top >= image.bottom && point.getBoundingClientRect().right <= document.documentElement.clientWidth); })()'));
+        self::assertTrue($this->read('(() => { const image = document.querySelector("#plan img").getBoundingClientRect(); return [...document.querySelectorAll("#plan [data-slot=hotspot]")].every((point) => point.getBoundingClientRect().top >= image.bottom && point.getBoundingClientRect().right <= document.documentElement.clientWidth); })()'));
 
         $this->browser()->manage()->window()->setSize(new WebDriverDimension(1280, 800));
     }
@@ -1761,7 +1760,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->waitUntil('document.querySelector("#next canvas")');
 
         // Every canvas of the page but those of the other recipes, such as the cover of the scratch card.
-        self::assertSame(1, $this->read('[...document.querySelectorAll("canvas")].filter((canvas) => !canvas.closest(".isScratchCard, .isSeasonalDecor, .isChart")).length'));
+        self::assertSame(1, $this->read('[...document.querySelectorAll("canvas")].filter((canvas) => !canvas.closest("[data-slot=scratch-card], [data-slot=seasonal-decor], [data-slot=chart]")).length'));
     }
 
     /**
@@ -1933,7 +1932,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->open($page);
         $this->perform('window.look = (selector, property) => getComputedStyle(document.querySelector(selector))[property]');
 
-        self::assertSame(['contain', 'cover', 'contain', 'contain'], $this->read('["#contained-ratio img", "#covered-ratio img", "#contained-cut .isBeforeAfterAfter img", "#contained-cut .isBeforeAfterBefore img"].map((selector) => look(selector, "objectFit"))'));
+        self::assertSame(['contain', 'cover', 'contain', 'contain'], $this->read('["#contained-ratio img", "#covered-ratio img", "#contained-cut [data-slot=before-after-after] img", "#contained-cut [data-slot=before-after-before] img"].map((selector) => look(selector, "objectFit"))'));
         self::assertSame(['50%', true], $this->read('[look("#prose-token", "borderTopLeftRadius"), look("#prose-plain", "borderTopLeftRadius") !== "0px"]'));
 
         $this->emulate([], 'print');
@@ -1953,7 +1952,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testAGroupOfControlsIsARowAndTheRecipesKeepTheirs(string $page): void
     {
         $this->open($page);
-        $this->perform('document.querySelector("#carousel [data-slot=carousel-item]").append(document.createElement("button")); document.body.insertAdjacentHTML("beforeend", "<div id=menu-group class=isDropdownGroup role=group><button></button></div>"); window.look = (selector, property) => getComputedStyle(document.querySelector(selector))[property]');
+        $this->perform('document.querySelector("#carousel [data-slot=carousel-item]").append(document.createElement("button")); document.body.insertAdjacentHTML("beforeend", "<div id=menu-group data-slot=dropdown-menu-group role=group><button></button></div>"); window.look = (selector, property) => getComputedStyle(document.querySelector(selector))[property]');
 
         self::assertSame(['flex', '8px'], $this->read('[look("#bare-group", "display"), look("#bare-group", "columnGap")]'));
         self::assertSame(['tabular-nums'], $this->read('[look("#bare-output", "fontVariantNumeric")]'));
@@ -2050,7 +2049,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->command('CSS.enable');
         $document = $this->command('DOM.getDocument', ['depth' => 0]);
         self::assertIsArray($document['root'] ?? null);
-        $found = $this->command('DOM.querySelectorAll', ['nodeId' => $document['root']['nodeId'], 'selector' => 'main :is(a, button, input, select, textarea, summary, label, tr, li, .isTreeRow)']);
+        $found = $this->command('DOM.querySelectorAll', ['nodeId' => $document['root']['nodeId'], 'selector' => 'main :is(a, button, input, select, textarea, summary, label, tr, li, [data-slot=tree-row])']);
         self::assertIsArray($found['nodeIds'] ?? null);
 
         foreach ($found['nodeIds'] as $id) {
@@ -2068,17 +2067,17 @@ final class InteractiveRecipesTest extends BrowserTestCase
     {
         $this->open($page);
 
-        self::assertSame(['waiting', ''], $this->read('[document.querySelector("#podium").dataset.state, document.querySelector("#podium .isPodiumMessage").textContent]'));
-        self::assertSame(['Ada', 'Grace', 'Alan'], $this->read('[...document.querySelectorAll("#podium .isPodiumName")].map((name) => name.textContent)'));
+        self::assertSame(['waiting', ''], $this->read('[document.querySelector("#podium").dataset.state, document.querySelector("#podium [data-slot=podium-message]").textContent]'));
+        self::assertSame(['Ada', 'Grace', 'Alan'], $this->read('[...document.querySelectorAll("#podium [data-slot=podium-name]")].map((name) => name.textContent)'));
 
         // By the keyboard: the deferred images above it may still move the button while a pointer reaches for it.
         $this->focus('#rise');
         $this->press(WebDriverKeys::ENTER);
         $this->waitUntil('document.querySelector("#podium").dataset.state === "risen"');
 
-        self::assertSame('Ada wins', $this->read('document.querySelector("#podium .isPodiumMessage").textContent'));
+        self::assertSame('Ada wins', $this->read('document.querySelector("#podium [data-slot=podium-message]").textContent'));
         self::assertTrue($this->read('(() => { const [first, second, third] = [1, 2, 3].map((place) => document.querySelector(`#podium [data-place="${place}"]`).getBoundingClientRect()); return document.dir === "rtl" ? third.left < first.left && first.left < second.left : second.left < first.left && first.left < third.left; })()'));
-        self::assertTrue($this->read('(() => { const steps = [1, 2, 3].map((place) => document.querySelector(`#podium [data-place="${place}"] .isPodiumStep`).getBoundingClientRect().height); return steps[0] > steps[1] && steps[1] > steps[2]; })()'));
+        self::assertTrue($this->read('(() => { const steps = [1, 2, 3].map((place) => document.querySelector(`#podium [data-place="${place}"] [data-slot=podium-step]`).getBoundingClientRect().height); return steps[0] > steps[1] && steps[1] > steps[2]; })()'));
     }
 
     /**
@@ -2094,7 +2093,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             self::assertSame('risen', $this->read('document.querySelector("#podium").dataset.state'));
             $this->focus('#rise');
             $this->press(WebDriverKeys::ENTER);
-            self::assertSame('Ada wins', $this->read('document.querySelector("#podium .isPodiumMessage").textContent'));
+            self::assertSame('Ada wins', $this->read('document.querySelector("#podium [data-slot=podium-message]").textContent'));
         } finally {
             $this->emulate();
         }
@@ -2111,12 +2110,12 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->open($page);
         $this->waitUntil('document.querySelector("#scratch canvas")');
 
-        self::assertSame(['true', true, false, 'true'], $this->read('(() => { const prize = document.querySelector("#scratch .isScratchCardPrize"); return [prize.getAttribute("aria-hidden"), prize.inert, document.querySelector("#scratch .isScratchCardButton").hidden, document.querySelector("#scratch canvas").getAttribute("aria-hidden")]; })()'));
+        self::assertSame(['true', true, false, 'true'], $this->read('(() => { const prize = document.querySelector("#scratch [data-slot=scratch-card-prize]"); return [prize.getAttribute("aria-hidden"), prize.inert, document.querySelector("#scratch [data-slot=scratch-card-button]").hidden, document.querySelector("#scratch canvas").getAttribute("aria-hidden")]; })()'));
 
         $this->perform('(() => { const canvas = document.querySelector("#scratch canvas"), box = canvas.getBoundingClientRect(), at = (type, x, y) => canvas.dispatchEvent(new PointerEvent(type, {bubbles: true, pointerId: 1, clientX: box.left + x * box.width, clientY: box.top + y * box.height})); at("pointerdown", 0.05, 0.2); for (let step = 0; step <= 40; step++) { at("pointermove", step / 40, 0.2 + 0.6 * ((step % 4) / 3)); } at("pointerup", 1, 0.5); })()');
-        $this->waitUntil('document.querySelector("#scratch .isScratchCardMessage").textContent === "A free coffee"');
+        $this->waitUntil('document.querySelector("#scratch [data-slot=scratch-card-message]").textContent === "A free coffee"');
 
-        self::assertSame([null, false, true], $this->read('(() => { const prize = document.querySelector("#scratch .isScratchCardPrize"); return [prize.getAttribute("aria-hidden"), prize.inert, document.querySelector("#scratch .isScratchCardButton").hidden]; })()'));
+        self::assertSame([null, false, true], $this->read('(() => { const prize = document.querySelector("#scratch [data-slot=scratch-card-prize]"); return [prize.getAttribute("aria-hidden"), prize.inert, document.querySelector("#scratch [data-slot=scratch-card-button]").hidden]; })()'));
         $this->waitUntil('!document.querySelector("#scratch canvas")');
     }
 
@@ -2127,12 +2126,12 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testAScratchCardIsRevealedByTheKeyboard(string $page): void
     {
         $this->open($page);
-        $this->waitUntil('!document.querySelector("#scratch .isScratchCardButton").hidden');
-        $this->focus('#scratch .isScratchCardButton');
+        $this->waitUntil('!document.querySelector("#scratch [data-slot=scratch-card-button]").hidden');
+        $this->focus('#scratch [data-slot=scratch-card-button]');
         $this->press(WebDriverKeys::ENTER);
 
-        $this->waitForFocus('#scratch .isScratchCardPrize');
-        self::assertSame('A free coffee', $this->read('document.querySelector("#scratch .isScratchCardMessage").textContent'));
+        $this->waitForFocus('#scratch [data-slot=scratch-card-prize]');
+        self::assertSame('A free coffee', $this->read('document.querySelector("#scratch [data-slot=scratch-card-message]").textContent'));
     }
 
     /**
@@ -2146,25 +2145,25 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->open($page);
         $put = 'localStorage.removeItem("phil-seasonal-decor:closed:test-holiday"); localStorage.removeItem("phil-seasonal-decor:eggs:test-holiday"); document.querySelector("#festive").append(document.querySelector("#decor").content.cloneNode(true));';
         $this->perform($put);
-        $this->waitUntil('document.querySelector("#festive .isSeasonalDecor canvas")');
+        $this->waitUntil('document.querySelector("#festive [data-slot=seasonal-decor] canvas")');
 
-        self::assertSame(['true', 'none', 'fixed', false, 2], $this->read('(() => { const canvas = document.querySelector("#festive .isSeasonalDecor canvas"), style = getComputedStyle(canvas); return [canvas.getAttribute("aria-hidden"), style.pointerEvents, style.position, document.querySelector("#festive .isSeasonalDecorClose").hidden, document.querySelectorAll("#nest .isSeasonalEgg").length]; })()'));
+        self::assertSame(['true', 'none', 'fixed', false, 2], $this->read('(() => { const canvas = document.querySelector("#festive [data-slot=seasonal-decor] canvas"), style = getComputedStyle(canvas); return [canvas.getAttribute("aria-hidden"), style.pointerEvents, style.position, document.querySelector("#festive [data-slot=seasonal-decor-close]").hidden, document.querySelectorAll("#nest [data-slot=seasonal-decor-egg]").length]; })()'));
 
-        $this->focus('#nest .isSeasonalEgg');
+        $this->focus('#nest [data-slot=seasonal-decor-egg]');
         $this->press(WebDriverKeys::ENTER);
-        $this->waitUntil('document.querySelector("#festive .isSeasonalDecorCounter").textContent === "Eggs found: 1 of 2"');
+        $this->waitUntil('document.querySelector("#festive [data-slot=seasonal-decor-counter]").textContent === "Eggs found: 1 of 2"');
         self::assertSame('1', $this->read('localStorage.getItem("phil-seasonal-decor:eggs:test-holiday")'));
 
         $this->perform('document.activeElement?.blur()');
         $this->press('g', 'o');
         $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "Secret found"');
 
-        $this->click('#festive .isSeasonalDecorClose');
-        self::assertSame([true, '1', 0], $this->read('[document.querySelector("#festive .isSeasonalDecor").hidden, localStorage.getItem("phil-seasonal-decor:closed:test-holiday"), document.querySelectorAll("#nest .isSeasonalEgg").length]'));
+        $this->click('#festive [data-slot=seasonal-decor-close]');
+        self::assertSame([true, '1', 0], $this->read('[document.querySelector("#festive [data-slot=seasonal-decor]").hidden, localStorage.getItem("phil-seasonal-decor:closed:test-holiday"), document.querySelectorAll("#nest [data-slot=seasonal-decor-egg]").length]'));
 
-        $this->perform('document.querySelector("#festive .isSeasonalDecor").remove(); document.querySelector("#festive").append(document.querySelector("#decor").content.cloneNode(true));');
-        $this->waitUntil('document.querySelector("#festive .isSeasonalDecor").hidden');
-        self::assertFalse($this->read('Boolean(document.querySelector("#festive .isSeasonalDecor canvas"))'));
+        $this->perform('document.querySelector("#festive [data-slot=seasonal-decor]").remove(); document.querySelector("#festive").append(document.querySelector("#decor").content.cloneNode(true));');
+        $this->waitUntil('document.querySelector("#festive [data-slot=seasonal-decor]").hidden');
+        self::assertFalse($this->read('Boolean(document.querySelector("#festive [data-slot=seasonal-decor] canvas"))'));
         $this->perform('localStorage.removeItem("phil-seasonal-decor:closed:test-holiday"); localStorage.removeItem("phil-seasonal-decor:eggs:test-holiday");');
     }
 
@@ -2178,11 +2177,11 @@ final class InteractiveRecipesTest extends BrowserTestCase
         try {
             $this->open('index.html');
             $this->perform('localStorage.removeItem("phil-seasonal-decor:closed:test-holiday"); document.querySelector("#festive").append(document.querySelector("#decor").content.cloneNode(true));');
-            $this->waitUntil('document.querySelector("#festive .isSeasonalDecor canvas")');
+            $this->waitUntil('document.querySelector("#festive [data-slot=seasonal-decor] canvas")');
             $this->perform('window.decorStarted = performance.now()');
             $this->waitUntil('performance.now() - window.decorStarted > 2500');
 
-            self::assertTrue($this->read('Boolean(document.querySelector("#festive .isSeasonalDecor canvas"))'), 'still there after its run');
+            self::assertTrue($this->read('Boolean(document.querySelector("#festive [data-slot=seasonal-decor] canvas"))'), 'still there after its run');
         } finally {
             $this->emulate();
         }

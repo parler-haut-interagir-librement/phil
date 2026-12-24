@@ -30,5 +30,6 @@ database: `doctrine:migrations:diff` writes the migration that creates it. Witho
 
 ## The style sheet
 
-The templates use the classes of the timeline of the PHIL UX kit, `isTimeline`, `isTimelineItem`, `isTimelineDate` and
-`isTimelineContent`, which the style sheet of `phil/ux-css` draws. Without it, a timeline is an ordered list.
+The templates write the `data-slot` of the timeline of the PHIL UX kit, `timeline`, `timeline-item`, `timeline-date` and
+`timeline-content`, which the style sheet of `phil/ux-css` draws from its version 0.9. Without it, a timeline is an
+ordered list.

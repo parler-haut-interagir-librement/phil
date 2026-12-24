@@ -11,9 +11,9 @@
     ## bool Whether only the day of the moment is machine-readable, rather than the moment and its offset.
     allDay = true
 -%}
-<li{{ attributes.defaults({class: 'isTimelineItem'}) }}>
-    <time class="isTimelineDate" datetime="{{ datetime|date(allDay ? 'Y-m-d' : 'c', allDay ? false : null) }}">{{ dateLabel ?? datetime|date(format, allDay ? false : null) }}</time>
-    <div class="isTimelineContent">
+<li data-slot="timeline-item"{{ attributes }}>
+    <time data-slot="timeline-date" datetime="{{ datetime|date(allDay ? 'Y-m-d' : 'c', allDay ? false : null) }}">{{ dateLabel ?? datetime|date(format, allDay ? false : null) }}</time>
+    <div data-slot="timeline-content">
     {##- What happened then. -#}
     {%- block content %}{% endblock -%}
     </div>

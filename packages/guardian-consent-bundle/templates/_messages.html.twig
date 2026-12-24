@@ -4,8 +4,8 @@
  # Variables: done, refusal, domain.
  #}
 {%- if done is defined and done is not null %}
-<p class="isAlert isSuccess" role="status">{{ done|trans({}, domain) }}</p>
+<p data-slot="alert" class="isSuccess" role="status">{{ done|trans({}, domain) }}</p>
 {%- endif %}
 {%- if refusal is not null %}
-<p class="isAlert isWarning" role="alert">{{ refusal|trans({}, domain) }}</p>
+<p data-slot="alert" class="isWarning" role="alert">{{ refusal|trans({}, domain) }}</p>
 {%- endif %}

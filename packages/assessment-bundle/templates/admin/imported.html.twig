@@ -11,7 +11,7 @@
 <section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
     <h1>{{ 'bank.imported'|trans({}, domain) }}</h1>
     {%- if error is defined %}
-    <p class="isAlert isDanger" role="alert">{{ error|trans({'%megabytes%': megabytes|default(1)}, domain) }}</p>
+    <p data-slot="alert" class="isDanger" role="alert">{{ error|trans({'%megabytes%': megabytes|default(1)}, domain) }}</p>
     {%- endif %}
     {%- if report is not null %}
     <ul>

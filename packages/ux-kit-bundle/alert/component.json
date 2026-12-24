@@ -56,10 +56,6 @@
         {
             "case": "an icon first in the alert",
             "behaviour": "Laid in a column of its own by phil-ux, with no class."
-        },
-        {
-            "case": "markup written by hand with isAlert",
-            "behaviour": "Dressed the same by phil-ux until it uses the component."
         }
     ],
     "tests": {

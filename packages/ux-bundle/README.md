@@ -4,10 +4,10 @@
 
 phil/ux-bundle connects PHIL UX to Symfony. It does two things:
 
-- **The PHIL UX form theme.** Every form renders its rows as the fields of the PHIL UX kit: a row is an `isField`,
-  expanded choices and sub-forms are an `isFieldSet` named by a legend, the help and the errors are tied to the
-  control. The bundle adds the theme to `twig.form_themes` the way Symfony adds its own default theme, so nothing is
-  written in a template; the themes the application lists come after it and win. One key turns it off.
+- **The PHIL UX form theme.** Every form renders its rows as the fields of the PHIL UX kit: a row is a `field`, expanded
+  choices and sub-forms are a `field-set` named by a legend, the help and the errors are tied to the control. The bundle
+  adds the theme to `twig.form_themes` the way Symfony adds its own default theme, so nothing is written in a template;
+  the themes the application lists come after it and win. One key turns it off.
 - **The stylesheet of phil/ux-css.** With AssetMapper, the bundle maps the `dist/` directory of phil/ux-css as
   `phil-ux/`, so `asset('phil-ux/phil-ux.css')` serves the framework and the importmap can list it.
 

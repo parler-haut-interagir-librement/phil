@@ -191,7 +191,7 @@ final class OfferControllerTest extends TestCase
         $response = $this->site->offers->accept($this->site->post([], 'forged'), $this->offer->id);
 
         self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
-        self::assertStringContainsString('<p class="isAlert isWarning" role="alert">This form expired. Reload the page and send it again.</p>', (string) $response->getContent());
+        self::assertStringContainsString('<p data-slot="alert" class="isWarning" role="alert">This form expired. Reload the page and send it again.</p>', (string) $response->getContent());
         self::assertSame('ada', $this->site->owners->ownerOf($this->offer->resource));
         self::assertSame(Status::Pending, $this->site->transfers->find($this->offer->id)?->status);
     }

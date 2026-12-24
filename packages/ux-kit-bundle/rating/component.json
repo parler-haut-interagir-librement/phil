@@ -3,18 +3,7 @@
     "summary": "A note out of a number of stars: radio buttons with a name, a single image in half stars without one.",
     "lot": "A",
     "element": "fieldset or span",
-    "classes": [
-        "isRating",
-        "isReadonly",
-        "isRatingStar",
-        "isFilled",
-        "isHalf",
-        "isRatingLegend",
-        "isRatingStars",
-        "isRatingClear",
-        "isVisuallyHidden",
-        "isRatingIcon"
-    ],
+    "classes": ["isReadonly", "isFilled", "isHalf", "isVisuallyHidden"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
         "html": "With name, a fieldset, its legend and inputs of type radio; without, a span with role img."

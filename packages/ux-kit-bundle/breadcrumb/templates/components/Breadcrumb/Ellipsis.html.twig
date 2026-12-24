@@ -2,4 +2,4 @@
     ## string|null What screen readers read instead of the ellipsis; that of the phil_ux_kit catalog when null.
     text = null
 -%}
-<span data-slot="breadcrumb-ellipsis"{{ attributes.defaults({class: 'isBreadcrumbEllipsis'}) }}><span aria-hidden="true">&hellip;</span><span class="isVisuallyHidden">{{ text ?? 'breadcrumb.more'|trans({}, 'phil_ux_kit') }}</span></span>
+<span data-slot="breadcrumb-ellipsis"{{ attributes }}><span aria-hidden="true">&hellip;</span><span class="isVisuallyHidden">{{ text ?? 'breadcrumb.more'|trans({}, 'phil_ux_kit') }}</span></span>

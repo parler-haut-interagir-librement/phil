@@ -3,23 +3,7 @@
     "summary": "The date field of the browser and a month on a grid, for a day or for a range.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isDatePickerDay",
-        "isDatePickerWeekday",
-        "isDatePicker",
-        "hasRange",
-        "isDatePickerPart",
-        "isDatePickerField",
-        "isDatePickerTrigger",
-        "isDatePickerPanel",
-        "isDatePickerHeader",
-        "isDatePickerMonth",
-        "isVisuallyHidden",
-        "isDatePickerMonths",
-        "isDatePickerCalendar",
-        "isDatePickerHeading",
-        "isDatePickerGrid"
-    ],
+    "classes": ["hasRange", "isVisuallyHidden"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/",
         "html": "A div around one or two inputs of type date, a button and a div with popover."

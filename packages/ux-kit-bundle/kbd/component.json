@@ -3,7 +3,7 @@
     "summary": "A key of the keyboard, or the keys of a shortcut.",
     "lot": "A",
     "element": "kbd",
-    "classes": ["isKbdGroup"],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "A kbd; Kbd:Group, a kbd around several."

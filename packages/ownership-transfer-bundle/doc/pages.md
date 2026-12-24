@@ -56,9 +56,9 @@ before making another.
 
 ## Layout and translations
 
-The pages extend `@PhilOwnershipTransfer/layout.html.twig`, a whole HTML page, unless `layout` names the
-application's template, which defines the blocks `title` and `content`. The markup takes the classes of the PHIL UX
-kit (`isStack`, `isAlert`, `isBadge`) and loads no script.
+The pages extend `@PhilOwnershipTransfer/layout.html.twig`, a whole HTML page, unless `layout` names the application's
+template, which defines the blocks `title` and `content`. The markup takes the classes of the PHIL UX kit (`isStack`,
+`isBadge`) and its `data-slot="alert"`, and loads no script.
 
 The messages are in the domain `phil_ownership_transfer`, in English and in French. A role the application adds to
 `kept_roles` is shown through the key `role.<name>` of that domain, which the application translates.

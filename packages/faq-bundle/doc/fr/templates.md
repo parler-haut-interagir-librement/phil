@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a66fd805511f316c5cdd79c94e08e526882c05bb9673eaeb4a8aea3d1640bc86 -->
+<!-- phil-dev source-sha256=bbd9c711dd450bf3f14c79e5d1c6161adfc510a144c78c7e6b8c9928fa6b1103 -->
 # Gabarits
 
 ## Le composant
@@ -38,8 +38,8 @@ Les questions sont ouvertes après une recherche, et celle pour laquelle un form
 retour de la page. Avec le contrôleur, la question que nomme l'adresse s'ouvre au chargement de la page et quand
 l'adresse change. Aucune question n'est jamais un accordéon sans ancre : chacune a sa propre adresse.
 
-Les recettes sont celles du kit, sous leurs noms du Toolkit ; la structure porte les classes de la feuille de style du
-kit (`isAccordion`, `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`) et des classes BEM qui lui sont
+Les recettes sont celles du kit, sous leurs noms du Toolkit ; la structure porte les `data-slot` que lit la feuille de
+style du kit (`accordion`, `accordion-item`, `accordion-trigger`, `accordion-content`) et des classes BEM qui lui sont
 propres, `phil-faq__*`, pour les styles d'un site.
 
 ## La recherche

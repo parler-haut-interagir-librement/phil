@@ -21,7 +21,7 @@
     slideLabel = null
 -%}
 {%- set _carousel_options = {align: align, loop: loop}|merge(options) -%}
-{%- set _carousel_class = 'isCarouselFrame' ~ (orientation is same as('vertical') ? ' isVertical' : '') ~ ({center: ' hasCenteredSlides', end: ' hasEndSlides'}[align] ?? '') -%}
+{%- set _carousel_class = ((orientation is same as('vertical') ? 'isVertical ' : '') ~ ({center: 'hasCenteredSlides', end: 'hasEndSlides'}[align] ?? ''))|trim -%}
 {%- do provide('carousel.orientation', orientation) -%}
 {%- do provide('carousel.loop', _carousel_options.loop) -%}
 {%- set _slide_label = slideLabel ?? 'carousel.slide'|trans({index: '{index}', count: '{count}'}, 'phil_ux_kit') -%}
@@ -29,10 +29,10 @@
 {%- do provide('carousel.slideLabel', _slide_label) -%}
 {%- set _label = attributes.all['aria-label'] ?? label ?? 'carousel.label'|trans({}, 'phil_ux_kit') -%}
 {%- do provide('carousel.label', _label) -%}
-<div role="region" aria-roledescription="{{ roleDescription ?? 'carousel.role'|trans({}, 'phil_ux_kit') }}" data-slot="carousel" data-orientation="{{ orientation }}" data-align="{{ align }}" data-carousel-orientation-value="{{ orientation }}" data-carousel-options-value="{{ _carousel_options|json_encode }}" data-carousel-autoplay-value="{{ autoplay }}" data-carousel-pause-label-value="{{ _pause_label }}" data-carousel-play-label-value="{{ playLabel ?? 'carousel.play'|trans({}, 'phil_ux_kit') }}" data-carousel-slide-label-value="{{ _slide_label }}"{{ attributes.defaults({class: _carousel_class, 'aria-label': _label, 'data-controller': 'carousel', 'data-action': 'keydown->carousel#handleKeydown mouseenter->carousel#hold mouseleave->carousel#release focusin->carousel#hold focusout->carousel#release'}) }}>
+<div role="region" aria-roledescription="{{ roleDescription ?? 'carousel.role'|trans({}, 'phil_ux_kit') }}" data-slot="carousel" data-orientation="{{ orientation }}" data-align="{{ align }}" data-carousel-orientation-value="{{ orientation }}" data-carousel-options-value="{{ _carousel_options|json_encode }}" data-carousel-autoplay-value="{{ autoplay }}" data-carousel-pause-label-value="{{ _pause_label }}" data-carousel-play-label-value="{{ playLabel ?? 'carousel.play'|trans({}, 'phil_ux_kit') }}" data-carousel-slide-label-value="{{ _slide_label }}"{{ attributes.defaults((_carousel_class is same as('') ? {} : {class: _carousel_class})|merge({'aria-label': _label, 'data-controller': 'carousel', 'data-action': 'keydown->carousel#handleKeydown mouseenter->carousel#hold mouseleave->carousel#release focusin->carousel#hold focusout->carousel#release'})) }}>
 {##- The carousel structure, typically includes `Carousel:Content`, `Carousel:Previous` and `Carousel:Next`. -#}
 {%- block content %}{% endblock -%}
 {%- if autoplay > 0 %}
-<twig:Button class="isCarouselToggle" variant="ghost" size="sm" hidden data-slot="carousel-toggle" data-carousel-target="toggle" data-action="click->carousel#toggleAutoplay">{{ _pause_label }}</twig:Button>
+<twig:Button variant="ghost" size="sm" hidden data-slot="carousel-toggle" data-carousel-target="toggle" data-action="click->carousel#toggleAutoplay">{{ _pause_label }}</twig:Button>
 {%- endif %}
 </div>

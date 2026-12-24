@@ -70,7 +70,7 @@ final class AdminTest extends TestCase
         self::assertStringContainsString('<option data-slot="select-option" value="ujo">UJO document</option>', $html);
         self::assertStringContainsString('<option data-slot="select-option" value="text" selected="">Plain text</option>', $html);
         self::assertStringContainsString('<input type="checkbox" data-slot="checkbox" id="phil-terms-material" name="material" value="1" aria-describedby="phil-terms-material-help">', $html);
-        self::assertStringContainsString('<label data-slot="field-label" class="isFieldLabel" for="phil-terms-text-fr">Text (fr)</label>', $html);
+        self::assertStringContainsString('<label data-slot="field-label" for="phil-terms-text-fr">Text (fr)</label>', $html);
         self::assertStringContainsString('Time zone America/Toronto', $html);
         $withoutUjo = (string) $this->controller($kit, ujo: false)->publish(Request::create('/'), 'terms')->getContent();
         self::assertStringNotContainsString('value="ujo"', $withoutUjo);
@@ -82,7 +82,7 @@ final class AdminTest extends TestCase
         $kit = new Kit(licensing: true);
 
         $html = (string) $this->controller($kit)->publish(Request::create('/'), 'contributions')->getContent();
-        self::assertStringContainsString('<label data-slot="field-label" class="isFieldLabel" for="phil-terms-licence">Licence of the contributions</label>', $html);
+        self::assertStringContainsString('<label data-slot="field-label" for="phil-terms-licence">Licence of the contributions</label>', $html);
         self::assertStringContainsString('<input data-slot="input" id="phil-terms-licence" type="text" name="licence" value="" required="" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9.+\-]*" aria-describedby="phil-terms-licence-help">', $html);
         self::assertStringContainsString('The SPDX identifier of the licence', $html);
         self::assertStringNotContainsString('name="licence"', (string) $this->controller($kit)->publish(Request::create('/'), 'terms')->getContent());

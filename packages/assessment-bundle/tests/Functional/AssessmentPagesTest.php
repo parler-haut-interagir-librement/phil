@@ -161,7 +161,7 @@ final class AssessmentPagesTest extends WebTestCase
 
         self::assertStringContainsString('/result', $this->client->getRequest()->getUri());
         self::assertSame('Total: 3 out of 9.', $crawler->filter('.phil-assessment__total')->text());
-        self::assertSelectorTextContains('.isAlert', 'Some answers wait for a mark by hand');
+        self::assertSelectorTextContains('[data-slot="alert"]', 'Some answers wait for a mark by hand');
         self::assertStringContainsString('Victor Hugo', (string) $this->client->getResponse()->getContent());
         self::assertStringContainsString('Paris has been the capital since 987.', (string) $this->client->getResponse()->getContent());
         self::assertStringContainsString('Sent', $crawler->filter('.isBadge')->text());

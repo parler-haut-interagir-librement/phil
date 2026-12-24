@@ -4,7 +4,7 @@
     ## number The distance in pixels from the trigger.
     sideOffset = 0
 -%}
-<div id="{{ inject('tooltip.wrapperId') }}" class="isTooltipWrapper{{ {bottom: ' isBottom', left: ' isStart', right: ' isEnd'}[side] ?? '' }}" popover="manual" role="presentation" data-slot="tooltip-wrapper" data-side="{{ side }}" data-side-offset="{{ sideOffset }}" data-tooltip-target="wrapper" data-action="mouseenter->tooltip#show mouseleave->tooltip#hide"><div id="{{ inject('tooltip.contentId') }}" role="tooltip" data-slot="tooltip-content"{{ attributes.defaults({class: 'isTooltip'}) }}>
+<div id="{{ inject('tooltip.wrapperId') }}" {% if side in ['bottom', 'left', 'right'] %}class="{{ {bottom: 'isBottom', left: 'isStart', right: 'isEnd'}[side] }}" {% endif %}popover="manual" role="presentation" data-slot="tooltip-wrapper" data-side="{{ side }}" data-side-offset="{{ sideOffset }}" data-tooltip-target="wrapper" data-action="mouseenter->tooltip#show mouseleave->tooltip#hide"><div id="{{ inject('tooltip.contentId') }}" role="tooltip" data-slot="tooltip-content"{{ attributes }}>
 {##- The tooltip text or content. -#}
 {%- block content %}{% endblock -%}
-<span class="isTooltipArrow" aria-hidden="true"></span></div></div>
+<span data-slot="tooltip-arrow" aria-hidden="true"></span></div></div>

@@ -7,8 +7,9 @@
     as = 'div'
 -%}
 {%- set _tag = as in ['div', 'a', 'li'] ? as : 'div' -%}
-{%- set _variant = {outline: ' isOutline', muted: ' isMuted'}[variant] ?? '' -%}
-<{{ _tag }} data-slot="item" data-variant="{{ variant }}" data-size="{{ size }}"{{ attributes.defaults({class: 'isItem' ~ _variant ~ (size is same as('sm') ? ' isSmall' : '')}) }}>
+{%- set _variant = {outline: 'isOutline', muted: 'isMuted'}[variant] ?? '' -%}
+{%- set _class = (_variant ~ (size is same as('sm') ? ' isSmall' : ''))|trim -%}
+<{{ _tag }} data-slot="item" data-variant="{{ variant }}" data-size="{{ size }}"{{ attributes.defaults(_class is same as('') ? {} : {class: _class}) }}>
 {##- The item, typically an `Item:Media`, an `Item:Content` and `Item:Actions`. -#}
 {%- block content %}{% endblock -%}
 </{{ _tag }}>

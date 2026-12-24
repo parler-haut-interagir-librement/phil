@@ -36,9 +36,9 @@ The questions are open after a search, and the one a plain form voted for is ope
 controller, the question named by the address opens when the page loads and when the address changes. No question is
 ever an accordion without an anchor: each one has its own address.
 
-The recipes are those of the kit, under their Toolkit names; the structure carries the classes of the kit's stylesheet —
-`isAccordion`, `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent` — and BEM classes of its own, `phil-faq__*`,
-for a site's styles.
+The recipes are those of the kit, under their Toolkit names; the structure carries the `data-slot` the kit's stylesheet
+reads — `accordion`, `accordion-item`, `accordion-trigger`, `accordion-content` — and BEM classes of its own,
+`phil-faq__*`, for a site's styles.
 
 ## The search
 

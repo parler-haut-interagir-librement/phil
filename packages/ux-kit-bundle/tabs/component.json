@@ -3,7 +3,7 @@
     "summary": "Tabs over panels, one shown at a time.",
     "lot": "A",
     "element": "div",
-    "classes": ["isTabs", "isVertical", "isTabPanel", "isCurrent", "isTabList", "isTab"],
+    "classes": ["isVertical", "isCurrent"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
         "html": "A div around buttons and panels."

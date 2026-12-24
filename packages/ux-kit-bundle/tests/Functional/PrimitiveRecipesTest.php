@@ -38,7 +38,7 @@ final class PrimitiveRecipesTest extends KitTestCase
     public function testAButtonGroupAndItsParts(): void
     {
         self::assertSame(
-            '<div data-slot="button-group" role="group" data-orientation="horizontal" class="isButtonGroup" aria-label="View">a<hr data-slot="button-group-separator" data-orientation="vertical" role="none" class="isVertical"><div data-slot="button-group-text" class="isButtonGroupText">b</div></div>',
+            '<div data-slot="button-group" role="group" data-orientation="horizontal" aria-label="View">a<hr data-slot="button-group-separator" data-orientation="vertical" role="none" class="isVertical"><div data-slot="button-group-text">b</div></div>',
             $this->render('<twig:ButtonGroup aria-label="View">a<twig:ButtonGroup:Separator /><twig:ButtonGroup:Text>b</twig:ButtonGroup:Text></twig:ButtonGroup>'),
         );
         self::assertStringStartsWith('<span data-slot="button-group-text"', $this->render('<twig:ButtonGroup:Text as="span">b</twig:ButtonGroup:Text>'));
@@ -56,7 +56,7 @@ final class PrimitiveRecipesTest extends KitTestCase
     public function testASpinnerAnnouncesItsLabel(): void
     {
         self::assertSame(
-            '<span role="status" data-slot="spinner" class="isSpinner"><span class="isVisuallyHidden">Chargement</span></span>',
+            '<span role="status" data-slot="spinner"><span class="isVisuallyHidden">Chargement</span></span>',
             $this->render('<twig:Spinner label="Chargement" />'),
         );
         self::assertStringContainsString('>Loading<', $this->render('<twig:Spinner />'));
@@ -64,7 +64,7 @@ final class PrimitiveRecipesTest extends KitTestCase
 
     public function testASkeletonIsHiddenFromScreenReaders(): void
     {
-        self::assertSame('<div data-slot="skeleton" aria-hidden="true" class="isSkeleton"></div>', $this->render('<twig:Skeleton />'));
+        self::assertSame('<div data-slot="skeleton" aria-hidden="true"></div>', $this->render('<twig:Skeleton />'));
     }
 
     public function testAQrCodeThroughItsBundle(): void

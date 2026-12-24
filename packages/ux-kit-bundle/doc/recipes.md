@@ -227,9 +227,9 @@ a `Lightbox`; nothing without an image.
 
 ## Hotspots
 
-`<twig:Hotspots>`: a `div` of class `isHotspots` holding a `Picture` of the `image` recipe and, over it, a `ul` of
-class `isHotspotsList` named by `label`, each point a `li` of class `isHotspot` holding its link; in a `figure` with
-its caption, credit and license. An image the `image` recipe refuses draws nothing.
+`<twig:Hotspots>`: a `div` of `data-slot` `hotspots` holding a `Picture` of the `image` recipe and, over it, a `ul` of
+`data-slot` `hotspots-list` named by `label`, each point a `li` of `data-slot` `hotspot` holding its link; in a `figure`
+with its caption, credit and license. An image the `image` recipe refuses draws nothing.
 
 | Prop | Default | |
 |---|---|---|
@@ -408,7 +408,7 @@ name, or on the password when the user name is written back. The error is a live
 ## SignupForm
 
 `<twig:SignupForm>`: a `section` of class `isCard isSignupForm`: an optional name, the email address, the new password
-and its optional repetition, each in an `isField` with its errors, which the field names by `aria-describedby`. The
+and its optional repetition, each in a `field` with its errors, which the field names by `aria-describedby`. The
 values are written back after a refused submission, never a password.
 
 | Prop | Default | |
@@ -1298,7 +1298,7 @@ php bin/console ux:install clipboard --kit=common
 
 ## ColorPicker
 
-`<twig:ColorPicker>`: a `div` of class `isColorPicker`: the colour well, its text and its swatches. Controller
+`<twig:ColorPicker>`: a `div` of `data-slot` `color-picker`: the colour well, its text and its swatches. Controller
 `color-picker`: the actions `pick`, `type` and `choose`, the targets `well`, `text` and `swatch`.
 
 | Prop | Default | |
@@ -1314,13 +1314,13 @@ php bin/console ux:install clipboard --kit=common
 
 ## DatePicker
 
-`<twig:DatePicker>`: a `div` of class `isDatePicker`: the date field, its button and the month in a popover. Controller
-`date-picker`: the actions `toggled`, `navigate`, `choose`, `previous` and `next`, the targets `input`, `trigger`,
-`panel`, `heading`, `weekdays` and `weeks`, the classes `day` and `weekday`, written by the template on what the script
-creates.
+`<twig:DatePicker>`: a `div` of `data-slot` `date-picker`: the date field, its button and the month in a popover.
+Controller `date-picker`: the actions `toggled`, `navigate`, `choose`, `previous` and `next`, the targets `input`,
+`trigger`, `panel`, `heading`, `weekdays` and `weeks`. The script gives the cells it creates the `data-slot`
+`date-picker-day` and `date-picker-weekday`.
 
-With `range`, a `div` of classes `isDatePicker hasRange` and role `group`: two date fields, each in an
-`isDatePickerPart` label, and two months side by side in `isDatePickerMonths`, each an `isDatePickerCalendar` with its
+With `range`, a `div` of `data-slot` `date-picker`, class `hasRange` and role `group`: two date fields, each in a
+`date-picker-part` label, and two months side by side in `date-picker-months`, each a `date-picker-calendar` with its
 heading and its grid. The controller adds the actions `limit`, on the start, which writes the `min` of the end, and
 `hover`, the targets `end` and `status`, a live region, and the values `rangeStartLabel` and `rangeEndLabel`; it shows
 as many months as there are `weeks` targets. A day of the range carries `data-range`, `start`, `within` or `end`, and
@@ -1413,12 +1413,12 @@ gesture on the page; with `vibrate`, `navigator.vibrate()` where it exists, when
 
 ## SeasonalDecor
 
-`<twig:SeasonalDecor>`: nothing for an unknown decor; otherwise a `div` of class `isSeasonalDecor`, which takes no room:
-the poppy, an `svg` of class `isSeasonalDecorPoppy` fixed in a corner, for the decor `poppy`; the `template` of its
-canvas, of class `isSeasonalDecorCanvas`, and that of an egg, a button of class `isSeasonalEgg`; the paragraph of class
-`isSeasonalDecorCounter`, a polite live region; the button of class `isSeasonalDecorClose`, hidden until the controller
-shows it. Controller `seasonal-decor`: the action `close`, and a click on each egg, which listens itself, the nests lying
-outside the controller; the events `seasonal-decor:closed`,
+`<twig:SeasonalDecor>`: nothing for an unknown decor; otherwise a `div` of `data-slot` `seasonal-decor`, which takes no
+room: the poppy, an `svg` of `data-slot` `seasonal-decor-poppy` fixed in a corner, for the decor `poppy`; the `template`
+of its canvas, of `data-slot` `seasonal-decor-canvas`, and that of an egg, a button of `data-slot` `seasonal-decor-egg`;
+the paragraph of `data-slot` `seasonal-decor-counter`, a polite live region; the button of `data-slot`
+`seasonal-decor-close`, hidden until the controller shows it. Controller `seasonal-decor`: the action `close`, and a
+click on each egg, which listens itself, the nests lying outside the controller; the events `seasonal-decor:closed`,
 `seasonal-decor:found`, whose `detail` gives `found` and `total`, `seasonal-decor:hunted` and `seasonal-decor:code`; the
 DOM event `celebrate` on the window when the last egg is found and when the code is typed. The pieces move for the
 `duration` and fade over its last 1.5 seconds; a still picture where motion is reduced, by the system or by
@@ -1447,13 +1447,13 @@ and `phil-seasonal-decor:eggs:<holiday>`.
 
 ## Podium
 
-`<twig:Podium>`: a `div` of class `isPodium`: the ordered list of class `isPodiumPlaces`, named by `label`, of the first
-three of `places`, each an `isPodiumPlace` with its `data-place`, its name, `isPodiumName`, its score, `isPodiumScore`,
-when it has one, and its step, `isPodiumStep`, hidden from screen readers; what follows, in its block `content`; the
-paragraph of class `isPodiumMessage`, a polite live region. Controller `podium`: the action `rise`; `data-state` on the
-podium, `waiting`, then `rising`, then `risen` 1.2 seconds later for three places, the third rising first; the event
-`podium:risen` and, with an `effect`, the DOM event `celebrate` on the window. Where motion is reduced, by the system or
-by `data-motion="reduce"` on an ancestor, the places stand from the start.
+`<twig:Podium>`: a `div` of `data-slot` `podium`: the ordered list of `data-slot` `podium-places`, named by `label`, of
+the first three of `places`, each a `podium-place` with its `data-place`, its name, `podium-name`, its score,
+`podium-score`, when it has one, and its step, `podium-step`, hidden from screen readers; what follows, in its block
+`content`; the paragraph of `data-slot` `podium-message`, a polite live region. Controller `podium`: the action `rise`;
+`data-state` on the podium, `waiting`, then `rising`, then `risen` 1.2 seconds later for three places, the third rising
+first; the event `podium:risen` and, with an `effect`, the DOM event `celebrate` on the window. Where motion is reduced,
+by the system or by `data-motion="reduce"` on an ancestor, the places stand from the start.
 
 | Prop | Default | |
 |---|---|---|
@@ -1465,14 +1465,14 @@ by `data-motion="reduce"` on an ancestor, the places stand from the start.
 
 ## ScratchCard
 
-`<twig:ScratchCard>`: a `div` of class `isScratchCard`: the prize, in its block `content`, in a `div` of class
-`isScratchCardPrize`; the `template` of its cover, a canvas of class `isScratchCardCover`; the button of class
-`isScratchCardButton`, hidden until the controller shows it; the paragraph of class `isScratchCardMessage`, a polite live
-region. Controller `scratch-card`: the actions `press`, `scratch` and `release` of the pointer on the cover, and
-`reveal`; the event `scratch-card:revealed` and, with an `effect`, the DOM event `celebrate` on the window. While it is
-covered, the prize is `aria-hidden` and `inert`; the share scratched away is counted on a grid of 12 by 8 cells; once
-revealed, the cover fades in 300 milliseconds, at once where motion is reduced, and the focus goes to the prize when it
-was on the button. The cover is painted in `--phil-color-neutral-fill-loud`.
+`<twig:ScratchCard>`: a `div` of `data-slot` `scratch-card`: the prize, in its block `content`, in a `div` of
+`data-slot` `scratch-card-prize`; the `template` of its cover, a canvas of `data-slot` `scratch-card-cover`; the button
+of `data-slot` `scratch-card-button`, hidden until the controller shows it; the paragraph of `data-slot`
+`scratch-card-message`, a polite live region. Controller `scratch-card`: the actions `press`, `scratch` and `release` of
+the pointer on the cover, and `reveal`; the event `scratch-card:revealed` and, with an `effect`, the DOM event
+`celebrate` on the window. While it is covered, the prize is `aria-hidden` and `inert`; the share scratched away is
+counted on a grid of 12 by 8 cells; once revealed, the cover fades in 300 milliseconds, at once where motion is reduced,
+and the focus goes to the prize when it was on the button. The cover is painted in `--phil-color-neutral-fill-loud`.
 
 | Prop | Default | |
 |---|---|---|
@@ -1494,7 +1494,8 @@ was on the button. The cover is painted in `--phil-color-neutral-fill-loud`.
 
 ## Stepper
 
-`<twig:Stepper>`: an `ol` of class `isStepper`, holding `<twig:Stepper:Item>`, an `li` of class `isStepperItem`.
+`<twig:Stepper>`: an `ol` of `data-slot` `stepper`, holding `<twig:Stepper:Item>`, an `li` of `data-slot`
+`stepper-item`.
 
 | Prop | Default | |
 |---|---|---|
@@ -1510,8 +1511,8 @@ was on the button. The cover is painted in `--phil-color-neutral-fill-loud`.
 
 ## ActivityCalendar
 
-`<twig:ActivityCalendar>`: a `div` of class `hasActivityCalendar`, holding the `ol` of class `isActivityCalendar` and
-the legend.
+`<twig:ActivityCalendar>`: a `div` of `data-slot` `activity-calendar`, holding the `ol` of `data-slot`
+`activity-calendar-days` and the legend.
 
 | Prop | Default | |
 |---|---|---|
@@ -1523,8 +1524,8 @@ the legend.
 
 ## Tree
 
-`<twig:Tree>`: a `ul` of class `isTree`, holding `<twig:Tree:Item>`, an `li` of class `isTreeItem`. Controller `tree`:
-the actions `navigate` and `activate`, the targets `item`, `toggle` and `link`, the event `tree:select`, whose
+`<twig:Tree>`: a `ul` of `data-slot` `tree`, holding `<twig:Tree:Item>`, an `li` of `data-slot` `tree-item`. Controller
+`tree`: the actions `navigate` and `activate`, the targets `item`, `toggle` and `link`, the event `tree:select`, whose
 `detail.value` is the value of the item.
 
 | Prop | Default | |
@@ -1544,8 +1545,8 @@ the actions `navigate` and `activate`, the targets `item`, `toggle` and `link`, 
 
 ## Rating
 
-`<twig:Rating>`: a `fieldset` of radio buttons with a `name`, a `span` of `role="img"` without one, both of class
-`isRating`; no controller.
+`<twig:Rating>`: a `fieldset` of radio buttons with a `name`, a `span` of `role="img"` without one, both of `data-slot`
+`rating`; no controller.
 
 | Prop | Default | |
 |---|---|---|
@@ -1560,8 +1561,8 @@ the actions `navigate` and `activate`, the targets `item`, `toggle` and `link`, 
 
 ## NumberInput
 
-`<twig:NumberInput>`: a `div` of class `isNumberInput`. Controller `number-input`: the actions `decrement`, `increment`
-and `refresh`.
+`<twig:NumberInput>`: a `div` of `data-slot` `number-input`. Controller `number-input`: the actions `decrement`,
+`increment` and `refresh`.
 
 | Prop | Default | |
 |---|---|---|
@@ -1579,8 +1580,9 @@ and `refresh`.
 
 ## FileInput
 
-`<twig:FileInput>`: a `div` of class `isFileInput`. Controller `file-input`: the actions `over`, `leave`, `drop`, `list`
-and `clear`, the classes `item` and `dragging`. Its limits serve the reader; the server validates what it receives.
+`<twig:FileInput>`: a `div` of `data-slot` `file-input`. Controller `file-input`: the actions `over`, `leave`, `drop`,
+`list` and `clear`, the class `dragging`; each file it lists is a `li` of `data-slot` `file-input-item`. Its limits
+serve the reader; the server validates what it receives.
 
 | Prop | Default | |
 |---|---|---|
@@ -1598,7 +1600,7 @@ and `clear`, the classes `item` and `dragging`. Its limits serve the reader; the
 
 ## Tag
 
-`<twig:Tag>`: a `span` of class `isTag`. Controller `tag`, when it is removable: the action `remove`, the event
+`<twig:Tag>`: a `span` of `data-slot` `tag`. Controller `tag`, when it is removable: the action `remove`, the event
 `tag:remove`, which can be cancelled and whose `detail.name` is the value of the tag.
 
 | Prop | Default | |
@@ -1681,7 +1683,7 @@ the reader's time are said by the messages `time.zone` and `time.local` of the `
 
 ## ProgressRing
 
-`<twig:ProgressRing>`: a `div` of `role="progressbar"` and class `isProgressRing`; no controller.
+`<twig:ProgressRing>`: a `div` of `role="progressbar"` and `data-slot` `progress-ring`; no controller.
 
 | Prop | Default | |
 |---|---|---|
@@ -1692,8 +1694,8 @@ the reader's time are said by the messages `time.zone` and `time.local` of the `
 
 ## Sparkline
 
-`<twig:Sparkline>`: an `svg` of `role="img"` and class `isSparkline`, drawn by the server; nothing is written without
-values. The last 365 values are kept.
+`<twig:Sparkline>`: an `svg` of `role="img"` and `data-slot` `sparkline`, drawn by the server; nothing is written
+without values. The last 365 values are kept.
 
 | Prop | Default | |
 |---|---|---|
@@ -1705,8 +1707,8 @@ values. The last 365 values are kept.
 
 ## BeforeAfter
 
-`<twig:BeforeAfter>`: a `div` of class `isBeforeAfter`, with the blocks `before` and `after`. Controller `before-after`:
-the action `move`, the targets `range` and `before`.
+`<twig:BeforeAfter>`: a `div` of `data-slot` `before-after`, with the blocks `before` and `after`. Controller
+`before-after`: the action `move`, the targets `range` and `before`.
 
 | Prop | Default | |
 |---|---|---|
@@ -1715,10 +1717,10 @@ the action `move`, the targets `range` and `before`.
 
 ## Chart
 
-`<twig:Chart>`: a `figure` of class `isChart`, its caption, the drawing in SVG hidden from screen readers, a legend when
-there are several series, and the table of the values. The scale is rounded to steps of 1, 2 or 5 times a power of ten,
-four to six of them whatever the values; a missing value breaks the line, a value alone between two missing ones is a
-dot. The last 366 labels and the first six series are kept. Each series takes a tone, `isPrimary`, `isInfo`,
+`<twig:Chart>`: a `figure` of `data-slot` `chart`, its caption, the drawing in SVG hidden from screen readers, a legend
+when there are several series, and the table of the values. The scale is rounded to steps of 1, 2 or 5 times a power of
+ten, four to six of them whatever the values; a missing value breaks the line, a value alone between two missing ones is
+a dot. The last 366 labels and the first six series are kept. Each series takes a tone, `isPrimary`, `isInfo`,
 `isSuccess`, `isWarning`, `isDanger` then `isNeutral`, and from the second on, its line a dash of its own.
 
 | Prop | Default | |
@@ -1732,9 +1734,9 @@ dot. The last 366 labels and the first six series are kept. Each series takes a 
 
 ## ThemeSwitcher
 
-`<twig:ThemeSwitcher>`: a `fieldset` of classes `isThemeSwitcher isToggleGroup`, hidden until its controller runs, its
-legend read by screen readers alone and three `isToggle` labels around their radio buttons, `light`, `dark` and
-`system`, the last checked. Controller `theme-switcher`: the action `choose`, the targets `option`, the event
+`<twig:ThemeSwitcher>`: a `fieldset` of class `isThemeSwitcher` and `data-slot` `toggle-group`, hidden until its
+controller runs, its legend read by screen readers alone and three `toggle` labels around their radio buttons, `light`,
+`dark` and `system`, the last checked. Controller `theme-switcher`: the action `choose`, the targets `option`, the event
 `theme-switcher:change`, whose `detail.theme` is the choice. The choice is kept in the `localStorage` of the browser
 under `storageKey` and written on the root as `data-theme`, which phil-ux reads; `system` removes both, and the page
 follows `prefers-color-scheme` again. A choice made in another tab follows. Where the storage is refused, the choice
@@ -1828,9 +1830,9 @@ by the keyboard nor read by screen readers. It never slides away where motion is
 
 ## Timeline
 
-`<twig:Timeline>`: an `ol` of class `isTimeline`, holding `<twig:Timeline:Item>`, an `li` of class `isTimelineItem`:
-its date, a `time` of class `isTimelineDate`, then its block `content` in a `div` of class `isTimelineContent`. The
-entries keep the order they are given in; the line and the markers are drawn by the style sheet.
+`<twig:Timeline>`: an `ol` of `data-slot` `timeline`, holding `<twig:Timeline:Item>`, an `li` of `data-slot`
+`timeline-item`: its date, a `time` of `data-slot` `timeline-date`, then its block `content` in a `div` of `data-slot`
+`timeline-content`. The entries keep the order they are given in; the line and the markers are drawn by the style sheet.
 
 | Prop | Default | |
 |---|---|---|

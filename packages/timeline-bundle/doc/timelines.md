@@ -115,10 +115,10 @@ write, such as an address `javascript:`, is refused with `StoredEntryUnreadable`
 | `level` | `2` | The level of the timeline's heading, from 1 to 6; the eras and the threads are one level below, 6 at most |
 | `title` | the timeline's | The heading |
 
-Each entry is an `li` of class `isTimelineItem` with its identifier, `timeline-<timeline>-<source>-<entry>`, and its
-thread and its place in `data-thread` and `data-place`. Its date is a `time` whose `datetime` HTML reads, or a `span`
-when HTML cannot say it: a decade, a century, a year before year 1, or a span. Its title links to its page when it has
-one. Every value is escaped.
+Each entry is an `li` of `data-slot` `timeline-item` with its identifier, `timeline-<timeline>-<source>-<entry>`, and
+its thread and its place in `data-thread` and `data-place`. Its date is a `time` whose `datetime` HTML reads, or a
+`span` when HTML cannot say it: a decade, a century, a year before year 1, or a span. Its title links to its page when
+it has one. Every value is escaped.
 
 An application that writes its own markup takes the entries from `timeline_view()`, and the words from
 `timeline_date`, `timeline_span()` and `timeline_text()`:

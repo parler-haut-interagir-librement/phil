@@ -3,22 +3,7 @@
     "summary": "A form field: its label, its control, its help and its errors, tied together by one identifier; and sets of fields under a legend.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isField",
-        "isHorizontal",
-        "isResponsive",
-        "isDanger",
-        "isFieldContent",
-        "isFieldDescription",
-        "isFieldError",
-        "isFieldGroup",
-        "isFieldLabel",
-        "isFieldLegend",
-        "isSmall",
-        "isFieldSeparator",
-        "isFieldSet",
-        "isFieldTitle"
-    ],
+    "classes": ["isHorizontal", "isResponsive", "isDanger", "isSmall"],
     "pattern": {
         "apg": null,
         "html": "A div with role group around a label, a control, a p and the errors; Field:Set is a fieldset, Field:Legend its legend."

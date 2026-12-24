@@ -3,15 +3,7 @@
     "summary": "The first three of a ranking on their steps, which rise one after the other.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isPodium",
-        "isPodiumPlaces",
-        "isPodiumPlace",
-        "isPodiumName",
-        "isPodiumScore",
-        "isPodiumStep",
-        "isPodiumMessage"
-    ],
+    "classes": [],
     "pattern": {
         "apg": null,
         "html": "A div around an ol and a status region."

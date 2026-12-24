@@ -6,6 +6,6 @@
     ## string|null The accessible label of the button; that of the phil_ux_kit catalog when null.
     text = null
 -%}
-<twig:Button variant="{{ variant }}" size="{{ size }}" hidden data-slot="carousel-previous" data-carousel-target="previous" {{ ...attributes.defaults({class: 'isCarouselPrevious', 'data-action': 'click->carousel#scrollPrev'}) }}>
+<twig:Button variant="{{ variant }}" size="{{ size }}" hidden data-slot="carousel-previous" data-carousel-target="previous" {{ ...attributes.defaults({'data-action': 'click->carousel#scrollPrev'}) }}>
     <span aria-hidden="true">&lsaquo;</span><span class="isVisuallyHidden">{{ text ?? 'carousel.previous'|trans({}, 'phil_ux_kit') }}</span>
 </twig:Button>

@@ -13,12 +13,12 @@
         </figure>
     {% endif %}
 
-    {{ form_start(form, {attr: {class: 'isFieldSet', novalidate: 'novalidate'}}) }}
+    {{ form_start(form, {attr: {'data-slot': 'field-set', novalidate: 'novalidate'}}) }}
         {{ form_errors(form) }}
         {% for child in form %}
             {% if child.vars.name != '_token' %}
-                <div class="isField">
-                    {{ form_label(child, null, {label_attr: {class: 'isFieldLabel'}}) }}
+                <div data-slot="field">
+                    {{ form_label(child, null, {label_attr: {'data-slot': 'field-label'}}) }}
                     {{ form_widget(child) }}
                     {{ form_help(child) }}
                     {{ form_errors(child) }}

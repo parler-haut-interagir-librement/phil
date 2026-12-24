@@ -5,18 +5,18 @@
  # Variables: items, label (what screen readers call the list, or null), prefix (of the identifiers, "timeline" by
  # default).
  #}
-<ol class="isTimeline"{% if label %} aria-label="{{ label }}"{% endif %}>
+<ol data-slot="timeline"{% if label %} aria-label="{{ label }}"{% endif %}>
     {%- for item in items %}
     {%- set entry = item.entry %}
-    <li class="isTimelineItem" id="{{ prefix|default('timeline') }}-{{ item.anchor }}"{% if item.thread %} data-thread="{{ item.thread.id }}"{% endif %}{% if entry.place %} data-place="{{ entry.place.id }}"{% endif %}>
+    <li data-slot="timeline-item" id="{{ prefix|default('timeline') }}-{{ item.anchor }}"{% if item.thread %} data-thread="{{ item.thread.id }}"{% endif %}{% if entry.place %} data-place="{{ entry.place.id }}"{% endif %}>
         {%- set written = timeline_span(entry.date, entry.end) %}
         {%- set machine = entry.end is null ? entry.date.machineReadable() : null %}
         {%- if machine %}
-        <time class="isTimelineDate" datetime="{{ machine }}">{{ written }}</time>
+        <time data-slot="timeline-date" datetime="{{ machine }}">{{ written }}</time>
         {%- else %}
-        <span class="isTimelineDate">{{ written }}</span>
+        <span data-slot="timeline-date">{{ written }}</span>
         {%- endif %}
-        <div class="isTimelineContent">
+        <div data-slot="timeline-content">
             <p class="phil-timeline__title"><strong>{% if entry.url %}<a href="{{ entry.url }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</strong></p>
             {%- if item.thread %}
             <p class="phil-timeline__thread">{{ timeline_text('timeline.thread', {'%thread%': item.thread.label}) }}</p>

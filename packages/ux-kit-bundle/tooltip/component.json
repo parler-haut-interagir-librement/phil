@@ -3,7 +3,7 @@
     "summary": "A short description of a control, shown on hover and focus.",
     "lot": "A",
     "element": "div",
-    "classes": ["hasTooltip", "isTooltipWrapper", "isBottom", "isStart", "isEnd", "isTooltip", "isTooltipArrow"],
+    "classes": ["hasTooltip", "isBottom", "isStart", "isEnd"],
     "pattern": {
         "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/",
         "html": "A div around the trigger and a div with popover manual."

@@ -77,7 +77,7 @@ final class UnitPagesTest extends WebTestCase
         $east = $this->unit('East');
 
         $this->client->request('GET', $this->treeUrl(), server: self::ANN);
-        self::assertSelectorTextContains('ul[role="tree"] > li[role="treeitem"][aria-expanded="true"] > .isTreeRow', 'Sales');
+        self::assertSelectorTextContains('ul[role="tree"] > li[role="treeitem"][aria-expanded="true"] > [data-slot="tree-row"]', 'Sales');
         self::assertSelectorTextContains('ul[role="tree"] > li[role="treeitem"] > ul[role="group"] > li[role="treeitem"] a', 'East');
         self::assertSelectorExists('a[href="/admin/organizations/units/'.$east->id->value.'"]');
 

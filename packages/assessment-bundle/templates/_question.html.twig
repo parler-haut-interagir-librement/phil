@@ -21,7 +21,7 @@
     <legend>{{ item.position + 1 }}. {{ item.stem }}</legend>
     <p id="{{ id }}-points" class="isMuted">{{ 'question.points'|trans({'%count%': item.points, '%points%': item.points}, domain) }}{% if interactive and not ended %} · {{ 'question.tries_left'|trans({'%count%': item.triesLeft}, domain) }}{% endif %}</p>
     {%- if item.refused is not null %}
-    <p class="isAlert isDanger" role="alert">{{ item.refused|trans({}, domain) }}</p>
+    <p data-slot="alert" class="isDanger" role="alert">{{ item.refused|trans({}, domain) }}</p>
     {%- endif %}
     {%- set p = item.presentation -%}
     {%- if item.type in ['single_choice', 'multiple_choice'] %}

@@ -51,7 +51,7 @@ change or go in any version.
 
 | Property | What it is | Default | To set |
 |---|---|---|---|
-| `--phil-aspect-ratio` | The ratio of `isAspectRatio` | `1` | Yes |
+| `--phil-aspect-ratio` | The ratio of `aspect-ratio` | `1` | Yes |
 | `--phil-image-ratio` | The ratio of `hasRatio` | `auto` | Yes |
 | `--phil-image-placeholder` | The tone behind an image that loads, with `hasPlaceholder` | `--phil-color-surface-raised` | Yes |
 | `--phil-image-radius` | The corners of `hasRounded` | `--phil-radius-md` | Yes |
@@ -71,7 +71,7 @@ change or go in any version.
 | `--phil-gallery-ring` | The room of the focus ring around its images | computed | No |
 | `--phil-hotspot-x` | The place of a hotspot across the image, which its class or its `data-x` gives | `50%` | Yes |
 | `--phil-hotspot-y` | Its place down the image | `50%` | Yes |
-| `--phil-before-after-position` | Where the cut of `isBeforeAfter` stands, which its controller writes | `50%` | Yes |
+| `--phil-before-after-position` | Where the cut of `before-after` stands, which its controller writes | `50%` | Yes |
 | `--phil-before-after-handle` | The size of its handle | `--phil-control-sm` | No |
 
 ## Content
@@ -90,9 +90,9 @@ change or go in any version.
 | `--phil-hl-comment` | A comment | `--phil-color-text-muted` | Yes |
 | `--phil-hl-name` | A name | `--phil-color-info-on-quiet` | Yes |
 | `--phil-hl-markup` | A tag | `--phil-color-danger-on-quiet` | Yes |
-| `--phil-timeline-marker` | The size of a marker of `isTimeline` | `--phil-space-sm` | Yes |
+| `--phil-timeline-marker` | The size of a marker of `timeline` | `--phil-space-sm` | Yes |
 | `--phil-step-size` | The size of the marker of a step | `--phil-control-sm` | No |
-| `--phil-activity-cell` | The side of a day of `isActivityCalendar` | `--phil-space-sm` | Yes |
+| `--phil-activity-cell` | The side of a day of `activity-calendar-days` | `--phil-space-sm` | Yes |
 | `--phil-carousel-item` | The width of a slide | `100%` | Yes |
 | `--phil-carousel-gap` | The gap between slides | `--phil-space-md` | Yes |
 | `--phil-carousel-size` | The greatest height of a vertical carousel | `--phil-panel-sm` | Yes |

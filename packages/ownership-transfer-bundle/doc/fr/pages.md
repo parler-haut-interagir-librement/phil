@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=356201ff7ed10e3c00833a8a08f5698d5de7f1f2cc98aa8508d515d7e446bbc2 -->
+<!-- phil-dev source-sha256=f487bcd63b6f01ec0dbbc8f081e7bf1e99aeaa8a62820b184cb6478221a4b699 -->
 # Pages
 
 Les pages sont des formulaires HTML simples qui marchent sans JavaScript, rendus par Twig dans la mise en page que
@@ -61,7 +61,7 @@ annule cette offre avant d'en faire une autre.
 
 Les pages étendent `@PhilOwnershipTransfer/layout.html.twig`, une page HTML entière, sauf si `layout` nomme le gabarit
 de l'application, qui définit les blocs `title` et `content`. Le balisage prend les classes de la trousse UX de PHIL
-(`isStack`, `isAlert`, `isBadge`) et ne charge aucun script.
+(`isStack`, `isBadge`) et son `data-slot="alert"`, et ne charge aucun script.
 
 Les messages sont dans le domaine `phil_ownership_transfer`, en anglais et en français. Un rôle que l'application ajoute
 à `kept_roles` s'affiche par la clé `role.<name>` de ce domaine, que l'application traduit.

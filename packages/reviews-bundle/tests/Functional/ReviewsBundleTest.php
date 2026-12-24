@@ -64,7 +64,7 @@ final class ReviewsBundleTest extends WebTestCase
     public function testAMemberWritesAReviewAndAnotherVotesOnIt(): void
     {
         $crawler = $this->client->request('GET', '/reviews/game/catan', server: ['HTTP_X_USER' => 'ada']);
-        self::assertSelectorExists('fieldset.isRating legend');
+        self::assertSelectorExists('fieldset[data-slot="rating"] legend');
         self::assertSelectorExists('input[type="radio"][name="overall"][value="5"][required]');
         self::assertSelectorExists('input[type="radio"][name="criteria[rules]"][value="0"]');
 

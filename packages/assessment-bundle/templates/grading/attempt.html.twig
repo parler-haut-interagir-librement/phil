@@ -12,7 +12,7 @@
     <h1>{{ 'grading.attempt'|trans({'%title%': view.title, '%person%': view.attempt.person}, domain) }}</h1>
     <p>{{ 'result.total'|trans({'%mark%': result.total.toString(), '%maximum%': result.maximum.toString()}, domain) }}</p>
     {%- if refused is not null %}
-    <p class="isAlert isDanger" role="alert">{{ refused|trans({}, domain) }}</p>
+    <p data-slot="alert" class="isDanger" role="alert">{{ refused|trans({}, domain) }}</p>
     {%- endif %}
     {%- for item in view.items %}
     {%- set mark = result.items[loop.index0] %}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30c3acf36f7739bfcb2de204d1e43c720b5a7cd6e00a488cd3444b9cea8e1664 -->
+<!-- phil-dev source-sha256=303a224d78f783dc247348c3fc1b8f6eb65c1391365c1065be5eba39b9c03f48 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -233,9 +233,10 @@ classe `isLightboxTrigger` qui ouvre, par `command="show-modal"` et `commandfor`
 
 ## Hotspots
 
-`<twig:Hotspots>` : un `div` de classe `isHotspots` qui contient une `Picture` de la recette `image` et, par-dessus, un
-`ul` de classe `isHotspotsList` nommé par `label`, chaque point un `li` de classe `isHotspot` qui contient son lien ;
-dans une `figure` avec sa légende, son crédit et sa licence. Une image que la recette `image` refuse ne dessine rien.
+`<twig:Hotspots>` : un `div` de `data-slot` `hotspots` qui contient une `Picture` de la recette `image` et, par-dessus,
+un `ul` de `data-slot` `hotspots-list` nommé par `label`, chaque point un `li` de `data-slot` `hotspot` qui contient son
+lien ; dans une `figure` avec sa légende, son crédit et sa licence. Une image que la recette `image` refuse ne dessine
+rien.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -414,7 +415,7 @@ L'erreur est une alerte active, que les deux champs nomment.
 ## SignupForm
 
 `<twig:SignupForm>` : une `section` de classe `isCard isSignupForm` : un nom facultatif, l'adresse courriel, le nouveau
-mot de passe et sa répétition facultative, chacun dans un `isField` avec ses erreurs, que le champ nomme par
+mot de passe et sa répétition facultative, chacun dans un `field` avec ses erreurs, que le champ nomme par
 `aria-describedby`. Les valeurs sont réécrites après une soumission refusée, jamais un mot de passe.
 
 | Prop | Par défaut | |
@@ -1317,7 +1318,7 @@ php bin/console ux:install clipboard --kit=common
 
 ## ColorPicker
 
-`<twig:ColorPicker>` : un `div` de classe `isColorPicker` : le sélecteur de couleur, son texte et ses pastilles.
+`<twig:ColorPicker>` : un `div` de `data-slot` `color-picker` : le sélecteur de couleur, son texte et ses pastilles.
 Contrôleur `color-picker` : les actions `pick`, `type` et `choose`, les cibles `well`, `text` et `swatch`.
 
 | Prop | Par défaut | |
@@ -1333,18 +1334,18 @@ Contrôleur `color-picker` : les actions `pick`, `type` et `choose`, les cibles 
 
 ## DatePicker
 
-`<twig:DatePicker>` : un `div` de classe `isDatePicker` : le champ de date, son bouton et le mois dans une bulle.
+`<twig:DatePicker>` : un `div` de `data-slot` `date-picker` : le champ de date, son bouton et le mois dans une bulle.
 Contrôleur `date-picker` : les actions `toggled`, `navigate`, `choose`, `previous` et `next`, les cibles `input`,
-`trigger`, `panel`, `heading`, `weekdays` et `weeks`, les classes `day` et `weekday`, écrites par le gabarit sur ce que
-crée le script.
+`trigger`, `panel`, `heading`, `weekdays` et `weeks`. Le script donne aux cellules qu'il crée le `data-slot`
+`date-picker-day` et `date-picker-weekday`.
 
-Avec `range`, un `div` de classes `isDatePicker hasRange` et de rôle `group` : deux champs de date, chacun dans une
-étiquette `isDatePickerPart`, et deux mois côte à côte dans `isDatePickerMonths`, chacun un `isDatePickerCalendar` avec
-son titre et sa grille. Le contrôleur ajoute les actions `limit`, sur le début, qui écrit le `min` de la fin, et
-`hover`, les cibles `end` et `status`, une région active, et les valeurs `rangeStartLabel` et `rangeEndLabel` ; il montre
-autant de mois qu'il y a de cibles `weeks`. Un jour de la plage porte `data-range`, `start`, `within` ou `end`, et sa
-cellule `aria-selected`. La fin n'est jamais avant le début dans le navigateur ; l'application revérifie la plage sur le
-serveur.
+Avec `range`, un `div` de `data-slot` `date-picker`, de classe `hasRange` et de rôle `group` : deux champs de date,
+chacun dans une étiquette `date-picker-part`, et deux mois côte à côte dans `date-picker-months`, chacun un
+`date-picker-calendar` avec son titre et sa grille. Le contrôleur ajoute les actions `limit`, sur le début, qui écrit le
+`min` de la fin, et `hover`, les cibles `end` et `status`, une région active, et les valeurs `rangeStartLabel` et
+`rangeEndLabel` ; il montre autant de mois qu'il y a de cibles `weeks`. Un jour de la plage porte `data-range`, `start`,
+`within` ou `end`, et sa cellule `aria-selected`. La fin n'est jamais avant le début dans le navigateur ; l'application
+revérifie la plage sur le serveur.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1434,18 +1435,18 @@ leurs transformations. Un `drum-roll` dit son message quand son roulement finit,
 
 ## SeasonalDecor
 
-`<twig:SeasonalDecor>` : rien pour un décor inconnu ; sinon un `div` de classe `isSeasonalDecor`, qui ne prend aucune
-place : le coquelicot, un `svg` de classe `isSeasonalDecorPoppy` fixé dans un coin, pour le décor `poppy` ; le `template`
-de son canvas, de classe `isSeasonalDecorCanvas`, et celui d'un œuf, un bouton de classe `isSeasonalEgg` ; le paragraphe
-de classe `isSeasonalDecorCounter`, une région active polie ; le bouton de classe `isSeasonalDecorClose`, caché jusqu'à
-ce que le contrôleur le montre. Contrôleur `seasonal-decor` : l'action `close`, et un clic sur chaque œuf, qui écoute
-lui-même, les nids se trouvant hors du contrôleur ; les événements `seasonal-decor:closed`, `seasonal-decor:found`, dont
-le `detail` donne `found` et `total`, `seasonal-decor:hunted` et `seasonal-decor:code` ; l'événement DOM `celebrate` sur
-la fenêtre quand le dernier œuf est trouvé et quand le code est tapé. Les pièces bougent pendant la `duration` et
-s'estompent pendant ses 1,5 dernières secondes ; une image fixe là où le mouvement est réduit, par le système ou par
-`data-motion="reduce"` sur un ancêtre, ou un jour sobre ; rien quand la personne a choisi `data-celebrations="none"`,
-sauf un décor sobre. La fermeture et les œufs trouvés sont retenus dans le stockage local sous
-`phil-seasonal-decor:closed:<holiday>` et `phil-seasonal-decor:eggs:<holiday>`.
+`<twig:SeasonalDecor>` : rien pour un décor inconnu ; sinon un `div` de `data-slot` `seasonal-decor`, qui ne prend
+aucune place : le coquelicot, un `svg` de `data-slot` `seasonal-decor-poppy` fixé dans un coin, pour le décor `poppy` ;
+le `template` de son canvas, de `data-slot` `seasonal-decor-canvas`, et celui d'un œuf, un bouton de `data-slot`
+`seasonal-decor-egg` ; le paragraphe de `data-slot` `seasonal-decor-counter`, une région active polie ; le bouton de
+`data-slot` `seasonal-decor-close`, caché jusqu'à ce que le contrôleur le montre. Contrôleur `seasonal-decor` : l'action
+`close`, et un clic sur chaque œuf, qui écoute lui-même, les nids se trouvant hors du contrôleur ; les événements
+`seasonal-decor:closed`, `seasonal-decor:found`, dont le `detail` donne `found` et `total`, `seasonal-decor:hunted` et
+`seasonal-decor:code` ; l'événement DOM `celebrate` sur la fenêtre quand le dernier œuf est trouvé et quand le code est
+tapé. Les pièces bougent pendant la `duration` et s'estompent pendant ses 1,5 dernières secondes ; une image fixe là où
+le mouvement est réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, ou un jour sobre ; rien quand la
+personne a choisi `data-celebrations="none"`, sauf un décor sobre. La fermeture et les œufs trouvés sont retenus dans le
+stockage local sous `phil-seasonal-decor:closed:<holiday>` et `phil-seasonal-decor:eggs:<holiday>`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1468,14 +1469,14 @@ sauf un décor sobre. La fermeture et les œufs trouvés sont retenus dans le st
 
 ## Podium
 
-`<twig:Podium>` : un `div` de classe `isPodium` : la liste ordonnée de classe `isPodiumPlaces`, nommée par `label`, des
-trois premiers de `places`, chacun un `isPodiumPlace` avec son `data-place`, son nom, `isPodiumName`, son score,
-`isPodiumScore`, quand il en a un, et sa marche, `isPodiumStep`, cachée aux lecteurs d'écran ; ce qui suit, dans son bloc
-`content` ; le paragraphe de classe `isPodiumMessage`, une région active polie. Contrôleur `podium` : l'action `rise` ;
-`data-state` sur le podium, `waiting`, puis `rising`, puis `risen` 1,2 seconde plus tard pour trois places, la troisième
-montant la première ; l'événement `podium:risen` et, avec un `effect`, l'événement DOM `celebrate` sur la fenêtre. Là où
-le mouvement est réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, les places sont debout dès le
-départ.
+`<twig:Podium>` : un `div` de `data-slot` `podium` : la liste ordonnée de `data-slot` `podium-places`, nommée par
+`label`, des trois premiers de `places`, chacun un `podium-place` avec son `data-place`, son nom, `podium-name`, son
+score, `podium-score`, quand il en a un, et sa marche, `podium-step`, cachée aux lecteurs d'écran ; ce qui suit, dans
+son bloc `content` ; le paragraphe de `data-slot` `podium-message`, une région active polie. Contrôleur `podium` :
+l'action `rise` ; `data-state` sur le podium, `waiting`, puis `rising`, puis `risen` 1,2 seconde plus tard pour trois
+places, la troisième montant la première ; l'événement `podium:risen` et, avec un `effect`, l'événement DOM `celebrate`
+sur la fenêtre. Là où le mouvement est réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, les places
+sont debout dès le départ.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1487,14 +1488,14 @@ départ.
 
 ## ScratchCard
 
-`<twig:ScratchCard>` : un `div` de classe `isScratchCard` : le prix, dans son bloc `content`, dans un `div` de classe
-`isScratchCardPrize` ; le `template` de sa couverture, un canvas de classe `isScratchCardCover` ; le bouton de classe
-`isScratchCardButton`, caché jusqu'à ce que le contrôleur le montre ; le paragraphe de classe `isScratchCardMessage`, une
-région active polie. Contrôleur `scratch-card` : les actions `press`, `scratch` et `release` du pointeur sur la
-couverture, et `reveal` ; l'événement `scratch-card:revealed` et, avec un `effect`, l'événement DOM `celebrate` sur la
-fenêtre. Tant qu'il est couvert, le prix est `aria-hidden` et `inert` ; la part grattée est comptée sur une grille de 12
-par 8 cellules ; une fois révélée, la couverture s'estompe en 300 millisecondes, d'un coup là où le mouvement est
-réduit, et le focus passe au prix quand il était sur le bouton. La couverture est peinte en
+`<twig:ScratchCard>` : un `div` de `data-slot` `scratch-card` : le prix, dans son bloc `content`, dans un `div` de
+`data-slot` `scratch-card-prize` ; le `template` de sa couverture, un canvas de `data-slot` `scratch-card-cover` ; le
+bouton de `data-slot` `scratch-card-button`, caché jusqu'à ce que le contrôleur le montre ; le paragraphe de `data-slot`
+`scratch-card-message`, une région active polie. Contrôleur `scratch-card` : les actions `press`, `scratch` et `release`
+du pointeur sur la couverture, et `reveal` ; l'événement `scratch-card:revealed` et, avec un `effect`, l'événement DOM
+`celebrate` sur la fenêtre. Tant qu'il est couvert, le prix est `aria-hidden` et `inert` ; la part grattée est comptée
+sur une grille de 12 par 8 cellules ; une fois révélée, la couverture s'estompe en 300 millisecondes, d'un coup là où le
+mouvement est réduit, et le focus passe au prix quand il était sur le bouton. La couverture est peinte en
 `--phil-color-neutral-fill-loud`.
 
 | Prop | Par défaut | |
@@ -1517,8 +1518,8 @@ réduit, et le focus passe au prix quand il était sur le bouton. La couverture 
 
 ## Stepper
 
-`<twig:Stepper>` : un `ol` de classe `isStepper`, qui contient des `<twig:Stepper:Item>`, un `li` de classe
-`isStepperItem`.
+`<twig:Stepper>` : un `ol` de `data-slot` `stepper`, qui contient des `<twig:Stepper:Item>`, un `li` de `data-slot`
+`stepper-item`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1534,8 +1535,8 @@ réduit, et le focus passe au prix quand il était sur le bouton. La couverture 
 
 ## ActivityCalendar
 
-`<twig:ActivityCalendar>` : un `div` de classe `hasActivityCalendar`, qui contient le `ol` de classe
-`isActivityCalendar` et la légende.
+`<twig:ActivityCalendar>` : un `div` de `data-slot` `activity-calendar`, qui contient le `ol` de `data-slot`
+`activity-calendar-days` et la légende.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1547,7 +1548,7 @@ réduit, et le focus passe au prix quand il était sur le bouton. La couverture 
 
 ## Tree
 
-`<twig:Tree>` : un `ul` de classe `isTree`, qui contient des `<twig:Tree:Item>`, un `li` de classe `isTreeItem`.
+`<twig:Tree>` : un `ul` de `data-slot` `tree`, qui contient des `<twig:Tree:Item>`, un `li` de `data-slot` `tree-item`.
 Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `toggle` et `link`, l'événement
 `tree:select`, dont le `detail.value` est la valeur de l'élément.
 
@@ -1568,8 +1569,8 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 
 ## Rating
 
-`<twig:Rating>` : un `fieldset` de boutons radio avec un `name`, un `span` de `role="img"` sans lui, tous deux de classe
-`isRating` ; aucun contrôleur.
+`<twig:Rating>` : un `fieldset` de boutons radio avec un `name`, un `span` de `role="img"` sans lui, tous deux de
+`data-slot` `rating` ; aucun contrôleur.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1584,7 +1585,7 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 
 ## NumberInput
 
-`<twig:NumberInput>` : un `div` de classe `isNumberInput`. Contrôleur `number-input` : les actions `decrement`,
+`<twig:NumberInput>` : un `div` de `data-slot` `number-input`. Contrôleur `number-input` : les actions `decrement`,
 `increment` et `refresh`.
 
 | Prop | Par défaut | |
@@ -1603,8 +1604,9 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 
 ## FileInput
 
-`<twig:FileInput>` : un `div` de classe `isFileInput`. Contrôleur `file-input` : les actions `over`, `leave`, `drop`,
-`list` et `clear`, les classes `item` et `dragging`. Ses limites servent le lecteur ; le serveur valide ce qu'il reçoit.
+`<twig:FileInput>` : un `div` de `data-slot` `file-input`. Contrôleur `file-input` : les actions `over`, `leave`,
+`drop`, `list` et `clear`, la classe `dragging` ; chaque fichier qu'il liste est un `li` de `data-slot`
+`file-input-item`. Ses limites servent le lecteur ; le serveur valide ce qu'il reçoit.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1622,7 +1624,7 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 
 ## Tag
 
-`<twig:Tag>` : un `span` de classe `isTag`. Contrôleur `tag`, quand elle peut être retirée : l'action `remove`,
+`<twig:Tag>` : un `span` de `data-slot` `tag`. Contrôleur `tag`, quand elle peut être retirée : l'action `remove`,
 l'événement `tag:remove`, qui peut être annulé et dont le `detail.name` est la valeur de l'étiquette.
 
 | Prop | Par défaut | |
@@ -1706,7 +1708,7 @@ et l'heure du lecteur sont dits par les messages `time.zone` et `time.local` du 
 
 ## ProgressRing
 
-`<twig:ProgressRing>` : un `div` de `role="progressbar"` et de classe `isProgressRing` ; aucun contrôleur.
+`<twig:ProgressRing>` : un `div` de `role="progressbar"` et de `data-slot` `progress-ring` ; aucun contrôleur.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1717,8 +1719,8 @@ et l'heure du lecteur sont dits par les messages `time.zone` et `time.local` du 
 
 ## Sparkline
 
-`<twig:Sparkline>` : un `svg` de `role="img"` et de classe `isSparkline`, dessiné par le serveur ; rien n'est écrit sans
-valeurs. Les 365 dernières valeurs sont gardées.
+`<twig:Sparkline>` : un `svg` de `role="img"` et de `data-slot` `sparkline`, dessiné par le serveur ; rien n'est écrit
+sans valeurs. Les 365 dernières valeurs sont gardées.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1730,8 +1732,8 @@ valeurs. Les 365 dernières valeurs sont gardées.
 
 ## BeforeAfter
 
-`<twig:BeforeAfter>` : un `div` de classe `isBeforeAfter`, avec les blocs `before` et `after`. Contrôleur `before-after`
-: l'action `move`, les cibles `range` et `before`.
+`<twig:BeforeAfter>` : un `div` de `data-slot` `before-after`, avec les blocs `before` et `after`. Contrôleur
+`before-after` : l'action `move`, les cibles `range` et `before`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1740,12 +1742,12 @@ valeurs. Les 365 dernières valeurs sont gardées.
 
 ## Chart
 
-`<twig:Chart>` : une `figure` de classe `isChart`, sa légende, le dessin en SVG caché aux lecteurs d'écran, une légende
-des séries quand il y en a plusieurs, et le tableau des valeurs. L'échelle est arrondie à des pas de 1, 2 ou 5 fois une
-puissance de dix, de quatre à six quelles que soient les valeurs ; une valeur absente coupe la ligne, une valeur seule
-entre deux absentes est un point. Les 366 dernières étiquettes et les six premières séries sont gardées. Chaque série
-prend une tonalité, `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger` puis `isNeutral`, et à partir de la
-deuxième, sa ligne un tiret à elle.
+`<twig:Chart>` : une `figure` de `data-slot` `chart`, sa légende, le dessin en SVG caché aux lecteurs d'écran, une
+légende des séries quand il y en a plusieurs, et le tableau des valeurs. L'échelle est arrondie à des pas de 1, 2 ou 5
+fois une puissance de dix, de quatre à six quelles que soient les valeurs ; une valeur absente coupe la ligne, une
+valeur seule entre deux absentes est un point. Les 366 dernières étiquettes et les six premières séries sont gardées.
+Chaque série prend une tonalité, `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger` puis `isNeutral`, et à
+partir de la deuxième, sa ligne un tiret à elle.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1758,13 +1760,13 @@ deuxième, sa ligne un tiret à elle.
 
 ## ThemeSwitcher
 
-`<twig:ThemeSwitcher>` : un `fieldset` de classes `isThemeSwitcher isToggleGroup`, caché jusqu'à ce que son contrôleur
-démarre, sa légende lue par les lecteurs d'écran seuls et trois étiquettes `isToggle` autour de leurs boutons radio,
-`light`, `dark` et `system`, le dernier coché. Contrôleur `theme-switcher` : l'action `choose`, les cibles `option`,
-l'événement `theme-switcher:change`, dont `detail.theme` est le choix. Le choix est gardé dans le `localStorage` du
-navigateur sous `storageKey` et écrit sur la racine comme `data-theme`, que phil-ux lit ; `system` retire les deux, et
-la page suit de nouveau `prefers-color-scheme`. Un choix fait dans un autre onglet est suivi. Là où le stockage est
-refusé, le choix ne vaut que pour la page.
+`<twig:ThemeSwitcher>` : un `fieldset` de classe `isThemeSwitcher` et de `data-slot` `toggle-group`, caché jusqu'à ce
+que son contrôleur démarre, sa légende lue par les lecteurs d'écran seuls et trois étiquettes `toggle` autour de leurs
+boutons radio, `light`, `dark` et `system`, le dernier coché. Contrôleur `theme-switcher` : l'action `choose`, les
+cibles `option`, l'événement `theme-switcher:change`, dont `detail.theme` est le choix. Le choix est gardé dans le
+`localStorage` du navigateur sous `storageKey` et écrit sur la racine comme `data-theme`, que phil-ux lit ; `system`
+retire les deux, et la page suit de nouveau `prefers-color-scheme`. Un choix fait dans un autre onglet est suivi. Là où
+le stockage est refusé, le choix ne vaut que pour la page.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1855,10 +1857,10 @@ le focus.
 
 ## Timeline
 
-`<twig:Timeline>` : un `ol` de classe `isTimeline`, contenant des `<twig:Timeline:Item>`, un `li` de classe
-`isTimelineItem` : sa date, un `time` de classe `isTimelineDate`, puis son bloc `content` dans un `div` de classe
-`isTimelineContent`. Les entrées gardent l'ordre où elles sont données ; la ligne et les marqueurs sont dessinés par la
-feuille de style.
+`<twig:Timeline>` : un `ol` de `data-slot` `timeline`, contenant des `<twig:Timeline:Item>`, un `li` de `data-slot`
+`timeline-item` : sa date, un `time` de `data-slot` `timeline-date`, puis son bloc `content` dans un `div` de
+`data-slot` `timeline-content`. Les entrées gardent l'ordre où elles sont données ; la ligne et les marqueurs sont
+dessinés par la feuille de style.
 
 | Prop | Par défaut | |
 |---|---|---|

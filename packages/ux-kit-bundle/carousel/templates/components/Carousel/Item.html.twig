@@ -9,7 +9,7 @@
     label = null
 -%}
 {%- set _carousel_slide_label = label ?? (index is not null and count is not null ? (inject('carousel.slideLabel', null) ?? 'carousel.slide'|trans({index: '{index}', count: '{count}'}, 'phil_ux_kit'))|replace({'{index}': index, '{count}': count}) : null) -%}
-<div role="group" aria-roledescription="{{ roleDescription ?? 'carousel.slide_role'|trans({}, 'phil_ux_kit') }}" data-slot="carousel-item"{{ attributes.defaults({class: 'isCarouselSlide'}|merge(_carousel_slide_label is null ? {} : {'aria-label': _carousel_slide_label})) }}>
+<div role="group" aria-roledescription="{{ roleDescription ?? 'carousel.slide_role'|trans({}, 'phil_ux_kit') }}" data-slot="carousel-item"{{ attributes.defaults(_carousel_slide_label is null ? {} : {'aria-label': _carousel_slide_label}) }}>
 {##- The slide content. -#}
 {%- block content %}{% endblock -%}
 </div>

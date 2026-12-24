@@ -58,18 +58,18 @@
 {%- set _every = _count > 12 ? (_count / 12)|round(0, 'ceil') : 1 -%}
 {#- The tones of the series, in order; phil-ux gives the line of each tone but the first a dash of its own. -#}
 {%- set _tones = ['isPrimary', 'isInfo', 'isSuccess', 'isWarning', 'isDanger', 'isNeutral'] -%}
-<figure data-slot="chart" data-type="{{ _type }}"{{ attributes.defaults({class: 'isChart'}) }}>
-    <figcaption class="isChartCaption">{{ label }}</figcaption>
-    <svg class="isChartImage" viewBox="0 0 {{ width }} {{ height }}" width="{{ width }}" height="{{ height }}" aria-hidden="true" focusable="false">
+<figure data-slot="chart" data-type="{{ _type }}"{{ attributes }}>
+    <figcaption data-slot="chart-caption">{{ label }}</figcaption>
+    <svg data-slot="chart-image" viewBox="0 0 {{ width }} {{ height }}" width="{{ width }}" height="{{ height }}" aria-hidden="true" focusable="false">
         {%- for _index in 0..(((_top - _bottom) / _step)|round) -%}
             {%- set _value = _bottom + _index * _step -%}
             {%- set _y = (_lower - _index * _step * _scale)|round(2) -%}
-            <line class="isChartGrid" x1="{{ _left }}" x2="{{ _right }}" y1="{{ _y }}" y2="{{ _y }}"></line>
-            <text class="isChartTick" x="{{ _left - 6 }}" y="{{ _y }}" text-anchor="end" dominant-baseline="middle">{{ _value|number_format(_decimals) }}</text>
+            <line data-slot="chart-grid" x1="{{ _left }}" x2="{{ _right }}" y1="{{ _y }}" y2="{{ _y }}"></line>
+            <text data-slot="chart-tick" x="{{ _left - 6 }}" y="{{ _y }}" text-anchor="end" dominant-baseline="middle">{{ _value|number_format(_decimals) }}</text>
         {%- endfor -%}
         {%- for _name in _labels -%}
             {%- if loop.index0 is divisible by(_every) -%}
-                <text class="isChartTick" x="{{ (_left + (loop.index0 + 0.5) * _band)|round(2) }}" y="{{ height - 8 }}" text-anchor="middle">{{ _name }}</text>
+                <text data-slot="chart-tick" x="{{ (_left + (loop.index0 + 0.5) * _band)|round(2) }}" y="{{ height - 8 }}" text-anchor="middle">{{ _name }}</text>
             {%- endif -%}
         {%- endfor -%}
         {%- for _one in _series -%}
@@ -77,11 +77,11 @@
             {%- if _type is same as('bar') -%}
                 {%- set _width = _band * 0.8 / _series|length -%}
                 {%- set _index = loop.index0 -%}
-                <g class="isChartSeries {{ _tones[_number - 1] }}" data-series="{{ _number }}">
+                <g data-slot="chart-series" class="{{ _tones[_number - 1] }}" data-series="{{ _number }}">
                     {%- for _value in _one.values -%}
                         {%- if _value is not null -%}
                             {%- set _y = (_lower - (_value - _bottom) * _scale)|round(2) -%}
-                            <rect class="isChartBar" x="{{ (_left + loop.index0 * _band + _band * 0.1 + _index * _width)|round(2) }}" y="{{ min(_y, _zero) }}" width="{{ _width|round(2) }}" height="{{ (_y - _zero)|abs }}"></rect>
+                            <rect data-slot="chart-bar" x="{{ (_left + loop.index0 * _band + _band * 0.1 + _index * _width)|round(2) }}" y="{{ min(_y, _zero) }}" width="{{ _width|round(2) }}" height="{{ (_y - _zero)|abs }}"></rect>
                         {%- endif -%}
                     {%- endfor -%}
                 </g>
@@ -98,20 +98,20 @@
                         {%- set _move = false -%}
                     {%- endif -%}
                 {%- endfor -%}
-                <path class="isChartLine {{ _tones[_number - 1] }}" data-series="{{ _number }}" d="{{ _path|join(' ') }}"></path>
+                <path data-slot="chart-line" class="{{ _tones[_number - 1] }}" data-series="{{ _number }}" d="{{ _path|join(' ') }}"></path>
             {%- endif -%}
         {%- endfor -%}
-        <line class="isChartAxis" x1="{{ _left }}" x2="{{ _right }}" y1="{{ _zero }}" y2="{{ _zero }}"></line>
+        <line data-slot="chart-axis" x1="{{ _left }}" x2="{{ _right }}" y1="{{ _zero }}" y2="{{ _zero }}"></line>
     </svg>
     {%- if _series|length > 1 -%}
-        <ul class="isChartLegend" aria-hidden="true">
+        <ul data-slot="chart-legend" aria-hidden="true">
             {%- for _one in _series -%}
-                <li class="{{ _tones[loop.index0] }}" data-series="{{ loop.index }}"><span class="isChartSwatch"></span>{{ _one.label }}</li>
+                <li class="{{ _tones[loop.index0] }}" data-series="{{ loop.index }}"><span data-slot="chart-swatch"></span>{{ _one.label }}</li>
             {%- endfor -%}
         </ul>
     {%- endif -%}
     {%- set _table -%}
-        <table class="isChartTable">
+        <table data-slot="chart-table">
             <thead><tr><td></td>{%- for _one in _series -%}<th scope="col">{{ _one.label }}</th>{%- endfor -%}</tr></thead>
             <tbody>
                 {%- for _name in _labels -%}
@@ -122,7 +122,7 @@
         </table>
     {%- endset -%}
     {%- if tableLabel is not null -%}
-        <details class="isChartData"><summary>{{ tableLabel }}</summary>{{ _table }}</details>
+        <details data-slot="chart-data"><summary>{{ tableLabel }}</summary>{{ _table }}</details>
     {%- else -%}
         <div class="isVisuallyHidden">{{ _table }}</div>
     {%- endif -%}

@@ -52,18 +52,18 @@ final class MapBundleTest extends KernelTestCase
         self::assertIsArray($options);
         self::assertSame('/_map/tiles/{z}/{x}/{y}', $this->at($options, 'tileLayer', 'url'));
         self::assertSame('Lieux de la carte', $venues->filter('h2.phil-map-list-title')->text());
-        self::assertSame(['Main hall <&>', 'Park'], $venues->filter('ul.isItemGroup li.isItem .isItemTitle')->each(static fn (Crawler $title): string => $title->text()));
-        self::assertSame('/venues/hall', $venues->filter('.isItemTitle a')->attr('href'));
-        self::assertSame(['Doors at 9'], $venues->filter('.isItemDescription')->each(static fn (Crawler $line): string => $line->text()));
+        self::assertSame(['Main hall <&>', 'Park'], $venues->filter('ul[data-slot=item-group] li[data-slot=item] [data-slot=item-title]')->each(static fn (Crawler $title): string => $title->text()));
+        self::assertSame('/venues/hall', $venues->filter('[data-slot=item-title] a')->attr('href'));
+        self::assertSame(['Doors at 9'], $venues->filter('[data-slot=item-description]')->each(static fn (Crawler $line): string => $line->text()));
 
         $members = $page->filter('#members');
         self::assertSame('phil-map-canvas isTall', $members->filter('[data-controller]')->attr('class'));
         self::assertSame('Secteurs de la carte', $members->filter('h3')->text());
-        self::assertSame(['2 personnes dans ce secteur'], $members->filter('.isItemTitle')->each(static fn (Crawler $title): string => $title->text()));
+        self::assertSame(['2 personnes dans ce secteur'], $members->filter('[data-slot=item-title]')->each(static fn (Crawler $title): string => $title->text()));
 
         $plan = $page->filter('#plan');
         self::assertSame('Kiosques du plan', $plan->filter('h4')->text());
-        self::assertSame(['Disponibilité inconnue', 'Disponibilité inconnue'], $plan->filter('.isItemDescription')->each(static fn (Crawler $line): string => $line->text()));
+        self::assertSame(['Disponibilité inconnue', 'Disponibilité inconnue'], $plan->filter('[data-slot=item-description]')->each(static fn (Crawler $line): string => $line->text()));
         $extra = json_decode((string) $plan->filter('[data-controller]')->attr('data-symfony--ux-leaflet-map--map-extra-value'), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($extra);
         self::assertSame('/plans/hall.png', $this->at($extra, 'phil', 'plan', 'image'));
@@ -87,7 +87,7 @@ final class MapBundleTest extends KernelTestCase
         self::assertSame(['search', '%shown% sur %total% affichés'], [$search->filter('#venues-search')->attr('type'), $search->filter('#venues-search')->attr('data-shown')]);
         self::assertSame('status', $search->filter('.phil-map-search-status')->attr('role'));
         self::assertCount(0, $page->filter('#members .phil-map-search'), 'A list of one line is not searched.');
-        self::assertSame(['Booth 1', 'Booth 2'], $page->filter('#plan .isItemTitle')->each(static fn (Crawler $title): string => $title->text()));
+        self::assertSame(['Booth 1', 'Booth 2'], $page->filter('#plan [data-slot=item-title]')->each(static fn (Crawler $title): string => $title->text()));
 
         $members = $page->filter('#members')->outerHtml();
         $extra = json_decode((string) $page->filter('#venues [data-controller]')->attr('data-symfony--ux-leaflet-map--map-extra-value'), true, flags: \JSON_THROW_ON_ERROR);

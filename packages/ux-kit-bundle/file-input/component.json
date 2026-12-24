@@ -3,18 +3,7 @@
     "summary": "A file field that also takes a drop, listing what it holds with the size of each.",
     "lot": "A",
     "element": "div",
-    "classes": [
-        "isFileInputItem",
-        "isDragging",
-        "isFileInput",
-        "isFileInputZone",
-        "isFileInputField",
-        "isFileInputLabel",
-        "isFileInputHint",
-        "isFileInputList",
-        "isFileInputError",
-        "isFileInputClear"
-    ],
+    "classes": ["isDragging"],
     "pattern": {
         "apg": null,
         "html": "A div around a label, an input of type file, a list and a button."

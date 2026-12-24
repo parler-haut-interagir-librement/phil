@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06f090a79abc6a7fb7efee20ae015e335282704b16c832cf5f64708d91a13a56 -->
+<!-- phil-dev source-sha256=394063ed4a1ab7cac6d2de5fd80c87dbee9abc09ababc21a1a0a278adbec91a0 -->
 # Éléments
 
 La couche de base, `phil.base`, habille les éléments HTML sans classe.
@@ -151,13 +151,13 @@ la liste.
 
 | Composant | Sur | Rôle |
 |---|---|---|
-| `isStepper`, `isTimeline`, `isPodiumPlaces`, `isActivityCalendar` | un `ol` | `list` |
-| `isFileInputList`, `isItemGroup`, `isHotspotsList`, `isCarousel` | un `ul` | `list` |
+| `stepper`, `timeline`, `podium-places`, `activity-calendar-days` | un `ol` | `list` |
+| `file-input-list`, `item-group`, `hotspots-list`, `isCarousel` | un `ul` | `list` |
 | `isGallery` | le `ul` qu'il contient | `list` |
-| `isFieldError` | le `ul` qu'il est ou qu'il contient, qui hérite de l'absence de puces | `list` |
-| `isChartLegend` | un `ul` | `list`, ou `aria-hidden="true"` quand un tableau porte les mêmes données |
-| `isDropdownMenu` | un `ul` de liens, ou un menu | `list` ; `menu` autour de `menuitem` |
-| `isTree`, `isTreeGroup` | un `ul` | `tree`, `group` |
+| `field-error` | le `ul` qu'il est ou qu'il contient, qui hérite de l'absence de puces | `list` |
+| `chart-legend` | un `ul` | `list`, ou `aria-hidden="true"` quand un tableau porte les mêmes données |
+| `dropdown-menu-content`, `dropdown-menu-sub-content` | un `ul` de liens, ou un menu | `list` ; `menu` autour de `menuitem` |
+| `tree`, `tree-group` | un `ul` | `tree`, `group` |
 
 Les listes d'un `nav` gardent leur sémantique sans rôle. Les erreurs que Symfony écrit sous un champ, un `ul` nu que la
 base habille sans puces, n'en portent pas : le thème de formulaire en décide, et une erreur seule perd peu.

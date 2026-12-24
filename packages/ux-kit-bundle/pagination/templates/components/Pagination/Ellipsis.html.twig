@@ -2,4 +2,4 @@
     ## string|null What screen readers read instead of the ellipsis; the words of the phil_ux_kit catalog when null.
     text = null
 -%}
-<span data-slot="pagination-ellipsis"{{ attributes.defaults({class: 'isPaginationEllipsis'}) }}><span aria-hidden="true">&hellip;</span><span class="isVisuallyHidden">{{ text ?? 'pagination.more'|trans({}, 'phil_ux_kit') }}</span></span>
+<span data-slot="pagination-ellipsis"{{ attributes }}><span aria-hidden="true">&hellip;</span><span class="isVisuallyHidden">{{ text ?? 'pagination.more'|trans({}, 'phil_ux_kit') }}</span></span>

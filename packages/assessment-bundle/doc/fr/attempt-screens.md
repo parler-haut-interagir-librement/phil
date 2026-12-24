@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85b2c2e52b8357c7c14d57069bd4e2f52345454f18ef08d48023b24b20dd4980 -->
+<!-- phil-dev source-sha256=33bdace43c325d57e6e4d2d1541fbbd48ec83a0ce1c1084980cfe1f0e44947c1 -->
 # Écrans de tentative
 
 ## Les pages
@@ -66,8 +66,8 @@ la décrit. Chaque contrôle a une étiquette : les choix sont des boutons radio
 d'appariement un `select` par prémisse, une question d'ordre un `select` par rang, les trous d'un texte des champs
 nommés par leur numéro, une dissertation un `textarea`. L'ordre de la page est l'ordre de la tentative ; les boutons
 sont de vrais boutons, atteints au clavier dans cet ordre. La rétroaction est un avis `role="status"`. La mise en page
-emploie les classes du kit PHIL UX — `isStack`, `isCluster`, `isCard`, `isAlert`, `isBadge`, `isVisuallyHidden` — et
-tient à 375 pixels, sans tableau sur la page de la tentative.
+emploie les classes du kit PHIL UX — `isStack`, `isCluster`, `isCard`, `isBadge`, `isVisuallyHidden` — et son
+`data-slot="alert"`, et tient à 375 pixels, sans tableau sur la page de la tentative.
 
 ## Ce qui atteint le navigateur
 

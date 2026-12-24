@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=829237981f2b5f97a5fd25fa1e3fe4cc48ee5e716774c8cf89073d528ad22f3a -->
+<!-- phil-dev source-sha256=c8708ab7920a1dbff93d9f9a26261e29d34d708f871322e20495684dd73dc9de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.2-alpha.
 
 - Les dépendances de développement prennent `phil/organizations-bundle` 0.5, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+- Les avis des pages sont marqués `data-slot="alert"`, sans la classe `isAlert`, que `phil/ux-css` 0.9 n'a plus. Il leur
+  faut `phil/ux-css` 0.8 ou plus : avec une version antérieure, ils perdent leur allure.
 
 ## 0.1.1-alpha - 2026-12-22
 

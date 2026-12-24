@@ -17,14 +17,14 @@ final class SeasonalDecorTest extends KitTestCase
         $html = $this->render('<twig:SeasonalDecor decor="snow" holiday="winter-holidays-2026-12-20" />');
 
         self::assertStringStartsWith(
-            '<div data-seasonal-decor-decor-value="snow" data-seasonal-decor-holiday-value="winter-holidays-2026-12-20" data-seasonal-decor-sober-value="false" data-seasonal-decor-eggs-value="0" data-seasonal-decor-egg-label-value="A hidden egg" data-seasonal-decor-counter-value="Eggs found: %found% of %total%" data-seasonal-decor-hunted-value="Every egg found!" data-seasonal-decor-code-value="'.self::KONAMI.'" data-seasonal-decor-code-message-value="You found the secret code!" data-seasonal-decor-code-effect-value="fireworks" data-seasonal-decor-duration-value="12000" class="isSeasonalDecor" data-controller="seasonal-decor">'
-            .'<template data-seasonal-decor-target="stage"><canvas class="isSeasonalDecorCanvas" aria-hidden="true"></canvas></template>'
-            .'<template data-seasonal-decor-target="egg"><button type="button" class="isSeasonalEgg" aria-label="A hidden egg">',
+            '<div data-seasonal-decor-decor-value="snow" data-seasonal-decor-holiday-value="winter-holidays-2026-12-20" data-seasonal-decor-sober-value="false" data-seasonal-decor-eggs-value="0" data-seasonal-decor-egg-label-value="A hidden egg" data-seasonal-decor-counter-value="Eggs found: %found% of %total%" data-seasonal-decor-hunted-value="Every egg found!" data-seasonal-decor-code-value="'.self::KONAMI.'" data-seasonal-decor-code-message-value="You found the secret code!" data-seasonal-decor-code-effect-value="fireworks" data-seasonal-decor-duration-value="12000" data-slot="seasonal-decor" data-controller="seasonal-decor">'
+            .'<template data-seasonal-decor-target="stage"><canvas data-slot="seasonal-decor-canvas" aria-hidden="true"></canvas></template>'
+            .'<template data-seasonal-decor-target="egg"><button type="button" data-slot="seasonal-decor-egg" aria-label="A hidden egg">',
             $html,
         );
-        self::assertStringContainsString('<p class="isSeasonalDecorCounter" role="status" aria-live="polite" data-seasonal-decor-target="counter"></p>', $html);
-        self::assertStringContainsString('<button type="button" class="isSeasonalDecorClose" aria-label="Hide the decorations" data-seasonal-decor-target="close" data-action="seasonal-decor#close" hidden>', $html);
-        self::assertStringNotContainsString('isSeasonalDecorPoppy', $html);
+        self::assertStringContainsString('<p data-slot="seasonal-decor-counter" role="status" aria-live="polite" data-seasonal-decor-target="counter"></p>', $html);
+        self::assertStringContainsString('<button type="button" data-slot="seasonal-decor-close" aria-label="Hide the decorations" data-seasonal-decor-target="close" data-action="seasonal-decor#close" hidden>', $html);
+        self::assertStringNotContainsString('data-slot="seasonal-decor-poppy"', $html);
     }
 
     public function testNothingIsRenderedForAnUnknownDecorOrNone(): void
@@ -47,7 +47,7 @@ final class SeasonalDecorTest extends KitTestCase
     {
         $html = $this->render('<twig:SeasonalDecor decor="poppy" :eggs="5" closeLabel="Hide the poppy" />');
 
-        self::assertStringContainsString('<svg class="isSeasonalDecorPoppy" viewBox="0 0 64 64" aria-hidden="true" focusable="false">', $html);
+        self::assertStringContainsString('<svg data-slot="seasonal-decor-poppy" viewBox="0 0 64 64" aria-hidden="true" focusable="false">', $html);
         self::assertStringContainsString('data-seasonal-decor-sober-value="true"', $html);
         self::assertStringContainsString('data-seasonal-decor-eggs-value="0"', $html);
         self::assertStringContainsString('data-seasonal-decor-code-value=""', $html);
@@ -62,7 +62,7 @@ final class SeasonalDecorTest extends KitTestCase
         self::assertStringContainsString('data-seasonal-decor-sober-value="true"', $html);
         self::assertStringContainsString('data-seasonal-decor-eggs-value="0"', $html);
         self::assertStringContainsString('data-seasonal-decor-code-value=""', $html);
-        self::assertStringNotContainsString('isSeasonalDecorPoppy', $html);
+        self::assertStringNotContainsString('data-slot="seasonal-decor-poppy"', $html);
     }
 
     public function testTheHuntAndTheCodeAreTheSites(): void
@@ -77,7 +77,7 @@ final class SeasonalDecorTest extends KitTestCase
         self::assertStringContainsString('data-seasonal-decor-code-message-value="&lt;Gnome&gt;"', $html);
         self::assertStringContainsString('data-seasonal-decor-code-effect-value="balloons"', $html);
         self::assertStringContainsString('data-seasonal-decor-duration-value="5000"', $html);
-        self::assertStringContainsString('class="isSeasonalDecor mine"', $html);
+        self::assertStringContainsString('data-slot="seasonal-decor" data-controller="seasonal-decor" class="mine"', $html);
     }
 
     public function testTheHolidayOfADayFromTheConfiguration(): void
@@ -105,7 +105,7 @@ final class SeasonalDecorTest extends KitTestCase
 
         self::assertStringContainsString('data-seasonal-decor-eggs-value="3"', $html);
         self::assertSame(3, substr_count($html, '<p data-egg-nest>'));
-        self::assertStringContainsString('isSeasonalDecorPoppy', $html);
+        self::assertStringContainsString('data-slot="seasonal-decor-poppy"', $html);
     }
 
     public function testNoStyleIsWritten(): void

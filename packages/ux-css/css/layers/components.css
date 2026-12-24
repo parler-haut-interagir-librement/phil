@@ -1,6 +1,7 @@
 /*
- * phil-ux — the components the classless base cannot guess. Each class says what the element is or has. The tones and
- * the sizes come last, so `isDanger` or `isSmall` apply to any component that reads them.
+ * phil-ux — the components the classless base cannot guess. A component and its parts are named by their data-slot,
+ * read under :where() so that a class wins over it; a class says what the element is or has. The tones and the sizes
+ * come last, so `isDanger` or `isSmall` apply to any component that reads them.
  */
 
 /* A short label above a heading: "Coming soon", a category, a date. Muted and small, never the heading itself. */
@@ -554,27 +555,27 @@ img.hasTransition {
    per cent, or exactly the typed attr() of its data-x and data-y where the browser reads one. The picture is not
    mirrored right to left, so the list is laid out left to right and each link reads its words in their own direction.
    On a narrow screen, the links read as a list under the image, in the direction of the page. */
-.isHotspots {
+:where([data-slot="hotspots"]) {
     position: relative;
     inline-size: fit-content;
     max-inline-size: 100%;
 }
 
-.isHotspotsList {
+:where([data-slot="hotspots-list"]) {
     margin: 0;
     padding: 0;
     list-style: none;
     direction: ltr;
 }
 
-.isHotspot {
+:where([data-slot="hotspot"]) {
     position: absolute;
     inset-block-start: var(--phil-hotspot-y, 50%);
     inset-inline-start: var(--phil-hotspot-x, 50%);
     translate: -50% -50%;
 }
 
-.isHotspot > a {
+:where([data-slot="hotspot"]) > a {
     display: inline-flex;
     gap: var(--phil-space-2xs);
     align-items: center;
@@ -589,7 +590,7 @@ img.hasTransition {
     border-radius: var(--phil-radius-full);
 }
 
-.isHotspot > a::before {
+:where([data-slot="hotspot"]) > a::before {
     content: "";
     inline-size: 0.5em;
     block-size: 0.5em;
@@ -597,190 +598,190 @@ img.hasTransition {
     border-radius: 50%;
 }
 
-.isHotspot > a:hover {
+:where([data-slot="hotspot"]) > a:hover {
     text-decoration: underline;
 }
 
-.isHotspot.hasHotspotX0 {
+:where([data-slot="hotspot"]).hasHotspotX0 {
     --phil-hotspot-x: 0%;
 }
 
-.isHotspot.hasHotspotX5 {
+:where([data-slot="hotspot"]).hasHotspotX5 {
     --phil-hotspot-x: 5%;
 }
 
-.isHotspot.hasHotspotX10 {
+:where([data-slot="hotspot"]).hasHotspotX10 {
     --phil-hotspot-x: 10%;
 }
 
-.isHotspot.hasHotspotX15 {
+:where([data-slot="hotspot"]).hasHotspotX15 {
     --phil-hotspot-x: 15%;
 }
 
-.isHotspot.hasHotspotX20 {
+:where([data-slot="hotspot"]).hasHotspotX20 {
     --phil-hotspot-x: 20%;
 }
 
-.isHotspot.hasHotspotX25 {
+:where([data-slot="hotspot"]).hasHotspotX25 {
     --phil-hotspot-x: 25%;
 }
 
-.isHotspot.hasHotspotX30 {
+:where([data-slot="hotspot"]).hasHotspotX30 {
     --phil-hotspot-x: 30%;
 }
 
-.isHotspot.hasHotspotX35 {
+:where([data-slot="hotspot"]).hasHotspotX35 {
     --phil-hotspot-x: 35%;
 }
 
-.isHotspot.hasHotspotX40 {
+:where([data-slot="hotspot"]).hasHotspotX40 {
     --phil-hotspot-x: 40%;
 }
 
-.isHotspot.hasHotspotX45 {
+:where([data-slot="hotspot"]).hasHotspotX45 {
     --phil-hotspot-x: 45%;
 }
 
-.isHotspot.hasHotspotX50 {
+:where([data-slot="hotspot"]).hasHotspotX50 {
     --phil-hotspot-x: 50%;
 }
 
-.isHotspot.hasHotspotX55 {
+:where([data-slot="hotspot"]).hasHotspotX55 {
     --phil-hotspot-x: 55%;
 }
 
-.isHotspot.hasHotspotX60 {
+:where([data-slot="hotspot"]).hasHotspotX60 {
     --phil-hotspot-x: 60%;
 }
 
-.isHotspot.hasHotspotX65 {
+:where([data-slot="hotspot"]).hasHotspotX65 {
     --phil-hotspot-x: 65%;
 }
 
-.isHotspot.hasHotspotX70 {
+:where([data-slot="hotspot"]).hasHotspotX70 {
     --phil-hotspot-x: 70%;
 }
 
-.isHotspot.hasHotspotX75 {
+:where([data-slot="hotspot"]).hasHotspotX75 {
     --phil-hotspot-x: 75%;
 }
 
-.isHotspot.hasHotspotX80 {
+:where([data-slot="hotspot"]).hasHotspotX80 {
     --phil-hotspot-x: 80%;
 }
 
-.isHotspot.hasHotspotX85 {
+:where([data-slot="hotspot"]).hasHotspotX85 {
     --phil-hotspot-x: 85%;
 }
 
-.isHotspot.hasHotspotX90 {
+:where([data-slot="hotspot"]).hasHotspotX90 {
     --phil-hotspot-x: 90%;
 }
 
-.isHotspot.hasHotspotX95 {
+:where([data-slot="hotspot"]).hasHotspotX95 {
     --phil-hotspot-x: 95%;
 }
 
-.isHotspot.hasHotspotX100 {
+:where([data-slot="hotspot"]).hasHotspotX100 {
     --phil-hotspot-x: 100%;
 }
 
-.isHotspot.hasHotspotY0 {
+:where([data-slot="hotspot"]).hasHotspotY0 {
     --phil-hotspot-y: 0%;
 }
 
-.isHotspot.hasHotspotY5 {
+:where([data-slot="hotspot"]).hasHotspotY5 {
     --phil-hotspot-y: 5%;
 }
 
-.isHotspot.hasHotspotY10 {
+:where([data-slot="hotspot"]).hasHotspotY10 {
     --phil-hotspot-y: 10%;
 }
 
-.isHotspot.hasHotspotY15 {
+:where([data-slot="hotspot"]).hasHotspotY15 {
     --phil-hotspot-y: 15%;
 }
 
-.isHotspot.hasHotspotY20 {
+:where([data-slot="hotspot"]).hasHotspotY20 {
     --phil-hotspot-y: 20%;
 }
 
-.isHotspot.hasHotspotY25 {
+:where([data-slot="hotspot"]).hasHotspotY25 {
     --phil-hotspot-y: 25%;
 }
 
-.isHotspot.hasHotspotY30 {
+:where([data-slot="hotspot"]).hasHotspotY30 {
     --phil-hotspot-y: 30%;
 }
 
-.isHotspot.hasHotspotY35 {
+:where([data-slot="hotspot"]).hasHotspotY35 {
     --phil-hotspot-y: 35%;
 }
 
-.isHotspot.hasHotspotY40 {
+:where([data-slot="hotspot"]).hasHotspotY40 {
     --phil-hotspot-y: 40%;
 }
 
-.isHotspot.hasHotspotY45 {
+:where([data-slot="hotspot"]).hasHotspotY45 {
     --phil-hotspot-y: 45%;
 }
 
-.isHotspot.hasHotspotY50 {
+:where([data-slot="hotspot"]).hasHotspotY50 {
     --phil-hotspot-y: 50%;
 }
 
-.isHotspot.hasHotspotY55 {
+:where([data-slot="hotspot"]).hasHotspotY55 {
     --phil-hotspot-y: 55%;
 }
 
-.isHotspot.hasHotspotY60 {
+:where([data-slot="hotspot"]).hasHotspotY60 {
     --phil-hotspot-y: 60%;
 }
 
-.isHotspot.hasHotspotY65 {
+:where([data-slot="hotspot"]).hasHotspotY65 {
     --phil-hotspot-y: 65%;
 }
 
-.isHotspot.hasHotspotY70 {
+:where([data-slot="hotspot"]).hasHotspotY70 {
     --phil-hotspot-y: 70%;
 }
 
-.isHotspot.hasHotspotY75 {
+:where([data-slot="hotspot"]).hasHotspotY75 {
     --phil-hotspot-y: 75%;
 }
 
-.isHotspot.hasHotspotY80 {
+:where([data-slot="hotspot"]).hasHotspotY80 {
     --phil-hotspot-y: 80%;
 }
 
-.isHotspot.hasHotspotY85 {
+:where([data-slot="hotspot"]).hasHotspotY85 {
     --phil-hotspot-y: 85%;
 }
 
-.isHotspot.hasHotspotY90 {
+:where([data-slot="hotspot"]).hasHotspotY90 {
     --phil-hotspot-y: 90%;
 }
 
-.isHotspot.hasHotspotY95 {
+:where([data-slot="hotspot"]).hasHotspotY95 {
     --phil-hotspot-y: 95%;
 }
 
-.isHotspot.hasHotspotY100 {
+:where([data-slot="hotspot"]).hasHotspotY100 {
     --phil-hotspot-y: 100%;
 }
 
 @supports (left: calc(attr(data-x type(<number>), 0) * 1%)) {
-    .isHotspot[data-x] {
+    :where([data-slot="hotspot"])[data-x] {
         --phil-hotspot-x: calc(attr(data-x type(<number>), 50) * 1%);
     }
 
-    .isHotspot[data-y] {
+    :where([data-slot="hotspot"])[data-y] {
         --phil-hotspot-y: calc(attr(data-y type(<number>), 50) * 1%);
     }
 }
 
 @media (max-width: 36rem) {
-    .isHotspotsList {
+    :where([data-slot="hotspots-list"]) {
         direction: inherit;
         display: flex;
         flex-wrap: wrap;
@@ -788,7 +789,7 @@ img.hasTransition {
         margin-block-start: var(--phil-space-xs);
     }
 
-    .isHotspot {
+    :where([data-slot="hotspot"]) {
         position: static;
         translate: none;
     }
@@ -898,7 +899,7 @@ img.hasTransition {
     figure,
     .isGallery > ul > li,
     .isLightbox,
-    .isHotspots,
+    :where([data-slot="hotspots"]),
     .isHero {
         break-inside: avoid;
     }
@@ -913,13 +914,13 @@ img.hasTransition {
     }
 
     :where(img:not(.hasFitCover, .hasToken, .isBleed img)),
-    :where(.isAspectRatio > img, .isBeforeAfterBefore img, .isBeforeAfterAfter img):not(.hasFitCover, .hasToken) {
+    :where([data-slot="aspect-ratio"] > img, [data-slot="before-after-before"] img, [data-slot="before-after-after"] img):not(.hasFitCover, .hasToken) {
         object-fit: contain;
     }
 
     .hasOverlayCaption > figcaption,
     .isHeroContent,
-    .isHotspot > a {
+    :where([data-slot="hotspot"]) > a {
         print-color-adjust: exact;
     }
 
@@ -942,9 +943,7 @@ img.hasTransition {
     .isLightboxClose,
     .isCelebrationCanvas,
     .isCelebrationSound,
-    .isSeasonalDecorCanvas,
-    .isSeasonalDecorClose,
-    .isSeasonalEgg {
+    :where([data-slot="seasonal-decor-canvas"], [data-slot="seasonal-decor-close"], [data-slot="seasonal-decor-egg"]) {
         display: none;
     }
 
@@ -987,14 +986,11 @@ img.hasTransition {
  * Buttons take theirs from the base layer.
  */
 .isBadge,
-:where([data-slot="alert"], .isAlert),
-.isTag,
+:where([data-slot="alert"]),
+:where([data-slot="tag"]),
 .isSecondary,
 .isGhost,
-.isNumberInputStep,
-.isFileInputClear,
-.isDatePickerTrigger,
-.isDatePickerMonth {
+:where([data-slot="number-input-step"], [data-slot="file-input-clear"], [data-slot="date-picker-trigger"], [data-slot="date-picker-month"]) {
     --phil-tone-fill-quiet: var(--phil-color-neutral-fill-quiet);
     --phil-tone-fill-loud: var(--phil-color-neutral-fill-loud);
     --phil-tone-border-quiet: var(--phil-color-neutral-border-quiet);
@@ -1103,7 +1099,7 @@ img.hasTransition {
     opacity: 0;
 }
 
-.isSpinner {
+:where([data-slot="spinner"]) {
     display: inline-block;
     inline-size: 1.5em;
     block-size: 1.5em;
@@ -1115,51 +1111,51 @@ img.hasTransition {
 }
 
 /* Buttons side by side, sharing their borders; the focused or pressed one is drawn above its neighbours. */
-.isButtonGroup {
+:where([data-slot="button-group"]) {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0;
     align-items: stretch;
 }
 
-.isButtonGroup > * {
+:where([data-slot="button-group"]) > * {
     position: relative;
 }
 
-.isButtonGroup > :not(:first-child) {
+:where([data-slot="button-group"]) > :not(:first-child) {
     margin-inline-start: calc(var(--phil-border-sm) * -1);
     border-start-start-radius: 0;
     border-end-start-radius: 0;
 }
 
-.isButtonGroup > :not(:last-child) {
+:where([data-slot="button-group"]) > :not(:last-child) {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
 }
 
-.isButtonGroup.isVertical {
+:where([data-slot="button-group"]).isVertical {
     flex-direction: column;
     align-items: stretch;
 }
 
-.isButtonGroup.isVertical > * {
+[data-slot="button-group"].isVertical > * {
     border-radius: var(--phil-radius-md);
 }
 
-.isButtonGroup.isVertical > :not(:first-child) {
+[data-slot="button-group"].isVertical > :not(:first-child) {
     margin-inline-start: 0;
     margin-block-start: calc(var(--phil-border-sm) * -1);
     border-start-start-radius: 0;
     border-start-end-radius: 0;
 }
 
-.isButtonGroup.isVertical > :not(:last-child) {
+[data-slot="button-group"].isVertical > :not(:last-child) {
     border-end-start-radius: 0;
     border-end-end-radius: 0;
 }
 
 /* Plain text among the buttons of a group: their height, their border, the quiet surface. */
-.isButtonGroupText {
+:where([data-slot="button-group-text"]) {
     display: inline-flex;
     align-items: center;
     gap: var(--phil-space-2xs);
@@ -1171,7 +1167,7 @@ img.hasTransition {
     border-radius: var(--phil-radius-md);
 }
 
-.isButtonGroup > :is(:focus-visible, [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
+:where([data-slot="button-group"]) > :is(:focus-visible, [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
     z-index: var(--phil-z-raised);
 }
 
@@ -1230,11 +1226,9 @@ img.hasTransition {
 
 /*
  * A notice in the page, dressed by its data-slot: quiet, a loud rule on its start side; its parts by theirs, under
- * :where() so that a site overrides them without a fight. Its `role` is the page's: none, `status` or `alert`. The
- * classes isAlert, isAlertTitle, isAlertDescription and isAlertAction dress the same, for markup written by hand until
- * it uses the component.
+ * :where() so that a site overrides them without a fight. Its `role` is the page's: none, `status` or `alert`.
  */
-:where([data-slot="alert"], .isAlert) {
+:where([data-slot="alert"]) {
     margin-block-end: var(--phil-space-md);
     padding: var(--phil-space-md);
     color: var(--phil-tone-on-quiet);
@@ -1244,44 +1238,44 @@ img.hasTransition {
     border-radius: var(--phil-radius-md);
 }
 
-:where([data-slot="alert"], .isAlert).isLoud {
+:where([data-slot="alert"]).isLoud {
     color: var(--phil-tone-on-loud);
     background-color: var(--phil-tone-fill-loud);
     border-color: transparent;
 }
 
-:where(:is([data-slot="alert"], .isAlert) > :last-child) {
+:where([data-slot="alert"] > :last-child) {
     margin-block-end: 0;
 }
 
-:where(:is([data-slot="alert"], .isAlert) a) {
+:where([data-slot="alert"] a) {
     color: inherit;
 }
 
-:where([data-slot="alert-title"], .isAlertTitle) {
+:where([data-slot="alert-title"]) {
     margin-block: 0 var(--phil-space-2xs);
 }
 
-:where(:is([data-slot="alert-description"], .isAlertDescription) > :last-child) {
+:where([data-slot="alert-description"] > :last-child) {
     margin-block-end: 0;
 }
 
-:where([data-slot="alert-action"], .isAlertAction) {
+:where([data-slot="alert-action"]) {
     margin-block-start: var(--phil-space-sm);
 }
 
 /* An icon first in the notice: the base sees it, no class says so. */
-:where(:is([data-slot="alert"], .isAlert):has(> :is(svg, img):first-child)) {
+:where([data-slot="alert"]:has(> :is(svg, img):first-child)) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--phil-space-2xs) var(--phil-space-sm);
 }
 
-:where(:is([data-slot="alert"], .isAlert):has(> :is(svg, img):first-child) > :is(svg, img):first-child) {
+:where([data-slot="alert"]:has(> :is(svg, img):first-child) > :is(svg, img):first-child) {
     grid-row: span 2;
 }
 
-:where(:is([data-slot="alert"], .isAlert):has(> :is(svg, img):first-child) > :not(:first-child)) {
+:where([data-slot="alert"]:has(> :is(svg, img):first-child) > :not(:first-child)) {
     grid-column: 2;
 }
 
@@ -1432,7 +1426,7 @@ img.hasTransition {
 }
 
 /* Nothing to show yet: a dashed frame, a title and what to do about it. */
-.isEmptyState {
+:where([data-slot="empty"]) {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1445,34 +1439,34 @@ img.hasTransition {
     border-radius: var(--phil-radius-lg);
 }
 
-.isEmptyState > * {
+:where([data-slot="empty"]) > * {
     margin-block: 0;
     max-inline-size: var(--phil-measure-narrow);
 }
 
-.isEmptyState > :is(h2, h3, h4, h5, h6),
-.isEmptyTitle {
+:where([data-slot="empty"]) > :is(h2, h3, h4, h5, h6),
+:where([data-slot="empty-title"]) {
     margin-block: 0;
     font-size: var(--phil-text-lg);
     color: var(--phil-color-text);
 }
 
-.isEmptyHeader {
+:where([data-slot="empty-header"]) {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--phil-space-2xs);
 }
 
-.isEmptyMedia {
+:where([data-slot="empty-icon"]) {
     font-size: var(--phil-text-2xl);
 }
 
-.isEmptyDescription {
+:where([data-slot="empty-description"]) {
     margin-block: 0;
 }
 
-.isEmptyContent {
+:where([data-slot="empty-content"]) {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -1480,16 +1474,14 @@ img.hasTransition {
 }
 
 /* Tabs: the ARIA roles carry the structure, the tab bar scrolls when it does not fit. */
-.isTabs > [role="tablist"],
-.isTabList {
+:where([data-slot="tabs"]) > [role="tablist"] {
     display: flex;
     gap: var(--phil-space-2xs);
     overflow-x: auto;
     border-block-end: var(--phil-border-sm) solid var(--phil-color-border);
 }
 
-.isTabs [role="tab"],
-.isTab {
+:where([data-slot="tabs"]) [role="tab"] {
     --phil-button-fill: transparent;
     --phil-button-fill-hover: var(--phil-color-neutral-fill-quiet);
     --phil-button-fill-active: var(--phil-color-neutral-fill-quiet);
@@ -1501,48 +1493,46 @@ img.hasTransition {
     white-space: nowrap;
 }
 
-.isTabs [role="tab"][aria-selected="true"],
-.isTab[aria-selected="true"] {
+:where([data-slot="tabs"]) [role="tab"][aria-selected="true"] {
     --phil-button-on: var(--phil-color-text);
 
     border-block-end-color: var(--phil-color-brand-border-loud);
 }
 
-.isTabs [role="tabpanel"],
-.isTabPanel {
+:where([data-slot="tabs"]) [role="tabpanel"] {
     padding-block: var(--phil-space-md);
 }
 
 /* The panels a script will hide stay out of sight until it runs; without one, every panel shows. */
 @media (scripting: enabled) {
-    .isTabs:has(> .isTabPanel.isCurrent) > .isTabPanel:not(.isCurrent) {
+    :where([data-slot="tabs"]):has(> [role="tabpanel"].isCurrent) > [role="tabpanel"]:not(.isCurrent) {
         display: none;
     }
 }
 
-.isTabs.isVertical {
+:where([data-slot="tabs"]).isVertical {
     display: flex;
     gap: var(--phil-space-md);
 }
 
-.isTabs.isVertical > :is([role="tablist"], .isTabList) {
+:where([data-slot="tabs"]).isVertical > [role="tablist"] {
     flex-direction: column;
     overflow-x: visible;
     border-block-end: 0;
     border-inline-end: var(--phil-border-sm) solid var(--phil-color-border);
 }
 
-.isTabs.isVertical :is([role="tab"], .isTab) {
+:where([data-slot="tabs"]).isVertical [role="tab"] {
     justify-content: flex-start;
     border-block-end: 0;
     border-inline-end: var(--phil-border-md) solid transparent;
 }
 
-.isTabs.isVertical :is([role="tab"], .isTab)[aria-selected="true"] {
+:where([data-slot="tabs"]).isVertical [role="tab"][aria-selected="true"] {
     border-inline-end-color: var(--phil-color-brand-border-loud);
 }
 
-.isTabs.isVertical > :is([role="tabpanel"], .isTabPanel) {
+:where([data-slot="tabs"]).isVertical > [role="tabpanel"] {
     flex: 1;
     padding-block: 0;
 }
@@ -1588,7 +1578,7 @@ img.hasTransition {
 }
 
 /* A panel in a popover, placed against what opens it. */
-.isPopover {
+:where([data-slot="popover-content"]) {
     min-inline-size: min(var(--phil-panel-sm), calc(100vw - var(--phil-space-xl)));
 }
 
@@ -1598,7 +1588,13 @@ img.hasTransition {
  * it does not fit, it is pushed back into the screen, then goes to the other side, and lies at the foot of the screen
  * where no side holds it, as it does in a browser without anchors.
  */
-:is(.isPopover, .isDropdownMenu, .isDatePickerPanel, .isTooltipWrapper)[popover] {
+:where(
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="date-picker-panel"],
+    [data-slot="tooltip-wrapper"]
+)[popover] {
     --phil-anchored-side: self-block-end;
     --phil-anchored-opposite: self-block-start;
     --phil-anchored-align: span-all;
@@ -1612,7 +1608,13 @@ img.hasTransition {
 }
 
 @supports (position-area: self-block-end span-self-inline-end) {
-    :is(.isPopover, .isDropdownMenu, .isDatePickerPanel, .isTooltipWrapper)[popover] {
+    :where(
+        [data-slot="popover-content"],
+        [data-slot="dropdown-menu-content"],
+        [data-slot="dropdown-menu-sub-content"],
+        [data-slot="date-picker-panel"],
+        [data-slot="tooltip-wrapper"]
+    )[popover] {
         inset: auto;
         margin-block: var(--phil-space-2xs);
         margin-inline: 0;
@@ -1620,8 +1622,8 @@ img.hasTransition {
         position-try-fallbacks: var(--phil-anchored-side) span-all, flip-block, var(--phil-anchored-opposite) span-all, --phil-anchored-sheet;
     }
 
-    :is(.isPopover, .isDropdownMenu)[popover]:is(.isStart, .isEnd),
-    .isDropdownSub > .isDropdownMenu[popover] {
+    :where([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])[popover]:is(.isStart, .isEnd),
+    :where([data-slot="dropdown-menu-sub-content"])[popover] {
         margin-block: 0;
         margin-inline: var(--phil-space-3xs);
         position-try-fallbacks: var(--phil-anchored-side) span-all, flip-inline, var(--phil-anchored-opposite) span-all, self-block-end span-all, --phil-anchored-sheet;
@@ -1636,53 +1638,53 @@ img.hasTransition {
     margin-inline: auto;
 }
 
-.isTooltipWrapper[popover],
-:is(.isPopover, .isDropdownMenu)[popover].isTop {
+:where([data-slot="tooltip-wrapper"])[popover],
+:where([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])[popover].isTop {
     --phil-anchored-side: self-block-start;
     --phil-anchored-opposite: self-block-end;
 }
 
-.isTooltipWrapper[popover].isBottom {
+:where([data-slot="tooltip-wrapper"])[popover].isBottom {
     --phil-anchored-side: self-block-end;
 }
 
-:is(.isPopover, .isDropdownMenu, .isTooltipWrapper)[popover].isStart {
+:where([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="tooltip-wrapper"])[popover].isStart {
     --phil-anchored-side: self-inline-start;
     --phil-anchored-opposite: self-inline-end;
 }
 
-:is(.isPopover, .isDropdownMenu, .isTooltipWrapper)[popover].isEnd,
-.isDropdownSub > .isDropdownMenu[popover] {
+:where([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="tooltip-wrapper"])[popover].isEnd,
+:where([data-slot="dropdown-menu-sub-content"])[popover] {
     --phil-anchored-side: self-inline-end;
     --phil-anchored-opposite: self-inline-start;
 }
 
 /* From the start of the trigger towards the end of the page, or the reverse; along the block axis beside it. */
-.isDropdownMenu[popover],
-.isPopover[popover].isAlignedStart {
+:where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])[popover],
+:where([data-slot="popover-content"])[popover].isAlignedStart {
     --phil-anchored-align: span-self-inline-end;
 }
 
-.isDatePickerPanel[popover],
-:is(.isPopover, .isDropdownMenu)[popover].isAlignedEnd {
+:where([data-slot="date-picker-panel"])[popover],
+:where([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])[popover].isAlignedEnd {
     --phil-anchored-align: span-self-inline-start;
 }
 
-.isDropdownMenu[popover].isAlignedCenter {
+:where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])[popover].isAlignedCenter {
     --phil-anchored-align: span-all;
 }
 
-.isDropdownMenu[popover]:is(.isStart, .isEnd),
-.isPopover[popover]:is(.isStart, .isEnd).isAlignedStart,
-.isDropdownSub > .isDropdownMenu[popover] {
+:where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])[popover]:is(.isStart, .isEnd),
+:where([data-slot="popover-content"])[popover]:is(.isStart, .isEnd).isAlignedStart,
+:where([data-slot="dropdown-menu-sub-content"])[popover] {
     --phil-anchored-align: span-self-block-end;
 }
 
-:is(.isPopover, .isDropdownMenu)[popover]:is(.isStart, .isEnd).isAlignedEnd {
+:where([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])[popover]:is(.isStart, .isEnd).isAlignedEnd {
     --phil-anchored-align: span-self-block-start;
 }
 
-.isDropdownMenu[popover]:is(.isStart, .isEnd).isAlignedCenter {
+:where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"])[popover]:is(.isStart, .isEnd).isAlignedCenter {
     --phil-anchored-align: span-all;
 }
 
@@ -1750,7 +1752,7 @@ dialog.isSheet.isBottom {
 }
 
 /* A check box that reads as a switch: `role="switch"` on the input, with or without the class. */
-input:is(.isSwitch, [role="switch"]) {
+:where(input[role="switch"]) {
     --phil-switch-inset: var(--phil-space-3xs);
     --phil-switch-track: var(--phil-color-neutral-fill-loud);
     --phil-switch-thumb: var(--phil-color-neutral-on-loud);
@@ -1767,7 +1769,7 @@ input:is(.isSwitch, [role="switch"]) {
     appearance: none;
 }
 
-input:is(.isSwitch, [role="switch"])::before {
+:where(input[role="switch"])::before {
     content: "";
     display: block;
     inline-size: calc(var(--phil-check-size) - var(--phil-switch-inset) * 2);
@@ -1777,21 +1779,21 @@ input:is(.isSwitch, [role="switch"])::before {
     transition: margin-inline-start var(--phil-duration-sm) var(--phil-ease-out);
 }
 
-.isSwitch.isSmall {
+:where(input[role="switch"]).isSmall {
     --phil-check-size: var(--phil-space-md);
 }
 
-input:is(.isSwitch, [role="switch"]):checked {
+:where(input[role="switch"]):checked {
     --phil-switch-track: var(--phil-color-brand-fill-loud);
     --phil-switch-thumb: var(--phil-color-brand-on-loud);
 }
 
-input:is(.isSwitch, [role="switch"]):checked::before {
+:where(input[role="switch"]):checked::before {
     margin-inline-start: var(--phil-check-size);
 }
 
 /* A tooltip: a popover its controller shows, or, in a `hasTooltip` box, shown on hover and on focus without one. */
-.isTooltip {
+:where([data-slot="tooltip-content"]) {
     max-inline-size: var(--phil-panel-sm);
     padding-block: var(--phil-space-2xs);
     padding-inline: var(--phil-space-xs);
@@ -1811,7 +1813,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 }
 
 /* The popover that holds the tooltip is not a panel of its own. */
-.isTooltipWrapper {
+:where([data-slot="tooltip-wrapper"]) {
     overflow: visible;
     padding: 0;
     background: transparent;
@@ -1824,7 +1826,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
  * on the side of the trigger alone and turns over with the bubble, so that its margin box cuts the other square. It
  * points at the trigger even where the bubble was pushed back into the screen.
  */
-.isTooltipArrow {
+:where([data-slot="tooltip-arrow"]) {
     display: none;
 }
 
@@ -1837,7 +1839,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
         anchor-name: --phil-tooltip;
     }
 
-    .isTooltipWrapper[popover] {
+    :where([data-slot="tooltip-wrapper"])[popover] {
         --phil-tooltip-arrow: var(--phil-space-xs);
         --phil-tooltip-gap: calc(var(--phil-tooltip-arrow) + var(--phil-tooltip-offset, 0px));
 
@@ -1847,33 +1849,33 @@ input:is(.isSwitch, [role="switch"]):checked::before {
         position-try-fallbacks: flip-block, --phil-tooltip-below, --phil-anchored-sheet;
     }
 
-    .isTooltipWrapper[popover].isBottom {
+    :where([data-slot="tooltip-wrapper"])[popover].isBottom {
         margin-block: var(--phil-tooltip-gap) 0;
     }
 
-    .isTooltipWrapper[popover]:is(.isStart, .isEnd) {
+    :where([data-slot="tooltip-wrapper"])[popover]:is(.isStart, .isEnd) {
         margin-block: 0;
         position-try-fallbacks: flip-inline, --phil-tooltip-below, --phil-anchored-sheet;
     }
 
-    .isTooltipWrapper[popover].isStart {
+    :where([data-slot="tooltip-wrapper"])[popover].isStart {
         margin-inline: 0 var(--phil-tooltip-gap);
     }
 
-    .isTooltipWrapper[popover].isEnd {
+    :where([data-slot="tooltip-wrapper"])[popover].isEnd {
         margin-inline: var(--phil-tooltip-gap) 0;
     }
 
-    .isTooltipWrapper > .isTooltip {
+    :where([data-slot="tooltip-wrapper"] > [data-slot="tooltip-content"]) {
         box-shadow: none;
     }
 
-    .isTooltipWrapper .isTooltipArrow {
+    :where([data-slot="tooltip-wrapper"] [data-slot="tooltip-arrow"]) {
         display: contents;
     }
 
-    .isTooltipWrapper .isTooltipArrow::before,
-    .isTooltipWrapper .isTooltipArrow::after {
+    :where([data-slot="tooltip-wrapper"] [data-slot="tooltip-arrow"])::before,
+    :where([data-slot="tooltip-wrapper"] [data-slot="tooltip-arrow"])::after {
         --phil-tooltip-edge: calc(var(--phil-tooltip-gap) - var(--phil-tooltip-arrow) / 2);
         --phil-tooltip-middle: calc(anchor(center, -100vmax) - var(--phil-tooltip-arrow) / 2);
 
@@ -1887,24 +1889,24 @@ input:is(.isSwitch, [role="switch"]):checked::before {
         rotate: 45deg;
     }
 
-    .isTooltipWrapper .isTooltipArrow::before {
+    :where([data-slot="tooltip-wrapper"] [data-slot="tooltip-arrow"])::before {
         inset-block-start: calc(anchor(self-end, -100vmax) + var(--phil-tooltip-edge));
     }
 
-    .isTooltipWrapper .isTooltipArrow::after {
+    :where([data-slot="tooltip-wrapper"] [data-slot="tooltip-arrow"])::after {
         inset-block-end: calc(anchor(self-start, -100vmax) + var(--phil-tooltip-edge));
     }
 
-    .isTooltipWrapper:is(.isStart, .isEnd) .isTooltipArrow::before,
-    .isTooltipWrapper:is(.isStart, .isEnd) .isTooltipArrow::after {
+    :where([data-slot="tooltip-wrapper"]):is(.isStart, .isEnd) :where([data-slot="tooltip-arrow"])::before,
+    :where([data-slot="tooltip-wrapper"]):is(.isStart, .isEnd) :where([data-slot="tooltip-arrow"])::after {
         inset-block: var(--phil-tooltip-middle) auto;
     }
 
-    .isTooltipWrapper:is(.isStart, .isEnd) .isTooltipArrow::before {
+    :where([data-slot="tooltip-wrapper"]):is(.isStart, .isEnd) :where([data-slot="tooltip-arrow"])::before {
         inset-inline: calc(anchor(self-end, -100vmax) + var(--phil-tooltip-edge)) auto;
     }
 
-    .isTooltipWrapper:is(.isStart, .isEnd) .isTooltipArrow::after {
+    :where([data-slot="tooltip-wrapper"]):is(.isStart, .isEnd) :where([data-slot="tooltip-arrow"])::after {
         inset-inline: auto calc(anchor(self-start, -100vmax) + var(--phil-tooltip-edge));
     }
 }
@@ -1915,7 +1917,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     margin-inline: 0;
 }
 
-.hasTooltip > .isTooltip:not([popover]) {
+.hasTooltip > :where([data-slot="tooltip-content"]):not([popover]) {
     position: absolute;
     inset-block-end: 100%;
     inset-inline-start: 50%;
@@ -1926,30 +1928,30 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     translate: -50% 0;
 }
 
-.hasTooltip > .isTooltip:not([popover]):dir(rtl) {
+.hasTooltip > :where([data-slot="tooltip-content"]):not([popover]):dir(rtl) {
     translate: 50% 0;
 }
 
-.hasTooltip:is(:hover, :focus-within) > .isTooltip:not([popover]) {
+.hasTooltip:is(:hover, :focus-within) > :where([data-slot="tooltip-content"]):not([popover]) {
     visibility: visible;
 }
 
-/* A menu that opens under its button: on a `details`, or a wrapper with an `isDropdownMenu`, popover or not. */
-.isDropdown {
+/* A menu that opens under its button: on a `details`, or a wrapper with a `dropdown-menu-content`, popover or not. */
+:where([data-slot="dropdown-menu"]) {
     position: relative;
     display: inline-block;
     margin-block-end: 0;
 }
 
-.isDropdown > summary {
+:where([data-slot="dropdown-menu"]) > summary {
     list-style: none;
 }
 
-.isDropdown > summary::-webkit-details-marker {
+:where([data-slot="dropdown-menu"]) > summary::-webkit-details-marker {
     display: none;
 }
 
-.isDropdownMenu {
+:where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
     min-inline-size: var(--phil-panel-sm);
     margin: 0;
     padding: var(--phil-space-2xs);
@@ -1960,7 +1962,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     box-shadow: var(--phil-shadow-md);
 }
 
-.isDropdownMenu:not([popover]) {
+:where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]):not([popover]) {
     position: absolute;
     inset-block-start: 100%;
     inset-inline-start: 0;
@@ -1968,8 +1970,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     margin-block-start: var(--phil-space-2xs);
 }
 
-.isDropdownMenu :is(a, button, [role="menuitem"]),
-.isDropdownItem {
+:where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) :is(a, button, [role="menuitem"]) {
     --phil-button-fill: transparent;
     --phil-button-fill-hover: var(--phil-color-neutral-fill-quiet);
     --phil-button-fill-active: var(--phil-color-neutral-fill-quiet);
@@ -1990,15 +1991,15 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     border-radius: var(--phil-radius-sm);
 }
 
-.isDropdownMenu a:hover {
+:where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) a:hover {
     background-color: var(--phil-color-neutral-fill-quiet);
 }
 
-.isDropdownMenu hr {
+:where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) hr {
     margin-block: var(--phil-space-2xs);
 }
 
-.isDropdownItem.isDanger {
+:where([data-slot^="dropdown-menu-"]).isDanger {
     --phil-button-on: var(--phil-tone-on-quiet);
     --phil-button-fill-hover: var(--phil-tone-fill-quiet);
     --phil-button-fill-active: var(--phil-tone-fill-quiet);
@@ -2006,23 +2007,22 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     color: var(--phil-tone-on-quiet);
 }
 
-.isDropdownItem.isInset,
-.isDropdownLabel.isInset {
+:where([data-slot^="dropdown-menu-"]).isInset {
     padding-inline-start: var(--phil-space-xl);
 }
 
-.isDropdownItem[aria-disabled="true"] {
+:where([data-slot^="dropdown-menu-"])[aria-disabled="true"] {
     opacity: var(--phil-opacity-disabled);
     pointer-events: none;
 }
 
-.isDropdownIndicator {
+:where([data-slot="dropdown-menu-indicator"]) {
     flex: none;
     color: var(--phil-color-brand-on-quiet);
 }
 
 /* What names a group of items: small and muted, never an item itself. */
-.isDropdownLabel {
+:where([data-slot="dropdown-menu-label"]) {
     padding-block: var(--phil-space-2xs);
     padding-inline: var(--phil-space-sm);
     font-size: var(--phil-text-sm);
@@ -2030,33 +2030,33 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     color: var(--phil-color-text-muted);
 }
 
-.isDropdownSeparator {
+:where([data-slot="dropdown-menu-separator"]) {
     margin-block: var(--phil-space-2xs);
     border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
 }
 
-.isDropdownGroup {
+:where([data-slot="dropdown-menu-group"], [data-slot="dropdown-menu-radio-group"]) {
     display: block;
 }
 
-.isDropdownGroup + .isDropdownGroup {
+:where([data-slot="dropdown-menu-group"], [data-slot="dropdown-menu-radio-group"]) + :where([data-slot="dropdown-menu-group"], [data-slot="dropdown-menu-radio-group"]) {
     margin-block-start: var(--phil-space-2xs);
     padding-block-start: var(--phil-space-2xs);
     border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
 }
 
-.isDropdownShortcut {
+:where([data-slot="dropdown-menu-shortcut"]) {
     margin-inline-start: auto;
     font-size: var(--phil-text-xs);
     color: var(--phil-color-text-muted);
 }
 
-.isDropdownSub {
+:where([data-slot="dropdown-menu-sub"]) {
     position: relative;
 }
 
 /* The arrow of a submenu, at the end of its item; the browser mirrors the character right to left. */
-.isDropdownSubIcon {
+:where([data-slot="dropdown-menu-sub-icon"]) {
     margin-inline-start: auto;
 }
 
@@ -2070,7 +2070,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 
 /* A menu is laid over what follows, so its disclosure must not clip it. */
 @supports selector(::details-content) {
-    :is(.isDropdown, .isReactionPicker)::details-content {
+    :where([data-slot="dropdown-menu"], .isReactionPicker)::details-content {
         block-size: auto;
         overflow: visible;
         transition: none;
@@ -2079,79 +2079,81 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 
 /*
  * A set of disclosures that read as one, dressed by its data-slot under :where(); a shared `name` on the `details` keeps
- * one open at a time, natively. The classes isAccordion, isAccordionItem, isAccordionTrigger and isAccordionContent
- * dress the same, for markup written by hand until it uses the component.
+ * one open at a time, natively.
  */
-:where([data-slot="accordion"], .isAccordion) {
+:where([data-slot="accordion"]) {
     margin-block-end: var(--phil-space-md);
     border-block: var(--phil-border-sm) solid var(--phil-color-border);
 }
 
-:where(:is([data-slot="accordion"], .isAccordion) > details, .isAccordionItem) {
+:where([data-slot="accordion"] > details) {
     margin-block-end: 0;
 }
 
-:where(:is([data-slot="accordion"], .isAccordion) > details + details, .isAccordionItem + .isAccordionItem) {
+:where([data-slot="accordion"] > details + details) {
     border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
 }
 
-:where(:is([data-slot="accordion"], .isAccordion) > details > summary, .isAccordionTrigger) {
+:where([data-slot="accordion"] > details > summary) {
     padding-block: var(--phil-space-sm);
 }
 
-:where(:is([data-slot="accordion"], .isAccordion) > details > :not(summary), .isAccordionContent) {
+:where([data-slot="accordion"] > details > :not(summary)) {
     margin-block: 0 var(--phil-space-sm);
 }
 
 /* The way down: a `nav` holding an ordered list, a separator drawn between the items. */
-.isBreadcrumb :is(ol, ul),
-.isBreadcrumbList {
+:where([data-slot="breadcrumb"]) :is(ol, ul),
+:where([data-slot="breadcrumb-list"]) {
     gap: var(--phil-space-2xs);
     font-size: var(--phil-text-sm);
 }
 
-.isBreadcrumbItem {
+:where([data-slot="breadcrumb-item"]) {
     display: inline-flex;
     align-items: center;
     gap: var(--phil-space-2xs);
 }
 
-.isBreadcrumbLink {
+:where([data-slot="breadcrumb-link"]) {
     color: var(--phil-color-text-muted);
 }
 
-.isBreadcrumbPage {
+:where([data-slot="breadcrumb-page"]) {
     font-weight: var(--phil-weight-medium);
 }
 
-.isBreadcrumbEllipsis {
+:where([data-slot="breadcrumb-ellipsis"]) {
     display: inline-flex;
     align-items: center;
 }
 
 /* A separator written as an item takes the place of the drawn one. */
-.isBreadcrumbSeparator {
+:where([data-slot="breadcrumb-separator"]) {
     color: var(--phil-color-text-muted);
 }
 
-.isBreadcrumb li + li:not(.isBreadcrumbSeparator, .isBreadcrumbSeparator + li)::before {
+:where([data-slot="breadcrumb"]) li + li:where(:not([data-slot="breadcrumb-separator"], [data-slot="breadcrumb-separator"] + li))::before {
     content: "/" / "";
     margin-inline-end: var(--phil-space-2xs);
     color: var(--phil-color-text-muted);
 }
 
-/* Pages: a `nav` holding a list of links, the current one with `aria-current`, each a touch target. */
-.isPagination :is(ol, ul),
-.isPaginationList {
+/*
+ * Pages: a `nav` holding a list of links, the current one with `aria-current`, each a touch target. The links of the kit
+ * carry the look of a button, isGhost or isOutline, so the data-slot keeps its specificity here to win over it.
+ */
+:where([data-slot="pagination"]) :is(ol, ul),
+:where([data-slot="pagination-content"]) {
     gap: var(--phil-space-2xs);
 }
 
-.isPaginationItem {
+:where([data-slot="pagination-item"]) {
     display: inline-flex;
 }
 
-.isPagination :is(a, button, li > span),
-.isPaginationLink {
+[data-slot="pagination"] :is(a, button, li > span),
+:where([data-slot="pagination-link"]) {
     --phil-button-fill: transparent;
     --phil-button-fill-hover: var(--phil-color-neutral-fill-quiet);
     --phil-button-fill-active: var(--phil-color-neutral-fill-quiet);
@@ -2169,21 +2171,21 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     border-radius: var(--phil-radius-md);
 }
 
-.isPagination a:hover {
+[data-slot="pagination"] a:hover {
     background-color: var(--phil-color-neutral-fill-quiet);
 }
 
-.isPagination :is(a, button)[aria-current]:not([aria-current="false"]) {
+[data-slot="pagination"] :is(a, button)[aria-current]:not([aria-current="false"]) {
     font-weight: var(--phil-weight-bold);
     color: var(--phil-color-brand-on-loud);
     background-color: var(--phil-color-brand-fill-loud);
 }
 
-.isPaginationEllipsis {
+:where([data-slot="pagination-ellipsis"]) {
     --phil-button-on: var(--phil-color-text-muted);
 }
 
-.isPagination [aria-disabled="true"] {
+[data-slot="pagination"] [aria-disabled="true"] {
     color: var(--phil-color-text-muted);
     pointer-events: none;
 }
@@ -2207,7 +2209,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 }
 
 /* A carousel with its buttons: the frame holds the viewport that scrolls, and in it the track of slides. */
-.isCarouselFrame {
+:where([data-slot="carousel"]) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
@@ -2215,7 +2217,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     margin-block-end: var(--phil-space-md);
 }
 
-.isCarouselViewport {
+:where([data-slot="carousel-content"]) {
     grid-row: 1;
     grid-column: 2;
     overflow-x: auto;
@@ -2224,52 +2226,52 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     scroll-snap-type: inline mandatory;
 }
 
-.isCarouselTrack {
+:where([data-slot="carousel-track"]) {
     display: flex;
     gap: var(--phil-carousel-gap, var(--phil-space-md));
 }
 
-.isCarouselSlide {
+:where([data-slot="carousel-item"]) {
     display: block;
     flex: 0 0 var(--phil-carousel-item, 100%);
     scroll-snap-align: start;
 }
 
-.hasCenteredSlides .isCarouselSlide {
+.hasCenteredSlides :where([data-slot="carousel-item"]) {
     scroll-snap-align: center;
 }
 
-.hasEndSlides .isCarouselSlide {
+.hasEndSlides :where([data-slot="carousel-item"]) {
     scroll-snap-align: end;
 }
 
-.isCarouselPrevious {
+:where([data-slot="carousel-previous"]) {
     grid-row: 1;
     grid-column: 1;
 }
 
-.isCarouselNext {
+:where([data-slot="carousel-next"]) {
     grid-row: 1;
     grid-column: 3;
 }
 
-.isCarouselToggle {
+:where([data-slot="carousel-toggle"]) {
     grid-column: 1 / -1;
     justify-self: center;
 }
 
-.isCarouselFrame.isVertical .isCarouselViewport {
+:where([data-slot="carousel"]).isVertical :where([data-slot="carousel-content"]) {
     max-block-size: var(--phil-carousel-size, var(--phil-panel-sm));
     overflow: hidden auto;
     scroll-snap-type: block mandatory;
 }
 
-.isCarouselFrame.isVertical .isCarouselTrack {
+:where([data-slot="carousel"]).isVertical :where([data-slot="carousel-track"]) {
     flex-direction: column;
 }
 
 /* The place of something still loading. */
-.isSkeleton {
+:where([data-slot="skeleton"]) {
     display: block;
     min-block-size: 1em;
     color: transparent;
@@ -2285,7 +2287,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 }
 
 /* Someone's picture, or their initials on the quiet neutral. */
-.isAvatar {
+:where([data-slot="avatar"]) {
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -2298,15 +2300,15 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     border-radius: var(--phil-radius-full);
 }
 
-.isAvatar > img,
-.isAvatarImage {
+:where([data-slot="avatar"]) > img,
+:where([data-slot="avatar-image"]) {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
     border-radius: inherit;
 }
 
-.isAvatarFallback {
+:where([data-slot="avatar-fallback"]) {
     display: grid;
     place-items: center;
     inline-size: 100%;
@@ -2314,12 +2316,12 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 }
 
 /* The badge sits on the edge of the picture, so the frame stops clipping. */
-.isAvatar:has(> .isAvatarBadge) {
+:where([data-slot="avatar"]:has(> [data-slot="avatar-badge"])) {
     position: relative;
     overflow: visible;
 }
 
-.isAvatarBadge {
+:where([data-slot="avatar-badge"]) {
     position: absolute;
     inset-block-end: 0;
     inset-inline-end: 0;
@@ -2335,19 +2337,19 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 }
 
 /* Avatars overlapping, each ringed with the surface; the count of those left out is one more. */
-.isAvatarGroup {
+:where([data-slot="avatar-group"]) {
     display: inline-flex;
 }
 
-.isAvatarGroup > * {
+:where([data-slot="avatar-group"]) > * {
     box-shadow: 0 0 0 var(--phil-border-md) var(--phil-color-surface);
 }
 
-.isAvatarGroup > * + * {
+:where([data-slot="avatar-group"]) > * + * {
     margin-inline-start: calc(var(--phil-space-xs) * -1);
 }
 
-.isAvatarGroupCount {
+:where([data-slot="avatar-group-count"]) {
     display: inline-grid;
     place-items: center;
     inline-size: var(--phil-control-size, var(--phil-control-md));
@@ -2398,7 +2400,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 }
 
 /* The steps of a process: an ordered list, the current one with `aria-current="step"`, the finished ones `isDone`. */
-.isStepper {
+:where([data-slot="stepper"]) {
     --phil-step-size: var(--phil-control-sm);
 
     display: flex;
@@ -2408,7 +2410,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     counter-reset: phil-step;
 }
 
-.isStepper > li {
+:where([data-slot="stepper"]) > li {
     position: relative;
     display: flex;
     flex: 1;
@@ -2421,7 +2423,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     counter-increment: phil-step;
 }
 
-.isStepper > li::before {
+:where([data-slot="stepper"]) > li::before {
     content: counter(phil-step);
     display: grid;
     place-items: center;
@@ -2434,7 +2436,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     border-radius: var(--phil-radius-full);
 }
 
-.isStepper > li + li::after {
+:where([data-slot="stepper"]) > li + li::after {
     content: "";
     position: absolute;
     inset-block-start: calc(var(--phil-step-size) / 2);
@@ -2442,46 +2444,45 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     border-block-start: var(--phil-border-sm) solid var(--phil-color-neutral-border-loud);
 }
 
-.isStepper > li[aria-current="step"] {
+:where([data-slot="stepper"]) > li[aria-current="step"] {
     font-weight: var(--phil-weight-medium);
     color: var(--phil-color-text);
 }
 
-.isStepper > li[aria-current="step"]::before {
+:where([data-slot="stepper"]) > li[aria-current="step"]::before {
     color: var(--phil-color-brand-on-loud);
     background-color: var(--phil-color-brand-fill-loud);
     border-color: transparent;
 }
 
-.isStepper > li.isDone {
+:where([data-slot="stepper"]) > li.isDone {
     color: var(--phil-color-text);
 }
 
-.isStepper > li.isDone::before {
+:where([data-slot="stepper"]) > li.isDone::before {
     color: var(--phil-color-brand-on-quiet);
     background-color: var(--phil-color-brand-fill-quiet);
     border-color: var(--phil-color-brand-border-loud);
 }
 
-.isStepperItem,
-.isStepperLabel {
+:where([data-slot="stepper-item"], [data-slot="stepper-label"]) {
     min-inline-size: 0;
     overflow-wrap: anywhere;
 }
 
 /* On a phone the steps read downwards, each counter beside its label. */
 @media (max-width: 30rem) {
-    .isStepper {
+    :where([data-slot="stepper"]) {
         flex-direction: column;
         gap: var(--phil-space-xs);
     }
 
-    .isStepper > li {
+    :where([data-slot="stepper"]) > li {
         flex-direction: row;
         text-align: start;
     }
 
-    .isStepper > li + li::after {
+    :where([data-slot="stepper"]) > li + li::after {
         display: none;
     }
 }
@@ -2489,7 +2490,7 @@ input:is(.isSwitch, [role="switch"]):checked::before {
 /* Activity over time: a cell per day, seven rows, as many columns as there are weeks. Each cell says its level with
    `data-level` (0 to 4) and its meaning with a title or a label: two levels apart reach 3:1, the colour does not
    stand alone. */
-.isActivityCalendar {
+:where([data-slot="activity-calendar-days"]) {
     --phil-activity-cell: var(--phil-space-sm);
 
     display: grid;
@@ -2503,33 +2504,33 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     list-style: none;
 }
 
-.isActivityCalendar > * {
+:where([data-slot="activity-calendar-days"]) > * {
     background-color: var(--phil-color-activity-0);
     border-radius: var(--phil-radius-sm);
 }
 
-.isActivityCalendar > [data-level="1"],
-.isActivityLegend > [data-level="1"] { background-color: var(--phil-color-activity-1); }
-.isActivityCalendar > [data-level="2"],
-.isActivityLegend > [data-level="2"] { background-color: var(--phil-color-activity-2); }
-.isActivityCalendar > [data-level="3"],
-.isActivityLegend > [data-level="3"] { background-color: var(--phil-color-activity-3); }
-.isActivityCalendar > [data-level="4"],
-.isActivityLegend > [data-level="4"] { background-color: var(--phil-color-activity-4); }
+:where([data-slot="activity-calendar-days"]) > [data-level="1"],
+:where([data-slot="activity-calendar-legend"]) > [data-level="1"] { background-color: var(--phil-color-activity-1); }
+:where([data-slot="activity-calendar-days"]) > [data-level="2"],
+:where([data-slot="activity-calendar-legend"]) > [data-level="2"] { background-color: var(--phil-color-activity-2); }
+:where([data-slot="activity-calendar-days"]) > [data-level="3"],
+:where([data-slot="activity-calendar-legend"]) > [data-level="3"] { background-color: var(--phil-color-activity-3); }
+:where([data-slot="activity-calendar-days"]) > [data-level="4"],
+:where([data-slot="activity-calendar-legend"]) > [data-level="4"] { background-color: var(--phil-color-activity-4); }
 
-.isActivityCalendar > .isActivityCalendarBlank {
+:where([data-slot="activity-calendar-days"] > [data-slot="activity-calendar-blank"]) {
     background-color: transparent;
 }
 
-.isActivityCalendar > .isActivityCalendarDay {
+:where([data-slot="activity-calendar-days"] > [data-slot="activity-calendar-day"]) {
     min-inline-size: 0;
 }
 
-.hasActivityCalendar {
+:where([data-slot="activity-calendar"]) {
     max-inline-size: 100%;
 }
 
-.isActivityLegend {
+:where([data-slot="activity-calendar-legend"]) {
     display: flex;
     align-items: center;
     gap: var(--phil-space-3xs);
@@ -2538,13 +2539,13 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     color: var(--phil-color-text-muted);
 }
 
-.isActivityLegend > .isActivityCalendarDay {
+:where([data-slot="activity-calendar-legend"] > [data-slot="activity-calendar-day"]) {
     inline-size: var(--phil-space-sm);
     block-size: var(--phil-space-sm);
     border-radius: var(--phil-radius-sm);
 }
 
-.isActivityLegend > [data-level="0"] { background-color: var(--phil-color-activity-0); }
+:where([data-slot="activity-calendar-legend"]) > [data-level="0"] { background-color: var(--phil-color-activity-0); }
 
 /*
  * A table that scrolls in a box of its own, its rows striped or lit under the pointer, but for a selected one, which
@@ -2666,15 +2667,15 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
  * closes it in the other, the eggs of a hunt, small buttons slipped into the page, and the count of the hunt. The decor
  * itself takes no room: its parts are laid over the page, but the count.
  */
-.isSeasonalDecor {
+:where([data-slot="seasonal-decor"]) {
     display: contents;
 }
 
-.isSeasonalDecor[hidden] {
+:where([data-slot="seasonal-decor"])[hidden] {
     display: none;
 }
 
-.isSeasonalDecorCanvas {
+:where([data-slot="seasonal-decor-canvas"]) {
     position: fixed;
     inset: 0;
     z-index: var(--phil-z-overlay);
@@ -2683,7 +2684,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     pointer-events: none;
 }
 
-.isSeasonalDecorPoppy {
+:where([data-slot="seasonal-decor-poppy"]) {
     position: fixed;
     inset-block-end: var(--phil-space-md);
     inset-inline-start: var(--phil-space-md);
@@ -2693,7 +2694,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     pointer-events: none;
 }
 
-.isSeasonalDecorClose {
+:where([data-slot="seasonal-decor-close"]) {
     position: fixed;
     inset-block-end: var(--phil-space-md);
     inset-inline-end: var(--phil-space-md);
@@ -2711,12 +2712,12 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     }
 }
 
-.isSeasonalDecorClose[hidden],
-.isSeasonalDecorCounter:empty {
+:where([data-slot="seasonal-decor-close"])[hidden],
+:where([data-slot="seasonal-decor-counter"]):empty {
     display: none;
 }
 
-.isSeasonalEgg {
+:where([data-slot="seasonal-decor-egg"]) {
     display: inline-grid;
     place-items: center;
     inline-size: 2.75rem;
@@ -2740,14 +2741,14 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
  * place; while `data-state="waiting"` the steps and the names wait below, and `rising` raises them, the third first,
  * only without reduced motion.
  */
-.isPodium {
+:where([data-slot="podium"]) {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--phil-space-md);
 }
 
-.isPodiumPlaces {
+:where([data-slot="podium-places"]) {
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -2757,7 +2758,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     list-style: none;
 }
 
-.isPodiumPlace {
+:where([data-slot="podium-place"]) {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2778,17 +2779,17 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     }
 }
 
-.isPodiumName {
+:where([data-slot="podium-name"]) {
     font-weight: 600;
     overflow-wrap: anywhere;
 }
 
-.isPodiumScore {
+:where([data-slot="podium-score"]) {
     color: var(--phil-color-text-muted);
     font-variant-numeric: tabular-nums;
 }
 
-.isPodiumStep {
+:where([data-slot="podium-step"]) {
     display: grid;
     place-items: start center;
     inline-size: 100%;
@@ -2815,17 +2816,17 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     }
 }
 
-.isPodiumMessage {
+:where([data-slot="podium-message"]) {
     margin: 0;
     font-size: var(--phil-text-lg);
     font-weight: 600;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .isPodium:is([data-state="waiting"], [data-state="rising"]) .isPodiumPlace {
-        & > .isPodiumStep,
-        & > .isPodiumName,
-        & > .isPodiumScore {
+    :where([data-slot="podium"]):is([data-state="waiting"], [data-state="rising"]) :where([data-slot="podium-place"]) {
+        & > :where([data-slot="podium-step"]),
+        & > :where([data-slot="podium-name"]),
+        & > :where([data-slot="podium-score"]) {
             transition: transform 600ms ease-out, opacity 600ms ease-out;
         }
 
@@ -2838,13 +2839,13 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
         }
     }
 
-    .isPodium[data-state="waiting"] .isPodiumPlace {
-        & > .isPodiumStep {
+    :where([data-slot="podium"])[data-state="waiting"] :where([data-slot="podium-place"]) {
+        & > :where([data-slot="podium-step"]) {
             transform: scaleY(0);
         }
 
-        & > .isPodiumName,
-        & > .isPodiumScore {
+        & > :where([data-slot="podium-name"]),
+        & > :where([data-slot="podium-score"]) {
             opacity: 0;
             transform: translateY(1rem);
         }
@@ -2852,7 +2853,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
 }
 
 @media (forced-colors: active) {
-    .isPodiumStep {
+    :where([data-slot="podium-step"]) {
         border: 1px solid CanvasText;
     }
 }
@@ -2861,14 +2862,14 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
  * A scratch card: the prize, under the cover its controller paints over it, the button that reveals it at once, and
  * what is said once it is.
  */
-.isScratchCard {
+:where([data-slot="scratch-card"]) {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--phil-space-sm);
 }
 
-.isScratchCardPrize {
+:where([data-slot="scratch-card-prize"]) {
     position: relative;
     min-inline-size: 16rem;
     padding: var(--phil-space-lg);
@@ -2885,7 +2886,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     }
 }
 
-.isScratchCardCover {
+:where([data-slot="scratch-card-cover"]) {
     position: absolute;
     inset: 0;
     inline-size: 100%;
@@ -2894,8 +2895,8 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     cursor: crosshair;
 }
 
-.isScratchCardButton[hidden],
-.isScratchCardMessage:empty {
+:where([data-slot="scratch-card-button"])[hidden],
+:where([data-slot="scratch-card-message"]):empty {
     display: none;
 }
 
@@ -2977,22 +2978,21 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
 }
 
 /* A tree: nested lists, each level set in, the row of an item the only part that lights up. */
-.isTree,
-.isTreeGroup {
+:where([data-slot="tree"], [data-slot="tree-group"]) {
     margin: 0;
     padding-inline-start: 0;
     list-style: none;
 }
 
-.isTreeGroup {
+:where([data-slot="tree-group"]) {
     padding-inline-start: var(--phil-space-md);
 }
 
-.isTreeItem {
+:where([data-slot="tree-item"]) {
     outline: none;
 }
 
-.isTreeRow {
+:where([data-slot="tree-row"]) {
     display: flex;
     align-items: center;
     gap: var(--phil-space-2xs);
@@ -3003,73 +3003,73 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     cursor: pointer;
 }
 
-.isTreeRow:hover {
+:where([data-slot="tree-row"]):hover {
     background-color: var(--phil-color-neutral-fill-quiet);
 }
 
-.isTreeItem:focus-visible > .isTreeRow {
+:where([data-slot="tree-item"]):focus-visible > :where([data-slot="tree-row"]) {
     outline: var(--phil-focus-width) solid var(--phil-color-focus);
     outline-offset: calc(var(--phil-focus-width) * -1);
 }
 
-.isTreeItem[aria-selected="true"] > .isTreeRow {
+:where([data-slot="tree-item"])[aria-selected="true"] > :where([data-slot="tree-row"]) {
     color: var(--phil-color-brand-on-quiet);
     background-color: var(--phil-color-brand-fill-quiet);
     border-color: var(--phil-color-brand-border-loud);
 }
 
 /* The ring and the edge have almost the same colour: a line of the fill keeps them apart. */
-.isTreeItem[aria-selected="true"]:focus-visible > .isTreeRow {
+:where([data-slot="tree-item"])[aria-selected="true"]:focus-visible > :where([data-slot="tree-row"]) {
     outline-offset: calc((var(--phil-focus-width) + 2 * var(--phil-border-sm)) * -1);
 }
 
-.isTreeToggle {
+:where([data-slot="tree-toggle"]) {
     flex: none;
     inline-size: 1em;
     text-align: center;
     transition: rotate var(--phil-duration-sm) var(--phil-ease-out);
 }
 
-.isTreeToggle::before {
+:where([data-slot="tree-toggle"])::before {
     content: "\25B8";
 }
 
-.isTreeToggle:dir(rtl)::before {
+:where([data-slot="tree-toggle"]):dir(rtl)::before {
     content: "\25C2";
 }
 
-.isTreeItem[aria-expanded="true"] > .isTreeRow > .isTreeToggle {
+:where([data-slot="tree-item"])[aria-expanded="true"] > :where([data-slot="tree-row"]) > :where([data-slot="tree-toggle"]) {
     rotate: 90deg;
 }
 
-.isTreeItem[aria-expanded="true"] > .isTreeRow > .isTreeToggle:dir(rtl) {
+:where([data-slot="tree-item"])[aria-expanded="true"] > :where([data-slot="tree-row"]) > :where([data-slot="tree-toggle"]):dir(rtl) {
     rotate: -90deg;
 }
 
-.isTreeLabel {
+:where([data-slot="tree-label"]) {
     color: inherit;
     overflow-wrap: anywhere;
 }
 
-.isTreeRow > .isTreeLabel:first-child {
+:where([data-slot="tree-row"] > [data-slot="tree-label"]):first-child {
     margin-inline-start: calc(1em + var(--phil-space-2xs));
 }
 
 /* Before its script runs a tree shows everything, so that nothing is out of reach. */
 @media (scripting: enabled) {
-    .isTreeItem[aria-expanded="false"] > .isTreeGroup {
+    :where([data-slot="tree-item"])[aria-expanded="false"] > :where([data-slot="tree-group"]) {
         display: none;
     }
 }
 
 @media (pointer: coarse) {
-    .isTreeRow {
+    :where([data-slot="tree-row"]) {
         min-block-size: var(--phil-control-md);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .isTreeToggle {
+    :where([data-slot="tree-toggle"]) {
         transition: none;
     }
 }
@@ -3078,7 +3078,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
  * Stars. In a field, each is the label of a radio button: what comes before the one checked is lit by `:has()`, so the
  * order of the markup is the order read, in both directions.
  */
-.isRating {
+:where([data-slot="rating"]) {
     --phil-rating-on: var(--phil-color-brand-fill-loud);
     --phil-rating-off: var(--phil-color-neutral-border-loud);
 
@@ -3088,23 +3088,23 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     border: 0;
 }
 
-.isRating.isReadonly {
+:where([data-slot="rating"]).isReadonly {
     display: inline-flex;
     align-items: center;
 }
 
-.isRatingLegend {
+:where([data-slot="rating-legend"]) {
     padding: 0;
     font-weight: var(--phil-weight-medium);
 }
 
-.isRatingStars {
+:where([data-slot="rating-stars"]) {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
 }
 
-.isRatingStar {
+:where([data-slot="rating-star"]) {
     display: inline-grid;
     place-items: center;
     min-inline-size: var(--phil-control-md);
@@ -3116,58 +3116,58 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     cursor: pointer;
 }
 
-.isRating.isReadonly > .isRatingStar {
+:where([data-slot="rating"]).isReadonly > :where([data-slot="rating-star"]) {
     min-inline-size: 0;
     min-block-size: 0;
     font-size: inherit;
     cursor: default;
 }
 
-.isRatingIcon {
+:where([data-slot="rating-icon"]) {
     display: block;
 }
 
-.isRatingStar.isFilled,
-.isRatingStar:has(input:checked),
-.isRatingStar:has(~ .isRatingStar input:checked) {
+:where([data-slot="rating-star"]).isFilled,
+:where([data-slot="rating-star"]):has(input:checked),
+:where([data-slot="rating-star"]):has(~ :where([data-slot="rating-star"]) input:checked) {
     color: var(--phil-rating-on);
 }
 
-.isRatingStar.isHalf {
+:where([data-slot="rating-star"]).isHalf {
     color: transparent;
     background: linear-gradient(90deg, var(--phil-rating-on) 50%, var(--phil-rating-off) 50%);
     background-clip: text;
 }
 
-.isRatingStar.isHalf:dir(rtl) {
+:where([data-slot="rating-star"]).isHalf:dir(rtl) {
     background: linear-gradient(270deg, var(--phil-rating-on) 50%, var(--phil-rating-off) 50%);
     background-clip: text;
 }
 
-.isRatingStar:has(input:focus-visible),
-.isRatingClear:has(input:focus-visible) {
+:where([data-slot="rating-star"]):has(input:focus-visible),
+:where([data-slot="rating-clear"]):has(input:focus-visible) {
     outline: var(--phil-focus-width) solid var(--phil-color-focus);
     outline-offset: calc(var(--phil-focus-width) * -1);
     border-radius: var(--phil-radius-sm);
 }
 
 @media (hover: hover) {
-    .isRating:not(:disabled) .isRatingStar:hover,
-    .isRating:not(:disabled) .isRatingStar:has(~ .isRatingStar:hover) {
+    :where([data-slot="rating"]):not(:disabled) :where([data-slot="rating-star"]):hover,
+    :where([data-slot="rating"]):not(:disabled) :where([data-slot="rating-star"]):has(~ :where([data-slot="rating-star"]):hover) {
         color: var(--phil-rating-on);
     }
 
-    .isRating:not(:disabled) .isRatingStar:hover ~ .isRatingStar {
+    :where([data-slot="rating"]):not(:disabled) :where([data-slot="rating-star"]):hover ~ :where([data-slot="rating-star"]) {
         color: var(--phil-rating-off);
     }
 }
 
-.isRating:disabled .isRatingStar {
+:where([data-slot="rating"]):disabled :where([data-slot="rating-star"]) {
     cursor: not-allowed;
     opacity: var(--phil-opacity-disabled);
 }
 
-.isRatingClear {
+:where([data-slot="rating-clear"]) {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--phil-control-md);
@@ -3178,29 +3178,29 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
 }
 
 /* A number field between its two buttons, which share its borders once they show. */
-.isNumberInput {
+:where([data-slot="number-input"]) {
     display: inline-flex;
     align-items: stretch;
     max-inline-size: 100%;
 }
 
-.isNumberInputField {
+:where([data-slot="number-input-field"]) {
     inline-size: 6rem;
     text-align: center;
     appearance: textfield;
 }
 
-.isNumberInputField::-webkit-inner-spin-button,
-.isNumberInputField::-webkit-outer-spin-button {
+:where([data-slot="number-input-field"])::-webkit-inner-spin-button,
+:where([data-slot="number-input-field"])::-webkit-outer-spin-button {
     margin: 0;
     appearance: none;
 }
 
-.isNumberInput:has(.isNumberInputStep:not([hidden])) .isNumberInputField {
+:where([data-slot="number-input"]):has(:where([data-slot="number-input-step"]):not([hidden])) :where([data-slot="number-input-field"]) {
     border-radius: 0;
 }
 
-.isNumberInputStep {
+:where([data-slot="number-input-step"]) {
     --phil-button-fill: var(--phil-tone-fill-quiet);
     --phil-button-on: var(--phil-tone-on-quiet);
     --phil-button-border: var(--phil-tone-border-loud);
@@ -3210,24 +3210,24 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     padding-inline: 0;
 }
 
-.isNumberInputStep:first-child {
+:where([data-slot="number-input-step"]):first-child {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
 }
 
-.isNumberInputStep:last-child {
+:where([data-slot="number-input-step"]):last-child {
     border-start-start-radius: 0;
     border-end-start-radius: 0;
 }
 
 /* A file field whose label is a zone to drop on; the script takes the bare input out of sight. */
-.isFileInput {
+:where([data-slot="file-input"]) {
     display: grid;
     gap: var(--phil-space-xs);
     max-inline-size: 100%;
 }
 
-.isFileInputZone {
+:where([data-slot="file-input-zone"]) {
     position: relative;
     display: grid;
     gap: var(--phil-space-2xs);
@@ -3240,18 +3240,18 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     cursor: pointer;
 }
 
-.isFileInputZone.isDragging {
+:where([data-slot="file-input-zone"]).isDragging {
     background-color: var(--phil-color-brand-fill-quiet);
     border-color: var(--phil-color-brand-border-loud);
 }
 
-.isFileInputZone:has(input:focus-visible) {
+:where([data-slot="file-input-zone"]):has(input:focus-visible) {
     outline: var(--phil-focus-width) solid var(--phil-color-focus);
     outline-offset: var(--phil-focus-offset);
 }
 
 @media (scripting: enabled) {
-    .isFileInputField {
+    :where([data-slot="file-input-field"]) {
         position: absolute;
         inline-size: 1px;
         block-size: 1px;
@@ -3260,38 +3260,38 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     }
 }
 
-.isFileInputLabel {
+:where([data-slot="file-input-label"]) {
     font-weight: var(--phil-weight-medium);
 }
 
-.isFileInputHint {
+:where([data-slot="file-input-hint"]) {
     font-size: var(--phil-text-sm);
     color: var(--phil-color-text-muted);
 }
 
-.isFileInputList {
+:where([data-slot="file-input-list"]) {
     margin: 0;
     padding-inline-start: 0;
     font-size: var(--phil-text-sm);
     list-style: none;
 }
 
-.isFileInputList:empty,
-.isFileInputError:empty {
+:where([data-slot="file-input-list"]):empty,
+:where([data-slot="file-input-error"]):empty {
     display: none;
 }
 
-.isFileInputItem {
+:where([data-slot="file-input-item"]) {
     overflow-wrap: anywhere;
 }
 
-.isFileInputError {
+:where([data-slot="file-input-error"]) {
     margin: 0;
     font-size: var(--phil-text-sm);
     color: var(--phil-color-danger-on-quiet);
 }
 
-.isFileInputClear {
+:where([data-slot="file-input-clear"]) {
     --phil-button-fill: var(--phil-tone-fill-quiet);
     --phil-button-on: var(--phil-tone-on-quiet);
     --phil-button-border: var(--phil-tone-border-quiet);
@@ -3300,7 +3300,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
 }
 
 /* A short label that can be taken away; a tone on it colours it. */
-.isTag {
+:where([data-slot="tag"]) {
     display: inline-flex;
     align-items: center;
     gap: var(--phil-space-2xs);
@@ -3315,11 +3315,11 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     border-radius: var(--phil-radius-full);
 }
 
-.isTagLabel {
+:where([data-slot="tag-label"]) {
     overflow-wrap: anywhere;
 }
 
-.isTagRemove {
+:where([data-slot="tag-remove"]) {
     flex: none;
     inline-size: var(--phil-space-lg);
     min-block-size: var(--phil-space-lg);
@@ -3330,12 +3330,12 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     border-radius: var(--phil-radius-full);
 }
 
-.isTagRemove:hover {
+:where([data-slot="tag-remove"]):hover {
     background-color: color-mix(in oklch, currentcolor 15%, transparent);
 }
 
 /* Progress as a ring, its text in the centre; `isSmall` and `isLarge` size it through the height of a control. */
-.isProgressRing {
+:where([data-slot="progress-ring"]) {
     position: relative;
     display: inline-grid;
     place-items: center;
@@ -3344,7 +3344,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     font-size: var(--phil-text-sm);
 }
 
-.isProgressRingImage {
+:where([data-slot="progress-ring-image"]) {
     position: absolute;
     inset: 0;
     inline-size: 100%;
@@ -3352,53 +3352,52 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     rotate: -90deg;
 }
 
-.isProgressRingImage:dir(rtl) {
+:where([data-slot="progress-ring-image"]):dir(rtl) {
     scale: 1 -1;
 }
 
-.isProgressRingTrack,
-.isProgressRingValue {
+:where([data-slot="progress-ring-track"], [data-slot="progress-ring-value"]) {
     fill: none;
     stroke-width: 4;
 }
 
-.isProgressRingTrack {
+:where([data-slot="progress-ring-track"]) {
     stroke: var(--phil-color-neutral-fill-quiet);
 }
 
-.isProgressRingValue {
+:where([data-slot="progress-ring-value"]) {
     stroke: var(--phil-color-brand-fill-loud);
     stroke-linecap: round;
     transition: stroke-dasharray var(--phil-duration-md) var(--phil-ease-out);
 }
 
-.isProgressRingText {
+:where([data-slot="progress-ring-text"]) {
     position: relative;
     font-weight: var(--phil-weight-medium);
 }
 
-.isProgressRing.isIndeterminate > .isProgressRingImage {
+:where([data-slot="progress-ring"]).isIndeterminate > :where([data-slot="progress-ring-image"]) {
     animation: phil-spin var(--phil-duration-loop) linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .isProgressRingValue {
+    :where([data-slot="progress-ring-value"]) {
         transition: none;
     }
 
-    .isProgressRing.isIndeterminate > .isProgressRingImage {
+    :where([data-slot="progress-ring"]).isIndeterminate > :where([data-slot="progress-ring-image"]) {
         animation: none;
     }
 }
 
 /* A small line of values, in the line of the text. */
-.isSparkline {
+:where([data-slot="sparkline"]) {
     display: inline-block;
     max-inline-size: 100%;
     vertical-align: middle;
 }
 
-.isSparklineLine {
+:where([data-slot="sparkline-line"]) {
     fill: none;
     stroke: var(--phil-color-brand-fill-loud);
     stroke-width: 1.5;
@@ -3406,11 +3405,11 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     stroke-linejoin: round;
 }
 
-.isSparklineArea {
+:where([data-slot="sparkline-area"]) {
     fill: var(--phil-color-brand-fill-quiet);
 }
 
-.isSparklineDot {
+:where([data-slot="sparkline-dot"]) {
     fill: var(--phil-color-brand-fill-loud);
 }
 
@@ -3418,7 +3417,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
  * Two pictures, one above the other, the first cut where the slider stands. The slider is a transparent range over
  * the whole picture: it takes the pointer and the keyboard, and the handle follows its position.
  */
-.isBeforeAfter {
+:where([data-slot="before-after"]) {
     --phil-before-after-position: 50%;
     --phil-before-after-handle: var(--phil-control-sm);
 
@@ -3429,24 +3428,24 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     border-radius: var(--phil-radius-md);
 }
 
-:where(.isBeforeAfterAfter, .isBeforeAfterBefore) img {
+:where([data-slot="before-after-after"], [data-slot="before-after-before"]) img {
     display: block;
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
 }
 
-.isBeforeAfterBefore {
+:where([data-slot="before-after-before"]) {
     position: absolute;
     inset: 0;
     clip-path: inset(0 calc(100% - var(--phil-before-after-position)) 0 0);
 }
 
-.isBeforeAfterBefore:dir(rtl) {
+:where([data-slot="before-after-before"]):dir(rtl) {
     clip-path: inset(0 0 0 calc(100% - var(--phil-before-after-position)));
 }
 
-.isBeforeAfter::after {
+:where([data-slot="before-after"])::after {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -3456,7 +3455,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     pointer-events: none;
 }
 
-.isBeforeAfter::before {
+:where([data-slot="before-after"])::before {
     content: "";
     position: absolute;
     inset-block-start: 50%;
@@ -3472,12 +3471,12 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     pointer-events: none;
 }
 
-.isBeforeAfter:has(.isBeforeAfterRange:focus-visible)::before {
+:where([data-slot="before-after"]):has(:where([data-slot="before-after-range"]):focus-visible)::before {
     outline: var(--phil-focus-width) solid var(--phil-color-focus);
     outline-offset: var(--phil-focus-offset);
 }
 
-.isBeforeAfterRange {
+:where([data-slot="before-after-range"]) {
     position: absolute;
     inset: 0;
     z-index: var(--phil-z-raised);
@@ -3489,20 +3488,20 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
 }
 
 @media (scripting: none) {
-    .isBeforeAfterBefore {
+    :where([data-slot="before-after-before"]) {
         position: static;
         clip-path: none;
     }
 
-    .isBeforeAfter::before,
-    .isBeforeAfter::after,
-    .isBeforeAfterRange {
+    :where([data-slot="before-after"])::before,
+    :where([data-slot="before-after"])::after,
+    :where([data-slot="before-after-range"]) {
         display: none;
     }
 }
 
 /* A colour well, its value and the swatches to choose from, wrapping on a narrow screen. */
-.isColorPicker {
+:where([data-slot="color-picker"]) {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--phil-space-xs);
@@ -3510,7 +3509,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     max-inline-size: 100%;
 }
 
-.isColorPickerWell {
+:where([data-slot="color-picker-well"]) {
     flex: none;
     inline-size: var(--phil-control-md);
     block-size: var(--phil-control-md);
@@ -3518,18 +3517,18 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     cursor: pointer;
 }
 
-.isColorPickerValue {
+:where([data-slot="color-picker-value"]) {
     inline-size: 12ch;
     font-family: var(--phil-font-mono);
 }
 
-.isColorPickerSwatches {
+:where([data-slot="color-picker-swatches"]) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--phil-space-2xs);
 }
 
-.isColorPickerSwatch {
+:where([data-slot="color-picker-swatch"]) {
     inline-size: var(--phil-control-sm);
     min-block-size: var(--phil-control-sm);
     padding: 0;
@@ -3537,31 +3536,30 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     border-radius: var(--phil-radius-full);
 }
 
-.isColorPickerSwatch[aria-pressed="true"] {
+:where([data-slot="color-picker-swatch"])[aria-pressed="true"] {
     outline: var(--phil-border-md) solid var(--phil-color-text);
     outline-offset: var(--phil-border-sm);
 }
 
 /* A date field and its button; the month opens in a popover. */
-.isDatePicker {
+:where([data-slot="date-picker"]) {
     display: inline-flex;
     gap: var(--phil-space-2xs);
     align-items: center;
     max-inline-size: 100%;
 }
 
-.isDatePickerField {
+:where([data-slot="date-picker-field"]) {
     flex: 1;
     inline-size: auto;
     min-inline-size: 0;
 }
 
-.isDatePicker:has(.isDatePickerTrigger:not([hidden])) .isDatePickerField::-webkit-calendar-picker-indicator {
+:where([data-slot="date-picker"]):has(:where([data-slot="date-picker-trigger"]):not([hidden])) :where([data-slot="date-picker-field"])::-webkit-calendar-picker-indicator {
     display: none;
 }
 
-.isDatePickerTrigger,
-.isDatePickerMonth {
+:where([data-slot="date-picker-trigger"], [data-slot="date-picker-month"]) {
     --phil-button-fill: var(--phil-tone-fill-quiet);
     --phil-button-on: var(--phil-tone-on-quiet);
     --phil-button-border: var(--phil-tone-border-quiet);
@@ -3571,7 +3569,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     padding-inline: 0;
 }
 
-.isDatePickerPanel {
+:where([data-slot="date-picker-panel"]) {
     inline-size: min(var(--phil-panel-sm), calc(100vw - var(--phil-space-xl)));
     padding: var(--phil-space-xs);
     background-color: var(--phil-color-surface-raised);
@@ -3580,7 +3578,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     box-shadow: var(--phil-shadow-md);
 }
 
-.isDatePickerHeader {
+:where([data-slot="date-picker-header"]) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3588,31 +3586,31 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     margin-block-end: var(--phil-space-2xs);
 }
 
-.isDatePickerHeading {
+:where([data-slot="date-picker-heading"]) {
     font-weight: var(--phil-weight-medium);
     text-align: center;
 }
 
-.isDatePickerGrid {
+:where([data-slot="date-picker-grid"]) {
     inline-size: 100%;
     margin: 0;
     table-layout: fixed;
     border-collapse: collapse;
 }
 
-.isDatePickerGrid :is(th, td) {
+:where([data-slot="date-picker-grid"]) :is(th, td) {
     padding: 0;
     text-align: center;
     border: 0;
 }
 
-.isDatePickerWeekday {
+:where([data-slot="date-picker-weekday"]) {
     font-size: var(--phil-text-xs);
     font-weight: var(--phil-weight-regular);
     color: var(--phil-color-text-muted);
 }
 
-.isDatePickerDay {
+:where([data-slot="date-picker-day"]) {
     --phil-button-fill: transparent;
     --phil-button-on: var(--phil-color-text);
 
@@ -3622,16 +3620,16 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     font-size: var(--phil-text-sm);
 }
 
-.isDatePickerDay[aria-current="date"] {
+:where([data-slot="date-picker-day"])[aria-current="date"] {
     --phil-button-border: var(--phil-color-brand-border-loud);
 }
 
-.isDatePickerDay[aria-pressed="true"] {
+:where([data-slot="date-picker-day"])[aria-pressed="true"] {
     --phil-button-fill: var(--phil-color-brand-fill-loud);
     --phil-button-on: var(--phil-color-brand-on-loud);
 }
 
-.isDatePickerDay[data-outside]:not([aria-pressed="true"]) {
+:where([data-slot="date-picker-day"])[data-outside]:not([aria-pressed="true"]) {
     --phil-button-on: var(--phil-color-text-muted);
 }
 
@@ -3640,12 +3638,12 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
  * holds them both, one above the other where it does not. The days within the range are filled and underlined, its
  * start and its end filled loud and bold: never the colour alone.
  */
-.isDatePicker.hasRange {
+:where([data-slot="date-picker"]).hasRange {
     flex-wrap: wrap;
     align-items: end;
 }
 
-.isDatePickerPart {
+:where([data-slot="date-picker-part"]) {
     display: grid;
     flex: 1 1 10rem;
     gap: var(--phil-space-3xs);
@@ -3653,23 +3651,23 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     margin: 0;
 }
 
-.isDatePicker.hasRange .isDatePickerPanel {
+:where([data-slot="date-picker"]).hasRange :where([data-slot="date-picker-panel"]) {
     inline-size: min(calc(2 * var(--phil-panel-sm) + var(--phil-space-md)), calc(100vw - var(--phil-space-xl)));
 }
 
-.isDatePickerMonths {
+:where([data-slot="date-picker-months"]) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: var(--phil-space-sm) var(--phil-space-md);
 }
 
-.isDatePickerCalendar {
+:where([data-slot="date-picker-calendar"]) {
     display: grid;
     gap: var(--phil-space-2xs);
     align-content: start;
 }
 
-.isDatePickerDay[data-range] {
+:where([data-slot="date-picker-day"])[data-range] {
     --phil-button-fill: var(--phil-color-brand-fill-quiet);
     --phil-button-on: var(--phil-color-brand-on-quiet);
 
@@ -3678,7 +3676,7 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
     text-underline-offset: 0.2em;
 }
 
-.isDatePickerDay:is([data-range="start"], [data-range="end"]) {
+:where([data-slot="date-picker-day"]):is([data-range="start"], [data-range="end"]) {
     --phil-button-fill: var(--phil-color-brand-fill-loud);
     --phil-button-on: var(--phil-color-brand-on-loud);
 
@@ -3686,29 +3684,29 @@ tr[aria-selected="true"]:where(:not(:focus-visible)) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .isDatePicker.hasRange .isDatePickerDay {
+    :where([data-slot="date-picker"]).hasRange :where([data-slot="date-picker-day"]) {
         transition: background-color var(--phil-duration-sm) var(--phil-ease-out);
     }
 }
 
 @media (forced-colors: active) {
-    .isRatingStar {
+    :where([data-slot="rating-star"]) {
         color: GrayText;
         forced-color-adjust: none;
     }
 
-    .isRatingStar.isFilled,
-    .isRatingStar:has(input:checked),
-    .isRatingStar:has(~ .isRatingStar input:checked) {
+    :where([data-slot="rating-star"]).isFilled,
+    :where([data-slot="rating-star"]):has(input:checked),
+    :where([data-slot="rating-star"]):has(~ :where([data-slot="rating-star"]) input:checked) {
         color: CanvasText;
     }
 
-    .isRatingStar.isHalf {
+    :where([data-slot="rating-star"]).isHalf {
         background: linear-gradient(90deg, CanvasText 50%, GrayText 50%);
         background-clip: text;
     }
 
-    .isDatePickerDay:is([aria-pressed="true"], [data-range="start"], [data-range="end"]) {
+    :where([data-slot="date-picker-day"]):is([aria-pressed="true"], [data-range="start"], [data-range="end"]) {
         forced-color-adjust: none;
         color: HighlightText;
         background-color: Highlight;
@@ -3834,21 +3832,21 @@ code {
 
 /* Under forced colours the browser repaints the backgrounds: what a background alone draws takes a system colour. */
 @media (forced-colors: active) {
-    input:is(.isSwitch, [role="switch"]) {
+    :where(input[role="switch"]) {
         border: var(--phil-border-sm) solid ButtonText;
     }
 
-    input:is(.isSwitch, [role="switch"])::before {
+    :where(input[role="switch"])::before {
         background-color: ButtonText;
         forced-color-adjust: none;
     }
 
-    input:is(.isSwitch, [role="switch"]):checked {
+    :where(input[role="switch"]):checked {
         background-color: Highlight;
         forced-color-adjust: none;
     }
 
-    .isActivityCalendar > * {
+    :where([data-slot="activity-calendar-days"]) > * {
         border: var(--phil-border-sm) solid CanvasText;
     }
 }
@@ -3864,65 +3862,64 @@ code {
  * `isSuccess`, `isWarning`, `isDanger`, `isNeutral` — and the line of each tone but the first a dash of its own, so
  * that the colour never stands alone.
  */
-.isChart {
+:where([data-slot="chart"]) {
     display: grid;
     gap: var(--phil-space-sm);
     max-inline-size: 100%;
     margin: 0;
 }
 
-.isChartLine.isInfo {
+:where([data-slot="chart-line"]).isInfo {
     stroke-dasharray: 8 4;
 }
 
-.isChartLine.isSuccess {
+:where([data-slot="chart-line"]).isSuccess {
     stroke-dasharray: 2 4;
 }
 
-.isChartLine.isWarning {
+:where([data-slot="chart-line"]).isWarning {
     stroke-dasharray: 12 4 2 4;
 }
 
-.isChartLine.isDanger {
+:where([data-slot="chart-line"]).isDanger {
     stroke-dasharray: 4 4;
 }
 
-.isChartLine.isNeutral {
+:where([data-slot="chart-line"]).isNeutral {
     stroke-dasharray: 16 4;
 }
 
-.isChartCaption {
+:where([data-slot="chart-caption"]) {
     font-weight: var(--phil-weight-medium);
 }
 
-.isChartImage {
+:where([data-slot="chart-image"]) {
     inline-size: 100%;
     max-inline-size: 100%;
     block-size: auto;
 }
 
-.isChartGrid {
+:where([data-slot="chart-grid"]) {
     stroke: var(--phil-color-neutral-border-quiet);
     stroke-width: 1;
 }
 
-.isChartAxis {
+:where([data-slot="chart-axis"]) {
     stroke: var(--phil-color-neutral-border-loud);
     stroke-width: 1;
 }
 
-.isChartTick {
+:where([data-slot="chart-tick"]) {
     font-size: var(--phil-text-xs);
     font-variant-numeric: tabular-nums;
     fill: var(--phil-color-text-muted);
 }
 
-.isChartSeries,
-.isChartBar {
+:where([data-slot="chart-series"], [data-slot="chart-bar"]) {
     fill: var(--phil-tone-fill-loud);
 }
 
-.isChartLine {
+:where([data-slot="chart-line"]) {
     fill: none;
     stroke: var(--phil-tone-fill-loud);
     stroke-width: 2;
@@ -3930,7 +3927,7 @@ code {
     stroke-linejoin: round;
 }
 
-.isChartLegend {
+:where([data-slot="chart-legend"]) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--phil-space-xs) var(--phil-space-md);
@@ -3940,28 +3937,28 @@ code {
     list-style: none;
 }
 
-.isChartLegend > li {
+:where([data-slot="chart-legend"]) > li {
     display: inline-flex;
     align-items: center;
     gap: var(--phil-space-2xs);
 }
 
-.isChartSwatch {
+:where([data-slot="chart-swatch"]) {
     inline-size: var(--phil-space-md);
     block-size: var(--phil-space-2xs);
     background: var(--phil-tone-fill-loud);
     border-radius: var(--phil-radius-full);
 }
 
-.isChartLegend > li:not(.isPrimary) .isChartSwatch {
+:where([data-slot="chart-legend"]) > li:not(.isPrimary) :where([data-slot="chart-swatch"]) {
     background: repeating-linear-gradient(to right, var(--phil-tone-fill-loud) 0 60%, transparent 60% 100%);
 }
 
-.isChartTable {
+:where([data-slot="chart-table"]) {
     font-variant-numeric: tabular-nums;
 }
 
-.isChartData {
+:where([data-slot="chart-data"]) {
     margin-block: 0 var(--phil-space-md);
     font-size: var(--phil-text-sm);
 }
@@ -3970,51 +3967,51 @@ code {
    an image; any other by the typed attr() of its data-ratio-width and data-ratio-height where the browser reads one,
    Chromium 133 and later, else --phil-aspect-ratio, which a class of the site sets, else a square. Never an inline
    style, so that it holds under a strict Content Security Policy. */
-.isAspectRatio {
+:where([data-slot="aspect-ratio"]) {
     position: relative;
     overflow: hidden;
     aspect-ratio: var(--phil-aspect-ratio, 1);
 }
 
 @supports (aspect-ratio: attr(data-ratio-width type(<number>), 1) / 1) {
-    .isAspectRatio[data-ratio-width] {
+    :where([data-slot="aspect-ratio"])[data-ratio-width] {
         aspect-ratio: attr(data-ratio-width type(<number>), 1) / attr(data-ratio-height type(<number>), 1);
     }
 }
 
-.isAspectRatio.hasRatio16x9 {
+:where([data-slot="aspect-ratio"]).hasRatio16x9 {
     aspect-ratio: 16 / 9;
 }
 
-.isAspectRatio.hasRatio4x3 {
+:where([data-slot="aspect-ratio"]).hasRatio4x3 {
     aspect-ratio: 4 / 3;
 }
 
-.isAspectRatio.hasRatio3x2 {
+:where([data-slot="aspect-ratio"]).hasRatio3x2 {
     aspect-ratio: 3 / 2;
 }
 
-.isAspectRatio.hasRatio1x1 {
+:where([data-slot="aspect-ratio"]).hasRatio1x1 {
     aspect-ratio: 1;
 }
 
-.isAspectRatio.hasRatio21x9 {
+:where([data-slot="aspect-ratio"]).hasRatio21x9 {
     aspect-ratio: 21 / 9;
 }
 
-.isAspectRatio.hasRatio3x4 {
+:where([data-slot="aspect-ratio"]).hasRatio3x4 {
     aspect-ratio: 3 / 4;
 }
 
-.isAspectRatio.hasRatio2x3 {
+:where([data-slot="aspect-ratio"]).hasRatio2x3 {
     aspect-ratio: 2 / 3;
 }
 
-.isAspectRatio.hasRatio9x16 {
+:where([data-slot="aspect-ratio"]).hasRatio9x16 {
     aspect-ratio: 9 / 16;
 }
 
-:where(.isAspectRatio) > :is(img, video, iframe, picture, svg) {
+:where([data-slot="aspect-ratio"]) > :is(img, video, iframe, picture, svg) {
     display: block;
     inline-size: 100%;
     block-size: 100%;
@@ -4032,7 +4029,7 @@ code {
 }
 
 /* The keys of one shortcut, side by side. */
-.isKbdGroup {
+:where([data-slot="kbd-group"]) {
     display: inline-flex;
     gap: var(--phil-space-3xs);
     align-items: center;
@@ -4044,37 +4041,36 @@ code {
 }
 
 /* A form field: its label, its control, its help and its error, stacked or side by side. */
-.isField {
+:where([data-slot="field"]) {
     display: grid;
     gap: var(--phil-space-2xs);
     align-content: start;
     align-items: normal;
 }
 
-.isField.isHorizontal {
+:where([data-slot="field"]).isHorizontal {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
 }
 
 @container (min-width: 40rem) {
-    .isField.isResponsive {
+    :where([data-slot="field"]).isResponsive {
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
     }
 }
 
-.isFieldLabel,
-.isFieldTitle {
+:where([data-slot="field-label"], [data-slot="field-title"]) {
     font-weight: var(--phil-weight-medium);
 }
 
-.isFieldDescription {
+:where([data-slot="field-description"]) {
     margin: 0;
     font-size: var(--phil-text-sm);
     color: var(--phil-color-text-muted);
 }
 
-.isFieldError {
+:where([data-slot="field-error"]) {
     padding: 0;
     margin: 0;
     font-size: var(--phil-text-sm);
@@ -4082,36 +4078,36 @@ code {
     list-style: none;
 }
 
-.isFieldError > p {
+:where([data-slot="field-error"]) > p {
     margin: 0;
 }
 
-.isField.isDanger :is(input, select, textarea) {
+:where([data-slot="field"]).isDanger :is(input, select, textarea) {
     border-color: var(--phil-color-danger-border-loud);
 }
 
-.isFieldSet {
+:where([data-slot="field-set"]) {
     display: grid;
     gap: var(--phil-space-md);
     container-type: inline-size;
 }
 
-.isFieldLegend {
+:where([data-slot="field-legend"]) {
     font-weight: var(--phil-weight-medium);
 }
 
-.isFieldGroup {
+:where([data-slot="field-group"]) {
     display: grid;
     gap: var(--phil-space-lg);
     container-type: inline-size;
 }
 
-.isFieldContent {
+:where([data-slot="field-content"]) {
     display: grid;
     gap: var(--phil-space-3xs);
 }
 
-.isFieldSeparator {
+:where([data-slot="field-separator"]) {
     display: flex;
     gap: var(--phil-space-sm);
     align-items: center;
@@ -4119,15 +4115,15 @@ code {
     color: var(--phil-color-text-muted);
 }
 
-.isFieldSeparator::before,
-.isFieldSeparator::after {
+:where([data-slot="field-separator"])::before,
+:where([data-slot="field-separator"])::after {
     flex: 1;
     content: "";
     border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
 }
 
 /* One entry of a list: its media, its title and description, its actions. */
-.isItem {
+:where([data-slot="item"]) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--phil-space-md);
@@ -4139,76 +4135,75 @@ code {
     border-radius: var(--phil-radius-md);
 }
 
-.isItem.isOutline {
+:where([data-slot="item"]).isOutline {
     border-color: var(--phil-color-border);
 }
 
-.isItem.isMuted {
+:where([data-slot="item"]).isMuted {
     color: inherit;
     background-color: var(--phil-color-surface-raised);
 }
 
-.isItem.isSmall {
+:where([data-slot="item"]).isSmall {
     gap: var(--phil-space-sm);
     padding: var(--phil-space-sm);
 }
 
-a.isItem:hover {
+a:where([data-slot="item"]):hover {
     background-color: var(--phil-color-neutral-fill-quiet);
 }
 
-.isItemMedia {
+:where([data-slot="item-media"]) {
     display: flex;
     flex: none;
     align-items: center;
     justify-content: center;
 }
 
-.isItemMedia.hasIcon {
+:where([data-slot="item-media"]).hasIcon {
     inline-size: var(--phil-control-sm);
     block-size: var(--phil-control-sm);
     background-color: var(--phil-color-neutral-fill-quiet);
     border-radius: var(--phil-radius-sm);
 }
 
-.isItemMedia.hasImage {
+:where([data-slot="item-media"]).hasImage {
     inline-size: var(--phil-control-lg);
     block-size: var(--phil-control-lg);
     overflow: hidden;
     border-radius: var(--phil-radius-sm);
 }
 
-.isItemMedia.hasImage > img {
+:where([data-slot="item-media"]).hasImage > img {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
 }
 
-.isItemContent {
+:where([data-slot="item-content"]) {
     display: grid;
     flex: 1;
     gap: var(--phil-space-3xs);
     min-inline-size: 0;
 }
 
-.isItemTitle {
+:where([data-slot="item-title"]) {
     font-weight: var(--phil-weight-medium);
 }
 
-.isItemDescription {
+:where([data-slot="item-description"]) {
     margin: 0;
     font-size: var(--phil-text-sm);
     color: var(--phil-color-text-muted);
 }
 
-.isItemActions {
+:where([data-slot="item-actions"]) {
     display: flex;
     gap: var(--phil-space-xs);
     align-items: center;
 }
 
-.isItemHeader,
-.isItemFooter {
+:where([data-slot="item-header"], [data-slot="item-footer"]) {
     display: flex;
     flex-basis: 100%;
     gap: var(--phil-space-xs);
@@ -4216,34 +4211,34 @@ a.isItem:hover {
     justify-content: space-between;
 }
 
-.isItemGroup {
+:where([data-slot="item-group"]) {
     display: grid;
     padding: 0;
     margin: 0;
     list-style: none;
 }
 
-.isItemSeparator {
+:where([data-slot="item-separator"]) {
     border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
 }
 
 /* A box whose content scrolls inside it, with thin scroll bars; it shows its focus when the keyboard scrolls it. */
-.isScrollArea {
+:where([data-slot="scroll-area"]) {
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--phil-color-neutral-border-loud) transparent;
 }
 
-.isScrollArea.isVertical {
+:where([data-slot="scroll-area"]).isVertical {
     overflow-x: hidden;
 }
 
-.isScrollArea.isHorizontal {
+:where([data-slot="scroll-area"]).isHorizontal {
     overflow-y: hidden;
 }
 
-.isScrollArea:focus-visible {
+:where([data-slot="scroll-area"]):focus-visible {
     outline: var(--phil-focus-width) solid var(--phil-color-focus);
     outline-offset: var(--phil-focus-width);
 }
@@ -4253,7 +4248,7 @@ a.isItem:hover {
  * form. Pressed, it takes the quiet fill and the loud border of its tone, the fill alone standing too close to the
  * surface (WCAG 1.4.11); the focus ring goes around the whole label.
  */
-.isToggle {
+:where([data-slot="toggle"], [data-slot="toggle-group-item"]) {
     position: relative;
     display: inline-flex;
     gap: var(--phil-space-2xs);
@@ -4272,31 +4267,31 @@ a.isItem:hover {
     transition: background-color var(--phil-duration-sm) var(--phil-ease-out);
 }
 
-.isToggle.isOutline {
+:where([data-slot="toggle"], [data-slot="toggle-group-item"]).isOutline {
     border-color: var(--phil-color-border);
 }
 
-.isToggle:hover {
+:where([data-slot="toggle"], [data-slot="toggle-group-item"]):hover {
     background-color: var(--phil-color-neutral-fill-quiet);
 }
 
-.isToggle:has(> .isToggleInput:checked) {
+:where([data-slot="toggle"], [data-slot="toggle-group-item"]):has(> :where([data-slot="toggle-input"]):checked) {
     color: var(--phil-color-brand-on-quiet);
     background-color: var(--phil-color-brand-fill-quiet);
     border-color: var(--phil-color-brand-border-loud);
 }
 
-.isToggle:has(> .isToggleInput:focus-visible) {
+:where([data-slot="toggle"], [data-slot="toggle-group-item"]):has(> :where([data-slot="toggle-input"]):focus-visible) {
     outline: var(--phil-focus-width) solid var(--phil-color-focus);
     outline-offset: var(--phil-focus-width);
 }
 
-.isToggle:has(> .isToggleInput:disabled) {
+:where([data-slot="toggle"], [data-slot="toggle-group-item"]):has(> :where([data-slot="toggle-input"]):disabled) {
     cursor: not-allowed;
     opacity: var(--phil-opacity-disabled);
 }
 
-.isToggleInput {
+:where([data-slot="toggle-input"]) {
     position: absolute;
     inset: 0;
     margin: 0;
@@ -4305,7 +4300,7 @@ a.isItem:hover {
     opacity: 0;
 }
 
-.isToggleGroup {
+:where([data-slot="toggle-group"]) {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: stretch;
@@ -4313,7 +4308,7 @@ a.isItem:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .isToggle {
+    :where([data-slot="toggle"], [data-slot="toggle-group-item"]) {
         transition: none;
     }
 }
@@ -4512,7 +4507,7 @@ a.isItem:hover {
  * A timeline: dated entries down a line, each with its marker, its date and its content. The line and the markers are
  * drawn by the list itself, hidden from screen readers; under forced colours they take the colour of the text.
  */
-.isTimeline {
+:where([data-slot="timeline"]) {
     --phil-timeline-marker: var(--phil-space-sm);
 
     display: grid;
@@ -4522,14 +4517,14 @@ a.isItem:hover {
     list-style: none;
 }
 
-.isTimelineItem {
+:where([data-slot="timeline-item"]) {
     position: relative;
     display: grid;
     gap: var(--phil-space-2xs);
     padding-inline-start: calc(var(--phil-timeline-marker) + var(--phil-space-md));
 }
 
-.isTimelineItem::before {
+:where([data-slot="timeline-item"])::before {
     content: "";
     position: absolute;
     inset-block-start: 0.4em;
@@ -4541,7 +4536,7 @@ a.isItem:hover {
     border-radius: var(--phil-radius-full);
 }
 
-.isTimelineItem:not(:last-child)::after {
+:where([data-slot="timeline-item"]):not(:last-child)::after {
     content: "";
     position: absolute;
     inset-block: calc(0.4em + var(--phil-timeline-marker)) calc(-1 * var(--phil-space-lg));
@@ -4549,23 +4544,23 @@ a.isItem:hover {
     border-inline-start: var(--phil-border-sm) solid var(--phil-color-neutral-border-loud);
 }
 
-.isTimelineDate {
+:where([data-slot="timeline-date"]) {
     font-size: var(--phil-text-sm);
     font-weight: var(--phil-weight-medium);
     color: var(--phil-color-text-muted);
 }
 
-.isTimelineContent {
+:where([data-slot="timeline-content"]) {
     min-inline-size: 0;
     overflow-wrap: anywhere;
 }
 
-.isTimelineContent > :last-child {
+:where([data-slot="timeline-content"]) > :last-child {
     margin-block-end: 0;
 }
 
 @media (forced-colors: active) {
-    .isTimelineItem::before {
+    :where([data-slot="timeline-item"])::before {
         background-color: CanvasText;
         border-color: CanvasText;
     }
@@ -4577,13 +4572,13 @@ a.isItem:hover {
  * it. The rules of one component alone stand beside it.
  */
 @media (forced-colors: active) {
-    :is(button, [role="button"], .isButton):not(.isColorPickerSwatch):is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
+    :is(button, [role="button"], .isButton):where(:not([data-slot="color-picker-swatch"])):is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
     .isReaction[aria-pressed="true"],
-    .isToggle:has(> .isToggleInput:checked),
-    .isPagination a[aria-current]:not([aria-current="false"]),
+    :where([data-slot="toggle"], [data-slot="toggle-group-item"]):has(> :where([data-slot="toggle-input"]):checked),
+    [data-slot="pagination"] a[aria-current]:not([aria-current="false"]),
     tr[aria-selected="true"],
-    .isTreeItem[aria-selected="true"] > .isTreeRow,
-    .isStepper > li[aria-current="step"]::before {
+    :where([data-slot="tree-item"])[aria-selected="true"] > :where([data-slot="tree-row"]),
+    :where([data-slot="stepper"]) > li[aria-current="step"]::before {
         color: HighlightText;
         background-color: Highlight;
         border-color: Highlight;
@@ -4591,35 +4586,31 @@ a.isItem:hover {
         forced-color-adjust: none;
     }
 
-    .isTreeItem[aria-selected="true"] > .isTreeRow {
+    :where([data-slot="tree-item"])[aria-selected="true"] > :where([data-slot="tree-row"]) {
         outline-color: HighlightText;
     }
 
-    :is(tr[aria-selected="true"], .isTreeItem[aria-selected="true"] > .isTreeRow) a {
+    :is(tr[aria-selected="true"], :where([data-slot="tree-item"])[aria-selected="true"] > :where([data-slot="tree-row"])) a {
         color: inherit;
     }
 
-    .isTabs [role="tab"],
-    .isTab,
-    .isTreeRow {
+    :where([data-slot="tabs"]) [role="tab"],
+    :where([data-slot="tree-row"]) {
         border-color: Canvas;
     }
 
-    .isTabs [role="tab"][aria-selected="true"],
-    .isTab[aria-selected="true"] {
+    :where([data-slot="tabs"]) [role="tab"][aria-selected="true"] {
         border-color: Highlight;
     }
 
-    .isColorPickerSwatch,
-    .isChartSwatch,
-    .isActivityCalendarDay {
+    :where([data-slot="color-picker-swatch"], [data-slot="chart-swatch"], [data-slot="activity-calendar-day"]) {
         border-color: CanvasText;
         outline-color: CanvasText;
         forced-color-adjust: none;
     }
 
     /* The gap that makes a ring turn, and the label under the ring of a busy button. */
-    .isSpinner,
+    :where([data-slot="spinner"]),
     .isLoading::after,
     :where([aria-busy="true"]:not(html, body, button, [role="button"]))::after {
         border-inline-end-color: Canvas;

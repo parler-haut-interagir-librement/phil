@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfd52e143edde52e53036189decb6fff77384586f51bcda26e6acf199aff2c42 -->
+<!-- phil-dev source-sha256=a4e096c86fa87623f8d6d56a095de3bd5b2827be79846a0918da1d9f3c9b607b -->
 # Référence
 
 ## Fichiers
@@ -21,21 +21,23 @@
 | `bin/build.php` | Écrit `dist/phil-ux.css` et `dist/tokens.json` à partir de `css/`, et copie les feuilles importées au besoin |
 | `package.json` | Le paquet npm `@phil/ux-css`, son style `dist/phil-ux.css`, et `tokens.json` |
 
-## Classes
+## Classes et `data-slot`
 
-| Famille | Classes |
+Un nom en `is` ou `has` est une classe ; tout autre est une valeur de `data-slot`.
+
+| Famille | Noms |
 |---|---|
 | Tonalités | `isPrimary` `isNeutral` `isDanger` `isSuccess` `isWarning` `isInfo` |
 | Tailles | `isSmall` `isLarge` |
-| Boutons | `isButton` `isSecondary` `isGhost` `isOutline` `isLoading` `hasIcon` `isIconOnly` `isButtonGroup` |
-| État | `isBadge` `isAlert` `isLoud` `isSpinner` `isSkeleton` |
-| Surfaces | `isCard` `isCardMedia` `isCardLink` `isEmptyState` `isSheet` `isStart` `isTop` `isBottom` |
-| Contrôles | `isSwitch` `isTabs` `isDropdown` `isDropdownMenu` `isTooltip` `hasTooltip` `isAccordion` |
-| Parcours | `isBreadcrumb` `isPagination` `isStepper` `isDone` |
-| Contenu | `isAvatar` `isSeparator` `isVertical` `isCarousel` `isActivityCalendar` `isStriped` `hasHover` `isScrollable` `isQrCode` `isQrCodeCaption` |
-| Formulaires | `isField` `isHorizontal` `isResponsive` `isFieldSet` `isToggle` `isToggleInput` `isToggleGroup` `isRadioGroup` `isLoginForm` `isSignupForm` |
-| Listes et boîtes | `isItem` `isItemGroup` `isScrollArea` `isAspectRatio` `isKbdGroup` |
-| Graphiques | `isChart` `isChartImage` `isChartSeries` `isChartBar` `isChartLine` `isChartLegend` `isChartTable` |
+| Boutons | `isButton` `isSecondary` `isGhost` `isOutline` `isLoading` `hasIcon` `isIconOnly` `button-group` |
+| État | `isBadge` `alert` `isLoud` `spinner` `skeleton` |
+| Surfaces | `isCard` `isCardMedia` `isCardLink` `empty` `isSheet` `isStart` `isTop` `isBottom` |
+| Contrôles | `role="switch"` `tabs` `dropdown-menu` `dropdown-menu-content` `tooltip-content` `hasTooltip` `accordion` |
+| Parcours | `breadcrumb` `pagination` `stepper` `isDone` |
+| Contenu | `avatar` `isSeparator` `isVertical` `isCarousel` `activity-calendar-days` `isStriped` `hasHover` `isScrollable` `isQrCode` `isQrCodeCaption` |
+| Formulaires | `field` `isHorizontal` `isResponsive` `field-set` `toggle` `toggle-input` `toggle-group` `isRadioGroup` `isLoginForm` `isSignupForm` |
+| Listes et boîtes | `item` `item-group` `scroll-area` `aspect-ratio` `kbd-group` |
+| Graphiques | `chart` `chart-image` `chart-series` `chart-bar` `chart-line` `chart-legend` `chart-table` |
 | Affichage | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
 | Mise en page | `isStack` `isCluster` `isGrid` `isCenter` `isNarrow` `isSplit` `isFullHeight` `isCover` `isCoverBody` `isBleed` `hasEntrance` `isMasonry` `isSection` `isShallow` `isDeep` |
 | Utilitaires | `isVisuallyHidden` `isSkipLink` `isMuted` `isGrow` `isTruncate` `hasThreeLines` `hasFourLines` `hasFiveLines` `isBillboard` `isLift` `isAttention` `hasShake` `isEnter` |

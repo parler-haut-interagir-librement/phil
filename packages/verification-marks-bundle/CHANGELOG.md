@@ -14,6 +14,8 @@ The next version is 0.1.2-alpha.
 
 - The development requirements take `phil/organizations-bundle` 0.5, the minor version released with it, and no earlier
   one.
+- The notices of the pages are marked `data-slot="alert"`, without the class `isAlert`, which `phil/ux-css` 0.9 no longer
+  has. They need `phil/ux-css` 0.8 or later: with an earlier one, they lose their look.
 
 ## 0.1.1-alpha - 2026-12-22
 

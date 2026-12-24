@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74b801b64811409d78bfd864f23a77b3f0f2efd482e2724aa8b2bdf26dab2dc8 -->
+<!-- phil-dev source-sha256=7eb010e8f806fbd0bce8f5e051310f11fe0f003803820ddc92f80a46c7e0dd24 -->
 # Points d'extension
 
 | Point | Comment |
@@ -11,7 +11,7 @@
 | Le choix de l'illustration | La prop `seed` : un jour de l'année, un identifiant, un nombre fixe dans les tests |
 | Le contenu de la page « bientôt » | Le bloc `content` |
 | Plus de champs dans un formulaire de connexion ou d'inscription | Le bloc `content` de `LoginForm` et de `SignupForm` ; leurs noms de champs et leurs identifiants en props |
-| Les couleurs des séries d'un graphique | Les tonalités de phil-ux, `isPrimary` à `isNeutral`, dont la feuille de style de l'application surcharge les jetons `--phil-tone-*` ; les tirets sur `.isChartLine.isInfo` et les autres |
+| Les couleurs des séries d'un graphique | Les tonalités de phil-ux, `isPrimary` à `isNeutral`, dont la feuille de style de l'application surcharge les jetons `--phil-tone-*` ; les tirets sur `[data-slot="chart-line"].isInfo` et les autres |
 | Les noms des copies | La configuration `ux_toolkit` de l'application : dossiers et sous-dossier |
 | Les noms par lesquels un bundle appelle les recettes | `phil_ux_kit.components.subdirectory`, celui d'`ux_toolkit` quand il est nul : voir [Installation](installation.md#les-recettes-quappelle-un-bundle) |
 | La page des bundles | Les blocs de `@PhilUxKit/layout.html.twig`, ou `templates/bundles/PhilUxKitBundle/layout.html.twig` à sa place |

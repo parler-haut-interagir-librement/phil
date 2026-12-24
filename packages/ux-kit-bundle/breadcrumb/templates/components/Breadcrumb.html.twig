@@ -2,7 +2,7 @@
     ## string|null The name of the navigation for screen readers; that of the phil_ux_kit catalog when null.
     label = null
 -%}
-<nav data-slot="breadcrumb"{{ attributes.defaults({class: 'isBreadcrumb', 'aria-label': label ?? 'breadcrumb.label'|trans({}, 'phil_ux_kit')}) }}>
+<nav data-slot="breadcrumb"{{ attributes.defaults({'aria-label': label ?? 'breadcrumb.label'|trans({}, 'phil_ux_kit')}) }}>
 {##- The breadcrumb structure, typically a `Breadcrumb:List`. -#}
 {%- block content %}{% endblock -%}
 </nav>

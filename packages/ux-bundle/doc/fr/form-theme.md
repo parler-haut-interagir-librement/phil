@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df8beee1169b7facabf4b807eca3ebb8dca5c340e38b57fef76ff11c97f6be2f -->
+<!-- phil-dev source-sha256=d0083c00e96bbeb747774ea80dad0b534e6ea2ac2e777fdab19bb00f6d34d941 -->
 # Le thème de formulaire
 
 `@PhilUx/form/phil_ux_layout.html.twig` est la mise en page en `div` de Symfony, dont les rangées sont écrites comme
@@ -25,20 +25,20 @@ mêlés de deux thèmes donnent un balisage que ni l'un ni l'autre n'attend.
 
 | Bloc | Ce que le thème écrit |
 |---|---|
-| `form_row` | `<div class="isField" data-slot="field">`, l'étiquette avec `isFieldLabel`, les erreurs, le widget et l'aide |
-| `form_row` d'un champ composé | `<fieldset class="isFieldSet" data-slot="field-set">` et son `<legend class="isFieldLegend">` : choix étendus, une date de trois listes, un sous-formulaire |
+| `form_row` | `<div data-slot="field">`, l'étiquette avec `data-slot="field-label"`, les erreurs, le widget et l'aide |
+| `form_row` d'un champ composé | `<fieldset data-slot="field-set">` et son `<legend data-slot="field-legend">` : choix étendus, une date de trois listes, un sous-formulaire |
 | `form_row` avec des erreurs | `isDanger` et `data-invalid="true"` sur la rangée ; Symfony marque le contrôle `aria-invalid="true"` |
-| `form_help` | `<div id="…_help" class="isFieldDescription" data-slot="field-description">` |
-| `form_errors` | `<div class="isFieldError" data-slot="field-error">` contenant un `p` pour une erreur, un `ul` pour plusieurs, chacune avec l'identifiant que Symfony nomme dans `aria-describedby` |
+| `form_help` | `<div id="…_help" data-slot="field-description">` |
+| `form_errors` | `<div data-slot="field-error">` contenant un `p` pour une erreur, un `ul` pour plusieurs, chacune avec l'identifiant que Symfony nomme dans `aria-describedby` |
 | `choice_widget_expanded` | `isRadioGroup` sur les boutons radio d'un choix unique ; les cases à cocher gardent la mise en page de phil/ux-css |
 
 Tout autre bloc est celui de Symfony. Les classes que l'application donne dans `row_attr`, `label_attr`, `help_attr` et
 `attr` sont gardées après celles du thème.
 
 ```html
-<div class="isField isDanger" data-slot="field" data-invalid="true">
-    <label class="isFieldLabel required" for="event_title">Title</label>
-    <div class="isFieldError" data-slot="field-error"><p id="event_title_error1">This value is too short.</p></div>
+<div data-slot="field" class="isDanger" data-invalid="true">
+    <label data-slot="field-label" class="required" for="event_title">Title</label>
+    <div data-slot="field-error"><p id="event_title_error1">This value is too short.</p></div>
     <input type="text" id="event_title" name="event[title]" required="required"
         aria-describedby="event_title_error1" aria-invalid="true">
 </div>

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=695f58dcf76ceedc5b563a7b88db6e3697b90fe976585728bbe081a4e90da53a -->
+<!-- phil-dev source-sha256=bb653bc04f529eb7dcd1b93e1d78038b07f84cedebc469e7c3a679479cc8e311 -->
 # Pages
 
 Les pages sont des formulaires HTML simples qui marchent sans JavaScript, rendus par Twig dans la mise en page que
@@ -77,9 +77,9 @@ organisations de son magasin sont nommées, les archivées aussi.
 
 ## Mise en page et traductions
 
-Les pages étendent `@PhilVerificationMarks/layout.html.twig`, une page HTML entière, sauf si `layout` nomme le gabarit de
-l'application, qui définit les blocs `title` et `content`. Le balisage prend les classes de la trousse UX de PHIL
-(`isStack`, `isAlert`, `isBadge`) et ne charge aucun script.
+Les pages étendent `@PhilVerificationMarks/layout.html.twig`, une page HTML entière, sauf si `layout` nomme le gabarit
+de l'application, qui définit les blocs `title` et `content`. Le balisage prend les classes de la trousse UX de PHIL
+(`isStack`, `isBadge`) et son `data-slot="alert"`, et ne charge aucun script.
 
 Les messages sont dans le domaine `phil_verification_marks`, en anglais et en français. Une application qui montre les
 marques à sa façon remplace `_marks.html.twig` par `templates/bundles/PhilVerificationMarksBundle/_marks.html.twig` :

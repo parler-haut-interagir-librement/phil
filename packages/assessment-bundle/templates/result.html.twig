@@ -14,9 +14,9 @@
     <p><span class="isBadge">{{ ('assessment.end.' ~ view.attempt.endReason.value)|trans({}, domain) }}</span></p>
     <p class="phil-assessment__total">{{ 'result.total'|trans({'%mark%': result.total.toString(), '%maximum%': result.maximum.toString()}, domain) }}</p>
     {%- if result.pending %}
-    <p class="isAlert isInfo" role="status">{{ 'result.pending'|trans({}, domain) }}</p>
+    <p data-slot="alert" class="isInfo" role="status">{{ 'result.pending'|trans({}, domain) }}</p>
     {%- elseif result.passed is not null %}
-    <p class="isAlert {{ result.passed ? 'isSuccess' : 'isWarning' }}" role="status">{{ (result.passed ? 'result.passed' : 'result.not_passed')|trans({}, domain) }}</p>
+    <p data-slot="alert" class="{{ result.passed ? 'isSuccess' : 'isWarning' }}" role="status">{{ (result.passed ? 'result.passed' : 'result.not_passed')|trans({}, domain) }}</p>
     {%- endif %}
     {%- for item in view.items %}
     {%- set mark = result.items[loop.index0] %}
