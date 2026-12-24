@@ -21,7 +21,8 @@ The next version is 0.5.0-alpha.
 - `confirmation` on a text, email or URL field: typed a second time, compared, never kept.
 - `requiredFrom` and `frozenFrom` on a field: required, or asked no more, from a day.
 - Personal links with `phil/access-links` and `links.keys`: a person answers without signing in, and the entry is about
-  them.
+  them. The invitation, answered or not, is exported and erased with the entries of the person, leaves with the entry
+  that answered it, and `phil:forms:purge` deletes the expired ones. Requires `phil/access-links` 0.3.
 - `abandonment: true` counts, by field, the forms left without being sent: a total, without a date, a value or anything
   about the visitor.
 - The `<title>` of a refused form starts with the number of errors.

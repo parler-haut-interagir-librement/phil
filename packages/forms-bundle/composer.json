@@ -44,7 +44,7 @@
         "ext-intl": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/access-links": "^0.2@dev",
+        "phil/access-links": "^0.3@dev",
         "phil/bench": "^0.1@dev",
         "phil/form-logic": "^0.1@dev",
         "phil/privacy-bundle": "^0.6@dev",
@@ -76,6 +76,7 @@
         "symfony/yaml": "^8.2"
     },
     "conflict": {
+        "phil/access-links": "<0.3",
         "symfony/http-client": "<8.2.2",
         "symfony/mailer": "<8.2.2",
         "symfony/routing": "<8.2.2",

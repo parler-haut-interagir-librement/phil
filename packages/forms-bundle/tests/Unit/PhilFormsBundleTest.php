@@ -7,6 +7,7 @@ namespace Phil\FormsBundle\Tests\Unit;
 use LogicException;
 use Phil\AccessLinks\Dbal\DbalInvitationStore;
 use Phil\AccessLinks\TokenHasher;
+use Phil\FormsBundle\Application\Contract\LinkRecords;
 use Phil\FormsBundle\Application\Contract\PersonalLinks;
 use Phil\FormsBundle\Application\CurrentSubject;
 use Phil\FormsBundle\Application\EntryNotifier;
@@ -23,6 +24,7 @@ use Phil\FormsBundle\Domain\Contract\FieldSealer;
 use Phil\FormsBundle\Domain\Logic\BasicConditions;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Infrastructure\AccessLinks\AccessLinksPersonalLinks;
+use Phil\FormsBundle\Infrastructure\AccessLinks\InvitationRecords;
 use Phil\FormsBundle\Infrastructure\AccessLinks\LinkSchemaListener;
 use Phil\FormsBundle\Infrastructure\Console\PurgeEntriesCommand;
 use Phil\FormsBundle\Infrastructure\Console\RereadWebhooksCommand;
@@ -90,7 +92,8 @@ final class PhilFormsBundleTest extends TestCase
         self::assertTrue($container->getDefinition(SealedValues::class)->isPublic());
         self::assertEquals([$repository, $clock, $digester, new TaggedIteratorArgument('phil_forms.notifier'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), $logic, $sealer, new Reference(ChoicePlaces::class), false], $container->getDefinition(Submissions::class)->getArguments());
         self::assertTrue($container->getDefinition(Submissions::class)->isPublic());
-        self::assertEquals([$repository, $clock], $container->getDefinition(Retention::class)->getArguments());
+        $linkRecords = new Reference(LinkRecords::class, ContainerInterface::NULL_ON_INVALID_REFERENCE);
+        self::assertEquals([$repository, $clock, $linkRecords], $container->getDefinition(Retention::class)->getArguments());
         $translator = new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE);
         self::assertTrue($container->getDefinition(EntryType::class)->hasTag('form.type'));
         self::assertEquals([$sealer, false, true, $logic, $clock, $translator], $container->getDefinition(EntryType::class)->getArguments(), 'phil/form-logic installed, the conditions apply in the browser too');
@@ -102,6 +105,7 @@ final class PhilFormsBundleTest extends TestCase
         self::assertEquals([$repository, new Reference(AbandonmentCounts::class), false], $abandonment->getArguments());
         self::assertSame([true, true], [$abandonment->hasTag('controller.service_arguments'), $abandonment->isPublic()]);
         self::assertFalse($container->has(PersonalLinks::class), 'no key, no personal links');
+        self::assertFalse($container->has(LinkRecords::class), 'nor anything to export or purge');
         self::assertEquals([new Reference('mailer.transports'), 'site@example.com', '[Site] ', $logic], $container->getDefinition(EmailNotifier::class)->getArguments());
         self::assertTrue($container->getDefinition(EmailNotifier::class)->hasTag('phil_forms.notifier'));
         self::assertEquals([new Reference('phil_forms.webhook_client'), 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw', $clock], $container->getDefinition(WebhookNotifier::class)->getArguments());
@@ -109,7 +113,7 @@ final class PhilFormsBundleTest extends TestCase
         self::assertEquals([new Reference('http_client')], $container->getDefinition(PhilFormsBundle::WEBHOOK_CLIENT)->getArguments());
         self::assertTrue($container->getDefinition(WebhookNotifier::class)->hasTag('phil_forms.notifier'));
         $privacy = $container->getDefinition(FormEntriesPrivacy::class);
-        self::assertEquals([$repository, $digester, new Reference(SealedValues::class), new Reference(EntryAttachments::class)], $privacy->getArguments());
+        self::assertEquals([$repository, $digester, new Reference(SealedValues::class), new Reference(EntryAttachments::class), $linkRecords], $privacy->getArguments());
         self::assertSame([true, true], [$privacy->hasTag('phil_privacy.exporter'), $privacy->hasTag('phil_privacy.eraser')]);
         self::assertEquals([new Reference(Retention::class), new Reference(EntryAttachments::class)], $container->getDefinition(PurgeEntriesCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(PurgeEntriesCommand::class)->hasTag('console.command'));
@@ -134,6 +138,8 @@ final class PhilFormsBundleTest extends TestCase
         self::assertEquals([$store, new Definition(TokenHasher::class, $keys), new Reference('router'), new Reference('clock'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $links->getArguments());
         self::assertSame(DbalInvitationStore::class, $container->getDefinition(FormsServices::LINK_STORE)->getClass());
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(FormsServices::LINK_STORE)->getArguments());
+        self::assertSame(InvitationRecords::class, (string) $container->getAlias(LinkRecords::class));
+        self::assertEquals([$store, new Reference('clock')], $container->getDefinition(InvitationRecords::class)->getArguments());
         self::assertEquals([$store], $container->getDefinition(LinkSchemaListener::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'postGenerateSchema']]], $container->getDefinition(LinkSchemaListener::class)->getTags());
     }

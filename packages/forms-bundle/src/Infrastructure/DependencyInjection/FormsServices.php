@@ -9,6 +9,7 @@ use Phil\AccessLinks\AccessLinks;
 use Phil\AccessLinks\Dbal\DbalInvitationStore;
 use Phil\AccessLinks\TokenHasher;
 use Phil\FormLogic\Logic\FormLogic;
+use Phil\FormsBundle\Application\Contract\LinkRecords;
 use Phil\FormsBundle\Application\Contract\PersonalLinks;
 use Phil\FormsBundle\Application\CurrentSubject;
 use Phil\FormsBundle\Application\EntryNotifier;
@@ -25,6 +26,7 @@ use Phil\FormsBundle\Domain\Contract\FieldSealer;
 use Phil\FormsBundle\Domain\Logic\BasicConditions;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Infrastructure\AccessLinks\AccessLinksPersonalLinks;
+use Phil\FormsBundle\Infrastructure\AccessLinks\InvitationRecords;
 use Phil\FormsBundle\Infrastructure\AccessLinks\LinkSchemaListener;
 use Phil\FormsBundle\Infrastructure\Console\PurgeEntriesCommand;
 use Phil\FormsBundle\Infrastructure\Console\RereadWebhooksCommand;
@@ -121,7 +123,8 @@ final class FormsServices
                 $config['allow_unsealed_sensitive'],
             ])
             ->setPublic(true);
-        $container->register(Retention::class, Retention::class)->setArguments([new Reference(FormRepository::class), $clock]);
+        $linkRecords = new Reference(LinkRecords::class, ContainerInterface::NULL_ON_INVALID_REFERENCE);
+        $container->register(Retention::class, Retention::class)->setArguments([new Reference(FormRepository::class), $clock, $linkRecords]);
         $container->register(EntryType::class, EntryType::class)
             ->setArguments([$sealer, $config['allow_unsealed_sensitive'], class_exists(FormLogic::class), new Reference(ConditionEvaluator::class), $clock, $translator])
             ->addTag('form.type');
@@ -169,7 +172,7 @@ final class FormsServices
 
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(FormEntriesPrivacy::class, FormEntriesPrivacy::class)
-                ->setArguments([new Reference(FormRepository::class), $digester, new Reference(SealedValues::class), new Reference(EntryAttachments::class)])
+                ->setArguments([new Reference(FormRepository::class), $digester, new Reference(SealedValues::class), new Reference(EntryAttachments::class), $linkRecords])
                 ->addTag(PhilPrivacyBundle::EXPORTER_TAG)
                 ->addTag(PhilPrivacyBundle::ERASER_TAG);
         }
@@ -203,5 +206,7 @@ final class FormsServices
             ])
             ->setPublic(true);
         $container->setAlias(PersonalLinks::class, AccessLinksPersonalLinks::class)->setPublic(true);
+        $container->register(InvitationRecords::class, InvitationRecords::class)->setArguments([new Reference(self::LINK_STORE), $clock]);
+        $container->setAlias(LinkRecords::class, InvitationRecords::class);
     }
 }

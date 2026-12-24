@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48138b354e8492fc3b188beb5499974fc53fd0293d5edd5898d811e614743283 -->
+<!-- phil-dev source-sha256=adf0debe4f47cc2bdd33505cd4c12fa52b180c8c03fc5abf8408e70fd122d5b6 -->
 # Entrées et conservation
 
 ## Ce qui est conservé
@@ -46,6 +46,11 @@ sujet de la demande est cherché à la fois comme identifiant et comme adresse, 
 visiteurs. L'exportation donne le formulaire, les dates, la langue et les valeurs de chaque entrée. L'effacement
 supprime les entrées et déclare le stockage `phil_form_entry` comme `deleted`, avec le même rapport à une deuxième
 exécution. Les courriels et les webhooks déjà envoyés sont hors de la portée du bundle.
+
+Avec les [liens personnels](forms.md#un-lien-personnel), l'exportation liste aussi les `invitations` de la personne,
+répondues ou non : le formulaire, les moments du lien, les rappels et l'entrée qui y a répondu, jamais l'empreinte du
+lien. L'effacement les supprime, leurs liens n'ouvrant plus rien, et déclare aussi `phil_access_link_invitation`. Elles
+sont trouvées par l'identifiant du destinataire tel qu'il a été donné à `invite()`.
 
 ## Valeurs sensibles
 
@@ -135,6 +140,12 @@ La commande supprime les entrées dont le temps est écoulé, un lot à la fois,
 exécutez-la chaque nuit par cron ou par un planificateur. `Retention::purge($limit)` fait la même chose depuis le code.
 Retirer un formulaire par le dépôt retire avec lui ses entrées et ses décomptes de places ; une entrée retirée rend
 les places qu'elle occupait.
+
+La commande supprime aussi les invitations des liens personnels : avec l'entrée qui y a répondu ou, sans réponse, une
+fois le lien expiré. Depuis le code, `Retention::purgeLinks($limit)` supprime les expirées. Les décomptes que donne
+`phil/access-links` baissent d'autant. Un formulaire retiré laisse ses invitations jusqu'à leur expiration ; une fois
+`links.keys` vidé, plus rien ne les supprime : videz les deux tables de `phil/access-links`, ou gardez les clés jusqu'à
+l'expiration du dernier lien.
 
 ## Fichiers joints
 

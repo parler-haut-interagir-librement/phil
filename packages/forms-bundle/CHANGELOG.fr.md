@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f2948322119e2a674e3182cf90b31cd18cfd3ed6ab55e6672e48c725ed6d980 -->
+<!-- phil-dev source-sha256=5d2bbf382275ee67e1145ba07f0f72f497866a41608baf32273a9bba9c724ab9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,7 +24,8 @@ entrée et `phil:forms:purge`.
 - `confirmation` sur un champ de texte, de courriel ou d'URL : saisi une seconde fois, comparé, jamais conservé.
 - `requiredFrom` et `frozenFrom` sur un champ : requis, ou plus demandé, à partir d'un jour.
 - Des liens personnels avec `phil/access-links` et `links.keys` : une personne répond sans se connecter, et l'entrée la
-  concerne.
+  concerne. L'invitation, répondue ou non, est exportée et effacée avec les entrées de la personne, part avec l'entrée
+  qui y a répondu, et `phil:forms:purge` supprime les expirées. Exige `phil/access-links` 0.3.
 - `abandonment: true` compte, par champ, les formulaires quittés sans être envoyés : un total, sans date, ni valeur, ni
   rien sur le visiteur.
 - Le `<title>` d'un formulaire refusé commence par le nombre d'erreurs.

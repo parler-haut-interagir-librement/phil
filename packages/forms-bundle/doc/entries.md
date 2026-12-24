@@ -43,6 +43,11 @@ Exporting gives each entry's form, dates, language and values; erasing deletes t
 `phil_form_entry` as `deleted`, the same report on a second run. The emails and webhooks already sent are outside the
 bundle.
 
+With [personal links](forms.md#a-personal-link), the export also lists the person's `invitations`, answered or not: the
+form, the moments of the link, the reminders and the entry that answered, never the digest of the link. Erasing deletes
+them, whose links open nothing any more, and reports `phil_access_link_invitation` too. They are found by the
+recipient's identifier as it was given to `invite()`.
+
 ## Sensitive values
 
 The values of sensitive fields are sealed before the entry is kept. The default sealer is `KeyManagementFieldSealer`,
@@ -125,6 +130,12 @@ bin/console phil:forms:purge --batch=500
 The command deletes the entries whose time is over, a batch at a time until none is left; run it every night by
 cron or a schedule. `Retention::purge($limit)` does the same from code. Removing a form through the repository
 removes its entries and its counts of places with it; an entry removed gives back the places it took.
+
+The command also deletes the invitations of the personal links: with the entry that answered them, or, without an
+answer, once the link has expired. From code, `Retention::purgeLinks($limit)` deletes the expired ones. The counts that
+`phil/access-links` gives go down accordingly. A form removed leaves its invitations until they expire; once
+`links.keys` is emptied, nothing purges them any more: empty the two tables of `phil/access-links`, or keep the keys
+until the last link has expired.
 
 ## Attached files
 
