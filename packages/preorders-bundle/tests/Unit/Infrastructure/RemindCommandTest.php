@@ -9,6 +9,7 @@ use Phil\CommerceBundle\Domain\ValueObject\Deposit;
 use Phil\PreordersBundle\Application\Preorders;
 use Phil\PreordersBundle\Infrastructure\Console\RemindCommand;
 use Phil\PreordersBundle\Infrastructure\Memory\InMemoryPreorderStore;
+use Phil\PreordersBundle\Tests\Fixtures\DirectUnitOfWork;
 use Phil\PreordersBundle\Tests\Fixtures\Orders;
 use Phil\PreordersBundle\Tests\Fixtures\RecordingBilling;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -28,7 +29,7 @@ final class RemindCommandTest extends TestCase
     protected function setUp(): void
     {
         $this->clock = new MockClock('2026-12-01 10:00:00');
-        $this->preorders = new Preorders(new InMemoryPreorderStore(), new RecordingBilling(), $this->clock);
+        $this->preorders = new Preorders(new InMemoryPreorderStore(), new RecordingBilling(), new DirectUnitOfWork(), $this->clock);
         $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01'), new DateTimeImmutable('2027-02-01'));
 
         foreach (['1', '2', '3'] as $number) {

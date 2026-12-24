@@ -14,9 +14,9 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * `phil:preorders:release`: brings a release out, tells its buyers and bills their pre-orders batch after batch, or,
- * with `--cancel`, gives it up and cancels them. Run again after a failure, or once the notice period is over, it takes
- * up where it stopped.
+ * `phil:preorders:release`: brings a release out, asks for the notice of its buyers and bills their pre-orders batch
+ * after batch, or, with `--cancel`, gives it up and cancels them. Each pre-order is written with its deferred sale before
+ * the next. Run again after a failure, or once the notice period is over, it takes up where it stopped.
  */
 #[AsCommand(name: 'phil:preorders:release', description: 'Brings a release out, tells its buyers and bills their pre-orders')]
 final readonly class ReleaseCommand

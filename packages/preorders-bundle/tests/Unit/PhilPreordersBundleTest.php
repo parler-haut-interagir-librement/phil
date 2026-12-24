@@ -8,12 +8,14 @@ use DateInterval;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Domain\Deferred\StockCommitment;
 use Phil\PreordersBundle\Application\Port\DeferredBilling;
+use Phil\PreordersBundle\Application\Port\UnitOfWork;
 use Phil\PreordersBundle\Application\Preorders;
 use Phil\PreordersBundle\Domain\Contract\PreorderStore;
 use Phil\PreordersBundle\Infrastructure\Commerce\CommerceDeferredBilling;
 use Phil\PreordersBundle\Infrastructure\Console\ReleaseCommand;
 use Phil\PreordersBundle\Infrastructure\Console\RemindCommand;
 use Phil\PreordersBundle\Infrastructure\Doctrine\DbalPreorderStore;
+use Phil\PreordersBundle\Infrastructure\Doctrine\DoctrineUnitOfWork;
 use Phil\PreordersBundle\Infrastructure\Doctrine\PreorderSchemaListener;
 use Phil\PreordersBundle\Infrastructure\Memory\InMemoryPreorderStore;
 use Phil\PreordersBundle\PhilPreordersBundle;
@@ -87,12 +89,16 @@ final class PhilPreordersBundleTest extends TestCase
         self::assertEquals([
             new Reference(PreorderStore::class),
             new Reference(DeferredBilling::class),
+            new Reference(UnitOfWork::class),
             new Reference(ClockInterface::class),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Definition(DateInterval::class)->setArguments(['P7D']),
             new Definition(DateInterval::class)->setArguments(['P7D']),
             new Definition(DateInterval::class)->setArguments(['P14D']),
+            new Definition(DateInterval::class)->setArguments(['PT1H']),
         ], $container->getDefinition(Preorders::class)->getArguments());
+        self::assertSame(DoctrineUnitOfWork::class, (string) $container->getAlias(UnitOfWork::class));
+        self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineUnitOfWork::class)->getArguments());
         self::assertEquals([new Reference(Preorders::class)], $container->getDefinition(ReleaseCommand::class)->getArguments());
         self::assertEquals([new Reference(Preorders::class)], $container->getDefinition(RemindCommand::class)->getArguments());
         self::assertSame([['command' => 'phil:preorders:remind', 'description' => 'Reminds the buyers of a release that it locks soon']], $container->getDefinition(RemindCommand::class)->getTag('console.command'));
@@ -101,7 +107,7 @@ final class PhilPreordersBundleTest extends TestCase
 
     public function testTheNoticePeriod(): void
     {
-        $period = $this->load([['notice_period' => 'P1DT12H']])->getDefinition(Preorders::class)->getArgument(4);
+        $period = $this->load([['notice_period' => 'P1DT12H']])->getDefinition(Preorders::class)->getArgument(5);
 
         self::assertInstanceOf(Definition::class, $period);
         self::assertSame(DateInterval::class, $period->getClass());
@@ -110,12 +116,13 @@ final class PhilPreordersBundleTest extends TestCase
 
     public function testTheReminders(): void
     {
-        $arguments = $this->load([['reminder_interval' => 'P3D', 'reminder_lead' => 'P1M']])->getDefinition(Preorders::class)->getArguments();
+        $arguments = $this->load([['reminder_interval' => 'P3D', 'reminder_lead' => 'P1M', 'notice_retry' => 'PT2H']])->getDefinition(Preorders::class)->getArguments();
 
         self::assertEquals([
             new Definition(DateInterval::class)->setArguments(['P3D']),
             new Definition(DateInterval::class)->setArguments(['P1M']),
-        ], \array_slice($arguments, 5));
+            new Definition(DateInterval::class)->setArguments(['PT2H']),
+        ], \array_slice($arguments, 6));
     }
 
     /**
@@ -123,7 +130,7 @@ final class PhilPreordersBundleTest extends TestCase
      */
     public static function badPeriods(): iterable
     {
-        foreach (['notice_period' => 'notice period', 'reminder_interval' => 'reminder interval', 'reminder_lead' => 'reminder lead'] as $key => $label) {
+        foreach (['notice_period' => 'notice period', 'reminder_interval' => 'reminder interval', 'reminder_lead' => 'reminder lead', 'notice_retry' => 'notice retry'] as $key => $label) {
             yield $key.', not a duration' => [$key, 'one day', $label];
             yield $key.', not text' => [$key, 1, $label];
             yield $key.', empty' => [$key, '', $label];

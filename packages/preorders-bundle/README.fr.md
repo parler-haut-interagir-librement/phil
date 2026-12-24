@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7cc640656eca196981ad8a329b7b5bcc4d8e933a62e88c279edd0be711db037 -->
+<!-- phil-dev source-sha256=0c2c16a048909060361e8c51af848ac894f68edd3579df95b2a81f8eb866f46f -->
 # phil/preorders-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/preorders-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/preorders-bundle)
@@ -19,7 +19,7 @@ une fois la commande facturée.
   et une sortie verrouillée rouverte, jusqu'à sa sortie.
 - Des rappels avant le verrouillage, deux semaines avant et chaque semaine par défaut, que chaque acheteur peut
   arrêter ; `phil:preorders:remind`.
-- Un avis de sortie à chaque acheteur avant tout appel de solde, une semaine avant par défaut.
+- Un avis de sortie à chaque acheteur, une semaine avant par défaut : un solde n'est appelé qu'une fois son avis confirmé.
 - Une garantie de prix : l'acheteur ne paie jamais plus que le plus bas des totaux annoncés pour ce qu'il a commandé,
   plus ce qu'il a ajouté à son prix d'alors, un plafond que le noyau commerce applique.
 - Une date repoussée, avec un événement pour les acheteurs ; une sortie abandonnée annule ses précommandes ouvertes.
@@ -43,6 +43,7 @@ une fois la commande facturée.
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Précommandes](doc/fr/preorders.md) | Sorties, précommandes, verrouillage, sortie, et ce que fait l'application. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version à la suivante, et ce qu'une application doit faire. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, les étiquettes à compléter, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et les serveurs que lisent ses tests d'intégration. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |

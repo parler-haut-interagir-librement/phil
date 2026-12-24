@@ -73,6 +73,7 @@ final class PreorderTables
                     $text('closed_at', 26, true),
                     $text('reminded_at', 26, true),
                     Column::editor()->setUnquotedName('reminders_stopped')->setTypeName(Types::BOOLEAN)->setDefaultValue(false)->create(),
+                    $text('notice_requested_at', 26, true),
                 )
                 ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('order_number')->create())
                 ->setIndexes(Index::editor()->setUnquotedName('idx_phil_preorders_open')->setUnquotedColumnNames('release_key', 'state', 'placed_at', 'order_number')->create())

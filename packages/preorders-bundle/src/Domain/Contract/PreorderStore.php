@@ -47,13 +47,14 @@ interface PreorderStore
     public function remindablePreorders(string $releaseKey, DateTimeImmutable $remindedBy, int $limit): array;
 
     /**
-     * The open pre-orders of the release whose buyer is not told yet that it is out, in the order of `openPreorders()`.
+     * The open pre-orders of the release whose buyer is not told yet that it is out, and whose notice was never asked
+     * for, or last asked for at `$requestedBy` or before, in the order of `openPreorders()`.
      *
      * @param positive-int $limit
      *
      * @return list<string> the order numbers, at most `$limit`
      */
-    public function unnoticedPreorders(string $releaseKey, int $limit): array;
+    public function unnoticedPreorders(string $releaseKey, DateTimeImmutable $requestedBy, int $limit): array;
 
     /**
      * The open pre-orders of the release whose buyer was told it is out at `$noticedBy` or before, in the order of

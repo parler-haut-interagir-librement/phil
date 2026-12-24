@@ -1,0 +1,56 @@
+<!-- phil-dev source-sha256=673d7be3d5745ab327d9f837ee2d4bedf908ec0f740618203ff9d6e04914c5ac -->
+# Mise à niveau
+
+[English](UPGRADE.md)
+
+Ce qui change d'une version de `phil/preorders-bundle` à la suivante, et ce qu'une application doit faire. Le
+[journal des modifications](CHANGELOG.fr.md) liste tous les changements.
+
+## De 0.3 à 0.4
+
+### Confirmer chaque avis de sortie
+
+Un solde n'est plus appelé qu'une fois l'avis de son acheteur confirmé par l'application. L'écouteur de
+`ReleaseNoticeDue`, ou le gestionnaire du message qu'il envoie, appelle `Preorders::confirmNotice($orderNumber)` une fois
+l'avis envoyé. Sans cet appel, aucune précommande n'est facturée, et `ReleaseNoticeDue` part de nouveau une heure plus
+tard au plus tôt (`notice_retry`) : envoyez un seul avis par numéro de commande. Voir
+[La sortie](doc/fr/preorders.md#la-sortie).
+
+### Une colonne pour l'avis demandé
+
+Générez la migration avec `doctrine:migrations:diff` et passez-la avant que le nouveau code ne serve une requête. Elle
+contient cette instruction ; sur MySQL et MariaDB, la colonne prend aussi la collation `utf8mb4_bin` :
+
+```sql
+ALTER TABLE phil_preorders_preorders ADD notice_requested_at VARCHAR(26) DEFAULT NULL;
+```
+
+Les précommandes déjà marquées avisées comptent comme confirmées. L'ancienne version les marquait avant la remise de
+l'avis : si un écouteur a échoué pendant une sortie encore dans son délai d'avis, remettez `noticed_at` à null pour les
+précommandes ouvertes dont l'acheteur n'a pas été avisé, et le passage suivant redemande leur avis.
+
+### Trouver les soldes jamais appelés
+
+`phil:preorders:release` n'écrivait pas les ventes différées qu'elle changeait, sauf si un écouteur validait le
+gestionnaire d'entités. Cette requête liste les précommandes dont la vente n'a pas suivi :
+
+```sql
+SELECT p.order_number, p.state, s.state
+FROM phil_preorders_preorders p
+INNER JOIN phil_commerce_deferred_sale s ON s.order_number = p.order_number
+WHERE (p.state = 'billed' AND s.state = 'awaiting_balance')
+   OR (p.state IN ('lapsed', 'cancelled', 'withdrawn') AND s.state NOT IN ('settled', 'cancelled'));
+```
+
+Pour chaque précommande `billed`, appelez
+`DeferredSales::callBalance($orderNumber, BalanceTrigger::Availability, $at)` ; pour chacune des autres,
+`DeferredSales::cancel($orderNumber, $at)` ; puis validez le gestionnaire d'entités (`flush()`). Prévenez l'acheteur
+avant de demander le solde : la demande peut arriver longtemps après la sortie.
+
+### Le code qui construit ou remplace les services
+
+- `Preorders` prend un `Phil\PreordersBundle\Application\Port\UnitOfWork` comme troisième argument.
+- Un `PreorderStore` à vous prend `$requestedBy` dans `unnoticedPreorders()`, laisse de côté les avis demandés après, et
+  garde `Preorder::noticeRequestedAt()`, que `Preorder::restore()` prend en dernier.
+- La `connection` du bundle est celle du gestionnaire d'entités par défaut, sinon une précommande et sa vente ne
+  s'écrivent pas ensemble.

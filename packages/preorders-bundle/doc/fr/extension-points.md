@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6fc594971ebe3521812ad3d96a8514c5e463305a1091913fe668c92760bc960b -->
+<!-- phil-dev source-sha256=2ed7bd615d58500a69acffa2f6daf64cecca718a21bcc0b073093e91d988558a -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -8,8 +8,9 @@ mineure peut les changer, et son CHANGELOG dit comment.
 |---|---|
 | Garder les sorties et les précommandes ailleurs | Faire pointer `Phil\PreordersBundle\Domain\Contract\PreorderStore` vers votre service |
 | Facturer les précommandes sans le noyau commerce | Faire pointer `Phil\PreordersBundle\Application\Port\DeferredBilling` vers votre service |
-| Aviser chaque acheteur de la sortie | Écouter `ReleaseNoticeDue`, par exemple avec phil/notifications-bundle |
-| Débiter l'acheteur quand le solde est appelé | Écouter `BalanceCalled` de phil/commerce-bundle, ou `PreorderBilled`, et débiter `Preorders::amountDue()`, ou `DeferredSales::amountDue()` : les deux appliquent la garantie de prix |
+| Aviser chaque acheteur de la sortie | Écouter `ReleaseNoticeDue`, par exemple avec phil/notifications-bundle, puis appeler `Preorders::confirmNotice()` : aucun solde n'est appelé avant |
+| Garder les ventes différées hors du gestionnaire d'entités par défaut | Faire pointer `Phil\PreordersBundle\Application\Port\UnitOfWork` vers votre service |
+| Débiter l'acheteur quand le solde est appelé | Écouter `PreorderBilled`, envoyé une fois le solde écrit, et non `BalanceCalled` de phil/commerce-bundle, envoyé avant, et débiter `Preorders::amountDue()`, ou `DeferredSales::amountDue()` : les deux appliquent la garantie de prix |
 | Rembourser une précommande retirée ou annulée | Écouter `PreorderWithdrawn` et `PreorderCancelled`, ou `DeferredSaleCancelled` du noyau |
 | Annoncer une nouvelle date aux acheteurs | Écouter `ReleasePostponed` |
 | Rappeler le verrouillage à chaque acheteur | Écouter `LockReminderDue`, avec un lien qui appelle `Preorders::stopReminders()` |
