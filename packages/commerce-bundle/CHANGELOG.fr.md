@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b728817b6b8ef734e577e83b3284a093459f64a6635760b79b2c82dab56f076 -->
+<!-- phil-dev source-sha256=51f84ef1b430d4b8660e78feae7e5d9a60bd56ebaa0ce589c4e134fb65be58c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,12 @@ La prochaine version est la 0.6.2-alpha.
   soumission et `Quotes::decline()` lèvent `OrderLocked::frozen()` ; `OrderChanges` lève `OrderChangeRefused::frozen()`,
   y compris pour un changement préparé avant le gel ; `FrozenOrderGuard` ferme la transition `reopen` du workflow. Une
   commande gelée se paie et s'annule toujours. Sans implémentation du port, rien ne change.
+
+### Modifié
+
+- La documentation avertit que `Payments::chargeOffSession()` ne se rappelle pas automatiquement après une exception ou
+  un commit raté : chaque appel crée un autre paiement, et l'acheteur peut être débité deux fois. Elle dit quoi vérifier
+  d'abord chez le processeur.
 
 ## 0.6.1-alpha - 2026-12-22
 

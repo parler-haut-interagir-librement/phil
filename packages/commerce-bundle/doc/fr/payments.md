@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f535deab7257bc612d86a694568e23f3f92e360d0fdbd7998eefae8e618ceef -->
+<!-- phil-dev source-sha256=7b9bbe79ef4d4af17494ba8f34bc4d0500b7a614878cbad738b20d892beabba8 -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -195,6 +195,20 @@ $saved = SavedPaymentMethod::of('card', $buyer->stripeCustomer, $buyer->stripePa
 $payment = $payments->chargeOffSession($order, $saved, $clock->now());
 $entityManager->flush();
 ```
+
+**Ne relancez pas un prélèvement automatiquement après un échec : l'acheteur pourrait payer deux fois.** Le paiement est
+stocké après la réponse du processeur. Quand la passerelle lève une exception, parce que la réponse s'est perdue par
+exemple, ou quand le commit échoue, l'argent est peut-être pris sans qu'aucun paiement le dise. Un second appel crée un
+autre paiement, sous une autre clé d'idempotence, que le processeur prend pour un nouveau prélèvement.
+
+- Après une exception ou un commit raté, cherchez chez le processeur un prélèvement de cette commande, et ne relancez
+  que s'il n'y en a pas. D'ici là, gardez la commande hors de la tâche planifiée.
+- Avec Messenger, ne laissez pas reprendre le message qui prélève : levez `UnrecoverableMessageHandlingException`, ou
+  ne donnez aucune reprise à son transport.
+- Prélevez une commande par un seul worker à la fois, sous un verrou : deux appels simultanés atteignent tous deux le
+  processeur, et seul le commit du second est refusé.
+- La notification d'un prélèvement qui n'a pas été stocké ne trouve aucun paiement (`UnknownPayment`, réponse 404) :
+  surveillez-la.
 
 ## Ce que peut faire une passerelle
 

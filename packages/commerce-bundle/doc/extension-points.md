@@ -189,7 +189,9 @@ Invariants:
 - **Answer the reference even when the processor declines**: a card refused, or one that asks for authentication,
   still names a payment its notification fails. Throw only when the processor created nothing.
 - **Charge once**: charged again for the same payment, it must not take the money twice. Hand the processor a key of
-  the payment's own, such as `payment-<payment id>`, as its idempotency key.
+  the payment's own, such as `payment-<payment id>`, as its idempotency key. That key does not cover a second call of
+  `Payments::chargeOffSession()`, which creates another payment
+  ([Payments](payments.md#charging-a-saved-method-without-the-buyer)).
 
 ## `DeclaresCapabilities`
 
