@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1838cb2e6d5e2ab89111a3cdc0f346239d1c5c15108e79a9305182dc37fe15f7 -->
+<!-- phil-dev source-sha256=0dc0e5cc2ccdb69306d8439b42f9d8e97412b994d6aa860380d695d81090e5b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -61,6 +61,8 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Sécurité
 
+- Refuse `phil/notifications-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 - Sur MySQL et MariaDB, deux participants dont les identifiants ne diffèrent que par la casse ou les accents n'en
   faisaient qu'un dans les tables. Un membre bloqué écrivait à `MEMBER-42` et `member-42` le lisait dans sa boîte,
   quelqu'un ouvrait les conversations d'un voisin dont l'identifiant ressemblait au sien, et effacer `Ab3X` effaçait

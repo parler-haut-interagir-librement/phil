@@ -56,6 +56,8 @@ The next version is 0.3.0-alpha.
 
 ### Security
 
+- Refuses `phil/notifications-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions
+  are no longer accepted.
 - On MySQL and MariaDB, two participants whose identifiers differ by case or accents were one in the tables. A blocked
   member wrote to `MEMBER-42` and `member-42` read it in their inbox, someone opened the conversations of a neighbour
   whose identifier looked like theirs, and erasing `Ab3X` erased the messages of `aB3x`. The columns compare byte by
