@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d866c7286df2a25b3cbc4332e21f234e06c639f415970ae84a364606877f37c -->
+<!-- phil-dev source-sha256=e8322c21088fc50ef096cf79350b1b619f715f99b82c49af122b65bc17218615 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/social-cards-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.9-alpha.
+
+### Sécurité
+
+- Exige `phil/social-cards` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées. L'aperçu d'un lien ne meurt plus sur une page de quelques Kio dont l'arbre prendrait des centaines de Mio.
 
 ## 0.1.8-alpha - 2026-12-22
 
