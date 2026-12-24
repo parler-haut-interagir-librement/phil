@@ -22,13 +22,27 @@ $layers = $stock->receive($receipt, $clock->now());
 
 | Value | Rule |
 |---|---|
-| SKU, location, consignor, reference | 1 to 64 characters, no control character, compared byte by byte |
+| SKU, location, consignor, reference, key | 1 to 64 characters, no control character, compared byte by byte |
 | Quantity | One unit or more |
 | Unit cost, share | Zero or more; the share is owed for each unit sold, whatever the price |
 | Commission | 0 to 1 000 000 parts per million — the unit of `phil/pricing`'s rates —, an integer that never rounds a fraction away before the price is known |
 
 `ConsignmentStock::receive()` opens one layer per line, writes a `received` entry for each, then adds the units to the
 stock of the logistics module at the receipt's location. A refusal of the ledger moves no stock.
+
+## The same receipt twice
+
+A receipt is written once at a location: a second one of the same **key** — its reference, unless the application gives
+another — is refused with `ConsignmentRefused`, received or adopted, and nothing moves. The key is unique in the table
+too: when two requests write the same receipt at once, the second flush throws Doctrine's
+`UniqueConstraintViolationException`, and nothing of it is written.
+
+Two suppliers who number their notes alike, or a delivery that comes in two parts under one note, take a key of their
+own; the reference stays what the ledger shows:
+
+```php
+$second = Receipt::of('DN-1042', 'store', $lines, key: 'DN-1042/2');
+```
 
 ## Against a purchase order
 

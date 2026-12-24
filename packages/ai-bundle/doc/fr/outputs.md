@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80ea303003e1db3634ea8c1c3d701da41765454d44e0e28ed23fff950bbe59fb -->
+<!-- phil-dev source-sha256=9cc7469ca9fb80f2f0e381ae3f6164aa900cf827650cee58f4f14534f368fc50 -->
 # Sorties, flux continu et outils
 
 Une tâche demande au modèle l'une de quatre sorties, fixée par son `output` : `text`, la valeur par défaut ;
@@ -60,8 +60,10 @@ de Symfony AI et sa boîte à outils), que l'application construit sur une plate
 Une tâche `image` ou `speech` envoie seulement son invite utilisateur, comme les modèles de texte vers image et de texte
 vers parole la prennent, et lit les octets que la plateforme retourne : la propriété `media` de la suggestion est un
 `Media`, avec ses `bytes` et son `mimeType`, et `toDataUri()` donne une adresse `data:` pour un `<img>` ou un `<audio>`
-montré avant que la personne décide. Les octets vivent seulement dans la suggestion ; l'application stocke ce que la
-personne accepte, avec `phil/media-bundle` par exemple.
+montré avant que la personne décide. Cette adresse ne nomme que le type d'une image matricielle ou d'un son, sans ses
+paramètres ; tout autre type, dont HTML et SVG, s'écrit `application/octet-stream`. `mimeType` reste le type annoncé par
+la plateforme : ne servez jamais les octets sous ce type sans le vérifier. Les octets vivent seulement dans la
+suggestion ; l'application stocke ce que la personne accepte, avec `phil/media-bundle` par exemple.
 
 Un modèle qui facture à l'image ou à la requête, quels que soient ses jetons, prend un prix par appel :
 
@@ -79,10 +81,10 @@ Les plateformes sont des adaptateurs, choisis par la configuration :
 | Replicate | Des images, par le nom d'un modèle | Le `Infrastructure\Replicate\ReplicatePlatformFactory` de ce bundle |
 | Un modèle de texte vers parole | De la parole | Le pont Symfony AI du fournisseur qui l'offre |
 
-Le pont Replicate propre à Symfony AI sert des modèles de langage ; pour les images, `ReplicatePlatformFactory` construit
-une plateforme Symfony AI (un `Provider` du client de modèle et du convertisseur de résultat du bundle) sur l'API de
-prédictions de Replicate. Elle est enregistrée quand un client HTTP est installé, et construit la plateforme avec le
-jeton de l'application, ou avec celui d'une personne comme `user_key_factory` :
+Le pont Replicate propre à Symfony AI sert des modèles de langage ; pour les images, `ReplicatePlatformFactory`
+construit une plateforme Symfony AI (un `Provider` du client de modèle et du convertisseur de résultat du bundle) sur
+l'API de prédictions de Replicate. Elle est enregistrée quand un client HTTP est installé, et construit la plateforme
+avec le jeton de l'application, ou avec celui d'une personne comme `user_key_factory` :
 
 ```yaml
 services:
@@ -109,7 +111,8 @@ Le modèle se nomme `owner/name` ; les options de la tâche se joignent à l'inv
 demande à Replicate d'attendre la prédiction, 60 secondes au plus ; une prédiction qui n'a pas réussi d'ici là, qui a
 échoué ou qui a été annulée fait échouer la tâche. L'image est récupérée seulement sur le réseau de diffusion de
 Replicate, en HTTPS, sans suivre de redirection, et refusée au-delà de 20 Mio : une adresse ailleurs dans une réponse
-n'envoie jamais le serveur ailleurs.
+n'envoie jamais le serveur ailleurs. Son type est lu dans ses premiers octets, quoi qu'annonce le réseau : tout ce qui
+n'est pas une image PNG, JPEG, GIF, WebP ou AVIF fait échouer la tâche.
 
 ## Flux continu
 
@@ -133,3 +136,7 @@ lu, comme `run()` le fait.
 Un flux se lit une seule fois. Un échec en cours de lecture lève `TaskFailed` ; un flux quitté avant sa fin, ou jamais
 lu, est journalisé comme échoué : ce qui a été montré n'a jamais été une proposition entière. Dans les deux cas, la
 tâche est rendue au quota.
+
+Une réponse en flux s'arrête à 4 Mio, son texte et ses appels d'outils ensemble : le morceau qui dépasserait cette borne
+n'est pas rendu, et le flux échoue avec `TaskFailed`. Pour une autre borne, définissez vous-même `SymfonyAiCompletions`
+avec son dernier argument, `maxStreamBytes`.

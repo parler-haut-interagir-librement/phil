@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1554695a876d58af488aa6668c95c7ae42bced59d26348c3f23cd23cb90ca19f -->
+<!-- phil-dev source-sha256=80dfa764b473b21a613d734ff573018d691ade2f75d432505e517c747be6928b -->
 # Alertes de stock bas
 
 ## Seuils et situations
@@ -39,9 +39,8 @@ $digests = $monitor->record([
 ## Sommaires par emplacement
 
 Les alertes sont groupées par emplacement dans un `LowStockDigest`, dans l'ordre des mouvements, et chaque sommaire
-est envoyé par `StaffNotifier` : le personnel d'un magasin n'entend parler que du magasin. Une situation est retenue
-une fois son sommaire envoyé ; si le notificateur lève une exception, les situations de cet emplacement ne sont pas
-retenues et le mouvement suivant les signale de nouveau.
+est envoyé par `StaffNotifier` : le personnel d'un magasin n'entend parler que du magasin. Si le notificateur lève une
+exception, les situations de cet emplacement sont rendues et le mouvement suivant les signale de nouveau.
 
 ```php
 foreach ($digests as $digest) {
@@ -50,4 +49,15 @@ foreach ($digests as $digest) {
 ```
 
 Un notificateur qui confie le sommaire à une file d'attente met l'emplacement et `movementIds()` dans le message ; le
-*handler* relit le stock.
+*handler* relit le stock. `$digest->key()` est la même pour les mêmes alertes : une file qui écarte les doublons la prend
+comme clé.
+
+## Deux appels en même temps
+
+Deux processus qui enregistrent des mouvements d'une même UGS à un même emplacement envoient un seul sommaire : chaque
+situation est changée dans le magasin **avant** l'envoi du sommaire, seulement si elle est encore celle qui a été lue, et
+un sommaire ne contient que les alertes changées par son appel. Un appel qui perd un changement relit le stock une fois,
+pour qu'une lecture plus ancienne ne cache pas une UGS épuisée depuis.
+
+Un processus tué entre le changement et l'envoi perd ces alertes : l'UGS est signalée de nouveau à son prochain
+changement de situation.

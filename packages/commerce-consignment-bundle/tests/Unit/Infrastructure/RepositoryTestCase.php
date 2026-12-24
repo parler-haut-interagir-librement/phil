@@ -11,12 +11,14 @@ use Phil\CommerceConsignmentBundle\Domain\Consignor\StatementFrequency;
 use Phil\CommerceConsignmentBundle\Domain\Consignor\UnsoldPolicy;
 use Phil\CommerceConsignmentBundle\Domain\Contract\ConsignorRepository;
 use Phil\CommerceConsignmentBundle\Domain\Contract\LedgerRepository;
+use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignmentAgreement;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayout;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorStatement;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
+use Phil\CommerceConsignmentBundle\Domain\Stock\EntryKind;
 use Phil\CommerceConsignmentBundle\Domain\Stock\IssueOrder;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ConsignmentTerms;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
@@ -82,6 +84,45 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame(2000, $entries[0]->unitPrice()?->minorUnits);
         self::assertSame(-1000, $entries[2]->margin()?->margin->minorUnits);
         self::assertSame([], $this->repository()->entriesOf('ORD-1', 'PEN'));
+    }
+
+    public function testAReceiptIsWrittenOncePerLocation(): void
+    {
+        $repository = $this->repository();
+        $ledger = new Ledger($repository);
+        $ledger->receive(Fixtures::purchased(3, 1000, 'DN-1'), Fixtures::at(9));
+
+        // Before the flush, then from the rows.
+        foreach ([false, true] as $flushed) {
+            if ($flushed) {
+                $this->flushAndClear();
+            }
+
+            $ledger = new Ledger($this->repository());
+
+            foreach ([EntryKind::Received, EntryKind::Adopted] as $kind) {
+                try {
+                    $ledger->receive(Fixtures::purchased(3, 1000, 'DN-1'), Fixtures::at(10), $kind);
+                    self::fail('A receipt was written twice.');
+                } catch (ConsignmentRefused $consignmentRefused) {
+                    self::assertSame('The receipt DN-1 is written already at store: the same goods are never received twice.', $consignmentRefused->getMessage());
+                }
+            }
+
+            self::assertSame(3, $ledger->held(Fixtures::BOOK, Fixtures::SHELF));
+        }
+
+        // Another location, another case, and the key that tells two receipts of one reference apart.
+        $line = ReceiptLine::purchased(Fixtures::BOOK, 1, Fixtures::cad(1));
+        $ledger->receive(Fixtures::purchased(1, 1000, 'DN-1', Fixtures::BACK), Fixtures::at(10));
+        $ledger->receive(Fixtures::purchased(1, 1000, 'dn-1'), Fixtures::at(10));
+        [$layer] = $ledger->receive(Receipt::of('DN-1', Fixtures::SHELF, [$line], key: 'DN-1/2'), Fixtures::at(10));
+        self::assertSame('DN-1', $layer->reference);
+        $this->flushAndClear();
+        self::assertSame(5, new Ledger($this->repository())->held(Fixtures::BOOK, Fixtures::SHELF));
+
+        $this->expectException(ConsignmentRefused::class);
+        new Ledger($this->repository())->receive(Receipt::of('DN-9', Fixtures::SHELF, [$line], key: 'DN-1/2'), Fixtures::at(11));
     }
 
     public function testLayersAreFoundByPlaceByOriginAndByOwner(): void

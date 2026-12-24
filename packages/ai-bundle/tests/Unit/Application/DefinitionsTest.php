@@ -174,4 +174,26 @@ final class DefinitionsTest extends TestCase
     {
         self::assertNull(new NoUserKeys()->keyFor('member-1', 'main', 'AI task "draft.rewrite"'));
     }
+
+    public function testTheParametersOfATaskAreBounded(): void
+    {
+        $hundred = array_fill_keys(array_map(static fn (int $i): string => 'p'.$i, range(1, 100)), 'v');
+        // The name "text" takes four bytes, and "é" two.
+        $largest = str_repeat('a', 1024 * 1024 - 6).'é';
+
+        self::assertCount(100, new TaskRequest('k', 's', 'en', $hundred)->parameters);
+        self::assertSame(['text' => $largest], new TaskRequest('k', 's', 'en', ['text' => $largest])->parameters);
+
+        foreach ([
+            'A task takes 100 parameters at most; got 101.' => ['more' => 'v'] + $hundred,
+            'The parameters of a task hold 1048576 bytes at most, names included; got 1048577.' => ['text' => $largest, 'x' => ''],
+        ] as $message => $parameters) {
+            try {
+                new TaskRequest('k', 's', 'en', $parameters);
+                self::fail('Parameters past the bound were accepted.');
+            } catch (InvalidAiValue $invalidAiValue) {
+                self::assertSame($message, $invalidAiValue->getMessage());
+            }
+        }
+    }
 }

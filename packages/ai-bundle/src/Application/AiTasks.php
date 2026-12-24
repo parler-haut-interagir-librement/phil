@@ -160,7 +160,7 @@ final readonly class AiTasks
     /**
      * Everything a call needs, its place among the subject's running tasks taken and its quota reserved.
      *
-     * @return array{string, TaskDefinition, ModelCall, KeySource, string|null, Cost, SemaphoreInterface|null}
+     * @return array{string, TaskDefinition, ModelCall, KeySource, string|null, Cost, RunningPlace|null}
      */
     private function admit(TaskRequest $request): array
     {
@@ -170,7 +170,8 @@ final readonly class AiTasks
         $source = null === $userKey ? KeySource::Application : KeySource::User;
         $id = Uuid::v7()->toRfc4122();
         $bound = $this->bound($definition);
-        $place = $this->quota?->enter($request->subject, $source);
+        $semaphore = $this->quota?->enter($request->subject, $source);
+        $place = $semaphore instanceof SemaphoreInterface ? new RunningPlace($semaphore, $this->clock, $this->quota->placeTtl) : null;
 
         try {
             $this->quota?->admit($request->subject, $source, $definition->reserve, $id, $bound);
@@ -195,7 +196,7 @@ final readonly class AiTasks
     /**
      * @return Generator<int, string, mixed, Suggestion>
      */
-    private function pieces(string $id, TaskRequest $request, TaskDefinition $definition, ModelCall $call, KeySource $source, #[SensitiveParameter] ?string $userKey, DateTimeImmutable $startedAt, Cost $bound, ?SemaphoreInterface $place): Generator
+    private function pieces(string $id, TaskRequest $request, TaskDefinition $definition, ModelCall $call, KeySource $source, #[SensitiveParameter] ?string $userKey, DateTimeImmutable $startedAt, Cost $bound, ?RunningPlace $place): Generator
     {
         $completion = null;
 
@@ -205,6 +206,8 @@ final readonly class AiTasks
                     $pieces = $this->completions->stream($call, $userKey);
 
                     foreach ($pieces as $piece) {
+                        $place?->keep();
+
                         yield $piece;
                     }
 

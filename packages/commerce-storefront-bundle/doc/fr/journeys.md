@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6828f694630e363a9a1d68e0ba205b25e54ba0b1ebcb3c4fe0e7e6a52e2bff18 -->
+<!-- phil-dev source-sha256=f9cab1dc4fcdc173c7e73e17c59e1a37dcc2f6ddbd7e7e7c0a6a644cdb169fda -->
 # Parcours
 
 Chaque page de la vitrine, sous le préfixe avec lequel l'application importe les routes. Une page GET ne change rien ;
@@ -69,7 +69,10 @@ une quantité hors des bornes répond 422 avec une page qui le dit.
    moment et le passe, puis son paiement est lancé par les `Payments` du noyau pour ce qui reste à payer. Une revue qui
    trouve un problème ne passe rien : le problème est enregistré avec le panier et l'acheteur retourne à la révision.
    La même clé sur une commande déjà passée répond par un 303 vers la confirmation et ne lance aucun second paiement ;
-   une autre clé est refusée.
+   une autre clé est refusée. Quand la première soumission s'est arrêtée avant d'enregistrer un paiement, la même clé
+   lance ce paiement, par la méthode avec laquelle la commande a été passée, à partir de 90 secondes après la passation :
+   plus tôt, la première soumission attend peut-être encore le processeur, et l'acheteur arrive à la confirmation, qui
+   offre de payer.
 
    - Un *gateway* qui donne une redirection envoie l'acheteur à la page https du processeur.
    - Celui qui donne un secret client affiche `checkout/pay.html.twig`, qu'une application dont le processeur exécute
@@ -102,7 +105,9 @@ un paiement échoué par exemple.
 commande, et répond de la même façon qu'un lien soit parti ou non. Avec `claims.bus`, la requête envoie un message
 `SendClaimLink`, qui porte le numéro de la commande et la locale, et le *worker* qui le traite émet le lien et envoie
 le courriel. Le lien ouvre une page qui nomme la commande et ne change rien ; un client connecté la confirme par un
-formulaire, qui lui rattache la commande. Le lien n'ouvre ensuite plus rien.
+formulaire, qui lui rattache la commande, puis utilise le lien. La page ne s'ouvre ensuite plus ; le même client qui
+confirme de nouveau est envoyé à la commande, afin qu'une revendication interrompue par une panne se termine avec le
+même lien, jusqu'à son expiration.
 
 ## Compte — `GET /account/orders`, `GET /account/orders/{number}`, `POST /account/orders/{number}/pay-again`
 

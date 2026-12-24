@@ -88,6 +88,11 @@ final class ConsignmentRefused extends DomainException implements DomainError
         return new self(\sprintf('A payout with the key %s is written already: the same payout is never written twice.', $key));
     }
 
+    public static function duplicateReceipt(string $key, string $location): self
+    {
+        return new self(\sprintf('The receipt %s is written already at %s: the same goods are never received twice.', $key, $location));
+    }
+
     public static function alreadyReversed(string $id): self
     {
         return new self(\sprintf('The payout %s is reversed already.', $id));

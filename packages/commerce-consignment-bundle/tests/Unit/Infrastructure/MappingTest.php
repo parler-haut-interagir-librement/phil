@@ -13,8 +13,10 @@ use Phil\CommerceConsignmentBundle\Domain\Consignor\StatementFrequency;
 use Phil\CommerceConsignmentBundle\Domain\Consignor\UnsoldPolicy;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignmentAgreement;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayout;
+use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayoutLock;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorStatement;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
+use Phil\CommerceConsignmentBundle\Domain\Model\ReceivedReceipt;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 use Phil\CommerceConsignmentBundle\Domain\Stock\EntryKind;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\Owner;
@@ -35,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ConsignmentAgreement::class)]
 #[CoversClass(ConsignorStatement::class)]
 #[CoversClass(ConsignorPayout::class)]
+#[CoversClass(ConsignorPayoutLock::class)]
+#[CoversClass(ReceivedReceipt::class)]
 #[CoversClass(BinaryKeysListener::class)]
 final class MappingTest extends TestCase
 {
@@ -69,6 +73,18 @@ final class MappingTest extends TestCase
             'reference' => ['reference', 'string', 64, true, false],
             'reverses' => ['reverses', 'string', 36, true, true],
             'recordedAt' => ['recorded_at', 'datetime_utc_immutable', null, false, false],
+        ],
+        ConsignorPayoutLock::class => [
+            'payouts' => ['payouts', 'integer', null, false, false],
+            'version' => ['version', 'integer', null, false, false],
+            'consignor' => ['consignor', 'string', 64, false, false],
+            'currency' => ['currency', 'string', 3, false, true],
+        ],
+        ReceivedReceipt::class => [
+            'id' => ['id', 'string', 36, false, true],
+            'location' => ['location', 'string', 64, false, false],
+            'receiptKey' => ['receipt_key', 'string', 64, false, false],
+            'receivedAt' => ['received_at', 'datetime_utc_immutable', null, false, false],
         ],
         LedgerEntry::class => [
             'id' => ['id', 'string', 36, false, true],
@@ -137,7 +153,8 @@ final class MappingTest extends TestCase
             }
 
             // The other options of a key stay as the mapping writes them.
-            self::assertTrue($metadata->getFieldMapping('id')->options['fixed'] ?? false, $class);
+            $fixed = $metadata->hasField('id') ? 'id' : 'currency';
+            self::assertTrue($metadata->getFieldMapping($fixed)->options['fixed'] ?? false, $class);
         }
     }
 
@@ -156,6 +173,8 @@ final class MappingTest extends TestCase
             ConsignmentAgreement::version(Owner::consignor('c'), Fixtures::at(9), 1, UnsoldPolicy::ReturnToConsignor, StatementFrequency::Monthly, Fixtures::at(9)),
             ConsignorStatement::issue('ST-1', Owner::consignor('c'), Currency::of('CAD'), StatementPeriod::of(Fixtures::at(9), Fixtures::at(10)), [], [], Fixtures::at(10)),
             ConsignorPayout::record('k', Owner::consignor('c'), Fixtures::cad(1), Fixtures::at(9), 'cash', null, Fixtures::at(9)),
+            ConsignorPayoutLock::take('c', 'CAD'),
+            ReceivedReceipt::of(Fixtures::mixedReceipt(), Fixtures::at(9)),
         ];
 
         foreach ($entities as $entity) {

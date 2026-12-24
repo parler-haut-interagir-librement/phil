@@ -34,6 +34,14 @@ A payout whose key is written already is refused: the same payout written twice 
 key is unique in the table too, so that two requests that write the same payout at once cannot both flush: the second
 flush throws Doctrine's `UniqueConstraintViolationException`, and nothing of it is written.
 
+## Two payouts at once
+
+Two different payouts to one consignor, in one currency, written at once would each read the same balance, and pay
+together more than it. `record()` takes the lock of the consignor and the currency before it reads the balance: the
+second flush throws Doctrine's `OptimisticLockException` — or, for the first payout ever written to that consignor,
+`UniqueConstraintViolationException` —, and nothing of it is written. Try again with a new entity manager: the payout is
+then held to what is left. Record the payout before the money leaves, or a payout refused here is paid already.
+
 ## Corrections
 
 A payout is never changed nor deleted. A payout written by mistake is cancelled by its **reversal**:

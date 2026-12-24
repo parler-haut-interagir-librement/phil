@@ -94,7 +94,7 @@ final class UnsoldStockTest extends TestCase
         $this->ledger->receive(Receipt::of('CS-1', Fixtures::SHELF, array_map(static fn (int $i): ReceiptLine => ReceiptLine::consigned('S'.$i, 1, Fixtures::AUTHOR, ConsignmentTerms::commission(1)), range(1, 500))), Fixtures::utc('2026-10-02'));
         self::assertCount(500, $this->unsold->due(Fixtures::utc('2026-11-01')));
 
-        $this->ledger->receive(Fixtures::consigned(1, Fixtures::AUTHOR, ConsignmentTerms::commission(1)), Fixtures::utc('2026-10-02'));
+        $this->ledger->receive(Fixtures::consigned(1, Fixtures::AUTHOR, ConsignmentTerms::commission(1), 'CS-2'), Fixtures::utc('2026-10-02'));
         self::assertCount(500, $this->unsold->due(Fixtures::utc('2026-11-01')));
         self::assertCount(501, $this->unsold->due(Fixtures::utc('2026-11-01'), limit: 501));
     }

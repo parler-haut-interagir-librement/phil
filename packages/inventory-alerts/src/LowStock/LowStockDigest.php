@@ -27,4 +27,17 @@ final readonly class LowStockDigest
     {
         return array_map(static fn (LowStockAlert $alert): string => $alert->movement->id, $this->alerts);
     }
+
+    /**
+     * The same key for the same alerts at the same location, 64 hexadecimal characters: what a queue drops a duplicate
+     * by.
+     */
+    public function key(): string
+    {
+        // No code has a control character: the separators cannot be confused with one.
+        return hash('sha256', implode("\n", [
+            $this->location,
+            ...array_map(static fn (LowStockAlert $alert): string => $alert->sku."\0".$alert->situation->value."\0".$alert->movement->id, $this->alerts),
+        ]));
+    }
 }

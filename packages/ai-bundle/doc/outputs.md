@@ -56,9 +56,12 @@ Running the tools and handing their results back to the model in a loop is the w
 ## Images and speech
 
 An `image` or `speech` task sends its user prompt alone, as text-to-image and text-to-speech models take it, and reads
-the bytes the platform returns: the suggestion's `media` is a `Media`, its `bytes` and its `mimeType`, and
-`toDataUri()` gives a `data:` address for an `<img>` or an `<audio>` shown before the person decides. The bytes live
-only in the suggestion; the application stores what the person accepts, with `phil/media-bundle` for instance.
+the bytes the platform returns: the suggestion's `media` is a `Media`, its `bytes` and its `mimeType`, and `toDataUri()`
+gives a `data:` address for an `<img>` or an `<audio>` shown before the person decides. That address names only the type
+of a raster image or of a sound, without its parameters; any other type, HTML and SVG among them, is written
+`application/octet-stream`. `mimeType` stays the type the platform announced: never serve the bytes under it without
+checking it. The bytes live only in the suggestion; the application stores what the person accepts, with
+`phil/media-bundle` for instance.
 
 A model that charges by the image or the request, whatever its tokens, takes a price per call:
 
@@ -105,7 +108,9 @@ phil_ai:
 The model is named `owner/name`; the task's options join the prompt in the model's input. The request asks Replicate
 to wait for the prediction, 60 seconds at most; a prediction that has not succeeded by then, failed or was cancelled
 fails the task. The image is fetched from Replicate's delivery network only, over HTTPS, without following a
-redirect, and refused past 20 MiB: an address elsewhere in an answer never sends the server anywhere else.
+redirect, and refused past 20 MiB: an address elsewhere in an answer never sends the server anywhere else. Its type is
+read from its first bytes, whatever the network announces: anything but a PNG, JPEG, GIF, WebP or AVIF image fails the
+task.
 
 ## Streaming
 
@@ -127,3 +132,7 @@ model proposes while streaming come back in the suggestion. The whole suggestion
 
 A stream is read once. A failure while reading throws `TaskFailed`; a stream left before its end, or never read, is
 journaled as failed: what was shown was never a whole proposal. Either way the task is given back to the quota.
+
+A streamed answer stops at 4 MiB, its text and its tool calls together: the piece that would pass that bound is not
+yielded, and the stream fails with `TaskFailed`. To set another bound, define `SymfonyAiCompletions` yourself with its
+last argument, `maxStreamBytes`.

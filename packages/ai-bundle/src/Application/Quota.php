@@ -36,7 +36,7 @@ final readonly class Quota
     public const string APPLICATION_SUBJECT = 'phil_ai.application';
 
     /**
-     * How long a place among the tasks running at once is held at most, in seconds, when the task never ends.
+     * How long a place among the tasks running at once is held without being renewed, in seconds, by default.
      */
     public const float CONCURRENCY_TTL = 300.0;
 
@@ -62,8 +62,10 @@ final readonly class Quota
     /**
      * @param SemaphoreFactory|null $semaphores  the factory of the semaphore that bounds the tasks running at once
      * @param int|null              $concurrency how many tasks of one subject run at once; null for no bound
+     * @param float                 $placeTtl    how long a place is held without being renewed, in seconds: longer than
+     *                                           the longest call, which nothing renews while it waits for the model
      *
-     * @throws InvalidAiValue when the bound is below one, or comes without a semaphore factory
+     * @throws InvalidAiValue when the bound is below one, or comes without a semaphore factory, or the time is not positive
      */
     public function __construct(
         private UsageMeter $meter,
@@ -75,7 +77,12 @@ final readonly class Quota
         private string $ceilingSubject = self::APPLICATION_SUBJECT,
         ?SemaphoreFactory $semaphores = null,
         ?int $concurrency = null,
+        public float $placeTtl = self::CONCURRENCY_TTL,
     ) {
+        if ($placeTtl <= 0.0) {
+            throw InvalidAiValue::because(\sprintf('A place among the tasks running at once is held for more than 0 seconds; got %s.', $placeTtl));
+        }
+
         if (null !== $concurrency && ($concurrency < 1 || !$semaphores instanceof SemaphoreFactory)) {
             throw InvalidAiValue::because(\sprintf('A bound of the tasks running at once is one or more, with a semaphore factory; got %d.', $concurrency));
         }
@@ -179,7 +186,7 @@ final readonly class Quota
 
         [$semaphores, $concurrency] = $this->places;
         // Released by AiTasks when the task ends; the time to live frees a place a process that died never gave back.
-        $semaphore = $semaphores->createSemaphore(self::SEMAPHORE_PREFIX.hash('xxh128', $subject->value), $concurrency, 1, self::CONCURRENCY_TTL, false);
+        $semaphore = $semaphores->createSemaphore(self::SEMAPHORE_PREFIX.hash('xxh128', $subject->value), $concurrency, 1, $this->placeTtl, false);
 
         if (!$semaphore->acquire()) {
             throw TooManyTasks::atOnce($concurrency);

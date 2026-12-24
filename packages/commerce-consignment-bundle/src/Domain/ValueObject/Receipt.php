@@ -9,7 +9,7 @@ use Phil\Ddd\Exception\InvalidValue;
 
 /**
  * Goods that came in at one location under one reference — a delivery note, a consignment slip —, optionally against a
- * purchase order of `phil/commerce-logistics-bundle`.
+ * purchase order of `phil/commerce-logistics-bundle`. Its key, the reference by default, is received once per location.
  */
 final readonly class Receipt
 {
@@ -24,23 +24,29 @@ final readonly class Receipt
         public string $location,
         public array $lines,
         public ?string $purchaseOrder,
+        public string $key,
     ) {
     }
 
     /**
      * @param list<ReceiptLine> $lines
+     * @param string|null       $key   what tells this receipt from another of the same reference — two suppliers who
+     *                                 number alike, a delivery in two parts —; the reference by default
      */
-    public static function of(string $reference, string $location, array $lines, ?string $purchaseOrder = null): self
+    public static function of(string $reference, string $location, array $lines, ?string $purchaseOrder = null, ?string $key = null): self
     {
         if ([] === $lines || \count($lines) > self::MAX_LINES) {
             throw InvalidValue::because(\sprintf('A receipt holds 1 to %d lines; %d were given.', self::MAX_LINES, \count($lines)));
         }
 
+        $reference = LedgerInput::identifier($reference, 'reference');
+
         return new self(
-            LedgerInput::identifier($reference, 'reference'),
+            $reference,
             LedgerInput::identifier($location, 'location'),
             $lines,
             null === $purchaseOrder ? null : LedgerInput::identifier($purchaseOrder, 'purchase order'),
+            null === $key ? $reference : LedgerInput::identifier($key, 'receipt key'),
         );
     }
 

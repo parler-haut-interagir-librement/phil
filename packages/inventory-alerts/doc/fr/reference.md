@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed3fe9a84c8b9c0a7245a5f7a3ee09d56a730f3871153f7c5314e0795916645f -->
+<!-- phil-dev source-sha256=0beb750383fb44f0200c5aafcce11b9b18cb19f7cb710f3e818526eac4752a83 -->
 # Référence
 
 ## `Phil\InventoryAlerts\Stock`
@@ -27,8 +27,8 @@
 
 | Type | Rôle |
 |---|---|
-| `LowStockMonitor` | Vérifie le stock après des mouvements et prévient le personnel, un sommaire par emplacement. |
-| `LowStockDigest` | Les alertes d'un emplacement ; `movementIds()`. |
+| `LowStockMonitor` | Vérifie le stock après des mouvements et prévient le personnel, un sommaire par emplacement ; deux appels en même temps signalent une situation une seule fois. |
+| `LowStockDigest` | Les alertes d'un emplacement ; `movementIds()`, `key()`. |
 | `LowStockAlert` | UGS, emplacement, situation, unités disponibles, seuil, mouvement. |
 | `LowStockSituation` | `Low`, `Out` ; `of()`. |
 
@@ -37,7 +37,7 @@
 | Type | Rôle |
 |---|---|
 | `Subscriptions` | `subscribeBackInStock()`, `subscribePriceDrop()`, `unsubscribeToken()`, `unsubscribe()`, `purgeNotified()`. |
-| `SubscriberAlerts` | `restocked()`, `priceChanged()` : envoie une vague et met fin à ses abonnements. |
+| `SubscriberAlerts` | `restocked()`, `priceChanged()` : réserve et envoie une vague, et met fin à ses abonnements. |
 | `Subscription` | Identifiant, type, UGS, adresse, date, seuil, date de notification, locale ; `newId()`, `isActive()`, `notified()`. |
 | `SubscriptionKind` | `BackInStock`, `PriceDrop`. |
 | `Price` | Un montant en unités mineures et une devise ISO 4217 ; `isAtOrBelow()`. |
@@ -51,9 +51,9 @@
 |---|---|
 | `StockLevelSource` | Les niveaux du stock. |
 | `LowStockThresholds` | Le seuil d'une UGS à un emplacement. |
-| `LowStockStateStore` | La situation signalée en dernier au personnel. |
+| `LowStockStateStore` | La situation signalée en dernier au personnel, changée par un seul appel. |
 | `StaffNotifier` | Envoie un sommaire de stock bas. |
-| `SubscriptionStore` | Garde les abonnements. |
+| `SubscriptionStore` | Garde les abonnements, et les réserve pour un seul appel. |
 | `SubscriberNotifier` | Envoie une vague d'alertes aux abonnés. |
 | `SellableSkus` | Dit si une UGS est en vente ; facultatif. |
 

@@ -22,7 +22,7 @@ The package needs PHP 8.5 or later and Symfony 8.2 or later, with `phil/commerce
 
 ## The tables
 
-The bundle maps five tables, registered with Doctrine by the bundle itself; write their migration as usual:
+The bundle maps seven tables, registered with Doctrine by the bundle itself; write their migration as usual:
 
 ```sh
 bin/console doctrine:migrations:diff
@@ -36,11 +36,29 @@ bin/console doctrine:migrations:migrate
 | `phil_commerce_consignment_agreement` | One row per version of an agreement, never changed: `id`, `consignor`, `effective_from` (unique with the consignor), `term_days`, `unsold_policy`, `extension_days`, `extensions`, `frequency` and `recorded_at`. |
 | `phil_commerce_consignment_statement` | One row per statement, never changed: `id`, `number` (unique), `consignor`, `currency`, `period_start`, `period_end`, `issued_at`, the units sold, returned, bought out and given back, `revenue`, `share`, `commission`, and the frozen lines and units held in `entry_lines` and `held_units`, as JSON. |
 | `phil_commerce_consignment_payout` | One row per payout or reversal, never changed: `id`, `idempotency_key` (unique), `consignor`, `currency`, `amount`, `paid_at`, `method`, `reference`, `reverses` (unique: a payout is reversed once) and `recorded_at`. |
+| `phil_commerce_consignment_payout_lock` | One row per consignor and currency paid, which each payout changes: `consignor` and `currency` (the key), `payouts` and `version`. |
+| `phil_commerce_consignment_receipt` | One row per receipt, never changed: `id`, `location` and `receipt_key` (unique together: a receipt is written once at a location) and `received_at`. |
 
 Amounts are integers in the currency's smallest unit. On MySQL and MariaDB, the keys — identifiers, SKU, location,
 consignor, reference — take the binary collation `utf8mb4_bin`, so the SKU `bk-1` is never `BK-1`; PostgreSQL and
 SQLite compare them byte by byte already. Every instant is a `datetime_utc_immutable`: it is written and read in UTC
 whatever the time zone of the process, and comes back in UTC.
+
+### Upgrading from 0.3
+
+Version 0.4 adds the last two tables. The receipts written before are known to the new one once it is filled from the
+ledger's entries, in the migration that creates it:
+
+```sql
+INSERT INTO phil_commerce_consignment_receipt (id, location, receipt_key, received_at)
+SELECT MIN(id), location, reference, MIN(moved_at)
+FROM phil_commerce_consignment_entry
+WHERE kind IN ('received', 'adopted')
+GROUP BY location, reference;
+```
+
+Without it, a receipt written before the upgrade can be written once more. An application that receives several
+deliveries under one reference at one location now gives each a key: see [Receiving goods](receiving.md).
 
 ## Twig
 

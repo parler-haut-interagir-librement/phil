@@ -158,9 +158,15 @@ phil_ai:
 It needs `symfony/semaphore`, which the bundle suggests and does not require; it is off by default. Each subject has
 its own semaphore, `phil_ai.concurrency.` followed by the XXH128 hash of the subject; `quota.semaphore_factory` names
 the factory, FrameworkBundle's `semaphore.factory` by default. The place is taken before the reservation and given back
-when the task ends — answered, failed, refused by the quota, or its stream read to the end, left or never read —; its
-time to live, 300 seconds, frees the place of a process that died before. A task that finds every place taken throws
-`TooManyTasks`, and nothing is counted nor called. The semaphore adds to the reservation and never replaces it.
+when the task ends — answered, failed, refused by the quota, or its stream read to the end, left or never read. A task
+that finds every place taken throws `TooManyTasks`, and nothing is counted nor called. The semaphore adds to the
+reservation and never replaces it.
+
+The time to live of a place, `quota.concurrency_ttl`, 300 seconds by default, frees the place of a process that died.
+`stream()` renews it as the pieces come, once a third of that time has passed; a renewal that fails never interrupts
+the answer. Nothing renews it while `run()` waits for the model, nor while a stream stays silent, as a model that
+reasons at length does: a call longer than the time to live loses its place, and one more task may then start. Set
+`concurrency_ttl` above the longest call the platform's timeout allows.
 
 The limits come from the meters, or from a limit provider of `phil/usage-meter` — for instance the features
 `usage:ai_tokens:<limit>` of `phil/commerce-subscription-bundle` offers, so a paid offer raises the quota.

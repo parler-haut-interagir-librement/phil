@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84f600a1c70e021033598aa28da66a1c6f4d9673eab3974bcb113a522bf370c1 -->
+<!-- phil-dev source-sha256=6db03c034a92fd054351a091dd0e9eaf3bd9745cdf28a278c69e6ccd6a6f99e9 -->
 # Recevoir des marchandises
 
 Une `Receipt` est un ensemble de marchandises arrivées à un emplacement sous une référence — un bordereau de livraison,
@@ -24,13 +24,27 @@ $layers = $stock->receive($receipt, $clock->now());
 
 | Valeur | Règle |
 |---|---|
-| SKU, emplacement, consignataire, référence | De 1 à 64 caractères, aucun caractère de contrôle, comparés octet par octet |
+| SKU, emplacement, consignataire, référence, clé | De 1 à 64 caractères, aucun caractère de contrôle, comparés octet par octet |
 | Quantité | Une unité ou plus |
 | Coût unitaire, part | Zéro ou plus ; la part est due pour chaque unité vendue, quel que soit le prix |
 | Commission | De 0 à 1 000 000 de parties par million — l'unité des taux de `phil/pricing` —, un entier qui n'arrondit jamais une fraction avant que le prix soit connu |
 
 `ConsignmentStock::receive()` ouvre une couche par ligne, écrit une écriture `received` pour chacune, puis ajoute les
 unités au stock du module de logistique à l'emplacement de la réception. Un refus du grand livre ne déplace aucun stock.
+
+## La même réception deux fois
+
+Une réception s'écrit une fois à un emplacement : une seconde de la même **clé** — sa référence, sauf si l'application en
+donne une autre — est refusée par `ConsignmentRefused`, reçue ou adoptée, et rien ne bouge. La clé est aussi unique dans
+la table : quand deux requêtes écrivent la même réception en même temps, le second `flush` lève
+l'`UniqueConstraintViolationException` de Doctrine, et rien n'en est écrit.
+
+Deux fournisseurs qui numérotent leurs bordereaux de la même façon, ou une livraison qui arrive en deux fois sous un même
+bordereau, prennent leur propre clé ; la référence reste ce que montre le grand livre :
+
+```php
+$second = Receipt::of('DN-1042', 'store', $lines, key: 'DN-1042/2');
+```
 
 ## Contre un bon de commande
 

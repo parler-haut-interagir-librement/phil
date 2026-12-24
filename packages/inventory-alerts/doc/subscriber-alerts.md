@@ -68,6 +68,24 @@ by subscription date then identifier.
 notifier throws, nothing is marked and the wave is sent again on the next call. A subscription serves one alert: once
 it is delivered, `Subscriptions::purgeNotified($before)` deletes it, address included.
 
+## Two calls at once
+
+Two workers that receive the same units, or a job run twice, never tell anyone twice: the subscriptions of a wave are
+**reserved** in the store before it is sent, and each call sends only what it reserved. The other call returns null, or
+a smaller wave. While a wave is being sent, a call may so return null although others wait behind it: call again later,
+as for a full wave.
+
+A reservation lasts 10 minutes, the fifth argument of `SubscriberAlerts` in seconds. Make it longer than the notifier
+takes to send its largest wave; a notifier that throws lifts it at once.
+
+```php
+$alerts = new SubscriberAlerts($store, $notifier, new WavePolicy(), $sellableSkus, reservationSeconds: 1_800);
+```
+
+A process killed while it sends leaves its wave reserved: once the reservation is over, the next call sends the wave
+again, in full. A notifier that must not repeat the alerts already gone keeps the subscription identifiers it sent: a
+subscription serves one alert, so its identifier is the key.
+
 A wave carries the kind, the SKU, the subscriptions and, for a price drop, the new price — never the units left. An
 alert says the SKU is back or cheaper; it never presses with a scarcity.
 

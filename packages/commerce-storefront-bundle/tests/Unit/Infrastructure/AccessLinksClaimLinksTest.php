@@ -45,7 +45,7 @@ final class AccessLinksClaimLinksTest extends TestCase
         self::assertSame('W-1', $claims->orderOf($token));
         self::assertSame('W-1', $claims->orderOf($token), 'Opening uses nothing.');
         self::assertSame('W-1', $claims->consume($token, 'customer-1'));
-        self::assertNull($claims->orderOf($token));
+        self::assertSame('W-1', $claims->orderOf($token), 'A used link names its order until it expires.');
         self::assertNull($claims->consume($token, 'customer-2'));
     }
 

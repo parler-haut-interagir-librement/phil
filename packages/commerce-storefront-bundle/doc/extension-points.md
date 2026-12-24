@@ -14,7 +14,7 @@ Alias the port to your own service, or name it in the configuration where an opt
 | `Application\Contract\TaxZones` | `ConfiguredTaxZones`, from `tax_zones` | Find the tax zone of an address another way. |
 | `Application\Contract\OrderNumbers` | `RandomOrderNumbers`, a prefix and 80 random bits | Number the orders from your own sequence. |
 | `Application\Contract\CustomerOrders` | `DoctrineCustomerOrders` | Read a customer's orders from elsewhere. |
-| `Application\Contract\ClaimLinks` | `AccessLinksClaimLinks`, with `claims.enabled` | Keep the claim links elsewhere. |
+| `Application\Contract\ClaimLinks` | `AccessLinksClaimLinks`, with `claims.enabled` | Keep the claim links elsewhere; `orderOf()` names the order until the link expires, even once used. |
 | `Application\Contract\ClaimLinkSender` | `MailerClaimLinkSender`, with `claims.enabled` | Send the claim link another way; it runs where `SendClaimLink` is handled, so send at once rather than queue the address. |
 | `Application\Contract\ClaimLinkRequests` | `ImmediateClaimLinkRequests`, or `MessengerClaimLinkRequests` with `claims.bus` | Hand the request for a claim link to something else than the request or a Messenger bus. |
 | `Application\Contract\UnitOfWork` | `DoctrineUnitOfWork` | Commit the steps another way. |

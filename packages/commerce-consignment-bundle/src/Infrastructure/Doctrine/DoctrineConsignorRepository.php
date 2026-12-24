@@ -9,14 +9,17 @@ use Override;
 use Phil\CommerceConsignmentBundle\Domain\Contract\ConsignorRepository;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignmentAgreement;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayout;
+use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayoutLock;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorStatement;
 
 /**
- * Agreements, statements and payouts in three tables: `phil_commerce_consignment_agreement`,
- * `phil_commerce_consignment_statement` and `phil_commerce_consignment_payout`.
+ * Agreements, statements and payouts in four tables: `phil_commerce_consignment_agreement`,
+ * `phil_commerce_consignment_statement`, `phil_commerce_consignment_payout` and the lock of the payouts,
+ * `phil_commerce_consignment_payout_lock`.
  *
  * Nothing is flushed here. A lookup by key, and the sum of what was paid, count what this request persisted and has not
- * flushed yet; the unique constraints of the tables refuse, at the flush, a payout another request wrote meanwhile.
+ * flushed yet; the unique constraints of the tables and the version of the lock refuse, at the flush, a payout another
+ * request wrote meanwhile.
  */
 final readonly class DoctrineConsignorRepository implements ConsignorRepository
 {
@@ -69,6 +72,20 @@ final readonly class DoctrineConsignorRepository implements ConsignorRepository
     public function statementsOf(string $consignor, int $limit): array
     {
         return $this->entityManager->getRepository(ConsignorStatement::class)->findBy(['consignor' => $consignor], ['issuedAt' => 'DESC', 'id' => 'DESC'], max(1, $limit));
+    }
+
+    #[Override]
+    public function lockPayouts(string $consignor, string $currency): void
+    {
+        $lock = $this->entityManager->find(ConsignorPayoutLock::class, ['consignor' => $consignor, 'currency' => $currency]);
+
+        if ($lock instanceof ConsignorPayoutLock) {
+            $lock->retake();
+
+            return;
+        }
+
+        $this->entityManager->persist(ConsignorPayoutLock::take($consignor, $currency));
     }
 
     #[Override]

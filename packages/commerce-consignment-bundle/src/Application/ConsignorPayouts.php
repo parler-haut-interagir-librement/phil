@@ -31,12 +31,15 @@ final readonly class ConsignorPayouts
 
     /**
      * Writes a payout of at most the balance owed. A key already written refuses it: the same payout written twice by
-     * mistake, a form sent again.
+     * mistake, a form sent again. Two payouts to one consignor in one currency written at once cannot both flush: the
+     * caller tries the second again, on the balance the first one left.
      */
     public function record(string $idempotencyKey, Owner $consignor, Money $amount, DateTimeImmutable $paidAt, string $method, ?string $reference, DateTimeImmutable $at): ConsignorPayout
     {
         $payout = ConsignorPayout::record($idempotencyKey, $consignor, $amount, $paidAt, $method, $reference, $at);
         $this->checkKey($payout->idempotencyKey);
+        // Taken before the balance is read, so that the balance a payout relies on cannot change unnoticed.
+        $this->consignors->lockPayouts($payout->consignor, $amount->currency->code);
         $balance = $this->balance($consignor, $amount->currency)->balance;
 
         if ($amount->isGreaterThan($balance)) {

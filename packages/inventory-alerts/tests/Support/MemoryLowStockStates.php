@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace Phil\InventoryAlerts\Tests\Support;
 
+use Closure;
 use Phil\InventoryAlerts\Contract\LowStockStateStore;
 use Phil\InventoryAlerts\LowStock\LowStockSituation;
 
 /**
- * The situations told to the staff, kept in memory, with the number of forgets.
+ * The situations told to the staff, kept in memory, with the number of changes.
  */
 final class MemoryLowStockStates implements LowStockStateStore
 {
-    public int $forgets = 0;
+    public int $changes = 0;
 
-    /** @var array<string, LowStockSituation> */
+    /** @var ?Closure(): mixed what another request does just before the next change */
+    public ?Closure $beforeChange = null;
+
+    /** @var array<string, ?LowStockSituation> */
     public array $situations = [];
 
     public function situation(string $sku, string $location): ?LowStockSituation
@@ -22,14 +26,22 @@ final class MemoryLowStockStates implements LowStockStateStore
         return $this->situations[$sku."\0".$location] ?? null;
     }
 
-    public function remember(string $sku, string $location, LowStockSituation $situation): void
+    public function change(string $sku, string $location, ?LowStockSituation $from, ?LowStockSituation $to): bool
     {
-        $this->situations[$sku."\0".$location] = $situation;
-    }
+        $beforeChange = $this->beforeChange;
+        $this->beforeChange = null;
 
-    public function forget(string $sku, string $location): void
-    {
-        ++$this->forgets;
-        unset($this->situations[$sku."\0".$location]);
+        if ($beforeChange instanceof Closure) {
+            $beforeChange();
+        }
+
+        if ($this->situation($sku, $location) !== $from) {
+            return false;
+        }
+
+        ++$this->changes;
+        $this->situations[$sku."\0".$location] = $to;
+
+        return true;
     }
 }

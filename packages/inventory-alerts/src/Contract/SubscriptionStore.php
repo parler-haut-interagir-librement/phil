@@ -17,7 +17,7 @@ use Phil\InventoryAlerts\Subscription\SubscriptionKind;
 interface SubscriptionStore
 {
     /**
-     * Inserts the subscription, or replaces the one with its identifier.
+     * Inserts the subscription, or replaces the one with its identifier, whose reservation is kept as it is.
      */
     public function save(Subscription $subscription): void;
 
@@ -31,14 +31,32 @@ interface SubscriptionStore
     /**
      * The first active subscriptions to a SKU for a kind of alert, in the order they were made — subscription date,
      * then identifier —, at most $limit (1 or more). For price-drop alerts, only those whose threshold the price is
-     * at or below.
+     * at or below. A reserved subscription is still active.
      *
      * @return list<Subscription>
      */
     public function active(SubscriptionKind $kind, string $sku, int $limit, ?Price $price = null): array;
 
     /**
-     * Marks the subscriptions as notified at a time: they are no longer active.
+     * Reserves until a time the subscriptions that are active and have no reservation running at $at, so that only the
+     * caller tells them. The condition and the write are one operation of the store, such as an UPDATE with the
+     * condition in its WHERE clause: of two calls at once, one alone takes a subscription.
+     *
+     * @param non-empty-list<string> $ids
+     *
+     * @return list<string> the identifiers this call reserved
+     */
+    public function reserve(array $ids, DateTimeImmutable $at, DateTimeImmutable $until): array;
+
+    /**
+     * Lifts the reservation of subscriptions whose alert was not sent.
+     *
+     * @param non-empty-list<string> $ids
+     */
+    public function release(array $ids): void;
+
+    /**
+     * Marks the subscriptions as notified at a time: they are no longer active, and their reservation is lifted.
      *
      * @param non-empty-list<string> $ids
      */

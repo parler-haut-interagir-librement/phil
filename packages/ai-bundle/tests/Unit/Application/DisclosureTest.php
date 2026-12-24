@@ -74,6 +74,18 @@ final class DisclosureTest extends TestCase
         self::assertSame('data:application/octet-stream;base64,TVAz', new Media('MP3')->toDataUri());
     }
 
+    public function testADataAddressTakesOnlyImagesAndSoundsWithoutParameters(): void
+    {
+        foreach (['IMAGE/PNG' => 'image/png', 'image/png; charset=x' => 'image/png', ' image/webp ;q=1' => 'image/webp', 'audio/ogg; codecs=opus' => 'audio/ogg', 'audio/mpeg' => 'audio/mpeg'] as $announced => $written) {
+            self::assertSame('data:'.$written.';base64,eA==', new Media('x', $announced)->toDataUri());
+        }
+
+        foreach (['text/html', 'image/svg+xml', 'image/png,<script>', 'application/xhtml+xml', '', ';image/png'] as $announced) {
+            $media = new Media('<script>', $announced);
+            self::assertSame(['data:application/octet-stream;base64,PHNjcmlwdD4=', $announced], [$media->toDataUri(), $media->mimeType]);
+        }
+    }
+
     public function testTheRegisterListsEachUseOfTheConfiguration(): void
     {
         $register = new AiUsageRegister(new TaskCatalog(

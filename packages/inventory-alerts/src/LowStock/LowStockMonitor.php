@@ -12,6 +12,7 @@ use Phil\InventoryAlerts\Exception\InvalidInput;
 use Phil\InventoryAlerts\Internal\Check;
 use Phil\InventoryAlerts\Stock\StockLevel;
 use Phil\InventoryAlerts\Stock\StockMovement;
+use Throwable;
 
 /**
  * Reads the stock after movements and tells the staff of each location which SKUs became low or ran out there. A
@@ -31,8 +32,9 @@ final readonly class LowStockMonitor
     }
 
     /**
-     * Checks the SKUs and locations of the movements, notifies one digest per location with something new, and
-     * remembers each situation once its digest is sent.
+     * Checks the SKUs and locations of the movements, and notifies one digest per location with something new. Each
+     * situation is changed in the store before its digest is sent, so that of two requests at once a single one tells it;
+     * it is changed back when the notifier fails.
      *
      * @param iterable<StockMovement> $movements at most 10,000; of several movements of a SKU at a location, the last
      *                                           one names the alert, at the place of the first
@@ -52,33 +54,97 @@ final readonly class LowStockMonitor
             $latest[$movement->sku."\0".$movement->location] = $movement;
         }
 
-        $alerts = [];
+        $changes = [];
 
         foreach ($latest as $movement) {
-            $alert = $this->check($movement);
+            $change = $this->check($movement);
 
-            if ($alert instanceof LowStockAlert) {
-                $alerts[$alert->location][] = $alert;
+            if (null !== $change) {
+                $changes[$movement->location][] = $change;
             }
         }
 
         $digests = [];
 
-        foreach ($alerts as $locationAlerts) {
-            $digest = new LowStockDigest($locationAlerts[0]->location, $locationAlerts);
-            $this->notifier->notify($digest);
+        foreach ($changes as $locationChanges) {
+            $digest = $this->tell($locationChanges);
 
-            foreach ($locationAlerts as $alert) {
-                $this->states->remember($alert->sku, $alert->location, $alert->situation);
+            if ($digest instanceof LowStockDigest) {
+                $digests[] = $digest;
             }
-
-            $digests[] = $digest;
         }
 
         return $digests;
     }
 
-    private function check(StockMovement $movement): ?LowStockAlert
+    /**
+     * Sends the alerts of a location that no other request is telling.
+     *
+     * @param non-empty-list<array{LowStockAlert, ?LowStockSituation}> $changes each alert, with the situation last told
+     */
+    private function tell(array $changes): ?LowStockDigest
+    {
+        $won = [];
+
+        try {
+            foreach ($changes as $change) {
+                $change = $this->win($change);
+
+                if (null !== $change) {
+                    $won[] = $change;
+                }
+            }
+
+            if ([] === $won) {
+                return null;
+            }
+
+            $digest = new LowStockDigest($won[0][0]->location, array_map(static fn (array $change): LowStockAlert => $change[0], $won));
+            $this->notifier->notify($digest);
+
+            return $digest;
+        } catch (Throwable $throwable) {
+            foreach ($won as [$alert, $told]) {
+                $this->states->change($alert->sku, $alert->location, $alert->situation, $told);
+            }
+
+            throw $throwable;
+        }
+    }
+
+    /**
+     * Takes a change for this request. Another one that changed the situation meanwhile may have read an older stock:
+     * the stock is read once more before the change is left to it.
+     *
+     * @param array{LowStockAlert, ?LowStockSituation} $change
+     *
+     * @return array{LowStockAlert, ?LowStockSituation}|null
+     */
+    private function win(array $change): ?array
+    {
+        if ($this->take($change)) {
+            return $change;
+        }
+
+        $change = $this->check($change[0]->movement);
+
+        return null !== $change && $this->take($change) ? $change : null;
+    }
+
+    /**
+     * @param array{LowStockAlert, ?LowStockSituation} $change
+     */
+    private function take(array $change): bool
+    {
+        [$alert, $told] = $change;
+
+        return $this->states->change($alert->sku, $alert->location, $told, $alert->situation);
+    }
+
+    /**
+     * @return array{LowStockAlert, ?LowStockSituation}|null the alert to send, with the situation last told
+     */
+    private function check(StockMovement $movement): ?array
     {
         $threshold = $this->thresholds->threshold($movement->sku, $movement->location);
 
@@ -95,7 +161,7 @@ final readonly class LowStockMonitor
 
         if (!$situation instanceof LowStockSituation) {
             if ($told instanceof LowStockSituation) {
-                $this->states->forget($movement->sku, $movement->location);
+                $this->states->change($movement->sku, $movement->location, $told, null);
             }
 
             return null;
@@ -105,6 +171,6 @@ final readonly class LowStockMonitor
             return null;
         }
 
-        return new LowStockAlert($movement->sku, $movement->location, $situation, $available, $threshold, $movement);
+        return [new LowStockAlert($movement->sku, $movement->location, $situation, $available, $threshold, $movement), $told];
     }
 }

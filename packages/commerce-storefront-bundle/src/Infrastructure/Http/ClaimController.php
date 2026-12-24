@@ -32,9 +32,8 @@ final readonly class ClaimController
     {
         // The token comes in the query string of the link, then in the form, as phil/access-links writes it.
         $token = $request->isMethod('POST') ? $request->request->getString('token') : $request->query->getString('token');
-        $number = $this->claims?->orderOf($token);
 
-        if (!$this->claims instanceof GuestClaims || null === $number) {
+        if (!$this->claims instanceof GuestClaims) {
             throw new NotFoundHttpException('The link opens nothing.');
         }
 
@@ -50,6 +49,7 @@ final readonly class ClaimController
             return null === $claimed ? throw new NotFoundHttpException('The link opens nothing.') : $this->pages->redirect(AccountController::ORDER, ['number' => $claimed]);
         }
 
+        $number = $this->claims->orderOf($token) ?? throw new NotFoundHttpException('The link opens nothing.');
         $response = $this->pages->render('claim/show.html.twig', [
             'number' => $number,
             'token' => $token,

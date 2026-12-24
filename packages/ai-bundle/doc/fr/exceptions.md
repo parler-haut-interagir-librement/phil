@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8f6e1158df3b56a2dce82675ab7b0ff571ad0bf86eaedbee932ab7ea8d73342 -->
+<!-- phil-dev source-sha256=36ffd3cb620332a8ab884b478dd9b6d92e2fee6820d8c91c1461ebb83b84228c -->
 # Exceptions
 
 Les exceptions du bundle implémentent `Phil\AiBundle\Domain\Exception\AiException`. Aucune ne contient d'invite, de
@@ -6,12 +6,12 @@ réponse ni de clé.
 
 | Exception | Étend | Levée quand |
 |---|---|---|
-| `Domain\Exception\InvalidAiValue` | `InvalidArgumentException` | Une sorte de tâche, un sujet, un nom de plateforme ou de modèle, un nombre de jetons, un prix, un coût ou une devise est mal formé; une sorte est définie deux fois; un prix est dans une autre devise que la liste |
+| `Domain\Exception\InvalidAiValue` | `InvalidArgumentException` | Une sorte de tâche, un sujet, un nom de plateforme ou de modèle, un nombre de jetons, un prix, un coût ou une devise est mal formé; une sorte est définie deux fois; un prix est dans une autre devise que la liste; les paramètres d'une requête dépassent 100, ou 1 Mio |
 | `Domain\Exception\AlreadyDecided` | `LogicException` | Une suggestion est décidée une deuxième fois, ou une décision vise une tâche échouée |
 | `Application\Exception\UnknownTask` | `LogicException` | Une sorte que la configuration ne définit pas |
 | `Application\Exception\MissingPrompt` | `LogicException` | Une sorte sans invite utilisateur dans la locale ni dans ses replis |
 | `Application\Exception\NoUserKey` | `RuntimeException` | Sous `require_user`, une tâche sans propriétaire, ou dont le propriétaire n'a aucune clé pour la plateforme |
-| `Application\Exception\TaskFailed` | `RuntimeException` | L'appel au modèle a échoué; l'exception du fournisseur est l'exception précédente |
+| `Application\Exception\TaskFailed` | `RuntimeException` | L'appel au modèle a échoué; l'exception du fournisseur est l'exception précédente. Aussi une réponse en flux de plus de 4 Mio, ou une sortie de Replicate qui n'est pas une image matricielle |
 | `Application\Exception\TooManyTasks` | `RuntimeException` | Le sujet exécute déjà autant de tâches en même temps que `quota.concurrency` le permet ; rien n'a été compté ni appelé |
 | `Application\Exception\UnknownSuggestion` | `RuntimeException` | Une décision sur un identifiant que le journal ne contient pas |
 | `Application\Exception\UnknownPlatform` | `LogicException` | Une plateforme non déclarée, ou la clé d'une personne pour une plateforme sans `user_key_factory`; signalée comme exception précédente de `TaskFailed` |

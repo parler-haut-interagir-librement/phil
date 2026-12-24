@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73ff4ff8c5610e4153b3a9f31a37b809d6cbe210ffeb32c34acf2637f1e95625 -->
+<!-- phil-dev source-sha256=ed1d2dff89e712cec0391a47ce328e2e8914f2ca248ee291f59180dc4c2ed1e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/inventory-alerts` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `LowStockDigest::key()`, la même pour les mêmes alertes à un même emplacement, pour une file qui écarte les doublons.
+- La durée de réservation des abonnements d'une vague, dernier argument de `SubscriberAlerts` : 600 secondes par défaut.
+
+### Modifié
+
+- **Rupture.** `Contract\SubscriptionStore` gagne `reserve()` et `release()`. Dans l'adaptateur d'une application, ajoutez
+  une colonne nullable `reserved_until`, écrivez-la par un `UPDATE` conditionnel, laissez-la telle quelle dans `save()`,
+  et videz-la dans `markNotified()`.
+- **Rupture.** Dans `Contract\LowStockStateStore`, `change()` remplace `remember()` et `forget()` : elle n'écrit la
+  nouvelle situation que si celle qui est gardée est encore celle qui a été lue, et dit si elle l'a fait.
+  [Points d'extension](doc/fr/extension-points.md) montre les deux méthodes.
+
+### Sécurité
+
+- Deux appels en même temps n'envoient plus la même alerte deux fois. `SubscriberAlerts` et `LowStockMonitor` lisaient ce
+  qu'il fallait signaler, l'envoyaient, puis le marquaient : un second appel entre les deux prévenait de nouveau les mêmes
+  abonnés et le même personnel. Chacun prend maintenant ses alertes dans le magasin avant de les envoyer, et les rend
+  quand le notificateur échoue.
 
 ## 0.1.4-alpha - 2026-12-16
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32916afcd9881afd9df5911b808a2c838628d743302e66168583d8614eccbbb9 -->
+<!-- phil-dev source-sha256=183bca2b38032f2389d7118752d2120f7d2e414feafbfaf2e6b731aa56e19a9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/commerce-storefront-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- Un lien de revendication est utilisé une fois que la commande a son client. Il l'était avant : une panne à
+  l'enregistrement laissait alors la commande sans client, et aucun autre lien n'était jamais envoyé. Le même client peut
+  confirmer de nouveau jusqu'à l'expiration du lien, et un lien perdu par cette panne s'ouvre de nouveau. Un adaptateur
+  de `ClaimLinks` rend la commande par `orderOf()` jusqu'à l'expiration du lien, même une fois utilisé.
+- La même soumission du passage à la caisse lance le paiement avant lequel la première s'est arrêtée, à partir de 90
+  secondes après la passation. L'acheteur arrivait à la confirmation, et devait demander à payer de nouveau.
 
 ## 0.2.0-alpha - 2026-12-22
 

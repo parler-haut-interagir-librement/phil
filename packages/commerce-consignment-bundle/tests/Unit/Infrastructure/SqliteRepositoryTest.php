@@ -8,7 +8,9 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\OptimisticLockException;
 use Override;
+use Phil\CommerceConsignmentBundle\Application\ConsignorPayouts;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
+use Phil\CommerceConsignmentBundle\Domain\Service\Ledger;
 use Phil\CommerceConsignmentBundle\Domain\ValueObject\ReceiptLine;
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceConsignmentBundle\Infrastructure\Doctrine\DoctrineConsignorRepository;
@@ -26,6 +28,8 @@ use RuntimeException;
 #[CoversClass(DoctrineConsignorRepository::class)]
 #[CoversClass(DoctrineStatementNumbering::class)]
 #[CoversClass(BinaryKeysListener::class)]
+#[CoversClass(ConsignorPayouts::class)]
+#[CoversClass(Ledger::class)]
 final class SqliteRepositoryTest extends DoctrineRepositoryTestCase
 {
     private ?string $path = null;

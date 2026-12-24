@@ -8,8 +8,10 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignmentAgreement;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayout;
+use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorPayoutLock;
 use Phil\CommerceConsignmentBundle\Domain\Model\ConsignorStatement;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
+use Phil\CommerceConsignmentBundle\Domain\Model\ReceivedReceipt;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 
 /**
@@ -29,6 +31,8 @@ final readonly class BinaryKeysListener
         ConsignmentAgreement::class => ['id', 'consignor'],
         ConsignorStatement::class => ['id', 'number', 'consignor'],
         ConsignorPayout::class => ['id', 'idempotencyKey', 'consignor', 'reference', 'reverses'],
+        ConsignorPayoutLock::class => ['consignor'],
+        ReceivedReceipt::class => ['id', 'location', 'receiptKey'],
     ];
 
     public function loadClassMetadata(LoadClassMetadataEventArgs $event): void

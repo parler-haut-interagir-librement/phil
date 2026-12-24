@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd7c0f714916437ed8c3cdb9aa72945ba6023d1cd98a5c4ae25666fe7dc3a211 -->
+<!-- phil-dev source-sha256=f6d13061f2a21c191b193c00597058f8f2029d08fa0d24c01a36240c84ad1965 -->
 # Points d'extension
 
 La bibliothèque en est à ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une
@@ -56,9 +56,35 @@ Les mouvements remis à `LowStockMonitor::record()` viennent des mêmes registre
 
 ## L'état du stock bas
 
-`LowStockStateStore` garde une ligne par UGS et par emplacement signalés : `situation()` la lit, `remember()` l'écrit
-une fois le sommaire envoyé, `forget()` la supprime quand le stock remonte au-dessus de son seuil. Une table dont la
-clé primaire est l'UGS et l'emplacement, ou un cache sans expiration, conviennent tous deux.
+`LowStockStateStore` garde une ligne par UGS et par emplacement signalés, dans une table dont ils sont la clé primaire.
+`situation()` la lit. `change($sku, $location, $from, $to)` écrit `$to` seulement si la ligne dit encore `$from`, et
+renvoie si elle l'a fait : de deux appels en même temps, un seul gagne et prévient le personnel. Null veut dire aucune
+ligne. Lire puis écrire ne suffit pas : la condition fait partie de l'instruction.
+
+```php
+public function change(string $sku, string $location, ?LowStockSituation $from, ?LowStockSituation $to): bool
+{
+    $key = ['sku' => $sku, 'location' => $location];
+
+    if (null === $from) {
+        try {
+            return null === $to
+                ? null === $this->situation($sku, $location)
+                : 1 === $this->connection->insert('low_stock_state', [...$key, 'situation' => $to->value]);
+        } catch (UniqueConstraintViolationException) {
+            return false; // another call told it first
+        }
+    }
+
+    $told = [...$key, 'situation' => $from->value];
+
+    return 1 === (null === $to
+        ? $this->connection->delete('low_stock_state', $told)
+        : $this->connection->update('low_stock_state', ['situation' => $to->value], $told));
+}
+```
+
+Validez-la avant l'envoi du sommaire : appelez `record()` hors d'une transaction.
 
 ## Les notificateurs
 
@@ -112,11 +138,33 @@ UUID v7 de 36 caractères, ou 32 caractères hexadécimaux pour un abonnement pr
 - `active()` renvoie les abonnements actifs d'un type et d'une UGS **ordonnés par date d'abonnement puis par
   identifiant**, au plus `$limit` ; pour une baisse de prix, seulement ceux dont le seuil est au prix ou au-dessus, dans
   la même devise. Un index sur le type, l'UGS, la date de notification et la date d'abonnement le sert.
-- `markNotified()` fixe la date de notification des identifiants qu'on lui remet.
+- `reserve($ids, $at, $until)` écrit `$until` dans une colonne nullable `reserved_until` des abonnements actifs qui n'ont
+  pas de réservation en cours à `$at`, et renvoie les identifiants que **cet appel** a écrits ; `release()` la vide.
+- `save()` laisse telle quelle la réservation d'un abonnement qu'il remplace.
+- `markNotified()` fixe la date de notification des identifiants qu'on lui remet, et lève leur réservation.
 - `delete()` et `deleteNotifiedBefore()` suppriment des lignes, adresse comprise.
+
+La condition de `reserve()` fait partie de l'instruction, pour que de deux appels en même temps un seul réserve un
+abonnement. Une instruction par identifiant dit lesquels ont été écrits :
+
+```php
+public function reserve(array $ids, DateTimeImmutable $at, DateTimeImmutable $until): array
+{
+    return array_values(array_filter($ids, fn (string $id): bool => 1 === $this->connection->executeStatement(
+        'UPDATE stock_subscription SET reserved_until = :until
+         WHERE id = :id AND notified_at IS NULL AND (reserved_until IS NULL OR reserved_until <= :at)',
+        ['id' => $id, 'at' => $at, 'until' => $until],
+        ['at' => Types::DATETIME_IMMUTABLE, 'until' => Types::DATETIME_IMMUTABLE],
+    )));
+}
+```
+
+Ici aussi, appelez `SubscriberAlerts` hors d'une transaction, pour que la réservation soit validée avant l'envoi de la
+vague.
 
 ## Options
 
 - `WavePolicy` : abonnés par unité (2), minimum d'une vague (10), maximum d'une vague (500, au plus 10 000).
+- `SubscriberAlerts` : la durée de réservation des abonnements d'une vague (600 secondes, au plus un jour).
 - `UnsubscribeTokens` : la clé de signature, de 32 octets ou plus.
 - `ReplenishmentRule` : min/max ou quantité fixe, taille du lot.

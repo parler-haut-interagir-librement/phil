@@ -26,8 +26,8 @@
 
 | Type | Role |
 |---|---|
-| `LowStockMonitor` | Checks the stock after movements and notifies the staff, one digest per location. |
-| `LowStockDigest` | The alerts of one location; `movementIds()`. |
+| `LowStockMonitor` | Checks the stock after movements and notifies the staff, one digest per location; two calls at once tell a situation once. |
+| `LowStockDigest` | The alerts of one location; `movementIds()`, `key()`. |
 | `LowStockAlert` | SKU, location, situation, available units, threshold, movement. |
 | `LowStockSituation` | `Low`, `Out`; `of()`. |
 
@@ -36,7 +36,7 @@
 | Type | Role |
 |---|---|
 | `Subscriptions` | `subscribeBackInStock()`, `subscribePriceDrop()`, `unsubscribeToken()`, `unsubscribe()`, `purgeNotified()`. |
-| `SubscriberAlerts` | `restocked()`, `priceChanged()`: sends a wave and ends its subscriptions. |
+| `SubscriberAlerts` | `restocked()`, `priceChanged()`: reserves and sends a wave, and ends its subscriptions. |
 | `Subscription` | Identifier, kind, SKU, address, date, threshold, notification date, locale; `newId()`, `isActive()`, `notified()`. |
 | `SubscriptionKind` | `BackInStock`, `PriceDrop`. |
 | `Price` | An amount in minor units and an ISO 4217 currency; `isAtOrBelow()`. |
@@ -50,9 +50,9 @@
 |---|---|
 | `StockLevelSource` | The levels of the stock. |
 | `LowStockThresholds` | The threshold of a SKU at a location. |
-| `LowStockStateStore` | The situation last told to the staff. |
+| `LowStockStateStore` | The situation last told to the staff, changed by one call alone. |
 | `StaffNotifier` | Sends a low-stock digest. |
-| `SubscriptionStore` | Keeps the subscriptions. |
+| `SubscriptionStore` | Keeps the subscriptions, and reserves them for one call. |
 | `SubscriberNotifier` | Sends a wave of subscriber alerts. |
 | `SellableSkus` | Says whether a SKU is on sale; optional. |
 

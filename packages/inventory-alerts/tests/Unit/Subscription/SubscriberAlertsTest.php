@@ -14,12 +14,15 @@ use Phil\InventoryAlerts\Subscription\Price;
 use Phil\InventoryAlerts\Subscription\SubscriberAlerts;
 use Phil\InventoryAlerts\Subscription\Subscription;
 use Phil\InventoryAlerts\Subscription\SubscriptionKind;
+use Phil\InventoryAlerts\Subscription\Subscriptions;
+use Phil\InventoryAlerts\Subscription\UnsubscribeTokens;
 use Phil\InventoryAlerts\Subscription\Wave;
 use Phil\InventoryAlerts\Subscription\WavePolicy;
 use Phil\InventoryAlerts\Tests\Support\MemorySubscriptions;
 use Phil\InventoryAlerts\Tests\Support\RecordingSubscriberNotifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
@@ -185,7 +188,7 @@ final class SubscriberAlertsTest extends TestCase
         self::assertTrue(new SubscriberAlerts($this->store, $this->notifier, new WavePolicy(1, 1, 2))->priceChanged('MUG', new Price(900, 'CAD'), $at)?->full);
     }
 
-    public function testASubscriptionIsMarkedOnlyOnceItsWaveIsSent(): void
+    public function testAWaveThatIsNotSentIsGivenBack(): void
     {
         $this->subscribe(2);
         $alerts = new SubscriberAlerts($this->store, new RecordingSubscriberNotifier(fail: true));
@@ -199,6 +202,111 @@ final class SubscriberAlertsTest extends TestCase
         foreach ($this->store->rows as $row) {
             self::assertTrue($row->isActive());
         }
+
+        self::assertSame([], $this->store->reservations);
+        self::assertSame($this->ids, new SubscriberAlerts($this->store, $this->notifier)->restocked('MUG', 5, new DateTimeImmutable())?->subscriptionIds());
+        self::assertSame([], $this->store->reservations);
+    }
+
+    public function testTwoRequestsAtOnceTellASubscriberOnce(): void
+    {
+        $this->subscribe(2);
+        $at = new DateTimeImmutable('2026-11-21 12:00');
+        $alerts = new SubscriberAlerts($this->store, $this->notifier);
+        $second = false;
+        $reservations = [];
+        $this->notifier->meanwhile = function () use ($alerts, $at, &$second, &$reservations): void {
+            $reservations = $this->store->reservations;
+            $second = $alerts->restocked('MUG', 5, $at);
+        };
+
+        self::assertSame($this->ids, $alerts->restocked('MUG', 5, $at)?->subscriptionIds());
+        self::assertNull($second);
+        self::assertCount(1, $this->notifier->waves);
+        self::assertEquals(array_fill_keys($this->ids, new DateTimeImmutable('2026-11-21 12:10')), $reservations);
+    }
+
+    public function testTwoRequestsAtOnceTellAPriceDropOnce(): void
+    {
+        $at = new DateTimeImmutable('2026-11-21 12:00');
+        $this->priceDrop(1_000, 'CAD', $at);
+        $alerts = new SubscriberAlerts($this->store, $this->notifier);
+        $this->notifier->meanwhile = static fn (): ?Wave => $alerts->priceChanged('MUG', new Price(900, 'CAD'), $at);
+        $alerts->priceChanged('MUG', new Price(900, 'CAD'), $at);
+
+        self::assertCount(1, $this->notifier->waves);
+    }
+
+    public function testAWaveKeepsWhatItReservedAndSaysItWasFull(): void
+    {
+        $this->subscribe(4);
+        $at = new DateTimeImmutable('2026-11-21 12:00');
+        $this->store->reservations[$this->ids[0]] = $at->modify('+1 second');
+        $this->store->reservations[$this->ids[1]] = $at;
+
+        // The first is another request's; the reservation of the second is over.
+        $wave = new SubscriberAlerts($this->store, $this->notifier, new WavePolicy(1, 1, 3))->restocked('MUG', 3, $at);
+
+        self::assertSame([$this->ids[1], $this->ids[2]], $wave?->subscriptionIds());
+        self::assertTrue($wave->full);
+        self::assertTrue($this->store->rows[$this->ids[0]]->isActive());
+    }
+
+    public function testSubscribingAgainDuringAReservationKeepsIt(): void
+    {
+        $at = new DateTimeImmutable('2026-11-21 12:00');
+        $row = $this->priceDrop(1_000, 'CAD', $at);
+        $alerts = new SubscriberAlerts($this->store, $this->notifier);
+        $this->notifier->meanwhile = function () use ($alerts, $row, $at): void {
+            new Subscriptions($this->store, new UnsubscribeTokens(str_repeat('k', 32)))->subscribePriceDrop('MUG', $row->email, new Price(2_000, 'CAD'), $at);
+            self::assertNull($alerts->priceChanged('MUG', new Price(900, 'CAD'), $at));
+        };
+
+        self::assertInstanceOf(Wave::class, $alerts->priceChanged('MUG', new Price(900, 'CAD'), $at));
+        self::assertCount(1, $this->notifier->waves);
+    }
+
+    public function testNothingIsReservedWhenNobodyWaits(): void
+    {
+        $store = self::createMock(SubscriptionStore::class);
+        $store->method('active')->willReturn([]);
+        $store->expects(self::never())->method('reserve');
+
+        self::assertNull(new SubscriberAlerts($store, $this->notifier)->restocked('MUG', 1, new DateTimeImmutable()));
+    }
+
+    public function testACustomerWhoUnsubscribesBeforeTheReservationIsNotTold(): void
+    {
+        $this->subscribe(2);
+        $store = self::createStub(SubscriptionStore::class);
+        $store->method('active')->willReturn([$this->store->rows[$this->ids[0]], $this->store->rows[$this->ids[1]]]);
+        $this->store->delete($this->ids[0]);
+        $store->method('reserve')->willReturnCallback($this->store->reserve(...));
+
+        self::assertSame([$this->ids[1]], new SubscriberAlerts($store, $this->notifier)->restocked('MUG', 5, new DateTimeImmutable())?->subscriptionIds());
+    }
+
+    public function testTheReservationLastsWhatTheApplicationSays(): void
+    {
+        $at = new DateTimeImmutable('2026-11-21 12:00');
+
+        foreach ([1 => '2026-11-21 12:00:01', 86_400 => '2026-11-22 12:00'] as $seconds => $until) {
+            $this->subscribe(1);
+            $this->notifier->meanwhile = function () use ($until): void {
+                self::assertEquals([$this->ids[0] => new DateTimeImmutable($until)], $this->store->reservations);
+            };
+            self::assertInstanceOf(Wave::class, new SubscriberAlerts($this->store, $this->notifier, reservationSeconds: $seconds)->restocked('MUG', 1, $at));
+        }
+    }
+
+    #[TestWith([0])]
+    #[TestWith([86_401])]
+    public function testAReservationOutOfRangeIsRefused(int $seconds): void
+    {
+        $this->expectException(InvalidInput::class);
+        $this->expectExceptionMessageIsOrContains('The reservation of a wave must be from 1 to 86,400 seconds.');
+
+        new SubscriberAlerts($this->store, $this->notifier, reservationSeconds: $seconds);
     }
 
     public function testWhatTheStoreReturnsIsFilteredSortedAndCutAgain(): void
@@ -219,6 +327,7 @@ final class SubscriberAlertsTest extends TestCase
         ];
         $store = self::createStub(SubscriptionStore::class);
         $store->method('active')->willReturn($rows);
+        $store->method('reserve')->willReturnArgument(0);
 
         $wave = new SubscriberAlerts($store, $this->notifier, new WavePolicy(3, 1, 500))->restocked('MUG', 1, $at);
 
@@ -237,6 +346,7 @@ final class SubscriberAlertsTest extends TestCase
         ];
         $store = self::createStub(SubscriptionStore::class);
         $store->method('active')->willReturn($rows);
+        $store->method('reserve')->willReturnArgument(0);
 
         $wave = new SubscriberAlerts($store, $this->notifier)->priceChanged('MUG', new Price(4_000, 'CAD'), $at);
 

@@ -6,6 +6,19 @@ All notable changes to `phil/commerce-storefront-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- A claim link is used once the order has its customer. It was used first: a failure of the commit then left the order
+  without its customer, and no other link was ever sent. The same customer may confirm again until the link expires, and
+  a link lost to that failure opens again. An adapter of `ClaimLinks` returns the order from `orderOf()` until the link
+  expires, even once used.
+- The same submission of the checkout starts the payment that the first one stopped before, from 90 seconds after the
+  placement on. The buyer was sent to the confirmation, and had to ask to pay again.
+
 ## 0.2.0-alpha - 2026-12-22
 
 ### Changed

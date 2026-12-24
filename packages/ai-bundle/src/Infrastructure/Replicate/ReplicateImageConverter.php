@@ -18,7 +18,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * Reads a finished Replicate prediction into an image: its first output, an address on Replicate's delivery network,
- * fetched within a size bound. Any other address is refused, so that an answer cannot send the server elsewhere.
+ * fetched within a size bound. Any other address is refused, so that an answer cannot send the server elsewhere. Its
+ * type is read from its first bytes, never from what the network announces: HTML or SVG would run scripts.
  */
 final readonly class ReplicateImageConverter implements ResultConverterInterface
 {
@@ -95,6 +96,18 @@ final readonly class ReplicateImageConverter implements ResultConverterInterface
             }
         }
 
-        return new BinaryResult($bytes, $response->getHeaders()['content-type'][0] ?? 'application/octet-stream');
+        return new BinaryResult($bytes, $this->type($bytes));
+    }
+
+    private function type(string $bytes): string
+    {
+        return match (true) {
+            str_starts_with($bytes, "\x89PNG\r\n\x1a\n") => 'image/png',
+            str_starts_with($bytes, "\xff\xd8\xff") => 'image/jpeg',
+            str_starts_with($bytes, 'GIF87a'), str_starts_with($bytes, 'GIF89a') => 'image/gif',
+            str_starts_with($bytes, 'RIFF') && 'WEBP' === substr($bytes, 8, 4) => 'image/webp',
+            \in_array(substr($bytes, 4, 8), ['ftypavif', 'ftypavis'], true) => 'image/avif',
+            default => throw new RuntimeException('The Replicate prediction gave no PNG, JPEG, GIF, WebP or AVIF image.'),
+        };
     }
 }

@@ -142,6 +142,7 @@ final class QuotaTest extends TestCase
 
         $quota->admit($this->subject, KeySource::User, 1_000, 't-1', $this->usd(5000));
         $quota->charge($this->subject, KeySource::User, new Tokens(500, 500), $this->usd(50), 't-1', 1_000, $this->usd(5000));
+        $quota->charge($this->subject, KeySource::User, new Tokens(5, 5), $this->usd(7), 't-0');
         $quota->release($this->subject, KeySource::User, 't-1');
         self::assertSame([0, 0, 0, 0], $this->all());
 
@@ -285,6 +286,15 @@ final class QuotaTest extends TestCase
                 self::fail('A bound out of shape was accepted.');
             } catch (InvalidAiValue $invalidAiValue) {
                 self::assertSame(\sprintf('A bound of the tasks running at once is one or more, with a semaphore factory; got %d.', $concurrency), $invalidAiValue->getMessage());
+            }
+        }
+
+        foreach ([0.0, -1.0] as $placeTtl) {
+            try {
+                new Quota($this->meter, placeTtl: $placeTtl);
+                self::fail('A place held for no time was accepted.');
+            } catch (InvalidAiValue $invalidAiValue) {
+                self::assertSame(\sprintf('A place among the tasks running at once is held for more than 0 seconds; got %s.', $placeTtl), $invalidAiValue->getMessage());
             }
         }
 

@@ -65,6 +65,13 @@
             "file": "packages/commerce-consignment-bundle/src/Domain/Model/ConsignorPayout.php"
         },
         {
+            "id": "a76b9d8c17",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in ConsignorPayoutLock (2 columns)",
+            "file": "packages/commerce-consignment-bundle/src/Domain/Model/ConsignorPayoutLock.php"
+        },
+        {
             "id": "7bf2837a90",
             "severity": "warning",
             "type": "property_type_mismatch",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e63a648b62973f3a38e3b548abd97bacda759fbf0f08853350443c6574d150d0 -->
+<!-- phil-dev source-sha256=7d3bdfce9896dcadbe0487492fe18a29c9b6ce3bc8981ae0aebc0ea090cb0a06 -->
 # Versements
 
 Le bundle **ne déplace aucun argent**. L'application paie ses consignataires — un virement, un chèque, de l'argent
@@ -36,6 +36,15 @@ Un versement dont la clé est déjà écrite est refusé : le même versement é
 renvoyé. La clé est aussi unique dans la table, si bien que deux requêtes qui écrivent le même versement en même temps
 ne peuvent pas toutes les deux valider : le second `flush` lève l'`UniqueConstraintViolationException` de Doctrine, et
 rien n'en est écrit.
+
+## Deux versements en même temps
+
+Deux versements différents à un même consignataire, dans une même devise, écrits en même temps liraient chacun le même
+solde, et verseraient ensemble plus que lui. `record()` prend le verrou du consignataire et de la devise avant de lire le
+solde : le second `flush` lève l'`OptimisticLockException` de Doctrine — ou, pour le tout premier versement à ce
+consignataire, l'`UniqueConstraintViolationException` —, et rien n'en est écrit. Recommencez avec un gestionnaire
+d'entités neuf : le versement est alors tenu à ce qui reste. Écrivez le versement avant que l'argent parte, sinon un
+versement refusé ici est déjà payé.
 
 ## Corrections
 
