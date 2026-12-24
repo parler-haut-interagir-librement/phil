@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e06ff6097e51a66432431eb1cfb447205d52c47afbe74af901c8073393d18e9 -->
+<!-- phil-dev source-sha256=8bc7026ec83b6857596c8aae2a43c638e94a3c9956af5ca6aaffe167c924f05a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.1.5-alpha.
   acceptées. La clé d'un dessin ne vaut plus pour un balisage écrit par l'auteur d'un document. Les dessins conservés
   auparavant sont affichés avec le rendu propre de leurs blocs jusqu'à ce que chaque document soit enregistré ou
   dessiné de nouveau.
+- **Reconstruisez l'image du service Mermaid** : une image construite avant dessine avec les versions de son jour. L'image
+  prend maintenant Mermaid 11.16.1 au moins, qui corrige CVE-2026-71437, CVE-2026-50159, CVE-2026-41148 et
+  CVE-2026-41159, depuis un fichier de verrouillage, sous Node.js 24.24.0, une version de sécurité, avec le Puppeteer 25
+  fait pour le Chromium de Debian. Elle ne fixait aucun plancher à Mermaid et tournait sous Node.js 22.11.0.
+- La raison d'un diagramme refusé ne nomme plus de fichiers du service quand mermaid-cli sert le code de Mermaid.
 
 ## 0.1.4-alpha - 2026-12-18
 

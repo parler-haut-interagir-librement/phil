@@ -4,9 +4,9 @@
 #   docker build -t phil/mermaid-service vendor/phil/svg-blocks-bundle/docker/mermaid
 #   docker compose -f vendor/phil/svg-blocks-bundle/docker/mermaid/compose.yaml up -d
 #
-# Pin the base image by its digest where the image is built for production: FROM node:22.11.0-bookworm-slim@sha256:…
+# Pin the base image by its digest where the image is built for production: FROM node:24.24.0-bookworm-slim@sha256:…
 
-FROM node:22.11.0-bookworm-slim
+FROM node:24.24.0-bookworm-slim
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends chromium fonts-dejavu-core fonts-noto-core \
@@ -22,9 +22,9 @@ ENV PUPPETEER_SKIP_DOWNLOAD=1 \
     PORT=3000
 
 WORKDIR /srv/mermaid
-COPY package.json ./
+COPY package.json package-lock.json ./
 # No install script runs: none of the dependencies needs one, and a script is code run at build time.
-RUN npm install --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 COPY lib.mjs server.mjs ./
 RUN chown -R root:root /srv/mermaid && chmod -R a-w /srv/mermaid
 

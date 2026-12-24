@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=f77b92bd56dc7f8fcdbfe3c1061d25055c249c449ed83efa448ddc8d36e6a2ec -->
+<!-- phil-dev source-sha256=5d725be101b8b9db02f5cc94c3bae7c6640e68958772e208e32327660877b075 -->
 # Diagrammes
 
 ## Le service
 
-`docker/mermaid` contient le service Mermaid : Node.js 22, Chromium de Debian, `@mermaid-js/mermaid-cli` et un petit
+`docker/mermaid` contient le service Mermaid : Node.js 24, Chromium de Debian, `@mermaid-js/mermaid-cli` et un petit
 serveur HTTP, `server.mjs`, avec les parties qui n'ont pas besoin du navigateur dans `lib.mjs`, exécuté sous
 l'utilisateur non privilégié 1000.
 
@@ -50,10 +50,10 @@ La construction de l'image télécharge, et seulement alors :
 
 | Quoi | D'où | Taille, environ |
 |---|---|---|
-| L'image de base `node:22.11.0-bookworm-slim` | Le registre public de Docker, `registry-1.docker.io/library/node` | 75 Mo compressés |
+| L'image de base `node:24.24.0-bookworm-slim` | Le registre public de Docker, `registry-1.docker.io/library/node` | 75 Mo compressés |
 | `chromium`, `chromium-common` et leurs bibliothèques | Debian bookworm, `deb.debian.org` | 150 à 250 Mo de paquets |
 | `fonts-dejavu-core`, `fonts-noto-core` | Debian bookworm, `deb.debian.org` | 40 Mo |
-| `@mermaid-js/mermaid-cli` 11.4.2, `puppeteer` 23.11.1 et leurs dépendances, dont Mermaid | npm, `registry.npmjs.org` | 60 Mo décompressés |
+| `@mermaid-js/mermaid-cli` 11.17.1, `mermaid` 11.17.2, `puppeteer` 25.16.0 et leurs dépendances, aux versions de `package-lock.json` | npm, `registry.npmjs.org` | 465 Mo décompressés |
 
 Puppeteer ne télécharge aucun navigateur : il pilote celui de Debian. Les tailles dépendent des paquets du jour et sont
 mesurées à la première construction.
@@ -97,9 +97,10 @@ qui peuvent l'appeler.
    profil seccomp par défaut de Docker filtre les appels système ; V8 tourne sans son JIT, ce qui supprime la classe
    d'exploits qui écrivent du code exécutable. Ce qui reste est la surface du noyau sous ce profil.
 6. **La chaîne d'approvisionnement.** L'image de base, le Chromium de Debian, Mermaid et Puppeteer viennent de leurs
-   registres à la construction ; npm n'exécute aucun script d'installation. Épinglez l'image de base par son condensat
-   et construisez à partir d'un fichier de verrouillage là où l'image est construite pour la production ; reconstruisez
-   à chaque mise à jour de sécurité de Chromium.
+   registres à la construction ; npm installe les versions du fichier de verrouillage et n'exécute aucun script
+   d'installation. Épinglez l'image de base par son condensat là où l'image est construite pour la production ;
+   reconstruisez à chaque mise à jour de sécurité de Chromium et à chaque version de ce bundle qui en annonce une : une
+   image déjà construite reste comme elle était.
 7. **L'information dans les erreurs.** Le refus de Mermaid est envoyé sans les cadres de pile qui nomment des fichiers
    du service, sur 500 caractères au plus. Le code d'un diagramme n'est jamais journalisé.
 

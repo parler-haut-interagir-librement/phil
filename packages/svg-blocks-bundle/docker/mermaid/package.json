@@ -7,10 +7,11 @@
     "type": "module",
     "main": "server.mjs",
     "engines": {
-        "node": ">=22"
+        "node": ">=24.24.0"
     },
     "dependencies": {
-        "@mermaid-js/mermaid-cli": "11.4.2",
-        "puppeteer": "23.11.1"
+        "@mermaid-js/mermaid-cli": "11.17.1",
+        "mermaid": "^11.16.1",
+        "puppeteer": "25.16.0"
     }
 }

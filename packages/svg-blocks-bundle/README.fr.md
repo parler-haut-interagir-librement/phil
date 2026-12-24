@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d706b09bf58b87fc68a253d3d577c96226ae873013a597b7cf97951787dc963 -->
+<!-- phil-dev source-sha256=a6f89637f0ecc758490e51c87e6ed1f32eb0487911a2223ef6ee8049392d0b1e -->
 # phil/svg-blocks-bundle
 
 **Formules, diagrammes, graphiques et codes QR dans les documents à blocs de Symfony, dessinés une fois sur le serveur
@@ -29,7 +29,7 @@ sous son nom de classe.
 | `HtmlRenderer` de `phil/ujo-bundle` décoré pour écrire les dessins de confiance | Implémenté et testé |
 | Point de terminaison d'aperçu, CSRF sans état, et son contrôleur Stimulus, chargé à la demande et associé dans AssetMapperBundle | Implémenté et testé ; modules purs sous Node |
 | Passe en arrière-plan : `RenderDeferredMarkup`, son *handler*, `MarkupScheduler`, le port `MarkupDocuments` | Implémenté et testé |
-| Service Mermaid : examen de sécurité, Dockerfile et fichier compose confinés, serveur HTTP avec file d'attente, délais et limites de taille | Implémenté et testé sous Node ; image non construite |
+| Service Mermaid : examen de sécurité, Dockerfile et fichier compose confinés, serveur HTTP avec file d'attente, délais et limites de taille | Implémenté et testé sous Node ; image construite, diagrammes dessinés |
 
 ## Documentation
 
