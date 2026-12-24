@@ -28,8 +28,10 @@ use Phil\SamlSpBundle\Infrastructure\Controller\SamlController;
 use Phil\SamlSpBundle\Infrastructure\DependencyInjection\ReplayGuardPass;
 use Phil\SamlSpBundle\Infrastructure\DependencyInjection\SamlServices;
 use Phil\SamlSpBundle\Infrastructure\Routing\RoutedEndpoints;
+use Phil\SamlSpBundle\Infrastructure\Security\LoginSuccessListener;
 use Phil\SamlSpBundle\Infrastructure\Security\SamlAuthenticator;
 use Phil\SamlSpBundle\Infrastructure\Security\SamlUserProvider;
+use Phil\SamlSpBundle\Infrastructure\Security\SessionEndListener;
 use Phil\SamlSpBundle\Infrastructure\Security\SingleLogoutListener;
 use Phil\SamlSpBundle\PhilSamlSpBundle;
 use Phil\SamlSpBundle\Tests\Fixtures\Saml;
@@ -46,7 +48,11 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Event\CheckRefreshedUserEvent;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
+use Symfony\Component\Security\Http\Event\TokenDeauthenticatedEvent;
 
 #[CoversClass(PhilSamlSpBundle::class)]
 #[CoversClass(SamlServices::class)]
@@ -58,6 +64,7 @@ final class PhilSamlSpBundleTest extends TestCase
 
         self::assertTrue($config['enabled']);
         self::assertNull($config['entity_id']);
+        self::assertNull($config['public_origin']);
         self::assertSame([], $config['encryption']);
         self::assertNull($config['name_id_format']);
         self::assertTrue($config['sign_requests']);
@@ -236,6 +243,7 @@ final class PhilSamlSpBundleTest extends TestCase
         $pair = Saml::pemPair('sp');
         $container = $this->load([
             'entity_id' => 'https://sp.example.org/entity',
+            'public_origin' => 'https://sp.example.org',
             'signing' => $pair,
             'encryption' => [$pair],
             'name_id_format' => 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
@@ -276,7 +284,9 @@ final class PhilSamlSpBundleTest extends TestCase
             4567,
             new Definition(MetadataReader::class, [$signatures(), new Definition(XmlBudget::class, [4_194_304, 48, 200_000]), true]),
         ], $arguments(MetadataLoader::class));
-        self::assertEquals([new Reference('router'), true], $arguments(RoutedEndpoints::class));
+        self::assertEquals([new Reference('router'), true, 'https://sp.example.org'], $arguments(RoutedEndpoints::class));
+        self::assertSame('https://sp.example.org', $container->getParameter('phil_saml_sp.public_origin'));
+        self::assertTrue($container->getParameter('phil_saml_sp.allow_localhost'));
 
         $identityProviders = $arguments(IdentityProviders::class);
         self::assertCount(4, $identityProviders);
@@ -289,7 +299,7 @@ final class PhilSamlSpBundleTest extends TestCase
         self::assertEquals([$pool, 123], $arguments(CachePendingRequests::class));
         self::assertEquals([$clock, new Reference(ReplayGuard::class), new Reference(SecurityPolicy::class)], $arguments(ResponseProcessor::class));
         self::assertEquals([$clock, new Reference(ReplayGuard::class), new Reference(SecurityPolicy::class)], $arguments(LogoutProcessor::class));
-        self::assertEquals([$providers, new Reference(MessageFactory::class), new Reference(ResponseProcessor::class), new Reference(CachePendingRequests::class), $clock, '/home'], $arguments(SamlLogin::class));
+        self::assertEquals([$providers, new Reference(MessageFactory::class), new Reference(ResponseProcessor::class), new Reference(CachePendingRequests::class), $clock, '/home', false], $arguments(SamlLogin::class));
         self::assertEquals([$providers, new Reference(MessageFactory::class), new Reference(LogoutProcessor::class), new Reference(CachePendingRequests::class), $clock, $events, '/bye'], $arguments(SamlLogout::class));
         self::assertEquals([$providers, $events, new Reference('app.accounts')], $arguments(SamlUsers::class));
         self::assertEquals([new Reference(SamlLogin::class), new Reference(SamlUsers::class), $events, false], $arguments(SamlAuthenticator::class));
@@ -300,6 +310,52 @@ final class PhilSamlSpBundleTest extends TestCase
             $arguments(SamlController::class),
         );
         self::assertEquals([$providers, $clock], $arguments(CheckCommand::class));
+        self::assertEquals([$events], $arguments(LoginSuccessListener::class));
+        self::assertSame([['event' => LoginSuccessEvent::class]], $container->getDefinition(LoginSuccessListener::class)->getTag('kernel.event_listener'));
+        self::assertEquals([$clock], $arguments(SessionEndListener::class));
+        self::assertSame([['event' => CheckRefreshedUserEvent::class, 'method' => 'onRefresh'], ['event' => TokenDeauthenticatedEvent::class, 'method' => 'onDeauthenticated']], $container->getDefinition(SessionEndListener::class)->getTag('kernel.event_listener'));
+    }
+
+    public function testTheProductionNeedsABoundedHost(): void
+    {
+        $this->boot(['identity_providers' => []]);
+        $this->boot(['public_origin' => 'https://app.example.com']);
+        $this->boot(['public_origin' => 'http://localhost:8000', 'allow_localhost' => true]);
+        $this->boot([], 'dev');
+        new PhilSamlSpBundle()->boot();
+
+        try {
+            Request::setTrustedHosts(['^app\.example\.com$']);
+            $this->boot([]);
+        } finally {
+            Request::setTrustedHosts([]);
+        }
+
+        foreach ([null, ''] as $origin) {
+            try {
+                $this->boot(['public_origin' => $origin, 'entity_id' => 'https://app.example.com/saml']);
+                self::fail('The bundle booted with an unbounded host.');
+            } catch (InvalidConfigurationException $exception) {
+                self::assertStringStartsWith('The audience and the recipient of the SAML assertions would follow the Host header of the request: set "phil_saml_sp.public_origin"', $exception->getMessage());
+            }
+        }
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('"phil_saml_sp.public_origin" is the address of the site');
+        $this->boot(['public_origin' => 'http://localhost:8000'], 'dev');
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function boot(array $config, string $environment = 'prod'): void
+    {
+        $container = $this->load([...['sign_requests' => false, 'identity_providers' => ['acme' => ['metadata_xml' => '<x/>']]], ...$config]);
+        $container->setParameter('kernel.environment', $environment);
+
+        $bundle = new PhilSamlSpBundle();
+        $bundle->setContainer($container);
+        $bundle->boot();
     }
 
     public function testTheDefaultHttpClientIsTheOneOfTheFetcher(): void

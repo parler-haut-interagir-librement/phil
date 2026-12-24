@@ -83,6 +83,6 @@ certificate appears; `phil:saml:check` reports the expiry of each.
 | Refusal (`SamlResponseRefused::$reason`) | Cause |
 |---|---|
 | The service provider is not an audience of the assertion. | The Identifier (Entity ID) differs from the entity ID of the metadata. |
-| The destination of the response is not the assertion consumer service. | The Reply URL differs, or the application is behind a proxy that changes the scheme or the host: configure the trusted proxies of Symfony. |
+| The destination of the response is not the assertion consumer service. | The Reply URL differs, or the application is behind a proxy that changes the scheme or the host: set `public_origin`, and configure the trusted proxies of Symfony. |
 | The signature does not verify with the certificates of the identity provider. | The metadata is stale, or the certificate was rotated: run `phil:saml:check`. |
 | The response does not answer the request of this browser. | The sign-in was started from another browser, took more than `request_lifetime`, or was started from the My Apps portal: see `allow_unsolicited`. |

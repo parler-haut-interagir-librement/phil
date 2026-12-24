@@ -6,9 +6,9 @@ The events are dispatched on the event dispatcher of the application, as plain o
 
 | Event | When | Carries |
 |---|---|---|
-| `SamlLoginSucceeded` | A person signed in. | The key of the identity provider, the `SamlIdentity`, the user. |
+| `SamlLoginSucceeded` | A person signed in, and the `UserChecker` of the firewall accepted them. | The key of the identity provider, the `SamlIdentity`, the user. |
 | `SamlAccountCreated` | An account was created at a first sign-in, before `SamlLoginSucceeded`. | The same. |
-| `SamlLogoutReceived` | The identity provider signed a person out. | The key, the `LogoutRequest`: name identifier, session indexes. |
+| `SamlLogoutReceived` | The identity provider signed a person out; the session of the browser has ended. | The key, the `LogoutRequest`: name identifier, session indexes. |
 | `SamlResponseRefused` | A response or a logout message was refused, or the identity provider could not be reached. | The key, the reason, the class of the exception. |
 
 The reason of `SamlResponseRefused` names what was refused, never a person nor a value of the message: log it, count
@@ -44,4 +44,4 @@ The command fetches the metadata of each identity provider again, bypassing the 
 sign-on and logout services, its `validUntil`, and each signing certificate — subject, the start of its SHA-256
 fingerprint, its expiry and its state —, then the certificates of the service provider. It fails when metadata cannot
 be read or a certificate expires within `--days` (30 by default): run it from the scheduler of the application, and a
-failure warns before sign-ins stop.
+failure warns before sign-ins stop. Metadata that cannot be fetched leaves the cached copy in place.

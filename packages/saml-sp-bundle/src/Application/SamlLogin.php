@@ -9,6 +9,7 @@ use Phil\SamlSp\Contract\PendingRequests;
 use Phil\SamlSp\Exception\InvalidMessage;
 use Phil\SamlSp\Message\MessageFactory;
 use Phil\SamlSp\Message\PendingRequest;
+use Phil\SamlSp\Message\RequestKind;
 use Phil\SamlSp\Message\ResponseProcessor;
 use Psr\Clock\ClockInterface;
 
@@ -16,7 +17,7 @@ use Psr\Clock\ClockInterface;
  * A sign-in through an identity provider, from the request to the identity. The request is remembered under its ID,
  * which travels as the relay state and comes back with the response; when the sign-in is bound to the browser, the
  * hash of a token the browser keeps in a cookie is remembered with it, and a response carried by another browser is
- * refused. Where the person goes once signed in is a local path, never an address of another site.
+ * refused, as is, when the binding is required, one whose request has none. Where the person goes once signed in is a local path, never an address of another site.
  */
 final readonly class SamlLogin
 {
@@ -29,6 +30,7 @@ final readonly class SamlLogin
         private PendingRequests $requests,
         private ClockInterface $clock,
         private string $defaultTarget = '/',
+        private bool $requireBinding = false,
     ) {
     }
 
@@ -49,6 +51,14 @@ final readonly class SamlLogin
 
         if ($pending instanceof PendingRequest && $pending->identityProvider !== $identityProvider) {
             throw InvalidMessage::because('The response reached the service of another identity provider than the request.');
+        }
+
+        if ($pending instanceof PendingRequest && RequestKind::SignIn !== $pending->kind) {
+            throw InvalidMessage::because('The response answers a logout request, not a sign-in.');
+        }
+
+        if ($this->requireBinding && $pending instanceof PendingRequest && null === $pending->browserBinding) {
+            throw InvalidMessage::because('The request of the response is not bound to a browser.');
         }
 
         if (null !== $pending?->browserBinding && (null === $browserToken || !hash_equals($pending->browserBinding, hash('sha256', $browserToken)))) {

@@ -100,9 +100,10 @@ final class Saml
     /**
      * A response of `acme` to the request of this ID — null for an unsolicited one —, its assertion signed.
      *
-     * @param string $base the address under which the routes of the identity provider are
+     * @param string                 $base       the address under which the routes of the identity provider are
+     * @param DateTimeImmutable|null $sessionEnd the `SessionNotOnOrAfter` of the assertion
      */
-    public static function response(?string $requestId, DateTimeImmutable $now, string $nameId = 'ada.lovelace@example.org', string $base = self::BASE): string
+    public static function response(?string $requestId, DateTimeImmutable $now, string $nameId = 'ada.lovelace@example.org', string $base = self::BASE, ?DateTimeImmutable $sessionEnd = null): string
     {
         $issued = Instant::format($now);
         $later = Instant::format($now->modify('+5 minutes'));
@@ -124,7 +125,7 @@ final class Saml
             .'<Attribute Name="http://schemas.microsoft.com/ws/2008/06/identity/claims/groups"><AttributeValue>0f5b7f6e-1111-4c2d-9e3f-000000000010</AttributeValue><AttributeValue>other</AttributeValue></Attribute>'
             .'<Attribute Name="http://schemas.microsoft.com/ws/2008/06/identity/claims/role"><AttributeValue>Admin</AttributeValue></Attribute>'
             .'</AttributeStatement>'
-            .'<AuthnStatement AuthnInstant="'.$issued.'" SessionIndex="'.$assertionId.'"><AuthnContext><AuthnContextClassRef>urn:oasis:names:tc:SAML:2.0:ac:classes:Password</AuthnContextClassRef></AuthnContext></AuthnStatement>'
+            .'<AuthnStatement AuthnInstant="'.$issued.'" SessionIndex="'.$assertionId.'"'.(null === $sessionEnd ? '' : ' SessionNotOnOrAfter="'.Instant::format($sessionEnd).'"').'><AuthnContext><AuthnContextClassRef>urn:oasis:names:tc:SAML:2.0:ac:classes:Password</AuthnContextClassRef></AuthnContext></AuthnStatement>'
             .'</Assertion></samlp:Response>';
         $document = self::load($xml);
         $assertion = $document->getElementsByTagNameNS('urn:oasis:names:tc:SAML:2.0:assertion', 'Assertion')->item(0);

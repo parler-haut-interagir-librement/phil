@@ -14,6 +14,7 @@
 | `Contract\SamlAccounts` | The port of the accounts of the application. |
 | `Contract\EndpointUrls` | The port of the addresses of the routes. |
 | `Exception\AccountRefused` | A person without an account the identity provider may not create. |
+| `Exception\SamlSessionExpired` | Why a session ended with the one of the identity provider. |
 | `Event\SamlLoginSucceeded`, `Event\SamlAccountCreated`, `Event\SamlLogoutReceived`, `Event\SamlResponseRefused` | The events. |
 
 ## `Phil\SamlSpBundle\Infrastructure`
@@ -23,11 +24,14 @@
 | `Security\SamlAuthenticator` | The authenticator of the assertion consumer service; `COOKIE`. |
 | `Security\SamlUserProvider` | Refreshes the `SamlUser` of the session; service `phil_saml_sp.user_provider`. |
 | `Security\SingleLogoutListener` | Carries Symfony's logout on to the identity provider. |
-| `Security\SamlAttributes` | The attributes of the token: identity provider, name identifier and format, session index, target. |
+| `Security\SessionEndListener` | Ends the session with the one of the identity provider. |
+| `Security\LoginSuccessListener` | Announces `SamlLoginSucceeded`. |
+| `Security\SamlAttributes` | The attributes of the token: identity provider, name identifier and format, session index and end, target. |
 | `Controller\SamlController` | The metadata, login, assertion consumer service and logout service routes. |
 | `Console\CheckCommand` | `phil:saml:check`. |
 | `Console\PurgeAssertionsCommand` | `phil:saml:purge-assertions`, registered with the table of the accepted assertions; `NAME`. |
-| `Routing\RoutedEndpoints` | The addresses of the routes, from the router; the route names. |
+| `Routing\RoutedEndpoints` | The addresses of the routes, on `public_origin` or from the router; the route names. |
+| `Routing\PublicOrigin` | Reads `public_origin`, and refuses an unbounded host in `prod`. |
 | `Http\OutboundResponder` | The redirect or the self-posting page of a message. |
 | `DependencyInjection\SamlServices` | The services of the configuration. |
 | `DependencyInjection\ReplayGuardPass` | Chooses the store of the accepted assertions and refuses in `prod` a cache pool local or not known to be shared; `PARAMETER`. |

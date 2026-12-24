@@ -10,6 +10,7 @@ use Override;
 use Phil\SamlSp\Store\DbalReplayGuard;
 use Phil\SamlSpBundle\Infrastructure\DependencyInjection\ReplayGuardPass;
 use Phil\SamlSpBundle\Tests\Fixtures\Saml;
+use Phil\SamlSpBundle\Tests\Fixtures\TemporaryDirectory;
 use Phil\SamlSpBundle\Tests\Functional\App\Refusals;
 use Phil\SamlSpBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,7 +44,7 @@ final class ReplayGuardTest extends WebTestCase
     protected function tearDown(): void
     {
         parent::tearDown();
-        self::remove(self::$directory);
+        TemporaryDirectory::remove(self::$directory);
     }
 
     #[Override]
@@ -112,22 +113,6 @@ final class ReplayGuardTest extends WebTestCase
         $this->expectExceptionMessageIsOrContains('phil_saml_sp.cache_pool: the pool "cache.app" keeps the accepted assertions on each server');
 
         $kernel->boot();
-    }
-
-    private static function remove(string $path): void
-    {
-        if (is_dir($path) && !is_link($path)) {
-            $entries = scandir($path);
-            self::assertIsArray($entries);
-
-            foreach (array_diff($entries, ['.', '..']) as $entry) {
-                self::remove($path.'/'.$entry);
-            }
-
-            rmdir($path);
-        } elseif (is_file($path) || is_link($path)) {
-            unlink($path);
-        }
     }
 
     private function refusals(KernelBrowser $client): Refusals

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ad67d4158bae4305c1769a5d206590b5b657b9cbdb6cb18c3b76c8f3564fe09 -->
+<!-- phil-dev source-sha256=68b5df53effb3d49ec400209867a43b778f51f712945c302a7cd28410dcc1266 -->
 # Comptes et rôles
 
 ## Sans comptes
@@ -55,6 +55,10 @@ fait seulement pour un fournisseur d'identité dont elle sait qu'il vérifie les
 
 Les comptes ne sont pas provisionnés avant la première connexion, ni retirés quand une personne quitte l'organisation :
 il n'y a pas de SCIM. Un compte qui ne sert plus se repère par sa dernière connexion, à partir de `SamlLoginSucceeded`.
+
+Un compte suspendu est refusé par le `user_checker` du pare-feu, à la connexion : `SamlLoginSucceeded` ne suit pas.
+Quand le fournisseur d'identité envoie la fin de sa session, la session du compte se termine à ce moment (voir
+[Sécurité](security.md#temps)).
 
 ## Rôles
 

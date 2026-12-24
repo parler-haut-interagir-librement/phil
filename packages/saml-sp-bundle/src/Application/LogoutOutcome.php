@@ -9,7 +9,7 @@ use Phil\SamlSp\Message\LogoutRequest;
 
 /**
  * What a logout message of an identity provider leads to: for its request, the session to end and the response to send
- * back; for its response, the local path the person goes to.
+ * back, or the local path the person goes to when none can be sent; for its response, that path.
  */
 final readonly class LogoutOutcome
 {

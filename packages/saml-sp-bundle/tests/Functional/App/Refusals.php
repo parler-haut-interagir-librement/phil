@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SamlSpBundle\Tests\Functional\App;
 
+use Phil\SamlSpBundle\Application\Event\SamlLoginSucceeded;
 use Phil\SamlSpBundle\Application\Event\SamlLogoutReceived;
 use Phil\SamlSpBundle\Application\Event\SamlResponseRefused;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -23,6 +24,15 @@ final class Refusals
     public function onRefused(SamlResponseRefused $event): void
     {
         $this->reasons[] = $event->identityProvider.': '.$event->reason;
+    }
+
+    /** @var list<string> */
+    public array $logins = [];
+
+    #[AsEventListener]
+    public function onLogin(SamlLoginSucceeded $event): void
+    {
+        $this->logins[] = $event->identityProvider.': '.$event->user->getUserIdentifier();
     }
 
     #[AsEventListener]

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c76c2aaac89046724404ed36e82aa7daf81095b2c9a73d2bc45d6b0dca64370e -->
+<!-- phil-dev source-sha256=2e4eb60430555c0ee6dc4f36a272410d1fd0888a708e42c5022aea4a332aca2e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,42 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `public_origin` : l'adresse du site, comme `https://example.com`, sur laquelle sont les adresses du fournisseur de
+  service. Une recette pour la 0.3 la lit dans `APP_PUBLIC_ORIGIN`.
+- `SamlAttributes::SESSION_END`, l'attribut du jeton qui contient la fin de la session chez le fournisseur d'identité,
+  et `SamlSessionExpired`, la raison d'une session terminée à ce moment.
+
+### Modifié
+
+- **Rupture** : dans l'environnement `prod`, une application qui a un fournisseur d'identité et ni `public_origin` ni
+  `framework.trusted_hosts` ne démarre plus, qu'elle ait un `entity_id` fixe ou non. Réglez l'un des deux avant la mise
+  à jour.
+- **Rupture** : `SamlLoginSucceeded` est annoncé une fois la connexion acceptée par Symfony, et non plus par
+  `SamlUsers::user()`. Un écouteur qui refusait une connexion par une exception passe à un `UserChecker`.
+- Une session se termine en même temps que celle du fournisseur d'identité, au `SessionNotOnOrAfter` de l'assertion plus
+  `clock_skew`, quand le fournisseur d'identité en envoie un.
+- `SamlLogoutReceived` est annoncé après la fin de la session du navigateur, et non plus avant.
+- Sans clé de signature, les métadonnées ne publient plus le service de déconnexion, qui ne pouvait pas répondre :
+  demandez à chaque fournisseur d'identité de les importer de nouveau.
 
 ### Sécurité
 
-- Exige `phil/saml-sp` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- L'audience et le destinataire attendus d'une assertion ne suivent plus un en-tête `Host` non contrôlé. Avec un
+  fournisseur d'identité qui signe pour plusieurs services avec une seule clé, l'exploitant d'un autre de ces services
+  pouvait se connecter à la place de quelqu'un, avec l'assertion faite pour son propre service.
+- Une requête de déconnexion du fournisseur d'identité met fin à la session du navigateur dès qu'elle est vérifiée. Sans
+  clé de signature, sans service de déconnexion dans les métadonnées du fournisseur d'identité, ou quand un écouteur de
+  `SamlLogoutReceived` échouait, la session restait ouverte, et la requête renvoyée était refusée comme un rejeu.
+- Une réponse à une requête de déconnexion en attente est refusée à la connexion et, avec `bind_to_browser`, une requête
+  liée à aucun navigateur aussi : un membre de l'organisation pouvait connecter une autre personne à son propre compte.
+- `SamlLoginSucceeded` n'est plus annoncé pour une personne que le `UserChecker` refuse, comme un compte suspendu.
+- Exige `phil/saml-sp` 0.3, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées. La raison
+  de `SamlResponseRefused` ne répète plus un statut écrit par un inconnu, et `phil:saml:check` garde les métadonnées en
+  cache quand les nouvelles ne peuvent pas être récupérées.
 
 ## 0.2.0-alpha - 2026-12-22
 

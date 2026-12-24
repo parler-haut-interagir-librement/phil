@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\SamlSpBundle\Tests\Unit\Infrastructure;
 
+use LogicException;
 use Phil\SamlSp\Binding\HttpRedirect;
 use Phil\SamlSp\Exception\MetadataUnavailable;
 use Phil\SamlSp\Message\LogoutProcessor;
 use Phil\SamlSp\Message\MessageFactory;
 use Phil\SamlSp\Message\PendingRequest;
+use Phil\SamlSp\Message\RequestKind;
 use Phil\SamlSp\Message\ResponseProcessor;
 use Phil\SamlSp\Provider\SecurityPolicy;
 use Phil\SamlSp\Signature\Signer;
@@ -28,6 +30,7 @@ use Phil\SamlSpBundle\Tests\Fixtures\Saml;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpFoundation\Request;
@@ -183,6 +186,62 @@ final class ControllerTest extends TestCase
         self::assertSame([SamlLogoutReceived::class], $this->events->classes());
     }
 
+    public function testALogoutThatCannotBeAnsweredEndsTheSession(): void
+    {
+        $withoutKey = Saml::providers($this->clock, signing: false);
+        $withoutService = Saml::providers($this->clock, [new IdentityProviderSettings('acme', null, Saml::metadata(false))]);
+
+        foreach ([$withoutKey, $withoutService] as $providers) {
+            [$request, $session] = $this->signedIn();
+
+            $response = $this->controller($providers)->singleLogout('acme', $request);
+
+            self::assertSame(303, $response->getStatusCode());
+            self::assertSame('/bye', $response->headers->get('Location'));
+            self::assertNull($this->tokens->getToken());
+            self::assertNull($session->get('kept'));
+        }
+
+        self::assertSame([SamlLogoutReceived::class, SamlLogoutReceived::class], $this->events->classes());
+    }
+
+    public function testAListenerThatFailsDoesNotKeepTheSession(): void
+    {
+        [$request, $session] = $this->signedIn();
+        $failing = new class implements EventDispatcherInterface {
+            public function dispatch(object $event): never
+            {
+                throw new LogicException('The listener failed.');
+            }
+        };
+
+        try {
+            $this->controller(events: $failing)->singleLogout('acme', $request);
+            self::fail('The failure of the listener was hidden.');
+        } catch (LogicException $logicException) {
+            self::assertSame('The listener failed.', $logicException->getMessage());
+        }
+
+        self::assertNull($this->tokens->getToken());
+        self::assertNull($session->get('kept'));
+    }
+
+    /**
+     * @return array{Request, Session}
+     */
+    private function signedIn(): array
+    {
+        $session = new Session(new MockArraySessionStorage());
+        $session->set('kept', 'no');
+
+        $this->tokens->setToken($this->token('acme', 'ada.lovelace@example.org'));
+
+        $request = Request::create('/saml/acme/slo', 'POST', ['SAMLRequest' => base64_encode(Saml::logoutRequest($this->clock->now()))]);
+        $request->setSession($session);
+
+        return [$request, $session];
+    }
+
     public function testTheIdentityProviderSignsOutSomeoneElse(): void
     {
         foreach ([$this->token('acme', 'grace@example.org'), $this->token('other', 'ada.lovelace@example.org'), new PostAuthenticationToken(new InMemoryUser('a', null), 'main', [])] as $token) {
@@ -205,7 +264,7 @@ final class ControllerTest extends TestCase
 
     public function testTheResponseToTheLogoutOfTheServiceProvider(): void
     {
-        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now(), '/signed-out'));
+        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now(), '/signed-out', kind: RequestKind::Logout));
         $url = HttpRedirect::url(Url::fromString(Saml::BASE.'/slo'), 'SAMLResponse', Saml::logoutResponse($this->clock->now(), '_mine'), '_mine', Saml::pair('entra')->privateKey);
         $request = Request::create('/saml/acme/slo?'.parse_url($url, \PHP_URL_QUERY));
 
@@ -216,12 +275,12 @@ final class ControllerTest extends TestCase
 
     public function testAPostedLogoutResponse(): void
     {
-        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now()));
+        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now(), kind: RequestKind::Logout));
         $document = Saml::load(Saml::logoutResponse($this->clock->now(), '_mine'));
         new Signer(Saml::pair('entra'))->sign($document->documentElement ?? self::fail());
 
         $response = $this->controller()->singleLogout('acme', Request::create('/saml/acme/slo', 'POST', ['SAMLResponse' => base64_encode((string) $document->saveXML()), 'RelayState' => '_mine']));
-        self::assertSame('/', $response->headers->get('Location'));
+        self::assertSame('/bye', $response->headers->get('Location'));
     }
 
     public function testARefusedLogoutMessage(): void
@@ -245,7 +304,7 @@ final class ControllerTest extends TestCase
         return $token;
     }
 
-    private function controller(?IdentityProviders $providers = null, bool $bind = true, bool $secure = true, bool $tokens = true): SamlController
+    private function controller(?IdentityProviders $providers = null, bool $bind = true, bool $secure = true, bool $tokens = true, ?EventDispatcherInterface $events = null): SamlController
     {
         $providers ??= Saml::providers($this->clock);
         $factory = new MessageFactory($this->clock);
@@ -253,7 +312,7 @@ final class ControllerTest extends TestCase
         return new SamlController(
             $providers,
             new SamlLogin($providers, $factory, new ResponseProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock),
-            new SamlLogout($providers, $factory, new LogoutProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, $this->events),
+            new SamlLogout($providers, $factory, new LogoutProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, $events ?? $this->events, '/bye'),
             $this->events,
             new SecurityPolicy(),
             $tokens ? $this->tokens : null,

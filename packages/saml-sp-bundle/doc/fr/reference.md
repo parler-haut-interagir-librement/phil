@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59cf129fc95eb77387c371abf6fcc0641dd5e158586533e057e58153fdbf64a2 -->
+<!-- phil-dev source-sha256=2440414fc541a62d6337b5e50c9f706f2442ecdaeec8f8adb619e172a6e5816e -->
 # Référence
 
 ## `Phil\SamlSpBundle\Application`
@@ -15,6 +15,7 @@
 | `Contract\SamlAccounts` | Le port des comptes de l'application. |
 | `Contract\EndpointUrls` | Le port des adresses des routes. |
 | `Exception\AccountRefused` | Une personne sans compte que le fournisseur d'identité ne peut pas créer. |
+| `Exception\SamlSessionExpired` | Pourquoi une session s'est terminée avec celle du fournisseur d'identité. |
 | `Event\SamlLoginSucceeded`, `Event\SamlAccountCreated`, `Event\SamlLogoutReceived`, `Event\SamlResponseRefused` | Les événements. |
 
 ## `Phil\SamlSpBundle\Infrastructure`
@@ -24,11 +25,14 @@
 | `Security\SamlAuthenticator` | L'authentificateur du service de consommation d'assertions ; `COOKIE`. |
 | `Security\SamlUserProvider` | Rafraîchit le `SamlUser` de la session ; service `phil_saml_sp.user_provider`. |
 | `Security\SingleLogoutListener` | Poursuit la déconnexion de Symfony jusqu'au fournisseur d'identité. |
-| `Security\SamlAttributes` | Les attributs du jeton : fournisseur d'identité, identifiant de nom et format, index de session, destination. |
+| `Security\SessionEndListener` | Met fin à la session avec celle du fournisseur d'identité. |
+| `Security\LoginSuccessListener` | Annonce `SamlLoginSucceeded`. |
+| `Security\SamlAttributes` | Les attributs du jeton : fournisseur d'identité, identifiant de nom et format, index et fin de session, destination. |
 | `Controller\SamlController` | Les routes des métadonnées, de la connexion, du service de consommation d'assertions et du service de déconnexion. |
 | `Console\CheckCommand` | `phil:saml:check`. |
 | `Console\PurgeAssertionsCommand` | `phil:saml:purge-assertions`, enregistrée avec la table des assertions acceptées ; `NAME`. |
-| `Routing\RoutedEndpoints` | Les adresses des routes, à partir du routeur ; les noms des routes. |
+| `Routing\RoutedEndpoints` | Les adresses des routes, sur `public_origin` ou à partir du routeur ; les noms des routes. |
+| `Routing\PublicOrigin` | Lit `public_origin`, et refuse un hôte non borné en `prod`. |
 | `Http\OutboundResponder` | La redirection ou la page qui se poste d'elle-même d'un message. |
 | `DependencyInjection\SamlServices` | Les services de la configuration. |
 | `DependencyInjection\ReplayGuardPass` | Choisit le magasin des assertions acceptées et refuse en `prod` une réserve de cache locale ou non reconnue comme partagée ; `PARAMETER`. |
