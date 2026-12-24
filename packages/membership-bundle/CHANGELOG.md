@@ -6,6 +6,15 @@ All notable changes to `phil/membership-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- Requires `phil/commerce-subscription-bundle` 0.4.1-alpha, its latest security release; earlier versions, which moved a
+  gift of several periods to a higher tier for the price of one, are no longer accepted.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added
