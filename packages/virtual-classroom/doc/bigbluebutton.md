@@ -61,6 +61,16 @@ The attendance reads `meeting_id`, then each attendee's `ext_user_id` — the `u
 `joins` and `leaves`: moments in seconds or milliseconds, as numbers, digits, RFC 3339 dates or objects with a
 `timestamp`. At most 1000 attendees and 200 stays each are read; a notification of 1 MiB at most.
 
+## Server version
+
+Run BigBlueButton 3.0.41 or later, or 4.0.3 or later on the 4.0 line. Before them, a participant could read the
+presentations of other rooms, and a server could run with a known default secret (GHSA-w798-9jg2-xphx). It is the server
+that needs the update, not this library.
+
+Those versions no longer send the attendance nor the recordings ready to an internal address (GHSA-ffgw-mj4p-rqcf). An
+application on a private network stops receiving them once the server is updated: give it a public https address, or
+ask `presences()` and `recordings()` regularly.
+
 ## Limits
 
 - The attendance comes at the end of the session, after the learning analytics are written; until then

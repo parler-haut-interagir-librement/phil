@@ -6,6 +6,15 @@ All notable changes to `phil/virtual-classroom` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Changed
+
+- The documentation asks for BigBlueButton 3.0.41 or 4.0.3 at least, which fix a leak of presentations between rooms,
+  and says that those versions no longer send the attendance nor the recordings ready to an internal address.
+
 ## 0.1.3-alpha - 2026-12-22
 
 ### Changed
