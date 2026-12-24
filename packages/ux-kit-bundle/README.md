@@ -111,6 +111,7 @@ the only kit the PHIL bundles draw with.
 | [Images](doc/images.md) | Choosing `layout` and `sizes`, the checklist of the largest contentful paint, and `phil:ux-kit:migrate-images`, which moves hand-written images to the recipes. |
 | [A coming soon page](doc/coming-soon.md) | A whole page built from the `ComingSoon` block. |
 | [Extension points](doc/extension-points.md) | What an application changes, and how. |
+| [Pitfalls](doc/pitfalls.md) | What component kits often get wrong, and the rules of this one, untrusted HTML included. |
 | [Testing](doc/testing.md) | How the kit is tested. |
 | [Reference](doc/reference.md) | Every file of the kit. |
 

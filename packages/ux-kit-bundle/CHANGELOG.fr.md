@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0692dcee6ccddb6b745ceacb734a3864573368bd4933dcc22fc60cd610035a3e -->
+<!-- phil-dev source-sha256=959589564a8d642cc31e3a7741a34b353b0e42036a29b61ef2d93b0b5d6609c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -84,6 +84,8 @@ La prochaine version est la 0.11.0-alpha.
 - La cible de navigateurs des recettes, Baseline « newly available », dans le guide d'installation.
 - axe-core audite chaque recette dans les tests navigateur, et de nouveau le contraste de chaque texte sous le pointeur,
   enfoncé et au focus ; la suite vérifie aussi les états en couleurs forcées. L'apparence suit `phil/ux-css` 0.9.
+- [Défauts à ne pas reprendre](doc/fr/pitfalls.md), ce que les kits de composants ratent souvent et les règles de celui-ci ;
+  un test écarte `innerHTML` et ses semblables de chaque script du kit.
 
 ### Retiré
 

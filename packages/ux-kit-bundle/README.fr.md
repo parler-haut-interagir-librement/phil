@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43858b160af262c68f26774aa1ca17800fbd1316993074fc25966197b1fbbc79 -->
+<!-- phil-dev source-sha256=9bdeb06bdf0fc1a75c407403ff1dcde368f17480f441e7ec0baf618a11747092 -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -112,6 +112,7 @@ le seul kit avec lequel les bundles PHIL dessinent.
 | [Images](doc/fr/images.md) | Choisir `layout` et `sizes`, la liste de contrôle du LCP, et `phil:ux-kit:migrate-images`, qui fait passer les images écrites à la main aux recettes. |
 | [Une page « bientôt »](doc/fr/coming-soon.md) | Une page entière bâtie sur le bloc `ComingSoon`. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application change, et comment. |
+| [Défauts à ne pas reprendre](doc/fr/pitfalls.md) | Ce que les kits de composants ratent souvent, et les règles de celui-ci, HTML non fiable compris. |
 | [Tests](doc/fr/testing.md) | Comment le kit est testé. |
 | [Référence](doc/fr/reference.md) | Chaque fichier du kit. |
 

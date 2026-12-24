@@ -3,6 +3,7 @@
 | Point | How |
 |---|---|
 | A recipe's markup | Once installed, the component is the application's code: change it in `templates/components/` |
+| A component of one's own | The rules of the kit, in [Pitfalls](pitfalls.md), HTML of the users included |
 | A component's root | Any attribute given to the component goes on its root; a `class` is added to its own |
 | The look | phil-ux's tokens and layers, overridden in the application's stylesheet |
 | The headline's timing | The `pause`, `duration` and `loop` props; the button's text, `pauseLabel` and `playLabel` |

@@ -317,6 +317,21 @@ final class KitTest extends TestCase
         return $json;
     }
 
+    /**
+     * A text a script received must stay a text: see doc/pitfalls.md.
+     */
+    public function testNoScriptWritesHtml(): void
+    {
+        $scripts = [...(array) glob(self::KIT.'/*/assets/controllers/*.js'), ...(array) glob(self::KIT.'/assets/*.js')];
+        self::assertGreaterThan(50, \count($scripts));
+
+        foreach ($scripts as $script) {
+            $code = (string) preg_replace(['#/\*.*?\*/#s', '#(?<!:)//.*$#m'], '', (string) file_get_contents((string) $script));
+
+            self::assertDoesNotMatchRegularExpression('/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|setHTML|setHTMLUnsafe|srcdoc|DOMParser)\b/', $code, (string) $script);
+        }
+    }
+
     public function testEveryClassATemplateWritesIsOneOfTheStylesheet(): void
     {
         $sheet = self::KIT.'/../ux-css/dist/phil-ux.css';
