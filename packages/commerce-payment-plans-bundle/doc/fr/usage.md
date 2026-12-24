@@ -67,9 +67,10 @@ foreach ($paymentPlans->due($now) as $plan) {
 notification ne prélève rien deux fois. **Elle ne peut pas retrancher un prélèvement qui n'a pas été stocké** : quand
 `chargeOffSession()` lève une exception, ou quand le flush échoue, l'argent est peut-être pris, et le passage suivant le
 prélèverait encore. Gardez cette commande hors de la tâche tant que personne n'a cherché le prélèvement chez le
-processeur, ne laissez pas la tâche se relancer d'elle-même, et ne la lancez qu'une fois à la fois. Le résultat arrive avec cette notification : appelez `recordPayments($order, $now)` quand le
-paiement est encaissé, `recordDecline($order->number, $now)` quand il a échoué. Ne prélevez pas un plan dont un paiement
-est contesté auprès de la banque avant qu'une personne l'ait regardé.
+processeur, ne laissez pas la tâche se relancer d'elle-même, et n'en permettez qu'un passage à la fois. Le résultat
+arrive avec cette notification : appelez `recordPayments($order, $now)` quand le paiement est encaissé,
+`recordDecline($order->number, $now)` quand il a échoué. Ne prélevez pas un plan dont un paiement est contesté auprès de
+la banque avant qu'une personne l'ait regardé.
 
 `recordPayments()` lit ce que contiennent les paiements de la commande : chaque versement qu'ils couvrent désormais est
 payé, et le plan prend fin quand ils couvrent le total, soldant la vente différée pour que `DeferredSales::mayFulfil()`
