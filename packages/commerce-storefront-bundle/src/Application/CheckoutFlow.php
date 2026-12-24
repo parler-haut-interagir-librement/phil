@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStorefrontBundle\Application;
 
+use DateTimeImmutable;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\PaymentMethods;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Exception\OrderLocked;
+use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
 use Phil\CommerceStorefrontBundle\Application\Contract\CustomerAccounts;
 use Phil\CommerceStorefrontBundle\Application\Contract\DeliveryOptionSource;
 use Phil\CommerceStorefrontBundle\Application\Contract\TaxZones;
@@ -30,7 +33,8 @@ use RuntimeException;
  *   it, and a customer record is made only when the buyer ticks the box that asks for one.
  * - **Taxes are the core's**: the address sets the order's tax zone, and the core's processors tax it.
  * - **A second submission of the placement does nothing**: the page carries an idempotency key, and the same key on
- *   an order placed already answers with that placement instead of placing it again.
+ *   an order placed already answers with that placement instead of placing it again; it starts the payment only when
+ *   the first submission stopped before it did.
  * - **The amount paid is the server's**: the core's `Payments` asks the configured gateway for what is left to pay.
  * - **The cart is reviewed when it is placed**: a price changed, a line no longer sold or a method withdrawn stays on
  *   the cart as the core's issue, committed for the review page to show, and nothing is placed.
@@ -38,6 +42,12 @@ use RuntimeException;
  */
 final readonly class CheckoutFlow
 {
+    /**
+     * How long after the placement a repeated submission may start the payment, in seconds: longer than a processor
+     * is waited for, since the payment of a first submission still running is not recorded yet.
+     */
+    private const int PAYMENT_RESUMED_AFTER = 90;
+
     /**
      * @param list<string>        $paymentMethods the methods a buyer chooses among, each answered by a `PaymentGateway`
      * @param PaymentMethods|null $accepted       the core's methods accepted now, which leave out a method withdrawn
@@ -158,7 +168,7 @@ final readonly class CheckoutFlow
         $checkout = $this->checkoutOf($active);
 
         if ($checkout instanceof Checkout && $checkout->isPlacedUnder($idempotencyKey)) {
-            return new Placement($active->order->number, null, true);
+            return $this->resume($active->order, $checkout);
         }
 
         $this->refuseUnlessCart($active);
@@ -199,15 +209,46 @@ final readonly class CheckoutFlow
         // The placement is committed before the processor is asked: a gateway that fails leaves a placed order to pay.
         $this->work->commit();
 
+        return new Placement($active->order->number, $this->startPayment($active->order, $paymentMethod, $now));
+    }
+
+    /**
+     * A repeated submission: its payment is started when the first one stopped between the placement and the payment.
+     */
+    private function resume(Order $order, Checkout $checkout): Placement
+    {
+        $now = $this->clock->now();
+        $placedAt = $checkout->placedAt();
+        $method = $checkout->paymentMethod();
+        $summary = $this->payments->summary($order);
+
+        if (OrderState::Placed !== $order->state()
+            || [] !== $summary->payments
+            || !$summary->payable()->isPositive()
+            || !$placedAt instanceof DateTimeImmutable
+            || $now->getTimestamp() - $placedAt->getTimestamp() < self::PAYMENT_RESUMED_AFTER
+            || !\in_array($method, $this->paymentMethods(), true)
+        ) {
+            return new Placement($order->number, null, true);
+        }
+
+        return new Placement($order->number, $this->startPayment($order, $method, $now), true);
+    }
+
+    /**
+     * How the payment goes on, or `null` when it could not start: the order stays placed, to pay again.
+     */
+    private function startPayment(Order $order, string $method, DateTimeImmutable $at): ?PaymentStart
+    {
         try {
-            [, $start] = $this->payments->start($active->order, $paymentMethod, $now);
+            [, $start] = $this->payments->start($order, $method, $at);
         } catch (DomainError|RuntimeException) {
-            return new Placement($active->order->number, null);
+            return null;
         }
 
         $this->work->commit();
 
-        return new Placement($active->order->number, $start);
+        return $start;
     }
 
     private function refuseUnlessCart(ActiveCart $active): void

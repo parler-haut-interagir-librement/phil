@@ -7,8 +7,8 @@ namespace Phil\CommerceStorefrontBundle\Application;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
 
 /**
- * What placing an order gave: the order's number, how the payment goes on — none when the same submission came twice
- * and the first one already started it —, and whether this submission is that repeat.
+ * What placing an order gave: the order's number, how the payment goes on, and whether the same submission came
+ * before. A repeat has no payment to go on with, unless the first submission stopped before it started one.
  */
 final readonly class Placement
 {

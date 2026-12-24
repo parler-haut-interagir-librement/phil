@@ -49,7 +49,7 @@ final readonly class AccessLinksClaimLinks implements ClaimLinks
     {
         $access = $this->open($token);
 
-        if (!$access instanceof InvitationAccess) {
+        if (!$access instanceof InvitationAccess || $access->invitation->hasResponded()) {
             return null;
         }
 
@@ -63,12 +63,12 @@ final readonly class AccessLinksClaimLinks implements ClaimLinks
     }
 
     /**
-     * What the link opens while it is unused and still in its campaign.
+     * What the link opens in the storefront's campaign until it expires, used or not.
      */
     private function open(string $token): ?InvitationAccess
     {
         $access = $this->links->open($token);
 
-        return $access instanceof InvitationAccess && self::CAMPAIGN === $access->invitation->campaign && $access->editable && !$access->invitation->hasResponded() ? $access : null;
+        return $access instanceof InvitationAccess && self::CAMPAIGN === $access->invitation->campaign && $access->editable ? $access : null;
     }
 }

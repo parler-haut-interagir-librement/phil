@@ -156,6 +156,14 @@ final class AccountTest extends StorefrontTestCase
         $this->client->request('GET', '/shop/account/orders/'.$number);
         self::assertResponseIsSuccessful();
 
+        $this->client->submit($page->filter('main form')->form());
+        self::assertResponseRedirects('/shop/account/orders/'.$number, 303, 'A second click leads to the order too.');
+        $this->signIn('linus');
+        $this->client->submit($page->filter('main form')->form());
+        self::assertResponseStatusCodeSame(404, 'The order is of another customer.');
+        $this->entityManager()->clear();
+        self::assertSame('customer-ada', $this->entityManager()->find(Checkout::class, $number)?->claimedBy());
+
         $this->client->request('GET', $link);
         self::assertResponseStatusCodeSame(404, 'The link is used.');
         $this->client->request('GET', '/shop/claim?token=nothing');

@@ -74,25 +74,28 @@ final readonly class GuestClaims
     }
 
     /**
-     * Gives the order to the customer, and uses the link.
+     * Gives the order to the customer, then uses the link: were the link used first, a failure of the commit would
+     * leave the order without its customer and no link to try again. The same customer may confirm twice, which ends
+     * a claim that was interrupted.
      *
-     * @return string|null the order's number, or `null` when the link opens nothing or the order has a customer
+     * @return string|null the order's number, or `null` when the link opens nothing or the order has another customer
      */
     public function claim(#[SensitiveParameter] string $token, string $customer): ?string
     {
-        if (null === $this->orderOf($token)) {
-            return null;
-        }
-
-        $number = $this->links->consume($token, $customer);
+        $number = $this->links->orderOf($token);
+        $order = null === $number ? null : $this->orders->find($number);
         $checkout = null === $number ? null : $this->checkouts->find($number);
 
-        if (!$checkout instanceof Checkout || null !== $checkout->claimedBy()) {
+        if (!$order instanceof Order || null !== $order->customer() || !$checkout instanceof Checkout || !\in_array($checkout->claimedBy(), [null, $customer], true)) {
             return null;
         }
 
-        $checkout->claim($customer, $this->clock->now());
-        $this->work->commit();
+        if (null === $checkout->claimedBy()) {
+            $checkout->claim($customer, $this->clock->now());
+            $this->work->commit();
+        }
+
+        $this->links->consume($token, $customer);
 
         return $number;
     }

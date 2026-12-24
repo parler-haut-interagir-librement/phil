@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStorefrontBundle\Tests\Unit\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Override;
 use Phil\CommerceBundle\Application\OrderModifier;
@@ -11,9 +12,11 @@ use Phil\CommerceBundle\Application\PaymentMethods;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Exception\OrderLocked;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\Order\CartIssueKind;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
+use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceStorefrontBundle\Application\ActiveCart;
 use Phil\CommerceStorefrontBundle\Application\CheckoutFlow;
@@ -178,6 +181,65 @@ final class CheckoutFlowTest extends TestCase
 
         $this->expectException(StorefrontRefused::class);
         $flow->place($active, 'another-key-of-sixteen', 'redirect');
+    }
+
+    public function testARepeatStartsThePaymentTheFirstSubmissionStoppedBefore(): void
+    {
+        $active = $this->interrupted();
+        $commits = $this->commerce->commits;
+
+        // Until then, the first submission may still be waiting for the processor.
+        $this->later(89);
+        self::assertEquals(new Placement('SHOP-1', null, true), $this->flow()->place($active, self::KEY, 'redirect'));
+        self::assertSame([], $this->commerce->payments->forOrder('SHOP-1'));
+
+        $this->later(1);
+        $repeat = $this->flow()->place($active, self::KEY, 'inline');
+        self::assertTrue($repeat->repeated);
+        self::assertStringStartsWith('https://pay.example/', (string) $repeat->payment?->redirectUrl, 'The method is the one the order was placed with.');
+        self::assertCount(1, $this->commerce->payments->forOrder('SHOP-1'));
+        self::assertSame($commits + 1, $this->commerce->commits);
+
+        $this->later(90);
+        self::assertNull($this->flow()->place($active, self::KEY, 'redirect')->payment);
+        self::assertCount(1, $this->commerce->payments->forOrder('SHOP-1'), 'A payment started is never started again.');
+    }
+
+    public function testARepeatStartsNoPaymentThatCannotOrNeedNotStart(): void
+    {
+        foreach (['refused' => 'SHOP-1', 'down' => 'SHOP-2'] as $method => $number) {
+            $active = $this->interrupted($number, $method);
+            $this->later(90);
+            self::assertEquals(new Placement($number, null, true), $this->flow()->place($active, self::KEY, $method));
+        }
+
+        $withdrawn = $this->interrupted('SHOP-3');
+        $this->later(90);
+        self::assertNull($this->flow(['offline'])->place($withdrawn, self::KEY, 'redirect')->payment);
+        self::assertSame([], $this->commerce->payments->forOrder('SHOP-3'));
+
+        $failed = $this->interrupted('SHOP-4');
+        $payment = Payment::create($failed->order, 'redirect', InMemoryCommerce::cad(1200), $this->commerce->now);
+        $payment->abandon();
+
+        $this->commerce->payments->add($payment);
+        $this->later(90);
+        self::assertNull($this->flow()->place($failed, self::KEY, 'redirect')->payment, 'The confirmation offers to pay again after a failure.');
+
+        $cancelled = $this->interrupted('SHOP-5');
+        $cancelled->order->cancel($this->commerce->now);
+        $this->later(90);
+        $commits = $this->commerce->commits;
+        self::assertNull($this->flow()->place($cancelled, self::KEY, 'redirect')->payment);
+        self::assertSame($commits, $this->commerce->commits);
+
+        $free = $this->interrupted('SHOP-6', price: 0);
+        $this->later(90);
+        self::assertNull($this->flow()->place($free, self::KEY, 'redirect')->payment);
+        self::assertSame([], $this->commerce->payments->forOrder('SHOP-6'));
+
+        $this->expectException(StorefrontRefused::class);
+        $this->flow()->place($withdrawn, 'another-key-of-sixteen', 'redirect');
     }
 
     public function testASignedInBuyerOrdersAsTheirCustomerWithoutANewAccount(): void
@@ -358,6 +420,30 @@ final class CheckoutFlowTest extends TestCase
         $this->flow()->describe($active, EmailAddress::of('buyer@example.com'), $this->address('CA'), $wantsAccount);
 
         return $active;
+    }
+
+    /**
+     * An order placed whose first submission stopped before it started the payment.
+     */
+    private function interrupted(string $number = 'SHOP-1', string $method = 'redirect', int $price = 1200): ActiveCart
+    {
+        $active = $this->described($number);
+
+        if (0 === $price) {
+            $order = Order::open($number, InMemoryCommerce::cad(0)->currency);
+            $order->add(Sellable::of(SellableReference::of('product', 'dice'), 'Dice', InMemoryCommerce::cad(0), 'goods'), 1, InMemoryCommerce::cad(0));
+            $active = new ActiveCart($active->cart, $order);
+        }
+
+        $active->order->place($this->commerce->now);
+        $this->storedCheckout($number)?->place(self::KEY, $method, $this->commerce->now);
+
+        return $active;
+    }
+
+    private function later(int $seconds): void
+    {
+        $this->commerce->now = $this->commerce->now->add(new DateInterval('PT'.$seconds.'S'));
     }
 
     private function placedCart(): ActiveCart

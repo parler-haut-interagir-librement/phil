@@ -64,7 +64,9 @@ bounds answers 422 with a page that says so.
    places it, then its payment is started through the core's `Payments` for what is left to pay. A review that finds
    an issue places nothing: the issue is committed with the cart and the buyer is sent back to the review. The same
    key on an order placed already answers with a 303 to the confirmation and starts no second payment; another key is
-   refused.
+   refused. When the first submission stopped before it recorded any payment, the same key starts that payment, by the
+   method the order was placed with, from 90 seconds after the placement on: earlier, the first submission may still be
+   waiting for the processor, and the buyer lands on the confirmation, which offers to pay.
 
    - A gateway that gives a redirect sends the buyer to the processor's https page.
    - One that gives a client secret renders `checkout/pay.html.twig`, which an application whose processor runs a
@@ -95,7 +97,8 @@ itself, by email after a failed payment for instance.
 the same whether a link went or not. With `claims.bus`, the request dispatches a `SendClaimLink` message, which holds
 the order's number and the locale, and the worker that handles it issues the link and sends the email. The link opens
 a page that names the order and changes nothing; a signed-in customer confirms it with a form, which attaches the
-order to them. The link then opens nothing more.
+order to them, then uses the link. The page then opens no more; the same customer who confirms again is sent to the
+order, so that a claim interrupted by a failure is finished with the same link, until the link expires.
 
 ## Account — `GET /account/orders`, `GET /account/orders/{number}`, `POST /account/orders/{number}/pay-again`
 

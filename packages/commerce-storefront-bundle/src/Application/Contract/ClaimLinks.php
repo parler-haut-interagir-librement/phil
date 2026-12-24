@@ -21,7 +21,8 @@ interface ClaimLinks
     public function issue(string $orderNumber, DateTimeImmutable $expiresAt): ?string;
 
     /**
-     * The order a link names while it still opens, without using it: a mail client's preview spends nothing.
+     * The order a link names until it expires, used or not, without using it: a mail client's preview spends nothing,
+     * and a customer may finish a claim that was interrupted. `GuestClaims` refuses an order claimed by another.
      */
     public function orderOf(#[SensitiveParameter] string $token): ?string;
 
