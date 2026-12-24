@@ -56,6 +56,7 @@ final class DbalDigestRunsTest extends DigestRunsTestCase
         self::assertInstanceOf(RacingConnection::class, $connection);
         $runs = new DbalDigestRuns($connection);
         $runs->record(DigestFrequency::Daily, new DateTimeImmutable('2026-11-08 05:00:00 UTC'));
+
         $inserts = 0;
         $connection->beforeTransaction = static function () use (&$inserts): void {
             ++$inserts;
