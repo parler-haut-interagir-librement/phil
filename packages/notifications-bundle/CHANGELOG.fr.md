@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b4ecdcead8944e933361c0ec5e5e0cedb0c38d77244b43a6f2d38bde38a1011 -->
+<!-- phil-dev source-sha256=d198bbec1e52313e2a8508b3985051f876f8d8046bade71d6159c1fceffe9ea0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -61,6 +61,12 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Sécurité
 
+- Une livraison d'un réseau que ce site n'a pas réussi à recevoir n'est plus tenue pour traitée, ce qui la perdait à la
+  tentative suivante : avec le magasin de phil/standard-webhooks-bundle, son identifiant et la notification forment une
+  seule transaction.
+- Ce magasin garde à part les identifiants de chaque origine, pour qu'un site ne puisse pas faire ignorer la
+  notification d'un autre en envoyant son identifiant d'abord. Une livraison traitée avant la mise à niveau peut être
+  livrée une fois de plus si elle est renvoyée après.
 - Un abonnement de poussée dont la clé publique n'est pas un point de la courbe P-256 est refusé par un `422`, et celui
   qui était déjà gardé est laissé de côté. Un membre qui envoyait une telle clé faisait échouer chaque livraison qui lui
   était destinée et, sans bus, privait de la notification les destinataires suivants.

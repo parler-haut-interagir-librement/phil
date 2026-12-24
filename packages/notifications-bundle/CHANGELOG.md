@@ -60,6 +60,10 @@ The next version is 0.8.0-alpha.
 
 ### Security
 
+- A delivery of a network this site failed to take in is no longer held as processed, which lost it at the sender's next
+  attempt: with the store of phil/standard-webhooks-bundle, its id and the notification are one transaction.
+- That store keeps the ids of each origin apart, so that one site cannot have the notification of another ignored by
+  sending its id first. A delivery processed before the upgrade may be delivered once more if it is sent again after.
 - A push subscription whose public key is no point of the P-256 curve is refused with a `422`, and one kept before is
   left out. A member who sent such a key made every delivery to them throw, and, without a bus, stopped the notification
   for the recipients after them.

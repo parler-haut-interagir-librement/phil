@@ -18,9 +18,13 @@ use Phil\NotificationsBundle\Infrastructure\DependencyInjection\NotificationsSer
 use Phil\NotificationsBundle\Infrastructure\Idempotency\NotificationDedupe;
 use Phil\NotificationsBundle\Infrastructure\Mailer\MailerChannelSender;
 use Phil\NotificationsBundle\Infrastructure\Notifier\NotifierChannelSender;
+use Phil\NotificationsBundle\Infrastructure\Remote\RemoteNotificationController;
 use Phil\NotificationsBundle\PhilNotificationsBundle;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\Processed;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\ScriptedChannels;
 use Phil\RateLimit\RateLimitGuard;
+use Phil\StandardWebhooks\ProcessedWebhookRepository;
+use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\DbalProcessedWebhooks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -213,6 +217,27 @@ final class DeliveryServicesTest extends TestCase
 
             self::assertEquals($arguments, $container->getDefinition(NotifierChannelSender::class)->getArguments(), $configured);
         }
+    }
+
+    public function testTheEndpointOfANetworkGetsTheConnectionOfTheBundlesProcessedIdentifiers(): void
+    {
+        $connection = new Reference('doctrine.dbal.default_connection');
+
+        foreach ([[DbalProcessedWebhooks::class, [$connection, 'default'], $connection], [DbalProcessedWebhooks::class, [], null], [Processed::class, [$connection], 'none']] as [$class, $arguments, $expected]) {
+            $container = $this->load([['store' => 'memory', 'remote' => ['origins' => ['events' => ['whpk_events']]]]]);
+            $container->register('security.csrf.token_manager', stdClass::class);
+            $container->register($class, $class)->setArguments($arguments);
+            $container->setAlias(ProcessedWebhookRepository::class, $class);
+            new NotificationsPass()->process($container);
+
+            $given = $container->getDefinition(RemoteNotificationController::class)->getArguments();
+            self::assertEquals($expected, \array_key_exists(4, $given) ? $given[4] : 'none');
+        }
+
+        $without = $this->load([['store' => 'memory', 'remote' => ['origins' => ['events' => ['whpk_events']]]]]);
+        $without->register('security.csrf.token_manager', stdClass::class);
+        new NotificationsPass()->process($without);
+        self::assertCount(4, $without->getDefinition(RemoteNotificationController::class)->getArguments());
     }
 
     public function testAWindowLocalToEachServerIsRefusedInProduction(): void

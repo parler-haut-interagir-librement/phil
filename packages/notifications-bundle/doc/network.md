@@ -50,6 +50,15 @@ controller runs:
 | Already processed — with the bundle's processed ids | `204`, not delivered again |
 | Taken | `204` |
 
+The bundle's processed ids are those of phil/standard-webhooks-bundle, claimed for each origin apart. The id and what
+the receiver writes on the same connection are one transaction: when this site fails to take a delivery in, or does not
+declare its type yet, the id is given back and the sender's next attempt is delivered. With a
+`ProcessedWebhookRepository` of the application's, the id is claimed first and stays claimed.
+
+Route `SendNotification` to an asynchronous transport ([Sending](sending.md#messenger)). Delivered within the request, a
+failure takes back the lines of the centre written on the same connection, but neither the emails already sent nor the
+keys of `delivery.dedupe` kept in a cache: the next attempt takes those for duplicates.
+
 The recipients are identifiers this site knows: the network shares its members' identifiers. The type must be declared
 on this site too, with the channels this site gives it.
 

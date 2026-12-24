@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Tests\Unit\Infrastructure;
 
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\Schema;
 use Phil\NotificationsBundle\Application\RemoteNotification;
 use Phil\NotificationsBundle\Infrastructure\Remote\RemoteNotificationController;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Processed;
@@ -14,8 +17,11 @@ use Phil\StandardWebhooks\Signer;
 use Phil\StandardWebhooks\VerifiedWebhook;
 use Phil\StandardWebhooks\WebhookId;
 use Phil\StandardWebhooks\WebhookTimestamp;
+use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\DbalProcessedWebhooks;
+use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\ProcessedWebhookTable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(RemoteNotificationController::class)]
@@ -28,6 +34,8 @@ final class RemoteControllerTest extends TestCase
     private Ed25519SecretKey $events;
 
     private HmacSecret $shop;
+
+    private ?Connection $connection = null;
 
     protected function setUp(): void
     {
@@ -116,11 +124,68 @@ final class RemoteControllerTest extends TestCase
         self::assertSame(['error' => 'The webhook body is a JSON object.'], json_decode((string) $response->getContent(), true));
     }
 
+    public function testADeliveryThisSiteFailedToTakeInIsTakenAtTheNextAttempt(): void
+    {
+        $controller = $this->dbalController();
+        $this->receiver->failure = new RuntimeException('The transport is down.');
+
+        try {
+            $controller($this->webhook('msg_1', $this->body()));
+            self::fail('The failure goes up, for the sender to try again.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The transport is down.', $runtimeException->getMessage());
+        }
+
+        self::assertSame(204, $controller($this->webhook('msg_1', $this->body()))->getStatusCode());
+        self::assertCount(1, $this->receiver->received);
+        self::assertSame(204, $controller($this->webhook('msg_1', $this->body()))->getStatusCode());
+        self::assertCount(1, $this->receiver->received);
+    }
+
+    public function testATypeRefusedIsTakenOnceDeclared(): void
+    {
+        $controller = $this->dbalController();
+        self::assertSame(422, $controller($this->webhook('msg_1', $this->body(['notification' => 'unknown'])))->getStatusCode());
+
+        self::assertSame(204, $controller($this->webhook('msg_1', $this->body()))->getStatusCode());
+        self::assertCount(1, $this->receiver->received);
+    }
+
+    public function testTheIdentifierOfOneOriginDoesNotHideTheDeliveryOfAnother(): void
+    {
+        $controller = $this->dbalController();
+        $controller($this->webhook('msg_1', $this->body(['origin' => 'shop']), $this->shop));
+        $controller($this->webhook('msg_1', $this->body()));
+
+        self::assertSame(['shop', 'events'], array_map(static fn (RemoteNotification $notification): string => $notification->origin, $this->receiver->received));
+        self::assertSame(
+            ['notifications-'.substr(hash('sha256', 'events'), 0, 32), 'notifications-'.substr(hash('sha256', 'shop'), 0, 32)],
+            $this->connection?->fetchFirstColumn('SELECT receiver FROM '.ProcessedWebhookTable::NAME.' ORDER BY receiver = ? DESC', ['notifications-'.substr(hash('sha256', 'events'), 0, 32)]),
+        );
+    }
+
+    private function dbalController(): RemoteNotificationController
+    {
+        $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+
+        foreach ($this->connection->getDatabasePlatform()->getCreateTablesSQL(ProcessedWebhookTable::configure(Schema::editor()->create())->getTables()) as $sql) {
+            $this->connection->executeStatement($sql);
+        }
+
+        return new RemoteNotificationController($this->receiver, new MockClock('2026-11-08 12:00:00 UTC'), $this->origins(), new DbalProcessedWebhooks($this->connection), $this->connection);
+    }
+
     private function controller(bool $claims = false): RemoteNotificationController
     {
-        $origins = ['events' => ['whsec_'.base64_encode(random_bytes(32)), $this->events->publicKey()->toString()], 'shop' => [$this->shop->toString()]];
+        return new RemoteNotificationController($this->receiver, new MockClock('2026-11-08 12:00:00 UTC'), $this->origins(), $claims ? $this->processed : null);
+    }
 
-        return new RemoteNotificationController($this->receiver, new MockClock('2026-11-08 12:00:00 UTC'), $origins, $claims ? $this->processed : null);
+    /**
+     * @return array<string, list<string>>
+     */
+    private function origins(): array
+    {
+        return ['events' => ['whsec_'.base64_encode(random_bytes(32)), $this->events->publicKey()->toString()], 'shop' => [$this->shop->toString()]];
     }
 
     /**

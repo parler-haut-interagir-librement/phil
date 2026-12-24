@@ -14,9 +14,12 @@ use Phil\NotificationsBundle\Infrastructure\Mailer\MailerChannelSender;
 use Phil\NotificationsBundle\Infrastructure\Mailer\MailerDigestSender;
 use Phil\NotificationsBundle\Infrastructure\Notifier\NotifierChannelSender;
 use Phil\NotificationsBundle\Infrastructure\Notifier\PlainTranslator;
+use Phil\NotificationsBundle\Infrastructure\Remote\RemoteNotificationController;
 use Phil\NotificationsBundle\Infrastructure\Scheduler\NotificationSchedule;
 use Phil\NotificationsBundle\Infrastructure\Security\NoCurrentRecipient;
 use Phil\RateLimit\StoreLocality;
+use Phil\StandardWebhooks\ProcessedWebhookRepository;
+use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\DbalProcessedWebhooks;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -34,7 +37,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * Lists the channel senders of the `first_success` mode, the application's first, then the bundle's that can send —
  * Symfony Mailer's transports, the transports of Notifier's texter and chatter, kept only when a texter or a chatter is
  * configured —, and refuses in the prod environment a window of
- * duplicates kept in a cache pool local to each server, where every server would send once.
+ * duplicates kept in a cache pool local to each server, where every server would send once. Gives the endpoint of a
+ * network the connection its processed identifiers are kept on.
  */
 final readonly class NotificationsPass implements CompilerPassInterface
 {
@@ -73,6 +77,7 @@ final readonly class NotificationsPass implements CompilerPassInterface
 
         $this->senders($container);
         $this->dedupe($container);
+        $this->remote($container);
 
         if ($container->hasDefinition(MailerDigestSender::class) && !$container->has(self::MAILER_TRANSPORTS)) {
             $container->removeDefinition(MailerDigestSender::class);
@@ -120,6 +125,23 @@ final readonly class NotificationsPass implements CompilerPassInterface
         }
 
         $container->getDefinition(DeliveryPolicy::class)->replaceArgument(0, new IteratorArgument($senders));
+    }
+
+    /**
+     * Gives the endpoint of a network the connection of phil/standard-webhooks-bundle's own store of processed
+     * identifiers. A store of the application's is left alone: nothing says where it writes.
+     */
+    private function remote(ContainerBuilder $container): void
+    {
+        if (!$container->hasDefinition(RemoteNotificationController::class) || !$container->has(ProcessedWebhookRepository::class)) {
+            return;
+        }
+
+        $processed = $container->findDefinition(ProcessedWebhookRepository::class);
+
+        if (DbalProcessedWebhooks::class === $processed->getClass()) {
+            $container->getDefinition(RemoteNotificationController::class)->setArgument(4, $processed->getArguments()[0] ?? null);
+        }
     }
 
     private function dedupe(ContainerBuilder $container): void
