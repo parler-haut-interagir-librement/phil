@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\TranslationBundle\Tests\Unit\Application;
 
+use Phil\TranslationBundle\Application\ConflictChoice;
 use Phil\TranslationBundle\Application\Exception\NotFound;
+use Phil\TranslationBundle\Application\Exception\SegmentChanged;
 use Phil\TranslationBundle\Application\Glossaries;
+use Phil\TranslationBundle\Application\ShownSegment;
 use Phil\TranslationBundle\Application\Translations;
 use Phil\TranslationBundle\Domain\Model\SegmentRecord;
 use Phil\TranslationBundle\Infrastructure\Memory\InMemorySegmentRepository;
@@ -29,6 +32,8 @@ use Phil\TranslationMemory\Segment;
 use Phil\TranslationMemory\Segmentation\Granularity;
 use Phil\TranslationMemory\Segmentation\UjoSegmenter;
 use Phil\TranslationMemory\SegmentState;
+use Phil\TranslationMemory\Xliff\Conflict;
+use Phil\TranslationMemory\Xliff\Skipped;
 use Phil\TranslationMemory\Xliff\XliffFile;
 use Phil\TranslationMemory\Xliff\XliffReader;
 use Phil\TranslationMemory\Xliff\XliffUnit;
@@ -41,6 +46,9 @@ use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Translations::class)]
 #[CoversClass(NotFound::class)]
+#[CoversClass(SegmentChanged::class)]
+#[CoversClass(ShownSegment::class)]
+#[CoversClass(ConflictChoice::class)]
 final class TranslationsTest extends TestCase
 {
     public function testPreparesADocumentIntoSegmentsKeptInOrder(): void
@@ -192,6 +200,19 @@ final class TranslationsTest extends TestCase
         self::assertSame(['q1/text'], $stores->translations->import('page:1', $this->fr(), new XliffWriter()->write(new XliffFile(LanguageTag::of('de'), $this->fr(), 'page:1', [new XliffUnit('q1/text', 'Hallo.', 'Salut.', SegmentState::Translated)])))->applied);
     }
 
+    public function testTheConflictsAreInTheSourceLanguageOfTheFirstSegment(): void
+    {
+        $stores = $this->prepared();
+        $stores->translations->prepare('page:1', new Document([new Block('q1', 'paragraph', ['text' => 'Hallo.']), ...new Sources()->documents['page:1']->content->blocks]), LanguageTag::of('de'), $this->fr());
+        $stores->translations->translate('page:1', $this->fr(), 'q1/text', 'Salut.');
+
+        $xml = new XliffWriter()->write(new XliffFile(LanguageTag::of('de'), $this->fr(), 'page:1', [new XliffUnit('q1/text', 'Hallo.', 'Bonjour.', SegmentState::Translated)]));
+        $pending = $stores->translations->pending('page:1', $this->fr(), $stores->translations->import('page:1', $this->fr(), $xml));
+
+        self::assertSame('de', new XliffReader()->read($pending)->sourceLanguage->value);
+        self::assertSame(['q1/text'], $stores->translations->resolve('page:1', $this->fr(), $pending, [ConflictChoice::File])->applied);
+    }
+
     public function testTranslatesASegmentAndLearnsIt(): void
     {
         $stores = $this->prepared();
@@ -221,6 +242,98 @@ final class TranslationsTest extends TestCase
         $confirmed = $stores->translations->confirm('page:1', $this->fr(), 'p2/text');
         self::assertSame([SegmentState::Translated, 'The <b>red</b> door!'], [$confirmed->state, $confirmed->translatedSource]);
         self::assertSame('La porte <b>rouge</b>.', $this->memoryTarget($stores, 'The <b>red</b> door!'));
+    }
+
+    public function testApprovesOnlyTheTextsShown(): void
+    {
+        $stores = $this->prepared();
+        $read = ShownSegment::of($stores->translations->suggest('page:1', $this->fr(), 'p1/text', 'Salut.'));
+        $stores->translations->suggest('page:1', $this->fr(), 'p1/text', 'Bonjour.');
+
+        foreach ([[$read, 'The target of segment "p1/text" changed'], [new ShownSegment('forged', $read->target), 'The source of segment "p1/text" changed']] as [$shown, $message]) {
+            try {
+                $stores->translations->review('page:1', $this->fr(), 'p1/text', $shown);
+                self::fail('The review was accepted.');
+            } catch (SegmentChanged $segmentChanged) {
+                self::assertStringStartsWith($message, $segmentChanged->getMessage());
+            }
+        }
+
+        self::assertSame(SegmentState::Suggested, $stores->translations->segment('page:1', $this->fr(), 'p1/text')->state);
+        self::assertNull($this->memoryTarget($stores, 'Hello world.'));
+
+        $shown = ShownSegment::of($stores->translations->segment('page:1', $this->fr(), 'p1/text'));
+        self::assertSame(SegmentState::Reviewed, $stores->translations->review('page:1', $this->fr(), 'p1/text', $shown)->state);
+    }
+
+    public function testAnOldFileLeavesACorrectionAndTheMemoryAlone(): void
+    {
+        foreach ([true, false] as $canReview) {
+            [$stores, $xml] = $this->corrected();
+            $stores->translators->current = 'importer';
+            $result = $stores->translations->import('page:1', $this->fr(), $xml, $canReview);
+
+            self::assertSame([[], ['p2/text']], [$result->applied, array_map(static fn (Skipped $skipped): string => $skipped->key, $result->skipped)]);
+            self::assertEquals([new Conflict($stores->translations->segment('page:1', $this->fr(), 'p1/text'), 'Bonjour.', SegmentState::Translated)], $result->conflicts);
+            $this->assertCorrected($stores);
+        }
+    }
+
+    public function testAConflictTakesTheVersionChosen(): void
+    {
+        [$stores, $xml] = $this->corrected();
+        $pending = $stores->translations->pending('page:1', $this->fr(), $stores->translations->import('page:1', $this->fr(), $xml));
+
+        $kept = $stores->translations->resolve('page:1', $this->fr(), $pending, [ConflictChoice::Site]);
+        self::assertSame([[], [], []], [$kept->applied, $kept->skipped, $kept->conflicts]);
+        $this->assertCorrected($stores);
+
+        $undecided = $stores->translations->resolve('page:1', $this->fr(), $pending, []);
+        self::assertSame([], $undecided->applied);
+        self::assertSame($pending, $stores->translations->pending('page:1', $this->fr(), $undecided));
+        $this->assertCorrected($stores);
+
+        $stores->translators->current = 'importer';
+        self::assertSame(['p1/text'], $stores->translations->resolve('page:1', $this->fr(), $pending, [ConflictChoice::File])->applied);
+        self::assertSame('Bonjour.', $stores->translations->segment('page:1', $this->fr(), 'p1/text')->target);
+        self::assertSame('Bonjour.', $this->memoryTarget($stores, 'Hello world.'));
+        self::assertSame(['importer', null], [$stores->translations->records('page:1', $this->fr())['p1/text']->translatedBy(), $stores->translations->records('page:1', $this->fr())['p1/text']->reviewedBy()]);
+    }
+
+    public function testAChoiceMadeOnAnOlderTargetIsAskedAgain(): void
+    {
+        [$stores, $xml] = $this->corrected();
+        $pending = $stores->translations->pending('page:1', $this->fr(), $stores->translations->import('page:1', $this->fr(), $xml));
+        $stores->translations->translate('page:1', $this->fr(), 'p1/text', 'Coucou.');
+        $result = $stores->translations->resolve('page:1', $this->fr(), $pending, [ConflictChoice::File]);
+
+        self::assertSame(['Coucou.', 'Bonjour.'], [$result->conflicts[0]->segment->target, $result->conflicts[0]->target]);
+        self::assertSame('Coucou.', $stores->translations->segment('page:1', $this->fr(), 'p1/text')->target);
+    }
+
+    public function testEachConflictTakesTheChoiceOfItsPlace(): void
+    {
+        $stores = new Stores();
+        $stores->translations->prepare('page:1', Sources::page('One.', 'Two.', 'Three.', 'Four.'), $this->en(), $this->fr());
+
+        $units = [];
+
+        foreach (['One.', 'Two.', 'Three.', 'Four.'] as $index => $source) {
+            $stores->translations->translate('page:1', $this->fr(), 'p'.($index + 1).'/text', 'site');
+            $units[] = new XliffUnit('p'.($index + 1).'/text', $source, 'file', SegmentState::Reviewed);
+        }
+
+        $result = $stores->translations->import('page:1', $this->fr(), new XliffWriter()->write(new XliffFile($this->en(), $this->fr(), 'page:1', $units)));
+        $pending = $stores->translations->pending('page:1', $this->fr(), $result);
+        $result = $stores->translations->resolve('page:1', $this->fr(), $pending, [0 => ConflictChoice::Site, 1 => ConflictChoice::File, 3 => ConflictChoice::File], canReview: true);
+
+        self::assertSame(['p2/text', 'p4/text'], $result->applied);
+        self::assertSame(['p3/text'], array_map(static fn (Conflict $conflict): string => $conflict->segment->key, $result->conflicts));
+        self::assertSame(['site', 'file', 'site', 'file'], array_map(static fn (Segment $segment): ?string => $segment->target, $stores->translations->segments('page:1', $this->fr())));
+        self::assertSame(SegmentState::Reviewed, $stores->translations->segment('page:1', $this->fr(), 'p2/text')->state);
+
+        self::assertSame(['p2/text'], $stores->translations->resolve('page:1', $this->fr(), new XliffWriter()->write(new XliffFile($this->en(), $this->fr(), 'page:1', [new Conflict($stores->translations->segment('page:1', $this->fr(), 'p2/text'), 'new', SegmentState::Reviewed)->unit()])), [ConflictChoice::File])->applied);
+        self::assertSame(SegmentState::Translated, $stores->translations->segment('page:1', $this->fr(), 'p2/text')->state, 'reviewing is refused by default');
     }
 
     public function testRefusesAChangeTheSegmentCannotTake(): void
@@ -342,6 +455,34 @@ final class TranslationsTest extends TestCase
 
         self::assertSame(['Bonjour le monde.', 'The <b>red</b> door.'], array_map(static fn (Block $block): mixed => $block->data['text'], $stores->translations->translated('page:1', $source, $this->fr())->blocks));
         self::assertSame(['Hello world.', 'La porte rouge.'], array_map(static fn (Block $block): mixed => $block->data['text'], $stores->translations->translated('page:1', $source, $this->fr(), [SegmentState::Suggested])->blocks));
+    }
+
+    /**
+     * A document exported with a target, which someone then corrected and someone else reviewed, and
+     * that export.
+     *
+     * @return array{Stores, string}
+     */
+    private function corrected(): array
+    {
+        $stores = $this->prepared();
+        $stores->translations->translate('page:1', $this->fr(), 'p1/text', 'Bonjour.');
+
+        $xml = $stores->translations->export('page:1', $this->fr());
+        $stores->translators->current = 'ana';
+        $stores->translations->translate('page:1', $this->fr(), 'p1/text', 'Bonjour le monde.');
+        $stores->translators->current = 'ben';
+        $stores->translations->review('page:1', $this->fr(), 'p1/text');
+
+        return [$stores, $xml];
+    }
+
+    private function assertCorrected(Stores $stores): void
+    {
+        $record = $stores->translations->records('page:1', $this->fr())['p1/text'];
+
+        self::assertSame(['Bonjour le monde.', SegmentState::Reviewed, 'ana', 'ben'], [$record->segment()->target, $record->segment()->state, $record->translatedBy(), $record->reviewedBy()]);
+        self::assertSame('Bonjour le monde.', $this->memoryTarget($stores, 'Hello world.'));
     }
 
     private function prepared(): Stores

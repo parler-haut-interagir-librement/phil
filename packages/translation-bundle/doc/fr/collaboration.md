@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2258dea80b21db2a1c9795e65402a17b4d2859701ff843010a883e34de0c307c -->
+<!-- phil-dev source-sha256=ef376b1b70c50574e45382bd29db4ca5002cb116b3485c8cbd2d772b138f34af -->
 # Commentaires et crédits
 
 ## Une cible par segment
@@ -37,6 +37,8 @@ identifiants du service `Translators` de l'application :
 | Confirmer une cible périmée | conservé | personne |
 | Vider | personne | personne |
 | Importer depuis du XLIFF | l'utilisateur courant | l'utilisateur courant, pour une unité révisée, s'il peut réviser |
+| Prendre la version du fichier dans un conflit | l'utilisateur courant | l'utilisateur courant, pour une unité révisée, s'il peut réviser |
+| Garder la version du site dans un conflit | conservé | conservé |
 | Traduction automatique | personne, et signalée comme produite par une machine | personne |
 
 Une unité qu'un fichier XLIFF marque `final` ou `signed-off` n'est fusionnée comme révisée que si l'utilisateur peut

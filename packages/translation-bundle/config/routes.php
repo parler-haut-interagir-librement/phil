@@ -25,6 +25,7 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add(Routes::MACHINE, '/{document}/{language}/machine')->controller([TranslationController::class, 'machine'])->methods(['POST'])->requirements($requirements);
     $routes->add(Routes::EXPORT, '/{document}/{language}/xliff')->controller([TranslationController::class, 'export'])->methods(['GET'])->requirements($requirements);
     $routes->add(Routes::IMPORT, '/{document}/{language}/xliff')->controller([TranslationController::class, 'import'])->methods(['POST'])->requirements($requirements);
+    $routes->add(Routes::RESOLVE, '/{document}/{language}/xliff/conflicts')->controller([TranslationController::class, 'resolve'])->methods(['POST'])->requirements($requirements);
 
     // After the screen's routes: a document named `glossary` keeps its screen, and the words of the screen's routes
     // are no languages.

@@ -17,6 +17,8 @@ final class Routes
 
     public const string IMPORT = 'phil_translation_import';
 
+    public const string RESOLVE = 'phil_translation_resolve';
+
     public const string COMMENT = 'phil_translation_comment';
 
     public const string MACHINE = 'phil_translation_machine';

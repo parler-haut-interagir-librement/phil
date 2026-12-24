@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c447838a25590ce9d6ac6406e833c8424ed6a36027445f9546c3ade75b91b7f -->
+<!-- phil-dev source-sha256=fa7b8b84396969bc8a242c4ab23d276dcbe3781e71ec3edae23a8f678ea919fe -->
 # L'écran de traduction
 
 ## Routes
@@ -11,6 +11,7 @@
 | `phil_translation_machine` | `POST /{document}/{language}/machine` | Des traductions automatiques proposées aux segments non traduits, puis retour avec leur nombre |
 | `phil_translation_export` | `GET /{document}/{language}/xliff` | Le document en pièce jointe XLIFF 2.1 |
 | `phil_translation_import` | `POST /{document}/{language}/xliff` | Un fichier XLIFF fusionné, et la page avec un rapport |
+| `phil_translation_resolve` | `POST /{document}/{language}/xliff/conflicts` | La version choisie pour chaque conflit d'une importation, et la page avec un rapport |
 
 Une référence de document compte de 1 à 255 lettres, chiffres, `_`, `.`, `:` ou `-` ; une langue, de 2 à 35 lettres,
 chiffres ou `-`. Le même fichier importe les [pages de glossaire](glossary-pages.md).
@@ -45,7 +46,8 @@ automatiques, exporter et importer), `canReview()` (marquer des cibles comme ré
 | 404 | Aucun `sources` ou aucune `policy` configuré ; un document que l'application ne trouve pas ; une langue qui n'est pas une étiquette ; un segment que le document n'a pas ; un commentaire qu'il n'a pas ; la traduction automatique alors qu'elle est désactivée |
 | 403 | La langue cible est celle de la source ; l'utilisateur ne peut pas traduire ; une révision ou la suppression d'un commentaire par un utilisateur qui ne peut pas réviser ; un formulaire venu d'un autre site |
 | 400 | Une action que l'écran ne connaît pas |
-| 422 | Un changement que le segment ne peut pas accepter ; un contrôle qui n'est pas le nom d'un indicateur, ou des indicateurs trop longs ; un commentaire vide ou de plus de 4000 caractères ; une importation sans fichier, d'un fichier de plus de 10 Mio ou de plus de 1 000 000 de nœuds XML, illisible, ou d'autres langues ; la page dit pourquoi |
+| 409 | Une révision ou une confirmation d'un texte qui n'est pas celui enregistré : le champ contient un texte que personne n'a enregistré, ou la cible ou la source a changé depuis l'affichage de la page, ou le formulaire ne dit pas ce qu'il montrait ; la page revient avec le texte tapé |
+| 422 | Un changement que le segment ne peut pas accepter ; un contrôle qui n'est pas le nom d'un indicateur, ou des indicateurs trop longs ; un commentaire vide ou de plus de 4000 caractères ; une importation sans fichier, d'un fichier de plus de 10 Mio ou de plus de 1 000 000 de nœuds XML, illisible, ou d'autres langues ; les conflits d'une importation au-delà des mêmes bornes ; la page dit pourquoi |
 | 502 | Le traducteur automatique a échoué, ou n'a pas répondu une cible par source ; la page le dit, sans ce que le service a répondu |
 
 ## La page
@@ -67,6 +69,23 @@ formulaire pour en ajouter un.
 | Toujours juste | `confirm` | sur un segment périmé |
 | Vider | `clear` | quand le segment a une cible |
 | Écarter « contrôle » | `dismiss` : l'indicateur `ignore-<check>` | sur chaque problème d'un contrôle de qualité |
+
+« Réviser » et « Toujours juste » approuvent ce que la personne a lu. Le formulaire porte les empreintes de la source et
+de la cible qu'il montrait, dans `shown_source` et `shown_target` ; quand l'une n'est plus celle enregistrée, ou quand le
+champ contient un autre texte, rien n'est approuvé. La page revient avec une `409`, un lien vers le segment et les deux
+textes : le champ garde ce qui a été tapé, la cible enregistrée à côté, ou montre la cible que quelqu'un d'autre a
+enregistrée, celle qui avait été lue à côté.
+
+## Les conflits d'une importation
+
+Une cible corrigée sur le site depuis l'exportation reste quand le fichier apporte un autre texte, et la mémoire
+n'apprend rien. Sous le rapport, un seul formulaire montre chacun de ces segments avec sa source, la version du site et
+celle du fichier, et leurs états ; rien n'est choisi d'avance. La version du fichier n'est écrite, attribuée à
+l'utilisateur courant et apprise qu'une fois choisie, et comme révisée seulement quand cet utilisateur peut réviser.
+
+Un conflit laissé sans choix est demandé de nouveau, tout comme celui dont la cible a encore changé entre-temps. Le
+formulaire porte lui-même les conflits, rien n'est gardé sur le serveur : une fois la page fermée, importer le même
+fichier les retrouve. Une cible que la mémoire a proposée après l'exportation est aussi un conflit.
 
 Les formulaires envoient du HTML simple et fonctionnent sans JavaScript. Un formulaire venu d'un autre site est refusé
 par `SameOriginGuard`, qui exige deux choses :
@@ -93,5 +112,5 @@ L'écran étend le gabarit nommé par `layout`, qui définit les blocs `title` e
 `@PhilTranslation/layout.html.twig`, est une page nue avec quelques styles et aucun script. Faites pointer `layout`
 vers le gabarit de base de l'application, avec son application Stimulus, pour afficher l'écran dans son
 administration avec le contrôleur `csrf`. Le balisage de la page se trouve dans `<main class="phil-translation">`, avec
-les classes `progress`, `variant`, `done`, `error`, `report`, `state state-<state>`, `machine`, `change`, `inherited`,
-`terms`, `issues`, `checks`, `flags`, `suggestions`, `comments` et `comment`.
+les classes `progress`, `variant`, `done`, `error`, `report`, `state state-<state>`, `conflicts`, `conflict`,
+`kept`, `machine`, `change`, `inherited`, `terms`, `issues`, `checks`, `flags`, `suggestions`, `comments` et `comment`.

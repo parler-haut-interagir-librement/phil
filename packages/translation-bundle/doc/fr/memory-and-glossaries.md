@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b116d3f6cbf29f51732e35c0de2694b8b3f5ba7f47ee674df42ba6a051bb7433 -->
+<!-- phil-dev source-sha256=dbfb9775c7992402ab63eb1c45b452fcddce91dd8bd3172879a7ed24cfae277c -->
 # Mémoire et glossaires
 
 ## La mémoire
@@ -6,7 +6,8 @@
 Le bundle conserve une seule mémoire de traduction pour toute l'application, dans la table `phil_translation_memory` :
 une unité par paire de langues et par empreinte de source, la traduction la plus récente l'emportant. Une variante régionale lit les unités de
 son parent après les siennes. Chaque cible qui devient utilisable (traduite, révisée, confirmée, ou importée comme
-telle) est apprise, avec le document pour origine. La mémoire la propose ensuite :
+telle) est apprise, avec le document pour origine ; la version du fichier d'un conflit d'importation, seulement une fois
+que quelqu'un l'a choisie. La mémoire la propose ensuite :
 
 - aux nouveaux segments de tout document, comme `suggested`, quand la source est la même, aux espaces près
   (`prefill`) ;

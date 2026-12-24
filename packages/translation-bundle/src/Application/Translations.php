@@ -10,6 +10,7 @@ use Phil\TranslationBundle\Application\Contract\MachineTranslator;
 use Phil\TranslationBundle\Application\Contract\Translators;
 use Phil\TranslationBundle\Application\Exception\MachineTranslationFailed;
 use Phil\TranslationBundle\Application\Exception\NotFound;
+use Phil\TranslationBundle\Application\Exception\SegmentChanged;
 use Phil\TranslationBundle\Domain\Exception\InvalidRecord;
 use Phil\TranslationBundle\Domain\Model\SegmentRecord;
 use Phil\TranslationBundle\Domain\Repository\SegmentRepository;
@@ -35,10 +36,12 @@ use Phil\TranslationMemory\SegmentSync;
 use Phil\TranslationMemory\SyncResult;
 use Phil\TranslationMemory\Text;
 use Phil\TranslationMemory\Variants;
+use Phil\TranslationMemory\Xliff\Conflict;
 use Phil\TranslationMemory\Xliff\MergeResult;
 use Phil\TranslationMemory\Xliff\XliffFile;
 use Phil\TranslationMemory\Xliff\XliffMerge;
 use Phil\TranslationMemory\Xliff\XliffReader;
+use Phil\TranslationMemory\Xliff\XliffUnit;
 use Phil\TranslationMemory\Xliff\XliffWriter;
 use Phil\Ujo\Document;
 use Psr\Clock\ClockInterface;
@@ -167,21 +170,27 @@ final readonly class Translations
     }
 
     /**
+     * @param ?ShownSegment $shown what the reviewer read, compared with what is stored; `null` compares nothing
+     *
      * @throws NotFound
+     * @throws SegmentChanged when the source or the target is no longer the one shown
      * @throws InvalidSegment when the segment has no target, or a stale one
      */
-    public function review(string $document, LanguageTag $targetLanguage, string $key): Segment
+    public function review(string $document, LanguageTag $targetLanguage, string $key, ?ShownSegment $shown = null): Segment
     {
-        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->review(), fn (SegmentRecord $record): array => [$record->translatedBy(), $this->me(), $record->isMachine()]);
+        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->review(), fn (SegmentRecord $record): array => [$record->translatedBy(), $this->me(), $record->isMachine()], $shown);
     }
 
     /**
+     * @param ?ShownSegment $shown what the translator read, compared with what is stored; `null` compares nothing
+     *
      * @throws NotFound
+     * @throws SegmentChanged when the source or the target is no longer the one shown
      * @throws InvalidSegment when the segment is not stale
      */
-    public function confirm(string $document, LanguageTag $targetLanguage, string $key): Segment
+    public function confirm(string $document, LanguageTag $targetLanguage, string $key, ?ShownSegment $shown = null): Segment
     {
-        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->confirm(), static fn (SegmentRecord $record): array => [$record->translatedBy(), null, $record->isMachine()]);
+        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->confirm(), static fn (SegmentRecord $record): array => [$record->translatedBy(), null, $record->isMachine()], $shown);
     }
 
     /**
@@ -280,6 +289,9 @@ final readonly class Translations
      * A unit the file marks `final` or `signed-off` is merged as reviewed only when whoever imports may review: without
      * that right, it is merged as translated, as if they had written it on the screen.
      *
+     * A target changed since the file was exported stays, and is not learnt: the unit is one of the result's conflicts,
+     * which {@see self::pending()} and {@see self::resolve()} let a person settle.
+     *
      * @param bool $canReview whether whoever imports may mark targets as reviewed; refused by default
      *
      * @throws NotFound        when the document has no segments in the language
@@ -289,9 +301,81 @@ final readonly class Translations
     public function import(string $document, LanguageTag $targetLanguage, string $xliff, bool $canReview = false): MergeResult
     {
         $records = $this->prepared($document, $targetLanguage);
+
+        return $this->merge($document, $targetLanguage, $records, $this->read($xliff), [], $canReview);
+    }
+
+    /**
+     * The conflicts of an import as an XLIFF file, in their order: what a form carries until a person chose. Nothing is
+     * kept on the server.
+     *
+     * @throws NotFound when the document has no segments in the language
+     */
+    public function pending(string $document, LanguageTag $targetLanguage, MergeResult $result): string
+    {
+        $units = array_map(static fn (Conflict $conflict): XliffUnit => $conflict->unit(), $result->conflicts);
+
+        return new XliffWriter()->write(new XliffFile($this->prepared($document, $targetLanguage)[0]->sourceLanguage(), $targetLanguage, $document, $units));
+    }
+
+    /**
+     * Settles the conflicts of an import: takes the file's version where it was chosen, written and learnt as by
+     * {@see self::import()}, and leaves the site's everywhere else.
+     *
+     * A conflict without a choice stays one; so does one whose target on the site changed again since it was shown,
+     * whatever was chosen.
+     *
+     * @param string                           $pending   the file {@see self::pending()} gave
+     * @param array<array-key, ConflictChoice> $choices   the version kept, by position of the conflict
+     * @param bool                             $canReview whether whoever chooses may mark targets as reviewed; refused by default
+     *
+     * @throws NotFound        when the document has no segments in the language
+     * @throws InvalidXliff    when the file cannot be read
+     * @throws InvalidLanguage when the file is of other languages
+     */
+    public function resolve(string $document, LanguageTag $targetLanguage, string $pending, array $choices, bool $canReview = false): MergeResult
+    {
+        $records = $this->prepared($document, $targetLanguage);
+        $file = $this->read($pending);
+        $units = [];
+        $held = [];
+
+        foreach ($file->units as $position => $unit) {
+            $choice = $choices[$position] ?? null;
+
+            if (ConflictChoice::Site === $choice) {
+                continue;
+            }
+
+            if (null === $choice) {
+                $held[] = \count($units);
+            }
+
+            $units[] = $unit;
+        }
+
+        return $this->merge($document, $targetLanguage, $records, new XliffFile($file->sourceLanguage, $file->targetLanguage, $file->original, $units), $held, $canReview);
+    }
+
+    /**
+     * @throws InvalidXliff
+     */
+    private function read(string $xliff): XliffFile
+    {
+        return new XliffReader(maxNodes: self::MAX_FILE_NODES)->read($xliff);
+    }
+
+    /**
+     * @param non-empty-list<SegmentRecord> $records
+     * @param list<int>                     $held    the positions in the file of the units nobody decided on
+     *
+     * @throws InvalidLanguage
+     */
+    private function merge(string $document, LanguageTag $targetLanguage, array $records, XliffFile $file, array $held, bool $canReview): MergeResult
+    {
         $sourceLanguage = $records[0]->sourceLanguage();
-        $merged = XliffMerge::merge(array_map(static fn (SegmentRecord $record): Segment => $record->segment(), $records), new XliffReader(maxNodes: self::MAX_FILE_NODES)->read($xliff), $sourceLanguage, $targetLanguage);
-        $result = $canReview ? $merged : new MergeResult(array_map($this->unreviewed(...), $merged->segments), $merged->applied, $merged->skipped);
+        $merged = XliffMerge::merge(array_map(static fn (SegmentRecord $record): Segment => $record->segment(), $records), $file, $sourceLanguage, $targetLanguage, $held);
+        $result = $canReview ? $merged : new MergeResult(array_map($this->unreviewed(...), $merged->segments), $merged->applied, $merged->skipped, $merged->conflicts);
         $now = $this->now();
         $changed = [];
 
@@ -547,10 +631,22 @@ final readonly class Translations
      * @param Closure(SegmentRecord): array{?string, ?string, bool} $attribution who wrote the target, who reviewed it,
      *                                                                           and whether a machine proposed it
      */
-    private function change(string $document, LanguageTag $targetLanguage, string $key, Closure $change, Closure $attribution): Segment
+    private function change(string $document, LanguageTag $targetLanguage, string $key, Closure $change, Closure $attribution, ?ShownSegment $shown = null): Segment
     {
         $record = $this->record($document, $targetLanguage, $key);
-        $segment = $change($record->segment());
+        $current = $record->segment();
+
+        if ($shown instanceof ShownSegment) {
+            $stored = ShownSegment::of($current);
+
+            match (false) {
+                $stored->source === $shown->source => throw SegmentChanged::source($key),
+                $stored->target === $shown->target => throw SegmentChanged::target($key),
+                default => null,
+            };
+        }
+
+        $segment = $change($current);
         [$translatedBy, $reviewedBy, $machine] = $attribution($record);
         $record->update($segment, $record->position(), $this->now());
         $record->attribute($translatedBy, $reviewedBy, $machine);

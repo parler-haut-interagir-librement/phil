@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Phil\TranslationBundle\Infrastructure\Http;
 
 use Phil\TranslationBundle\Application\Comments;
+use Phil\TranslationBundle\Application\ConflictChoice;
 use Phil\TranslationBundle\Application\Exception\MachineTranslationFailed;
 use Phil\TranslationBundle\Application\Exception\NotFound;
+use Phil\TranslationBundle\Application\Exception\SegmentChanged;
 use Phil\TranslationBundle\Application\Progress;
+use Phil\TranslationBundle\Application\ShownSegment;
 use Phil\TranslationBundle\Application\SourceDocument;
 use Phil\TranslationBundle\Application\SourceDocuments;
 use Phil\TranslationBundle\Application\TranslationPolicy;
@@ -45,6 +48,9 @@ use Twig\Environment;
  * refused ({@see SameOriginGuard}). After a change, the browser is sent back to the segment with a `303`. The screen
  * and the export are `GET` requests that store nothing: they show the segments as a preparation would leave them, and
  * the first change stores that preparation.
+ *
+ * "Review" and "Still right" approve what the person read: when the text in the field, the target or the source is
+ * not the one stored, nothing is approved and the page comes back with a `409`, the text typed kept.
  */
 final readonly class TranslationController
 {
@@ -95,6 +101,7 @@ final readonly class TranslationController
         $key = $request->request->getString('key');
         $action = $request->request->getString('action');
         $text = $request->request->getString('target');
+        $shown = new ShownSegment($request->request->getString('shown_source'), $request->request->getString('shown_target'));
 
         if (!isset(self::ACTIONS[$action])) {
             throw new BadRequestHttpException(\sprintf('"%s" is not an action of the translation screen.', $action));
@@ -106,16 +113,23 @@ final readonly class TranslationController
 
         try {
             $this->translations->prepare($document, $source->content, $source->language, $target);
+
+            if ('review' === $action || 'confirm' === $action) {
+                $this->assertRead($document, $target, $key, $text, $shown);
+            }
+
             match ($action) {
                 'save' => $this->translations->translate($document, $target, $key, $text),
                 'suggest' => $this->translations->suggest($document, $target, $key, $text),
-                'review' => $this->translations->review($document, $target, $key),
-                'confirm' => $this->translations->confirm($document, $target, $key),
+                'review' => $this->translations->review($document, $target, $key, $shown),
+                'confirm' => $this->translations->confirm($document, $target, $key, $shown),
                 'dismiss' => $this->translations->dismiss($document, $target, $key, $request->request->getString('check')),
                 default => $this->translations->clear($document, $target, $key),
             };
         } catch (NotFound $notFound) {
             throw new NotFoundHttpException($notFound->getMessage(), $notFound);
+        } catch (SegmentChanged $segmentChanged) {
+            return $this->render($document, $source, $target, $policy, ['error' => $segmentChanged->getMessage(), 'refused' => ['key' => $key, 'text' => $text, 'typed' => !$shown->isTarget($text)]], Response::HTTP_CONFLICT);
         } catch (InvalidSegment|InvalidConfiguration|InvalidRecord $invalid) {
             return $this->render($document, $source, $target, $policy, ['error' => $invalid->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
@@ -208,7 +222,64 @@ final readonly class TranslationController
             return $this->render($document, $source, $target, $policy, ['error' => $invalid->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        return $this->render($document, $source, $target, $policy, ['report' => $report]);
+        return $this->report($document, $source, $target, $policy, $report);
+    }
+
+    /**
+     * Settles the conflicts of an import, each by the version chosen; those without a choice are asked again.
+     */
+    public function resolve(Request $request, string $document, string $language): Response
+    {
+        $this->guard->assert($request);
+        [$source, $target, $policy] = $this->open($document, $language);
+        $pending = $request->request->getString('pending');
+        $choices = [];
+
+        foreach ($request->request->all('choice') as $position => $choice) {
+            $choice = \is_string($choice) ? ConflictChoice::tryFrom($choice) : null;
+
+            if ($choice instanceof ConflictChoice) {
+                $choices[$position] = $choice;
+            }
+        }
+
+        if (\strlen($pending) > self::MAX_UPLOAD) {
+            return $this->render($document, $source, $target, $policy, ['error' => \sprintf('The conflicts of an import are at most %d MiB: import a smaller file.', self::MAX_UPLOAD >> 20)], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        try {
+            $this->translations->prepare($document, $source->content, $source->language, $target);
+            $report = $this->translations->resolve($document, $target, $pending, $choices, $policy->canReview($document, $target));
+        } catch (InvalidXliff|InvalidLanguage $invalid) {
+            return $this->render($document, $source, $target, $policy, ['error' => $invalid->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return $this->report($document, $source, $target, $policy, $report);
+    }
+
+    private function report(string $document, SourceDocument $source, LanguageTag $target, TranslationPolicy $policy, MergeResult $report): Response
+    {
+        return $this->render($document, $source, $target, $policy, ['report' => $report, 'pending' => [] === $report->conflicts ? '' : $this->translations->pending($document, $target, $report)]);
+    }
+
+    /**
+     * Whether the form says what it showed, and the field still holds it. The text typed is compared with the target
+     * shown, not with the one stored: someone else's change is not a text this person forgot to save.
+     *
+     * @throws NotFound
+     * @throws SegmentChanged
+     */
+    private function assertRead(string $document, LanguageTag $target, string $key, string $text, ShownSegment $shown): void
+    {
+        $this->translations->segment($document, $target, $key);
+
+        if ('' === $shown->source || '' === $shown->target) {
+            throw SegmentChanged::unknown($key);
+        }
+
+        if (!$shown->isTarget($text)) {
+            throw SegmentChanged::unsaved($key);
+        }
     }
 
     /**
@@ -247,7 +318,7 @@ final readonly class TranslationController
     }
 
     /**
-     * @param array{done?: string, count?: int, error?: string, report?: MergeResult} $context
+     * @param array{done?: string, count?: int, error?: string, report?: MergeResult, pending?: string, refused?: array{key: string, text: string, typed: bool}} $context
      */
     private function render(string $document, SourceDocument $source, LanguageTag $target, TranslationPolicy $policy, array $context, int $status = Response::HTTP_OK): Response
     {
@@ -272,6 +343,7 @@ final readonly class TranslationController
 
             return [
                 'segment' => $segment,
+                'shown' => ShownSegment::of($segment),
                 'anchor' => $this->anchor($segment->key),
                 'change' => $changes->of($segment),
                 'suggestions' => $segment->isUsable() ? [] : $this->translations->matches($segment, $source->language, $target),
@@ -302,11 +374,15 @@ final readonly class TranslationController
                 'machine' => $this->url(Routes::MACHINE, $document, $target),
                 'export' => $this->url(Routes::EXPORT, $document, $target),
                 'import' => $this->url(Routes::IMPORT, $document, $target),
+                'resolve' => $this->url(Routes::RESOLVE, $document, $target),
             ],
             'csrf_cookie' => $this->guard->cookieName(),
             'done' => '',
             'error' => null,
             'report' => null,
+            'pending' => '',
+            'refused' => null,
+            'refused_anchor' => isset($context['refused']) ? $this->anchor($context['refused']['key']) : '',
             ...$context,
         ]), $status);
     }

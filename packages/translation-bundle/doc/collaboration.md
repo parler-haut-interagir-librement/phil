@@ -35,6 +35,8 @@ of the application's `Translators`:
 | Confirm a stale target | kept | nobody |
 | Clear | nobody | nobody |
 | Import from XLIFF | the current user | the current user, for a reviewed unit, when they may review |
+| Take the file's version in a conflict | the current user | the current user, for a reviewed unit, when they may review |
+| Keep the site's version in a conflict | kept | kept |
 | Machine translation | nobody, and marked as machine output | nobody |
 
 A unit an XLIFF file marks `final` or `signed-off` is merged as reviewed only when the user may review: for a user
