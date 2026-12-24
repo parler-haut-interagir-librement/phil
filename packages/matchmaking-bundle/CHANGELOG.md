@@ -10,9 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
-### Changed
+### Security
 
-- Accepts `phil/listings` 0.2, the minor version its main branch opens, as well as 0.1.
+- Requires `phil/listings` 0.2: with `moderation: before_publication`, a search edited once expired goes back to the
+  moderators. With 0.1, which is no longer accepted, extending it showed the new text without a moderator reading it.
 
 ## 0.1.2-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9bb1128ea50426fa5dd05110fdefcd9cc3f2b19c4edb86c61e7fe21aa88845c -->
+<!-- phil-dev source-sha256=5493d080b42b7bce9ced44e03a2e898387687e469dd3532858b8a6737f6a759c -->
 # Modération et expiration
 
 ## Modération avant ou après publication
@@ -7,7 +7,10 @@ Le `moderation` d'un genre vaut `Moderation::BeforePublication` ou `Moderation::
 
 - **Avant publication** : `submit()` envoie une annonce à `pending_review`, et personne d'autre ne la voit jusqu'à ce
   qu'un modérateur appelle `approve()`, qui la publie, ou `reject()`, qui la renvoie à son auteur avec un
-  `ModerationReason`. Une annonce publiée que son auteur modifie retourne à `pending_review`, en gardant son expiration.
+  `ModerationReason`. Une annonce publiée qui est modifiée retourne à `pending_review`, en gardant son expiration. Une
+  annonce expirée aussi, que `extend()` et `relaunch()` refusent jusqu'à ce qu'un modérateur l'approuve : l'approbation
+  la publie pour une durée `lifetimeDays` entière. Une annonce expirée restée telle quelle se prolonge ou se relance
+  sans modérateur.
 - **Après publication** : `submit()` publie une annonce tout de suite. Les membres signalent ce qui ne devrait pas s'y
   trouver.
 

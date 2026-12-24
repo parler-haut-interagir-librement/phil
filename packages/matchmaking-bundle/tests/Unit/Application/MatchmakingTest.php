@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\Listings\Criteria;
 use Phil\Listings\Criterion;
+use Phil\Listings\Exception\ForbiddenTransition;
 use Phil\Listings\Exception\ResponseRefused;
 use Phil\Listings\KindPolicies;
 use Phil\Listings\KindPolicy;
@@ -17,6 +18,7 @@ use Phil\Listings\ListingKind;
 use Phil\Listings\ListingStatus;
 use Phil\Listings\Location;
 use Phil\Listings\MemberId;
+use Phil\Listings\Moderation;
 use Phil\Listings\Responder;
 use Phil\Listings\Response;
 use Phil\Listings\ResponseId;
@@ -164,6 +166,23 @@ final class MatchmakingTest extends TestCase
 
         self::assertSame(1, $listing->extensions);
         self::assertSame($listing, $this->listings->get(ListingId::of('L-1')));
+    }
+
+    public function testAModeratedSearchEditedOnceExpiredIsNotExtendedBeforeAModeratorReadsIt(): void
+    {
+        $this->policy = KindPolicy::of(ListingKind::of('partners'), moderation: Moderation::BeforePublication);
+        $this->matchmaking = $this->matchmaking($this->listings);
+        $id = ListingId::of('L-1');
+        $this->draft('L-1', 'ann');
+        $this->listings->save($this->matchmaking->submit($id)->approve($this->policy, $this->clock->now()));
+        $this->clock->modify('+31 days');
+        $this->matchmaking->sweep();
+
+        self::assertSame(ListingStatus::PendingReview, $this->matchmaking->edit($id, Title::of('Unread'), Criteria::of(), Location::online())->status);
+
+        $this->expectException(ForbiddenTransition::class);
+
+        $this->matchmaking->extend($id);
     }
 
     public function testAnAuthorClosesTheirSearchEvenOnceNoLongerAllowed(): void

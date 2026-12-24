@@ -9,7 +9,7 @@ namespace Phil\Listings;
  */
 enum Moderation: string
 {
-    /** A submitted listing waits for a moderator's approval; so does a published one its author edits. */
+    /** A submitted listing waits for a moderator's approval; so does a published or expired one once edited. */
     case BeforePublication = 'before_publication';
 
     /** A submitted listing is published at once; enough reports hide it until a moderator decides. */
