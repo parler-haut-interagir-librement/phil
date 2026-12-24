@@ -55,6 +55,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\NewsletterKey` | `final class` | The key of the newsletter, checked, and the keys derived from it at run time for the VERP tags and the suppression hashes |
 | `Phil\NewsletterBundle\Application\NewsletterUrls` | `final readonly class` | The absolute addresses of the newsletter's pages, written into messages a worker sends without a request |
 | `Phil\NewsletterBundle\Application\SendRuns` | `final readonly class` | The send runs of campaigns: one per attempt at sending, its counts as its messages go out, and its circuit breaker |
+| `Phil\NewsletterBundle\Application\Sending\AuthenticationWarning` | `final readonly class` | Logs a warning, once a day per profile, when a message outside a campaign leaves with a failing SPF, DKIM or DMARC |
 | `Phil\NewsletterBundle\Application\Sending\MessageComposer` | `final readonly class` | Builds the email of one delivery |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfile` | `final readonly class` | Who a message comes from and how it goes out |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfiles` | `final readonly class` | The sender profiles of the configuration, by name, and the one a list or a campaign without its own uses |
@@ -79,6 +80,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Domain\Enum\ClickTracking` | enum | How the clicks of a campaign are counted |
 | `Phil\NewsletterBundle\Domain\Enum\ConsentAct` | enum | What a person did with their consent: asked for, given, withdrawn |
 | `Phil\NewsletterBundle\Domain\Enum\ConsentSource` | enum | Where a consent comes from |
+| `Phil\NewsletterBundle\Domain\Enum\ImpliedConsent` | enum | Why a consent is implied, where no text was shown |
 | `Phil\NewsletterBundle\Domain\Enum\DeliveryStatus` | enum | What became of one message to one subscriber |
 | `Phil\NewsletterBundle\Domain\Enum\LinkPurpose` | enum | What a signed link of the newsletter is for |
 | `Phil\NewsletterBundle\Domain\Enum\MembershipStatus` | enum | A subscriber's place on one list: `pending`, `active`, `unsubscribed`, or `refused` when the domain receives no mail |
@@ -99,7 +101,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy` | `final readonly class` | When a send run's circuit breaker pauses it |
 | `Phil\NewsletterBundle\Domain\ValueObject\CampaignApproval` | `final readonly class` | Who approved a campaign for sending, and when |
 | `Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit` | `final readonly class` | The share of its recent messages a sender profile may see reported as spam and still start a campaign |
-| `Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence` | `final readonly class` | The provenance of a consent, the text agreed to and the version of its form |
+| `Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence` | `final readonly class` | The provenance of a consent, the text agreed to or the reason it is implied, and the version of its form |
 | `Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord` | `final readonly class` | One change of the consent of an address to receive a list |
 | `Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity` | `final readonly class` | Who sends: the name, the mailing address and a way to reach them |
 | `Phil\NewsletterBundle\Domain\ValueObject\SendWindow` | `final readonly class` | The hours a sender profile sends in |

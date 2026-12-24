@@ -46,7 +46,7 @@
 | Class | Role |
 |---|---|
 | `Privacy\NotificationsPrivacy` | The export and the erasure of a member, with phil/privacy-bundle |
-| `Doctrine\DbalNotificationRepository`, `DbalPreferences`, `DbalPushSubscriptions`, `NotificationTables`, `NotificationSchemaListener`, `StoredRow` | DBAL storage |
+| `Doctrine\DbalNotificationRepository`, `DbalDigestRuns`, `DbalPreferences`, `DbalPushSubscriptions`, `NotificationTables`, `NotificationSchemaListener`, `StoredRow` | DBAL storage |
 | `Memory\InMemoryNotificationRepository`, `InMemoryPushSubscriptions` | Storage in memory, reset between requests |
 | `Mercure\MercureToasts`, `Http\FlashToasts`, `Http\NullToasts` | The toasts |
 | `Http\CentreController`, `Http\CentreRequest`, `Http\Routes` | The centre's endpoints and their CSRF check |

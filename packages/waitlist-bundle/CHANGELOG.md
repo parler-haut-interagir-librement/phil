@@ -6,6 +6,15 @@ All notable changes to `phil/waitlist-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Changed
+
+- The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
+  one.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed

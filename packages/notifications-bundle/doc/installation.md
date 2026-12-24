@@ -38,9 +38,11 @@ Phil\NotificationsBundle\PhilNotificationsBundle::class => ['all' => true],
 
 With the ORM, the bundle adds its tables to the schema of the configured connection: `doctrine:migrations:diff` writes
 the migration. `phil_notifications` holds the notifications, `phil_notification_preferences` the recipients' choices
-when `preferences: dbal`, `phil_notification_push_subscriptions` the browsers subscribed with `web_push` enabled. Without the ORM, the application creates them from `NotificationTables::configure()`. Its
-instants — created, changed, read, digested, subscribed — are `datetime_utc_immutable` columns: written and read in UTC whatever
-the timezone of the PHP process or of the database server.
+when `preferences: dbal`, `phil_notification_push_subscriptions` the browsers subscribed with `web_push` enabled, and
+`phil_notification_digest_run` up to when the digests of each frequency were swept, with `store: dbal`. Without the ORM,
+the application creates them from `NotificationTables::configure()`. Its instants — created, changed, read, digested,
+subscribed, swept — are `datetime_utc_immutable` columns: written and read in UTC whatever the timezone of the PHP
+process or of the database server.
 
 ### Collation of the keys
 
@@ -65,6 +67,16 @@ The tables of a 0.1 install on MySQL or MariaDB kept the connection's collation.
 migration that brings the columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The change only
 makes values more distinct, so no existing row breaks a key. Rows that a case-insensitive collation had already merged
 stay merged; values written from the migration on are kept apart. On PostgreSQL and SQLite the diff is empty.
+
+## Upgrading from 0.7
+
+- **A migration is required** with `store: dbal`: `doctrine:migrations:diff` writes the one that creates
+  `phil_notification_digest_run`. Run it before the next digest, which fails without the table.
+- A digest no longer holds the types without the `email` channel, nor those the recipient turned email off for. A type
+  declares `channels: [site]` by default: add `email` to those the digest is to hold.
+- `Digests` takes the `NotificationTypes` as its third argument, and an optional `DigestRuns` as its last.
+- `NotificationRepository::undigested()` takes `?array $types`, the keys of the types to keep, every type when null: a
+  store of the application's adds the parameter and follows it.
 
 ## Upgrading from 0.3
 

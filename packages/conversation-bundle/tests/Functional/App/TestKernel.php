@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ConversationBundle\Tests\Functional\App;
 
 use Override;
+use Phil\ConversationBundle\Application\Contract\ParticipantInteractions;
 use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Phil\UserBlocks\Contract\UserBlocksStoreInterface;
 use Phil\UserBlocks\InMemoryUserBlocksStore;
@@ -25,7 +26,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * An application as small as the bundle needs: FrameworkBundle with its CSRF protection and the translator in
  * English, DoctrineBundle on SQLite, the KeyManagement component with a local key, TwigBundle with the components and
  * the recipes `Button`, `Badge` and `Textarea` of the kit, the participant named by the `X-User` header, the blocks of
- * phil/user-blocks in memory — none in the environment `without_blocks` —, and the pages under `/messages`.
+ * phil/user-blocks in memory — those of the application in the environment `own_blocks` —, and the pages under `/messages`.
  */
 final class TestKernel extends Kernel
 {
@@ -108,7 +109,6 @@ final class TestKernel extends Kernel
             'encryption' => ['key' => 'k2026'],
             'current_participant' => HeaderParticipant::class,
             'limits' => ['page_size' => 3],
-            'user_blocks' => 'without_blocks' === $this->environment ? null : UserBlocks::class,
         ]);
 
         $services = $container->services()->defaults()->autowire();
@@ -119,10 +119,17 @@ final class TestKernel extends Kernel
         $services->alias(EventDispatcherInterface::class, 'event_dispatcher');
         $services->alias(PsrEventDispatcherInterface::class, 'event_dispatcher');
         $services->set('clock', MockClock::class)->args(['2026-11-13 10:00:00 UTC'])->public();
+        $services->set(HeaderParticipant::class)->args([new Reference('request_stack')]);
+
+        if ('own_blocks' === $this->environment) {
+            $services->set(ParticipantInteractions::class, OwnInteractions::class);
+
+            return;
+        }
+
         $services->set(InMemoryUserBlocksStore::class);
         $services->alias(UserBlocksStoreInterface::class, InMemoryUserBlocksStore::class);
         $services->set(UserBlocks::class)->args([new Reference(UserBlocksStoreInterface::class), new Reference('clock')])->public();
-        $services->set(HeaderParticipant::class)->args([new Reference('request_stack')]);
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void

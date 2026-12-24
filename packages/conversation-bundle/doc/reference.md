@@ -43,7 +43,7 @@
 | `Application\Contract\BlockList` | The people a participant blocks, for the pages |
 | `Application\Contract\MessageSealer` | Seals and opens the texts at rest |
 | `Application\Contract\ConversationReader` | The conversations read without the participant check |
-| `Application\IdentifierDirectory`, `NoContacts`, `AllInteractions` | The defaults of the directory, of the contacts and of the interactions |
+| `Application\IdentifierDirectory`, `NoContacts` | The defaults of the directory and of the contacts |
 | `Application\Event\ConversationStarted`, `MessageSent` | The events, by identifiers |
 
 ## Infrastructure
@@ -67,6 +67,7 @@
 | `Infrastructure\UserBlocks\UserBlocksInteractions` | The interactions and the list of blocks over phil/user-blocks |
 | `Infrastructure\Privacy\ConversationPrivacy` | The export and the erasure |
 | `Infrastructure\DependencyInjection\ConversationServices` | The services of the configuration |
+| `Infrastructure\DependencyInjection\BlocksPass` | Stops the container without the service of the blocks |
 | `Infrastructure\DependencyInjection\EncryptionPass` | Stops the container without the key management client |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Reads the components subdirectory of the Toolkit |
 

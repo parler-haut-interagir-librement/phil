@@ -180,6 +180,7 @@ Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler
   argument 11: @phil_newsletter.mail_domains
   argument 12: @logger (null on invalid)
   argument 13: @lock.factory (null on invalid)
+  argument 14: @Phil\NewsletterBundle\Application\Sending\AuthenticationWarning (null on invalid)
 Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler
   class: (none)
   public: no
@@ -203,6 +204,7 @@ Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler
   argument 14: @messenger.default_bus
   argument 15: @clock
   argument 16: @Phil\NewsletterBundle\Application\SendRuns
+  argument 17: @Phil\NewsletterBundle\Application\Sending\AuthenticationWarning (null on invalid)
 Phil\NewsletterBundle\Application\NewsletterUrls
   class: (none)
   public: no
@@ -226,6 +228,25 @@ Phil\NewsletterBundle\Application\SendRuns
   argument 6: @Phil\NewsletterBundle\Application\Sending\SendingCheck
   argument 7: @Phil\NewsletterBundle\Domain\Contract\MailingListRepository
   argument 8: @Phil\NewsletterBundle\Application\Sending\SenderProfiles
+Phil\NewsletterBundle\Application\Sending\AuthenticationWarning
+  class: (none)
+  public: no
+  argument 0: @Phil\MailAuthCheck\MailAuthCheck
+  argument 1: inline
+      class: Symfony\Component\RateLimiter\RateLimiterFactory
+      public: no
+      argument 0: [
+          'id' => 'phil_newsletter.authentication'
+          'policy' => 'fixed_window'
+          'limit' => 1
+          'interval' => '1 day'
+        ]
+      argument 1: inline
+          class: Symfony\Component\RateLimiter\Storage\CacheStorage
+          public: no
+          argument 0: @cache.rate_limiter
+      argument 2: @lock.factory (null on invalid)
+  argument 2: @logger (null on invalid)
 Phil\NewsletterBundle\Application\Sending\MessageComposer
   class: (none)
   public: no

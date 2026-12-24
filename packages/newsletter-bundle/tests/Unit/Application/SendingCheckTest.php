@@ -118,7 +118,7 @@ final class SendingCheckTest extends TestCase
 
     public function testAProfileThatDoesNotSayWhoSendsIsHeldWhateverElseIsOffAndIsNotResumed(): void
     {
-        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), 'ada@example.com', Newsletter::consent());
         $this->campaign('c1');
         $check = new SendingCheck($this->newsletter->campaigns, $this->newsletter->lists, $this->profiles(new SenderProfile('default', 'news@example.com')), $this->newsletter->runs, $this->newsletter->clock, null, null);
         $runs = $this->newsletter->sendRuns(check: $check);
@@ -157,7 +157,7 @@ final class SendingCheckTest extends TestCase
 
     public function testACampaignOfABlockedProfileIsQueuedAndHeldUntilTheDnsIsFixed(): void
     {
-        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), 'ada@example.com', Newsletter::consent());
         $this->campaign('c1');
         $blocked = $this->newsletter->sendRuns(check: $this->check(['_dmarc.example.com' => []] + SenderDns::records()));
 

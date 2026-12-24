@@ -7,7 +7,6 @@ namespace Phil\NewsletterBundle\Application\Sending;
 use DateInterval;
 use Phil\MailAuthCheck\MailAuthCheck;
 use Phil\MailAuthCheck\Report;
-use Phil\MailAuthCheck\SenderProfile as MailAuthProfile;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
 use Phil\NewsletterBundle\Domain\Contract\CampaignRepository;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
@@ -79,13 +78,7 @@ final readonly class SendingCheck
     public function profile(?string $name): SendingVerdict
     {
         $profile = $this->profiles->get($name);
-        $report = $this->authentication?->check(new MailAuthProfile(
-            $profile->domain(),
-            $profile->returnPathDomain,
-            $profile->dkimSelectors,
-            $profile->spfIncludes,
-            bulk: true,
-        ));
+        $report = $this->authentication?->check($profile->authentication());
         $sent = 0;
         $complained = 0;
 

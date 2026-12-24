@@ -225,10 +225,10 @@ final class ConversationBundleTest extends WebTestCase
         self::assertSelectorTextContains('.phil-conversation__empty', 'No conversation yet.');
     }
 
-    public function testWithoutAListOfBlocksThePagesOfferNone(): void
+    public function testTheApplicationsOwnBlocksDecideAndThePagesOfferNone(): void
     {
         self::ensureKernelShutdown();
-        $this->client = self::createClient(['environment' => 'without_blocks']);
+        $this->client = self::createClient(['environment' => 'own_blocks']);
         $this->client->disableReboot();
 
         $connection = self::getContainer()->get('doctrine.dbal.default_connection');
@@ -247,6 +247,10 @@ final class ConversationBundleTest extends WebTestCase
             $this->client->request('POST', '/messages/settings', ['_token' => 'csrf-token', 'action' => $action, 'participant' => 'ada'], server: ['HTTP_X_USER' => 'bob'] + self::SAME_SITE);
             self::assertResponseStatusCodeSame(400);
         }
+
+        $this->client->request('POST', '/messages/new/cy', ['_token' => 'csrf-token', 'body' => 'Hi'], server: ['HTTP_X_USER' => 'bob'] + self::SAME_SITE);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role="alert"]', 'This participant does not receive messages from you.');
     }
 
     public function testALongConversationAndAFullInboxAreReadByPages(): void

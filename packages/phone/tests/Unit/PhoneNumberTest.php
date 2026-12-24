@@ -261,6 +261,15 @@ final class PhoneNumberTest extends TestCase
         self::assertSame($link, $number->format(PhoneFormat::Rfc3966));
     }
 
+    public function testTheBundledPlansFollowTheirRelease(): void
+    {
+        $opened = PhoneNumber::parse('+593930123456');
+
+        self::assertTrue($opened->isValid(), 'Ecuador opened 930 to mobile numbers in v9.0.44.');
+        self::assertSame(PhoneNumberType::Mobile, $opened->type());
+        self::assertFalse(PhoneNumber::parse('+22985750000')->isValid(), 'Benin closed its eight-digit numbers in v9.0.44.');
+    }
+
     public function testAnExtensionIsWrittenAsItsCountryWritesIt(): void
     {
         $canada = PhoneNumber::parse('+1 514 555 0123 x12');

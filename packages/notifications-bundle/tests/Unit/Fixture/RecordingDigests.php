@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Tests\Unit\Fixture;
 
+use Closure;
 use Override;
 use Phil\NotificationsBundle\Application\Contract\DigestSender;
 use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
@@ -18,6 +19,9 @@ final class RecordingDigests implements DigestSender
 
     /** Thrown by the next digest, then forgotten. */
     public ?Throwable $failure = null;
+
+    /** What happens while a digest is sent. */
+    public ?Closure $during = null;
 
     public function count(): int
     {
@@ -34,6 +38,7 @@ final class RecordingDigests implements DigestSender
             throw $failure;
         }
 
+        $this->during?->__invoke();
         $this->sent[] = [$contact, $frequency, $notifications, $locale];
     }
 }

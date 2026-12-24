@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac008ce78cf3007a7bbaf3cf4d3584e98aae48f48fd03c7ba9434ddcec553666 -->
+<!-- phil-dev source-sha256=b64287c3befc58bfa7962bf644c5f4258083af4e9336972a745b160e3b75ecb0 -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -56,6 +56,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\NewsletterKey` | `final class` | La clé de l'infolettre, vérifiée, et les clés qui en sont dérivées à l'exécution pour les étiquettes VERP et les empreintes de suppression |
 | `Phil\NewsletterBundle\Application\NewsletterUrls` | `final readonly class` | Les adresses absolues des pages de l'infolettre, écrites dans les messages qu'un *worker* envoie sans requête |
 | `Phil\NewsletterBundle\Application\SendRuns` | `final readonly class` | Les exécutions d'envoi des campagnes : une par tentative d'envoi, ses comptes à mesure que ses messages partent, et son disjoncteur |
+| `Phil\NewsletterBundle\Application\Sending\AuthenticationWarning` | `final readonly class` | Journalise un avertissement, une fois par jour et par profil, quand un message hors campagne part avec un SPF, un DKIM ou un DMARC en échec |
 | `Phil\NewsletterBundle\Application\Sending\MessageComposer` | `final readonly class` | Construit le courriel d'un envoi |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfile` | `final readonly class` | Qui envoie un message et comment il part |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfiles` | `final readonly class` | Les profils d'expéditeur de la configuration, par nom, et celui qu'utilise une liste ou une campagne sans profil propre |
@@ -80,6 +81,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Domain\Enum\ClickTracking` | enum | Comment sont comptés les clics d'une campagne |
 | `Phil\NewsletterBundle\Domain\Enum\ConsentAct` | enum | Ce qu'une personne a fait de son consentement : demandé, donné, retiré |
 | `Phil\NewsletterBundle\Domain\Enum\ConsentSource` | enum | D'où vient un consentement |
+| `Phil\NewsletterBundle\Domain\Enum\ImpliedConsent` | enum | Pourquoi un consentement est tacite, quand aucun texte n'a été montré |
 | `Phil\NewsletterBundle\Domain\Enum\DeliveryStatus` | enum | Ce qu'il est advenu d'un message à un abonné |
 | `Phil\NewsletterBundle\Domain\Enum\LinkPurpose` | enum | À quoi sert un lien signé de l'infolettre |
 | `Phil\NewsletterBundle\Domain\Enum\MembershipStatus` | enum | La place d'un abonné sur une liste : `pending`, `active`, `unsubscribed`, ou `refused` quand le domaine ne reçoit aucun courriel |
@@ -100,7 +102,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy` | `final readonly class` | Quand le disjoncteur d'une exécution d'envoi la met en pause |
 | `Phil\NewsletterBundle\Domain\ValueObject\CampaignApproval` | `final readonly class` | Qui a approuvé une campagne pour l'envoi, et quand |
 | `Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit` | `final readonly class` | La part de ses messages récents qu'un profil d'expéditeur peut voir signalée comme pourriel et démarrer quand même une campagne |
-| `Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence` | `final readonly class` | La provenance d'un consentement, le texte accepté et la version de son formulaire |
+| `Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence` | `final readonly class` | La provenance d'un consentement, le texte accepté ou le motif du consentement tacite, et la version de son formulaire |
 | `Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord` | `final readonly class` | Un changement du consentement d'une adresse à recevoir une liste |
 | `Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity` | `final readonly class` | Qui envoie : le nom, l'adresse postale et un moyen de le joindre |
 | `Phil\NewsletterBundle\Domain\ValueObject\SendWindow` | `final readonly class` | Les heures d'envoi d'un profil d'expéditeur |

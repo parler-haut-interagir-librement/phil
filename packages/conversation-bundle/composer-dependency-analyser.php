@@ -11,8 +11,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * The optional integrations are used by the production code but only required in development and suggested: the
  * bundle registers each only when it is installed — the ORM for the schema listener, the console for the rotation
  * command, Twig, Routing, CSRF and the Twig components for the pages, Symfony Security for the current participant,
- * Mercure for the real time, phil/notifications-bundle for the notifications, phil/privacy-bundle for the export and
- * the erasure, and phil/user-blocks for the blocks when the configuration names its service.
+ * Mercure for the real time, phil/notifications-bundle for the notifications, and phil/privacy-bundle for the export and
+ * the erasure.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -21,7 +21,6 @@ return new Configuration()
         'doctrine/orm',
         'phil/notifications-bundle',
         'phil/privacy-bundle',
-        'phil/user-blocks',
         'symfony/console',
         'symfony/mercure',
         'symfony/routing',

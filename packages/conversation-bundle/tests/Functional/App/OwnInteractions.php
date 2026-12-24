@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Phil\ConversationBundle\Application;
+namespace Phil\ConversationBundle\Tests\Functional\App;
 
 use Override;
 use Phil\ConversationBundle\Application\Contract\ParticipantInteractions;
 use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 
 /**
- * The interactions of an application that keeps no blocks: everything goes through.
+ * An application's own blocks: nobody writes to Cy.
  */
-final readonly class AllInteractions implements ParticipantInteractions
+final readonly class OwnInteractions implements ParticipantInteractions
 {
     #[Override]
     public function mayWrite(ParticipantId $author, ParticipantId $recipient): bool
     {
-        return true;
+        return 'cy' !== $recipient->value;
     }
 
     #[Override]

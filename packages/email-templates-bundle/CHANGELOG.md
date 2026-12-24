@@ -13,8 +13,9 @@ The next version is 0.4.0-alpha.
 ### Added
 
 - The identification of the sender of commercial emails, as Canada's anti-spam law asks: `commercial.templates` names
-  them, `commercial.sender` and `commercial.sites` say who sends them, with a name, a mailing address and a contact. The
-  default layout shows them; without them, `render()` throws `SenderNotIdentified` and nothing leaves. See
+  them, `commercial.sender` says who sends them for an application of one site, `commercial.sites` for each of several,
+  with a name, a mailing address and a contact. The default layout shows them; a site without its own sends nothing:
+  `render()` throws `SenderNotIdentified`. `commercial.sender` with several sites is refused. See
   [Commercial emails](doc/rendering.md#commercial-emails).
 - The layouts receive `sender`, null for an email that is not commercial.
 

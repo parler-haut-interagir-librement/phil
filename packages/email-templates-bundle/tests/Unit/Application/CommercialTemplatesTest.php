@@ -47,18 +47,21 @@ final class CommercialTemplatesTest extends TestCase
         self::assertStringNotContainsString('<tr class="phil-email-footer">', $email->html);
     }
 
-    public function testEachSiteHasItsOwnSenderElseTheOneOfAll(): void
+    public function testNoSiteSendsUnderTheNameOfAnother(): void
     {
         $shop = new SenderIdentity('Shop', '2 Main Street', 'shop@example.com');
-        $renderer = $this->stage(new CommercialTemplates(['plain'], $this->sender(), ['shop' => $shop]))->renderer;
+        $renderer = $this->stage(new CommercialTemplates(['plain'], ['main' => $this->sender(), 'shop' => $shop]))->renderer;
 
         self::assertStringEndsWith("Shop\n2 Main Street\nshop@example.com\n", $renderer->render('plain', [], new RenderOptions(Site::fromString('shop')))->text);
-        self::assertStringContainsString('Fish & Co', $renderer->render('plain', [], new RenderOptions(Site::fromString('other')))->text);
+        self::assertStringContainsString('Fish & Co', $renderer->render('plain')->text);
+
+        $this->expectException(SenderNotIdentified::class);
+        $renderer->render('plain', [], new RenderOptions(Site::fromString('other')));
     }
 
     public function testACommercialEmailWithoutSenderIsNotSentButStillPreviewed(): void
     {
-        $stage = $this->stage(new CommercialTemplates(['plain'], null, ['shop' => $this->sender()]));
+        $stage = $this->stage(new CommercialTemplates(['plain'], ['shop' => $this->sender()]));
         $template = $stage->resolver->resolve(TemplateKey::fromString('plain'), Site::shared(), Locale::fromString('en'));
         self::assertSame("Code: 7\n", $stage->renderer->renderSamples($template, Site::shared())->text);
         self::assertSame('Plain 7', new EmailComposer($stage->renderer)->compose('plain', options: new RenderOptions(Site::fromString('shop')))->getSubject());
@@ -68,19 +71,19 @@ final class CommercialTemplatesTest extends TestCase
                 new EmailComposer($stage->renderer)->compose('plain', options: new RenderOptions(Site::fromString($site)));
                 self::fail('The email was composed.');
             } catch (SenderNotIdentified $senderNotIdentified) {
-                self::assertSame('The commercial template "plain" is not sent '.$words.': set phil_email_templates.commercial.sender, or commercial.sites for one site, with its name, mailing_address and contact.', $senderNotIdentified->getMessage());
+                self::assertSame('The commercial template "plain" is not sent '.$words.': set phil_email_templates.commercial.sites for each site, or commercial.sender when the application has one site only, with its name, mailing_address and contact.', $senderNotIdentified->getMessage());
             }
         }
     }
 
     public function testALayoutThatDoesNotShowTheSenderInFullIsRefusedWhateverTheTextPartSays(): void
     {
-        $stage = new Stage(commercial: new CommercialTemplates(['plain', 'welcome'], new SenderIdentity('Code', '7', 'x')), layout: '@Fixtures/anonymous.html.twig');
+        $stage = new Stage(commercial: new CommercialTemplates(['plain', 'welcome'], ['main' => new SenderIdentity('Code', '7', 'x')]), layout: '@Fixtures/anonymous.html.twig');
 
         self::assertStringEndsWith("Code\n7\nx\n", $stage->renderer->render('plain')->text, 'The body of the email names the address.');
 
         foreach (['plain' => [], 'welcome' => ['name' => 'Ada']] as $key => $values) {
-            $stage = new Stage(commercial: new CommercialTemplates([$key], $this->sender()), layout: '@Fixtures/anonymous.html.twig');
+            $stage = new Stage(commercial: new CommercialTemplates([$key], ['main' => $this->sender()]), layout: '@Fixtures/anonymous.html.twig');
 
             try {
                 $stage->renderer->render($key, $values);
@@ -93,7 +96,7 @@ final class CommercialTemplatesTest extends TestCase
 
     private function stage(?CommercialTemplates $commercial = null): Stage
     {
-        return new Stage(commercial: $commercial ?? new CommercialTemplates(['welcome', 'plain'], $this->sender()));
+        return new Stage(commercial: $commercial ?? new CommercialTemplates(['welcome', 'plain'], ['main' => $this->sender()]));
     }
 
     private function sender(): SenderIdentity

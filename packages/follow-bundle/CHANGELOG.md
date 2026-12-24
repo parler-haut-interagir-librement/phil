@@ -15,12 +15,15 @@ The next version is 0.3.0-alpha.
 - `phil_follow.user_blocks` names the service of `phil/user-blocks` whose measures the bundle follows: a block refuses
   the follows and the mutual relationships between two members and ends those they had, and no one is notified of the
   activity of a member they block, ignore or mute. See [Blocks](doc/following.md#blocks).
+- `phil:follow:sever-blocked` ends the follows, the mutual relationships and the requests between members one of whom
+  blocked the other before `user_blocks` was set; `--dry-run` counts them. See [Blocks](doc/following.md#blocks).
 - The port `MemberInteractions`, for an application that keeps its blocks elsewhere.
 
 ### Changed
 
 - Takes `phil/privacy-bundle` 0.6.4, its latest security fix, in development, and refuses the earlier versions when
   installed.
+- Accepts `phil/notifications-bundle` 0.8, the minor version released with it, as well as 0.7.2.
 
 ### Fixed
 

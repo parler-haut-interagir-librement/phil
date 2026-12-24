@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7353b10fa4bb9c8a9937236f9b5075816f270fc49b75914852faa428abe9df79 -->
+<!-- phil-dev source-sha256=318f076676fe8b1a73dc1bd280a77775e8b509c55d3e52ef2e62918ea6e5cbd1 -->
 # phil/conversation-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/conversation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/conversation-bundle)
@@ -14,7 +14,7 @@ l'application, liée à sa ligne, dans un format qui nomme sa version et son alg
 de nouveau les anciens textes sous une nouvelle clé maîtresse.
 
 Chaque membre décide ce qu'il reçoit : si tout le monde, ses contacts ou personne peut démarrer une conversation avec
-lui et, avec phil/user-blocks, qui il bloque. Chaque conversation garde ce que chaque participant a lu, la boîte de
+lui et qui il bloque, dans phil/user-blocks. Chaque conversation garde ce que chaque participant a lu, la boîte de
 réception compte ce qui n'est pas lu, et un participant peut mettre une conversation en sourdine ou la quitter. Les
 pages — la boîte de réception, une conversation et son formulaire de réponse, le formulaire qui écrit à un membre, les
 réglages de réception — fonctionnent sans JavaScript et dessinent leurs boutons, leurs pastilles et leurs zones de texte
@@ -25,8 +25,8 @@ et vendeurs. Il est aussi le socle sur lequel d'autres paquets s'appuient : un s
 sont des conversations, un clavardage en direct avec des visiteurs.
 
 Le bundle garde ses tables par DBAL, sans l'ORM, afin qu'une longue conversation et une boîte de réception pleine se
-lisent par page. phil/user-blocks, phil/notifications-bundle, Mercure et phil/privacy-bundle sont facultatifs : avec le
-premier, les blocages, les mises en ignoré et les sourdines entre membres sont suivis ; avec le deuxième, les
+lisent par page. Il suit les blocages, les mises en ignoré et les sourdines entre membres de phil/user-blocks, que garde
+phil/user-blocks-bundle. phil/notifications-bundle, Mercure et phil/privacy-bundle sont facultatifs : avec le premier, les
 destinataires d'un message sont avertis, sauf ceux qui ont mis la conversation en sourdine ; avec Mercure, les pages
 ouvertes chargent les nouveaux messages dès qu'ils arrivent, et ceux qui ont manqué au retour de la connexion ; avec le
 dernier, les conversations d'un membre participent à l'exportation et à l'effacement de ses données. Les services ne

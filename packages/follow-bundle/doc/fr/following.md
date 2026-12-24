@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aecf7f7bdb6a495c76a4f93df239723eb0634f805d5957e4ca74c6f049a5ca51 -->
+<!-- phil-dev source-sha256=ac89cf6d897b419b89cd82df843ce6d3f3d045d70587210b24e4f34bf4e6b3df -->
 # Suivre
 
 ## Les sujets
@@ -128,8 +128,19 @@ ne peut pas suivre, pour que personne n'apprenne qu'on l'a bloqué. Ignorer l'au
 
 Un blocage met fin, quand il est pris, à ce qui unissait les deux : leurs suivis l'un de l'autre, leur relation mutuelle
 et les demandes entre eux qui attendent encore. Le lever ne ramène rien. Le bundle apprend un blocage par l'événement
-`RestrictionAdded`, donc `UserBlocks` a besoin du répartiteur d'événements de l'application ; les suivis de deux membres
-dont l'un avait bloqué l'autre avant que l'option soit définie restent jusqu'à ce qu'on les supprime.
+`RestrictionAdded`, donc `UserBlocks` a besoin du répartiteur d'événements de l'application.
+
+Les blocages pris avant que l'option soit définie n'ont mis fin à rien. Avec `symfony/console`, une commande défait une
+fois ce qu'ils ont laissé :
+
+```bash
+php bin/console phil:follow:sever-blocked --dry-run   # counts, and removes nothing
+php bin/console phil:follow:sever-blocked
+```
+
+Elle parcourt les suivis de membre à membre, les relations mutuelles et les demandes en attente, une page à la fois, et
+supprime ceux de deux membres dont l'un bloque l'autre maintenant. Les suivis au niveau qui ignore restent. Elle affiche
+combien elle en a supprimé, jamais à qui ils étaient, et ne trouve plus rien la deuxième fois.
 
 Une mise en ignoré ou une sourdine ne refuse aucun suivi. Un membre n'apprend rien de l'activité dont l'acteur est un
 membre qu'il bloque, ignore ou met en sourdine, ni que ce membre le suit, et l'activité d'un acteur n'atteint personne

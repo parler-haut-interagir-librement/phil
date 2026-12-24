@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Tests\Unit\Application;
 
-use Phil\ConversationBundle\Application\AllInteractions;
 use Phil\ConversationBundle\Application\NoContacts;
 use Phil\ConversationBundle\Application\Reception;
 use Phil\ConversationBundle\Domain\Reception\WhoCanWrite;
@@ -18,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Reception::class)]
 #[CoversClass(NoContacts::class)]
-#[CoversClass(AllInteractions::class)]
 #[CoversClass(DbalReceptionRepository::class)]
 #[CoversClass(DbalConversationRepository::class)]
 #[CoversClass(ConversationTables::class)]
@@ -26,7 +24,7 @@ final class ReceptionTest extends TestCase
 {
     public function testEveryoneMayWriteByDefault(): void
     {
-        $reception = new Reception(new DbalReceptionRepository(Store::sqlite()));
+        $reception = new Store()->reception;
 
         self::assertTrue($reception->mayStart(Store::id('ada'), Store::id('bob')));
         self::assertTrue($reception->mayWrite(Store::id('ada'), Store::id('bob')));
@@ -55,7 +53,7 @@ final class ReceptionTest extends TestCase
 
     public function testContactsAreNobodyWithoutARelation(): void
     {
-        $reception = new Reception(new DbalReceptionRepository(Store::sqlite()));
+        $reception = new Store()->reception;
         $reception->allow(Store::id('bob'), WhoCanWrite::Contacts);
 
         self::assertFalse($reception->mayStart(Store::id('ada'), Store::id('bob')));

@@ -51,11 +51,15 @@ application names its own in `commercial.templates`, out of the reach of those w
 
 For these templates, `render()`, and so `EmailComposer` and `SendTemplatedEmail`:
 
-- throws `SenderNotIdentified` when neither `commercial.sites` nor `commercial.sender` says who sends for the site:
-  nothing leaves;
+- throws `SenderNotIdentified` when the configuration does not say who sends for the site: nothing leaves;
 - throws `RenderingFailed` when the email, once laid out, does not show the three elements in full. A layout of the
   application writes `sender.name`, `sender.mailing_address` and `sender.contact` when `sender` is not null;
 - adds the sender at the end of a hand-written text part that does not show it.
+
+An application of one site says who sends in `commercial.sender`. With several sites, or a site per tenant, each has its
+own in `commercial.sites`, and one that has none sends no commercial email: no site ever sends under the name of
+another. `commercial.sender` is then refused when the container is compiled, and so is an email outside any tenant when
+it is sent.
 
 The preview shows the sender when it is configured, and does not refuse its absence. The unsubscription link and the
 proof of consent stay the application's: `phil/newsletter-bundle` provides them.

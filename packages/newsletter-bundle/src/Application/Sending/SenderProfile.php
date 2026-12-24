@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Application\Sending;
 
+use Phil\MailAuthCheck\SenderProfile as MailAuthProfile;
 use Phil\NewsletterBundle\Application\Exception\SenderNotIdentified;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity;
@@ -69,6 +70,14 @@ final readonly class SenderProfile
     public function domain(): string
     {
         return substr((string) strrchr($this->from, '@'), 1);
+    }
+
+    /**
+     * What the DNS should say of the profile, judged as for a bulk sender.
+     */
+    public function authentication(): MailAuthProfile
+    {
+        return new MailAuthProfile($this->domain(), $this->returnPathDomain, $this->dkimSelectors, $this->spfIncludes, bulk: true);
     }
 
     /**

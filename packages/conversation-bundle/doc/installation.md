@@ -3,16 +3,16 @@
 ## Requirements
 
 PHP 8.5 or later with `ext-sodium` and `ext-mbstring`, Symfony 8.2.2 or later with its KeyManagement component, and
-Doctrine DBAL 4 with DoctrineBundle. For the pages: Twig, Symfony UX Twig Component, Routing, Symfony Security's CSRF
-protection, and the recipes `Button`, `Badge` and `Textarea` of the kit. Optional: the Doctrine ORM, for the tables
+Doctrine DBAL 4 with DoctrineBundle; and the blocks between members: phil/user-blocks-bundle, which keeps them in
+tables of its own, or [another service](configuration.md#user_blocks). For the pages: Twig, Symfony UX Twig Component,
+Routing, Symfony Security's CSRF protection, and the recipes `Button`, `Badge` and `Textarea` of the kit. Optional: the Doctrine ORM, for the tables
 added to the schema it generates; the console, for the rotation command; Symfony Security, for the current participant;
-`phil/user-blocks`, for the blocks between members; `phil/notifications-bundle`, MercureBundle and
-`phil/privacy-bundle`.
+`phil/notifications-bundle`, MercureBundle and `phil/privacy-bundle`.
 
 ## Enabling the bundle
 
 ```sh
-composer require phil/conversation-bundle
+composer require phil/conversation-bundle phil/user-blocks-bundle
 ```
 
 ```php
@@ -20,6 +20,7 @@ composer require phil/conversation-bundle
 return [
     // …
     Symfony\Component\KeyManagement\KeyManagementBundle::class => ['all' => true],
+    Phil\UserBlocksBundle\PhilUserBlocksBundle::class => ['all' => true],
     Phil\ConversationBundle\PhilConversationBundle::class => ['all' => true],
 ];
 ```
@@ -90,6 +91,11 @@ Participants compare byte by byte: `Ada` and `ada` are two. On MySQL and MariaDB
 and accents, their columns take `utf8mb4_bin`, from the platform given to `configure()`.
 
 ### Upgrading from 0.2
+
+The blocks between members are required. Install phil/user-blocks-bundle, or alias
+[`ParticipantInteractions` and `BlockList`](extension-points.md#participantinteractions-and-blocklist) to the service of
+your own blocks; the container stops and says so until then. `Reception` takes the `ParticipantInteractions` as its
+second argument, without a default, and the contacts after it.
 
 On MySQL and MariaDB, run `doctrine:migrations:diff`, or change the three columns yourself:
 

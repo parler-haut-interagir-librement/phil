@@ -1,19 +1,19 @@
-<!-- phil-dev source-sha256=8ed22f8efe4da5ed4f20c0d002e93a211aa6066b8fd17829819788243bd94252 -->
+<!-- phil-dev source-sha256=4a9ea7183bf88d1913a17e75988110446e1319bdc781f7f04202440fbc802b9e -->
 # Installation
 
 ## Prérequis
 
 PHP 8.5 ou une version plus récente avec `ext-sodium` et `ext-mbstring`, Symfony 8.2.2 ou une version plus récente avec
-son composant KeyManagement, et Doctrine DBAL 4 avec DoctrineBundle. Pour les pages : Twig, Symfony UX Twig Component,
-Routing, la protection CSRF de Symfony Security, et les recettes `Button`, `Badge` et `Textarea` du kit. Facultatifs :
-l'ORM Doctrine, pour les tables ajoutées au schéma qu'il génère ; la console, pour la commande de rotation ; Symfony
-Security, pour le participant courant ; `phil/user-blocks`, pour les blocages entre membres ;
-`phil/notifications-bundle`, MercureBundle et `phil/privacy-bundle`.
+son composant KeyManagement, Doctrine DBAL 4 avec DoctrineBundle, et les blocages entre membres :
+phil/user-blocks-bundle, qui les garde dans ses propres tables, ou [un autre service](configuration.md#user_blocks).
+Pour les pages : Twig, Symfony UX Twig Component, Routing, la protection CSRF de Symfony Security, et les recettes
+`Button`, `Badge` et `Textarea` du kit. Facultatifs : l'ORM Doctrine, pour les tables ajoutées au schéma qu'il génère ; la console, pour la commande de rotation ; Symfony
+Security, pour le participant courant ; `phil/notifications-bundle`, MercureBundle et `phil/privacy-bundle`.
 
 ## Activer le bundle
 
 ```sh
-composer require phil/conversation-bundle
+composer require phil/conversation-bundle phil/user-blocks-bundle
 ```
 
 ```php
@@ -21,6 +21,7 @@ composer require phil/conversation-bundle
 return [
     // …
     Symfony\Component\KeyManagement\KeyManagementBundle::class => ['all' => true],
+    Phil\UserBlocksBundle\PhilUserBlocksBundle::class => ['all' => true],
     Phil\ConversationBundle\PhilConversationBundle::class => ['all' => true],
 ];
 ```
@@ -95,6 +96,11 @@ collations par défaut ignorent la casse et les accents, leurs colonnes prennent
 donnée à `configure()`.
 
 ### Mettre à niveau depuis la 0.2
+
+Les blocages entre membres sont obligatoires. Installez phil/user-blocks-bundle, ou faites de
+[`ParticipantInteractions` et `BlockList`](extension-points.md#participantinteractions-et-blocklist) un alias du service
+de vos propres blocages ; d'ici là, le conteneur s'arrête et le dit. `Reception` prend le `ParticipantInteractions` en
+deuxième argument, sans valeur par défaut, et les contacts après lui.
 
 Sur MySQL et MariaDB, lancez `doctrine:migrations:diff`, ou changez les trois colonnes vous-même :
 

@@ -126,8 +126,18 @@ follow, so that nobody learns they are blocked. Ignoring the other stays possibl
 
 Taking a block ends what joined the two: their follows of each other, their mutual relationship, and the requests
 between them that still wait. Lifting it brings nothing back. The bundle hears of a block through the event
-`RestrictionAdded`, so `UserBlocks` needs the application's event dispatcher; the follows of two members one of whom
-blocked the other before the option was set stay until they are removed.
+`RestrictionAdded`, so `UserBlocks` needs the application's event dispatcher.
+
+The blocks taken before the option was set ended nothing. With `symfony/console`, a command ends once what they left:
+
+```bash
+php bin/console phil:follow:sever-blocked --dry-run   # counts, and removes nothing
+php bin/console phil:follow:sever-blocked
+```
+
+It goes through the follows from member to member, the mutual relationships and the requests that wait, a page at a time,
+and removes those between two members one of whom blocks the other now. The follows at the ignoring level stay. It prints
+how many it removed, never whose, and finds nothing the second time.
 
 An ignore or a mute refuses no follow. A member hears nothing of the activity whose actor they block, ignore or mute,
 nor that this member follows them, and an actor's activity reaches no one they block: see

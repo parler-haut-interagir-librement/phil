@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=234800753e893a8fe48d8d74008e2954a5714685483aebd587e326fdb895a46c -->
+<!-- phil-dev source-sha256=67d415c7c41ba3faab8a13ec50dae0fa927d1ebcbd05c828ca3b58831577072d -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -193,7 +193,16 @@ destinataire, les derniers ; l'application pointe l'alias vers son propre stocka
 regroupe dans une notification semblable non lue quand on le lui demande, et les méthodes du résumé et de la purge
 travaillent une page à la fois. `markDigested()` ne marque que les notifications qu'aucun résumé ne tient encore et les
 renvoie, pour que deux résumés construits en même temps n'en partagent aucune ; `unmarkDigested()` rend celles d'un
-résumé qui n'est pas parti.
+résumé qui n'est pas parti. `undigested()` ne garde que les types qu'on lui donne.
+
+### `DigestRuns`
+
+`Phil\NotificationsBundle\Application\Contract\DigestRuns` : `DbalDigestRuns` avec `store: dbal`.
+
+| Méthode | Contrat |
+|---|---|
+| `coveredUntil(DigestFrequency $frequency): ?DateTimeImmutable` | Quand le dernier balayage complet de la fréquence a commencé ; null avant le premier |
+| `record(DigestFrequency $frequency, DateTimeImmutable $coveredUntil): void` | Garde ce moment, sauf si un moment plus récent y est |
 
 ## Les services qu'appelle l'application
 

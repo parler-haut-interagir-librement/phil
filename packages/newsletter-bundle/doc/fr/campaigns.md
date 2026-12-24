@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6195600737a854dfbd69648e9d09a9bc1b87a1f2cbe5f63f14a7229c145b774 -->
+<!-- phil-dev source-sha256=443bdeb6a3e0768733fa8ed2bccb5c8c0fd18731a2fb2f833c5774919a63dad7 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -247,15 +247,18 @@ celui qu'elle garde, dans la configuration ou le DNS, puis reprenez-la. Un profi
 échouer les exécutions qui le gardent.
 
 Le contrôle lit le DNS chaque fois, dans le *worker* qui démarre la campagne ou la requête qui reprend une exécution, et
-ne garde rien. Il ne couvre que les campagnes : une confirmation de double adhésion et un gabarit envoyé seul partent
-sans contrôle, et une exécution déjà en cours n'est pas contrôlée de nouveau. La signature DKIM elle-même n'est pas
-lue : nommez les sélecteurs avec lesquels le transport signe vraiment. Une application qui lit le DNS autrement définit
-son propre `Phil\MailAuthCheck\Contract\TxtResolver`, ou son propre `Phil\MailAuthCheck\MailAuthCheck` pour ajouter des
-vérifications.
+ne garde rien. Il ne retient que les campagnes, et une exécution déjà en cours n'est pas contrôlée de nouveau. La
+signature DKIM elle-même n'est pas lue : nommez les sélecteurs avec lesquels le transport signe vraiment. Une
+application qui lit le DNS autrement définit son propre `Phil\MailAuthCheck\Contract\TxtResolver`, ou son propre
+`Phil\MailAuthCheck\MailAuthCheck` pour ajouter des vérifications.
 
-`before_sending.authentication: false` laisse le DNS de côté, pour un poste de développement ou un domaine vérifié
-ailleurs ; `before_sending: false` ne laisse que
-l'[identification de l'expéditeur](#lidentification-de-lexpéditeur), qu'aucune option ne désactive.
+La confirmation d'un abonnement et un gabarit envoyé seul partent toujours. Quand le SPF, le DKIM ou le DMARC de leur
+profil échoue, le journal reçoit un `warning` avec le profil, les codes et ce qu'il faut publier, jamais l'adresse. Le
+DNS est lu pour cela une fois par jour au plus pour chaque profil, compté dans le groupe de `rate_limiter_storage`.
+
+`before_sending.authentication: false` laisse le DNS de côté, pour les campagnes et pour cet avertissement, pour un
+poste de développement ou un domaine vérifié ailleurs ; `before_sending: false` ne laisse que l'[identification de
+l'expéditeur](#lidentification-de-lexpéditeur), qu'aucune option ne désactive.
 
 ## Les profils d'expéditeur
 
@@ -311,6 +314,11 @@ L'aperçu de l'éditeur ne refuse rien.
   et les campagnes y écrivent. Voir [Mise à niveau depuis 0.8](storage.md#mise-à-niveau-depuis-08) pour le profil des
   exécutions déjà là. Planifiez `phil:newsletter:purge-consents` chaque jour. Les abonnés déjà là n'ont aucune
   preuve : le bundle n'en invente pas. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement).
+- **`Subscriptions::subscribe()` et `join()` exigent la preuve du consentement**, une `ConsentEvidence` qui contient le
+  texte que la personne a accepté ou le motif de son consentement tacite ; sans elle, ils lèvent
+  `InvalidNewsletterValue`. C'est le troisième argument des deux, et `$externalId` devient le quatrième de
+  `subscribe()` : nommez-le, ou déplacez-le. Voir
+  [La preuve du consentement](subscriptions.md#la-preuve-du-consentement).
 - Un gabarit `subscribe.html.twig` remplacé par l'application montre `consent`, le texte gardé comme preuve, près du
   bouton.
 - `Subscriptions` prend le `ConsentRepository` après l'`EngagementRepository` ; `SubscriptionController`, les

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=631ce60552fdb0b49a26e487d3ca8eb4b97a2cb8fd17a891ac21e7ac30e8fbec -->
+<!-- phil-dev source-sha256=d62f6d63cb5875ad831bbef673188111f6b3d1fae3890a5fc80a8d211328a430 -->
 # Conversations
 
 ## Participants
@@ -48,9 +48,9 @@ use Phil\ConversationBundle\Domain\Reception\WhoCanWrite;
 $reception->allow($bob, WhoCanWrite::Contacts);
 ```
 
-Les blocages sont ceux de phil/user-blocks, quand [`phil_conversation.user_blocks`](configuration.md#user_blocks) nomme
-son service ; le bundle n'en garde aucun, et personne n'est bloqué sans lui. Un participant est le membre du même
-identifiant :
+Les blocages sont ceux de phil/user-blocks, dans le service que nomme
+[`phil_conversation.user_blocks`](configuration.md#user_blocks) ; le bundle n'en garde aucun. Un participant est le
+membre du même identifiant :
 
 ```php
 use Phil\UserBlocks\UserBlocks;
@@ -129,13 +129,13 @@ Une fois les routes importées, le bundle sert, pour le participant connecté :
 |---|---|---|
 | `phil_conversation_inbox` | `/` | La boîte de réception, son compte de non lus et le lien vers les conversations plus anciennes |
 | `phil_conversation_start` | `/new/{participant}` | Le formulaire qui écrit à un membre, sa conversation directe démarrée ou reprise |
-| `phil_conversation_thread` | `/{id}` | Une conversation, son formulaire de réponse, le formulaire qui la marque comme lue, les formulaires qui la mettent en sourdine ou la quittent et, avec phil/user-blocks, ceux qui bloquent les autres |
+| `phil_conversation_thread` | `/{id}` | Une conversation, son formulaire de réponse, le formulaire qui la marque comme lue, les formulaires qui la mettent en sourdine ou la quittent et ceux qui bloquent les autres |
 | `phil_conversation_messages` | `/{id}/messages` | Les derniers messages seuls, que le temps réel recharge |
 | `phil_conversation_read` | `/{id}/read` | Soumise par le formulaire qui la marque comme lue, jusqu'au message `up_to` que la page a montré |
 | `phil_conversation_reply` | `/{id}/reply` | Soumise par le formulaire de réponse |
 | `phil_conversation_mute` | `/{id}/mute` | Soumise par le formulaire qui met en sourdine |
 | `phil_conversation_leave` | `/{id}/leave` | Soumise par le formulaire qui quitte |
-| `phil_conversation_settings` | `/settings` | Les réglages de réception et le formulaire qui les change ; avec phil/user-blocks, les personnes bloquées et les formulaires qui les débloquent |
+| `phil_conversation_settings` | `/settings` | Les réglages de réception et le formulaire qui les change, les personnes bloquées et les formulaires qui les débloquent |
 
 Un lien vers le profil d'un membre lui écrit par `path('phil_conversation_start', {participant: member.id})`. Chaque
 formulaire est soumis avec le jeton CSRF sans état de Symfony `phil_conversation` ; une requête que le navigateur dit

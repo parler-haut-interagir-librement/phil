@@ -11,6 +11,7 @@ use Override;
 use Phil\NewsletterBundle\Domain\Contract\ConsentRepository;
 use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
 use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
+use Phil\NewsletterBundle\Domain\Enum\ImpliedConsent;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
@@ -43,6 +44,7 @@ final readonly class DbalConsentRepository implements ConsentRepository
             'source' => $record->evidence->source->value,
             'wording' => $record->evidence->wording,
             'form_version' => $record->evidence->formVersion,
+            'implied' => $record->evidence->implied?->value,
             'recorded_at' => $record->at->getTimestamp(),
         ]);
     }
@@ -51,14 +53,14 @@ final readonly class DbalConsentRepository implements ConsentRepository
     public function history(Site $site, string $emailKey): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            \sprintf('SELECT list_id, act, source, wording, form_version, recorded_at FROM %s WHERE site = ? AND email_hash = ? ORDER BY recorded_at, id', NewsletterSchema::CONSENTS),
+            \sprintf('SELECT list_id, act, source, wording, form_version, implied, recorded_at FROM %s WHERE site = ? AND email_hash = ? ORDER BY recorded_at, id', NewsletterSchema::CONSENTS),
             [$site->key, $this->hash($site, $emailKey)],
         );
 
         return array_map(static fn (array $row): ConsentRecord => new ConsentRecord(
             Sql::string($row['list_id']),
             ConsentAct::from(Sql::string($row['act'])),
-            new ConsentEvidence(ConsentSource::from(Sql::string($row['source'])), Sql::nullableString($row['wording']), Sql::nullableString($row['form_version'])),
+            self::evidence($row),
             Sql::instant($row['recorded_at']),
         ), $rows);
     }
@@ -90,6 +92,21 @@ final readonly class DbalConsentRepository implements ConsentRepository
         }
 
         return \count($histories);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function evidence(array $row): ConsentEvidence
+    {
+        $implied = Sql::nullableString($row['implied']);
+
+        return new ConsentEvidence(
+            ConsentSource::from(Sql::string($row['source'])),
+            Sql::nullableString($row['wording']),
+            Sql::nullableString($row['form_version']),
+            null === $implied ? null : ImpliedConsent::from($implied),
+        );
     }
 
     private function hash(Site $site, string $emailKey): string

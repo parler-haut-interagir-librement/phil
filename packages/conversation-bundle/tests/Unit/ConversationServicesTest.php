@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Tests\Unit;
 
-use Phil\ConversationBundle\Application\AllInteractions;
 use Phil\ConversationBundle\Application\Contract\BlockList;
 use Phil\ConversationBundle\Application\Contract\ContactRelation;
 use Phil\ConversationBundle\Application\Contract\ConversationReader;
@@ -39,6 +38,7 @@ use Phil\ConversationBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\ConversationBundle\PhilConversationBundle;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\PhilNotificationsBundle;
+use Phil\UserBlocks\UserBlocks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -75,7 +75,7 @@ final class ConversationServicesTest extends TestCase
         self::assertTrue($container->getAlias(ReceptionRepository::class)->isPublic());
 
         $reception = $container->getDefinition(Reception::class);
-        self::assertEquals([new Reference(ReceptionRepository::class), new Reference(ContactRelation::class), new Reference(ParticipantInteractions::class)], $reception->getArguments());
+        self::assertEquals([new Reference(ReceptionRepository::class), new Reference(ParticipantInteractions::class), new Reference(ContactRelation::class)], $reception->getArguments());
         self::assertTrue($reception->isPublic());
 
         $conversations = $container->getDefinition(Conversations::class);
@@ -124,18 +124,32 @@ final class ConversationServicesTest extends TestCase
         self::assertTrue($own->getAlias(CurrentParticipant::class)->isPublic());
     }
 
-    public function testTheBlocksAreThoseOfTheServiceNamedOrNone(): void
+    public function testTheBlocksAreThoseOfTheBundleOfUserBlocksOrOfTheServiceNamed(): void
     {
-        $container = $this->load([self::CONFIG]);
-        self::assertSame(AllInteractions::class, (string) $container->getAlias(ParticipantInteractions::class));
-        self::assertTrue($container->hasDefinition(AllInteractions::class));
-        self::assertFalse($container->hasAlias(BlockList::class));
+        foreach ([UserBlocks::class => [], 'app.user_blocks' => ['user_blocks' => 'app.user_blocks']] as $service => $config) {
+            $container = $this->load([self::CONFIG + $config]);
+            self::assertSame(UserBlocksInteractions::class, (string) $container->getAlias(ParticipantInteractions::class));
+            self::assertSame(UserBlocksInteractions::class, (string) $container->getAlias(BlockList::class));
+            self::assertEquals([new Reference($service)], $container->getDefinition(UserBlocksInteractions::class)->getArguments());
+        }
+    }
 
-        $container = $this->load([self::CONFIG + ['user_blocks' => 'app.user_blocks']]);
-        self::assertSame(UserBlocksInteractions::class, (string) $container->getAlias(ParticipantInteractions::class));
-        self::assertSame(UserBlocksInteractions::class, (string) $container->getAlias(BlockList::class));
-        self::assertEquals([new Reference('app.user_blocks')], $container->getDefinition(UserBlocksInteractions::class)->getArguments());
-        self::assertFalse($container->hasDefinition(AllInteractions::class));
+    #[DataProvider('noService')]
+    public function testTheBlocksCannotBeTurnedOff(?string $userBlocks): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('The path "phil_conversation.user_blocks" cannot contain an empty value');
+
+        $this->load([self::CONFIG + ['user_blocks' => $userBlocks]]);
+    }
+
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function noService(): iterable
+    {
+        yield 'null' => [null];
+        yield 'empty' => [''];
     }
 
     public function testThePagesAreWired(): void

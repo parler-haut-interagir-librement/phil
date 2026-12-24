@@ -61,7 +61,7 @@ the site `Acme` is not `acme`.
 | `phil_newsletter_suppression` | `site`, `email_hash` |
 | `phil_newsletter_send_run` | `id`, `campaign_id` |
 | `phil_newsletter_soft_bounce` | `subscriber_id`, `notice_hash` |
-| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id`, `act`, `source`, `form_version` |
+| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id`, `act`, `source`, `form_version`, `implied` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation, given the
 connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL's

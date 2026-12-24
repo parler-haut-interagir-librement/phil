@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58c57b0606659a73e3fd69060e83e7a696671be4741038b9fc77a89f155065a7 -->
+<!-- phil-dev source-sha256=186050f0aa325c2f65648f142cc369689fafc009be874399de21347df7a3c140 -->
 # Tests
 
 ## Les tests du bundle
@@ -16,7 +16,7 @@ configuration.
 La suite `tests/Functional` démarre un noyau avec FrameworkBundle, DoctrineBundle sur SQLite, le composant KeyManagement
 avec une clé locale, TwigBundle et les recettes du kit, et sert les pages : un membre écrit à un autre, qui lit et
 répond ; un message refusé dit sur la page ; les conversations des autres introuvables ; les formulaires sans jeton
-refusés ; la sourdine, les blocages et le départ, et les pages sans blocages quand aucun service n'est nommé ; les pages
+refusés ; la sourdine, les blocages et le départ, et les pages qui n'en proposent pas quand l'application garde les siens ; les pages
 d'une longue conversation et d'une boîte de réception pleine.
 
 La suite `tests/Integration` exécute les dépôts sur MySQL 8.4 et PostgreSQL 17, à `PHIL_TEST_MYSQL_URL` et

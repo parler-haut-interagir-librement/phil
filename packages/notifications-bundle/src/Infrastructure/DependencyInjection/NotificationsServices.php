@@ -13,6 +13,7 @@ use Phil\NotificationsBundle\Application\CheckedCurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\AudienceProvider;
 use Phil\NotificationsBundle\Application\Contract\ChannelSender;
 use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
+use Phil\NotificationsBundle\Application\Contract\DigestRuns;
 use Phil\NotificationsBundle\Application\Contract\DigestSender;
 use Phil\NotificationsBundle\Application\Contract\DigestUnsubscriber;
 use Phil\NotificationsBundle\Application\Contract\NotificationPreferences;
@@ -48,6 +49,7 @@ use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\CircuitBreaker\ChannelBreakers;
 use Phil\NotificationsBundle\Infrastructure\Console\PurgeCommand;
 use Phil\NotificationsBundle\Infrastructure\Console\VapidKeysCommand;
+use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalDigestRuns;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalNotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPreferences;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPushSubscriptions;
@@ -285,7 +287,7 @@ final class NotificationsServices
 
         if ('dbal' === $config['store'] || 'dbal' === $config['preferences']) {
             $container->register(NotificationSchemaListener::class, NotificationSchemaListener::class)
-                ->setArguments([$connection, 'dbal' === $config['preferences'], 'dbal' === $config['store'] && $config['web_push']['enabled']])
+                ->setArguments([$connection, 'dbal' === $config['preferences'], 'dbal' === $config['store'] && $config['web_push']['enabled'], 'dbal' === $config['store']])
                 ->addTag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['connection']]);
         }
 
@@ -378,7 +380,7 @@ final class NotificationsServices
      * The digests, their sender and their links: the page of preferences, and the signed link that stops a digest
      * with its endpoint when a `DigestUnsubscriber` records it.
      *
-     * @param array{preferences: string, defaults: array{digest: string, ...}, digest: array{enabled: bool, sender: ?string, from: ?string, template: string, text_template: string, preferences_route: ?string, unsubscribe: bool, unsubscriber: ?string, tracking_consent: ?string, at: string, weekday: string, limit: int}, ...} $config
+     * @param array{store: string, connection: string, preferences: string, defaults: array{digest: string, ...}, digest: array{enabled: bool, sender: ?string, from: ?string, template: string, text_template: string, preferences_route: ?string, unsubscribe: bool, unsubscriber: ?string, tracking_consent: ?string, at: string, weekday: string, limit: int}, ...} $config
      *
      * @throws LogicException when everyone gets a digest by default and nothing could record that one stops it
      */
@@ -439,15 +441,27 @@ final class NotificationsServices
         }
 
         $container->setAlias(DigestSender::class, $digest['sender'] ?? MailerDigestSender::class);
+        $runs = null;
+
+        // The memory store loses the notifications of the days without a digest: nothing to take up.
+        if ('dbal' === $config['store']) {
+            $container->register(DbalDigestRuns::class, DbalDigestRuns::class)
+                ->setArguments([new Reference('doctrine.dbal.'.$config['connection'].'_connection')]);
+            $container->setAlias(DigestRuns::class, DbalDigestRuns::class);
+            $runs = new Reference(DigestRuns::class);
+        }
+
         $container->register(Digests::class, Digests::class)->setArguments([
             new Reference(NotificationRepository::class),
             new Reference(NotificationPreferences::class),
+            new Reference(NotificationTypes::class),
             new Reference(RecipientDirectory::class),
             new Reference(NotificationRenderer::class),
             new Reference(DigestSender::class),
             new Reference('clock'),
             $digest['limit'],
             $bus,
+            $runs,
         ])->setPublic(true);
         $container->register(DigestHandler::class, DigestHandler::class)
             ->setArguments([new Reference(Digests::class)])

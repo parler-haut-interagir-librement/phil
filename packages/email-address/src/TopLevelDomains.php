@@ -12,7 +12,7 @@ use Phil\EmailAddress\Internal\TopLevelLabel;
  * receives no mail.
  *
  * `bundled()` reads the IANA list imported in `data/` by `Data\TopLevelDomainsImporter`; `of()` takes the
- * application's own. A list with no domain is empty: `EmailValidator` then checks nothing, as before the first import.
+ * application's own. A list with no domain is empty: `EmailValidator` then checks nothing.
  */
 final readonly class TopLevelDomains
 {

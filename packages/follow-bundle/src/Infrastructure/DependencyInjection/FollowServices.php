@@ -33,11 +33,13 @@ use Phil\FollowBundle\Domain\Contract\FollowRepository;
 use Phil\FollowBundle\Domain\Contract\FollowRequestRepository;
 use Phil\FollowBundle\Domain\Contract\MutualRepository;
 use Phil\FollowBundle\Domain\Status\FollowLevel;
+use Phil\FollowBundle\Infrastructure\Console\SeverBlockedCommand;
 use Phil\FollowBundle\Infrastructure\Doctrine\DbalActivityRepository;
 use Phil\FollowBundle\Infrastructure\Doctrine\DbalDeliveryRepository;
 use Phil\FollowBundle\Infrastructure\Doctrine\DbalFollowerVisibilityRepository;
 use Phil\FollowBundle\Infrastructure\Doctrine\DbalFollowRepository;
 use Phil\FollowBundle\Infrastructure\Doctrine\DbalFollowRequestRepository;
+use Phil\FollowBundle\Infrastructure\Doctrine\DbalMemberLinks;
 use Phil\FollowBundle\Infrastructure\Doctrine\DbalMutualRepository;
 use Phil\FollowBundle\Infrastructure\Doctrine\FollowSchemaListener;
 use Phil\FollowBundle\Infrastructure\Http\FollowController;
@@ -45,6 +47,7 @@ use Phil\FollowBundle\Infrastructure\Http\FollowGuard;
 use Phil\FollowBundle\Infrastructure\Privacy\FollowPrivacy;
 use Phil\FollowBundle\Infrastructure\Scheduler\FollowSchedule;
 use Phil\FollowBundle\Infrastructure\Twig\FollowExtension;
+use Phil\FollowBundle\Infrastructure\UserBlocks\SeverBlocked;
 use Phil\FollowBundle\Infrastructure\UserBlocks\SeverOnBlock;
 use Phil\FollowBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
@@ -54,6 +57,7 @@ use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\UserBlocks\Event\RestrictionAdded;
 use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -336,6 +340,23 @@ final class FollowServices
             $container->register(SeverOnBlock::class, SeverOnBlock::class)
                 ->setArguments([new Reference(Follows::class), new Reference(Mutuals::class), $config['member_subject_type']])
                 ->addTag('kernel.event_listener', ['event' => RestrictionAdded::class]);
+
+            if (class_exists(Command::class)) {
+                $container->register(DbalMemberLinks::class, DbalMemberLinks::class)
+                    ->setArguments([new Reference('doctrine.dbal.'.$config['connection'].'_connection')]);
+                $container->register(SeverBlocked::class, SeverBlocked::class)
+                    ->setArguments([
+                        new Reference(DbalMemberLinks::class),
+                        new Reference(FollowRepository::class),
+                        new Reference(MutualRepository::class),
+                        new Reference(FollowRequestRepository::class),
+                        new Reference(UserBlocksInteractions::class),
+                        $config['member_subject_type'],
+                    ]);
+                $container->register(SeverBlockedCommand::class, SeverBlockedCommand::class)
+                    ->setArguments([new Reference(SeverBlocked::class)])
+                    ->addTag('console.command');
+            }
         }
 
         if ($config['schedule']['enabled'] && interface_exists(ScheduleProviderInterface::class)) {

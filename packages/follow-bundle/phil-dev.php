@@ -23,12 +23,15 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     '.*return is_numeric\\(\\$count\\) \\? \\(int\\) \\$count : 0;.*',
                     '.*array_fill\\(0, \\\\count\\(\\$(columns|rows)\\), .*',
+                    // A page one longer or shorter reads the same links.
+                    '.*private int \\$pageSize = 500,.*',
                 ],
             ],
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*return is_numeric\\(\\$count\\) \\? \\(int\\) \\$count : 0;.*',
                     '.*array_fill\\(0, \\\\count\\(\\$(columns|rows)\\), .*',
+                    '.*private int \\$pageSize = 500,.*',
                 ],
             ],
             // What is read here builds an activity, which makes its own list of mentions, and a statement that returns its

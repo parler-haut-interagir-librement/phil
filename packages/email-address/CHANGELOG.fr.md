@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3987b8c765b720375f3ad155621d0406b357352dc46d0f472b3279f9ea381e1d -->
+<!-- phil-dev source-sha256=1f29bcc74735c773ac1f44c9b32075ca91adf53fdd104d64fb8e6a489742a72d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,18 @@ Tous les changements notables de `phil/email-address` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est 0.1.2-alpha.
+
+### Modifié
+
+- Les deux listes fournies contiennent leurs données : 1 435 domaines de premier niveau de la liste 2026122400 de
+  l'IANA, et 12 717 domaines jetables du commit `5ce4fd91` de `disposable-email-domains`. Les deux étaient vides :
+  `TopLevelDomains::bundled()`, `DisposableDomains::bundled()` et la contrainte `DeliverableEmailAddress` ne refusaient
+  donc rien par elles. Une adresse sous un domaine que la zone racine ne délègue pas est maintenant refusée, celles de
+  `.test`, `.example`, `.invalid`, `.localhost`, `.local` et `.internal` comprises. Une application qui écrit à un
+  domaine interne donne sa propre liste par `TopLevelDomains::of()`, ou règle `knownTopLevelDomain: false`. Voir
+  [Domaines](doc/fr/domains.md#domaines-de-premier-niveau).
 
 ### Corrigé
 

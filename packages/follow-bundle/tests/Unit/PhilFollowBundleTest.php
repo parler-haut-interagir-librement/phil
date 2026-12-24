@@ -16,15 +16,21 @@ use Phil\FollowBundle\Application\Mutuals;
 use Phil\FollowBundle\Application\NoParents;
 use Phil\FollowBundle\Application\OpenAccess;
 use Phil\FollowBundle\Application\OpenFollowing;
+use Phil\FollowBundle\Domain\Contract\FollowRepository;
+use Phil\FollowBundle\Domain\Contract\FollowRequestRepository;
+use Phil\FollowBundle\Domain\Contract\MutualRepository;
+use Phil\FollowBundle\Infrastructure\Console\SeverBlockedCommand;
 use Phil\FollowBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\FollowBundle\Infrastructure\DependencyInjection\FollowServices;
 use Phil\FollowBundle\Infrastructure\Doctrine\DbalFollowRepository;
+use Phil\FollowBundle\Infrastructure\Doctrine\DbalMemberLinks;
 use Phil\FollowBundle\Infrastructure\Doctrine\FollowSchemaListener;
 use Phil\FollowBundle\Infrastructure\Http\FollowController;
 use Phil\FollowBundle\Infrastructure\Http\FollowGuard;
 use Phil\FollowBundle\Infrastructure\Privacy\FollowPrivacy;
 use Phil\FollowBundle\Infrastructure\Scheduler\FollowSchedule;
 use Phil\FollowBundle\Infrastructure\Twig\FollowExtension;
+use Phil\FollowBundle\Infrastructure\UserBlocks\SeverBlocked;
 use Phil\FollowBundle\Infrastructure\UserBlocks\SeverOnBlock;
 use Phil\FollowBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\FollowBundle\PhilFollowBundle;
@@ -90,6 +96,7 @@ final class PhilFollowBundleTest extends TestCase
         self::assertSame(AllInteractions::class, (string) $container->getAlias(MemberInteractions::class));
         self::assertTrue($container->hasDefinition(AllInteractions::class));
         self::assertFalse($container->hasDefinition(SeverOnBlock::class));
+        self::assertFalse($container->hasDefinition(SeverBlockedCommand::class));
 
         $container = $this->load([['user_blocks' => 'app.user_blocks', 'member_subject_type' => 'person']]);
         self::assertSame(UserBlocksInteractions::class, (string) $container->getAlias(MemberInteractions::class));
@@ -98,6 +105,18 @@ final class PhilFollowBundleTest extends TestCase
         $sever = $container->getDefinition(SeverOnBlock::class);
         self::assertEquals([new Reference(Follows::class), new Reference(Mutuals::class), 'person'], $sever->getArguments());
         self::assertSame([['event' => RestrictionAdded::class]], $sever->getTag('kernel.event_listener'));
+
+        self::assertTrue($container->getDefinition(SeverBlockedCommand::class)->hasTag('console.command'));
+        self::assertEquals([new Reference(SeverBlocked::class)], $container->getDefinition(SeverBlockedCommand::class)->getArguments());
+        self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(DbalMemberLinks::class)->getArguments());
+        self::assertEquals([
+            new Reference(DbalMemberLinks::class),
+            new Reference(FollowRepository::class),
+            new Reference(MutualRepository::class),
+            new Reference(FollowRequestRepository::class),
+            new Reference(UserBlocksInteractions::class),
+            'person',
+        ], $container->getDefinition(SeverBlocked::class)->getArguments());
     }
 
     public function testNamingTheOpenAccessRegistersIt(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=280a35ab8297ee3a6264dac7cc16e61e0505862c70ac7f43e17a48ed58566bd8 -->
+<!-- phil-dev source-sha256=242e084aaa5353dd2a33ae5fbb3e7e4b81088731456cf5e639f1036d93ec7982 -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -19,26 +19,31 @@ adresse, l'identifiant par lequel l'application la connaît quand elle en donne 
 
 ```php
 use Phil\NewsletterBundle\Application\Subscriptions;
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 
-$outcome = $subscriptions->subscribe($list, 'ada@example.com', externalId: $user->getId());
+$consent = new ConsentEvidence(ConsentSource::Application, $textShown);
+
+$outcome = $subscriptions->subscribe($list, 'ada@example.com', $consent, externalId: $user->getId());
 $subscriptions->confirm($subscriberId, $list->id);
-$subscriptions->join($subscriberId, $otherList);
+$subscriptions->join($subscriberId, $otherList, $consent);
 $subscriptions->leave($subscriberId, $list->id, UnsubscribeReason::TooFrequent);
 $subscriptions->pause($subscriberId, new DateTimeImmutable('+4 weeks'));
 $subscriptions->resume($subscriberId);
 ```
 
-`subscribe()` valide l'adresse avec `phil/email-address` — sa syntaxe, son domaine de premier niveau et les domaines
-jetables — et lève `SubscriptionRefused` avec les problèmes et une suggestion en cas de faute de frappe. Il
-n'interroge jamais le DNS : la requête qui abonne n'attend pas un résolveur. Une adresse qui a rebondi ou s'est plainte
-n'est abonnée à rien et ne reçoit rien. Une liste à double confirmation garde l'abonnement en attente et envoie la
-confirmation par Messenger ; son lien signé est valide sept jours. Cela vaut aussi pour un abonné actif ou en pause,
-puisque n'importe qui peut taper son adresse dans le formulaire : il garde ses autres listes pendant que la nouvelle
-attend, et une liste jamais confirmée ne garde pas abonnée une personne qui quitte les autres. `join()` ne demande rien
-de plus : appelez-le pour un abonné que l'application connaît et dont elle a le consentement, comme le fait le centre de
-préférences. L'abonnement garde le moment du départ de la
-confirmation : un message que Messenger livre de nouveau n'envoie rien de plus, et s'abonner de nouveau lance une
-nouvelle confirmation. Chaque changement est sauvegardé, puis annoncé par un événement `AudienceChanged`.
+`subscribe()` et `join()` demandent d'abord [la preuve du consentement](#la-preuve-du-consentement). `subscribe()`
+valide ensuite l'adresse avec `phil/email-address` — sa syntaxe, son domaine de premier niveau et les domaines jetables
+— et lève `SubscriptionRefused` avec les problèmes et une suggestion en cas de faute de frappe. Il n'interroge jamais le
+DNS : la requête qui abonne n'attend pas un résolveur. Une adresse qui a rebondi ou s'est plainte n'est abonnée à rien
+et ne reçoit rien. Une liste à double confirmation garde l'abonnement en attente et envoie la confirmation par Messenger
+; son lien signé est valide sept jours. Cela vaut aussi pour un abonné actif ou en pause, puisque n'importe qui peut
+taper son adresse dans le formulaire : il garde ses autres listes pendant que la nouvelle attend, et une liste jamais
+confirmée ne garde pas abonnée une personne qui quitte les autres. `join()` n'envoie aucune confirmation : appelez-le
+pour un abonné que l'application connaît et dont elle a le consentement, comme le fait le centre de préférences.
+L'abonnement garde le moment du départ de la confirmation : un message que Messenger livre de nouveau n'envoie rien de
+plus, et s'abonner de nouveau lance une nouvelle confirmation. Chaque changement est sauvegardé, puis annoncé par un
+événement `AudienceChanged`.
 
 ## Les limites du formulaire
 
@@ -121,6 +126,7 @@ rien ne modifie ensuite, dans la table `phil_newsletter_consent` :
 | Quoi | `requested` quand une double confirmation attend, `given` ou `withdrawn` |
 | Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application` ou `erasure` |
 | Texte | Ce que la page montrait, dans la langue du visiteur, avec l'identité de l'expéditeur |
+| Motif | Pourquoi le consentement est tacite, quand aucun texte n'a été montré |
 | Version | Le `consent.form_version` du moment |
 | Date | L'instant du changement |
 
@@ -135,6 +141,7 @@ foreach ($consents->history($site, 'ada@example.com') as $record) {
     $record->evidence->source;          // ConsentSource::Form
     $record->evidence->wording;         // "By subscribing, you agree…"
     $record->evidence->formVersion;     // 2026-12
+    $record->evidence->implied;         // ImpliedConsent, or null
     $record->at;
 }
 ```
@@ -145,11 +152,32 @@ Une application qui abonne depuis son propre formulaire dit ce que la personne a
 use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 
-$subscriptions->subscribe($list, $email, consent: new ConsentEvidence(ConsentSource::Application, $textShown, 'signup-3'));
+$subscriptions->subscribe($list, $email, new ConsentEvidence(ConsentSource::Application, $textShown, 'signup-3'));
 ```
 
-Sans `consent`, la ligne ne garde que la provenance `application` et la date : ce n'est pas la preuve d'un consentement
-exprès.
+Une personne à qui aucun texte n'a été montré peut avoir consenti tacitement. L'application nomme alors le motif, l'un de
+ceux de la LCAP (par. 10(9)) :
+
+```php
+use Phil\NewsletterBundle\Domain\Enum\ImpliedConsent;
+
+$subscriptions->subscribe($list, $email, new ConsentEvidence(ConsentSource::Application, implied: ImpliedConsent::BusinessRelationship));
+```
+
+| `ImpliedConsent` | Quand |
+|---|---|
+| `BusinessRelationship` | Un achat ou un contrat depuis deux ans au plus, une demande de renseignements depuis six mois au plus |
+| `NonBusinessRelationship` | Un don, du bénévolat ou une adhésion depuis deux ans au plus |
+| `PublishedAddress` | La personne a publié l'adresse bien en vue, sans refuser les messages, et ceux-ci concernent ses fonctions |
+| `DisclosedAddress` | La personne a donné l'adresse à l'expéditeur, sans refuser les messages, et ceux-ci concernent ses fonctions |
+
+Sans texte ni motif, `subscribe()` et `join()` lèvent `InvalidNewsletterValue` et ne gardent rien. Les deux ensemble sont
+refusés aussi. Seule une automatisation, dont la source est `ConsentSource::Automation`, inscrit à une liste avec sa
+seule provenance.
+
+**Un consentement tacite expire** : deux ans après l'achat, le don ou la fin de l'adhésion, six mois après la demande de
+renseignements. Le bundle ne connaît pas ces dates et ne retire rien de lui-même : l'application appelle `leave()` à
+temps, ou demande avant un consentement exprès.
 
 La preuve survit à l'effacement de l'abonné, qui y ajoute un retrait, le temps que dure le recours. La commande
 `phil:newsletter:purge-consents`, à planifier chaque jour, supprime les historiques dont le consentement est retiré

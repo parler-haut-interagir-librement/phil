@@ -96,6 +96,7 @@ final readonly class NewsletterPrivacy implements PersonalDataExporter, Personal
                 'source' => $record->evidence->source->value,
                 'text' => $record->evidence->wording,
                 'form_version' => $record->evidence->formVersion,
+                'implied' => $record->evidence->implied?->value,
                 'at' => $record->at->format(DateTimeInterface::ATOM),
             ], $this->consents->history($subscriber->site, $subscriber->email)),
             'messages' => array_map(static fn (Delivery $delivery): array => [

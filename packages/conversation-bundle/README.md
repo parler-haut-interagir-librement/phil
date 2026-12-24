@@ -12,7 +12,7 @@ master key of the application's key management service, bound to its row, in a f
 algorithm. A rotation command seals the old texts again under a new master key.
 
 Each member decides what they receive: whether everyone, their contacts or nobody may start a conversation with them,
-and, with phil/user-blocks, whom they block. Each conversation keeps what each participant read, the inbox counts what
+and whom they block, in phil/user-blocks. Each conversation keeps what each participant read, the inbox counts what
 is unread, and a participant may mute a conversation or leave it. The pages — the inbox, a conversation and its reply
 form, the form that writes to a member, the reception settings — work without JavaScript and draw their buttons, badges
 and text areas with the recipes of the kit, installed by the Symfony UX Toolkit.
@@ -21,9 +21,9 @@ It is for a site whose members talk to each other: a club, a community, a market
 also the ground other packages build on: a help desk whose requests are conversations, a live chat with visitors.
 
 The bundle keeps its tables through DBAL, without the ORM, so that a long conversation and a full inbox are read by
-page. phil/user-blocks, phil/notifications-bundle, Mercure and phil/privacy-bundle are optional: with the first, the
-blocks, ignores and mutes between members are followed; with the second, the recipients of a message are notified, those
-who muted the conversation excepted; with Mercure, the open pages load the new messages as they come, and those missed
+page. It follows the blocks, ignores and mutes between members of phil/user-blocks, which phil/user-blocks-bundle keeps.
+phil/notifications-bundle, Mercure and phil/privacy-bundle are optional: with the first, the recipients of a message are
+notified, those who muted the conversation excepted; with Mercure, the open pages load the new messages as they come, and those missed
 when the connection comes back; with the last, a member's conversations take part in the export and the erasure of their
 data. The services keep no state between requests and are safe in a long-running worker.
 

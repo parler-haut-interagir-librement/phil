@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d18805dc0a10e7f8593b7db42aa1f7667e770b2697a81669e4c3520efac7784 -->
+<!-- phil-dev source-sha256=ad1080d369b2e1d0e49457014790eb9dbe5d8aa4cec4479384182f06b7dca791 -->
 # Validation
 
 `EmailValidator::validate(string $input): Validation` exécute les étapes dans l'ordre, chacune seulement si les
@@ -13,7 +13,7 @@ précédentes ont réussi, et ne lève jamais d'exception.
 | 5. DNS | `$resolver`, un `Contract\MailDomainResolver` | `Problem::RefusesMail` (MX nul), `Problem::NoMailServer` |
 
 Une étape dont l'argument est `null` est sautée : par défaut, seule la syntaxe est vérifiée. Un `TopLevelDomains` vide
-saute aussi son étape, comme la liste fournie avant sa première importation, et un littéral IP n'a pas de domaine de
+saute aussi son étape, et un littéral IP n'a pas de domaine de
 premier niveau à vérifier. Le domaine de premier niveau est vérifié avant le DNS : `ada@example.con` est ainsi refusée
 sans résolution. Le DNS n'est jamais
 interrogé pour un littéral IP, ni pour une adresse qu'une étape précédente a refusée : une adresse refusée ne coûte

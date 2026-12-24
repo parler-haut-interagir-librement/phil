@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Changed
+
+- `phil/conversation-bundle` 0.3 asks for the blocks between members: install `phil/user-blocks-bundle`, or name your own
+  service. See [its configuration](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/configuration.md#user_blocks).
+
 ### Security
 
 - Refuses `phil/helpdesk-bundle` before 0.3.1-alpha, its latest security release, when installed; earlier versions are

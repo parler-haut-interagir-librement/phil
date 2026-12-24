@@ -102,7 +102,7 @@ final readonly class SubscriptionController
         }
 
         try {
-            $this->subscriptions->subscribe($mailingList, $email, consent: new ConsentEvidence(ConsentSource::Form, $consent, $this->formVersion));
+            $this->subscriptions->subscribe($mailingList, $email, new ConsentEvidence(ConsentSource::Form, $consent, $this->formVersion));
         } catch (SubscriptionRefused $subscriptionRefused) {
             return $this->page('subscribe', ['list' => $mailingList, 'consent' => $consent, 'error' => 'address', 'suggestion' => $subscriptionRefused->suggestion], 422);
         }

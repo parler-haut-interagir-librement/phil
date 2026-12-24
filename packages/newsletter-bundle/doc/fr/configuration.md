@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6562770f77201d1ff5a65872293cc54e9168fc87ca50f18be32eab74922dffa7 -->
+<!-- phil-dev source-sha256=74f27c996ed310a39c1e23e237241e78c572df236cd126b602204dbd9e300225 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -101,7 +101,7 @@ phil_newsletter:
 | `circuit_breaker.bounce_rate` | `5` | La part des messages envoyés qui ont rebondi, en pourcentage, au-delà de laquelle l'exécution se met en pause. |
 | `circuit_breaker.complaint_rate` | `0.3` | La part des messages envoyés signalés comme pourriel, en pourcentage, au-delà de laquelle l'exécution se met en pause. |
 | `before_sending.enabled` | `true` | Met en pause l'exécution d'une campagne avant son premier message quand son profil d'expéditeur ne peut pas envoyer ; `before_sending: false` le désactive. Voir [Le contrôle avant envoi](campaigns.md#le-contrôle-avant-envoi). |
-| `before_sending.authentication` | `true` | Si le SPF, le DKIM et le DMARC du profil, lus dans le DNS, doivent réussir et s'aligner. |
+| `before_sending.authentication` | `true` | Si le SPF, le DKIM et le DMARC du profil, lus dans le DNS, doivent réussir et s'aligner. Une confirmation ou un gabarit envoyé seul part quand même, avec un avertissement dans le journal. |
 | `before_sending.complaint_rate` | `0.3` | La part des messages récents du profil signalés comme pourriel, en pourcentage, au-delà de laquelle il est bloqué. |
 | `before_sending.complaint_minimum` | `100` | Les messages récents envoyés avant que cette part soit lue. |
 | `before_sending.complaint_days` | `30` | Sur combien de jours les exécutions d'envoi sont lues. |

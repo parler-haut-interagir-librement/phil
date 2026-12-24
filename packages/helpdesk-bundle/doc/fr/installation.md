@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=1b00a52124e060c14f6ddc264988eec96d94b33f359b250e65d3e87d4ef99a86 -->
+<!-- phil-dev source-sha256=699970f64e409125dbee17fef1be58fd82322bb7063e254142f00de5f6b8ce3d -->
 # Installation
 
 ## Prérequis
 
 PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente avec son composant Workflow, Doctrine
-DBAL 4 avec DoctrineBundle, et phil/conversation-bundle, installé et configuré avec son service de gestion de clés —
-voyez son guide d'installation. Pour les pages : Twig, Symfony UX Twig Component, Routing, la protection CSRF de Symfony
+DBAL 4 avec DoctrineBundle, et phil/conversation-bundle, installé et configuré avec son service de gestion de clés
+et les blocages entre membres de phil/user-blocks-bundle — voyez son guide d'installation. Pour les pages : Twig, Symfony UX Twig Component, Routing, la protection CSRF de Symfony
 Security, et les recettes `Button`, `Badge`, `Input`, `Select` et `Textarea` du kit. Facultatifs : Symfony
 Security, pour les agents nommés par rôle ; l'ORM Doctrine, pour la table ajoutée au schéma qu'il génère ;
 EasyAdminBundle avec `twig/extra-bundle` ; `phil/notifications-bundle` et `phil/privacy-bundle`.

@@ -6,12 +6,14 @@ namespace Phil\ConversationBundle;
 
 use Override;
 use Phil\ConversationBundle\Application\ConversationLimits;
+use Phil\ConversationBundle\Infrastructure\DependencyInjection\BlocksPass;
 use Phil\ConversationBundle\Infrastructure\DependencyInjection\ConversationServices;
 use Phil\ConversationBundle\Infrastructure\DependencyInjection\EncryptionPass;
 use Phil\ConversationBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\ConversationBundle\Infrastructure\Http\ConversationRequest;
 use Phil\ConversationBundle\Infrastructure\Mercure\MercureMessagePublisher;
 use Phil\ConversationBundle\Infrastructure\Notifications\NotifyParticipants;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -69,8 +71,9 @@ final class PhilConversationBundle extends AbstractBundle
                     ->defaultNull()
                 ->end()
                 ->scalarNode('user_blocks')
-                    ->info('The service, a Phil\\UserBlocks\\UserBlocks, whose blocks, ignores and mutes the messages and notifications follow and whose blocks the pages change; nobody is blocked when null.')
-                    ->defaultNull()
+                    ->info('The service, a Phil\\UserBlocks\\UserBlocks, whose blocks, ignores and mutes the messages and notifications follow and whose blocks the pages change; the one of phil/user-blocks-bundle by default.')
+                    ->cannotBeEmpty()
+                    ->defaultValue(UserBlocks::class)
                 ->end()
                 ->scalarNode('layout')
                     ->info('The Twig template the pages extend, with the blocks "title" and "main".')
@@ -143,6 +146,7 @@ final class PhilConversationBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new EncryptionPass());
+        $container->addCompilerPass(new BlocksPass());
         $container->addCompilerPass(new KitSubdirectoryPass());
     }
 

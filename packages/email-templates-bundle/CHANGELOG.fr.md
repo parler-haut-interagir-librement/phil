@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23ea59bf0be057e0b28b7a73382ead16ecfbc61ce76591e2bd51d4bb07898d45 -->
+<!-- phil-dev source-sha256=2cf1d5c528be903ef3a698461c7a0fbb4860c59f02119eb257b5e90c07ba3c37 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,9 +14,10 @@ La prochaine version est la 0.4.0-alpha.
 ### Ajouté
 
 - L'identification de l'expéditeur des courriels commerciaux, comme le demande la loi canadienne anti-pourriel :
-  `commercial.templates` les nomme, `commercial.sender` et `commercial.sites` disent qui les envoie, avec un nom, une
-  adresse postale et un moyen de contact. La mise en page par défaut les montre ; sans eux, `render()` lance
-  `SenderNotIdentified` et rien ne part. Voir [Les courriels commerciaux](doc/fr/rendering.md#les-courriels-commerciaux).
+  `commercial.templates` les nomme, `commercial.sender` dit qui les envoie pour une application d'un seul site,
+  `commercial.sites` pour chacun de plusieurs sites, avec un nom, une adresse postale et un moyen de contact. La mise en
+  page par défaut les montre ; un site sans le sien n'envoie rien : `render()` lance `SenderNotIdentified`.
+  `commercial.sender` avec plusieurs sites est refusé. Voir [Les courriels commerciaux](doc/fr/rendering.md#les-courriels-commerciaux).
 - Les mises en page reçoivent `sender`, nul pour un courriel qui n'est pas commercial.
 
 ### Sécurité

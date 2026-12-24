@@ -229,14 +229,17 @@ profile that sent them. A paused run is therefore not freed by another profile: 
 configuration or the DNS, then resume it. A profile taken out of the configuration fails the runs that keep it.
 
 The check reads the DNS each time, in the worker that starts the campaign or the request that resumes a run, and keeps
-nothing. It covers campaigns only: a confirmation of a double opt-in and a template sent on its own go out unchecked,
-and a run already sending is not checked again. The DKIM signature itself is not read: name the selectors the transport
-really signs with. An application that reads the DNS another way defines its own
+nothing. It holds campaigns only, and a run already sending is not checked again. The DKIM signature itself is not read:
+name the selectors the transport really signs with. An application that reads the DNS another way defines its own
 `Phil\MailAuthCheck\Contract\TxtResolver`, or its own `Phil\MailAuthCheck\MailAuthCheck` to add checks.
 
-`before_sending.authentication: false` leaves the DNS out, for a development machine or a domain checked elsewhere;
-`before_sending: false` leaves only the
-[identification of the sender](#the-identification-of-the-sender), which no option turns off.
+A confirmation of a double opt-in and a template sent on its own always leave. When the SPF, DKIM or DMARC of their
+profile fails, the log gets a `warning` with the profile, the codes and what to publish, never the address. The DNS is
+read for that once a day at most for each profile, counted in the pool of `rate_limiter_storage`.
+
+`before_sending.authentication: false` leaves the DNS out, for campaigns and for that warning, for a development machine
+or a domain checked elsewhere; `before_sending: false` leaves only the [identification of the
+sender](#the-identification-of-the-sender), which no option turns off.
 
 ## Sender profiles
 
@@ -291,6 +294,10 @@ The preview of the editor refuses nothing.
   of `phil_newsletter_send_run`. Run the migration before you deploy: subscriptions, departures, bounces and campaigns
   write in them. See [Upgrading from 0.8](storage.md#upgrading-from-08) for the profile of the runs already there. Schedule `phil:newsletter:purge-consents` each day. The subscribers already there have no
   proof: the bundle invents none. See [The proof of consent](subscriptions.md#the-proof-of-consent).
+- **`Subscriptions::subscribe()` and `join()` require the proof of the consent**, a `ConsentEvidence` that holds the text
+  the person agreed to or the reason their consent is implied; without it, they throw `InvalidNewsletterValue`. It is
+  the third argument of both, and `$externalId` becomes the fourth of `subscribe()`: name it, or move it. See
+  [The proof of consent](subscriptions.md#the-proof-of-consent).
 - A `subscribe.html.twig` the application overrides shows `consent`, the text kept as proof, near the button.
 - `Subscriptions` takes the `ConsentRepository` after the `EngagementRepository`; `SubscriptionController`, the
   `SenderProfiles`, the translator and the version of the form before the limiter; `NewsletterPrivacy`, the `Consents`;

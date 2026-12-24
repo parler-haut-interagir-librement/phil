@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad0356ac612b0e7f4ddb759520b84d967dc2391bc8bbf77bdfdec5c5f0c7b73b -->
+<!-- phil-dev source-sha256=0c39e29cc6d123b255f029dac597c7e71e0389a68093a1756c4117438fac2d3a -->
 # Installation
 
 ## Prérequis
@@ -40,8 +40,9 @@ Phil\NotificationsBundle\PhilNotificationsBundle::class => ['all' => true],
 Avec l'ORM, le bundle ajoute ses tables au schéma de la connexion configurée : `doctrine:migrations:diff` écrit la
 migration. `phil_notifications` contient les notifications, `phil_notification_preferences` les choix des
 destinataires quand `preferences: dbal`, `phil_notification_push_subscriptions` les navigateurs abonnés avec `web_push`
-activé. Sans l'ORM, l'application les crée à partir de `NotificationTables::configure()`. Ses instants — création,
-modification, lecture, résumé, abonnement — sont des colonnes `datetime_utc_immutable` : écrites et lues en UTC,
+activé, et `phil_notification_digest_run` jusqu'où les résumés de chaque fréquence ont été balayés, avec `store: dbal`.
+Sans l'ORM, l'application les crée à partir de `NotificationTables::configure()`. Ses instants — création,
+modification, lecture, résumé, abonnement, balayage — sont des colonnes `datetime_utc_immutable` : écrites et lues en UTC,
 quel que soit le fuseau horaire du processus PHP ou du serveur de base de données.
 
 ### Collation des clés
@@ -69,6 +70,16 @@ Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de
 `doctrine:migrations:migrate`. Le changement ne fait que distinguer davantage les valeurs : aucune ligne existante ne
 brise une clé. Les lignes qu'une collation insensible à la casse avait déjà fusionnées restent fusionnées ; les valeurs
 écrites à partir de la migration sont gardées distinctes. Sur PostgreSQL et SQLite, le diff est vide.
+
+## Mise à niveau depuis 0.7
+
+- **Une migration est obligatoire** avec `store: dbal` : `doctrine:migrations:diff` écrit celle qui crée
+  `phil_notification_digest_run`. Exécutez-la avant le prochain résumé, qui échoue sans la table.
+- Un résumé ne contient plus les types sans le canal `email`, ni ceux dont le destinataire a refusé le courriel. Un type
+  déclare `channels: [site]` par défaut : ajoutez `email` à ceux que le résumé doit contenir.
+- `Digests` prend les `NotificationTypes` en troisième argument, et un `DigestRuns` facultatif en dernier.
+- `NotificationRepository::undigested()` prend `?array $types`, les clés des types à garder, tous les types quand il est
+  null : un magasin propre à l'application ajoute le paramètre et le respecte.
 
 ## Mise à niveau depuis 0.3
 

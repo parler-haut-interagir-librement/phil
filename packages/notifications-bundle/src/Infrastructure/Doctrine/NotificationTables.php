@@ -17,8 +17,9 @@ use Phil\Url\Url;
 
 /**
  * The bundle's tables: the notifications, indexed for the unread count, the centre, the grouping, the digest and the
- * purge, its instants in `datetime_utc_immutable` columns; the recipients' preferences, one row each; and, with Web
- * Push, the browsers' push subscriptions, one row per endpoint, keyed by its hash.
+ * purge, its instants in `datetime_utc_immutable` columns; the recipients' preferences, one row each; up to when the
+ * digests of each frequency were swept; and, with Web Push, the browsers' push subscriptions, one row per endpoint, keyed
+ * by its hash.
  *
  * **Identifiers compare byte by byte.** The recipient decides whose notifications, preferences and subscriptions are
  * read: given the platform, MySQL and MariaDB store it and the other identifiers and keys in `utf8mb4` with the
@@ -34,6 +35,8 @@ final class NotificationTables
 
     public const string PUSH_SUBSCRIPTIONS = 'phil_notification_push_subscriptions';
 
+    public const string DIGEST_RUNS = 'phil_notification_digest_run';
+
     /** The length of a group key: a type, `|`, a subject type, `:` and a subject identifier. */
     public const int GROUP_LENGTH = Identifiers::KEY_LENGTH * 2 + Identifiers::ID_LENGTH + 2;
 
@@ -41,7 +44,7 @@ final class NotificationTables
      * Adds the tables the schema lacks. Without a platform, the columns keep the connection's default collation: the
      * schema listener always gives the platform of its connection.
      */
-    public static function configure(Schema $schema, bool $preferences = true, bool $pushSubscriptions = false, ?AbstractPlatform $platform = null): Schema
+    public static function configure(Schema $schema, bool $preferences = true, bool $pushSubscriptions = false, ?AbstractPlatform $platform = null, bool $digestRuns = true): Schema
     {
         $binary = $platform instanceof AbstractMySQLPlatform;
         $editor = $schema->edit();
@@ -56,6 +59,10 @@ final class NotificationTables
 
         if ($pushSubscriptions && !$schema->hasTable(self::PUSH_SUBSCRIPTIONS)) {
             $editor->addTable(self::pushSubscriptions($binary));
+        }
+
+        if ($digestRuns && !$schema->hasTable(self::DIGEST_RUNS)) {
+            $editor->addTable(self::digestRuns());
         }
 
         return $editor->create();
@@ -103,6 +110,15 @@ final class NotificationTables
                 Column::editor()->setUnquotedName('settings')->setTypeName(Types::TEXT)->create(),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('recipient')->create())
+            ->create();
+    }
+
+    private static function digestRuns(): Table
+    {
+        return Table::editor()
+            ->setUnquotedName(self::DIGEST_RUNS)
+            ->setColumns(self::string('frequency', 16), self::date('covered_until'))
+            ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('frequency')->create())
             ->create();
     }
 

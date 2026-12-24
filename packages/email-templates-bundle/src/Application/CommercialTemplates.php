@@ -10,18 +10,16 @@ use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateKey;
 
 /**
  * The templates whose emails are commercial, a promotion or a reminder, and who sends them: the application says so in
- * its configuration, out of the reach of whoever edits a template.
+ * its configuration, out of the reach of whoever edits a template. No site sends under the name of another.
  */
 final readonly class CommercialTemplates
 {
     /**
-     * @param list<string>                  $keys   the keys of the commercial templates
-     * @param ?SenderIdentity               $sender who sends for every site without its own
-     * @param array<string, SenderIdentity> $sites  who sends for a site, by its identifier
+     * @param list<string>                  $keys  the keys of the commercial templates
+     * @param array<string, SenderIdentity> $sites who sends for a site, by its identifier; `''` for the shared scope
      */
     public function __construct(
         private array $keys = [],
-        private ?SenderIdentity $sender = null,
         private array $sites = [],
     ) {
     }
@@ -33,6 +31,6 @@ final readonly class CommercialTemplates
 
     public function senderOf(Site $site): ?SenderIdentity
     {
-        return $this->sites[$site->value] ?? $this->sender;
+        return $this->sites[$site->value] ?? null;
     }
 }

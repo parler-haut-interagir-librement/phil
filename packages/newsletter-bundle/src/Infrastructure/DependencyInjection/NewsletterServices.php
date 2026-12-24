@@ -49,6 +49,7 @@ use Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler;
 use Phil\NewsletterBundle\Application\ListRecipients;
 use Phil\NewsletterBundle\Application\NewsletterKey;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
+use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SenderProfile;
 use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
@@ -191,7 +192,7 @@ final class NewsletterServices
         $services->set(SendRuns::class)->args([
             service(SendRunRepository::class), service(DeliveryRepository::class), service('messenger.default_bus'), service('event_dispatcher'), $clock,
             true === $breaker['enabled'] ? inline_service(BreakerPolicy::class)->args([self::integer($breaker['minimum']), $breaker['transport_failure_rate'], $breaker['bounce_rate'], $breaker['complaint_rate']]) : null,
-            self::beforeSending($services, $builder, self::array($config['before_sending']), $clock),
+            self::beforeSending($services, $builder, self::array($config['before_sending']), $clock, self::string($config['rate_limiter_storage'])),
             service(MailingListRepository::class), service(SenderProfiles::class),
         ]);
         $services->set(Campaigns::class)->args([
@@ -293,9 +294,10 @@ final class NewsletterServices
      *
      * @param array<array-key, mixed> $config
      */
-    private static function beforeSending(ServicesConfigurator $services, ContainerBuilder $builder, array $config, mixed $clock): ReferenceConfigurator
+    private static function beforeSending(ServicesConfigurator $services, ContainerBuilder $builder, array $config, mixed $clock, string $storage): ReferenceConfigurator
     {
         $enabled = true === $config['enabled'];
+        $authentication = $enabled && true === $config['authentication'];
 
         if ($enabled && !$builder->has(TxtResolver::class)) {
             $services->set(TxtResolver::class, DnsTxtResolver::class);
@@ -307,9 +309,21 @@ final class NewsletterServices
 
         $services->set(SendingCheck::class)->args([
             service(CampaignRepository::class), service(MailingListRepository::class), service(SenderProfiles::class), service(SendRunRepository::class), $clock,
-            $enabled && true === $config['authentication'] ? service(MailAuthCheck::class) : null,
+            $authentication ? service(MailAuthCheck::class) : null,
             $enabled ? inline_service(ComplaintLimit::class)->args([$config['complaint_rate'], self::integer($config['complaint_minimum']), self::integer($config['complaint_days'])]) : null,
         ]);
+
+        if ($authentication) {
+            $services->set(AuthenticationWarning::class)->args([
+                service(MailAuthCheck::class),
+                inline_service(RateLimiterFactory::class)->args([
+                    ['id' => 'phil_newsletter.authentication', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'],
+                    inline_service(CacheStorage::class)->args([service($storage)]),
+                    service('lock.factory')->nullOnInvalid(),
+                ]),
+                service('logger')->nullOnInvalid(),
+            ]);
+        }
 
         return service(SendingCheck::class);
     }
@@ -325,7 +339,7 @@ final class NewsletterServices
                 service(DeliveryRepository::class), service(SubscriberRepository::class), service(CampaignRepository::class), service(MailingListRepository::class),
                 service(TemplateRepository::class), service(SuppressionRepository::class), service(SenderProfiles::class), service(SendThrottle::class),
                 service(ContentRenderer::class), service(MessageComposer::class), service(ClickTracker::class), service(SignedLinks::class),
-                service(NewsletterUrls::class), service('mailer.transports'), $bus, $clock, service(SendRuns::class),
+                service(NewsletterUrls::class), service('mailer.transports'), $bus, $clock, service(SendRuns::class), service(AuthenticationWarning::class)->nullOnInvalid(),
             ])
             ->tag('messenger.message_handler');
         $services->set(SendConfirmationHandler::class)
@@ -333,6 +347,7 @@ final class NewsletterServices
                 service(SubscriberRepository::class), service(MailingListRepository::class), service(TemplateRepository::class), service(SenderProfiles::class),
                 service(SignedLinks::class), service(NewsletterUrls::class), service(ContentRenderer::class), service(MessageComposer::class), service('twig'), service('mailer.transports'),
                 $clock, $checkMailDomain ? service(self::MAIL_DOMAINS) : null, service('logger')->nullOnInvalid(), service('lock.factory')->nullOnInvalid(),
+                service(AuthenticationWarning::class)->nullOnInvalid(),
             ])
             ->tag('messenger.message_handler');
         $services->set(DispatchDueCampaignsHandler::class)->args([service(Campaigns::class)])->tag('messenger.message_handler');

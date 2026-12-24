@@ -31,6 +31,7 @@ phil_newsletter_consent
   source string(16) not null
   wording text(-) null
   form_version string(64) null
+  implied string(32) null
   recorded_at bigint(-) not null
   primary id
   index phil_newsletter_consent_i0 (site,email_hash,list_id,recorded_at)

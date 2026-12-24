@@ -45,9 +45,8 @@ use Phil\ConversationBundle\Domain\Reception\WhoCanWrite;
 $reception->allow($bob, WhoCanWrite::Contacts);
 ```
 
-The blocks are those of phil/user-blocks, when [`phil_conversation.user_blocks`](configuration.md#user_blocks) names its
-service; the bundle keeps none of its own, and nobody is blocked without it. A participant is the member of the same
-identifier:
+The blocks are those of phil/user-blocks, in the service [`phil_conversation.user_blocks`](configuration.md#user_blocks)
+names; the bundle keeps none of its own. A participant is the member of the same identifier:
 
 ```php
 use Phil\UserBlocks\UserBlocks;
@@ -124,13 +123,13 @@ With the routes imported, the bundle serves, for the participant signed in:
 |---|---|---|
 | `phil_conversation_inbox` | `/` | The inbox, its unread count and the link to the older conversations |
 | `phil_conversation_start` | `/new/{participant}` | The form that writes to a member, their direct conversation started or taken up again |
-| `phil_conversation_thread` | `/{id}` | A conversation, its reply form, the form that marks it read, the forms that mute or leave it and, with phil/user-blocks, those that block the others |
+| `phil_conversation_thread` | `/{id}` | A conversation, its reply form, the form that marks it read, the forms that mute or leave it and those that block the others |
 | `phil_conversation_messages` | `/{id}/messages` | The latest messages alone, which the real time loads again |
 | `phil_conversation_read` | `/{id}/read` | Posted by the form that marks it read, up to the message `up_to` the page showed |
 | `phil_conversation_reply` | `/{id}/reply` | Posted by the reply form |
 | `phil_conversation_mute` | `/{id}/mute` | Posted by the form that mutes |
 | `phil_conversation_leave` | `/{id}/leave` | Posted by the form that leaves |
-| `phil_conversation_settings` | `/settings` | The reception settings and the form that changes them; with phil/user-blocks, the people blocked and the forms that unblock them |
+| `phil_conversation_settings` | `/settings` | The reception settings and the form that changes them, the people blocked and the forms that unblock them |
 
 A link to a member's profile writes to them through `path('phil_conversation_start', {participant: member.id})`. Every
 form is posted with Symfony's stateless CSRF token `phil_conversation`; a request a browser says comes from another site

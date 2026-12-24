@@ -53,11 +53,12 @@ interface NotificationRepository
     /**
      * The unread notifications of a recipient the digest has not sent yet, changed since a moment, oldest first.
      *
-     * @param positive-int $limit
+     * @param positive-int  $limit
+     * @param ?list<string> $types the keys of the types to keep; every type when null
      *
      * @return list<Notification>
      */
-    public function undigested(string $recipient, DateTimeImmutable $since, int $limit): array;
+    public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array;
 
     /**
      * Marks as sent by a digest the notifications no digest holds yet, and returns them in the order given: of two

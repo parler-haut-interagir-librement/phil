@@ -16,7 +16,7 @@ final class SenderNotIdentified extends RuntimeException implements EmailTemplat
     public static function of(TemplateKey $key, Site $site): self
     {
         return new self(\sprintf(
-            'The commercial template "%s" is not sent %s: set phil_email_templates.commercial.sender, or commercial.sites for one site, with its name, mailing_address and contact.',
+            'The commercial template "%s" is not sent %s: set phil_email_templates.commercial.sites for each site, or commercial.sender when the application has one site only, with its name, mailing_address and contact.',
             $key->value,
             $site->isShared() ? 'without its sender' : \sprintf('by the site "%s" without its sender', $site->value),
         ));

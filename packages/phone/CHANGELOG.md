@@ -8,6 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- The numbering plans are those of libphonenumber v9.0.44: 22 countries change, among them Benin, whose eight-digit
+  numbers are no longer valid, and Ecuador, whose mobile numbers in 930 to 932 now are.
+
 ### Fixed
 
 - `MetadataImporter` refuses metadata that is XML but holds no territory, with `InvalidMetadata`: it removed every

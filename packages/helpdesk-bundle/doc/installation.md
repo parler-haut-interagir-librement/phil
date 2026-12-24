@@ -3,7 +3,8 @@
 ## Requirements
 
 PHP 8.5 or later, Symfony 8.2.2 or later with its Workflow component, Doctrine DBAL 4 with DoctrineBundle, and
-phil/conversation-bundle, installed and configured with its key management service — see its installation guide. For
+phil/conversation-bundle, installed and configured with its key management service and
+the blocks between members of phil/user-blocks-bundle — see its installation guide. For
 the pages: Twig, Symfony UX Twig Component, Routing, Symfony Security's CSRF protection, and the recipes `Button`,
 `Badge`, `Input`, `Select` and `Textarea` of the kit. Optional: Symfony Security, for the agents named by role;
 the Doctrine ORM, for the table added to the schema it generates; EasyAdminBundle with `twig/extra-bundle`;

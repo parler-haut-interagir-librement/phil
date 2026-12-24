@@ -32,6 +32,7 @@
     "require-dev": {
         "doctrine/dbal": "^4.6",
         "phil/helpdesk-bundle": "^0.3.1@dev",
+        "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2"
     },

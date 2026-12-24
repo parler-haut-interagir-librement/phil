@@ -18,8 +18,10 @@ use Phil\FollowBundle\Tests\Functional\App\TestKernel;
 use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Phil\UserBlocks\UserBlocks;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\FormField;
 use Symfony\Component\DomCrawler\Form;
@@ -74,6 +76,16 @@ final class FollowBundleTest extends WebTestCase
         self::assertNull($this->level('bob', 'member:ann'));
         $this->expectException(FollowRefused::class);
         $follows->follow('bob', new SubjectReference('member', 'ann'));
+    }
+
+    public function testTheCommandEndsWhatJoinedTheMembersBlockedBefore(): void
+    {
+        $kernel = self::$kernel;
+        self::assertInstanceOf(TestKernel::class, $kernel);
+        $tester = new CommandTester(new Application($kernel)->find('phil:follow:sever-blocked'));
+
+        self::assertSame(0, $tester->execute([]));
+        self::assertStringContainsString('Removed between blocked members: 0 follows', $tester->getDisplay());
     }
 
     public function testAVisitorSeesNoForm(): void

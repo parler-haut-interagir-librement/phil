@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f33441264f13e77837e2d6a883f423638c0531ec90f00d9272f15aaa784324be -->
+<!-- phil-dev source-sha256=e287356f38fcd88e441e4c4475d9da1fcd808a8e2f75911e69203388a12cd10d -->
 # Préférences
 
 `RecipientSettings` est ce qu'a choisi un destinataire :
@@ -7,7 +7,7 @@
 |---|---|
 | `digest` | `never` (un courriel à l'arrivée de chaque notification), `daily` ou `weekly` |
 | `quietHours` | `QuietHours::of('22:00', '07:00', 'America/Toronto')`, ou aucune |
-| `optOuts` | `type:channel` ou `*:channel` |
+| `optOuts` | `type:channel` ou `*:channel` ; avec `email`, le résumé les laisse de côté aussi |
 | `locale` | La locale dans laquelle ses notifications sont rédigées ; la courante quand elle vaut null |
 
 ## Où elles sont gardées

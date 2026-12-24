@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b18c82e6c401708ee5b3ea7f1159a8cdf9ac49d6ae1ddff73ec68d055f100272 -->
+<!-- phil-dev source-sha256=471c3834ef1c54cedc010f62ac29ec5917a1525640a6a429e10e5be66491f31e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.2-alpha.
 
 - Les dépendances de développement acceptent `phil/follow-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.2.5.
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.2.1-alpha - 2026-12-22
 

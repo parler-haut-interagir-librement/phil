@@ -23,7 +23,7 @@
     "require": {
         "php": ">=8.5",
         "doctrine/dbal": "^4.5",
-        "phil/notifications-bundle": "^0.7.2@dev",
+        "phil/notifications-bundle": "^0.7.2@dev || ^0.8@dev",
         "psr/clock": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
@@ -46,6 +46,7 @@
         "symfony/browser-kit": "^8.2.2",
         "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
         "symfony/css-selector": "^8.2",
         "symfony/dom-crawler": "^8.2.2",
         "symfony/event-dispatcher": "^8.2",
@@ -66,6 +67,7 @@
         "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",
         "phil/privacy-bundle": "For a member's follows, requests and relationships in the export and the erasure of their data",
         "phil/user-blocks": "For the blocks, ignores and mutes between members, through phil_follow.user_blocks",
+        "symfony/console": "For phil:follow:sever-blocked, which ends what joins members blocked before user_blocks was set",
         "symfony/lock": "For the lock that keeps the schedule to one worker at a time, through lock.factory",
         "symfony/messenger": "To send activities to their followers in the background, a page at a time",
         "symfony/scheduler": "To purge the activities, claims and marks every day"

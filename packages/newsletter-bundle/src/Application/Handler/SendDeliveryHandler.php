@@ -10,6 +10,7 @@ use Phil\NewsletterBundle\Application\Content\RenderedMessage;
 use Phil\NewsletterBundle\Application\Contract\SendThrottle;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
+use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
 use Phil\NewsletterBundle\Application\SendRuns;
@@ -84,6 +85,7 @@ final readonly class SendDeliveryHandler
         private MessageBusInterface $bus,
         private ClockInterface $clock,
         private ?SendRuns $runs = null,
+        private ?AuthenticationWarning $authentication = null,
     ) {
     }
 
@@ -150,6 +152,10 @@ final readonly class SendDeliveryHandler
             $this->skip($delivery);
 
             return;
+        }
+
+        if (null === $delivery->campaignId) {
+            $this->authentication?->warn($profile);
         }
 
         try {

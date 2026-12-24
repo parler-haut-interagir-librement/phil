@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Tests\Unit\Application;
 
 use Phil\NewsletterBundle\Application\Consents;
+use Phil\NewsletterBundle\Application\SubscribeOutcome;
 use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
+use Phil\NewsletterBundle\Domain\Enum\ImpliedConsent;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
@@ -43,7 +45,7 @@ final class ConsentsTest extends TestCase
     public function testADoubleOptInKeepsTheRequestThenTheConfirmationThenTheUnsubscription(): void
     {
         $list = $this->newsletter->list();
-        $this->newsletter->subscriptions->subscribe($list, 'Ada@example.com', consent: new ConsentEvidence(ConsentSource::Form, 'Send me the news.', '3'));
+        $this->newsletter->subscriptions->subscribe($list, 'Ada@example.com', new ConsentEvidence(ConsentSource::Form, 'Send me the news.', '3'));
         self::assertSame(['news requested form'], $this->history());
 
         $this->newsletter->clock->sleep(60);
@@ -61,19 +63,70 @@ final class ConsentsTest extends TestCase
     public function testASubscriptionWithoutDoubleOptInAndAListJoinedAreGivenAtOnce(): void
     {
         $news = $this->newsletter->list('news', false);
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
-        $this->newsletter->subscriptions->join($this->subscriber()->id, $this->newsletter->list('offers'));
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+        $this->newsletter->subscriptions->join($this->subscriber()->id, $this->newsletter->list('offers'), Newsletter::consent());
 
         self::assertSame(['news given application', 'offers given application'], $this->history());
+    }
+
+    public function testASubscriptionWithoutProofIsRefusedBeforeAnything(): void
+    {
+        $list = $this->newsletter->list();
+        $refused = InvalidNewsletterValue::because('A subscription needs the proof of the consent: the text the person agreed to, or the reason their consent is implied.');
+
+        // The address is not one either: the proof is asked for first, so that the refusal tells nothing of the address.
+        foreach (['ada@example.com', 'not an address'] as $email) {
+            foreach (ConsentSource::cases() as $source) {
+                try {
+                    $this->newsletter->subscriptions->subscribe($list, $email, new ConsentEvidence($source, formVersion: '3'));
+                    self::fail('No proof was asked for.');
+                } catch (InvalidNewsletterValue $exception) {
+                    self::assertSame($refused->getMessage(), $exception->getMessage());
+                }
+            }
+        }
+
+        self::assertNull($this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com'));
+        self::assertSame([], $this->history());
+        self::assertSame([], $this->newsletter->bus->envelopes);
+    }
+
+    public function testAnImpliedConsentKeepsItsReasonAndStillConfirmsADoubleOptIn(): void
+    {
+        $implied = new ConsentEvidence(ConsentSource::Application, implied: ImpliedConsent::NonBusinessRelationship);
+
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($this->newsletter->list(), 'ada@example.com', $implied));
+        self::assertSame(['news requested application'], $this->history());
+        self::assertEquals($implied, $this->consents->history(Site::default(), 'ada@example.com')[0]->evidence);
+    }
+
+    public function testAnApplicationProvesTheConsentToJoinAListAndAnAutomationItsProvenanceOnly(): void
+    {
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), 'ada@example.com', Newsletter::consent());
+        $id = $this->subscriber()->id;
+        $offers = $this->newsletter->list('offers');
+
+        foreach ([ConsentSource::Application, ConsentSource::Preferences] as $source) {
+            try {
+                $this->newsletter->subscriptions->join($id, $offers, new ConsentEvidence($source));
+                self::fail('No proof was asked for.');
+            } catch (InvalidNewsletterValue) {
+                self::assertSame(['news given application'], $this->history());
+            }
+        }
+
+        self::assertTrue($this->newsletter->subscriptions->join($id, $offers, new ConsentEvidence(ConsentSource::Automation)));
+        self::assertTrue($this->newsletter->subscriptions->join($id, $this->newsletter->list('events'), new ConsentEvidence(ConsentSource::Application, implied: ImpliedConsent::PublishedAddress)));
+        self::assertSame(['news given application', 'offers given automation', 'events given application'], $this->history());
     }
 
     public function testTheErasureWithdrawsWhatStillHoldsAndTheProofOutlivesIt(): void
     {
         $news = $this->newsletter->list('news', false);
         $offers = $this->newsletter->list('offers', false);
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
-        $this->newsletter->subscriptions->subscribe($offers, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+        $this->newsletter->subscriptions->subscribe($offers, 'ada@example.com', Newsletter::consent());
 
         $ada = $this->subscriber();
         $this->newsletter->subscriptions->leave($ada->id, $offers->id);
@@ -86,7 +139,7 @@ final class ConsentsTest extends TestCase
 
     public function testThePurgeWaitsForTheProofToBeUselessToTheDay(): void
     {
-        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), 'ada@example.com', Newsletter::consent());
         $this->newsletter->subscriptions->leave($this->subscriber()->id);
 
         $command = new Application();
@@ -110,7 +163,7 @@ final class ConsentsTest extends TestCase
     public function testAPurgeDeletesOneHistoryAtLeast(): void
     {
         foreach (['ada', 'bob'] as $name) {
-            $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), $name.'@example.com');
+            $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), $name.'@example.com', Newsletter::consent());
             $subscriber = $this->newsletter->subscribers->byEmail(Site::default(), $name.'@example.com');
             self::assertInstanceOf(Subscriber::class, $subscriber);
             $this->newsletter->subscriptions->leave($subscriber->id);

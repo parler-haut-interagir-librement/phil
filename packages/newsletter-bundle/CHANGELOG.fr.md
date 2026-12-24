@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4ab7c718313f7cadcf2de09b20c5ef8851b954d1384c6732de0408abdb2c661 -->
+<!-- phil-dev source-sha256=e36dd4d26d32f9313822ac02a85904f230aebbddf1ba3f14fae7f98db5049f10 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,10 @@ qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
   `authentication` ou `complaints`, jusqu'à ce qu'un opérateur la reprenne. `before_sending` le règle,
   `before_sending: false` le désactive, et `profiles.<name>.authentication` nomme les sélecteurs DKIM, les inclusions
   SPF et le chemin de retour. Voir [Le contrôle avant envoi](doc/fr/campaigns.md#le-contrôle-avant-envoi).
+- Un avertissement dans le journal, une fois par jour au plus pour chaque profil d'expéditeur, quand une confirmation ou
+  un gabarit envoyé seul part alors que le SPF, le DKIM ou le DMARC de son profil échoue : le message part quand même.
+  `before_sending` et `before_sending.authentication` le désactivent. Voir
+  [Le contrôle avant envoi](doc/fr/campaigns.md#le-contrôle-avant-envoi).
 - `SendingCheck` et son `SendingVerdict`, pour une page de l'application qui montre ce qui manque à un profil ;
   l'exception `SendingBlocked` ; `ComplaintLimit` ; `PauseReason::Authentication`.
 - La recette Flex 0.9 nomme un sélecteur DKIM, et désactive le contrôle dans les environnements `dev` et `test`.
@@ -48,6 +52,11 @@ qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
 - **Rupture.** `Subscriptions`, `SubscriptionController` et `NewsletterPrivacy` prennent de nouveaux arguments, et
   `ContentRenderer::template()` l'identité de l'expéditeur : une application qui les construit ou les appelle elle-même
   suit [Mise à niveau vers 0.9](doc/fr/campaigns.md#mise-à-niveau-vers-09).
+- **Rupture.** `Subscriptions::subscribe()` et `join()` exigent une `ConsentEvidence`, leur troisième argument, qui
+  contient le texte que la personne a accepté ou le motif de son consentement tacite, la nouvelle énumération
+  `ImpliedConsent` : sans l'un ni l'autre, ils lèvent `InvalidNewsletterValue` et ne gardent rien. `$externalId` devient
+  le quatrième argument de `subscribe()`. Une automatisation inscrit à une liste avec sa seule provenance. Voir
+  [La preuve du consentement](doc/fr/subscriptions.md#la-preuve-du-consentement).
 - **Rupture.** `Subscriptions::subscribe()` demande à un abonné actif ou en pause de confirmer une liste à double
   confirmation : une application qui a déjà son consentement appelle `join()`.
 - **Rupture.** `SubscriberRepository` déclare `countSoftBounce()`, et `Subscriber::softBounce()` est retirée : le compte

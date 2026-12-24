@@ -1,2 +1,2 @@
-disposable-domains.php https://github.com/disposable-email-domains/disposable-email-domains none
-top-level-domains.php https://data.iana.org/TLD/tlds-alpha-by-domain.txt none
+disposable-domains.php https://github.com/disposable-email-domains/disposable-email-domains 5ce4fd9195ceb06aa0373f04d96f3542be626260
+top-level-domains.php https://data.iana.org/TLD/tlds-alpha-by-domain.txt 2026122400

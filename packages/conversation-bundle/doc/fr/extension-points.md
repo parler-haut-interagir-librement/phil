@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d644b3b5e496b5af2594b92f42c935c184460ee3b468cfab4ea6f771fa9fa825 -->
+<!-- phil-dev source-sha256=907dbafb7b8223f308da450df94f377f8b2b28afd868e7f8e93c7875c517bd07 -->
 # Points d'extension
 
 Le bundle est dans ses versions `0.x` : les ports, les événements et les services ci-dessous peuvent changer dans une
@@ -58,9 +58,9 @@ interface ContactRelation
 
 Qui peut écrire à qui, et qui est averti, selon les mesures que les membres prennent les uns envers les autres ; et les
 personnes qu'un participant bloque, que les pages montrent et changent. `UserBlocksInteractions` lit les deux dans
-phil/user-blocks quand [`user_blocks`](configuration.md#user_blocks) nomme son service ; sinon `AllInteractions` laisse
-tout passer, et il n'y a pas de `BlockList`. Une application qui garde ses blocages ailleurs fait des deux un alias de
-son propre service.
+phil/user-blocks, au service que nomme [`user_blocks`](configuration.md#user_blocks). Une application qui garde ses
+blocages ailleurs fait des deux un alias de son propre service ; avec `ParticipantInteractions` seul, et sans service de
+phil/user-blocks, les pages ne proposent aucun blocage.
 
 ```php
 interface ParticipantInteractions

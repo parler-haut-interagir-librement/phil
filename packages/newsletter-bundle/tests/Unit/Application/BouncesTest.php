@@ -404,7 +404,7 @@ final class BouncesTest extends TestCase
 
     private function subscriber(string $email): Subscriber
     {
-        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), $email);
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('news', false), $email, Newsletter::consent());
         $subscriber = $this->newsletter->subscribers->byEmail(Site::default(), $email);
         self::assertInstanceOf(Subscriber::class, $subscriber);
 

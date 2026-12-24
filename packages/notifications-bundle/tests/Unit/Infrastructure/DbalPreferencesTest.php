@@ -171,7 +171,7 @@ final class DbalPreferencesTest extends TestCase
             self::assertTrue($table->hasIndex('phil_notifications_'.$index), $index);
         }
 
-        self::assertCount(2, NotificationTables::configure($schema)->getTables());
+        self::assertCount(3, NotificationTables::configure($schema)->getTables());
     }
 
     public function testThePreferencesTableIsLeftOutWhenNotUsed(): void
