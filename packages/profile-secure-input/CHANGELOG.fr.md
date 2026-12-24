@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ac51b47f4305e201b36a14b9f6043b217fdb18ca2d1bd69da14d6f65d050d24 -->
+<!-- phil-dev source-sha256=a7f855f580c8af0d7e454e34f76dae7707692722f9390882743cb236df29f2ef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/profile-secure-input` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.9-alpha.
+
+### Modifié
+
+- Accepte `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.3.
 
 ## 0.1.8-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31a759e69fcdb5b7659d2b22c0755505069901c437bb1cb826eecb4f15921a32 -->
+<!-- phil-dev source-sha256=07e82122e1537c67c8325c97c722f319f8c55f9a1743bacbe7c1401848df8437 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/spam-protection-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.4-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.3.3.
 
 ## 0.4.3-alpha - 2026-12-22
 

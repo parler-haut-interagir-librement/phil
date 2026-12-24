@@ -15,6 +15,8 @@ The next version is 0.9.0-alpha.
 - **Breaking**: requires `phil/elearning-packages` 0.3, whose `PackageArchive::read()` takes a second argument,
   `?int $maxBytes = null`: the archive of a `PackageOpener` of your own adds it.
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
+- The development requirements take `phil/organizations-bundle` 0.5, the minor version released with it, and no earlier
+  one.
 
 ### Security
 

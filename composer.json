@@ -54,7 +54,7 @@
         "opis/json-schema": "^2.6.3",
         "phil/bench": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
-        "phil/ux-css": "^0.8@dev",
+        "phil/ux-css": "^0.9@dev",
         "phil/ux-kit-bundle": "^0.11@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpstan/phpstan": "^2.3",

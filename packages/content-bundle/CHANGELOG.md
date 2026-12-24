@@ -6,6 +6,14 @@ All notable changes to `phil/content-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.2-alpha.
+
+### Changed
+
+- The development requirements take `phil/search-bundle` 0.6, the minor version released with it, and no earlier one.
+
 ## 0.5.1-alpha - 2026-12-22
 
 ### Changed

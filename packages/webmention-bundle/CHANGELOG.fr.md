@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb5402b28e133b943d3a99d5435d02d0b2d369b093555f3201ecb4d3e12e2379 -->
+<!-- phil-dev source-sha256=7a0cd6cdee34ba1bac8f7ad7d61eae52d2b3ff8642024239edc016697b9c15f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.2.0-alpha. Les [notes de mise à niveau](UPGRADE.f
 
 - Les dépendances de développement prennent `phil/comments-bundle` 0.4 et `phil/moderation-bundle` 0.5, les versions
   mineures qu'ouvrent leurs branches principales, et aucune plus ancienne.
+- Les dépendances de développement nomment `ext-pdo_sqlite`, que les tests du magasin emploient.
 
 ### Sécurité
 

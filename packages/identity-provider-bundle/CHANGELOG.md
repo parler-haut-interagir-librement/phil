@@ -24,6 +24,8 @@ The next version is 0.9.0-alpha.
 - **Break.** `secrets.allow_plaintext_secrets` and `PlainSecretCipher` are gone. `SecretCipher` is registered only with
   `secrets.kms_key`, and `SigningKeys` only with the source `database`. With the source `file` or `service`, the module
   `oidc` starts without `secrets.kms_key`.
+- The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
+  0.3.3.
 
 ### Security
 

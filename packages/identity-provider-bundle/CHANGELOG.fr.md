@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab6c2e97d5eafacbce2ad5362474d3592fa5841a967a7ea42482718dd2d0b3d6 -->
+<!-- phil-dev source-sha256=2518e75201bfa0a068dfcddd7b54992d4d536454344290ed39c472670721f95f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,8 @@ La prochaine version est la 0.9.0-alpha.
 - **Rupture.** `secrets.allow_plaintext_secrets` et `PlainSecretCipher` disparaissent. `SecretCipher` n'est enregistré
   qu'avec `secrets.kms_key`, et `SigningKeys` qu'avec la source `database`. Avec la source `file` ou `service`, le
   module `oidc` démarre sans `secrets.kms_key`.
+- Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.3.3.
 
 ### Sécurité
 

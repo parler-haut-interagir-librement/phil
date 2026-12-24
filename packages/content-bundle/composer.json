@@ -48,7 +48,7 @@
         "phil/dev-tools": "^0.9@alpha",
         "phil/resource": "^0.1@dev",
         "phil/scheduled-transitions-bundle": "^0.3@dev",
-        "phil/search-bundle": "^0.5@dev",
+        "phil/search-bundle": "^0.6@dev",
         "phil/tenancy-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",

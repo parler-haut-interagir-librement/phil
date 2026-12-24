@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=324506fe14f3eaf2a0e882b6be5b94cc6001b266669a9c0fcd92b0dc99b4e3a5 -->
+<!-- phil-dev source-sha256=aa9e4c9640ed9dffe1e154049a8a655b33e800186880fbdb41c3b7ae914191cf -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -6,7 +6,7 @@
 | PHP | 8.5 ou plus récent | Le plancher que déclare le bundle |
 | `symfony/dependency-injection`, `symfony/config`, `symfony/http-kernel` | ^8.2 | La classe du bundle et sa configuration |
 | `symfony/twig-bundle`, `twig/twig` | ^8.2, ^3.30 | Le thème de formulaire et son espace de noms |
-| `phil/ux-css` | ^0.8 | La feuille de style que le bundle associe |
+| `phil/ux-css` | ^0.9 | La feuille de style que le bundle associe |
 | `symfony/form` | ^8.2 | Les formulaires dont le thème produit le rendu ; Symfony n'enregistre les thèmes de formulaire qu'avec lui |
 | `symfony/asset-mapper` | facultatif | La feuille de style servie sous `phil-ux/phil-ux.css` |
 

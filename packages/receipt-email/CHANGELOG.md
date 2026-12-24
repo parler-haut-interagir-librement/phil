@@ -8,10 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.1-alpha.
+
 ### Changed
 
-- The development requirements take `phil/email-templates-bundle` 0.3, the minor version its main branch opens, and no
-  earlier one.
+- The development requirements accept `phil/email-templates-bundle` 0.4, the minor version its main branch opens, as
+  well as 0.3.
 
 ## 0.3.0-alpha - 2026-12-18
 

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e5c06e38ca653e2765c359506f3c243b",
+    "content-hash": "13169e4c5f4bf85836c91be32b48d828",
     "packages": [],
     "packages-dev": [
         {
@@ -5238,7 +5238,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-css",
-                "reference": "311c260f6d4e1ee6074158e09a51b88e883fc6cf"
+                "reference": "9d7568a1643fb01c31e5fffc1389887e9fdaf72c"
             },
             "require": {
                 "php": ">=8.5"
@@ -5252,7 +5252,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.8.x-dev"
+                    "dev-main": "0.9.x-dev"
                 }
             },
             "autoload": {
@@ -5298,7 +5298,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit-bundle",
-                "reference": "ae49ca7181c2a2aeca32224d62e00a968cac0afd"
+                "reference": "005b288229eca8b75cdc1a2d2900d440a897bd59"
             },
             "require": {
                 "ext-intl": "*",
@@ -5347,6 +5347,7 @@
                 "ext-gd": "To compare the screenshots of the browser test case of src/Test/ with their references",
                 "liip/imagine-bundle": "For image_filters(), the props of a picture from the filter sets of LiipImagine",
                 "phil/almanac": "For seasonal_decor(), the holiday of the day and its decor, from the rules of the configuration",
+                "phil/highlight-bundle": "For the filter highlight, which colours the code of the Preview recipe",
                 "phil/structured-data": "For image_json_ld(), the ImageObject of an image in JSON-LD, which the structured prop of the image recipes writes",
                 "php-webdriver/webdriver": "To extend the browser test case of src/Test/",
                 "phpunit/phpunit": "To extend the browser test case of src/Test/",

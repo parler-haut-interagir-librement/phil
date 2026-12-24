@@ -14,6 +14,7 @@ The next version is 0.2.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 
 - The development requirements take `phil/comments-bundle` 0.4 and `phil/moderation-bundle` 0.5, the minor versions
   their main branches open, and no earlier ones.
+- The development requirements name `ext-pdo_sqlite`, which the tests of the store use.
 
 ### Security
 

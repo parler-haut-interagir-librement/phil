@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b2e91ba70ae71b4c5553a7d44be9b14bd1f9bc933ed61fb25395e1592f4c28e -->
+<!-- phil-dev source-sha256=dd3af0434c1aeff0f66d6321e0364157edeac8de3fedaf584457a239a5260c09 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.1-alpha.
+
 ### Modifié
 
-- Les dépendances de développement prennent `phil/email-templates-bundle` 0.3, la version mineure qu'ouvre sa branche
-  principale, et aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/email-templates-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.3.
 
 ## 0.3.0-alpha - 2026-12-18
 

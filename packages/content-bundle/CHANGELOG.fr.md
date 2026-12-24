@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a4654c4bec3022e4e029e1a1a54eefb8997313fbe1ba53af9db4c6ba0730d5d -->
+<!-- phil-dev source-sha256=b204e6f49782aad0539f4170085d8b30120478cac2bad18fcd2ba0ebfea6050e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/content-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.2-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/search-bundle` 0.6, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
 
 ## 0.5.1-alpha - 2026-12-22
 

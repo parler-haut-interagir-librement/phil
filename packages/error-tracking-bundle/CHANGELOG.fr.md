@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ab14ed0a7ad47dec5fb3dbe992ecbf09daa638451f7b63ebdf58e3c009de6eb -->
+<!-- phil-dev source-sha256=9251d64a49bc756e1f20229d48df590f08f49d7c13a639c098bc522dce5d4f37 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/error-tracking-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.3.3.
 
 ## 0.2.3-alpha - 2026-12-22
 
