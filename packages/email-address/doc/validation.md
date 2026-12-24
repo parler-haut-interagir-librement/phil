@@ -12,7 +12,7 @@ passed, and never throws.
 | 5. DNS | `$resolver`, a `Contract\MailDomainResolver` | `Problem::RefusesMail` (null MX), `Problem::NoMailServer` |
 
 A step whose argument is `null` is skipped: by default only the syntax is checked. An empty `TopLevelDomains` skips
-its step too, as the bundled list does before its first import, and an IP literal has no top-level domain to check.
+its step too, and an IP literal has no top-level domain to check.
 The top-level domain is checked before the DNS so that `ada@example.con` is refused without a lookup. The DNS is never asked for an IP
 literal, nor for an address a step before refused, so that a refused address costs no lookup. A lookup that fails
 (`MailDomain::Unknown`) refuses nothing: a resolver down does not close a sign-up form.

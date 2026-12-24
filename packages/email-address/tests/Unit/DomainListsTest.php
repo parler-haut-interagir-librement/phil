@@ -57,6 +57,25 @@ final class DomainListsTest extends TestCase
         }
     }
 
+    public function testTheBundledListHoldsDisposableDomainsOnly(): void
+    {
+        $bundled = DisposableDomains::bundled();
+
+        self::assertTrue($bundled->contains('mailinator.com'));
+
+        foreach (['gmail.com', 'outlook.com', 'example.com'] as $domain) {
+            self::assertFalse($bundled->contains($domain), $domain);
+        }
+    }
+
+    public function testEachBundledListNamesTheReleaseImported(): void
+    {
+        $version = (string) file_get_contents(\dirname(__DIR__, 2).'/data/VERSION');
+
+        self::assertMatchesRegularExpression('~^disposable-domains\.php \S+ [0-9a-f]{40}$~m', $version);
+        self::assertMatchesRegularExpression('~^top-level-domains\.php \S+ \d{10}$~m', $version);
+    }
+
     public function testRefusesAnEntryThatIsNotADomain(): void
     {
         $this->expectExceptionObject(new InvalidDomainList('"ex ample.com" is not a domain: the domain is not a valid domain name.'));

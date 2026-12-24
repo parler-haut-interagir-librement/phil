@@ -65,22 +65,22 @@ final class EmailAddressBundleTest extends KernelTestCase
         self::assertSame('/email-address/domains.json', $attr['data-phil--email-address-bundle--email-address-url-value']);
 
         $slip = $forms->create(EmailAddressType::class);
-        $slip->submit('ada@gmial.com');
+        $slip->submit('ada@gmal.com');
         self::assertTrue($slip->isValid());
         self::assertSame('Did you mean ada@gmail.com?', $slip->createView()->vars['help']);
 
         $denied = $forms->create(EmailAddressType::class);
-        $denied->submit('ada@spam.example');
-        self::assertSame('Addresses at "spam.example" are not accepted.', $denied->getErrors()[0]->getMessage());
+        $denied->submit('ada@spam.example.com');
+        self::assertSame('Addresses at "spam.example.com" are not accepted.', $denied->getErrors()[0]->getMessage());
     }
 
     public function testTheConstraintsUseTheConfiguredResolver(): void
     {
         $validator = $this->service('validator', ValidatorInterface::class);
 
-        self::assertSame(DeliverableEmailAddress::NO_MAIL_SERVER_ERROR, $validator->validate('ada@nomail.example', new AcceptedEmailAddress('staff'))->get(0)->getCode());
+        self::assertSame(DeliverableEmailAddress::NO_MAIL_SERVER_ERROR, $validator->validate('ada@nomail.example.com', new AcceptedEmailAddress('staff'))->get(0)->getCode());
         self::assertCount(0, $validator->validate('ada@example.org', new AcceptedEmailAddress('staff')));
-        self::assertSame(DeliverableEmailAddress::NO_MAIL_SERVER_ERROR, $validator->validate('ada@nomail.example', new DeliverableEmailAddress(checkMailServer: true))->get(0)->getCode());
+        self::assertSame(DeliverableEmailAddress::NO_MAIL_SERVER_ERROR, $validator->validate('ada@nomail.example.com', new DeliverableEmailAddress(checkMailServer: true))->get(0)->getCode());
     }
 
     public function testTheListsAreServedAsJson(): void

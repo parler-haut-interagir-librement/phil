@@ -8,6 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- The two bundled lists hold their data: 1,435 top-level domains of the IANA list 2026122400, and 12,717 disposable
+  domains of the commit `5ce4fd91` of `disposable-email-domains`. Both were empty, so that `TopLevelDomains::bundled()`,
+  `DisposableDomains::bundled()` and the constraint `DeliverableEmailAddress` refused nothing by them. An address under a
+  domain the root zone does not delegate is now refused, those of `.test`, `.example`, `.invalid`, `.localhost`, `.local`
+  and `.internal` included. An application that writes to an internal domain gives its own list through
+  `TopLevelDomains::of()`, or sets `knownTopLevelDomain: false`. See [Domains](doc/domains.md#top-level-domains).
+
 ### Fixed
 
 - The importers of disposable domains and of top-level domains refuse a list that holds no domain, a download cut short

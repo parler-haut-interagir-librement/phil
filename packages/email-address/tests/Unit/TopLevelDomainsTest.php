@@ -52,6 +52,19 @@ final class TopLevelDomainsTest extends TestCase
         }
     }
 
+    public function testTheBundledListHoldsTheDelegatedDomainsOnly(): void
+    {
+        $bundled = TopLevelDomains::bundled();
+
+        foreach (['com', 'ca', 'xn--p1ai'] as $label) {
+            self::assertTrue($bundled->contains('example.'.$label), $label);
+        }
+
+        foreach (['notdelegated', 'test', 'example', 'invalid', 'localhost', 'local', 'internal'] as $label) {
+            self::assertFalse($bundled->contains('example.'.$label), $label);
+        }
+    }
+
     public function testAnEmptyListHoldsNothing(): void
     {
         $empty = TopLevelDomains::of([]);

@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 /**
  * An application as small as the bundle needs: FrameworkBundle with forms, the validator, the translator and
  * Messenger on an in-memory transport that serializes; a resolver that knows `example.org` receives mail and
- * `nomail.example` none; a `staff` list kept to `example.org`; the bounces of the webhook `provider`, vouched-for
+ * `nomail.example.com` none; a `staff` list kept to `example.org`; the bounces of the webhook `provider`, vouched-for
  * abuse reports and the decisions sent on to the transport; the lists served under `/email-address`.
  */
 final class TestKernel extends Kernel
@@ -61,8 +61,8 @@ final class TestKernel extends Kernel
             ],
         ]);
         $container->extension('phil_email_address', [
-            'denied_domains' => ['spam.example'],
-            'lists' => ['staff' => ['allowed_domains' => ['example.org', 'nomail.example'], 'check_mail_server' => true]],
+            'denied_domains' => ['spam.example.com'],
+            'lists' => ['staff' => ['allowed_domains' => ['example.org', 'nomail.example.com'], 'check_mail_server' => true]],
             'dns' => ['resolver' => 'test.resolver', 'cache' => null],
             'suggestions' => ['url' => '/email-address/domains.json'],
             'bounces' => [
@@ -74,7 +74,7 @@ final class TestKernel extends Kernel
                 'message_bus' => 'messenger.default_bus',
             ],
         ]);
-        $container->services()->set('test.resolver', StaticResolver::class)->args([['example.org' => MailDomain::Mx, 'nomail.example' => MailDomain::NoRecord]]);
+        $container->services()->set('test.resolver', StaticResolver::class)->args([['example.org' => MailDomain::Mx, 'nomail.example.com' => MailDomain::NoRecord]]);
         $container->services()->set('logger', NullLogger::class);
         $container->services()->alias('test.form.factory', 'form.factory')->public();
     }
