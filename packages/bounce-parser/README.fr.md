@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a9271ba5519d5724931caba320efd456a0c5a8c77cbfa95e3115bc8d0a30235 -->
+<!-- phil-dev source-sha256=ad4d7fbdb141c98244696b6c4dfa681483246eb19d331339ca8954d2647d4d16 -->
 # phil/bounce-parser
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/bounce-parser/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/bounce-parser)
@@ -53,6 +53,7 @@ La conception : `Mime\MimeParser` lit le message en `Mime\Part` ; `BounceParser`
 | [Analyse](doc/fr/parsing.md) | Ce que l'analyseur reconnaît, dans quel ordre, et le rapport qu'il retourne. |
 | [Genres et actions](doc/fr/kinds-and-actions.md) | Comment un rebond devient dur ou temporaire, et l'action de chaque genre. |
 | [Codes d'état](doc/fr/status-codes.md) | `StatusCode`, sa classe, son sujet et son détail, et les échecs qui concernent le message. |
+| [Webhooks](doc/fr/webhooks.md) | Ce que le webhook de chaque fournisseur de courriel dit d'un échec. |
 | [Rapports de plainte](doc/fr/feedback-reports.md) | Les rapports de plainte, leurs champs et les authentificateurs. |
 | [Retrouver le message](doc/fr/finding-the-message.md) | `OriginalMessage`, `Feedback-ID`, le champ propre à l'application, et VERP. |
 | [Règles](doc/fr/rules.md) | Déclarer des règles, leurs champs et leurs portées, les ordonner, et leurs actions. |

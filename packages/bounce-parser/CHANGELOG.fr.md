@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf2abeba0d21e3bc5f9e9ff55dbfd9186dc57ad40a7ee65e36126848f1ccbca4 -->
+<!-- phil-dev source-sha256=b18626eb26bafa96b1751c118bab1e44fa1730f12dd2a73cdb46e379cf4e912d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/bounce-parser` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Webhook\ProviderBounce` lit, dans la charge du webhook d'un fournisseur, si un message rebondi ou abandonné dit que
+  l'adresse est mauvaise : `ProviderVerdict` distingue un échec définitif d'un échec qui peut passer, d'une réponse
+  automatique, d'une plainte et d'un désabonnement. Il connaît les quinze ponts Mailer de Symfony qui rapportent des
+  rebonds.
 
 ## 0.1.0-alpha - 2026-11-11
 
