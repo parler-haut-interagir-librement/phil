@@ -48,6 +48,7 @@
         "symfony/uid": "^8.2"
     },
     "conflict": {
+        "phil/notifications-bundle": "<0.8",
         "symfony/routing": "<8.2.2"
     },
     "suggest": {
