@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a1113ee3021a9d3c1286963ae08f978ac6186b5bba380167fa9d74ecaae69d0 -->
+<!-- phil-dev source-sha256=1838cb2e6d5e2ab89111a3cdc0f346239d1c5c15108e79a9305182dc37fe15f7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,11 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 
+- **Rupture.** Les blocages entre membres sont obligatoires : `phil/user-blocks` est une dépendance, et `user_blocks`
+  nomme par défaut `Phil\UserBlocks\UserBlocks`, le service de `phil/user-blocks-bundle`. Le conteneur s'arrête sans lui,
+  sauf si l'application fait de `ParticipantInteractions` un alias de son propre service. `Reception` prend les
+  interactions en deuxième argument. Voyez
+  [Mettre à niveau depuis la 0.2](doc/fr/installation.md#mettre-à-niveau-depuis-la-02).
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
   plus ancienne.
 - **Rupture.** L'exportation des données d'un membre n'a plus la clé `reception.blocked` : les blocages se lisent et
@@ -45,7 +50,7 @@ La prochaine version est la 0.3.0-alpha.
 - **Rupture.** Le bundle ne garde plus de liste de blocages : `Reception::block()`, `Reception::unblock()`,
   `Reception::blockedEitherWay()`, `ReceptionSettings::blocked()`, `hasBlocked()`, `block()`, `unblock()` et
   `MAX_BLOCKS`, le troisième argument de `ReceptionSettings`, `ConversationTables::BLOCK` et la table
-  `phil_conversation_block` ont disparu. Nommez `user_blocks` et copiez les blocages dans phil/user-blocks avant la
+  `phil_conversation_block` ont disparu. Copiez les blocages dans phil/user-blocks avant la
   migration qui supprime la table, sinon les membres les perdent :
 
   ```php

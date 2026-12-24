@@ -14,6 +14,7 @@ use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
 use Phil\ConversationBundle\Infrastructure\Doctrine\DbalConversationRepository;
 use Phil\ConversationBundle\Infrastructure\Doctrine\DbalReceptionRepository;
 use Phil\ConversationBundle\Infrastructure\KeyManagement\KeyManagementMessageSealer;
+use Phil\ConversationBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\HelpdeskBundle\Application\Contract\QueueAccess;
 use Phil\HelpdeskBundle\Application\Helpdesk;
 use Phil\HelpdeskBundle\Application\NoCannedReplies;
@@ -23,6 +24,8 @@ use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalMailThreadRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalTicketRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\HelpdeskTables;
 use Phil\InboundMailBundle\Infrastructure\Helpdesk\RequesterDirectoryInterface;
+use Phil\UserBlocks\InMemoryUserBlocksStore;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\KeyManagement\KeyLoader\InMemoryKeyLoader;
 use Symfony\Component\KeyManagement\Local\SodiumKms;
@@ -56,7 +59,7 @@ final readonly class Desk implements RequesterDirectoryInterface
         $this->clock = new MockClock('2026-12-04 10:00:00 UTC');
         $this->tickets = new DbalTicketRepository($connection);
         $sealer = new KeyManagementMessageSealer(new SodiumKms(new InMemoryKeyLoader(['k1' => str_repeat('k', 32)])), 'k1');
-        $this->conversations = new Conversations(new DbalConversationRepository($connection, $sealer), new Reception(new DbalReceptionRepository($connection)), $this->clock);
+        $this->conversations = new Conversations(new DbalConversationRepository($connection, $sealer), new Reception(new DbalReceptionRepository($connection), new UserBlocksInteractions(new UserBlocks(new InMemoryUserBlocksStore(), $this->clock))), $this->clock);
         $queues = Queues::fromDeclarations([
             'support' => ['label' => 'queue.support', 'roles' => ['ROLE_SUPPORT']],
             'billing' => ['label' => 'queue.billing', 'roles' => ['ROLE_BILLING']],

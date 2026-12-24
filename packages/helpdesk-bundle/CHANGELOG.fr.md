@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a9617d1bb86be538f4916674f1ada0bf58b1de3cb118ee2be1a4102bdc7476b -->
+<!-- phil-dev source-sha256=c08efa5233633c2e2438ba3f140375fb8d0a38a2282e72ddecbb2d7b91a79549 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ La prochaine version est la 0.3.1-alpha.
 
 ### Modifié
 
+- `phil/conversation-bundle` 0.3 demande les blocages entre membres : installez `phil/user-blocks-bundle`, ou nommez votre
+  propre service. Voir
+  [sa configuration](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/fr/configuration.md#user_blocks).
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
   plus ancienne.
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et

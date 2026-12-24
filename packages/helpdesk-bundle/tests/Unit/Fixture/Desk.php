@@ -15,6 +15,7 @@ use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
 use Phil\ConversationBundle\Infrastructure\Doctrine\DbalConversationRepository;
 use Phil\ConversationBundle\Infrastructure\Doctrine\DbalReceptionRepository;
 use Phil\ConversationBundle\Infrastructure\KeyManagement\KeyManagementMessageSealer;
+use Phil\ConversationBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\HelpdeskBundle\Application\Contract\CannedReplies;
 use Phil\HelpdeskBundle\Application\Helpdesk;
 use Phil\HelpdeskBundle\Application\NoCannedReplies;
@@ -23,6 +24,8 @@ use Phil\HelpdeskBundle\Domain\ValueObject\QueueName;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalMailThreadRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalTicketRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\HelpdeskTables;
+use Phil\UserBlocks\InMemoryUserBlocksStore;
+use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\KeyManagement\KeyLoader\InMemoryKeyLoader;
@@ -70,7 +73,7 @@ final readonly class Desk
         $this->tickets = new DbalTicketRepository($this->connection);
         $this->mails = new DbalMailThreadRepository($this->connection);
         $sealer = new KeyManagementMessageSealer(new SodiumKms(new InMemoryKeyLoader(['k1' => str_repeat('k', 32)])), 'k1');
-        $this->reception = new Reception(new DbalReceptionRepository($this->connection));
+        $this->reception = new Reception(new DbalReceptionRepository($this->connection), new UserBlocksInteractions(new UserBlocks(new InMemoryUserBlocksStore(), $this->clock)));
         $this->conversations = new Conversations(new DbalConversationRepository($this->connection, $sealer), $this->reception, $this->clock, $this->dispatcher);
         $this->queues = Queues::fromDeclarations([
             'billing' => ['label' => 'queue.billing', 'roles' => ['ROLE_BILLING']],

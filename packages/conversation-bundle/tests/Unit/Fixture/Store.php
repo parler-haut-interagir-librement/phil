@@ -57,7 +57,7 @@ final readonly class Store
         $this->repository = new DbalConversationRepository($this->connection, $sealer);
         $this->receptions = new DbalReceptionRepository($this->connection);
         $this->blocks = new UserBlocks(new InMemoryUserBlocksStore(), $this->clock);
-        $this->reception = new Reception($this->receptions, $contacts, new UserBlocksInteractions($this->blocks));
+        $this->reception = new Reception($this->receptions, new UserBlocksInteractions($this->blocks), $contacts);
         $this->conversations = new Conversations($this->repository, $this->reception, $this->clock, $this->events, $limits);
     }
 

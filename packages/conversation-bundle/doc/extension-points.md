@@ -55,9 +55,9 @@ interface ContactRelation
 ## `ParticipantInteractions` and `BlockList`
 
 Who may write to whom, and who is notified, under the measures the members take against one another; and the people a
-participant blocks, which the pages show and change. `UserBlocksInteractions` reads both from phil/user-blocks when
-[`user_blocks`](configuration.md#user_blocks) names its service; otherwise `AllInteractions` lets everything through,
-and there is no `BlockList`. An application that keeps its blocks elsewhere aliases both to its own service.
+participant blocks, which the pages show and change. `UserBlocksInteractions` reads both from phil/user-blocks, in the
+service [`user_blocks`](configuration.md#user_blocks) names. An application that keeps its blocks elsewhere aliases both
+to its own service; with `ParticipantInteractions` alone, and no service of phil/user-blocks, the pages offer no block.
 
 ```php
 interface ParticipantInteractions

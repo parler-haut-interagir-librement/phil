@@ -6,7 +6,6 @@ namespace Phil\ConversationBundle\Infrastructure\DependencyInjection;
 
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use LogicException;
-use Phil\ConversationBundle\Application\AllInteractions;
 use Phil\ConversationBundle\Application\Contract\BlockList;
 use Phil\ConversationBundle\Application\Contract\ContactRelation;
 use Phil\ConversationBundle\Application\Contract\ConversationReader;
@@ -40,7 +39,6 @@ use Phil\ConversationBundle\Infrastructure\Twig\KitComponents;
 use Phil\ConversationBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
-use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -56,7 +54,7 @@ use Twig\Environment;
  * entry points, the blocks the configuration names, the pages and their Twig functions; the privacy part when phil/privacy-bundle is installed, the
  * notifications when phil/notifications-bundle is, and the Mercure updates when they are enabled.
  *
- * @phpstan-type Config array{connection: string, encryption: array{key: string, kms: ?string}, current_participant: ?string, directory: ?string, contacts: ?string, user_blocks: ?string, layout: string, kit_subdirectory: ?string, limits: array{body_length: positive-int, subject_length: positive-int, group_size: int<2, max>, page_size: positive-int}, notifications: array{enabled: bool, type: string}, realtime: array{enabled: bool, hub: string, topic_prefix: string}}
+ * @phpstan-type Config array{connection: string, encryption: array{key: string, kms: ?string}, current_participant: ?string, directory: ?string, contacts: ?string, user_blocks: string, layout: string, kit_subdirectory: ?string, limits: array{body_length: positive-int, subject_length: positive-int, group_size: int<2, max>, page_size: positive-int}, notifications: array{enabled: bool, type: string}, realtime: array{enabled: bool, hub: string, topic_prefix: string}}
  */
 final class ConversationServices
 {
@@ -85,7 +83,7 @@ final class ConversationServices
         self::ports($container, $config);
 
         $container->register(Reception::class, Reception::class)
-            ->setArguments([new Reference(ReceptionRepository::class), new Reference(ContactRelation::class), new Reference(ParticipantInteractions::class)])
+            ->setArguments([new Reference(ReceptionRepository::class), new Reference(ParticipantInteractions::class), new Reference(ContactRelation::class)])
             ->setPublic(true);
         $container->register(ConversationLimits::class, ConversationLimits::class)
             ->setArguments([$config['limits']['body_length'], $config['limits']['subject_length'], $config['limits']['group_size'], $config['limits']['page_size']]);
@@ -149,28 +147,8 @@ final class ConversationServices
         }
 
         $container->setAlias(ContactRelation::class, $config['contacts'] ?? NoContacts::class);
-        self::blocks($container, $config['user_blocks']);
-    }
 
-    /**
-     * The blocks of the service the configuration names, or everything let through and no list of blocks on the pages.
-     *
-     * @throws LogicException when blocks are named without phil/user-blocks
-     */
-    private static function blocks(ContainerBuilder $container, ?string $userBlocks): void
-    {
-        if (null === $userBlocks) {
-            $container->register(AllInteractions::class, AllInteractions::class);
-            $container->setAlias(ParticipantInteractions::class, AllInteractions::class);
-
-            return;
-        }
-
-        if (!class_exists(UserBlocks::class)) {
-            throw new LogicException('"phil_conversation.user_blocks" reads the blocks of phil/user-blocks, which is not installed: run "composer require phil/user-blocks".');
-        }
-
-        $container->register(UserBlocksInteractions::class, UserBlocksInteractions::class)->setArguments([new Reference($userBlocks)]);
+        $container->register(UserBlocksInteractions::class, UserBlocksInteractions::class)->setArguments([new Reference($config['user_blocks'])]);
         $container->setAlias(ParticipantInteractions::class, UserBlocksInteractions::class);
         $container->setAlias(BlockList::class, UserBlocksInteractions::class);
     }

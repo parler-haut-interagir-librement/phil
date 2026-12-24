@@ -14,7 +14,7 @@ Security, the Twig functions and the attributes of the real time; and every defi
 The suite `tests/Functional` boots a kernel with FrameworkBundle, DoctrineBundle on SQLite, the KeyManagement component
 with a local key, TwigBundle and the recipes of the kit, and serves the pages: a member writes to another, who reads and
 replies; a refused message said on the page; the conversations of others not found; the forms without a token refused;
-muting, the blocks and leaving, and pages without blocks when no service names them; the pages of a long conversation
+muting, the blocks and leaving, and pages that offer no block when the application keeps its own; the pages of a long conversation
 and of a full inbox.
 
 The suite `tests/Integration` runs the stores on MySQL 8.4 and PostgreSQL 17, at `PHIL_TEST_MYSQL_URL` and

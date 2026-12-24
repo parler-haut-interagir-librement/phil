@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Tests\Unit;
 
+use Phil\ConversationBundle\Application\Contract\BlockList;
 use Phil\ConversationBundle\Application\Contract\ContactRelation;
 use Phil\ConversationBundle\Application\Contract\ConversationReader;
 use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Contract\MessageSealer;
 use Phil\ConversationBundle\Application\Contract\ParticipantDirectory;
+use Phil\ConversationBundle\Application\Contract\ParticipantInteractions;
 use Phil\ConversationBundle\Application\ConversationLimits;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Application\Event\MessageSent;
 use Phil\ConversationBundle\Application\IdentifierDirectory;
 use Phil\ConversationBundle\Application\NoContacts;
 use Phil\ConversationBundle\Infrastructure\Console\RotateKeysCommand;
+use Phil\ConversationBundle\Infrastructure\DependencyInjection\BlocksPass;
 use Phil\ConversationBundle\Infrastructure\DependencyInjection\ConversationServices;
 use Phil\ConversationBundle\Infrastructure\DependencyInjection\EncryptionPass;
 use Phil\ConversationBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
@@ -27,9 +30,11 @@ use Phil\ConversationBundle\Infrastructure\Notifications\NotifyParticipants;
 use Phil\ConversationBundle\Infrastructure\Privacy\ConversationPrivacy;
 use Phil\ConversationBundle\Infrastructure\Security\SecurityCurrentParticipant;
 use Phil\ConversationBundle\Infrastructure\Twig\KitComponents;
+use Phil\ConversationBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\ConversationBundle\PhilConversationBundle;
 use Phil\ConversationBundle\Tests\Unit\Fixture\NamedExtension;
 use Phil\NotificationsBundle\PhilNotificationsBundle;
+use Phil\UserBlocks\UserBlocks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -44,6 +49,7 @@ use Symfony\Component\Mercure\HubInterface;
 #[CoversClass(PhilConversationBundle::class)]
 #[CoversClass(ConversationServices::class)]
 #[CoversClass(EncryptionPass::class)]
+#[CoversClass(BlocksPass::class)]
 #[CoversClass(KitSubdirectoryPass::class)]
 final class PhilConversationBundleTest extends TestCase
 {
@@ -196,6 +202,46 @@ final class PhilConversationBundleTest extends TestCase
         self::assertFalse($empty->hasDefinition(KeyManagementMessageSealer::class));
     }
 
+    public function testMissingBlocksStopTheContainer(): void
+    {
+        $container = $this->load([self::ENCRYPTION]);
+
+        try {
+            new BlocksPass()->process($container);
+            self::fail('The conversations were wired without the blocks between members.');
+        } catch (LogicException $logicException) {
+            self::assertStringContainsString('"phil_conversation.user_blocks" reads the blocks between members from the service "Phil\UserBlocks\UserBlocks", which is not defined: run "composer require phil/user-blocks-bundle"', $logicException->getMessage());
+        }
+
+        $container->register(UserBlocks::class);
+        new BlocksPass()->process($container);
+        self::assertTrue($container->hasDefinition(UserBlocksInteractions::class));
+        self::assertTrue($container->hasAlias(BlockList::class));
+
+        new BlocksPass()->process(new ContainerBuilder());
+    }
+
+    public function testTheApplicationsOwnBlocksNeedNoService(): void
+    {
+        $container = $this->load([self::ENCRYPTION]);
+        $container->setAlias(ParticipantInteractions::class, 'app.blocks');
+        new BlocksPass()->process($container);
+        self::assertFalse($container->hasDefinition(UserBlocksInteractions::class));
+        self::assertFalse($container->hasAlias(BlockList::class));
+
+        $container = $this->load([self::ENCRYPTION]);
+        $container->register(ParticipantInteractions::class, 'App\Blocks');
+        $container->setAlias(BlockList::class, ParticipantInteractions::class);
+        new BlocksPass()->process($container);
+        self::assertFalse($container->hasDefinition(UserBlocksInteractions::class));
+        self::assertSame(ParticipantInteractions::class, (string) $container->getAlias(BlockList::class));
+
+        $container = $this->load([self::ENCRYPTION]);
+        $container->setAlias(BlockList::class, 'app.blocks');
+        $this->expectException(LogicException::class);
+        new BlocksPass()->process($container);
+    }
+
     public function testTheKitIsNamedAfterTheToolkit(): void
     {
         $container = $this->load([self::ENCRYPTION]);
@@ -222,6 +268,7 @@ final class PhilConversationBundleTest extends TestCase
         $passes = array_map(static fn (object $pass): string => $pass::class, $container->getCompilerPassConfig()->getBeforeOptimizationPasses());
 
         self::assertContains(EncryptionPass::class, $passes);
+        self::assertContains(BlocksPass::class, $passes);
         self::assertContains(KitSubdirectoryPass::class, $passes);
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88258d4eefa05af289992a79c6dc6d7dd4f3ab363a2b75a74b4885d12d09b7da -->
+<!-- phil-dev source-sha256=be7b45f3c3fa2823148b79e84c075733f4257308f76c732e2598bf8de177f642 -->
 # Installation
 
 ```sh
@@ -7,7 +7,8 @@ composer require phil/live-chat
 
 Le paquet demande PHP 8.5 ou une version plus récente avec `ext-filter`, `ext-mbstring` et `ext-sodium`,
 et `phil/conversation-bundle`, dont le service `Conversations` porte les messages. Installez et configurez d'abord le
-bundle, comme le dit son propre guide d'installation : son service de gestion des clés, ses tables et ses routes.
+bundle, comme le dit son propre guide d'installation : son service de gestion des clés, les blocages entre membres,
+ses tables et ses routes.
 
 ## Construire le service
 

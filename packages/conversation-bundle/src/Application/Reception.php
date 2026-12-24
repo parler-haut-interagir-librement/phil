@@ -19,8 +19,8 @@ final readonly class Reception
 {
     public function __construct(
         private ReceptionRepository $settings,
+        private ParticipantInteractions $interactions,
         private ContactRelation $contacts = new NoContacts(),
-        private ParticipantInteractions $interactions = new AllInteractions(),
     ) {
     }
 

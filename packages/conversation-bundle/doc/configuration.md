@@ -21,8 +21,8 @@ phil_conversation:
     directory: ~
     # The ContactRelation service saying who are contacts; nobody when null.
     contacts: ~
-    # The Phil\UserBlocks\UserBlocks service whose blocks, ignores and mutes are followed; nobody is blocked when null.
-    user_blocks: ~
+    # The Phil\UserBlocks\UserBlocks service whose blocks, ignores and mutes are followed.
+    user_blocks: Phil\UserBlocks\UserBlocks
 
     # The Twig template the pages extend, with the blocks "title" and "main".
     layout: '@PhilConversation/layout.html.twig'
@@ -67,16 +67,16 @@ conversation.
 
 ## `user_blocks`
 
-The service of phil/user-blocks, installed with `composer require phil/user-blocks`, whose measures the messages and the
-notifications follow; see [who may write to whom](conversations.md#who-may-write-to-whom). The page of a conversation
-then offers to block each of the others, and the reception settings list the people blocked: both write to
-phil/user-blocks, so that a block taken there holds everywhere the application consults it. Without a service, nobody is
-blocked and the pages offer nothing of it. A participant's identifier is the member's, 191 bytes at most.
+The service of phil/user-blocks whose measures the messages and the notifications follow; see
+[who may write to whom](conversations.md#who-may-write-to-whom). phil/user-blocks-bundle registers the default,
+`Phil\UserBlocks\UserBlocks`; an application that builds its own names it here. The page of a conversation offers to block each of the others, and the reception settings list the people blocked: both write to
+phil/user-blocks, so that a block taken there holds everywhere the application consults it. A participant's
+identifier is the member's, 191 bytes at most.
 
-```yaml
-phil_conversation:
-    user_blocks: Phil\UserBlocks\UserBlocks
-```
+The blocks cannot be turned off: null and an empty name are refused, and the container stops when the service is not
+defined. An application that keeps its blocks elsewhere aliases
+[`ParticipantInteractions`](extension-points.md#participantinteractions-and-blocklist) to its own service, and needs no
+service here; the pages then offer to block when it aliases `BlockList` too.
 
 ## `layout`
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=201ae6fd7b52470d9aa61e4b1f5d73f2fb2efb1f25757328a4f54006150f859a -->
+<!-- phil-dev source-sha256=1f37a2e8f240a82c2767ec7dc0be2d8799df25b1ab04d3237e5de8a218a24a5c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- `phil/conversation-bundle` 0.3 demande les blocages entre membres : installez `phil/user-blocks-bundle`, ou nommez votre
+  propre service. Voir
+  [sa configuration](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/fr/configuration.md#user_blocks).
 
 ### Sécurité
 

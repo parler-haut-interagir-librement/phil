@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae26a61e8e56d0badd0bd369f92f54cf10f5789eb0c9da1210a10017d835f9e2 -->
+<!-- phil-dev source-sha256=d39480c020796c2e011608cd519efbcb31e2beecfe72095dd3f27dbb0a3837e3 -->
 # Référence
 
 ## Bundle
@@ -44,7 +44,7 @@
 | `Application\Contract\BlockList` | Les personnes qu'un participant bloque, pour les pages |
 | `Application\Contract\MessageSealer` | Scelle et ouvre les textes au repos |
 | `Application\Contract\ConversationReader` | Les conversations lues sans la vérification du participant |
-| `Application\IdentifierDirectory`, `NoContacts`, `AllInteractions` | Les valeurs par défaut de l'annuaire, des contacts et des interactions |
+| `Application\IdentifierDirectory`, `NoContacts` | Les valeurs par défaut de l'annuaire et des contacts |
 | `Application\Event\ConversationStarted`, `MessageSent` | Les événements, par identifiants |
 
 ## Infrastructure
@@ -68,6 +68,7 @@
 | `Infrastructure\UserBlocks\UserBlocksInteractions` | Les interactions et la liste des blocages au-dessus de phil/user-blocks |
 | `Infrastructure\Privacy\ConversationPrivacy` | L'exportation et l'effacement |
 | `Infrastructure\DependencyInjection\ConversationServices` | Les services de la configuration |
+| `Infrastructure\DependencyInjection\BlocksPass` | Arrête le conteneur sans le service des blocages |
 | `Infrastructure\DependencyInjection\EncryptionPass` | Arrête le conteneur sans le client de gestion de clés |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Lit le sous-répertoire des composants du Toolkit |
 

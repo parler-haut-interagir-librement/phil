@@ -6,11 +6,14 @@ namespace Phil\HelpdeskBundle\Tests\Functional\App;
 
 use Override;
 use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
+use Phil\UserBlocks\InMemoryUserBlocksStore;
+use Phil\UserBlocks\UserBlocks;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -119,6 +122,8 @@ final class TestKernel extends Kernel
         $services = $container->services();
         $services->set('logger', NullLogger::class);
         $services->set('clock', MockClock::class)->args(['2026-11-13 10:00:00 UTC'])->public();
+        $services->set(InMemoryUserBlocksStore::class);
+        $services->set(UserBlocks::class)->args([new Reference(InMemoryUserBlocksStore::class), new Reference('clock')]);
         $services->set(Dashboard::class)->autowire()->autoconfigure();
     }
 

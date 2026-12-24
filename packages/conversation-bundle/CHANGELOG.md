@@ -20,6 +20,10 @@ The next version is 0.3.0-alpha.
 
 ### Changed
 
+- **Break.** The blocks between members are required: `phil/user-blocks` is a requirement, and `user_blocks` names
+  `Phil\UserBlocks\UserBlocks` by default, the service of `phil/user-blocks-bundle`. The container stops without it,
+  unless the application aliases `ParticipantInteractions` to its own service. `Reception` takes the interactions as its
+  second argument. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 - **Break.** The export of a member's data no longer has the key `reception.blocked`: the blocks are read and erased in
   phil/user-blocks. See [Privacy](doc/integrations.md#privacy).
@@ -41,7 +45,7 @@ The next version is 0.3.0-alpha.
 - **Break.** The bundle keeps no list of blocks of its own: `Reception::block()`, `Reception::unblock()`,
   `Reception::blockedEitherWay()`, `ReceptionSettings::blocked()`, `hasBlocked()`, `block()`, `unblock()` and
   `MAX_BLOCKS`, the third argument of `ReceptionSettings`, `ConversationTables::BLOCK` and the table
-  `phil_conversation_block` are gone. Name `user_blocks` and copy the blocks to phil/user-blocks before the migration
+  `phil_conversation_block` are gone. Copy the blocks to phil/user-blocks before the migration
   that drops the table, or the members lose them:
 
   ```php
