@@ -18,23 +18,28 @@ application knows them by when it gives one — the external id —, and where t
 
 ```php
 use Phil\NewsletterBundle\Application\Subscriptions;
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 
-$outcome = $subscriptions->subscribe($list, 'ada@example.com', externalId: $user->getId());
+$consent = new ConsentEvidence(ConsentSource::Application, $textShown);
+
+$outcome = $subscriptions->subscribe($list, 'ada@example.com', $consent, externalId: $user->getId());
 $subscriptions->confirm($subscriberId, $list->id);
-$subscriptions->join($subscriberId, $otherList);
+$subscriptions->join($subscriberId, $otherList, $consent);
 $subscriptions->leave($subscriberId, $list->id, UnsubscribeReason::TooFrequent);
 $subscriptions->pause($subscriberId, new DateTimeImmutable('+4 weeks'));
 $subscriptions->resume($subscriberId);
 ```
 
-`subscribe()` validates the address with `phil/email-address` — its syntax, its top-level domain and disposable
-domains — and throws `SubscriptionRefused` with the problems and a suggestion for a typo. It never asks the DNS: the
-request that subscribes does not wait on a resolver. An address that bounced or complained is subscribed to nothing and
-sent nothing. A list with a double opt-in keeps the subscription pending and sends the confirmation through Messenger;
-its signed link is valid seven days. That holds for an active or paused subscriber too, since anyone can type their
-address on the form: they keep their other lists while the new one waits, and a list never confirmed does not keep
-subscribed someone who leaves the others. `join()` asks for nothing more: call it for a subscriber the application
-knows and whose consent it has, as the preference center does. The subscription keeps when the confirmation left: a message Messenger delivers
+`subscribe()` and `join()` ask for [the proof of the consent](#the-proof-of-consent) first. `subscribe()` then validates
+the address with `phil/email-address` — its syntax, its top-level domain and disposable domains — and throws
+`SubscriptionRefused` with the problems and a suggestion for a typo. It never asks the DNS: the request that subscribes
+does not wait on a resolver. An address that bounced or complained is subscribed to nothing and sent nothing. A list
+with a double opt-in keeps the subscription pending and sends the confirmation through Messenger; its signed link is
+valid seven days. That holds for an active or paused subscriber too, since anyone can type their address on the form:
+they keep their other lists while the new one waits, and a list never confirmed does not keep subscribed someone who
+leaves the others. `join()` sends no confirmation: call it for a subscriber the application knows and whose consent it
+has, as the preference center does. The subscription keeps when the confirmation left: a message Messenger delivers
 again sends nothing more, and subscribing again starts a new confirmation. Each change is saved, then announced by an
 `AudienceChanged` event.
 
@@ -115,6 +120,7 @@ in the table `phil_newsletter_consent`:
 | What | `requested` while a double opt-in waits, `given` or `withdrawn` |
 | Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application` or `erasure` |
 | Text | What the page showed, in the visitor's language, with the identity of the sender |
+| Reason | Why the consent is implied, where no text was shown |
 | Version | The `consent.form_version` of the time |
 | Date | The instant of the change |
 
@@ -129,6 +135,7 @@ foreach ($consents->history($site, 'ada@example.com') as $record) {
     $record->evidence->source;          // ConsentSource::Form
     $record->evidence->wording;         // "By subscribing, you agree…"
     $record->evidence->formVersion;     // 2026-12
+    $record->evidence->implied;         // ImpliedConsent, or null
     $record->at;
 }
 ```
@@ -139,10 +146,31 @@ An application that subscribes from a form of its own says what the person agree
 use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 
-$subscriptions->subscribe($list, $email, consent: new ConsentEvidence(ConsentSource::Application, $textShown, 'signup-3'));
+$subscriptions->subscribe($list, $email, new ConsentEvidence(ConsentSource::Application, $textShown, 'signup-3'));
 ```
 
-Without `consent`, the row keeps only the provenance `application` and the date: it proves no express consent.
+A person who was shown no text may have consented implicitly. The application then names the reason, one of those of
+CASL (s. 10(9)):
+
+```php
+use Phil\NewsletterBundle\Domain\Enum\ImpliedConsent;
+
+$subscriptions->subscribe($list, $email, new ConsentEvidence(ConsentSource::Application, implied: ImpliedConsent::BusinessRelationship));
+```
+
+| `ImpliedConsent` | When |
+|---|---|
+| `BusinessRelationship` | A purchase or a contract in the last two years, an inquiry in the last six months |
+| `NonBusinessRelationship` | A donation, volunteer work or a membership in the last two years |
+| `PublishedAddress` | The person published the address conspicuously, without refusing messages, and these concern their role |
+| `DisclosedAddress` | The person gave the address to the sender, without refusing messages, and these concern their role |
+
+Neither a text nor a reason: `subscribe()` and `join()` throw `InvalidNewsletterValue` and keep nothing. Both at once are
+refused too. Only an automation, whose source is `ConsentSource::Automation`, joins a list with its provenance alone.
+
+**An implied consent expires**: two years after the purchase, the donation or the end of the membership, six months
+after the inquiry. The bundle does not know these dates and withdraws nothing by itself: the application calls `leave()`
+in time, or asks for an express consent before.
 
 The proof outlives the erasure of the subscriber, which adds a withdrawal to it, for as long as a claim may be made. The
 command `phil:newsletter:purge-consents`, to schedule each day, deletes the histories whose consent was withdrawn more

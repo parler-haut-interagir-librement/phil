@@ -45,7 +45,7 @@ final class SubscriptionsTest extends TestCase
     {
         $list = $this->newsletter->list();
 
-        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($list, ' Ada@Example.COM ', 'user-1'));
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($list, ' Ada@Example.COM ', Newsletter::consent(), 'user-1'));
 
         $subscriber = $this->subscriber('ada@example.com');
         self::assertSame('Ada@example.com', $subscriber->email);
@@ -68,7 +68,7 @@ final class SubscriptionsTest extends TestCase
         self::assertSame([$subscriber->id, 'default', $list->id, 'user-1'], [$event->subscriberId, $event->site, $event->listId, $event->externalId]);
         self::assertSame(32, \strlen($event->id()));
 
-        self::assertSame(SubscribeOutcome::AlreadySubscribed, $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', 'user-2'));
+        self::assertSame(SubscribeOutcome::AlreadySubscribed, $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent(), 'user-2'));
         self::assertSame('user-1', $this->subscriber('ada@example.com')->externalId);
     }
 
@@ -89,8 +89,8 @@ final class SubscriptionsTest extends TestCase
         $subscriptions = new Subscriptions($n->lists, $n->subscribers, $n->suppressions, $n->deliveries, $n->engagement, $n->consents, new EmailValidator(), $n->bus, $n->events, $n->clock, $throttle);
         $list = $n->list();
 
-        self::assertSame(SubscribeOutcome::ConfirmationSent, $subscriptions->subscribe($list, 'ada@example.com'));
-        self::assertSame(SubscribeOutcome::ConfirmationDelayed, $subscriptions->subscribe($list, ' ADA@example.com '));
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent()));
+        self::assertSame(SubscribeOutcome::ConfirmationDelayed, $subscriptions->subscribe($list, ' ADA@example.com ', Newsletter::consent()));
 
         $subscriber = $this->subscriber('ada@example.com');
         self::assertSame([$subscriber->id, $subscriber->id], $throttle->asked);
@@ -99,7 +99,7 @@ final class SubscriptionsTest extends TestCase
         self::assertSame(SubscriberStatus::Pending, $subscriber->status);
         self::assertSame(MembershipStatus::Pending, $n->subscribers->membership($subscriber->id, $list->id)?->status);
 
-        self::assertSame(SubscribeOutcome::Subscribed, $subscriptions->subscribe($n->list('events', false), 'ada@example.com'), 'A single opt-in asks nothing of the throttle.');
+        self::assertSame(SubscribeOutcome::Subscribed, $subscriptions->subscribe($n->list('events', false), 'ada@example.com', Newsletter::consent()), 'A single opt-in asks nothing of the throttle.');
         self::assertCount(2, $throttle->asked);
     }
 
@@ -107,13 +107,13 @@ final class SubscriptionsTest extends TestCase
     {
         $list = $this->newsletter->list('news', false);
 
-        self::assertSame(SubscribeOutcome::Subscribed, $this->newsletter->subscriptions->subscribe($list, 'ada@example.com'));
+        self::assertSame(SubscribeOutcome::Subscribed, $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent()));
         self::assertSame(SubscriberStatus::Active, $this->subscriber('ada@example.com')->status);
         self::assertSame([], $this->newsletter->bus->messages(SendConfirmation::class));
         self::assertSame([AudienceEventType::Subscribed, AudienceEventType::Confirmed], $this->types());
 
         $other = $this->newsletter->list('events', true);
-        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($other, 'ada@example.com', 'u'));
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($other, 'ada@example.com', Newsletter::consent(), 'u'));
         self::assertSame('u', $this->subscriber('ada@example.com')->externalId);
         self::assertSame([AudienceEventType::Subscribed, AudienceEventType::Confirmed, AudienceEventType::Subscribed], $this->types());
     }
@@ -126,14 +126,14 @@ final class SubscriptionsTest extends TestCase
         $n = $this->newsletter;
         $news = $n->list('news', false);
         $weekly = $n->list('weekly');
-        $n->subscriptions->subscribe($news, 'ada@example.com');
+        $n->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
         $id = $this->subscriber('ada@example.com')->id;
-        $n->subscriptions->join($id, $weekly);
+        $n->subscriptions->join($id, $weekly, Newsletter::consent());
         $n->subscriptions->leave($id, $weekly->id);
 
         $given = $this->given($weekly->id);
 
-        self::assertSame(SubscribeOutcome::ConfirmationSent, $n->subscriptions->subscribe($weekly, 'ada@example.com'));
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $n->subscriptions->subscribe($weekly, 'ada@example.com', Newsletter::consent()));
 
         self::assertSame([SubscriberStatus::Active, MembershipStatus::Active, MembershipStatus::Pending], [$this->subscriber('ada@example.com')->status, $n->subscribers->membership($id, $news->id)?->status, $n->subscribers->membership($id, $weekly->id)?->status]);
         self::assertEquals([new SendConfirmation($id, $weekly->id)], $n->bus->messages(SendConfirmation::class));
@@ -142,14 +142,14 @@ final class SubscriptionsTest extends TestCase
         self::assertTrue($n->subscriptions->confirm($id, $weekly->id));
         self::assertSame(MembershipStatus::Active, $n->subscribers->membership($id, $weekly->id)?->status);
         self::assertSame($given + 1, $this->given($weekly->id));
-        self::assertSame(SubscribeOutcome::AlreadySubscribed, $n->subscriptions->subscribe($weekly, 'ada@example.com'));
+        self::assertSame(SubscribeOutcome::AlreadySubscribed, $n->subscriptions->subscribe($weekly, 'ada@example.com', Newsletter::consent()));
     }
 
     public function testAListNeverConfirmedDoesNotKeepSubscribedWhoLeftTheOthers(): void
     {
         $news = $this->newsletter->list('news', false);
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
-        $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com', Newsletter::consent());
 
         self::assertTrue($this->newsletter->subscriptions->leave($this->subscriber('ada@example.com')->id, $news->id));
         self::assertSame(SubscriberStatus::Unsubscribed, $this->subscriber('ada@example.com')->status);
@@ -158,8 +158,8 @@ final class SubscriptionsTest extends TestCase
     public function testASubscriberWhoConfirmedNothingYetLeavesOneListAndStillWaitsForTheOther(): void
     {
         $news = $this->newsletter->list('news');
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
-        $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com', Newsletter::consent());
 
         self::assertTrue($this->newsletter->subscriptions->leave($this->subscriber('ada@example.com')->id, $news->id));
         self::assertSame(SubscriberStatus::Pending, $this->subscriber('ada@example.com')->status);
@@ -170,27 +170,27 @@ final class SubscriptionsTest extends TestCase
     public function testASubscriberWhoLeftSubscribesAgainWithAConfirmation(): void
     {
         $list = $this->newsletter->list('news', false);
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $id = $this->subscriber('ada@example.com')->id;
         $this->newsletter->subscriptions->leave($id);
 
         $double = $this->newsletter->list('weekly');
-        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($double, 'ada@example.com'));
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($double, 'ada@example.com', Newsletter::consent()));
         self::assertSame(SubscriberStatus::Pending, $this->subscriber('ada@example.com')->status);
-        self::assertSame(SubscribeOutcome::Subscribed, $this->newsletter->subscriptions->subscribe($list, 'ada@example.com'));
+        self::assertSame(SubscribeOutcome::Subscribed, $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent()));
         self::assertSame(SubscriberStatus::Active, $this->subscriber('ada@example.com')->status);
     }
 
     public function testAPausedSubscriberStaysPausedWhenJoiningAList(): void
     {
         $list = $this->newsletter->list('news', false);
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $id = $this->subscriber('ada@example.com')->id;
         $this->newsletter->subscriptions->pause($id, $this->newsletter->clock->now()->modify('+1 week'));
 
-        self::assertSame(SubscribeOutcome::Subscribed, $this->newsletter->subscriptions->subscribe($this->newsletter->list('events', false), 'ada@example.com'));
+        self::assertSame(SubscribeOutcome::Subscribed, $this->newsletter->subscriptions->subscribe($this->newsletter->list('events', false), 'ada@example.com', Newsletter::consent()));
         self::assertSame(SubscriberStatus::Paused, $this->subscriber('ada@example.com')->status);
-        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com'));
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com', Newsletter::consent()));
         self::assertSame(SubscriberStatus::Paused, $this->subscriber('ada@example.com')->status);
     }
 
@@ -198,11 +198,11 @@ final class SubscriptionsTest extends TestCase
     {
         $list = $this->newsletter->list();
         $this->newsletter->suppressions->suppress(Site::default(), 'bounced@example.com', 'bounced');
-        self::assertSame(SubscribeOutcome::Suppressed, $this->newsletter->subscriptions->subscribe($list, 'Bounced@example.com'));
+        self::assertSame(SubscribeOutcome::Suppressed, $this->newsletter->subscriptions->subscribe($list, 'Bounced@example.com', Newsletter::consent()));
 
         $subscriber = new Subscriber('s', Site::default(), 'complained@example.com', null, SubscriberStatus::Complained, $this->newsletter->clock->now());
         $this->newsletter->subscribers->save($subscriber);
-        self::assertSame(SubscribeOutcome::Suppressed, $this->newsletter->subscriptions->subscribe($list, 'complained@example.com'));
+        self::assertSame(SubscribeOutcome::Suppressed, $this->newsletter->subscriptions->subscribe($list, 'complained@example.com', Newsletter::consent()));
         self::assertSame([], $this->newsletter->bus->envelopes);
         self::assertSame([], $this->newsletter->events->events);
         self::assertFalse($this->newsletter->subscriptions->confirm('s', $list->id));
@@ -211,14 +211,14 @@ final class SubscriptionsTest extends TestCase
     public function testARefusedAddressIsNotKept(): void
     {
         try {
-            $this->newsletter->subscriptions->subscribe($this->newsletter->list(), 'ada@example.notatld');
+            $this->newsletter->subscriptions->subscribe($this->newsletter->list(), 'ada@example.notatld', Newsletter::consent());
             self::fail('Expected a refusal.');
         } catch (SubscriptionRefused $subscriptionRefused) {
             self::assertSame([Problem::UnknownTopLevelDomain], $subscriptionRefused->problems);
         }
 
         try {
-            $this->newsletter->subscriptions->subscribe($this->newsletter->list(), 'not an address');
+            $this->newsletter->subscriptions->subscribe($this->newsletter->list(), 'not an address', Newsletter::consent());
             self::fail('Expected a refusal.');
         } catch (SubscriptionRefused $subscriptionRefused) {
             self::assertSame([Problem::Syntax], $subscriptionRefused->problems);
@@ -232,8 +232,8 @@ final class SubscriptionsTest extends TestCase
     {
         $news = $this->newsletter->list('news', false);
         $events = $this->newsletter->list('events', false);
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
-        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com', Newsletter::consent());
 
         $id = $this->subscriber('ada@example.com')->id;
 
@@ -251,7 +251,7 @@ final class SubscriptionsTest extends TestCase
     {
         $news = $this->newsletter->list('news', false);
         $this->newsletter->list('events', false);
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
 
         $id = $this->subscriber('ada@example.com')->id;
 
@@ -265,22 +265,22 @@ final class SubscriptionsTest extends TestCase
         $news = $this->newsletter->list('news', false);
         $events = $this->newsletter->list('events');
         $elsewhere = $this->newsletter->list('news', false, 'shop');
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
         $id = $this->subscriber('ada@example.com')->id;
 
-        self::assertTrue($this->newsletter->subscriptions->join($id, $events));
-        self::assertFalse($this->newsletter->subscriptions->join($id, $events));
-        self::assertFalse($this->newsletter->subscriptions->join($id, $elsewhere));
+        self::assertTrue($this->newsletter->subscriptions->join($id, $events, Newsletter::consent()));
+        self::assertFalse($this->newsletter->subscriptions->join($id, $events, Newsletter::consent()));
+        self::assertFalse($this->newsletter->subscriptions->join($id, $elsewhere, Newsletter::consent()));
         self::assertSame(MembershipStatus::Active, $this->newsletter->subscribers->membership($id, $events->id)?->status);
 
         $this->newsletter->subscriptions->leave($id);
-        self::assertFalse($this->newsletter->subscriptions->join($id, $news));
+        self::assertFalse($this->newsletter->subscriptions->join($id, $news, Newsletter::consent()));
     }
 
     public function testPausingAndResuming(): void
     {
         $news = $this->newsletter->list('news', false);
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
         $id = $this->subscriber('ada@example.com')->id;
         $this->newsletter->events->events = [];
 
@@ -295,7 +295,7 @@ final class SubscriptionsTest extends TestCase
     public function testForgettingASubscriber(): void
     {
         $news = $this->newsletter->list('news', false);
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
         $subscriber = $this->subscriber('ada@example.com');
         $this->newsletter->deliveries->create(new Delivery('d1', $subscriber->id, null, 't', $this->newsletter->clock->now()));
         $this->newsletter->engagement->recordRecipientClick('c', 0, $subscriber->id, $this->newsletter->clock->now());
@@ -339,7 +339,7 @@ final class SubscriptionsTest extends TestCase
         $list = $n->list(site: 'shop');
 
         try {
-            $subscriptions->subscribe($list, 'ada@example.com');
+            $subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
             self::fail('The subscription should be refused.');
         } catch (SiteWithoutBaseUrl) {
         }

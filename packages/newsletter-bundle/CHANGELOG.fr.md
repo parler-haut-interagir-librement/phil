@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4ab7c718313f7cadcf2de09b20c5ef8851b954d1384c6732de0408abdb2c661 -->
+<!-- phil-dev source-sha256=78b1a58399374da7628ebc54163cefa7631c946cd171a14d23db2dec234be789 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -48,6 +48,11 @@ qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
 - **Rupture.** `Subscriptions`, `SubscriptionController` et `NewsletterPrivacy` prennent de nouveaux arguments, et
   `ContentRenderer::template()` l'identité de l'expéditeur : une application qui les construit ou les appelle elle-même
   suit [Mise à niveau vers 0.9](doc/fr/campaigns.md#mise-à-niveau-vers-09).
+- **Rupture.** `Subscriptions::subscribe()` et `join()` exigent une `ConsentEvidence`, leur troisième argument, qui
+  contient le texte que la personne a accepté ou le motif de son consentement tacite, la nouvelle énumération
+  `ImpliedConsent` : sans l'un ni l'autre, ils lèvent `InvalidNewsletterValue` et ne gardent rien. `$externalId` devient
+  le quatrième argument de `subscribe()`. Une automatisation inscrit à une liste avec sa seule provenance. Voir
+  [La preuve du consentement](doc/fr/subscriptions.md#la-preuve-du-consentement).
 - **Rupture.** `Subscriptions::subscribe()` demande à un abonné actif ou en pause de confirmer une liste à double
   confirmation : une application qui a déjà son consentement appelle `join()`.
 - **Rupture.** `SubscriberRepository` déclare `countSoftBounce()`, et `Subscriber::softBounce()` est retirée : le compte

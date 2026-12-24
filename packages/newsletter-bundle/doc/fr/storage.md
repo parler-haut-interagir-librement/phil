@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ef4298d7e374e0b87074a11bda8eee5c33dfb66e45813679b21736c357b5785 -->
+<!-- phil-dev source-sha256=5eb82883555392d4553bf1634cc1fa61b9d3e5ef2612b5e7b3ad7661b3367d28 -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -63,7 +63,7 @@ sites, les clés et les identifiants sont comparés tels qu'ils sont écrits : l
 | `phil_newsletter_suppression` | `site`, `email_hash` |
 | `phil_newsletter_send_run` | `id`, `campaign_id` |
 | `phil_newsletter_soft_bounce` | `subscriber_id`, `notice_hash` |
-| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id`, `act`, `source`, `form_version` |
+| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id`, `act`, `source`, `form_version`, `implied` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents.

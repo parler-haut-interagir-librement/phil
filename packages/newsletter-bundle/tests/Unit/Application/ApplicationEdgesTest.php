@@ -216,7 +216,7 @@ final class ApplicationEdgesTest extends TestCase
     {
         $list = $this->newsletter->list('news', true);
         $other = $this->newsletter->list('other', true);
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
         $handler = $this->confirmationHandler();
@@ -235,7 +235,7 @@ final class ApplicationEdgesTest extends TestCase
     public function testAConfirmationIsSentFromTheTemplateOfTheBundleWithItsWhitespaceTrimmed(): void
     {
         $list = $this->newsletter->list('news', true);
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
         $twig = new Environment(new ArrayLoader([SendConfirmationHandler::BUILT_IN => "{% block subject %}\n  Hello {{ list_name }} on {{ site }}\n{% endblock %}{% block html %}<p>{{ confirm_url }}</p>{% endblock %}"]));
@@ -486,20 +486,20 @@ final class ApplicationEdgesTest extends TestCase
         $news = $this->newsletter->list('news', false);
         $events = $this->newsletter->list('events', false);
 
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', 'old');
-        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com', 'new');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent(), 'old');
+        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com', Newsletter::consent(), 'new');
 
         self::assertSame('old', $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com')?->externalId);
 
-        $this->newsletter->subscriptions->subscribe($this->newsletter->list('third', false), 'bob@example.com');
-        $this->newsletter->subscriptions->subscribe($news, 'bob@example.com', 'late');
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('third', false), 'bob@example.com', Newsletter::consent());
+        $this->newsletter->subscriptions->subscribe($news, 'bob@example.com', Newsletter::consent(), 'late');
         self::assertSame('late', $this->newsletter->subscribers->byEmail(Site::default(), 'bob@example.com')?->externalId);
     }
 
     public function testASingleOptInMakesTheMembershipActive(): void
     {
         $list = $this->newsletter->list('news', false);
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->subscriberId('ada@example.com');
 
         self::assertSame(MembershipStatus::Active, $this->newsletter->subscribers->membership($ada, $list->id)?->status);
@@ -509,12 +509,12 @@ final class ApplicationEdgesTest extends TestCase
     {
         $news = $this->newsletter->list('news', true);
         $events = $this->newsletter->list('events', false);
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
         $ada = $this->subscriberId('ada@example.com');
         $before = \count($this->newsletter->events->events);
 
         self::assertTrue($this->newsletter->subscriptions->confirm($ada, $news->id));
-        self::assertTrue($this->newsletter->subscriptions->join($ada, $events));
+        self::assertTrue($this->newsletter->subscriptions->join($ada, $events, Newsletter::consent()));
 
         $announced = \array_slice($this->newsletter->events->events, $before);
         self::assertSame(['confirmed', 'confirmed'], array_map(static fn (object $event): string => $event instanceof AudienceChanged ? $event->type->value : '', $announced));
@@ -525,8 +525,8 @@ final class ApplicationEdgesTest extends TestCase
     {
         $news = $this->newsletter->list('news', false);
         $events = $this->newsletter->list('events', false);
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
-        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com', Newsletter::consent());
 
         $ada = $this->subscriberId('ada@example.com');
 
@@ -540,7 +540,7 @@ final class ApplicationEdgesTest extends TestCase
     public function testASubscriberAndAnAnnouncementAreReachableFromOutside(): void
     {
         $list = $this->newsletter->list('news', false);
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscriptions->subscriber($this->subscriberId('ada@example.com'));
         $before = \count($this->newsletter->events->events);
         $at = new DateTimeImmutable('@1800000000');
@@ -553,8 +553,8 @@ final class ApplicationEdgesTest extends TestCase
     public function testTheDomainOfAnAddressIsLowercasedWhateverItsLetters(): void
     {
         $list = $this->newsletter->list('news', false);
-        $this->newsletter->subscriptions->subscribe($list, 'ada@EXAMPLE.com');
-        $this->newsletter->subscriptions->subscribe($list, 'bob@ÉCOLE.example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@EXAMPLE.com', Newsletter::consent());
+        $this->newsletter->subscriptions->subscribe($list, 'bob@ÉCOLE.example.com', Newsletter::consent());
 
         self::assertSame('ada@example.com', $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com')?->email);
         self::assertSame('bob@école.example.com', $this->newsletter->subscribers->byEmail(Site::default(), 'bob@école.example.com')?->email);
@@ -617,7 +617,7 @@ final class ApplicationEdgesTest extends TestCase
 
     private function subscribe(MailingList $list, string $email): Subscriber
     {
-        $this->newsletter->subscriptions->subscribe($list, $email);
+        $this->newsletter->subscriptions->subscribe($list, $email, Newsletter::consent());
         $subscriber = $this->newsletter->subscribers->byEmail($list->site, $email);
         self::assertInstanceOf(Subscriber::class, $subscriber);
 

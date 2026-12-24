@@ -291,6 +291,10 @@ The preview of the editor refuses nothing.
   of `phil_newsletter_send_run`. Run the migration before you deploy: subscriptions, departures, bounces and campaigns
   write in them. See [Upgrading from 0.8](storage.md#upgrading-from-08) for the profile of the runs already there. Schedule `phil:newsletter:purge-consents` each day. The subscribers already there have no
   proof: the bundle invents none. See [The proof of consent](subscriptions.md#the-proof-of-consent).
+- **`Subscriptions::subscribe()` and `join()` require the proof of the consent**, a `ConsentEvidence` that holds the text
+  the person agreed to or the reason their consent is implied; without it, they throw `InvalidNewsletterValue`. It is
+  the third argument of both, and `$externalId` becomes the fourth of `subscribe()`: name it, or move it. See
+  [The proof of consent](subscriptions.md#the-proof-of-consent).
 - A `subscribe.html.twig` the application overrides shows `consent`, the text kept as proof, near the button.
 - `Subscriptions` takes the `ConsentRepository` after the `EngagementRepository`; `SubscriptionController`, the
   `SenderProfiles`, the translator and the version of the form before the limiter; `NewsletterPrivacy`, the `Consents`;

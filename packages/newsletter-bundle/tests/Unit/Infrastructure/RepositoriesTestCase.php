@@ -10,6 +10,7 @@ use Phil\NewsletterBundle\Domain\Enum\ClickTracking;
 use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
 use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
+use Phil\NewsletterBundle\Domain\Enum\ImpliedConsent;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\PauseReason;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
@@ -432,7 +433,7 @@ abstract class RepositoriesTestCase extends TestCase
         $now = $this->newsletter->clock->now();
         $requested = new ConsentRecord('l1', ConsentAct::Requested, new ConsentEvidence(ConsentSource::Form, 'Je veux recevoir « Nouvelles ».', '2026-12'), $now);
         $given = new ConsentRecord('l1', ConsentAct::Given, new ConsentEvidence(ConsentSource::Confirmation), $now);
-        $earlier = new ConsentRecord('l2', ConsentAct::Given, new ConsentEvidence(ConsentSource::Application), $now->modify('-1 day'));
+        $earlier = new ConsentRecord('l2', ConsentAct::Given, new ConsentEvidence(ConsentSource::Application, implied: ImpliedConsent::NonBusinessRelationship), $now->modify('-1 day'));
 
         foreach ([$requested, $given, $earlier] as $record) {
             $consents->add(Site::default(), 'ada@example.com', $record);

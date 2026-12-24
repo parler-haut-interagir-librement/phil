@@ -163,6 +163,7 @@ final class NewsletterSchema
             self::table(self::CONSENTS, [
                 self::key('id', 36, $binary), self::string('site', 64, false, $binary), self::string('email_hash', 64, false, $binary), self::string('list_id', 36, false, $binary),
                 self::string('act', 16, false, $binary), self::string('source', 16, false, $binary), self::column('wording', Types::TEXT, true), self::string('form_version', 64, true, $binary),
+                self::string('implied', 32, true, $binary),
                 self::column('recorded_at', Types::BIGINT),
             ], ['id'], [['site', 'email_hash', 'list_id', 'recorded_at'], ['act', 'recorded_at']]),
         ];

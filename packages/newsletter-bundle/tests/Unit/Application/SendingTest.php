@@ -414,7 +414,7 @@ final class SendingTest extends TestCase
         $list = $this->newsletter->list('news', false);
 
         for ($i = 0; $i < 502; ++$i) {
-            $this->newsletter->subscriptions->subscribe($list, \sprintf('reader%03d@example.com', $i));
+            $this->newsletter->subscriptions->subscribe($list, \sprintf('reader%03d@example.com', $i), Newsletter::consent());
         }
 
         $campaign = new Campaign('c1', Site::default(), $list->id, 'Hello', 'Hi');
@@ -430,7 +430,7 @@ final class SendingTest extends TestCase
     public function testATransportFailureFailsTheConfirmationForMessengerToRetry(): void
     {
         $list = $this->newsletter->list();
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
         $mailer = $this->newsletter->mailer;
@@ -451,7 +451,7 @@ final class SendingTest extends TestCase
     public function testTheConfirmationOfASubscriptionIsSentUnderItsOwnLock(): void
     {
         $list = $this->newsletter->list();
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
         $store = new RecordingLockStore();
@@ -474,7 +474,7 @@ final class SendingTest extends TestCase
     public function testTheLockOfAConfirmationIsReleasedWhenTheTransportFails(): void
     {
         $list = $this->newsletter->list();
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
         $this->newsletter->mailer->failures = 1;
@@ -492,7 +492,7 @@ final class SendingTest extends TestCase
     public function testAConfirmationDeliveredAgainAfterItLeftSendsNothingUntilTheSubscriberSubscribesAgain(): void
     {
         $list = $this->newsletter->list();
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
         self::assertNull($this->newsletter->subscribers->membership($ada->id, $list->id)?->confirmationSentAt);
@@ -506,7 +506,7 @@ final class SendingTest extends TestCase
         $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
         self::assertSame(1, $this->sentCount(), 'A redelivery sends the confirmation once.');
 
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
         self::assertSame(2, $this->sentCount(), 'Subscribing again asks for a new confirmation.');
     }
@@ -514,7 +514,7 @@ final class SendingTest extends TestCase
     public function testMarkingTheConfirmationKeepsAConfirmationThatLandedMeanwhile(): void
     {
         $list = $this->newsletter->list();
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
         $membership = $this->newsletter->subscribers->membership($ada->id, $list->id);
@@ -532,7 +532,7 @@ final class SendingTest extends TestCase
     public function testATransportPastItsRateLimitHasMessengerRetryTheConfirmationWithTheLimitersDelay(): void
     {
         $list = $this->newsletter->list();
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
         $this->newsletter->mailer->limitedUntil = $this->newsletter->clock->now()->modify('+12 seconds 500300 microseconds');
@@ -562,7 +562,7 @@ final class SendingTest extends TestCase
     public function testTheConfirmationOfADoubleOptIn(): void
     {
         $list = $this->newsletter->list();
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
 
@@ -579,7 +579,7 @@ final class SendingTest extends TestCase
         self::assertSame('opens=false; clicks=false', $email->getHeaders()->get(TrackingHeader::NAME)?->getBodyAsString());
 
         $this->newsletter->templates->save(new Template('confirmation', Site::default(), 'Please confirm {{ list_name }}', '<a href="{{ confirm_url }}">Yes</a>', $this->newsletter->clock->now()));
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
         self::assertSame('Please confirm The news', $this->newsletter->mailer->sent[1]->getSubject());
         self::assertMatchesRegularExpression('#^Yes <https://example\.com/newsletter/confirm/[A-Za-z0-9_.-]+>\s+Example Inc\.\s+1 Main Street, Montréal QC H2X 1Y4\s+https://example\.com/contact$#', (string) $this->newsletter->mailer->sent[1]->getTextBody());
@@ -606,7 +606,7 @@ final class SendingTest extends TestCase
         $handler = $this->confirmationHandler($resolver, $logger);
 
         foreach (['ada@dead-domain.com', 'bob@null-mx.org', 'cy@bücher.ca'] as $address) {
-            self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($list, $address));
+            self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($list, $address, Newsletter::consent()));
             $subscriber = $this->newsletter->subscribers->byEmail(Site::default(), $address);
             self::assertInstanceOf(Subscriber::class, $subscriber);
             $this->newsletter->clock->modify('+1 minute');
@@ -775,7 +775,7 @@ final class SendingTest extends TestCase
 
     private function subscribe(MailingList $list, string $email): Subscriber
     {
-        $this->newsletter->subscriptions->subscribe($list, $email);
+        $this->newsletter->subscriptions->subscribe($list, $email, Newsletter::consent());
         $subscriber = $this->newsletter->subscribers->byEmail($list->site, $email);
         self::assertInstanceOf(Subscriber::class, $subscriber);
 
@@ -822,7 +822,7 @@ final class SendingTest extends TestCase
     public function testAProfileThatDoesNotSayWhoSendsAsksForNoConfirmation(): void
     {
         $list = $this->newsletter->list('anonymous', profile: 'anonymous');
-        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
 

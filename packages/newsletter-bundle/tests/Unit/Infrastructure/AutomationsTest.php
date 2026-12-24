@@ -116,7 +116,7 @@ final class AutomationsTest extends TestCase
         $news = $this->newsletter->list('news', false);
         $events = $this->newsletter->list('events', false);
         $id = $this->subscriber($news, 'ada@example.com');
-        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com', Newsletter::consent());
         $action = new UnsubscribeAction($this->newsletter->subscriptions, $this->newsletter->subscribers, $this->newsletter->lists);
         $context = $this->context($id, ['list' => 'events']);
 
@@ -174,7 +174,7 @@ final class AutomationsTest extends TestCase
 
     private function subscriber(MailingList $list, string $email): string
     {
-        $this->newsletter->subscriptions->subscribe($list, $email);
+        $this->newsletter->subscriptions->subscribe($list, $email, Newsletter::consent());
 
         return $this->newsletter->subscribers->byEmail(Site::default(), $email)->id ?? '';
     }

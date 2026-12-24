@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6195600737a854dfbd69648e9d09a9bc1b87a1f2cbe5f63f14a7229c145b774 -->
+<!-- phil-dev source-sha256=a52281551e879ee0b2700fb9fec28e47ced8d8190f80509d00bacff7861fb452 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -311,6 +311,11 @@ L'aperçu de l'éditeur ne refuse rien.
   et les campagnes y écrivent. Voir [Mise à niveau depuis 0.8](storage.md#mise-à-niveau-depuis-08) pour le profil des
   exécutions déjà là. Planifiez `phil:newsletter:purge-consents` chaque jour. Les abonnés déjà là n'ont aucune
   preuve : le bundle n'en invente pas. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement).
+- **`Subscriptions::subscribe()` et `join()` exigent la preuve du consentement**, une `ConsentEvidence` qui contient le
+  texte que la personne a accepté ou le motif de son consentement tacite ; sans elle, ils lèvent
+  `InvalidNewsletterValue`. C'est le troisième argument des deux, et `$externalId` devient le quatrième de
+  `subscribe()` : nommez-le, ou déplacez-le. Voir
+  [La preuve du consentement](subscriptions.md#la-preuve-du-consentement).
 - Un gabarit `subscribe.html.twig` remplacé par l'application montre `consent`, le texte gardé comme preuve, près du
   bouton.
 - `Subscriptions` prend le `ConsentRepository` après l'`EngagementRepository` ; `SubscriptionController`, les

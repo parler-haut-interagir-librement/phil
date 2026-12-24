@@ -45,6 +45,10 @@ of each profile, or turn the new check off, or the send run of every campaign is
 - **Break.** `Subscriptions`, `SubscriptionController` and `NewsletterPrivacy` take new arguments, and
   `ContentRenderer::template()` the identity of the sender: an application that builds or calls them itself follows
   [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
+- **Break.** `Subscriptions::subscribe()` and `join()` require a `ConsentEvidence`, their third argument, that holds the
+  text the person agreed to or the reason their consent is implied, the new enum `ImpliedConsent`: without either, they
+  throw `InvalidNewsletterValue` and keep nothing. `$externalId` becomes the fourth argument of `subscribe()`. An
+  automation joins a list with its provenance alone. See [The proof of consent](doc/subscriptions.md#the-proof-of-consent).
 - **Break.** `Subscriptions::subscribe()` asks an active or paused subscriber to confirm a list with a double opt-in: an
   application that already has their consent calls `join()`.
 - **Break.** `SubscriberRepository` declares `countSoftBounce()`, and `Subscriber::softBounce()` is removed: the count is

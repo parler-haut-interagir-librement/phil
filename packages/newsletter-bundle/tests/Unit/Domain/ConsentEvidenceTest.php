@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Tests\Unit\Domain;
 
 use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
+use Phil\NewsletterBundle\Domain\Enum\ImpliedConsent;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -19,6 +20,20 @@ final class ConsentEvidenceTest extends TestCase
         $evidence = new ConsentEvidence(ConsentSource::Form, str_repeat('é', 2000), str_repeat('é', 64));
 
         self::assertSame([2000, 64], [mb_strlen((string) $evidence->wording), mb_strlen((string) $evidence->formVersion)]);
+    }
+
+    public function testATextOrAReasonProvesAConsent(): void
+    {
+        self::assertTrue(new ConsentEvidence(ConsentSource::Form, 'Send me the news.')->provesConsent());
+        self::assertTrue(new ConsentEvidence(ConsentSource::Application, implied: ImpliedConsent::BusinessRelationship)->provesConsent());
+        self::assertFalse(new ConsentEvidence(ConsentSource::Application, formVersion: '3')->provesConsent());
+    }
+
+    public function testAConsentIsNotBothExpressAndImplied(): void
+    {
+        $this->expectExceptionObject(InvalidNewsletterValue::because('A consent is express, with the text the person agreed to, or implied, with its reason: not both.'));
+
+        new ConsentEvidence(ConsentSource::Application, 'Send me the news.', implied: ImpliedConsent::DisclosedAddress);
     }
 
     /**

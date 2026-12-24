@@ -34,7 +34,7 @@ final class RemoteEventTest extends TestCase
         $ids = [];
 
         foreach (['a', 'b', 'c', 'd', 'e', 'f'] as $name) {
-            $newsletter->subscriptions->subscribe($list, $name.'@example.com');
+            $newsletter->subscriptions->subscribe($list, $name.'@example.com', Newsletter::consent());
             $ids[$name] = $newsletter->subscribers->byEmail(Site::default(), $name.'@example.com')->id ?? '';
         }
 
@@ -66,7 +66,7 @@ final class RemoteEventTest extends TestCase
     public function testTheTypeEachProviderGivesAFailureDecides(RemoteEvent $event, ProviderVerdict $verdict): void
     {
         $newsletter = new Newsletter();
-        $newsletter->subscriptions->subscribe($newsletter->list('news', false), ProviderEvents::EMAIL);
+        $newsletter->subscriptions->subscribe($newsletter->list('news', false), ProviderEvents::EMAIL, Newsletter::consent());
 
         $this->consumer($newsletter)->consume($event);
 
@@ -83,7 +83,7 @@ final class RemoteEventTest extends TestCase
     public function testADelayReportedAgainCountsOnceWhenTheEventNamesNoDelivery(): void
     {
         $newsletter = new Newsletter();
-        $newsletter->subscriptions->subscribe($newsletter->list('news', false), ProviderEvents::EMAIL);
+        $newsletter->subscriptions->subscribe($newsletter->list('news', false), ProviderEvents::EMAIL, Newsletter::consent());
 
         foreach (range(1, 3) as $time) {
             $this->consumer($newsletter)->consume($this->delivery(MailerDeliveryEvent::DEFERRED, ProviderEvents::EMAIL));

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac008ce78cf3007a7bbaf3cf4d3584e98aae48f48fd03c7ba9434ddcec553666 -->
+<!-- phil-dev source-sha256=e5f98f927a5600d44ee2edd11faa82b6d0a85d8c8c4726549ec6fca6ca6f4e2f -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -80,6 +80,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Domain\Enum\ClickTracking` | enum | Comment sont comptés les clics d'une campagne |
 | `Phil\NewsletterBundle\Domain\Enum\ConsentAct` | enum | Ce qu'une personne a fait de son consentement : demandé, donné, retiré |
 | `Phil\NewsletterBundle\Domain\Enum\ConsentSource` | enum | D'où vient un consentement |
+| `Phil\NewsletterBundle\Domain\Enum\ImpliedConsent` | enum | Pourquoi un consentement est tacite, quand aucun texte n'a été montré |
 | `Phil\NewsletterBundle\Domain\Enum\DeliveryStatus` | enum | Ce qu'il est advenu d'un message à un abonné |
 | `Phil\NewsletterBundle\Domain\Enum\LinkPurpose` | enum | À quoi sert un lien signé de l'infolettre |
 | `Phil\NewsletterBundle\Domain\Enum\MembershipStatus` | enum | La place d'un abonné sur une liste : `pending`, `active`, `unsubscribed`, ou `refused` quand le domaine ne reçoit aucun courriel |
@@ -100,7 +101,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy` | `final readonly class` | Quand le disjoncteur d'une exécution d'envoi la met en pause |
 | `Phil\NewsletterBundle\Domain\ValueObject\CampaignApproval` | `final readonly class` | Qui a approuvé une campagne pour l'envoi, et quand |
 | `Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit` | `final readonly class` | La part de ses messages récents qu'un profil d'expéditeur peut voir signalée comme pourriel et démarrer quand même une campagne |
-| `Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence` | `final readonly class` | La provenance d'un consentement, le texte accepté et la version de son formulaire |
+| `Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence` | `final readonly class` | La provenance d'un consentement, le texte accepté ou le motif du consentement tacite, et la version de son formulaire |
 | `Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord` | `final readonly class` | Un changement du consentement d'une adresse à recevoir une liste |
 | `Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity` | `final readonly class` | Qui envoie : le nom, l'adresse postale et un moyen de le joindre |
 | `Phil\NewsletterBundle\Domain\ValueObject\SendWindow` | `final readonly class` | Les heures d'envoi d'un profil d'expéditeur |

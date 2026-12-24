@@ -21,8 +21,10 @@ use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Phil\NewsletterBundle\Application\SignedLinks;
 use Phil\NewsletterBundle\Application\Subscriptions;
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Dbal\DbalCampaignRepository;
@@ -111,6 +113,14 @@ final class Newsletter
         $this->consents = new DbalConsentRepository($this->connection, self::KEY);
         $this->links = new SignedLinks(self::KEY, $this->clock);
         $this->subscriptions = new Subscriptions($this->lists, $this->subscribers, $this->suppressions, $this->deliveries, $this->engagement, $this->consents, new EmailValidator(disposable: DisposableDomains::of(['mailinator.com']), topLevelDomains: TopLevelDomains::of(['com', 'org', 'net', 'ca'])), $this->bus, $this->events, $this->clock);
+    }
+
+    /**
+     * The proof of an express consent, for a test about something else.
+     */
+    public static function consent(): ConsentEvidence
+    {
+        return new ConsentEvidence(ConsentSource::Application, 'Send me the news.');
     }
 
     public function list(string $key = 'news', bool $doubleOptIn = true, string $site = 'default', string $profile = 'default'): MailingList

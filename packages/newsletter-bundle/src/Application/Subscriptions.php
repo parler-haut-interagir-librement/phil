@@ -25,6 +25,7 @@ use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
 use Phil\NewsletterBundle\Domain\Enum\UnsubscribeReason;
+use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\Membership;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
@@ -65,14 +66,16 @@ final readonly class Subscriptions
     }
 
     /**
-     * @param ConsentEvidence $consent where the person asked for the list, the text they agreed to and the version of its
-     *                                 form; the default proves no text
+     * @param ConsentEvidence $consent where the person asked for the list, with the text they agreed to or the reason
+     *                                 their consent is implied
      *
-     * @throws SubscriptionRefused when the address is refused
-     * @throws SiteWithoutBaseUrl  when the site of the list has no base address
+     * @throws InvalidNewsletterValue when the evidence holds neither a text nor a reason
+     * @throws SubscriptionRefused    when the address is refused
+     * @throws SiteWithoutBaseUrl     when the site of the list has no base address
      */
-    public function subscribe(MailingList $list, string $email, ?string $externalId = null, ConsentEvidence $consent = new ConsentEvidence(ConsentSource::Application)): SubscribeOutcome
+    public function subscribe(MailingList $list, string $email, ConsentEvidence $consent, ?string $externalId = null): SubscribeOutcome
     {
+        $this->requireProof($consent);
         $this->urls?->baseUrl($list->site);
         $address = $this->validated($email);
         $now = $this->clock->now();
@@ -174,10 +177,18 @@ final readonly class Subscriptions
     /**
      * Adds a subscriber who is already confirmed to another list, from the preference center or an automation.
      *
+     * @param ConsentEvidence $consent as for `subscribe()`; an automation, which shows no text, gives its provenance only
+     *
      * @return bool `false` when they were on it already, or may not receive
+     *
+     * @throws InvalidNewsletterValue when the evidence holds neither a text nor a reason, outside an automation
      */
-    public function join(string $subscriberId, MailingList $list, ConsentEvidence $consent = new ConsentEvidence(ConsentSource::Application)): bool
+    public function join(string $subscriberId, MailingList $list, ConsentEvidence $consent): bool
     {
+        if (ConsentSource::Automation !== $consent->source) {
+            $this->requireProof($consent);
+        }
+
         $subscriber = $this->subscriber($subscriberId);
 
         if (!\in_array($subscriber->status, [SubscriberStatus::Active, SubscriberStatus::Paused], true) || !$subscriber->site->equals($list->site)) {
@@ -309,6 +320,13 @@ final readonly class Subscriptions
     public function announce(AudienceEventType $type, Subscriber $subscriber, ?string $listId, DateTimeImmutable $now): void
     {
         $this->events->dispatch(new AudienceChanged($type, $subscriber->id, $subscriber->site->key, $listId, $subscriber->externalId, $now));
+    }
+
+    private function requireProof(ConsentEvidence $consent): void
+    {
+        if (!$consent->provesConsent()) {
+            throw InvalidNewsletterValue::because('A subscription needs the proof of the consent: the text the person agreed to, or the reason their consent is implied.');
+        }
     }
 
     private function prove(Subscriber $subscriber, string $listId, ConsentAct $act, ConsentEvidence $evidence, DateTimeImmutable $now): void

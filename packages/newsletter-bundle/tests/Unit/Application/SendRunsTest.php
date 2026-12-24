@@ -571,7 +571,7 @@ final class SendRunsTest extends TestCase
 
     private function subscribe(string $email): Subscriber
     {
-        $this->newsletter->subscriptions->subscribe($this->list, $email);
+        $this->newsletter->subscriptions->subscribe($this->list, $email, Newsletter::consent());
         $subscriber = $this->newsletter->subscribers->byEmail(Site::default(), $email);
         self::assertInstanceOf(Subscriber::class, $subscriber);
 
