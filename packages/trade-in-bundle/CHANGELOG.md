@@ -6,6 +6,15 @@ All notable changes to `phil/trade-in-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- Requires `phil/commerce-stored-value-bundle` 0.3.1-alpha, its latest security release; earlier versions, which issued
+  the gift cards of an order whose money had not come in, are no longer accepted.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed
