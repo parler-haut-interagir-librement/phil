@@ -32,7 +32,7 @@ $desk = $deskConfig->for(CheckpointId::of('main-door'));
 | `code` | The field a scanner in keyboard mode, or the staff, types into; emptied after each scan. |
 | `direction` | Optional: `out` sends exits; entries otherwise. |
 | `result` | The outcome, the credential's label, and whether it was decided offline. |
-| `state` | Optional: online or offline, and how many scans wait to be sent. |
+| `state` | Optional: online or offline, how many scans wait to be sent, and whether the manifest is not kept on the device. |
 | `unrecorded` | Optional: how many offline scans the server did not record, empty until there is one. Give it `role="status"`, so that a screen reader announces it; without this target, `state` shows the count and nothing announces it. |
 
 The `config` value is what `DeskConfig::for()` gives, plus optional keys:
@@ -63,6 +63,13 @@ online a minute ago is not admitted again offline before the next manifest arriv
 When the network is back — the `online` event, or the next minute —, the journal is sent, at most
 `offline.batch_limit` scans at a time, and the scans the server names are forgotten. A fresh manifest then replaces
 the old one, and the scans still in the journal — those the server has not recorded yet — are applied to it again.
+
+When the server's report is lost — the network cut, a server error, an answer without a report —, the desk cannot tell
+whether its scans were recorded. It keeps the manifest it has, which counts them once, and sends them again at the next
+refresh under the same identifiers, which the server records once. Meanwhile it learns of no new or revoked credential.
+Once that manifest is expired, the desk takes the fresh one and applies the journal to it: a holder may then be refused
+an entry they have left, but is never admitted twice for it.
+
 WebCrypto needs a secure context: serve the desk over HTTPS.
 
 The server may leave a scan out of its records: `rejected` when it is too old, when its credential is gone from the
@@ -91,14 +98,18 @@ browser grants, which the element names in `data-store`:
 
 IndexedDB comes first because a manifest is large: 10 000 credentials, the default limit, weigh about 1.5 MB as JSON,
 and 100 000, the highest, about 15 MB — more than the 5 MB or so a browser grants `localStorage` for a site, while
-IndexedDB is granted a share of the disk. The manifest is written once, when it is downloaded; each scan decided
-offline writes only the entry it changed and the journal, each in one transaction, so that two tabs on the same
-checkpoint never lose each other's scan. In `localStorage`, each change is made under a lock the tabs share, from the
-browser's Web Locks, which need a secure context; without them, only the scans of one tab are safe from each other.
+IndexedDB is granted a share of the disk. The manifest is written once, when it is downloaded, in one
+transaction with the attendance the journal still changes; each scan decided offline writes only the entry it changed
+and the journal, in one transaction too, so that a page closed in between leaves neither half and that two tabs on the
+same checkpoint never lose each other's scan. In `localStorage`, each change is made under locks the tabs share, from
+the browser's Web Locks, and put back whole when a part of it is refused; the locks need a secure context; without them, only the scans of one tab are safe from each other.
 
-A store that refuses a write — a full quota — loses only that write: the scan is still decided and shown, with
+A store that refuses a write — a full quota — loses only that write. The scan is still decided and shown, with
 `not kept on this device` added to the result and `kept: false` in the `checked` event, so that the staff knows the
-journal will not carry it. The store is per site and per browser profile.
+journal will not carry it; neither the scan nor the attendance it changed is kept, and a page opened again does not
+remember the holder. A manifest refused, or kept only in the memory of the page, is used until the page is closed:
+`state` adds `list not kept: do not close this page` and the element carries `data-list-kept="false"` until a manifest
+is kept. The store is per site and per browser profile.
 
 ### What `localStorage` kept
 
@@ -137,7 +148,8 @@ A journal is sent as soon as the network is back, so that what a clearing can lo
 | `phil--checkin-bundle--checkin-desk:unrecorded` | from the controller | `{rejected, collision, total}` | A synchronisation left scans out of the server's records: how many by status, and in all since the page opened. Numbers only, no scan, credential nor name. |
 
 The element carries the last outcome in `data-outcome`, the number of scans waiting in the journal in `data-pending`,
-the number the server did not record in `data-unrecorded`, and its store in `data-store`.
+the number the server did not record in `data-unrecorded`, its store in `data-store`, and, once it has a manifest,
+whether the device keeps it in `data-list-kept`, `true` or `false`.
 
 ### Answering `phil-checkin:lookup`
 

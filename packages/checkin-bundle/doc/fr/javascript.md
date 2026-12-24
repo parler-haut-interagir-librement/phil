@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b520d7b87e43539e19df764f17448e0fde8d0c1cbb34b29afbe41767b73c48b -->
+<!-- phil-dev source-sha256=badfc7f2482abadc9a9b4653c7f3b05032982107a1b04357dfec9f29f0734afc -->
 # JavaScript
 
 ## Le contrôleur
@@ -33,7 +33,7 @@ $desk = $deskConfig->for(CheckpointId::of('main-door'));
 | `code` | Le champ où tape un lecteur en mode clavier, ou le personnel ; vidé après chaque lecture. |
 | `direction` | Facultatif : `out` envoie des sorties ; des entrées sinon. |
 | `result` | L'issue, le libellé du titre d'accès, et s'il a été décidé hors ligne. |
-| `state` | Facultatif : en ligne ou hors ligne, et combien de lectures attendent d'être envoyées. |
+| `state` | Facultatif : en ligne ou hors ligne, combien de lectures attendent d'être envoyées, et si le manifeste n'est pas gardé sur l'appareil. |
 | `unrecorded` | Facultatif : combien de lectures hors ligne le serveur n'a pas enregistrées, vide tant qu'il n'y en a pas. Donnez-lui `role="status"`, pour qu'un lecteur d'écran l'annonce ; sans cette cible, `state` affiche le nombre et rien ne l'annonce. |
 
 La valeur `config` est ce que donne `DeskConfig::for()`, plus des clés facultatives :
@@ -66,7 +66,16 @@ manifeste.
 Quand le réseau revient — l'événement `online`, ou la minute suivante —, le journal est envoyé, au plus
 `offline.batch_limit` lectures à la fois, et les lectures que nomme le serveur sont oubliées. Un manifeste frais
 remplace alors l'ancien, et les lectures encore dans le journal — celles que le serveur n'a pas encore enregistrées —
-lui sont appliquées de nouveau. WebCrypto exige un contexte sécurisé : servez le poste en HTTPS.
+lui sont appliquées de nouveau.
+
+Quand le rapport du serveur se perd — réseau coupé, erreur du serveur, réponse sans rapport —, le poste ne peut pas
+savoir si ses lectures ont été enregistrées. Il garde le manifeste qu'il a, qui les compte une fois, et les envoie de
+nouveau à l'actualisation suivante, sous les mêmes identifiants, que le serveur enregistre une seule fois. D'ici là, il
+n'apprend aucun titre d'accès nouveau ou révoqué. Une fois ce manifeste expiré, le poste prend le nouveau et lui
+applique le journal : un titulaire peut alors se voir refuser une entrée qui lui reste, mais n'est jamais admis deux
+fois pour la même.
+
+WebCrypto exige un contexte sécurisé : servez le poste en HTTPS.
 
 Le serveur peut laisser une lecture hors de son registre : `rejected` quand elle est trop vieille, quand son titre
 d'accès n'est plus au catalogue ou quand le profil de l'appareil ne la permet plus, et `collision` quand une autre
@@ -97,15 +106,19 @@ magasin que le navigateur accorde, que l'élément nomme dans `data-store` :
 IndexedDB passe en premier parce qu'un manifeste est volumineux : 10 000 titres d'accès, la limite par défaut, pèsent
 environ 1,5 Mo en JSON, et 100 000, le maximum, environ 15 Mo — plus que les 5 Mo environ qu'un navigateur accorde à
 `localStorage` pour un site, alors qu'IndexedDB reçoit une part du disque. Le manifeste est écrit une fois, à son
-téléchargement ; chaque lecture décidée hors ligne n'écrit que l'entrée qu'elle a modifiée et le journal, chacun dans
-une transaction, pour que deux onglets sur le même point de contrôle ne perdent jamais la lecture l'un de l'autre.
-Dans `localStorage`, chaque changement se fait sous un verrou que les onglets partagent, celui des *Web Locks* du
-navigateur, qui exigent un contexte sécurisé ; sans eux, seules les lectures d'un même onglet sont à l'abri les unes
+téléchargement, dans une même transaction avec les présences que le journal modifie encore ; chaque lecture décidée
+hors ligne n'écrit que l'entrée qu'elle a modifiée et le journal, dans une même transaction aussi, pour qu'une page
+fermée entre les deux n'en laisse pas la moitié et que deux onglets sur le même point de contrôle ne perdent jamais la
+lecture l'un de l'autre. Dans `localStorage`, chaque changement se fait sous des verrous que les onglets partagent,
+ceux des *Web Locks* du navigateur, et il est annulé en entier quand une partie en est refusée ; ces verrous exigent un contexte sécurisé ; sans eux, seules les lectures d'un même onglet sont à l'abri les unes
 des autres.
 
-Un magasin qui refuse une écriture — un quota plein — ne perd que cette écriture : la lecture est quand même décidée et
-affichée, avec `not kept on this device` ajouté au résultat et `kept: false` dans l'événement `checked`, pour que le
-personnel sache que le journal ne la portera pas. Le magasin est propre à chaque site et à chaque profil du navigateur.
+Un magasin qui refuse une écriture — un quota plein — ne perd que cette écriture. La lecture est quand même décidée et
+affichée, avec `non gardé sur cet appareil` ajouté au résultat et `kept: false` dans l'événement `checked`, pour que le
+personnel sache que le journal ne la portera pas ; ni la lecture ni la présence qu'elle a modifiée ne sont gardées, et
+une page ouverte de nouveau ne se souvient pas du titulaire. Un manifeste refusé, ou gardé seulement dans la mémoire de
+la page, sert jusqu'à la fermeture de la page : `state` ajoute `liste non gardée : ne fermez pas cette page` et
+l'élément porte `data-list-kept="false"` jusqu'à ce qu'un manifeste soit gardé. Le magasin est propre à chaque site et à chaque profil du navigateur.
 
 ### Ce que `localStorage` gardait
 
@@ -147,8 +160,8 @@ les lectures d'une panne.
 | `phil--checkin-bundle--checkin-desk:unrecorded` | depuis le contrôleur | `{rejected, collision, total}` | Une synchronisation a laissé des lectures hors du registre du serveur : combien par statut, et en tout depuis l'ouverture de la page. Des nombres seulement, aucune lecture, aucun titre d'accès ni nom. |
 
 L'élément porte la dernière issue dans `data-outcome`, le nombre de lectures en attente dans le journal dans
-`data-pending`, le nombre de celles que le serveur n'a pas enregistrées dans `data-unrecorded`, et son magasin dans
-`data-store`.
+`data-pending`, le nombre de celles que le serveur n'a pas enregistrées dans `data-unrecorded`, son magasin dans
+`data-store` et, dès qu'il a un manifeste, si l'appareil le garde dans `data-list-kept`, `true` ou `false`.
 
 ### Répondre à `phil-checkin:lookup`
 

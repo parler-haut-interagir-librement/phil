@@ -26,6 +26,7 @@ export const MESSAGES = {
         unrecorded: '{count} offline scans not recorded by the server',
         unrecordedOne: '{count} offline scan not recorded by the server',
         notKept: 'not kept on this device',
+        listNotKept: 'list not kept: do not close this page',
     },
     fr: {
         admitted: 'Admis',
@@ -51,6 +52,7 @@ export const MESSAGES = {
         unrecorded: '{count} scans hors ligne non enregistrés par le serveur',
         unrecordedOne: '{count} scan hors ligne non enregistré par le serveur',
         notKept: 'non gardé sur cet appareil',
+        listNotKept: 'liste non gardée : ne fermez pas cette page',
     },
 };
 

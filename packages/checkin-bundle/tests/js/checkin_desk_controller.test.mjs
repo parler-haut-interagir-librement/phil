@@ -318,7 +318,7 @@ test('the scans the server did not record are counted, shown and dispatched with
 
     await controller.refresh();
     assert.equal(state.textContent, 'Online · 2 offline scans not recorded by the server', 'the count stays');
-    await controller.journal.push({ id: 'f', credential: 'T-1' });
+    await controller.store.set('phil-checkin:hall:journal', [{ id: 'f', credential: 'T-1' }]);
     await controller.refresh();
     assert.deepEqual(controller.dispatched.at(-1), ['unrecorded', { rejected: 1, collision: 0, total: 3 }]);
 });
@@ -356,7 +356,7 @@ test('the live region of the scans not recorded is written only when the count c
     assert.equal(state.textContent, 'En ligne');
 });
 
-test('a fresh manifest downloaded while the journal could not be sent keeps the holders admitted offline', async (t) => {
+test('a fresh manifest downloaded while the server refuses the journal keeps the holders admitted offline', async (t) => {
     answers['/_checkin/manifest'] = { status: 200, body: manifest() };
     const { controller, element } = await desk(offlineConfig);
     t.after(() => controller.disconnect());
@@ -364,7 +364,7 @@ test('a fresh manifest downloaded while the journal could not be sent keeps the 
     online = false;
     await controller.check('CODE-1');
     online = true;
-    answers['/_checkin/sync'] = { status: 500, body: {} };
+    answers['/_checkin/sync'] = { status: 403, body: { error: 'not_allowed' } };
     await controller.refresh();
 
     assert.equal(element.dataset.pending, '1');
@@ -372,6 +372,122 @@ test('a fresh manifest downloaded while the journal could not be sent keeps the 
     online = false;
     await controller.check('CODE-1');
     assert.equal(element.dataset.outcome, 'already_admitted');
+});
+
+const twoEntries = (entries, inside, issuedAt = now() - 10) => ({
+    ...manifest(),
+    issuedAt,
+    credentials: [[print('CODE-1'), 'T-1', 'Élise', null, null, 2, entries, inside, false]],
+});
+
+/** Enters then sees out the holder of CODE-1, the network down, and leaves the network up. */
+async function enterAndLeave(controller, direction) {
+    online = false;
+    direction.value = 'in';
+    await controller.check('CODE-1');
+    direction.value = 'out';
+    await controller.check('CODE-1');
+    direction.value = 'in';
+    online = true;
+}
+
+for (const [name, lost] of [
+    ['the network cut', new Error('network')],
+    ['a server error', { status: 500, body: {} }],
+    ['a server busy', { status: 503, body: { error: 'busy' } }],
+    ['an answer without report', { status: 200, body: {} }],
+]) {
+    test(`scans recorded whose report is lost are not counted twice: ${name}`, async (t) => {
+        answers['/_checkin/manifest'] = { status: 200, body: twoEntries(0, false) };
+        const direction = { value: 'in' };
+        const { controller, element } = await desk(offlineConfig, { targets: { direction } });
+        t.after(() => controller.disconnect());
+        await enterAndLeave(controller, direction);
+
+        // The server recorded the entry and the exit, and its manifest counts them.
+        answers['/_checkin/sync'] = lost;
+        answers['/_checkin/manifest'] = { status: 200, body: twoEntries(1, false) };
+        await controller.refresh();
+
+        assert.equal(element.dataset.pending, '2');
+        assert.equal(controller.manifest.entry(print('CODE-1')).entries, 1);
+        const sent = requests.findLast(([, url]) => '/_checkin/sync' === url)[2].scans;
+
+        synchronise(500);
+        await controller.refresh();
+        assert.deepEqual(requests.findLast(([, url]) => '/_checkin/sync' === url)[2].scans, sent, 'sent again as is');
+        assert.equal(element.dataset.pending, '0');
+        assert.equal(controller.manifest.entry(print('CODE-1')).entries, 1);
+
+        online = false;
+        await controller.check('CODE-1');
+        assert.equal(element.dataset.outcome, 'admitted');
+    });
+}
+
+test('a report lost with an expired manifest takes the new one, and counts the journal rather than admit twice', async (t) => {
+    answers['/_checkin/manifest'] = { status: 200, body: manifest() };
+    const { controller, element } = await desk(offlineConfig);
+    t.after(() => controller.disconnect());
+    online = false;
+    await controller.check('CODE-1');
+    online = true;
+    controller.manifest.data.expiresAt = now() - 1;
+    answers['/_checkin/sync'] = new Error('network');
+
+    await controller.refresh();
+
+    assert.equal(controller.manifest.isValid(now()), true);
+    online = false;
+    await controller.check('CODE-1');
+    assert.equal(element.dataset.outcome, 'already_admitted');
+});
+
+test('a manifest the device cannot keep is said until it is kept, in either store', async (t) => {
+    const refuse = (name) => name.endsWith(':manifest');
+    const indexedDB = fakeIndexedDB({ refuseWrites: refuse });
+    const localStorage = new MemoryStorage(refuse);
+
+    for (const [options, allow] of [
+        [{ indexedDB, lang: 'en' }, () => (indexedDB.refuseWrites = false)],
+        [{ indexedDB: null, localStorage, lang: 'en' }, () => (localStorage.refuse = false)],
+    ]) {
+        answers['/_checkin/manifest'] = { status: 200, body: manifest() };
+        const { controller, element, state } = await desk(offlineConfig, options);
+        t.after(() => controller.disconnect());
+        assert.equal(element.dataset.listKept, 'false');
+        assert.equal(state.textContent, 'Online · list not kept: do not close this page');
+
+        allow();
+        await controller.refresh();
+        assert.equal(element.dataset.listKept, 'true');
+        assert.equal(state.textContent, 'Online');
+    }
+});
+
+test('a manifest in the memory of the page is not kept, and a desk without one says nothing of it', async (t) => {
+    answers['/_checkin/manifest'] = { status: 200, body: manifest() };
+    const options = { indexedDB: null, localStorage: new MemoryStorage(true), lang: 'fr' };
+    const memory = await desk(offlineConfig, options);
+    t.after(() => memory.controller.disconnect());
+    assert.equal(memory.element.dataset.listKept, 'false');
+    assert.equal(memory.state.textContent, 'En ligne · liste non gardée : ne fermez pas cette page');
+
+    const without = await desk({ ...offlineConfig, offline: false });
+    t.after(() => without.controller.disconnect());
+    assert.equal(without.element.dataset.listKept, undefined);
+});
+
+test('a page opened again without the network finds its manifest kept', async (t) => {
+    answers['/_checkin/manifest'] = { status: 200, body: manifest() };
+    const indexedDB = fakeIndexedDB();
+    const first = await desk(offlineConfig, { indexedDB });
+    first.controller.disconnect();
+    online = false;
+    const again = await desk(offlineConfig, { indexedDB });
+    t.after(() => again.controller.disconnect());
+
+    assert.equal(again.element.dataset.listKept, 'true');
 });
 
 test('the attendance a scan online answers is kept for the scans made offline after it', async (t) => {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8c5d4859541b5cc1cbb53da9468109218d6c94099733503d4f2727fb7ed8f8f -->
+<!-- phil-dev source-sha256=c0f0b9045bf72e73bf8264bd5de575649449998317426589bc4b90ebefca3577 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,9 @@ La prochaine version est la 0.5.0-alpha.
   `phil--checkin-bundle--checkin-desk:unrecorded`, qui ne porte que des nombres. Avant, le poste disait `En ligne` et
   personne ne savait qu'une entrée manquait.
 - Les libellés `pendingOne`, `unrecorded` et `unrecordedOne`.
+- `data-list-kept`, et `liste non gardée : ne fermez pas cette page` dans `state`, libellé `listNotKept`, quand
+  l'appareil n'a pas pu garder le manifeste, ou ne le garde que dans la mémoire de la page. Avant, le poste disait
+  `En ligne` et, ouvert de nouveau sans réseau, il n'avait plus de manifeste, ou un ancien.
 
 ### Corrigé
 
@@ -32,6 +35,16 @@ La prochaine version est la 0.5.0-alpha.
   journal.
 - Le passage de `localStorage` à IndexedDB n'abandonne plus un journal que le navigateur n'a pas pu lire, ni une
   lecture qu'un autre onglet a écrite pendant le déplacement.
+- Une lecture décidée hors ligne et la présence qu'elle modifie sont gardées ensemble ou pas du tout. Écrites l'une
+  après l'autre, un magasin qui refusait la seconde laissait un titulaire déjà admis dont la lecture n'arrivait jamais
+  au serveur, et un magasin qui refusait la première laissait le titre d'accès entrer de nouveau.
+- Quand le serveur avait enregistré le journal mais que son rapport se perdait, le manifeste suivant comptait ces
+  lectures et le poste les comptait encore : un billet à deux entrées, utilisé une fois, était refusé. Le poste garde
+  maintenant son manifeste, tant qu'il est valide, jusqu'à l'arrivée du rapport.
+- Un manifeste frais et les présences des lectures encore dans le journal sont écrits dans une même transaction : une
+  page fermée entre les deux n'admet plus un titulaire de nouveau.
+- Les lectures d'un titre d'accès répondu par `phil-checkin:lookup` ne sont plus comptées deux fois quand un manifeste
+  frais arrive avant leur envoi.
 - Une seule lecture en attente donne `1 scan à envoyer`, et non plus `1 scans à envoyer`.
 
 ## 0.4.0-alpha - 2026-12-18

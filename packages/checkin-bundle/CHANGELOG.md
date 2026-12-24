@@ -18,6 +18,9 @@ The next version is 0.5.0-alpha.
   in `data-unrecorded`, and in the event `phil--checkin-bundle--checkin-desk:unrecorded`, which carries numbers only.
   Before, the desk said `Online` and nobody knew an entry was missing.
 - The labels `pendingOne`, `unrecorded` and `unrecordedOne`.
+- `data-list-kept`, and `list not kept: do not close this page` in `state`, label `listNotKept`, when the device could
+  not keep the manifest, or keeps it only in the memory of the page. Before, the desk said `Online`, and once opened
+  again without the network it had no manifest, or an old one.
 
 ### Fixed
 
@@ -29,6 +32,16 @@ The next version is 0.5.0-alpha.
   on `localStorage`, and a read that fails no longer empties the journal.
 - The move from `localStorage` to IndexedDB no longer drops a journal the browser failed to read, nor a scan another
   tab wrote during the move.
+- A scan decided offline and the attendance it changes are kept together or not at all. Written one after the other, a
+  store that refused the second left a holder already admitted whose scan never reached the server, and one that
+  refused the first left the credential free to enter again.
+- When the server recorded the journal but its report was lost, the next manifest counted those scans and the desk
+  counted them again: a ticket for two entries, used once, was refused. The desk now keeps its manifest, while it is
+  valid, until the server's report arrives.
+- A fresh manifest and the attendance of the scans still in the journal are written in one transaction: a page closed
+  between the two no longer admits a holder again.
+- The scans of a credential answered through `phil-checkin:lookup` are no longer counted twice when a fresh manifest
+  arrives before they are sent.
 - One scan waiting reads `1 scan to send`, no longer `1 scans to send`.
 
 ## 0.4.0-alpha - 2026-12-18
