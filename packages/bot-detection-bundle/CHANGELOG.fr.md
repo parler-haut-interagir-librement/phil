@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0acea6faa32c6f7553219699fae74abec1324efb74b4718395a5bca870d478c -->
+<!-- phil-dev source-sha256=3fc77d4a7edf42bedeeb027d39062ab11dc1bed1721a21b7bc9b5276ad13e620 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/bot-detection-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.3.3.
 
 ## 0.1.2-alpha - 2026-12-11
 

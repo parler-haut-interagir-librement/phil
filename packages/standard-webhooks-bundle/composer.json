@@ -37,7 +37,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phil/rate-limit-bundle": "^0.3@dev",
+        "phil/rate-limit-bundle": "^0.3.3@dev || ^0.4@dev",
         "phil/secrets-rotation": "^0.1@dev",
         "phil/secrets-rotation-bundle": "^0.1@dev",
         "phpunit/phpunit": "^13.4",

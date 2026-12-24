@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=623fd92a7613e1a52c569313dff8d08a2e2314be0b9c5867f4f42436145ed1e4 -->
+<!-- phil-dev source-sha256=4c311fba83fcd4f21ba2e000093b349cae4884b9b39dd69c1ad1e44a9c1a2efd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.7.2-alpha.
 ### Modifié
 
 - Requiert `psr/log`, que `symfony/http-kernel` apporte déjà, et `ext-ctype`, que PHP active par défaut.
+- Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.3.3.
 
 ### Corrigé
 

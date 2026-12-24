@@ -8,10 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.4-alpha.
+
 ### Changed
 
-- The development requirements take `phil/search-bundle` 0.5, the minor version published on 2026-12-18, and no earlier
-  one.
+- The development requirements take `phil/search-bundle` 0.6, the minor version released with it, and no earlier one.
 
 ## 0.3.3-alpha - 2026-12-18
 

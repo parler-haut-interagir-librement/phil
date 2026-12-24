@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Changed
+
+- The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
+  0.3.3.
+
 ### Security
 
 - Requires `phil/open-badges` 0.7.0-alpha, its latest security release; earlier versions are no longer accepted. The

@@ -6,6 +6,14 @@ All notable changes to `phil/profile-secure-input` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.9-alpha.
+
+### Changed
+
+- Accepts `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as 0.3.3.
+
 ## 0.1.8-alpha - 2026-12-22
 
 ### Security

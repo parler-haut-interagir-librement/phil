@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13e294c496778a20c0e1bdf4ab7d2a6cb4e184669417a6a68c9285d600988361 -->
+<!-- phil-dev source-sha256=45edd08c04d14b6c7dc96fdfcb1192a9b0120452332b3e93480b9a9d21a46b09 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/matchmaking-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Accepte `phil/listings` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ## 0.1.2-alpha - 2026-12-22
 

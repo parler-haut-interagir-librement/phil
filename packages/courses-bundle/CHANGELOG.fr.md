@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72823219cba23fecb2fcf6f72e1682011ba7ccb17376853476a8de7f5b5a3596 -->
+<!-- phil-dev source-sha256=a32c4e026dfab29cb0abc139a8aa5b7c28e99cde591ab2c63850b2b03ee93678 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.9.0-alpha.
   `?int $maxBytes = null` : l'archive d'un `PackageOpener` de votre cru l'ajoute.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
   plus ancienne.
+- Les dépendances de développement prennent `phil/organizations-bundle` 0.5, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ### Sécurité
 

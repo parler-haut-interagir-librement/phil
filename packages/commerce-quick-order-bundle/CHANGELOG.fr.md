@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88191320c9084a0317b92f04ea75854b2255c16cef72ffa19b91aaf3ceb3bcfb -->
+<!-- phil-dev source-sha256=95d108eb051fc7de0a15c445dc401f302cdddbe6b1456c9a54191faf7bce30e0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/commerce-quick-order-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Accepte `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.3.
 
 ## 0.1.0-alpha - 2026-12-22
 

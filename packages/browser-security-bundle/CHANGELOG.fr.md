@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1601c020ee17a6ea3f6c9b176d84bff9ea539e50fb81fe00de7a132ad668d0ad -->
+<!-- phil-dev source-sha256=ff3fc5ef3e3951fd2321821489fe73faaf24c8fd6339830cb2ed995933e5f2b0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/browser-security-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.4-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.3.3.
 
 ## 0.3.3-alpha - 2026-12-22
 
