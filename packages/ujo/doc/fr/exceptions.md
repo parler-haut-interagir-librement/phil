@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13996bbeb53b4842481d62eca7f2ffc19bfffdc5c22fda8430f5c850779d4429 -->
+<!-- phil-dev source-sha256=8ef39487c9290b29dca4fda8b6a61d30e82e5eb64bdbe97812a3fd8543102391 -->
 # Exceptions
 
 Chaque exception implémente `Phil\Ujo\Exception\UjoException`.
@@ -6,7 +6,7 @@ Chaque exception implémente `Phil\Ujo\Exception\UjoException`.
 | Exception | Étend | Lancée quand |
 |---|---|---|
 | `InvalidJson` | `InvalidArgumentException` | Un texte au-delà de la limite de taille, qui n'est pas du JSON, imbriqué plus profondément que la limite, ou dont le niveau supérieur n'est pas un objet |
-| `InvalidDocument` | `InvalidArgumentException` | La structure d'un document ou d'un bloc, ou les données d'un bloc, enfreignent le modèle ; un texte qui ne peut pas s'écrire en JSON. Son `path` dit où, comme `blocks[2].data.level` |
+| `InvalidDocument` | `InvalidArgumentException` | La structure d'un document ou d'un bloc, ou les données d'un bloc, enfreignent le modèle ; un texte qui ne peut pas s'écrire en JSON. Son `path` dit où, comme `blocks[2].data.level` ; son `limit` est la limite dépassée quand le document contient trop de quelque chose (blocs, niveaux, éléments, entrées, caractères), null sinon |
 | `UnknownBlockType` | `InvalidArgumentException` | Un bloc ou un réglage d'aucun type enregistré, ou un bloc sans moteur de rendu. Son `type` le nomme |
 | `InvalidConfiguration` | `LogicException` | Un profil en ligne qui n'est pas enregistré ; un outil en ligne qui garderait un gestionnaire d'événement, un attribut commençant par `on` |
 | `InputTooComplex` | `InvalidArgumentException` | Un fragment HTML donné à l'assainisseur en ligne compte plus de balises et de commentaires que `maxTokens`, 100 000 par défaut, ou imbrique ses éléments plus profondément que `maxDepth`, 512 par défaut ; `$budget` nomme le budget, `tokens` ou `depth`, et `$limit` sa valeur |

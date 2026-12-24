@@ -41,7 +41,7 @@
     "require-dev": {
         "phil/backup": "^0.4@dev",
         "phil/backup-bundle": "^0.3@dev",
-        "phil/markup": "^0.5@dev",
+        "phil/markup": "^0.6@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/sitemap": "^0.2@dev",
         "phil/sitemap-bundle": "^0.2@dev",
@@ -62,7 +62,8 @@
         "twig/html-extra": "^3.31.1"
     },
     "conflict": {
-        "phil/backup-bundle": "<0.3"
+        "phil/backup-bundle": "<0.3",
+        "phil/markup": "<0.6"
     },
     "suggest": {
         "phil/backup-bundle": "For the retention of the backups, read from its rotation, in the privacy policy",

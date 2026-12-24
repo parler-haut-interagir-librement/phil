@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7478b957d6cd8eedf817c547852390814b0aeb6f5fc00d873af9a77773b6444a -->
+<!-- phil-dev source-sha256=53c406123c65476a81a9d3371657992ebfa1292b094c04236e1e2f78d3cebb28 -->
 # Markdown
 
 `Reader\Markdown\MarkdownReader` lit du Markdown et en fait un document UJO. Il ne lance jamais d'exception à cause de ce
@@ -20,7 +20,9 @@ troisième donne un `MarkdownDialect`, la syntaxe qu'un dialecte ajoute ou lit a
 (`maxLines`, 100 000 par défaut) est refusée par `InputTooComplex` avant que ses lignes soient construites : voir
 [Le budget de lignes de Markdown](analyser.md#le-budget-de-lignes-de-markdown). Une source dont les tableaux comptent
 plus de cellules que leur budget (`maxTableCells`, 16 384 par défaut) est aussi refusée par `InputTooComplex` : voir
-[Le budget de cellules de tableau](analyser.md#le-budget-de-cellules-de-tableau).
+[Le budget de cellules de tableau](analyser.md#le-budget-de-cellules-de-tableau). L'est aussi celle qui donne plus de
+nœuds que `maxNodes`, 32 768 par défaut ([Le budget de nœuds](analyser.md#le-budget-de-nœuds)), ou un document qui dépasse
+une limite de `phil/ujo`.
 
 ## Blocs
 

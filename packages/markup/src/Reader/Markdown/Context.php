@@ -50,17 +50,22 @@ final class Context
 
     private int $cells = 0;
 
+    private int $nodes = 0;
+
     private int $expandedBytes = 0;
 
     /**
-     * @param int<1, max> $maxTableCells    the most cells the tables of the document hold, together
-     * @param int<1, max> $maxExpandedBytes the most bytes the variables of the document expand to, every use counted
+     * @param int<1, max>      $maxTableCells    the most cells the tables of the document hold, together
+     * @param int<1, max>      $maxExpandedBytes the most bytes the variables of the document expand to, every use counted
+     * @param int<1, max>|null $maxNodes         the most blocks, items and inline elements read; null for the readers that count
+     *                                           theirs otherwise, or not at all
      */
     public function __construct(
         public readonly bool $rawHtml,
         public readonly ?MarkdownDialect $dialect = null,
         public readonly int $maxTableCells = MarkupReader::DEFAULT_MAX_TABLE_CELLS,
         public readonly int $maxExpandedBytes = MarkupReader::DEFAULT_MAX_BYTES,
+        public readonly ?int $maxNodes = null,
     ) {
         $this->anchors = new Slugger();
     }
@@ -83,7 +88,21 @@ final class Context
      */
     public function block(string $type, array $data, array $tunes = []): Block
     {
+        $this->node();
+
         return new Block('b'.++$this->identifiers, $type, $data, $tunes);
+    }
+
+    /**
+     * Counts a block, an item of a list or an inline element, before it is made.
+     *
+     * @throws InputTooComplex when the document holds more than `maxNodes`
+     */
+    public function node(): void
+    {
+        if (null !== $this->maxNodes && ++$this->nodes > $this->maxNodes) {
+            throw InputTooComplex::nodes($this->maxNodes);
+        }
     }
 
     /**

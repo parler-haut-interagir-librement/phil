@@ -6,6 +6,16 @@ All notable changes to `phil/ujo` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Added
+
+- `InvalidDocument::$limit`, the limit a document passes when it holds too much — blocks, levels, items, entries,
+  characters —, null for any other refusal, and `InvalidDocument::exceeding()`: a reader tells a source that is too
+  large from a fault of its own.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Added

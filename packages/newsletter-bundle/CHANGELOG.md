@@ -90,6 +90,7 @@ of each profile, or turn the new check off, or the send run of every campaign is
   are not saved, nobody subscribes to them, its campaigns are neither sent nor scheduled, and a message already queued
   is not sent. The links of its messages, signed tokens included, took the host of the router, which may be another
   site's. See [Sites](doc/subscriptions.md#sites).
+- Requires `phil/markup` 0.6.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.8.1-alpha - 2026-12-22
 

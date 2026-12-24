@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9497dfd25518d9c0d14e0098e258e49b0014ad3351d115d7993973f8240db7f -->
+<!-- phil-dev source-sha256=1b895038b5a0200444b59120b3906b66321cdacb8bc90ffe6517ba779077bc0f -->
 # BBCode
 
 `Reader\BBCode\BBCodeReader` lit du BBCode et en fait un document UJO, dont `phil/ujo` produit le rendu HTML. Il lit
@@ -124,6 +124,8 @@ longue que son plafond, `maxBytes`, est refusée avant d'être lue : voir
   leur soixante-quatrième sont bornées chacune par le budget de cellules de tableau, `maxTableCells`, à mesure que les
   balises sont lues : une de plus refuse la source par `InputTooComplex` avant qu'un tableau soit fait. Voir
   [Le budget de cellules de tableau](analyser.md#le-budget-de-cellules-de-tableau).
+- Les autres balises sont bornées ensemble par `maxNodes`, 32 768 par défaut, et refusées de la même façon : voir
+  [Le budget de nœuds](analyser.md#le-budget-de-nœuds).
 - Les balises imbriquées sur plus de 32 niveaux restent telles qu'écrites. Les encadrés et les autres conteneurs de
   blocs s'imbriquent aussi profondément que le permet UJO ; un conteneur plus profond est laissé de côté, ses blocs
   gardés.

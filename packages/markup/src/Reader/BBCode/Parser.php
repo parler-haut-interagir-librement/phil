@@ -26,7 +26,8 @@ use Phil\Markup\Reader\Tables;
  * A tag takes some 400 bytes once read, so the rows and cells of tables are bounded here, before the builder counts the
  * cells of the document: the rows `[tr]` opened, the cells `[td]` and `[th]` a row keeps, its first `Tables::MAX_CELLS`,
  * and the cells it folds into its last, each at most `maxTableCells`, or the source is refused. More rows than that
- * would add more cells than the budget to even out, unless every row is empty.
+ * would add more cells than the budget to even out, unless every row is empty. The other tags are bounded together, by
+ * `maxNodes`.
  *
  * @internal
  */
@@ -79,6 +80,8 @@ final class Parser
     /** @var array<int, int> the cells opened in each open row, the outermost first */
     private array $rowCells = [];
 
+    private int $nodes = 0;
+
     private int $rows = 0;
 
     private int $keptCells = 0;
@@ -87,15 +90,18 @@ final class Parser
 
     /**
      * @param int<1, max> $maxTableCells the most rows, cells kept and cells folded the tables of the source hold, each
+     * @param int<1, max> $maxNodes      the most tags the source holds, those of rows and cells left out
      */
     public function __construct(
         private readonly int $maxTableCells = MarkupReader::DEFAULT_MAX_TABLE_CELLS,
+        private readonly int $maxNodes = MarkupReader::DEFAULT_MAX_NODES,
     ) {
         $this->root = new Node('');
     }
 
     /**
-     * @throws InputTooComplex when the tables of the source open more rows, keep or fold more cells than `maxTableCells`
+     * @throws InputTooComplex when the tables of the source open more rows, keep or fold more cells than `maxTableCells`,
+     *                         or the source holds more than `maxNodes` other tags
      */
     public function parse(string $source): Node
     {
@@ -149,12 +155,14 @@ final class Parser
         [$option, $attributes, $flags] = Options::parse($rest);
 
         if (\in_array($name, self::VERBATIM, true)) {
+            $this->countNode();
             $this->verbatim(new Node($name, $option, $attributes, $flags, $written), $this->through($cursor, $name));
 
             return;
         }
 
         if (\in_array($name, self::SINGLE, true)) {
+            $this->countNode();
             $this->leaf(new Node($name, $option, $attributes, $flags, $written));
 
             return;
@@ -166,7 +174,7 @@ final class Parser
             return;
         }
 
-        $this->countTableTag($name);
+        $this->countTag($name);
         $node = new Node($name, $option, $attributes, $flags, $written);
         $this->leaf($node);
         $this->open[$name][] = \count($this->stack);
@@ -202,9 +210,9 @@ final class Parser
     }
 
     /**
-     * Counts a row or a cell about to open; a cell's row is open, `siblings()` made sure of it.
+     * Counts a tag about to open, a row or a cell apart; a cell's row is open, `siblings()` made sure of it.
      */
-    private function countTableTag(string $name): void
+    private function countTag(string $name): void
     {
         if ('tr' === $name) {
             $this->rowCells[] = 0;
@@ -217,6 +225,15 @@ final class Parser
             } else {
                 $this->spend($this->foldedCells);
             }
+        } else {
+            $this->countNode();
+        }
+    }
+
+    private function countNode(): void
+    {
+        if (++$this->nodes > $this->maxNodes) {
+            throw InputTooComplex::nodes($this->maxNodes);
         }
     }
 

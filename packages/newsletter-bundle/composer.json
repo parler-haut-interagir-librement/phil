@@ -31,7 +31,7 @@
         "phil/bounce-parser": "^0.2@dev",
         "phil/email-address": "^0.1.1@dev",
         "phil/mail-auth-check": "^0.1.1@dev",
-        "phil/markup": "^0.5@dev",
+        "phil/markup": "^0.6@dev",
         "phil/standard-webhooks": "^0.1@dev || ^0.2@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",

@@ -21,6 +21,9 @@ The next version is 0.4.0-alpha.
 
 ### Security
 
+- Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+- Requires `phil/markup` 0.6.0-alpha, its latest security release; earlier versions are no longer accepted.
 - Refuses `phil/tenancy-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier versions are no
   longer accepted.
 

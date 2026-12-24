@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\Ujo\Tests\Unit\Schema;
 
+use Phil\Ujo\Block;
+use Phil\Ujo\Document;
 use Phil\Ujo\Exception\InvalidDocument;
 use Phil\Ujo\Html\InlineSanitizer;
 use Phil\Ujo\Normalizer;
@@ -11,6 +13,7 @@ use Phil\Ujo\Schema\Blocks;
 use Phil\Ujo\Schema\Boolean;
 use Phil\Ujo\Schema\Choice;
 use Phil\Ujo\Schema\Context;
+use Phil\Ujo\Schema\Dictionary;
 use Phil\Ujo\Schema\Field;
 use Phil\Ujo\Schema\Html;
 use Phil\Ujo\Schema\Integer;
@@ -20,6 +23,8 @@ use Phil\Ujo\Schema\ListOf;
 use Phil\Ujo\Schema\Plain;
 use Phil\Ujo\Schema\Property;
 use Phil\Ujo\Schema\Shape;
+use Phil\Ujo\Type\BlockType;
+use Phil\Ujo\Type\BlockTypeRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +38,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Choice::class)]
 #[CoversClass(Link::class)]
 #[CoversClass(ListOf::class)]
+#[CoversClass(Dictionary::class)]
+#[CoversClass(Context::class)]
+#[CoversClass(InvalidDocument::class)]
 #[CoversClass(Blocks::class)]
 #[CoversClass(Lazy::class)]
 final class SchemaTest extends TestCase
@@ -145,5 +153,43 @@ final class SchemaTest extends TestCase
         $this->expectExceptionMessageIsOrContains('The UJO document is invalid at x: 2 items, where 0 to 1 are expected.');
 
         new ListOf(new Integer(), null, 1)->normalize([1, 2], 'x', $this->context());
+    }
+
+    /**
+     * @return iterable<string, array{Normalizer, list<Block>, int|null}>
+     */
+    public static function limits(): iterable
+    {
+        $text = static fn (string $id, string $text = 'a'): Block => new Block($id, 'paragraph', ['text' => $text]);
+        $toggle = static fn (string $id, Block $inside): Block => new Block($id, 'toggle', ['text' => 'a', 'blocks' => [$inside]]);
+        $type = static fn (Field $field, ?int $max = null): Normalizer => new Normalizer(BlockTypeRegistry::default()->with(new BlockType('mine', new Shape(['value' => Property::required($field)]), maxPerDocument: $max)));
+        $mine = static fn (mixed $value, string $id = 'a'): Block => new Block($id, 'mine', ['value' => $value]);
+
+        yield 'blocks' => [new Normalizer(maxBlocks: 1), [$text('a'), $text('b')], 1];
+        yield 'depth' => [new Normalizer(maxDepth: 1), [$toggle('a', $toggle('b', $text('c')))], 1];
+        yield 'HTML' => [new Normalizer(maxHtmlLength: 3), [$text('a', 'abcd')], 3];
+        yield 'blocks of a type' => [$type(new Integer(), 1), [$mine(1), $mine(1, 'b')], 1];
+        yield 'plain text' => [$type(new Plain(3)), [$mine('abcd')], 3];
+        yield 'entries' => [$type(new Dictionary(1)), [$mine(['a' => 'a', 'b' => 'b'])], 1];
+        yield 'items' => [$type(new ListOf(new Integer(), 1, 2)), [$mine([1, 2, 3])], 2];
+        yield 'too few items' => [$type(new ListOf(new Integer(), 1, 2)), [$mine([])], null];
+        yield 'too few items, without a maximum' => [$type(new ListOf(new Integer(), 1)), [$mine([])], null];
+        yield 'another kind of value' => [$type(new Integer()), [$mine('a')], null];
+    }
+
+    /**
+     * @param list<Block> $blocks
+     */
+    #[DataProvider('limits')]
+    public function testADocumentTooLargeNamesTheLimitItPasses(Normalizer $normalizer, array $blocks, ?int $limit): void
+    {
+        try {
+            $normalizer->normalize(new Document($blocks));
+            self::fail('The document was normalized.');
+        } catch (InvalidDocument $invalidDocument) {
+            self::assertSame($limit, $invalidDocument->limit);
+            self::assertStringStartsWith('blocks[', $invalidDocument->path);
+            self::assertStringStartsWith('The UJO document is invalid at '.$invalidDocument->path.': ', $invalidDocument->getMessage());
+        }
     }
 }

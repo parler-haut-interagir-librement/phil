@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88f1ba90d5ab534abab5f0176f7a73bec619e05c1fbe8b23e67b455ad38e57fa -->
+<!-- phil-dev source-sha256=8f804ebbce41299c5649d07ab3ab0e46532115036c37f89dd3a4ebf85de905f8 -->
 # Exceptions
 
 Chaque exception de la bibliothèque implémente `Phil\Markup\Exception\MarkupException`.
@@ -6,7 +6,7 @@ Chaque exception de la bibliothèque implémente `Phil\Markup\Exception\MarkupEx
 | Exception | Étend | Lancée quand |
 |---|---|---|
 | `InputTooLarge` | `InvalidArgumentException` | Une source est plus longue que le plafond du lecteur ou de `DefaultCompiler` à qui on la donne (`maxBytes`, 1 Mio par défaut, 4 Mio pour UJO), ou un HTML plus long que le plafond du purificateur (`maxBytes`, 4 Mio par défaut) ; `$bytes` et `$limit` donnent les deux longueurs |
-| `InputTooComplex` | `InvalidArgumentException` | Une source Markdown compte plus de lignes que le budget de son lecteur (`maxLines`, 100 000 par défaut), ou les tableaux d'une source plus de cellules que le budget de son lecteur ou de `DefaultCompiler` (`maxTableCells`, 16 384 par défaut), ou les variables d'une source BBCode ou wiki se développent en plus d'octets que le plafond de son lecteur, `maxBytes` ; `$budget` nomme le budget, `lines`, `cells` ou `expansion`, et `$limit` sa valeur |
+| `InputTooComplex` | `InvalidArgumentException` | Une source Markdown compte plus de lignes que le budget de son lecteur (`maxLines`, 100 000 par défaut), ou les tableaux d'une source plus de cellules que le budget de son lecteur ou de `DefaultCompiler` (`maxTableCells`, 16 384 par défaut), ou les variables d'une source BBCode ou wiki se développent en plus d'octets que le plafond de son lecteur, `maxBytes`, ou une source Markdown ou BBCode donne plus de nœuds que `maxNodes`, 32 768 par défaut, ou le document d'une source dépasse une limite de `phil/ujo` ; `$budget` nomme le budget, `lines`, `cells`, `expansion`, `nodes` ou `document`, et `$limit` sa valeur |
 | `InvalidSource` | `InvalidArgumentException` | Une source UJO n'est pas du JSON, enfreint la structure d'un document, ou contient un bloc d'un type inconnu ou dont les données enfreignent son type |
 | `MissingExtension` | `LogicException` | `AmmoniaPurifier::defaultPolicies()` est appelé là où l'extension `ammonia` de PHP n'est pas chargée ; `$extension` la nomme |
 | `UnknownFormat` | `InvalidArgumentException` | On demande à un compilateur un format qu'aucun lecteur ne connaît ; ou un module complémentaire donne à `DefaultCompiler` un nom qui est déjà un format, ou qui n'est pas fait de 1 à 16 lettres minuscules, chiffres et traits d'union commençant par une lettre |

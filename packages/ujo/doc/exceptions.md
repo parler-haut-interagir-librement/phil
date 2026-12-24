@@ -5,7 +5,7 @@ Every exception implements `Phil\Ujo\Exception\UjoException`.
 | Exception | Extends | Thrown when |
 |---|---|---|
 | `InvalidJson` | `InvalidArgumentException` | A text above the size limit, that is not JSON, nested deeper than the limit, or whose top level is not an object |
-| `InvalidDocument` | `InvalidArgumentException` | The structure of a document or block, or the data of a block, breaks the model; a text that cannot be written as JSON. Its `path` names where, as `blocks[2].data.level` |
+| `InvalidDocument` | `InvalidArgumentException` | The structure of a document or block, or the data of a block, breaks the model; a text that cannot be written as JSON. Its `path` names where, as `blocks[2].data.level`; its `limit` is the limit passed when the document holds too much — blocks, levels, items, entries, characters —, null otherwise |
 | `UnknownBlockType` | `InvalidArgumentException` | A block or tune of no registered type, or a block with no renderer. Its `type` names it |
 | `InvalidConfiguration` | `LogicException` | An inline profile that is not registered; an inline tool that would keep an event handler, an attribute starting with `on` |
 | `InputTooComplex` | `InvalidArgumentException` | An HTML fragment given to the inline sanitizer holds more tags and comments than `maxTokens`, 100,000 by default, or nests its elements deeper than `maxDepth`, 512 by default; `$budget` names the budget, `tokens` or `depth`, and `$limit` its value |

@@ -11,7 +11,6 @@ use Phil\Bench\Attribute\ParamProviders;
 use Phil\Bench\Attribute\Revs;
 use Phil\Markup\Exception\InputTooComplex;
 use Phil\Markup\Reader\BBCode\BBCodeReader;
-use Phil\Ujo\Exception\InvalidDocument;
 
 /**
  * BBCode is read each time a forum post is saved, from a source a member wrote: tags nested deep, left open or closed
@@ -64,7 +63,7 @@ final class BBCodeBench
     {
         try {
             new BBCodeReader()->read($this->source);
-        } catch (InputTooComplex|InvalidDocument) {
+        } catch (InputTooComplex) {
             // Past the limits of the reader or of UJO, the time measured is the one of the refusal.
         }
     }

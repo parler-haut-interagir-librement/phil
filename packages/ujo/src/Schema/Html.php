@@ -29,7 +29,7 @@ final readonly class Html implements Sized
         $maxLength = $context->maxHtmlLength($this->profile);
 
         if (mb_strlen($value) > $maxLength) {
-            throw InvalidDocument::at($path, \sprintf('the HTML is longer than %d characters', $maxLength));
+            throw InvalidDocument::exceeding($path, \sprintf('the HTML is longer than %d characters', $maxLength), $maxLength);
         }
 
         return $context->sanitize($value, $this->profile);

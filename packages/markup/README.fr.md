@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e8961cb255c604ea2c8b6090fff4ff3fa93f127d24bc34790425c887ca6e78b -->
+<!-- phil-dev source-sha256=0cf60e2259b93d091b5e610609ab391f984351b8956e89bc25d9a2cb077ceb66 -->
 # phil/markup
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/markup/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/markup)
@@ -66,6 +66,7 @@ assainisseur.
 | Un plafond sur chaque source, `maxBytes`, refusé par `InputTooLarge` avant qu'elle soit lue | Implémenté et testé |
 | Un budget de lignes sur chaque source Markdown, `maxLines`, refusé par `InputTooComplex` avant que ses lignes soient construites | Implémenté et testé |
 | Un budget de cellules de tableau sur chaque source, `maxTableCells`, cellules vides ajoutées comprises, refusé par `InputTooComplex` | Implémenté et testé |
+| Un budget de nœuds sur une source Markdown ou BBCode, `maxNodes`, et une source dont le document dépasse une limite de `phil/ujo`, refusés par `InputTooComplex` | Implémenté et testé |
 | Un budget des variables sur chaque source BBCode et wiki, chaque usage compté jusqu'à `maxBytes`, refusé par `InputTooComplex` | Implémenté et testé |
 | Un plafond sur chaque HTML purifié, `maxBytes`, refusé par `InputTooLarge` avant qu'il soit purifié | Implémenté et testé |
 | Mentions, contenus intégrés, liens externes, ponctuation typographique, dans chaque format | Pas commencé |

@@ -19,7 +19,7 @@
         "ext-libxml": "*",
         "ext-mbstring": "*",
         "ext-uri": "*",
-        "phil/markup": "^0.5@dev",
+        "phil/markup": "^0.6@dev",
         "phil/safe-http": "^0.5.1@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",

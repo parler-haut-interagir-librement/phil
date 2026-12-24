@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbe09d435b33c0a2573afce4aa5dca3815210e433f379a2ae65276700e175304 -->
+<!-- phil-dev source-sha256=a9a553b2c394914fac577c1d6813944987fa4f7faf11984cd9e47aeb5c2ac17f -->
 # L'analyseur
 
 Les lecteurs sont écrits sur un seul analyseur, à la manière d'un analyseur lexical écrit à la main : un curseur qui
@@ -138,7 +138,7 @@ celles qu'il ajoute) et refusent la source entière par `Exception\InputTooCompl
 `$limit` le budget, dès que tous ses tableaux ensemble en comptent plus. Le budget est l'argument `maxTableCells` de
 chaque constructeur, et de `DefaultCompiler`, qui le donne aux lecteurs qu'il construit :
 `MarkupReader::DEFAULT_MAX_TABLE_CELLS` (16 384) par défaut, un tableau de seize colonnes sur mille lignes, moins de
-40 Mo de mémoire.
+40 Mo de mémoire ; le même nombre de cellules, chacune dans sa propre ligne, en prend 65.
 
 Le lecteur de BBCode borne aussi ses balises, avant de faire un tableau : une balise prend quelque 400 octets une fois
 lue, et un demi-mégaoctet de `[tr][td]x` prenait 80 Mo avant que ses cellules soient comptées. Les lignes `[tr]`
@@ -148,7 +148,7 @@ façon ; plus de lignes que le budget ajouteraient plus de cellules que lui pour
 sont vides.
 
 ```php
-$reader = new BBCodeReader(maxTableCells: 65_536);   // larger tables, up to 140 MB
+$reader = new BBCodeReader(maxTableCells: 65_536);   // larger tables, up to 250 MB
 $compiler = new DefaultCompiler(maxTableCells: 4_096); // comments: small tables only
 ```
 Une source UJO est refusée par le plafond de `UjoReader` avant que le décodeur de
@@ -162,6 +162,32 @@ que le normaliseur de `phil/ujo` vérifie ensuite : le nombre de blocs, la longu
 des fois un long chapitre écrit à la main ; une application qui reçoit des textes plus longs le relève, celle qui
 reçoit des commentaires l'abaisse. Un document UJO du même chapitre, avec ses identifiants de blocs et son balisage, en
 exige davantage.
+
+## Le budget de nœuds
+
+Ce dont un mégaoctet est fait compte plus que sa longueur : un élément de liste écrit `[*]a` tient en quatre octets, et en
+deux ou trois kilooctets une fois lu, de sorte que 800 Ko d'éléments prenaient 400 Mo. Les lecteurs de Markdown et de
+BBCode comptent ce que donne une source (en Markdown chaque bloc, élément de liste et élément en ligne, une suite de `*`
+ou de `_` comprise ; en BBCode chaque balise, sauf les lignes et les cellules des tableaux, qui ont
+[leur propre budget](#le-budget-de-cellules-de-tableau)) et refusent la source entière par `Exception\InputTooComplex`,
+dont `$budget` est `nodes` et `$limit` le budget, au premier de trop. Le budget est l'argument `maxNodes` de chaque
+constructeur, et de `DefaultCompiler`, qui le leur donne : `MarkupReader::DEFAULT_MAX_NODES` (32 768) par défaut, moins
+de 90 Mo de mémoire quels que soient les nœuds.
+
+```php
+$compiler = new DefaultCompiler(maxNodes: 2_048); // comments: a few hundred links and list items
+```
+
+Les wikis et HTML n'ont pas ce budget : leur plafond d'octets, leurs tableaux et les limites qui suivent les bornent.
+
+## Les limites du document
+
+Le normaliseur de `phil/ujo` a ses propres limites sur le document que donne une source : 10 000 blocs, leur profondeur,
+la longueur d'un texte, les balises qu'il contient. Une source qui en dépasse une est aussi refusée par
+`Exception\InputTooComplex`, dont `$budget` est `document`, `$limit` la limite dépassée, et `getPrevious()` l'exception de
+`phil/ujo`, qui dit où. Attraper `MarkupException` suffit pour refuser ce qu'envoie un visiteur. Un normaliseur qui refuse
+le document pour toute autre raison (un type qu'un dialecte fait sans l'enregistrer, des données d'une autre forme) lance
+toujours l'exception de `phil/ujo` : c'est une faute à corriger.
 
 ## Le budget des variables
 

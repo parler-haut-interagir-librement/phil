@@ -29,7 +29,7 @@
         "ext-sodium": "*",
         "ext-zip": "*",
         "ext-zlib": "*",
-        "phil/markup": "^0.5@dev",
+        "phil/markup": "^0.6@dev",
         "phil/svg-sanitizer": "^0.2@dev",
         "phil/ujo": "^0.3@dev"
     },

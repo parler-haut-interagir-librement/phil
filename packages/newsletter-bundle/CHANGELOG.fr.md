@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e36dd4d26d32f9313822ac02a85904f230aebbddf1ba3f14fae7f98db5049f10 -->
+<!-- phil-dev source-sha256=eb1c8a3020a3996d24d2faaf75e3909256efb43764553c3ad39b0b0a83788f59 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -96,6 +96,7 @@ qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
   ne sont pas enregistrées, personne ne s'y inscrit, ses campagnes ne sont ni envoyées ni planifiées, et un message déjà
   en file n'est pas envoyé. Les liens de ses messages, jetons signés compris, prenaient l'hôte du routeur, qui peut être
   celui d'un autre site. Voir [Les sites](doc/fr/subscriptions.md#les-sites).
+- Exige `phil/markup` 0.6.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.8.1-alpha - 2026-12-22
 
