@@ -24,9 +24,11 @@ use Symfony\AI\Platform\PlatformInterface;
 use Symfony\AI\Platform\Result\BinaryResult;
 use Symfony\AI\Platform\Result\ObjectResult;
 use Symfony\AI\Platform\Result\ResultInterface;
+use Symfony\AI\Platform\Result\Stream\Delta\DeltaInterface;
 use Symfony\AI\Platform\Result\Stream\Delta\TextDelta;
 use Symfony\AI\Platform\Result\Stream\Delta\ThinkingDelta;
 use Symfony\AI\Platform\Result\Stream\Delta\ToolCallComplete;
+use Symfony\AI\Platform\Result\Stream\Delta\ToolInputDelta;
 use Symfony\AI\Platform\Result\StreamResult;
 use Symfony\AI\Platform\Result\TextResult;
 use Symfony\AI\Platform\Result\ToolCall;
@@ -40,6 +42,8 @@ use UnexpectedValueException;
 #[CoversClass(UnknownPlatform::class)]
 final class SymfonyAiCompletionsTest extends TestCase
 {
+    private const string TOO_LARGE = 'The platform streamed an answer larger than N bytes.';
+
     /** @var list<array{string, string, array<mixed>, mixed}> */
     private array $calls = [];
 
@@ -168,6 +172,49 @@ final class SymfonyAiCompletionsTest extends TestCase
         self::assertArrayHasKey('tools', $this->calls[0][2]);
     }
 
+    public function testAStreamPastTheBoundStopsBeforeThePieceThatPassesIt(): void
+    {
+        // Counted in bytes: "é" takes two.
+        self::assertSame([['abc', 'é'], null], $this->read([new TextDelta('abc'), new TextDelta('é')], 5));
+        self::assertSame([['abc'], self::TOO_LARGE], $this->read([new TextDelta('abc'), new TextDelta('é')], 4));
+        // The identifier, the name and the arguments, `call-1`, `roll` and `{"a":1}`, take 17 bytes.
+        $call = new ToolCallComplete([new ToolCall('call-1', 'roll', ['a' => 1])]);
+        self::assertSame([['abc'], null], $this->read([new TextDelta('abc'), $call], 20));
+        self::assertSame([['abc'], self::TOO_LARGE], $this->read([new TextDelta('abc'), $call], 19));
+        self::assertSame([[], null], $this->read([$call, $call], 34));
+        self::assertSame([[], self::TOO_LARGE], $this->read([$call, $call], 33));
+        self::assertSame([[], self::TOO_LARGE], $this->read([$call, new TextDelta('abcd')], 20));
+    }
+
+    public function testTheArgumentsOfACallBeingWrittenCountOnce(): void
+    {
+        $call = new ToolCallComplete([new ToolCall('call-1', 'roll', ['a' => 1])]);
+        $inputs = [new ToolInputDelta('call-1', 'roll', '{"a"'), new ToolInputDelta('call-1', 'roll', ':1}')];
+
+        self::assertSame([['abc'], null], $this->read([new TextDelta('abc'), ...$inputs], 10));
+        self::assertSame([['abc'], self::TOO_LARGE], $this->read([new TextDelta('abc'), ...$inputs], 9));
+        self::assertSame([[], self::TOO_LARGE], $this->read([...$inputs, new TextDelta('abc')], 9));
+        self::assertSame([['abc'], null], $this->read([...$inputs, $call, new TextDelta('abc')], 20));
+    }
+
+    public function testAStreamStopsAtFourMebibytesByDefault(): void
+    {
+        $completions = new SymfonyAiCompletions(['main' => $this->answering(new StreamResult((static function (): Generator {
+            while (true) {
+                yield new TextDelta(str_repeat('a', 1024 * 1024));
+            }
+        })()), null)]);
+        $read = '';
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains('The platform streamed an answer larger than 4194304 bytes.');
+
+        foreach ($completions->stream(new ModelCall('main', 'model-a', new Prompt(null, 'x'))) as $piece) {
+            $read .= $piece;
+            self::assertLessThanOrEqual(4 * 1024 * 1024, \strlen($read));
+        }
+    }
+
     public function testAnAnswerOfTheWrongShapeIsAnError(): void
     {
         try {
@@ -180,6 +227,29 @@ final class SymfonyAiCompletionsTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessageIsOrContains('The platform answered array where text was expected.');
         new SymfonyAiCompletions(['main' => $this->answering(new VectorResult(), null)])->complete(new ModelCall('main', 'model-a', new Prompt(null, 'x')));
+    }
+
+    /**
+     * The pieces read from a stream bounded to so many bytes, and the message of the failure that ended it.
+     *
+     * @param list<DeltaInterface> $deltas
+     *
+     * @return array{list<string>, string|null}
+     */
+    private function read(array $deltas, int $maxBytes): array
+    {
+        $completions = new SymfonyAiCompletions(['main' => $this->answering(new StreamResult((static fn (): Generator => yield from $deltas)()), null)], maxStreamBytes: $maxBytes);
+        $pieces = [];
+
+        try {
+            foreach ($completions->stream(new ModelCall('main', 'model-a', new Prompt(null, 'x'))) as $piece) {
+                $pieces[] = $piece;
+            }
+        } catch (UnexpectedValueException $unexpectedValueException) {
+            return [$pieces, str_replace((string) $maxBytes, 'N', $unexpectedValueException->getMessage())];
+        }
+
+        return [$pieces, null];
     }
 
     public function answering(ResultInterface $result, ?TokenUsage $usage): PlatformInterface

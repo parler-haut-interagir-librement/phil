@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f394aee797767eb8f28f973651a1c53e3096e32ab2c81805b0fd1a24278d0304 -->
+<!-- phil-dev source-sha256=2252459b7a92ae31d5436727732f832d62b3b4e75db0abb13b7f7e95a80b0769 -->
 # Clés et quotas
 
 ## Quelle clé
@@ -163,12 +163,19 @@ phil_ai:
         concurrency: 3
 ```
 
-Elle exige `symfony/semaphore`, que le bundle suggère sans l'exiger ; elle est désactivée par défaut. Chaque sujet a
-son propre sémaphore, `phil_ai.concurrency.` suivi du hachage XXH128 du sujet ; `quota.semaphore_factory` nomme la
-fabrique, `semaphore.factory` de FrameworkBundle par défaut. La place est prise avant la réservation et rendue quand la
-tâche se termine (répondue, échouée, refusée par le quota, ou son flux lu jusqu'au bout, quitté ou jamais lu) ; son
-temps de vie, 300 secondes, libère la place d'un processus mort avant. Une tâche qui trouve toutes les places prises
-lève `TooManyTasks`, et rien n'est compté ni appelé. Le sémaphore s'ajoute à la réservation et ne la remplace jamais.
+Elle exige `symfony/semaphore`, que le bundle suggère sans l'exiger ; elle est désactivée par défaut. Chaque sujet a son
+propre sémaphore, `phil_ai.concurrency.` suivi du hachage XXH128 du sujet ; `quota.semaphore_factory` nomme la fabrique,
+`semaphore.factory` de FrameworkBundle par défaut. La place est prise avant la réservation et rendue quand la tâche se
+termine (répondue, échouée, refusée par le quota, ou son flux lu jusqu'au bout, quitté ou jamais lu). Une tâche qui
+trouve toutes les places prises lève `TooManyTasks`, et rien n'est compté ni appelé. Le sémaphore s'ajoute à la
+réservation et ne la remplace jamais.
+
+Le temps de vie d'une place, `quota.concurrency_ttl`, 300 secondes par défaut, libère la place d'un processus mort.
+`stream()` la renouvelle au fil des morceaux, dès qu'un tiers de ce temps est passé ; un renouvellement qui échoue
+n'interrompt jamais la réponse. Rien ne la renouvelle pendant que `run()` attend le modèle, ni pendant qu'un flux reste
+muet, comme celui d'un modèle qui raisonne longuement : un appel plus long que le temps de vie perd sa place, et une
+tâche de plus peut alors commencer. Réglez `concurrency_ttl` au-dessus de l'appel le plus long que permet le délai
+d'attente de la plateforme.
 
 Les limites viennent des compteurs, ou d'un fournisseur de limites de `phil/usage-meter`. Par exemple, les
 fonctionnalités `usage:ai_tokens:<limit>` qu'offre `phil/commerce-subscription-bundle` permettent à une offre payante

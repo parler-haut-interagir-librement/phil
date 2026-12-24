@@ -54,6 +54,9 @@ $suggestion = $tasks->run(new TaskRequest(
 ));
 ```
 
+A request takes 100 parameters at most, their names and values 1 MiB together; past either bound, `TaskRequest` throws
+`InvalidAiValue`, before anything is counted or called.
+
 `run()` renders the prompts, picks the key, reserves the quota, calls the model, writes the journal, settles the quota
 and returns a
 `Suggestion`; `stream()` does the same with the answer in pieces ([Streaming](outputs.md#streaming)):

@@ -25,6 +25,7 @@ use Symfony\AI\Platform\Result\BinaryResult;
 use Symfony\AI\Platform\Result\ObjectResult;
 use Symfony\AI\Platform\Result\Stream\Delta\TextDelta;
 use Symfony\AI\Platform\Result\Stream\Delta\ToolCallComplete;
+use Symfony\AI\Platform\Result\Stream\Delta\ToolInputDelta;
 use Symfony\AI\Platform\Result\StreamResult;
 use Symfony\AI\Platform\Result\ToolCall;
 use Symfony\AI\Platform\Result\ToolCallResult;
@@ -44,17 +45,23 @@ use UnexpectedValueException;
  * speech task sends the user prompt alone, as text-to-image and text-to-speech models take it. A structured task asks
  * for its class through Symfony AI's `response_format` option, which the platform's structured output subscriber turns
  * into a schema and the answer into an object. The tools go as Symfony AI tools; the calls the model proposes come back
- * without being run. The tokens are those the platform reports, zero when it reports none.
+ * without being run. The tokens are those the platform reports, zero when it reports none. A streamed answer stops at a
+ * bound, its text and its tool calls together, so that a model that never ends does not fill the memory.
  */
 final readonly class SymfonyAiCompletions implements Completions
 {
+    /** The largest answer read from a stream, in bytes. */
+    public const int MAX_STREAM_BYTES = 4 * 1024 * 1024;
+
     /**
      * @param array<string, PlatformInterface>      $platforms        by name, on the application's keys
      * @param array<string, UserKeyPlatformFactory> $userKeyFactories by name, for a person's own key
+     * @param int                                   $maxStreamBytes   the largest answer read from a stream, in bytes
      */
     public function __construct(
         private array $platforms,
         private array $userKeyFactories = [],
+        private int $maxStreamBytes = self::MAX_STREAM_BYTES,
     ) {
     }
 
@@ -83,18 +90,45 @@ final readonly class SymfonyAiCompletions implements Completions
 
         $text = '';
         $toolCalls = [];
+        $bytes = 0;
+        // The arguments of calls still being written, which the platform keeps until it hands the calls over.
+        $pending = 0;
 
         foreach ($result->getContent() as $delta) {
             if ($delta instanceof TextDelta) {
+                $bytes += \strlen($delta->getText());
+                $this->bound($bytes + $pending);
                 $text .= $delta->getText();
 
                 yield $delta->getText();
+            } elseif ($delta instanceof ToolInputDelta) {
+                $pending += \strlen($delta->getPartialJson());
+                $this->bound($bytes + $pending);
             } elseif ($delta instanceof ToolCallComplete) {
-                $toolCalls = [...$toolCalls, ...$this->proposed($delta->getToolCalls())];
+                $proposed = $this->proposed($delta->getToolCalls());
+                $bytes += $this->weight($proposed);
+                $pending = 0;
+                $this->bound($bytes);
+                $toolCalls = [...$toolCalls, ...$proposed];
             }
         }
 
         return new Completion($text, $this->tokens($result->getMetadata()), toolCalls: $toolCalls);
+    }
+
+    private function bound(int $bytes): void
+    {
+        if ($bytes > $this->maxStreamBytes) {
+            throw new UnexpectedValueException(\sprintf('The platform streamed an answer larger than %d bytes.', $this->maxStreamBytes));
+        }
+    }
+
+    /**
+     * @param list<ProposedToolCall> $calls
+     */
+    private function weight(array $calls): int
+    {
+        return array_sum(array_map(static fn (ProposedToolCall $call): int => \strlen($call->id.$call->name.json_encode($call->arguments, \JSON_PARTIAL_OUTPUT_ON_ERROR)), $calls));
     }
 
     private function platform(ModelCall $call, #[SensitiveParameter] ?string $userKey): PlatformInterface

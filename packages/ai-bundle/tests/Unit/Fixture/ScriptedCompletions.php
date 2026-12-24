@@ -29,6 +29,8 @@ final class ScriptedCompletions implements Completions
         private readonly float $seconds = 0.0,
         /** @var list<string> the pieces a stream yields before it ends, or fails */
         private readonly array $pieces = [],
+        /** the seconds that pass before each piece */
+        private readonly float $pause = 0.0,
     ) {
     }
 
@@ -51,6 +53,8 @@ final class ScriptedCompletions implements Completions
         $this->calls[] = [$call, $userKey];
 
         foreach ($this->pieces as $piece) {
+            $this->clock?->sleep($this->pause);
+
             yield $piece;
         }
 

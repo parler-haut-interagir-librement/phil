@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0d6241447f27e6b4f7658f7ff33f65b9bd6ad78c090373a98eef22f0a9b001e -->
+<!-- phil-dev source-sha256=e43fb565916b47cd256df3bb9b7a20c54a334c8a6e92f2dc33fde278fa70a697 -->
 # Tâches et suggestions
 
 ## Une tâche est une sorte
@@ -55,6 +55,9 @@ $suggestion = $tasks->run(new TaskRequest(
     owner: 'member-7',                 // the person it runs for; null for a task of the application
 ));
 ```
+
+Une requête prend 100 paramètres au plus, leurs noms et leurs valeurs 1 Mio ensemble ; au-delà de l'une de ces bornes,
+`TaskRequest` lève `InvalidAiValue`, avant que quoi que ce soit soit compté ou appelé.
 
 `run()` produit le rendu des invites, choisit la clé, réserve le quota, appelle le modèle, écrit le journal, règle le
 quota et retourne une `Suggestion` ; `stream()` fait de même avec la réponse par morceaux ([Flux continu](outputs.md#flux-continu)) :

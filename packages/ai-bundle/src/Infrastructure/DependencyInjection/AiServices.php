@@ -100,7 +100,7 @@ final class AiServices
             $quota = new Reference(Quota::class);
             $concurrency = $limits['concurrency'] ?? null;
             $container->register(Quota::class, Quota::class)
-                ->setArguments([new Reference(self::text($config['usage_meter'])), $limits['tokens_meter'], $limits['tasks_meter'], $limits['count_user_keys'], $limits['budget_meter'], $limits['ceiling_meter'], $limits['ceiling_subject'], null === $concurrency ? null : new Reference(self::text($limits['semaphore_factory'])), $concurrency]);
+                ->setArguments([new Reference(self::text($config['usage_meter'])), $limits['tokens_meter'], $limits['tasks_meter'], $limits['count_user_keys'], $limits['budget_meter'], $limits['ceiling_meter'], $limits['ceiling_subject'], null === $concurrency ? null : new Reference(self::text($limits['semaphore_factory'])), $concurrency, $limits['concurrency_ttl']]);
         }
 
         $container->register(AiTasks::class, AiTasks::class)

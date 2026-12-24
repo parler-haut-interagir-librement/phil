@@ -5,12 +5,12 @@ key.
 
 | Exception | Extends | Thrown when |
 |---|---|---|
-| `Domain\Exception\InvalidAiValue` | `InvalidArgumentException` | A task kind, a subject, a platform or model name, a token count, a price, a cost or a currency out of shape; a kind defined twice; a price in another currency than the list |
+| `Domain\Exception\InvalidAiValue` | `InvalidArgumentException` | A task kind, a subject, a platform or model name, a token count, a price, a cost or a currency out of shape; a kind defined twice; a price in another currency than the list; the parameters of a request past 100, or past 1 MiB |
 | `Domain\Exception\AlreadyDecided` | `LogicException` | A suggestion decided a second time, or the decision on a failed task |
 | `Application\Exception\UnknownTask` | `LogicException` | A kind the configuration does not define |
 | `Application\Exception\MissingPrompt` | `LogicException` | A kind without user prompt in the locale nor its fallbacks |
 | `Application\Exception\NoUserKey` | `RuntimeException` | Under `require_user`, a task without owner, or whose owner has no key for the platform |
-| `Application\Exception\TaskFailed` | `RuntimeException` | The model call failed; the provider's exception is the previous one |
+| `Application\Exception\TaskFailed` | `RuntimeException` | The model call failed; the provider's exception is the previous one. Also a streamed answer past 4 MiB, or a Replicate output that is not a raster image |
 | `Application\Exception\TooManyTasks` | `RuntimeException` | The subject already runs as many tasks at once as `quota.concurrency` allows; nothing was counted nor called |
 | `Application\Exception\UnknownSuggestion` | `RuntimeException` | A decision on an identifier the journal does not hold |
 | `Application\Exception\UnknownPlatform` | `LogicException` | A platform that is not declared, or a person's key for a platform without `user_key_factory`; reported as the previous exception of `TaskFailed` |

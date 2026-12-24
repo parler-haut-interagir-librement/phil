@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf31292786fcf2931f80f9af3c6b819c6bef8e6a3aa7eadcf43406681cae155d -->
+<!-- phil-dev source-sha256=ab0f93d454d975bcf4aa4946b2ca498be9f629e52f80e41243ae8846479e88e5 -->
 # Configuration
 
 ```yaml
@@ -33,6 +33,7 @@ phil_ai:
         ceiling_meter: ai_ceiling
         ceiling_subject: phil_ai.application
         concurrency: ~                             # how many tasks of one subject run at once, through symfony/semaphore
+        concurrency_ttl: 300                       # how long a place is held without being renewed, in seconds
         semaphore_factory: semaphore.factory
     translation_domain: phil_ai
     store: doctrine
@@ -61,6 +62,7 @@ phil_ai:
 | `quota.ceiling_meter` | `null` | Le compteur des dépenses de toute l'application, en millionièmes de la devise, réservé et réglé comme le budget. |
 | `quota.ceiling_subject` | `phil_ai.application` | Le sujet sur lequel le plafond est compté. |
 | `quota.concurrency` | `null` | Le nombre de tâches d'un même sujet exécutées en même temps, 1 ou plus ; `null` pour aucune borne. Exige `usage_meter` et `symfony/semaphore`. |
+| `quota.concurrency_ttl` | `300` | Le temps pendant lequel une place parmi ces tâches est tenue sans être renouvelée, en secondes, 1 ou plus : plus long que l'appel le plus long. Voir [Les tâches en cours en même temps](keys-and-quotas.md#les-tâches-en-cours-en-même-temps). |
 | `quota.semaphore_factory` | `semaphore.factory` | Le service de fabrique `symfony/semaphore` de `quota.concurrency`. |
 | `translation_domain` | `phil_ai` | Le domaine de traduction des invites. |
 | `store` | `doctrine` | L'endroit où le journal est gardé : `doctrine`, ou `memory` pour les tests. |
@@ -68,9 +70,10 @@ phil_ai:
 
 La configuration est vérifiée à la construction du conteneur. Sont refusés avec l'`InvalidConfigurationException` de
 Symfony : une tâche sur une plateforme non déclarée, un secret sans fabrique, un compteur de quota, de budget ou de
-plafond ou une concurrence sans compteur d'utilisation, une concurrence inférieure à 1, une structure sans `structured`
-ou l'inverse, un outil sur une tâche d'image ou de parole, et `require_user` sans `phil/user-secrets-bundle`. Une
-concurrence dont la fabrique de sémaphore n'est pas un service échoue à la compilation du conteneur.
+plafond ou une concurrence sans compteur d'utilisation, une concurrence ou un `concurrency_ttl` inférieur à 1, une
+structure sans `structured` ou l'inverse, un outil sur une tâche d'image ou de parole, et `require_user` sans
+`phil/user-secrets-bundle`. Une concurrence dont la fabrique de sémaphore n'est pas un service échoue à la compilation
+du conteneur.
 
 ## Services
 

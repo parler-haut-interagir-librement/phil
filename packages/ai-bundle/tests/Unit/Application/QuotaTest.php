@@ -288,6 +288,15 @@ final class QuotaTest extends TestCase
             }
         }
 
+        foreach ([0.0, -1.0] as $placeTtl) {
+            try {
+                new Quota($this->meter, placeTtl: $placeTtl);
+                self::fail('A place held for no time was accepted.');
+            } catch (InvalidAiValue $invalidAiValue) {
+                self::assertSame(\sprintf('A place among the tasks running at once is held for more than 0 seconds; got %s.', $placeTtl), $invalidAiValue->getMessage());
+            }
+        }
+
         $quota = new Quota($this->meter, semaphores: $semaphores, concurrency: 1);
         self::assertNotNull($quota->enter($this->subject, KeySource::Application));
 

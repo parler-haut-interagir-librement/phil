@@ -32,6 +32,7 @@ phil_ai:
         ceiling_meter: ai_ceiling
         ceiling_subject: phil_ai.application
         concurrency: ~                             # how many tasks of one subject run at once, through symfony/semaphore
+        concurrency_ttl: 300                       # how long a place is held without being renewed, in seconds
         semaphore_factory: semaphore.factory
     translation_domain: phil_ai
     store: doctrine
@@ -60,14 +61,15 @@ phil_ai:
 | `quota.ceiling_meter` | `null` | The meter of the whole application's spending, in micros of the currency, reserved and settled like the budget. |
 | `quota.ceiling_subject` | `phil_ai.application` | The subject the ceiling is counted on. |
 | `quota.concurrency` | `null` | How many tasks of one subject run at once, 1 or more; `null` for no bound. Needs `usage_meter` and `symfony/semaphore`. |
+| `quota.concurrency_ttl` | `300` | How long a place among those tasks is held without being renewed, in seconds, 1 or more: longer than the longest call. See [Tasks running at once](keys-and-quotas.md#tasks-running-at-once). |
 | `quota.semaphore_factory` | `semaphore.factory` | The `symfony/semaphore` factory service of `quota.concurrency`. |
 | `translation_domain` | `phil_ai` | The translation domain of the prompts. |
 | `store` | `doctrine` | Where the journal is kept: `doctrine`, or `memory` for tests. |
 | `entity_manager` | `default` | The Doctrine entity manager of the journal. |
 
 The configuration is checked when the container is built: a task on a platform that is not declared, a secret without a
-factory, a quota, budget or ceiling meter or a concurrency without a usage meter, a concurrency below 1, a structure
-without `structured` or the reverse, a tool on an image or speech task, and `require_user` without
+factory, a quota, budget or ceiling meter or a concurrency without a usage meter, a concurrency or a `concurrency_ttl`
+below 1, a structure without `structured` or the reverse, a tool on an image or speech task, and `require_user` without
 `phil/user-secrets-bundle` are refused with Symfony's `InvalidConfigurationException`; a concurrency whose semaphore
 factory is not a service fails when the container is compiled.
 
