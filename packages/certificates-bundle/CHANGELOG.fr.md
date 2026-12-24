@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5137442f1076be7504741fbc9c338a0b44f2c25a7c80db3522969f62f113c1e -->
+<!-- phil-dev source-sha256=30f636c8b0072f88bad8c113f46a0268d63e9cb9d060feabf27503e57f6f15a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/certificates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.8-alpha.
+
+### Sécurité
+
+- Exige `phil/open-badges` 0.7.0-alpha et `phil/open-badges-bundle` 0.2.0-alpha, leurs dernières versions de sécurité ;
+  les versions antérieures ne sont plus acceptées. Les titres déjà émis se vérifient comme avant.
 
 ## 0.3.7-alpha - 2026-12-22
 
