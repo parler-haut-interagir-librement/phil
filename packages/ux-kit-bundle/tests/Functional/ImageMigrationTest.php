@@ -35,11 +35,11 @@ final class ImageMigrationTest extends KitTestCase
 
         self::assertStringNotContainsString('<img', $migrated);
         self::assertSame(
-            '<header><img class="isImage site-logo" src="/images/logo.svg" alt="" width="658" height="214" loading="lazy" decoding="async"></header>'
-            .'<img class="isImage" src="/images/qr.svg" alt="The code of the address" width="64" height="64" loading="lazy" decoding="async">'
-            .'<img class="isImage" src="/images/logo.svg" alt="Logo" width="42" height="42" loading="lazy" decoding="async">'
+            '<header><img class="site-logo" src="/images/logo.svg" alt="" width="658" height="214" loading="lazy" decoding="async"></header>'
+            .'<img src="/images/qr.svg" alt="The code of the address" width="64" height="64" loading="lazy" decoding="async">'
+            .'<img src="/images/logo.svg" alt="Logo" width="42" height="42" loading="lazy" decoding="async">'
             .'<picture><source type="image/avif" srcset="/images/1x/logo.avif, /images/2x/logo.avif 2x"><source type="image/webp" srcset="/images/main.webp">'
-            .'<img class="isImage" src="/images/main.png" alt="The hall" width="2906" height="1317" loading="lazy" decoding="async"></picture>',
+            .'<img src="/images/main.png" alt="The hall" width="2906" height="1317" loading="lazy" decoding="async"></picture>',
             $this->render($migrated, ['base' => '/images/']),
         );
     }

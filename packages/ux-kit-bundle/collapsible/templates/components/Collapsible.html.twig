@@ -4,7 +4,7 @@
     ## bool Whether the collapsible is disabled.
     disabled = false
 -%}
-<details data-slot="collapsible"{% if open %} open{% endif %}{% if disabled %} inert{% endif %}{{ attributes.defaults({class: 'isCollapsible'}) }}>
+<details data-slot="collapsible"{% if open %} open{% endif %}{% if disabled %} inert{% endif %}{{ attributes }}>
 {##- A `Collapsible:Trigger` followed by a `Collapsible:Content`. -#}
 {%- block content %}{% endblock -%}
 </details>

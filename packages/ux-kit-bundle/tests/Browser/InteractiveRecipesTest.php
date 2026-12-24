@@ -646,7 +646,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testASelectedRowHasTheLoudEdgeOfTheBrand(string $page): void
     {
         $this->open($page);
-        $this->perform('const probe = document.createElement("i"); probe.style.transition = "none"; document.body.append(probe); const colour = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; }; window.edge = colour("--phil-color-brand-border-loud"); window.ring = colour("--phil-color-focus"); window.row = document.querySelector("#rest .isTableBody .isTableRow"); window.report = document.querySelector("#report"); window.look = (element, property) => getComputedStyle(element)[property]; window.boxes = () => JSON.stringify([...document.querySelectorAll("#rest .isTableRow, #tree .isTreeRow")].map((row) => row.getBoundingClientRect())); window.before = window.boxes(); window.row.setAttribute("aria-selected", "true"); window.report.setAttribute("aria-selected", "true")');
+        $this->perform('const probe = document.createElement("i"); probe.style.transition = "none"; document.body.append(probe); const colour = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; }; window.edge = colour("--phil-color-brand-border-loud"); window.ring = colour("--phil-color-focus"); window.row = document.querySelector("#rest tbody tr"); window.report = document.querySelector("#report"); window.look = (element, property) => getComputedStyle(element)[property]; window.boxes = () => JSON.stringify([...document.querySelectorAll("#rest [data-slot=table] tr, #tree .isTreeRow")].map((row) => row.getBoundingClientRect())); window.before = window.boxes(); window.row.setAttribute("aria-selected", "true"); window.report.setAttribute("aria-selected", "true")');
 
         self::assertTrue($this->read('look(row, "outlineStyle") === "solid" && look(row, "outlineColor") === edge'), 'the row of the table');
         self::assertTrue($this->read('look(report.querySelector(".isTreeRow"), "borderTopStyle") === "solid" && look(report.querySelector(".isTreeRow"), "borderTopColor") === edge'), 'the row of the tree');
@@ -673,7 +673,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testASelectedRowKeepsItsFillAmongStripes(string $page): void
     {
         $this->open($page);
-        $this->perform('const body = document.querySelector("#rest .isTableBody"); body.closest("table").classList.add("isStriped"); for (let copy = 0; copy < 3; copy++) { body.append(body.firstElementChild.cloneNode(true)); } window.rows = [...body.children]; window.rows[0].setAttribute("aria-selected", "true"); window.rows[1].setAttribute("aria-selected", "true"); window.fill = (row) => getComputedStyle(row).backgroundColor');
+        $this->perform('const body = document.querySelector("#rest tbody"); body.closest("table").classList.add("isStriped"); for (let copy = 0; copy < 3; copy++) { body.append(body.firstElementChild.cloneNode(true)); } window.rows = [...body.children]; window.rows[0].setAttribute("aria-selected", "true"); window.rows[1].setAttribute("aria-selected", "true"); window.fill = (row) => getComputedStyle(row).backgroundColor');
 
         self::assertTrue($this->read('fill(rows[1]) === fill(rows[0])'), 'two selected rows, one of them striped');
         self::assertFalse($this->read('fill(rows[3]) === fill(rows[2]) || fill(rows[3]) === fill(rows[1])'), 'a striped row that is not selected');
@@ -690,7 +690,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         try {
             $this->open('index.html');
-            $this->perform('const probe = document.createElement("i"); document.body.append(probe); window.system = (name) => { probe.style.color = name; return getComputedStyle(probe).color; }; window.look = (selector, property, pseudo) => getComputedStyle(document.querySelector(selector), pseudo)[property]; document.querySelector("#report").setAttribute("aria-selected", "true"); document.querySelector("#rest .isTableRow").setAttribute("aria-selected", "true"); document.querySelector("#rest .isTableRow").classList.add("isChosen")');
+            $this->perform('const probe = document.createElement("i"); document.body.append(probe); window.system = (name) => { probe.style.color = name; return getComputedStyle(probe).color; }; window.look = (selector, property, pseudo) => getComputedStyle(document.querySelector(selector), pseudo)[property]; document.querySelector("#report").setAttribute("aria-selected", "true"); document.querySelector("#rest [data-slot=table] tr").setAttribute("aria-selected", "true"); document.querySelector("#rest [data-slot=table] tr").classList.add("isChosen")');
 
             foreach ([
                 'a pressed button' => '#button-pressed',
@@ -713,7 +713,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             self::assertSame(5, $this->read('new Set([...document.querySelectorAll("#own .isActivityCalendar .isActivityCalendarDay")].map((day) => getComputedStyle(day).backgroundColor)).size'), 'the levels of a calendar');
             self::assertSame('rgba(0, 0, 0, 0)', $this->read('look("#button-busy", "color")'), 'the label under the ring of a busy button');
 
-            $this->perform('const body = document.querySelector("#rest .isTableBody"); body.append(body.firstElementChild.cloneNode(true)); body.lastElementChild.setAttribute("aria-selected", "true"); body.lastElementChild.classList.add("isStripedRow"); body.closest("table").classList.add("isStriped")');
+            $this->perform('const body = document.querySelector("#rest tbody"); body.append(body.firstElementChild.cloneNode(true)); body.lastElementChild.setAttribute("aria-selected", "true"); body.lastElementChild.classList.add("isStripedRow"); body.closest("table").classList.add("isStriped")');
             self::assertSame([true, true], $this->read('[look(".isStripedRow", "backgroundColor") === system("Highlight"), look(".isStripedRow", "color") === system("HighlightText")]'), 'a chosen row among stripes');
             $this->perform('document.querySelector(".isStripedRow").closest("table").classList.replace("isStriped", "hasHover")');
             $this->force(['hover']);
@@ -1209,7 +1209,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         // A part may be dressed by its element, a button, or by its data-slot, as the CSS of phil-ux wants it, rather
         // than by a class.
         $this->perform('const rules = (list) => [...list].flatMap((rule) => [rule, ...(rule.cssRules ? rules(rule.cssRules) : [])]); window.dressed = rules([...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])).map((rule) => rule.selectorText ?? "").join(" ")');
-        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "select-option", "select-optgroup", "alert-dialog-trigger", "accordion-item", "accordion-trigger", "accordion-content", "kbd", "progress", "radio-group-item"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
+        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "select-option", "select-optgroup", "alert-dialog-trigger", "accordion-item", "accordion-trigger", "accordion-content", "kbd", "progress", "radio-group-item", "dialog-content", "alert-dialog-content", "collapsible", "separator", "table-caption", "table-header", "table-body", "table-footer", "table-row", "table-head", "table-cell"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
     }
 
     /**
@@ -1710,6 +1710,79 @@ final class InteractiveRecipesTest extends BrowserTestCase
         self::assertNotSame('rgb(255, 0, 0)', $this->read('getComputedStyle(document.querySelector("#probe")).color'));
 
         $this->perform('window.violations = []');
+    }
+
+    /**
+     * An `article` is a card by its element, but for the one that holds the title of the page; a Card stays one whatever
+     * its title.
+     */
+    #[DataProvider('modes')]
+    public function testAnArticleIsACardUnlessItIsThePage(string $page): void
+    {
+        $this->open($page);
+        $this->perform('window.frame = (selector) => { const style = getComputedStyle(document.querySelector(selector)); return [style.borderTopStyle, style.paddingTop, style.boxShadow !== "none"]; }');
+
+        self::assertSame(['solid', '16px', true], $this->read('frame("#bare-article")'));
+        self::assertSame('0px', $this->read('getComputedStyle(document.querySelector("#bare-article > :last-child")).marginBottom'));
+        self::assertSame(['none', '0px', false], $this->read('frame("#page-article")'));
+        self::assertSame(['solid', '0px', true], $this->read('frame("#titled-card")'), 'a Card spaces its parts itself');
+    }
+
+    /**
+     * A region that is loading turns a ring and still answers, for a form of filters says it while its answer comes; the
+     * page, which Turbo marks at each visit, draws none, and a dialog or a popover stays in its place.
+     */
+    #[DataProvider('modes')]
+    public function testABusyRegionShowsARingAndStaysUsable(string $page): void
+    {
+        $this->open($page);
+        $this->perform('window.ring = (selector) => getComputedStyle(document.querySelector(selector), "::after").animationName; document.querySelector("#busy-region-button").addEventListener("click", () => { window.answered = true; }); ["html", "body", "#busy-region", "#dialog-modal"].forEach((selector) => document.querySelector(selector).setAttribute("aria-busy", "true")); document.body.insertAdjacentHTML("beforeend", "<div id=busy-popover popover aria-busy=true>Loading</div>")');
+
+        self::assertSame(['none', 'none', 'phil-spin'], $this->read('["html", "body", "#busy-region"].map(ring)'));
+
+        $this->click('#busy-region-button');
+        self::assertTrue($this->read('window.answered === true'));
+
+        $this->perform('document.querySelector("#dialog-modal").showModal(); document.querySelector("#busy-popover").showPopover()');
+        self::assertSame(['fixed', 'fixed', 'phil-spin'], $this->read('[getComputedStyle(document.querySelector("#dialog-modal")).position, getComputedStyle(document.querySelector("#busy-popover")).position, ring("#busy-popover")]'));
+    }
+
+    /**
+     * What an image asks for holds in a box that has a say on its images: whole in an AspectRatio and in a BeforeAfter, a
+     * disc in a text; and an image that asks for nothing covers the box, or is rounded by the text.
+     */
+    #[DataProvider('plainAndStrict')]
+    public function testAnImageKeepsItsFitAndItsFrameInTheBoxesOfOthers(string $page): void
+    {
+        $this->open($page);
+        $this->perform('window.look = (selector, property) => getComputedStyle(document.querySelector(selector))[property]');
+
+        self::assertSame(['contain', 'cover', 'contain', 'contain'], $this->read('["#contained-ratio img", "#covered-ratio img", "#contained-cut .isBeforeAfterAfter img", "#contained-cut .isBeforeAfterBefore img"].map((selector) => look(selector, "objectFit"))'));
+        self::assertSame(['50%', true], $this->read('[look("#prose-token", "borderTopLeftRadius"), look("#prose-plain", "borderTopLeftRadius") !== "0px"]'));
+
+        $this->emulate([], 'print');
+
+        try {
+            self::assertSame(['contain', 'contain', 'cover', 'cover'], $this->read('["#contained-ratio img", "#covered-ratio img", "#pawn", ".isBleed img"].map((selector) => look(selector, "objectFit"))'), 'on paper, whole unless it covers its box by itself');
+        } finally {
+            $this->emulate([]);
+        }
+    }
+
+    /**
+     * A group of buttons is a row by its role; the recipes that carry the role for something else keep their layout, and
+     * the buttons of a ButtonGroup stay soldered.
+     */
+    #[DataProvider('modes')]
+    public function testAGroupOfControlsIsARowAndTheRecipesKeepTheirs(string $page): void
+    {
+        $this->open($page);
+        $this->perform('document.querySelector("#carousel [data-slot=carousel-item]").append(document.createElement("button")); document.body.insertAdjacentHTML("beforeend", "<div id=menu-group class=isDropdownGroup role=group><button></button></div>"); window.look = (selector, property) => getComputedStyle(document.querySelector(selector))[property]');
+
+        self::assertSame(['flex', '8px'], $this->read('[look("#bare-group", "display"), look("#bare-group", "columnGap")]'));
+        self::assertSame(['tabular-nums'], $this->read('[look("#bare-output", "fontVariantNumeric")]'));
+        self::assertSame(['block', 'block', '0px'], $this->read('[look("#carousel [data-slot=carousel-item]", "display"), look("#menu-group", "display"), look("#soldered", "columnGap")]'));
+        self::assertTrue($this->read('(() => { const [first, second] = [...document.querySelectorAll("#soldered > button")].map((button) => button.getBoundingClientRect()); return Math.abs(Math.max(first.left, second.left) - Math.min(first.right, second.right)) <= 1.5; })()'), 'the buttons share their border');
     }
 
     /**

@@ -15,19 +15,19 @@
         {% else %}
             {% component (phil_sites_console_kit('Table')) %}
                 {% block content %}
-                    <thead class="isTableHeader"><tr class="isTableRow">
-                        <th class="isTableHead" scope="col">{{ 'column.package'|trans({}, domain) }}</th>
-                        <th class="isTableHead" scope="col">{{ 'versions.newest'|trans({}, domain) }}</th>
-                        {% for site in matrix.sites %}<th class="isTableHead" scope="col">{{ site }}</th>{% endfor %}
+                    <thead><tr>
+                        <th scope="col">{{ 'column.package'|trans({}, domain) }}</th>
+                        <th scope="col">{{ 'versions.newest'|trans({}, domain) }}</th>
+                        {% for site in matrix.sites %}<th scope="col">{{ site }}</th>{% endfor %}
                     </tr></thead>
-                    <tbody class="isTableBody">
+                    <tbody>
                         {% for package in matrix.packages %}
-                            <tr class="isTableRow">
-                                <th class="isTableHead" scope="row">{{ package }}</th>
-                                <td class="isTableCell">{{ matrix.newest[package] }}</td>
+                            <tr>
+                                <th scope="row">{{ package }}</th>
+                                <td>{{ matrix.newest[package] }}</td>
                                 {% for site in matrix.sites %}
                                     {% set version = matrix.version(site, package) %}
-                                    <td class="isTableCell"{% if matrix.isBehind(site, package) %} data-behind="true"{% endif %}>
+                                    <td{% if matrix.isBehind(site, package) %} data-behind="true"{% endif %}>
                                         {% if version is null %}—{% elseif matrix.isBehind(site, package) %}{% component (phil_sites_console_kit('Badge')) with {variant: 'destructive'} %}{% block content %}{{ version }}{% endblock %}{% endcomponent %}{% else %}{{ version }}{% endif %}
                                     </td>
                                 {% endfor %}

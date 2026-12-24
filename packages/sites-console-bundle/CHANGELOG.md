@@ -6,6 +6,15 @@ All notable changes to `phil/sites-console-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.6-alpha.
+
+### Changed
+
+- The tables of the console write plain rows and cells, without the classes `isTable…` that `phil/ux-css` 0.9 no longer
+  has.
+
 ## 0.1.5-alpha - 2026-12-22
 
 ### Changed

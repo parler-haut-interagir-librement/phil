@@ -5,11 +5,34 @@ declare(strict_types=1);
 namespace Phil\UxKitBundle\Tests\Functional;
 
 use DateTimeImmutable;
+use Phil\UxKitBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 #[CoversNothing]
 final class OwnRecipesTest extends KitTestCase
 {
+    /**
+     * What phil/ux-css dresses by the element or by the data-slot of a part.
+     */
+    private const array CARRIED_BY_THE_BASE = [
+        'isTable', 'isTableHead', 'isTableRow', 'isTableHeader', 'isTableCaption', 'isTableFooter', 'isTableBody', 'isTableCell',
+        'isDialog', 'isDialogHeader', 'isDialogTitle', 'isDialogDescription', 'isDialogFooter', 'isSheetHeader',
+        'isSheetTitle', 'isSheetDescription', 'isSheetFooter', 'isCollapsible', 'isCollapsibleTrigger', 'isCollapsibleContent',
+        'isCredit', 'isLicense', 'isCreation', 'isDescription', 'isImage',
+        'isCardHeader', 'isCardBody', 'isCardTitle', 'isCardDescription', 'isCardFooter', 'isCardAction',
+    ];
+
+    public function testNoRecipeWritesAClassTheBaseCarries(): void
+    {
+        $templates = glob(TestKernel::KIT_DIR.'/*/templates/components/{*,*/*}.html.twig', \GLOB_BRACE);
+        self::assertIsArray($templates);
+        self::assertNotSame([], $templates);
+
+        foreach ($templates as $template) {
+            self::assertDoesNotMatchRegularExpression('/\b(?:'.implode('|', self::CARRIED_BY_THE_BASE).')\b/', (string) file_get_contents($template), $template);
+        }
+    }
+
     public function testACopyButtonHidesUntilItsControllerRuns(): void
     {
         $html = $this->render('<twig:CopyButton text="<x>" copiedLabel="Fait" />');

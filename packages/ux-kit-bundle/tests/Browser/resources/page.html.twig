@@ -302,6 +302,22 @@
         {#- Its controller, which would write the scheme the modes set, is not registered in app.js. -#}
         <twig:ThemeSwitcher />
     </section>
+    {#- What the base dresses without a class, and what the recipes keep of their own over it. -#}
+    <section id="semantic" class="isStack">
+        <article id="bare-article"><h2>A card</h2><p>Dressed by its element.</p></article>
+        <article id="page-article"><h1>A page</h1><p>Whole in its article, without a frame.</p></article>
+        <twig:Card id="titled-card"><twig:Card:Header><twig:Card:Title :level="1">A title of the first level</twig:Card:Title></twig:Card:Header><twig:Card:Content><p>Still a card.</p></twig:Card:Content></twig:Card>
+        <output id="bare-output">42</output>
+        <div id="bare-group" role="group" aria-label="Answers"><button type="button">Yes</button><button type="button">No</button></div>
+        <div id="busy-region"><button id="busy-region-button" type="button">Filter</button></div>
+        <twig:ButtonGroup id="soldered"><twig:Button>One</twig:Button><twig:Button>Two</twig:Button><twig:ButtonGroup:Separator /><twig:Button>Three</twig:Button></twig:ButtonGroup>
+        <twig:Separator id="upright" orientation="vertical" />
+        <twig:AspectRatio id="contained-ratio" ratio="1" class="demoRatio"><twig:Image :src="wide|replace({COLOUR: 'teal'})" alt="A band whole in its box" :width="400" :height="200" fit="contain" /></twig:AspectRatio>
+        <twig:AspectRatio id="covered-ratio" ratio="1" class="demoRatio"><twig:Image :src="wide|replace({COLOUR: 'teal'})" alt="A band covering its box" :width="400" :height="200" /></twig:AspectRatio>
+        <twig:BeforeAfter id="contained-cut" label="Cut of the contained"><twig:block name="after"><twig:Image :src="square|replace({COLOUR: 'teal'})" alt="After" :width="400" :height="400" fit="contain" /></twig:block><twig:block name="before"><twig:Image :src="square|replace({COLOUR: 'navy'})" alt="Before" :width="400" :height="400" fit="contain" /></twig:block></twig:BeforeAfter>
+        <div class="isProse"><twig:Image id="prose-token" :src="square|replace({COLOUR: 'maroon'})" alt="A pawn in a text" :width="96" :height="96" frame="token" /><twig:Image id="prose-plain" :src="square|replace({COLOUR: 'olive'})" alt="A square in a text" :width="96" :height="96" /></div>
+        <twig:Table id="rows"><twig:Table:Body><twig:Table:Row><twig:Table:Head scope="row">Row</twig:Table:Head><twig:Table:Cell>1<table id="nested-table"><tbody><tr><td>Nested</td></tr></tbody></table></twig:Table:Cell></twig:Table:Row></twig:Table:Body></twig:Table>
+    </section>
 </main>
 </body>
 </html>

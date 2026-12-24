@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b08dd0e705c237723185bc9f3c132c85ccde7619da3c604d3e780522f1e07e02 -->
+<!-- phil-dev source-sha256=72015e87d64a527b2584b45b6871ddb04e5f653dcd41dfdd5bab9fe06fac472d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/short-link-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+### Modifié
+
+- La liste des liens écrit un simple tableau, marqué `data-slot="table"`, sans les classes `isTable…` que `phil/ux-css`
+  0.9 n'a plus.
 
 ## 0.1.5-alpha - 2026-12-22
 

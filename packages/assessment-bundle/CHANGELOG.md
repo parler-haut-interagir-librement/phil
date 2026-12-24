@@ -6,6 +6,15 @@ All notable changes to `phil/assessment-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- The questions of a result, of an attempt to grade and of the page of a question are cards by their `article`, without
+  the class `isCard`. They need `phil/ux-css` 0.9: with an earlier one, they lose their frame.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Changed

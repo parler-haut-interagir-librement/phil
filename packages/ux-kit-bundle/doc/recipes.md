@@ -26,7 +26,7 @@ it depends.
 | `width`, `height` | `null` | The image's size, to reserve its space |
 | `loading` | `eager` | `eager` above the fold, `lazy` below |
 
-The `img` carries `isImage`, under the height of `isLogo`; a refused URL is left out as in `Picture`.
+The `img` takes the height of `isLogo`; a refused URL is left out as in `Picture`.
 
 ## AnimatedHeadline
 
@@ -96,7 +96,7 @@ The `image` recipe holds two components, under the prop names of Symfony UX Imag
 `image_check()` of the bundle of `phil/ux-kit-bundle` and `preload()` of Symfony WebLink, and needs both packages and
 the StimulusBundle.
 
-`<twig:Image>`: an `img` of class `isImage`, in a `figure` with its `caption`, its credit, its license, its creation and
+`<twig:Image>`: an `img` in a `figure` with its `caption`, its credit, its license, its creation and
 its description.
 
 | Prop | Default | |
@@ -116,14 +116,14 @@ its description.
 | `decoding` | `null` | `async`, `sync` or `auto`, overriding `priority`; `async` when null without `priority` |
 | `caption` | `null` | A `figcaption`, escaped: the image is then in a `figure`, decorative or not |
 | `captionPosition` | `'below'` | `below` the image, or `overlay`, over its foot on a veil dark enough for light text, the `figure` of class `hasOverlayCaption` |
-| `credit` | `null` | Who made the image, as the site writes it, in a `small` of class `isCredit` under the caption |
-| `license`, `licenseHref` | `null` | The name of the license, in a `small` of class `isLicense`, linked to its address with `rel="license"` |
-| `creation` | `null` | A code of the IPTC Digital Source Type vocabulary, or an enum whose value is one, said in a `small` of class `isCreation` |
+| `credit` | `null` | Who made the image, as the site writes it, in a `small` under the caption |
+| `license`, `licenseHref` | `null` | The name of the license, in a `small`, linked to its address with `rel="license"` |
+| `creation` | `null` | A code of the IPTC Digital Source Type vocabulary, or an enum whose value is one, said in a `small` marked `data-digital-source-type` |
 | `creationLabel` | `null` | The words that say the creation; `image.creation.` and the code when null, the vocabulary's name |
 | `deferred` | `false` | An image far below the fold, fetched after the others: `fetchpriority="low"`; `priority` wins over it |
 | `placeholder` | `null` | The colour of its box while it loads, a quiet tone of the tokens: `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` (`hasPlaceholderBlue`…), or `custom`, read from `--phil-image-placeholder` (`hasPlaceholder`) |
 | `preview` | `null` | A tiny version of the image, inline in base 64 (PNG, JPEG, GIF, WebP or AVIF), painted blurred behind it while it loads by the `image-preview` controller (`hasPreview`); any other value left out |
-| `description` | `null` | A long description, escaped, in a `details` of class `isDescription` after the image, its text the image is described by through `aria-describedby` |
+| `description` | `null` | A long description, escaped, in a `details` after the image, its text the image is described by through `aria-describedby` |
 | `descriptionLabel` | `null` | The words of the description's `summary`; `image.description` when null |
 | `frame` | `null` | A frame of the tokens, words separated by spaces: `rounded` (`hasRounded`), `framed` (`hasFramed`), `raised` (`hasRaised`), or `token` (`hasToken`), a square disc in a ring for a pawn or an avatar; an unknown word left out |
 | `pixelated` | `false` | Pixel art, enlarged without blurring its pixels (`hasPixelated`) |
@@ -149,7 +149,7 @@ placeholder, the preview, the frame, the pixel art and the view transition are c
 `hasPreview`, `hasRounded`…, `hasPixelated`, `hasTransition`), never an inline style: the recipe works under a strict
 Content Security Policy, which the browser suite applies.
 
-The other attributes go to the `img`, not to a root, and only `id`, `class` (added to `isImage`), `title`,
+The other attributes go to the `img`, not to a root, and only `id`, `class` (added to those of the recipe), `title`,
 `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` and `aria-*`, written with `html_attr()` of
 `twig/html-extra`; a decorative image also leaves out `title` and `aria-*`, which would name it. A value of `loading`
 or `decoding` outside the listed ones falls back to the default. A `javascript:`, `vbscript:` or `data:` URL other
@@ -283,7 +283,7 @@ creation. Without a source left, nothing is drawn.
 | `label` | `null` | The name of the video, `aria-label`, when no caption names it |
 | `fallbackLabel` | `null` | The words of the link a browser that plays no video shows; `video.download` when null |
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | As for `Image` |
-| `transcript` | `null` | A disclosure of class `isDescription` after the video, which describes it through `aria-describedby` |
+| `transcript` | `null` | A disclosure after the video, which describes it through `aria-describedby` |
 | `transcriptLabel` | `null` | The words of its summary; `video.transcript` when null |
 
 There is no autoplay: an `autoplay` attribute is left out. Its addresses are checked as those of an image, by

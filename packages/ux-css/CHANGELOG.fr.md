@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cccd721f06b69ed59f1a56d8c1e0b276598464a4a16e9d25689d88be52765e6f -->
+<!-- phil-dev source-sha256=05f8427ad4e67d2651ebd7315056d78709b6ffbd911160f1362996aa88ce069e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,13 +25,16 @@ La prochaine version est la 0.9.0-alpha.
   `popover`, par le CSS d'ancrage, contre ce qui les a ouverts : `isTop`, `isBottom`, `isStart` et `isEnd` pour le côté,
   `isAlignedStart`, `isAlignedCenter` et `isAlignedEnd` le long de celui-ci. Sans place à cet endroit, le panneau est
   repoussé dans l'écran, passe de l'autre côté ou se pose au bas de l'écran, comme dans un navigateur sans ancres.
+- La base habille quatre éléments de plus : `article` en carte, `output` en chiffres tabulaires, `[role="group"]` autour
+  de contrôles en rangée, et `[aria-busy="true"]` sous un anneau, toujours utilisable. L'`article` qui contient le `h1`
+  est la page elle-même et ne prend pas de cadre ; un `article` nu jusqu'ici, une réponse ou un avis, en gagne un.
 
 ### Modifié
 
 - Un `isToggle` coché prend la bordure forte de la marque : son remplissage seul était trop proche de la surface pour le
   distinguer d'un autre qui ne l'est pas (WCAG 1.4.11).
-- Une `isTableRow` ou un `isTreeItem` sélectionné prend la bordure forte de la marque, à 3:1, pour la même raison. Chaque
-  `isTreeRow` garde la place de cette bordure, un pixel de chaque côté, pour que rien ne bouge à la sélection.
+- Une rangée de tableau ou un `isTreeItem` sélectionné prend la bordure forte de la marque, à 3:1, pour la même raison.
+  Chaque `isTreeRow` garde la place de cette bordure, un pixel de chaque côté, pour que rien ne bouge à la sélection.
 - La couleur du `data-color` d'une pastille garde sa teinte mais déplace sa clarté autant qu'il le faut pour que son
   texte atteigne 4,5:1 : un violet sombre ne se lisait pas dans le schéma sombre, ni un jaune dans le clair.
 
@@ -42,6 +45,22 @@ La prochaine version est la 0.9.0-alpha.
 - **Rupture.** `[popover][data-placed]`, `--phil-tooltip-arrow-x` et `--phil-tooltip-arrow-y`, qu'un contrôleur écrivait
   avec la place qu'il avait calculée. La flèche d'une infobulle demande son `isTooltipWrapper` et un
   `data-slot="tooltip-trigger"` dans la boîte `hasTooltip` ; les côtés s'écrivent sur le conteneur, plus sur la bulle.
+- **Rupture.** `isTable`, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow`, `isTableHead`, `isTableCell` et
+  `isTableCaption` : un tableau est habillé par ses éléments, et celui du kit par le `data-slot="table"` du `table`. Une
+  rangée sélectionnée est tout `tr` qui a `aria-selected="true"`. L'en-tête d'une rangée, dans le corps, est centré
+  comme ses cellules.
+- **Rupture.** `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter` et les mêmes
+  d'`isSheet`, au profit du `data-slot` de chaque partie ; `isCollapsible`, `isCollapsibleTrigger` et
+  `isCollapsibleContent`, au profit de `details` et des leurs ; `isCredit`, `isLicense` et `isCreation`, au profit de
+  tout `small` d'un `figcaption` ; `isDescription`, au profit du `details` d'une `figure`. Un `hr` n'a plus besoin
+  d'`isSeparator`, qui reste pour un `div` avec un libellé. Un `dialog` sans classe est aussi large que le permet la
+  taille de son panneau.
+- **Rupture.** `isImage` : la base fait déjà un bloc de toute `img`. Les classes qui l'accompagnent restent, sur
+  l'`img`. Dans un `isAspectRatio`, un `isBeforeAfter` ou un `isProse`, ce que l'image demande l'emporte sur la boîte,
+  comme avant.
+- **Rupture.** `isCardHeader`, `isCardBody`, `isCardTitle`, `isCardDescription`, `isCardFooter` et `isCardAction`, au
+  profit du `data-slot` de chaque partie : `card-header`, `card-content`, `card-title`, `card-description`,
+  `card-footer` et `card-action`. `isCard` reste, pour une carte qui n'est pas un `article`.
 
 ### Corrigé
 
@@ -55,7 +74,7 @@ La prochaine version est la 0.9.0-alpha.
   ou d'arbre. `progress` et `meter`, qui disparaissaient, ont un bord et une valeur ; les échantillons d'un sélecteur de
   couleur, la légende d'un graphique et les niveaux d'un calendrier d'activité gardent leurs couleurs ; un bouton occupé
   cache son libellé sous son anneau.
-- Une `isTableRow` sélectionnée garde son remplissage dans un tableau `isStriped`, où une sur deux prenait celui des
+- Une rangée sélectionnée garde son remplissage dans un tableau `isStriped`, où une sur deux prenait celui des
   rayures, et ses couleurs sous le pointeur dans un tableau `hasHover`, là où le système les force.
 
 ## 0.8.0-alpha - 2026-12-22

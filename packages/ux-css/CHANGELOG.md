@@ -22,12 +22,15 @@ The next version is 0.9.0-alpha.
   `popover`, by anchor positioning, against what opened it: `isTop`, `isBottom`, `isStart` and `isEnd` for the side,
   `isAlignedStart`, `isAlignedCenter` and `isAlignedEnd` along it. With no room there, it is pushed back into the screen,
   goes to the other side, or lies at the foot of the screen, as it does in a browser without anchors.
+- The base dresses four more elements: `article` as a card, `output` in tabular figures, `[role="group"]` around
+  controls as a row, and `[aria-busy="true"]` under a ring, still usable. The `article` that holds the `h1` is the page
+  itself and takes no frame; an `article` that was bare until now, an answer or a review, gains one.
 
 ### Changed
 
 - A checked `isToggle` takes the loud border of the brand: its fill alone stood too close to the surface to tell it from
   one that is off (WCAG 1.4.11).
-- A selected `isTableRow` or `isTreeItem` takes the loud border of the brand, at 3:1, for the same reason. Every
+- A selected row of a table or `isTreeItem` takes the loud border of the brand, at 3:1, for the same reason. Every
   `isTreeRow` keeps the room of that border, one pixel on each side, so that nothing moves when it is selected.
 - The colour of the `data-color` of a badge keeps its hue but moves its lightness as far as its text needs to reach
   4.5:1: a dark purple could not be read in the dark scheme, nor a yellow in the light one.
@@ -39,6 +42,19 @@ The next version is 0.9.0-alpha.
 - **Break.** `[popover][data-placed]`, `--phil-tooltip-arrow-x` and `--phil-tooltip-arrow-y`, which a controller wrote
   with the place it had computed. The arrow of a tooltip needs its `isTooltipWrapper` and a
   `data-slot="tooltip-trigger"` in the `hasTooltip` box; the sides are written on the wrapper, no longer on the bubble.
+- **Break.** `isTable`, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow`, `isTableHead`, `isTableCell` and
+  `isTableCaption`: a table is dressed by its elements, and that of the kit by the `data-slot="table"` of the `table`. A
+  selected row is any `tr` with `aria-selected="true"`. The header of a row, in the body, is centred like its cells.
+- **Break.** `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter` and the same of
+  `isSheet`, for the `data-slot` of each part; `isCollapsible`, `isCollapsibleTrigger` and `isCollapsibleContent`, for
+  `details` and theirs; `isCredit`, `isLicense` and `isCreation`, for any `small` of a `figcaption`; `isDescription`,
+  for the `details` of a `figure`. An `hr` needs no `isSeparator`, which stays for a `div` with a label. A `dialog`
+  without a class is as wide as its panel size allows.
+- **Break.** `isImage`: the base already makes a block of every `img`. The classes that go with it stay, on the `img`.
+  In an `isAspectRatio`, an `isBeforeAfter` or an `isProse`, what the image asks for wins over the box, as before.
+- **Break.** `isCardHeader`, `isCardBody`, `isCardTitle`, `isCardDescription`, `isCardFooter` and `isCardAction`, for
+  the `data-slot` of each part: `card-header`, `card-content`, `card-title`, `card-description`, `card-footer` and
+  `card-action`. `isCard` stays, for a card that is not an `article`.
 
 ### Fixed
 
@@ -51,7 +67,7 @@ The next version is 0.9.0-alpha.
   selection: a button, a toggle, a reaction, a page, a tab, a step, a row of a table or of a tree. `progress` and
   `meter`, which disappeared, have an edge and a value; the swatches of a colour picker, the legend of a chart and the
   levels of an activity calendar keep their colours; a busy button hides its label under its ring.
-- A selected `isTableRow` keeps its fill in an `isStriped` table, where every other one took the fill of the stripes, and
+- A selected row keeps its fill in an `isStriped` table, where every other one took the fill of the stripes, and
   its colours under the pointer in a `hasHover` one, where the system forces them.
 
 ## 0.8.0-alpha - 2026-12-22

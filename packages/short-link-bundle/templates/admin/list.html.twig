@@ -15,33 +15,33 @@
         <button class="isButton" type="submit">{{ 'action.search'|trans({}, 'phil_short_link') }}</button>
     </form>
 
-    <div class="isScrollable"><table class="isTable">
-        <thead class="isTableHeader">
-        <tr class="isTableRow">
-            <th class="isTableHead" scope="col">{{ 'field.code'|trans({}, 'phil_short_link') }}</th>
-            <th class="isTableHead" scope="col">{{ 'field.target'|trans({}, 'phil_short_link') }}</th>
-            <th class="isTableHead" scope="col">{{ 'field.state'|trans({}, 'phil_short_link') }}</th>
-            <th class="isTableHead" scope="col">{{ 'field.visits'|trans({}, 'phil_short_link') }}</th>
-            <th class="isTableHead" scope="col">{{ 'field.robot_visits'|trans({}, 'phil_short_link') }}</th>
-            <th class="isTableHead" scope="col">{{ 'field.actions'|trans({}, 'phil_short_link') }}</th>
+    <div class="isScrollable"><table data-slot="table">
+        <thead>
+        <tr>
+            <th scope="col">{{ 'field.code'|trans({}, 'phil_short_link') }}</th>
+            <th scope="col">{{ 'field.target'|trans({}, 'phil_short_link') }}</th>
+            <th scope="col">{{ 'field.state'|trans({}, 'phil_short_link') }}</th>
+            <th scope="col">{{ 'field.visits'|trans({}, 'phil_short_link') }}</th>
+            <th scope="col">{{ 'field.robot_visits'|trans({}, 'phil_short_link') }}</th>
+            <th scope="col">{{ 'field.actions'|trans({}, 'phil_short_link') }}</th>
         </tr>
         </thead>
-        <tbody class="isTableBody">
+        <tbody>
         {% for row in links %}
             {% set link = row.link %}
-            <tr class="isTableRow">
-                <th class="isTableCell" scope="row">
+            <tr>
+                <th scope="row">
                     <code>{{ row.url }}</code>
                     {% if link.label %}<br><small>{{ link.label }}</small>{% endif %}
                 </th>
-                <td class="isTableCell"><code>{{ link.target }}</code></td>
-                <td class="isTableCell">
+                <td><code>{{ link.target }}</code></td>
+                <td>
                     <span class="isBadge">{{ ('state.' ~ row.state.value)|trans({}, 'phil_short_link') }}</span>
                     {% if link.validUntil %}<br><small>{{ 'field.valid_until'|trans({}, 'phil_short_link') }} {{ link.validUntil|date('Y-m-d H:i') }}</small>{% endif %}
                 </td>
-                <td class="isTableCell">{{ link.visits }}{% if link.maxVisits %} / {{ link.maxVisits }}{% endif %}</td>
-                <td class="isTableCell">{{ link.robotVisits }}</td>
-                <td class="isTableCell">
+                <td>{{ link.visits }}{% if link.maxVisits %} / {{ link.maxVisits }}{% endif %}</td>
+                <td>{{ link.robotVisits }}</td>
+                <td>
                     <a href="{{ path('phil_short_link_admin_edit', {id: link.id}) }}">{{ 'action.edit'|trans({}, 'phil_short_link') }}</a>
                     <a href="{{ path('phil_short_link_admin_qr_code', {id: link.id, format: 'svg'}) }}">{{ 'action.qr_code'|trans({}, 'phil_short_link') }}</a>
                     <form method="post" action="{{ path('phil_short_link_admin_toggle', {id: link.id}) }}">
@@ -56,7 +56,7 @@
                 </td>
             </tr>
         {% else %}
-            <tr class="isTableRow"><td class="isTableCell" colspan="6">{{ 'empty.short_links'|trans({}, 'phil_short_link') }}</td></tr>
+            <tr><td colspan="6">{{ 'empty.short_links'|trans({}, 'phil_short_link') }}</td></tr>
         {% endfor %}
         </tbody>
     </table></div>

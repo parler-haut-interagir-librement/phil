@@ -16,11 +16,11 @@ final class HotspotsTest extends KitTestCase
     public function testEachPointIsALinkPlacedByItsClassesAndItsAttributes(): void
     {
         self::assertSame(
-            '<figure><div id="plan" class="isHotspots wide"><img class="isImage" src="/plan.png" alt="The plan of the hall" width="800" height="400" loading="lazy" decoding="async">'
+            '<figure><div id="plan" class="isHotspots wide"><img src="/plan.png" alt="The plan of the hall" width="800" height="400" loading="lazy" decoding="async">'
             .'<ul role="list" class="isHotspotsList" aria-label="Rooms">'
             .'<li class="isHotspot hasHotspotX20 hasHotspotY30" data-x="20" data-y="30"><a href="/stage">Stage</a></li>'
             .'<li class="isHotspot hasHotspotX75 hasHotspotY60" data-x="72.5" data-y="62.4"><a href="#bar">Bar &amp; café</a></li>'
-            .'</ul></div><figcaption>The hall<small class="isCredit">Ana Lima</small></figcaption></figure>',
+            .'</ul></div><figcaption>The hall<small>Ana Lima</small></figcaption></figure>',
             $this->render('<twig:Hotspots id="plan" class="wide" src="/plan.png" alt="The plan of the hall" :width="800" :height="400" label="Rooms" caption="The hall" credit="Ana Lima" :spots="[{x: 20, y: 30, label: \'Stage\', href: \'/stage\'}, {x: 72.5, y: 62.4, label: \'Bar & café\', href: \'#bar\'}]" />'),
         );
     }
@@ -41,7 +41,7 @@ final class HotspotsTest extends KitTestCase
     public function testAPointWithoutWordsAddressOrPlaceOrWithARefusedAddressIsLeftOut(): void
     {
         self::assertSame(
-            '<div class="isHotspots"><img class="isImage" src="/plan.png" alt="Plan" width="8" height="4" loading="lazy" decoding="async"><ul role="list" class="isHotspotsList" aria-label="Rooms"><li class="isHotspot hasHotspotX50 hasHotspotY50" data-x="50" data-y="50"><a href="/kept">Kept</a></li></ul></div>',
+            '<div class="isHotspots"><img src="/plan.png" alt="Plan" width="8" height="4" loading="lazy" decoding="async"><ul role="list" class="isHotspotsList" aria-label="Rooms"><li class="isHotspot hasHotspotX50 hasHotspotY50" data-x="50" data-y="50"><a href="/kept">Kept</a></li></ul></div>',
             $this->render('<twig:Hotspots src="/plan.png" alt="Plan" :width="8" :height="4" label="Rooms" :spots="[
                 {x: 1, y: 1, label: \'Script\', href: \' JavaScript:alert(1)\'},
                 {x: 1, y: 1, label: \'Inline\', href: \'data:text/html,x\'},
@@ -59,7 +59,7 @@ final class HotspotsTest extends KitTestCase
     public function testWithoutAPointThereIsNoListAndARefusedImageDrawsNothing(): void
     {
         self::assertSame(
-            '<div class="isHotspots"><img class="isImage" src="/plan.png" alt="Plan" width="8" height="4" loading="lazy" decoding="async"></div>',
+            '<div class="isHotspots"><img src="/plan.png" alt="Plan" width="8" height="4" loading="lazy" decoding="async"></div>',
             $this->render('<twig:Hotspots src="/plan.png" alt="Plan" :width="8" :height="4" label="Rooms" />'),
         );
         self::assertSame('', $this->render('<twig:Hotspots src="https://tracker.example.com/plan.png" alt="Plan" :width="8" :height="4" label="Rooms" :spots="[{x: 1, y: 1, label: \'A\', href: \'/a\'}]" />'));
@@ -71,7 +71,7 @@ final class HotspotsTest extends KitTestCase
     {
         [$html, $links] = $this->renderInRequest('<twig:Hotspots src="/plan.png" :sources="[{type: \'image/avif\', srcset: \'/plan.avif\'}]" alt="Plan" :width="8" :height="4" label="Rooms" :priority="true" placeholder="green" />');
 
-        self::assertSame('<div class="isHotspots"><picture><source type="image/avif" srcset="/plan.avif"><img class="isImage hasPlaceholderGreen" src="/plan.png" alt="Plan" width="8" height="4" loading="eager" fetchpriority="high"></picture></div>', $html);
+        self::assertSame('<div class="isHotspots"><picture><source type="image/avif" srcset="/plan.avif"><img class="hasPlaceholderGreen" src="/plan.png" alt="Plan" width="8" height="4" loading="eager" fetchpriority="high"></picture></div>', $html);
         self::assertSame([[['preload'], '/plan.png', ['as' => 'image', 'imagesrcset' => '/plan.avif', 'type' => 'image/avif', 'fetchpriority' => 'high']]], $links);
     }
 

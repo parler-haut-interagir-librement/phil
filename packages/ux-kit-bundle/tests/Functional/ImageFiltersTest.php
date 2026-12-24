@@ -27,7 +27,7 @@ final class ImageFiltersTest extends KitTestCase
         self::assertSame(
             '<picture>'
             .'<source type="image/avif" srcset="https://www.example.org/media/cache/resolve/hall_avif_480/uploads/hall.jpg 480w, https://www.example.org/media/cache/resolve/hall_avif_960/uploads/hall.jpg 960w" sizes="auto, 100vw">'
-            .'<img class="isImage" src="https://www.example.org/media/cache/resolve/hall_960/uploads/hall.jpg" srcset="https://www.example.org/media/cache/resolve/hall_480/uploads/hall.jpg 480w, https://www.example.org/media/cache/resolve/hall_960/uploads/hall.jpg 960w" sizes="auto, 100vw" alt="The main hall" width="960" height="640" loading="lazy" decoding="async">'
+            .'<img src="https://www.example.org/media/cache/resolve/hall_960/uploads/hall.jpg" srcset="https://www.example.org/media/cache/resolve/hall_480/uploads/hall.jpg 480w, https://www.example.org/media/cache/resolve/hall_960/uploads/hall.jpg 960w" sizes="auto, 100vw" alt="The main hall" width="960" height="640" loading="lazy" decoding="async">'
             .'</picture>',
             $html,
         );

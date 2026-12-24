@@ -7,7 +7,7 @@
     isLightDismiss = false
 -%}
 {%- set _id = inject('dialog.id') -%}
-<dialog id="{{ _id }}" closedby="{{ isLightDismiss ? 'any' : 'closerequest' }}" aria-labelledby="{{ inject('dialog.titleId') }}" aria-describedby="{{ inject('dialog.descriptionId') }}" data-slot="dialog-content" data-dialog-target="dialog"{{ attributes.defaults({class: 'isDialog', 'data-action': (isLightDismiss ? 'click->dialog#closeOnClickOutside ' : '') ~ 'close->dialog#closed'}) }}>
+<dialog id="{{ _id }}" closedby="{{ isLightDismiss ? 'any' : 'closerequest' }}" aria-labelledby="{{ inject('dialog.titleId') }}" aria-describedby="{{ inject('dialog.descriptionId') }}" data-slot="dialog-content" data-dialog-target="dialog"{{ attributes.defaults({'data-action': (isLightDismiss ? 'click->dialog#closeOnClickOutside ' : '') ~ 'close->dialog#closed'}) }}>
 {##- The dialog content, typically includes `Dialog:Header` and optionally `Dialog:Footer`. -#}
 {%- block content %}{% endblock -%}
 {%- if showCloseButton %}

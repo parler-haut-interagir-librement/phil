@@ -4,21 +4,21 @@
 {% else %}
     {% component (phil_sites_console_kit('Table')) %}
         {% block content %}
-            <thead class="isTableHeader"><tr class="isTableRow">
-                <th class="isTableHead" scope="col">{{ 'column.when'|trans({}, 'phil_sites_console') }}</th>
-                <th class="isTableHead" scope="col">{{ 'column.action'|trans({}, 'phil_sites_console') }}</th>
-                <th class="isTableHead" scope="col">{{ 'column.site'|trans({}, 'phil_sites_console') }}</th>
-                <th class="isTableHead" scope="col">{{ 'column.actor'|trans({}, 'phil_sites_console') }}</th>
-                <th class="isTableHead" scope="col">{{ 'column.message'|trans({}, 'phil_sites_console') }}</th>
+            <thead><tr>
+                <th scope="col">{{ 'column.when'|trans({}, 'phil_sites_console') }}</th>
+                <th scope="col">{{ 'column.action'|trans({}, 'phil_sites_console') }}</th>
+                <th scope="col">{{ 'column.site'|trans({}, 'phil_sites_console') }}</th>
+                <th scope="col">{{ 'column.actor'|trans({}, 'phil_sites_console') }}</th>
+                <th scope="col">{{ 'column.message'|trans({}, 'phil_sites_console') }}</th>
             </tr></thead>
-            <tbody class="isTableBody">
+            <tbody>
                 {% for entry in entries %}
-                    <tr class="isTableRow{{ entry.succeeded ? '' : ' isDanger' }}">
-                        <td class="isTableCell"><time datetime="{{ entry.occurredAt|date('c') }}">{{ entry.occurredAt|date('Y-m-d H:i T') }}</time></td>
-                        <td class="isTableCell">{{ (('journal.' ~ entry.action.value))|trans({}, 'phil_sites_console') }}</td>
-                        <td class="isTableCell">{{ entry.siteId }}</td>
-                        <td class="isTableCell">{{ entry.actor }}</td>
-                        <td class="isTableCell">{{ entry.message }}</td>
+                    <tr{% if not entry.succeeded %} class="isDanger"{% endif %}>
+                        <td><time datetime="{{ entry.occurredAt|date('c') }}">{{ entry.occurredAt|date('Y-m-d H:i T') }}</time></td>
+                        <td>{{ (('journal.' ~ entry.action.value))|trans({}, 'phil_sites_console') }}</td>
+                        <td>{{ entry.siteId }}</td>
+                        <td>{{ entry.actor }}</td>
+                        <td>{{ entry.message }}</td>
                     </tr>
                 {% endfor %}
             </tbody>

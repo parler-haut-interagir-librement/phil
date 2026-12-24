@@ -131,7 +131,7 @@ final class ShortLinkBundleTest extends WebTestCase
         $html = (string) $this->client->getResponse()->getContent();
         self::assertStringContainsString('The short link was created.', $html);
         self::assertStringContainsString('https://lien.example.fr/fete', $html);
-        self::assertStringContainsString('class="isTable"', $html);
+        self::assertStringContainsString('<table data-slot="table">', $html);
         self::assertStringContainsString('0 / 5', $html);
 
         $this->client->request('GET', '/admin/short-links/?done=<script>', server: $this->admin());

@@ -104,7 +104,6 @@
     {%- set _frames = {rounded: 'hasRounded', framed: 'hasFramed', raised: 'hasRaised', token: 'hasToken'} -%}
     {%- set _transition = transition is not empty and transition matches '#^-?[A-Za-z_][A-Za-z0-9_-]*$#' and transition|lower not in ['none', 'auto', 'match-element', 'initial', 'inherit', 'unset', 'revert', 'revert-layer', 'default'] ? transition : null -%}
     {%- set _class = [
-        'isImage',
         {fixed: 'hasLayoutFixed', 'full-width': 'hasLayoutFullWidth'}[layout] ?? null,
         _ratio,
         {cover: 'hasFitCover', contain: 'hasFitContain'}[fit ?? (_ratio is null ? '' : 'cover')] ?? null,
@@ -131,7 +130,7 @@
     {%- endif -%}
     <twig:Image:Figure :caption="caption" :captionPosition="captionPosition" :credit="credit" :license="license" :licenseHref="licenseHref" :creation="creation" :creationLabel="creationLabel" :description="description" :descriptionId="_described" :descriptionLabel="descriptionLabel">
         <img {{ html_attr({
-            class: _class,
+            class: _class is empty ? null : _class,
             src: src,
             srcset: _srcset,
             sizes: _sizes,

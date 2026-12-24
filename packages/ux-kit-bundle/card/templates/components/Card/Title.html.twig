@@ -3,7 +3,7 @@
     level = 3
 -%}
 {%- set _level = max(1, min(6, level)) -%}
-<h{{ _level }} data-slot="card-title"{{ attributes.defaults({class: 'isCardTitle'}) }}>
+<h{{ _level }} data-slot="card-title"{{ attributes }}>
 {##- The title text of the card. -#}
 {%- block content %}{% endblock -%}
 </h{{ _level }}>

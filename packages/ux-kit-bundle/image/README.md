@@ -533,9 +533,9 @@ prints with its veil. Nothing is to do: the rules are those of `phil/ux-css`, un
 
 ### Other attributes
 
-Of the other attributes, only `id`, `class`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`,
-`data-*` and `aria-*` reach the `img`, the `class` added to `isImage`; an event handler, a `style` or any other is
-left out. On a `Picture`, they go to its `img` too.
+Of the other attributes, only `id`, `class`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*`
+and `aria-*` reach the `img`, the `class` added to those of the recipe; an event handler, a `style` or any other is left
+out. On a `Picture`, they go to its `img` too.
 
 ```twig
 <twig:Image src="/images/team.jpg" alt="The team" :width="800" :height="533" class="rounded" itemprop="image" />
@@ -594,7 +594,7 @@ without candidates, or of a type other than `image/*`.
 `alt` is required: it says what the image shows, for those who do not see it. An empty `alt` makes the image
 decorative, skipped by screen readers through its implicit role; its `title` and `aria-*` attributes, which would name
 it again, are then left out. `width` and `height` are required: the browser reserves the image's space at its ratio
-before it loads, and the page does not shift under the reader (Cumulative Layout Shift); `isImage` keeps the ratio
+before it loads, and the page does not shift under the reader (Cumulative Layout Shift); the stylesheet keeps the ratio
 when the container is narrower. Give `priority` to the main image above the fold, never to an image below it. The
 still variant serves those whom motion makes ill (WCAG 2.3.3); the variant for forced colours, those who need the
 contrast of their system (WCAG 1.4.11); the creation is said in words, not by an icon alone. A long description gives

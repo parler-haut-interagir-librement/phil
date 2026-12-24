@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5eafea9e57d01fa75c0de0f2f31ae2ecb31db856575cb36a06fecde175e6c391 -->
+<!-- phil-dev source-sha256=2dcf2173e3e64effae435937abb10f194c4daf1484d29c408c772cc706c30880 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -27,7 +27,7 @@ composant prend aussi d'autres attributs, écrits sur son élément racine, une 
 | `width`, `height` | `null` | La taille de l'image, pour réserver sa place |
 | `loading` | `eager` | `eager` au-dessus de la ligne de flottaison, `lazy` en dessous |
 
-L'`img` porte `isImage`, sous la hauteur d'`isLogo` ; une URL refusée est laissée de côté comme dans `Picture`.
+L'`img` prend la hauteur d'`isLogo` ; une URL refusée est laissée de côté comme dans `Picture`.
 
 ## AnimatedHeadline
 
@@ -99,7 +99,7 @@ La recette `image` contient deux composants, sous les noms de props de Symfony U
 `image_origin()` et `image_check()` du bundle de `phil/ux-kit-bundle` et `preload()` de Symfony WebLink, et demande les
 deux paquets et le StimulusBundle.
 
-`<twig:Image>` : une `img` de classe `isImage`, dans une `figure` avec sa `caption`, son crédit, sa licence, sa création
+`<twig:Image>` : une `img` dans une `figure` avec sa `caption`, son crédit, sa licence, sa création
 et sa description.
 
 | Prop | Par défaut | |
@@ -119,14 +119,14 @@ et sa description.
 | `decoding` | `null` | `async`, `sync` ou `auto`, qui l'emporte sur `priority` ; `async` quand il est nul sans `priority` |
 | `caption` | `null` | Une `figcaption`, échappée : l'image est alors dans une `figure`, décorative ou non |
 | `captionPosition` | `'below'` | `below`, sous l'image, ou `overlay`, sur son pied, sur un voile assez sombre pour un texte clair, la `figure` de classe `hasOverlayCaption` |
-| `credit` | `null` | Qui a fait l'image, tel que le site l'écrit, dans un `small` de classe `isCredit` sous la légende |
-| `license`, `licenseHref` | `null` | Le nom de la licence, dans un `small` de classe `isLicense`, lié à son adresse avec `rel="license"` |
-| `creation` | `null` | Un code du vocabulaire IPTC Digital Source Type, ou une énumération dont la valeur en est un, dit dans un `small` de classe `isCreation` |
+| `credit` | `null` | Qui a fait l'image, tel que le site l'écrit, dans un `small` sous la légende |
+| `license`, `licenseHref` | `null` | Le nom de la licence, dans un `small`, lié à son adresse avec `rel="license"` |
+| `creation` | `null` | Un code du vocabulaire IPTC Digital Source Type, ou une énumération dont la valeur en est un, dit dans un `small` marqué `data-digital-source-type` |
 | `creationLabel` | `null` | Les mots qui disent la création ; `image.creation.` et le code quand il est nul, le nom du vocabulaire |
 | `deferred` | `false` | Une image loin sous la ligne de flottaison, demandée après les autres : `fetchpriority="low"` ; `priority` l'emporte |
 | `placeholder` | `null` | La couleur de sa boîte pendant le chargement, une teinte discrète des jetons : `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` (`hasPlaceholderBlue`…), ou `custom`, lue dans `--phil-image-placeholder` (`hasPlaceholder`) |
 | `preview` | `null` | Une toute petite version de l'image, en ligne en base 64 (PNG, JPEG, GIF, WebP ou AVIF), peinte floue derrière elle pendant son chargement par le contrôleur `image-preview` (`hasPreview`) ; toute autre valeur laissée de côté |
-| `description` | `null` | Une description longue, échappée, dans un `details` de classe `isDescription` après l'image, dont le texte décrit l'image par `aria-describedby` |
+| `description` | `null` | Une description longue, échappée, dans un `details` après l'image, dont le texte décrit l'image par `aria-describedby` |
 | `descriptionLabel` | `null` | Les mots du `summary` de la description ; `image.description` quand il est nul |
 | `frame` | `null` | Un cadre des jetons, des mots séparés par des espaces : `rounded` (`hasRounded`), `framed` (`hasFramed`), `raised` (`hasRaised`), ou `token` (`hasToken`), un disque carré dans un anneau pour un pion ou un avatar ; un mot inconnu laissé de côté |
 | `pixelated` | `false` | Du pixel art, agrandi sans flouter ses pixels (`hasPixelated`) |
@@ -153,14 +153,13 @@ transition de vue sont des classes de phil-ux sur l'`img` (`hasLayoutFixed`, `ha
 `hasTransition`), jamais un style en ligne : la recette fonctionne sous une politique de sécurité du contenu stricte,
 que la suite navigateur applique.
 
-Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à `isImage`), `title`,
-`crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
+Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à celles de la recette),
+`title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
 `twig/html-extra` ; une image décorative laisse aussi de côté `title` et `aria-*`, qui la nommeraient. Une valeur de
-`loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:`
-ou `data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces ou des caractères de
-contrôle, ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un `srcset` refusé
-est laissé de côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a un autre type
-qu'`image/*`.
+`loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:` ou
+`data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces ou des caractères de contrôle,
+ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un `srcset` refusé est laissé de
+côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a un autre type qu'`image/*`.
 
 Une adresse d'un autre hôte est refusée à moins que `phil_ux_kit.image.hosts` liste son hôte, lu par `phil/url` : un
 chemin relatif, un chemin `data:image/` et l'origine même de la page sont à la page. Une image d'un hôte listé est
@@ -288,7 +287,7 @@ crédit, sa licence et sa création. Sans source restante, rien n'est dessiné.
 | `label` | `null` | Le nom de la vidéo, `aria-label`, quand aucune légende ne la nomme |
 | `fallbackLabel` | `null` | Les mots du lien que montre un navigateur qui ne lit aucune vidéo ; `video.download` quand il est nul |
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | Comme pour `Image` |
-| `transcript` | `null` | Un dévoilement de classe `isDescription` après la vidéo, qui la décrit par `aria-describedby` |
+| `transcript` | `null` | Un dévoilement après la vidéo, qui la décrit par `aria-describedby` |
 | `transcriptLabel` | `null` | Les mots de son résumé ; `video.transcript` quand il est nul |
 
 Aucune lecture automatique : un attribut `autoplay` est écarté. Ses adresses sont contrôlées comme celles d'une image,

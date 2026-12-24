@@ -13,7 +13,8 @@ The base layer, `phil.base`, dresses the HTML elements without a class.
 | `a` | The link colour, an underline drawn from the font, thicker on hover |
 | `:focus-visible` | A ring of `--phil-color-focus`, 3:1 on the surface |
 | `img`, `svg`, `video`, `canvas`, `picture` | Blocks, never wider than their container |
-| `figcaption`, `small` | The small size; captions muted |
+| `figcaption`, `small` | The small size; captions muted, each `small` in one on a line of its own |
+| `figure > details` | The long description of a figure, close under it |
 | `hr` | A rule of the border colour |
 | `code`, `kbd`, `samp`, `pre` | The monospace stack; `pre` scrolls on the raised surface |
 | `blockquote` | A brand rule on its start side |
@@ -21,6 +22,10 @@ The base layer, `phil.base`, dresses the HTML elements without a class.
 | `dt`, `dd` | A medium term, its description flush with it |
 | `kbd`, `abbr[title]` | A key on the raised surface; a dotted underline |
 | `time` | Tabular figures: its digits keep their width when a script writes it again |
+| `article` | A card: the surface, a border, a radius, a shadow and its padding. The one that holds the `h1` is the page itself and takes no frame |
+| `output` | Tabular figures: a computed value keeps its width while it changes |
+| `[role="group"]` around buttons, inputs or selects | A row that wraps; a group of anything else keeps its layout |
+| `[aria-busy="true"]` | A ring over the region, which stays usable; not `html`, `body` nor a button, which has [its own](components.md#buttons) |
 | `[hidden]` | Hidden, whatever display a class sets; `until-found` is left to the browser |
 
 ## Forms
@@ -106,7 +111,7 @@ rows of headers.
 
 | Elements | What they get |
 |---|---|
-| `dialog` | The `--phil-panel-md` width or `--phil-dialog-size`, at most the height of the screen, scrolling inside; modal or not |
+| `dialog` | The whole width, at most `--phil-panel-md` or `--phil-dialog-size`, at most the height of the screen, scrolling inside; modal or not |
 | `dialog > footer` | Its actions at the end of the line |
 | `dialog::backdrop` | `--phil-color-backdrop` |
 | `html:has(dialog:modal)` | Holds the page still behind a modal |

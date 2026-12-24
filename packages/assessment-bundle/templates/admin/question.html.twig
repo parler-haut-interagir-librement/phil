@@ -10,7 +10,7 @@
 <section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
     <h1>{{ 'bank.question'|trans({'%id%': versions[0].id}, domain) }}</h1>
     {%- for question in versions %}
-    <article class="isCard">
+    <article>
         <h2>{{ 'bank.version_title'|trans({'%version%': question.version}, domain) }}</h2>
         <p>{{ question.stem }}</p>
         {%- set shortfall = question.interaction.drawShortfall ?? null %}

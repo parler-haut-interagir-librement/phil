@@ -6,6 +6,15 @@ All notable changes to `phil/status-page-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- The styles of a snapshot saved without a stylesheet find the cards by their `data-slot`, which every version of the
+  Card recipe writes: `phil/ux-kit-bundle` 0.11 no longer writes `isCard` nor `isCardTitle`.
+
 ## 0.2.0-alpha - 2026-12-22
 
 ### Changed

@@ -18,7 +18,7 @@ final class HeroTest extends KitTestCase
         [$html, $links] = $this->renderInRequest('<twig:Hero src="/hall.jpg" alt="" :width="1600" :height="900"><h1>Welcome</h1></twig:Hero>');
 
         self::assertSame(
-            '<div class="isHero hasHeroScreen"><div class="isHeroMedia"><img class="isImage hasLayoutFullWidth hasFitCover" src="/hall.jpg" alt="" width="1600" height="900" loading="eager" fetchpriority="high"></div><div class="isHeroContent"><h1>Welcome</h1></div></div>',
+            '<div class="isHero hasHeroScreen"><div class="isHeroMedia"><img class="hasLayoutFullWidth hasFitCover" src="/hall.jpg" alt="" width="1600" height="900" loading="eager" fetchpriority="high"></div><div class="isHeroContent"><h1>Welcome</h1></div></div>',
             $html,
         );
         self::assertSame([[['preload'], '/hall.jpg', ['as' => 'image', 'fetchpriority' => 'high']]], $links);
@@ -29,7 +29,7 @@ final class HeroTest extends KitTestCase
         self::assertSame(
             '<div id="top" class="isHero hasHeroLarge hasHeroCenter home"><div class="isHeroMedia"><picture>'
             .'<source type="image/webp" srcset="/hall-square.webp" sizes="100vw" media="(max-width: 40rem)" width="600" height="600">'
-            .'<img class="isImage hasLayoutFullWidth hasFitCover hasPositionTop hasPlaceholderBlue" src="/hall.jpg" srcset="/hall-960.jpg 960w, /hall-1920.jpg 1920w" sizes="100vw" alt="The hall" width="1920" height="1080" loading="eager" fetchpriority="high">'
+            .'<img class="hasLayoutFullWidth hasFitCover hasPositionTop hasPlaceholderBlue" src="/hall.jpg" srcset="/hall-960.jpg 960w, /hall-1920.jpg 1920w" sizes="100vw" alt="The hall" width="1920" height="1080" loading="eager" fetchpriority="high">'
             .'</picture></div><div class="isHeroContent"></div></div>',
             $this->render('<twig:Hero id="top" class="home" src="/hall.jpg" :srcset="{960: \'/hall-960.jpg\', 1920: \'/hall-1920.jpg\'}" :sources="[{type: \'image/webp\', srcset: \'/hall-square.webp\', media: \'(max-width: 40rem)\', width: 600, height: 600}]" alt="The hall" :width="1920" :height="1080" size="large" align="center" position="top" placeholder="blue" />'),
         );
@@ -40,7 +40,7 @@ final class HeroTest extends KitTestCase
         [$html, $links] = $this->renderInRequest('<twig:Hero src="/hall.jpg" alt="" :width="16" :height="9" size="auto" align="start" :priority="false">Hi</twig:Hero>');
 
         self::assertSame(
-            '<div class="isHero hasHeroStart"><div class="isHeroMedia"><img class="isImage hasLayoutFullWidth hasFitCover" src="/hall.jpg" alt="" width="16" height="9" loading="lazy" decoding="async"></div><div class="isHeroContent">Hi</div></div>',
+            '<div class="isHero hasHeroStart"><div class="isHeroMedia"><img class="hasLayoutFullWidth hasFitCover" src="/hall.jpg" alt="" width="16" height="9" loading="lazy" decoding="async"></div><div class="isHeroContent">Hi</div></div>',
             $html,
         );
         self::assertSame([], $links);

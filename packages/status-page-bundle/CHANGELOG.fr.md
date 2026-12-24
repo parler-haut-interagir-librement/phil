@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3df1dae538b841c27a1d9c9fd5bfac9520049dfd24ef8ebbef3e478e4c232fa -->
+<!-- phil-dev source-sha256=7ab81fac14b9f9263b98aec0e9b808d4b8ff04b1e30a87badbfc2a7da64c26f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/status-page-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Les styles d'un instantané enregistré sans feuille de style trouvent les cartes par leur `data-slot`, que toute
+  version de la recette Card écrit : `phil/ux-kit-bundle` 0.11 n'écrit plus `isCard` ni `isCardTitle`.
 
 ## 0.2.0-alpha - 2026-12-22
 

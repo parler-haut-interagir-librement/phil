@@ -158,7 +158,7 @@ final class ModerationBundleTest extends WebTestCase
         self::assertStringContainsString('One target to review', $html);
         self::assertStringContainsString('You act as moderator.', $html);
         self::assertStringContainsString('Cheap watches', $html);
-        self::assertStringContainsString('<table data-slot="table" class="isTable">', $html);
+        self::assertStringContainsString('<table data-slot="table">', $html);
         self::assertStringContainsString('>Hate<', $html);
         self::assertStringNotContainsString('Start the incident mode', $html, 'only the role of the incident mode is proposed it');
 

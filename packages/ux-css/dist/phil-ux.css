@@ -448,6 +448,11 @@
         color: var(--phil-color-text-muted);
     }
 
+    /* Who made it, its license and how it was made, each on its own line. */
+    figcaption > small {
+        display: block;
+    }
+
     small {
         font-size: var(--phil-text-sm);
     }
@@ -872,11 +877,74 @@
     }
 
     /*
+     * A card, and what it holds. The article that holds the title of the page is the page itself: it takes no frame.
+     */
+    :where(article:not(:has(h1))) {
+        margin-block-end: var(--phil-space-md);
+        padding: var(--phil-space-md);
+        background-color: var(--phil-color-surface);
+        border: var(--phil-border-sm) solid var(--phil-color-border);
+        border-radius: var(--phil-radius-lg);
+        box-shadow: var(--phil-shadow-sm);
+    }
+
+    :where(article:not(:has(h1))) > :last-child {
+        margin-block-end: 0;
+    }
+
+    /* A computed value, whose figures keep their width while they change. */
+    output {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* A row of controls that go together; a group of anything else, a slide or the branch of a tree, keeps its layout. */
+    :where([role="group"]:has(> :is(button, [role="button"], input, select))) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--phil-space-xs);
+    }
+
+    /*
+     * A region that is loading, under a spinner: still usable, since a form of filters says it while its answer comes. Not
+     * the page, which Turbo marks at each visit, nor a button, which has its own. A dialog and a popover already have a
+     * place, which `position: relative` would take from them.
+     */
+    :where([aria-busy="true"]:not(html, body, button, [role="button"])) {
+        cursor: progress;
+    }
+
+    :where([aria-busy="true"]:not(html, body, button, [role="button"], dialog, [popover])) {
+        position: relative;
+    }
+
+    :where([aria-busy="true"]:not(html, body, button, [role="button"]))::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        inline-size: 1.25em;
+        block-size: 1.25em;
+        margin: auto;
+        border: var(--phil-border-md) solid var(--phil-spinner-color, currentcolor);
+        border-inline-end-color: transparent;
+        border-radius: var(--phil-radius-full);
+        animation: phil-spin var(--phil-duration-loop) linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes phil-spin {
+        to {
+            rotate: 1turn;
+        }
+    }
+
+    /*
      * Dialogs. Modal or not, centred by the browser, at most the height of the screen and scrolling inside. They and the
      * backdrop fade in and out where the browser can animate the top layer; elsewhere they simply appear. A modal dialog
      * holds the page still behind it.
      */
     dialog {
+        inline-size: 100%;
         max-inline-size: min(var(--phil-dialog-size, var(--phil-panel-md)), calc(100vw - var(--phil-space-xl)));
         max-block-size: calc(100dvh - var(--phil-space-xl));
         padding: var(--phil-space-lg);
@@ -959,6 +1027,15 @@
     /* Disclosures. A summary is a touch target; where the browser can animate to height: auto, the content opens. */
     details {
         margin-block-end: var(--phil-space-md);
+    }
+
+    /* The long description of a figure, under it and before its caption. */
+    figure > details {
+        margin-block: var(--phil-space-xs) 0;
+    }
+
+    figure > details > p {
+        margin: 0;
     }
 
     summary {
@@ -1479,141 +1556,126 @@
         block-size: var(--phil-logo-size, 3rem);
     }
 
-    /* An image of the content: a block as wide as its own width allows, never wider than its container, its height from
-       its ratio once width and height are given. */
-    .isImage {
-        display: block;
-        max-inline-size: 100%;
-        block-size: auto;
-    }
-
-    /* Its layout: at its width whatever the container, or across the whole container; constrained by default, never wider
-       than its width. */
-    .isImage.hasLayoutFixed {
+    /* The layout of an image: at its width whatever the container, or across the whole container; constrained by default,
+       never wider than its width. */
+    img.hasLayoutFixed {
         max-inline-size: none;
     }
 
-    .isImage.hasLayoutFullWidth {
+    img.hasLayoutFullWidth {
         inline-size: 100%;
     }
 
     /* The ratio of its box, the picture fitted into it; hasRatio reads --phil-image-ratio, which a class of the site sets. */
-    .isImage.hasRatio16x9 {
+    img.hasRatio16x9 {
         aspect-ratio: 16 / 9;
     }
 
-    .isImage.hasRatio4x3 {
+    img.hasRatio4x3 {
         aspect-ratio: 4 / 3;
     }
 
-    .isImage.hasRatio3x2 {
+    img.hasRatio3x2 {
         aspect-ratio: 3 / 2;
     }
 
-    .isImage.hasRatio1x1 {
+    img.hasRatio1x1 {
         aspect-ratio: 1;
     }
 
-    .isImage.hasRatio21x9 {
+    img.hasRatio21x9 {
         aspect-ratio: 21 / 9;
     }
 
-    .isImage.hasRatio3x4 {
+    img.hasRatio3x4 {
         aspect-ratio: 3 / 4;
     }
 
-    .isImage.hasRatio2x3 {
+    img.hasRatio2x3 {
         aspect-ratio: 2 / 3;
     }
 
-    .isImage.hasRatio9x16 {
+    img.hasRatio9x16 {
         aspect-ratio: 9 / 16;
     }
 
-    .isImage.hasRatio {
+    img.hasRatio {
         aspect-ratio: var(--phil-image-ratio, auto);
     }
 
     /* How the picture fills its box, and where it is cropped. */
-    .isImage.hasFitCover {
+    img.hasFitCover {
         object-fit: cover;
     }
 
-    .isImage.hasFitContain {
+    img.hasFitContain {
         object-fit: contain;
     }
 
-    .isImage.hasPositionCenter {
+    img.hasPositionCenter {
         object-position: center;
     }
 
-    .isImage.hasPositionTop {
+    img.hasPositionTop {
         object-position: top;
     }
 
-    .isImage.hasPositionBottom {
+    img.hasPositionBottom {
         object-position: bottom;
     }
 
-    .isImage.hasPositionLeft {
+    img.hasPositionLeft {
         object-position: left;
     }
 
-    .isImage.hasPositionRight {
+    img.hasPositionRight {
         object-position: right;
-    }
-
-    /* Under the caption of an image, each on its own line: who made it, its license and how it was made. */
-    .isCredit,
-    .isLicense,
-    .isCreation {
-        display: block;
     }
 
     /* The colour an image's box is painted while it loads, a quiet tone of the palette in clear and in dark; hasPlaceholder
        reads --phil-image-placeholder, which a class of the site sets. It stays behind a transparent picture once loaded:
        for photographs, not for logos. */
-    .isImage.hasPlaceholderNeutral {
+    img.hasPlaceholderNeutral {
         background-color: var(--phil-color-surface-raised);
     }
 
-    .isImage.hasPlaceholderBrand {
+    img.hasPlaceholderBrand {
         background-color: var(--phil-color-placeholder-brand);
     }
 
-    .isImage.hasPlaceholderRed {
+    img.hasPlaceholderRed {
         background-color: var(--phil-color-placeholder-red);
     }
 
-    .isImage.hasPlaceholderGreen {
+    img.hasPlaceholderGreen {
         background-color: var(--phil-color-placeholder-green);
     }
 
-    .isImage.hasPlaceholderAmber {
+    img.hasPlaceholderAmber {
         background-color: var(--phil-color-placeholder-amber);
     }
 
-    .isImage.hasPlaceholderBlue {
+    img.hasPlaceholderBlue {
         background-color: var(--phil-color-placeholder-blue);
     }
 
-    .isImage.hasPlaceholderViolet {
+    img.hasPlaceholderViolet {
         background-color: var(--phil-color-placeholder-violet);
     }
 
-    .isImage.hasPlaceholder {
+    img.hasPlaceholder {
         background-color: var(--phil-image-placeholder, var(--phil-color-surface-raised));
     }
 
     /* The blurred preview the image-preview controller paints behind an image while it loads, through the CSSOM, never a
        style attribute: laid out as the picture will be. */
-    .isImage.hasPreview {
+    img.hasPreview {
         background-repeat: no-repeat;
         background-position: center;
         background-size: cover;
     }
 
-    .isImage.hasPreview.hasFitContain {
+    img.hasPreview.hasFitContain {
         background-size: contain;
     }
 
@@ -1621,22 +1683,22 @@
        --phil-image-radius, the medium radius by default; hasFramed draws a line --phil-image-frame-width wide around it, of
        --phil-image-frame-color, the colour of the borders by default; hasRaised lifts it from the page by
        --phil-image-shadow, the medium shadow by default. They go together. */
-    .isImage.hasRounded {
+    img.hasRounded {
         border-radius: var(--phil-image-radius, var(--phil-radius-md));
     }
 
-    .isImage.hasFramed {
+    img.hasFramed {
         border: var(--phil-image-frame-width, var(--phil-border-sm)) solid var(--phil-image-frame-color, var(--phil-color-border));
     }
 
-    .isImage.hasRaised {
+    img.hasRaised {
         box-shadow: var(--phil-image-shadow, var(--phil-shadow-md));
     }
 
     /* A token, a pawn or an avatar: the picture covering a square box cropped to a disc, inside a ring
        --phil-image-token-width wide, of --phil-image-token-color, the loud line of the brand by default. Where colours are
        forced, the ring takes the colour of the text. */
-    .isImage.hasToken {
+    img.hasToken {
         aspect-ratio: 1;
         object-fit: cover;
         border: var(--phil-image-token-width, var(--phil-border-lg)) solid var(--phil-image-token-color, var(--phil-color-brand-border-loud));
@@ -1644,30 +1706,21 @@
     }
 
     /* Pixel art, enlarged without blurring its pixels: each drawn as a square of its own colour. */
-    .isImage.hasPixelated {
+    img.hasPixelated {
         image-rendering: pixelated;
     }
 
     /* The name of the image in a view transition, so that it moves from one page to the next as one: --phil-image-transition,
        set by a class of the site, or, where the browser types attr(), Chromium 133 and later, the data-transition of the
        image. A name stands once in a page. */
-    .isImage.hasTransition {
+    img.hasTransition {
         view-transition-name: var(--phil-image-transition, none);
     }
 
     @supports (view-transition-name: attr(data-transition type(<custom-ident>), none)) {
-        .isImage.hasTransition[data-transition] {
+        img.hasTransition[data-transition] {
             view-transition-name: attr(data-transition type(<custom-ident>), var(--phil-image-transition, none));
         }
-    }
-
-    /* The long description of an image: a disclosure under it, before its caption. */
-    .isDescription {
-        margin-block: var(--phil-space-xs) 0;
-    }
-
-    .isDescription > p {
-        margin: 0;
     }
 
     /* A gallery: its figures in a grid of columns as wide as its container allows, --phil-gallery-column at least, the
@@ -1694,7 +1747,7 @@
         margin: 0;
     }
 
-    .isGallery .isImage {
+    .isGallery img {
         inline-size: 100%;
     }
 
@@ -1755,10 +1808,11 @@
     .isLightboxDialog {
         --phil-dialog-size: 100vw;
 
+        inline-size: fit-content;
         padding: var(--phil-space-md);
     }
 
-    .isLightboxDialog .isImage {
+    .isLightboxDialog img {
         inline-size: auto;
         max-block-size: calc(100dvh - var(--phil-space-4xl));
         margin-inline: auto;
@@ -2166,7 +2220,7 @@
         inset: 0;
     }
 
-    .isHeroMedia .isImage {
+    .isHeroMedia img {
         inline-size: 100%;
         max-inline-size: none;
         block-size: 100%;
@@ -2224,7 +2278,7 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .isFigureGroup .isImage {
+    .isFigureGroup img {
         inline-size: 100%;
     }
 
@@ -2247,12 +2301,13 @@
             break-before: avoid;
         }
 
-        .isImage,
-        .isLightboxDialog .isImage {
+        :where(img:not(.isBleed img)),
+        .isLightboxDialog img {
             max-block-size: var(--phil-image-print-height, 85vh);
         }
 
-        .isImage:not(.hasFitCover, .hasToken) {
+        :where(img:not(.hasFitCover, .hasToken, .isBleed img)),
+        :where(.isAspectRatio > img, .isBeforeAfterBefore img, .isBeforeAfterAfter img):not(.hasFitCover, .hasToken) {
             object-fit: contain;
         }
 
@@ -2317,8 +2372,7 @@
         margin-block-start: var(--phil-space-2xs);
     }
 
-    .isProse img,
-    .isProse video {
+    :where(.isProse) :is(img, video) {
         border-radius: var(--phil-radius-md);
     }
 
@@ -2408,7 +2462,8 @@
 
     /*
      * Waiting: the content stays in place, so nothing jumps, under a spinner of the colour it would have had. A button
-     * says it by `aria-busy`, which the Button recipe writes; anything else by `isLoading`.
+     * says it by `aria-busy`, which the Button recipe writes; anything else that waits without answering, by `isLoading`. A
+     * region that stays usable is dressed by its `aria-busy` in the base layer.
      */
     .isLoading,
     :is(button, [role="button"], .isButton)[aria-busy="true"] {
@@ -2442,12 +2497,6 @@
         opacity: 0;
     }
 
-    @keyframes phil-spin {
-        to {
-            rotate: 1turn;
-        }
-    }
-
     .isSpinner {
         display: inline-block;
         inline-size: 1.5em;
@@ -2463,6 +2512,8 @@
     .isButtonGroup {
         display: inline-flex;
         flex-wrap: wrap;
+        gap: 0;
+        align-items: stretch;
     }
 
     .isButtonGroup > * {
@@ -2669,13 +2720,17 @@
         color: inherit;
     }
 
-    /* A surface of its own: media first, a body, a header and a footer. An `isCardLink` covers the whole card. */
-    .isCard {
+    /*
+     * A surface of its own: media first, a content, a header and a footer. An `article` is one by its element; `isCard` says
+     * it of a `section`, an `aside` or an `li`. An `isCardLink` covers the whole card.
+     */
+    :where([data-slot="card"], .isCard) {
         position: relative;
         display: flex;
         flex-direction: column;
         overflow: hidden;
         margin-block-end: var(--phil-space-md);
+        padding: 0;
         background-color: var(--phil-color-surface);
         border: var(--phil-border-sm) solid var(--phil-color-border);
         border-radius: var(--phil-radius-lg);
@@ -2690,7 +2745,7 @@
         background-color: var(--phil-color-surface-raised);
     }
 
-    .isCardBody {
+    :where([data-slot="card-content"]) {
         display: flex;
         flex: 1;
         flex-direction: column;
@@ -2698,41 +2753,39 @@
         padding: var(--phil-space-md);
     }
 
-    .isCardBody > * {
+    :where([data-slot="card-content"] > *) {
         margin-block: 0;
     }
 
-    .isCardTitle {
+    :where([data-slot="card-title"]) {
         margin-block: 0;
         font-size: var(--phil-text-lg);
         line-height: var(--phil-leading-tight);
     }
 
-    .isCard > header,
-    .isCardHeader {
+    :where(:is([data-slot="card"], .isCard) > header, [data-slot="card-header"]) {
         padding: var(--phil-space-md);
         border-block-end: var(--phil-border-sm) solid var(--phil-color-border);
     }
 
-    .isCardHeader:has(> .isCardAction) {
+    :where([data-slot="card-header"]:has(> [data-slot="card-action"])) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 0 var(--phil-space-sm);
     }
 
-    .isCardAction {
+    :where([data-slot="card-action"]) {
         grid-row: 1 / span 2;
         grid-column: 2;
     }
 
-    .isCardDescription {
+    :where([data-slot="card-description"]) {
         margin-block: var(--phil-space-2xs) 0;
         font-size: var(--phil-text-sm);
         color: var(--phil-color-text-muted);
     }
 
-    .isCard > footer,
-    .isCardFooter {
+    :where(:is([data-slot="card"], .isCard) > footer, [data-slot="card-footer"]) {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -2744,7 +2797,7 @@
         border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
     }
 
-    .isCard.isSmall > :is(header, footer, .isCardHeader, .isCardBody, .isCardFooter) {
+    :where([data-slot="card"], .isCard).isSmall > :where(header, footer, [data-slot="card-header"], [data-slot="card-content"], [data-slot="card-footer"]) {
         padding: var(--phil-space-sm);
     }
 
@@ -2763,11 +2816,11 @@
         outline: none;
     }
 
-    .isCard:has(.isCardLink:hover) {
+    :where([data-slot="card"], .isCard):has(.isCardLink:hover) {
         box-shadow: var(--phil-shadow-md);
     }
 
-    .isCard:has(.isCardLink:focus-visible) {
+    :where([data-slot="card"], .isCard):has(.isCardLink:focus-visible) {
         outline: var(--phil-focus-width) solid var(--phil-color-focus);
         outline-offset: var(--phil-focus-offset);
     }
@@ -2894,31 +2947,27 @@
         display: inline-block;
     }
 
-    /* A modal as wide as its panel size allows, its close button in the corner, its parts spaced. */
-    .isDialog {
-        inline-size: 100%;
-    }
-
-    :is(.isDialogHeader, .isSheetHeader) {
+    /* A modal or a panel against an edge: its parts spaced, its close button in the corner. */
+    :where([data-slot="dialog-header"], [data-slot="alert-dialog-header"], [data-slot="sheet-header"]) {
         display: flex;
         flex-direction: column;
         gap: var(--phil-space-2xs);
         padding-inline-end: var(--phil-control-lg);
     }
 
-    :is(.isDialogTitle, .isSheetTitle) {
+    :where([data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"]) {
         margin-block: 0;
         font-size: var(--phil-text-lg);
         line-height: var(--phil-leading-tight);
     }
 
-    :is(.isDialogDescription, .isSheetDescription) {
+    :where([data-slot="dialog-description"], [data-slot="alert-dialog-description"], [data-slot="sheet-description"]) {
         margin-block: 0;
         font-size: var(--phil-text-sm);
         color: var(--phil-color-text-muted);
     }
 
-    :is(.isDialogFooter, .isSheetFooter) {
+    :where([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="sheet-footer"]) {
         display: flex;
         flex-wrap: wrap;
         justify-content: flex-end;
@@ -3380,6 +3429,10 @@
         border-block-start: var(--phil-border-sm) solid var(--phil-color-border);
     }
 
+    .isDropdownGroup {
+        display: block;
+    }
+
     .isDropdownGroup + .isDropdownGroup {
         margin-block-start: var(--phil-space-2xs);
         padding-block-start: var(--phil-space-2xs);
@@ -3571,6 +3624,7 @@
     }
 
     .isCarouselSlide {
+        display: block;
         flex: 0 0 var(--phil-carousel-item, 100%);
         scroll-snap-align: start;
     }
@@ -3719,12 +3773,12 @@
         display: none;
     }
 
-    hr.isSeparator {
+    :where(hr[data-slot]) {
         margin-block: var(--phil-space-md);
         margin-inline: 0;
     }
 
-    .isSeparator.isVertical {
+    :is(hr, .isSeparator).isVertical {
         align-self: stretch;
         margin-block: 0;
         margin-inline: var(--phil-space-xs);
@@ -3894,41 +3948,49 @@
         overflow-x: auto;
     }
 
-    .isStriped tbody tr:nth-child(even):where(:not(.isTableRow[aria-selected="true"])) {
+    .isStriped tbody tr:nth-child(even):where(:not(tr[aria-selected="true"])) {
         background-color: var(--phil-color-surface-raised);
     }
 
-    .hasHover tbody tr:hover:where(:not(.isTableRow[aria-selected="true"])) {
+    .hasHover tbody tr:hover:where(:not(tr[aria-selected="true"])) {
         background-color: var(--phil-color-brand-fill-quiet);
     }
 
-    .hasHover tbody tr:hover:where(:not(.isTableRow[aria-selected="true"])) :is(td, th) {
+    .hasHover tbody tr:hover:where(:not(tr[aria-selected="true"])) :is(td, th) {
         color: var(--phil-color-brand-on-quiet);
     }
 
-    /* A table in the kit's markup: its box scrolls, the caption reads under it, the last row closes without a rule. */
-    .isTable {
+    /* A table of the kit: its box scrolls, the caption reads under it, the last row closes without a rule. */
+    :where([data-slot="table"]) {
         margin-block: 0;
     }
 
-    .isTableCaption {
+    :where([data-slot="table"] > caption) {
         margin-block: var(--phil-space-xs) 0;
         caption-side: bottom;
     }
 
-    .isTableHeader {
+    :where([data-slot="table"] > * > tr > :is(td, th)) {
+        vertical-align: middle;
+    }
+
+    :where([data-slot="table"] > thead) {
         white-space: nowrap;
     }
 
-    .isTableBody > :last-child > * {
+    :where([data-slot="table"] > thead > tr > th) {
+        vertical-align: bottom;
+    }
+
+    :where([data-slot="table"] > tbody > :last-child > *) {
         border-block-end: 0;
     }
 
-    .isTableFooter {
+    :where([data-slot="table"] > tfoot) {
         background-color: var(--phil-color-surface-raised);
     }
 
-    .isTableRow[aria-selected="true"] {
+    tr[aria-selected="true"] {
         color: var(--phil-color-brand-on-quiet);
         background-color: var(--phil-color-brand-fill-quiet);
     }
@@ -3937,17 +3999,9 @@
      * The quiet fill stands too close to the surface to say a selection alone (WCAG 1.4.11). An outline, since a border
      * would be merged with those of the cells; it gives way to the focus ring.
      */
-    .isTableRow[aria-selected="true"]:where(:not(:focus-visible)) {
+    tr[aria-selected="true"]:where(:not(:focus-visible)) {
         outline: var(--phil-border-md) solid var(--phil-color-brand-border-loud);
         outline-offset: calc(var(--phil-border-md) * -1);
-    }
-
-    .isTableHead {
-        vertical-align: bottom;
-    }
-
-    .isTableCell {
-        vertical-align: middle;
     }
 
     /* A button that copies a text: it keeps its place while its words change. */
@@ -4769,8 +4823,7 @@
         border-radius: var(--phil-radius-md);
     }
 
-    .isBeforeAfterAfter img,
-    .isBeforeAfterBefore img {
+    :where(.isBeforeAfterAfter, .isBeforeAfterBefore) img {
         display: block;
         inline-size: 100%;
         block-size: 100%;
@@ -5303,6 +5356,7 @@
     }
 
     .isChartData {
+        margin-block: 0 var(--phil-space-md);
         font-size: var(--phil-text-sm);
     }
 
@@ -5354,7 +5408,7 @@
         aspect-ratio: 9 / 16;
     }
 
-    .isAspectRatio > :is(img, video, iframe, picture, svg) {
+    :where(.isAspectRatio) > :is(img, video, iframe, picture, svg) {
         display: block;
         inline-size: 100%;
         block-size: 100%;
@@ -5362,17 +5416,12 @@
     }
 
     /* A disclosure without the frame of an accordion: its summary and its content alone. */
-    .isCollapsible {
-        padding: 0;
-        border: 0;
-    }
-
-    .isCollapsibleTrigger {
+    :where([data-slot="collapsible-trigger"]) {
         inline-size: fit-content;
         cursor: pointer;
     }
 
-    .isCollapsibleContent {
+    :where([data-slot="collapsible-content"]) {
         padding-block-start: var(--phil-space-xs);
     }
 
@@ -5393,6 +5442,7 @@
         display: grid;
         gap: var(--phil-space-2xs);
         align-content: start;
+        align-items: normal;
     }
 
     .isField.isHorizontal {
@@ -5652,6 +5702,7 @@
     .isToggleGroup {
         display: inline-flex;
         flex-wrap: wrap;
+        align-items: stretch;
         gap: var(--phil-space-3xs);
     }
 
@@ -5811,7 +5862,7 @@
         .isReaction[aria-pressed="true"],
         .isToggle:has(> .isToggleInput:checked),
         .isPagination a[aria-current]:not([aria-current="false"]),
-        .isTableRow[aria-selected="true"],
+        tr[aria-selected="true"],
         .isTreeItem[aria-selected="true"] > .isTreeRow,
         .isStepper > li[aria-current="step"]::before {
             color: HighlightText;
@@ -5825,7 +5876,7 @@
             outline-color: HighlightText;
         }
 
-        :is(.isTableRow[aria-selected="true"], .isTreeItem[aria-selected="true"] > .isTreeRow) a {
+        :is(tr[aria-selected="true"], .isTreeItem[aria-selected="true"] > .isTreeRow) a {
             color: inherit;
         }
 
@@ -5850,7 +5901,8 @@
 
         /* The gap that makes a ring turn, and the label under the ring of a busy button. */
         .isSpinner,
-        .isLoading::after {
+        .isLoading::after,
+        :where([aria-busy="true"]:not(html, body, button, [role="button"]))::after {
             border-inline-end-color: Canvas;
         }
 

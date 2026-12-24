@@ -17,14 +17,14 @@ final class ContentRecipesTest extends KitTestCase
     public function testACard(): void
     {
         self::assertSame(
-            '<article data-slot="card" data-size="default" class="isCard"><header data-slot="card-header" class="isCardHeader"><h3 data-slot="card-title" class="isCardTitle">T</h3><p data-slot="card-description" class="isCardDescription">D</p><div data-slot="card-action" class="isCardAction">A</div></header><div data-slot="card-content" class="isCardBody">C</div><footer data-slot="card-footer" class="isCardFooter">F</footer></article>',
+            '<article data-slot="card" data-size="default"><header data-slot="card-header"><h3 data-slot="card-title">T</h3><p data-slot="card-description">D</p><div data-slot="card-action">A</div></header><div data-slot="card-content">C</div><footer data-slot="card-footer">F</footer></article>',
             $this->render('<twig:Card><twig:Card:Header><twig:Card:Title>T</twig:Card:Title><twig:Card:Description>D</twig:Card:Description><twig:Card:Action>A</twig:Card:Action></twig:Card:Header><twig:Card:Content>C</twig:Card:Content><twig:Card:Footer>F</twig:Card:Footer></twig:Card>'),
         );
     }
 
     public function testASmallCardItsTagAndTheLevelOfItsTitle(): void
     {
-        self::assertSame('<section data-slot="card" data-size="sm" class="isCard isSmall">x</section>', $this->render('<twig:Card size="sm" as="section">x</twig:Card>'));
+        self::assertSame('<section data-slot="card" data-size="sm" class="isSmall">x</section>', $this->render('<twig:Card size="sm" as="section">x</twig:Card>'));
         self::assertStringStartsWith('<article ', $this->render('<twig:Card as="script">x</twig:Card>'));
         self::assertStringStartsWith('<h2 ', $this->render('<twig:Card:Title :level="2">x</twig:Card:Title>'));
         self::assertStringStartsWith('<h6 ', $this->render('<twig:Card:Title :level="9">x</twig:Card:Title>'));
@@ -60,7 +60,7 @@ final class ContentRecipesTest extends KitTestCase
     public function testATable(): void
     {
         self::assertSame(
-            '<div class="isScrollable" data-slot="table-container"><table data-slot="table" class="isTable"><caption data-slot="table-caption" class="isTableCaption">C</caption><thead data-slot="table-header" class="isTableHeader"><tr data-slot="table-row" class="isTableRow"><th data-slot="table-head" class="isTableHead" scope="col">H</th></tr></thead><tbody data-slot="table-body" class="isTableBody"><tr data-slot="table-row" class="isTableRow"><td data-slot="table-cell" class="isTableCell">D</td></tr></tbody><tfoot data-slot="table-footer" class="isTableFooter"><tr data-slot="table-row" class="isTableRow"><th data-slot="table-head" class="isTableHead" scope="row">F</th></tr></tfoot></table></div>',
+            '<div class="isScrollable" data-slot="table-container"><table data-slot="table"><caption data-slot="table-caption">C</caption><thead data-slot="table-header"><tr data-slot="table-row"><th data-slot="table-head" scope="col">H</th></tr></thead><tbody data-slot="table-body"><tr data-slot="table-row"><td data-slot="table-cell">D</td></tr></tbody><tfoot data-slot="table-footer"><tr data-slot="table-row"><th data-slot="table-head" scope="row">F</th></tr></tfoot></table></div>',
             $this->render('<twig:Table><twig:Table:Caption>C</twig:Table:Caption><twig:Table:Header><twig:Table:Row><twig:Table:Head>H</twig:Table:Head></twig:Table:Row></twig:Table:Header><twig:Table:Body><twig:Table:Row><twig:Table:Cell>D</twig:Table:Cell></twig:Table:Row></twig:Table:Body><twig:Table:Footer><twig:Table:Row><twig:Table:Head scope="row">F</twig:Table:Head></twig:Table:Row></twig:Table:Footer></twig:Table>'),
         );
     }

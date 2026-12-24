@@ -67,7 +67,7 @@ With Symfony UX Twig Component installed, two components show the shifts on any 
 ```twig
 {# A shift with the button of the person signed in; nothing for a shift unknown. #}
 <twig:PhilShifts:ShiftCard id="desk-sat-am" />
-<twig:PhilShifts:ShiftCard :roster="roster" :actions="false" class="isCard" />
+<twig:PhilShifts:ShiftCard :roster="roster" :actions="false" />
 
 {# The shifts to come of the person signed in, and the hours they served; nothing when nobody is signed in. #}
 <twig:PhilShifts:MyShifts limit="5" />

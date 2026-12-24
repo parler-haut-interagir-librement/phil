@@ -1,4 +1,4 @@
-<p id="{{ inject('sheet.descriptionId') }}" data-slot="sheet-description"{{ attributes.without('id').defaults({class: 'isSheetDescription'}) }}>
+<p id="{{ inject('sheet.descriptionId') }}" data-slot="sheet-description"{{ attributes.without('id') }}>
 {##- The descriptive text explaining the sheet purpose. -#}
 {%- block content %}{% endblock -%}
 </p>

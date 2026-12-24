@@ -6,6 +6,14 @@ All notable changes to `phil/shifts-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Changed
+
+- The documentation shows `ShiftCard` without `isCard`: its `article` is a card by itself with `phil/ux-css` 0.9.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Added

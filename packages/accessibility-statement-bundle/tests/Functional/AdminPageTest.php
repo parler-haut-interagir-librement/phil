@@ -74,7 +74,7 @@ final class AdminPageTest extends WebTestCase
         self::assertSame(200, $response->getStatusCode());
         self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
         self::assertStringContainsString('<title>Accessibility statement: administration</title>', $html);
-        self::assertStringContainsString('<table data-slot="table" class="isTable">', $html);
+        self::assertStringContainsString('<table data-slot="table">', $html);
         self::assertStringContainsString('<a href="/accessibility/v1" aria-current="page">Version 1, 2026-11-01</a>', $html);
         self::assertStringContainsString('<div role="group" data-slot="field" data-orientation="vertical" class="isField">', $html);
         self::assertStringContainsString('<label data-slot="field-label" class="isFieldLabel" for="phil-accessibility-admin-statement">The statement, in JSON</label>', $html);

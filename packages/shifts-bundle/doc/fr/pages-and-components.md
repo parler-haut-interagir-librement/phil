@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eead33d0fd96f77167b9aaea9afdafb87fba15e15b12455dfb57782955f36cdc -->
+<!-- phil-dev source-sha256=0833be60dd6fbb242fb4e542a0959865c38b3d50ee4bfc0b372d9f2c0ff325e1 -->
 # Pages et composants
 
 Chaque page est un simple formulaire Twig qui fonctionne sans JavaScript, d'abord au clavier, avec les classes du kit
@@ -69,7 +69,7 @@ Avec Symfony UX Twig Component installé, deux composants montrent les quarts su
 ```twig
 {# A shift with the button of the person signed in; nothing for a shift unknown. #}
 <twig:PhilShifts:ShiftCard id="desk-sat-am" />
-<twig:PhilShifts:ShiftCard :roster="roster" :actions="false" class="isCard" />
+<twig:PhilShifts:ShiftCard :roster="roster" :actions="false" />
 
 {# The shifts to come of the person signed in, and the hours they served; nothing when nobody is signed in. #}
 <twig:PhilShifts:MyShifts limit="5" />

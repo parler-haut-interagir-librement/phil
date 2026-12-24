@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=579e95f0d8b3f09324880e3647d195cadf095ca944dcca564a0a8cea74b95693 -->
+<!-- phil-dev source-sha256=b318bc39f8b8948c20b1c2e3268fc2aba60f2bbd5be4aad4e5b0f62d301c24e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/assessment-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Les questions d'un résultat, d'une tentative à corriger et de la page d'une question sont des cartes par leur
+  `article`, sans la classe `isCard`. Elles demandent `phil/ux-css` 0.9 : avec une version antérieure, elles perdent
+  leur cadre.
 
 ## 0.1.1-alpha - 2026-12-22
 

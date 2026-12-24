@@ -42,14 +42,14 @@
         {##- The image or the picture the figure holds. -#}
         {%- block content %}{% endblock -%}
         {%- if description is not empty -%}
-            <details class="isDescription"><summary>{{ descriptionLabel ?? 'image.description'|trans({}, 'phil_ux_kit') }}</summary><p {{ html_attr({id: descriptionId}) }}>{{ description }}</p></details>
+            <details><summary>{{ descriptionLabel ?? 'image.description'|trans({}, 'phil_ux_kit') }}</summary><p {{ html_attr({id: descriptionId}) }}>{{ description }}</p></details>
         {%- endif -%}
         {%- if _caption -%}
             <figcaption>
                 {{- caption -}}
-                {%- if credit is not empty %}<small class="isCredit">{{ credit }}</small>{% endif -%}
-                {%- if license is not empty %}<small class="isLicense">{% if _href is not null %}<a href="{{ _href }}" rel="license">{{ license }}</a>{% else %}{{ license }}{% endif %}</small>{% endif -%}
-                {%- if _creation is not null %}<small {{ html_attr({class: 'isCreation', 'data-digital-source-type': _code}) }}>{{ _creation }}</small>{% endif -%}
+                {%- if credit is not empty %}<small>{{ credit }}</small>{% endif -%}
+                {%- if license is not empty %}<small>{% if _href is not null %}<a href="{{ _href }}" rel="license">{{ license }}</a>{% else %}{{ license }}{% endif %}</small>{% endif -%}
+                {%- if _creation is not null %}<small {{ html_attr({'data-digital-source-type': _code}) }}>{{ _creation }}</small>{% endif -%}
             </figcaption>
         {%- endif -%}
     </figure>
