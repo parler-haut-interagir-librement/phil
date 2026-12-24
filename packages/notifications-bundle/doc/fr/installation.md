@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c39e29cc6d123b255f029dac597c7e71e0389a68093a1756c4117438fac2d3a -->
+<!-- phil-dev source-sha256=815178e1bb6bca489bbecfcb85b5fb7a6f5d5aee110fd6e1afd0b276962a5e0e -->
 # Installation
 
 ## Prérequis
@@ -80,6 +80,8 @@ brise une clé. Les lignes qu'une collation insensible à la casse avait déjà 
 - `Digests` prend les `NotificationTypes` en troisième argument, et un `DigestRuns` facultatif en dernier.
 - `NotificationRepository::undigested()` prend `?array $types`, les clés des types à garder, tous les types quand il est
   null : un magasin propre à l'application ajoute le paramètre et le respecte.
+- `NotificationRepository::markDigested()` prend les notifications qu'a données `undigested()`, et non plus leurs
+  identifiants : un magasin propre à l'application ne marque que celles encore non lues et de même compte.
 
 ## Mise à niveau depuis 0.3
 

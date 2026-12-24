@@ -43,24 +43,10 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
     public function record(Notification $notification, bool $collapse): Notification
     {
         if ($collapse) {
-            $kept = $this->hydrateFirst($this->select()
-                ->where('recipient = :recipient', 'group_key = :group', 'state = :unread')
-                ->setParameter('recipient', $notification->recipient)
-                ->setParameter('group', $notification->groupKey())
-                ->setParameter('unread', NotificationState::Unread->value)
-                ->orderBy('updated_at', 'DESC'));
+            $kept = $this->unreadLike($notification);
 
-            if ($kept instanceof Notification) {
-                $kept->collapse($notification);
-                $this->connection->update(self::TABLE, [
-                    'occurrences' => $kept->count,
-                    'actor' => $kept->actor,
-                    'data' => $this->json($kept->data),
-                    'updated_at' => $kept->updatedAt,
-                    'digested_at' => null,
-                ], ['id' => $kept->id], self::INSTANTS);
-
-                return $kept;
+            if ($kept instanceof Notification && $this->collapse($kept, $notification)) {
+                return $this->find($kept->recipient, $kept->id) ?? $kept;
             }
         }
 
@@ -164,19 +150,19 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
     }
 
     #[Override]
-    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): array
+    public function markDigested(string $recipient, array $notifications, DateTimeImmutable $at): array
     {
         $marked = [];
 
         // One statement per notification: the row it changes says that this digest holds it, where one statement over
         // the list would only count the rows.
-        foreach ($ids as $id) {
+        foreach ($notifications as $notification) {
             if (1 === $this->connection->executeStatement(
-                \sprintf('UPDATE %s SET digested_at = ? WHERE recipient = ? AND id = ? AND digested_at IS NULL', self::TABLE),
-                [$at, $recipient, $id],
-                [self::INSTANT, ParameterType::STRING, ParameterType::STRING],
+                \sprintf('UPDATE %s SET digested_at = ? WHERE recipient = ? AND id = ? AND digested_at IS NULL AND state = ? AND occurrences = ?', self::TABLE),
+                [$at, $recipient, $notification->id, NotificationState::Unread->value, $notification->count],
+                [self::INSTANT, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
             )) {
-                $marked[] = $id;
+                $marked[] = $notification->id;
             }
         }
 
@@ -245,6 +231,41 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
         $this->connection->delete(self::TABLE, ['recipient' => $member]);
         $this->connection->delete(self::TABLE, ['subject_type' => $asSubject->type, 'subject_id' => $asSubject->id]);
         $this->connection->update(self::TABLE, ['actor' => null], ['actor' => $member]);
+    }
+
+    /**
+     * The latest unread notification of the same group, from the same site.
+     */
+    private function unreadLike(Notification $notification): ?Notification
+    {
+        $query = $this->select()
+            ->where('recipient = :recipient', 'group_key = :group', 'state = :unread')
+            ->setParameter('recipient', $notification->recipient)
+            ->setParameter('group', $notification->groupKey())
+            ->setParameter('unread', NotificationState::Unread->value)
+            ->orderBy('updated_at', 'DESC');
+
+        if (null === $notification->origin) {
+            $query->andWhere('origin IS NULL');
+        } else {
+            $query->andWhere('origin = :origin')->setParameter('origin', $notification->origin);
+        }
+
+        return $this->hydrateFirst($query);
+    }
+
+    /**
+     * The database counts, so that two notifications collapsed at once both add one.
+     *
+     * @return bool false when the notification kept was read or archived since it was found
+     */
+    private function collapse(Notification $kept, Notification $later): bool
+    {
+        return 0 < $this->connection->executeStatement(
+            \sprintf('UPDATE %s SET occurrences = occurrences + 1, actor = ?, data = ?, updated_at = ?, digested_at = NULL WHERE id = ? AND state = ?', self::TABLE),
+            [$later->actor, $this->json($later->data), $later->createdAt, $kept->id, NotificationState::Unread->value],
+            [ParameterType::STRING, ParameterType::STRING, self::INSTANT, ParameterType::STRING, ParameterType::STRING],
+        );
     }
 
     private function select(): QueryBuilder

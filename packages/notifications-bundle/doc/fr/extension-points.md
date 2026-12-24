@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67d415c7c41ba3faab8a13ec50dae0fa927d1ebcbd05c828ca3b58831577072d -->
+<!-- phil-dev source-sha256=aeafa865a6287db0588a3632374fd6885b54184c8def63f15d4f3895a208137f -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -190,10 +190,11 @@ destinataire, les derniers ; l'application pointe l'alias vers son propre stocka
 
 `Phil\NotificationsBundle\Domain\Contract\NotificationRepository` (`store`) : `DbalNotificationRepository` ou
 `InMemoryNotificationRepository`. Chaque lecture et chaque modification d'un centre nomme son destinataire ; `record()`
-regroupe dans une notification semblable non lue quand on le lui demande, et les méthodes du résumé et de la purge
-travaillent une page à la fois. `markDigested()` ne marque que les notifications qu'aucun résumé ne tient encore et les
-renvoie, pour que deux résumés construits en même temps n'en partagent aucune ; `unmarkDigested()` rend celles d'un
-résumé qui n'est pas parti. `undigested()` ne garde que les types qu'on lui donne.
+regroupe dans une notification semblable non lue quand on le lui demande — même type et même sujet, venus du même
+site —, et les méthodes du résumé et de la purge travaillent une page à la fois. `markDigested()` prend les
+notifications qu'a données `undigested()`, ne marque que celles qu'aucun résumé ne tient encore et qui n'ont pas changé
+depuis, et renvoie leurs identifiants, pour que deux résumés construits en même temps n'en partagent aucune ;
+`unmarkDigested()` rend celles d'un résumé qui n'est pas parti. `undigested()` ne garde que les types qu'on lui donne.
 
 ### `DigestRuns`
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Application;
 
 use InvalidArgumentException;
+use Phil\NotificationsBundle\Domain\Model\Notification;
 
 /**
  * What a `WebPushSender` sends for a notification, before it is encrypted for each subscription: the JSON the
@@ -15,7 +16,8 @@ use InvalidArgumentException;
  *   the URL is left out.
  * - The urgency follows the type's importance: `urgent` and `high` are `high`, `medium` is `normal`, `low` is `low`.
  * - A type that collapses gives a topic, so that a push service still holding an older message of the same group
- *   replaces it: 32 characters of the URL-safe Base64 alphabet, from a SHA-256 hash of the group.
+ *   replaces it: 32 characters of the URL-safe Base64 alphabet, from a SHA-256 hash of the group and
+ *   of the site it comes from.
  * - The time to live is how long a push service keeps a message for a browser that is offline.
  */
 final readonly class WebPushMessage
@@ -58,7 +60,7 @@ final readonly class WebPushMessage
                 'low' => 'low',
                 default => 'normal',
             },
-            $type->collapse ? self::topic($notification->notification->groupKey()) : null,
+            $type->collapse ? self::topic($notification->notification) : null,
             $ttl,
         );
     }
@@ -116,8 +118,10 @@ final readonly class WebPushMessage
         return json_encode($fields, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
     }
 
-    private static function topic(string $group): string
+    private static function topic(Notification $notification): string
     {
+        $group = (null === $notification->origin ? '' : $notification->origin.'|').$notification->groupKey();
+
         return substr(sodium_bin2base64(hash('sha256', $group, true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING), 0, 32);
     }
 }

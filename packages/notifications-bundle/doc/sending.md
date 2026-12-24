@@ -16,6 +16,12 @@ Each template receives `%actor%` — the actor's name from the directory —, `%
 resolver —, `%count%` — how many notifications it stands for after collapsing — and each data entry by its key.
 With an ICU domain, the same values are named without the percent signs.
 
+### Collapsing
+
+With `collapse: true`, a notification joins the recipient's unread one of the same type, about the same subject and from
+the same site: one more in its count, with the later actor and data. Without a subject, every unread notification of the
+type becomes a single one, which keeps only the latest data: give a `SubjectReference` to what must stay apart.
+
 ## The entry point
 
 ```php

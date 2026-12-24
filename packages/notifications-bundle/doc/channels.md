@@ -76,7 +76,7 @@ no answer. The `first_success` mode moves on to the next channel after `Unreacha
 |---|---|
 | `payload` | The JSON the service worker shows: `id`, `type`, `title`, `body`, `url`, `count`; at most 3993 bytes, what one encrypted record of 4096 bytes holds, the body shortened with an ellipsis first, then the title, then the URL left out |
 | `urgency` | The `Urgency` header: `high` for an `urgent` or `high` type, `normal` for `medium`, `low` for `low` |
-| `topic` | The `Topic` header of a type that collapses — 32 URL-safe characters from a hash of its group —, so that a push service replaces an older message of the same group it still holds; `null` otherwise |
+| `topic` | The `Topic` header of a type that collapses — 32 URL-safe characters from a hash of its group and its site —, so that a push service replaces an older message of the same group it still holds; `null` otherwise |
 | `ttl` | The `TTL` header: `web_push.ttl`, a day by default, four weeks at most |
 
 ### The service worker

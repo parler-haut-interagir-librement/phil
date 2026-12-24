@@ -127,7 +127,7 @@ final readonly class Digests
             return false;
         }
 
-        $marked = $this->repository->markDigested($recipient, array_map(static fn (Notification $n): string => $n->id, $notifications), $this->clock->now());
+        $marked = $this->repository->markDigested($recipient, $notifications, $this->clock->now());
         $notifications = array_values(array_filter($notifications, static fn (Notification $n): bool => \in_array($n->id, $marked, true)));
 
         if ([] === $notifications) {

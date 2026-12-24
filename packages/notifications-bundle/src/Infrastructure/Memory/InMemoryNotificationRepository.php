@@ -30,7 +30,7 @@ final class InMemoryNotificationRepository implements NotificationRepository, Me
     {
         if ($collapse) {
             foreach ($this->notifications as $kept) {
-                if ($kept->recipient === $notification->recipient && NotificationState::Unread === $kept->state && $kept->groupKey() === $notification->groupKey()) {
+                if ($kept->recipient === $notification->recipient && NotificationState::Unread === $kept->state && $kept->groupKey() === $notification->groupKey() && $kept->origin === $notification->origin) {
                     $kept->collapse($notification);
                     $this->digested = array_diff($this->digested, [$kept->id]);
 
@@ -103,14 +103,16 @@ final class InMemoryNotificationRepository implements NotificationRepository, Me
     }
 
     #[Override]
-    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): array
+    public function markDigested(string $recipient, array $notifications, DateTimeImmutable $at): array
     {
         $marked = [];
 
-        foreach ($ids as $id) {
-            if ($this->find($recipient, $id) instanceof Notification && !\in_array($id, $this->digested, true)) {
-                $this->digested[] = $id;
-                $marked[] = $id;
+        foreach ($notifications as $notification) {
+            $kept = $this->find($recipient, $notification->id);
+
+            if (NotificationState::Unread === $kept?->state && $kept->count === $notification->count && !\in_array($kept->id, $this->digested, true)) {
+                $this->digested[] = $kept->id;
+                $marked[] = $kept->id;
             }
         }
 

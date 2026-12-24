@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00869c5f21c16d5400816bcde1e30ac7a985d800ffb86baf39de131f90919d3f -->
+<!-- phil-dev source-sha256=dc6b7c3238b3786880fa4f61248849e0e36a4e1131bfcf74ee22e796e7dade0c -->
 # Envoi
 
 ## Types
@@ -16,6 +16,13 @@ comment.replied.body: '{count, plural, one {Une réponse} other {# réponses}}'
 Chaque gabarit reçoit `%actor%` (le nom de l'acteur tiré de l'annuaire), `%subject%` (le libellé du sujet tiré de son
 résolveur), `%count%` (combien de notifications il représente après regroupement) et chaque entrée de données par sa
 clé. Avec un domaine ICU, les mêmes valeurs sont nommées sans les signes de pourcentage.
+
+### Le regroupement
+
+Avec `collapse: true`, une notification rejoint celle du destinataire qui est non lue, du même type, au même sujet et
+venue du même site : une de plus dans son compte, avec l'acteur et les données de la dernière. Sans sujet, toutes les
+notifications non lues du type n'en font plus qu'une, qui ne garde que les dernières données : donnez un
+`SubjectReference` à ce qui doit rester distinct.
 
 ## Le point d'entrée
 

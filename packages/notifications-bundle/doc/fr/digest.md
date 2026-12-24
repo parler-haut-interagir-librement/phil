@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f2f06c9ed6865ce7bc1b1242429e86ab12ea03d536a9b9bb9ae0509167d6c40 -->
+<!-- phil-dev source-sha256=96fedca48540f8557f5323f932a9161d8389157bde9b7cb039c60d1fee5cb8f6 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -34,7 +34,8 @@ Un résumé marque ses notifications avant le départ du courriel, chacune par u
 résumé ne la tient encore, et les rend au résumé suivant quand l'expéditeur lève une exception. Quand deux résumés du
 même destinataire sont construits en même temps — deux *workers* sans verrou partagé, un `SendDigest` que Messenger
 livre de nouveau —, chaque notification va dans celui dont la marque aboutit : l'autre tient le reste, ou n'est pas
-envoyé. Un *worker* arrêté entre la marque et le courriel perd ces notifications pour le résumé ; le centre les montre
+envoyé. Celle qu'on lit, archive ou regroupe pendant que le résumé se construit est laissée de côté ; la dernière
+revient dans le suivant. Un *worker* arrêté entre la marque et le courriel perd ces notifications pour le résumé ; le centre les montre
 toujours.
 
 ### Un résumé retenté

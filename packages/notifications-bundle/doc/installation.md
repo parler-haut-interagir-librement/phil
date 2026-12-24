@@ -77,6 +77,8 @@ stay merged; values written from the migration on are kept apart. On PostgreSQL 
 - `Digests` takes the `NotificationTypes` as its third argument, and an optional `DigestRuns` as its last.
 - `NotificationRepository::undigested()` takes `?array $types`, the keys of the types to keep, every type when null: a
   store of the application's adds the parameter and follows it.
+- `NotificationRepository::markDigested()` takes the notifications `undigested()` gave, no longer their identifiers: a
+  store of the application's marks only those still unread and with the same count.
 
 ## Upgrading from 0.3
 

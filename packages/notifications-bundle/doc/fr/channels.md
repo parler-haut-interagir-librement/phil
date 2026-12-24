@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b237025e50437dbad97b2144c8a0497c64bd945224d7a1b2aa617b7611de1b24 -->
+<!-- phil-dev source-sha256=8ac14487b32eb5387b3795ea8ca58cb8a73800319910803afc6fe83b3e7b4bf3 -->
 # Canaux
 
 Un type nomme les canaux de chaque destinataire ; le destinataire peut désactiver n'importe lequel d'entre eux. Dans le
@@ -81,7 +81,7 @@ refus, une redirection ou l'absence de réponse. Le mode `first_success` passe a
 |---|---|
 | `payload` | Le JSON que le *service worker* affiche : `id`, `type`, `title`, `body`, `url`, `count` ; au plus 3993 octets, ce que contient un enregistrement chiffré de 4096 octets, le corps étant d'abord raccourci par une ellipse, puis le titre, puis l'URL omise |
 | `urgency` | L'en-tête `Urgency` : `high` pour un type `urgent` ou `high`, `normal` pour `medium`, `low` pour `low` |
-| `topic` | L'en-tête `Topic` d'un type qui se regroupe — 32 caractères sûrs pour une URL, tirés d'une empreinte de son groupe —, afin qu'un service de poussée remplace un message plus ancien du même groupe qu'il détient encore ; `null` sinon |
+| `topic` | L'en-tête `Topic` d'un type qui se regroupe — 32 caractères sûrs pour une URL, tirés d'une empreinte de son groupe et de son site —, afin qu'un service de poussée remplace un message plus ancien du même groupe qu'il détient encore ; `null` sinon |
 | `ttl` | L'en-tête `TTL` : `web_push.ttl`, un jour par défaut, quatre semaines au plus |
 
 ### Le *service worker*

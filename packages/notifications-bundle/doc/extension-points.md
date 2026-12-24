@@ -186,8 +186,9 @@ recipient, the latest; an application points the alias at its own store.
 
 `Phil\NotificationsBundle\Domain\Contract\NotificationRepository` (`store`) — `DbalNotificationRepository` or
 `InMemoryNotificationRepository`. Every read and change of a centre names its recipient; `record()` collapses into a
-similar unread notification when asked, and the digest and purge methods work a page at a time. `markDigested()`
-marks only the notifications no digest holds yet and returns them, so that two digests built at once share none;
+similar unread notification when asked — the same type and subject, from the same site —, and the digest and purge
+methods work a page at a time. `markDigested()` takes the notifications `undigested()` gave, marks only those no digest
+holds yet and that did not change since, and returns their identifiers, so that two digests built at once share none;
 `unmarkDigested()` gives back those of a digest that was not sent. `undigested()` keeps the types it is given.
 
 ### `DigestRuns`

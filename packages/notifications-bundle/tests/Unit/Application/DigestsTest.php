@@ -225,6 +225,18 @@ final class DigestsTest extends TestCase
         self::assertCount(1, $this->sender->sent);
     }
 
+    public function testANotificationReadWhileItsDigestIsBuiltIsLeftOut(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-2 hours');
+        $this->keep('b', '42', '-1 hour');
+        $repository = new CountingPurges($this->kit->repository);
+        $repository->afterReading = fn (): bool => $this->kit->repository->markRead('42', 'a', $this->kit->clock->now());
+
+        self::assertTrue($this->digests(repository: $repository)->send('42', DigestFrequency::Daily));
+        self::assertSame(['b'], $this->held(0));
+    }
+
     public function testADigestThatFailsGivesItsNotificationsBack(): void
     {
         $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);

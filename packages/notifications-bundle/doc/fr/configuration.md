@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b8585d04d32044063e3ef4007b3dfcb2f358720efee34e38c2ae99aeaae2f3f -->
+<!-- phil-dev source-sha256=2288b830b3656031712c92c9630af7b0e1bf4b30d316796bcac2f2d7740d6797 -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut.
@@ -36,7 +36,7 @@ phil_notifications:
         comment.replied:
             channels: [site, email]  # each recipient's channels; [site] by default
             broadcast: []            # posted to once, such as [chat/discord]
-            collapse: false          # a later one about the same subject joins the unread one
+            collapse: false          # a later one about the same subject joins the unread one; see Sending
             digest: true             # email waits for the digest of those who chose one
             toast: true
             importance: medium       # urgent, high, medium or low

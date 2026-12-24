@@ -50,6 +50,14 @@ final class WebPushMessageTest extends TestCase
         self::assertSame($topic, WebPushMessage::of($this->rendered('Other'), $type)->topic);
     }
 
+    public function testTheMessagesOfTwoSitesDoNotReplaceEachOther(): void
+    {
+        $type = new NotificationType('comment.replied', collapse: true);
+        $topics = array_map(static fn (?string $origin): ?string => WebPushMessage::of(new RenderedNotification(new Notification('n1', 'comment.replied', '42', null, new DateTimeImmutable('2026-11-08'), origin: $origin), 'T', 'B'), $type)->topic, [null, 'forum', 'shop']);
+
+        self::assertCount(3, array_unique($topics));
+    }
+
     public function testTheTimeToLiveIsBounded(): void
     {
         $type = new NotificationType('welcome');

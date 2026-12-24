@@ -35,7 +35,7 @@ phil_notifications:
         comment.replied:
             channels: [site, email]  # each recipient's channels; [site] by default
             broadcast: []            # posted to once, such as [chat/discord]
-            collapse: false          # a later one about the same subject joins the unread one
+            collapse: false          # a later one about the same subject joins the unread one; see Sending
             digest: true             # email waits for the digest of those who chose one
             toast: true
             importance: medium       # urgent, high, medium or low

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1aa88657b50d2db53f0c9c2798c3b9bd1fc95e9c6b6700005fe6d37f8b5a2c86 -->
+<!-- phil-dev source-sha256=62a59993dbc7849a821831332d84aae830a23b5f6bf6e9c6380791367a501366 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,10 +33,17 @@ La prochaine version est la 0.8.0-alpha.
   courriel : il les contenait, si bien que qui refusait les courriels d'un type le recevait quand même par courriel. Ils
   ne prennent aucune place dans `digest.limit`.
 - **Rupture.** `Digests` prend les `NotificationTypes`, et `NotificationRepository::undigested()` les types à garder.
+- **Rupture.** `NotificationRepository::markDigested()` prend les notifications, et non plus leurs identifiants.
+- Les notifications de deux sites au même sujet ne se regroupent plus en une seule, ni ne se remplacent dans le
+  navigateur : celle qui restait portait le nom du premier site et les données du second.
 
 ### Corrigé
 
 - Une notification d'un type réglé `digest: false` part par courriel sur-le-champ et ne revient plus dans le résumé.
+- Une notification qui arrive pendant qu'on lit, ou archive, celle où elle se regroupe reste non lue au lieu de s'y
+  joindre sans être vue. Deux notifications regroupées en même temps comptent toutes les deux.
+- Une notification lue, archivée ou regroupée pendant que se construit un résumé n'y part plus dans son ancien état, et
+  n'est plus tenue pour envoyée.
 - Un résumé que Messenger retente ne perd plus les notifications sorties de sa fenêtre entre-temps : le message porte
   jusqu'où il regarde en arrière. Le calendrier le compte depuis l'exécution prévue, pour qu'une exécution traitée en
   retard ne laisse aucun trou après la précédente. Les messages déjà en file se lisent toujours. Voir
