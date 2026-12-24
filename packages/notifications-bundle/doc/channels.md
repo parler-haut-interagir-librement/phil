@@ -52,19 +52,21 @@ The endpoints answer only the current recipient, checked as the centre's changes
 
 ### What is kept
 
-A subscription is the browser's endpoint and two keys, read by `PushSubscription`. The endpoint is an HTTPS address of
-a public host — an IP address, `localhost`, credentials or port 0 are refused — on one of `push_services`, the push
-services of Chrome, Edge, Firefox and Safari by default: the site posts to no other address a member could name. Each
+A subscription is the browser's endpoint and two keys, read by `PushSubscription`. The endpoint is an HTTPS address of a
+public host — an IP address, `localhost`, credentials or port 0 are refused — on one of `push_services`, the push
+services of Chrome, Edge, Firefox and Safari by default: the site posts to no other address a member could name. The
+public key is a point of the P-256 curve, or the subscription is refused: no message could be encrypted for it. Each
 recipient keeps their ten latest browsers; an endpoint subscribed again moves to the recipient who did, as when someone
 else signs in on the same browser. `PushSubscriptions::forgetRecipient()` forgets them all when a member leaves.
 
 ### Sending
 
-`MinishlinkWebPushSender` sends a notification to each browser of its recipient with minishlink/web-push: encrypted
-for that browser (RFC 8291), signed with the VAPID keys (RFC 8292), posted with Symfony HttpClient — private networks
+`MinishlinkWebPushSender` sends a notification to each browser of its recipient with minishlink/web-push: encrypted for
+that browser (RFC 8291), signed with the VAPID keys (RFC 8292), posted with Symfony HttpClient — private networks
 refused, redirections not followed, ten seconds to answer. A push service that answers `404` or `410` no longer knows
-the subscription, which is forgotten; any other answer is logged with the push service's host, never the endpoint,
-which is a secret of its browser. Quiet hours and opt-outs (`*:web_push`) apply as to any channel.
+the subscription, which is forgotten; any other answer is logged with the push service's host, never the endpoint, which
+is a secret of its browser. A browser no message can be encrypted for is logged the same way, and the others get theirs.
+Quiet hours and opt-outs (`*:web_push`) apply as to any channel.
 
 `send()` says how the push services answered: `Accepted` when one of them took the message, `Unreachable` when the
 recipient has no subscription or only subscriptions just forgotten, `Refused` otherwise — a refusal, a redirection or

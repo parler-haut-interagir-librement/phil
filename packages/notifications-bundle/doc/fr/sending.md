@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc6b7c3238b3786880fa4f61248849e0e36a4e1131bfcf74ee22e796e7dade0c -->
+<!-- phil-dev source-sha256=7c142f5d71d12bbc411338aec335cfcc7ebaf7795b17348f0cc2c2b902efad74 -->
 # Envoi
 
 ## Types
@@ -89,6 +89,10 @@ framework:
 
 Une livraison qui n'a joint aucun canal et pourrait réussir plus tard lance `DeliveryFailed`, et le *worker* retente le
 message ; voir [Livraison](delivery.md#le-résultat).
+
+Sans cet acheminement, le bus livre sur-le-champ le message de chaque destinataire, et `BatchDispatcher` s'arrête au
+premier qui lance une exception : ceux qui suivent ne reçoivent rien. Sans aucun bus, le gestionnaire sert chaque
+destinataire, puis lance la première erreur.
 
 N'acheminez que `SendNotification`. Les expéditeurs du bundle — les canaux courriel, SMS, push et chat du mode
 `first_success` et le résumé — envoient par les transports de Symfony Mailer (`mailer.transports`) et ceux du texter et

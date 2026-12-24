@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ac14487b32eb5387b3795ea8ca58cb8a73800319910803afc6fe83b3e7b4bf3 -->
+<!-- phil-dev source-sha256=1ddc834effcb5e84eb27f9557b587be33a6cefe2bd7b1166584c58d09925b04b -->
 # Canaux
 
 Un type nomme les canaux de chaque destinataire ; le destinataire peut désactiver n'importe lequel d'entre eux. Dans le
@@ -57,18 +57,21 @@ Les points de terminaison ne répondent qu'au destinataire courant, vérifié co
 Un abonnement est le point de terminaison du navigateur et deux clés, lus par `PushSubscription`. Le point de
 terminaison est une adresse HTTPS d'un hôte public — une adresse IP, `localhost`, des identifiants de connexion ou le
 port 0 sont refusés — sur l'un des `push_services`, les services de poussée de Chrome, Edge, Firefox et Safari par
-défaut : le site ne poste à aucune autre adresse qu'un membre pourrait nommer. Chaque destinataire garde ses dix derniers
-navigateurs ; un point de terminaison abonné de nouveau passe au destinataire qui l'a fait, comme quand quelqu'un d'autre
-ouvre une session dans le même navigateur. `PushSubscriptions::forgetRecipient()` les oublie tous quand un membre part.
+défaut : le site ne poste à aucune autre adresse qu'un membre pourrait nommer. La clé publique est un point de la courbe
+P-256, sinon l'abonnement est refusé : aucun message ne pourrait être chiffré pour elle. Chaque destinataire garde ses
+dix derniers navigateurs ; un point de terminaison abonné de nouveau passe au destinataire qui l'a fait, comme quand
+quelqu'un d'autre ouvre une session dans le même navigateur. `PushSubscriptions::forgetRecipient()` les oublie tous
+quand un membre part.
 
 ### L'envoi
 
 `MinishlinkWebPushSender` envoie une notification à chaque navigateur de son destinataire avec minishlink/web-push :
 chiffrée pour ce navigateur (RFC 8291), signée avec les clés VAPID (RFC 8292), postée avec Symfony HttpClient — réseaux
 privés refusés, redirections non suivies, dix secondes pour répondre. Un service de poussée qui répond `404` ou `410` ne
-connaît plus l'abonnement, qui est oublié ; toute autre réponse est journalisée avec l'hôte du service de poussée, jamais
-le point de terminaison, qui est un secret de son navigateur. Les heures de silence et les refus (`*:web_push`)
-s'appliquent comme à n'importe quel canal.
+connaît plus l'abonnement, qui est oublié ; toute autre réponse est journalisée avec l'hôte du service de poussée,
+jamais le point de terminaison, qui est un secret de son navigateur. Un navigateur pour lequel aucun message ne peut
+être chiffré est journalisé de la même façon, et les autres reçoivent le leur. Les heures de silence et les refus
+(`*:web_push`) s'appliquent comme à n'importe quel canal.
 
 `send()` dit comment les services de poussée ont répondu : `Accepted` quand l'un d'eux a pris le message, `Unreachable`
 quand le destinataire n'a aucun abonnement ou seulement des abonnements tout juste oubliés, `Refused` autrement — un

@@ -67,6 +67,8 @@ final class PushSubscriptionControllerTest extends TestCase
 
         self::assertSame(422, $response->getStatusCode());
         self::assertSame(['error' => 'invalid_subscription', 'message' => 'The push service "push.example.com" is not one this site sends to.'], json_decode((string) $response->getContent(), true));
+        self::assertSame(422, $this->controller()->subscribe($this->request(str_replace(Browser::key(), Browser::falseKey(), Browser::json())))->getStatusCode());
+        self::assertSame([], $this->subscriptions->of('42'));
         self::assertSame(422, $this->controller()->unsubscribe($this->request('[]'))->getStatusCode());
     }
 

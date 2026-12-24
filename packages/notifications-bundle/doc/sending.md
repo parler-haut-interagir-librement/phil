@@ -85,6 +85,10 @@ framework:
 A delivery that reached no channel and may succeed later throws `DeliveryFailed`, and the worker tries the message
 again; see [Delivery](delivery.md#the-result).
 
+Without that route, the bus delivers each recipient's message at once, and `BatchDispatcher` stops at the first one that
+throws: those after it get nothing. Without a bus at all, the handler serves every recipient, then throws the first
+error.
+
 Route `SendNotification` only. The bundle's own senders — the email, SMS, push and chat channels of the
 `first_success` mode and the digest — send through the transports of Symfony Mailer (`mailer.transports`) and of
 Notifier's texter and chatter (`texter.transports`, `chatter.transports`), never through `MailerInterface`, the texter

@@ -60,6 +60,11 @@ The next version is 0.8.0-alpha.
 
 ### Security
 
+- A push subscription whose public key is no point of the P-256 curve is refused with a `422`, and one kept before is
+  left out. A member who sent such a key made every delivery to them throw, and, without a bus, stopped the notification
+  for the recipients after them.
+- A browser no message can be encrypted for no longer stops the member's other browsers, and, without a bus, an error on
+  one recipient no longer stops the others: the first one is thrown once each was served.
 - The signed link of a digest, followed after the member was erased, no longer writes a row with their identifier:
   `KnownRecipientUnsubscriber` stands before the `dbal` preferences.
 - A digest Messenger tries again no longer loses the notifications that left its window meanwhile: the message carries

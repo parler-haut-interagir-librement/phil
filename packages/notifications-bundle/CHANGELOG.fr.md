@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68d132a4e361a7ff4afb61026c402d903de45473c90c9b37ad9ad146c7a1f7a0 -->
+<!-- phil-dev source-sha256=3b4ecdcead8944e933361c0ec5e5e0cedb0c38d77244b43a6f2d38bde38a1011 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -61,6 +61,11 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Sécurité
 
+- Un abonnement de poussée dont la clé publique n'est pas un point de la courbe P-256 est refusé par un `422`, et celui
+  qui était déjà gardé est laissé de côté. Un membre qui envoyait une telle clé faisait échouer chaque livraison qui lui
+  était destinée et, sans bus, privait de la notification les destinataires suivants.
+- Un navigateur pour lequel aucun message ne peut être chiffré n'arrête plus les autres navigateurs du membre et, sans
+  bus, une erreur sur un destinataire n'arrête plus les autres : la première est lancée une fois chacun servi.
 - Le lien signé d'un résumé, suivi après l'effacement du membre, n'écrit plus de ligne avec son identifiant :
   `KnownRecipientUnsubscriber` se place devant les préférences `dbal`.
 - Un résumé que Messenger retente ne perd plus les notifications sorties de sa fenêtre entre-temps : le message porte

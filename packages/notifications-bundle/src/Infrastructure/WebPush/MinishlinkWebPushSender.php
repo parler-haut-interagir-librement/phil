@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Infrastructure\WebPush;
 
 use ErrorException;
-use Minishlink\WebPush\MessageSentReport;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 use Override;
@@ -19,13 +18,15 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpClient\HttplugClient;
 use Symfony\Component\HttpClient\Psr18Client;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Throwable;
 
 /**
  * The `web_push` channel on minishlink/web-push: the notification, as `WebPushMessage::of()` gives it, is encrypted for
  * each browser the recipient subscribed (RFC 8291), signed with the application's VAPID keys (RFC 8292) and posted to
  * its push service with Symfony HttpClient, redirections refused: a push service accepts it with a 2xx status. A
  * subscription its push service no longer knows — `404` or `410` — is forgotten; any other answer, or none, is logged
- * with the push service's host, never the endpoint, which is a secret of its browser.
+ * with the push service's host, never the endpoint, which is a secret of its browser. A browser no message can be
+ * written for is logged the same way and leaves the others theirs.
  *
  * The notification is `Accepted` when one push service took it, `Unreachable` when the recipient has no subscription
  * or only forgotten ones, and `Refused` otherwise.
@@ -57,7 +58,7 @@ final readonly class MinishlinkWebPushSender implements WebPushSender
     }
 
     /**
-     * @throws ErrorException when the library refuses the VAPID keys or a payload
+     * @throws ErrorException when the library refuses the VAPID keys
      */
     #[Override]
     public function send(string $recipient, RenderedNotification $notification): ChannelOutcome
@@ -82,20 +83,24 @@ final readonly class MinishlinkWebPushSender implements WebPushSender
 
         // The library leaves out an option that is null, as the topic of a message that collapses nothing.
         $options = ['TTL' => $message->ttl, 'urgency' => $message->urgency, 'topic' => $message->topic];
-        $hosts = [];
         $outcome = ChannelOutcome::Unreachable;
 
         foreach ($subscriptions as $subscription) {
-            $hosts[$subscription->endpoint] = $subscription->host;
-            $push->queueNotification(
-                new Subscription($subscription->endpoint, $subscription->publicKey, $subscription->authToken, $subscription->contentEncoding),
-                $message->payload,
-                $options,
-            );
-        }
+            try {
+                $report = $push->sendOneNotification(
+                    new Subscription($subscription->endpoint, $subscription->publicKey, $subscription->authToken, $subscription->contentEncoding),
+                    $message->payload,
+                    $options,
+                );
+            } catch (Throwable $throwable) {
+                $outcome = $this->refused($outcome);
+                // The class alone: the message of the exception could quote a key or the endpoint.
+                $this->logger?->error('A notification of type {type} could not be written for a browser of the push service {host}: {exception}.', [
+                    'type' => $notification->notification->type,
+                    'host' => $subscription->host,
+                    'exception' => $throwable::class,
+                ]);
 
-        foreach ($push->flush() as $report) {
-            if (!$report instanceof MessageSentReport) {
                 continue;
             }
 
@@ -108,25 +113,28 @@ final readonly class MinishlinkWebPushSender implements WebPushSender
                 continue;
             }
 
-            $endpoint = $report->getEndpoint();
-
             if ($report->isSubscriptionExpired()) {
-                $this->subscriptions->forget($endpoint);
+                $this->subscriptions->forget($subscription->endpoint);
 
                 continue;
             }
 
-            if (ChannelOutcome::Unreachable === $outcome) {
-                $outcome = ChannelOutcome::Refused;
-            }
-
+            $outcome = $this->refused($outcome);
             $this->logger?->warning('The push service {host} refused a notification of type {type}: {status}.', [
-                'host' => $hosts[$endpoint] ?? 'unknown',
+                'host' => $subscription->host,
                 'type' => $notification->notification->type,
                 'status' => $status ?? 'no answer',
             ]);
         }
 
         return $outcome;
+    }
+
+    /**
+     * One browser that took the notification is enough: the refusal of another does not undo it.
+     */
+    private function refused(ChannelOutcome $before): ChannelOutcome
+    {
+        return ChannelOutcome::Accepted === $before ? $before : ChannelOutcome::Refused;
     }
 }
