@@ -7,6 +7,7 @@ namespace Phil\SurveyBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\DeadlockException;
+use InvalidArgumentException;
 use Phil\SurveyBundle\Domain\Exception\InvalidQuestionnaire;
 use Phil\SurveyBundle\Domain\ValueObject\Addendum;
 use Phil\SurveyBundle\Domain\ValueObject\Questionnaire;
@@ -22,6 +23,7 @@ use Phil\SurveyBundle\Tests\Fixtures\SleepingClock;
 use Phil\SurveyBundle\Tests\Fixtures\Stage;
 use Phil\SurveyBundle\Tests\Fixtures\WatchedConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DbalQuestionnaireRepository::class)]
@@ -93,6 +95,27 @@ final class RepositoriesTest extends TestCase
 
         $stage->responses->record($this->response('old', 'q'), null, []);
         self::assertSame(1, $stage->responses->purgeBefore('q', new DateTimeImmutable('2026-12-01 UTC'), 10));
+    }
+
+    #[TestWith(['quota) VALUES (1); --'])]
+    #[TestWith([''])]
+    #[TestWith(['Quota'])]
+    #[TestWith(["quota\n"])]
+    #[TestWith(['1quota'])]
+    #[TestWith(['1'])]
+    public function testOnlyAColumnNameEntersTheStatement(string $column): void
+    {
+        $connection = $this->watched();
+        $statements = $connection->statements;
+
+        try {
+            Sql::insertIgnoring($connection, SurveyTables::QUOTAS, ['questionnaire' => 'q', $column => 'p']);
+            self::fail('A name that is no column is refused.');
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertSame('A column is named in lowercase letters, digits and underscores.', $invalidArgumentException->getMessage());
+        }
+
+        self::assertSame($statements, $connection->statements);
     }
 
     public function testAnAddendumTakesTheNextPlaceAndTheLastPlaceIsTheTenth(): void

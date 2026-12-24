@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ba2145af42cbb976ecec31aa162b82b17a3a1bfecfd3bf645b238b35ad9b41c -->
+<!-- phil-dev source-sha256=b73d8bcae8fa96e045ee842176307622cf581ea5495d1beec290e73df85b4285 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.6-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Modifié
 
@@ -19,6 +19,12 @@ La prochaine version est la 0.3.6-alpha.
 
 - Un répondant qui envoie le formulaire deux fois apprend que ses réponses ont été reçues et gardées, et que rien n'a été
   ajouté : le deuxième clic montrait les erreurs de ses réponses, ou un questionnaire fermé quand il l'était depuis.
+
+### Sécurité
+
+- Les noms des colonnes que les dépôts écrivent dans leurs requêtes sont vérifiés : tout ce qui n'est pas un simple nom
+  est refusé avant qu'une requête parte. Le bundle ne donne que des constantes : aucune version publiée ne permettait
+  d'injection par là.
 
 ## 0.3.5-alpha - 2026-12-22
 

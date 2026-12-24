@@ -9,6 +9,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
+use InvalidArgumentException;
 use JsonException;
 use Phil\SurveyBundle\Domain\Exception\InvalidQuestionnaire;
 
@@ -25,14 +26,21 @@ final class Sql
     }
 
     /**
-     * Inserts the row unless its key is taken.
+     * Inserts the row unless its key is taken. The names of its columns are written in the statement, where no parameter
+     * can stand for them: only a plain name is accepted.
      *
      * @param array<string, mixed> $row
      *
      * @return bool whether the row was inserted
+     *
+     * @throws InvalidArgumentException when a key of the row is no column name
      */
     public static function insertIgnoring(Connection $connection, string $table, array $row): bool
     {
+        if ([] !== preg_grep('/^[a-z_][a-z0-9_]*$/D', array_keys($row), \PREG_GREP_INVERT)) {
+            throw new InvalidArgumentException('A column is named in lowercase letters, digits and underscores.');
+        }
+
         $platform = $connection->getDatabasePlatform();
         $columns = implode(', ', array_keys($row));
         $values = implode(', ', array_fill(0, \count($row), '?'));

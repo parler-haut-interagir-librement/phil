@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.6-alpha.
+The next version is 0.4.0-alpha.
 
 ### Changed
 
@@ -18,6 +18,11 @@ The next version is 0.3.6-alpha.
 
 - A respondent who sends the form twice is told that their answers were received and kept, and that nothing was added:
   the second click showed the errors of its answers, or that the questionnaire was closed when it had closed since.
+
+### Security
+
+- The names of the columns the repositories write in their statements are checked: anything but a plain name is refused
+  before a query is made. The bundle gives constants only, so no released version could be injected through them.
 
 ## 0.3.5-alpha - 2026-12-22
 
