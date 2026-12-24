@@ -34,6 +34,7 @@ final class MappingTest extends TestCase
             'note' => ['note', 'string', 255, true, null],
             'specialCharges' => ['special_charges', 'json', null, false, null],
             'deliveryRefund' => ['delivery_refund', 'bigint', null, false, null],
+            'deliveryTaxes' => ['delivery_taxes', 'bigint', null, false, null],
             'label' => ['label', 'json', null, true, null],
             'slipNumber' => ['slip_number', 'string', 32, true, null],
             'changedAt' => ['changed_at', 'datetime_immutable', null, false, null],
@@ -50,6 +51,15 @@ final class MappingTest extends TestCase
         $return = ReturnRequest::request(str_repeat('o', 64), Currency::of('CAD'), [ReturnLine::of('product:A', 1, ReturnReason::Other, 1, 1)], 0, new DateTimeImmutable());
         self::assertSame($this->metadata(ReturnRequest::class)->fieldMappings['orderNumber']->length, \strlen($return->orderNumber));
         self::assertSame($this->metadata(ReturnRequest::class)->fieldMappings['id']->length, \strlen($return->id));
+    }
+
+    /**
+     * The rows stored before the column was added read zero.
+     */
+    public function testTheTaxesOfTheDeliveryDefaultToZero(): void
+    {
+        self::assertSame(['default' => 0], $this->metadata(ReturnRequest::class)->fieldMappings['deliveryTaxes']->options);
+        self::assertSame(['default' => 0], $this->metadata(ReturnCreditNote::class)->fieldMappings['deliveryTaxes']->options);
     }
 
     public function testTheLockTable(): void
@@ -79,6 +89,7 @@ final class MappingTest extends TestCase
             'lines' => ['lines', 'json', null, false, null],
             'specialDiscount' => ['special_discount', 'bigint', null, false, null],
             'delivery' => ['delivery', 'bigint', null, false, null],
+            'deliveryTaxes' => ['delivery_taxes', 'bigint', null, false, null],
         ]], $this->table(ReturnCreditNote::class));
         self::assertSame(['phil_commerce_return_credit_note_return' => ['columns' => ['return_id']]], $this->metadata(ReturnCreditNote::class)->table['uniqueConstraints'] ?? []);
         self::assertSame([['columns' => ['order_number']]], array_values($this->metadata(ReturnCreditNote::class)->table['indexes'] ?? []));

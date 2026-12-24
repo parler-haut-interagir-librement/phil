@@ -39,7 +39,7 @@ service of its `Restocking` port is asked to put the resellable units back. Each
 | The shop's own reasons of return, asked of the staff | Implemented and tested |
 | Returns without a receipt, refused by default: the lowest recent price, bounds per customer, store credit or exchange | Implemented and tested |
 | Authorization, questions to the customer, rejection, cancellation, expiry, reception and inspection | Implemented and tested |
-| Sets returned whole, specials undone, the delivery given back once per order | Implemented and tested |
+| Sets returned whole, specials undone, the delivery and its taxes given back once per order | Implemented and tested |
 | Restocking through the `Restocking` port | Implemented and tested |
 | Refund to the payments, store credit, exchange | Implemented and tested |
 | Partial credit notes, return slips as PDF, labels through a carrier adapter | Implemented and tested |
@@ -51,6 +51,7 @@ service of its `Restocking` port is asked to put the resellable units back. Each
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing, registering, configuring. |
+| [Upgrade](UPGRADE.md) | What changes from one version to the next, and the migrations to run. |
 | [Returns](doc/returns.md) | The way of a return, its value — sets, specials, delivery —, restocking, refunds, store credit, exchanges, labels and events. |
 | [Credit notes and slips](doc/credit-notes-and-slips.md) | The credit note of a return, its numbers and amounts; the return slip and its PDF. |
 | [Scope](doc/scope.md) | What the module holds, what it does not yet, and the ports it uses and offers. |

@@ -5,7 +5,7 @@ Every public type of the module.
 | Type | Kind | Role |
 |---|---|---|
 | `PhilCommerceReturnsBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_returns`; refuses to load without `PhilCommerceBundle` |
-| `Domain\Model\ReturnRequest` | `final class`, Doctrine entity | A return, its lines, its steps, the specials it breaks, the delivery it gives back, its label and slip number, its value |
+| `Domain\Model\ReturnRequest` | `final class`, Doctrine entity | A return, its lines, its steps, the specials it breaks, the delivery it gives back and its taxes, its label and slip number, its value |
 | `Domain\Model\ReturnCreditNote` | `final class`, Doctrine entity | The credit note of a return |
 | `Domain\Model\ReturnOrderLock` | `final class`, Doctrine entity | The lock of an order's returns, under a version |
 | `Domain\ValueObject\ReturnLine` | `final readonly class` | One line of a return |
@@ -20,7 +20,7 @@ Every public type of the module.
 | `Domain\Repository\ReturnRepository` | interface | Returns, the authorized ones waiting since a moment, credit notes, the lock of an order's returns |
 | `Application\Returns` | `final readonly class` | Requesting, with or without a receipt, the steps, settling, expiry, labels, anonymization |
 | `Application\ShopReasons` | `final readonly class` | The shop's reasons of return, and the module's reason of each line |
-| `Application\ReturnValuation` | `final readonly class` | What a request takes back and is worth: lines, sets, specials, delivery |
+| `Application\ReturnValuation` | `final readonly class` | What a request takes back and is worth: lines, sets, specials, delivery and its taxes |
 | `Application\ReturnCreditNotes` | `final readonly class` | Issues the credit note of a return |
 | `Application\ReturnSlips` | `final readonly class` | The slip of an authorized return, numbered, and its PDF |
 | `Application\ReturnDocumentTypes` | `final readonly class`, the core's `DocumentTypes` | The series `return_slip` |

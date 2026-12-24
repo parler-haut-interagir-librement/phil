@@ -234,7 +234,7 @@ final class ReturnCreditNotesTest extends TestCase
         $note = $this->notes()->issue($return->id, $this->at);
 
         self::assertSame([], $note->lines());
-        self::assertSame([0, 800, 800], [$note->specialDiscount()->minorUnits, $note->delivery()->minorUnits, $note->total()->minorUnits]);
+        self::assertSame([0, 800, 120, 920], [$note->specialDiscount()->minorUnits, $note->delivery()->minorUnits, $note->deliveryTaxes()->minorUnits, $note->total()->minorUnits]);
         self::assertSame($return->value()->minorUnits, $note->total()->minorUnits);
     }
 
@@ -264,7 +264,7 @@ final class ReturnCreditNotesTest extends TestCase
 
     /**
      * Tea: 3 at 5.00, 2.25 of tax; a book at 30.00 and a mug at 20.00 in a special of 10.00 off, spread 5.00 each,
-     * taxed 3.75 and 2.25 after it, and an included tax aside; a delivery of 8.00.
+     * taxed 3.75 and 2.25 after it, and an included tax aside; a delivery of 8.00, taxed 0.40 and 0.80.
      */
     private function order(bool $receipt = true, bool $taxed = true): Order
     {
@@ -286,6 +286,8 @@ final class ReturnCreditNotesTest extends TestCase
             Adjustment::of(AdjustmentType::Tax, 'Tax', Money::of(375, $cad), $book),
             Adjustment::of(AdjustmentType::Tax, 'Tax', Money::of(225, $cad), $mug),
             Adjustment::of(AdjustmentType::Tax, 'Included', Money::of(999, $cad), $tea, true),
+            Adjustment::of(AdjustmentType::Tax, 'GST', Money::of(40, $cad), origin: 'shipping'),
+            Adjustment::of(AdjustmentType::Tax, 'QST', Money::of(80, $cad), origin: 'shipping'),
         ] : []);
         $order->replaceAdjustments(AdjustmentType::Shipping, [Adjustment::of(AdjustmentType::Shipping, 'Delivery', Money::of(800, $cad))]);
         $order->place($this->at);

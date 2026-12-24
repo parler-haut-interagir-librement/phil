@@ -26,7 +26,7 @@ use Symfony\Component\Uid\Uuid;
  *     authorized → expired
  *
  * Its value is that of its lines, less the restocking fee of the lines the shop is not at fault for, less the
- * discounts of the specials it breaks, plus the delivery charge it gives back.
+ * discounts of the specials it breaks, plus the delivery charge it gives back and its taxes.
  *
  * A return without a receipt names no order: it is kept under `no-receipt:` and the customer's identifier, so that a
  * customer's returns without a receipt are read, counted and locked as one order's are, with no column of its own.
@@ -59,6 +59,10 @@ final class ReturnRequest
     /** The delivery charge given back with the return, in minor units. */
     #[ORM\Column(name: 'delivery_refund', type: 'bigint')]
     private int $deliveryRefund = 0;
+
+    /** The taxes of that delivery charge, given back with it, in minor units. */
+    #[ORM\Column(name: 'delivery_taxes', type: 'bigint', options: ['default' => 0])]
+    private int $deliveryTaxes = 0;
 
     /** @var array{carrier: string, tracking: string, document: ?string}|null */
     #[ORM\Column(name: 'label', type: 'json', nullable: true)]
@@ -99,9 +103,10 @@ final class ReturnRequest
      * @param list<ReturnLine>   $lines
      * @param int                $restockingFee  the share kept on the lines the shop is not at fault for, in parts per million
      * @param array<string, int> $specialCharges the discount of each special the return breaks, by its origin, in minor units
-     * @param int                $deliveryRefund the delivery charge given back, in minor units
+     * @param int                $deliveryRefund the delivery charge given back, before its taxes, in minor units
+     * @param int                $deliveryTaxes  the taxes of the delivery charge given back, in minor units
      */
-    public static function request(string $orderNumber, Currency $currency, array $lines, int $restockingFee, DateTimeImmutable $at, array $specialCharges = [], int $deliveryRefund = 0): self
+    public static function request(string $orderNumber, Currency $currency, array $lines, int $restockingFee, DateTimeImmutable $at, array $specialCharges = [], int $deliveryRefund = 0, int $deliveryTaxes = 0): self
     {
         if ([] === $lines) {
             throw InvalidValue::because(\sprintf('A return of %s takes back at least one line.', $orderNumber));
@@ -127,9 +132,14 @@ final class ReturnRequest
             throw InvalidValue::because(\sprintf('A return of %s gives back a delivery charge of zero or more.', $orderNumber));
         }
 
+        if ($deliveryTaxes < 0) {
+            throw InvalidValue::because(\sprintf('A return of %s gives back taxes of the delivery of zero or more.', $orderNumber));
+        }
+
         $return = new self(Uuid::v7()->toRfc4122(), $orderNumber, $currency->code, $restockingFee, $at, $lines);
         $return->specialCharges = $specialCharges;
         $return->deliveryRefund = $deliveryRefund;
+        $return->deliveryTaxes = $deliveryTaxes;
 
         return $return;
     }
@@ -189,11 +199,19 @@ final class ReturnRequest
     }
 
     /**
-     * The delivery charge given back with the return.
+     * The delivery charge given back with the return, before its taxes.
      */
     public function deliveryRefund(): Money
     {
         return Money::of($this->deliveryRefund, $this->currency());
+    }
+
+    /**
+     * The taxes of the delivery charge given back, not included in it.
+     */
+    public function deliveryTaxes(): Money
+    {
+        return Money::of($this->deliveryTaxes, $this->currency());
     }
 
     public function label(): ?ReturnLabel
@@ -220,7 +238,7 @@ final class ReturnRequest
     /**
      * What the return is worth: its lines, less the restocking fee on the lines the shop is not at fault for, nothing
      * for the units that never came back, less the discounts of the specials it breaks — never below zero —, plus the
-     * delivery charge it gives back.
+     * delivery charge it gives back and its taxes.
      */
     public function value(): Money
     {
@@ -232,7 +250,7 @@ final class ReturnRequest
             }
         }
 
-        return Money::of(max(0, $value - array_sum($this->specialCharges)) + $this->deliveryRefund, $this->currency());
+        return Money::of(max(0, $value - array_sum($this->specialCharges)) + $this->deliveryRefund + $this->deliveryTaxes, $this->currency());
     }
 
     /**

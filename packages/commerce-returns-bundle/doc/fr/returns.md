@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48815ec3f572b4d87fc07593f8a48c9114ed4d91e842fb940ffa53ad89546684 -->
+<!-- phil-dev source-sha256=bf2e1359ffe1e1c466e82f6ca864b1a869549ca9d4e4d5424858643d972a8e98 -->
 # Retours
 
 ## Le parcours d'un retour
@@ -61,8 +61,9 @@ Chaque unité vaut sa part de ce qu'a coûté sa ligne de commande : le sous-tot
 taxes — sauf les ajustements neutres, déjà compris dans le prix —, divisé entre ses unités à l'unité mineure la plus
 proche. Une ligne retournée en plusieurs retours est partagée de sorte que les parts s'additionnent pour donner la
 ligne : chaque retour vaut la part des unités jusqu'aux siennes comprises, moins la part des unités que gardent encore
-les retours précédents. Une ligne de 2,00 pour 3 unités, retournée une unité à la fois, donne 0,67, 0,66 et 0,67. La
-livraison, les pourboires et tout ce qui n'est sur aucune ligne ne sont pas rendus.
+les retours précédents. Une ligne de 2,00 pour 3 unités, retournée une unité à la fois, donne 0,67, 0,66 et 0,67. Les
+pourboires et tout ce qui n'est sur aucune ligne ne sont pas rendus ; la livraison suit [sa propre
+règle](#la-livraison).
 
 Les frais de remise en stock, `restocking_fee` parties par million, sont retenus sur les lignes dont la raison n'est pas
 la faute de la boutique — `ChangedMind`, `Other` ; jamais sur `Defective`, `Damaged`, `WrongItem` ou `NotAsDescribed`.
@@ -119,6 +120,17 @@ retenant des unités que `delivery_refund` laisse les rendre :
 
 Elle s'ajoute à la valeur du retour, `deliveryRefund()` ; un retour refusé, annulé ou expiré laisse le suivant la
 rendre.
+
+**Ses taxes sont rendues avec elle**, à part, `deliveryTaxes()` : les ajustements de taxe de la commande qui ne sont sur
+aucune ligne et dont l'origine est `shipping`, que pose `ShippingTaxProcessor` de `phil/commerce-logistics-bundle` ; une
+taxe déjà comprise dans les prix est dans les frais. Elles sont rendues telles que facturées, en entier : quand une
+promotion a réduit la livraison, elles ont été calculées sur les frais réduits. Une application qui taxe elle-même la
+livraison donne cette origine à ses ajustements.
+
+| Commande | Rendu pour la livraison |
+|---|---|
+| Une livraison de 10,00, taxée 0,50 et 1,00 | 10,00 et 1,50 |
+| La même, réduite à 8,00 par une promotion, taxée 0,40 et 0,80 | 8,00 et 1,20 |
 
 ## Remise en stock
 

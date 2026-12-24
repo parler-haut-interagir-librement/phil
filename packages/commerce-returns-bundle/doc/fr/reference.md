@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d4aaaeaa185069ebfeb678615ca7091ca92f4999a126e39e577e28d88ba523b -->
+<!-- phil-dev source-sha256=927d96540455a599af5aa6a9d2435ee649d119496eea174fa9eba44288edef45 -->
 # Référence
 
 Chaque type public du module.
@@ -6,7 +6,7 @@ Chaque type public du module.
 | Type | Sorte | Rôle |
 |---|---|---|
 | `PhilCommerceReturnsBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_returns` ; refuse de se charger sans `PhilCommerceBundle` |
-| `Domain\Model\ReturnRequest` | `final class`, entité Doctrine | Un retour, ses lignes, ses étapes, les promotions spéciales qu'il brise, la livraison qu'il rend, son étiquette et son numéro de bordereau, sa valeur |
+| `Domain\Model\ReturnRequest` | `final class`, entité Doctrine | Un retour, ses lignes, ses étapes, les promotions spéciales qu'il brise, la livraison qu'il rend et ses taxes, son étiquette et son numéro de bordereau, sa valeur |
 | `Domain\Model\ReturnCreditNote` | `final class`, entité Doctrine | La note de crédit d'un retour |
 | `Domain\Model\ReturnOrderLock` | `final class`, entité Doctrine | Le verrou des retours d'une commande, sous une version |
 | `Domain\ValueObject\ReturnLine` | `final readonly class` | Une ligne d'un retour |
@@ -21,7 +21,7 @@ Chaque type public du module.
 | `Domain\Repository\ReturnRepository` | interface | Les retours, les retours autorisés qui attendent depuis un moment, les notes de crédit, le verrou des retours d'une commande |
 | `Application\Returns` | `final readonly class` | La demande, avec ou sans reçu, les étapes, le règlement, l'expiration, les étiquettes, l'anonymisation |
 | `Application\ShopReasons` | `final readonly class` | Les raisons de retour de la boutique, et la raison du module de chaque ligne |
-| `Application\ReturnValuation` | `final readonly class` | Ce qu'une demande reprend et ce qu'elle vaut : lignes, ensembles, promotions spéciales, livraison |
+| `Application\ReturnValuation` | `final readonly class` | Ce qu'une demande reprend et ce qu'elle vaut : lignes, ensembles, promotions spéciales, livraison et ses taxes |
 | `Application\ReturnCreditNotes` | `final readonly class` | Émet la note de crédit d'un retour |
 | `Application\ReturnSlips` | `final readonly class` | Le bordereau d'un retour autorisé, numéroté, et son PDF |
 | `Application\ReturnDocumentTypes` | `final readonly class`, le `DocumentTypes` du noyau | La série `return_slip` |

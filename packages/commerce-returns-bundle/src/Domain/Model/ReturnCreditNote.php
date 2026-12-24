@@ -16,7 +16,7 @@ use Phil\Money\Money;
  *
  * Each line gives its units' share of what the order line came to — taxes included, and the tax they hold apart —,
  * less its restocking fee; then the discounts of the specials the return breaks come off, and the delivery charge
- * given back comes on. Units that never came back are not credited.
+ * given back comes on, its taxes apart. Units that never came back are not credited.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_return_credit_note')]
@@ -51,6 +51,8 @@ final class ReturnCreditNote
         private readonly int $specialDiscount,
         #[ORM\Column(name: 'delivery', type: 'bigint')]
         private readonly int $delivery,
+        #[ORM\Column(name: 'delivery_taxes', type: 'bigint', options: ['default' => 0])]
+        private readonly int $deliveryTaxes,
     ) {
     }
 
@@ -67,7 +69,7 @@ final class ReturnCreditNote
 
         $special = min(array_sum($return->specialCharges()), max(0, $credited));
 
-        return new self($number, $return->id, $return->orderNumber, $receiptNumber, $at, $return->currency()->code, $lines, $special, $return->deliveryRefund()->minorUnits);
+        return new self($number, $return->id, $return->orderNumber, $receiptNumber, $at, $return->currency()->code, $lines, $special, $return->deliveryRefund()->minorUnits, $return->deliveryTaxes()->minorUnits);
     }
 
     /**
@@ -89,7 +91,7 @@ final class ReturnCreditNote
     }
 
     /**
-     * The delivery charge given back.
+     * The delivery charge given back, before its taxes.
      */
     public function delivery(): Money
     {
@@ -97,11 +99,19 @@ final class ReturnCreditNote
     }
 
     /**
-     * What the note gives back: its lines less their fees, less the specials' discounts, plus the delivery.
+     * The taxes of the delivery charge given back, not included in it.
+     */
+    public function deliveryTaxes(): Money
+    {
+        return Money::of($this->deliveryTaxes, $this->currency);
+    }
+
+    /**
+     * What the note gives back: its lines less their fees, less the specials' discounts, plus the delivery and its taxes.
      */
     public function total(): Money
     {
-        $total = -$this->specialDiscount + $this->delivery;
+        $total = -$this->specialDiscount + $this->delivery + $this->deliveryTaxes;
 
         foreach ($this->lines as $line) {
             $total += $line['amount'] - $line['fee'];

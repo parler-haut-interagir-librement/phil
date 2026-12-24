@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97f459d8e2da32bf41843aa3f2dd6664fca65416573dcbd36e852a1ba57068bd -->
+<!-- phil-dev source-sha256=7a193b82de529cddba44978fa501bca3e2e187de7de6c7ab5c1a906014bab34e -->
 # Portée
 
 Les retours pour le noyau du commerce.
@@ -8,7 +8,7 @@ Les retours pour le noyau du commerce.
 | Demandes | Les lignes et les raisons, le délai depuis le passage ou la dernière expédition, les quantités restantes, une limite de débit par client | Implémenté et testé ([returns.md](returns.md)) |
 | Étapes | L'autorisation, les questions au client, le refus, l'annulation, l'expiration, la réception avec l'état de chaque ligne | Implémenté et testé |
 | Valeur | La part de chaque unité dans sa ligne, les ensembles retournés en entier, les promotions spéciales défaites, les frais de remise en stock, les unités manquantes | Implémenté et testé |
-| Remboursements de livraison | Les frais de livraison rendus une fois par commande, comme le dit `delivery_refund` | Implémenté et testé |
+| Remboursements de livraison | Les frais de livraison et leurs taxes rendus une fois par commande, comme le dit `delivery_refund` | Implémenté et testé |
 | Remise en stock | Le port `Restocking`, appelé pour les unités revendables | Implémenté et testé |
 | Règlement | Le remboursement aux paiements, le crédit en magasin, l'échange | Implémenté et testé |
 | Notes de crédit partielles | Une note de crédit pour exactement ce qu'un retour rend, numérotée dans la série du noyau | Implémenté et testé ([credit-notes-and-slips.md](credit-notes-and-slips.md)) |
