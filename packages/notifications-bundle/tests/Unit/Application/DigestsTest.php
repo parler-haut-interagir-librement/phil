@@ -308,6 +308,16 @@ final class DigestsTest extends TestCase
         self::assertFalse($this->digests()->send('42', DigestFrequency::Daily));
     }
 
+    public function testADigestHoldsEveryTypeTheRecipientGetsByEmail(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-2 hours');
+        $this->keep('b', '42', '-1 hour', 'comment.liked');
+
+        self::assertTrue($this->digests()->send('42', DigestFrequency::Daily));
+        self::assertSame(['a', 'b'], $this->held(0));
+    }
+
     public function testARecipientWhoRefusesEveryEmailGetsNoDigest(): void
     {
         $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily, optOuts: ['*:email']);

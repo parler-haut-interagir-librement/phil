@@ -292,6 +292,7 @@ final class ApplicationEdgesTest extends TestCase
     public function testASenderProfileCountsFromOneAndTakesItsDefaults(): void
     {
         self::assertSame(120, new SenderProfile('default', 'a@example.com')->rate);
+        self::assertTrue(new SenderProfile('default', 'a@example.com')->authentication()->bulk, 'A missing DKIM selector is a failure.');
         self::assertSame(1, new SenderProfile('default', 'a@example.com', rate: 1)->rate);
         self::assertSame(1, new SenderProfile('default', 'a@example.com', dailyCap: 1)->dailyCap);
         self::assertSame(['gmail.com' => 1], new SenderProfile('default', 'a@example.com', domainRates: ['gmail.com' => 1])->domainRates);

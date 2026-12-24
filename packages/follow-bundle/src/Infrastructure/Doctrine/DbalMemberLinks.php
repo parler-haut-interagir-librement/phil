@@ -52,22 +52,17 @@ final readonly class DbalMemberLinks
      */
     public function requests(string $memberType): iterable
     {
-        $after = null;
+        $after = '';
+        $query = $this->connection->createQueryBuilder()
+            ->select('id', 'requester', 'subject_id')
+            ->from(FollowTables::REQUESTS)
+            ->where('subject_type = :type', 'id > :after')
+            ->setParameter('type', $memberType)
+            ->orderBy('id')
+            ->setMaxResults($this->pageSize);
 
         do {
-            $query = $this->connection->createQueryBuilder()
-                ->select('id', 'requester', 'subject_id')
-                ->from(FollowTables::REQUESTS)
-                ->where('subject_type = :type')
-                ->setParameter('type', $memberType)
-                ->orderBy('id')
-                ->setMaxResults($this->pageSize);
-
-            if (null !== $after) {
-                $query->andWhere('id > :after')->setParameter('after', $after);
-            }
-
-            $rows = $query->fetchAllAssociative();
+            $rows = $query->setParameter('after', $after)->fetchAllAssociative();
 
             foreach ($rows as $values) {
                 $row = new Row($values, $this->connection);
@@ -81,24 +76,23 @@ final readonly class DbalMemberLinks
     /**
      * @return iterable<array{string, string}>
      */
-    private function pairs(QueryBuilder $base, string $first, string $second): iterable
+    private function pairs(QueryBuilder $query, string $first, string $second): iterable
     {
-        $base->select($first, $second)->orderBy($first)->addOrderBy($second)->setMaxResults($this->pageSize);
-        $query = $base;
+        $after = ['', ''];
+        $query->select($first, $second)
+            ->andWhere(\sprintf('(%1$s > :first OR (%1$s = :first AND %2$s > :second))', $first, $second))
+            ->orderBy($first)
+            ->addOrderBy($second)
+            ->setMaxResults($this->pageSize);
 
         do {
-            $rows = $query->fetchAllAssociative();
+            $rows = $query->setParameter('first', $after[0])->setParameter('second', $after[1])->fetchAllAssociative();
 
             foreach ($rows as $values) {
                 $row = new Row($values, $this->connection);
-                $pair = [$row->string($first), $row->string($second)];
+                $after = [$row->string($first), $row->string($second)];
 
-                yield $pair;
-
-                $query = (clone $base)
-                    ->andWhere(\sprintf('(%1$s > :first OR (%1$s = :first AND %2$s > :second))', $first, $second))
-                    ->setParameter('first', $pair[0])
-                    ->setParameter('second', $pair[1]);
+                yield $after;
             }
         } while (\count($rows) === $this->pageSize);
     }

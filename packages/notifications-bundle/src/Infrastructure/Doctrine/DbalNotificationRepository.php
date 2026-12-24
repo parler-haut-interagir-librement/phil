@@ -149,10 +149,6 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
     #[Override]
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array
     {
-        if ([] === $types) {
-            return [];
-        }
-
         $query = $this->awaiting($this->select(), $since)
             ->andWhere('recipient = :recipient')
             ->setParameter('recipient', $recipient)

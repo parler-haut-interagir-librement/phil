@@ -50,6 +50,23 @@ final class DbalDigestRunsTest extends DigestRunsTestCase
         self::assertEquals(new DateTimeImmutable($kept.' UTC'), $runs->coveredUntil(DigestFrequency::Daily));
     }
 
+    public function testOnlyTheFirstSweepInsertsARow(): void
+    {
+        $connection = $this->created();
+        self::assertInstanceOf(RacingConnection::class, $connection);
+        $runs = new DbalDigestRuns($connection);
+        $runs->record(DigestFrequency::Daily, new DateTimeImmutable('2026-11-08 05:00:00 UTC'));
+        $inserts = 0;
+        $connection->beforeTransaction = static function () use (&$inserts): void {
+            ++$inserts;
+        };
+
+        $runs->record(DigestFrequency::Daily, new DateTimeImmutable('2026-11-07 05:00:00 UTC'));
+        $runs->record(DigestFrequency::Daily, new DateTimeImmutable('2026-11-09 05:00:00 UTC'));
+
+        self::assertSame(0, $inserts);
+    }
+
     public function testTheTableIsLeftOutWithoutTheStore(): void
     {
         $connection = $this->connection();
