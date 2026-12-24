@@ -10,12 +10,14 @@ use Override;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Domain\Deferred\StockCommitment;
 use Phil\PreordersBundle\Application\Port\DeferredBilling;
+use Phil\PreordersBundle\Application\Port\UnitOfWork;
 use Phil\PreordersBundle\Application\Preorders;
 use Phil\PreordersBundle\Domain\Contract\PreorderStore;
 use Phil\PreordersBundle\Infrastructure\Commerce\CommerceDeferredBilling;
 use Phil\PreordersBundle\Infrastructure\Console\ReleaseCommand;
 use Phil\PreordersBundle\Infrastructure\Console\RemindCommand;
 use Phil\PreordersBundle\Infrastructure\Doctrine\DbalPreorderStore;
+use Phil\PreordersBundle\Infrastructure\Doctrine\DoctrineUnitOfWork;
 use Phil\PreordersBundle\Infrastructure\Doctrine\PreorderSchemaListener;
 use Phil\PreordersBundle\Infrastructure\Memory\InMemoryPreorderStore;
 use Psr\Clock\ClockInterface;
@@ -42,9 +44,10 @@ use Symfony\Component\DependencyInjection\Reference;
  *     notice_period: P7D
  *     reminder_interval: P7D
  *     reminder_lead: P14D
+ *     notice_retry: PT1H
  * ```
  *
- * @phpstan-type Config array{enabled: bool, store: string, connection: string, stock_commitment: string, notice_period: string, reminder_interval: string, reminder_lead: string}
+ * @phpstan-type Config array{enabled: bool, store: string, connection: string, stock_commitment: string, notice_period: string, reminder_interval: string, reminder_lead: string, notice_retry: string}
  */
 final class PhilPreordersBundle extends AbstractBundle
 {
@@ -78,6 +81,7 @@ final class PhilPreordersBundle extends AbstractBundle
                 ->append($this->duration('notice_period', 'How long after the release notice the balance is called, an ISO 8601 duration: a week by default, "PT0S" to call it at the next batch.', Preorders::DEFAULT_NOTICE_PERIOD, 'notice period'))
                 ->append($this->duration('reminder_interval', 'The least time between two reminders of the lock to a buyer, counted from the placement, an ISO 8601 duration: a week by default.', Preorders::DEFAULT_REMINDER_INTERVAL, 'reminder interval'))
                 ->append($this->duration('reminder_lead', 'How long before the lock the reminders start, an ISO 8601 duration: two weeks by default.', Preorders::DEFAULT_REMINDER_LEAD, 'reminder lead'))
+                ->append($this->duration('notice_retry', 'How long a release notice waits to be confirmed before it is asked for again, an ISO 8601 duration: an hour by default.', Preorders::DEFAULT_NOTICE_RETRY, 'notice retry'))
             ->end();
     }
 
@@ -111,15 +115,20 @@ final class PhilPreordersBundle extends AbstractBundle
         $services->set(CommerceDeferredBilling::class)
             ->args([new Reference(DeferredSales::class), StockCommitment::from($config['stock_commitment'])]);
         $services->alias(DeferredBilling::class, CommerceDeferredBilling::class);
+        // The entity manager the deferred sales of phil/commerce-bundle are kept in, whatever the store.
+        $services->set(DoctrineUnitOfWork::class)->args([new Reference('doctrine.orm.entity_manager')]);
+        $services->alias(UnitOfWork::class, DoctrineUnitOfWork::class);
         $services->set(Preorders::class)
             ->args([
                 new Reference(PreorderStore::class),
                 new Reference(DeferredBilling::class),
+                new Reference(UnitOfWork::class),
                 new Reference(ClockInterface::class),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Definition(DateInterval::class, [$config['notice_period']]),
                 new Definition(DateInterval::class, [$config['reminder_interval']]),
                 new Definition(DateInterval::class, [$config['reminder_lead']]),
+                new Definition(DateInterval::class, [$config['notice_retry']]),
             ])
             ->public();
         $services->set(ReleaseCommand::class)

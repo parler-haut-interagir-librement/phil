@@ -16,6 +16,12 @@ The next version is 0.2.0-alpha.
   without the service `lock.factory`, which was left out without a word. Two people could take the last seat, or one
   person two seats at the same time. Configure `framework.lock` with a store every server shares.
 
+### Fixed
+
+- A listener that throws no longer keeps the other events of the same change from being dispatched: when a paid session
+  was cancelled, one failure hid the `PaidSeatReleased` of every seat after it, and the refunds owed with them.
+  `Programme` dispatches every event, then throws the first failure.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Security

@@ -8,11 +8,14 @@ use DateInterval;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\ValueObject\Deposit;
 use Phil\PreordersBundle\Application\Preorders;
+use Phil\PreordersBundle\Domain\Event\ReleaseNoticeDue;
 use Phil\PreordersBundle\Domain\PreorderState;
 use Phil\PreordersBundle\Infrastructure\Console\ReleaseCommand;
 use Phil\PreordersBundle\Infrastructure\Memory\InMemoryPreorderStore;
+use Phil\PreordersBundle\Tests\Fixtures\DirectUnitOfWork;
 use Phil\PreordersBundle\Tests\Fixtures\Orders;
 use Phil\PreordersBundle\Tests\Fixtures\RecordingBilling;
+use Phil\PreordersBundle\Tests\Fixtures\RecordingDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -27,7 +30,13 @@ final class ReleaseCommandTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->preorders = new Preorders(new InMemoryPreorderStore(), new RecordingBilling(), new MockClock('2026-12-01 10:00:00'), noticePeriod: new DateInterval('PT0S'));
+        $dispatcher = new RecordingDispatcher();
+        $this->preorders = new Preorders(new InMemoryPreorderStore(), new RecordingBilling(), new DirectUnitOfWork(), new MockClock('2026-12-01 10:00:00'), $dispatcher, new DateInterval('PT0S'));
+        $dispatcher->listener = function (object $event): void {
+            if ($event instanceof ReleaseNoticeDue) {
+                $this->preorders->confirmNotice($event->orderNumber);
+            }
+        };
         $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01'));
 
         foreach (['1', '2', '3'] as $number) {

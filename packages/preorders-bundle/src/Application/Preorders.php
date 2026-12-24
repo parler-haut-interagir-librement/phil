@@ -11,11 +11,13 @@ use Phil\CommerceBundle\Domain\ValueObject\Deposit;
 use Phil\Money\Money;
 use Phil\PreordersBundle\Application\Port\BillingOutcome;
 use Phil\PreordersBundle\Application\Port\DeferredBilling;
+use Phil\PreordersBundle\Application\Port\UnitOfWork;
 use Phil\PreordersBundle\Domain\Contract\PreorderStore;
 use Phil\PreordersBundle\Domain\Delivery;
 use Phil\PreordersBundle\Domain\Event\LockReminderDue;
 use Phil\PreordersBundle\Domain\Event\PreorderBilled;
 use Phil\PreordersBundle\Domain\Event\PreorderCancelled;
+use Phil\PreordersBundle\Domain\Event\PreorderEvent;
 use Phil\PreordersBundle\Domain\Event\PreorderLapsed;
 use Phil\PreordersBundle\Domain\Event\PreorderPlaced;
 use Phil\PreordersBundle\Domain\Event\PreorderWithdrawn;
@@ -32,6 +34,7 @@ use Phil\PreordersBundle\Domain\Release;
 use Phil\PreordersBundle\Domain\ReleaseState;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Throwable;
 
 /**
  * Pre-orders billed at release: a release is announced with an estimated date; orders wait for it, editable until it
@@ -39,6 +42,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * or undone until the release comes out; when it comes out, each buyer is told, then their balances are called in batches,
  * never above the price guaranteed to them, a ceiling the commerce core applies. Lines delivered on purchase leave at
  * once, the others once billed.
+ *
+ * A balance is called only once the application confirmed the release notice of its buyer, {@see confirmNotice()}.
  */
 final readonly class Preorders
 {
@@ -55,24 +60,33 @@ final readonly class Preorders
     /** The reminders start two weeks before the lock, as Gamefound announces its soft close. */
     public const string DEFAULT_REMINDER_LEAD = 'P14D';
 
+    /** Long enough for a queue to send a notice and confirm it, short enough for a daily run to ask again. */
+    public const string DEFAULT_NOTICE_RETRY = 'PT1H';
+
     public function __construct(
         private PreorderStore $store,
         private DeferredBilling $billing,
+        private UnitOfWork $unitOfWork,
         private ClockInterface $clock,
         private ?EventDispatcherInterface $dispatcher = null,
         private DateInterval $noticePeriod = new DateInterval(self::DEFAULT_NOTICE_PERIOD),
         private DateInterval $reminderInterval = new DateInterval(self::DEFAULT_REMINDER_INTERVAL),
         private DateInterval $reminderLead = new DateInterval(self::DEFAULT_REMINDER_LEAD),
+        private DateInterval $noticeRetry = new DateInterval(self::DEFAULT_NOTICE_RETRY),
     ) {
         if (1 === $noticePeriod->invert) {
             throw InvalidPreorder::because('The notice period before the balance is called cannot be negative.');
         }
 
-        // An empty interval would remind the same buyers at every batch, and remind() would never run dry.
+        // An empty interval would take the same buyers at every batch: remind() and release() would never run dry.
         $origin = new DateTimeImmutable('@0');
 
         if ($origin->add($reminderInterval) <= $origin) {
             throw InvalidPreorder::because('The interval between two reminders is positive.');
+        }
+
+        if ($origin->add($noticeRetry) <= $origin) {
+            throw InvalidPreorder::because('The time before a release notice is asked for again is positive.');
         }
 
         if (1 === $reminderLead->invert) {
@@ -283,14 +297,41 @@ final readonly class Preorders
     }
 
     /**
-     * Brings the release out, once, then handles up to `$limit` of its open pre-orders: first it tells their buyers
-     * (`ReleaseNoticeDue`), batch after batch, then, once every buyer is told, it bills those told at least the notice
-     * period ago. Called again, it handles the next ones; it returns an empty list once none is ready, the rest waiting
-     * for the end of their notice period.
+     * The application took charge of the release notice of the pre-order: its notice period starts now. Called once the
+     * notice is sent, or handed to a service that answers for it, not when it is only queued. A second call, or one for
+     * a pre-order closed meanwhile, changes nothing, for a message delivered twice.
+     *
+     * @throws PreorderRefused when the order is no pre-order, or its release is not out
+     */
+    public function confirmNotice(string $orderNumber): Preorder
+    {
+        $preorder = $this->preorder($orderNumber);
+        $release = $this->releaseOf($preorder->releaseKey);
+
+        if (ReleaseState::Released !== $release->state()) {
+            throw PreorderRefused::release($release->key, $release->state(), 'have its notices confirmed');
+        }
+
+        if ($preorder->awaitsNotice()) {
+            $preorder->notice($this->clock->now());
+            $this->store->savePreorder($preorder);
+        }
+
+        return $preorder;
+    }
+
+    /**
+     * Brings the release out, once, then handles up to `$limit` of its open pre-orders: first it asks for the notice of
+     * their buyers (`ReleaseNoticeDue`), batch after batch, then it bills those whose notice was confirmed at least the
+     * notice period ago. A notice not confirmed is asked for again after the retry time, and its balance waits. Called
+     * again, it handles the next ones; it returns an empty list once none is ready.
+     *
+     * A listener that throws stops no other notice of the batch: the first failure is thrown last, and the notices that
+     * failed are asked for again at the next call.
      *
      * @phpstan-impure
      *
-     * @return list<string> the order numbers told, or billed, or lapsed for want of a deposit
+     * @return list<string> the order numbers whose notice was asked for, or billed, or lapsed for want of a deposit
      *
      * @throws InvalidPreorder
      * @throws PreorderRefused
@@ -340,10 +381,13 @@ final readonly class Preorders
         $done = [];
 
         foreach ($this->store->openPreorders($key, $limit) as $orderNumber) {
-            $preorder = $this->preorder($orderNumber);
-            $preorder->cancel($now);
-            $this->billing->cancel($orderNumber, $now);
-            $this->store->savePreorder($preorder);
+            $this->unitOfWork->transactional(function () use ($orderNumber, $now): void {
+                $preorder = $this->preorder($orderNumber);
+                $preorder->cancel($now);
+
+                $this->billing->cancel($orderNumber, $now);
+                $this->store->savePreorder($preorder);
+            });
             $this->dispatcher?->dispatch(new PreorderCancelled($orderNumber, $key, $now));
             $done[] = $orderNumber;
         }
@@ -384,16 +428,38 @@ final readonly class Preorders
      */
     private function notice(string $key, DateTimeImmutable $now, int $limit): array
     {
-        $noticed = $this->store->unnoticedPreorders($key, $limit);
+        $asked = $this->store->unnoticedPreorders($key, $now->sub($this->noticeRetry), $limit);
+        $failure = null;
 
-        foreach ($noticed as $orderNumber) {
-            $preorder = $this->preorder($orderNumber);
-            $preorder->notice($now);
-            $this->store->savePreorder($preorder);
-            $this->dispatcher?->dispatch(new ReleaseNoticeDue($orderNumber, $key, $now));
+        foreach ($asked as $orderNumber) {
+            $this->noticeRequested($orderNumber, $now);
+
+            try {
+                $this->dispatcher?->dispatch(new ReleaseNoticeDue($orderNumber, $key, $now));
+            } catch (Throwable $throwable) {
+                $failure ??= $throwable;
+                $this->noticeRequested($orderNumber, null);
+            }
         }
 
-        return $noticed;
+        if ($failure instanceof Throwable) {
+            throw $failure;
+        }
+
+        return $asked;
+    }
+
+    /**
+     * Reads the pre-order again: a listener may have confirmed its notice, or withdrawn it.
+     */
+    private function noticeRequested(string $orderNumber, ?DateTimeImmutable $at): void
+    {
+        $preorder = $this->preorder($orderNumber);
+
+        if ($preorder->awaitsNotice()) {
+            $preorder->requestNotice($at);
+            $this->store->savePreorder($preorder);
+        }
     }
 
     /**
@@ -406,18 +472,22 @@ final readonly class Preorders
         $billed = $this->store->noticedPreorders($key, $now->sub($this->noticePeriod), $limit);
 
         foreach ($billed as $orderNumber) {
-            $preorder = $this->preorder($orderNumber);
+            $event = $this->unitOfWork->transactional(function () use ($orderNumber, $key, $now): PreorderEvent {
+                $preorder = $this->preorder($orderNumber);
 
-            if (BillingOutcome::Unpaid === $this->billing->bill($orderNumber, $now)) {
-                $this->billing->cancel($orderNumber, $now);
-                $preorder->lapse($now);
-                $event = new PreorderLapsed($orderNumber, $key, $now);
-            } else {
-                $preorder->bill($now);
-                $event = new PreorderBilled($orderNumber, $key, $now);
-            }
+                if (BillingOutcome::Unpaid === $this->billing->bill($orderNumber, $now)) {
+                    $this->billing->cancel($orderNumber, $now);
+                    $preorder->lapse($now);
+                    $event = new PreorderLapsed($orderNumber, $key, $now);
+                } else {
+                    $preorder->bill($now);
+                    $event = new PreorderBilled($orderNumber, $key, $now);
+                }
 
-            $this->store->savePreorder($preorder);
+                $this->store->savePreorder($preorder);
+
+                return $event;
+            });
             $this->dispatcher?->dispatch($event);
         }
 

@@ -104,6 +104,10 @@ change is committed:
 | `Domain\Event\PaidSeatReleased` | A paid seat, seated or waiting, is withdrawn (`Withdrawn`) or its session cancelled (`SessionCancelled`) |
 | `Domain\Event\GameMasterWithdrew` | A game master leaves a table |
 
+A listener that throws keeps no other event from being dispatched: a session cancelled with three paid seats tells all
+three, then throws the first failure. The change stays made, and calling it again tells nothing more: a listener that
+may fail records the refund owed in a queue that retries, and the seat whose listener failed is refunded by hand.
+
 ## Importing a programme
 
 ```php

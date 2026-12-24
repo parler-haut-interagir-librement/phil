@@ -36,6 +36,7 @@ final class Preorder
         private ?DateTimeImmutable $closedAt,
         private ?DateTimeImmutable $remindedAt,
         private bool $remindersStopped,
+        private ?DateTimeImmutable $noticeRequestedAt,
     ) {
     }
 
@@ -46,7 +47,7 @@ final class Preorder
      */
     public static function place(string $orderNumber, string $releaseKey, array $lines, Money $announcedTotal, DateTimeImmutable $at): self
     {
-        return new self($orderNumber, $releaseKey, self::checked($orderNumber, $lines), $at, self::checkedTotal($orderNumber, $announcedTotal), PreorderState::Open, null, null, null, false);
+        return new self($orderNumber, $releaseKey, self::checked($orderNumber, $lines), $at, self::checkedTotal($orderNumber, $announcedTotal), PreorderState::Open, null, null, null, false, null);
     }
 
     /**
@@ -56,9 +57,9 @@ final class Preorder
      *
      * @internal
      */
-    public static function restore(string $orderNumber, string $releaseKey, array $lines, DateTimeImmutable $placedAt, Money $announcedTotal, PreorderState $state, ?DateTimeImmutable $noticedAt, ?DateTimeImmutable $closedAt, ?DateTimeImmutable $remindedAt, bool $remindersStopped): self
+    public static function restore(string $orderNumber, string $releaseKey, array $lines, DateTimeImmutable $placedAt, Money $announcedTotal, PreorderState $state, ?DateTimeImmutable $noticedAt, ?DateTimeImmutable $closedAt, ?DateTimeImmutable $remindedAt, bool $remindersStopped, ?DateTimeImmutable $noticeRequestedAt): self
     {
-        return new self($orderNumber, $releaseKey, $lines, $placedAt, $announcedTotal, $state, $noticedAt, $closedAt, $remindedAt, $remindersStopped);
+        return new self($orderNumber, $releaseKey, $lines, $placedAt, $announcedTotal, $state, $noticedAt, $closedAt, $remindedAt, $remindersStopped, $noticeRequestedAt);
     }
 
     /**
@@ -88,11 +89,24 @@ final class Preorder
     }
 
     /**
-     * When the buyer was told the release is out; `null` until then.
+     * When the application confirmed that the buyer is told the release is out; `null` until then.
      */
     public function noticedAt(): ?DateTimeImmutable
     {
         return $this->noticedAt;
+    }
+
+    /**
+     * When the application was last asked to tell the buyer the release is out; `null` until then.
+     */
+    public function noticeRequestedAt(): ?DateTimeImmutable
+    {
+        return $this->noticeRequestedAt;
+    }
+
+    public function awaitsNotice(): bool
+    {
+        return PreorderState::Open === $this->state && !$this->noticedAt instanceof DateTimeImmutable;
     }
 
     /**
@@ -180,18 +194,25 @@ final class Preorder
     }
 
     /**
+     * Records that the application is asked to tell the buyer the release is out, or, with null, that it could not be
+     * asked. The balance waits for {@see notice()}.
+     *
+     * @throws PreorderRefused
+     */
+    public function requestNotice(?DateTimeImmutable $at): void
+    {
+        $this->unnoticed();
+        $this->noticeRequestedAt = $at;
+    }
+
+    /**
      * Records that the buyer is told the release is out, once: the balance waits for it.
      *
      * @throws PreorderRefused
      */
     public function notice(DateTimeImmutable $at): void
     {
-        $this->open('be noticed');
-
-        if ($this->noticedAt instanceof DateTimeImmutable) {
-            throw PreorderRefused::alreadyNoticed($this->orderNumber);
-        }
-
+        $this->unnoticed();
         $this->noticedAt = $at;
     }
 
@@ -260,6 +281,15 @@ final class Preorder
         $this->open($step);
         $this->state = $state;
         $this->closedAt = $at;
+    }
+
+    private function unnoticed(): void
+    {
+        $this->open('be noticed');
+
+        if ($this->noticedAt instanceof DateTimeImmutable) {
+            throw PreorderRefused::alreadyNoticed($this->orderNumber);
+        }
     }
 
     private function open(string $step): void

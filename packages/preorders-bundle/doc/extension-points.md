@@ -7,8 +7,9 @@ change them, and its CHANGELOG says how.
 |---|---|
 | Keep the releases and pre-orders elsewhere | Alias `Phil\PreordersBundle\Domain\Contract\PreorderStore` to your own service |
 | Bill pre-orders without the commerce core | Alias `Phil\PreordersBundle\Application\Port\DeferredBilling` to your own service |
-| Tell each buyer the release is out | Listen to `ReleaseNoticeDue`, for instance with phil/notifications-bundle |
-| Charge the buyer when the balance is called | Listen to `BalanceCalled` of phil/commerce-bundle, or to `PreorderBilled`, and charge `Preorders::amountDue()`, or `DeferredSales::amountDue()`: both apply the price guarantee |
+| Tell each buyer the release is out | Listen to `ReleaseNoticeDue`, for instance with phil/notifications-bundle, then call `Preorders::confirmNotice()`: no balance is called before |
+| Keep the deferred sales outside the default entity manager | Alias `Phil\PreordersBundle\Application\Port\UnitOfWork` to your own service |
+| Charge the buyer when the balance is called | Listen to `PreorderBilled`, dispatched once the balance is written, not to `BalanceCalled` of phil/commerce-bundle, dispatched before, and charge `Preorders::amountDue()`, or `DeferredSales::amountDue()`: both apply the price guarantee |
 | Refund a withdrawn or cancelled pre-order | Listen to `PreorderWithdrawn` and `PreorderCancelled`, or to `DeferredSaleCancelled` of the core |
 | Tell the buyers of a new date | Listen to `ReleasePostponed` |
 | Remind each buyer before the lock | Listen to `LockReminderDue`, with a link that calls `Preorders::stopReminders()` |

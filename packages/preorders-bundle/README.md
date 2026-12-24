@@ -16,7 +16,7 @@ called in batches. Lines delivered on purchase, a PDF for instance, leave at onc
   soft close: its time may be moved and a locked release reopened, until it comes out.
 - Reminders before the lock, two weeks ahead and weekly by default, which each buyer may stop;
   `phil:preorders:remind`.
-- A release notice to every buyer before any balance is called, a week ahead by default.
+- A release notice to every buyer, a week ahead by default: a balance is called only once its notice is confirmed.
 - A price guarantee: the buyer never pays more than the lowest total announced for what they ordered, plus what they
   added at its price then, a ceiling the commerce core applies.
 - A date postponed with an event for the buyers; a release given up cancels its open pre-orders.
@@ -40,6 +40,7 @@ called in batches. Lines delivered on purchase, a PDF for instance, leave at onc
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Pre-orders](doc/preorders.md) | Releases, pre-orders, the lock, the release and what the application does. |
+| [Upgrade](UPGRADE.md) | What changes from one version to the next, and what an application does about it. |
 | [Extension points](doc/extension-points.md) | The services to replace, the tags to add to, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests, and the servers its integration tests read. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |

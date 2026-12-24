@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5858b189e83916abca54e2bcf57c69cdce5fee6f444cc264356acdb0cba0e75d -->
+<!-- phil-dev source-sha256=fc3af5dce99d836ee37f1e70912cc4dc6a8f6cd9004ba795565b5537a9b93e14 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,12 @@ La prochaine version est la 0.2.0-alpha.
   ne se construit pas sans le service `lock.factory`, dont l'absence était passée sous silence. Deux personnes
   pouvaient prendre la dernière place, ou une personne deux places à la même heure. Configurez `framework.lock` avec
   un magasin que tous les serveurs partagent.
+
+### Corrigé
+
+- Un écouteur qui lève une exception n'empêche plus les autres événements du même changement de partir : à l'annulation
+  d'une séance payée, une seule erreur cachait le `PaidSeatReleased` de toutes les places suivantes, et les
+  remboursements dus avec eux. `Programme` envoie tous les événements, puis lève la première erreur.
 
 ## 0.1.1-alpha - 2026-12-22
 

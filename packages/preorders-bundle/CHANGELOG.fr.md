@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e78539b343aeaeee0671d006f685ab67e11d6060330c0e426fbd1fbbbe3a672f -->
+<!-- phil-dev source-sha256=199f339369c1223aa1025430534da53fae19209939e7d42bdea7cd483e0fccd0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,36 @@
 Tous les changements notables de `phil/preorders-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha. La [mise à niveau](UPGRADE.fr.md) dit ce qu'une application change.
+
+### Ajouté
+
+- `Preorders::confirmNotice()` : l'application confirme qu'un acheteur est avisé de la sortie, ce qui fait partir le
+  délai d'avis. `Preorder::noticeRequestedAt()`, `requestNotice()` et `awaitsNotice()`.
+- La configuration `notice_retry`, une heure par défaut : combien de temps un avis attend d'être confirmé avant que
+  `ReleaseNoticeDue` ne parte de nouveau.
+- Le port `Application\Port\UnitOfWork`, avec `DoctrineUnitOfWork`.
+
+### Modifié
+
+- **Rupture.** Une précommande n'est facturée qu'une fois son avis confirmé : une application qui n'appelle pas
+  `confirmNotice()` ne facture personne, et se fait redemander les mêmes avis.
+- **Rupture.** La table `phil_preorders_preorders` gagne la colonne `notice_requested_at` : générez une migration
+  (`doctrine:migrations:diff`).
+- **Rupture.** `Preorders` prend un `UnitOfWork` comme troisième argument, et `PreorderStore::unnoticedPreorders()`
+  l'heure de la dernière demande comme deuxième.
+
+### Sécurité
+
+- `phil:preorders:release` enregistre le solde qu'elle appelle. La vente différée ne changeait qu'en mémoire alors que
+  la précommande était écrite comme facturée : le solde n'était jamais demandé, et les biens pouvaient partir au prix de
+  l'acompte. Avec `--cancel`, ou un acompte jamais payé, la vente restait ouverte et gardait son stock. Chaque
+  précommande est maintenant écrite avec sa vente dans une seule transaction.
+- Un acheteur dont l'avis de sortie a échoué n'est plus débité sans lui : la précommande était marquée avisée avant la
+  remise de l'avis, et un second passage la sautait. Un échec n'arrête plus les autres avis du lot.
 
 ## 0.3.0-alpha - 2026-12-18
 

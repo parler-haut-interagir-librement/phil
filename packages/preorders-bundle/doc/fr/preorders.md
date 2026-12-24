@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=201558298fbd562f763e4d7921739ff754a924c924443d7acf5db3b1c6d936f8 -->
+<!-- phil-dev source-sha256=c46fa19ebc93c51fee93f873d124f3eaf8cbbc8247ec190c55596ef52a6366e0 -->
 # Précommandes
 
 Une sortie, c'est ce qui paraît plus tard : un livre, un paquet de cartes, la deuxième édition d'un jeu. D'ici là, on
@@ -62,6 +62,15 @@ facturée. Au moins une ligne attend la sortie, une commande n'attend qu'une sor
 et une commande compte 100 lignes au plus. `place()` ouvre la vente différée de la commande dans le noyau avec sa
 politique de précommande : l'acompte est dû tout de suite, le solde à la sortie, les biens partent une fois tout payé.
 
+`place()`, `change()` et `withdraw()` changent la vente différée dans le gestionnaire d'entités et écrivent la précommande
+tout de suite. Appelez-les dans une transaction de ce gestionnaire, pour que les deux soient gardées, ou aucune :
+
+```php
+$entityManager->wrapInTransaction(
+    fn () => $preorders->place($order, 'deck-2', Deposit::share(2_000)),
+);
+```
+
 `mayDeliver($orderNumber, $reference)` dit au code d'expédition ou de téléchargement si une ligne peut partir. Une
 commande qui n'est pas une précommande n'est jamais retenue.
 
@@ -69,7 +78,7 @@ commande qui n'est pas une précommande n'est jamais retenue.
 |---|---|---|
 | `change($order, $deliveredOnPurchase)` | Ouverte, avant le verrouillage | Les lignes suivent la commande telle que l'acheteur l'a changée |
 | `withdraw($orderNumber)` | Ouverte, même verrouillée ou avisée | La vente différée est abandonnée ; `PreorderWithdrawn` |
-| `release($key)` | Une fois sortie | Avisée, puis facturée, ou expirée quand l'acompte n'a jamais été payé |
+| `release($key)` | Une fois sortie | Son avis demandé, puis, une fois confirmé et le délai passé, facturée, ou expirée quand l'acompte n'a jamais été payé |
 | `cancel($key)` | La sortie abandonnée | Annulée ; `PreorderCancelled` |
 
 ## La sortie
@@ -83,25 +92,72 @@ ouvertes, les plus anciennes d'abord, et rend leurs numéros de commande ; chaqu
 liste vide quand aucune n'est prête. La commande l'appelle jusque-là, et reprend là où elle s'est arrêtée quand on la
 relance.
 
-D'abord, chaque acheteur est avisé : chaque précommande ouverte est marquée avisée et `ReleaseNoticeDue` est envoyé,
-pour que l'application envoie l'avis de sortie, par phil/notifications-bundle par exemple. Aucun solde n'est appelé
-tant qu'un acheteur de la sortie reste à aviser, et une précommande n'est jamais facturée sans son avis. Ensuite, les
-précommandes avisées depuis au moins `notice_period` sont facturées ; les autres attendent, et la commande, relancée
-par une tâche planifiée une fois le délai passé, les facture. L'acheteur peut se retirer entre-temps. Pour chaque
-précommande facturée :
+D'abord, l'avis de chaque acheteur est demandé : `ReleaseNoticeDue` est envoyé pour chaque précommande ouverte, et
+l'application envoie l'avis de sortie, par phil/notifications-bundle par exemple, puis le confirme :
+
+```php
+use Phil\PreordersBundle\Application\Preorders;
+use Phil\PreordersBundle\Domain\Event\ReleaseNoticeDue;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final readonly class TellTheRelease
+{
+    public function __construct(
+        private Preorders $preorders,
+        private ReleaseMailer $mailer,
+    ) {
+    }
+
+    public function __invoke(ReleaseNoticeDue $event): void
+    {
+        if (null !== $this->preorders->find($event->orderNumber)?->noticedAt()) {
+            return;
+        }
+
+        $this->mailer->send($event->orderNumber);
+        $this->preorders->confirmNotice($event->orderNumber);
+    }
+}
+```
+
+**Un solde n'est appelé qu'une fois l'avis de son acheteur confirmé.** `confirmNotice()` fait partir le délai d'avis ;
+les précommandes confirmées depuis au moins `notice_period` sont facturées, les autres attendent, et la commande,
+relancée par une tâche planifiée une fois le délai passé, les facture. L'acheteur peut se retirer entre-temps. Un avis
+non confirmé après `notice_retry`, une heure par défaut, est demandé de nouveau au passage suivant : l'écouteur envoie
+un seul avis par numéro de commande, comme ci-dessus. Une seconde confirmation ne change rien.
+
+Un écouteur qui lève une exception n'arrête aucun autre avis du lot : la commande échoue ensuite avec la première
+erreur, et son passage suivant redemande les avis qui ont échoué. Aucun solde n'est appelé tant que l'écouteur n'a pas
+pris chacun d'eux.
+
+Confirmez un avis une fois envoyé, et non une fois mis en file. Avec Messenger, c'est le gestionnaire du message qui
+confirme. Avec phil/outbox-bundle, l'écouteur de `ReleaseNoticeDue` inscrit seulement un événement de l'application, qui
+porte le numéro de commande, et l'écouteur que le relais avertit envoie l'avis et le confirme : un relais arrêté plus
+longtemps que le délai d'avis retient alors les soldes, là où une confirmation dès l'inscription les laisserait partir
+avant l'avis.
+
+Pour chaque précommande facturée :
 
 - le solde est appelé dans le noyau (`BalanceCalled`), ou il ne restait rien à payer : la précommande est facturée et
   ses lignes en attente peuvent partir (`PreorderBilled`) ;
 - l'acompte n'a jamais été payé : la vente différée est abandonnée et la précommande expire (`PreorderLapsed`).
+
+Chaque précommande facturée, expirée ou annulée est écrite avec sa vente différée dans une seule transaction de l'ORM,
+que le bundle valide lui-même : les deux sont gardées, ou aucune, et l'application n'a rien à écrire après la commande.
+Les événements de ce bundle partent après la validation. Ceux du noyau, `BalanceCalled` et `DeferredSaleCancelled`,
+partent pendant la transaction : leurs écouteurs écrivent dans la même base, ou envoient un message par un transport qui
+se joint à la transaction, et laissent à `PreorderBilled` et `PreorderCancelled` ce qui sort de l'application. Celui qui
+lève une exception défait la précommande dont il était averti et arrête la commande.
 
 Débiter le moyen de paiement gardé quand le solde est appelé, et rembourser une précommande retirée ou annulée,
 reviennent à l'application, par les événements du noyau et de ce bundle. `--cancel` abandonne la sortie et annule ses
 précommandes ouvertes de la même façon. Une précommande facturée le reste si sa sortie est abandonnée ensuite : son
 remboursement passe par les remboursements du noyau.
 
-Deux processus qui font sortir la même clé en même temps appellent chaque solde une seule fois, le noyau refusant un
-second appel, mais peuvent tous deux envoyer `PreorderBilled` : lancez la commande une fois par sortie, ou sous un verrou
-de symfony/lock.
+Deux processus qui font sortir la même clé en même temps appellent chaque solde une seule fois : le second échoue sur la
+version de la vente différée, et s'arrête. Quand la vente était déjà payée en entier, les deux peuvent envoyer
+`PreorderBilled` : lancez la commande une fois par sortie, ou sous un verrou de symfony/lock.
 
 ## La garantie de prix
 

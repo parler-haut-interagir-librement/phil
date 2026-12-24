@@ -59,9 +59,9 @@ final class InMemoryPreorderStore implements PreorderStore
     }
 
     #[Override]
-    public function unnoticedPreorders(string $releaseKey, int $limit): array
+    public function unnoticedPreorders(string $releaseKey, DateTimeImmutable $requestedBy, int $limit): array
     {
-        return $this->open($releaseKey, $limit, static fn (Preorder $preorder): bool => !$preorder->noticedAt() instanceof DateTimeImmutable);
+        return $this->open($releaseKey, $limit, static fn (Preorder $preorder): bool => $preorder->awaitsNotice() && ($preorder->noticeRequestedAt() ?? $requestedBy) <= $requestedBy);
     }
 
     #[Override]

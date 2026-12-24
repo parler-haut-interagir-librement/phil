@@ -94,6 +94,7 @@ final class PreorderTest extends TestCase
         yield 'bill' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->bill($at), 'be billed'];
         yield 'lapse' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->lapse($at), 'lapse'];
         yield 'cancel' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->cancel($at), 'be cancelled'];
+        yield 'request the notice' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->requestNotice($at), 'be noticed'];
         yield 'notice' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->notice($at), 'be noticed'];
         yield 'reminder' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->remind($at), 'be reminded'];
     }
@@ -177,12 +178,15 @@ final class PreorderTest extends TestCase
         $closed = new DateTimeImmutable('2027-01-01');
         $noticed = new DateTimeImmutable('2026-12-31');
         $reminded = new DateTimeImmutable('2026-12-20');
-        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), $this->cad(1_500), PreorderState::Lapsed, $noticed, $closed, $reminded, true);
+        $requested = new DateTimeImmutable('2026-12-30');
+        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), $this->cad(1_500), PreorderState::Lapsed, $noticed, $closed, $reminded, true, $requested);
 
         self::assertSame($reminded, $preorder->remindedAt());
         self::assertTrue($preorder->remindersStopped());
         self::assertSame(PreorderState::Lapsed, $preorder->state());
         self::assertSame($noticed, $preorder->noticedAt());
+        self::assertSame($requested, $preorder->noticeRequestedAt());
+        self::assertFalse($preorder->awaitsNotice());
         self::assertSame($closed, $preorder->closedAt());
         self::assertEquals($this->cad(1_500), $preorder->announcedTotal());
     }
@@ -230,6 +234,27 @@ final class PreorderTest extends TestCase
 
         $this->expectExceptionObject(PreorderRefused::alreadyNoticed('1'));
         $preorder->notice($at);
+    }
+
+    public function testTheNoticeIsAskedForUntilTheBuyerIsTold(): void
+    {
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
+        $at = new DateTimeImmutable('2027-03-01');
+        self::assertTrue($preorder->awaitsNotice());
+
+        $preorder->requestNotice($at);
+        self::assertSame($at, $preorder->noticeRequestedAt());
+        self::assertTrue($preorder->awaitsNotice());
+        self::assertNull($preorder->noticedAt());
+
+        $preorder->requestNotice(null);
+        self::assertNull($preorder->noticeRequestedAt());
+
+        $preorder->notice($at);
+        self::assertFalse($preorder->awaitsNotice());
+
+        $this->expectExceptionObject(PreorderRefused::alreadyNoticed('1'));
+        $preorder->requestNotice($at);
     }
 
     public function testNoBalanceBeforeTheNotice(): void

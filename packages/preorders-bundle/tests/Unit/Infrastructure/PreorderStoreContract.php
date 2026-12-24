@@ -66,6 +66,7 @@ abstract class PreorderStoreContract extends TestCase
         self::assertSame(PreorderState::Open, $kept->state());
         self::assertNull($kept->closedAt());
         self::assertNull($kept->noticedAt());
+        self::assertNull($kept->noticeRequestedAt());
         self::assertNull($kept->remindedAt());
         self::assertFalse($kept->remindersStopped());
         self::assertEquals(Money::of(9_007_199_254_740_994, Currency::of('JPY')), $kept->announcedTotal());
@@ -73,6 +74,7 @@ abstract class PreorderStoreContract extends TestCase
         $preorder->change([new PreorderLine('product:bôx/2', 4, Delivery::OnRelease)], Money::of(9_007_199_254_740_993, Currency::of('JPY')), Money::zero(Currency::of('JPY')));
         $preorder->remind(new DateTimeImmutable('2027-02-20 08:00:00.654321', new DateTimeZone('UTC')));
         $preorder->stopReminders();
+        $preorder->requestNotice(new DateTimeImmutable('2027-03-01 07:00:00.234567', new DateTimeZone('UTC')));
         $preorder->notice(new DateTimeImmutable('2027-03-01 08:00:00.123456', new DateTimeZone('UTC')));
 
         $store->savePreorder($preorder);
@@ -81,6 +83,7 @@ abstract class PreorderStoreContract extends TestCase
         self::assertNotNull($kept);
         self::assertEquals(Money::of(9_007_199_254_740_993, Currency::of('JPY')), $kept->announcedTotal());
         self::assertSame('2027-03-01 08:00:00.123456', $kept->noticedAt()?->format('Y-m-d H:i:s.u'));
+        self::assertSame('2027-03-01 07:00:00.234567', $kept->noticeRequestedAt()?->format('Y-m-d H:i:s.u'));
         self::assertSame('2027-02-20 08:00:00.654321', $kept->remindedAt()?->format('Y-m-d H:i:s.u'));
         self::assertTrue($kept->remindersStopped());
 
@@ -143,9 +146,16 @@ abstract class PreorderStoreContract extends TestCase
 
         $store->savePreorder($withdrawn);
 
-        self::assertSame(['a', 'c'], $store->unnoticedPreorders('deck', 10));
-        self::assertSame(['a'], $store->unnoticedPreorders('deck', 1));
-        self::assertSame([], $store->unnoticedPreorders('other', 10));
+        self::assertSame(['a', 'c'], $store->unnoticedPreorders('deck', $at, 10));
+        self::assertSame(['a'], $store->unnoticedPreorders('deck', $at, 1));
+        self::assertSame([], $store->unnoticedPreorders('other', $at, 10));
+
+        $asked = Preorder::place('i', 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), $at);
+        $asked->requestNotice($at->modify('+1 hour'));
+
+        $store->savePreorder($asked);
+        self::assertSame(['a', 'c'], $store->unnoticedPreorders('deck', $at->modify('+1 hour -1 microsecond'), 10));
+        self::assertSame(['i', 'a', 'c'], $store->unnoticedPreorders('deck', $at->modify('+1 hour'), 10));
         self::assertSame(['b', 'd', 'e'], $store->noticedPreorders('deck', $at->modify('+2 hours'), 10));
         self::assertSame(['b', 'e'], $store->noticedPreorders('deck', $at->modify('+1 hour'), 10));
         self::assertSame(['b'], $store->noticedPreorders('deck', $at->modify('+1 hour'), 1));

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f09d5a9aac2f1768fe3cd3b6da95adfe1238e541a69f0b8217735d7ca967328 -->
+<!-- phil-dev source-sha256=593c706d820bd3d13586b35329093cb230e0ae078540a6612db50e792729c765 -->
 # La programmation
 
 `Programme` est le service que l'application appelle : il ajoute les salles et les créneaux, programme les séances,
@@ -106,6 +106,11 @@ signale, une fois le changement validé :
 |---|---|
 | `Domain\Event\PaidSeatReleased` | Une place payée, placée ou en attente, est retirée (`Withdrawn`) ou sa séance annulée (`SessionCancelled`) |
 | `Domain\Event\GameMasterWithdrew` | Un meneur quitte une table |
+
+Un écouteur qui lève une exception n'empêche pas les autres événements de partir : une séance annulée avec trois places
+payées les signale toutes les trois, puis lève la première erreur. Le changement reste fait, et le demander de nouveau
+ne signale plus rien : un écouteur qui peut échouer inscrit le remboursement dû dans une file qui réessaie, et la place
+dont l'écouteur a échoué se rembourse à la main.
 
 ## Importer une programmation
 

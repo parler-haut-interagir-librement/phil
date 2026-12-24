@@ -27,6 +27,7 @@ use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Uid\Uuid;
+use Throwable;
 
 /**
  * The programme of a convention: its rooms and their tables, its slots, the sessions scheduled in them, and the people
@@ -455,14 +456,27 @@ final readonly class Programme
     }
 
     /**
-     * Told once the change is committed, so that a listener reads the programme as it now stands.
+     * Told once the change is committed, so that a listener reads the programme as it now stands. The change cannot be
+     * made again to tell the rest: a listener that fails stops no other event, and the first failure is thrown last.
      */
     private function dispatch(?object ...$events): void
     {
+        $failure = null;
+
         foreach ($events as $event) {
-            if (null !== $event) {
-                $this->events?->dispatch($event);
+            if (null === $event) {
+                continue;
             }
+
+            try {
+                $this->events?->dispatch($event);
+            } catch (Throwable $throwable) {
+                $failure ??= $throwable;
+            }
+        }
+
+        if ($failure instanceof Throwable) {
+            throw $failure;
         }
     }
 

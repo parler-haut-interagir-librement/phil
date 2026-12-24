@@ -6,6 +6,36 @@ All notable changes to `phil/preorders-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha. [Upgrade](UPGRADE.md) says what an application changes.
+
+### Added
+
+- `Preorders::confirmNotice()`: the application confirms that a buyer is told the release is out, which starts the
+  notice period. `Preorder::noticeRequestedAt()`, `requestNotice()` and `awaitsNotice()`.
+- The configuration `notice_retry`, an hour by default: how long a notice waits to be confirmed before
+  `ReleaseNoticeDue` is dispatched again.
+- The port `Application\Port\UnitOfWork`, with `DoctrineUnitOfWork`.
+
+### Changed
+
+- **Break.** A pre-order is billed only once its notice is confirmed: an application that does not call
+  `confirmNotice()` bills no one, and is asked for the same notices again.
+- **Break.** The table `phil_preorders_preorders` gains the column `notice_requested_at`: generate a migration
+  (`doctrine:migrations:diff`).
+- **Break.** `Preorders` takes a `UnitOfWork` as its third argument, and `PreorderStore::unnoticedPreorders()` the time
+  of the last request as its second.
+
+### Security
+
+- `phil:preorders:release` writes the balance it calls. The deferred sale was changed in memory only while the pre-order
+  was written as billed: the balance was never asked, and the goods could leave for the price of the deposit. With
+  `--cancel`, or a deposit never paid, the sale stayed open and kept its stock. Each pre-order is now written with its
+  sale in one transaction.
+- A buyer whose release notice failed is no longer charged without it: the pre-order was marked noticed before the
+  notice was handed over, and a second run skipped it. One failure no longer stops the other notices of the batch.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Changed

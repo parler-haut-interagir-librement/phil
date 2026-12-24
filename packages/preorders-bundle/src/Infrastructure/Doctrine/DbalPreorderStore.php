@@ -71,9 +71,9 @@ final readonly class DbalPreorderStore implements PreorderStore
     #[Override]
     public function findPreorder(string $orderNumber): ?Preorder
     {
-        /** @var array{release_key: string, items: string, placed_at: string, announced_total: int|string, currency: string, state: string, noticed_at: string|null, closed_at: string|null, reminded_at: string|null, reminders_stopped: bool|int|string}|false $row */
+        /** @var array{release_key: string, items: string, placed_at: string, announced_total: int|string, currency: string, state: string, noticed_at: string|null, closed_at: string|null, reminded_at: string|null, reminders_stopped: bool|int|string, notice_requested_at: string|null}|false $row */
         $row = $this->connection->fetchAssociative(
-            'SELECT release_key, items, placed_at, announced_total, currency, state, noticed_at, closed_at, reminded_at, reminders_stopped FROM '.PreorderTables::PREORDERS.' WHERE order_number = ?',
+            'SELECT release_key, items, placed_at, announced_total, currency, state, noticed_at, closed_at, reminded_at, reminders_stopped, notice_requested_at FROM '.PreorderTables::PREORDERS.' WHERE order_number = ?',
             [$orderNumber],
         );
 
@@ -93,6 +93,7 @@ final readonly class DbalPreorderStore implements PreorderStore
             $this->maybeDate($row['reminded_at']),
             // PostgreSQL gives a boolean, MySQL and SQLite an integer, some drivers its text.
             (bool) $row['reminders_stopped'],
+            $this->maybeDate($row['notice_requested_at']),
         );
     }
 
@@ -110,6 +111,7 @@ final readonly class DbalPreorderStore implements PreorderStore
             'closed_at' => $this->maybeText($preorder->closedAt()),
             'reminded_at' => $this->maybeText($preorder->remindedAt()),
             'reminders_stopped' => $preorder->remindersStopped(),
+            'notice_requested_at' => $this->maybeText($preorder->noticeRequestedAt()),
         ];
 
         $this->connection->transactional(function () use ($preorder, $row): void {
@@ -134,9 +136,9 @@ final readonly class DbalPreorderStore implements PreorderStore
     }
 
     #[Override]
-    public function unnoticedPreorders(string $releaseKey, int $limit): array
+    public function unnoticedPreorders(string $releaseKey, DateTimeImmutable $requestedBy, int $limit): array
     {
-        return $this->open($releaseKey, $limit, ' AND noticed_at IS NULL');
+        return $this->open($releaseKey, $limit, ' AND noticed_at IS NULL AND (notice_requested_at IS NULL OR notice_requested_at <= ?)', $this->text($requestedBy));
     }
 
     #[Override]
