@@ -17,12 +17,14 @@
             "name": "id",
             "type": "string",
             "default": null,
+            "required": true,
             "description": "A unique identifier, which every other one of the example starts with."
         },
         {
             "name": "title",
             "type": "string",
             "default": null,
+            "required": true,
             "description": "The title of the example, which names it."
         },
         {

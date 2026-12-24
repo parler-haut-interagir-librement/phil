@@ -670,6 +670,29 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * A choice renders the scene and the code again and says so, the focus on its control; a page that is gone leaves the
+     * scene as it was. A script of the page asked for never runs.
+     */
+    #[DataProvider('modes')]
+    #[DataProvider('strictModes')]
+    public function testAPlaygroundRendersItsExampleAgainAtEachChoice(string $page): void
+    {
+        $this->open($page);
+        $this->focus('#try-variant');
+        $this->perform('(() => { const select = document.querySelector("#try-variant"); select.value = "danger"; select.dispatchEvent(new Event("change", {bubbles: true})); })()');
+        $this->waitUntil('document.querySelector("#try [role=status]").textContent === "Example updated"');
+
+        self::assertSame(['Delete', '<twig:Button variant="danger">Delete</twig:Button>', 'try-variant', false, null], $this->read('[document.querySelector("#try-example-stage button").textContent, document.querySelector("#try-example-code").textContent, document.activeElement.id, document.querySelector("#try-example-stage").hasAttribute("aria-busy"), window.ran ?? null]'));
+
+        $this->click('#missing-disabled');
+        $this->waitUntil('document.querySelector("#missing [role=status]").textContent !== ""');
+
+        self::assertSame(['The example could not be updated.', 'Stay'], $this->read('[document.querySelector("#missing [role=status]").textContent, document.querySelector("#missing-example-stage").textContent.trim()]'));
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+        self::assertSame([], $this->axe('#playgrounds'));
+    }
+
+    /**
      * On the narrowest screen, that of a page enlarged to 400%, nothing scrolls across.
      */
     #[DataProvider('modes')]
@@ -681,7 +704,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             $this->open($page);
             $this->waitUntil('!document.querySelector("#framed [role=separator]").hidden');
 
-            self::assertSame([], $this->read('[...document.querySelectorAll("#previews *, #billboard *")].filter((part) => !part.closest("pre") && !part.matches(".isVisuallyHidden, .isToggleInput") && (part.getBoundingClientRect().right > document.documentElement.clientWidth + 1 || part.getBoundingClientRect().left < -1)).map((part) => part.outerHTML.slice(0, 80))'));
+            self::assertSame([], $this->read('[...document.querySelectorAll("#previews *, #playgrounds *, #billboard *")].filter((part) => !part.closest("pre") && !part.matches(".isVisuallyHidden, .isToggleInput") && (part.getBoundingClientRect().right > document.documentElement.clientWidth + 1 || part.getBoundingClientRect().left < -1)).map((part) => part.outerHTML.slice(0, 80))'));
         } finally {
             $this->browser()->manage()->window()->setSize(new WebDriverDimension(1280, 800));
         }
@@ -703,6 +726,8 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testTheUtilitiesMoveNothingWhereMotionIsReduced(): void
     {
         $names = '["#attention", "#enter"].map((selector) => getComputedStyle(document.querySelector(selector)).animationName)';
+        // Said, not left to the machine, whose own setting the browser follows.
+        $this->emulate([['name' => 'prefers-reduced-motion', 'value' => 'no-preference']]);
         $this->open('index.html');
         self::assertSame(['phil-attention', 'phil-enter'], $this->read($names));
 

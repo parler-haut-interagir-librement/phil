@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd91632e03d30aeb11236fd4440ded631e5dee780e68be7d06d664998b71fb83 -->
+<!-- phil-dev source-sha256=30c3acf36f7739bfcb2de204d1e43c720b5a7cd6e00a488cd3444b9cea8e1664 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1791,6 +1791,26 @@ texte ne change jamais : une politique de sécurité du contenu l'autorise par s
 |---|---|---|
 | `storageKey` | `theme` | La clé du choix dans le stockage du navigateur, la même que celle du sélecteur |
 | `nonce` | `null` | Le nonce de la politique de sécurité du contenu de la requête |
+
+## Playground
+
+`<twig:Playground>` : un formulaire des propriétés que le lecteur peut changer, au-dessus d'un `Preview` dont le
+contenu est l'exemple rendu avec ses choix. Le formulaire part en GET vers `action`, une page qui rend le même bac à
+sable : avec le contrôleur, seuls la scène et le code de cette page remplacent ceux de l'écran ; sans script, un
+bouton l'ouvre. L'état dit que l'exemple est à jour, ou qu'il n'a pas pu l'être. Contrôleur `playground` : l'action
+`update`, les cibles `form` et `status`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `id` | `required` | Un identifiant unique, le même dans la page d'`action` |
+| `title` | `required` | Le titre de l'exemple, qui le nomme |
+| `action` | `required` | L'URL, sans paramètres, de la page qui rend ce bac à sable avec les choix, `props[nom]` dans ses paramètres |
+| `controls` | `[]` | Les contrôles, chacun un tableau de `name`, `type`, `bool` ou `choice`, `values`, les textes d'un choix, et `value`, la valeur courante |
+| `code` | `null` | Le code de l'exemple tel que choisi ; aucun quand il est nul |
+| `theme` | `light` | Le schéma de la scène au départ, `light` ou `dark` |
+| `level` | `3` | Le niveau du titre, de 1 à 6 |
+
+Un choix est un texte du lecteur : la page doit garder les valeurs qu'elle offre et ignorer toute autre.
 
 ## Preview
 

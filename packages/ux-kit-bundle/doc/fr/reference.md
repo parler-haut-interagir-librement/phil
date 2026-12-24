@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92f41cdcf1fdfed2e91a4bb3e0f36c8aef209d6e75471b6d9d9e79c5c2415bc4 -->
+<!-- phil-dev source-sha256=301af865e8014e71365c1f51650096116220c1e3738a7a7b39cff22bbd0371af -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -239,6 +239,9 @@
 | `preview/manifest.json`, `preview/README.md` | La recette `Preview` |
 | `preview/templates/components/` | Le composant `Preview` |
 | `preview/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `preview_core.js` |
+| `playground/manifest.json`, `playground/README.md` | La recette `Playground` |
+| `playground/templates/components/` | Le composant `Playground` |
+| `playground/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `playground_core.js` |
 | `sticky-header/manifest.json`, `sticky-header/README.md` | La recette `StickyHeader` |
 | `sticky-header/templates/components/` | Le composant `StickyHeader` |
 | `sticky-header/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `sticky_header_core.js` |

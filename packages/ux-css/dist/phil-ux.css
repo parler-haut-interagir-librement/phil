@@ -5872,6 +5872,26 @@
         margin: 0;
     }
 
+    /* An example under its controls, as many of them side by side as fit. */
+    :where([data-slot="playground"]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    :where([data-slot="playground-controls"]) {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+        align-items: end;
+        gap: var(--phil-space-sm) var(--phil-space-md);
+    }
+
+    :where([data-slot="playground-status"]) {
+        min-block-size: 1lh;
+        margin-block: var(--phil-space-2xs);
+        color: var(--phil-color-text-muted);
+        font-size: var(--phil-text-sm);
+    }
+
     /*
      * A header that stays at the top of the screen while the page scrolls. Anchors and the focus stop below it, by the
      * scroll padding of the root, which its controller keeps at its height. With `hasHideOnScroll` it slides away while

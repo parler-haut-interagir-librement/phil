@@ -130,6 +130,12 @@ return [
     'preview.widths' => 'Largeur de l’exemple',
     'preview.full' => 'Toute la largeur',
     'preview.resize' => 'Redimensionner l’exemple',
+    // Playground : ses contrôles, le bouton sans script, puis ce que dit son état.
+    'playground.controls' => 'Réglages de l’exemple',
+    'playground.apply' => 'Appliquer',
+    'playground.unset' => 'Non définie',
+    'playground.updated' => 'Exemple mis à jour',
+    'playground.failed' => 'L’exemple n’a pas pu être mis à jour.',
     // Link : ce qui est lu après son texte, pour une page qui n'existe pas encore et pour une autre fenêtre.
     'link.wanted' => '(page à créer)',
     'link.external' => '(nouvelle fenêtre)',

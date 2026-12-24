@@ -1,0 +1,52 @@
+{#-
+ # An example whose props the reader changes: a control for each, and a `Preview` the server renders again at every
+ # change. The controller asks for the page `action` with the choices and takes the scene and the code of the same
+ # identifiers from it, so that the page answers alike without a script, by a button.
+ #}
+{%- props
+    ## string A unique identifier, the same in the page of `action`.
+    id,
+    ## string The title of the example, which names it.
+    title,
+    ## string The URL, without a query, of the page that renders this playground with the choices, `props[name]` in its query.
+    action,
+    ## array The controls, each a map of `name`, `type`, `bool` or `choice`, `values`, the texts of a choice, and `value`, the current one.
+    controls = [],
+    ## string|null The code of the example as chosen; none when null.
+    code = null,
+    ## 'light'|'dark' The scheme of the scene at first.
+    theme = 'light',
+    ## int The level of the title, from 1 to 6.
+    level = 3
+-%}
+{%- set _scene %}{##- The scene: the example rendered with the choices. -#}{% block content %}{% endblock %}{% endset -%}
+<div id="{{ id }}" data-slot="playground" data-playground-updated-value="{{ 'playground.updated'|trans({}, 'phil_ux_kit') }}" data-playground-failed-value="{{ 'playground.failed'|trans({}, 'phil_ux_kit') }}"{{ attributes.defaults({'data-controller': 'playground'}) }}>
+    {%- if controls is not empty -%}
+    {#- Without autocomplete, a page loaded again would keep the choices and not the scene they gave. -#}
+    <form method="get" action="{{ action }}" autocomplete="off" aria-label="{{ 'playground.controls'|trans({}, 'phil_ux_kit') }}" data-slot="playground-controls" data-playground-target="form" data-action="change->playground#update submit->playground#update">
+        {%- for control in controls -%}
+        {%- set _name = 'props[' ~ control.name ~ ']' -%}
+        {%- if control.type == 'bool' -%}
+        <twig:Field orientation="horizontal" for="{{ id }}-{{ control.name }}">
+            {#- An unchecked box sends nothing: this value stands, unless the one of the box follows it. -#}
+            <input type="hidden" name="{{ _name }}" value="0">
+            <twig:Checkbox name="{{ _name }}" value="1" :checked="control.value" />
+            <twig:Field:Label translate="no">{{ control.name }}</twig:Field:Label>
+        </twig:Field>
+        {%- else -%}
+        <twig:Field for="{{ id }}-{{ control.name }}">
+            <twig:Field:Label translate="no">{{ control.name }}</twig:Field:Label>
+            <twig:Select name="{{ _name }}">
+                {%- for value in control.values -%}
+                <twig:Select:Option value="{{ value }}" :selected="value is same as(control.value)">{{ value is same as('') ? 'playground.unset'|trans({}, 'phil_ux_kit') : value }}</twig:Select:Option>
+                {%- endfor -%}
+            </twig:Select>
+        </twig:Field>
+        {%- endif -%}
+        {%- endfor -%}
+        <noscript><twig:Button type="submit">{{ 'playground.apply'|trans({}, 'phil_ux_kit') }}</twig:Button></noscript>
+    </form>
+    <p data-slot="playground-status" role="status" data-playground-target="status"></p>
+    {%- endif -%}
+    <twig:Preview id="{{ id }}-example" title="{{ title }}" :code="code" theme="{{ theme }}" :level="level" :isOpen="true">{{ _scene }}</twig:Preview>
+</div>

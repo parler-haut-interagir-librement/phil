@@ -238,6 +238,9 @@
 | `preview/manifest.json`, `preview/README.md` | The `Preview` recipe |
 | `preview/templates/components/` | The `Preview` component |
 | `preview/assets/controllers/` | The Stimulus controller of the recipe and its core, `preview_core.js` |
+| `playground/manifest.json`, `playground/README.md` | The `Playground` recipe |
+| `playground/templates/components/` | The `Playground` component |
+| `playground/assets/controllers/` | The Stimulus controller of the recipe and its core, `playground_core.js` |
 | `sticky-header/manifest.json`, `sticky-header/README.md` | The `StickyHeader` recipe |
 | `sticky-header/templates/components/` | The `StickyHeader` component |
 | `sticky-header/assets/controllers/` | The Stimulus controller of the recipe and its core, `sticky_header_core.js` |

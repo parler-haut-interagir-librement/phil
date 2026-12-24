@@ -1766,6 +1766,26 @@ changes: a Content Security Policy allows it by its hash, `'sha256-H4rtu+mjeozEL
 | `storageKey` | `theme` | The key of the choice in the storage of the browser, the same as that of the switcher |
 | `nonce` | `null` | The nonce of the Content Security Policy of the request |
 
+## Playground
+
+`<twig:Playground>`: a form of the props the reader may change, over a `Preview`, whose content is the example rendered
+with the choices. The form is sent by GET to `action`, a page that renders the same playground: with the controller, only
+the scene and the code of that page replace those on the screen; without a script, a button opens it. The status says that
+the example was updated, or that it could not be. Controller `playground`: the action `update`, the targets `form` and
+`status`.
+
+| Prop | Default | |
+|---|---|---|
+| `id` | `required` | A unique identifier, the same in the page of `action` |
+| `title` | `required` | The title of the example, which names it |
+| `action` | `required` | The URL, without a query, of the page that renders this playground with the choices, `props[name]` in its query |
+| `controls` | `[]` | The controls, each a map of `name`, `type`, `bool` or `choice`, `values`, the texts of a choice, and `value`, the current one |
+| `code` | `null` | The code of the example as chosen; none when null |
+| `theme` | `light` | The scheme of the scene at first, `light` or `dark` |
+| `level` | `3` | The level of the title, from 1 to 6 |
+
+A choice is a text of the reader: the page must keep the values it offers and ignore any other.
+
 ## Preview
 
 `<twig:Preview>`: a `section` named by its title, `data-slot="preview"`, for the pages that show components. Its

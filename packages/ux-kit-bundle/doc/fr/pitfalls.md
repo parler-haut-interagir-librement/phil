@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c82e5cd68488ef3fba9b0be140c4203183004a11a4ad24e4ecf5a3aa088e2ee -->
+<!-- phil-dev source-sha256=3e5499738e88f598a752a04560fc54d585456844f851b6891f056a5b622765fc -->
 # Défauts à ne pas reprendre
 
 Ce que les kits de composants ratent souvent, ce que cela coûte à qui lit, et ce que fait le kit. Un composant d'une
@@ -55,4 +55,5 @@ des [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 - Un message d'un catalogue ou d'une prop est du texte : un gabarit l'échappe, et `|raw` n'écrit que ce que Twig a rendu.
 - Du HTML écrit par un usager passe par un assainisseur, sur le serveur, avant d'atteindre un composant.
 
-Un test du kit lit les scripts des recettes et y refuse `innerHTML` et ses semblables.
+Un test du kit lit les scripts des recettes et y refuse `innerHTML` et ses semblables. Seul `Playground` analyse du
+HTML : une page de la même origine, dont le gabarit a échappé chaque choix.

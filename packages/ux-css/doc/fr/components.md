@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d226e49904d40500715d60521bbece9359798bcbf010c9cd7d63f080ba91385d -->
+<!-- phil-dev source-sha256=e861435b89c2a7c44f1104a20912a4d8ce2c64b36516e2cff809c3b2f6ccb42e -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -551,5 +551,6 @@ Chaque recette écrit l'une de ces classes sur chacune de ses parties.
 | Sélecteur de date | `isDatePicker`, `isDatePickerField`, `isDatePickerTrigger`, `isDatePickerPanel`, `isDatePickerHeader`, `isDatePickerHeading`, `isDatePickerMonth`, `isDatePickerGrid`, `isDatePickerWeekday`, `isDatePickerDay` ; avec `hasRange`, deux champs dans des étiquettes `isDatePickerPart` et deux mois dans `isDatePickerMonths`, chacun un `isDatePickerCalendar`, côte à côte là où le panneau les tient et empilés là où il ne les tient pas ; les jours de la plage, marqués par `data-range` (`start`, `within`, `end`), remplis et soulignés, le début et la fin remplis plus fort et en gras |
 | Sélecteur de thème | `isThemeSwitcher`, un `fieldset` sans cadre qui tient un `isToggleGroup` de trois étiquettes `isToggle`, claire, sombre et celle du système |
 | Aperçu | Aucune classe, mais les emplacements `preview`, `preview-bar`, `preview-title`, `preview-stage`, qui prend la surface et le texte de son propre `data-theme`, `preview-frame` et `preview-handle`, une cible de 1,5rem |
+| Bac à sable | Aucune classe, mais les emplacements `playground`, `playground-controls`, ses champs côte à côte, et `playground-status` |
 | En-tête collant | `isStickyHeader`, en haut de l'écran pendant que la page défile, la marge de défilement de la racine tenue à `--phil-sticky-header-size` pour que les ancres et le focus s'arrêtent dessous ; avec `hasHideOnScroll`, écarté par `data-hidden` quand le lecteur descend, d'un coup là où le mouvement est réduit |
 | Frise | `isTimeline`, `isTimelineItem` avec son marqueur et le trait vers le suivant, `isTimelineDate`, `isTimelineContent` ; `--phil-timeline-marker` est la taille d'un marqueur |

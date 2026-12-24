@@ -27,7 +27,7 @@ The next version is 0.9.0-alpha.
   itself and takes no frame; an `article` that was bare until now, an answer or a review, gains one.
 - `isSection`, with `isShallow` and `isDeep`, and `isMasonry` among the layout classes; `isTruncate`, `isBillboard`,
   `isLift`, `isAttention`, with `hasShake`, and `isEnter` among the utilities. None moves anything under reduced motion.
-- The look of the `Preview` recipe of the kit, by its `data-slot`.
+- The look of the `Preview` and `Playground` recipes of the kit, by their `data-slot`.
 - A page of the custom properties the classes read, each with its default and whether a site sets it.
 
 ### Changed

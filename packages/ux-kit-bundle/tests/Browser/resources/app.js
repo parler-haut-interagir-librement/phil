@@ -13,6 +13,7 @@ import fileInput from './controllers/file_input_controller.js';
 import imagePreview from './controllers/image_preview_controller.js';
 import lightbox from './controllers/lightbox_controller.js';
 import numberInput from './controllers/number_input_controller.js';
+import playground from './controllers/playground_controller.js';
 import podium from './controllers/podium_controller.js';
 import popover from './controllers/popover_controller.js';
 import preview from './controllers/preview_controller.js';
@@ -45,6 +46,7 @@ for (const [identifier, controller] of Object.entries({
     'image-preview': imagePreview,
     lightbox,
     'number-input': numberInput,
+    playground,
     podium,
     popover,
     preview,

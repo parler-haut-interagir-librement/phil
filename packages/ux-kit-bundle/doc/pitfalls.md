@@ -54,4 +54,5 @@ of [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 - A message of a catalog or of a prop is text: a template escapes it, `|raw` only ever writes what Twig itself rendered.
 - HTML a user wrote goes through a sanitizer on the server, before it reaches a component.
 
-A test of the kit reads the scripts of the recipes and refuses `innerHTML` and its likes.
+A test of the kit reads the scripts of the recipes and refuses `innerHTML` and its likes. `Playground` alone parses
+HTML: a page of the same origin, whose template escaped every choice.

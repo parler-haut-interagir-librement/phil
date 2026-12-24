@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6743d076241dded03d5e563c84eb6c45430233c9c960c2d69da098ad0dfae844 -->
+<!-- phil-dev source-sha256=1c6fa4a3e3fcb5901d1ffa079259b0724f43654a31843c0212ec7f86af164110 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,7 +30,7 @@ La prochaine version est la 0.9.0-alpha.
 - `isSection`, avec `isShallow` et `isDeep`, et `isMasonry` parmi les classes de mise en page ; `isTruncate`,
   `isBillboard`, `isLift`, `isAttention`, avec `hasShake`, et `isEnter` parmi les utilitaires. Aucun ne bouge sous
   mouvement réduit.
-- L'allure de la recette `Preview` du kit, par ses `data-slot`.
+- L'allure des recettes `Preview` et `Playground` du kit, par leurs `data-slot`.
 - Une page des propriétés personnalisées que lisent les classes, chacune avec son défaut et si un site la règle.
 
 ### Modifié

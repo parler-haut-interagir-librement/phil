@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5597eaf9411be2ab6822a2ad128dc237baa9fd107e992f99ca13fccdc8a94b0b -->
+<!-- phil-dev source-sha256=ec2f3f0ad5e731bafa4d92edb60bdcafb6f67dce5cedd40886e011888a935474 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -84,6 +84,9 @@ La prochaine version est la 0.11.0-alpha.
 - La cible de navigateurs des recettes, Baseline « newly available », dans le guide d'installation.
 - axe-core audite chaque recette dans les tests navigateur, et de nouveau le contraste de chaque texte sous le pointeur,
   enfoncé et au focus ; la suite vérifie aussi les états en couleurs forcées. L'apparence suit `phil/ux-css` 0.9.
+- La recette `Playground` : un exemple dont le lecteur change les propriétés, que le serveur rend de nouveau à chaque
+  choix, par un bouton sans script.
+- Le `component.json` d'une recette dit `"required": true` pour une propriété sans valeur par défaut.
 - La recette `Preview`, pour les pages qui montrent des composants : une scène, claire ou sombre à part de la page, et son
   code à copier ; avec `src`, une page du site dans un cadre redimensionné par trois boutons, au clavier ou par
   glissement. Le noyau `preview_core.js` ne sait rien du cadre, pour un autre séparateur.

@@ -130,6 +130,12 @@ return [
     'preview.widths' => 'Width of the example',
     'preview.full' => 'Full width',
     'preview.resize' => 'Resize the example',
+    // Playground: its controls, the button without a script, then what its status says.
+    'playground.controls' => 'Settings of the example',
+    'playground.apply' => 'Apply',
+    'playground.unset' => 'Not set',
+    'playground.updated' => 'Example updated',
+    'playground.failed' => 'The example could not be updated.',
     // Link: what screen readers read after its text, for a page that does not exist yet and for another window.
     'link.wanted' => '(page to be written)',
     'link.external' => '(opens in a new window)',
