@@ -82,6 +82,9 @@ stay merged; values written from the migration on are kept apart. On PostgreSQL 
 - `NotificationRepository::undigestedCount()` counts what `undigested()` would give without a limit, and
   `DigestSender::send()` takes `int $left`, how many more wait in the centre: a store or a sender of the application's
   adds them. A template of the application's reads `left`.
+- A `fan_out` notification no channel took, not even the centre, ends `failed`, no longer `sent`: its window of
+  duplicates opens again, and a push refused alone throws `DeliveryFailed`, for Messenger to try again. Each try spends
+  one of the recipient's rate limit, and the broadcast waits for it.
 
 ## Upgrading from 0.3
 
@@ -103,7 +106,7 @@ stay merged; values written from the migration on are kept apart. On PostgreSQL 
   service took the message, `Unreachable` when the recipient had no subscription, or only expired ones, and `Refused`
   otherwise.
 - `NotificationDispatcher::deliver()` returns a `DeliveryResult`, and throws `DeliveryFailed` when a `first_success`
-  type reached no channel and may later; a `fan_out` type never does. Code that only called it is unchanged.
+  type reached no channel and may later; a `fan_out` type never did before 0.8.0. Code that only called it is unchanged.
 - `MailerDigestSender` takes a Mailer `TransportInterface` — the service `mailer.transports` — instead of
   `MailerInterface`, and a `BodyRendererInterface` as its last argument. The digest no longer goes through a routed
   `SendEmailMessage`; an application that constructs the sender itself passes the transports.

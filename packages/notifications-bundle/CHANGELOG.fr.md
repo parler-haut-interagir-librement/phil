@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7caf20ce108731a05394d972b6cb9c62d82010c548d01927cb2761e11e0e494 -->
+<!-- phil-dev source-sha256=68d132a4e361a7ff4afb61026c402d903de45473c90c9b37ad9ad146c7a1f7a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,8 @@ La prochaine version est la 0.8.0-alpha.
 - **Rupture.** `Digests` prend les `NotificationTypes`, et `NotificationRepository::undigested()` les types à garder.
 - **Rupture.** `NotificationRepository::markDigested()` prend les notifications, et non plus leurs identifiants, et
   `undigestedCount()` rejoint l'interface.
+- **Rupture.** Une notification `fan_out` qu'aucun canal n'a prise finit en `failed`, et non plus en `sent` : voir
+  Corrigé.
 - **Rupture.** `DigestSender::send()` prend `int $left` : un résumé qui dépasse `digest.limit` dit combien d'autres
   notifications attendent dans le centre, alors que le reste pouvait n'entrer dans aucun résumé, sans un mot.
 - Le pied d'un résumé ne dit plus que le destinataire l'a choisi, ce qui est faux du résumé qu'un site envoie par
@@ -45,6 +47,10 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Corrigé
 
+- Une notification `fan_out` qu'aucun canal n'a prise — pas d'adresse, pas d'expéditeur, une poussée refusée — n'est
+  plus comptée comme envoyée, ni tenue pour livrée par la fenêtre des doublons ; Messenger retente un refus.
+- Un destinataire dont l'annuaire ne donne d'adresse que pour un canal y est servi : l'adresse qui manquait à l'autre,
+  courriel ou texto, faisait échouer toute la livraison. Il est sauté comme `no_contact`.
 - Une notification d'un type réglé `digest: false` part par courriel sur-le-champ et ne revient plus dans le résumé.
 - Une notification qui arrive pendant qu'on lit, ou archive, celle où elle se regroupe reste non lue au lieu de s'y
   joindre sans être vue. Deux notifications regroupées en même temps comptent toutes les deux.

@@ -8,6 +8,7 @@ use Phil\NotificationsBundle\Application\Delivery\ChannelOutcome;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryMode;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryStatus;
 use Phil\NotificationsBundle\Application\Delivery\SkipReason;
+use Phil\NotificationsBundle\Application\Exception\DeliveryFailed;
 use Phil\NotificationsBundle\Application\Message\SendNotification;
 use Phil\NotificationsBundle\Application\NotificationDispatcher;
 use Phil\NotificationsBundle\Application\NotificationRenderer;
@@ -105,7 +106,7 @@ final class DispatcherTest extends TestCase
 
     public function testEmailGoesThroughNotifierToTheAddressOfTheDirectory(): void
     {
-        $this->dispatcher(new NotificationType('comment.replied', ['email', 'sms'], importance: 'high'))->deliver($this->message(), '42');
+        $this->dispatcher(new NotificationType('comment.replied', ['email', 'sms'], importance: 'high'), directory: new Directory(phones: ['42' => '+15550000042']))->deliver($this->message(), '42');
 
         self::assertSame(0, $this->repository->unreadCount('42'));
         self::assertSame([], $this->toasts->published);
@@ -168,7 +169,7 @@ final class DispatcherTest extends TestCase
     public function testOutsideQuietHoursEverythingGoes(): void
     {
         $this->preferences->settings['42'] = new RecipientSettings(quietHours: QuietHours::of('13:00', '14:00'));
-        $this->dispatcher(new NotificationType('comment.replied', ['site', 'sms', 'web_push']))->deliver($this->message(), '42');
+        $this->dispatcher(new NotificationType('comment.replied', ['site', 'sms', 'web_push']), directory: new Directory(phones: ['42' => '+15550000042']))->deliver($this->message(), '42');
 
         self::assertCount(1, $this->toasts->published);
         self::assertCount(1, $this->webPush->sent);
@@ -198,10 +199,10 @@ final class DispatcherTest extends TestCase
     {
         $result = $this->dispatcher(new NotificationType('comment.replied', ['web_push']), webPush: false)->deliver($this->message(), '42');
 
-        self::assertSame(DeliveryStatus::Sent, $result->status);
+        self::assertSame(DeliveryStatus::Failed, $result->status);
         self::assertSame([], $result->channels);
         self::assertSame(['web_push' => SkipReason::Unavailable], $result->skipped);
-        self::assertSame(['info: The notification "comment.replied" ended sent (fan_out) on none; skipped: web_push (unavailable).'], $this->logs->records);
+        self::assertSame(['warning: The notification "comment.replied" reached no channel (fan_out); skipped: web_push (unavailable).'], $this->logs->records);
     }
 
     public function testARefusedOrUnreachableWebPushIsSkipped(): void
@@ -224,15 +225,52 @@ final class DispatcherTest extends TestCase
         self::assertSame([], $this->notifier->sent);
         self::assertSame(['email' => SkipReason::NoContact, 'sms' => SkipReason::NoContact], $result->skipped);
         self::assertSame('43', $result->recipient);
-        self::assertSame(['info: The notification "comment.replied" ended sent (fan_out) on none; skipped: email (no_contact), sms (no_contact).'], $this->logs->records);
+        self::assertSame(['warning: The notification "comment.replied" reached no channel (fan_out); skipped: email (no_contact), sms (no_contact).'], $this->logs->records);
+    }
+
+    public function testAChannelTheDirectoryGivesNoAddressForIsSkippedAndTheOthersServed(): void
+    {
+        $directory = new Directory(['42' => 'ada@example.test'], phones: ['43' => '+15550000043']);
+        $dispatcher = $this->dispatcher(new NotificationType('comment.replied', ['email', 'sms']), directory: $directory);
+
+        $byEmail = $dispatcher->deliver($this->message(), '42');
+        $byPhone = $dispatcher->deliver($this->message(), '43');
+
+        self::assertSame([['email'], ['sms' => SkipReason::NoContact]], [$byEmail->channels, $byEmail->skipped]);
+        self::assertSame([['sms'], ['email' => SkipReason::NoContact]], [$byPhone->channels, $byPhone->skipped]);
+        self::assertSame([DeliveryStatus::Sent, DeliveryStatus::Sent], [$byEmail->status, $byPhone->status]);
+        self::assertSame(['sms'], $this->notifier->sent[1][0]->getChannels(new NoRecipient()));
+    }
+
+    public function testTheCentreAloneIsEnoughWhenNoAddressIsFound(): void
+    {
+        $result = $this->dispatcher(new NotificationType('comment.replied', ['site', 'email']))->deliver($this->message(), '43');
+
+        self::assertSame(DeliveryStatus::Sent, $result->status);
+        self::assertSame(['email' => SkipReason::NoContact], $result->skipped);
+    }
+
+    public function testNothingLeftToTryByTheRecipientsOwnChoiceIsNoFailure(): void
+    {
+        $this->preferences->settings['42'] = new RecipientSettings(optOuts: ['*:email']);
+
+        self::assertSame(DeliveryStatus::Sent, $this->dispatcher(new NotificationType('comment.replied', ['email']))->deliver($this->message(), '42')->status);
+    }
+
+    public function testAPushRefusedAloneIsTriedAgain(): void
+    {
+        $this->webPush->outcome = ChannelOutcome::Refused;
+
+        $this->expectException(DeliveryFailed::class);
+        $this->dispatcher(new NotificationType('comment.replied', ['web_push']))->deliver($this->message(), '42');
     }
 
     public function testWithoutNotifierTheChannelsAreUnavailable(): void
     {
-        $result = $this->dispatcher(new NotificationType('comment.replied', ['email', 'sms']), notifier: false)->deliver($this->message(), '42');
+        $result = $this->dispatcher(new NotificationType('comment.replied', ['email', 'sms']), notifier: false, directory: new Directory(phones: ['42' => '+15550000042']))->deliver($this->message(), '42');
 
         self::assertSame(['email' => SkipReason::Unavailable, 'sms' => SkipReason::Unavailable], $result->skipped);
-        self::assertSame(['info: The notification "comment.replied" ended sent (fan_out) on none; skipped: email (unavailable), sms (unavailable).'], $this->logs->records);
+        self::assertSame(['warning: The notification "comment.replied" reached no channel (fan_out); skipped: email (unavailable), sms (unavailable).'], $this->logs->records);
     }
 
     public function testTheBroadcastWithoutNotifierIsLogged(): void
@@ -283,7 +321,7 @@ final class DispatcherTest extends TestCase
 
     public function testTheNotifierChannelsKeepTheirOrderWhenWebPushComesFirst(): void
     {
-        $result = $this->dispatcher(new NotificationType('comment.replied', ['web_push', 'email', 'sms']))->deliver($this->message(), '42');
+        $result = $this->dispatcher(new NotificationType('comment.replied', ['web_push', 'email', 'sms']), directory: new Directory(phones: ['42' => '+15550000042']))->deliver($this->message(), '42');
 
         self::assertSame(['web_push', 'email', 'sms'], $result->channels);
         self::assertSame(['email', 'sms'], $this->notifier->sent[0][0]->getChannels(new NoRecipient()));
@@ -331,7 +369,7 @@ final class DispatcherTest extends TestCase
         self::assertSame([], $this->notifier->sent);
     }
 
-    private function dispatcher(NotificationType $type, bool $notifier = true, bool $webPush = true, ?Subjects $subjects = null): NotificationDispatcher
+    private function dispatcher(NotificationType $type, bool $notifier = true, bool $webPush = true, ?Subjects $subjects = null, Directory $directory = new Directory()): NotificationDispatcher
     {
         $types = new NotificationTypes($type);
 
@@ -340,7 +378,7 @@ final class DispatcherTest extends TestCase
             $this->repository,
             $this->preferences,
             new NotificationRenderer(Translator::make(), $types, new Directory(), [$subjects ?? new Subjects()]),
-            new Directory(),
+            $directory,
             $this->toasts,
             $this->clock,
             $notifier ? $this->notifier : null,

@@ -9,7 +9,10 @@ namespace Phil\NotificationsBundle\Application\Delivery;
  */
 enum DeliveryStatus: string
 {
-    /** The centre kept it, or a channel accepted it, or both: nothing was left to try. */
+    /**
+     * The centre kept it, or a channel accepted it, or both; or the recipient's own choices — a channel turned off,
+     * quiet hours — left nothing to try.
+     */
     case Sent = 'sent';
 
     /** The same notification was already delivered to the recipient within its window; nothing was sent again. */
@@ -18,6 +21,6 @@ enum DeliveryStatus: string
     /** The recipient reached their limit: the centre kept it, no other channel was tried. */
     case RateLimited = 'rate_limited';
 
-    /** No channel outside the centre accepted it. */
+    /** No channel took it; in the `first_success` mode, none outside the centre, whether the centre kept it or not. */
     case Failed = 'failed';
 }

@@ -42,7 +42,7 @@ use Throwable;
  * - `email` is left to the digest when the recipient chose one, the type allows it and the centre keeps it;
  * - quiet hours hold back the toast and every channel that interrupts, all but the centre and email;
  * - in the `fan_out` mode, `web_push` goes to the application's Web Push sender, and the other channels to Symfony
- *   Notifier, at the address the recipient directory gives;
+ *   Notifier, at the address the recipient directory gives, those it gives none for skipped;
  * - in the `first_success` mode, the channels are tried one after the other, in the order of the type, through the
  *   Web Push sender and the channel senders, at once, and the first that accepts the notification ends the delivery.
  *   A channel without an address, without a sender or behind an open circuit is skipped; one whose transport refuses
@@ -261,20 +261,25 @@ final readonly class NotificationDispatcher
 
         if ([] !== $notifierChannels) {
             $contact = $this->directory->contact($recipient);
+            $reached = [];
 
-            if (!$contact instanceof RecipientInterface || !$this->notifier instanceof NotifierInterface) {
-                $reason = $contact instanceof RecipientInterface ? SkipReason::Unavailable : SkipReason::NoContact;
-
-                foreach ($notifierChannels as $channel) {
-                    $skipped[$channel] = $reason;
+            foreach ($notifierChannels as $channel) {
+                if (!$contact instanceof RecipientInterface || !Channels::reaches($channel, $contact)) {
+                    $skipped[$channel] = SkipReason::NoContact;
+                } elseif (!$this->notifier instanceof NotifierInterface) {
+                    $skipped[$channel] = SkipReason::Unavailable;
+                } else {
+                    $reached[] = $channel;
                 }
-            } else {
-                $this->notify($rendered, $type, $notifierChannels, $contact);
-                $took = [...$took, ...$notifierChannels];
+            }
+
+            if ($contact instanceof RecipientInterface && [] !== $reached) {
+                $this->notify($rendered, $type, $reached, $contact);
+                $took = [...$took, ...$reached];
             }
         }
 
-        return new DeliveryResult($type->key, $recipient, DeliveryMode::FanOut, DeliveryStatus::Sent, $took, $skipped);
+        return new DeliveryResult($type->key, $recipient, DeliveryMode::FanOut, [] === $took ? DeliveryStatus::Failed : DeliveryStatus::Sent, $took, $skipped);
     }
 
     /**

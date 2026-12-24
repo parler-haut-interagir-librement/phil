@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b01a2e23587ab87b1a7fee10cd91ec18a9e123a428ef957ab782082cf0afb4a8 -->
+<!-- phil-dev source-sha256=204971c02197ffa3fc355d48c509cf122edfcce82b6e3d770c52bbc0e0b90f71 -->
 # Installation
 
 ## Prérequis
@@ -85,6 +85,9 @@ brise une clé. Les lignes qu'une collation insensible à la casse avait déjà 
 - `NotificationRepository::undigestedCount()` compte ce que donnerait `undigested()` sans limite, et
   `DigestSender::send()` prend `int $left`, combien d'autres attendent dans le centre : un magasin ou un expéditeur
   propre à l'application les ajoute. Un gabarit propre à l'application lit `left`.
+- Une notification `fan_out` qu'aucun canal n'a prise, pas même le centre, finit en `failed`, et non plus en `sent` : sa
+  fenêtre des doublons se rouvre, et une poussée refusée, seul canal, lance `DeliveryFailed`, pour que Messenger la
+  retente. Chaque essai compte dans la limite de débit du destinataire, et la diffusion l'attend.
 
 ## Mise à niveau depuis 0.3
 
@@ -108,8 +111,8 @@ brise une clé. Les lignes qu'une collation insensible à la casse avait déjà 
   service de poussée a pris le message, `Unreachable` quand le destinataire n'avait aucun abonnement, ou seulement des
   abonnements expirés, et `Refused` autrement.
 - `NotificationDispatcher::deliver()` retourne un `DeliveryResult`, et lance `DeliveryFailed` quand un type
-  `first_success` n'a joint aucun canal et pourra le faire plus tard ; un type `fan_out` ne le fait jamais. Le code qui
-  se contentait de l'appeler ne change pas.
+  `first_success` n'a joint aucun canal et pourra le faire plus tard ; un type `fan_out` ne le faisait jamais avant la
+  0.8.0. Le code qui se contentait de l'appeler ne change pas.
 - `MailerDigestSender` prend un `TransportInterface` de Mailer — le service `mailer.transports` — au lieu de
   `MailerInterface`, et un `BodyRendererInterface` comme dernier argument. Le résumé ne passe plus par un
   `SendEmailMessage` acheminé ; une application qui construit elle-même l'expéditeur lui passe les transports.
