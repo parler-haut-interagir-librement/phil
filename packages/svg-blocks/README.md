@@ -37,6 +37,7 @@ renderer, Messenger and a preview endpoint.
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [Drawing blocks](doc/drawing.md) | `BlockMarkup`, what each type is drawn from, deferred types, failures. |
 | [Signing](doc/signing.md) | Why drawings are signed, the key, the secret, and rendering with `phil/ujo`. |
+| [Upgrade](UPGRADE.md) | What to do when moving from one version to the next. |
 | [Mermaid service](doc/mermaid.md) | The port, the HTTP adapter, the service's protocol and its sanitized answer. |
 | [Extension points](doc/extension-points.md) | What an application may replace or add, and when it is stable. |
 | [Testing](doc/testing.md) | The package's tests, the integration test against the service, and its bench. |

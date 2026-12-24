@@ -20,6 +20,7 @@ use Phil\Ujo\Html\HtmlRenderer;
 use Phil\Ujo\Normalizer;
 use Phil\Ujo\Type\StoredMarkup;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(BlockMarkup::class)]
@@ -104,6 +105,63 @@ final class BlockMarkupTest extends TestCase
         }
 
         self::assertSame(6, $counter->calls);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function drawnFromText(): iterable
+    {
+        yield 'math' => ['math', 'latex'];
+        yield 'mermaid' => ['mermaid', 'code'];
+        yield 'qrCode' => ['qrCode', 'data'];
+    }
+
+    #[DataProvider('drawnFromText')]
+    public function testAKeySignsOneSourceAndOneMarkup(string $type, string $field): void
+    {
+        $drawing = '<svg/>';
+        $script = '<script>alert(1)</script>';
+        $key = $this->signer->sign($type, "x\0".$script, $drawing);
+        $forged = new Block('b', $type, [$field => 'x', 'rendered' => ['markup' => $script."\0".$drawing, 'key' => $key]]);
+
+        self::assertFalse($this->signer->trusts($forged, $script."\0".$drawing, $key));
+        self::assertSame($drawing, $this->stored($this->fixed($type, $drawing)->render(new Document([$forged]), true)->document->blocks[0])['markup']);
+    }
+
+    public function testAKeyOfTheFormerConstructionIsNotTrusted(): void
+    {
+        $former = 'v2.'.sodium_bin2base64(hash_hmac('sha256', "math\0x\0<math/>", hash_hkdf('sha256', str_repeat('s', 32), 32, Signer::KEY_USAGE), true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
+
+        self::assertFalse($this->signer->trusts(new Block('m', 'math', ['latex' => 'x']), '<math/>', $former));
+    }
+
+    #[DataProvider('drawnFromText')]
+    public function testASourceWithANulCharacterIsNotDrawn(string $type, string $field): void
+    {
+        $markup = $this->fixed($type, '<svg/>');
+        $block = new Block('b', $type, [$field => "x\0y"]);
+        $rendered = $markup->render(new Document([$block]), true);
+
+        self::assertSame(['b' => 'The source of a drawing has no NUL character.'], $rendered->failures);
+        self::assertArrayNotHasKey('rendered', $rendered->document->blocks[0]->data);
+
+        $this->expectExceptionObject(RenderingFailed::because('The source of a drawing has no NUL character.'));
+        $markup->preview($block);
+    }
+
+    private function fixed(string $type, string $drawing): BlockMarkup
+    {
+        return new BlockMarkup($this->signer, [$type => new readonly class($drawing) implements MarkupRenderer {
+            public function __construct(private string $drawing)
+            {
+            }
+
+            public function render(Block $block): string
+            {
+                return $this->drawing;
+            }
+        }]);
     }
 
     public function testLeavesDeferredTypesPendingUntilAsked(): void

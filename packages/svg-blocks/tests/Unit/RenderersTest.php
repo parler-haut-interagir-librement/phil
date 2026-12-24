@@ -153,10 +153,11 @@ final class RenderersTest extends TestCase
         $signer = new Signer(str_repeat('k', 32));
         $key = $signer->sign('math', 'x', '<math/>');
 
-        self::assertMatchesRegularExpression('/^v2\.[A-Za-z0-9_-]{43}$/D', $key);
+        self::assertMatchesRegularExpression('/^v3\.[A-Za-z0-9_-]{43}$/D', $key);
         self::assertSame('phil_svg_blocks.drawing_key', Signer::KEY_USAGE);
-        self::assertSame('v2.'.sodium_bin2base64(hash_hmac('sha256', "math\0x\0<math/>", hash_hkdf('sha256', str_repeat('k', 32), 32, Signer::KEY_USAGE), true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING), $key);
-        self::assertNotSame('v2.'.sodium_bin2base64(hash_hmac('sha256', "math\0x\0<math/>", str_repeat('k', 32), true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING), $key);
+        $message = "\0\0\0\0\0\0\0\4math\0\0\0\0\0\0\0\1x\0\0\0\0\0\0\0\7<math/>";
+        self::assertSame('v3.'.sodium_bin2base64(hash_hmac('sha256', $message, hash_hkdf('sha256', str_repeat('k', 32), 32, Signer::KEY_USAGE), true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING), $key);
+        self::assertNotSame('v3.'.sodium_bin2base64(hash_hmac('sha256', $message, str_repeat('k', 32), true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING), $key);
         self::assertSame($key, $signer->sign('math', 'x', '<math/>'));
         self::assertNotSame($key, $signer->sign('qrCode', 'x', '<math/>'));
         self::assertNotSame($key, $signer->sign('math', 'y', '<math/>'));
