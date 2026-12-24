@@ -20,6 +20,10 @@ use Symfony\AI\Platform\Result\ResultInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Contracts\HttpClient\ChunkInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
+use Symfony\Contracts\HttpClient\ResponseStreamInterface;
 
 #[CoversClass(ReplicatePlatformFactory::class)]
 #[CoversClass(ReplicateImageClient::class)]
@@ -158,6 +162,27 @@ final class ReplicatePlatformTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageIsOrContains('The image could not be fetched: HTTP 404.');
         new ReplicateImageConverter(new MockHttpClient([new MockResponse('', ['http_code' => 404])]))->convert($prediction);
+    }
+
+    public function testADownloadPastTheBoundIsStopped(): void
+    {
+        $response = $this->createMock(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(200);
+        $response->expects($this->once())->method('cancel');
+
+        $chunk = self::createStub(ChunkInterface::class);
+        $chunk->method('getContent')->willReturn('abcd');
+
+        $stream = self::createStub(ResponseStreamInterface::class);
+        $stream->method('valid')->willReturn(true);
+        $stream->method('current')->willReturn($chunk);
+
+        $http = self::createStub(HttpClientInterface::class);
+        $http->method('request')->willReturn($response);
+        $http->method('stream')->willReturn($stream);
+
+        $this->expectException(RuntimeException::class);
+        new ReplicateImageConverter($http, 3)->convert(new InMemoryRawResult(['status' => 'succeeded', 'output' => 'https://replicate.delivery/a.png']));
     }
 
     public function testTheClientTakesAModelNameAndAPromptAsText(): void

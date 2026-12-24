@@ -142,6 +142,7 @@ final class QuotaTest extends TestCase
 
         $quota->admit($this->subject, KeySource::User, 1_000, 't-1', $this->usd(5000));
         $quota->charge($this->subject, KeySource::User, new Tokens(500, 500), $this->usd(50), 't-1', 1_000, $this->usd(5000));
+        $quota->charge($this->subject, KeySource::User, new Tokens(5, 5), $this->usd(7), 't-0');
         $quota->release($this->subject, KeySource::User, 't-1');
         self::assertSame([0, 0, 0, 0], $this->all());
 

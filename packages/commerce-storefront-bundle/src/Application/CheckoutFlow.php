@@ -214,17 +214,16 @@ final readonly class CheckoutFlow
 
     /**
      * A repeated submission: its payment is started when the first one stopped between the placement and the payment.
+     * An order with nothing to pay starts none: the core refuses it.
      */
     private function resume(Order $order, Checkout $checkout): Placement
     {
         $now = $this->clock->now();
         $placedAt = $checkout->placedAt();
         $method = $checkout->paymentMethod();
-        $summary = $this->payments->summary($order);
 
         if (OrderState::Placed !== $order->state()
-            || [] !== $summary->payments
-            || !$summary->payable()->isPositive()
+            || [] !== $this->payments->summary($order)->payments
             || !$placedAt instanceof DateTimeImmutable
             || $now->getTimestamp() - $placedAt->getTimestamp() < self::PAYMENT_RESUMED_AFTER
             || !\in_array($method, $this->paymentMethods(), true)

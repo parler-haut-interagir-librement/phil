@@ -17,18 +17,18 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_consignment_receipt')]
 #[ORM\UniqueConstraint(name: 'phil_commerce_consignment_receipt_key', columns: ['location', 'receipt_key'])]
-final readonly class ReceivedReceipt
+final class ReceivedReceipt
 {
     private function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'id', length: 36, options: ['fixed' => true])]
-        public string $id,
+        public readonly string $id,
         #[ORM\Column(name: 'location', length: 64)]
-        public string $location,
+        public readonly string $location,
         #[ORM\Column(name: 'receipt_key', length: 64)]
-        public string $receiptKey,
+        public readonly string $receiptKey,
         #[ORM\Column(name: 'received_at', type: 'datetime_utc_immutable')]
-        private DateTimeImmutable $receivedAt,
+        private readonly DateTimeImmutable $receivedAt,
     ) {
     }
 

@@ -199,6 +199,7 @@ final class PhilAiBundleTest extends TestCase
 
         self::assertTrue($this->load(['platforms' => $main, 'tasks' => $task, 'usage_meter' => 'meter', 'quota' => ['tokens_meter' => 'ai_tokens']])->hasDefinition(Quota::class));
         self::assertTrue($this->load(['platforms' => [], 'tasks' => []])->hasDefinition(AiTasks::class));
+        self::assertTrue($this->load(['platforms' => $main, 'tasks' => $task, 'usage_meter' => 'meter', 'quota' => ['tokens_meter' => 'ai_tokens', 'concurrency' => 1, 'concurrency_ttl' => 1]])->hasDefinition(Quota::class));
     }
 
     public function testAPlatformOutOfShapeIsLeftOut(): void

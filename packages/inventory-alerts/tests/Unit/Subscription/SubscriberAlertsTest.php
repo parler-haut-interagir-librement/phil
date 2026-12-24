@@ -266,6 +266,15 @@ final class SubscriberAlertsTest extends TestCase
         self::assertCount(1, $this->notifier->waves);
     }
 
+    public function testNothingIsReservedWhenNobodyWaits(): void
+    {
+        $store = self::createMock(SubscriptionStore::class);
+        $store->method('active')->willReturn([]);
+        $store->expects(self::never())->method('reserve');
+
+        self::assertNull(new SubscriberAlerts($store, $this->notifier)->restocked('MUG', 1, new DateTimeImmutable()));
+    }
+
     public function testACustomerWhoUnsubscribesBeforeTheReservationIsNotTold(): void
     {
         $this->subscribe(2);

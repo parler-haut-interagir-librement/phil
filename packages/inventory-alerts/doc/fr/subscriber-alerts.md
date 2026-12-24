@@ -74,8 +74,8 @@ une seule alerte : une fois celle-ci livrée, `Subscriptions::purgeNotified($bef
 ## Deux appels en même temps
 
 Deux processus qui reçoivent les mêmes unités, ou une tâche lancée deux fois, ne préviennent jamais quelqu'un deux
-fois : les abonnements d'une vague sont **réservés** dans le magasin avant l'envoi, et chaque appel n'envoie que ce qu'il a
-réservé. L'autre appel renvoie null, ou une vague plus petite. Pendant l'envoi d'une vague, un appel peut donc renvoyer
+fois : les abonnements d'une vague sont **réservés** dans le magasin avant l'envoi, et chaque appel n'envoie que ce qu'il
+a réservé. L'autre appel renvoie null, ou une vague plus petite. Pendant l'envoi d'une vague, un appel peut donc renvoyer
 null alors que d'autres attendent derrière : rappelez plus tard, comme pour une vague pleine.
 
 Une réservation dure 10 minutes, le cinquième argument de `SubscriberAlerts`, en secondes. Donnez-lui plus que le temps

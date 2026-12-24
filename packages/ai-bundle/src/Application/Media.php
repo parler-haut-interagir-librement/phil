@@ -33,7 +33,7 @@ final readonly class Media
      */
     public function toDataUri(): string
     {
-        $type = strtolower(trim(explode(';', $this->mimeType, 2)[0]));
+        $type = strtolower(trim(explode(';', $this->mimeType)[0]));
 
         return 'data:'.(\in_array($type, self::SHOWN, true) ? $type : self::UNKNOWN).';base64,'.sodium_bin2base64($this->bytes, \SODIUM_BASE64_VARIANT_ORIGINAL);
     }

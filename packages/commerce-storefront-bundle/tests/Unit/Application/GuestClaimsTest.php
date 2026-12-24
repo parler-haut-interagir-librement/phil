@@ -41,6 +41,10 @@ final class GuestClaimsTest extends TestCase implements CheckoutRepository, Clai
 
     private bool $expired = false;
 
+    private ?DateTimeImmutable $expiresAt = null;
+
+    private ?string $url = null;
+
     /** @var list<string> */
     private array $consumedBy = [];
 
@@ -114,6 +118,41 @@ final class GuestClaimsTest extends TestCase implements CheckoutRepository, Clai
         self::assertNull($this->stored->claimedBy());
     }
 
+    public function testALinkIsGoodForAWeek(): void
+    {
+        self::assertFalse($this->claims()->send('SHOP-1'), 'No link is issued for an order sent one already.');
+        self::assertEquals(new DateTimeImmutable('2026-12-15 20:00:00 UTC'), $this->expiresAt);
+    }
+
+    public function testALinkIsSentOnlyForAGuestOrderPlacedWithAnAddress(): void
+    {
+        $this->url = 'https://shop.example/claim/1';
+        $this->commerce->placed('SHOP-2');
+        self::assertFalse($this->claims()->send('SHOP-2'), 'The order has no checkout.');
+
+        $placed = $this->commerce->orders;
+        $this->commerce->orders = [];
+        self::assertFalse($this->claims()->send('SHOP-1'), 'There is no order.');
+
+        $order = $this->commerce->cart();
+        self::assertFalse($this->claims()->send('SHOP-1'), 'The order is a cart.');
+
+        $order->assignCustomer('grace');
+        $order->place($this->commerce->now);
+        self::assertFalse($this->claims()->send('SHOP-1'), 'The order has a customer.');
+
+        $this->commerce->orders = $placed;
+        $guest = clone $this->stored;
+        $this->stored->claim('ada', $this->commerce->now);
+        self::assertFalse($this->claims()->send('SHOP-1'), 'The order is claimed.');
+        self::assertNull($this->expiresAt);
+
+        $this->stored = $guest;
+        $sender = $this->createMock(ClaimLinkSender::class);
+        $sender->expects($this->once())->method('send')->with($guest->email(), $this->url, 'SHOP-1', 'fr');
+        self::assertTrue($this->claims($sender)->send('SHOP-1', 'fr'));
+    }
+
     #[Override]
     public function find(string $orderNumber): ?Checkout
     {
@@ -144,7 +183,9 @@ final class GuestClaimsTest extends TestCase implements CheckoutRepository, Clai
     #[Override]
     public function issue(string $orderNumber, DateTimeImmutable $expiresAt): ?string
     {
-        return null;
+        $this->expiresAt = $expiresAt;
+
+        return $this->url;
     }
 
     #[Override]
@@ -169,8 +210,8 @@ final class GuestClaimsTest extends TestCase implements CheckoutRepository, Clai
         return 'SHOP-1';
     }
 
-    private function claims(): GuestClaims
+    private function claims(?ClaimLinkSender $sender = null): GuestClaims
     {
-        return new GuestClaims($this, self::createStub(ClaimLinkSender::class), $this, $this->commerce, $this, $this->commerce);
+        return new GuestClaims($this, $sender ?? self::createStub(ClaimLinkSender::class), $this, $this->commerce, $this, $this->commerce);
     }
 }

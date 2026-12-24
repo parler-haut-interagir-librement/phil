@@ -128,7 +128,7 @@ final readonly class SymfonyAiCompletions implements Completions
      */
     private function weight(array $calls): int
     {
-        return array_sum(array_map(static fn (ProposedToolCall $call): int => \strlen($call->id.$call->name.json_encode($call->arguments, \JSON_PARTIAL_OUTPUT_ON_ERROR)), $calls));
+        return array_sum(array_map(static fn (ProposedToolCall $call): int => \strlen(implode('', [$call->id, $call->name, json_encode($call->arguments, \JSON_PARTIAL_OUTPUT_ON_ERROR)])), $calls));
     }
 
     private function platform(ModelCall $call, #[SensitiveParameter] ?string $userKey): PlatformInterface
