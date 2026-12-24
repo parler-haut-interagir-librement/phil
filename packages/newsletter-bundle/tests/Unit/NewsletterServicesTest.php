@@ -17,7 +17,10 @@ use Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle;
 use Phil\NewsletterBundle\Application\Contract\SendThrottle;
 use Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler;
 use Phil\NewsletterBundle\Application\Handler\SendCampaignHandler;
+use Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler;
+use Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler;
 use Phil\NewsletterBundle\Application\NewsletterKey;
+use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Application\SendRuns;
@@ -138,6 +141,26 @@ final class NewsletterServicesTest extends TestCase
         self::assertSame(SendingCheck::class, $this->reference($off->getDefinition(SendRuns::class)->getArgument(6)), 'The identity of the sender is still checked.');
         self::assertSame([null, null], [$off->getDefinition(SendingCheck::class)->getArgument(5), $off->getDefinition(SendingCheck::class)->getArgument(6)]);
         self::assertSame([false, false], [$off->hasDefinition(MailAuthCheck::class), $off->hasDefinition(TxtResolver::class)]);
+    }
+
+    public function testTheMessagesOutsideACampaignAreWarnedOfOnceADayUnlessTheDnsIsLeftOut(): void
+    {
+        $container = $this->load(['rate_limiter_storage' => 'cache.newsletter']);
+        $warning = $container->getDefinition(AuthenticationWarning::class);
+        $limiter = $warning->getArgument(1);
+        self::assertInstanceOf(Definition::class, $limiter);
+        $storage = $limiter->getArgument(1);
+        self::assertInstanceOf(Definition::class, $storage);
+
+        self::assertSame([MailAuthCheck::class, 'logger'], [$this->reference($warning->getArgument(0)), $this->reference($warning->getArgument(2))]);
+        self::assertSame(['id' => 'phil_newsletter.authentication', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'], $limiter->getArgument(0));
+        self::assertSame(['cache.newsletter', 'lock.factory'], [$this->reference($storage->getArgument(0)), $this->reference($limiter->getArgument(2))]);
+        self::assertSame(AuthenticationWarning::class, $this->reference($container->getDefinition(SendDeliveryHandler::class)->getArgument(17)));
+        self::assertSame(AuthenticationWarning::class, $this->reference($container->getDefinition(SendConfirmationHandler::class)->getArgument(14)));
+
+        foreach ([false, ['authentication' => false]] as $off) {
+            self::assertFalse($this->load(['before_sending' => $off])->hasDefinition(AuthenticationWarning::class));
+        }
     }
 
     public function testTheResolverAndTheChecksOfTheApplicationAreKept(): void

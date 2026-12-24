@@ -55,6 +55,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\NewsletterKey` | `final class` | The key of the newsletter, checked, and the keys derived from it at run time for the VERP tags and the suppression hashes |
 | `Phil\NewsletterBundle\Application\NewsletterUrls` | `final readonly class` | The absolute addresses of the newsletter's pages, written into messages a worker sends without a request |
 | `Phil\NewsletterBundle\Application\SendRuns` | `final readonly class` | The send runs of campaigns: one per attempt at sending, its counts as its messages go out, and its circuit breaker |
+| `Phil\NewsletterBundle\Application\Sending\AuthenticationWarning` | `final readonly class` | Logs a warning, once a day per profile, when a message outside a campaign leaves with a failing SPF, DKIM or DMARC |
 | `Phil\NewsletterBundle\Application\Sending\MessageComposer` | `final readonly class` | Builds the email of one delivery |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfile` | `final readonly class` | Who a message comes from and how it goes out |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfiles` | `final readonly class` | The sender profiles of the configuration, by name, and the one a list or a campaign without its own uses |

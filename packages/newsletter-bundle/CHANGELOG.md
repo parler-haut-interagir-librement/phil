@@ -33,6 +33,10 @@ of each profile, or turn the new check off, or the send run of every campaign is
   resumes it. `before_sending` sets it, `before_sending: false` turns it off, and `profiles.<name>.authentication`
   names the DKIM selectors, the SPF includes and the return path. See
   [The check before sending](doc/campaigns.md#the-check-before-sending).
+- A warning in the log, once a day at most for each sender profile, when a confirmation or a template sent on its own
+  leaves while the SPF, DKIM or DMARC of its profile fails: the message is sent all the same. `before_sending` and
+  `before_sending.authentication` turn it off. See
+  [The check before sending](doc/campaigns.md#the-check-before-sending).
 - `SendingCheck` and its `SendingVerdict`, for a page of the application that shows what a profile lacks; the exception
   `SendingBlocked`; `ComplaintLimit`; `PauseReason::Authentication`.
 - The Flex recipe 0.9 names a DKIM selector, and turns the check off in the environments `dev` and `test`.

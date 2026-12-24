@@ -100,7 +100,7 @@ phil_newsletter:
 | `circuit_breaker.bounce_rate` | `5` | The share of messages sent that bounced, in percent, past which the run pauses. |
 | `circuit_breaker.complaint_rate` | `0.3` | The share of messages sent reported as spam, in percent, past which the run pauses. |
 | `before_sending.enabled` | `true` | Pauses the run of a campaign before its first message when its sender profile may not send; `before_sending: false` turns it off. See [The check before sending](campaigns.md#the-check-before-sending). |
-| `before_sending.authentication` | `true` | Whether the SPF, DKIM and DMARC of the profile, read in the DNS, must pass and align. |
+| `before_sending.authentication` | `true` | Whether the SPF, DKIM and DMARC of the profile, read in the DNS, must pass and align. A confirmation or a template sent on its own leaves anyway, with a warning in the log. |
 | `before_sending.complaint_rate` | `0.3` | The share of the recent messages of the profile reported as spam, in percent, past which it is blocked. |
 | `before_sending.complaint_minimum` | `100` | The recent messages sent before that share is read. |
 | `before_sending.complaint_days` | `30` | How many days back the send runs are read. |

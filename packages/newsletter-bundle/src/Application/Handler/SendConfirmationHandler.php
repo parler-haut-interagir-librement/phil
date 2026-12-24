@@ -12,6 +12,7 @@ use Phil\EmailAddress\MailDomain;
 use Phil\NewsletterBundle\Application\Content\ContentRenderer;
 use Phil\NewsletterBundle\Application\Message\SendConfirmation;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
+use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
 use Phil\NewsletterBundle\Application\SignedLinks;
@@ -90,6 +91,7 @@ final readonly class SendConfirmationHandler
         private ?MailDomainResolver $mailDomains = null,
         ?LoggerInterface $logger = null,
         private ?LockFactory $locks = null,
+        private ?AuthenticationWarning $authentication = null,
     ) {
         $this->logger = $logger ?? new NullLogger();
     }
@@ -149,6 +151,8 @@ final readonly class SendConfirmationHandler
             $page = $this->twig->load(self::BUILT_IN);
             $rendered = $this->renderer->message(trim($page->renderBlock('subject', $context)), $page->renderBlock('html', $context), $sender);
         }
+
+        $this->authentication?->warn($profile);
 
         try {
             $this->transport->send($this->composer->compose('confirm-'.substr(hash('sha256', $subscriber->id.$list->id), 0, 24), $subscriber, $profile, $rendered, '', $list, false));

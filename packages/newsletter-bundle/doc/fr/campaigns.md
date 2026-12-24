@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a52281551e879ee0b2700fb9fec28e47ced8d8190f80509d00bacff7861fb452 -->
+<!-- phil-dev source-sha256=443bdeb6a3e0768733fa8ed2bccb5c8c0fd18731a2fb2f833c5774919a63dad7 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -247,15 +247,18 @@ celui qu'elle garde, dans la configuration ou le DNS, puis reprenez-la. Un profi
 échouer les exécutions qui le gardent.
 
 Le contrôle lit le DNS chaque fois, dans le *worker* qui démarre la campagne ou la requête qui reprend une exécution, et
-ne garde rien. Il ne couvre que les campagnes : une confirmation de double adhésion et un gabarit envoyé seul partent
-sans contrôle, et une exécution déjà en cours n'est pas contrôlée de nouveau. La signature DKIM elle-même n'est pas
-lue : nommez les sélecteurs avec lesquels le transport signe vraiment. Une application qui lit le DNS autrement définit
-son propre `Phil\MailAuthCheck\Contract\TxtResolver`, ou son propre `Phil\MailAuthCheck\MailAuthCheck` pour ajouter des
-vérifications.
+ne garde rien. Il ne retient que les campagnes, et une exécution déjà en cours n'est pas contrôlée de nouveau. La
+signature DKIM elle-même n'est pas lue : nommez les sélecteurs avec lesquels le transport signe vraiment. Une
+application qui lit le DNS autrement définit son propre `Phil\MailAuthCheck\Contract\TxtResolver`, ou son propre
+`Phil\MailAuthCheck\MailAuthCheck` pour ajouter des vérifications.
 
-`before_sending.authentication: false` laisse le DNS de côté, pour un poste de développement ou un domaine vérifié
-ailleurs ; `before_sending: false` ne laisse que
-l'[identification de l'expéditeur](#lidentification-de-lexpéditeur), qu'aucune option ne désactive.
+La confirmation d'un abonnement et un gabarit envoyé seul partent toujours. Quand le SPF, le DKIM ou le DMARC de leur
+profil échoue, le journal reçoit un `warning` avec le profil, les codes et ce qu'il faut publier, jamais l'adresse. Le
+DNS est lu pour cela une fois par jour au plus pour chaque profil, compté dans le groupe de `rate_limiter_storage`.
+
+`before_sending.authentication: false` laisse le DNS de côté, pour les campagnes et pour cet avertissement, pour un
+poste de développement ou un domaine vérifié ailleurs ; `before_sending: false` ne laisse que l'[identification de
+l'expéditeur](#lidentification-de-lexpéditeur), qu'aucune option ne désactive.
 
 ## Les profils d'expéditeur
 

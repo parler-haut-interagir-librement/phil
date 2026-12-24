@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5f98f927a5600d44ee2edd11faa82b6d0a85d8c8c4726549ec6fca6ca6f4e2f -->
+<!-- phil-dev source-sha256=b64287c3befc58bfa7962bf644c5f4258083af4e9336972a745b160e3b75ecb0 -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -56,6 +56,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\NewsletterKey` | `final class` | La clé de l'infolettre, vérifiée, et les clés qui en sont dérivées à l'exécution pour les étiquettes VERP et les empreintes de suppression |
 | `Phil\NewsletterBundle\Application\NewsletterUrls` | `final readonly class` | Les adresses absolues des pages de l'infolettre, écrites dans les messages qu'un *worker* envoie sans requête |
 | `Phil\NewsletterBundle\Application\SendRuns` | `final readonly class` | Les exécutions d'envoi des campagnes : une par tentative d'envoi, ses comptes à mesure que ses messages partent, et son disjoncteur |
+| `Phil\NewsletterBundle\Application\Sending\AuthenticationWarning` | `final readonly class` | Journalise un avertissement, une fois par jour et par profil, quand un message hors campagne part avec un SPF, un DKIM ou un DMARC en échec |
 | `Phil\NewsletterBundle\Application\Sending\MessageComposer` | `final readonly class` | Construit le courriel d'un envoi |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfile` | `final readonly class` | Qui envoie un message et comment il part |
 | `Phil\NewsletterBundle\Application\Sending\SenderProfiles` | `final readonly class` | Les profils d'expéditeur de la configuration, par nom, et celui qu'utilise une liste ou une campagne sans profil propre |

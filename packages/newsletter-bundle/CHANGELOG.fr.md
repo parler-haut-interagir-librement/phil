@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78b1a58399374da7628ebc54163cefa7631c946cd171a14d23db2dec234be789 -->
+<!-- phil-dev source-sha256=e36dd4d26d32f9313822ac02a85904f230aebbddf1ba3f14fae7f98db5049f10 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,10 @@ qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
   `authentication` ou `complaints`, jusqu'à ce qu'un opérateur la reprenne. `before_sending` le règle,
   `before_sending: false` le désactive, et `profiles.<name>.authentication` nomme les sélecteurs DKIM, les inclusions
   SPF et le chemin de retour. Voir [Le contrôle avant envoi](doc/fr/campaigns.md#le-contrôle-avant-envoi).
+- Un avertissement dans le journal, une fois par jour au plus pour chaque profil d'expéditeur, quand une confirmation ou
+  un gabarit envoyé seul part alors que le SPF, le DKIM ou le DMARC de son profil échoue : le message part quand même.
+  `before_sending` et `before_sending.authentication` le désactivent. Voir
+  [Le contrôle avant envoi](doc/fr/campaigns.md#le-contrôle-avant-envoi).
 - `SendingCheck` et son `SendingVerdict`, pour une page de l'application qui montre ce qui manque à un profil ;
   l'exception `SendingBlocked` ; `ComplaintLimit` ; `PauseReason::Authentication`.
 - La recette Flex 0.9 nomme un sélecteur DKIM, et désactive le contrôle dans les environnements `dev` et `test`.

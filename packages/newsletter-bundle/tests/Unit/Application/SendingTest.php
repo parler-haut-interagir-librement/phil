@@ -8,6 +8,8 @@ use LogicException;
 use Phil\BounceParser\Verp;
 use Phil\EmailAddress\Dns\StaticResolver;
 use Phil\EmailAddress\MailDomain;
+use Phil\MailAuthCheck\Contract\TxtResolver;
+use Phil\MailAuthCheck\MailAuthCheck;
 use Phil\NewsletterBundle\Application\ApprovalPolicy;
 use Phil\NewsletterBundle\Application\Campaigns;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
@@ -23,6 +25,7 @@ use Phil\NewsletterBundle\Application\Message\SendCampaign;
 use Phil\NewsletterBundle\Application\Message\SendConfirmation;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
+use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SenderProfile;
 use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
@@ -45,10 +48,13 @@ use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\Model\Template;
 use Phil\NewsletterBundle\Domain\ValueObject\SendWindow;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
+use Phil\NewsletterBundle\Tests\Unit\Fixture\CountingTxtResolver;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\RecordingLockStore;
+use Phil\NewsletterBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\RivalClaims;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\ScriptedThrottle;
+use Phil\NewsletterBundle\Tests\Unit\Fixture\SenderDns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -65,8 +71,11 @@ use Symfony\Component\Messenger\Exception\UnrecoverableExceptionInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 
 #[CoversClass(SendCampaignHandler::class)]
+#[CoversClass(AuthenticationWarning::class)]
 #[CoversClass(SendDeliveryHandler::class)]
 #[CoversClass(SendConfirmationHandler::class)]
 #[CoversClass(DispatchDueCampaignsHandler::class)]
@@ -590,6 +599,68 @@ final class SendingTest extends TestCase
         self::assertCount(2, $this->newsletter->mailer->sent);
     }
 
+    public function testAConfirmationAndATemplateLeaveWithOneWarningADayWhenTheirProfileFailsTheDns(): void
+    {
+        $logger = new RecordingLogger();
+        $dns = new CountingTxtResolver([]);
+        $warning = $this->authenticationWarning($dns, $logger);
+        $handler = $this->confirmationHandler(authentication: $warning);
+        $list = $this->newsletter->list();
+
+        foreach (['ada@example.com', 'bob@example.com'] as $email) {
+            $handler(new SendConfirmation($this->subscribe($list, $email)->id, $list->id));
+        }
+
+        $read = $dns->read;
+        self::assertGreaterThan(0, $read);
+        self::assertSame(['ada@example.com', 'bob@example.com'], $this->recipients());
+        self::assertSame(1, $logger->count());
+        [$level, $message, $context] = $logger->records[0];
+        self::assertSame(['warning', 'The sender profile {profile} sends messages receivers may refuse: {failures}'], [$level, $message]);
+        self::assertSame('default', $context['profile']);
+        self::assertContains('dmarc.missing', (array) $context['codes']);
+        self::assertStringContainsString('example.com publishes no SPF record', (string) json_encode($context['failures']));
+        self::assertStringContainsString(' No DMARC record applies to example.com', (string) json_encode($context['failures']));
+        self::assertStringNotContainsString('ada@', (string) json_encode($context));
+
+        $carl = $this->subscribe($this->newsletter->list('open', false), 'carl@example.com');
+        $this->newsletter->templates->save(new Template('welcome', null, 'Welcome', 'Hello', $this->newsletter->clock->now()));
+        $this->newsletter->deliveries->create(new Delivery('d1', $carl->id, null, 'welcome', $this->newsletter->clock->now()));
+        $this->deliveryHandler(authentication: $this->authenticationWarning($dns, $logger))(new SendDelivery('d1'));
+
+        self::assertSame('carl@example.com', $this->recipients()[2]);
+        self::assertSame(2, $logger->count(), 'A template sent on its own is warned of too.');
+    }
+
+    public function testTheWarningIsSilentWhenTheDnsPassesAndNeverHoldsTheMessage(): void
+    {
+        $list = $this->newsletter->list();
+        $signed = $this->newsletter->list('signed', profile: 'signed');
+        $logger = new RecordingLogger();
+        $this->confirmationHandler(authentication: $this->authenticationWarning(new CountingTxtResolver(SenderDns::records()), $logger))(new SendConfirmation($this->subscribe($signed, 'ada@example.com')->id, $signed->id));
+        self::assertSame([['ada@example.com'], []], [$this->recipients(), $logger->records]);
+
+        $this->confirmationHandler(authentication: $this->authenticationWarning(new CountingTxtResolver(null), $logger))(new SendConfirmation($this->subscribe($list, 'bob@example.com')->id, $list->id));
+        self::assertSame(['ada@example.com', 'bob@example.com'], $this->recipients());
+        self::assertSame(1, $logger->count());
+        [$level, $message, $context] = $logger->records[0];
+        self::assertSame(['warning', 'The SPF, DKIM and DMARC of the sender profile {profile} could not be checked; the message is sent.', 'default'], [$level, $message, $context['profile']]);
+        self::assertInstanceOf(RuntimeException::class, $context['exception']);
+    }
+
+    public function testACampaignAlreadyCheckedIsNotWarnedOf(): void
+    {
+        $list = $this->newsletter->list('news', false);
+        $ada = $this->subscribe($list, 'ada@example.com');
+        $this->newsletter->campaigns->save(new Campaign('c1', Site::default(), $list->id, 'Hello', 'Hi'));
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+        $dns = new CountingTxtResolver([]);
+
+        $this->deliveryHandler(authentication: $this->authenticationWarning($dns, new RecordingLogger()))(new SendDelivery('d1'));
+
+        self::assertSame([1, 0], [$this->sentCount(), $dns->read]);
+    }
+
     public function testADomainThatReceivesNoMailRefusesTheSubscriptionInTheWorker(): void
     {
         $list = $this->newsletter->list();
@@ -850,6 +921,7 @@ final class SendingTest extends TestCase
             new SenderProfile('promo', 'promo@example.com', '', 'reply@example.com', 'promotions', unsubscribeMailbox: 'leave@example.com', identity: Newsletter::identity()),
             new SenderProfile('office', 'office@example.com', window: SendWindow::of([1, 2, 3, 4, 5], '09:00', '17:00'), identity: Newsletter::identity()),
             new SenderProfile('anonymous', 'anonymous@example.com'),
+            new SenderProfile('signed', 'news@example.com', dkimSelectors: ['s1'], identity: Newsletter::identity()),
         ], 'default');
     }
 
@@ -858,7 +930,12 @@ final class SendingTest extends TestCase
         return new MessageComposer(new Verp('bounces', 'example.com'), 'a-verp-key-of-sixteen-bytes');
     }
 
-    private function deliveryHandler(?DeliveryRepository $deliveries = null): SendDeliveryHandler
+    private function authenticationWarning(TxtResolver $dns, LoggerInterface $logger): AuthenticationWarning
+    {
+        return new AuthenticationWarning(new MailAuthCheck($dns), new RateLimiterFactory(['id' => 'authentication', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'], new InMemoryStorage()), $logger);
+    }
+
+    private function deliveryHandler(?DeliveryRepository $deliveries = null, ?AuthenticationWarning $authentication = null): SendDeliveryHandler
     {
         return new SendDeliveryHandler(
             $deliveries ?? $this->newsletter->deliveries,
@@ -877,6 +954,7 @@ final class SendingTest extends TestCase
             $this->newsletter->mailer,
             $this->newsletter->bus,
             $this->newsletter->clock,
+            authentication: $authentication,
         );
     }
 
@@ -894,7 +972,7 @@ final class SendingTest extends TestCase
         return $recipients;
     }
 
-    private function confirmationHandler(?StaticResolver $resolver = null, ?AbstractLogger $logger = null, ?LockFactory $locks = null): SendConfirmationHandler
+    private function confirmationHandler(?StaticResolver $resolver = null, ?AbstractLogger $logger = null, ?LockFactory $locks = null, ?AuthenticationWarning $authentication = null): SendConfirmationHandler
     {
         return new SendConfirmationHandler(
             $this->newsletter->subscribers,
@@ -911,6 +989,7 @@ final class SendingTest extends TestCase
             $resolver,
             $logger,
             $locks,
+            $authentication,
         );
     }
 
