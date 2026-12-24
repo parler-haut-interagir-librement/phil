@@ -60,8 +60,11 @@ foreach ($paymentPlans->due($now) as $plan) {
 }
 ```
 
-`amountToCharge()` leaves out what the processor has not settled yet, so that a task run again before its notification
-charges nothing twice. The outcome comes with that notification: call `recordPayments($order, $now)` when the payment is
+`amountToCharge()` leaves out the payments stored that the processor has not settled yet, so that a task run again before
+its notification charges nothing twice. **It cannot leave out a charge that was not stored**: when `chargeOffSession()`
+throws, or when the flush fails, the money may be taken and the next run would charge it again. Keep that order out of
+the task until someone looked for the charge at the processor, do not let the task be retried on its own, and run it
+once at a time. The outcome comes with that notification: call `recordPayments($order, $now)` when the payment is
 captured, `recordDecline($order->number, $now)` when it failed. Do not charge a plan one of whose payments is disputed
 with the bank before a person has looked at it.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3eb8e6401b7fde29ff1414a8441f6f9f7ebf3488e058b32088e5430943a1db4f -->
+<!-- phil-dev source-sha256=10061198d2af787567fd2d95930cc48b53c7d07bb16fe34aa0b3d3e8e3191a6d -->
 # Utilisation
 
 Chaque méthode reçoit le moment où elle agit : aucune classe ne lit l'horloge.
@@ -63,8 +63,11 @@ foreach ($paymentPlans->due($now) as $plan) {
 }
 ```
 
-`amountToCharge()` retranche ce que le processeur n'a pas encore réglé : une tâche relancée avant sa notification ne
-prélève rien deux fois. Le résultat arrive avec cette notification : appelez `recordPayments($order, $now)` quand le
+`amountToCharge()` retranche les paiements stockés que le processeur n'a pas encore réglés : une tâche relancée avant sa
+notification ne prélève rien deux fois. **Elle ne peut pas retrancher un prélèvement qui n'a pas été stocké** : quand
+`chargeOffSession()` lève une exception, ou quand le flush échoue, l'argent est peut-être pris, et le passage suivant le
+prélèverait encore. Gardez cette commande hors de la tâche tant que personne n'a cherché le prélèvement chez le
+processeur, ne laissez pas la tâche se relancer d'elle-même, et ne la lancez qu'une fois à la fois. Le résultat arrive avec cette notification : appelez `recordPayments($order, $now)` quand le
 paiement est encaissé, `recordDecline($order->number, $now)` quand il a échoué. Ne prélevez pas un plan dont un paiement
 est contesté auprès de la banque avant qu'une personne l'ait regardé.
 
