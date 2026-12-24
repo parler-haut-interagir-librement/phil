@@ -67,7 +67,8 @@
         "twig/extra-bundle": "^3.31"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.11.2"
+        "easycorp/easyadmin-bundle": "<5.11.2",
+        "phil/notifications-bundle": "<0.8"
     },
     "suggest": {
         "doctrine/orm": "To add the table to the schema the ORM generates, for doctrine:migrations:diff",
