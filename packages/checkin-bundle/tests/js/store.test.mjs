@@ -190,3 +190,95 @@ test('a journal joined to garbage keeps its scans, and a refusing localStorage m
     assert.equal(await migrate(store, new MemoryStorage(true)), 0);
     assert.equal(await (await openStore({ indexedDB: fakeIndexedDB(), localStorage: new MemoryStorage(true) })).kind, 'indexeddb');
 });
+
+test('a change of localStorage runs under a lock the tabs share, and without it when the browser refuses', async () => {
+    const localStorage = new MemoryStorage();
+    const asked = [];
+    const locks = {
+        async request(name, step) {
+            asked.push(name);
+
+            return step();
+        },
+    };
+    const store = await openStore({ localStorage, navigator: { locks } });
+
+    assert.equal(await store.update('phil-checkin:hall:journal', () => ['a']), true);
+    assert.deepEqual(asked, ['phil-checkin:hall:journal']);
+
+    const refused = new LocalStore(localStorage, { request: () => Promise.reject(new Error('SecurityError')) });
+    assert.equal(await refused.update('phil-checkin:hall:journal', (scans) => [...scans, 'b']), true);
+    assert.deepEqual(await store.get('phil-checkin:hall:journal'), ['a', 'b']);
+});
+
+test('a localStorage that fails to read is not overwritten by a change', async () => {
+    const localStorage = new MemoryStorage();
+    localStorage.setItem('a', '["kept"]');
+    const read = localStorage.getItem;
+    localStorage.getItem = () => {
+        throw new Error('unreadable');
+    };
+
+    assert.equal(await new LocalStore(localStorage).update('a', () => []), false);
+    localStorage.getItem = read;
+    assert.equal(localStorage.getItem('a'), '["kept"]');
+});
+
+test('a journal that cannot be read when IndexedDB opens stays in localStorage for the next opening', async () => {
+    const localStorage = new MemoryStorage();
+    localStorage.setItem('phil-checkin:hall:journal', JSON.stringify([{ id: 'old-1' }]));
+    const read = localStorage.getItem;
+    localStorage.getItem = () => {
+        throw new Error('unreadable');
+    };
+    const store = await IndexedStore.open(fakeIndexedDB());
+
+    assert.equal(await migrate(store, localStorage), 0);
+    localStorage.getItem = read;
+    assert.equal(await migrate(store, localStorage), 1);
+    assert.deepEqual(await store.get('phil-checkin:hall:journal'), [{ id: 'old-1' }]);
+});
+
+test('what another tab writes to localStorage during the move is moved too', async () => {
+    const localStorage = new MemoryStorage();
+    const tab = new LocalStore(localStorage);
+    await tab.set('phil-checkin:hall:journal', [{ id: 'old-1' }]);
+    await tab.set('phil-checkin:hall:changes', { a: { entries: 0 } });
+    const store = await IndexedStore.open(fakeIndexedDB());
+    const update = store.update.bind(store);
+    const late = {
+        'phil-checkin:hall:journal': [{ id: 'old-1' }, { id: 'late' }],
+        'phil-checkin:hall:changes': { a: { entries: 1 } },
+    };
+    store.update = async (key, change) => {
+        const kept = await update(key, change);
+
+        if (Object.hasOwn(late, key)) {
+            await tab.set(key, late[key]);
+            delete late[key];
+        }
+
+        return kept;
+    };
+
+    assert.equal(await migrate(store, localStorage), 2);
+    assert.deepEqual(
+        (await store.get('phil-checkin:hall:journal')).map((scan) => scan.id).sort(),
+        ['late', 'old-1'],
+    );
+    assert.deepEqual(await store.get('phil-checkin:hall:changes'), { a: { entries: 1 } });
+    assert.equal(localStorage.items.size, 0);
+});
+
+test('a localStorage that refuses to remove a journal does not hold the opening', async () => {
+    const localStorage = new MemoryStorage();
+    localStorage.setItem('phil-checkin:hall:journal', JSON.stringify([{ id: 'old-1' }]));
+    localStorage.removeItem = () => {
+        throw new Error('denied');
+    };
+    const store = await IndexedStore.open(fakeIndexedDB());
+
+    assert.equal(await migrate(store, localStorage), 1);
+    assert.equal(await migrate(store, localStorage), 1);
+    assert.deepEqual(await store.get('phil-checkin:hall:journal'), [{ id: 'old-1' }], 'joined without a double');
+});

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e03ca0c901b06c6050924ddc836fd5c610749130b220584f2074b2287565dfa2 -->
+<!-- phil-dev source-sha256=6b520d7b87e43539e19df764f17448e0fde8d0c1cbb34b29afbe41767b73c48b -->
 # JavaScript
 
 ## Le contrôleur
@@ -19,6 +19,7 @@ une page où un élément s'en sert, pour que les autres pages du site ne le té
     </select>
     <output data-phil--checkin-bundle--checkin-desk-target="result" role="status"></output>
     <p data-phil--checkin-bundle--checkin-desk-target="state"></p>
+    <p data-phil--checkin-bundle--checkin-desk-target="unrecorded" role="status"></p>
 </form>
 ```
 
@@ -33,6 +34,7 @@ $desk = $deskConfig->for(CheckpointId::of('main-door'));
 | `direction` | Facultatif : `out` envoie des sorties ; des entrées sinon. |
 | `result` | L'issue, le libellé du titre d'accès, et s'il a été décidé hors ligne. |
 | `state` | Facultatif : en ligne ou hors ligne, et combien de lectures attendent d'être envoyées. |
+| `unrecorded` | Facultatif : combien de lectures hors ligne le serveur n'a pas enregistrées, vide tant qu'il n'y en a pas. Donnez-lui `role="status"`, pour qu'un lecteur d'écran l'annonce ; sans cette cible, `state` affiche le nombre et rien ne l'annonce. |
 
 La valeur `config` est ce que donne `DeskConfig::for()`, plus des clés facultatives :
 
@@ -41,10 +43,11 @@ La valeur `config` est ce que donne `DeskConfig::for()`, plus des clés facultat
 | `checkpoint` | Le point de contrôle du poste. |
 | `urls` | Les points de terminaison ; `manifest` et `sync` sont nuls sans catalogue. |
 | `offline` | Si le poste télécharge un manifeste et tient un journal ; faux pour un profil qui ne travaille pas hors ligne. |
+| `batchLimit` | Combien de lectures le poste envoie à la fois : `offline.batch_limit`. Sans elle, ou au-dessus de 500, 500. |
 | `profile`, `actions` | Le profil de l'appareil et ses actions : sans `check_out`, une sortie reçoit `not_allowed` sans être envoyée ; sans `work_offline`, rien n'est gardé hors ligne ; sans `show_holder`, aucun libellé n'est affiché ni transmis. Sans `actions`, toute action est permise et le serveur seul refuse. |
 | `csrfCookie` | Le nom du témoin et de l'en-tête du jeton CSRF à double soumission. |
 | `device` | Facultatif : l'identifiant de l'appareil ; sinon, un identifiant est tiré une fois et gardé dans le magasin de l'appareil. |
-| `locale`, `messages` | La langue des libellés — le `lang` de la page par défaut — et des libellés remplacés par clé. |
+| `locale`, `messages` | La langue des libellés — le `lang` de la page par défaut — et des libellés remplacés par clé. Les libellés qui portent `{count}` ont une forme pour un seul : `pendingOne` à côté de `pending`, `unrecordedOne` à côté de `unrecorded` ; une application qui ne remplace que `pending` garde aussi son libellé pour une seule lecture. |
 
 ## Hors ligne
 
@@ -60,10 +63,18 @@ Une lecture répondue en ligne met aussi à jour la copie des présences du titr
 titulaire admis en ligne il y a une minute ne soit pas admis de nouveau hors ligne avant l'arrivée du prochain
 manifeste.
 
-Quand le réseau revient — l'événement `online`, ou la minute suivante —, le journal est envoyé, au plus 500 lectures à
-la fois, et les lectures que nomme le serveur sont oubliées. Un manifeste frais remplace alors l'ancien, et les
-lectures encore dans le journal — celles que le serveur n'a pas encore enregistrées — lui sont appliquées de nouveau.
-WebCrypto exige un contexte sécurisé : servez le poste en HTTPS.
+Quand le réseau revient — l'événement `online`, ou la minute suivante —, le journal est envoyé, au plus
+`offline.batch_limit` lectures à la fois, et les lectures que nomme le serveur sont oubliées. Un manifeste frais
+remplace alors l'ancien, et les lectures encore dans le journal — celles que le serveur n'a pas encore enregistrées —
+lui sont appliquées de nouveau. WebCrypto exige un contexte sécurisé : servez le poste en HTTPS.
+
+Le serveur peut laisser une lecture hors de son registre : `rejected` quand elle est trop vieille, quand son titre
+d'accès n'est plus au catalogue ou quand le profil de l'appareil ne la permet plus, et `collision` quand une autre
+lecture porte son identifiant. Une telle lecture quitte le journal comme les autres, puisque l'envoyer de nouveau ne
+changerait rien, mais le titulaire est peut-être entré : le poste affiche combien il y en a, dans la cible `unrecorded`
+ou dans `state`, et émet l'événement `unrecorded`. Le nombre augmente jusqu'à la fermeture ou au rechargement de la
+page, et ne nomme personne ; une application qui doit retrouver ces lectures garde de son côté les réponses de la
+synchronisation.
 
 Chaque appareil enregistre hors ligne par lui-même, à partir de ce qu'il garde : aucun serveur sur le site, aucun
 relais entre les appareils. Deux appareils hors ligne en même temps ne voient pas les lectures l'un de l'autre : un
@@ -88,6 +99,9 @@ environ 1,5 Mo en JSON, et 100 000, le maximum, environ 15 Mo — plus que les 5
 `localStorage` pour un site, alors qu'IndexedDB reçoit une part du disque. Le manifeste est écrit une fois, à son
 téléchargement ; chaque lecture décidée hors ligne n'écrit que l'entrée qu'elle a modifiée et le journal, chacun dans
 une transaction, pour que deux onglets sur le même point de contrôle ne perdent jamais la lecture l'un de l'autre.
+Dans `localStorage`, chaque changement se fait sous un verrou que les onglets partagent, celui des *Web Locks* du
+navigateur, qui exigent un contexte sécurisé ; sans eux, seules les lectures d'un même onglet sont à l'abri les unes
+des autres.
 
 Un magasin qui refuse une écriture — un quota plein — ne perd que cette écriture : la lecture est quand même décidée et
 affichée, avec `not kept on this device` ajouté au résultat et `kept: false` dans l'événement `checked`, pour que le
@@ -95,15 +109,16 @@ personnel sache que le journal ne la portera pas. Le magasin est propre à chaqu
 
 ### Ce que `localStorage` gardait
 
-Ce qu'un appareil gardait dans `localStorage` — son identifiant, un manifeste, un journal pas encore envoyé — passe dans
-IndexedDB la première fois qu'IndexedDB s'ouvre pour le site : sur un navigateur qui refusait IndexedDB auparavant et
-l'accorde maintenant, ou sur un appareil qui exécutait une copie du contrôleur qui gardait tout dans `localStorage`.
-Chaque valeur est retirée de `localStorage` une fois qu'IndexedDB la garde, pour qu'une écriture qu'IndexedDB refuse
-laisse la valeur où elle était jusqu'à la prochaine ouverture. Un journal est joint à celui qui est déjà dans
-IndexedDB, ses lectures d'abord et aucune en double, pour qu'aucune lecture en attente d'envoi ne soit perdue ; toute
-autre valeur ne passe que si IndexedDB n'en tient aucune sous sa clé. Une valeur qui n'est pas du JSON est abandonnée.
-Seules les clés qui commencent par `phil-checkin:` passent : les valeurs propres de la page restent dans
-`localStorage`.
+Ce qu'un appareil gardait dans `localStorage` — son identifiant, un manifeste, un journal pas encore envoyé — passe
+dans IndexedDB la première fois qu'IndexedDB s'ouvre pour le site : sur un navigateur qui refusait IndexedDB
+auparavant et l'accorde maintenant, ou sur un appareil qui exécutait une copie du contrôleur qui gardait tout dans
+`localStorage`. Chaque valeur est retirée de `localStorage` une fois qu'IndexedDB la garde, pour qu'une valeur dont
+IndexedDB refuse l'écriture, ou que le navigateur ne parvient pas à lire, reste où elle était jusqu'à la prochaine
+ouverture. Ce qu'un autre onglet y écrit pendant le déplacement est déplacé aussi, avant le retrait de la valeur. Un
+journal est joint à celui qui est déjà dans IndexedDB, ses lectures d'abord et aucune en double, pour qu'aucune
+lecture en attente d'envoi ne soit perdue ; toute autre valeur ne passe que si IndexedDB n'en tient aucune sous sa
+clé. Une valeur qui n'est pas du JSON est abandonnée. Seules les clés qui commencent par `phil-checkin:` passent : les
+valeurs propres de la page restent dans `localStorage`.
 
 ### Limites
 
@@ -112,7 +127,7 @@ Seules les clés qui commencent par `phil-checkin:` passent : les valeurs propre
 | Titres d'accès dans un manifeste | `offline.max_credentials`, 10 000 par défaut, 100 000 au plus | Environ 150 octets chacun en JSON : 1,5 Mo par défaut, 15 Mo au plus. |
 | `localStorage` | Environ 5 Mo par site, partagés avec la page | Contient un manifeste d'environ 30 000 titres d'accès au plus ; un manifeste plus grand est décidé depuis la mémoire de la page, et perdu au rechargement. |
 | IndexedDB | Une part du disque que fixe le navigateur, des centaines de mégaoctets au moins | Contient le plus grand manifeste et son journal sur tout appareil où tourne un poste. |
-| Lectures envoyées à la fois | 500 par le contrôleur, `offline.batch_limit` sur le serveur | Un journal plus long part en plusieurs requêtes, une par minute ou à chaque événement `online`. |
+| Lectures envoyées à la fois | `offline.batch_limit`, 500 par défaut et au plus, pour le contrôleur comme pour le serveur | Un journal plus long part en plusieurs requêtes, une par minute ou à chaque événement `online`. |
 | Âge d'une lecture envoyée | `offline.max_age_seconds`, deux jours par défaut | Une lecture plus vieille est refusée par le serveur : envoyez le journal avant. |
 | Usage d'un manifeste | `offline.manifest_seconds`, douze heures par défaut | Un manifeste expiré ne décide rien : le poste a besoin du réseau une fois dans ce délai. |
 
@@ -129,9 +144,11 @@ les lectures d'une panne.
 | `phil-checkin:code` | vers l'élément du contrôleur | `{code}` | Un lecteur — un lecteur par caméra, un lecteur NFC — transmet un code qu'il a lu. |
 | `phil-checkin:lookup` | depuis l'élément du contrôleur, hors ligne | `{code, checkpoint, respond(entry)}` | Un paquet qui reconnaît les codes que le manifeste ne peut pas contenir — des codes qui portent leur titre d'accès signé — répond avec l'entrée que le code représente. |
 | `phil--checkin-bundle--checkin-desk:checked` | depuis le contrôleur | `{outcome, offline, kept, credential}` | La page, ou un paquet, réagit à une lecture : un son, un compteur, une récompense. |
+| `phil--checkin-bundle--checkin-desk:unrecorded` | depuis le contrôleur | `{rejected, collision, total}` | Une synchronisation a laissé des lectures hors du registre du serveur : combien par statut, et en tout depuis l'ouverture de la page. Des nombres seulement, aucune lecture, aucun titre d'accès ni nom. |
 
 L'élément porte la dernière issue dans `data-outcome`, le nombre de lectures en attente dans le journal dans
-`data-pending`, et son magasin dans `data-store`.
+`data-pending`, le nombre de celles que le serveur n'a pas enregistrées dans `data-unrecorded`, et son magasin dans
+`data-store`.
 
 ### Répondre à `phil-checkin:lookup`
 

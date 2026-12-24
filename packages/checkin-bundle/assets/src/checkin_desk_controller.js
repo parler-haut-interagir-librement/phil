@@ -18,6 +18,7 @@
 //         <select data-phil--checkin-bundle--checkin-desk-target="direction">…</select>
 //         <output data-phil--checkin-bundle--checkin-desk-target="result" role="status"></output>
 //         <p data-phil--checkin-bundle--checkin-desk-target="state"></p>
+//         <p data-phil--checkin-bundle--checkin-desk-target="unrecorded" role="status"></p>
 //     </form>
 
 import { Controller } from '@hotwired/stimulus';
@@ -33,6 +34,8 @@ const DEVICE = 'phil-checkin:device';
 const DEVICE_PATTERN = /^[A-Za-z0-9._:-]{1,64}$/;
 const REFRESH = 60_000;
 const BATCH = 500;
+/** The answers that leave a scan of the journal out of the server's records. */
+const UNRECORDED = ['rejected', 'collision'];
 
 /** Whether a listener's answer to `phil-checkin:lookup` has the shape of a manifest entry. */
 function isEntry(entry) {
@@ -50,8 +53,13 @@ function isEntry(entry) {
     );
 }
 
+/** How many scans the server takes at once: it refuses a longer batch whole, which would never leave the journal. */
+function batchLimit(limit) {
+    return Number.isInteger(limit) && limit > 0 ? Math.min(limit, BATCH) : BATCH;
+}
+
 export default class extends Controller {
-    static targets = ['code', 'direction', 'result', 'state'];
+    static targets = ['code', 'direction', 'result', 'state', 'unrecorded'];
 
     static values = { config: Object };
 
@@ -65,6 +73,8 @@ export default class extends Controller {
         this.t = translator(config.locale ?? this.element.ownerDocument.documentElement.lang, config.messages ?? {});
         this.manifest = null;
         this.pending = 0;
+        this.unrecorded = 0;
+        this.batch = batchLimit(config.batchLimit);
         this.onCode = (event) => this.check(String(event.detail?.code ?? ''));
         this.onOnline = () => this.refresh();
         this.element.addEventListener('phil-checkin:code', this.onCode);
@@ -214,13 +224,13 @@ export default class extends Controller {
         }
 
         if (this.offline) {
-            const scans = (await this.journal.all()).slice(0, BATCH);
+            const scans = (await this.journal.all()).slice(0, this.batch);
 
             if (scans.length > 0) {
                 const answer = await this.send('sync', { checkpoint: this.checkpoint, device: this.device, scans });
 
                 if (Array.isArray(answer?.scans)) {
-                    await this.journal.forget(answer.scans.map((scan) => scan.id));
+                    this.report(answer.scans, await this.journal.forget(answer.scans.map((scan) => scan.id)));
                 }
             }
 
@@ -236,6 +246,24 @@ export default class extends Controller {
 
         this.pending = (await this.journal.all()).length;
         this.state();
+    }
+
+    /**
+     * Counts the scans the server did not record, among those that just left the journal: a batch another tab or
+     * another refresh sent too is counted once. The event carries numbers only, no scan nor credential.
+     */
+    report(answers, forgotten) {
+        const statuses = new Map(answers.map((scan) => [scan.id, scan.status]));
+        const [rejected, collision] = UNRECORDED.map(
+            (status) => forgotten.filter((scan) => status === statuses.get(scan.id)).length,
+        );
+
+        if (0 === rejected + collision) {
+            return;
+        }
+
+        this.unrecorded += rejected + collision;
+        this.dispatch('unrecorded', { detail: { rejected, collision, total: this.unrecorded } });
     }
 
     /** Asks an endpoint; the JSON answered with its status, or null when the network or the endpoint is missing. */
@@ -296,6 +324,13 @@ export default class extends Controller {
 
     state() {
         this.element.dataset.pending = String(this.pending);
+        this.element.dataset.unrecorded = String(this.unrecorded);
+        const unrecorded = this.unrecorded > 0 ? this.t('unrecorded', { count: this.unrecorded }) : '';
+
+        // Written only when it changes: a live region written again may be read again, every minute.
+        if (this.hasUnrecordedTarget && unrecorded !== this.unrecordedTarget.textContent) {
+            this.unrecordedTarget.textContent = unrecorded;
+        }
 
         if (!this.hasStateTarget) {
             return;
@@ -305,6 +340,7 @@ export default class extends Controller {
         this.stateTarget.textContent = [
             this.t(online ? 'online' : 'offline'),
             this.pending > 0 ? this.t('pending', { count: this.pending }) : null,
+            this.hasUnrecordedTarget ? null : unrecorded,
         ]
             .filter(Boolean)
             .join(' · ');

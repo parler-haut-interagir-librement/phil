@@ -89,7 +89,7 @@ final class PhilCheckinBundleTest extends TestCase
         self::assertSame(['expression_language.compiled' => [['expressions' => [], 'variables' => ['credential', 'attributes', 'checkpoint', 'now'], 'source' => 'the "phil_checkin.rules.checkpoints" option']]], $container->getDefinition('phil_checkin.expression_language')->getTags());
         self::assertFalse($container->hasDefinition(OfflineSync::class));
         self::assertEquals([new Reference('security.csrf.token_manager')], $container->getDefinition(CheckinRequest::class)->getArguments());
-        self::assertEquals([new Reference(CheckinRequest::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), false, new Reference(DeviceProfiles::class)], $container->getDefinition(DeskConfig::class)->getArguments());
+        self::assertEquals([new Reference(CheckinRequest::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), false, new Reference(DeviceProfiles::class), 500], $container->getDefinition(DeskConfig::class)->getArguments());
         self::assertSame([DeviceProfile::Scanner, []], $container->getDefinition(ConfiguredDeviceProfiles::class)->getArguments());
         self::assertSame(ConfiguredDeviceProfiles::class, (string) $container->getAlias(DeviceProfiles::class));
 
@@ -124,6 +124,7 @@ final class PhilCheckinBundleTest extends TestCase
             'policy' => ['early_seconds' => 1800, 'anti_passback' => false],
             'offline' => ['manifest_seconds' => 3600, 'max_credentials' => 50, 'labels' => true, 'min_code_bits' => 96, 'batch_limit' => 100, 'clock_skew_seconds' => 30, 'max_age_seconds' => 7200],
         ]);
+        self::assertSame(100, $container->getDefinition(DeskConfig::class)->getArgument(4));
         $ledger = new Reference(DoctrineCheckInLedger::class);
         $clock = new Reference('app.clock');
         $policy = new Reference(AdmissionPolicy::class);

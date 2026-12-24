@@ -216,11 +216,18 @@ export class Journal {
         return this.store.update(this.key, (scans) => [...(Array.isArray(scans) ? scans : []), scan]);
     }
 
+    /** Removes the scans named; those it removed, none when the store refuses. */
     async forget(ids) {
         const named = new Set(ids);
+        let forgotten = [];
 
-        return this.store.update(this.key, (scans) =>
-            (Array.isArray(scans) ? scans : []).filter((scan) => !named.has(scan.id)),
-        );
+        const kept = await this.store.update(this.key, (scans) => {
+            const journal = Array.isArray(scans) ? scans : [];
+            forgotten = journal.filter((scan) => named.has(scan.id));
+
+            return journal.filter((scan) => !named.has(scan.id));
+        });
+
+        return kept ? forgotten : [];
     }
 }

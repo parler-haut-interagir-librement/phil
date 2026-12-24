@@ -4,7 +4,8 @@
 // blocked site data —, `localStorage`; and when that refuses too, the memory of the page, lost on reload.
 //
 // Every store answers the same promises: `get(key)` the value or null, `set(key, value)` and `update(key, change)`
-// true when the value is kept, `remove(key)`. None throws: a store that refuses only loses what it was given.
+// true when the value is kept, `remove(key)`. None throws: a store that refuses only loses what it was given. `update`
+// reads and writes without yielding in between, so that two changes started together are both kept.
 //
 // What a device kept in `localStorage` before IndexedDB opened for it — a browser that refused it then, or an older
 // copy of the controller — moves to IndexedDB the first time it opens: a journal not yet sent is joined to the one in
@@ -34,7 +35,9 @@ export class MemoryStore {
     }
 
     async update(key, change) {
-        return this.set(key, change(await this.get(key)));
+        this.values.set(key, structuredClone(change(structuredClone(this.values.get(key) ?? null))));
+
+        return true;
     }
 
     async remove(key) {
@@ -42,16 +45,30 @@ export class MemoryStore {
     }
 }
 
-/** `localStorage`, values written as JSON. */
+/** The value of a JSON text; null for a missing one or one that is not JSON. */
+function parse(text) {
+    try {
+        return JSON.parse(text ?? 'null');
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * `localStorage`, values written as JSON. Browsers run tabs in parallel on the same storage: given the `LockManager` of
+ * the page, a change is made under a lock the tabs share. Without one — an insecure context —, only the changes of one
+ * tab are safe from each other.
+ */
 export class LocalStore {
-    constructor(storage) {
+    constructor(storage, locks = null) {
         this.kind = 'local';
         this.storage = storage;
+        this.locks = locks;
     }
 
     async get(key) {
         try {
-            return JSON.parse(this.storage.getItem(key) ?? 'null');
+            return parse(this.storage.getItem(key));
         } catch {
             return null;
         }
@@ -68,7 +85,16 @@ export class LocalStore {
     }
 
     async update(key, change) {
-        return this.set(key, change(await this.get(key)));
+        return this.exclusively(key, () => {
+            try {
+                // A read that throws must not pass for a missing value: the change would overwrite what is there.
+                this.storage.setItem(key, JSON.stringify(change(parse(this.storage.getItem(key)))));
+
+                return true;
+            } catch {
+                return false;
+            }
+        });
     }
 
     async remove(key) {
@@ -76,6 +102,32 @@ export class LocalStore {
             this.storage.removeItem(key);
         } catch {
             // Nothing to lose.
+        }
+    }
+
+    /** Removes a value that is still the text given; false when another tab changed it, or when it cannot be read. */
+    async removeUnchanged(key, text) {
+        return this.exclusively(key, () => {
+            try {
+                if (text !== this.storage.getItem(key)) {
+                    return false;
+                }
+
+                this.storage.removeItem(key);
+
+                return true;
+            } catch {
+                return false;
+            }
+        });
+    }
+
+    /** Runs a synchronous step under the lock of a key, or without it when the browser grants none. */
+    async exclusively(key, step) {
+        try {
+            return await this.locks.request(key, step);
+        } catch {
+            return step();
         }
     }
 }
@@ -184,10 +236,13 @@ function keysOf(storage) {
     }
 }
 
-/** The value IndexedDB keeps when a value of `localStorage` joins it. */
-function join(key, current, moved) {
+/**
+ * The value IndexedDB keeps when a value of `localStorage` joins it; `copied` is the text already moved, which a newer
+ * one replaces.
+ */
+function join(key, current, moved, copied) {
     if (!key.endsWith(JOURNAL)) {
-        return current ?? moved;
+        return null === current || JSON.stringify(current) === copied ? moved : current;
     }
 
     const scans = Array.isArray(current) ? current : [];
@@ -197,22 +252,58 @@ function join(key, current, moved) {
     return [...(Array.isArray(moved) ? moved : []).filter((scan) => !known.has(scan?.id)), ...scans];
 }
 
+/** Moves one value; whether IndexedDB keeps it. */
+async function move(indexed, local, key) {
+    let copied = null;
+
+    // Another tab still on `localStorage` may write while IndexedDB copies: what it wrote is joined in turn.
+    for (;;) {
+        let text;
+
+        try {
+            text = local.storage.getItem(key);
+        } catch {
+            return null !== copied;
+        }
+
+        // Read again and unchanged: the browser refuses to remove it, and the next opening joins it without a double.
+        if (null === text || text === copied) {
+            return null !== copied;
+        }
+
+        const value = parse(text);
+
+        if (null === value) {
+            await local.removeUnchanged(key, text);
+
+            return null !== copied;
+        }
+
+        const previous = copied;
+
+        if (!(await indexed.update(key, (current) => join(key, current, value, previous)))) {
+            return null !== copied;
+        }
+
+        copied = text;
+
+        if (await local.removeUnchanged(key, text)) {
+            return true;
+        }
+    }
+}
+
 /**
  * Moves the values of the controller kept in a `localStorage` to an IndexedDB store, each removed from `localStorage`
- * once IndexedDB keeps it; a value that is not JSON is dropped. The number of values moved.
+ * once IndexedDB keeps it as it is; a value that is not JSON is dropped, one that cannot be read stays. The number of
+ * values moved.
  */
-export async function migrate(indexed, storage) {
+export async function migrate(indexed, storage, locks = null) {
+    const local = new LocalStore(storage, locks);
     let moved = 0;
 
     for (const key of keysOf(storage)) {
-        const value = await new LocalStore(storage).get(key);
-
-        if (null !== value && !(await indexed.update(key, (current) => join(key, current, value)))) {
-            continue;
-        }
-
-        await new LocalStore(storage).remove(key);
-        moved += null === value ? 0 : 1;
+        moved += (await move(indexed, local, key)) ? 1 : 0;
     }
 
     return moved;
@@ -222,6 +313,7 @@ export async function migrate(indexed, storage) {
 export async function openStore(window) {
     let indexedDB = null;
     let storage = null;
+    const locks = window?.navigator?.locks ?? null;
 
     try {
         indexedDB = window?.indexedDB ?? null;
@@ -240,11 +332,11 @@ export async function openStore(window) {
 
     if (null !== indexed) {
         if (null !== storage) {
-            await migrate(indexed, storage);
+            await migrate(indexed, storage, locks);
         }
 
         return indexed;
     }
 
-    return null === storage ? new MemoryStore() : new LocalStore(storage);
+    return null === storage ? new MemoryStore() : new LocalStore(storage, locks);
 }

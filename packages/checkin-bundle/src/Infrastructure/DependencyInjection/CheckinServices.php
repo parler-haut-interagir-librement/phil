@@ -116,7 +116,7 @@ final readonly class CheckinServices
         $container->register(CheckinRequest::class, CheckinRequest::class)
             ->setArguments([new Reference(CsrfProtectionPass::TOKEN_MANAGER)]);
         $container->register(DeskConfig::class, DeskConfig::class)
-            ->setArguments([new Reference(CheckinRequest::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), true, $profiles]);
+            ->setArguments([new Reference(CheckinRequest::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), true, $profiles, $config['offline']['batch_limit']]);
         $container->register(CheckinController::class, CheckinController::class)
             ->setArguments([
                 new Reference(CheckpointDesks::class),
