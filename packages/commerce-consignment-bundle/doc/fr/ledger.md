@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=002811ba7cbda51aec73bbe2dfa4d905ac577552b77e327d5f618eaa016bb569 -->
+<!-- phil-dev source-sha256=a7cc7ff05718722a36307071424a1fa77b9370e7dfa5eb94e387ad8945876fd0 -->
 # Le grand livre de propriété
 
 Le module de logistique sait combien d'unités d'un SKU sont en main à chaque emplacement. Le grand livre sait à qui
@@ -27,11 +27,12 @@ foreach ($stock->split('BOOK-123', 'store') as $part) {
 }
 ```
 
-Chaque ligne de réception ouvre une couche. Un transfert, ou un retour vers un autre emplacement, met des unités dans
-une couche à elles à l'autre emplacement, qui garde l'instant, le coût ou les modalités de la réception et nomme la
-couche de la réception comme son **origine** ; les unités qui reviennent à un emplacement où se trouve déjà une couche
-de la même réception retournent dans cette couche. Une couche n'est jamais supprimée : une couche vidée reste dans la
-table sans rien de restant, et les recherches d'unités en main l'ignorent.
+Chaque ligne de réception ouvre une couche, une seule fois : voir
+[La même réception deux fois](receiving.md#la-même-réception-deux-fois). Un transfert, ou un retour vers
+un autre emplacement, met des unités dans une couche à elles à l'autre emplacement, qui garde l'instant, le coût ou les
+modalités de la réception et nomme la couche de la réception comme son **origine** ; les unités qui reviennent à un
+emplacement où se trouve déjà une couche de la même réception retournent dans cette couche. Une couche n'est jamais
+supprimée : une couche vidée reste dans la table sans rien de restant, et les recherches d'unités en main l'ignorent.
 
 ## Écritures
 

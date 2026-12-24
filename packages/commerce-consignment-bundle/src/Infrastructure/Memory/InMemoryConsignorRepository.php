@@ -62,6 +62,12 @@ final class InMemoryConsignorRepository implements ConsignorRepository
     }
 
     #[Override]
+    public function lockPayouts(string $consignor, string $currency): void
+    {
+        // One request alone reads and writes this memory.
+    }
+
+    #[Override]
     public function addPayout(ConsignorPayout $payout): void
     {
         $this->payouts[$payout->id] = $payout;

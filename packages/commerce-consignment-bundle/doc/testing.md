@@ -13,7 +13,7 @@ vendor/bin/phpunit --no-configuration tests
 | `tests/Unit/Application` | `ConsignmentStock` with recorded stock movements, `ShippedOrders` with orders of `phil/commerce-bundle`; agreements, statements over two months with a return of an earlier sale, payouts and reversals, units due and given back; the CSV, the data and the template of a statement |
 | `tests/Unit/Infrastructure` | The logistics adapters on the real services of the logistics module — customer returns, adjustments, receipts against purchase order lines, the listener of `UnitsShipped` —, the repositories in memory and on SQLite; two requests writing the payout of one key, or reversing one payout, at once; the statements' series |
 | `tests/Functional` | A kernel with the core, the logistics module and the bundle: a receipt, an order shipped, its sale written when the logistics module announces the shipment, two shipments in one flush, `RecordShipment` writing nothing twice, a customer return; a statement, its payout and the unsold copies given back |
-| `tests/Integration` | The Doctrine repositories on MySQL 8.4 and PostgreSQL 17, keys compared byte by byte, and the same concurrent payouts |
+| `tests/Integration` | The Doctrine repositories on MySQL 8.4 and PostgreSQL 17, keys compared byte by byte, and the same concurrent payouts and receipts |
 
 The unit suite runs without a kernel, a database server or a network. In the monorepo, Infection holds the package at
 100 % of covered mutants.

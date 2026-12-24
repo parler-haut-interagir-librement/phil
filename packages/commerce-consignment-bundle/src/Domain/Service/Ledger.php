@@ -9,6 +9,7 @@ use Phil\CommerceConsignmentBundle\Domain\Contract\LedgerRepository;
 use Phil\CommerceConsignmentBundle\Domain\Contract\MarginCalculator;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
+use Phil\CommerceConsignmentBundle\Domain\Model\ReceivedReceipt;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 use Phil\CommerceConsignmentBundle\Domain\Stock\EntryKind;
 use Phil\CommerceConsignmentBundle\Domain\Stock\IssueOrder;
@@ -41,12 +42,18 @@ final readonly class Ledger
     }
 
     /**
-     * Opens one layer per receipt line, each owned by the shop or by its consignor.
+     * Opens one layer per receipt line, each owned by the shop or by its consignor. A receipt whose key is written
+     * already at the location is refused.
      *
      * @return list<StockLayer>
      */
     public function receive(Receipt $receipt, DateTimeImmutable $at, EntryKind $kind = EntryKind::Received): array
     {
+        if ($this->layers->hasReceipt($receipt->location, $receipt->key)) {
+            throw ConsignmentRefused::duplicateReceipt($receipt->key, $receipt->location);
+        }
+
+        $this->layers->addReceipt(ReceivedReceipt::of($receipt, $at));
         $opened = [];
 
         foreach ($receipt->lines as $line) {

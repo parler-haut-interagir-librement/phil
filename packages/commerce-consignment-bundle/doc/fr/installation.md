@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cdb91f3346be7cde5cdcdb7b148c87b3ca8a3cbcfd8d06ca25e302541e2c7551 -->
+<!-- phil-dev source-sha256=a2f9e5dafc87c23875c9924f873ca073055b47fd3fb0b4bf59f17e9f0b1ee0ff -->
 # Installation
 
 ```sh
@@ -24,7 +24,7 @@ Le paquet exige PHP 8.5 ou une version plus récente et Symfony 8.2 ou une versi
 
 ## Les tables
 
-Le bundle associe cinq tables, enregistrées auprès de Doctrine par le bundle lui-même ; écrivez leur migration comme
+Le bundle associe sept tables, enregistrées auprès de Doctrine par le bundle lui-même ; écrivez leur migration comme
 d'habitude :
 
 ```sh
@@ -39,11 +39,30 @@ bin/console doctrine:migrations:migrate
 | `phil_commerce_consignment_agreement` | Une ligne par version d'une entente, jamais modifiée : `id`, `consignor`, `effective_from` (unique avec le consignataire), `term_days`, `unsold_policy`, `extension_days`, `extensions`, `frequency` et `recorded_at`. |
 | `phil_commerce_consignment_statement` | Une ligne par relevé, jamais modifiée : `id`, `number` (unique), `consignor`, `currency`, `period_start`, `period_end`, `issued_at`, les unités vendues, retournées, rachetées et rendues, `revenue`, `share`, `commission`, ainsi que les lignes et les unités en main figées, dans `entry_lines` et `held_units`, en JSON. |
 | `phil_commerce_consignment_payout` | Une ligne par versement ou contrepassation, jamais modifiée : `id`, `idempotency_key` (unique), `consignor`, `currency`, `amount`, `paid_at`, `method`, `reference`, `reverses` (unique : un versement n'est contrepassé qu'une fois) et `recorded_at`. |
+| `phil_commerce_consignment_payout_lock` | Une ligne par consignataire et devise versée, que chaque versement modifie : `consignor` et `currency` (la clé), `payouts` et `version`. |
+| `phil_commerce_consignment_receipt` | Une ligne par réception, jamais modifiée : `id`, `location` et `receipt_key` (uniques ensemble : une réception s'écrit une fois à un emplacement) et `received_at`. |
 
 Les montants sont des entiers dans la plus petite unité de la devise. Sur MySQL et MariaDB, les clés — identifiants,
 SKU, emplacement, consignataire, référence — prennent la collation binaire `utf8mb4_bin`, si bien que le SKU `bk-1`
 n'est jamais `BK-1` ; PostgreSQL et SQLite les comparent déjà octet par octet. Chaque instant est de type
 `datetime_utc_immutable` : il est écrit et lu en UTC quel que soit le fuseau horaire du processus, et revient en UTC.
+
+### Mise à niveau depuis la 0.3
+
+La version 0.4 ajoute les deux dernières tables. La nouvelle table des réceptions connaît celles d'avant une fois remplie
+à partir des écritures du grand livre, dans la migration qui la crée :
+
+```sql
+INSERT INTO phil_commerce_consignment_receipt (id, location, receipt_key, received_at)
+SELECT MIN(id), location, reference, MIN(moved_at)
+FROM phil_commerce_consignment_entry
+WHERE kind IN ('received', 'adopted')
+GROUP BY location, reference;
+```
+
+Sans cela, une réception écrite avant la mise à niveau peut l'être une fois de plus. Une application qui reçoit plusieurs
+livraisons sous une même référence à un même emplacement donne maintenant une clé à chacune : voir
+[Recevoir des marchandises](receiving.md).
 
 ## Twig
 

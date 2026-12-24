@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\CommerceConsignmentBundle\Domain\Contract\LedgerRepository;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
+use Phil\CommerceConsignmentBundle\Domain\Model\ReceivedReceipt;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 use Phil\CommerceConsignmentBundle\Domain\Stock\IssueOrder;
 
@@ -22,6 +23,9 @@ final class InMemoryLedgerRepository implements LedgerRepository
 
     /** @var list<LedgerEntry> */
     private array $entries = [];
+
+    /** @var list<ReceivedReceipt> */
+    private array $receipts = [];
 
     #[Override]
     public function layer(string $id): ?StockLayer
@@ -62,6 +66,18 @@ final class InMemoryLedgerRepository implements LedgerRepository
     public function addLayer(StockLayer $layer): void
     {
         $this->layers[$layer->id] = $layer;
+    }
+
+    #[Override]
+    public function hasReceipt(string $location, string $key): bool
+    {
+        return array_any($this->receipts, static fn (ReceivedReceipt $receipt): bool => $receipt->location === $location && $receipt->receiptKey === $key);
+    }
+
+    #[Override]
+    public function addReceipt(ReceivedReceipt $receipt): void
+    {
+        $this->receipts[] = $receipt;
     }
 
     #[Override]

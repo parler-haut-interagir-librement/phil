@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b78e708e8a1be4c573950456d40b29ae54b180e7a238f3a5d6d876b7a68f6f4 -->
+<!-- phil-dev source-sha256=96f1957d85ffaff1faf8dc5900dd0fb27e068e7a333afbcf8a49a5e21d1809b9 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -54,6 +54,8 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Model\ConsignmentAgreement` | Une version de l'entente d'un consignataire, jamais modifiée. |
 | `Domain\Model\ConsignorStatement` | Un relevé numéroté, figé à son émission. |
 | `Domain\Model\ConsignorPayout` | Un versement ou sa contrepassation, jamais modifié. |
+| `Domain\Model\ConsignorPayoutLock` | Ce que deux versements simultanés à un consignataire, dans une devise, ne peuvent pas modifier tous les deux. |
+| `Domain\Model\ReceivedReceipt` | La clé d'une réception écrite à un emplacement, jamais modifiée. |
 | `Domain\Contract\LedgerRepository` | Trouve et enregistre les couches et les écritures ; les écritures d'un consignataire, ses unités en main et ce qui lui est dû. |
 | `Domain\Contract\ConsignorRepository` | Trouve et enregistre les ententes, les relevés et les versements. |
 | `Application\Contract\StatementNumbering` | Donne le numéro de relevé suivant. |
@@ -68,8 +70,8 @@ Chaque type public du paquet, avec son rôle.
 
 | Type | Rôle |
 |---|---|
-| `Infrastructure\Doctrine\DoctrineLedgerRepository` | Le grand livre en deux tables ; ce qui n'est pas encore écrit par `flush` compte. |
-| `Infrastructure\Doctrine\DoctrineConsignorRepository` | Les ententes, les relevés et les versements en trois tables. |
+| `Infrastructure\Doctrine\DoctrineLedgerRepository` | Le grand livre en trois tables ; ce qui n'est pas encore écrit par `flush` compte. |
+| `Infrastructure\Doctrine\DoctrineConsignorRepository` | Les ententes, les relevés et les versements en quatre tables. |
 | `Infrastructure\Doctrine\DoctrineStatementNumbering` | La série des relevés, comptée dans leur table. |
 | `Infrastructure\Doctrine\BinaryKeysListener` | La collation binaire des clés sur MySQL et MariaDB. |
 | `Infrastructure\Memory\InMemoryLedgerRepository` | Le grand livre en mémoire, pour les tests. |

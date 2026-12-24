@@ -6,6 +6,7 @@ namespace Phil\CommerceConsignmentBundle\Domain\Contract;
 
 use DateTimeImmutable;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
+use Phil\CommerceConsignmentBundle\Domain\Model\ReceivedReceipt;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 
 /**
@@ -37,6 +38,16 @@ interface LedgerRepository
     public function latestLayer(string $sku, string $consignor): ?StockLayer;
 
     public function addLayer(StockLayer $layer): void;
+
+    /**
+     * Whether a receipt of that key was written at the location, by this request or an earlier one.
+     */
+    public function hasReceipt(string $location, string $key): bool;
+
+    /**
+     * Keeps a receipt's key; the store refuses the same one at the same location written meanwhile by another request.
+     */
+    public function addReceipt(ReceivedReceipt $receipt): void;
 
     public function record(LedgerEntry $entry): void;
 

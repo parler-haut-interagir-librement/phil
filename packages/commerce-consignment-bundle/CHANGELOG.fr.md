@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b3f5eb7d4f1759d78d967a86155d6b91873a75957ebea3a3f9dbb0e4077b165 -->
+<!-- phil-dev source-sha256=d729d03a5828ebfa3a4f4f43aef3a887ec61ec593eb29be027b630088849249b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/commerce-consignment-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- **Rupture.** Deux tables s'ajoutent, `phil_commerce_consignment_payout_lock` et `phil_commerce_consignment_receipt` :
+  écrivez leur migration, et remplissez la seconde à partir des écritures du grand livre, comme le montre
+  [Mise à niveau depuis la 0.3](doc/fr/installation.md#mise-à-niveau-depuis-la-03).
+- **Rupture.** Une réception s'écrit une fois à un emplacement : une seconde de la même référence est refusée par
+  `ConsignmentRefused`. Une application qui reçoit plusieurs livraisons sous une même référence donne une clé à chacune,
+  le nouveau dernier argument de `Receipt::of()`.
+- **Rupture.** Le port `LedgerRepository` gagne `hasReceipt()` et `addReceipt()`, et `ConsignorRepository` gagne
+  `lockPayouts()`. Une application qui a son propre adaptateur garde unique la clé d'une réception à son emplacement, et
+  refuse la seconde validation de deux qui ont pris le verrou du même consignataire et de la même devise.
+
+### Sécurité
+
+- Deux versements à un même consignataire écrits en même temps ne dépassent plus le solde ensemble : chacun lisait le
+  solde avant que l'autre soit écrit, et seule la même clé était refusée. Le second `flush` lève maintenant
+  `OptimisticLockException`, ou `UniqueConstraintViolationException` pour le premier versement à ce consignataire ;
+  recommencez avec un gestionnaire d'entités neuf.
+- Une réception envoyée deux fois n'ouvre plus ses couches de nouveau et n'ajoute plus ses unités au stock une seconde
+  fois, même par deux requêtes en même temps.
 
 ## 0.3.1-alpha - 2026-12-22
 

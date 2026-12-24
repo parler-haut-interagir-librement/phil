@@ -23,10 +23,11 @@ foreach ($stock->split('BOOK-123', 'store') as $part) {
 }
 ```
 
-Each receipt line opens a layer. A transfer, or a return to another location, puts units in a layer of their own at
-the other location, which keeps the receipt's instant, cost or terms and names the receipt's layer as its **origin**;
-units that come back to a location where a layer of the same receipt already is go back to that layer. A layer is
-never deleted: an emptied one stays in the table with nothing remaining, and the lookups of units on hand leave it out.
+Each receipt line opens a layer, once: see [The same receipt twice](receiving.md#the-same-receipt-twice). A transfer,
+or a return to another location, puts units in a layer of their own at the other location, which keeps the receipt's
+instant, cost or terms and names the receipt's layer as its **origin**; units that come back to a location where a
+layer of the same receipt already is go back to that layer. A layer is never deleted: an emptied one stays in the table
+with nothing remaining, and the lookups of units on hand leave it out.
 
 ## Entries
 

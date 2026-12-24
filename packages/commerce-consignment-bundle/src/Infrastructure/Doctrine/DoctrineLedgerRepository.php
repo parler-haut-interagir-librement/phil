@@ -9,11 +9,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\CommerceConsignmentBundle\Domain\Contract\LedgerRepository;
 use Phil\CommerceConsignmentBundle\Domain\Model\LedgerEntry;
+use Phil\CommerceConsignmentBundle\Domain\Model\ReceivedReceipt;
 use Phil\CommerceConsignmentBundle\Domain\Model\StockLayer;
 use Phil\CommerceConsignmentBundle\Domain\Stock\IssueOrder;
 
 /**
- * The layers and the ledger in two tables, `phil_commerce_consignment_layer` and `phil_commerce_consignment_entry`.
+ * The layers, the ledger and the receipts' keys in three tables: `phil_commerce_consignment_layer`,
+ * `phil_commerce_consignment_entry` and `phil_commerce_consignment_receipt`.
  *
  * Nothing is flushed here: the caller commits the ledger with the stock it moved. Each lookup loads its rows, then reads
  * the entity manager's identity map, so that what this request persisted or changed and has not flushed yet counts —
@@ -86,6 +88,19 @@ final readonly class DoctrineLedgerRepository implements LedgerRepository
     public function addLayer(StockLayer $layer): void
     {
         $this->entityManager->persist($layer);
+    }
+
+    #[Override]
+    public function hasReceipt(string $location, string $key): bool
+    {
+        return array_any($this->pending(ReceivedReceipt::class), static fn (ReceivedReceipt $receipt): bool => $receipt->location === $location && $receipt->receiptKey === $key)
+            || $this->entityManager->getRepository(ReceivedReceipt::class)->findOneBy(['location' => $location, 'receiptKey' => $key]) instanceof ReceivedReceipt;
+    }
+
+    #[Override]
+    public function addReceipt(ReceivedReceipt $receipt): void
+    {
+        $this->entityManager->persist($receipt);
     }
 
     #[Override]

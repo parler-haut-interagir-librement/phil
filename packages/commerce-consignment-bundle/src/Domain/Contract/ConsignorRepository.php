@@ -31,6 +31,12 @@ interface ConsignorRepository
      */
     public function statementsOf(string $consignor, int $limit): array;
 
+    /**
+     * Takes the lock of a consignor's payouts in a currency, before their balance is read: of two requests that take it
+     * at once, the store refuses the second commit.
+     */
+    public function lockPayouts(string $consignor, string $currency): void;
+
     public function addPayout(ConsignorPayout $payout): void;
 
     public function payout(string $id): ?ConsignorPayout;

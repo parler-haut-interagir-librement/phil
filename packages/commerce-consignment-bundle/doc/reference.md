@@ -53,6 +53,8 @@ Every public type of the package, with its role.
 | `Domain\Model\ConsignmentAgreement` | One version of a consignor's agreement, never changed. |
 | `Domain\Model\ConsignorStatement` | A numbered statement, frozen when issued. |
 | `Domain\Model\ConsignorPayout` | A payout or its reversal, never changed. |
+| `Domain\Model\ConsignorPayoutLock` | What two payouts at once to one consignor, in one currency, cannot both change. |
+| `Domain\Model\ReceivedReceipt` | The key of a receipt written at a location, never changed. |
 | `Domain\Contract\LedgerRepository` | Finds and stores layers and entries; a consignor's entries, units held and what they are owed. |
 | `Domain\Contract\ConsignorRepository` | Finds and stores agreements, statements and payouts. |
 | `Application\Contract\StatementNumbering` | Gives the next statement number. |
@@ -67,8 +69,8 @@ Every public type of the package, with its role.
 
 | Type | Role |
 |---|---|
-| `Infrastructure\Doctrine\DoctrineLedgerRepository` | The ledger in two tables; what is not flushed yet counts. |
-| `Infrastructure\Doctrine\DoctrineConsignorRepository` | Agreements, statements and payouts in three tables. |
+| `Infrastructure\Doctrine\DoctrineLedgerRepository` | The ledger in three tables; what is not flushed yet counts. |
+| `Infrastructure\Doctrine\DoctrineConsignorRepository` | Agreements, statements and payouts in four tables. |
 | `Infrastructure\Doctrine\DoctrineStatementNumbering` | The statements' series, counted in their table. |
 | `Infrastructure\Doctrine\BinaryKeysListener` | The binary collation of the keys on MySQL and MariaDB. |
 | `Infrastructure\Memory\InMemoryLedgerRepository` | The ledger in memory, for tests. |
