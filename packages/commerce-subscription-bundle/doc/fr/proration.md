@@ -71,8 +71,8 @@ inférieur est commandé et calculé au prorata de la même façon : son crédit
 palier, la commande est donc nulle et le reste est reporté. Une commande dont le total est nul n'a rien à prélever :
 l'application la confirme sur-le-champ avec `paid()`.
 
-Un refus est une `SubscriptionRefused` : une page qui offre `changeNow()` l'attrape, et offre plutôt `changeTo()` à qui a
-reçu un cadeau payé pour plusieurs périodes.
+Un refus est une `SubscriptionRefused` : une page qui offre `changeNow()` l'attrape, et offre plutôt `changeTo()` à qui
+a reçu un cadeau payé pour plusieurs périodes.
 
 ## Pendant que le changement est attendu
 
