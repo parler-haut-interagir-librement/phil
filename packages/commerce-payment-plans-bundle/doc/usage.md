@@ -88,8 +88,14 @@ to refund or keep, as its conditions of sale say.
 
 ## Cancelling and freezing
 
-`cancel($orderNumber, $now)` gives the plan and its deferred sale up. While a plan is active, `isFrozen()` is true: the
-application keeps the order's lines and total as they are until the last instalment.
+`cancel($orderNumber, $now)` gives the plan and its deferred sale up.
+
+The order of a plan is frozen: the schedule was computed on its total. The freeze starts when `open()` stores the plan,
+before the first instalment is paid, and ends when the plan completes, defaults or is cancelled. In between,
+`isFrozen()` is true, and `phil/commerce-bundle` refuses to reopen the order or to change it: `OrderLocked`, or
+`OrderChangeRefused` for a change prepared before. Paying the order and cancelling it stay open. A refund that uncovers
+an instalment of a completed plan does not freeze the order again. An order has one plan: to change it, cancel the plan
+first; another plan cannot be opened on it.
 
 ## Layaways and deposits
 

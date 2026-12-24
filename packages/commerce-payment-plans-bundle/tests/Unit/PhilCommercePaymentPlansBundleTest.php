@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\CommercePaymentPlansBundle\Tests\Unit;
 
+use DateTimeImmutable;
 use Phil\CommerceBundle\Application\DeferredSales;
+use Phil\CommerceBundle\Application\OrderLifecycle;
 use Phil\CommerceBundle\Application\Payments;
+use Phil\CommerceBundle\Domain\Exception\OrderLocked;
+use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\Repository\PaymentRepository;
+use Phil\CommerceBundle\PhilCommerceBundle;
 use Phil\CommercePaymentPlansBundle\Application\ConfiguredTerms;
 use Phil\CommercePaymentPlansBundle\Application\PaymentPlans;
 use Phil\CommercePaymentPlansBundle\Domain\Contract\PaymentPlanRepository;
@@ -15,6 +20,8 @@ use Phil\CommercePaymentPlansBundle\Infrastructure\Doctrine\DbalPaymentPlans;
 use Phil\CommercePaymentPlansBundle\Infrastructure\Doctrine\SchemaListener;
 use Phil\CommercePaymentPlansBundle\Infrastructure\InMemory\InMemoryPaymentPlans;
 use Phil\CommercePaymentPlansBundle\PhilCommercePaymentPlansBundle;
+use Phil\CommercePaymentPlansBundle\Tests\Fixtures\Commerce;
+use Phil\CommercePaymentPlansBundle\Tests\Fixtures\Orders;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -47,6 +54,31 @@ final class PhilCommercePaymentPlansBundleTest extends TestCase
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $container->getDefinition(PaymentPlans::class)->getArguments());
         self::assertTrue($container->getDefinition(PaymentPlans::class)->isPublic());
+        self::assertSame([[]], $container->getDefinition(PaymentPlans::class)->getTag(PhilCommerceBundle::FROZEN_ORDERS_TAG));
+    }
+
+    public function testTheCoreRefusesToChangeAnOrderWhosePlanIsActive(): void
+    {
+        $container = $this->withTheCore();
+        $plans = $container->get(PaymentPlans::class);
+        $lifecycle = $container->get(OrderLifecycle::class);
+        self::assertInstanceOf(PaymentPlans::class, $plans);
+        self::assertInstanceOf(OrderLifecycle::class, $lifecycle);
+        $at = new DateTimeImmutable('2026-12-01 10:00:00');
+        $order = Orders::placed('1', 10_000, $at);
+        $plans->open($order, 'three_months', $at);
+
+        try {
+            $lifecycle->reopen($order, $at);
+            self::fail('The core reopened an order paid in instalments.');
+        } catch (OrderLocked) {
+            self::assertSame(OrderState::Placed, $order->state());
+        }
+
+        $plans->cancel('1', $at);
+        $lifecycle->reopen($order, $at);
+
+        self::assertSame(OrderState::Cart, $order->state());
     }
 
     public function testAnotherConnection(): void
@@ -168,6 +200,29 @@ final class PhilCommercePaymentPlansBundleTest extends TestCase
     {
         $container = new ContainerBuilder();
         $this->extension()->load($configs, $container);
+
+        return $container;
+    }
+
+    /**
+     * The container of the core and of this bundle, compiled, the core's storage kept in memory.
+     */
+    private function withTheCore(): ContainerBuilder
+    {
+        $container = $this->load([['store' => 'memory', 'plans' => ['three_months' => ['instalments' => 3, 'currency' => 'CAD']]]]);
+        $container->setParameter('kernel.bundles', []);
+
+        $core = new PhilCommerceBundle();
+        $extension = $core->getContainerExtension();
+        self::assertInstanceOf(ExtensionInterface::class, $extension);
+        $core->build($container);
+        $extension->load([], $container);
+
+        $container->register(Commerce::class, Commerce::class);
+        $container->setAlias(PaymentRepository::class, Commerce::class);
+        $container->register(Payments::class, Payments::class)->setArguments([[], new Reference(PaymentRepository::class)]);
+        $container->register(DeferredSales::class, DeferredSales::class)->setArguments([new Reference(Commerce::class), new Reference(Payments::class), []]);
+        $container->compile(true);
 
         return $container;
     }

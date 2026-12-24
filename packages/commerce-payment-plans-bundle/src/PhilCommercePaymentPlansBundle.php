@@ -9,6 +9,7 @@ use Override;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Repository\PaymentRepository;
+use Phil\CommerceBundle\PhilCommerceBundle;
 use Phil\CommercePaymentPlansBundle\Application\ConfiguredTerms;
 use Phil\CommercePaymentPlansBundle\Application\PaymentPlans;
 use Phil\CommercePaymentPlansBundle\Domain\Contract\PaymentPlanRepository;
@@ -146,6 +147,8 @@ final class PhilCommercePaymentPlansBundle extends AbstractBundle
                 new Reference(PaymentRepository::class),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
+            // Tagged here: autoconfiguration does not reach the definitions of a bundle.
+            ->addTag(PhilCommerceBundle::FROZEN_ORDERS_TAG)
             ->setPublic(true);
     }
 

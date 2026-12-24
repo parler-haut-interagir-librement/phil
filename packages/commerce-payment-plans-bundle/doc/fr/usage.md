@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52757e7e0d07c22bc5d27fb27ef5ee553ffdfe7707280e4d7035d7fa8d2db1fd -->
+<!-- phil-dev source-sha256=3eb8e6401b7fde29ff1414a8441f6f9f7ebf3488e058b32088e5430943a1db4f -->
 # Utilisation
 
 Chaque méthode reçoit le moment où elle agit : aucune classe ne lit l'horloge.
@@ -92,8 +92,14 @@ revient à l'application, qui le rembourse ou le garde selon ses conditions de v
 
 ## Annuler et figer
 
-`cancel($orderNumber, $now)` abandonne le plan et sa vente différée. Tant qu'un plan est actif, `isFrozen()` est vrai :
-l'application garde les lignes et le total de la commande tels quels jusqu'au dernier versement.
+`cancel($orderNumber, $now)` abandonne le plan et sa vente différée.
+
+La commande d'un plan est gelée : l'échéancier a été calculé sur son total. Le gel commence quand `open()` enregistre le
+plan, avant le paiement du premier versement, et finit quand le plan prend fin, tombe en défaut ou est annulé. Entre les
+deux, `isFrozen()` est vrai, et `phil/commerce-bundle` refuse de rouvrir la commande ou de la changer : `OrderLocked`,
+ou `OrderChangeRefused` pour un changement préparé avant. Payer la commande et l'annuler restent permis. Un
+remboursement qui découvre un versement d'un plan terminé ne gèle pas de nouveau la commande. Une commande a un seul
+plan : pour la changer, annulez d'abord le plan ; un autre ne peut pas y être ouvert.
 
 ## Mises de côté et dépôts
 
