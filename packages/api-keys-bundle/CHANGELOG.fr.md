@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35c456a4e8615b43155bf579d1a0dae48f5de606d3910bdbf7b32f9abab2a1b6 -->
+<!-- phil-dev source-sha256=5da461e13ddaf0002e342bc50a8d1fc38454b0b7aaf0225d00ed99eec061b307 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/api-keys-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/usage-meter-bundle` avant la 0.1.5-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.2 et de la 0.3.
 
 ## 0.3.0-alpha - 2026-12-22
 
