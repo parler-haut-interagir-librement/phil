@@ -42,9 +42,9 @@ final class StoredValueRefused extends DomainException implements DomainError
         return new self(\sprintf('The payment %s spent no stored value.', $payment));
     }
 
-    public static function notPaid(string $orderNumber, string $payable): self
+    public static function notPaid(string $orderNumber, string $missing): self
     {
-        return new self(\sprintf('The order %s still has %s to pay: its gift cards are issued once it is paid.', $orderNumber, $payable));
+        return new self(\sprintf('The order %s still has %s to collect: its gift cards are issued once it is paid.', $orderNumber, $missing));
     }
 
     public static function noRefundHolder(string $payment, string $instrument): self

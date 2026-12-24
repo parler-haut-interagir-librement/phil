@@ -14,15 +14,18 @@ $orderModifier->add($order, GiftCardSellables::reference(Money::of(5_000, Curren
 ```
 
 The line reads `Gift card CAD 50.00`, costs its value, and takes the configured tax category. A value above
-`max_value` is not sold. Once the order is placed and fully paid, the application issues its cards:
+`max_value` is not sold. Once the money of the placed order came in, the application issues its cards:
 
 ```php
 $giftCardCodes->send($giftCards->issueFor($order, $clock->now()), GiftCardRecipient::buyer($email, $name), 'fr_CA');
 ```
 
-One card per unit, at the face value of the line, whatever promotion lowered its price. **An order with anything
-left to pay issues no card**: `issueFor()` throws `StoredValueRefused` while the core's `Payments::summary()` still
-finds something payable — a pay-later or on-account payment counts once completed. **Issuing twice changes nothing**,
+One card per unit, at the face value of the line, whatever promotion lowered its price. **Only the money collected
+counts**: `issueFor()` throws `StoredValueRefused`, with the amount missing, until the completed payments, less what was
+refunded, cover the order. A payment started, only authorized, declared offline and not received, or disputed issues no
+card; a pay-later or on-account payment counts once completed. Call `issueFor()` once the notification of the processor
+is applied, never from the page the buyer returns to. A dispute opened after the cards were issued makes the call
+throw too, and the cards stay active: `voidFor()` voids them. **Issuing twice changes nothing**,
 even from two servers at the same moment — see [Value created once](#value-created-once). The code is known only at
 that moment; afterwards the module keeps its hash and its last four characters, so the code is sent then — see
 [Sending the code by email](#sending-the-code-by-email).
@@ -308,7 +311,8 @@ final readonly class GrantReturnCreditHandler
 }
 ```
 
-A handler issuing the cards of an order needs no key: `issueFor()` is idempotent by the order itself.
+A handler issuing the cards of an order needs no key: `issueFor()` is idempotent by the order itself. It throws
+`StoredValueRefused` while the money has not come in: dispatch the message once the payment is completed.
 
 ## The value held at a moment
 
