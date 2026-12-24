@@ -20,6 +20,9 @@ The next version is 0.2.0-alpha.
 - **Break.** `BounceHistoryRepository` gains `release()`, which gives up a claim, and `recordSoftBounce()` takes the key
   of the notice as its second argument, so that a notice recorded twice counts once. An implementation of your own adds
   both. The soft bounces the cache pool already holds still count.
+- Requires `phil/bounce-parser` 0.2, which reads the type of a provider's bounce.
+- `BounceNotice::key()` names the kind of the notice too: a notice decided before the update and received again after it
+  is decided once more.
 
 ### Fixed
 
@@ -33,6 +36,13 @@ The next version is 0.2.0-alpha.
 - `MaildirBounceMailbox` no longer loads the names of a whole `new/` folder to read its first messages: it holds the
   names of the oldest ones only, as many as the limit. A mailbox flooded with bounces no longer fills the memory of the
   command that reads it. A message it cannot read no longer counts within the limit.
+- A `bounce` or `dropped` event of a provider's webhook suspends the address only when the failure is permanent or its
+  type unknown: a full mailbox, a message refused for its content or its sender's reputation are soft bounces, and an
+  automatic reply gives no notice. Someone the provider holds as unsubscribed, code 606 of Mailgun, asks to leave and
+  their address is no longer suspended. The fifteen Mailer bridges that report bounces are tested through their
+  converters. See [A provider's webhook](doc/bounces.md#a-providers-webhook).
+- A permanent failure, or a complaint, that follows a delay of the same message is decided: a provider that names both
+  after the message had the second taken for a duplicate.
 
 ## 0.1.3-alpha - 2026-12-18
 

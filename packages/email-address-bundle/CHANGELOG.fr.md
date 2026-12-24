@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=716958480424d3f669e6394e22764a396dfff715010691acd325e6649625a992 -->
+<!-- phil-dev source-sha256=57b226ee09a152ac612b46a557fa1d3523e9490203509332c0e0b5c1aaafe523 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,9 @@ La prochaine version est la 0.2.0-alpha.
 - **Rupture.** `BounceHistoryRepository` gagne `release()`, qui rend une revendication, et `recordSoftBounce()` reçoit la
   clé de l'avis en deuxième argument, pour qu'un avis consigné deux fois ne compte qu'une fois. Votre propre
   implémentation ajoute les deux. Les rebonds temporaires déjà dans le pool de cache comptent toujours.
+- Exige `phil/bounce-parser` 0.2, qui lit le type du rebond d'un fournisseur.
+- `BounceNotice::key()` nomme aussi le genre de l'avis : un avis décidé avant la mise à niveau et reçu de nouveau après
+  elle est décidé une fois de plus.
 
 ### Corrigé
 
@@ -34,6 +37,14 @@ La prochaine version est la 0.2.0-alpha.
 - `MaildirBounceMailbox` ne charge plus les noms d'un dossier `new/` entier pour en lire les premiers messages : il ne
   garde que les noms des plus anciens, autant que la limite. Une boîte inondée de rebonds ne remplit plus la mémoire de
   la commande qui la lit. Un message illisible ne compte plus dans la limite.
+- Un événement `bounce` ou `dropped` du webhook d'un fournisseur ne suspend l'adresse que si l'échec est définitif ou
+  d'un type inconnu : une boîte pleine, un message refusé pour son contenu ou la réputation de l'expéditeur sont des
+  rebonds temporaires, et une réponse automatique ne donne aucun avis. Une personne que le fournisseur tient pour
+  désabonnée, le code 606 de Mailgun, demande à partir et son adresse n'est plus suspendue. Les quinze ponts Mailer qui
+  rapportent des rebonds sont testés par leurs convertisseurs. Voir
+  [Le webhook d'un fournisseur](doc/fr/bounces.md#le-webhook-dun-fournisseur).
+- Un échec définitif, ou une plainte, qui suit un retard du même message est décidé : quand le fournisseur nomme les
+  deux d'après le message, le second passait pour un doublon.
 
 ## 0.1.3-alpha - 2026-12-18
 
