@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72006adfbe1b44f94f02ae590491ad458b8e0a86d2cf6b7374df12cc8e6f0cea -->
+<!-- phil-dev source-sha256=2ba57556d7d49ddf507e119f16f7137981c89f7b9df5fd692cf6f87f445a7a15 -->
 # ClamAV
 
 Le bundle a besoin d'un clamd qu'il peut joindre. En développement comme en production, le plus simple est un service
@@ -28,6 +28,10 @@ services:
 volumes:
     clamav-signatures:
 ```
+
+Employez ClamAV 1.5.5 ou plus récent, ou 1.4.7 ou plus récent sur la ligne 1.4. L'étiquette `stable` suit la dernière
+version, mais une image déjà téléchargée reste comme elle était : lancez `docker compose pull clamav` pour la mettre à
+jour.
 
 ```yaml
 # config/packages/phil_upload_scan.yaml

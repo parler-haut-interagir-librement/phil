@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1080fa5aa68127da0791294320a29ab7c982486aeec78b25dc998c59500bff92 -->
+<!-- phil-dev source-sha256=c2b6e26d8880c4533f46df3c38d8ba9add774f8ae2c62e8aabef996cc1b6d929 -->
 # Intégrations
 
 Chaque intégration s'active quand son bundle est enregistré (`integrations.<name>: auto`). Elle peut aussi être exigée
@@ -36,7 +36,7 @@ nom `upload_scan` :
 
 | clamd | État | Résumé |
 |---|---|---|
-| répond à `VERSION` | `up` | La version que déclare clamd, par exemple `ClamAV 1.4.1/27450/Sun Nov  8 09:30:02 2026` |
+| répond à `VERSION` | `up` | La version que déclare clamd, par exemple `ClamAV 1.5.5/27450/Sun Nov  8 09:30:02 2026` |
 | ne répond pas | `degraded` | L'antivirus ne répond pas : les téléversements sont refusés ou signalés. |
 
 Le site fonctionne sans son antivirus : le contrôle ne répond donc jamais `down`. Une sonde ne met pas le site hors
