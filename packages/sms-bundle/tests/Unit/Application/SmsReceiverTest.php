@@ -10,6 +10,7 @@ use Phil\Phone\PhoneNumber;
 use Phil\SmsBundle\Application\Consents;
 use Phil\SmsBundle\Application\SmsReceiver;
 use Phil\SmsBundle\Domain\ConsentSource;
+use Phil\SmsBundle\Domain\ConsentStatus;
 use Phil\SmsBundle\Domain\Event\RecipientOptedIn;
 use Phil\SmsBundle\Domain\Event\RecipientOptedOut;
 use Phil\SmsBundle\Domain\Event\SmsReceived;
@@ -19,6 +20,7 @@ use Phil\SmsBundle\Infrastructure\Memory\InMemoryConsentStore;
 use Phil\SmsBundle\Tests\Unit\Fixture\RecordingDispatcher;
 use Phil\SmsBundle\Tests\Unit\Fixture\RecordingTexter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
@@ -61,6 +63,18 @@ final class SmsReceiverTest extends TestCase
         self::assertSame(self::REPLIES['stop'], $this->texter->sent[0]->getSubject());
         self::assertSame('+15145550199', $this->texter->sent[0]->getFrom());
         self::assertEquals([new RecipientOptedOut('+33612345678', ConsentSource::Keyword, $this->clock->now()), new SmsReceived($sms, Keyword::Stop)], $this->events->events);
+    }
+
+    #[TestWith(["Arre\u{302}t !"])]
+    #[TestWith(["DE\u{301}SABONNER"])]
+    #[TestWith(['revoke'])]
+    #[TestWith(['Opt out.'])]
+    public function testEachWayToStopWithdrawsTheConsentWithTheTextAsProof(string $text): void
+    {
+        self::assertSame(Keyword::Stop, $this->receiver()->receive($this->sms($text)));
+
+        $history = $this->consents->history(PhoneNumber::parse('+33612345678'));
+        self::assertSame([ConsentStatus::OptedOut, $text], [array_last($history)?->status, array_last($history)?->evidence]);
     }
 
     public function testTheAnswerLeavesFromTheConfiguredSenderWhenTheTextNamesNone(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7730ed08098b3aaaff9a19e821d168323b6ae8ba1e2bba966569902afaccc1ce -->
+<!-- phil-dev source-sha256=18765d0fe56ad97916789327e9dc71804572b19e1500e0d8c02967411f255abd -->
 # Envoyer et recevoir
 
 ## Segments
@@ -41,9 +41,14 @@ l'entourent :
 
 | Mot-clé | Mots |
 |---|---|
-| `Keyword::Stop` | STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT, ARRÊT, ARRET, DÉSABONNER |
+| `Keyword::Stop` | STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT, REVOKE, OPT OUT, OPT-OUT, OPTOUT, ARRÊT, ARRET, DÉSABONNER |
 | `Keyword::Start` | START, UNSTOP, ABONNER |
 | `Keyword::Help` | HELP, INFO, AIDE |
+
+Ces mots sont au moins ceux que la FCC, aux États-Unis, tient pour un retrait quoi que demande l'expéditeur
+([47 CFR 64.1200(a)(10)](https://www.ecfr.gov/current/title-47/section-64.1200)). Un accent ne compte pas, que le
+téléphone l'envoie avec sa lettre ou comme un signe après elle, et les mots d'OPT OUT peuvent être séparés par
+n'importe quels espaces.
 
 « please stop » est un message, pas un mot-clé : une personne qui veut arrêter et écrit une phrase est lue par
 l'application, qui peut retirer le consentement par `Consents::optOut()`.

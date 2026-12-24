@@ -8,7 +8,8 @@ namespace Phil\SmsBundle\Domain;
  * The keywords a recipient answers with: STOP withdraws their consent, START gives it again, HELP asks who writes.
  *
  * A keyword is the whole message, in any case, accents and surrounding punctuation ignored: "stop", "Arrêt !" and
- * " AIDE." are keywords, "please stop" is a message.
+ * " AIDE." are keywords, "please stop" is a message. Those of the FCC in the United States all stop the texts:
+ * 47 CFR 64.1200(a)(10).
  */
 enum Keyword: string
 {
@@ -23,6 +24,10 @@ enum Keyword: string
         'CANCEL' => self::Stop,
         'END' => self::Stop,
         'QUIT' => self::Stop,
+        'REVOKE' => self::Stop,
+        'OPT OUT' => self::Stop,
+        'OPT-OUT' => self::Stop,
+        'OPTOUT' => self::Stop,
         'ARRET' => self::Stop,
         'DESABONNER' => self::Stop,
         'START' => self::Start,
@@ -44,8 +49,9 @@ enum Keyword: string
             return null;
         }
 
-        $word = strtr(mb_strtoupper(preg_replace('/^[\s.!?¡¿]+|[\s.!?¡¿]+$/u', '', $message) ?? '', 'UTF-8'), ['Ê' => 'E', 'É' => 'E', 'È' => 'E']);
+        // A phone may send an accent as a mark of its own after the letter: "E" then U+0302 for "Ê".
+        $words = preg_replace(['/^[\s.!?¡¿]+|[\s.!?¡¿]+$|\p{Mn}+/u', '/\s+/u'], ['', ' '], $message) ?? '';
 
-        return self::WORDS[$word] ?? null;
+        return self::WORDS[strtr(mb_strtoupper($words, 'UTF-8'), ['Ê' => 'E', 'É' => 'E', 'È' => 'E'])] ?? null;
     }
 }

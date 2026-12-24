@@ -17,7 +17,7 @@ final class KeywordTest extends TestCase
      */
     public static function messages(): iterable
     {
-        foreach (['STOP', 'stop', 'Stop', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'ARRET', 'ARRÊT', 'arrêt', 'Arrêt !', 'DÉSABONNER', 'désabonner', 'DESABONNER', 'ARRÉT', 'ARRÈT', ' stop. ', "stop\n", '¡STOP!', 'stop?!'] as $message) {
+        foreach (['STOP', 'stop', 'Stop', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'ARRET', 'ARRÊT', 'arrêt', 'Arrêt !', 'DÉSABONNER', 'désabonner', 'DESABONNER', 'ARRÉT', 'ARRÈT', ' stop. ', "stop\n", '¡STOP!', 'stop?!', "Arre\u{302}t !", "DE\u{301}SABONNER", "de\u{301}sabonner", "ARRE\u{301}T", 'REVOKE', 'revoke', 'Revoke.', 'OPT OUT', 'opt out', "Opt\u{A0}out!", "opt \n out", 'OPT-OUT', 'optout'] as $message) {
             yield 'stop: '.json_encode($message, \JSON_UNESCAPED_UNICODE) => [$message, Keyword::Stop];
         }
 
@@ -29,7 +29,7 @@ final class KeywordTest extends TestCase
             yield 'help: '.$message => [$message, Keyword::Help];
         }
 
-        foreach (['', ' ', 'please stop', 'stop it', 'STOP STOP', 'S T O P', 'yes', 'stopp', 'xstop', 'stop,', 'aide-moi', "caf\xE9", 'ARRÈTE'] as $message) {
+        foreach (['', ' ', 'please stop', 'stop it', 'STOP STOP', 'S T O P', 'yes', 'stopp', 'xstop', 'stop,', 'aide-moi', "caf\xE9", 'ARRÈTE', "\xE9 stop", 'opt', 'out', 'opt in', 'opt out now', 'o p t out', 'revoked', "\u{302}"] as $message) {
             yield 'message: '.bin2hex($message) => [$message, null];
         }
 
