@@ -49,3 +49,7 @@ $schema = ClassroomTables::for($connection->getDatabasePlatform())->configure($s
 The servers call the application back: the routes of the webhook must be reachable from them, over https, under the
 public host of the application. Set the router's default URI, `framework.router.default_uri`, so that the addresses
 written from the console or a worker name that host.
+
+Run BigBlueButton 3.0.41 or later, or 4.0.3 or later on the 4.0 line, which fix a leak of presentations between rooms.
+Those versions no longer send the attendance nor the recordings ready to an internal address: behind one, the
+application stops receiving them.

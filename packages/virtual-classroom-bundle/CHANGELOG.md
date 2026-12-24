@@ -12,6 +12,8 @@ The next version is 0.1.8-alpha.
 
 ### Changed
 
+- The documentation asks for BigBlueButton 3.0.41 or 4.0.3 at least, which fix a leak of presentations between rooms,
+  and says that those versions no longer send the attendance nor the recordings ready to an internal address.
 - The development requirements take `phil/courses-bundle` 0.9, the minor version its main branch opens, and no earlier
   one.
 
