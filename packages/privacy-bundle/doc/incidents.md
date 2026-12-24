@@ -173,19 +173,19 @@ nullable or false by default, and the lines already there are kept. Without the 
 MySQL 8.4 and MariaDB:
 
 ```sql
-CREATE TABLE phil_privacy_incident_journal (incident_id VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, sequence INT NOT NULL, kind VARCHAR(32) NOT NULL, done_at DATETIME NOT NULL, party VARCHAR(255) NOT NULL, details LONGTEXT NOT NULL, until_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence));
+CREATE TABLE phil_privacy_incident_journal (incident_id VARCHAR(36) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, sequence INT NOT NULL, kind VARCHAR(32) NOT NULL, done_at DATETIME NOT NULL, party VARCHAR(255) NOT NULL, details LONGTEXT NOT NULL, until_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence));
 ```
 
 PostgreSQL 17:
 
 ```sql
-CREATE TABLE phil_privacy_incident_journal (incident_id VARCHAR(32) NOT NULL, sequence INT NOT NULL, kind VARCHAR(32) NOT NULL, done_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, party VARCHAR(255) NOT NULL, details TEXT NOT NULL, until_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, recorded_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, PRIMARY KEY (incident_id, sequence));
+CREATE TABLE phil_privacy_incident_journal (incident_id VARCHAR(36) NOT NULL, sequence INT NOT NULL, kind VARCHAR(32) NOT NULL, done_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, party VARCHAR(255) NOT NULL, details TEXT NOT NULL, until_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, recorded_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, PRIMARY KEY (incident_id, sequence));
 ```
 
 SQLite:
 
 ```sql
-CREATE TABLE phil_privacy_incident_journal (incident_id VARCHAR(32) NOT NULL, sequence INTEGER NOT NULL, kind VARCHAR(32) NOT NULL, done_at DATETIME NOT NULL, party VARCHAR(255) NOT NULL, details CLOB NOT NULL, until_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence));
+CREATE TABLE phil_privacy_incident_journal (incident_id VARCHAR(36) NOT NULL, sequence INTEGER NOT NULL, kind VARCHAR(32) NOT NULL, done_at DATETIME NOT NULL, party VARCHAR(255) NOT NULL, details CLOB NOT NULL, until_at DATETIME DEFAULT NULL, recorded_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence));
 ```
 
 The migration of a register in use, written before the paragraphs of section 7, is:
@@ -193,14 +193,14 @@ The migration of a register in use, written before the paragraphs of section 7, 
 MySQL 8.4 and MariaDB:
 
 ```sql
-CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, sequence INT NOT NULL, field VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, previous LONGTEXT DEFAULT NULL, revised_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence, field));
+CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(36) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, sequence INT NOT NULL, field VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, previous LONGTEXT DEFAULT NULL, revised_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence, field));
 ALTER TABLE phil_privacy_incident ADD information LONGTEXT DEFAULT NULL, ADD undescribed_reason LONGTEXT DEFAULT NULL, ADD occurred_until DATETIME DEFAULT NULL, ADD occurrence_approximate TINYINT DEFAULT 0 NOT NULL, ADD discovered_until DATETIME DEFAULT NULL, ADD affected_approximate TINYINT DEFAULT 0 NOT NULL, ADD risk_assessment LONGTEXT DEFAULT NULL, ADD public_notice_at DATETIME DEFAULT NULL, ADD public_notice_reason VARCHAR(32) DEFAULT NULL;
 ```
 
 PostgreSQL 17:
 
 ```sql
-CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(32) NOT NULL, sequence INT NOT NULL, field VARCHAR(32) NOT NULL, previous TEXT DEFAULT NULL, revised_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, PRIMARY KEY (incident_id, sequence, field));
+CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(36) NOT NULL, sequence INT NOT NULL, field VARCHAR(32) NOT NULL, previous TEXT DEFAULT NULL, revised_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, PRIMARY KEY (incident_id, sequence, field));
 ALTER TABLE phil_privacy_incident ADD information TEXT DEFAULT NULL;
 ALTER TABLE phil_privacy_incident ADD undescribed_reason TEXT DEFAULT NULL;
 ALTER TABLE phil_privacy_incident ADD occurred_until TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL;
@@ -215,7 +215,7 @@ ALTER TABLE phil_privacy_incident ADD public_notice_reason VARCHAR(32) DEFAULT N
 SQLite:
 
 ```sql
-CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(32) NOT NULL, sequence INTEGER NOT NULL, field VARCHAR(32) NOT NULL, previous CLOB DEFAULT NULL, revised_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence, field));
+CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(36) NOT NULL, sequence INTEGER NOT NULL, field VARCHAR(32) NOT NULL, previous CLOB DEFAULT NULL, revised_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence, field));
 ALTER TABLE phil_privacy_incident ADD COLUMN information CLOB DEFAULT NULL;
 ALTER TABLE phil_privacy_incident ADD COLUMN undescribed_reason CLOB DEFAULT NULL;
 ALTER TABLE phil_privacy_incident ADD COLUMN occurred_until DATETIME DEFAULT NULL;
@@ -232,16 +232,16 @@ A new install creates the register and its table of corrections whole, with the 
 MySQL 8.4 and MariaDB:
 
 ```sql
-CREATE TABLE phil_privacy_incident (id VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, summary LONGTEXT NOT NULL, discovered_at DATETIME NOT NULL, occurred_at DATETIME DEFAULT NULL, categories LONGTEXT NOT NULL, affected INT DEFAULT NULL, serious_risk TINYINT NOT NULL, measures LONGTEXT NOT NULL, authority_notified_at DATETIME DEFAULT NULL, subjects_notified_at DATETIME DEFAULT NULL, closed_at DATETIME DEFAULT NULL, information LONGTEXT DEFAULT NULL, undescribed_reason LONGTEXT DEFAULT NULL, occurred_until DATETIME DEFAULT NULL, occurrence_approximate TINYINT DEFAULT 0 NOT NULL, discovered_until DATETIME DEFAULT NULL, affected_approximate TINYINT DEFAULT 0 NOT NULL, risk_assessment LONGTEXT DEFAULT NULL, public_notice_at DATETIME DEFAULT NULL, public_notice_reason VARCHAR(32) DEFAULT NULL, INDEX idx_phil_privacy_incident_discovered (discovered_at), PRIMARY KEY (id));
-CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, sequence INT NOT NULL, field VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, previous LONGTEXT DEFAULT NULL, revised_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence, field));
+CREATE TABLE phil_privacy_incident (id VARCHAR(36) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, summary LONGTEXT NOT NULL, discovered_at DATETIME NOT NULL, occurred_at DATETIME DEFAULT NULL, categories LONGTEXT NOT NULL, affected INT DEFAULT NULL, serious_risk TINYINT NOT NULL, measures LONGTEXT NOT NULL, authority_notified_at DATETIME DEFAULT NULL, subjects_notified_at DATETIME DEFAULT NULL, closed_at DATETIME DEFAULT NULL, information LONGTEXT DEFAULT NULL, undescribed_reason LONGTEXT DEFAULT NULL, occurred_until DATETIME DEFAULT NULL, occurrence_approximate TINYINT DEFAULT 0 NOT NULL, discovered_until DATETIME DEFAULT NULL, affected_approximate TINYINT DEFAULT 0 NOT NULL, risk_assessment LONGTEXT DEFAULT NULL, public_notice_at DATETIME DEFAULT NULL, public_notice_reason VARCHAR(32) DEFAULT NULL, INDEX idx_phil_privacy_incident_discovered (discovered_at), PRIMARY KEY (id));
+CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(36) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, sequence INT NOT NULL, field VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, previous LONGTEXT DEFAULT NULL, revised_at DATETIME NOT NULL, PRIMARY KEY (incident_id, sequence, field));
 ```
 
 PostgreSQL 17:
 
 ```sql
-CREATE TABLE phil_privacy_incident (id VARCHAR(32) NOT NULL, summary TEXT NOT NULL, discovered_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, occurred_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, categories TEXT NOT NULL, affected INT DEFAULT NULL, serious_risk BOOLEAN NOT NULL, measures TEXT NOT NULL, authority_notified_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, subjects_notified_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, closed_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, information TEXT DEFAULT NULL, undescribed_reason TEXT DEFAULT NULL, occurred_until TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, occurrence_approximate BOOLEAN DEFAULT false NOT NULL, discovered_until TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, affected_approximate BOOLEAN DEFAULT false NOT NULL, risk_assessment TEXT DEFAULT NULL, public_notice_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, public_notice_reason VARCHAR(32) DEFAULT NULL, PRIMARY KEY (id));
+CREATE TABLE phil_privacy_incident (id VARCHAR(36) NOT NULL, summary TEXT NOT NULL, discovered_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, occurred_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, categories TEXT NOT NULL, affected INT DEFAULT NULL, serious_risk BOOLEAN NOT NULL, measures TEXT NOT NULL, authority_notified_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, subjects_notified_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, closed_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, information TEXT DEFAULT NULL, undescribed_reason TEXT DEFAULT NULL, occurred_until TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, occurrence_approximate BOOLEAN DEFAULT false NOT NULL, discovered_until TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, affected_approximate BOOLEAN DEFAULT false NOT NULL, risk_assessment TEXT DEFAULT NULL, public_notice_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, public_notice_reason VARCHAR(32) DEFAULT NULL, PRIMARY KEY (id));
 CREATE INDEX idx_phil_privacy_incident_discovered ON phil_privacy_incident (discovered_at);
-CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(32) NOT NULL, sequence INT NOT NULL, field VARCHAR(32) NOT NULL, previous TEXT DEFAULT NULL, revised_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, PRIMARY KEY (incident_id, sequence, field));
+CREATE TABLE phil_privacy_incident_revision (incident_id VARCHAR(36) NOT NULL, sequence INT NOT NULL, field VARCHAR(32) NOT NULL, previous TEXT DEFAULT NULL, revised_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, PRIMARY KEY (incident_id, sequence, field));
 ```
 
 Every instant is written in UTC. Two corrections of the same line saved at the same moment never share a number: the

@@ -7,10 +7,12 @@ namespace Phil\PrivacyBundle\Tests\Unit\Infrastructure\Filesystem;
 use DateTimeImmutable;
 use Override;
 use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
+use Phil\PrivacyBundle\Domain\Identifier;
 use Phil\PrivacyBundle\Infrastructure\Filesystem\EncryptedExportArchive;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 
 #[CoversClass(EncryptedExportArchive::class)]
@@ -171,6 +173,34 @@ final class EncryptedExportArchiveTest extends TestCase
         $archive->put(self::A, '', new DateTimeImmutable('2026-02-01T00:00:00Z'));
 
         self::assertSame('', $archive->get(self::A));
+    }
+
+    public function testTheIdentifierOfARequestIsAReference(): void
+    {
+        $archive = $this->archive();
+        $reference = Identifier::generate();
+        $archive->put($reference, 'x', new DateTimeImmutable('2026-02-01T00:00:00Z'));
+
+        self::assertSame('x', $archive->get($reference));
+    }
+
+    public function testADirectoryThatCannotBeWrittenIsRefusedAndNothingIsLeftElsewhere(): void
+    {
+        if (0 === posix_getuid()) {
+            self::markTestSkipped('Root writes in any directory.');
+        }
+
+        mkdir($this->directory, 0o500);
+        $elsewhere = glob(sys_get_temp_dir().'/.phil-export-*');
+
+        try {
+            $this->archive()->put(self::A, 'x', new DateTimeImmutable('2026-02-01T00:00:00Z'));
+            self::fail('The export must not be written elsewhere.');
+        } catch (IOException $ioException) {
+            self::assertSame($this->directory, $ioException->getPath());
+        }
+
+        self::assertSame($elsewhere, glob(sys_get_temp_dir().'/.phil-export-*'));
     }
 
     public function testAReferenceHasAShape(): void

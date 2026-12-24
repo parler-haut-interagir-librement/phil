@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c07791559ec86f5278ebd756061ebd94d27b6c9287e7b39e703d97ca061ab5d -->
+<!-- phil-dev source-sha256=92d6316c7cd0207b9346d89c064beef69dda7d8993a2be6650439be01c9e4b90 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,40 @@
 Tous les changements notables de `phil/privacy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.5-alpha.
+
+### Ajouté
+
+- `StreamingExportArchive`, une `ExportArchive` qui écrit et lit un export morceau par morceau, par `write()` et
+  `read()`. `EncryptedExportArchive` l'implémente : elle scelle des blocs de 64 Kio par le flux secret de libsodium,
+  liés à la référence, et authentifie le fichier entier avant d'en donner le premier morceau. Les exports scellés par
+  une version antérieure s'ouvrent encore. Votre propre archive qui n'implémente qu'`ExportArchive` fonctionne comme
+  avant.
+- `SubjectExport::sections()`, `ExportPackage::stream()`, `ZipFile::file()` et `ZipFile::end()` : l'archive d'une
+  réponse d'accès, un module à la fois.
+
+### Modifié
+
+- L'export écrit avant l'effacement d'un compte va à l'archive à mesure que chaque module répond : il prend la mémoire
+  du plus gros module, et non celle de tous les modules et de l'archive ensemble.
+- Le `README.txt` d'une archive d'export en est le dernier fichier : il compte ce que contiennent les autres.
+
+### Corrigé
+
+- Les suppressions de compte atteignent leur effacement : `EncryptedExportArchive` prend comme référence l'identifiant
+  d'une demande, un UUID. Il n'acceptait que les 32 caractères des identifiants écrits avant la 0.5.0 : l'export de
+  chaque suppression échouait et personne n'était effacé. **Lancez la migration** qu'écrit
+  `doctrine:migrations:diff` : `export_reference` de `phil_privacy_account_deletion` contient 36 caractères, et
+  `idempotency_key` de `phil_privacy_erasure_step` 101.
+- Le SQL des tables, dans la documentation, a des identifiants de 36 caractères.
+- Un export n'est lisible que par son propriétaire dès son premier octet : `EncryptedExportArchive` l'écrit dans un
+  fichier temporaire en `0600`, le vérifie, puis lui donne son nom. Le fichier, chiffré, avait un instant le mode du
+  processus avant d'être restreint. Une écriture tronquée est refusée et ne laisse rien.
+- Une purge retire les fichiers temporaires du répertoire des exports vieux d'un jour ou plus, laissés par un
+  processus tué pendant qu'il écrivait.
 
 ## 0.6.4-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5dfcf45893a55f0fa79835a784d55d1c0087fe7a10a4fa750390a78ab983ba44 -->
+<!-- phil-dev source-sha256=f4291176456c7a51a024b87235e011a39890517cb7a17d27686a86c03aefa18e -->
 # L'effacement comme workflow
 
 **État : implémenté et testé.** Exige phil/outbox-bundle sur la connexion du bundle, Symfony Messenger et l'horloge.
@@ -215,17 +215,17 @@ génère l'ORM, de sorte que `doctrine:migrations:diff` écrit la migration. San
 MySQL et MariaDB :
 
 ```sql
-CREATE TABLE phil_privacy_erasure_request (id VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, subject VARCHAR(255) CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_bin`, guest_request VARCHAR(32) CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_bin`, inventory_version VARCHAR(16) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, state VARCHAR(16) NOT NULL, requested_at DATETIME NOT NULL, closed_at DATETIME DEFAULT NULL, access_hash VARCHAR(64) CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_bin`, INDEX idx_phil_privacy_erasure_subject (subject), INDEX idx_phil_privacy_erasure_state (state, requested_at), PRIMARY KEY (id));
-CREATE TABLE phil_privacy_erasure_step (request_id VARCHAR(32) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, module VARCHAR(64) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, state VARCHAR(16) NOT NULL, attempts INT DEFAULT 0 NOT NULL, lease VARCHAR(32) CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_bin`, lease_until DATETIME DEFAULT NULL, idempotency_key VARCHAR(97) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, effects LONGTEXT DEFAULT NULL, reason VARCHAR(32) DEFAULT NULL, updated_at DATETIME NOT NULL, completed_at DATETIME DEFAULT NULL, UNIQUE INDEX uniq_phil_privacy_erasure_step_key (idempotency_key), PRIMARY KEY (request_id, module));
+CREATE TABLE phil_privacy_erasure_request (id VARCHAR(36) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, subject VARCHAR(255) CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_bin`, guest_request VARCHAR(36) CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_bin`, inventory_version VARCHAR(16) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, state VARCHAR(16) NOT NULL, requested_at DATETIME NOT NULL, closed_at DATETIME DEFAULT NULL, access_hash VARCHAR(64) CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_bin`, INDEX idx_phil_privacy_erasure_subject (subject), INDEX idx_phil_privacy_erasure_state (state, requested_at), PRIMARY KEY (id));
+CREATE TABLE phil_privacy_erasure_step (request_id VARCHAR(36) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, module VARCHAR(64) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, state VARCHAR(16) NOT NULL, attempts INT DEFAULT 0 NOT NULL, lease VARCHAR(32) CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_bin`, lease_until DATETIME DEFAULT NULL, idempotency_key VARCHAR(101) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`, effects LONGTEXT DEFAULT NULL, reason VARCHAR(32) DEFAULT NULL, updated_at DATETIME NOT NULL, completed_at DATETIME DEFAULT NULL, UNIQUE INDEX uniq_phil_privacy_erasure_step_key (idempotency_key), PRIMARY KEY (request_id, module));
 ```
 
 PostgreSQL :
 
 ```sql
-CREATE TABLE phil_privacy_erasure_request (id VARCHAR(32) NOT NULL, subject VARCHAR(255) DEFAULT NULL, guest_request VARCHAR(32) DEFAULT NULL, inventory_version VARCHAR(16) NOT NULL, state VARCHAR(16) NOT NULL, requested_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, closed_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, access_hash VARCHAR(64) DEFAULT NULL, PRIMARY KEY (id));
+CREATE TABLE phil_privacy_erasure_request (id VARCHAR(36) NOT NULL, subject VARCHAR(255) DEFAULT NULL, guest_request VARCHAR(36) DEFAULT NULL, inventory_version VARCHAR(16) NOT NULL, state VARCHAR(16) NOT NULL, requested_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, closed_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, access_hash VARCHAR(64) DEFAULT NULL, PRIMARY KEY (id));
 CREATE INDEX idx_phil_privacy_erasure_subject ON phil_privacy_erasure_request (subject);
 CREATE INDEX idx_phil_privacy_erasure_state ON phil_privacy_erasure_request (state, requested_at);
-CREATE TABLE phil_privacy_erasure_step (request_id VARCHAR(32) NOT NULL, module VARCHAR(64) NOT NULL, state VARCHAR(16) NOT NULL, attempts INT DEFAULT 0 NOT NULL, lease VARCHAR(32) DEFAULT NULL, lease_until TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, idempotency_key VARCHAR(97) NOT NULL, effects TEXT DEFAULT NULL, reason VARCHAR(32) DEFAULT NULL, updated_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, completed_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, PRIMARY KEY (request_id, module));
+CREATE TABLE phil_privacy_erasure_step (request_id VARCHAR(36) NOT NULL, module VARCHAR(64) NOT NULL, state VARCHAR(16) NOT NULL, attempts INT DEFAULT 0 NOT NULL, lease VARCHAR(32) DEFAULT NULL, lease_until TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, idempotency_key VARCHAR(101) NOT NULL, effects TEXT DEFAULT NULL, reason VARCHAR(32) DEFAULT NULL, updated_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, completed_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, PRIMARY KEY (request_id, module));
 CREATE UNIQUE INDEX uniq_phil_privacy_erasure_step_key ON phil_privacy_erasure_step (idempotency_key);
 ```
 

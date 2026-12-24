@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4a2c9b68903ef9adc615da4735914faedd31c527b467b8e0822186e71c1dc63 -->
+<!-- phil-dev source-sha256=c0a0fe140d9ca6f2ad58ef7ce1e2fe8f0a8f0a47141f2001b7481558aca2e7fa -->
 # Export et effacement d'une personne
 
 **État :** `SubjectExport`, `SubjectErasure`, les objets valeur et les exceptions sont implémentés et testés.
@@ -229,8 +229,8 @@ termine en échec tant qu'il reste des lacunes, et dit combien sur la sortie d'e
 
 ## L'archive d'une réponse d'accès
 
-L'export d'une personne est une seule archive ZIP : un `README.txt` qui dit ce qu'elle est, quand elle a été faite et ce
-que contient chaque fichier, puis un fichier JSON par module, `<module>.json`, dans l'ordre des modules. Un module qui
+L'export d'une personne est une seule archive ZIP : un fichier JSON par module, `<module>.json`, dans l'ordre des
+modules, puis un `README.txt` qui dit ce qu'elle est, quand elle a été faite et ce que contient chaque fichier. Un module qui
 ne garde rien sur la personne est un objet vide, et le README le dit. L'archive est écrite par `ZipFile`, sans
 l'extension zip : deflate brut quand zlib est là, stocké sinon, noms en UTF-8. Il refuse un nom qui pourrait sortir du
 dossier où on l'ouvre — un chemin absolu, `..`, `.`, une barre oblique inverse, un caractère de contrôle —, un nom donné
@@ -239,6 +239,18 @@ deux fois, et ce que le format simple ne peut pas tenir, au-delà de 65 535 fich
 ```php
 $zip = $container->get(ExportPackage::class)->zip($subjectExport->export($subject));
 ```
+
+`stream()` donne les mêmes octets morceau par morceau. Avec `SubjectExport::sections()`, chaque module est interrogé
+quand son fichier est écrit, et un seul est en mémoire à la fois :
+
+```php
+foreach ($exportPackage->stream($subjectExport->sections($subject)) as $bytes) {
+    fwrite($file, $bytes);
+}
+```
+
+L'export écrit avant l'effacement d'un compte est fait ainsi. Un téléchargement, depuis les préférences ou par le lien
+d'une demande sans compte, est encore construit entier en mémoire, pendant la requête.
 
 Le README vient d'un `ExportReadme` : avec Twig, `@PhilPrivacy/export/README.txt.twig` dans la langue de la requête, ses
 textes dans le domaine `phil_privacy` ; sans Twig, `PlainExportReadme`, en anglais. Remplacez le gabarit pour parler de

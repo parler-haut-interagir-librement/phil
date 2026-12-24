@@ -8,9 +8,12 @@ use DateTimeImmutable;
 use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
 
 /**
- * A ZIP archive built in memory, without the zip extension: the local headers, the central directory and its end, as
+ * A ZIP archive built without the zip extension: the local headers, the central directory and its end, as
  * the PKWARE application note describes them. Each file is compressed with raw deflate when zlib is there, and stored
  * otherwise; names are UTF-8 (general purpose bit 11).
+ *
+ * `add()` and `bytes()` keep the archive in memory. `file()` and `end()` give its bytes as they are made and keep only
+ * the central directory: an archive is written by one pair or by the other.
  *
  * The archive stays within what the plain format can say, without ZIP64: at most 65,535 files and 4 GiB in all. A
  * person's export is far smaller; a larger one is refused rather than written broken.
@@ -36,6 +39,8 @@ final class ZipFile
 
     private string $directory = '';
 
+    private int $offset = 0;
+
     private int $count = 0;
 
     public function __construct(
@@ -47,6 +52,14 @@ final class ZipFile
     }
 
     public function add(string $name, string $content): void
+    {
+        $this->body .= $this->file($name, $content);
+    }
+
+    /**
+     * The bytes of one more file, its header included, to write after those already given.
+     */
+    public function file(string $name, string $content): string
     {
         $this->guardName($name);
 
@@ -69,9 +82,10 @@ final class ZipFile
         }
 
         $method = $compressed === $content ? 0 : 8;
-        $offset = \strlen($this->body);
+        $offset = $this->offset;
+        $length = 30 + \strlen($name) + \strlen($compressed);
 
-        if ($offset + 30 + \strlen($name) + \strlen($compressed) > self::MAX_BYTES || \strlen($content) > self::MAX_BYTES) {
+        if ($offset + $length > self::MAX_BYTES || \strlen($content) > self::MAX_BYTES) {
             throw InvalidPrivacyValue::because('A ZIP archive without ZIP64 holds at most 4 GiB.');
         }
 
@@ -80,10 +94,20 @@ final class ZipFile
         $crc = crc32($content);
         $common = pack('vvvvvVVVv', self::VERSION, self::UTF8_NAMES, $method, $time, $date, $crc, \strlen($compressed), \strlen($content), \strlen($name));
 
-        $this->body .= pack('V', 0x04034B50).$common.pack('v', 0).$name.$compressed;
         $this->directory .= pack('Vv', 0x02014B50, self::VERSION).$common.pack('vvvvVV', 0, 0, 0, 0, 0, $offset).$name;
         $this->names[$name] = true;
         ++$this->count;
+        $this->offset += $length;
+
+        return pack('V', 0x04034B50).$common.pack('v', 0).$name.$compressed;
+    }
+
+    /**
+     * The central directory of the files given so far, which ends the archive.
+     */
+    public function end(): string
+    {
+        return $this->directory.pack('VvvvvVVv', 0x06054B50, 0, 0, $this->count, $this->count, \strlen($this->directory), $this->offset, 0);
     }
 
     /**
@@ -91,9 +115,7 @@ final class ZipFile
      */
     public function bytes(): string
     {
-        $offset = \strlen($this->body);
-
-        return $this->body.$this->directory.pack('VvvvvVVv', 0x06054B50, 0, 0, $this->count, $this->count, \strlen($this->directory), $offset, 0);
+        return $this->body.$this->end();
     }
 
     private function guardName(string $name): void

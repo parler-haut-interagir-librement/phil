@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\PrivacyBundle\Application;
 
+use Generator;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
 use Phil\PrivacyBundle\Application\Exception\LockLost;
 use Phil\PrivacyBundle\Application\Exception\MisconfiguredPrivacy;
@@ -54,13 +55,22 @@ final readonly class SubjectExport
      */
     public function export(DataSubject $subject, ?HeldLock $lock = null): array
     {
-        $sections = [];
+        return iterator_to_array($this->sections($subject, $lock));
+    }
 
+    /**
+     * The same sections, each module asked when its section is read: the ones before it need not be in memory.
+     *
+     * @return Generator<string, array<string, mixed>> by module name
+     *
+     * @throws LockLost when the held lock is lost before a module
+     */
+    public function sections(DataSubject $subject, ?HeldLock $lock = null): Generator
+    {
         foreach ($this->exporters as $module => $exporter) {
             $lock?->renew();
-            $sections[$module] = $exporter->export($subject);
-        }
 
-        return $sections;
+            yield $module => $exporter->export($subject);
+        }
     }
 }

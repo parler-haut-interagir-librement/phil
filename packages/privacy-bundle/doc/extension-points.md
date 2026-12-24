@@ -237,6 +237,16 @@ Keeps the export written before an erasure. The default is `EncryptedExportArchi
 | `get(string $reference)` | The document, or `null` — `null` too from its expiry, whether or not the purge has run. |
 | `purgeExpired(DateTimeImmutable $now)` | Removes what has expired, and says how many. |
 
+### `StreamingExportArchive`
+
+An `ExportArchive` that never holds an export whole. Implement it rather than `ExportArchive` when your storage takes a
+stream: the account deletions then write through it. `EncryptedExportArchive` does.
+
+| Method | Contract |
+|---|---|
+| `write(string $reference, iterable $pieces, DateTimeImmutable $expiresAt)` | Stores the pieces as they come. The export exists once the last one is stored: pieces that end in an exception leave nothing, and an earlier export as it was. |
+| `read(string $reference)` | The pieces, or `null` when the export is absent, expired or altered — known before the first piece. |
+
 ## `ConsentProofs`
 
 `record(ConsentChoice $choice)` keeps the dated proof of a choice. The record holds no address and nothing about the
