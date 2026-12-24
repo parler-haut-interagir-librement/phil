@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a59c2010cd31073098dbb62f8000a3ec2a2115845b8b2e7e5fa20944a3e6d1f3 -->
+<!-- phil-dev source-sha256=f1c5a3804652d30e4d859992d0be0f84cd0340a8bc62796000669ea6951720c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.6-alpha.
+
+### Modifié
+
+- Les sections et leurs questions sont marquées `data-slot="accordion"`, `accordion-item`, `accordion-trigger` et
+  `accordion-content`, sans les classes `isAccordion…`, que `phil/ux-css` 0.9 n'a plus. Il leur faut `phil/ux-css` 0.8 ou
+  plus : avec une version antérieure, elles perdent leur allure. Les classes BEM restent.
 
 ### Sécurité
 

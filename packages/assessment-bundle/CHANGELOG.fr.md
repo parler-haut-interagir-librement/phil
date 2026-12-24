@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b318bc39f8b8948c20b1c2e3268fc2aba60f2bbd5be4aad4e5b0f62d301c24e6 -->
+<!-- phil-dev source-sha256=1bc7ad8a5e14ad621b68b33a66289bf7f2af067fec0daff451a3218edb008854 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ La prochaine version est la 0.1.2-alpha.
 - Les questions d'un résultat, d'une tentative à corriger et de la page d'une question sont des cartes par leur
   `article`, sans la classe `isCard`. Elles demandent `phil/ux-css` 0.9 : avec une version antérieure, elles perdent
   leur cadre.
+- Les avis des pages sont marqués `data-slot="alert"`, sans la classe `isAlert`, que `phil/ux-css` 0.9 n'a plus. Il leur
+  faut `phil/ux-css` 0.8 ou plus : avec une version antérieure, ils perdent leur allure.
 
 ## 0.1.1-alpha - 2026-12-22
 

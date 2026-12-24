@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=345981b35e51d011bc3ec566c61f7bc4de3fdd1927ffd784f7884120a4243f81 -->
+<!-- phil-dev source-sha256=07176ff0ba81b2ff0561f6a6f51a3585c43a0414e79c168d4e02b318c3378821 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/ownership-transfer-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Les avis des pages sont marqués `data-slot="alert"`, sans la classe `isAlert`, que `phil/ux-css` 0.9 n'a plus. Il leur
+  faut `phil/ux-css` 0.8 ou plus : avec une version antérieure, ils perdent leur allure.
 
 ## 0.1.2-alpha - 2026-12-22
 

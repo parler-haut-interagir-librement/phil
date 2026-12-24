@@ -52,13 +52,13 @@
     <p class="phil-faq__empty">{{ 'faq.empty'|trans({}, domain) }}</p>
     {%- endif %}
     {%- for section in faq.sections %}
-    <section class="phil-faq__section isAccordion" id="faq-{{ section.key }}" aria-labelledby="faq-{{ section.key }}-title" data-{{ c }}-target="section">
+    <section data-slot="accordion" class="phil-faq__section" id="faq-{{ section.key }}" aria-labelledby="faq-{{ section.key }}-title" data-{{ c }}-target="section">
         <h{{ level }} id="faq-{{ section.key }}-title">{{ section.title }}</h{{ level }}>
         {%- for question in section.questions %}
         {%- set link = this.pageUrl ~ '#' ~ question.anchor %}
-        <details class="phil-faq__question isAccordionItem" id="{{ question.anchor }}" data-{{ c }}-target="question"{% if question.locale != faq.locale %} lang="{{ question.locale|replace({_: '-'}) }}"{% endif %}{% if voted == question.anchor or faq.search %} open{% endif %}>
-            <summary class="isAccordionTrigger">{{ question.question }}</summary>
-            <div class="phil-faq__answer isAccordionContent">
+        <details data-slot="accordion-item" class="phil-faq__question" id="{{ question.anchor }}" data-{{ c }}-target="question"{% if question.locale != faq.locale %} lang="{{ question.locale|replace({_: '-'}) }}"{% endif %}{% if voted == question.anchor or faq.search %} open{% endif %}>
+            <summary data-slot="accordion-trigger">{{ question.question }}</summary>
+            <div data-slot="accordion-content" class="phil-faq__answer">
                 {{ question.answerHtml|raw }}
                 <p class="phil-faq__meta">
                     <a href="#{{ question.anchor }}" class="phil-faq__link">{{ 'faq.share.link'|trans({}, domain) }}</a>

@@ -6,6 +6,15 @@ All notable changes to `phil/ownership-transfer-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- The notices of the pages are marked `data-slot="alert"`, without the class `isAlert`, which `phil/ux-css` 0.9 no longer
+  has. They need `phil/ux-css` 0.8 or later: with an earlier one, they lose their look.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed

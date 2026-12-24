@@ -61,7 +61,7 @@ Every control has a label: the choices are radio buttons or checkboxes, a matchi
 ordering question a `select` per rank, the gaps of a text inputs named by their number, an essay a `textarea`. The order
 of the page is the order of the attempt; the buttons are real buttons, reached by the keyboard in that order. The
 feedback is a `role="status"` notice. The layout uses the classes of the PHIL UX kit — `isStack`, `isCluster`, `isCard`,
-`isAlert`, `isBadge`, `isVisuallyHidden` — and holds at 375 pixels, with no table on the attempt page.
+`isBadge`, `isVisuallyHidden` — and its `data-slot="alert"`, and holds at 375 pixels, with no table on the attempt page.
 
 ## What reaches the browser
 

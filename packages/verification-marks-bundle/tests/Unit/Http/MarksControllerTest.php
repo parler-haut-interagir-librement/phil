@@ -110,7 +110,7 @@ final class MarksControllerTest extends TestCase
         $response = $this->site->controller->link($this->site->post(['site' => self::SITE]));
 
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
-        self::assertStringContainsString('<p class="isAlert isWarning" role="alert">The proof was not found: check the link or the value, then try again.</p>', (string) $response->getContent());
+        self::assertStringContainsString('<p data-slot="alert" class="isWarning" role="alert">The proof was not found: check the link or the value, then try again.</p>', (string) $response->getContent());
     }
 
     public function testASiteDownIsUnreachable(): void

@@ -66,7 +66,7 @@ final class VerifierControllerTest extends TestCase
 
     public function testOnlyAKnownOutcomeIsAnnounced(): void
     {
-        self::assertStringContainsString('<p class="isAlert isSuccess" role="status">The mark was granted.</p>', (string) $this->site->verifier->show(new Request(['done' => 'granted']))->getContent());
+        self::assertStringContainsString('<p data-slot="alert" class="isSuccess" role="status">The mark was granted.</p>', (string) $this->site->verifier->show(new Request(['done' => 'granted']))->getContent());
         self::assertStringContainsString('The member was recognized.', (string) $this->site->verifier->show(new Request(['done' => 'recognized']))->getContent());
         self::assertStringContainsString('The mark was revoked.', (string) $this->site->verifier->show(new Request(['done' => 'revoked']))->getContent());
         self::assertStringNotContainsString('role="status"', (string) $this->site->verifier->show(new Request(['done' => '<script>']))->getContent());

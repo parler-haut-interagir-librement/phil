@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.6-alpha.
 
+### Changed
+
+- The sections and their questions are marked `data-slot="accordion"`, `accordion-item`, `accordion-trigger` and
+  `accordion-content`, without the classes `isAccordion…`, which `phil/ux-css` 0.9 no longer has. They need `phil/ux-css`
+  0.8 or later: with an earlier one, they lose their look. The BEM classes stay.
+
 ### Security
 
 - Requires `phil/markup` 0.6.0-alpha, its latest security release; earlier versions are no longer accepted.

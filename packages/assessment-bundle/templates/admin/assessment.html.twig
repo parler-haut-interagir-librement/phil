@@ -17,7 +17,7 @@
     </ol>
     <h2>{{ 'bank.accommodations'|trans({}, domain) }}</h2>
     {%- if refused is not null %}
-    <p class="isAlert isDanger" role="alert">{{ refused|trans({}, domain) }}</p>
+    <p data-slot="alert" class="isDanger" role="alert">{{ refused|trans({}, domain) }}</p>
     {%- endif %}
     <ul>
         {%- for accommodation in accommodations %}

@@ -12,7 +12,7 @@
     <h1>{{ 'verify.title'|trans({}, domain) }}</h1>
     {{ include('@PhilVerificationMarks/_refusal.html.twig') }}
     {%- if done is not null %}
-    <p class="isAlert isSuccess" role="status">{{ ('verify.done.' ~ done)|trans({}, domain) }}</p>
+    <p data-slot="alert" class="isSuccess" role="status">{{ ('verify.done.' ~ done)|trans({}, domain) }}</p>
     {%- endif %}
     <h2>{{ 'verify.grant.title'|trans({}, domain) }}</h2>
     <p>{{ 'verify.grant.explain'|trans({}, domain) }}</p>
