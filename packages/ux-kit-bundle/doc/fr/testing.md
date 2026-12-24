@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fc3862bcd8010425e1a9a61304864dda8f595ff16016e36867334d616991376 -->
+<!-- phil-dev source-sha256=85db1d74d647cf4908eb95e48fc225cd60ad5bb3e76bec67ffefbac07a5062e5 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -133,8 +133,8 @@ composer test:browser
 
 Elle a besoin de Chrome et du `chromedriver` du système dans le `PATH`, de la même version majeure que Chrome :
 `brew install --cask chromedriver` sur macOS, `apt install chromium-driver` sur Debian. `PANTHER_NO_HEADLESS=1` montre
-la fenêtre ; `phpunit.browser.dist.xml` pose `PANTHER_NO_REDUCED_MOTION`, pour que ce que la suite observe bouge. Sans
-le pilote, la suite échoue avec le message de Panther. La page est écrite sous le dossier temporaire par `RecipesPage`,
+la fenêtre. `BrowserTestCase::open()` montre une page qui bouge, quoi que la machine ou Panther dise de
+`prefers-reduced-motion` ; un test demande le contraire par `emulate()`. Sans le pilote, la suite échoue avec le message de Panther. La page est écrite sous le dossier temporaire par `RecipesPage`,
 avec les fichiers de `tests/Browser/resources/media`, un extrait WebM de deux secondes et ses sous-titres WebVTT, le
 vrai `@hotwired/stimulus`, épinglé avec `axe-core` dans `tests/Browser/package.json` et son fichier de
 verrouillage et installé par le script : des dépendances de développement de ces tests, que le kit ne publie pas.
@@ -201,7 +201,9 @@ La suite épingle son propre `@hotwired/stimulus` et exige, pour le développeme
 `phil/ux-kit-bundle` suggère. Chaque test ouvre alors l'un des `modes()`, ou des `strictModes()`, les mêmes pages sous
 la politique stricte, où `open()` et la fin du test échouent sur tout ce que le navigateur a refusé, et pilote la page
 avec `open()`, `focus()`, `press()`, `click()`, `clickBeside()`, un vrai clic sur l'arrière-plan à côté d'un élément,
-`read()`, `perform()`, `waitUntil()` et `waitForFocus()`. Une suite qui renvoie le dossier de ses références par
+`read()`, `perform()`, `waitUntil()` et `waitForFocus()`. `emulate()` fixe les caractéristiques de média de ses pages
+suivantes, comme `forced-colors` ou `prefers-reduced-motion`, qui vaut sinon `no-preference`, et `command()` envoie
+toute commande du protocole DevTools. Une suite qui renvoie le dossier de ses références par
 `screenshots()` compare des parties de sa page avec `assertLooksLike()` ; elle exige alors `ext-gd` pour le
 développement.
 

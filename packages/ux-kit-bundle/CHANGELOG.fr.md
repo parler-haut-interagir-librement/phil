@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec2f3f0ad5e731bafa4d92edb60bdcafb6f67dce5cedd40886e011888a935474 -->
+<!-- phil-dev source-sha256=e062f41e75ac785cf498ef25e732f097661393b85f9be8d3126b722b23f43f75 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -103,6 +103,10 @@ La prochaine version est la 0.11.0-alpha.
 
 ### Corrigé
 
+- `BrowserTestCase::open()` montre une page qui bouge, quoi que la machine ou Panther dise de `prefers-reduced-motion` :
+  lancée sans `PANTHER_NO_REDUCED_MOTION`, une suite échouait sur tout ce qu'elle voulait voir bouger. Un test qui veut
+  le mouvement réduit le demande par `emulate()`, nouvelle dans la classe comme `command()`, qu'une suite n'écrit plus
+  elle-même : une méthode privée de l'un de ces noms, dans une classe qui l'étend, est à retirer.
 - `RelativeTime` qui dépasse sa `limit` pendant que la page est ouverte remontre la date ; elle gardait le dernier temps
   écoulé.
 - Les jours d'`ActivityCalendar` ne répètent plus leur étiquette dans un `title`.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\UxKitBundle\Test;
 
 use Facebook\WebDriver\Interactions\WebDriverActions;
+use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Facebook\WebDriver\Remote\RemoteWebElement;
 use Facebook\WebDriver\WebDriverBy;
 use Facebook\WebDriver\WebDriverHasInputDevices;
@@ -17,7 +18,8 @@ use Symfony\Component\Panther\ProcessManager\WebServerManager;
  * One headless Chrome on the page of the recipes of a kit, driven by the chromedriver of the system. Each test opens
  * the page afresh, its session storage empty, in clear, in dark or right to left, and each of them under a strict
  * Content Security Policy too: on such a page, whatever the browser refused fails the test, checked before the next
- * page and at the end of the test.
+ * page and at the end of the test. Motion is not reduced, whatever the machine says, unless the test asks for it through
+ * `emulate()`.
  *
  * Published for the browser suites of the kits built on the same controllers: a suite extends it and gives its
  * `RecipesPage`. It needs `phpunit/phpunit`, `symfony/panther` and `php-webdriver/webdriver`, which the kit requires
@@ -48,6 +50,8 @@ abstract class BrowserTestCase extends TestCase
      * The page the test opened last.
      */
     private ?string $page = null;
+
+    private bool $emulated = false;
 
     #[Override]
     public static function setUpBeforeClass(): void
@@ -114,10 +118,48 @@ abstract class BrowserTestCase extends TestCase
             $this->perform('sessionStorage.clear()');
         }
 
+        // The emulation outlives the page, hence the test: each one starts from the default of `emulate()`.
+        if (!$this->emulated) {
+            $this->emulate();
+        }
+
         $this->browser()->request('GET', '/'.$page);
         self::$opened = true;
         $this->page = $page;
         $this->waitUntil('document.documentElement.dataset.started === "true"');
+    }
+
+    /**
+     * The media features Chrome emulates from now on, for this page and the next ones of the test, and the medium,
+     * `print` or the screen when empty. Each call replaces the one before; motion is not reduced unless a feature says
+     * so, and every other feature left out is that of the system.
+     *
+     * @param list<array{name: string, value: string}> $features
+     */
+    protected function emulate(array $features = [], string $media = ''): void
+    {
+        if (!\in_array('prefers-reduced-motion', array_column($features, 'name'), true)) {
+            $features[] = ['name' => 'prefers-reduced-motion', 'value' => 'no-preference'];
+        }
+
+        $this->command('Emulation.setEmulatedMedia', ['media' => $media, 'features' => $features]);
+        $this->emulated = true;
+    }
+
+    /**
+     * A command of the DevTools protocol of Chrome, and what it answers.
+     *
+     * @param array<string, mixed> $parameters
+     *
+     * @return array<mixed>
+     */
+    protected function command(string $name, array $parameters = []): array
+    {
+        $driver = $this->browser()->getWebDriver();
+        self::assertInstanceOf(RemoteWebDriver::class, $driver);
+        $answer = $driver->executeCustomCommand('/session/:sessionId/goog/cdp/execute', 'POST', ['cmd' => $name, 'params' => (object) $parameters]);
+
+        return \is_array($answer) ? $answer : [];
     }
 
     #[Override]

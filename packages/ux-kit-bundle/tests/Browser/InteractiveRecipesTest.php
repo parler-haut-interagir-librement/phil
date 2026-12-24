@@ -30,6 +30,13 @@ final class InteractiveRecipesTest extends BrowserTestCase
     private const string DRAWN = '(() => { const canvas = document.querySelector("#victory canvas"); if (!canvas || 0 === canvas.width || 0 === canvas.height) { return false; } const copy = document.createElement("canvas"); copy.width = canvas.width; copy.height = canvas.height; const context = copy.getContext("2d"); try { context.drawImage(canvas, 0, 0); } catch { return false; } const pixels = context.getImageData(0, 0, copy.width, copy.height).data; for (let alpha = 3; alpha < pixels.length; alpha += 4) { if (pixels[alpha] > 0) { return true; } } return false; })()';
 
     /**
+     * Follows the celebration from inside the page: `window.canvas` is what its canvas looks like once it comes, and
+     * `window.painted` whether a pixel of it was drawn. A run lasts a second and a half, less than a loaded machine may
+     * let pass between two commands of the test.
+     */
+    private const string FOLLOW = 'window.canvas = null; window.painted = false; const follow = () => { const canvas = document.querySelector("#victory canvas"); if (!canvas) { return; } window.painted ||= '.self::DRAWN.'; if (!window.painted) { requestAnimationFrame(follow); } }; new MutationObserver(() => { const canvas = document.querySelector("#victory canvas"); if (!canvas || window.canvas) { return; } const style = getComputedStyle(canvas), box = canvas.getBoundingClientRect(); window.canvas = [canvas.getAttribute("aria-hidden"), style.pointerEvents, style.position, Math.round(box.width) === document.documentElement.clientWidth && Math.round(box.height) === document.documentElement.clientHeight, !document.elementsFromPoint(innerWidth / 2, innerHeight / 2).includes(canvas)]; follow(); }).observe(document.querySelector("#victory"), {childList: true});';
+
+    /**
      * Counts, in `window.drawn`, the canvases that come into the celebration.
      */
     private const string WATCH = 'window.drawn = 0; new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => { if ("CANVAS" === node.nodeName) { window.drawn++; } }))).observe(document.querySelector("#victory"), {childList: true});';
@@ -385,7 +392,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         try {
             $this->assertMotionStops();
         } finally {
-            $this->emulate([]);
+            $this->emulate();
         }
 
         $this->open('index.html');
@@ -726,8 +733,6 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testTheUtilitiesMoveNothingWhereMotionIsReduced(): void
     {
         $names = '["#attention", "#enter"].map((selector) => getComputedStyle(document.querySelector(selector)).animationName)';
-        // Said, not left to the machine, whose own setting the browser follows.
-        $this->emulate([['name' => 'prefers-reduced-motion', 'value' => 'no-preference']]);
         $this->open('index.html');
         self::assertSame(['phil-attention', 'phil-enter'], $this->read($names));
 
@@ -741,7 +746,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             $this->focus('#lift');
             self::assertSame('none', $this->read('getComputedStyle(document.querySelector("#lift")).translate'));
         } finally {
-            $this->emulate([]);
+            $this->emulate();
         }
     }
 
@@ -889,7 +894,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             $this->force(['hover']);
             self::assertSame([true, true], $this->read('[look(".isStripedRow", "backgroundColor") === system("Highlight"), look(".isStripedRow > *", "color") === system("HighlightText")]'), 'a chosen row under the pointer');
         } finally {
-            $this->emulate([]);
+            $this->emulate();
         }
     }
 
@@ -1357,7 +1362,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             self::assertStringContainsString($colour, $current);
         }
 
-        $this->emulate([]);
+        $this->emulate();
     }
 
     public function testTheDarkThemeRepaintsThePanels(): void
@@ -1467,7 +1472,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         self::assertStringContainsString('teal', $plain);
         self::assertNotSame('rgba(0, 0, 0, 0)', $this->read('getComputedStyle(document.querySelector("#forced")).backgroundColor'));
 
-        $this->emulate([]);
+        $this->emulate();
     }
 
     /**
@@ -1613,11 +1618,12 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         self::assertSame(['status', 'polite', '', false], $this->read('(() => { const region = document.querySelector("#victory .isCelebrationMessage"); return [region.getAttribute("role"), region.getAttribute("aria-live"), region.textContent, Boolean(document.querySelector("#victory canvas"))]; })()'));
 
+        $this->perform(self::FOLLOW);
         $this->click('#celebrate');
-        $this->waitUntil('document.querySelector("#victory canvas")');
+        $this->waitUntil('window.canvas');
 
-        self::assertSame(['true', 'none', 'fixed', true, true], $this->read('(() => { const canvas = document.querySelector("#victory canvas"), style = getComputedStyle(canvas), box = canvas.getBoundingClientRect(); return [canvas.getAttribute("aria-hidden"), style.pointerEvents, style.position, Math.round(box.width) === document.documentElement.clientWidth && Math.round(box.height) === document.documentElement.clientHeight, !document.elementsFromPoint(innerWidth / 2, innerHeight / 2).includes(canvas)]; })()'));
-        $this->waitUntil(self::DRAWN);
+        self::assertSame(['true', 'none', 'fixed', true, true], $this->read('window.canvas'));
+        $this->waitUntil('window.painted');
         $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "You won!"');
         $this->waitUntil('!document.querySelector("#victory canvas")');
     }
@@ -1630,10 +1636,10 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testTheEventCelebratePlaysTheCelebrationWithItsOwnMessage(string $page): void
     {
         $this->open($page);
+        $this->perform(self::FOLLOW);
         $this->perform('document.querySelector("#own").dispatchEvent(new CustomEvent("celebrate", {bubbles: true, detail: {message: "Bingo", effect: "fireworks"}}))');
 
-        $this->waitUntil('document.querySelector("#victory canvas")');
-        $this->waitUntil(self::DRAWN);
+        $this->waitUntil('window.painted');
         $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "Bingo"');
         $this->waitUntil('!document.querySelector("#victory canvas")');
     }
@@ -1656,7 +1662,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
             self::assertSame(0, $this->read('window.drawn'));
         } finally {
-            $this->emulate([]);
+            $this->emulate();
         }
 
         $this->open($page);
@@ -1692,7 +1698,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             self::assertSame(0, $this->read('window.drawn'));
             self::assertSame(0, $this->read('document.getAnimations().filter((animation) => animation.effect?.target?.closest?.("#wave-row")).length'), 'nothing lifted');
         } finally {
-            $this->emulate([]);
+            $this->emulate();
         }
     }
 
@@ -1819,7 +1825,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
                 $this->read('(() => { const strip = document.querySelector("#strip ul"), style = getComputedStyle(strip), figure = document.querySelector("#overlaid").closest("figure"), caption = figure.querySelector("figcaption"); return [style.gridAutoFlow, strip.scrollWidth <= strip.clientWidth + 1, style.scrollMarkerGroup, getComputedStyle(figure).breakInside, getComputedStyle(caption).breakBefore, getComputedStyle(caption).printColorAdjust, getComputedStyle(document.querySelector("#photo")).maxHeight.endsWith("px"), getComputedStyle(document.querySelector("#archive li")).contentVisibility, getComputedStyle(document.querySelector("#lightbox-festival-1 .isLightboxClose")).display, getComputedStyle(document.querySelector("#victory canvas")).display, getComputedStyle(document.querySelector("#festival li")).breakInside]; })()'),
             );
         } finally {
-            $this->emulate([]);
+            $this->emulate();
         }
     }
 
@@ -1935,7 +1941,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         try {
             self::assertSame(['contain', 'contain', 'cover', 'cover'], $this->read('["#contained-ratio img", "#covered-ratio img", "#pawn", ".isBleed img"].map((selector) => look(selector, "objectFit"))'), 'on paper, whole unless it covers its box by itself');
         } finally {
-            $this->emulate([]);
+            $this->emulate();
         }
     }
 
@@ -2053,33 +2059,6 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
-     * A command of the DevTools protocol of Chrome, and what it answers.
-     *
-     * @param array<string, mixed> $parameters
-     *
-     * @return array<array-key, mixed>
-     */
-    private function command(string $name, array $parameters = []): array
-    {
-        $driver = $this->browser()->getWebDriver();
-        self::assertInstanceOf(RemoteWebDriver::class, $driver);
-        $answer = $driver->executeCustomCommand('/session/:sessionId/goog/cdp/execute', 'POST', ['cmd' => $name, 'params' => (object) $parameters]);
-
-        return \is_array($answer) ? $answer : [];
-    }
-
-    /**
-     * The media features Chrome emulates, through its DevTools protocol, and the medium, `print` or the screen when
-     * empty; none restores those of the system.
-     *
-     * @param list<array{name: string, value: string}> $features
-     */
-    private function emulate(array $features, string $media = ''): void
-    {
-        $this->command('Emulation.setEmulatedMedia', ['media' => $media, 'features' => $features]);
-    }
-
-    /**
      * The podium waits below its steps, rises by its button, pressed by the keyboard, then stands and says its winner; the first stands in the
      * middle on the screen and first in the list.
      */
@@ -2117,7 +2096,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             $this->press(WebDriverKeys::ENTER);
             self::assertSame('Ada wins', $this->read('document.querySelector("#podium .isPodiumMessage").textContent'));
         } finally {
-            $this->emulate([]);
+            $this->emulate();
         }
     }
 
@@ -2205,7 +2184,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
             self::assertTrue($this->read('Boolean(document.querySelector("#festive .isSeasonalDecor canvas"))'), 'still there after its run');
         } finally {
-            $this->emulate([]);
+            $this->emulate();
         }
     }
 }
