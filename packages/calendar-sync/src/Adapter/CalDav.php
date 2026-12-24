@@ -15,6 +15,7 @@ use Phil\CalendarSync\Exception\InvalidCalendarData;
 use Phil\CalendarSync\Exception\InvalidSync;
 use Phil\CalendarSync\ICalendar\ICalendarReader;
 use Phil\CalendarSync\ICalendar\ICalendarWriter;
+use Phil\CalendarSync\ICalendar\PeriodBudget;
 use Phil\CalendarSync\ICalendar\RuleBudget;
 use Phil\CalendarSync\OutboundEvent;
 use Phil\CalendarSync\SyncWindow;
@@ -136,10 +137,11 @@ final readonly class CalDav implements BusySource, CalendarDestination
 
         $periods = [];
         $rules = new RuleBudget();
+        $budget = new PeriodBudget();
 
         foreach ($document->getElementsByTagNameNS(self::CALDAV, 'calendar-data') as $data) {
             if ('' !== trim($data->textContent)) {
-                array_push($periods, ...ICalendarReader::busy($data->textContent, $window, $connection->timezone, $rules));
+                array_push($periods, ...ICalendarReader::busy($data->textContent, $window, $connection->timezone, $rules, $budget));
             }
         }
 

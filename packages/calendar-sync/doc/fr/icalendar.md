@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=705b587da8a02db4591ca5bdd8c69cb1ccf624d42b933dfd138078f41dc3ae33 -->
+<!-- phil-dev source-sha256=a5baea3c18b19bdc62ba13d80ec5c3a3a1253eb3000ccc09d5dd8247ee2fd03d -->
 # Le lecteur iCalendar
 
 `ICalendar\ICalendarReader::busy()` donne les plages occupées d'un texte iCalendar (RFC 5545) qui chevauchent une
@@ -43,7 +43,7 @@ après le sien.
 | Une propriété lue | 20 000 octets une fois dépliée |
 | Événements répétés | 1 000, comptés avant qu'aucun soit déplié, et sur l'ensemble des `calendar-data` d'une réponse CalDAV |
 | Dates ajoutées ou retirées, pour un événement | 10 000 |
-| Plages dans la fenêtre | 10 000 |
+| Plages dans la fenêtre | 10 000, sur l'ensemble des `calendar-data` d'une réponse CalDAV |
 
 ## Ce qui est refusé
 

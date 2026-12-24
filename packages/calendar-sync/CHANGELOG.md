@@ -6,6 +6,16 @@ All notable changes to `phil/calendar-sync` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.8-alpha.
+
+### Security
+
+- The 10,000 busy periods a calendar gives at most were counted for each `calendar-data` of a CalDAV answer, so an answer
+  of many of them filled the memory before the whole was refused. They now share one budget, as the repeated events do
+  (audit P-50).
+
 ## 0.1.7-alpha - 2026-12-22
 
 ### Fixed

@@ -6,12 +6,10 @@ namespace Phil\CalendarSync\ICalendar;
 
 use DateTimeImmutable;
 use Phil\CalendarSync\BusyPeriod;
-use Phil\CalendarSync\BusyPeriods;
-use Phil\CalendarSync\Exception\InvalidCalendarData;
 use Phil\CalendarSync\SyncWindow;
 
 /**
- * The periods found, those that overlap the window, at most `BusyPeriods::MAX`.
+ * The periods found, those that overlap the window, within the budget of the answer.
  *
  * @internal
  */
@@ -22,6 +20,7 @@ final class Periods
 
     public function __construct(
         public readonly SyncWindow $window,
+        private readonly PeriodBudget $budget,
     ) {
     }
 
@@ -31,10 +30,7 @@ final class Periods
             return;
         }
 
-        if (\count($this->periods) >= BusyPeriods::MAX) {
-            throw InvalidCalendarData::because(\sprintf('A calendar gives %d busy periods in a window at most.', BusyPeriods::MAX));
-        }
-
+        $this->budget->spend();
         $this->periods[] = new BusyPeriod($start, $end, $tentative);
     }
 

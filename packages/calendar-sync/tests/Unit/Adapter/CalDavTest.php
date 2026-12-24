@@ -9,6 +9,7 @@ use DateTimeZone;
 use Phil\CalendarSync\Adapter\CalDav;
 use Phil\CalendarSync\Adapter\HttpCall;
 use Phil\CalendarSync\BusyPeriod;
+use Phil\CalendarSync\BusyPeriods;
 use Phil\CalendarSync\CalendarConnection;
 use Phil\CalendarSync\Credentials;
 use Phil\CalendarSync\Exception\InvalidCalendarData;
@@ -98,6 +99,25 @@ final class CalDavTest extends TestCase
         $this->expectExceptionObject(InvalidCalendarData::because('A calendar repeats 1000 events at most.'));
 
         [...$this->calDav($recorder)->busy($this->connection(), Credentials::none(), $this->window())];
+    }
+
+    public function testTheBusyPeriodsOfAllTheCalendarDataShareOneBudget(): void
+    {
+        $half = $this->busyTimes('20261110T190000Z/PT1H', BusyPeriods::MAX / 2);
+        // A period outside the window is not kept, so it does not count.
+        $outside = $this->busyTimes('20201110T190000Z/PT1H', 1);
+        $one = $this->busyTimes('20261110T190000Z/PT1H', 1);
+        $answer = new MockResponse($this->multistatus($half, $outside, $half), ['http_code' => 207]);
+        $past = new MockResponse($this->multistatus($half, $half, $one), ['http_code' => 207]);
+        $missing = new MockResponse('', ['http_code' => 501]);
+        $calDav = $this->calDav(new Recorder($missing, $answer, clone $missing, clone $answer, clone $missing, $past));
+
+        self::assertCount(BusyPeriods::MAX, [...$calDav->busy($this->connection(), Credentials::none(), $this->window())]);
+        self::assertCount(BusyPeriods::MAX, [...$calDav->busy($this->connection(), Credentials::none(), $this->window())]);
+
+        $this->expectExceptionObject(InvalidCalendarData::because('A calendar gives 10000 busy periods in a window at most.'));
+
+        [...$calDav->busy($this->connection(), Credentials::none(), $this->window())];
     }
 
     public function testAnEventIsPutUnderAHashedNameAndDeleted(): void
@@ -241,6 +261,11 @@ final class CalDavTest extends TestCase
     private function window(): SyncWindow
     {
         return new SyncWindow(new DateTimeImmutable('2026-11-01T00:00:00Z'), new DateTimeImmutable('2026-12-01T00:00:00Z'));
+    }
+
+    private function busyTimes(string $period, int $count): string
+    {
+        return "BEGIN:VCALENDAR\r\nBEGIN:VFREEBUSY\r\n".str_repeat('FREEBUSY:'.$period."\r\n", $count)."END:VFREEBUSY\r\nEND:VCALENDAR\r\n";
     }
 
     private function multistatus(string ...$calendars): string

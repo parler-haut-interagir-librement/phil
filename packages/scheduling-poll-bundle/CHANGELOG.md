@@ -14,6 +14,11 @@ The next version is 0.3.1-alpha.
 
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 
+### Security
+
+- Requires `phil/calendar-sync` 0.1.8-alpha, its latest security release, at least; earlier versions are no longer
+  accepted.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Changed
