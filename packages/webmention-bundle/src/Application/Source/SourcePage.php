@@ -8,7 +8,9 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Dom\Element;
 use Dom\HTMLDocument;
+use Phil\SafeHttp\HtmlGuard;
 use Phil\Url\Url;
+use Phil\WebmentionBundle\Domain\Exception\UnreadablePage;
 use Phil\WebmentionBundle\Domain\MentionKind;
 use Phil\WebmentionBundle\Domain\ValueObject\Author;
 
@@ -18,7 +20,8 @@ use Phil\WebmentionBundle\Domain\ValueObject\Author;
  * An HTML page is read by PHP's HTML5 parser, as a browser reads it, malformed or not. It links to the target when an
  * `a` or `area` names it by `href`, or an `img`, `video`, `audio`, `source` or `iframe` by `src`, once resolved against
  * the page; fragments are left out of the comparison. A plain text page links to the target when it holds its address
- * as written. Any other media type links to nothing.
+ * as written. Any other media type links to nothing. An HTML page whose tree would take too much memory or time is not
+ * read at all, as HtmlGuard says.
  *
  * The facts come from the first h-entry of the page, and only from it: its `p-author` (an h-card's `p-name` and
  * `u-url`, or the property's own text and link), never another h-card of the page, which may be another author's; its
@@ -43,14 +46,25 @@ final readonly class SourcePage
 
     /**
      * @param ?string $mediaType the media type of the answer, in lowercase, without parameters
+     *
+     * @throws UnreadablePage when the tree of an HTML page would cost too much
      */
     public static function of(?string $mediaType, string $body, Url $page): self
     {
         return match ($mediaType) {
-            'text/html', 'application/xhtml+xml' => new self(HTMLDocument::createFromString('' === $body ? '<html></html>' : $body, \LIBXML_NOERROR, 'UTF-8'), '', $page),
+            'text/html', 'application/xhtml+xml' => new self(self::document($body), '', $page),
             'text/plain' => new self(null, $body, $page),
             default => new self(null, '', $page),
         };
+    }
+
+    private static function document(string $body): HTMLDocument
+    {
+        if (!HtmlGuard::accepts($body)) {
+            throw UnreadablePage::tooCostly();
+        }
+
+        return HTMLDocument::createFromString('' === $body ? '<html></html>' : $body, \LIBXML_NOERROR, 'UTF-8');
     }
 
     public function linksTo(Url $target): bool

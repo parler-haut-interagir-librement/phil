@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=116f867013c80e935bfbcfcac5cc499937e0c4bccc3f0f12ea2c1be6618c2e79 -->
+<!-- phil-dev source-sha256=94d7076f139c825c7deb8bd19f21e4c3c8aeac9c0458613a093497a9561eeb02 -->
 # Réception
 
 ## Le point de réception
@@ -28,7 +28,7 @@ redirections sont bornés, et seuls le HTML, le XHTML et le texte brut sont lus.
 | La source répond | La mention devient |
 |---|---|
 | `410` | Disparue |
-| Un autre statut que `2xx`, ou rien | Rejetée si elle n'a jamais été vérifiée ; gardée telle quelle sinon, pour qu'un site en panne une heure n'efface pas ce qu'il disait |
+| Un autre statut que `2xx`, rien, ou une page trop coûteuse à lire | Rejetée si elle n'a jamais été vérifiée ; gardée telle quelle sinon, pour qu'un site en panne une heure n'efface pas ce qu'il disait |
 | `2xx`, sans lien vers la cible | Rejetée, ou disparue quand elle a déjà été vérifiée |
 | `2xx`, avec un lien vers la cible | Approuvée ou retenue, selon la politique d'approbation, sauf si un modérateur a déjà décidé |
 
@@ -36,6 +36,14 @@ Une page HTML lie la cible quand un élément `a` ou `area` la nomme par `href`,
 `source` ou `iframe` par `src`, une fois résolu par rapport à l'adresse qui a répondu ; les fragments sont laissés hors
 de la comparaison. Une page de texte brut la lie quand elle contient son adresse telle qu'écrite. Une page plus longue
 que `max_bytes` n'est lue que jusque-là.
+
+Quelques Kio de HTML peuvent demander des centaines de Mio une fois analysés. `HtmlGuard` de `phil/safe-http` le dit
+avant l'analyse, et une telle page est trop coûteuse à lire, quel que soit `max_bytes`.
+
+Chaque vérification est écrite dans le magasin avant que la source soit lue. Quand l'une d'elles tue son processus, faute
+de mémoire ou arrêté par le système, sa mention passe derrière les autres et, après trois d'entre elles, sa source compte
+comme une source qui ne répond pas. Une mention dont la vérification a commencé il y a moins de 5 minutes est laissée au
+processus qui la vérifie : deux passages peuvent se chevaucher.
 
 ## Ce qui est lu d'une source
 

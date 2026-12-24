@@ -7,7 +7,7 @@ endpoint in the order the recommendation gives:
 
 1. the first `Link` header with `rel="webmention"`, the relation compared without case among the others of the link;
 2. else the first `link` or `a` element of the page with that relation, in document order, the page read only when it
-   is HTML or XHTML.
+   is HTML or XHTML, and when its tree would not take too much memory or time.
 
 The endpoint is resolved against the address that answered, after the redirects; an empty one is that address. It is
 kept only when it is a public `http` or `https` address. The `Endpoint` says where it was found — `DiscoveredBy`
@@ -29,7 +29,7 @@ kept only when it is a public `http` or `https` address. The `Endpoint` says whe
 
 `Sender::sendFor($source, $html, $previousHtml = '')` reads the `a` and `area` links of the content, resolved against
 the source, and sends to each public target of another host than the source's, once by address without its fragment,
-`max_targets` at most:
+`max_targets` at most; a content whose tree would take too much memory or time names none:
 
 - **Publication**: the content alone.
 - **Update**: the content and its previous version, so that a page the new version no longer links to is told, and its

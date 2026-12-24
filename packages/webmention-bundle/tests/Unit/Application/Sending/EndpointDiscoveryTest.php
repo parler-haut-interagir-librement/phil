@@ -88,6 +88,14 @@ final class EndpointDiscoveryTest extends TestCase
         self::assertSame('https://example.com/wm', $this->discover(new MockResponse('', ['response_headers' => ['Content-Type' => 'image/png', 'Link' => '</wm>; rel=webmention']]))?->url->toString());
     }
 
+    public function testAPageWhoseTreeWouldCostTooMuchNamesItsEndpointByItsHeaderOnly(): void
+    {
+        $page = Web::costlyPage('<a rel="webmention" href="/wm">mentions</a>');
+
+        self::assertNull($this->discover(Web::html($page)));
+        self::assertSame('https://example.com/wm', $this->discover(Web::html($page, headers: ['Link' => '</wm>; rel=webmention']))?->url->toString());
+    }
+
     #[TestWith([404])]
     #[TestWith([500])]
     public function testAnErrorHasNoEndpoint(int $status): void

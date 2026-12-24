@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\WebmentionBundle\Tests\Unit\Domain;
 
 use Phil\WebmentionBundle\Domain\Exception\MentionRefused;
+use Phil\WebmentionBundle\Domain\Exception\UnreadablePage;
 use Phil\WebmentionBundle\Domain\Exception\WebmentionException;
 use Phil\WebmentionBundle\Domain\MentionKind;
 use Phil\WebmentionBundle\Domain\MentionStatus;
@@ -93,5 +94,6 @@ final class ValuesTest extends TestCase
         self::assertTrue(MentionRefused::queueFull()->tooMany);
         self::assertFalse(MentionRefused::sameAddress()->tooMany);
         self::assertInstanceOf(WebmentionException::class, MentionRefused::sameAddress());
+        self::assertSame('The page would take too much memory or time to read.', UnreadablePage::tooCostly()->getMessage());
     }
 }

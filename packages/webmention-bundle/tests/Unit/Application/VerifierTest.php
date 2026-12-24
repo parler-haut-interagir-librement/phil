@@ -208,6 +208,78 @@ final class VerifierTest extends TestCase
         self::assertSame('https://other.example/notes/9', $verified->replyTo?->toString());
     }
 
+    public function testAPageThatWouldExhaustTheMemoryIsRejectedWithoutBeingRead(): void
+    {
+        $this->store->save(Web::mention());
+
+        $verified = $this->verifier(Web::client([Web::html(Web::costlyPage('<a href="https://example.com/post">post</a>'))]))->verifyDue(1);
+
+        self::assertCount(1, $verified);
+        self::assertSame(MentionStatus::Rejected, $verified[0]->status);
+        self::assertSame(0, $this->store->countDue());
+    }
+
+    /**
+     * The process dies while the source is read, which an exception the verifier does not catch stands for.
+     */
+    private function interruptedAt(string $time): void
+    {
+        $client = Web::client(static fn (): MockResponse => throw new LogicException('The process died.'));
+
+        try {
+            new Verifier($this->store, $client, new TrustedSources(), new MockClock(Web::at($time)))->verifyDue(1);
+            self::fail('The source was not read.');
+        } catch (LogicException) {
+        }
+    }
+
+    public function testAMentionWhoseVerificationWasInterruptedPassesBehindTheOthers(): void
+    {
+        $this->store->save(Web::mention('https://source.example/1', id: str_repeat('a', 32), time: '2026-12-05 10:01:00'));
+        $this->store->save(Web::mention('https://source.example/2', id: str_repeat('b', 32), time: '2026-12-05 10:02:00'));
+        $this->interruptedAt('2026-12-05 10:55:00');
+
+        $verified = $this->verifier(Web::client(static fn (): MockResponse => Web::html(self::LINKING)))->verifyDue(1);
+
+        self::assertSame([str_repeat('b', 32)], array_map(static fn (Mention $mention): string => $mention->id, $verified));
+        self::assertTrue($this->store->find(str_repeat('a', 32))?->due);
+    }
+
+    public function testAMentionInterruptedThreeTimesIsRejectedWithoutBeingRead(): void
+    {
+        $this->store->save(Web::mention());
+
+        foreach (['10:00:00', '10:10:00', '10:20:00'] as $time) {
+            $this->interruptedAt('2026-12-05 '.$time);
+        }
+
+        $verified = $this->verifier(Web::client(static fn (): MockResponse => throw new LogicException('The source was read again.')))->verifyDue(1);
+
+        self::assertCount(1, $verified);
+        self::assertSame(MentionStatus::Rejected, $verified[0]->status);
+        self::assertSame(0, $this->store->countDue());
+    }
+
+    public function testAMentionInterruptedTwiceIsReadAgain(): void
+    {
+        $this->store->save(Web::mention());
+        $this->interruptedAt('2026-12-05 10:00:00');
+        $this->interruptedAt('2026-12-05 10:10:00');
+
+        self::assertSame(MentionStatus::Held, $this->verifier(Web::client([Web::html(self::LINKING)]))->verifyDue(1)[0]->status);
+    }
+
+    #[TestWith(['2026-12-05 10:55:01', 0])]
+    #[TestWith(['2026-12-05 10:55:00', 1])]
+    public function testAMentionAnotherProcessIsVerifyingIsLeftToIt(string $started, int $verified): void
+    {
+        $this->store->save(Web::mention());
+        $this->interruptedAt($started);
+
+        self::assertCount($verified, $this->verifier(Web::client([Web::html(self::LINKING)]))->verifyDue(10));
+        self::assertSame(1 - $verified, $this->store->countDue());
+    }
+
     public function testAChangeOfStatusIsTold(): void
     {
         $recorded = new RecordedEvents();

@@ -94,6 +94,55 @@ abstract class MentionStoreContract extends TestCase
         self::assertSame(3, $store->countDue());
     }
 
+    public function testAnAttemptPutsAMentionBehindTheOthers(): void
+    {
+        $store = $this->store();
+        [$first, $second, $third] = [str_repeat('a', 32), str_repeat('b', 32), str_repeat('c', 32)];
+        $store->save(Web::mention('https://source.example/1', id: $first, time: '2026-12-05 10:01:00'));
+        $store->save(Web::mention('https://source.example/2', id: $second, time: '2026-12-05 10:02:00'));
+        $store->save(Web::mention('https://source.example/3', id: $third, time: '2026-12-05 10:05:00'));
+
+        self::assertSame(1, $store->attempt($first, Web::at('2026-12-05 10:03:00'), Web::at('2026-12-05 10:00:00')));
+        self::assertSame([$second, $first, $third], $this->ids($store->due(10)));
+        self::assertSame([$second, $first], $this->ids($store->due(2)));
+
+        self::assertSame(1, $store->attempt($second, Web::at('2026-12-05 10:05:00'), Web::at('2026-12-05 10:00:00')));
+        self::assertSame([$first, $third, $second], $this->ids($store->due(10)));
+        self::assertSame(3, $store->countDue());
+    }
+
+    public function testTheAttemptsAreCountedUntilTheMentionIsNoLongerDue(): void
+    {
+        $store = $this->store();
+        $store->save(Web::mention());
+        $store->save(Web::mention('https://source.example/2', id: str_repeat('b', 32)));
+
+        self::assertSame(1, $store->attempt(Web::ID, Web::at('2026-12-05 10:10:00'), Web::at('2026-12-05 10:05:00')));
+        self::assertSame(0, $store->attempt(Web::ID, Web::at('2026-12-05 10:14:59'), Web::at('2026-12-05 10:09:59')));
+        self::assertSame(2, $store->attempt(Web::ID, Web::at('2026-12-05 10:15:00'), Web::at('2026-12-05 10:10:00')));
+
+        $store->save(Web::mention()->decided(false));
+        self::assertSame(3, $store->attempt(Web::ID, Web::at('2026-12-05 10:25:00'), Web::at('2026-12-05 10:20:00')));
+        self::assertSame(1, $store->attempt(str_repeat('b', 32), Web::at('2026-12-05 10:25:00'), Web::at('2026-12-05 10:20:00')));
+
+        $store->save(Web::mention()->unreachable());
+        self::assertSame(1, $store->attempt(Web::ID, Web::at('2026-12-05 10:26:00'), Web::at('2026-12-05 10:21:00')));
+    }
+
+    public function testTheAttemptOfAMentionTheStoreDoesNotHave(): void
+    {
+        $store = $this->store();
+
+        self::assertSame(1, $store->attempt(Web::ID, Web::at(), Web::at()));
+        self::assertSame(1, $store->attempt(Web::ID, Web::at(), Web::at()));
+
+        $store->save(Web::mention());
+        $store->attempt(Web::ID, Web::at('2026-12-05 10:10:00'), Web::at());
+        $store->remove(Web::ID);
+        $store->save(Web::mention());
+        self::assertSame(1, $store->attempt(Web::ID, Web::at('2026-12-05 10:10:00'), Web::at()));
+    }
+
     public function testTheMentionsOfATarget(): void
     {
         $store = $this->store();

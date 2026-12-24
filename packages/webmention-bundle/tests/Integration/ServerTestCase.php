@@ -9,6 +9,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
+use Phil\WebmentionBundle\Domain\Mention;
 use Phil\WebmentionBundle\Infrastructure\Doctrine\DbalMentionStore;
 use Phil\WebmentionBundle\Infrastructure\Doctrine\MentionTables;
 use Phil\WebmentionBundle\Tests\Fixtures\Web;
@@ -56,6 +57,17 @@ abstract class ServerTestCase extends TestCase
             $this->connection->executeStatement('DROP TABLE IF EXISTS '.MentionTables::MENTIONS);
             $this->connection->close();
         }
+    }
+
+    public function testOneOfTwoAttemptsStarts(): void
+    {
+        new DbalMentionStore($this->connection)->save(Web::mention());
+        new DbalMentionStore($this->connection)->save(Web::mention('https://source.example/2', id: str_repeat('b', 32), time: '2026-12-05 10:01:00'));
+
+        self::assertSame(1, new DbalMentionStore($this->connection)->attempt(Web::ID, Web::at('2026-12-05 10:10:00'), Web::at('2026-12-05 10:05:00')));
+        self::assertSame(0, new DbalMentionStore($this->other)->attempt(Web::ID, Web::at('2026-12-05 10:10:00'), Web::at('2026-12-05 10:05:00')));
+        self::assertSame([str_repeat('b', 32), Web::ID], array_map(static fn (Mention $mention): string => $mention->id, new DbalMentionStore($this->other)->due(10)));
+        self::assertSame(2, new DbalMentionStore($this->other)->attempt(Web::ID, Web::at('2026-12-05 10:15:00'), Web::at('2026-12-05 10:10:00')));
     }
 
     public function testTheQueueIsBounded(): void

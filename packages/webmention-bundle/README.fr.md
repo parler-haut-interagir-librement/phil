@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c759bd278114c7ed114ea5183ed0de0992345b716c5b6126ea4a0573b7932e19 -->
+<!-- phil-dev source-sha256=4c3d3c55c123593b6dbea3a26bb4a9098a5630dc580939664e98baae82f32334 -->
 # phil/webmention-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/webmention-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/webmention-bundle)
@@ -56,6 +56,7 @@ pour qu'une vue de la page ne prévienne aucun autre site du lecteur.
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle et ses cibles de fuzz. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

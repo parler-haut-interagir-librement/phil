@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 
 ### Changed
 
@@ -17,10 +17,24 @@ The next version is 0.1.1-alpha.
 
 ### Security
 
+- A page whose tree would take too much memory or time is no longer parsed, as `HtmlGuard` of `phil/safe-http`
+  0.5.3-alpha, now required, tells before: a source is then one that does not answer, a target names no endpoint by its
+  elements, a content names no target. Anyone could send one mention from a page of 9 KiB, 250 formatting elements left
+  open before 1,700 paragraphs, that took 180 MiB: `phil:webmention:verify` died on it at each run, no later mention was
+  verified, and the endpoint answered `429` to everyone once the queue was full.
+- A verification that kills its process no longer stops the queue: `MentionStore::attempt()` writes that it starts, before
+  the source is read. The mention passes behind the others, and after three interrupted verifications it is rejected, or
+  kept as it was when verified before, without reading its source again. A mention another process has been verifying
+  for less than 5 minutes is left to it.
 - The ceiling of the queue, `max_due`, holds when several mentions come at once: `DbalMentionStore::admit()` takes an
   advisory lock of the database first, `pg_advisory_xact_lock` on PostgreSQL, `GET_LOCK` on MySQL and MariaDB. On
   PostgreSQL, two requests could each count the queue before the other was committed, and a flood went past it. A
   lock MySQL does not give within 5 seconds answers `429`, as a full queue does.
+
+### Added
+
+- The columns `attempts` and `attempted_at` of `phil_webmention_mentions`: the application generates their migration.
+- `MentionStore::attempt()`, which a store of the application implements; `UnreadablePage`, thrown by `SourcePage::of()`.
 
 ## 0.1.0-alpha - 2026-12-18
 

@@ -58,6 +58,14 @@ return [
             'PregMatchRemoveFlags' => [
                 'ignore' => [SourcePage::class.'::published'],
             ],
+            // SQLite gives the attempts as an integer: the cast is for a driver that gives numbers as strings.
+            'CastInt' => [
+                'ignoreSourceCodeByRegex' => ['default => \\(int\\) \\$attempts,'],
+            ],
+            // A mention without an attempt has 0 of them, below the 1 of any other: -1 gives the same order.
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => ['\\$turn = fn \\(Mention \\$mention\\): array => .*'],
+            ],
             // `$placed` is read by isset() only: a mention marked false is as placed as one marked true.
             'TrueValue' => [
                 'ignore' => [Mentions::class.'::branch'],

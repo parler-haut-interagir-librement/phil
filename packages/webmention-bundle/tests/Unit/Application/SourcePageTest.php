@@ -7,6 +7,7 @@ namespace Phil\WebmentionBundle\Tests\Unit\Application;
 use Phil\WebmentionBundle\Application\Source\Addresses;
 use Phil\WebmentionBundle\Application\Source\EntryFacts;
 use Phil\WebmentionBundle\Application\Source\SourcePage;
+use Phil\WebmentionBundle\Domain\Exception\UnreadablePage;
 use Phil\WebmentionBundle\Domain\MentionKind;
 use Phil\WebmentionBundle\Tests\Fixtures\Web;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -18,6 +19,18 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(EntryFacts::class)]
 final class SourcePageTest extends TestCase
 {
+    public function testAPageWhoseTreeWouldCostTooMuchIsNotRead(): void
+    {
+        $this->expectExceptionObject(UnreadablePage::tooCostly());
+
+        SourcePage::of('text/html', Web::costlyPage(), Web::url(Web::SOURCE));
+    }
+
+    public function testAPlainTextPageIsReadWhateverItHolds(): void
+    {
+        self::assertTrue(SourcePage::of('text/plain', Web::costlyPage(Web::TARGET), Web::url(Web::SOURCE))->linksTo(Web::url(Web::TARGET)));
+    }
+
     private function page(string $html, string $type = 'text/html'): SourcePage
     {
         return SourcePage::of($type, $html, Web::url(Web::SOURCE));

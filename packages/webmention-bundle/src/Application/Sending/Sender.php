@@ -6,6 +6,7 @@ namespace Phil\WebmentionBundle\Application\Sending;
 
 use Dom\HTMLDocument;
 use Phil\SafeHttp\Exception\SafeHttpException;
+use Phil\SafeHttp\HtmlGuard;
 use Phil\SafeHttp\ReadRule;
 use Phil\SafeHttp\SafeHttpClient;
 use Phil\Url\Url;
@@ -16,7 +17,7 @@ use Phil\WebmentionBundle\Application\Source\Addresses;
  * are posted to it, form-encoded, through phil/safe-http, which follows no redirect for a `POST`.
  *
  * `sendFor()` reads the links of the page's content — the `a` and `area` elements — and sends to each public target of
- * another host, once each, up to a ceiling. On an update, the application gives the content as it was too: a target
+ * another host, once each, up to a ceiling; a content whose tree HtmlGuard refuses names none. On an update, the application gives the content as it was too: a target
  * the new content no longer links to is told, so that its receiver removes the mention. On a deletion, the page
  * answers 410 and the application gives the old content alone.
  */
@@ -80,7 +81,7 @@ final readonly class Sender
         $targets = [];
 
         foreach ([$html, $previousHtml] as $content) {
-            if ('' === $content) {
+            if ('' === $content || !HtmlGuard::accepts($content)) {
                 continue;
             }
 

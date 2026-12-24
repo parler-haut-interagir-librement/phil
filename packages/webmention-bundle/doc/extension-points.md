@@ -17,7 +17,7 @@ change them, and its CHANGELOG says how.
 | Erase the discarded mentions from a queue | Call `Retention::purge()` |
 | Send | Call `Sender::send()`, `sendFor()` or `targets()` |
 
-A store keeps one mention by pair of source and target, gives those due and those of a target or a status the oldest
-received first, counts those due, and purges the rejected and gone ones settled before a moment, never one due again.
-An approval policy is asked only while no moderator has decided. A `CommentSubjects` answers `null` for a page whose
-replies stay mentions.
+A store keeps one mention by pair of source and target, gives those of a target or a status the oldest received first,
+and those due by their last attempt or their reception, writes each attempt before its source is read, counts those due,
+and purges the rejected and gone ones settled before a moment, never one due again. An approval policy is asked
+only while no moderator has decided. A `CommentSubjects` answers `null` for a page whose replies stay mentions.

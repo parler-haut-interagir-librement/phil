@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be64938de5e1c5d930c6abb681610bfbf0cf2319fad163ce6c585e8be19540ad -->
+<!-- phil-dev source-sha256=3c5b66ffd93caf562e4ccc48fae272d281d66ac8cf2ecb6e3bb62a751dd3017c -->
 # Envoi
 
 ## Le point de réception d'une cible
@@ -8,7 +8,7 @@ réception dans l'ordre que donne la recommandation :
 
 1. le premier en-tête `Link` avec `rel="webmention"`, la relation comparée sans casse parmi les autres du lien ;
 2. sinon le premier élément `link` ou `a` de la page avec cette relation, dans l'ordre du document, la page n'étant lue
-   que si elle est en HTML ou en XHTML.
+   que si elle est en HTML ou en XHTML, et que son arbre ne prendrait pas trop de mémoire ou de temps.
 
 Le point de réception est résolu par rapport à l'adresse qui a répondu, après les redirections ; un point vide est
 cette adresse. Il n'est gardé que si c'est une adresse `http` ou `https` publique. L'`Endpoint` dit où il a été trouvé
@@ -31,7 +31,7 @@ l'issue :
 
 `Sender::sendFor($source, $html, $previousHtml = '')` lit les liens `a` et `area` du contenu, résolus par rapport à la
 source, et envoie à chaque cible publique d'un autre hôte que celui de la source, une fois par adresse sans son
-fragment, `max_targets` au plus :
+fragment, `max_targets` au plus ; un contenu dont l'arbre prendrait trop de mémoire ou de temps n'en nomme aucune :
 
 - **Publication** : le contenu seul.
 - **Mise à jour** : le contenu et sa version précédente, pour qu'une page que la nouvelle version ne lie plus soit

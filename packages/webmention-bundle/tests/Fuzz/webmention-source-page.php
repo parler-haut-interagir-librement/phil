@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * The reading of a source page, on pages nobody wrote: whether it links to the target and what its h-entry says, never
- * an exception, an excerpt of 500 characters at most and an author's name of 100, both valid UTF-8 without control
+ * another exception than UnreadablePage for a page too costly to read, an excerpt of 500 characters at most and an author's name of 100, both valid UTF-8 without control
  * characters, a parent that is neither the target nor the page, and a mention read back as it was written. The first
  * line of the input picks the media type, the rest is the body.
  *
@@ -14,6 +14,7 @@ declare(strict_types=1);
 use Phil\Url\Url;
 use Phil\WebmentionBundle\Application\Source\Addresses;
 use Phil\WebmentionBundle\Application\Source\SourcePage;
+use Phil\WebmentionBundle\Domain\Exception\UnreadablePage;
 use Phil\WebmentionBundle\Domain\Mention;
 use Phil\WebmentionBundle\Domain\MentionKind;
 use Phil\WebmentionBundle\Domain\ValueObject\Author;
@@ -33,7 +34,13 @@ $received = Mention::received(str_repeat('a', 32), $page, $target, new DateTimeI
 /** @var PhpFuzzer\Config $config */
 $config->setTarget(static function (string $input) use ($page, $target, $received): void {
     [$type, $body] = explode("\n", $input, 2) + ['', ''];
-    $source = SourcePage::of(['h' => 'text/html', 'x' => 'application/xhtml+xml', 't' => 'text/plain'][$type] ?? null, $body, $page);
+
+    try {
+        $source = SourcePage::of(['h' => 'text/html', 'x' => 'application/xhtml+xml', 't' => 'text/plain'][$type] ?? null, $body, $page);
+    } catch (UnreadablePage) {
+        return;
+    }
+
     $source->linksTo($target);
 
     $facts = $source->facts($target);

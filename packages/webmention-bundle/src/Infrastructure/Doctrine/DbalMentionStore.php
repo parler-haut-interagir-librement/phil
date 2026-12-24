@@ -87,13 +87,32 @@ final readonly class DbalMentionStore implements MentionStore
             'due' => $mention->due ? 1 : 0,
             'received_at' => $mention->receivedAt,
             'mention' => json_encode($mention->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+            // A mention still due, saved by a moderator's decision, keeps its attempts.
+            ...($mention->due ? [] : ['attempts' => 0, 'attempted_at' => null]),
         ];
     }
 
     #[Override]
     public function due(int $limit): array
     {
-        return $this->mentions('SELECT mention FROM '.MentionTables::MENTIONS.' WHERE due = 1 ORDER BY received_at, id LIMIT '.$limit, []);
+        return $this->mentions('SELECT mention FROM '.MentionTables::MENTIONS.' WHERE due = 1 ORDER BY COALESCE(attempted_at, received_at), attempts, received_at, id LIMIT '.$limit, []);
+    }
+
+    #[Override]
+    public function attempt(string $id, DateTimeImmutable $now, DateTimeImmutable $expired): int
+    {
+        $started = $this->connection->executeStatement(
+            'UPDATE '.MentionTables::MENTIONS.' SET attempts = attempts + 1, attempted_at = ? WHERE id = ? AND (attempted_at IS NULL OR attempted_at <= ?)',
+            [$now, $id, $expired],
+            [Types::DATETIME_IMMUTABLE, ParameterType::STRING, Types::DATETIME_IMMUTABLE],
+        );
+        $attempts = $this->connection->fetchOne('SELECT attempts FROM '.MentionTables::MENTIONS.' WHERE id = ?', [$id]);
+
+        return match (true) {
+            !is_numeric($attempts) => 1,
+            0 === $started => 0,
+            default => (int) $attempts,
+        };
     }
 
     #[Override]
