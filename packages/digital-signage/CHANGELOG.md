@@ -6,6 +6,16 @@ All notable changes to `phil/digital-signage` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Fixed
+
+- `MercureScreenUpdates::subscribeUrl()` subscribes with `match` on a Mercure 1.0 hub, the default of
+  symfony/mercure 0.10, and with `topic` on a 0.x hub only. It always wrote `topic`, which a 1.0 hub does not take:
+  the screens heard of a change only at their next reload.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed
