@@ -71,7 +71,7 @@ final class ImageIntegrationsTest extends KitTestCase
     public function testAProviderGivesThePropsOfAPicture(): void
     {
         self::assertSame(
-            '<figure><picture><source type="image/avif" srcset="/posters/spring.avif"><img class="isImage" src="/posters/spring.jpg" alt="The poster of spring" width="600" height="900" loading="lazy" decoding="async"></picture><figcaption><small class="isCredit">Studio</small></figcaption></figure>',
+            '<figure><picture><source type="image/avif" srcset="/posters/spring.avif"><img class="isImage" src="/posters/spring.jpg" alt="The poster of spring" width="600" height="900" loading="lazy" decoding="async"></picture><figcaption><small>Studio</small></figcaption></figure>',
             $this->render("<twig:Picture {{ ...picture_props(poster, {credit: 'Studio'}) }} />", ['poster' => new Poster('spring')]),
         );
     }

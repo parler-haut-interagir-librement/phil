@@ -97,7 +97,7 @@ final class PagesTest extends KernelTestCase
         self::assertSame($token, $html->filter('input[type="hidden"][name="token"]')->attr('value'));
         self::assertSame('America/Toronto', $html->filter('select[name="timezone"] option[selected]')->attr('value'));
         self::assertSame('zone', $html->filter('select[name="timezone"]')->attr('data-phil--scheduling-poll-bundle--timezone-target'));
-        self::assertCount(1, $html->filter('form div.isScrollable table.isTable caption'));
+        self::assertCount(1, $html->filter('form div.isScrollable table[data-slot="table"] caption'));
         self::assertSame('Proposed dates, in the time zone America/Toronto', $html->filter('form caption')->text());
         self::assertSame(['Date', 'Yes', 'If need be', 'No', 'Answers'], $html->filter('form thead th')->each(static fn (Crawler $head): string => $head->text()));
 

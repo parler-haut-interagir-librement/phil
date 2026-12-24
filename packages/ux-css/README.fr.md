@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00e99b12b7e7aff87dd8b0723a086a448c43a2e2eae5047be7ffa4ad0bacff1e -->
+<!-- phil-dev source-sha256=c630986007169a570a1448e9375603ec0f6b4641abae1d52e31e4cfae8fdfd4d -->
 # phil/ux-css
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-css/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-css)
@@ -34,7 +34,7 @@ Les recettes du kit PHIL UX pour le Symfony UX Toolkit tirent leur apparence de 
 | Composants d'affichage | `isEyebrow`, `isHeadline`, `isReveal` (le dévoilement par découpage), `isLogo`, `isProse`, `isReaction`, `isReactionPicker` | Implémenté |
 | Tonalités et tailles | `isPrimary`, `isNeutral`, `isDanger`, `isSuccess`, `isWarning`, `isInfo`, `isSmall`, `isLarge` | Implémenté et testé |
 | Apparences des boutons | `isButton`, `isSecondary`, `isGhost`, `isOutline`, `isLoading`, `hasIcon`, `isIconOnly`, `isButtonGroup` | Implémenté et testé |
-| Composants d'interface | `isBadge`, `isAlert`, `isCard`, `isEmptyState`, `isTabs`, `isSheet`, `isSwitch`, `isTooltip`, `isDropdown`, `isAccordion`, `isBreadcrumb`, `isPagination`, `isStepper`, `isCarousel`, `isSpinner`, `isSkeleton`, `isAvatar`, `isSeparator`, `isActivityCalendar`, `isQrCode`, `isField`, `isItem`, `isToggle`, `isRadioGroup`, `isScrollArea`, `isAspectRatio`, `isCollapsible`, `isKbdGroup`, `isChart`, `isLoginForm`, `isSignupForm` | Implémenté et testé |
+| Composants d'interface | `isBadge`, `isAlert`, `isCard`, `isEmptyState`, `isTabs`, `isSheet`, `isSwitch`, `isTooltip`, `isDropdown`, `isAccordion`, `isBreadcrumb`, `isPagination`, `isStepper`, `isCarousel`, `isSpinner`, `isSkeleton`, `isAvatar`, `isSeparator`, `isActivityCalendar`, `isQrCode`, `isField`, `isItem`, `isToggle`, `isRadioGroup`, `isScrollArea`, `isAspectRatio`, `isKbdGroup`, `isChart`, `isLoginForm`, `isSignupForm` | Implémenté et testé |
 | Code coloré, repli d'impression | Les classes `hl-*` en rôles de couleur ; `.ujo-print-fallback` affiché sur papier seulement | Implémenté et testé |
 | Recette Symfony Flex | Dans le dépôt de recettes de PHIL : associe `dist/` dans AssetMapper | Implémenté |
 | Utilitaires | `isVisuallyHidden`, `isSkipLink`, `isMuted`, `isGrow` | Implémenté |

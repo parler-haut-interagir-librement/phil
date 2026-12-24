@@ -32,15 +32,25 @@ final class StylesheetTest extends TestCase
         'isBadge', 'isButtonGroup', 'isCard', 'isEmptyState', 'isTabs', 'isAlert', 'isSheet', 'isSwitch', 'isTooltip',
         'isPagination', 'isCarousel', 'isSpinner', 'isSkeleton', 'isAvatar', 'isSeparator', 'isBreadcrumb',
         'isAccordion', 'isDropdown', 'isStepper', 'isActivityCalendar', 'isLink', 'isCardHeader', 'isCardFooter',
-        'isDialog', 'isDialogClose', 'isSheetClose', 'isTabList', 'isTab', 'isTabPanel',
+        'isDialogClose', 'isSheetClose', 'isTabList', 'isTab', 'isTabPanel',
         'isDropdownItem', 'isAccordionItem', 'isAlertTitle', 'isAvatarImage', 'isBreadcrumbItem', 'isPaginationLink',
-        'isTable', 'isTableRow', 'isCarouselFrame', 'isCarouselViewport', 'isTooltipWrapper',
+        'isCarouselFrame', 'isCarouselViewport', 'isTooltipWrapper',
         'isCopyButton', 'isAnimatedButton', 'hasShine', 'hasLift', 'hasArrow', 'isStepperItem', 'isStepperLabel', 'isActivityCalendarDay',
         'isTree', 'isTreeItem', 'isRating', 'isRatingStar', 'isNumberInput', 'isFileInput', 'isFileInputZone', 'isTag', 'isTagRemove',
         'isStandalone', 'isWanted', 'isProgressRing', 'isSparkline', 'isBeforeAfter', 'isColorPicker', 'isDatePicker', 'isDatePickerDay',
         'hasRange', 'isDatePickerPart', 'isDatePickerMonths', 'isDatePickerCalendar',
         'isThemeSwitcher', 'isStickyHeader', 'hasHideOnScroll', 'isTimeline', 'isTimelineItem', 'isTimelineDate',
         'isTimelineContent', 'isErrorSummary', 'isErrorSummaryTitle',
+    ];
+
+    /**
+     * The names of an element or of a part its element or its data-slot already tells.
+     */
+    private const array CARRIED_BY_THE_BASE = [
+        'isTable', 'isTableHead', 'isTableRow', 'isTableHeader', 'isTableCaption', 'isTableFooter', 'isTableBody', 'isTableCell',
+        'isDialog', 'isDialogHeader', 'isDialogTitle', 'isDialogDescription', 'isDialogFooter', 'isSheetHeader',
+        'isSheetTitle', 'isSheetDescription', 'isSheetFooter', 'isCollapsible', 'isCollapsibleTrigger', 'isCollapsibleContent',
+        'isCredit', 'isLicense', 'isCreation', 'isDescription',
     ];
 
     public function testTheEntryImportsEachFileIntoItsLayerInOrder(): void
@@ -136,8 +146,20 @@ final class StylesheetTest extends TestCase
         $css = $this->read('layers/base.css');
         $selectors = (string) preg_replace('/\{[^{}]*\}/', '{}', (string) preg_replace('#/\*.*?\*/#s', '', $css));
 
-        foreach (['fieldset', 'legend', 'label', 'select', 'textarea', 'button', 'table', 'caption', 'dialog', '::backdrop', 'details', 'summary', 'nav', 'progress', 'meter', '[popover]', 'kbd', 'abbr', 'time', '[type="checkbox"]', '[type="radio"]', '[type="range"]', '[type="file"]', '[type="color"]', ':disabled', ':user-valid', ':user-invalid', '[aria-invalid="true"]', '[aria-current]', 'article', 'output', '[aria-busy="true"]', '[role="group"]'] as $selector) {
+        foreach (['fieldset', 'legend', 'label', 'select', 'textarea', 'button', 'table', 'caption', 'dialog', '::backdrop', 'details', 'summary', 'nav', 'progress', 'meter', '[popover]', 'kbd', 'abbr', 'time', '[type="checkbox"]', '[type="radio"]', '[type="range"]', '[type="file"]', '[type="color"]', ':disabled', ':user-valid', ':user-invalid', '[aria-invalid="true"]', '[aria-current]', 'article', 'output', '[aria-busy="true"]', '[role="group"]', 'figcaption > small', 'figure > details'] as $selector) {
             self::assertStringContainsString($selector, $selectors, $selector);
+        }
+    }
+
+    /**
+     * What the element, the role or the data-slot of a part already says: a class for it would only be one more to write.
+     */
+    public function testNoRuleReadsAClassTheBaseCarries(): void
+    {
+        foreach ($this->files() as $file) {
+            foreach (self::CARRIED_BY_THE_BASE as $class) {
+                self::assertDoesNotMatchRegularExpression('/\.'.$class.'\b/', $this->read($file), $file);
+            }
         }
     }
 
@@ -241,14 +263,14 @@ final class StylesheetTest extends TestCase
     {
         $css = $this->read('layers/components.css');
 
-        self::assertMatchesRegularExpression('/^\.isTableRow\[aria-selected="true"\][^{}]*\{[^}]*outline: [^;]*var\(--phil-color-brand-border-loud\);/m', $css);
+        self::assertMatchesRegularExpression('/^tr\[aria-selected="true"\][^{}]*\{[^}]*outline: [^;]*var\(--phil-color-brand-border-loud\);/m', $css);
         self::assertMatchesRegularExpression('/^\.isTreeItem\[aria-selected="true"\] > \.isTreeRow \{[^}]*border-color: var\(--phil-color-brand-border-loud\);/m', $css);
     }
 
     public function testStripesAndHoverLeaveASelectedRowAlone(): void
     {
         $css = $this->read('layers/components.css');
-        $exclusion = ':where(:not(.isTableRow[aria-selected="true"]))';
+        $exclusion = ':where(:not(tr[aria-selected="true"]))';
 
         foreach (['.isStriped tbody tr:nth-child(even)%s {', '.hasHover tbody tr:hover%s {', '.hasHover tbody tr:hover%s :is(td, th) {'] as $selector) {
             self::assertStringContainsString("\n".\sprintf($selector, $exclusion), $css, $selector);

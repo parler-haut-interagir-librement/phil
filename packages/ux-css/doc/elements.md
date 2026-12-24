@@ -13,7 +13,8 @@ The base layer, `phil.base`, dresses the HTML elements without a class.
 | `a` | The link colour, an underline drawn from the font, thicker on hover |
 | `:focus-visible` | A ring of `--phil-color-focus`, 3:1 on the surface |
 | `img`, `svg`, `video`, `canvas`, `picture` | Blocks, never wider than their container |
-| `figcaption`, `small` | The small size; captions muted |
+| `figcaption`, `small` | The small size; captions muted, each `small` in one on a line of its own |
+| `figure > details` | The long description of a figure, close under it |
 | `hr` | A rule of the border colour |
 | `code`, `kbd`, `samp`, `pre` | The monospace stack; `pre` scrolls on the raised surface |
 | `blockquote` | A brand rule on its start side |
@@ -110,7 +111,7 @@ rows of headers.
 
 | Elements | What they get |
 |---|---|
-| `dialog` | The `--phil-panel-md` width or `--phil-dialog-size`, at most the height of the screen, scrolling inside; modal or not |
+| `dialog` | The whole width, at most `--phil-panel-md` or `--phil-dialog-size`, at most the height of the screen, scrolling inside; modal or not |
 | `dialog > footer` | Its actions at the end of the line |
 | `dialog::backdrop` | `--phil-color-backdrop` |
 | `html:has(dialog:modal)` | Holds the page still behind a modal |

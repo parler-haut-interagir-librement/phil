@@ -42,6 +42,14 @@ The next version is 0.9.0-alpha.
 - **Break.** `[popover][data-placed]`, `--phil-tooltip-arrow-x` and `--phil-tooltip-arrow-y`, which a controller wrote
   with the place it had computed. The arrow of a tooltip needs its `isTooltipWrapper` and a
   `data-slot="tooltip-trigger"` in the `hasTooltip` box; the sides are written on the wrapper, no longer on the bubble.
+- **Break.** `isTable`, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow`, `isTableHead`, `isTableCell` and
+  `isTableCaption`: a table is dressed by its elements, and that of the kit by the `data-slot="table"` of the `table`. A
+  selected row is any `tr` with `aria-selected="true"`. The header of a row, in the body, is centred like its cells.
+- **Break.** `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter` and the same of
+  `isSheet`, for the `data-slot` of each part; `isCollapsible`, `isCollapsibleTrigger` and `isCollapsibleContent`, for
+  `details` and theirs; `isCredit`, `isLicense` and `isCreation`, for any `small` of a `figcaption`; `isDescription`, for the
+  `details` of a `figure`. An `hr` needs no `isSeparator`, which stays for a `div` with a label. A `dialog` without a class
+  is as wide as its panel size allows.
 
 ### Fixed
 

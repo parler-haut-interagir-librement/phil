@@ -49,13 +49,13 @@
                 <h2 id="phil-sites-console-packages">{{ 'site.packages'|trans({}, domain) }}</h2>
                 {% component (phil_sites_console_kit('Table')) %}
                     {% block content %}
-                        <thead class="isTableHeader"><tr class="isTableRow">
-                            <th class="isTableHead" scope="col">{{ 'column.package'|trans({}, domain) }}</th>
-                            <th class="isTableHead" scope="col">{{ 'column.version'|trans({}, domain) }}</th>
+                        <thead><tr>
+                            <th scope="col">{{ 'column.package'|trans({}, domain) }}</th>
+                            <th scope="col">{{ 'column.version'|trans({}, domain) }}</th>
                         </tr></thead>
-                        <tbody class="isTableBody">
+                        <tbody>
                             {% for package, version in snapshot.packages %}
-                                <tr class="isTableRow"><td class="isTableCell">{{ package }}</td><td class="isTableCell">{{ version }}</td></tr>
+                                <tr><td>{{ package }}</td><td>{{ version }}</td></tr>
                             {% endfor %}
                         </tbody>
                     {% endblock %}

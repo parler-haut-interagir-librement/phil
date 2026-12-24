@@ -112,6 +112,11 @@ figcaption {
     color: var(--phil-color-text-muted);
 }
 
+/* Who made it, its license and how it was made, each on its own line. */
+figcaption > small {
+    display: block;
+}
+
 small {
     font-size: var(--phil-text-sm);
 }
@@ -603,6 +608,7 @@ output {
  * holds the page still behind it.
  */
 dialog {
+    inline-size: 100%;
     max-inline-size: min(var(--phil-dialog-size, var(--phil-panel-md)), calc(100vw - var(--phil-space-xl)));
     max-block-size: calc(100dvh - var(--phil-space-xl));
     padding: var(--phil-space-lg);
@@ -685,6 +691,15 @@ html:has(dialog:modal) {
 /* Disclosures. A summary is a touch target; where the browser can animate to height: auto, the content opens. */
 details {
     margin-block-end: var(--phil-space-md);
+}
+
+/* The long description of a figure, under it and before its caption. */
+figure > details {
+    margin-block: var(--phil-space-xs) 0;
+}
+
+figure > details > p {
+    margin: 0;
 }
 
 summary {

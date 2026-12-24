@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e61818c48c9d0435d4a1352773848de0e1b42761d4bebfb15a689a8b4a90ee28 -->
+<!-- phil-dev source-sha256=7e828a9c266ad413aa808e85e2b7052cbb611af7450f43496385aa1825d3264f -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -189,8 +189,8 @@ place pulsante de ce qui se charge encore. Sous le mouvement réduit, les deux r
 `isAvatar` : une image ronde, ou des initiales sur le neutre discret, à la taille d'un contrôle : `isSmall` et
 `isLarge` s'appliquent.
 
-`isSeparator` : un filet, sur un `hr`, ou de part et d'autre d'un court libellé sur un `div` ; `isVertical` se dresse
-dans une rangée.
+Un séparateur est un `hr` ; `isSeparator`, sur un `div`, trace un filet de part et d'autre d'un court libellé.
+`isVertical` dresse l'un ou l'autre dans une rangée.
 
 `isCarousel` : des diapositives en rangée, aimantées, chacune de largeur `--phil-carousel-item` (100 %), avec
 `--phil-carousel-gap` entre elles. Le gabarit le rend focalisable, pour que le clavier puisse le faire défiler.
@@ -205,8 +205,8 @@ premier ; `hasActivityCalendar` contient le calendrier et `isActivityLegend`, le
 ## Tableaux
 
 `isStriped` raye les rangées d'un tableau, `hasHover` éclaire celle qui est sous le pointeur, et `isScrollable` est la
-boîte qui fait défiler un tableau trop large pour la page, quand un `figure` ne convient pas. Une `isTableRow`
-sélectionnée garde son propre remplissage parmi les rayures et sous le pointeur. Les classes supposent un tableau de
+boîte qui fait défiler un tableau trop large pour la page, quand un `figure` ne convient pas. Une rangée
+sélectionnée, `aria-selected="true"`, garde son propre remplissage parmi les rayures et sous le pointeur. Les classes supposent un tableau de
 données à un seul niveau d'en-têtes de colonne, aucun fusionné : voir
 [Tableaux de données](elements.md#tableaux-de-données).
 
@@ -302,13 +302,12 @@ un `style` en ligne serait retiré :
 <img class="isImage hasRatio hasFitCover isHeroPhoto" src="/hall.jpg" alt="The hall" width="1500" height="1000">
 ```
 
-Sous une légende, `isCredit`, `isLicense` et `isCreation` prennent chacun leur ligne : qui a fait l'image, sa licence et
-comment elle a été faite.
+Chaque `small` d'une légende prend sa ligne : qui a fait l'image, sa licence et comment elle a été faite.
 
 ```html
 <figure>
     <img class="isImage" src="/bridge.jpg" alt="A bridge" width="800" height="600">
-    <figcaption>The bridge at dusk<small class="isCredit">Photo: Ana Lima</small><small class="isLicense"><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption>
+    <figcaption>The bridge at dusk<small>Photo: Ana Lima</small><small><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption>
 </figure>
 ```
 
@@ -322,13 +321,13 @@ du site. La teinte reste derrière une image transparente une fois chargée : do
 chargement, comme le sera l'image, couvrant sa boîte ou, avec `hasFitContain`, contenu dedans. Le contrôleur pose le fond
 par le CSSOM, qu'une politique de sécurité du contenu stricte permet, là où un attribut `style` serait écarté.
 
-`isDescription`, un dévoilement sous l'image et avant sa légende, tient sa description longue ; l'image est décrite par
+Un `details` sous l'image et avant sa légende tient sa description longue ; l'image est décrite par
 le paragraphe qu'il contient.
 
 ```html
 <figure>
     <img class="isImage hasPlaceholderBlue" src="/chart.png" alt="Visits by month" width="800" height="600" aria-describedby="visits-description">
-    <details class="isDescription"><summary>Description</summary><p id="visits-description">Visits rose from 12 in January to 30 in February.</p></details>
+    <details><summary>Description</summary><p id="visits-description">Visits rose from 12 in January to 30 in February.</p></details>
 </figure>
 ```
 
@@ -486,8 +485,8 @@ la même façon ; l'alerte, plus haut, est habillée d'abord par son `data-slot`
 | État vide | `isEmptyHeader`, `isEmptyMedia`, `isEmptyTitle`, `isEmptyDescription`, `isEmptyContent` |
 | Onglets | `isTabList`, `isTab`, `isTabPanel` ; sur le panneau, `isCurrent` dit lequel s'affiche tant qu'un script n'a pas encore tourné ; `isVertical` sur le `isTabs` |
 | Accordéon | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`, ou les `data-slot` `accordion-item`, `accordion-trigger` et `accordion-content` |
-| Dialogue | `hasDialog` garde dans la ligne ce qui l'ouvre ; `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter`, `isDialogClose` dans le coin |
-| Panneau latéral | `isSheetHeader`, `isSheetTitle`, `isSheetDescription`, `isSheetFooter`, `isSheetClose` |
+| Dialogue | Un `dialog` ; `hasDialog` garde dans la ligne ce qui l'ouvre ; les `data-slot` `dialog-header`, `dialog-title`, `dialog-description` et `dialog-footer`, ou les mêmes en `alert-dialog-` ; `isDialogClose` dans le coin |
+| Panneau latéral | Les `data-slot` `sheet-header`, `sheet-title`, `sheet-description` et `sheet-footer` ; `isSheetClose` dans le coin |
 | Bulle | `hasPopover` garde dans la ligne ce qui l'ouvre ; `isPopover` est le panneau, avec `isTop`, `isStart`, `isEnd`, `isAlignedStart` ou `isAlignedEnd` |
 | Infobulle | `isTooltipWrapper`, la bulle nue qui contient le `isTooltip` ; `isTooltipArrow`, dessinée sur le bord qui fait face au déclencheur là où le navigateur a des ancres ; `isBottom`, `isStart` ou `isEnd` sur le conteneur, et `--phil-tooltip-offset` pour plus d'écart |
 | Menu déroulant | `isDropdownItem` avec `isDanger` ou `isInset`, `isDropdownIndicator`, `isDropdownLabel`, `isDropdownSeparator`, `isDropdownGroup`, `isDropdownShortcut`, `isDropdownSub`, `isDropdownSubIcon` |
@@ -495,9 +494,9 @@ la même façon ; l'alerte, plus haut, est habillée d'abord par son `data-slot`
 | Fil d'Ariane | `isBreadcrumbList`, `isBreadcrumbItem`, `isBreadcrumbLink`, `isBreadcrumbPage`, `isBreadcrumbEllipsis` ; `isBreadcrumbSeparator`, un élément qui remplace le séparateur dessiné |
 | Pagination | `isPaginationList`, `isPaginationItem`, `isPaginationLink`, `isPaginationEllipsis` |
 | Carrousel à boutons | `isCarouselFrame` autour de `isCarouselViewport`, qui défile, `isCarouselTrack` et `isCarouselSlide` ; `isCarouselPrevious`, `isCarouselNext`, `isCarouselToggle` ; `isVertical`, `hasCenteredSlides` ou `hasEndSlides` sur le cadre |
-| Tableau | `isTable`, `isTableCaption` sous lui, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow`, à qui `aria-selected="true"` donne le remplissage discret de la marque et sa bordure forte, à 3:1, `isTableHead`, `isTableCell` |
+| Tableau | Ses éléments, sans classe : `data-slot="table"` sur le `table` met la légende sous lui, centre les cellules et ferme la dernière rangée sans filet ; `aria-selected="true"` donne à tout `tr` le remplissage discret de la marque et sa bordure forte, à 3:1 |
 | Rapport d'aspect | `isAspectRatio`, son image ou sa vidéo le couvrant, tenu au rapport de sa classe, `hasRatio16x9`, `hasRatio4x3`, `hasRatio3x2`, `hasRatio1x1`, `hasRatio21x9`, `hasRatio3x4`, `hasRatio2x3`, `hasRatio9x16`, ou de ses `data-ratio-width` et `data-ratio-height` par un `attr()` typé là où le navigateur en lit un, sinon à `--phil-aspect-ratio`, sinon un carré |
-| Repliable | `isCollapsible`, un `details` sans cadre ; `isCollapsibleTrigger`, `isCollapsibleContent` |
+| Repliable | Un `details` ; le `data-slot` `collapsible-trigger` garde son résumé à la largeur de ses mots, `collapsible-content` espace ce qu'il ouvre |
 | Touches | `isKbdGroup`, les éléments `kbd` d'un raccourci côte à côte ; chaque touche est habillée par la base sans classe |
 | Champ | `isField`, empilé, ou côte à côte avec `isHorizontal`, ou avec `isResponsive` sur un conteneur de 40rem ou plus ; `isDanger` sur lui colore les bordures de son contrôle ; `isFieldLabel`, `isFieldDescription`, `isFieldError`, `isFieldSet`, `isFieldLegend`, `isFieldGroup`, `isFieldContent`, `isFieldTitle`, `isFieldSeparator` avec une ligne de chaque côté de son texte |
 | Élément de liste | `isItem`, avec `isOutline`, `isMuted` ou `isSmall`, éclairé sous le pointeur quand c'est un lien ; `isItemMedia` avec `hasIcon` ou `hasImage`, `isItemContent`, `isItemTitle`, `isItemDescription`, `isItemActions`, `isItemHeader`, `isItemFooter`, `isItemGroup`, `isItemSeparator` |

@@ -18,9 +18,9 @@ final class NativeRecipesTest extends KitTestCase
 
         self::assertStringContainsString('<div data-slot="alert-dialog" data-dialog-open-value="false" class="hasDialog" data-controller="dialog">', $html);
         self::assertStringContainsString('data-dialog-target="trigger" aria-haspopup="dialog" command="show-modal" commandfor="alert-dialog-del">Delete</button>', $html);
-        self::assertStringContainsString('<dialog id="alert-dialog-del" role="alertdialog" closedby="closerequest" aria-labelledby="alert-dialog-del-title" aria-describedby="alert-dialog-del-description" data-slot="alert-dialog-content" data-dialog-target="dialog" class="isDialog" data-action="close-&gt;dialog#closed">', $html);
+        self::assertStringContainsString('<dialog id="alert-dialog-del" role="alertdialog" closedby="closerequest" aria-labelledby="alert-dialog-del-title" aria-describedby="alert-dialog-del-description" data-slot="alert-dialog-content" data-dialog-target="dialog" data-action="close-&gt;dialog#closed">', $html);
         self::assertStringNotContainsString('closeOnClickOutside', $html);
-        self::assertStringContainsString('<header data-slot="alert-dialog-header" class="isDialogHeader"><h2 id="alert-dialog-del-title" data-slot="alert-dialog-title" class="isDialogTitle">Sure?</h2><p id="alert-dialog-del-description" data-slot="alert-dialog-description" class="isDialogDescription">Gone.</p></header>', $html);
+        self::assertStringContainsString('<header data-slot="alert-dialog-header"><h2 id="alert-dialog-del-title" data-slot="alert-dialog-title">Sure?</h2><p id="alert-dialog-del-description" data-slot="alert-dialog-description">Gone.</p></header>', $html);
         self::assertStringContainsString('<button data-slot="alert-dialog-cancel" class="isOutline" type="button" autofocus="" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del">No</button>', $html);
         self::assertStringContainsString('<button data-slot="alert-dialog-action" class="isDanger" type="submit" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del" form="f">Yes</button>', $html);
         self::assertStringContainsString('data-dialog-open-value="true"', $this->render('<twig:AlertDialog id="x" :open="true" />'));
@@ -59,10 +59,10 @@ final class NativeRecipesTest extends KitTestCase
     public function testACollapsible(): void
     {
         self::assertSame(
-            '<details data-slot="collapsible" open class="isCollapsible"><summary data-slot="collapsible-trigger" class="isCollapsibleTrigger">More</summary><div data-slot="collapsible-content" class="isCollapsibleContent">Text</div></details>',
+            '<details data-slot="collapsible" open><summary data-slot="collapsible-trigger">More</summary><div data-slot="collapsible-content">Text</div></details>',
             $this->render('<twig:Collapsible :open="true"><twig:Collapsible:Trigger>More</twig:Collapsible:Trigger><twig:Collapsible:Content>Text</twig:Collapsible:Content></twig:Collapsible>'),
         );
-        self::assertSame('<details data-slot="collapsible" inert class="isCollapsible"></details>', $this->render('<twig:Collapsible :disabled="true" />'));
+        self::assertSame('<details data-slot="collapsible" inert></details>', $this->render('<twig:Collapsible :disabled="true" />'));
     }
 
     public function testAKeyboardShortcut(): void

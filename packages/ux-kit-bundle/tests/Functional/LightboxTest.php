@@ -36,10 +36,10 @@ final class LightboxTest extends KitTestCase
             '<div class="isLightbox" data-controller="lightbox">'
             .'<figure><button type="button" class="isLightboxTrigger" command="show-modal" commandfor="lightbox-bridge" aria-haspopup="dialog" data-action="click->lightbox#open">'
             .'<picture><source type="image/avif" srcset="/b-480.avif 480w, /b-960.avif 960w" sizes="auto, 50vw"><img class="isImage hasRatio1x1 hasFitCover" src="/b.jpg" alt="A bridge" width="960" height="720" loading="lazy" decoding="async"></picture>'
-            .'</button><figcaption>Dusk<small class="isCredit">Ana Lima</small></figcaption></figure>'
+            .'</button><figcaption>Dusk<small>Ana Lima</small></figcaption></figure>'
             .'<dialog id="lightbox-bridge" class="isLightboxDialog" closedby="closerequest" aria-label="A bridge" data-lightbox-target="dialog">'
             .'<figure><picture><source type="image/avif" srcset="/b-480.avif 480w, /b-960.avif 960w" sizes="auto, 100vw"><img class="isImage hasFitContain" src="/b.jpg" alt="A bridge" width="960" height="720" loading="lazy" decoding="async"></picture>'
-            .'<figcaption>Dusk<small class="isCredit">Ana Lima</small></figcaption></figure>'
+            .'<figcaption>Dusk<small>Ana Lima</small></figcaption></figure>'
             .self::CLOSE.'</dialog></div>',
             $this->render('<twig:Lightbox id="bridge" src="/b.jpg" :sources="[{type: \'image/avif\', srcset: {480: \'/b-480.avif\', 960: \'/b-960.avif\'}}]" sizes="50vw" aspect="1/1" alt="A bridge" :width="960" :height="720" caption="Dusk" credit="Ana Lima" />'),
         );
@@ -86,7 +86,7 @@ final class LightboxTest extends KitTestCase
     {
         self::assertStringContainsString(
             '<figure><button type="button" class="isLightboxTrigger" command="show-modal" commandfor="lightbox-bridge" aria-haspopup="dialog" aria-describedby="lightbox-bridge-description" data-action="click->lightbox#open"><img class="isImage" src="/b.jpg" alt="A bridge" width="8" height="6" loading="lazy" decoding="async"></button>'
-            .'<details class="isDescription"><summary>Details</summary><p id="lightbox-bridge-description">Stone arches</p></details><figcaption>Dusk</figcaption></figure>',
+            .'<details><summary>Details</summary><p id="lightbox-bridge-description">Stone arches</p></details><figcaption>Dusk</figcaption></figure>',
             $this->render('<twig:Lightbox id="bridge" src="/b.jpg" alt="A bridge" :width="8" :height="6" caption="Dusk" description="Stone arches" descriptionLabel="Details" />'),
         );
     }

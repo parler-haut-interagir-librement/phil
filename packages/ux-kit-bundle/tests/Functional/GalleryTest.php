@@ -20,7 +20,7 @@ final class GalleryTest extends KitTestCase
         self::assertSame(
             '<div class="isGallery"><ul role="list" aria-label="The festival">'
             .'<li><figure><img class="isImage hasRatio1x1 hasFitCover" src="/a.jpg" alt="The stage" width="800" height="600" loading="lazy" decoding="async"><figcaption>Opening</figcaption></figure></li>'
-            .'<li><figure><picture><source type="image/webp" srcset="/b.webp"><img class="isImage hasRatio1x1 hasFitCover" src="/b.jpg" alt="The crowd" width="600" height="800" loading="lazy" decoding="async"></picture><figcaption><small class="isCredit">Ana Lima</small></figcaption></figure></li>'
+            .'<li><figure><picture><source type="image/webp" srcset="/b.webp"><img class="isImage hasRatio1x1 hasFitCover" src="/b.jpg" alt="The crowd" width="600" height="800" loading="lazy" decoding="async"></picture><figcaption><small>Ana Lima</small></figcaption></figure></li>'
             .'</ul></div>',
             $this->render('<twig:Gallery label="The festival" :images="'.self::IMAGES.'" aspect="1/1" />'),
         );
@@ -98,7 +98,7 @@ final class GalleryTest extends KitTestCase
         $html = $this->render('<twig:Gallery label="L" :images="[{src: \'/a.jpg\', alt: \'A\', width: 8, height: 6, id: \'a\', preview: \'data:image/png;base64,iVBORw0KGgo=\', description: \'Lines\'}]" placeholder="neutral" descriptionLabel="More" />');
 
         self::assertStringContainsString('<img class="isImage hasPlaceholderNeutral hasPreview" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" id="a" aria-describedby="a-description" data-controller="image-preview" data-image-preview-src-value="data:image/png;base64,iVBORw0KGgo=">', $html);
-        self::assertStringContainsString('<details class="isDescription"><summary>More</summary><p id="a-description">Lines</p></details>', $html);
+        self::assertStringContainsString('<details><summary>More</summary><p id="a-description">Lines</p></details>', $html);
     }
 
     public function testInALightboxTheyReachTheThumbnail(): void
@@ -107,7 +107,7 @@ final class GalleryTest extends KitTestCase
 
         self::assertStringContainsString('<li data-width="8" data-height="6"><div class="isLightbox" data-controller="lightbox"><figure><button type="button" class="isLightboxTrigger" command="show-modal" commandfor="lightbox-g-1" aria-haspopup="dialog" aria-describedby="lightbox-g-1-description"', $html);
         self::assertStringContainsString('<img class="isImage hasPlaceholderBlue" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" fetchpriority="low">', $html);
-        self::assertStringContainsString('</button><details class="isDescription"><summary>Description</summary><p id="lightbox-g-1-description">Lines</p></details></figure>', $html);
+        self::assertStringContainsString('</button><details><summary>Description</summary><p id="lightbox-g-1-description">Lines</p></details></figure>', $html);
     }
 
     public function testACarouselIsARowTheKeyboardReachesItsMarkersAndButtonsNamed(): void

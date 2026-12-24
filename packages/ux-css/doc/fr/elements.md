@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=273d5cad7915a3016359e269a197bbd40baaf712ba4fcafb4f059afec4089493 -->
+<!-- phil-dev source-sha256=06f090a79abc6a7fb7efee20ae015e335282704b16c832cf5f64708d91a13a56 -->
 # Éléments
 
 La couche de base, `phil.base`, habille les éléments HTML sans classe.
@@ -14,7 +14,8 @@ La couche de base, `phil.base`, habille les éléments HTML sans classe.
 | `a` | La couleur des liens, un soulignement tiré de la police, plus épais au survol |
 | `:focus-visible` | Un anneau de `--phil-color-focus`, 3:1 sur la surface |
 | `img`, `svg`, `video`, `canvas`, `picture` | Des blocs, jamais plus larges que leur conteneur |
-| `figcaption`, `small` | La petite taille ; les légendes atténuées |
+| `figcaption`, `small` | La petite taille ; les légendes atténuées, chaque `small` y prend sa ligne |
+| `figure > details` | La description longue d'une figure, tout contre elle |
 | `hr` | Un filet de la couleur des bordures |
 | `code`, `kbd`, `samp`, `pre` | La pile à chasse fixe ; `pre` défile sur la surface surélevée |
 | `blockquote` | Un filet de la marque sur son côté de début |
@@ -112,7 +113,7 @@ de plusieurs rangées d'en-têtes.
 
 | Éléments | Ce qu'ils reçoivent |
 |---|---|
-| `dialog` | La largeur `--phil-panel-md` ou `--phil-dialog-size`, au plus la hauteur de l'écran, défilant à l'intérieur ; modal ou non |
+| `dialog` | Toute la largeur, au plus `--phil-panel-md` ou `--phil-dialog-size`, au plus la hauteur de l'écran, défilant à l'intérieur ; modal ou non |
 | `dialog > footer` | Ses actions au bout de la ligne |
 | `dialog::backdrop` | `--phil-color-backdrop` |
 | `html:has(dialog:modal)` | Tient la page immobile derrière une fenêtre modale |

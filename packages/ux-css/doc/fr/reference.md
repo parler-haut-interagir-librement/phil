@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d250d5b76c80469f0304bc6f1a6ac23f183c5c15eacce989801a0037dd19155 -->
+<!-- phil-dev source-sha256=70e6dcd87a090b988941545093df20ee2686b439d42e4fd512438e33886ff098 -->
 # Référence
 
 ## Fichiers
@@ -34,9 +34,9 @@
 | Parcours | `isBreadcrumb` `isPagination` `isStepper` `isDone` |
 | Contenu | `isAvatar` `isSeparator` `isVertical` `isCarousel` `isActivityCalendar` `isStriped` `hasHover` `isScrollable` `isQrCode` `isQrCodeCaption` |
 | Formulaires | `isField` `isHorizontal` `isResponsive` `isFieldSet` `isToggle` `isToggleInput` `isToggleGroup` `isRadioGroup` `isLoginForm` `isSignupForm` |
-| Listes et boîtes | `isItem` `isItemGroup` `isScrollArea` `isAspectRatio` `isCollapsible` `isKbdGroup` |
+| Listes et boîtes | `isItem` `isItemGroup` `isScrollArea` `isAspectRatio` `isKbdGroup` |
 | Graphiques | `isChart` `isChartImage` `isChartSeries` `isChartBar` `isChartLine` `isChartLegend` `isChartTable` |
-| Affichage | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `isImage` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isCredit` `isLicense` `isCreation` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
+| Affichage | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `isImage` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
 | Mise en page | `isStack` `isCluster` `isGrid` `isCenter` `isNarrow` `isSplit` `isFullHeight` `isCover` `isCoverBody` `isBleed` `hasEntrance` |
 | Utilitaires | `isVisuallyHidden` `isSkipLink` `isMuted` `isGrow` |
 

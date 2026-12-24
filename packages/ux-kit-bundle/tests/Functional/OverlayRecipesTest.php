@@ -34,9 +34,9 @@ final class OverlayRecipesTest extends KitTestCase
 
         self::assertStringStartsWith('<div data-slot="dialog" data-dialog-open-value="false" class="hasDialog" data-controller="dialog">', $html);
         self::assertStringContainsString('data-action="click-&gt;dialog#open" data-dialog-target="trigger" aria-haspopup="dialog" command="show-modal" commandfor="dialog-d">Open</button>', $html);
-        self::assertStringContainsString('<dialog id="dialog-d" closedby="closerequest" aria-labelledby="dialog-d-title" aria-describedby="dialog-d-description" data-slot="dialog-content" data-dialog-target="dialog" class="isDialog" data-action="close-&gt;dialog#closed">', $html);
-        self::assertStringContainsString('<h2 id="dialog-d-title" data-slot="dialog-title" class="isDialogTitle">T</h2><p id="dialog-d-description" data-slot="dialog-description" class="isDialogDescription">D</p>', $html);
-        self::assertStringContainsString('<footer data-slot="dialog-footer" class="isDialogFooter">', $html);
+        self::assertStringContainsString('<dialog id="dialog-d" closedby="closerequest" aria-labelledby="dialog-d-title" aria-describedby="dialog-d-description" data-slot="dialog-content" data-dialog-target="dialog" data-action="close-&gt;dialog#closed">', $html);
+        self::assertStringContainsString('<h2 id="dialog-d-title" data-slot="dialog-title">T</h2><p id="dialog-d-description" data-slot="dialog-description">D</p>', $html);
+        self::assertStringContainsString('<footer data-slot="dialog-footer">', $html);
         self::assertStringContainsString('command="close" commandfor="dialog-d">Cancel</button>', $html);
         self::assertStringContainsString('data-slot="dialog-close" class="isGhost hasIcon isIconOnly isSmall isDialogClose" type="button" data-action="click-&gt;dialog#close" command="close" commandfor="dialog-d"><span aria-hidden="true">&times;</span><span class="isVisuallyHidden">Close</span></button>', $html);
     }
@@ -104,9 +104,9 @@ final class OverlayRecipesTest extends KitTestCase
         self::assertStringStartsWith('<div data-slot="sheet" data-dialog-open-value="false" class="hasDialog" data-controller="dialog">', $html);
         self::assertStringContainsString('command="show-modal" commandfor="sheet-s"', $html);
         self::assertStringContainsString('<dialog id="sheet-s" closedby="closerequest" aria-labelledby="sheet-s-title" aria-describedby="sheet-s-description" data-slot="sheet-content" data-dialog-target="dialog" data-side="left" class="isSheet isStart" data-action="close-&gt;dialog#closed">', $html);
-        self::assertStringContainsString('<h2 id="sheet-s-title" data-slot="sheet-title" class="isSheetTitle">T</h2><p id="sheet-s-description" data-slot="sheet-description" class="isSheetDescription">D</p>', $html);
+        self::assertStringContainsString('<h2 id="sheet-s-title" data-slot="sheet-title">T</h2><p id="sheet-s-description" data-slot="sheet-description">D</p>', $html);
         self::assertStringContainsString('command="close" commandfor="sheet-s">Cancel</button>', $html);
-        self::assertStringContainsString('<footer data-slot="sheet-footer" class="isSheetFooter">', $html);
+        self::assertStringContainsString('<footer data-slot="sheet-footer">', $html);
     }
 
     public function testATooltip(): void

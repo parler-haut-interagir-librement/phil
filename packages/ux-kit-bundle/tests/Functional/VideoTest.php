@@ -22,8 +22,8 @@ final class VideoTest extends KitTestCase
             .'<track kind="captions" src="/talk.en.vtt" srclang="en" label="English">'
             .'<track kind="subtitles" src="/talk.fr.vtt" srclang="fr-CA" label="Français" default="">'
             .'<a href="/talk.webm">Download</a></video>'
-            .'<details class="isDescription"><summary>Transcript</summary><p id="talk-transcript">We open the doors.</p></details>'
-            .'<figcaption>The opening talk<small class="isCredit">Ana Lima</small></figcaption></figure>',
+            .'<details><summary>Transcript</summary><p id="talk-transcript">We open the doors.</p></details>'
+            .'<figcaption>The opening talk<small>Ana Lima</small></figcaption></figure>',
             $this->render('<twig:Video id="talk" class="wide" :sources="[{src: \'/talk.webm\', type: \'video/webm\'}, {src: \'/talk.mp4\', type: \'video/mp4\'}]" poster="/talk.jpg" :width="1280" :height="720" :tracks="[{src: \'/talk.en.vtt\', srclang: \'en\', label: \'English\'}, {src: \'/talk.fr.vtt\', srclang: \'fr-CA\', label: \'Français\', kind: \'subtitles\', default: true}]" fallbackLabel="Download" caption="The opening talk" credit="Ana Lima" transcript="We open the doors." />'),
         );
     }
@@ -74,7 +74,7 @@ final class VideoTest extends KitTestCase
     public function testWithoutAnIdentifierTheTranscriptHasOneOfItsOwn(): void
     {
         self::assertMatchesRegularExpression(
-            '#^<figure><video class="isVideo" controls="" preload="none" playsinline="" width="8" height="6" aria-describedby="(video-transcript-\d+)"><source src="/a.webm"><a href="/a.webm">Download the video</a></video><details class="isDescription"><summary>What is said</summary><p id="\1">Words</p></details></figure>$#',
+            '#^<figure><video class="isVideo" controls="" preload="none" playsinline="" width="8" height="6" aria-describedby="(video-transcript-\d+)"><source src="/a.webm"><a href="/a.webm">Download the video</a></video><details><summary>What is said</summary><p id="\1">Words</p></details></figure>$#',
             $this->render('<twig:Video src="/a.webm" :width="8" :height="6" transcript="Words" transcriptLabel="What is said" />'),
         );
     }

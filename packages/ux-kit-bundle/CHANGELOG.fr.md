@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bdbf6bd48551df455d3456c292481e7adc38bc157de837b21cd1fe4a4c8b8af5 -->
+<!-- phil-dev source-sha256=8f7d7bc26ad12cae0eadf72a05ce6f2676e18d85b38b6f97810ebef835570fb6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -47,6 +47,11 @@ La prochaine version est la 0.11.0-alpha.
   sa flèche plus d'identifiant.
 - Chaque recette exige `symfony/ux-twig-component` et `symfony/stimulus-bundle` en `^3.9`, et le kit `phil/ux-css` en
   `^0.9` : `^0.6.3` écartait toutes les versions depuis la 0.7. Le bundle exige l'extension `intl` de PHP.
+- **Rupture.** Les recettes n'écrivent plus de classe pour ce que la feuille de style lit de l'élément ou du `data-slot` :
+  `Table`, `Dialog`, `AlertDialog`, `Sheet`, `Collapsible`, la légende d'une `Image` et un `Separator` horizontal n'en ont
+  aucune. Une page stylée par l'une d'elles lit plutôt l'élément ou le `data-slot`. Une
+  copie de recette installée plus tôt garde son apparence avec `phil/ux-css` 0.9 : ses éléments et ses `data-slot` sont
+  les mêmes.
 
 ### Ajouté
 

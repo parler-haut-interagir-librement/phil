@@ -41,12 +41,12 @@ final class AdminTest extends TestCase
         self::assertStringContainsString('<span data-slot="badge" data-variant="outline" class="isBadge isOutline">Not required</span>', $html);
         self::assertStringContainsString('<span data-slot="badge" data-variant="default" class="isBadge">To accept to go on</span>', $html);
         self::assertStringContainsString('class="isButton isOutline" href="/terms/publish">Publish a version</a>', $html);
-        self::assertStringContainsString('<caption data-slot="table-caption" class="isTableCaption">Moments in the time zone America/Toronto.</caption>', $html);
-        self::assertStringContainsString('<th data-slot="table-head" class="isTableHead" scope="col">Published</th>', $html);
+        self::assertStringContainsString('<caption data-slot="table-caption">Moments in the time zone America/Toronto.</caption>', $html);
+        self::assertStringContainsString('<th data-slot="table-head" scope="col">Published</th>', $html);
         // Kept in UTC, shown in the time zone of the administration: 11:00 and 08:30 in UTC.
-        self::assertStringContainsString('<td data-slot="table-cell" class="isTableCell">2026-05-01 07:00</td>', $html);
-        self::assertStringContainsString('<td data-slot="table-cell" class="isTableCell">2026-06-01 04:30</td>', $html);
-        self::assertStringContainsString('<td data-slot="table-cell" class="isTableCell">en, fr</td>', $html);
+        self::assertStringContainsString('<td data-slot="table-cell">2026-05-01 07:00</td>', $html);
+        self::assertStringContainsString('<td data-slot="table-cell">2026-06-01 04:30</td>', $html);
+        self::assertStringContainsString('<td data-slot="table-cell">en, fr</td>', $html);
         self::assertSame(2, substr_count($html, 'No version yet.'));
         self::assertStringNotContainsString('data-slot="alert"', $html);
         self::assertMatchesRegularExpression('~<div data-slot="alert">\s*<p data-slot="alert-title"><strong>The version was published.</strong></p>~', (string) $this->controller($kit)->list(Request::create('/?done=published'))->getContent());

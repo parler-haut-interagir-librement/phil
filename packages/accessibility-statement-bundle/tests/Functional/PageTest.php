@@ -68,8 +68,8 @@ final class PageTest extends KernelTestCase
         self::assertMatchesRegularExpression('~<li>\s*<article data-slot="card" data-size="sm" class="isCard isSmall">~', $html);
         self::assertStringContainsString('<h4 class="phil-accessibility-statement__criterion">1.4.3 Contrast (Minimum) (level AA)</h4>', $html);
         self::assertStringContainsString('<div data-slot="card-content" class="isCardBody">', $html);
-        self::assertStringContainsString('<table data-slot="table" class="isTable">', $html);
-        self::assertStringContainsString('<th data-slot="table-head" class="isTableHead" scope="col">Version</th>', $html);
+        self::assertStringContainsString('<table data-slot="table">', $html);
+        self::assertStringContainsString('<th data-slot="table-head" scope="col">Version</th>', $html);
         self::assertMatchesRegularExpression('~<span data-slot="badge" data-variant="secondary" class="isBadge isSecondary">\s*in force\s*</span>~', $html);
         self::assertStringContainsString('<time datetime="2026-11-01">2026-11-01</time>', $html);
         self::assertStringContainsString('class="isButton isOutline" href="/forms/accessibility-feedback">Write to us</a>', $html, 'the form of phil/forms-bundle before the route');

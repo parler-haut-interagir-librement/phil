@@ -22,23 +22,23 @@
         {% else %}
             {% component (phil_sites_console_kit('Table')) %}
                 {% block content %}
-                    <thead class="isTableHeader"><tr class="isTableRow">
-                        <th class="isTableHead" scope="col">{{ 'column.site'|trans({}, domain) }}</th>
-                        <th class="isTableHead" scope="col">{{ 'column.health'|trans({}, domain) }}</th>
-                        <th class="isTableHead" scope="col">PHP</th>
-                        <th class="isTableHead" scope="col">Symfony</th>
-                        <th class="isTableHead" scope="col">{{ 'column.read_at'|trans({}, domain) }}</th>
-                        <th class="isTableHead" scope="col">{{ 'column.alerts'|trans({}, domain) }}</th>
+                    <thead><tr>
+                        <th scope="col">{{ 'column.site'|trans({}, domain) }}</th>
+                        <th scope="col">{{ 'column.health'|trans({}, domain) }}</th>
+                        <th scope="col">PHP</th>
+                        <th scope="col">Symfony</th>
+                        <th scope="col">{{ 'column.read_at'|trans({}, domain) }}</th>
+                        <th scope="col">{{ 'column.alerts'|trans({}, domain) }}</th>
                     </tr></thead>
-                    <tbody class="isTableBody">
+                    <tbody>
                         {% for overview in overviews %}
-                            <tr class="isTableRow" id="site-{{ overview.site.id }}">
-                                <td class="isTableCell"><a href="{{ path('phil_sites_console_site', {id: overview.site.id}) }}">{{ overview.site.name }}</a></td>
-                                <td class="isTableCell">{{ include('@PhilSitesConsole/_state.html.twig', {state: overview.health}) }}</td>
-                                <td class="isTableCell">{{ overview.snapshot ? overview.snapshot.php : '' }}</td>
-                                <td class="isTableCell">{{ overview.snapshot ? overview.snapshot.symfony : '' }}</td>
-                                <td class="isTableCell">{% if overview.snapshot %}<time datetime="{{ overview.snapshot.takenAt|date('c') }}">{{ overview.snapshot.takenAt|date('Y-m-d H:i T') }}</time>{% else %}{{ 'dashboard.never'|trans({}, domain) }}{% endif %}</td>
-                                <td class="isTableCell">{{ include('@PhilSitesConsole/_alerts.html.twig', {alerts: overview.alerts}) }}</td>
+                            <tr id="site-{{ overview.site.id }}">
+                                <td><a href="{{ path('phil_sites_console_site', {id: overview.site.id}) }}">{{ overview.site.name }}</a></td>
+                                <td>{{ include('@PhilSitesConsole/_state.html.twig', {state: overview.health}) }}</td>
+                                <td>{{ overview.snapshot ? overview.snapshot.php : '' }}</td>
+                                <td>{{ overview.snapshot ? overview.snapshot.symfony : '' }}</td>
+                                <td>{% if overview.snapshot %}<time datetime="{{ overview.snapshot.takenAt|date('c') }}">{{ overview.snapshot.takenAt|date('Y-m-d H:i T') }}</time>{% else %}{{ 'dashboard.never'|trans({}, domain) }}{% endif %}</td>
+                                <td>{{ include('@PhilSitesConsole/_alerts.html.twig', {alerts: overview.alerts}) }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>

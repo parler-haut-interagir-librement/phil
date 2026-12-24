@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01cacaa06839f7fcacfb55aa1329f840d3dc3735a762a9b99cbaf19869c20e31 -->
+<!-- phil-dev source-sha256=485a789f7bb91f688d3b9e25ed22d107e42efa8bbd018efeb24c1fe45148f813 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/sites-console-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+### Modifié
+
+- Les tableaux de la console écrivent de simples rangées et cellules, sans les classes `isTable…` que `phil/ux-css` 0.9
+  n'a plus.
 
 ## 0.1.5-alpha - 2026-12-22
 

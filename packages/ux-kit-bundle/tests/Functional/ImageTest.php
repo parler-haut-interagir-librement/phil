@@ -503,7 +503,7 @@ final class ImageTest extends KitTestCase
     public function testACreditAndALicenseFollowTheCaption(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/bridge.jpg" alt="A bridge" width="8" height="6" loading="lazy" decoding="async"><figcaption>The bridge at dusk<small class="isCredit">Photo: Ana Lima</small><small class="isLicense"><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption></figure>',
+            '<figure><img class="isImage" src="/bridge.jpg" alt="A bridge" width="8" height="6" loading="lazy" decoding="async"><figcaption>The bridge at dusk<small>Photo: Ana Lima</small><small><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption></figure>',
             $this->render('<twig:Image src="/bridge.jpg" alt="A bridge" :width="8" :height="6" caption="The bridge at dusk" credit="Photo: Ana Lima" license="CC BY 4.0" licenseHref="https://creativecommons.org/licenses/by/4.0/" />'),
         );
     }
@@ -511,11 +511,11 @@ final class ImageTest extends KitTestCase
     public function testACreditAloneMakesAFigureAndALicenseWithoutLinkIsText(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="" width="1" height="1" loading="lazy" decoding="async"><figcaption><small class="isCredit">Ana Lima</small><small class="isLicense">All rights reserved</small></figcaption></figure>',
+            '<figure><img class="isImage" src="/a.jpg" alt="" width="1" height="1" loading="lazy" decoding="async"><figcaption><small>Ana Lima</small><small>All rights reserved</small></figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="" :width="1" :height="1" credit="Ana Lima" license="All rights reserved" licenseHref="javascript:alert(1)" />'),
         );
         self::assertSame(
-            '<figure><picture><source type="image/webp" srcset="/a.webp"><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture><figcaption><small class="isLicense"><a href="/licence" rel="license">&lt;CC0&gt;</a></small></figcaption></figure>',
+            '<figure><picture><source type="image/webp" srcset="/a.webp"><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture><figcaption><small><a href="/licence" rel="license">&lt;CC0&gt;</a></small></figcaption></figure>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A" :width="1" :height="1" license="<CC0>" licenseHref="/licence" />'),
         );
     }
@@ -536,7 +536,7 @@ final class ImageTest extends KitTestCase
     public function testTheCreationIsSaidInTheCaptionInTheWordsOfTheVocabulary(string $code, string $label): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption><small class="isCreation" data-digital-source-type="'.$code.'">'.$label.'</small></figcaption></figure>',
+            '<figure><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption><small data-digital-source-type="'.$code.'">'.$label.'</small></figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" :creation="creation" />', ['creation' => $code]),
         );
     }
@@ -544,7 +544,7 @@ final class ImageTest extends KitTestCase
     public function testTheCreationTakesAnEnumAndALabelOfTheSite(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption>Dusk<small class="isCreation" data-digital-source-type="trainedAlgorithmicMedia">Image générée par IA</small></figcaption></figure>',
+            '<figure><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption>Dusk<small data-digital-source-type="trainedAlgorithmicMedia">Image générée par IA</small></figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" caption="Dusk" :creation="creation" creationLabel="Image générée par IA" />', ['creation' => SourceType::Generated]),
         );
         self::assertSame(
@@ -714,12 +714,12 @@ final class ImageTest extends KitTestCase
     {
         self::assertSame(
             '<figure><img class="isImage" src="/chart.png" alt="Visits by month" width="8" height="6" loading="lazy" decoding="async" id="visits" aria-describedby="visits-description">'
-            .'<details class="isDescription"><summary>Description</summary><p id="visits-description">Visits rose from 12 in January to 30 in February.</p></details></figure>',
+            .'<details><summary>Description</summary><p id="visits-description">Visits rose from 12 in January to 30 in February.</p></details></figure>',
             $this->render('<twig:Image src="/chart.png" alt="Visits by month" :width="8" :height="6" id="visits" description="Visits rose from 12 in January to 30 in February." />'),
         );
         self::assertSame(
             '<figure><picture><source type="image/webp" srcset="/chart.webp"><img class="isImage" src="/chart.png" alt="Visits" width="8" height="6" loading="lazy" decoding="async" id="visits" aria-describedby="note visits-description"></picture>'
-            .'<details class="isDescription"><summary>Long description</summary><p id="visits-description">&lt;b&gt;Rising&lt;/b&gt;</p></details><figcaption>Visits in 2026</figcaption></figure>',
+            .'<details><summary>Long description</summary><p id="visits-description">&lt;b&gt;Rising&lt;/b&gt;</p></details><figcaption>Visits in 2026</figcaption></figure>',
             $this->render('<twig:Picture src="/chart.png" :sources="[{type: \'image/webp\', srcset: \'/chart.webp\'}]" alt="Visits" :width="8" :height="6" id="visits" aria-describedby="note" caption="Visits in 2026" description="<b>Rising</b>" descriptionLabel="Long description" />'),
             'escaped, before the caption, beside a description of the page',
         );
@@ -729,14 +729,14 @@ final class ImageTest extends KitTestCase
     {
         $html = $this->render('<twig:Image src="/chart.png" alt="Visits" :width="8" :height="6" description="Rising" />');
 
-        self::assertMatchesRegularExpression('#^<figure><img class="isImage" src="/chart.png" alt="Visits" width="8" height="6" loading="lazy" decoding="async" aria-describedby="(image-description-\d+)"><details class="isDescription"><summary>Description</summary><p id="\1">Rising</p></details></figure>$#', $html);
+        self::assertMatchesRegularExpression('#^<figure><img class="isImage" src="/chart.png" alt="Visits" width="8" height="6" loading="lazy" decoding="async" aria-describedby="(image-description-\d+)"><details><summary>Description</summary><p id="\1">Rising</p></details></figure>$#', $html);
         self::assertNotSame($html, $this->render('<twig:Image src="/chart.png" alt="Visits" :width="8" :height="6" description="Rising" />'), 'two images, two identifiers');
     }
 
     public function testADecorativeImageShowsItsDescriptionWithoutBeingDescribed(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.png" alt="" width="1" height="1" loading="lazy" decoding="async" id="a"><details class="isDescription"><summary>Description</summary><p id="a-description">Lines</p></details></figure>',
+            '<figure><img class="isImage" src="/a.png" alt="" width="1" height="1" loading="lazy" decoding="async" id="a"><details><summary>Description</summary><p id="a-description">Lines</p></details></figure>',
             $this->render('<twig:Image src="/a.png" alt="" :width="1" :height="1" id="a" description="Lines" />'),
         );
     }
@@ -744,7 +744,7 @@ final class ImageTest extends KitTestCase
     public function testACaptionLaidOverItsImageGivesTheFigureItsClass(): void
     {
         self::assertSame(
-            '<figure class="hasOverlayCaption"><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Over it<small class="isCredit">Ana Lima</small></figcaption></figure>',
+            '<figure class="hasOverlayCaption"><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Over it<small>Ana Lima</small></figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="8" :height="6" caption="Over it" credit="Ana Lima" captionPosition="overlay" />'),
         );
         self::assertSame(
@@ -765,7 +765,7 @@ final class ImageTest extends KitTestCase
             'an unknown position stands below',
         );
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" id="a" aria-describedby="a-description"><details class="isDescription"><summary>Description</summary><p id="a-description">Long</p></details></figure>',
+            '<figure><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" id="a" aria-describedby="a-description"><details><summary>Description</summary><p id="a-description">Long</p></details></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="8" :height="6" id="a" description="Long" captionPosition="overlay" />'),
             'without a caption, nothing is laid over the image',
         );

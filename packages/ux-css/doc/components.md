@@ -182,7 +182,8 @@ of something still loading. Under reduced motion both stand still.
 `isAvatar`: a round picture, or initials on the quiet neutral, at the size of a control, so `isSmall` and `isLarge`
 apply.
 
-`isSeparator`: a rule, on an `hr`, or on both sides of a short label on a `div`; `isVertical` stands up inside a row.
+A separator is an `hr`; `isSeparator`, on a `div`, draws a rule on both sides of a short label. `isVertical` stands
+either up inside a row.
 
 `isCarousel`: slides in a row, snapped, each of width `--phil-carousel-item` (100 %), with `--phil-carousel-gap` between
 them. The template makes it focusable, so the keyboard can scroll it.
@@ -197,7 +198,7 @@ stands alone. `isActivityCalendarDay` is a day and `isActivityCalendarBlank` an 
 ## Tables
 
 `isStriped` stripes the rows of a table, `hasHover` lights the one under the pointer, and `isScrollable` is the box that
-scrolls a table too wide for the page, when a `figure` will not do. A selected `isTableRow` keeps its own fill among the
+scrolls a table too wide for the page, when a `figure` will not do. A selected row, `aria-selected="true"`, keeps its own fill among the
 stripes and under the pointer. The classes assume a table of data with one level of column headers, none merged: see
 [Tables of data](elements.md#tables-of-data).
 
@@ -293,13 +294,12 @@ where an inline `style` would be dropped:
 <img class="isImage hasRatio hasFitCover isHeroPhoto" src="/hall.jpg" alt="The hall" width="1500" height="1000">
 ```
 
-Under a caption, `isCredit`, `isLicense` and `isCreation` each take a line of their own: who made the image, its
-license, and how it was made.
+Each `small` of a caption takes a line of its own: who made the image, its license, and how it was made.
 
 ```html
 <figure>
     <img class="isImage" src="/bridge.jpg" alt="A bridge" width="800" height="600">
-    <figcaption>The bridge at dusk<small class="isCredit">Photo: Ana Lima</small><small class="isLicense"><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption>
+    <figcaption>The bridge at dusk<small>Photo: Ana Lima</small><small><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption>
 </figure>
 ```
 
@@ -313,13 +313,13 @@ a transparent picture once it has loaded: give it to photographs, not to logos.
 loads, as the picture will be, covering its box or, with `hasFitContain`, inside it. The controller sets the background
 through the CSSOM, which a strict Content Security Policy allows, where a `style` attribute would be dropped.
 
-`isDescription`, a disclosure under the image and before its caption, holds its long description; the image is
+A `details` under the image and before its caption holds its long description; the image is
 described by the paragraph inside.
 
 ```html
 <figure>
     <img class="isImage hasPlaceholderBlue" src="/chart.png" alt="Visits by month" width="800" height="600" aria-describedby="visits-description">
-    <details class="isDescription"><summary>Description</summary><p id="visits-description">Visits rose from 12 in January to 30 in February.</p></details>
+    <details><summary>Description</summary><p id="visits-description">Visits rose from 12 in January to 30 in February.</p></details>
 </figure>
 ```
 
@@ -474,8 +474,8 @@ same; the alert, above, is dressed by its `data-slot` first, as the other compon
 | Empty state | `isEmptyHeader`, `isEmptyMedia`, `isEmptyTitle`, `isEmptyDescription`, `isEmptyContent` |
 | Tabs | `isTabList`, `isTab`, `isTabPanel`; on the panel, `isCurrent` says which one shows while a script is yet to run; `isVertical` on the `isTabs` |
 | Accordion | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`, or the `data-slot` `accordion-item`, `accordion-trigger` and `accordion-content` |
-| Dialog | `hasDialog` keeps what opens it in the line; `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter`, `isDialogClose` in the corner |
-| Sheet | `isSheetHeader`, `isSheetTitle`, `isSheetDescription`, `isSheetFooter`, `isSheetClose` |
+| Dialog | A `dialog`; `hasDialog` keeps what opens it in the line; the `data-slot` `dialog-header`, `dialog-title`, `dialog-description` and `dialog-footer`, or the same of `alert-dialog-`; `isDialogClose` in the corner |
+| Sheet | The `data-slot` `sheet-header`, `sheet-title`, `sheet-description` and `sheet-footer`; `isSheetClose` in the corner |
 | Popover | `hasPopover` keeps what opens it in the line; `isPopover` is the panel, with `isTop`, `isStart`, `isEnd`, `isAlignedStart` or `isAlignedEnd` |
 | Tooltip | `isTooltipWrapper`, the bare popover that holds the `isTooltip`; `isTooltipArrow`, drawn on the edge facing the trigger where the browser has anchors; `isBottom`, `isStart` or `isEnd` on the wrapper, and `--phil-tooltip-offset` for more room |
 | Dropdown menu | `isDropdownItem` with `isDanger` or `isInset`, `isDropdownIndicator`, `isDropdownLabel`, `isDropdownSeparator`, `isDropdownGroup`, `isDropdownShortcut`, `isDropdownSub`, `isDropdownSubIcon` |
@@ -483,9 +483,9 @@ same; the alert, above, is dressed by its `data-slot` first, as the other compon
 | Breadcrumb | `isBreadcrumbList`, `isBreadcrumbItem`, `isBreadcrumbLink`, `isBreadcrumbPage`, `isBreadcrumbEllipsis`; `isBreadcrumbSeparator`, an item that replaces the drawn separator |
 | Pagination | `isPaginationList`, `isPaginationItem`, `isPaginationLink`, `isPaginationEllipsis` |
 | Carousel with buttons | `isCarouselFrame` around `isCarouselViewport`, which scrolls, `isCarouselTrack` and `isCarouselSlide`; `isCarouselPrevious`, `isCarouselNext`, `isCarouselToggle`; `isVertical`, `hasCenteredSlides` or `hasEndSlides` on the frame |
-| Table | `isTable`, `isTableCaption` under it, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow`, which `aria-selected="true"` gives the quiet fill of the brand and its loud border, at 3:1, `isTableHead`, `isTableCell` |
+| Table | Its elements, no class: `data-slot="table"` on the `table` puts the caption under it, centres the cells and closes the last row without a rule; `aria-selected="true"` gives any `tr` the quiet fill of the brand and its loud border, at 3:1 |
 | Aspect ratio | `isAspectRatio`, its picture or video covering it, kept to the ratio of its class, `hasRatio16x9`, `hasRatio4x3`, `hasRatio3x2`, `hasRatio1x1`, `hasRatio21x9`, `hasRatio3x4`, `hasRatio2x3`, `hasRatio9x16`, or of its `data-ratio-width` and `data-ratio-height` through a typed `attr()` where the browser reads one, else to `--phil-aspect-ratio`, else a square |
-| Collapsible | `isCollapsible`, a `details` without a frame; `isCollapsibleTrigger`, `isCollapsibleContent` |
+| Collapsible | A `details`; the `data-slot` `collapsible-trigger` keeps its summary as wide as its words, `collapsible-content` spaces what it opens |
 | Keys | `isKbdGroup`, the `kbd` elements of one shortcut side by side; each key is dressed by the classless base |
 | Field | `isField`, stacked, or side by side with `isHorizontal`, or with `isResponsive` on a container of 40rem or wider; `isDanger` on it colours the borders of its control; `isFieldLabel`, `isFieldDescription`, `isFieldError`, `isFieldSet`, `isFieldLegend`, `isFieldGroup`, `isFieldContent`, `isFieldTitle`, `isFieldSeparator` with a line on each side of its text |
 | Item | `isItem`, with `isOutline`, `isMuted` or `isSmall`, lit under the pointer when it is a link; `isItemMedia` with `hasIcon` or `hasImage`, `isItemContent`, `isItemTitle`, `isItemDescription`, `isItemActions`, `isItemHeader`, `isItemFooter`, `isItemGroup`, `isItemSeparator` |

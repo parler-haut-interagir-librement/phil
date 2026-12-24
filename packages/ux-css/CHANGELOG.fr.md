@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cccd721f06b69ed59f1a56d8c1e0b276598464a4a16e9d25689d88be52765e6f -->
+<!-- phil-dev source-sha256=9097621f5931dd89cd3e6c79b9a5de5bdd0760d2db7725a8b9060f77533a981b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -45,6 +45,16 @@ La prochaine version est la 0.9.0-alpha.
 - **Rupture.** `[popover][data-placed]`, `--phil-tooltip-arrow-x` et `--phil-tooltip-arrow-y`, qu'un contrôleur écrivait
   avec la place qu'il avait calculée. La flèche d'une infobulle demande son `isTooltipWrapper` et un
   `data-slot="tooltip-trigger"` dans la boîte `hasTooltip` ; les côtés s'écrivent sur le conteneur, plus sur la bulle.
+- **Rupture.** `isTable`, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow`, `isTableHead`, `isTableCell` et
+  `isTableCaption` : un tableau est habillé par ses éléments, et celui du kit par le `data-slot="table"` du `table`. Une
+  rangée sélectionnée est tout `tr` qui a `aria-selected="true"`. L'en-tête d'une rangée, dans le corps, est centré comme
+  ses cellules.
+- **Rupture.** `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter` et les mêmes
+  d'`isSheet`, au profit du `data-slot` de chaque partie ; `isCollapsible`, `isCollapsibleTrigger` et
+  `isCollapsibleContent`, au profit de `details` et des leurs ; `isCredit`, `isLicense` et `isCreation`, au profit de tout
+  `small` d'un `figcaption` ; `isDescription`, au profit du `details` d'une `figure`. Un `hr` n'a plus besoin
+  d'`isSeparator`, qui reste pour un `div` avec un libellé. Un `dialog` sans classe est aussi large que le permet la taille
+  de son panneau.
 
 ### Corrigé
 

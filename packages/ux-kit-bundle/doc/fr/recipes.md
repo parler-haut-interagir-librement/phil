@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5eafea9e57d01fa75c0de0f2f31ae2ecb31db856575cb36a06fecde175e6c391 -->
+<!-- phil-dev source-sha256=671f6156d8cd564a85757412b8799afc168c7a8b3a5edea729eb8d27e3eedcd0 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -119,14 +119,14 @@ et sa description.
 | `decoding` | `null` | `async`, `sync` ou `auto`, qui l'emporte sur `priority` ; `async` quand il est nul sans `priority` |
 | `caption` | `null` | Une `figcaption`, échappée : l'image est alors dans une `figure`, décorative ou non |
 | `captionPosition` | `'below'` | `below`, sous l'image, ou `overlay`, sur son pied, sur un voile assez sombre pour un texte clair, la `figure` de classe `hasOverlayCaption` |
-| `credit` | `null` | Qui a fait l'image, tel que le site l'écrit, dans un `small` de classe `isCredit` sous la légende |
-| `license`, `licenseHref` | `null` | Le nom de la licence, dans un `small` de classe `isLicense`, lié à son adresse avec `rel="license"` |
-| `creation` | `null` | Un code du vocabulaire IPTC Digital Source Type, ou une énumération dont la valeur en est un, dit dans un `small` de classe `isCreation` |
+| `credit` | `null` | Qui a fait l'image, tel que le site l'écrit, dans un `small` sous la légende |
+| `license`, `licenseHref` | `null` | Le nom de la licence, dans un `small`, lié à son adresse avec `rel="license"` |
+| `creation` | `null` | Un code du vocabulaire IPTC Digital Source Type, ou une énumération dont la valeur en est un, dit dans un `small` marqué `data-digital-source-type` |
 | `creationLabel` | `null` | Les mots qui disent la création ; `image.creation.` et le code quand il est nul, le nom du vocabulaire |
 | `deferred` | `false` | Une image loin sous la ligne de flottaison, demandée après les autres : `fetchpriority="low"` ; `priority` l'emporte |
 | `placeholder` | `null` | La couleur de sa boîte pendant le chargement, une teinte discrète des jetons : `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` (`hasPlaceholderBlue`…), ou `custom`, lue dans `--phil-image-placeholder` (`hasPlaceholder`) |
 | `preview` | `null` | Une toute petite version de l'image, en ligne en base 64 (PNG, JPEG, GIF, WebP ou AVIF), peinte floue derrière elle pendant son chargement par le contrôleur `image-preview` (`hasPreview`) ; toute autre valeur laissée de côté |
-| `description` | `null` | Une description longue, échappée, dans un `details` de classe `isDescription` après l'image, dont le texte décrit l'image par `aria-describedby` |
+| `description` | `null` | Une description longue, échappée, dans un `details` après l'image, dont le texte décrit l'image par `aria-describedby` |
 | `descriptionLabel` | `null` | Les mots du `summary` de la description ; `image.description` quand il est nul |
 | `frame` | `null` | Un cadre des jetons, des mots séparés par des espaces : `rounded` (`hasRounded`), `framed` (`hasFramed`), `raised` (`hasRaised`), ou `token` (`hasToken`), un disque carré dans un anneau pour un pion ou un avatar ; un mot inconnu laissé de côté |
 | `pixelated` | `false` | Du pixel art, agrandi sans flouter ses pixels (`hasPixelated`) |
@@ -288,7 +288,7 @@ crédit, sa licence et sa création. Sans source restante, rien n'est dessiné.
 | `label` | `null` | Le nom de la vidéo, `aria-label`, quand aucune légende ne la nomme |
 | `fallbackLabel` | `null` | Les mots du lien que montre un navigateur qui ne lit aucune vidéo ; `video.download` quand il est nul |
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | Comme pour `Image` |
-| `transcript` | `null` | Un dévoilement de classe `isDescription` après la vidéo, qui la décrit par `aria-describedby` |
+| `transcript` | `null` | Un dévoilement après la vidéo, qui la décrit par `aria-describedby` |
 | `transcriptLabel` | `null` | Les mots de son résumé ; `video.transcript` quand il est nul |
 
 Aucune lecture automatique : un attribut `autoplay` est écarté. Ses adresses sont contrôlées comme celles d'une image,

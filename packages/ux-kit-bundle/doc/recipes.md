@@ -116,14 +116,14 @@ its description.
 | `decoding` | `null` | `async`, `sync` or `auto`, overriding `priority`; `async` when null without `priority` |
 | `caption` | `null` | A `figcaption`, escaped: the image is then in a `figure`, decorative or not |
 | `captionPosition` | `'below'` | `below` the image, or `overlay`, over its foot on a veil dark enough for light text, the `figure` of class `hasOverlayCaption` |
-| `credit` | `null` | Who made the image, as the site writes it, in a `small` of class `isCredit` under the caption |
-| `license`, `licenseHref` | `null` | The name of the license, in a `small` of class `isLicense`, linked to its address with `rel="license"` |
-| `creation` | `null` | A code of the IPTC Digital Source Type vocabulary, or an enum whose value is one, said in a `small` of class `isCreation` |
+| `credit` | `null` | Who made the image, as the site writes it, in a `small` under the caption |
+| `license`, `licenseHref` | `null` | The name of the license, in a `small`, linked to its address with `rel="license"` |
+| `creation` | `null` | A code of the IPTC Digital Source Type vocabulary, or an enum whose value is one, said in a `small` marked `data-digital-source-type` |
 | `creationLabel` | `null` | The words that say the creation; `image.creation.` and the code when null, the vocabulary's name |
 | `deferred` | `false` | An image far below the fold, fetched after the others: `fetchpriority="low"`; `priority` wins over it |
 | `placeholder` | `null` | The colour of its box while it loads, a quiet tone of the tokens: `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` (`hasPlaceholderBlue`…), or `custom`, read from `--phil-image-placeholder` (`hasPlaceholder`) |
 | `preview` | `null` | A tiny version of the image, inline in base 64 (PNG, JPEG, GIF, WebP or AVIF), painted blurred behind it while it loads by the `image-preview` controller (`hasPreview`); any other value left out |
-| `description` | `null` | A long description, escaped, in a `details` of class `isDescription` after the image, its text the image is described by through `aria-describedby` |
+| `description` | `null` | A long description, escaped, in a `details` after the image, its text the image is described by through `aria-describedby` |
 | `descriptionLabel` | `null` | The words of the description's `summary`; `image.description` when null |
 | `frame` | `null` | A frame of the tokens, words separated by spaces: `rounded` (`hasRounded`), `framed` (`hasFramed`), `raised` (`hasRaised`), or `token` (`hasToken`), a square disc in a ring for a pawn or an avatar; an unknown word left out |
 | `pixelated` | `false` | Pixel art, enlarged without blurring its pixels (`hasPixelated`) |
@@ -283,7 +283,7 @@ creation. Without a source left, nothing is drawn.
 | `label` | `null` | The name of the video, `aria-label`, when no caption names it |
 | `fallbackLabel` | `null` | The words of the link a browser that plays no video shows; `video.download` when null |
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | As for `Image` |
-| `transcript` | `null` | A disclosure of class `isDescription` after the video, which describes it through `aria-describedby` |
+| `transcript` | `null` | A disclosure after the video, which describes it through `aria-describedby` |
 | `transcriptLabel` | `null` | The words of its summary; `video.transcript` when null |
 
 There is no autoplay: an `autoplay` attribute is left out. Its addresses are checked as those of an image, by

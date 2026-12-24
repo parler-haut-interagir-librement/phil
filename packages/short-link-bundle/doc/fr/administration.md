@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4be82b9b8e3052316aebbb298f26e23d203df41361b1ad60f057f561364bfeeb -->
+<!-- phil-dev source-sha256=faa74e70764bb0284b6f1a7c0ceb2eb495818b1b9fe8adec2e7fb870533d1476 -->
 # Administration
 
 L'administration liste les liens ; elle les crée, les modifie, les active, les désactive et les supprime, et elle
@@ -39,7 +39,7 @@ l'application.
 ## Les pages
 
 Les pages étendent `admin.layout`, dont le bloc `content` les contient. Elles emploient les noms de classes du kit
-PHIL UX — `isTable`, `isField`, `isButton`, `isAlert`, `isPagination`… —, que sa feuille de style dessine, sans exiger
+PHIL UX — `isField`, `isButton`, `isAlert`, `isPagination`… —, que sa feuille de style dessine, sans exiger
 les composants du kit. Leurs mots sont les messages du domaine `phil_short_link`, en anglais et en français. Les
 gabarits sous `@PhilShortLink/admin/` peuvent être remplacés dans `templates/bundles/PhilShortLinkBundle/admin/`.
 

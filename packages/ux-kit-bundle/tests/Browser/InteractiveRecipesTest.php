@@ -646,7 +646,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testASelectedRowHasTheLoudEdgeOfTheBrand(string $page): void
     {
         $this->open($page);
-        $this->perform('const probe = document.createElement("i"); probe.style.transition = "none"; document.body.append(probe); const colour = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; }; window.edge = colour("--phil-color-brand-border-loud"); window.ring = colour("--phil-color-focus"); window.row = document.querySelector("#rest .isTableBody .isTableRow"); window.report = document.querySelector("#report"); window.look = (element, property) => getComputedStyle(element)[property]; window.boxes = () => JSON.stringify([...document.querySelectorAll("#rest .isTableRow, #tree .isTreeRow")].map((row) => row.getBoundingClientRect())); window.before = window.boxes(); window.row.setAttribute("aria-selected", "true"); window.report.setAttribute("aria-selected", "true")');
+        $this->perform('const probe = document.createElement("i"); probe.style.transition = "none"; document.body.append(probe); const colour = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; }; window.edge = colour("--phil-color-brand-border-loud"); window.ring = colour("--phil-color-focus"); window.row = document.querySelector("#rest tbody tr"); window.report = document.querySelector("#report"); window.look = (element, property) => getComputedStyle(element)[property]; window.boxes = () => JSON.stringify([...document.querySelectorAll("#rest [data-slot=table] tr, #tree .isTreeRow")].map((row) => row.getBoundingClientRect())); window.before = window.boxes(); window.row.setAttribute("aria-selected", "true"); window.report.setAttribute("aria-selected", "true")');
 
         self::assertTrue($this->read('look(row, "outlineStyle") === "solid" && look(row, "outlineColor") === edge'), 'the row of the table');
         self::assertTrue($this->read('look(report.querySelector(".isTreeRow"), "borderTopStyle") === "solid" && look(report.querySelector(".isTreeRow"), "borderTopColor") === edge'), 'the row of the tree');
@@ -673,7 +673,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testASelectedRowKeepsItsFillAmongStripes(string $page): void
     {
         $this->open($page);
-        $this->perform('const body = document.querySelector("#rest .isTableBody"); body.closest("table").classList.add("isStriped"); for (let copy = 0; copy < 3; copy++) { body.append(body.firstElementChild.cloneNode(true)); } window.rows = [...body.children]; window.rows[0].setAttribute("aria-selected", "true"); window.rows[1].setAttribute("aria-selected", "true"); window.fill = (row) => getComputedStyle(row).backgroundColor');
+        $this->perform('const body = document.querySelector("#rest tbody"); body.closest("table").classList.add("isStriped"); for (let copy = 0; copy < 3; copy++) { body.append(body.firstElementChild.cloneNode(true)); } window.rows = [...body.children]; window.rows[0].setAttribute("aria-selected", "true"); window.rows[1].setAttribute("aria-selected", "true"); window.fill = (row) => getComputedStyle(row).backgroundColor');
 
         self::assertTrue($this->read('fill(rows[1]) === fill(rows[0])'), 'two selected rows, one of them striped');
         self::assertFalse($this->read('fill(rows[3]) === fill(rows[2]) || fill(rows[3]) === fill(rows[1])'), 'a striped row that is not selected');
@@ -690,7 +690,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         try {
             $this->open('index.html');
-            $this->perform('const probe = document.createElement("i"); document.body.append(probe); window.system = (name) => { probe.style.color = name; return getComputedStyle(probe).color; }; window.look = (selector, property, pseudo) => getComputedStyle(document.querySelector(selector), pseudo)[property]; document.querySelector("#report").setAttribute("aria-selected", "true"); document.querySelector("#rest .isTableRow").setAttribute("aria-selected", "true"); document.querySelector("#rest .isTableRow").classList.add("isChosen")');
+            $this->perform('const probe = document.createElement("i"); document.body.append(probe); window.system = (name) => { probe.style.color = name; return getComputedStyle(probe).color; }; window.look = (selector, property, pseudo) => getComputedStyle(document.querySelector(selector), pseudo)[property]; document.querySelector("#report").setAttribute("aria-selected", "true"); document.querySelector("#rest [data-slot=table] tr").setAttribute("aria-selected", "true"); document.querySelector("#rest [data-slot=table] tr").classList.add("isChosen")');
 
             foreach ([
                 'a pressed button' => '#button-pressed',
@@ -713,7 +713,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
             self::assertSame(5, $this->read('new Set([...document.querySelectorAll("#own .isActivityCalendar .isActivityCalendarDay")].map((day) => getComputedStyle(day).backgroundColor)).size'), 'the levels of a calendar');
             self::assertSame('rgba(0, 0, 0, 0)', $this->read('look("#button-busy", "color")'), 'the label under the ring of a busy button');
 
-            $this->perform('const body = document.querySelector("#rest .isTableBody"); body.append(body.firstElementChild.cloneNode(true)); body.lastElementChild.setAttribute("aria-selected", "true"); body.lastElementChild.classList.add("isStripedRow"); body.closest("table").classList.add("isStriped")');
+            $this->perform('const body = document.querySelector("#rest tbody"); body.append(body.firstElementChild.cloneNode(true)); body.lastElementChild.setAttribute("aria-selected", "true"); body.lastElementChild.classList.add("isStripedRow"); body.closest("table").classList.add("isStriped")');
             self::assertSame([true, true], $this->read('[look(".isStripedRow", "backgroundColor") === system("Highlight"), look(".isStripedRow", "color") === system("HighlightText")]'), 'a chosen row among stripes');
             $this->perform('document.querySelector(".isStripedRow").closest("table").classList.replace("isStriped", "hasHover")');
             $this->force(['hover']);

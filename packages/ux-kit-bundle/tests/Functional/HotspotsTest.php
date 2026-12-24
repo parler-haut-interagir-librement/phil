@@ -20,7 +20,7 @@ final class HotspotsTest extends KitTestCase
             .'<ul role="list" class="isHotspotsList" aria-label="Rooms">'
             .'<li class="isHotspot hasHotspotX20 hasHotspotY30" data-x="20" data-y="30"><a href="/stage">Stage</a></li>'
             .'<li class="isHotspot hasHotspotX75 hasHotspotY60" data-x="72.5" data-y="62.4"><a href="#bar">Bar &amp; café</a></li>'
-            .'</ul></div><figcaption>The hall<small class="isCredit">Ana Lima</small></figcaption></figure>',
+            .'</ul></div><figcaption>The hall<small>Ana Lima</small></figcaption></figure>',
             $this->render('<twig:Hotspots id="plan" class="wide" src="/plan.png" alt="The plan of the hall" :width="800" :height="400" label="Rooms" caption="The hall" credit="Ana Lima" :spots="[{x: 20, y: 30, label: \'Stage\', href: \'/stage\'}, {x: 72.5, y: 62.4, label: \'Bar & café\', href: \'#bar\'}]" />'),
         );
     }

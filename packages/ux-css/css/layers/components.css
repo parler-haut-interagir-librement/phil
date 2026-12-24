@@ -246,13 +246,6 @@ summary.isReaction {
     object-position: right;
 }
 
-/* Under the caption of an image, each on its own line: who made it, its license and how it was made. */
-.isCredit,
-.isLicense,
-.isCreation {
-    display: block;
-}
-
 /* The colour an image's box is painted while it loads, a quiet tone of the palette in clear and in dark; hasPlaceholder
    reads --phil-image-placeholder, which a class of the site sets. It stays behind a transparent picture once loaded:
    for photographs, not for logos. */
@@ -344,15 +337,6 @@ summary.isReaction {
     }
 }
 
-/* The long description of an image: a disclosure under it, before its caption. */
-.isDescription {
-    margin-block: var(--phil-space-xs) 0;
-}
-
-.isDescription > p {
-    margin: 0;
-}
-
 /* A gallery: its figures in a grid of columns as wide as its container allows, --phil-gallery-column at least, the
    gap growing with the container; each image fills its cell. */
 .isGallery {
@@ -438,6 +422,7 @@ summary.isReaction {
 .isLightboxDialog {
     --phil-dialog-size: 100vw;
 
+    inline-size: fit-content;
     padding: var(--phil-space-md);
 }
 
@@ -1575,31 +1560,27 @@ summary.isReaction {
     display: inline-block;
 }
 
-/* A modal as wide as its panel size allows, its close button in the corner, its parts spaced. */
-.isDialog {
-    inline-size: 100%;
-}
-
-:is(.isDialogHeader, .isSheetHeader) {
+/* A modal or a panel against an edge: its parts spaced, its close button in the corner. */
+:where([data-slot="dialog-header"], [data-slot="alert-dialog-header"], [data-slot="sheet-header"]) {
     display: flex;
     flex-direction: column;
     gap: var(--phil-space-2xs);
     padding-inline-end: var(--phil-control-lg);
 }
 
-:is(.isDialogTitle, .isSheetTitle) {
+:where([data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"]) {
     margin-block: 0;
     font-size: var(--phil-text-lg);
     line-height: var(--phil-leading-tight);
 }
 
-:is(.isDialogDescription, .isSheetDescription) {
+:where([data-slot="dialog-description"], [data-slot="alert-dialog-description"], [data-slot="sheet-description"]) {
     margin-block: 0;
     font-size: var(--phil-text-sm);
     color: var(--phil-color-text-muted);
 }
 
-:is(.isDialogFooter, .isSheetFooter) {
+:where([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="sheet-footer"]) {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -2405,12 +2386,12 @@ input:is(.isSwitch, [role="switch"]):checked::before {
     display: none;
 }
 
-hr.isSeparator {
+:where(hr[data-slot]) {
     margin-block: var(--phil-space-md);
     margin-inline: 0;
 }
 
-.isSeparator.isVertical {
+:is(hr, .isSeparator).isVertical {
     align-self: stretch;
     margin-block: 0;
     margin-inline: var(--phil-space-xs);
@@ -2580,41 +2561,49 @@ hr.isSeparator {
     overflow-x: auto;
 }
 
-.isStriped tbody tr:nth-child(even):where(:not(.isTableRow[aria-selected="true"])) {
+.isStriped tbody tr:nth-child(even):where(:not(tr[aria-selected="true"])) {
     background-color: var(--phil-color-surface-raised);
 }
 
-.hasHover tbody tr:hover:where(:not(.isTableRow[aria-selected="true"])) {
+.hasHover tbody tr:hover:where(:not(tr[aria-selected="true"])) {
     background-color: var(--phil-color-brand-fill-quiet);
 }
 
-.hasHover tbody tr:hover:where(:not(.isTableRow[aria-selected="true"])) :is(td, th) {
+.hasHover tbody tr:hover:where(:not(tr[aria-selected="true"])) :is(td, th) {
     color: var(--phil-color-brand-on-quiet);
 }
 
-/* A table in the kit's markup: its box scrolls, the caption reads under it, the last row closes without a rule. */
-.isTable {
+/* A table of the kit: its box scrolls, the caption reads under it, the last row closes without a rule. */
+:where([data-slot="table"]) {
     margin-block: 0;
 }
 
-.isTableCaption {
+:where([data-slot="table"] > caption) {
     margin-block: var(--phil-space-xs) 0;
     caption-side: bottom;
 }
 
-.isTableHeader {
+:where([data-slot="table"] > * > tr > :is(td, th)) {
+    vertical-align: middle;
+}
+
+:where([data-slot="table"] > thead) {
     white-space: nowrap;
 }
 
-.isTableBody > :last-child > * {
+:where([data-slot="table"] > thead > tr > th) {
+    vertical-align: bottom;
+}
+
+:where([data-slot="table"] > tbody > :last-child > *) {
     border-block-end: 0;
 }
 
-.isTableFooter {
+:where([data-slot="table"] > tfoot) {
     background-color: var(--phil-color-surface-raised);
 }
 
-.isTableRow[aria-selected="true"] {
+tr[aria-selected="true"] {
     color: var(--phil-color-brand-on-quiet);
     background-color: var(--phil-color-brand-fill-quiet);
 }
@@ -2623,17 +2612,9 @@ hr.isSeparator {
  * The quiet fill stands too close to the surface to say a selection alone (WCAG 1.4.11). An outline, since a border
  * would be merged with those of the cells; it gives way to the focus ring.
  */
-.isTableRow[aria-selected="true"]:where(:not(:focus-visible)) {
+tr[aria-selected="true"]:where(:not(:focus-visible)) {
     outline: var(--phil-border-md) solid var(--phil-color-brand-border-loud);
     outline-offset: calc(var(--phil-border-md) * -1);
-}
-
-.isTableHead {
-    vertical-align: bottom;
-}
-
-.isTableCell {
-    vertical-align: middle;
 }
 
 /* A button that copies a text: it keeps its place while its words change. */
@@ -3989,6 +3970,7 @@ code {
 }
 
 .isChartData {
+    margin-block: 0 var(--phil-space-md);
     font-size: var(--phil-text-sm);
 }
 
@@ -4048,17 +4030,12 @@ code {
 }
 
 /* A disclosure without the frame of an accordion: its summary and its content alone. */
-.isCollapsible {
-    padding: 0;
-    border: 0;
-}
-
-.isCollapsibleTrigger {
+:where([data-slot="collapsible-trigger"]) {
     inline-size: fit-content;
     cursor: pointer;
 }
 
-.isCollapsibleContent {
+:where([data-slot="collapsible-content"]) {
     padding-block-start: var(--phil-space-xs);
 }
 
@@ -4499,7 +4476,7 @@ a.isItem:hover {
     .isReaction[aria-pressed="true"],
     .isToggle:has(> .isToggleInput:checked),
     .isPagination a[aria-current]:not([aria-current="false"]),
-    .isTableRow[aria-selected="true"],
+    tr[aria-selected="true"],
     .isTreeItem[aria-selected="true"] > .isTreeRow,
     .isStepper > li[aria-current="step"]::before {
         color: HighlightText;
@@ -4513,7 +4490,7 @@ a.isItem:hover {
         outline-color: HighlightText;
     }
 
-    :is(.isTableRow[aria-selected="true"], .isTreeItem[aria-selected="true"] > .isTreeRow) a {
+    :is(tr[aria-selected="true"], .isTreeItem[aria-selected="true"] > .isTreeRow) a {
         color: inherit;
     }
 
