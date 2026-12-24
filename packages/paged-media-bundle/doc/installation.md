@@ -31,7 +31,10 @@ return [
 
 ## Running Gotenberg
 
-The stages and the conversions need a Gotenberg 9, which the official image runs:
+The stages and the conversions need a Gotenberg 9, which the official image runs.
+Use Gotenberg 9.13.0 or later: before it, a crafted document could make the server call addresses of its choice. The tag
+`gotenberg/gotenberg:9` follows the latest 9, but an image already downloaded stays as it was: run
+`docker compose pull gotenberg`.
 
 ```yaml
 # compose.yaml

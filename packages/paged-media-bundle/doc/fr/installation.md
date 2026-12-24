@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c71d0bf246333624ac84c89e4be5daf019645d4705af1dd8fb632ed68aa20433 -->
+<!-- phil-dev source-sha256=3e77ada4189372bf7add5b16beff49cdd61b4b9ba50ca322117179562eafec78 -->
 # Installation
 
 ## Prérequis
@@ -32,7 +32,10 @@ return [
 
 ## Exécuter Gotenberg
 
-Les étapes et les conversions ont besoin d'un Gotenberg 9, que l'image officielle exécute :
+Les étapes et les conversions ont besoin d'un Gotenberg 9, que l'image officielle exécute.
+Prenez Gotenberg 9.13.0 ou plus récent : avant, un document piégé pouvait faire appeler au serveur des adresses de son
+choix. L'étiquette `gotenberg/gotenberg:9` suit la dernière 9, mais une image déjà téléchargée reste comme elle était :
+lancez `docker compose pull gotenberg`.
 
 ```yaml
 # compose.yaml
