@@ -8,6 +8,7 @@ use Override;
 use Phil\EmailAddressBundle\Application\Contract\BounceMailbox;
 use Phil\EmailAddressBundle\Application\MailboxMessage;
 use RuntimeException;
+use SplMaxHeap;
 
 /**
  * A bounce mailbox the mail server delivers to as a Maildir: the messages of `new/` are fetched, the oldest first, and
@@ -35,29 +36,10 @@ final readonly class MaildirBounceMailbox implements BounceMailbox
     #[Override]
     public function fetch(int $limit): iterable
     {
-        $new = $this->directory.'/new';
-        $names = is_dir($new) ? scandir($new) : false;
-
-        if (false === $names) {
-            throw new RuntimeException(\sprintf('The Maildir "%s" has no readable new/ folder.', $this->directory));
-        }
-
-        $count = 0;
-
-        foreach ($names as $name) {
-            if ($count >= $limit) {
-                return;
-            }
-
-            if (!$this->isMessageName($name) || !is_file($new.'/'.$name)) {
-                continue;
-            }
-
-            $raw = @file_get_contents($new.'/'.$name, length: $this->maxBytes);
+        foreach ($this->oldest($this->directory.'/new', $limit) as $name) {
+            $raw = @file_get_contents($this->directory.'/new/'.$name, length: $this->maxBytes);
 
             if (false !== $raw) {
-                ++$count;
-
                 yield new MailboxMessage($name, $raw);
             }
         }
@@ -85,6 +67,48 @@ final readonly class MaildirBounceMailbox implements BounceMailbox
         if (!@rename($this->directory.'/new/'.$message->id, $cur.'/'.$name.':2,S')) {
             throw new RuntimeException(\sprintf('The message "%s" cannot be moved to cur/.', $message->id));
         }
+    }
+
+    /**
+     * The names of the oldest readable messages, first to last. A folder is not listed in order, so each name is read,
+     * but no more than the limit are held: a crowded mailbox costs no memory.
+     *
+     * @return list<string>
+     *
+     * @throws RuntimeException when the folder cannot be read
+     */
+    private function oldest(string $folder, int $limit): array
+    {
+        $handle = is_dir($folder) ? @opendir($folder) : false;
+
+        if (false === $handle) {
+            throw new RuntimeException(\sprintf('The Maildir "%s" has no readable new/ folder.', $this->directory));
+        }
+
+        $names = new /** @extends SplMaxHeap<string> */ class extends SplMaxHeap {
+            // As text: the heap itself compares "9" and "10" as numbers.
+            #[Override]
+            protected function compare(mixed $value1, mixed $value2): int
+            {
+                return strcmp($value1, $value2);
+            }
+        };
+
+        try {
+            while (false !== $name = readdir($handle)) {
+                if ($this->isMessageName($name) && is_file($folder.'/'.$name) && is_readable($folder.'/'.$name)) {
+                    $names->insert($name);
+                }
+
+                if ($names->count() > $limit) {
+                    $names->extract();
+                }
+            }
+        } finally {
+            closedir($handle);
+        }
+
+        return array_reverse(iterator_to_array($names, false));
     }
 
     private function isMessageName(string $name): bool

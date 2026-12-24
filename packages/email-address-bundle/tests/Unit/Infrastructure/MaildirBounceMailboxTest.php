@@ -62,6 +62,48 @@ final class MaildirBounceMailboxTest extends TestCase
         self::assertCount(3, iterator_to_array($mailbox->fetch(10), false));
     }
 
+    public function testTheNamesAreOrderedAsTextNotAsNumbers(): void
+    {
+        file_put_contents($this->directory.'/new/9', 'nine');
+        file_put_contents($this->directory.'/new/10', 'ten');
+        file_put_contents($this->directory.'/new/8', 'eight');
+
+        self::assertEquals([new MailboxMessage('10', 'ten'), new MailboxMessage('8', 'eight')], iterator_to_array(new MaildirBounceMailbox($this->directory)->fetch(2), false));
+    }
+
+    public function testAnUnreadableMessageTakesThePlaceOfNoOther(): void
+    {
+        file_put_contents($this->directory.'/new/1.a.host', 'unreadable');
+        file_put_contents($this->directory.'/new/2.b.host', 'second');
+        chmod($this->directory.'/new/1.a.host', 0);
+
+        if (is_readable($this->directory.'/new/1.a.host')) {
+            self::markTestSkipped('The superuser reads every file.');
+        }
+
+        self::assertEquals([new MailboxMessage('2.b.host', 'second')], iterator_to_array(new MaildirBounceMailbox($this->directory)->fetch(1), false));
+    }
+
+    public function testACrowdedMaildirIsReadWithoutHoldingItsNames(): void
+    {
+        stream_wrapper_register(CrowdedMaildir::SCHEME, CrowdedMaildir::class);
+
+        try {
+            $mailbox = new MaildirBounceMailbox(CrowdedMaildir::SCHEME.'://bounces');
+            // What the first read loads for good, its classes among others, is not what a crowded folder costs.
+            iterator_to_array($mailbox->fetch(1), false);
+            memory_reset_peak_usage();
+            $before = memory_get_usage();
+            $messages = iterator_to_array($mailbox->fetch(2), false);
+            $peak = memory_get_peak_usage() - $before;
+        } finally {
+            stream_wrapper_unregister(CrowdedMaildir::SCHEME);
+        }
+
+        self::assertEquals([new MailboxMessage(CrowdedMaildir::name(1), CrowdedMaildir::name(1)), new MailboxMessage(CrowdedMaildir::name(2), CrowdedMaildir::name(2))], $messages);
+        self::assertLessThan(262_144, $peak);
+    }
+
     public function testAMessageIsReadUpToTheSizeGiven(): void
     {
         file_put_contents($this->directory.'/new/1.a.host', 'abcdefghij');

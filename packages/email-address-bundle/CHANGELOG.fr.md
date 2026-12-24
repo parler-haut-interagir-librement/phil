@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b73648a63715330f27dc048dd141a618a4cdf1166e139f288891b9cf7e161072 -->
+<!-- phil-dev source-sha256=afe411a2238f58a79ae2fec3285b780276f574fbf2322a93aec7b1bcdaac1000 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/email-address-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Corrigé
+
+- `MaildirBounceMailbox` ne charge plus les noms d'un dossier `new/` entier pour en lire les premiers messages : il ne
+  garde que les noms des plus anciens, autant que la limite. Une boîte inondée de rebonds ne remplit plus la mémoire de
+  la commande qui la lit. Un message illisible ne compte plus dans la limite.
 
 ## 0.1.3-alpha - 2026-12-18
 

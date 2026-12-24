@@ -6,6 +6,16 @@ All notable changes to `phil/email-address-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Fixed
+
+- `MaildirBounceMailbox` no longer loads the names of a whole `new/` folder to read its first messages: it holds the
+  names of the oldest ones only, as many as the limit. A mailbox flooded with bounces no longer fills the memory of the
+  command that reads it. A message it cannot read no longer counts within the limit.
+
 ## 0.1.3-alpha - 2026-12-18
 
 ### Security
