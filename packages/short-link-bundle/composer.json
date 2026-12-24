@@ -43,7 +43,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/analytics-bundle": "^0.4@dev",
+        "phil/analytics-bundle": "^0.4.1@dev",
         "phil/bench": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/safe-http": "^0.5@dev",
@@ -70,6 +70,7 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/analytics-bundle": "<0.4.1",
         "symfony/form": "<8.2.2",
         "symfony/routing": "<8.2.2",
         "symfony/security-core": "<8.2.2",

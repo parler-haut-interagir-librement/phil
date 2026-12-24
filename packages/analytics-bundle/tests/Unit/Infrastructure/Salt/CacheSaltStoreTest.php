@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Tests\Unit\Infrastructure\Salt;
 
 use Override;
+use Phil\AnalyticsBundle\Domain\Exception\SaltUnavailable;
 use Phil\AnalyticsBundle\Infrastructure\Salt\CacheSaltStore;
+use Phil\AnalyticsBundle\Tests\Unit\Fixture\RefusingPool;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
@@ -17,6 +20,7 @@ use Symfony\Component\Lock\PersistingStoreInterface;
 use Symfony\Component\Lock\Store\InMemoryStore;
 
 #[CoversClass(CacheSaltStore::class)]
+#[CoversClass(SaltUnavailable::class)]
 final class CacheSaltStoreTest extends TestCase
 {
     public function testTheFirstClaimKeepsItsCandidateAndTheNextOnesReadIt(): void
@@ -67,6 +71,36 @@ final class CacheSaltStoreTest extends TestCase
         }
 
         self::assertSame('again', $store->claim('86400-1', 'again', 3600));
+    }
+
+    public function testASaltThePoolDidNotKeepIsRefused(): void
+    {
+        $locks = new LockFactory(new InMemoryStore());
+
+        try {
+            new CacheSaltStore(new RefusingPool(), $locks)->claim('86400-1', 'x', 3600);
+            self::fail('A salt no other request can read is not given.');
+        } catch (SaltUnavailable $saltUnavailable) {
+            self::assertSame('The cache pool did not keep the salt of the client digest.', $saltUnavailable->getMessage());
+        }
+
+        self::assertTrue($locks->createLock('phil_analytics.salt.'.hash('xxh128', '86400-1'))->acquire());
+    }
+
+    public function testTheSaltAnotherServerKeptIsReadAgain(): void
+    {
+        $store = new CacheSaltStore(new RefusingPool(static fn (): string => 'theirs'));
+
+        self::assertSame('theirs', $store->claim('86400-1', 'ours', 3600));
+    }
+
+    #[TestWith([''])]
+    #[TestWith([42])]
+    public function testAForeignEntryIsNoSalt(string|int $entry): void
+    {
+        $this->expectException(SaltUnavailable::class);
+
+        new CacheSaltStore(new RefusingPool(static fn (): string|int => $entry))->claim('86400-1', 'ours', 3600);
     }
 
     public function testTheLockIsReleased(): void

@@ -83,6 +83,7 @@ storage answers `false`: the page view is dropped.
 
 The digest's salt comes from `ForgottenSalt` over `CacheSaltStore`: a random salt per UTC day in `salt.cache_pool`,
 claimed under a lock when a lock factory is given, and forgotten by the pool at the end of the day
-([configuration.md](configuration.md#the-salt)).
+([configuration.md](configuration.md#the-salt)). `CacheSaltStore` throws `SaltUnavailable` when the pool did not keep
+the salt, and `Collector` then answers `OverBudget` without asking the limiter.
 
 Another adapter, written by the application, is in [extension-points.md](extension-points.md).

@@ -15,6 +15,7 @@ use Phil\AnalyticsBundle\Application\Measure\MeasureCounters;
 use Phil\AnalyticsBundle\Domain\Collection\AdmissionRule;
 use Phil\AnalyticsBundle\Domain\Collection\ClientDigester;
 use Phil\AnalyticsBundle\Domain\Collection\SiteStatus;
+use Phil\AnalyticsBundle\Domain\Exception\SaltUnavailable;
 use Phil\AnalyticsBundle\Domain\Measure\ClosedList;
 use Phil\AnalyticsBundle\Domain\Measure\Goal;
 use Phil\AnalyticsBundle\Domain\Measure\MeasurePlan;
@@ -30,6 +31,7 @@ use Phil\AnalyticsBundle\Domain\ValueObject\SiteId;
 use Phil\AnalyticsBundle\Infrastructure\Collection\NoOutboundLinks;
 use Phil\AnalyticsBundle\Infrastructure\Collection\UserAgentCrawlerDetector;
 use Phil\AnalyticsBundle\Tests\Unit\Fixture\InMemoryCounters;
+use Phil\IpAnonymizer\Contract\SaltProvider;
 use Phil\IpAnonymizer\FixedSalt;
 use Phil\IpAnonymizer\Salt;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -53,6 +55,8 @@ final class CollectorTest extends TestCase
     private array $consumed = [];
 
     private bool $accept = true;
+
+    private ?SaltProvider $salts = null;
 
     /**
      * @var list<string>
@@ -239,6 +243,21 @@ final class CollectorTest extends TestCase
         self::assertSame($status, $outcome->httpStatus());
     }
 
+    public function testNothingIsCountedWithoutTheSaltOfTheDigest(): void
+    {
+        $this->salts = new readonly class implements SaltProvider {
+            #[Override]
+            public function current(): never
+            {
+                throw new SaltUnavailable();
+            }
+        };
+
+        self::assertSame(CollectionOutcome::OverBudget, $this->collect(['path' => '/', 'verdict' => 'human']));
+        self::assertSame([], $this->store->counters);
+        self::assertSame([], $this->consumed);
+    }
+
     /**
      * @param array<string, mixed> $payload
      */
@@ -313,7 +332,7 @@ final class CollectorTest extends TestCase
                     return $this->test->consumed($site->value.'/'.$digest->toString());
                 }
             },
-            new ClientDigester(new FixedSalt(Salt::of('test', str_repeat('k', 32)))),
+            new ClientDigester($this->salts ?? new FixedSalt(Salt::of('test', str_repeat('k', 32)))),
             new ReferrerClassifier(HostList::of(['bing.com']), HostList::empty(), HostList::of(['spam.test'])),
             new AdmissionRule(),
             new UserAgentCrawlerDetector(),

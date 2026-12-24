@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49507f0c668afcd61fabbd361e48aaeef7f9a290c34590b3560a85fe7317d3a9 -->
+<!-- phil-dev source-sha256=a22369108a021612d3c80a9ca5dc24f5adea8d1b3d756364612d6457c8029a3a -->
 # Référence de l'API
 
 Chaque type public du bundle, par couche, avec son rôle et son état. Les espaces de noms sont relatifs à
@@ -37,6 +37,7 @@ lancent `Phil\Ddd\Exception\InvalidValue` sur une valeur invalide.
 | `Domain\Collection\Admission` | Ce que fait une page vue ; `advancesAudience()`, `advancesRobotVerdictCounter()`, `isRefusal()` | Implémenté et testé |
 | `Domain\Collection\AdmissionRule` | `decide(SiteStatus, PrivacySignals, bool $declaredCrawler, ReferralKind, Verdict): Admission`, dans un ordre fixe | Implémenté et testé, sur le `Verdict` de `phil/bot-detection-bundle` |
 | `Domain\Collection\ClientDigester` | `digestOf(string $ip): ClientDigest`, un `Pipeline` de `phil/ip-anonymizer` sous un `SaltProvider` | Implémenté et testé ([rate-limiting.md](rate-limiting.md)) |
+| `Domain\Exception\SaltUnavailable` | Le sel de l'empreinte du client n'a pas pu être gardé : rien n'est collecté ([rate-limiting.md](rate-limiting.md)) | Implémenté et testé |
 | `Domain\Source\ReferralKind` | `Direct`, `Search`, `Social`, `Website`, `Internal`, `Spam` ; `isVisit()` | Implémenté et testé |
 | `Domain\Source\ReferrerClassifier` | `classify(?string $referer, iterable<Origin> $ownOrigins): ReferralKind` sur trois `HostList` | Implémenté et testé |
 | `Domain\Device\DeviceClass` | `Desktop`, `Tablet`, `Mobile` ; `fromUserAgent()` | Implémenté et testé |

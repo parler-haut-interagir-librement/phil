@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2f4b9a8de2cb4e9da4221a150e95eab0f1a443852a9da036129c6ad47bebfff -->
+<!-- phil-dev source-sha256=9a4e1ce1c2ec14fd2d3d2c379d639f697c9009a7f6a797242f6939045b0c6560 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/analytics-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- La limite du point de collecte ne laisse plus tout passer quand la cache du sel est en panne. `CacheSaltStore` ignorait
+  un enregistrement refusé : chaque requête tirait alors son propre sel, aucune empreinte de client ne revenait deux
+  fois, et aucun budget n'était dépensé. Il lance maintenant `SaltUnavailable`, et le point de collecte répond 429 et ne
+  compte rien tant que la réserve ne garde pas le sel.
 
 ## 0.4.0-alpha - 2026-12-18
 

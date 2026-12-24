@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58f752f9d8b668cd2aee495a3a00c7961f218f254de948983fd1e1502e0b3944 -->
+<!-- phil-dev source-sha256=696eede8cc07be2c2ae9a9df34965807555864ee2cdd580246ff5245124ec681 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/heatmaps` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/analytics-bundle` avant la 0.4.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-16
 

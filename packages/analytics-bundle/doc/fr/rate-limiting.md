@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d3ca6248e9c0a6b57dd986fd510f05876b31ff41dbc2937b1686f2033218167 -->
+<!-- phil-dev source-sha256=b966200347486bdf2d2d037cd6b91c9aabd65fcc4b999c789e2a39701671b777 -->
 # Limitation de débit et empreinte du client
 
 Le point de collecte est public et fonctionne sans identifiants : un limiteur de débit **par site et par empreinte de
@@ -85,6 +85,7 @@ son stockage répond `false` : la page vue est abandonnée.
 
 Le sel de l'empreinte vient de `ForgottenSalt` sur `CacheSaltStore` : un sel aléatoire par jour UTC dans
 `salt.cache_pool`, réclamé sous un verrou quand une fabrique de verrous est donnée, et oublié par la réserve à la fin du
-jour ([configuration.md](configuration.md#le-sel)).
+jour ([configuration.md](configuration.md#le-sel)). `CacheSaltStore` lance `SaltUnavailable` quand la réserve n'a
+pas gardé le sel, et `Collector` répond alors `OverBudget` sans interroger le limiteur.
 
 Un autre adaptateur, écrit par l'application, est dans [extension-points.md](extension-points.md).

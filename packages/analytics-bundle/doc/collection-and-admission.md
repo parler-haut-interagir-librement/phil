@@ -202,7 +202,7 @@ The route only answers `POST`, is stateless (no session is started), and answers
 | `Counted` | 204 | Admitted: the audience counters, or the robot-verdict counter, advanced |
 | `NotCounted` | 204 | Accepted and counted nowhere: a privacy signal, a declared crawler, referrer spam, no verdict |
 | `Refused` | 403 | No site declares the origin, the site does not collect, or the client address is not an address |
-| `OverBudget` | 429 | Over the site's budget for this client, or the limiter could not answer |
+| `OverBudget` | 429 | Over the site's budget for this client, or the limiter or the store of the salt could not answer |
 | `TooLarge` | 413 | A body over `Collector::MAX_BODY_BYTES` (4096 bytes) |
 
 A `NotCounted` request answers like a counted one, so that a script cannot tell whether a visitor was counted.

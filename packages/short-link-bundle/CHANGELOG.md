@@ -15,6 +15,11 @@ The next version is 0.1.6-alpha.
 - The list of the links writes a plain table, marked `data-slot="table"`, without the classes `isTable…` that
   `phil/ux-css` 0.9 no longer has.
 
+### Security
+
+- Refuses `phil/analytics-bundle` before 0.4.1-alpha when installed, its latest security release; earlier versions are no
+  longer accepted.
+
 ## 0.1.5-alpha - 2026-12-22
 
 ### Changed
