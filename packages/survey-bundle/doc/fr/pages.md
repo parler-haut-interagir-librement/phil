@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5410498d39dbc6af10b94a87bfb8d256be5d922fa383ff05c329708a017d5c69 -->
+<!-- phil-dev source-sha256=eac33fbd47f4eca50a1d32e7b0f67f16aedd0740d8a2e9056ae96c6cbd4fc752 -->
 # Pages
 
 Les pages du bundle fonctionnent sans JavaScript ; Stimulus ajoute le rythme et la progression.
@@ -18,15 +18,17 @@ phil_survey:
 | `phil_survey_submit` | `POST /{key}` | Reçoit la réponse : la fin, la redirection avec `303`, ou de nouveau le formulaire avec ses erreurs, `422` |
 | `phil_survey_addendum` | `POST /{key}/addendum` | Ajoute un addendum avec le jeton du reçu |
 
-Une réponse refusée répond `409`, un formulaire non fiable `403`, une clé inconnue `404`. Les formulaires sont
-vérifiés par la protection CSRF sans état de Symfony, qui n'a pas besoin de session : le conteneur ne se construit pas
-tant que `framework.csrf_protection` est désactivé.
+Une réponse refusée répond `409`, un formulaire non fiable `403`, une clé inconnue `404`. Un réseau qui
+envoie trop de réponses reçoit `429`, un en-tête `Retry-After`, et de nouveau le formulaire avec ce qu'il a saisi
+([configuration](configuration.md#la-limite-du-formulaire-public)). Les formulaires sont vérifiés par la protection
+CSRF sans état de Symfony, qui n'a pas besoin de session : le conteneur ne se construit pas tant que
+`framework.csrf_protection` est désactivé.
 
 ## Gabarits
 
 | Gabarit | Variables |
 |---|---|
-| `@PhilSurvey/questionnaire.html.twig` | `questionnaire`, `subject`, `values`, `errors`, `refused`, `token` |
+| `@PhilSurvey/questionnaire.html.twig` | `questionnaire`, `subject`, `values`, `errors`, `refused`, `limited`, `token` |
 | `@PhilSurvey/_question.html.twig` | Une question, sa valeur et son erreur |
 | `@PhilSurvey/ending.html.twig` | `questionnaire`, `receipt`, `results`, `token` |
 | `@PhilSurvey/results.html.twig`, `@PhilSurvey/_result.html.twig` | Un `ResultsReport`, et un `QuestionResult` |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f72595b1a97e154865080f29174e68745a0a470359a2064ec4ea2409b21f9d5f -->
+<!-- phil-dev source-sha256=dc04cafb742fbee2456189ddca9ef4741f37627f6cf86f9d481088d019b21ddd -->
 # Installation
 
 ```sh
@@ -35,6 +35,11 @@ phil_survey:
     resource: '@PhilSurveyBundle/config/routes.php'
     prefix: /survey
 ```
+
+Les réponses au formulaire public sont limitées, et la limite compte dans `cache.app`. En production, le conteneur ne se
+construit pas quand cette réserve est propre à chaque serveur, comme elle l'est par défaut : nommez une réserve partagée,
+ou dites que l'application tourne sur un seul serveur
+([configuration](configuration.md#la-limite-du-formulaire-public)).
 
 Les gabarits emploient la fonction `html_attr` de `twig/html-extra` : installez `twig/extra-bundle` pour l'enregistrer.
 Avec AssetMapper et Symfony UX, le contrôleur Stimulus `progress` de `assets/` est enregistré par Symfony Flex ; les

@@ -12,6 +12,7 @@ use Phil\SurveyBundle\Application\Results;
 use Phil\SurveyBundle\Application\Submissions;
 use Phil\SurveyBundle\Domain\Exception\InvalidResponse;
 use Phil\SurveyBundle\Domain\ValueObject\Questionnaire;
+use Phil\SurveyBundle\Infrastructure\RateLimiter\SubmissionRateLimiter;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -41,6 +42,7 @@ final readonly class SurveyController
         private CurrentSubject $respondent,
         private SurveyGuard $guard,
         private Environment $twig,
+        private ?SubmissionRateLimiter $limiter = null,
     ) {
     }
 
@@ -60,6 +62,15 @@ final readonly class SurveyController
 
         try {
             $this->guard->assertTrusted($request->request->getString('_token'));
+            $retryAfter = $this->limiter?->retryAfter($request, $questionnaire->key);
+
+            if (null !== $retryAfter) {
+                $response = $this->form($questionnaire, $subject, $input, [], null, Response::HTTP_TOO_MANY_REQUESTS);
+                $response->headers->set('Retry-After', $retryAfter);
+
+                return $response;
+            }
+
             $receipt = $this->submissions->submit($questionnaire, $input, $this->respondent->current(), $subject);
         } catch (InvalidResponse $invalidResponse) {
             return $this->form($questionnaire, $subject, $input, $invalidResponse->errors, null, Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -109,6 +120,7 @@ final readonly class SurveyController
             'values' => $values,
             'errors' => $errors,
             'refused' => $refused,
+            'limited' => Response::HTTP_TOO_MANY_REQUESTS === $status,
             'token' => $this->guard->token(),
         ]), $status);
     }

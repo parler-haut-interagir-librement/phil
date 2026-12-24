@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea004673d4824b612e6afe4b83bf485c3e94bb7ce091d9fb98b1e2307b2dad06 -->
+<!-- phil-dev source-sha256=11c9a8f223d53e4b3f859491e07d7403ba5cdfffaa53a34592b25528f727bf2d -->
 # Référence
 
 | Type ou fichier | Rôle |
@@ -30,6 +30,7 @@
 | `Infrastructure\Doctrine\SurveyTables`, `SurveySchemaListener` | Les tables, et l'écouteur qui les ajoute au schéma de l'ORM |
 | `Infrastructure\Doctrine\DbalQuestionnaireRepository`, `DbalResponseRepository`, `Sql`, `Column` | Le stockage sur Doctrine DBAL, ses compteurs atomiques |
 | `Infrastructure\Http\SurveyController`, `SurveyGuard` | Les pages, et leur vérification CSRF sans état |
+| `Infrastructure\RateLimiter\SubmissionRateLimiter` | La limite du formulaire public, par questionnaire et par réseau |
 | `Infrastructure\Console\ExportQuestionnaireCommand`, `ImportQuestionnaireCommand`, `ImportQuestionsCommand` | `phil:survey:export`, `phil:survey:import`, `phil:survey:import-questions` |
 | `Infrastructure\Scheduler\SurveySchedule` | Le calendrier `phil_survey` |
 | `Infrastructure\Privacy\SurveyPrivacy` | Le module `survey` de `phil/privacy-bundle` |

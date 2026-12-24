@@ -1,0 +1,18 @@
+# The surveys of the site. An ending may redirect only to the origins listed below. See the configuration guide of
+# phil/survey-bundle.
+phil_survey:
+    connection: default
+    redirect_origins: []
+    # The limit of the public form counts in cache.app, which the prod environment refuses when it is local to each
+    # server: name a pool on a store the servers share, or say that the application runs on one server.
+    # rate_limit: { cache_pool: cache.app, single_server: false }
+    schedule:
+        enabled: true
+
+when@dev:
+    phil_survey:
+        allow_localhost: true
+
+when@test:
+    phil_survey:
+        allow_localhost: true

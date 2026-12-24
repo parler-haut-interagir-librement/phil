@@ -10,8 +10,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
+### Added
+
+- `rate_limit`, the limit of the public form: 60 responses per 10 minutes from one network to one questionnaire, on by
+  default. Past it, the page answers 429 with `Retry-After` and keeps what was typed.
+- The recipe of 0.4, in `recipe/0.4`.
+
 ### Changed
 
+- **Break.** In the `prod` environment, the container does not build while the limit counts in a cache pool local to each
+  server, which `cache.app` is by default. Name a pool on a shared store in `rate_limit.cache_pool`, or set
+  `rate_limit.single_server: true` when the application runs on one server.
+- `questionnaire.html.twig` receives `limited`, true when the limit refused the response. Your own version of the template
+  shows `survey.limited` with it, or the page is shown again without a reason.
 - Accepts `phil/forms-bundle` 0.5, the minor version its main branch opens, as well as 0.4.4 and later 0.4.
 
 ### Fixed
@@ -21,6 +32,8 @@ The next version is 0.4.0-alpha.
 
 ### Security
 
+- The public form of a questionnaire is limited: anyone could send it without end, and fill the tables, the quotas and
+  the results.
 - The names of the columns the repositories write in their statements are checked: anything but a plain name is refused
   before a query is made. The bundle gives constants only, so no released version could be injected through them.
 

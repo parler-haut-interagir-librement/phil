@@ -49,7 +49,8 @@ run concurrent processes against one quota on MySQL and PostgreSQL and check tha
 
 The page says whether a questionnaire is anonymous before its first question. An anonymous response keeps:
 
-- no respondent and no IP address — the tables have no column for one;
+- no respondent and no IP address — the tables have no column for one, and the limit of the public form keeps only a
+  keyed hash of the network, in the cache, for the time of its window;
 - a random identifier, a UUID v4, which holds no time;
 - the day it was sent, at midnight UTC, and not the time.
 

@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\SurveyBundle\Infrastructure\DependencyInjection;
 
+use DateMalformedStringException;
+use DateTimeImmutable;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
+use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimit\StrictCacheStorage;
 use Phil\SurveyBundle\Application\Addenda;
 use Phil\SurveyBundle\Application\BuiltInTemplates;
 use Phil\SurveyBundle\Application\Contract\FeedbackSessions;
@@ -31,11 +35,16 @@ use Phil\SurveyBundle\Infrastructure\Doctrine\SurveySchemaListener;
 use Phil\SurveyBundle\Infrastructure\Http\SurveyController;
 use Phil\SurveyBundle\Infrastructure\Http\SurveyGuard;
 use Phil\SurveyBundle\Infrastructure\Privacy\SurveyPrivacy;
+use Phil\SurveyBundle\Infrastructure\RateLimiter\SubmissionRateLimiter;
 use Phil\SurveyBundle\Infrastructure\Scheduler\SurveySchedule;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 
 /**
@@ -51,6 +60,7 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
  *     respondent: ?string,
  *     sessions: ?string,
  *     pages: bool,
+ *     rate_limit: array{enabled: bool, limit: int, interval: string, cache_pool: string, single_server: bool},
  *     schedule: array{enabled: bool, at: string, timezone: string},
  * }
  */
@@ -122,6 +132,45 @@ final class SurveyServices
     }
 
     /**
+     * The limit of the public form, in the pool of `rate_limit.cache_pool` and under `lock.factory` when it is defined;
+     * null when it is off.
+     *
+     * @param Config $config
+     *
+     * @throws InvalidConfigurationException when the interval is not a duration
+     */
+    private static function submissionLimiter(ContainerBuilder $container, array $config): ?Reference
+    {
+        $limit = $config['rate_limit'];
+
+        if (!$limit['enabled']) {
+            return null;
+        }
+
+        try {
+            $seconds = new DateTimeImmutable('@0')->modify('+'.$limit['interval'])->getTimestamp();
+        } catch (DateMalformedStringException) {
+            $seconds = 0;
+        }
+
+        if ($seconds <= 0) {
+            throw new InvalidConfigurationException(\sprintf('"phil_survey.rate_limit.interval" is a duration, such as "10 minutes", not "%s".', $limit['interval']));
+        }
+
+        RateLimitGuard::watch($container, $limit['cache_pool'], 'phil_survey.rate_limit.cache_pool', $limit['single_server'], 'enabled');
+        $container->register(SubmissionRateLimiter::class, SubmissionRateLimiter::class)->setArguments([
+            new Definition(RateLimiterFactory::class, [
+                ['id' => 'phil_survey.submission', 'policy' => 'sliding_window', 'limit' => $limit['limit'], 'interval' => $limit['interval']],
+                new Definition(StrictCacheStorage::class, [new Reference($limit['cache_pool'])]),
+                new Reference('lock.factory', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            ]),
+            $config['secret'],
+        ]);
+
+        return new Reference(SubmissionRateLimiter::class);
+    }
+
+    /**
      * @param Config $config
      */
     private static function integrations(ContainerBuilder $container, array $config): void
@@ -137,6 +186,7 @@ final class SurveyServices
                     new Reference(RespondentPass::RESPONDENT),
                     new Reference(SurveyGuard::class),
                     new Reference('twig'),
+                    self::submissionLimiter($container, $config),
                 ])
                 ->setPublic(true);
         }

@@ -9,12 +9,14 @@ use Phil\SurveyBundle\Application\Questionnaires;
 use Phil\SurveyBundle\Domain\ValueObject\Questionnaire;
 use Phil\SurveyBundle\Infrastructure\DependencyInjection\RespondentPass;
 use Phil\SurveyBundle\Infrastructure\DependencyInjection\SurveyServices;
+use Phil\SurveyBundle\Infrastructure\Doctrine\Column;
 use Phil\SurveyBundle\Infrastructure\Doctrine\SurveySchemaListener;
 use Phil\SurveyBundle\Infrastructure\Http\SurveyController;
 use Phil\SurveyBundle\Infrastructure\Http\SurveyGuard;
 use Phil\SurveyBundle\Tests\Fixtures\Samples;
 use Phil\SurveyBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -47,6 +49,11 @@ final class SurveyPagesTest extends WebTestCase
         $kernel = $this->client->getKernel();
         $this->assertInstanceOf(TestKernel::class, $kernel);
         $kernel->resetDatabase();
+
+        // On files, which outlive a test: the kernel empties a pool in memory between two requests.
+        $limits = self::getContainer()->get('cache.app');
+        $this->assertInstanceOf(CacheItemPoolInterface::class, $limits);
+        $limits->clear();
     }
 
     public function testTheSchemaOfTheOrmHoldsTheTables(): void
@@ -137,6 +144,33 @@ final class SurveyPagesTest extends WebTestCase
         self::assertStringContainsString('The form expired', (string) $this->client->getResponse()->getContent());
     }
 
+    public function testANetworkThatAnswersTooOftenIsRefusedAndKeepsWhatItTyped(): void
+    {
+        $this->save(Questionnaire::fromArray(Samples::colour()));
+        $this->save(Questionnaire::fromArray(Samples::colour(['key' => 'other'])));
+        $this->client->request('POST', '/survey/colour', ['_token' => 'forged', 'answers' => ['colour' => 'red']], [], ['HTTP_ORIGIN' => 'https://evil.example']);
+        $this->answerColour('red');
+        $this->answerColour('red');
+        $this->answerColour('red');
+        self::assertResponseIsSuccessful();
+
+        $crawler = $this->answerColour('blue');
+
+        self::assertResponseStatusCodeSame(429);
+        self::assertMatchesRegularExpression('/ GMT$/D', (string) $this->client->getResponse()->headers->get('Retry-After'));
+        self::assertSame('Too many answers were sent from your network in a short time. Yours were not received: they are still below, send them again in a few minutes.', $crawler->filter('.phil-survey__limited[role=alert]')->text());
+        self::assertCount(1, $crawler->filter('input[name="answers[colour]"][value=blue][checked]'));
+        self::assertCount(0, $crawler->filter('.phil-survey__errors'));
+        $this->assertResponses(3, 'colour');
+
+        $form = $this->client->request('GET', '/survey/other')->filter('form')->form();
+        self::assertResponseIsSuccessful();
+        $form->setValues(['answers[colour]' => 'red']);
+        $this->client->submit($form);
+        self::assertResponseIsSuccessful();
+        $this->assertResponses(1, 'other');
+    }
+
     public function testAnEndingRedirectsToAnAllowedOrigin(): void
     {
         $this->save(Questionnaire::fromArray(Samples::colour(['kind' => 'routing', 'endings' => [
@@ -222,5 +256,13 @@ final class SurveyPagesTest extends WebTestCase
         $questionnaires = self::getContainer()->get(Questionnaires::class);
         $this->assertInstanceOf(Questionnaires::class, $questionnaires);
         $questionnaires->save($questionnaire);
+    }
+
+    private function assertResponses(int $expected, string $questionnaire): void
+    {
+        $kernel = $this->client->getKernel();
+        $this->assertInstanceOf(TestKernel::class, $kernel);
+
+        self::assertSame($expected, Column::int($kernel->connection()->fetchOne('SELECT COUNT(*) FROM phil_survey_responses WHERE questionnaire = ?', [$questionnaire])));
     }
 }
