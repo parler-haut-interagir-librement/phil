@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a77ae6b61448f9dd0ecc4f3e4411acdc8b9cc1d4cd5827d300bc39c3830ebb4 -->
+<!-- phil-dev source-sha256=c32d36ce096cc2ec6457528971ba1e04bb107a27b588a27f71780fba134965b1 -->
 # Sécurité
 
 Les fichiers de sous-titres et de transcriptions viennent de membres, d'éditeurs, de services de reconnaissance vocale
@@ -7,7 +7,7 @@ et d'autres sites. La bibliothèque les lit comme hostiles.
 ## Un travail borné
 
 `Limits` plafonne les octets d'un document, ses repères, le texte d'un repère et les problèmes qu'une inspection
-liste, ainsi que les notes, les régions et les blocs de style d'un document WebVTT ; au-delà d'un plafond, le lecteur
+liste, ainsi que les notes, les régions et les blocs de style d'un document WebVTT, et les lignes d'un document WebVTT ou SRT ; au-delà d'un plafond, le lecteur
 lève `Exception\LimitExceeded` avant que cela ne coûte davantage. Un fichier qui tient dans les octets permis ne peut pas
 devenir plus d'objets que les plafonds : chaque bloc est compté avant d'être lu, et une région est comparée à celles qui
 la précèdent par son identifiant, en temps constant. Le JSON est

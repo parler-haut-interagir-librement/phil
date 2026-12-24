@@ -43,5 +43,6 @@ are strict only, and their problems name the chapter.
 `Limits` bounds the work on one document, whatever it holds: `maxBytes` (16 MiB by default), `maxCues` (100 000 cues,
 segments, paragraphs or chapters), `maxTextBytes` (64 KiB for the text of one cue, title, note or style) and
 `maxIssues` (1 000 problems listed). A WebVTT document also has `maxNotes` (100 000 `NOTE` blocks), `maxRegions`
-(1 000 regions) and `maxStyles` (1 000 `STYLE` blocks), each counted before the block is read. Past one of them, the
+(1 000 regions) and `maxStyles` (1 000 `STYLE` blocks), each counted before the block is read.
+A WebVTT or SRT document has `maxLines` (1 000 000 lines), counted before it is split. Past one of them, the
 reader throws `Exception\LimitExceeded`, in `read()` and in `inspect()` alike. See [Security](security.md).

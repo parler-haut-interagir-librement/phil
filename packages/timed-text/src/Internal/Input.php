@@ -40,11 +40,18 @@ final class Input
      *
      * @return non-empty-list<string>
      *
-     * @throws LimitExceeded when the document is larger than the limits allow
+     * @throws LimitExceeded when the document is larger or holds more lines than the limits allow
      */
     public static function lines(string $input, Limits $limits): array
     {
-        $lines = preg_split('/\r\n|\r|\n/', self::text($input, $limits));
+        $text = self::text($input, $limits);
+        $breaks = substr_count($text, "\n") + substr_count($text, "\r") - substr_count($text, "\r\n");
+
+        if ($breaks >= $limits->maxLines) {
+            throw LimitExceeded::count('lines', $limits->maxLines);
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', $text);
 
         return false === $lines || [] === $lines ? [''] : $lines;
     }

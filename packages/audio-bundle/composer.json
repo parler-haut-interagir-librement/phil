@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-sodium": "*",
         "phil/audio": "^0.2@dev",
-        "phil/timed-text": "^0.1.2@dev",
+        "phil/timed-text": "^0.1.4@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/messenger": "^8.2"

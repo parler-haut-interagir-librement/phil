@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-intl": "*",
         "ext-mbstring": "*",
-        "phil/timed-text": "^0.1.2@dev",
+        "phil/timed-text": "^0.1.4@dev",
         "phil/url": "^0.1.6@dev || ^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

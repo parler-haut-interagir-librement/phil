@@ -6,6 +6,16 @@ All notable changes to `phil/timed-text` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- The lines of a WebVTT or SRT document were all split before a limit on what they hold applied: 2 MB of line breaks took
+  close to 50 MB of memory. `Limits` gains `maxLines`, 1 000 000 by default, counted before the document is split; past
+  it, the reader throws `LimitExceeded` (audit P-47).
+
 ## 0.1.3-alpha - 2026-12-22
 
 ### Changed

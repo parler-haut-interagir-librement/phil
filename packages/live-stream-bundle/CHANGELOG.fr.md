@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f1e1f525c6bc7005c38aade475bb410f9903c4df42cb238fc76a723ccfc6e5d6 -->
+<!-- phil-dev source-sha256=35bb89ea06148ec65a68f995e5f87d31e3b822d3893e01848f389bdd818ceb1a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/live-stream-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige au moins `phil/timed-text` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 

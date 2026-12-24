@@ -12,7 +12,9 @@ use Phil\TimedText\Internal\Input;
 use Phil\TimedText\Internal\IssueLog;
 use Phil\TimedText\Issue;
 use Phil\TimedText\Limits;
+use Phil\TimedText\Srt\SrtReader;
 use Phil\TimedText\Track;
+use Phil\TimedText\WebVtt\WebVttReader;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +34,8 @@ final class LimitsTest extends TestCase
 
         self::assertSame([16_777_216, 100_000, 65_536, 1_000], [$limits->maxBytes, $limits->maxCues, $limits->maxTextBytes, $limits->maxIssues]);
         self::assertSame([100_000, 1_000, 1_000], [$limits->maxNotes, $limits->maxRegions, $limits->maxStyles]);
+        self::assertSame(1_000_000, $limits->maxLines);
+        self::assertSame(1, new Limits(maxLines: 1)->maxLines);
         self::assertSame([1, 1, 1, 1], [new Limits(1, 1, 1, 1, 1, 1, 1)->maxIssues, new Limits(maxNotes: 1)->maxNotes, new Limits(maxRegions: 1)->maxRegions, new Limits(maxStyles: 1)->maxStyles]);
     }
 
@@ -40,22 +44,60 @@ final class LimitsTest extends TestCase
      */
     public static function belowOne(): iterable
     {
-        yield 'bytes' => [0, 1, 1, 1, 1, 1, 1];
-        yield 'cues' => [1, 0, 1, 1, 1, 1, 1];
-        yield 'text' => [1, 1, 0, 1, 1, 1, 1];
-        yield 'issues' => [1, 1, 1, 0, 1, 1, 1];
-        yield 'notes' => [1, 1, 1, 1, 0, 1, 1];
-        yield 'regions' => [1, 1, 1, 1, 1, 0, 1];
-        yield 'styles' => [1, 1, 1, 1, 1, 1, 0];
+        yield 'bytes' => [0, 1, 1, 1, 1, 1, 1, 1];
+        yield 'cues' => [1, 0, 1, 1, 1, 1, 1, 1];
+        yield 'text' => [1, 1, 0, 1, 1, 1, 1, 1];
+        yield 'issues' => [1, 1, 1, 0, 1, 1, 1, 1];
+        yield 'notes' => [1, 1, 1, 1, 0, 1, 1, 1];
+        yield 'regions' => [1, 1, 1, 1, 1, 0, 1, 1];
+        yield 'styles' => [1, 1, 1, 1, 1, 1, 0, 1];
+        yield 'lines' => [1, 1, 1, 1, 1, 1, 1, 0];
     }
 
     #[DataProvider('belowOne')]
-    public function testEveryLimitIsAtLeastOne(int $bytes, int $cues, int $text, int $issues, int $notes, int $regions, int $styles): void
+    public function testEveryLimitIsAtLeastOne(int $bytes, int $cues, int $text, int $issues, int $notes, int $regions, int $styles, int $lines): void
     {
         $this->expectException(InvalidLimits::class);
         $this->expectExceptionMessageIsOrContains('Every limit is at least 1.');
 
-        new Limits($bytes, $cues, $text, $issues, $notes, $regions, $styles);
+        new Limits($bytes, $cues, $text, $issues, $notes, $regions, $styles, $lines);
+    }
+
+    public function testTheLinesOfTheLimitAreSplitAndOneMoreIsRefused(): void
+    {
+        self::assertSame([''], Input::lines('', new Limits(maxLines: 1)));
+
+        // CRLF ends one line, a CR alone another; the empty text after the last break is a line too.
+        foreach (["a\nb\nc\n", "a\r\nb\r\nc\r\n", "a\rb\rc\r", "\r\r\n\n"] as $text) {
+            self::assertCount(4, Input::lines($text, new Limits(maxLines: 4)));
+
+            try {
+                Input::lines($text, new Limits(maxLines: 3));
+                self::fail('The lines past the limit are split.');
+            } catch (LimitExceeded $limitExceeded) {
+                self::assertSame('The document holds more than 3 lines.', $limitExceeded->getMessage());
+            }
+        }
+    }
+
+    public function testBothReadersCountTheLinesBeforeTheyRead(): void
+    {
+        $limits = new Limits(maxLines: 5);
+        $refused = 0;
+
+        foreach ([[new WebVttReader($limits), "WEBVTT\n\n00:01.000 --> 00:02.000\nA\n"], [new SrtReader($limits), "1\n00:00:01,000 --> 00:00:02,000\nA\n\n"]] as [$reader, $text]) {
+            self::assertCount(1, $reader->read($text)->cues);
+
+            foreach ([$reader->read(...), $reader->inspect(...)] as $read) {
+                try {
+                    $read($text."\n");
+                } catch (LimitExceeded) {
+                    ++$refused;
+                }
+            }
+        }
+
+        self::assertSame(4, $refused);
     }
 
     public function testTheInputIsCheckedAndCleaned(): void

@@ -20,6 +20,7 @@ final readonly class Limits
      * @param int $maxNotes     the `NOTE` blocks of a WebVTT document
      * @param int $maxRegions   the regions of a WebVTT document
      * @param int $maxStyles    the `STYLE` blocks of a WebVTT document
+     * @param int $maxLines     the lines of a WebVTT or SRT document, counted before it is split
      *
      * @throws InvalidLimits when one is below 1
      */
@@ -31,8 +32,9 @@ final readonly class Limits
         public int $maxNotes = 100_000,
         public int $maxRegions = 1_000,
         public int $maxStyles = 1_000,
+        public int $maxLines = 1_000_000,
     ) {
-        if (min($maxBytes, $maxCues, $maxTextBytes, $maxIssues, $maxNotes, $maxRegions, $maxStyles) < 1) {
+        if (min($maxBytes, $maxCues, $maxTextBytes, $maxIssues, $maxNotes, $maxRegions, $maxStyles, $maxLines) < 1) {
             throw new InvalidLimits('Every limit is at least 1.');
         }
     }

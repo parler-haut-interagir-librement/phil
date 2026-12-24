@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0b52e99a66c173ddec5704811d287d1d67725dbd85293293ed5c546e9845082 -->
+<!-- phil-dev source-sha256=271acf41076fd619c6ad64e6ba11aa3ec98624663d96e1875bd5e21f4571f7df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/audio` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- Exige au moins `phil/timed-text` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.1-alpha - 2026-12-18
 
