@@ -35,5 +35,8 @@ Every public type of the package, with its role.
 | `Infrastructure\Twig\FollowExtension` | The Twig functions. |
 | `Infrastructure\UserBlocks\UserBlocksInteractions` | The interactions over phil/user-blocks. |
 | `Infrastructure\UserBlocks\SeverOnBlock` | Ends the follows and the relationship of two members once one blocks the other. |
+| `Infrastructure\UserBlocks\SeverBlocked` | Ends the links between members blocked before the bundle followed the blocks; it counts them in a dry run. |
+| `Infrastructure\Console\SeverBlockedCommand` | `phil:follow:sever-blocked`, with `--dry-run`. |
+| `Infrastructure\Doctrine\DbalMemberLinks` | Every follow, relationship and request between two members, page by page. |
 | `Infrastructure\Privacy\FollowPrivacy` | The export and the erasure. |
 | `Infrastructure\Scheduler\FollowSchedule` | The schedule `phil_follow`. |

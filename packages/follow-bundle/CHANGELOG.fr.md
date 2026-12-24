@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ba02890e238ae505ecac15815967854db114c8aa021edc850208f11d9ef9aef -->
+<!-- phil-dev source-sha256=5c1c4eb7678293a10699af7e44dce6a7b16fe38301f5078e2a373787e5b54274 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.3.0-alpha.
   les suivis et les relations mutuelles entre deux membres et met fin à ceux qu'ils avaient, et personne n'est notifié
   de l'activité d'un membre qu'il bloque, ignore ou met en sourdine. Voir [Les
   blocages](doc/fr/following.md#les-blocages).
+- `phil:follow:sever-blocked` met fin aux suivis, aux relations mutuelles et aux demandes entre des membres dont l'un
+  avait bloqué l'autre avant que `user_blocks` soit défini ; `--dry-run` les compte. Voir
+  [Les blocages](doc/fr/following.md#les-blocages).
 - Le port `MemberInteractions`, pour une application qui garde ses blocages ailleurs.
 
 ### Modifié

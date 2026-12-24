@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a111a3b9514f63c07d0226c962a5041b5a11de19dc84f80e5469427fb5a94640 -->
+<!-- phil-dev source-sha256=c758d15bbece65c4dba2aa8186923e954d18ef7f8730cfc81eb191186f08ede1 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_follow`. Chaque option a une valeur par défaut ; avec Symfony Security,
@@ -56,7 +56,7 @@ phil_follow:
 | `access` | `null` | Le service `FollowAccess`. Obligatoire avec Symfony Security ; `Phil\FollowBundle\Application\OpenAccess` ouvre chaque sujet à chaque membre. |
 | `approval` | `null` | Le service `FollowApproval`, qui nomme l'approbateur d'un sujet verrouillé ; chaque sujet est ouvert quand la valeur est nulle. |
 | `parents` | `null` | Le service `SubjectParents` ; aucun sujet n'a de parents quand la valeur est nulle. |
-| `user_blocks` | `null` | Le service, un `Phil\UserBlocks\UserBlocks`, dont les suivis, les relations et les notifications suivent les [blocages](following.md#les-blocages), les mises en ignoré et les sourdines ; aucun quand la valeur est nulle. Il demande `phil/user-blocks`. |
+| `user_blocks` | `null` | Le service, un `Phil\UserBlocks\UserBlocks`, dont les suivis, les relations et les notifications suivent les [blocages](following.md#les-blocages), les mises en ignoré et les sourdines ; aucun quand la valeur est nulle. Il demande `phil/user-blocks`. Lancez `phil:follow:sever-blocked` une fois après l'avoir défini. |
 | `inheritance.max_depth` | `5` | Combien de parents d'un sujet sont lus, de 0 à 16. |
 | `events` | `[]` | Les sortes d'événement pour lesquelles les gabarits offrent un niveau au niveau personnalisé. |
 | `auto_follow.created`, `auto_follow.replied` | `false` | Si `AutoFollow` suit ce qu'un membre crée, ou ce à quoi il répond. |

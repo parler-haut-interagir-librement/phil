@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c3126b0942cbe5d58719161a7d9ed1687211f10b87e9a4373d23b0ac0ad9d68 -->
+<!-- phil-dev source-sha256=7316bc7a037a38e34b320b1e8c5f1f8084538b40ee4b747f74076aac19dcef0a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -36,5 +36,8 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Twig\FollowExtension` | Les fonctions Twig. |
 | `Infrastructure\UserBlocks\UserBlocksInteractions` | Les interactions au-dessus de phil/user-blocks. |
 | `Infrastructure\UserBlocks\SeverOnBlock` | Met fin aux suivis et à la relation de deux membres dès que l'un bloque l'autre. |
+| `Infrastructure\UserBlocks\SeverBlocked` | Met fin aux liens entre membres bloqués avant que le bundle suive les blocages ; les compte lors d'un essai à blanc. |
+| `Infrastructure\Console\SeverBlockedCommand` | `phil:follow:sever-blocked`, avec `--dry-run`. |
+| `Infrastructure\Doctrine\DbalMemberLinks` | Tous les suivis, relations et demandes entre deux membres, page par page. |
 | `Infrastructure\Privacy\FollowPrivacy` | L'export et l'effacement. |
 | `Infrastructure\Scheduler\FollowSchedule` | Le calendrier `phil_follow`. |
