@@ -45,7 +45,7 @@ function rename(string $from, string $to): bool
 /**
  * @param resource $stream
  */
-function fsync($stream): bool
+function fsync(mixed $stream): bool
 {
     $path = stream_get_meta_data($stream)['uri'] ?? '';
     clearstatcache();

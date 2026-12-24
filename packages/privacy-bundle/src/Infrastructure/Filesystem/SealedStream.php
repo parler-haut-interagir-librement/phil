@@ -36,7 +36,7 @@ final readonly class SealedStream
      *
      * @return bool whether every byte was written
      */
-    public function seal($out, iterable $pieces): bool
+    public function seal(mixed $out, iterable $pieces): bool
     {
         $pushed = sodium_crypto_secretstream_xchacha20poly1305_init_push($this->key);
         $state = \is_string($pushed[0] ?? null) ? $pushed[0] : '';
@@ -76,7 +76,7 @@ final readonly class SealedStream
      *
      * @throws InvalidPrivacyValue at the first chunk that does not authenticate, or when the file goes on past the last
      */
-    public function open($in): Generator
+    public function open(mixed $in): Generator
     {
         rewind($in);
         $header = substr($this->take($in, \strlen(self::MAGIC) + \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES), \strlen(self::MAGIC));
@@ -105,7 +105,7 @@ final readonly class SealedStream
     /**
      * @param resource $out
      */
-    private function push($out, string &$state, string $chunk, int $tag): bool
+    private function push(mixed $out, string &$state, string $chunk, int $tag): bool
     {
         return $this->put($out, sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, self::MAGIC.$this->context, $tag));
     }
@@ -113,7 +113,7 @@ final readonly class SealedStream
     /**
      * @param resource $out
      */
-    private function put($out, string $bytes): bool
+    private function put(mixed $out, string $bytes): bool
     {
         return \strlen($bytes) === @fwrite($out, $bytes);
     }
@@ -123,7 +123,7 @@ final readonly class SealedStream
      *
      * @return string fewer bytes than asked only at the end of the file
      */
-    private function take($in, int $length): string
+    private function take(mixed $in, int $length): string
     {
         return (string) stream_get_contents($in, $length);
     }

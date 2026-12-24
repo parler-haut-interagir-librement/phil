@@ -14,7 +14,7 @@ use Phil\Backup\Tests\Unit\Fixture\Closings;
 /**
  * @param resource $stream
  */
-function fclose($stream): bool
+function fclose(mixed $stream): bool
 {
     // The global function, by its name: the namespace of this file would find this one again.
     $global = 'fclose';

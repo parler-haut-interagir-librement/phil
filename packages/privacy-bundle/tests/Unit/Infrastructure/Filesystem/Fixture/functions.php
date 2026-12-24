@@ -31,7 +31,7 @@ function file_put_contents(string $file, string $data): int|false
 /**
  * @param resource $stream
  */
-function fwrite($stream, string $data): int|false
+function fwrite(mixed $stream, string $data): int|false
 {
     $global = 'fwrite';
 
@@ -51,7 +51,7 @@ function fopen(string $file, string $mode)
 /**
  * @param resource $stream
  */
-function fclose($stream): bool
+function fclose(mixed $stream): bool
 {
     $global = 'fclose';
     $closed = $global($stream);
