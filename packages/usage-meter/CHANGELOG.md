@@ -10,8 +10,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/commerce-subscription-bundle` 0.3, the minor version of its main branch and
@@ -20,6 +18,11 @@ Development only.
 - The development requirements take `phil/money` 0.2, the minor version published on 2026-12-15, and no earlier one.
 - The development requirements take `phil/commerce-subscription-bundle` 0.4, the minor version released with it, and no
   earlier one.
+
+### Security
+
+- Refuses `phil/commerce-subscription-bundle` before 0.4.1-alpha when installed: the earlier versions moved a gift of
+  several periods to a higher tier for the price of one.
 
 ## 0.1.0-alpha - 2026-11-20
 
