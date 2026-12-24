@@ -6,6 +6,8 @@
 -%}
 {%- do provide('tabs.defaultValue', defaultValue) -%}
 {%- do provide('tabs.orientation', orientation) -%}
+{#- Two groups of the same values on a page are told apart by the `id` of each. -#}
+{%- do provide('tabs.prefix', attributes.all.id is defined ? attributes.all.id ~ '-tab' : 'tab') -%}
 <div data-slot="tabs" data-tabs-active-tab-value="{{ defaultValue }}" data-orientation="{{ orientation }}"{{ attributes.defaults((orientation is same as('vertical') ? {class: 'isVertical'} : {})|merge({'data-controller': 'tabs'})) }}>
 {##- The default block. -#}
 {%- block content %}{% endblock -%}

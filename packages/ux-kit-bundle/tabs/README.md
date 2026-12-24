@@ -3,7 +3,7 @@
 Tabs over panels. Without JavaScript every panel shows; with it, one at a time, the arrows, Home and End moving between the tabs.
 
 ```twig {"preview":true}
-<twig:Tabs defaultValue="month">
+<twig:Tabs id="view" defaultValue="month">
     <twig:Tabs:List aria-label="View">
         <twig:Tabs:Trigger value="month">Month</twig:Tabs:Trigger>
         <twig:Tabs:Trigger value="list">List</twig:Tabs:Trigger>
@@ -20,7 +20,7 @@ Tabs over panels. Without JavaScript every panel shows; with it, one at a time, 
 ## Usage
 
 ```twig
-<twig:Tabs defaultValue="month">
+<twig:Tabs id="view" defaultValue="month">
     <twig:Tabs:List aria-label="View">
         <twig:Tabs:Trigger value="month">Month</twig:Tabs:Trigger>
         <twig:Tabs:Trigger value="list">List</twig:Tabs:Trigger>
@@ -32,4 +32,4 @@ Tabs over panels. Without JavaScript every panel shows; with it, one at a time, 
 
 ## Accessibility
 
-The pattern of WAI-ARIA: `tablist`, `tab`, `tabpanel`, the selected tab alone in the tab order, the selection following the arrows. Name the list with `aria-label`.
+The pattern of WAI-ARIA: `tablist`, `tab`, `tabpanel`, the selected tab alone in the tab order, the selection following the arrows. Name the list with `aria-label`. The identifiers of the tabs and of the panels come from their values, after the `id` of the group: give one to each group of a page that has several.

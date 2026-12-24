@@ -3,7 +3,8 @@
     value
 -%}
 {%- set _open = inject('tabs.defaultValue', '') is same as(value) -%}
-<div id="tab-{{ value }}-description" data-slot="tabs-content" data-tabs-target="tab" data-tab-id="{{ value }}" role="tabpanel" aria-labelledby="tab-{{ value }}" tabindex="0" data-active="{{ _open ? 'true' : 'false' }}" data-state="{{ _open ? 'active' : 'inactive' }}"{{ attributes.defaults(_open ? {class: 'isCurrent'} : {}) }}>
+{%- set _id = inject('tabs.prefix', 'tab') ~ '-' ~ value -%}
+<div id="{{ _id }}-description" data-slot="tabs-content" data-tabs-target="tab" data-tab-id="{{ value }}" role="tabpanel" aria-labelledby="{{ _id }}" tabindex="0" data-active="{{ _open ? 'true' : 'false' }}" data-state="{{ _open ? 'active' : 'inactive' }}"{{ attributes.defaults(_open ? {class: 'isCurrent'} : {}) }}>
 {##- The default block. -#}
 {%- block content %}{% endblock -%}
 </div>
