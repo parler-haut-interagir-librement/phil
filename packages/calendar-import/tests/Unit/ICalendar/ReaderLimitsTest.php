@@ -17,13 +17,13 @@ final class ReaderLimitsTest extends TestCase
     public function testTheDefaultsAndTheBoundsAreKept(): void
     {
         $limits = new ReaderLimits();
-        self::assertSame([5_242_880, 5_000, 16_384, 6, 20_000], [$limits->bytes, $limits->events, $limits->lineBytes, $limits->depth, $limits->components]);
+        self::assertSame([5_242_880, 5_000, 16_384, 6, 20_000, 200_000], [$limits->bytes, $limits->events, $limits->lineBytes, $limits->depth, $limits->components, $limits->lines]);
 
-        $low = new ReaderLimits(64, 1, 75, 2, 2);
-        self::assertSame([64, 1, 75, 2, 2], [$low->bytes, $low->events, $low->lineBytes, $low->depth, $low->components]);
+        $low = new ReaderLimits(64, 1, 75, 2, 2, 1);
+        self::assertSame([64, 1, 75, 2, 2, 1], [$low->bytes, $low->events, $low->lineBytes, $low->depth, $low->components, $low->lines]);
 
-        $high = new ReaderLimits(ReaderLimits::MAX_BYTES, ReaderLimits::MAX_EVENTS, ReaderLimits::MAX_LINE_BYTES, ReaderLimits::MAX_DEPTH, ReaderLimits::MAX_COMPONENTS);
-        self::assertSame([67_108_864, 100_000, 1_048_576, 16, 200_000], [$high->bytes, $high->events, $high->lineBytes, $high->depth, $high->components]);
+        $high = new ReaderLimits(ReaderLimits::MAX_BYTES, ReaderLimits::MAX_EVENTS, ReaderLimits::MAX_LINE_BYTES, ReaderLimits::MAX_DEPTH, ReaderLimits::MAX_COMPONENTS, ReaderLimits::MAX_LINES);
+        self::assertSame([67_108_864, 100_000, 1_048_576, 16, 200_000, 5_000_000], [$high->bytes, $high->events, $high->lineBytes, $high->depth, $high->components, $high->lines]);
     }
 
     /**
@@ -41,6 +41,8 @@ final class ReaderLimitsTest extends TestCase
         yield 'depth high' => [['depth' => 17], 'The depth of a calendar is 2 to 16, 17 given.'];
         yield 'components low' => [['components' => 1], 'The components of a calendar is 2 to 200000, 1 given.'];
         yield 'components high' => [['components' => 200_001], 'The components of a calendar is 2 to 200000, 200001 given.'];
+        yield 'lines low' => [['lines' => 0], 'The lines of a calendar is 1 to 5000000, 0 given.'];
+        yield 'lines high' => [['lines' => 5_000_001], 'The lines of a calendar is 1 to 5000000, 5000001 given.'];
     }
 
     /**

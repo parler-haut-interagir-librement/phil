@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CalendarImport\ICalendar;
 
+use Generator;
 use Phil\CalendarImport\Exception\InvalidCalendar;
 use Phil\CalendarImport\Exception\LimitExceeded;
 use Phil\CalendarImport\Exception\UnreadableCalendar;
@@ -29,11 +30,13 @@ final class ContentLines
     private const string ITEM = '/\G,?('.self::VALUE.')/';
 
     /**
-     * @return list<ContentLine>
+     * One line at a time, blank ones left out, so that a text past a bound is refused before the rest of it is read.
+     *
+     * @return Generator<int, ContentLine>
      *
      * @throws UnreadableCalendar
      */
-    public static function of(string $text, ReaderLimits $limits): array
+    public static function of(string $text, ReaderLimits $limits): Generator
     {
         $text = str_starts_with($text, "\u{FEFF}") ? substr($text, 3) : $text;
         $text = preg_replace('/(?:\r\n|\n|\r)[ \t]/', '', $text) ?? $text;
@@ -42,20 +45,25 @@ final class ContentLines
             throw InvalidCalendar::because('A calendar is written in UTF-8.');
         }
 
-        $lines = [];
-
         // A CRLF becomes two line breaks, and the blank line between them is skipped like any other.
-        foreach (explode("\n", str_replace("\r", "\n", $text)) as $line) {
-            if (\strlen($line) > $limits->lineBytes) {
+        $text = str_replace("\r", "\n", $text);
+        $length = \strlen($text);
+        $count = 0;
+
+        for ($at = strspn($text, "\n"); $at < $length; $at = $end + strspn($text, "\n", $end)) {
+            $end = strpos($text, "\n", $at);
+            $end = false === $end ? $length : $end;
+
+            if ($end - $at > $limits->lineBytes) {
                 throw LimitExceeded::of(Limit::LineBytes, $limits->lineBytes);
             }
 
-            if ('' !== $line) {
-                $lines[] = self::line($line);
+            if (++$count > $limits->lines) {
+                throw LimitExceeded::of(Limit::Lines, $limits->lines);
             }
-        }
 
-        return $lines;
+            yield self::line(substr($text, $at, $end - $at));
+        }
     }
 
     public static function line(string $line): ContentLine

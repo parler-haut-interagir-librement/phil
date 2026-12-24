@@ -6,6 +6,20 @@ All notable changes to `phil/calendar-import` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.4-alpha.
+
+### Security
+
+- Every line of a text was read before a bound on what it holds applied: 1 MB of short lines took 75 MB of memory. Lines
+  are now read one at a time, and `ReaderLimits` gains `lines`, 200,000 by default and 5,000,000 at most, named by
+  `Limit::Lines`. An application that raised `events` raises `lines` with it. The first error of a text is now the first
+  one in its order, whether a bound or a mistake (audit P-33).
+- A `TZID` the reader does not know was looked up again at each event that names it, once for each of its segments, up to
+  255 of them. It is now looked up once, and only its last three segments are tried, as many as the longest IANA name
+  has (audit P-78).
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Fixed

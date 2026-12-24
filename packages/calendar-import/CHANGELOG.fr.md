@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2667513944e8e5a4ed5dd4dc40a095eacca936164dc88d2b0818dd7e155b8629 -->
+<!-- phil-dev source-sha256=9414af6a9a8606b6f878c84e0445418075fe7da36a56be3d58dcdffcc0e74ce0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/calendar-import` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Sécurité
+
+- Chaque ligne d'un texte était lue avant qu'une borne sur son contenu s'applique : 1 Mo de lignes courtes prenait 75 Mo
+  de mémoire. Les lignes sont maintenant lues une à la fois, et `ReaderLimits` gagne `lines`, 200 000 par défaut et
+  5 000 000 au plus, nommée par `Limit::Lines`. Une application qui a relevé `events` relève `lines` aussi. La première
+  erreur d'un texte est maintenant la première dans son ordre, borne ou faute (audit P-33).
+- Un `TZID` que le lecteur ne connaît pas était cherché de nouveau à chaque événement qui le nomme, une fois pour chacun
+  de ses segments, jusqu'à 255. Il est maintenant cherché une seule fois, et seuls ses trois derniers segments sont
+  essayés, autant qu'en a le plus long nom IANA (audit P-78).
 
 ## 0.2.3-alpha - 2026-12-22
 

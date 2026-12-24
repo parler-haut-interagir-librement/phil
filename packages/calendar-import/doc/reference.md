@@ -9,8 +9,8 @@ Every public type of the package, with its role. Names are relative to `Phil\Cal
 | Type | Kind | Role |
 |---|---|---|
 | `ICalendar\ICalendarReader` | `final readonly class` | `read(string $text, ?DateTimeZone $zone = null): ReadResult`; throws `UnreadableCalendar`. |
-| `ICalendar\ReaderLimits` | `final readonly class` | The bounds: `bytes`, `events`, `lineBytes`, `depth`, `components`, with their `MAX_*` constants. |
-| `ICalendar\Limit` | `enum` | The bound a text passed: `Bytes`, `Events`, `LineBytes`, `Depth`, `Components`; `describe()`. |
+| `ICalendar\ReaderLimits` | `final readonly class` | The bounds: `bytes`, `events`, `lineBytes`, `depth`, `components`, `lines`, with their `MAX_*` constants. |
+| `ICalendar\Limit` | `enum` | The bound a text passed: `Bytes`, `Events`, `LineBytes`, `Depth`, `Components`, `Lines`; `describe()`. |
 | `ICalendar\ReadResult` | `final readonly class` | `events` (list of `SourceEvent`), `rejected` (list of `RejectedEvent`), `name`. |
 | `ICalendar\RejectedEvent` | `final readonly class` | An event refused alone: `uid` and `key` when known, `reason`, `message`. |
 | `ICalendar\Rejection` | `enum` | Why an event was refused; see [Reading iCalendar](reading.md#one-event). |

@@ -536,6 +536,7 @@ final class ICalendarReaderTest extends TestCase
 
         yield 'bytes' => [$two, new ReaderLimits(bytes: \strlen($two) - 1), Limit::Bytes, \strlen($two) - 1];
         yield 'events' => [$two, new ReaderLimits(events: 1), Limit::Events, 1];
+        yield 'lines' => [$two, new ReaderLimits(lines: 9), Limit::Lines, 9];
         yield 'components' => [$two, new ReaderLimits(components: 2), Limit::Components, 2];
         yield 'depth' => [self::calendar(self::event('UID:a', 'DTSTART:20261212T100000Z', 'BEGIN:VALARM', 'END:VALARM')), new ReaderLimits(depth: 2), Limit::Depth, 2];
         yield 'line' => [self::calendar(self::event('UID:a', 'DTSTART:20261212T100000Z', 'SUMMARY:'.str_repeat('x', 92))), new ReaderLimits(lineBytes: 99), Limit::LineBytes, 99];
@@ -567,7 +568,7 @@ final class ICalendarReaderTest extends TestCase
 
     public function testEachBoundIsDescribed(): void
     {
-        self::assertSame(['bytes in the text', 'events', 'bytes in an unfolded line', 'components nested in one another', 'components'], array_map(static fn (Limit $limit): string => $limit->describe(), Limit::cases()));
+        self::assertSame(['bytes in the text', 'events', 'bytes in an unfolded line', 'components nested in one another', 'components', 'lines'], array_map(static fn (Limit $limit): string => $limit->describe(), Limit::cases()));
     }
 
     public function testValuesAreReadWithoutTheSpacesAroundThem(): void
