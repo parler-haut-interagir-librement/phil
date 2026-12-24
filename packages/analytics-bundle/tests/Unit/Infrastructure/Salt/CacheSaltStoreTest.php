@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\TraceableAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\BlockingStoreInterface;
 use Symfony\Component\Lock\Key;
@@ -71,6 +72,14 @@ final class CacheSaltStoreTest extends TestCase
         }
 
         self::assertSame('again', $store->claim('86400-1', 'again', 3600));
+    }
+
+    public function testASaltThePoolKeptIsNotReadAgain(): void
+    {
+        $pool = new TraceableAdapter(new ArrayAdapter());
+
+        self::assertSame('x', new CacheSaltStore($pool)->claim('86400-1', 'x', 3600));
+        self::assertSame(['getItem', 'save'], array_column($pool->getCalls(), 'name'));
     }
 
     public function testASaltThePoolDidNotKeepIsRefused(): void

@@ -152,8 +152,18 @@ final class PhilSurveyBundleTest extends TestCase
         self::assertSame([], RateLimitGuard::watched($this->load([['pages' => false]], ['TwigBundle' => TwigBundle::class])));
     }
 
+    public function testTheLimitTakesOneResponseAtLeast(): void
+    {
+        $one = $this->load([['rate_limit' => ['limit' => 1]]], ['TwigBundle' => TwigBundle::class]);
+        self::assertTrue($one->hasDefinition(SubmissionRateLimiter::class));
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->load([['rate_limit' => ['limit' => 0]]], ['TwigBundle' => TwigBundle::class]);
+    }
+
     #[TestWith(['soon'])]
     #[TestWith(['0 minutes'])]
+    #[TestWith(['tomorrow'])]
     public function testTheIntervalOfTheLimitIsADuration(string $interval): void
     {
         $this->expectException(InvalidConfigurationException::class);

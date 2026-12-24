@@ -45,6 +45,7 @@ final class JoinRateLimiterTest extends TestCase
 
     #[TestWith(['2001:db8:1:2::1', '2001:db8:1:2:ffff::9', true])]
     #[TestWith(['2001:db8:1:2::1', '2001:db8:1:3::1', false])]
+    #[TestWith(['::ffff:192.0.2.1', '::ffff:192.0.2.2', false])]
     public function testTheAddressesOfAnIpv6NetworkShareItsLimit(string $first, string $second, bool $refused): void
     {
         $limiter = $this->limiter(new ArrayAdapter());

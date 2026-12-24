@@ -6,6 +6,10 @@ namespace Phil\SchedulingPollBundle\Tests\Unit\Infrastructure;
 
 use Closure;
 use DateTimeImmutable;
+use Doctrine\DBAL\Configuration;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Logging\Middleware;
+use Override;
 use Phil\SchedulingPollBundle\Domain\Availability;
 use Phil\SchedulingPollBundle\Domain\ClosedBy;
 use Phil\SchedulingPollBundle\Domain\Model\Respondent;
@@ -18,6 +22,8 @@ use Phil\SchedulingPollBundle\Tests\Unit\Fixture\Fixtures;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Stringable;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -106,6 +112,34 @@ final class RepositoriesTest extends TestCase
         self::assertNull($test->respondentStore->get($refused->id));
         self::assertSame(2, $test->respondentStore->count($first));
         self::assertTrue($test->respondentStore->add($refused, 3));
+    }
+
+    /**
+     * SQLite holds one writer at a time, whatever it locks: only the statements show the lock other databases need.
+     */
+    public function testTheRowOfThePollIsLockedBeforeItsRespondentsAreCounted(): void
+    {
+        $log = new class extends AbstractLogger {
+            /** @var list<array{mixed, mixed}> */
+            public array $statements = [];
+
+            #[Override]
+            public function log(mixed $level, string|Stringable $message, array $context = []): void
+            {
+                if (isset($context['sql'])) {
+                    $this->statements[] = [$context['sql'], $context['params'] ?? null];
+                }
+            }
+        };
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], new Configuration()->setMiddlewares([new Middleware($log)]));
+        $test = Fixtures::doctrine(Fixtures::entityManagerOn($connection));
+        $poll = $test->poll()->id;
+        $before = \count($log->statements);
+
+        $test->respondentStore->add(new Respondent(Uuid::v7()->toRfc4122(), $poll, bin2hex(random_bytes(16)), 'Bob', new DateTimeImmutable(Fixtures::NOW)), 1);
+
+        $written = \array_slice($log->statements, $before);
+        self::assertSame(['UPDATE phil_scheduling_poll SET title = title WHERE id = ?', [1 => $poll]], $written[0] ?? null);
     }
 
     /**

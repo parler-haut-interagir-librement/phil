@@ -320,8 +320,14 @@ final class SchedulingPollsTest extends TestCase
         $test->polls->join($poll->id, 'Bob');
         $test->polls->join($poll->id, 'Carol');
 
-        $this->expectExceptionObject(AnswerRefused::full(2));
-        $test->polls->join($poll->id, 'Dave');
+        try {
+            $test->polls->join($poll->id, 'Dave');
+            self::fail('The poll has no place left.');
+        } catch (AnswerRefused $answerRefused) {
+            self::assertEquals(AnswerRefused::full(2), $answerRefused);
+        }
+
+        self::assertEquals(new CampaignCounts(invited: 2, responded: 0, revoked: 0), $test->links->counts(SchedulingPolls::CAMPAIGN_PREFIX.$poll->id));
     }
 
     /**

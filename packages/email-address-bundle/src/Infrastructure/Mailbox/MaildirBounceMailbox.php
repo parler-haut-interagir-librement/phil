@@ -94,21 +94,21 @@ final readonly class MaildirBounceMailbox implements BounceMailbox
             }
         };
 
-        try {
-            while (false !== $name = readdir($handle)) {
-                if ($this->isMessageName($name) && is_file($folder.'/'.$name) && is_readable($folder.'/'.$name)) {
-                    $names->insert($name);
-                }
+        while (false !== $name = readdir($handle)) {
+            $file = $folder.'/'.$name;
 
-                if ($names->count() > $limit) {
-                    $names->extract();
-                }
+            if ($this->isMessageName($name) && is_file($file) && is_readable($file)) {
+                $names->insert($name);
             }
-        } finally {
-            closedir($handle);
+
+            if ($names->count() > $limit) {
+                $names->extract();
+            }
         }
 
-        return array_reverse(iterator_to_array($names, false));
+        closedir($handle);
+
+        return array_reverse([...$names]);
     }
 
     private function isMessageName(string $name): bool

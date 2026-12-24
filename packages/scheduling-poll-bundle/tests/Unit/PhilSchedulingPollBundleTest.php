@@ -347,6 +347,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         yield 'more than ten thousand respondents' => [['max_respondents' => 10001], false];
         yield 'a batch of one' => [['closing' => ['batch' => 1]], true];
         yield 'a batch of a thousand' => [['closing' => ['batch' => 1000]], true];
+        yield 'a limit of one person' => [['rate_limit' => ['limit' => 1]], true];
         yield 'an empty batch' => [['closing' => ['batch' => 0]], false];
         yield 'a batch over a thousand' => [['closing' => ['batch' => 1001]], false];
         yield 'the Doctrine store, named' => [['store' => 'doctrine'], true];
@@ -395,6 +396,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
 
     #[TestWith(['soon'])]
     #[TestWith(['0 minutes'])]
+    #[TestWith(['tomorrow'])]
     public function testTheIntervalOfTheLimitIsADuration(string $interval): void
     {
         $this->expectException(InvalidConfigurationException::class);

@@ -232,13 +232,15 @@ final class SchedulingPollServices
             return null;
         }
 
+        $start = new DateTimeImmutable('@0');
+
         try {
-            $seconds = new DateTimeImmutable('@0')->modify('+'.$limit['interval'])->getTimestamp();
+            $end = $start->modify('+'.$limit['interval']);
         } catch (DateMalformedStringException) {
-            $seconds = 0;
+            $end = $start;
         }
 
-        if ($seconds <= 0) {
+        if ($end <= $start) {
             throw new InvalidConfigurationException(\sprintf('"phil_scheduling_poll.rate_limit.interval" is a duration, such as "10 minutes", not "%s".', $limit['interval']));
         }
 

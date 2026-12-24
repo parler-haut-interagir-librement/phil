@@ -40,7 +40,7 @@ final readonly class DoctrineRespondentRepository implements RespondentRepositor
         return $this->entityManager->wrapInTransaction(function () use ($respondent, $max): bool {
             // Locks the row of the poll until the commit, on SQLite too, which has no FOR UPDATE. It comes before any
             // read: under REPEATABLE READ, MySQL would otherwise count from a view older than the lock.
-            $this->entityManager->getConnection()->executeStatement('UPDATE '.self::POLLS.' SET title = title WHERE id = ?', [$respondent->poll], [ParameterType::STRING]);
+            $this->entityManager->getConnection()->executeStatement('UPDATE '.self::POLLS.' SET title = title WHERE id = ?', [$respondent->poll]);
 
             if ($this->count($respondent->poll) >= $max) {
                 return false;
