@@ -93,6 +93,7 @@
         "symfony/yaml": "^8.2"
     },
     "conflict": {
+        "spomky-labs/pki-framework": "<1.6.5",
         "symfony/mailer": "<8.2.2",
         "symfony/mime": "<8.2.2"
     },
