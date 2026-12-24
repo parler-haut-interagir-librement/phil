@@ -62,6 +62,12 @@
             "type": "string|null",
             "default": null,
             "description": "The URL of a page of the site to show in a frame the reader resizes, in place of the content."
+        },
+        {
+            "name": "lang",
+            "type": "string|null",
+            "default": null,
+            "description": "The language of the scene, where it is not that of the page."
         }
     ],
     "variants": [

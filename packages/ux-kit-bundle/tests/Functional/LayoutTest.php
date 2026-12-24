@@ -59,6 +59,11 @@ final class LayoutTest extends KitTestCase
         self::assertStringContainsString('<title></title><meta name="robots" content="noindex"><link rel="stylesheet" href="/own.css"><script src="/own.js"></script></head>', $html);
     }
 
+    public function testAPageMayReplaceTheWholeBody(): void
+    {
+        self::assertStringContainsString('</head><body><p>Alone</p></body></html>', str_replace("\n", '', $this->render("{% extends '@PhilUxKit/layout.html.twig' %}{% block body %}<p>Alone</p>{% endblock %}")));
+    }
+
     public function testThePageRendersWithoutTheAssetsAndTwigComponent(): void
     {
         $loader = new FilesystemLoader();

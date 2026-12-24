@@ -79,6 +79,9 @@
             "behaviour": "No panel shows once the controller runs."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

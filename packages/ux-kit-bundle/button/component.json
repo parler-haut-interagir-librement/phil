@@ -28,14 +28,14 @@
             "type": "string",
             "values": ["primary", "secondary", "success", "warning", "danger", "neutral", "outline", "ghost", "link"],
             "default": "primary",
-            "description": "The colour, from the shared vocabulary; outline, ghost and link are looks, kept until they become props of their own (lot C)."
+            "description": "The colour, from the shared vocabulary; outline, ghost and link are looks."
         },
         {
             "name": "size",
             "type": "string",
             "values": ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
             "default": "default",
-            "description": "The button size; the sizes of the shared vocabulary come at lot C."
+            "description": "The button size."
         },
         {
             "name": "as",

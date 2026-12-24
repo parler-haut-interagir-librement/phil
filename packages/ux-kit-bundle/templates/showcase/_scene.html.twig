@@ -1,0 +1,6 @@
+{#- The scene of an example, which only Twig wrote, or why there is none. -#}
+{%- if scene is null -%}
+    <p lang="{{ (app.request.locale ?? 'en')|replace({_: '-'}) }}">{{ 'showcase.not_rendered'|trans({}, 'phil_ux_kit') }}</p>
+{%- else -%}
+    {{ scene }}
+{%- endif -%}

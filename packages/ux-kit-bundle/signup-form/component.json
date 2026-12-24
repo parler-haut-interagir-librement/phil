@@ -179,6 +179,9 @@
             "behaviour": "Only a help in the browser: the server checks the password."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

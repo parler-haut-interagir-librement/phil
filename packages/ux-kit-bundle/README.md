@@ -111,6 +111,7 @@ the only kit the PHIL bundles draw with.
 | [Installation](doc/installation.md) | `ux:install` from the public repository, the files to copy until then, the stylesheet. |
 | [Recipes](doc/recipes.md) | Each recipe, its props, blocks and controller. |
 | [Images](doc/images.md) | Choosing `layout` and `sizes`, the checklist of the largest contentful paint, and `phil:ux-kit:migrate-images`, which moves hand-written images to the recipes. |
+| [The showcase](doc/showcase.md) | The pages of the recipes, off by default: examples, variants, playground, props and files. |
 | [A coming soon page](doc/coming-soon.md) | A whole page built from the `ComingSoon` block. |
 | [Extension points](doc/extension-points.md) | What an application changes, and how. |
 | [Pitfalls](doc/pitfalls.md) | What component kits often get wrong, and the rules of this one, untrusted HTML included. |

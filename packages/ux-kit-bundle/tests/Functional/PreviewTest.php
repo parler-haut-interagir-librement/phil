@@ -29,6 +29,12 @@ final class PreviewTest extends KitTestCase
         self::assertStringNotContainsString('data-controller="preview"', $html);
     }
 
+    public function testTheSceneIsSaidInItsLanguage(): void
+    {
+        self::assertStringContainsString('<div id="a-stage" data-slot="preview-stage" data-theme="light" lang="en">x</div>', $this->render('<twig:Preview id="a" title="A" lang="en">x</twig:Preview>'));
+        self::assertStringContainsString('<div id="a-stage" data-slot="preview-stage" data-theme="light">x</div>', $this->render('<twig:Preview id="a" title="A">x</twig:Preview>'));
+    }
+
     public function testTheCodeIsTextFoldedAndCopied(): void
     {
         $html = $this->render('<twig:Preview id="a" title="A" :code="code">x</twig:Preview>', ['code' => '<script>alert("1")</script>']);

@@ -21,10 +21,10 @@ final class KitTest extends TestCase
     private const string KIT = __DIR__.'/../..';
 
     /**
-     * The directories of the package that are not recipes; `templates/` holds the page the bundles extend and
-     * `translations/` the phil_ux_kit catalogs, both given by the bundle.
+     * The directories of the package that are not recipes; `config/` holds the routes of the showcase, `templates/` its
+     * pages and the one the bundles extend, and `translations/` the phil_ux_kit catalogs, both given by the bundle.
      */
-    private const array PACKAGE_DIRECTORIES = ['assets', 'doc', 'src', 'templates', 'tests', 'translations'];
+    private const array PACKAGE_DIRECTORIES = ['assets', 'config', 'doc', 'src', 'templates', 'tests', 'translations'];
 
     /**
      * The directories of the package the archive leaves out; `src/` stays, for Composer to install the browser test
@@ -164,7 +164,8 @@ final class KitTest extends TestCase
             self::assertStringContainsString('/'.$directory.' export-ignore', $attributes);
         }
 
-        self::assertStringNotContainsString('/src export-ignore', $attributes);
+        // The showcase reads the recipes, the routes and the pages where the package is installed.
+        self::assertDoesNotMatchRegularExpression('#/(?:config|src|templates|[*]|README[.*\w]*|component\.json) export-ignore#', $attributes);
         self::assertStringNotContainsString('/tests export-ignore', $attributes);
         $tests = glob(self::KIT.'/src/Test/*');
         self::assertIsArray($tests);

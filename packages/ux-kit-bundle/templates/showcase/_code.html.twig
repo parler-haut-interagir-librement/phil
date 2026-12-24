@@ -1,0 +1,5 @@
+{#- A code to read and to copy, named by `label`, coloured by phil/highlight-bundle where it is installed. -#}
+<pre tabindex="0" role="region" aria-label="{{ label }}"><code id="{{ id }}" translate="no">
+    {%- guard filter highlight %}{{ code|highlight(language) }}{% else %}{{ code }}{% endguard -%}
+</code></pre>
+{{ component(phil_ux_kit('CopyButton'), {source: '#' ~ id}) }}

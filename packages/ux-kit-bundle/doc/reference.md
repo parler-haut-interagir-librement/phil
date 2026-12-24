@@ -7,6 +7,11 @@
 | `.gitattributes` | Leaves the package's own files out of the archive `ux:install` downloads, but `src/` and `tests/`, which the autoload-dev of `composer.json` names |
 | `src/PhilUxKitBundle.php` | `Phil\UxKitBundle\PhilUxKitBundle`: the bundle, `phil_ux_kit.image.hosts`, `allow_localhost` and `check`, `phil_ux_kit.components.subdirectory`, `phil_ux_kit.recipes.check`, the tag `phil_ux_kit.picture_props`, and the Twig functions of the image recipes |
 | `templates/layout.html.twig` | `@PhilUxKit/layout.html.twig`: the page the templates of the bundles extend |
+| `config/routes.php`, `templates/showcase/` | The routes and the pages of the [showcase](showcase.md), loaded only by an application that imports them |
+| `src/Application/Showcase/RecipeCatalog.php` | `Phil\UxKitBundle\Application\Showcase\RecipeCatalog`: the recipes of a kit, read from their README, their `manifest.json` and their `component.json`, in the language asked |
+| `src/Application/Showcase/ShowcaseRecipe.php`, `ShowcaseProp.php`, `ShowcaseControl.php`, `RecipeFile.php` | A recipe of the showcase, a prop with its choices, a value chosen for it, a file it copies |
+| `src/Application/Showcase/RecipeReadme.php`, `ExampleCode.php` | The examples and the notes of a README; the attributes read and written in the code of an example |
+| `src/Infrastructure/Showcase/ExampleRenderer.php`, `ShowcaseController.php` | Renders an example, or logs why it does not; the pages |
 | `src/Application/RecipeNames.php`, `src/Infrastructure/Twig/KitExtension.php` | `phil_ux_kit()`: the name of a component of the kit in the application, its subdirectory first |
 | `src/Infrastructure/DependencyInjection/KitSubdirectoryPass.php` | Reads the subdirectory from the configuration of the UX Toolkit, unless `phil_ux_kit.components.subdirectory` says it |
 | `src/Infrastructure/DependencyInjection/RequiredRecipesPass.php` | Gathers `extra.phil-ux-kit.recipes` from the `composer.json` of the registered bundles |

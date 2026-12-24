@@ -143,6 +143,9 @@
             "behaviour": "Brought back to the nearest."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

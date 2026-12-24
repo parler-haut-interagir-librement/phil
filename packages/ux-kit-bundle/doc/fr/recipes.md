@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=303a224d78f783dc247348c3fc1b8f6eb65c1391365c1065be5eba39b9c03f48 -->
+<!-- phil-dev source-sha256=db4785b1cb6a91f06c32ac063a9e6b1f6cbca0bd81a7f96f750d21619c611d1b -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1811,6 +1811,7 @@ bouton l'ouvre. L'état dit que l'exemple est à jour, ou qu'il n'a pas pu l'êt
 | `code` | `null` | Le code de l'exemple tel que choisi ; aucun quand il est nul |
 | `theme` | `light` | Le schéma de la scène au départ, `light` ou `dark` |
 | `level` | `3` | Le niveau du titre, de 1 à 6 |
+| `lang` | `null` | La langue de la scène, là où elle n'est pas celle de la page |
 
 Un choix est un texte du lecteur : la page doit garder les valeurs qu'elle offre et ignorer toute autre.
 
@@ -1834,6 +1835,7 @@ les flèches, Début et Fin, ou le glissement. Contrôleur `preview`, avec `src`
 | `isOpen` | `false` | Si le code est déplié au départ |
 | `level` | `3` | Le niveau du titre, de 1 à 6 |
 | `src` | `null` | L'URL d'une page du site à montrer dans un cadre que le lecteur redimensionne, à la place du contenu |
+| `lang` | `null` | La langue de la scène, là où elle n'est pas celle de la page |
 
 La page du cadre doit laisser le site l'encadrer : `frame-ancestors 'self'`, ou `X-Frame-Options: SAMEORIGIN`. Le schéma
 de la scène s'écrit sur sa racine quand elle vient de la même origine ; une page d'ailleurs garde le sien.

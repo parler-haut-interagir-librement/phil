@@ -235,6 +235,9 @@
             "behaviour": "The controller opens and closes it in their place."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

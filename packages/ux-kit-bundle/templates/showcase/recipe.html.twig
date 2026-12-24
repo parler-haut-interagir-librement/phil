@@ -1,0 +1,139 @@
+{% extends '@PhilUxKit/layout.html.twig' %}
+
+{% block title %}{{ recipe.name }} — {{ 'showcase.title'|trans({kit: kit}, 'phil_ux_kit') }}{% endblock %}
+
+{% block content %}
+<div class="isStack">
+{% set _language = recipe.locale|replace({_: '-'}) %}
+{{ include('@PhilUxKit/showcase/_breadcrumb.html.twig', {isInside: false}) }}
+
+<header>
+    <h1 translate="no">{{ recipe.name }}</h1>
+    {% component (phil_ux_kit('Badge')) with {variant: 'secondary'} %}
+        {% block content %}{{ {component: 'showcase.component'|trans({}, 'phil_ux_kit'), block: 'showcase.block'|trans({}, 'phil_ux_kit')}[recipe.type] ?? recipe.type }}{% endblock %}
+    {% endcomponent %}
+    <div lang="{{ recipe.descriptionLocale|replace({_: '-'}) }}">{{ include('@PhilUxKit/showcase/_markdown.html.twig', {markdown: recipe.description}, with_context: false) }}</div>
+</header>
+
+{% if recipe.isFramed %}
+    {{ component(phil_ux_kit('Preview'), {id: 'frame', title: 'showcase.example'|trans({}, 'phil_ux_kit'), src: path('phil_ux_kit_showcase_frame', {recipe: recipe.slug}), code: recipe.preview, level: 2}) }}
+{% elseif recipe.preview is not same as('') %}
+    {% component (phil_ux_kit('Preview')) with {id: 'example', title: 'showcase.example'|trans({}, 'phil_ux_kit'), code: recipe.preview, level: 2, lang: _language} %}
+        {% block content %}{{ include('@PhilUxKit/showcase/_scene.html.twig') }}{% endblock %}
+    {% endcomponent %}
+
+    {% if recipe.isWide and scene is not null %}
+        {{ component(phil_ux_kit('Preview'), {id: 'frame', title: 'showcase.resizable'|trans({}, 'phil_ux_kit'), src: path('phil_ux_kit_showcase_frame', {recipe: recipe.slug}), level: 2}) }}
+    {% endif %}
+{% endif %}
+
+{% if controls is not empty and chosen_scene is not null %}
+    {{ include('@PhilUxKit/showcase/_playground.html.twig') }}
+
+    <h2>{{ 'showcase.variants'|trans({}, 'phil_ux_kit') }}</h2>
+    {% for variant in variants %}
+        <h3 translate="no"><code>{{ variant.control.prop.name }}</code></h3>
+        <div lang="{{ variant.control.prop.descriptionLocale|replace({_: '-'}) }}">{{ include('@PhilUxKit/showcase/_markdown.html.twig', {markdown: variant.control.prop.description}, with_context: false) }}</div>
+        <div class="{{ recipe.isWide ? 'isStack' : 'isGrid' }}">
+            {% for example in variant.examples %}
+                <figure>
+                    <div data-slot="preview-stage" lang="{{ _language }}">{{ include('@PhilUxKit/showcase/_scene.html.twig', {scene: example.scene}) }}</div>
+                    <figcaption translate="no"><code>{{ example.attribute }}</code></figcaption>
+                </figure>
+            {% endfor %}
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% if recipe.usage is not same as('') and recipe.usage is not same as(recipe.preview) %}
+    {% if recipe.isFramed %}
+        <h2>{{ 'showcase.usage'|trans({}, 'phil_ux_kit') }}</h2>
+        {{ include('@PhilUxKit/showcase/_code.html.twig', {id: 'usage', label: 'showcase.usage'|trans({}, 'phil_ux_kit'), code: recipe.usage, language: 'twig'}) }}
+    {% else %}
+        {% component (phil_ux_kit('Preview')) with {id: 'usage', title: 'showcase.usage'|trans({}, 'phil_ux_kit'), code: recipe.usage, isOpen: true, level: 2, lang: _language} %}
+            {% block content %}{{ include('@PhilUxKit/showcase/_scene.html.twig', {scene: usage}) }}{% endblock %}
+        {% endcomponent %}
+    {% endif %}
+{% endif %}
+
+{% if command is not null %}
+    <h2>{{ 'showcase.installation'|trans({}, 'phil_ux_kit') }}</h2>
+    {{ include('@PhilUxKit/showcase/_code.html.twig', {id: 'installation', label: 'showcase.installation'|trans({}, 'phil_ux_kit'), code: command, language: 'shell'}) }}
+{% endif %}
+{% if recipe.requires is not empty %}
+    <p>{{ 'showcase.requires'|trans({}, 'phil_ux_kit') }}</p>
+    <ul translate="no">
+        {% for slug in recipe.requires %}
+            <li><a href="{{ path('phil_ux_kit_showcase_recipe', {recipe: slug}) }}">{{ slug }}</a></li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+{% if recipe.props is not empty %}
+    <h2>{{ 'showcase.props'|trans({}, 'phil_ux_kit') }}</h2>
+    {% component (phil_ux_kit('ScrollArea')) with {orientation: 'horizontal', label: 'showcase.props'|trans({}, 'phil_ux_kit')} %}
+        {% block content %}
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'showcase.prop'|trans({}, 'phil_ux_kit') }}</th>
+                        <th scope="col">{{ 'showcase.type'|trans({}, 'phil_ux_kit') }}</th>
+                        <th scope="col">{{ 'showcase.default'|trans({}, 'phil_ux_kit') }}</th>
+                        <th scope="col">{{ 'showcase.description'|trans({}, 'phil_ux_kit') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prop in recipe.props %}
+                        <tr>
+                            <th scope="row" translate="no"><code>{{ prop.name }}</code></th>
+                            <td translate="no"><code>{{ prop.type }}</code></td>
+                            <td>{% if prop.isRequired %}{{ 'showcase.required'|trans({}, 'phil_ux_kit') }}{% else %}<code translate="no">{{ prop.defaultLabel }}</code>{% endif %}</td>
+                            <td lang="{{ prop.descriptionLocale|replace({_: '-'}) }}">{{ include('@PhilUxKit/showcase/_markdown.html.twig', {markdown: prop.description}, with_context: false) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endblock %}
+    {% endcomponent %}
+{% endif %}
+
+{% for note in recipe.isFramed ? recipe.notes : notes %}
+    {% if note.markdown is not same as('') %}
+        <div class="isProse" lang="{{ _language }}">{{ include('@PhilUxKit/showcase/_markdown.html.twig', {markdown: note.markdown}, with_context: false) }}</div>
+    {% endif %}
+    {% if note.preview is not same as('') %}
+        {% set _title = 'showcase.example'|trans({}, 'phil_ux_kit') ~ ' ' ~ loop.index %}
+        {% if recipe.isFramed %}
+            {{ include('@PhilUxKit/showcase/_code.html.twig', {id: 'note-' ~ loop.index0, label: _title, code: note.preview, language: 'twig'}) }}
+        {% else %}
+            {% component (phil_ux_kit('Preview')) with {id: 'note-' ~ loop.index0, title: _title, code: note.preview, lang: _language} %}
+                {% block content %}{{ include('@PhilUxKit/showcase/_scene.html.twig', {scene: note.scene}) }}{% endblock %}
+            {% endcomponent %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+
+{% if files is not empty %}
+    <h2>{{ 'showcase.files'|trans({}, 'phil_ux_kit') }}</h2>
+    {% for file in files %}
+        {#- A component has no `loop` of its own to read. -#}
+        {% set _file = 'file-' ~ loop.index %}
+        {% component (phil_ux_kit('Collapsible')) %}
+            {% block content %}
+                {% component (phil_ux_kit('Collapsible:Trigger')) %}
+                    {% block content %}<code translate="no">{% for part in file.path|split('/') %}{% if not loop.first %}/<wbr>{% endif %}{{ part }}{% endfor %}</code>{% endblock %}
+                {% endcomponent %}
+                {% component (phil_ux_kit('Collapsible:Content')) %}
+                    {% block content %}{{ include('@PhilUxKit/showcase/_code.html.twig', {id: _file, label: file.path, code: file.contents, language: file.language}) }}{% endblock %}
+                {% endcomponent %}
+            {% endblock %}
+        {% endcomponent %}
+    {% endfor %}
+{% endif %}
+
+<nav class="isCluster" aria-label="{{ 'showcase.pager'|trans({}, 'phil_ux_kit') }}">
+    {% if previous is not null %}<a href="{{ path('phil_ux_kit_showcase_recipe', {recipe: previous}) }}" rel="prev">{{ 'showcase.previous'|trans({name: previous}, 'phil_ux_kit') }}</a>{% endif %}
+    {% if next is not null %}<a href="{{ path('phil_ux_kit_showcase_recipe', {recipe: next}) }}" rel="next">{{ 'showcase.next'|trans({name: next}, 'phil_ux_kit') }}</a>{% endif %}
+</nav>
+</div>
+{% endblock %}

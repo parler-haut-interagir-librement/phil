@@ -97,6 +97,11 @@ The next version is 0.11.0-alpha.
   `preview_core.js` knows nothing of the frame, for another splitter.
 - `ThemeSwitcher` with `isScoped`: the scheme of one part of the page, light or dark, on the element whose id is `scope`,
   nothing kept in the browser.
+- [The showcase](doc/showcase.md): the pages of the recipes, off by default, their routes imported by the application.
+  Each recipe has its example rendered, its variants, its playground, its props and its files, read from its README and
+  its manifests; the section `showcase` of a `component.json` says what the page cannot guess.
+- The prop `lang` of `Preview` and `Playground`, the language of the scene, and the block `body` of
+  `@PhilUxKit/layout.html.twig`, all that `body` holds.
 - [Pitfalls](doc/pitfalls.md), what component kits often get wrong and the rules of this one; a test keeps `innerHTML`
   and its likes out of every script of the kit.
 
@@ -114,6 +119,9 @@ The next version is 0.11.0-alpha.
   itself: a private method of either name in a class that extends it is to be removed.
 - `RelativeTime` past its `limit` while the page is open shows the date again; it kept the last time from now.
 - The days of `ActivityCalendar` no longer repeat their label in a `title`.
+- The examples of `AlertDialog` name a variant `Button` has, `danger`: they failed with `destructive`.
+- Two `Tabs` of the same values on a page no longer share the identifiers of their tabs and panels, once each has an
+  `id`.
 - A `Tooltip` and an open submenu follow what opened them while the page scrolls; they stayed where it had been.
 
 ## 0.10.0-alpha - 2026-12-22

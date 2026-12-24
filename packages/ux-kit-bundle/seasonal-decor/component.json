@@ -186,6 +186,9 @@
             "behaviour": "The poppy alone."
         }
     ],
+    "showcase": {
+        "isFramed": true
+    },
     "tests": {
         "automated": [
             {

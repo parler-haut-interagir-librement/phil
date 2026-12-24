@@ -86,6 +86,28 @@ final class ComponentManifestTest extends TestCase
     }
 
     #[DataProvider('manifests')]
+    public function testItsShowcaseNamesItsProps(string $recipe): void
+    {
+        $manifest = $this->manifest($recipe);
+        $showcase = $manifest['showcase'] ?? [];
+        self::assertIsArray($showcase);
+        self::assertSame([], array_diff(array_keys($showcase), ['isWide', 'isFramed', 'closed', 'values']));
+        self::assertSame([], array_filter([$showcase['isWide'] ?? true, $showcase['isFramed'] ?? true], static fn (mixed $flag): bool => true !== $flag));
+
+        $types = array_column((array) $manifest['props'], 'type', 'name');
+
+        foreach ((array) ($showcase['closed'] ?? []) as $prop) {
+            self::assertSame('bool', $types[$this->string($prop)] ?? null);
+        }
+
+        foreach ((array) ($showcase['values'] ?? []) as $prop => $values) {
+            self::assertArrayHasKey($prop, $types);
+            self::assertIsArray($values);
+            self::assertNotSame([], $values);
+        }
+    }
+
+    #[DataProvider('manifests')]
     public function testItsControllerAndItsCoreAreCopiedByTheRecipe(string $recipe): void
     {
         $controller = $this->manifest($recipe)['controller'] ?? null;
@@ -190,6 +212,11 @@ final class ComponentManifestTest extends TestCase
             $dependencies = $this->json($recipe.'/manifest.json')['dependencies'] ?? null;
             self::assertIsArray($dependencies);
             self::assertContains('symfony/translation:^8.2', (array) ($dependencies['composer'] ?? []), $recipe.' installs the translator its template calls');
+        }
+
+        // The pages of the showcase have words of their own.
+        foreach ((array) glob(self::KIT.'/templates/showcase/*.html.twig') as $template) {
+            array_push($used, ...$this->messages((string) file_get_contents((string) $template)));
         }
 
         // The filter `value_change` writes a word of its own.

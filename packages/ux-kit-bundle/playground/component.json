@@ -57,6 +57,12 @@
             "type": "int",
             "default": 3,
             "description": "The level of the title, from 1 to 6."
+        },
+        {
+            "name": "lang",
+            "type": "string|null",
+            "default": null,
+            "description": "The language of the scene, where it is not that of the page."
         }
     ],
     "variants": [],

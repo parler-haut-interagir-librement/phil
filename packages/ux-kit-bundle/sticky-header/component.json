@@ -72,6 +72,9 @@
             "behaviour": "The last measured gives the scroll padding: keep one."
         }
     ],
+    "showcase": {
+        "isFramed": true
+    },
     "tests": {
         "automated": [
             {

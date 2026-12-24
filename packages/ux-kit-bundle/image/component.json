@@ -363,6 +363,9 @@
             "behaviour": "The preview does not show; the image does."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

@@ -40,6 +40,9 @@
             "behaviour": "aria-selected on Table:Row, dressed with an edge at 3:1."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

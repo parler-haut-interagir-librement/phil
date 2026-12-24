@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a16d4f7c5a230952800b3d9f35fdb1967497bec477f8028c2997bebbb9466a9e -->
+<!-- phil-dev source-sha256=d26a3279510a8c3e263cef15ec26e894659f31908a3ae4cfa453ceedf397498b -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -112,6 +112,7 @@ le seul kit avec lequel les bundles PHIL dessinent.
 | [Installation](doc/fr/installation.md) | `ux:install` depuis le dépôt public, les fichiers à copier d'ici là, la feuille de style. |
 | [Recettes](doc/fr/recipes.md) | Chaque recette, ses props, ses blocs et son contrôleur. |
 | [Images](doc/fr/images.md) | Choisir `layout` et `sizes`, la liste de contrôle du LCP, et `phil:ux-kit:migrate-images`, qui fait passer les images écrites à la main aux recettes. |
+| [La vitrine](doc/fr/showcase.md) | Les pages des recettes, éteintes par défaut : exemples, variantes, bac à sable, props et fichiers. |
 | [Une page « bientôt »](doc/fr/coming-soon.md) | Une page entière bâtie sur le bloc `ComingSoon`. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application change, et comment. |
 | [Défauts à ne pas reprendre](doc/fr/pitfalls.md) | Ce que les kits de composants ratent souvent, et les règles de celui-ci, HTML non fiable compris. |

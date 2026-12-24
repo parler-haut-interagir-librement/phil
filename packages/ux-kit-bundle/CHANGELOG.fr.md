@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b62ca3cd3b0c95449d4584e57e2dfe981ecaa28c69af2184707cab081c92ab9 -->
+<!-- phil-dev source-sha256=69af843b673f24b7c526fea7181d2bbf7b8799093d06b206edbaf8acb25bf463 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -100,6 +100,12 @@ La prochaine version est la 0.11.0-alpha.
   glissement. Le noyau `preview_core.js` ne sait rien du cadre, pour un autre séparateur.
 - `ThemeSwitcher` avec `isScoped` : le schéma d'une partie de la page, clair ou sombre, sur l'élément dont l'identifiant
   est `scope`, sans rien garder dans le navigateur.
+- [La vitrine](doc/fr/showcase.md) : les pages des recettes, éteintes par défaut, leurs routes importées par
+  l'application. Chaque recette a son exemple rendu, ses variantes, son bac à sable, ses props et ses fichiers, lus
+  dans son README et ses manifestes ; la section `showcase` d'un `component.json` dit ce que la page ne peut pas
+  deviner.
+- La prop `lang` de `Preview` et de `Playground`, la langue de la scène, et le bloc `body` de
+  `@PhilUxKit/layout.html.twig`, tout le contenu de `body`.
 - [Défauts à ne pas reprendre](doc/fr/pitfalls.md), ce que les kits de composants ratent souvent et les règles de
   celui-ci ; un test écarte `innerHTML` et ses semblables de chaque script du kit.
 
@@ -118,6 +124,9 @@ La prochaine version est la 0.11.0-alpha.
 - `RelativeTime` qui dépasse sa `limit` pendant que la page est ouverte remontre la date ; elle gardait le dernier temps
   écoulé.
 - Les jours d'`ActivityCalendar` ne répètent plus leur étiquette dans un `title`.
+- Les exemples d'`AlertDialog` nomment une variante que `Button` a, `danger` : ils échouaient avec `destructive`.
+- Deux `Tabs` aux mêmes valeurs dans une page ne partagent plus les identifiants de leurs onglets et de leurs panneaux,
+  une fois que chacun a son `id`.
 - Un `Tooltip` et un sous-menu ouvert suivent ce qui les a ouverts pendant que la page défile ; ils restaient où il était.
 
 ## 0.10.0-alpha - 2026-12-22

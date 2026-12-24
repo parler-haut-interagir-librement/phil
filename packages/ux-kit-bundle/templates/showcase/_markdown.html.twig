@@ -1,0 +1,9 @@
+{#-
+ # A text of a recipe, by the Markdown of phil/markup-bundle where it is installed, which purifies it; as it is written
+ # elsewhere, escaped.
+ #}
+{%- guard filter markup_html -%}
+    {{ markdown|markup_html('markdown') }}
+{%- else -%}
+    {{ markdown|nl2br }}
+{%- endguard -%}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b710112b8262ef0fc01e0805bdba033636f6740499d3a17730352a1247df91e -->
+<!-- phil-dev source-sha256=558da17ef78693d9a75ac5a099cff27a1cb0a5dd3a83521307b666623ea8e3a0 -->
 # Installation
 
 ## La feuille de style
@@ -122,8 +122,9 @@ stricte tient. Un bundle qui l'étend déclare la recette `skip-link`.
 {% block content %}<h1>Votes</h1>{% endblock %}
 ```
 
-Ses autres blocs sont `head`, vide, `stylesheets` et `javascripts`, vide. La langue est celle de la requête.
-L'application remplace la page pour tous les bundles dans `templates/bundles/PhilUxKitBundle/layout.html.twig`.
+Ses autres blocs sont `body`, tout le contenu de `body`, `head`, vide, `stylesheets` et `javascripts`, vide. La langue
+est celle de la requête. L'application remplace la page pour tous les bundles dans
+`templates/bundles/PhilUxKitBundle/layout.html.twig`.
 
 ## Tant que le dépôt n'est pas publié
 
