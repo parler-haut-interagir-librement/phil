@@ -4,6 +4,7 @@
  # transcript.
  #
  # statuses: list of TrainingStatus.
+ # zone: the site's time zone, in which the due date is the last day to complete the course.
  #}
 {% extends layout %}
 
@@ -30,7 +31,7 @@
                 <a href="{{ path('phil_courses_outline', {course: status.course.id.value}) }}">{{ status.course.title }}</a>
                 {%- if status.obligation.cycle > 1 %} <span class="phil-courses__cycle">{{ 'training.cycle'|trans({'%cycle%': status.obligation.cycle}, 'phil_courses') }}</span>{% endif %}
             </th>
-            <td><time datetime="{{ status.obligation.dueAt|date('c') }}">{{ status.obligation.dueAt|date('Y-m-d', false) }}</time></td>
+            <td>{% set last_day = status.obligation.lastDay(zone)|date('Y-m-d', false) %}<time datetime="{{ last_day }}">{{ last_day }}</time></td>
             <td>{% component (phil_courses_kit('Badge')) with {variant: state == 'overdue' ? 'destructive' : (state == 'completed' ? 'default' : 'outline')} %}{% block content %}{{ ('training.' ~ state)|trans({}, 'phil_courses') }}{% endblock %}{% endcomponent %}</td>
         </tr>
         {%- endfor %}

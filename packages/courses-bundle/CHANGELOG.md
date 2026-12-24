@@ -20,6 +20,17 @@ The next version is 0.9.0-alpha.
 - The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
   one.
 
+- `NotificationsTrainingNotifier` and `TrainingController` take the site's time zone as their last argument.
+
+### Fixed
+
+- The due date of an assigned course was shown one day late in the notices, on the learner's page and on the manager's,
+  for a site in UTC or west of it: a course to complete by January 20 read `2027-01-21`, and whoever trusted it was
+  overdue. All three now show the last day to complete the course, in `phil_courses.timezone`, and `Obligation::lastDay()`
+  gives it. When a course becomes overdue does not change. An application that replaced `training.html.twig` or
+  `training_admin.html.twig` shows `status.obligation.lastDay(zone)` in place of `status.obligation.dueAt`.
+- `phil:courses:assign` answers with that last day and the site's time zone, no longer with the midnight after it in UTC.
+
 ### Security
 
 - Requires `phil/elearning-packages` 0.3.0-alpha, its latest security release, at least; earlier versions are no longer

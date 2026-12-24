@@ -4,26 +4,36 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Tests\Functional;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Override;
 use Phil\CoursesBundle\Application\ActivityType\XapiActivity;
 use Phil\CoursesBundle\Application\ContentSignatures;
+use Phil\CoursesBundle\Application\Contract\CurrentLearner;
 use Phil\CoursesBundle\Application\Courses;
 use Phil\CoursesBundle\Application\Enrollments;
+use Phil\CoursesBundle\Application\Training\Assignments;
+use Phil\CoursesBundle\Application\Training\Transcripts;
 use Phil\CoursesBundle\Domain\Model\Course;
 use Phil\CoursesBundle\Domain\Progress\CompletionRequirement;
+use Phil\CoursesBundle\Domain\Training\AssigneeKind;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
 use Phil\CoursesBundle\Domain\ValueObject\Outcome;
 use Phil\CoursesBundle\Domain\Xapi\XapiVerb;
+use Phil\CoursesBundle\Infrastructure\Http\TrainingController;
 use Phil\CoursesBundle\Tests\Functional\App\TestKernel;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Json;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Tester\ApplicationTester;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Twig\Environment;
 
 /**
  * The bundle in an application, with its clock held: an xAPI activity launched from its page and talking to the xAPI
@@ -107,7 +117,7 @@ final class TrainingAndXapiTest extends WebTestCase
         self::assertSame(1, $console->run(['command' => 'phil:courses:credits', 'course' => $course->id->value, 'amount' => '1.5', '--unit' => 'days']));
         self::assertSame(1, $console->run(['command' => 'phil:courses:credits', 'course' => $course->id->value, 'amount' => 'x']));
         self::assertSame(0, $console->run(['command' => 'phil:courses:assign', 'course' => $course->id->value, 'kind' => 'learner', 'assignee' => 'ada', 'due' => '2026-11-19', '--renew-months' => '12', '--by' => 'grace']));
-        self::assertStringContainsString('the course is due before 2026-11-20 05:00 UTC.', $this->flat($console));
+        self::assertStringContainsString('the last day to complete the course is 2026-11-19, in the time zone America/Toronto.', $this->flat($console));
         self::assertSame(1, $console->run(['command' => 'phil:courses:assign', 'course' => $course->id->value, 'kind' => 'team', 'assignee' => 'ada', 'due' => '2026-11-20']));
         self::assertSame(1, $console->run(['command' => 'phil:courses:assign', 'course' => $course->id->value, 'kind' => 'learner', 'assignee' => 'ada', 'due' => '2026-02-30']));
         self::assertSame(1, $console->run(['command' => 'phil:courses:assign', 'course' => $course->id->value, 'kind' => 'group', 'assignee' => 'crew', 'due' => '2026-11-20']));
@@ -116,6 +126,7 @@ final class TrainingAndXapiTest extends WebTestCase
         $this->client->request('GET', '/courses/training', server: self::ADA);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.phil-courses__obligation.is-due-soon [data-slot="badge"]', 'Due soon');
+        self::assertSelectorTextSame('.phil-courses__obligation time[datetime="2026-11-19"]', '2026-11-19');
         self::assertSame('no-store, private', $this->client->getResponse()->headers->get('Cache-Control'));
 
         self::assertSame(0, $console->run(['command' => 'phil:courses:training']));
@@ -127,6 +138,7 @@ final class TrainingAndXapiTest extends WebTestCase
         $this->client->request('GET', '/admin/courses/training', server: self::MANAGER);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.phil-courses__obligation.is-overdue th a', 'ada');
+        self::assertSelectorTextSame('.phil-courses__obligation time[datetime="2026-11-19"]', '2026-11-19');
         $this->client->request('GET', '/admin/courses/training', server: self::ADA);
         self::assertResponseStatusCodeSame(403);
 
@@ -159,6 +171,36 @@ final class TrainingAndXapiTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
         $this->client->request('GET', '/courses/training');
         self::assertResponseStatusCodeSame(403);
+    }
+
+    #[TestWith(['America/Toronto', '2027-01-20'])]
+    #[TestWith(['America/Toronto', '2027-03-14'])]
+    #[TestWith(['America/Toronto', '2027-11-07'])]
+    #[TestWith(['UTC', '2027-01-20'])]
+    #[TestWith(['UTC', '2027-03-14'])]
+    #[TestWith(['UTC', '2027-11-07'])]
+    #[TestWith(['Europe/Paris', '2027-01-20'])]
+    #[TestWith(['Europe/Paris', '2027-03-14'])]
+    #[TestWith(['Europe/Paris', '2027-11-07'])]
+    public function testBothPagesShowTheLastDayInTheZoneOfTheSite(string $zone, string $lastDay): void
+    {
+        $this->clock()->modify($lastDay.' 10:00:00 UTC');
+        $assignments = self::getContainer()->get(Assignments::class);
+        $transcripts = self::getContainer()->get(Transcripts::class);
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Assignments::class, $assignments);
+        self::assertInstanceOf(Transcripts::class, $transcripts);
+        self::assertInstanceOf(Environment::class, $twig);
+        $assignments->assign($this->course()->id, AssigneeKind::Learner, 'ada', new DateTimeImmutable($lastDay.' +1 day', new DateTimeZone($zone)));
+        $current = self::createStub(CurrentLearner::class);
+        $current->method('current')->willReturn(LearnerId::of('ada'));
+        $authorization = self::createStub(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturn(true);
+        $controller = new TrainingController($assignments, $transcripts, $current, $twig, $authorization, 'ROLE_COURSES_MANAGER', '@PhilCourses/layout.html.twig', new DateTimeZone($zone));
+
+        foreach ([$controller->mine(), $controller->team()] as $page) {
+            self::assertStringContainsString(\sprintf('<time datetime="%1$s">%1$s</time>', $lastDay), (string) $page->getContent());
+        }
     }
 
     private function course(): Course

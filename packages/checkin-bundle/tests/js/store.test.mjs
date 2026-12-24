@@ -282,3 +282,33 @@ test('a localStorage that refuses to remove a journal does not hold the opening'
     assert.equal(await migrate(store, localStorage), 1);
     assert.deepEqual(await store.get('phil-checkin:hall:journal'), [{ id: 'old-1' }], 'joined without a double');
 });
+
+test('several values of localStorage are changed together, or put back as they were', async () => {
+    const storage = new MemoryStorage();
+    const store = new LocalStore(storage);
+    await store.set('a', 1);
+
+    storage.refuse = (key) => 'c' === key;
+    assert.equal(await store.updateAll(['a', 'b', 'c'], () => [2, 2, 2]), false);
+    assert.deepEqual([...storage.items], [['a', '1']]);
+
+    storage.refuse = false;
+    assert.equal(await store.updateAll(['a', 'b'], ([a, b]) => [a + 1, b]), true);
+    assert.deepEqual([...storage.items], [['a', '2'], ['b', 'null']]);
+});
+
+test('the locks of several values are taken in one order, whatever the order asked', async () => {
+    const taken = [];
+    const locks = {
+        request: async (key, step) => {
+            taken.push(key);
+
+            return step();
+        },
+    };
+    const store = new LocalStore(new MemoryStorage(), locks);
+
+    assert.equal(await store.updateAll(['b', 'a'], () => ['of b', 'of a']), true);
+    assert.deepEqual(taken, ['a', 'b']);
+    assert.equal(await store.get('a'), 'of a');
+});

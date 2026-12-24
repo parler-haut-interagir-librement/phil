@@ -4,8 +4,9 @@
 // blocked site data —, `localStorage`; and when that refuses too, the memory of the page, lost on reload.
 //
 // Every store answers the same promises: `get(key)` the value or null, `set(key, value)` and `update(key, change)`
-// true when the value is kept, `remove(key)`. None throws: a store that refuses only loses what it was given. `update`
-// reads and writes without yielding in between, so that two changes started together are both kept.
+// true when the value is kept, `updateAll(keys, change)` true when every value is, `remove(key)`. None throws: a store
+// that refuses only loses what it was given. `update` and `updateAll` read and write without yielding in between, so
+// that two changes started together are both kept; `updateAll` keeps all its values or none.
 //
 // What a device kept in `localStorage` before IndexedDB opened for it — a browser that refused it then, or an older
 // copy of the controller — moves to IndexedDB the first time it opens: a journal not yet sent is joined to the one in
@@ -35,7 +36,14 @@ export class MemoryStore {
     }
 
     async update(key, change) {
-        this.values.set(key, structuredClone(change(structuredClone(this.values.get(key) ?? null))));
+        return this.updateAll([key], ([value]) => [change(value)]);
+    }
+
+    async updateAll(keys, change) {
+        const values = change(keys.map((key) => structuredClone(this.values.get(key) ?? null)));
+        keys.forEach((key, index) => {
+            this.values.set(key, structuredClone(values[index]));
+        });
 
         return true;
     }
@@ -85,16 +93,48 @@ export class LocalStore {
     }
 
     async update(key, change) {
-        return this.exclusively(key, () => {
+        return this.updateAll([key], ([value]) => [change(value)]);
+    }
+
+    async updateAll(keys, change) {
+        const step = () => {
+            const written = [];
+
             try {
                 // A read that throws must not pass for a missing value: the change would overwrite what is there.
-                this.storage.setItem(key, JSON.stringify(change(parse(this.storage.getItem(key)))));
+                const texts = keys.map((key) => this.storage.getItem(key));
+                const values = change(texts.map(parse));
+
+                keys.forEach((key, index) => {
+                    this.storage.setItem(key, JSON.stringify(values[index]));
+                    written.push([key, texts[index]]);
+                });
 
                 return true;
             } catch {
+                this.restore(written);
+
                 return false;
             }
-        });
+        };
+
+        // Locks taken in one order whatever the caller's, so that two tabs never wait for each other.
+        return [...keys].sort().reduceRight((next, key) => () => this.exclusively(key, next), step)();
+    }
+
+    /** Puts back the texts of the keys already written when a later one is refused. */
+    restore(written) {
+        for (const [key, text] of written) {
+            try {
+                if (null === text) {
+                    this.storage.removeItem(key);
+                } else {
+                    this.storage.setItem(key, text);
+                }
+            } catch {
+                // The storage refuses this one too: the others are still put back.
+            }
+        }
     }
 
     async remove(key) {
@@ -122,7 +162,7 @@ export class LocalStore {
         });
     }
 
-    /** Runs a synchronous step under the lock of a key, or without it when the browser grants none. */
+    /** Runs a step under the lock of a key, or without it when the browser grants none. */
     async exclusively(key, step) {
         try {
             return await this.locks.request(key, step);
@@ -176,14 +216,22 @@ export class IndexedStore {
         );
     }
 
-    /** Reads, changes and writes a value in one transaction, so that two tabs never lose each other's change. */
     async update(key, change) {
+        return this.updateAll([key], ([value]) => [change(value)]);
+    }
+
+    /** Reads, changes and writes values in one transaction, so that two tabs never lose each other's change. */
+    async updateAll(keys, change) {
         return this.transaction(
             'readwrite',
             (store, done) => {
-                const request = store.get(key);
-                request.onsuccess = () => {
-                    store.put(change(request.result ?? null), key);
+                const requests = keys.map((key) => store.get(key));
+                // The requests of a transaction are answered in order: at the last one, every value is there.
+                requests.at(-1).onsuccess = () => {
+                    const values = change(requests.map((request) => request.result ?? null));
+                    keys.forEach((key, index) => {
+                        store.put(values[index], key);
+                    });
                     done(true);
                 };
             },

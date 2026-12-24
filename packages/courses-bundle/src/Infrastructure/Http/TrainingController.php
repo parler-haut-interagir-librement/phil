@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Infrastructure\Http;
 
+use DateTimeZone;
 use Phil\CoursesBundle\Application\Contract\CurrentLearner;
 use Phil\CoursesBundle\Application\Training\Assignments;
 use Phil\CoursesBundle\Application\Training\Transcript;
@@ -45,6 +46,7 @@ final readonly class TrainingController
         private ?AuthorizationCheckerInterface $authorization,
         private string $role,
         private string $layout,
+        private DateTimeZone $zone,
     ) {
     }
 
@@ -52,7 +54,7 @@ final readonly class TrainingController
     {
         $learner = $this->learner();
 
-        return $this->render('@PhilCourses/training.html.twig', ['statuses' => $this->assignments->of($learner)]);
+        return $this->render('@PhilCourses/training.html.twig', ['statuses' => $this->assignments->of($learner), 'zone' => $this->zone]);
     }
 
     public function transcript(string $_format = 'html'): Response
@@ -64,7 +66,7 @@ final readonly class TrainingController
     {
         $this->allow();
 
-        return $this->render('@PhilCourses/training_admin.html.twig', ['statuses' => $this->assignments->attention()]);
+        return $this->render('@PhilCourses/training_admin.html.twig', ['statuses' => $this->assignments->attention(), 'zone' => $this->zone]);
     }
 
     public function learnerTranscript(string $learner, string $_format = 'html'): Response

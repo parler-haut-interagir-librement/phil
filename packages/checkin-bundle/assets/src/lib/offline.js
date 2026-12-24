@@ -3,11 +3,17 @@
 // scans decided offline. All live in a store of `store.js` — IndexedDB when the browser has it —, under the
 // checkpoint's name; a store that refuses only loses them.
 //
-// The manifest is written once, when it is downloaded; each scan decided offline then writes only the entry it
-// changed, and the journal, each in one transaction.
+// The manifest is written once, when it is downloaded, in one transaction with the attendance the journal still
+// changes; each scan decided offline then writes the entry it changed and the journal, in one transaction too.
 
 const FORMAT = 1;
 const HEX = /^[0-9a-f]{64}$/;
+
+const manifestKey = (checkpoint) => `phil-checkin:${checkpoint}:manifest`;
+const changesKey = (checkpoint) => `phil-checkin:${checkpoint}:changes`;
+const journalKey = (checkpoint) => `phil-checkin:${checkpoint}:journal`;
+
+const scansOf = (value) => (Array.isArray(value) ? value : []);
 
 /** The bytes of URL-safe base64 without padding. */
 export function fromBase64Url(text) {
@@ -86,26 +92,37 @@ export class Manifest {
 
     /** The manifest a device kept for a checkpoint, with the attendance it changed since, or null. */
     static async load(store, checkpoint) {
-        const data = await store.get(`phil-checkin:${checkpoint}:manifest`);
+        const data = await store.get(manifestKey(checkpoint));
 
-        return null === data ? null : Manifest.parse(data, await store.get(`phil-checkin:${checkpoint}:changes`));
+        return null === data ? null : Manifest.parse(data, await store.get(changesKey(checkpoint)));
     }
 
     /**
-     * Keeps the manifest as downloaded, and forgets the attendance changed on the one before — except that of the
-     * credentials a listener of `phil-checkin:lookup` answered, kept under `id:` keys, which no manifest carries.
+     * Keeps the manifest as downloaded with the attendance changed since the server issued it, both or neither: the
+     * scans still in the journal are applied to it by `apply`, the policy's, and the attendance changed on the
+     * manifest before is forgotten — except that of the credentials a listener of `phil-checkin:lookup` answered, kept
+     * under `id:` keys, which no manifest carries and which already counts their scans.
      */
-    async save(store) {
-        const kept = await store.set(`phil-checkin:${this.data.checkpoint}:manifest`, this.data);
-        let looked = {};
-        await store.update(`phil-checkin:${this.data.checkpoint}:changes`, (changes) => {
-            looked = Object.fromEntries(Object.entries(changes ?? {}).filter(([print]) => print.startsWith('id:')));
+    async save(store, apply) {
+        const keys = [manifestKey, changesKey, journalKey].map((key) => key(this.checkpoint));
+        let taken = false;
+        const take = ([, changes, journal]) => {
+            taken = true;
+            const replayed = this.replay(scansOf(journal), apply);
+            const looked = Object.entries(changes ?? {}).filter(([print]) => print.startsWith('id:'));
 
-            return looked;
-        });
+            for (const [print, entry] of looked) {
+                this.entries.set(print, entry);
+            }
 
-        for (const [print, entry] of Object.entries(looked)) {
-            this.entries.set(print, entry);
+            this.ids = null;
+
+            return [this.data, { ...replayed, ...Object.fromEntries(looked) }, scansOf(journal)];
+        };
+        const kept = await store.updateAll(keys, take);
+
+        if (!taken) {
+            take(await Promise.all(keys.map((key) => store.get(key))));
         }
 
         return kept;
@@ -141,11 +158,21 @@ export class Manifest {
 
         return (
             null === store ||
-            store.update(`phil-checkin:${this.data.checkpoint}:changes`, (changes) => ({
-                ...(changes ?? {}),
-                [print]: entry,
-            }))
+            store.update(changesKey(this.checkpoint), (changes) => ({ ...(changes ?? {}), [print]: entry }))
         );
+    }
+
+    /**
+     * Changes the entry a scan was decided on and adds the scan to the journal, both kept or neither: an entry kept
+     * alone would refuse a holder whose scan never reaches the server, a scan kept alone would admit them again.
+     */
+    async record(print, entry, scan, store) {
+        this.entries.set(print, entry);
+
+        return store.updateAll([journalKey(this.checkpoint), changesKey(this.checkpoint)], ([scans, changes]) => [
+            [...scansOf(scans), scan],
+            { ...(changes ?? {}), [print]: entry },
+        ]);
     }
 
     /** Whether the manifest, as the server issued it, holds a credential revoked under any of its codes. */
@@ -186,16 +213,21 @@ export class Manifest {
 
     /**
      * Applies again the scans of a journal not yet synchronised to a fresh manifest, which the server issued without
-     * them, so that a holder admitted offline is not admitted again. `apply` is the policy's.
+     * them, so that a holder admitted offline is not admitted again. `apply` is the policy's. The entries it changed.
      */
-    async replay(scans, apply, store = null) {
+    replay(scans, apply) {
+        const changed = {};
+
         for (const scan of scans) {
-            const print = this.printOf(scan.credential);
+            const print = this.printOf(scan?.credential);
 
             if (undefined !== print) {
-                await this.update(print, apply(this.entries.get(print), scan.outcome), store);
+                changed[print] = apply(this.entries.get(print), scan.outcome);
+                this.entries.set(print, changed[print]);
             }
         }
+
+        return changed;
     }
 }
 
@@ -203,17 +235,11 @@ export class Manifest {
 export class Journal {
     constructor(store, checkpoint) {
         this.store = store;
-        this.key = `phil-checkin:${checkpoint}:journal`;
+        this.key = journalKey(checkpoint);
     }
 
     async all() {
-        const scans = await this.store.get(this.key);
-
-        return Array.isArray(scans) ? scans : [];
-    }
-
-    async push(scan) {
-        return this.store.update(this.key, (scans) => [...(Array.isArray(scans) ? scans : []), scan]);
+        return scansOf(await this.store.get(this.key));
     }
 
     /** Removes the scans named; those it removed, none when the store refuses. */
@@ -222,7 +248,7 @@ export class Journal {
         let forgotten = [];
 
         const kept = await this.store.update(this.key, (scans) => {
-            const journal = Array.isArray(scans) ? scans : [];
+            const journal = scansOf(scans);
             forgotten = journal.filter((scan) => named.has(scan.id));
 
             return journal.filter((scan) => !named.has(scan.id));

@@ -51,6 +51,14 @@ final class Obligation
     }
 
     /**
+     * The last day to complete the course, in that time zone: the due moment itself is already too late.
+     */
+    public function lastDay(DateTimeZone $zone): DateTimeImmutable
+    {
+        return $this->dueAt->sub(new DateInterval('PT1S'))->setTimezone($zone);
+    }
+
+    /**
      * Where the learner stands at that moment, the reminder window that many days before the due date.
      */
     public function state(DateTimeImmutable $now, int $soonDays): ObligationState

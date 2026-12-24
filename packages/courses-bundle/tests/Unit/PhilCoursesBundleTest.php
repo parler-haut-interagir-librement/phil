@@ -557,7 +557,7 @@ final class PhilCoursesBundleTest extends TestCase
         self::assertFalse($container->getDefinition(TrainingPrivacy::class)->getArgument(2));
         self::assertTrue($container->getDefinition(TrainingPrivacy::class)->hasTag(PhilPrivacyBundle::ERASER_TAG));
         self::assertTrue($container->getDefinition(TrainingPrivacy::class)->hasTag(PhilPrivacyBundle::EXPORTER_TAG));
-        self::assertSame(['ROLE_COURSES_MANAGER', '@PhilCourses/layout.html.twig'], \array_slice($container->getDefinition(TrainingController::class)->getArguments(), 5));
+        self::assertEquals(['ROLE_COURSES_MANAGER', '@PhilCourses/layout.html.twig', new Reference('phil_courses.site_zone')], \array_slice($container->getDefinition(TrainingController::class)->getArguments(), 5));
         self::assertEquals(new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE), $container->getDefinition(TrainingController::class)->getArgument(4));
         self::assertEquals(new Reference('phil_courses.site_zone'), $container->getDefinition(AssignCommand::class)->getArgument(1));
 
@@ -585,12 +585,12 @@ final class PhilCoursesBundleTest extends TestCase
         self::assertSame('app.notifier', (string) $container->getAlias(TrainingNotifier::class));
         self::assertFalse($container->hasDefinition(NotificationsTrainingNotifier::class));
         self::assertTrue($container->getDefinition(TrainingPrivacy::class)->getArgument(2));
-        self::assertSame(['ROLE_HR', 'base.html.twig'], \array_slice($container->getDefinition(TrainingController::class)->getArguments(), 5));
+        self::assertEquals(['ROLE_HR', 'base.html.twig', new Reference('phil_courses.site_zone')], \array_slice($container->getDefinition(TrainingController::class)->getArguments(), 5));
         self::assertEquals(new Reference('app.xapi_reader'), $container->getDefinition(CourseImporter::class)->getArgument(6));
 
         $notified = $this->load([], ['PhilNotificationsBundle']);
         self::assertSame(NotificationsTrainingNotifier::class, (string) $notified->getAlias(TrainingNotifier::class));
-        self::assertEquals([new Reference(Notifications::class)], $notified->getDefinition(NotificationsTrainingNotifier::class)->getArguments());
+        self::assertEquals([new Reference(Notifications::class), new Reference('phil_courses.site_zone')], $notified->getDefinition(NotificationsTrainingNotifier::class)->getArguments());
 
         self::assertFalse($this->load([['training' => ['schedule' => false]]])->hasDefinition(TrainingSchedule::class));
 

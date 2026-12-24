@@ -62,7 +62,7 @@ final readonly class AssignCommand
             return Command::FAILURE;
         }
 
-        $io->success(\sprintf('Assignment %s: the course is due before %s UTC.', $assignment->id->value, $assignment->dueAt->format('Y-m-d H:i')));
+        $io->success(\sprintf('Assignment %s: the last day to complete the course is %s, in the time zone %s.', $assignment->id->value, $due, $this->zone->getName()));
 
         return Command::SUCCESS;
     }

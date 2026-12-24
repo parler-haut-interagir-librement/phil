@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Infrastructure\Notifications;
 
+use DateTimeZone;
 use Override;
 use Phil\CoursesBundle\Application\Contract\TrainingNotifier;
 use Phil\CoursesBundle\Domain\Model\Obligation;
@@ -22,6 +23,7 @@ final readonly class NotificationsTrainingNotifier implements TrainingNotifier
 
     public function __construct(
         private Notifications $notifications,
+        private DateTimeZone $zone,
     ) {
     }
 
@@ -36,7 +38,7 @@ final readonly class NotificationsTrainingNotifier implements TrainingNotifier
                 'assignment' => $obligation->assignment->value,
                 'learner' => $obligation->learner->value,
                 'cycle' => (string) $obligation->cycle,
-                'due' => $obligation->dueAt->format('Y-m-d'),
+                'due' => $obligation->lastDay($this->zone)->format('Y-m-d'),
             ],
         );
     }

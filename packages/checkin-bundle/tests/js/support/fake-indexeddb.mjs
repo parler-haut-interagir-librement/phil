@@ -1,9 +1,13 @@
 // The part of IndexedDB the store uses, in memory: one database of one object store, requests answered in a
-// microtask and transactions completed once their requests are, writes refused on demand as a full quota refuses them.
+// microtask and transactions completed once their requests are, writes refused on demand as a full quota refuses them:
+// `refuseWrites` is true or tells, by key, which ones, and may change on what is returned. A transaction refused leaves
+// nothing of what it wrote.
 export function fakeIndexedDB({ refuseOpen = false, throwOnOpen = false, refuseWrites = false } = {}) {
     const values = new Map();
     const stores = new Set();
     const opened = [];
+
+    const fake = { refuseWrites };
 
     const database = {
         createObjectStore(name) {
@@ -16,20 +20,27 @@ export function fakeIndexedDB({ refuseOpen = false, throwOnOpen = false, refuseW
 
             const transaction = {};
             let failed = false;
+            const undo = [];
             const finish = () =>
                 setTimeout(() => (failed ? transaction.onabort?.() : transaction.oncomplete?.()), 0);
-            const write = (change) => {
+            const write = (key, change) => {
                 if ('readwrite' !== mode) {
                     throw new Error('A read-only transaction writes nothing.');
                 }
 
-                if (refuseWrites) {
+                if (true === fake.refuseWrites || (fake.refuseWrites && fake.refuseWrites(key))) {
                     failed = true;
-
-                    return;
+                    undo.splice(0)
+                        .reverse()
+                        .forEach(([kept, value]) =>
+                            undefined === value ? values.delete(kept) : values.set(kept, value),
+                        );
                 }
 
-                change();
+                if (!failed) {
+                    undo.push([key, values.get(key)]);
+                    change();
+                }
             };
 
             transaction.objectStore = () => ({
@@ -43,10 +54,10 @@ export function fakeIndexedDB({ refuseOpen = false, throwOnOpen = false, refuseW
                     return request;
                 },
                 put(value, key) {
-                    write(() => values.set(key, structuredClone(value)));
+                    write(key, () => values.set(key, structuredClone(value)));
                 },
                 delete(key) {
-                    write(() => values.delete(key));
+                    write(key, () => values.delete(key));
                 },
             });
             finish();
@@ -55,7 +66,7 @@ export function fakeIndexedDB({ refuseOpen = false, throwOnOpen = false, refuseW
         },
     };
 
-    return {
+    return Object.assign(fake, {
         values,
         opened,
         open(name, version) {
@@ -83,10 +94,10 @@ export function fakeIndexedDB({ refuseOpen = false, throwOnOpen = false, refuseW
 
             return request;
         },
-    };
+    });
 }
 
-/** `localStorage` in memory, or one that refuses everything. */
+/** `localStorage` in memory, or one that refuses everything, or the writes of the keys a function tells. */
 export class MemoryStorage {
     constructor(refuse = false) {
         this.items = new Map();
@@ -94,7 +105,7 @@ export class MemoryStorage {
     }
 
     getItem(key) {
-        if (this.refuse) {
+        if (true === this.refuse) {
             throw new Error('denied');
         }
 
@@ -102,7 +113,7 @@ export class MemoryStorage {
     }
 
     setItem(key, value) {
-        if (this.refuse) {
+        if (true === this.refuse || (this.refuse && this.refuse(key))) {
             throw new Error('denied');
         }
 
@@ -110,7 +121,7 @@ export class MemoryStorage {
     }
 
     removeItem(key) {
-        if (this.refuse) {
+        if (true === this.refuse) {
             throw new Error('denied');
         }
 
@@ -118,7 +129,7 @@ export class MemoryStorage {
     }
 
     get length() {
-        if (this.refuse) {
+        if (true === this.refuse) {
             throw new Error('denied');
         }
 
