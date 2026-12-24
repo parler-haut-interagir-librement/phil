@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ef42b202509a75e3b706a7b279619fb80caaf9a495df59452f365bc66f44732 -->
+<!-- phil-dev source-sha256=f955cb7744495b361398624de875822ba248215ae6b757d1256a805e2094ef14 -->
 # Participants, propositions et calendriers de membres
 
 Un membre est une personne de l'application, nommée comme le sont les organisateurs : un genre et une référence,
@@ -62,7 +62,8 @@ final readonly class PaidAttendance implements AttendancePolicy
 `PersonalCalendar::occurrences($member, $from, $through)` donne les occurrences propres à un membre pour une période,
 dans l'ordre, une seule fois chacune :
 
-- celles auxquelles il participe : les dates où il s'est inscrit, chaque date d'un événement auquel il participe ;
+- celles auxquelles il participe : les dates où il s'est inscrit, chaque date d'un événement auquel il participe ; une
+  date déplacée y reste, à ses nouvelles heures ;
 - celles des événements qu'il organise, lorsque l'application le nomme comme organisateur par les mêmes genre et
   référence ; `hosted: false` les laisse de côté ;
 - celles des sources qu'il suit — le calendrier d'un organisateur, une étiquette, un lieu, un événement —, moins celles

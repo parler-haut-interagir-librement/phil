@@ -26,6 +26,7 @@ use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrinePersonalFeedTokenReposit
 use Phil\CalendarBundle\Infrastructure\Form\CalendarChoiceType;
 use Phil\CalendarBundle\PhilCalendarBundle;
 use Phil\CalendarBundle\Tests\Functional\App\TestKernel;
+use Phil\Recurrence\RecurrenceRule;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -119,6 +120,30 @@ final class PersonalCalendarTest extends KernelTestCase
         self::assertSame(404, $kernel->handle(Request::create('/calendar/personal/'.str_repeat('A', 43).'.ics'))->getStatusCode());
         self::assertSame(404, $kernel->handle(Request::create('/calendar/personal/short.ics'))->getStatusCode(), 'a malformed secret matches no route');
         self::assertSame(405, $kernel->handle(Request::create('/calendar/personal/'.$secret.'.ics', 'POST'))->getStatusCode());
+    }
+
+    public function testADateSignedUpForStaysInTheFeedOnceItMoves(): void
+    {
+        $calendar = $this->service(Calendar::class);
+        $start = new DateTimeImmutable('+3 days');
+        $draft = $this->draft('Club', $start);
+        $draft->rule = RecurrenceRule::parse('FREQ=WEEKLY;COUNT=3');
+
+        $club = $calendar->schedule($draft);
+        $second = $club->occurrences($start, $start->modify('+30 days'))[1];
+        $this->service(Attendees::class)->attend($second, Member::of('member', 'ana'));
+        $moved = $second->start->modify('+1 day');
+        $calendar->moveOccurrence($club, $second->start, $moved, $moved->modify('+1 hour'));
+        $secret = $this->service(PersonalFeeds::class)->issue(Member::of('member', 'ana'));
+        $this->entityManager()->clear();
+
+        $kernel = self::$kernel;
+        self::assertNotNull($kernel);
+        $body = (string) $kernel->handle(Request::create('/calendar/personal/'.$secret.'.ics'))->getContent();
+
+        self::assertSame(1, substr_count($body, 'BEGIN:VEVENT'), $body);
+        self::assertStringContainsString('UID:'.$second->id()."\r\n", $body);
+        self::assertStringContainsString('DTSTART;TZID=America/Toronto:'.$moved->format('Ymd\THis')."\r\n", $body);
     }
 
     public function testTheChoicesAreDrawnWithTheKit(): void

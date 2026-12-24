@@ -17,6 +17,9 @@ if ($form->isSubmitted() && $form->isValid()) {
 }
 ```
 
+The start and the end are shown and read on the wall clock of the event's time zone, whichever it is: 19:00 in Toronto
+is 19:00 on the form. Choosing another time zone keeps the times shown.
+
 `EventDraft` carries the validator's constraints: a title of 200 characters at most, a start, an end, an IANA time
 zone, a page with a top-level domain.
 

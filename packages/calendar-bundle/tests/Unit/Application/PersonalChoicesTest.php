@@ -264,6 +264,37 @@ final class PersonalChoicesTest extends TestCase
         self::assertSame(['11-10', '11-17', '11-24'], array_map(static fn (Occurrence $occurrence): string => $occurrence->start->format('m-d'), $club));
     }
 
+    /**
+     * The date of the 17th moved onto the very start of the 24th's: two occurrences at the same moment, told apart by
+     * the start their rule gave them.
+     */
+    public function testAMemberKeepsTheDateTheySignedUpForOnceItMoves(): void
+    {
+        $club = $this->event('Club', 'FREQ=WEEKLY;COUNT=3');
+        $attendees = new Attendees($this->attendances, new MockClock());
+        $ben = Member::of('member', 'ben');
+        $cleo = Member::of('member', 'cleo');
+        [, $second, $third] = $club->occurrences($this->at('2026-11-01 00:00'), $this->at('2026-12-01 00:00'));
+        $attendees->attend($second, $this->ana);
+        $attendees->attend($third, $ben);
+        $attendees->attend($club, $cleo);
+
+        $personal = new PersonalCalendar($this->calendar, $this->attendances, $this->events, $this->choices);
+        $dates = fn (Member $member, string $from = '2026-11-01 00:00'): array => array_map(static fn (Occurrence $occurrence): array => [$occurrence->recurrenceId()->format('m-d'), $occurrence->start->format('m-d H:i'), $occurrence->status], $personal->occurrences($member, $this->at($from), $this->at('2026-12-01 00:00')));
+
+        $this->calendar->moveOccurrence($club, $this->at('2026-11-17 19:00'), $this->at('2026-11-24 19:00'), $this->at('2026-11-24 21:00'));
+        self::assertSame([['11-17', '11-24 19:00', Occurrence::MOVED]], $dates($this->ana));
+        self::assertSame([['11-24', '11-24 19:00', Occurrence::SCHEDULED]], $dates($ben));
+        self::assertCount(3, $dates($cleo), 'every date of the event');
+        self::assertSame([], $dates($this->ana, '2026-11-25 00:00'), 'moved out of the period asked for');
+
+        $this->calendar->reinstateOccurrence($club, $this->at('2026-11-17 19:00'));
+        self::assertSame([['11-17', '11-17 19:00', Occurrence::SCHEDULED]], $dates($this->ana));
+
+        $this->calendar->cancelOccurrence($club, $this->at('2026-11-17 19:00'));
+        self::assertSame([['11-17', '11-17 19:00', Occurrence::CANCELLED]], $dates($this->ana));
+    }
+
     public function testAChoiceFollowsOrHidesOnlyWhatItNames(): void
     {
         $mine = new MemberChoices([

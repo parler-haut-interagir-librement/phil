@@ -158,6 +158,24 @@ final class CalendarBundleTest extends KernelTestCase
         self::assertSame('Soirée : mardi 10 novembre 2026, 19 h 00 – 22 h 00', $text);
     }
 
+    public function testTheFormOfAStoredEventShowsTheWallClockOfItsTimeZone(): void
+    {
+        $event = $this->calendar()->schedule($this->draft('Soirée', '2026-11-10 19:00', '2026-11-10 22:00'));
+        $this->entityManager()->clear();
+
+        $stored = $this->entityManager()->find(Event::class, $event->id);
+        self::assertInstanceOf(Event::class, $stored);
+        $forms = $this->service('test.form.factory');
+        self::assertInstanceOf(FormFactoryInterface::class, $forms);
+        $twig = $this->service('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $html = $twig->createTemplate('{{ form(form) }}')->render(['form' => $forms->createNamed('event', EventType::class, EventDraft::of($stored))->createView()]);
+
+        self::assertStringContainsString('value="2026-11-10T19:00"', $html);
+        self::assertStringContainsString('value="2026-11-10T22:00"', $html);
+        self::assertStringContainsString('<option value="America/Toronto" selected="selected">', $html);
+    }
+
     /**
      * The page in `fr_CA`, then a sub-request in `de`: the sub-request leaves PHP's default locale in `de`, the
      * filters keep to the locale of the `LocaleSwitcher`.
