@@ -60,7 +60,8 @@ Every public type of the bundle, by layer.
 | `Http\RedirectHostAlias` | `final readonly class`, request listener | Sends an alias to its canonical host: `301`, or `308` for a method other than `GET` and `HEAD` | Implemented and tested |
 | `Http\ResolveHostTenant` | `final class`, request listener | Enters the host's tenant before the firewall; warns once per process without trusted hosts | Implemented and tested |
 | `Security\TenantScopedUserProvider` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | Refuses a session's account on another tenant than its own | Implemented and tested |
-| `Security\RememberSignInTenant` | `final readonly class`, security listener | The tenant of each login, in the session | Implemented and tested |
+| `Security\RememberSignInTenant` | `final readonly class`, security listener | The tenant of each login, in the session, by firewall context | Implemented and tested |
+| `Security\ScopedUserProvidersPass` | `final class`, compiler pass | Points the firewalls at the scoped providers | Implemented and tested |
 | `Security\TenantRequestMatcher` | `final readonly class`, `RequestMatcherInterface` | Matches the requests in its tenants, for a firewall of each tenant | Implemented and tested |
 | `Security\TenantUserProviders` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | The user provider of the request's tenant, or the default; no account without either | Implemented and tested |
 | `Security\ConfiguredAccountSharing` | `final readonly class`, `AccountSharing` | Shared tenant groups and shop links | Implemented and tested |

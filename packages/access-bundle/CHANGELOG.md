@@ -19,6 +19,11 @@ The next version is 0.4.0-alpha.
 - The recipes the templates call are declared in `composer.json`: the kit logs those the application has not installed,
   with the commands that install them.
 
+### Security
+
+- Refuses `phil/tenancy-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.3.3-alpha - 2026-12-22
 
 ### Changed

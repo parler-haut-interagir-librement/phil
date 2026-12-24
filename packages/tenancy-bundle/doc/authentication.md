@@ -26,20 +26,28 @@ phil_tenancy:
 ```
 
 `user_providers` lists the service ids of the providers to scope; SecurityBundle names the provider `members` of
-`security.providers` `security.user.provider.concrete.members`. Scoping needs `symfony/security-http`.
+`security.providers` `security.user.provider.concrete.members`. Scoping needs `symfony/security-bundle`.
 
 ### How it works
 
 | When | What happens |
 |---|---|
-| A login succeeds (`LoginSuccessEvent`) | `RememberSignInTenant` writes the tenant of the login request in the application's session, under `_phil_tenancy.signed_in_on`; a login in no tenant removes it |
-| A logout (`LogoutEvent`) | The tenant is removed, even when the firewall keeps the session |
-| The firewall refreshes the account of a session | `TenantScopedUserProvider` lets the application's provider refresh the account, then refuses it when the request acts in another tenant than the one the session signed in on, unless `AccountSharing` shares it |
+| A login succeeds (`LoginSuccessEvent`) | `RememberSignInTenant` writes the tenant of the login request in the application's session, under `_phil_tenancy.signed_in_on.<context>`, the context of the firewall that signs in; `false` for a login in no tenant. A stateless firewall writes nothing |
+| A logout (`LogoutEvent`) | The tenant of that context is removed, even when the firewall keeps the session |
+| The firewall refreshes the account of a session | `TenantScopedUserProvider` lets the application's provider refresh the account, then refuses it when the request acts in another tenant than the one the session signed in on under that firewall context, unless `AccountSharing` shares it |
 
 The refusal is a `UserNotFoundException`, the answer of a provider whose account no longer exists: the firewall's
 context listener drops the token **before** `access_control` and the authenticators run. The request carries on as
 anonymous, and a protected page asks for a login on this tenant. The firewall also removes the token from the shared
 session, so the account must sign in again on the first tenant too.
+
+Each firewall context keeps its own tenant, as it keeps its own token: signed in on `rose` in the administration, then
+on `tavern` as a customer, one session opens neither the administration of `tavern` nor the customer account of `rose`.
+
+The firewall tries every provider of `security.providers` that recognizes the class of an account, one after the other,
+until one refreshes it: a provider left out of the scoping would bring back the account another one refused. List under
+`user_providers` every provider whose accounts must stay on their tenant. Those that `tenant_user_providers` names are
+scoped without being listed.
 
 The tenant of the request must be known while the firewall runs: it is when the request's host serves it
 ([hosts-and-shops.md](hosts-and-shops.md)). The tenant that `ResolveActiveTenant` finds from the account's choice is
@@ -183,7 +191,13 @@ security:
 
 An unknown account is a `UserNotFoundException`, the answer of a provider whose account does not exist. The tenant is
 the one of the request when the firewall runs, which the request's host gives. The providers of the tenants are built
-only when a request asks for one. A user provider that `user_providers` scopes can be one of them, or this one.
+only when a request asks for one.
+
+The sessions of the providers listed under `tenants` and `default` are [scoped to their
+tenant](#sessions-scoped-to-their-tenant), without naming them under `user_providers`: the session of a club, its cookie
+copied to the host of another, signs no one in there, and neither does the session of an account of `default`, opened in
+no tenant, on the host of a tenant. Declare what must be shared, with `shared_sessions`, `shared_tenants` or an
+`AccountSharing` ([shared accounts](#shared-accounts)).
 
 Name each member by a stable identifier — the `property` of an entity provider, the identifier of an identity
 provider —, never by an email address: the identifier is what the session remembers and what `AccountSharing` reads.

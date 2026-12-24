@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d8ab09b296efbe6d15f3762625d362c3979506a5b5b1769bbc816f1bbdee648 -->
+<!-- phil-dev source-sha256=f88c6c1108a0cfd45d067fce0065d4d640be6a01ed2b5eaab2550b9a16254834 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,11 @@ La prochaine version est la 0.4.0-alpha.
   la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
 - Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
   l'application n'a pas installées, avec les commandes qui les installent.
+
+### Sécurité
+
+- Refuse `phil/tenancy-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.3.3-alpha - 2026-12-22
 

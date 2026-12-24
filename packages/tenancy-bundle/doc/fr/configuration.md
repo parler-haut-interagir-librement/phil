@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe6ac1b3659baf4e750566e802b83652601a82559d05530f045b37411d82a7da -->
+<!-- phil-dev source-sha256=8687ec141ecb27b6d9b5c7c974dc5b669dc2749fb3e7d028e878d2c86dd13c68 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_tenancy`. Chaque clé est facultative. Une clé inconnue arrête le noyau avec
@@ -87,8 +87,8 @@ phil_tenancy:
 | `host_aliases` | `{}` | L'hôte canonique de chaque alias, l'un des `hosts` ; un alias sert le locataire de son hôte. Un alias qui est un hôte, listé deux fois ou d'aucun hôte arrête la compilation |
 | `redirect_host_aliases` | `true` | Enregistre `RedirectHostAlias`, qui envoie une requête pour un alias vers son hôte canonique, de façon permanente, avant qu'aucun locataire ne soit entré |
 | `shops.<shop>.includes` | `[]` | Les boutiques dont la boutique inclut les catalogues et dont elle encaisse le paiement ; un réseau mal formé arrête la compilation |
-| `authentication.enabled` | `false` | Limite les sessions de `user_providers`, quand `symfony/security-http` est installé ([authentication.md](authentication.md)) |
-| `authentication.user_providers` | `[]` | Les identifiants de service des fournisseurs d'utilisateurs à décorer |
+| `authentication.enabled` | `false` | Limite les sessions de `user_providers` et des fournisseurs de `tenant_user_providers`, quand `symfony/security-bundle` est installé ([authentication.md](authentication.md)) |
+| `authentication.user_providers` | `[]` | Les identifiants de service des fournisseurs d'utilisateurs à limiter, en plus de ceux de `tenant_user_providers` |
 | `authentication.account_sharing` | `null` | L'identifiant de l'`AccountSharing` de l'application ; `ConfiguredAccountSharing` par défaut |
 | `authentication.shared_sessions` | `false` | Si une session ouverte hors de tout locataire, comme sur un back-office central, est connectée sur chaque locataire ; lu par `ConfiguredAccountSharing` |
 | `authentication.shared_tenants` | `[]` | Les groupes de locataires dont les comptes sont connectés sur chaque locataire du groupe |
@@ -122,8 +122,8 @@ phil_tenancy:
 | `Application\Shop\ShopContext` | toujours ; public | La boutique de la requête, ses catalogues et l'origine d'une commande |
 | `Infrastructure\Http\ConfiguredHostTenants`, `ResolveHostTenant` | `hosts` ou `host_aliases` réglé | Le locataire de chaque hôte et de chaque alias, entré avant le pare-feu ; `HostTenants` et `HostAliases` en alias de `ConfiguredHostTenants` |
 | `Infrastructure\Http\RedirectHostAlias` | `host_aliases` réglé, `redirect_host_aliases` | Chaque alias envoyé vers son hôte canonique, avant `ResolveHostTenant` et le pare-feu |
-| `Infrastructure\Security\ConfiguredAccountSharing`, `RememberSignInTenant` | `authentication.enabled`, `symfony/security-http` installé | Les comptes partagés ; le locataire de chaque connexion, dans la session |
-| `phil_tenancy.scoped_user_provider.<provider>` | `authentication.enabled`, un par fournisseur d'utilisateurs | `TenantScopedUserProvider`, qui décore le fournisseur |
+| `Infrastructure\Security\ConfiguredAccountSharing`, `RememberSignInTenant` | `authentication.enabled`, `symfony/security-bundle` installé | Les comptes partagés ; le locataire de chaque connexion, dans la session |
+| `phil_tenancy.scoped_user_provider.<provider>` | `authentication.enabled`, un par fournisseur d'utilisateurs de `user_providers` et de `tenant_user_providers` | `TenantScopedUserProvider`, qui décore le fournisseur |
 | `phil_tenancy.request_matcher.<name>` | `authentication.enabled`, un par pare-feu de locataire | `TenantRequestMatcher` |
 | `phil_tenancy.user_provider.<name>` | `authentication.enabled`, un par entrée de `tenant_user_providers` | `TenantUserProviders` ; le fournisseur de chaque locataire n'est construit que lorsqu'on le demande |
 | `Infrastructure\Mailer\ConfiguredTenantMailSettings` | `mailer.tenants` réglé | Les réglages de courrier de chaque locataire |
@@ -177,4 +177,4 @@ configuration automatique et est appelé par le contexte.
 | `TenantPools::MAX_TENANTS` | `32` | Le plus grand nombre de pools de locataires qu'un pool limité garde à la fois |
 | `TenantCachePass::SHARED_POOLS` | Les pools de Symfony construits sur `cache.app` | Les pools que tous les locataires partagent sans être énumérés ([cache.md](cache.md)) |
 | `TenantCachePass::DECORATOR_SUFFIX` | `.phil_tenancy` | Le suffixe du décorateur de chaque pool limité |
-| `RememberSignInTenant::SESSION_KEY` | `_phil_tenancy.signed_in_on` | L'attribut de session qui contient le locataire où un compte s'est connecté |
+| `RememberSignInTenant::SESSION_KEY_PREFIX` | `_phil_tenancy.signed_in_on.` | Suivi du contexte d'un pare-feu, l'attribut de session qui contient le locataire où un compte s'est connecté |

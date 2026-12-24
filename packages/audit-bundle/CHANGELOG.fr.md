@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b4b994ab296807110b25195c7378d856abc4fb5baba3a04a5ce4e74fa753443 -->
+<!-- phil-dev source-sha256=5d5bd61152c2d29e47e6dfafeb91d8b12e20e7568d7ad06f51044a8e6f8564a7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/audit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/tenancy-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.4.1-alpha - 2026-12-22
 

@@ -18,6 +18,11 @@ The next version is 0.4.0-alpha.
   [Commercial emails](doc/rendering.md#commercial-emails).
 - The layouts receive `sender`, null for an email that is not commercial.
 
+### Security
+
+- Refuses `phil/tenancy-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Changed

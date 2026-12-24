@@ -115,7 +115,7 @@ public function orders(#[CurrentTenant] TenantId $tenant, OrderRepository $order
 
 PHP 8.5 or later; `doctrine/orm` 3.5 or later; `phil/ddd-bundle` 0.1; `symfony/config`,
 `symfony/dependency-injection`, `symfony/http-foundation`, `symfony/http-kernel` and `symfony/routing` 8.2 or
-later; `phil/url` 0.1; `psr/event-dispatcher` 1.0. `symfony/console`, `symfony/messenger`, `symfony/security-http`,
+later; `phil/url` 0.1; `psr/event-dispatcher` 1.0. `symfony/console`, `symfony/messenger`, `symfony/security-bundle`,
 `symfony/mailer`, `league/flysystem` and `twig/twig` are suggested.
 
 ## Contributing

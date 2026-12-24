@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0f5ef113a85a5a907a0bfe626b2fd245cc619abb4d8b087ee12143683109f64 -->
+<!-- phil-dev source-sha256=23ea59bf0be057e0b28b7a73382ead16ecfbc61ce76591e2bd51d4bb07898d45 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ La prochaine version est la 0.4.0-alpha.
   adresse postale et un moyen de contact. La mise en page par défaut les montre ; sans eux, `render()` lance
   `SenderNotIdentified` et rien ne part. Voir [Les courriels commerciaux](doc/fr/rendering.md#les-courriels-commerciaux).
 - Les mises en page reçoivent `sender`, nul pour un courriel qui n'est pas commercial.
+
+### Sécurité
+
+- Refuse `phil/tenancy-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-22
 
