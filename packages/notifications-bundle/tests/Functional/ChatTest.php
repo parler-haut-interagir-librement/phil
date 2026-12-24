@@ -8,6 +8,7 @@ use Override;
 use Phil\NotificationsBundle\Application\NotificationDispatcher;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\Application\OutgoingNotification;
+use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Phil\NotificationsBundle\Tests\Functional\Chat\ChatKernel;
 use Phil\NotificationsBundle\Tests\Functional\Chat\ChatServers;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -41,16 +42,36 @@ final class ChatTest extends KernelTestCase
         self::assertSame('https://slack.com/api/chat.postMessage', $slack['url']);
         self::assertSame([
             'blocks' => [
-                ['type' => 'section', 'text' => ['type' => 'mrkdwn', 'text' => 'A new release is out', 'verbatim' => false]],
-                ['type' => 'section', 'text' => ['type' => 'mrkdwn', 'text' => 'The notes are on the site.', 'verbatim' => false]],
+                ['type' => 'section', 'text' => ['type' => 'plain_text', 'text' => 'A new release is out', 'emoji' => true]],
+                ['type' => 'section', 'text' => ['type' => 'plain_text', 'text' => 'The notes are on the site.', 'emoji' => true]],
             ],
             'channel' => 'C0RELEASES',
             'text' => "A new release is out\n\nThe notes are on the site.",
         ], $slack['body']);
 
         self::assertSame('https://discord.com/api/webhooks/1234/webhook-token', $discord['url']);
-        self::assertSame(['content' => "A new release is out\n\nThe notes are on the site."], $discord['body']);
+        self::assertSame(['allowed_mentions' => ['parse' => []], 'content' => "A new release is out\n\nThe notes are on the site."], $discord['body']);
         self::assertCount(2, $servers->requests);
+    }
+
+    public function testANameOrATitleThatWouldCallAWholeChannelStaysText(): void
+    {
+        $notifications = self::getContainer()->get(Notifications::class);
+        self::assertInstanceOf(Notifications::class, $notifications);
+
+        $notifications->send('comment.posted', [], new SubjectReference('comment', '7'), actor: '17');
+
+        $servers = self::getContainer()->get(ChatServers::class);
+        self::assertInstanceOf(ChatServers::class, $servers);
+        [$slack, $discord, $team] = $servers->requests;
+
+        self::assertSame([
+            'blocks' => [['type' => 'section', 'text' => ['type' => 'plain_text', 'text' => '@everyone commented <!channel> comment 7', 'emoji' => true]]],
+            'channel' => 'C0RELEASES',
+            'text' => '@everyone commented &lt;!channel&gt; comment 7',
+        ], $slack['body']);
+        self::assertSame(['allowed_mentions' => ['parse' => []], 'content' => '@everyone commented <!channel> comment 7'], $discord['body']);
+        self::assertSame($discord['body'], $team['body']);
     }
 
     public function testANotificationWithoutBroadcastPostsNothing(): void

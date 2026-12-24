@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Tests\Functional\Chat;
 
 use Override;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\Directory;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\Subjects;
 use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcherInterface;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -63,17 +65,26 @@ final class ChatKernel extends Kernel
             'notifier' => ['chatter_transports' => [
                 'slack' => 'slack://xoxb-token@default?channel=C0RELEASES',
                 'discord' => 'discord://webhook-token@default?webhook_id=1234',
+                'team' => 'discord://webhook-token@default?webhook_id=5678',
             ]],
         ]);
         $container->extension('phil_notifications', [
             'store' => 'memory',
             'message_bus' => null,
+            'recipient_directory' => Directory::class,
+            'chat_services' => ['team' => 'discord'],
             'types' => [
                 'release.published' => [
                     'channels' => [],
                     'broadcast' => ['chat/slack', 'chat/discord'],
                     'title' => 'A new release is out',
                     'body' => 'The notes are on the site.',
+                ],
+                'comment.posted' => [
+                    'channels' => [],
+                    'broadcast' => ['chat/slack', 'chat/discord', 'chat/team'],
+                    'title' => '%%actor%% commented %%subject%%',
+                    'body' => '',
                 ],
                 'release.drafted' => ['channels' => [], 'title' => 'A release is drafted', 'body' => 'Review it.'],
             ],
@@ -87,6 +98,8 @@ final class ChatKernel extends Kernel
         $services->alias(EventDispatcherInterface::class, 'event_dispatcher');
         $services->alias(PsrEventDispatcherInterface::class, 'event_dispatcher');
         $services->set(ChatServers::class)->public();
+        $services->set(Directory::class)->args([[], ['17' => '@everyone']]);
+        $services->set(Subjects::class)->args(['comment', '<!channel> '])->autoconfigure();
         // FrameworkBundle registers a bridge's factory only when FrameworkBundle itself is a production dependency, which
         // it is for an application and not for the bundle installed on its own: the factories are registered here, under
         // FrameworkBundle's own ids.

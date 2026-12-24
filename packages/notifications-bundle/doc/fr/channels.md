@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ddc834effcb5e84eb27f9557b587be33a6cefe2bd7b1166584c58d09925b04b -->
+<!-- phil-dev source-sha256=8ec03cc140d795c6c46cbfdb43d530a8527eb09e183cb59c38a83ccd3456a99a -->
 # Canaux
 
 Un type nomme les canaux de chaque destinataire ; le destinataire peut désactiver n'importe lequel d'entre eux. Dans le
@@ -17,8 +17,22 @@ qui sont hors du centre tour à tour jusqu'à ce qu'un accepte la notification, 
 `broadcast` nomme les canaux où une notification est publiée une fois, quels que soient ses destinataires : un canal
 Slack ou Discord par `chat/slack` ou `chat/discord`, avec les ponts de Symfony Notifier. Son texte est rédigé dans la
 locale par défaut : le titre, une ligne vide et le corps, puisque la plupart des ponts publient le texte seul d'un
-message — le webhook de Discord laisserait tomber le corps. Le pont de Slack rend aussi le titre et le corps comme deux
-blocs, avec ce texte en repli.
+message — le webhook de Discord laisserait tomber le corps. Slack reçoit aussi le titre et le corps comme deux blocs,
+avec ce texte en repli.
+
+Un canal de clavardage affiche du texte, quoi que contienne le nom d'un membre ou un titre qu'il a choisi : `@everyone`
+ou `<!channel>` n'appelle personne. Discord reçoit l'ordre de n'accepter aucune mention, Slack des blocs de texte brut,
+et pour tout autre service une espace sans chasse coupe ce qui serait une mention ou une balise. Du gras, un lien ou une
+mention écrits dans une traduction s'affichent donc tels quels chez Slack ; Discord rend encore son Markdown, liens
+compris.
+
+Un transport nommé `discord` ou `slack` mène à ce service. Nommez le service de tout autre transport, et de celui qui
+porte ce nom mais mène ailleurs — ou à plusieurs services, avec un secours —, sous [`chat_services`](configuration.md) :
+
+```yaml
+phil_notifications:
+    chat_services: { team: slack, slack: other }
+```
 
 ## Heures de silence
 

@@ -72,6 +72,7 @@ final readonly class NotificationDispatcher
         private ?LoggerInterface $logger = null,
         private DeliveryPolicy $policy = new DeliveryPolicy(),
         private ?EventDispatcherInterface $events = null,
+        private ChatMessages $chats = new ChatMessages(),
     ) {
     }
 
@@ -405,6 +406,6 @@ final readonly class NotificationDispatcher
             return;
         }
 
-        $this->notifier->send(new OutgoingNotification($rendered->title, $channels)->content($rendered->body)->importance($type->importance), $contact);
+        $this->notifier->send(new OutgoingNotification($rendered->title, $channels, $this->chats)->content($rendered->body)->importance($type->importance), $contact);
     }
 }

@@ -7,6 +7,7 @@ namespace Phil\NotificationsBundle\Tests\Unit;
 use Phil\CircuitBreaker\CircuitBreakers;
 use Phil\Idempotency\IdempotencyGuard;
 use Phil\Idempotency\Store\CacheIdempotencyStore;
+use Phil\NotificationsBundle\Application\ChatMessages;
 use Phil\NotificationsBundle\Application\Contract\ChannelSender;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryMode;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryPolicy;
@@ -59,7 +60,7 @@ final class DeliveryServicesTest extends TestCase
         self::assertFalse($container->hasDefinition(RecipientRateLimit::class));
         self::assertFalse($container->hasParameter(NotificationsServices::DEDUPE_POOL_PARAMETER));
         self::assertSame([], RateLimitGuard::watched($container));
-        self::assertEquals([new Reference('texter.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('chatter.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(NotifierChannelSender::class)->getArguments());
+        self::assertEquals([new Reference('texter.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('chatter.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(ChatMessages::class)], $container->getDefinition(NotifierChannelSender::class)->getArguments());
         self::assertEquals([new Reference('mailer.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE), null], $container->getDefinition(MailerChannelSender::class)->getArguments());
     }
 
@@ -215,7 +216,7 @@ final class DeliveryServicesTest extends TestCase
 
             new NotificationsPass()->process($container);
 
-            self::assertEquals($arguments, $container->getDefinition(NotifierChannelSender::class)->getArguments(), $configured);
+            self::assertEquals([...$arguments, new Reference(ChatMessages::class)], $container->getDefinition(NotifierChannelSender::class)->getArguments(), $configured);
         }
     }
 

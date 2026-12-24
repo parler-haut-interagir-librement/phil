@@ -14,10 +14,22 @@ accepts the notification, as [Delivery](delivery.md) tells:
 ## Broadcast channels
 
 `broadcast` names the channels a notification is posted to once, whoever its recipients are: a Slack or Discord channel
-through `chat/slack` or `chat/discord`, with the bridges of Symfony Notifier. Its text is written in the default
-locale: the title, a blank line and the body, since most bridges post a message's text alone — Discord's webhook
-would drop the body. Slack's bridge also renders the title and the body as two blocks, with that text as its
-fallback.
+through `chat/slack` or `chat/discord`, with the bridges of Symfony Notifier. Its text is written in the default locale:
+the title, a blank line and the body, since most bridges post a message's text alone — Discord's webhook would drop the
+body. Slack also gets the title and the body as two blocks, with that text as its fallback.
+
+A chat channel shows text, whatever a member's name or a title they chose contains: `@everyone` or `<!channel>` calls no
+one. Discord is told to allow no mention, Slack gets blocks of plain text, and for any other service a zero-width space
+breaks up what would be a mention or a tag. Bold, a link or a mention written in a translation is therefore shown as it
+is written on Slack; Discord still renders its Markdown, a link included.
+
+A transport named `discord` or `slack` leads to that service. Name the service of any other one, and of one named so
+that leads elsewhere — or to several services, with a failover —, under [`chat_services`](configuration.md):
+
+```yaml
+phil_notifications:
+    chat_services: { team: slack, slack: other }
+```
 
 ## Quiet hours
 

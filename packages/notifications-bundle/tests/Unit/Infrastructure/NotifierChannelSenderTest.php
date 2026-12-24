@@ -6,6 +6,7 @@ namespace Phil\NotificationsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use LogicException;
+use Phil\NotificationsBundle\Application\ChatMessages;
 use Phil\NotificationsBundle\Application\Delivery\ChannelOutcome;
 use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\RenderedNotification;
@@ -16,6 +17,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionParameter;
+use Symfony\Component\Notifier\Bridge\Discord\DiscordOptions;
+use Symfony\Component\Notifier\Bridge\Slack\SlackOptions;
 use Symfony\Component\Notifier\Message\ChatMessage;
 use Symfony\Component\Notifier\Message\PushMessage;
 use Symfony\Component\Notifier\Message\SmsMessage;
@@ -99,8 +102,19 @@ final class NotifierChannelSenderTest extends TestCase
         self::assertInstanceOf(ChatMessage::class, $slack);
         self::assertSame("Grace replied\n\nOn event 7", $slack->getSubject());
         self::assertSame('slack', $slack->getTransport());
+        self::assertInstanceOf(SlackOptions::class, $slack->getOptions());
         self::assertInstanceOf(ChatMessage::class, $chat);
         self::assertNull($chat->getTransport());
+    }
+
+    public function testAChatMessageIsWrittenForTheServiceItsTransportLeadsTo(): void
+    {
+        $chats = new NotifierTransport();
+        new NotifierChannelSender(null, $chats, new ChatMessages(['team' => ChatMessages::DISCORD]))->send('chat/team', $this->rendered(), new NotificationType('comment.replied'), null);
+        $message = $chats->sent[0];
+
+        self::assertInstanceOf(ChatMessage::class, $message);
+        self::assertInstanceOf(DiscordOptions::class, $message->getOptions());
     }
 
     public function testARefusalOfTheTransportIsARefusal(): void
@@ -132,7 +146,7 @@ final class NotifierChannelSenderTest extends TestCase
     {
         $types = array_map(static fn (ReflectionParameter $parameter): string => (string) $parameter->getType(), new ReflectionMethod(NotifierChannelSender::class, '__construct')->getParameters());
 
-        self::assertSame(['?'.TransportInterface::class, '?'.TransportInterface::class], $types);
+        self::assertSame(['?'.TransportInterface::class, '?'.TransportInterface::class, ChatMessages::class], $types);
     }
 
     private function rendered(): RenderedNotification

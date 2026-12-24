@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Tests\Unit;
 
 use InvalidArgumentException;
+use Phil\NotificationsBundle\Application\ChatMessages;
 use Phil\NotificationsBundle\Application\CheckedCurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\AudienceProvider;
 use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
@@ -164,7 +165,9 @@ final class PhilNotificationsBundleTest extends TestCase
             $logger,
             new Reference(DeliveryPolicy::class),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(ChatMessages::class),
         ], $container->getDefinition(NotificationDispatcher::class)->getArguments());
+        self::assertSame([[]], $container->getDefinition(ChatMessages::class)->getArguments());
 
         $handler = $container->getDefinition(SendNotificationHandler::class);
         self::assertEquals([new Reference(NotificationDispatcher::class), new TaggedIteratorArgument(NotificationsServices::AUDIENCE_PROVIDER_TAG), $bus], $handler->getArguments());
@@ -400,6 +403,15 @@ final class PhilNotificationsBundleTest extends TestCase
             self::assertEquals([new Reference(CentreView::class)], $container->getDefinition($component)->getArguments());
             self::assertTrue($container->getDefinition($component)->isAutoconfigured());
         }
+    }
+
+    public function testTheServicesOfTheChatterTransports(): void
+    {
+        $container = $this->load([['chat_services' => ['the-team' => 'slack', 'slack' => 'other']]]);
+        self::assertSame([['the-team' => 'slack', 'slack' => 'other']], $container->getDefinition(ChatMessages::class)->getArguments());
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->load([['chat_services' => ['team' => 'teams']]]);
     }
 
     public function testTheRemoteReceiving(): void

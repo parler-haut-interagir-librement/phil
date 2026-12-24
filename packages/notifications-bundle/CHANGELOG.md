@@ -26,6 +26,9 @@ The next version is 0.8.0-alpha.
 
 ### Changed
 
+- **Break**: a chat message is plain text. On Slack, bold, a link or a mention written in a translation is shown as it
+  is written; on Discord, no mention calls anyone; elsewhere, mentions and tags are broken up by a zero-width space. New
+  option `chat_services` for the chatter transports not named `discord` or `slack`.
 - **Break.** With `store: dbal`, a migration creates the table `phil_notification_digest_run`; the digests fail without
   it. See [Upgrading from 0.7](doc/installation.md#upgrading-from-07).
 - **Break.** A digest leaves out the types without the `email` channel, and those the recipient turned email off for:
@@ -60,6 +63,8 @@ The next version is 0.8.0-alpha.
 
 ### Security
 
+- A member's name or a title they chose, such as `@everyone` or `<!channel>`, no longer calls a whole Discord or Slack
+  channel when a notification is posted there.
 - A delivery of a network this site failed to take in is no longer held as processed, which lost it at the sender's next
   attempt: with the store of phil/standard-webhooks-bundle, its id and the notification are one transaction.
 - That store keeps the ids of each origin apart, so that one site cannot have the notification of another ignored by

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d198bbec1e52313e2a8508b3985051f876f8d8046bade71d6159c1fceffe9ea0 -->
+<!-- phil-dev source-sha256=ee2f97114322ead3815f6d340c4aff98e288869689c1b3fbe6cf6c694bee0841 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,10 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Modifié
 
+- **Rupture** : un message de clavardage est du texte brut. Chez Slack, du gras, un lien ou une mention écrits dans une
+  traduction s'affichent tels quels ; chez Discord, aucune mention n'appelle personne ; ailleurs, une espace sans chasse
+  coupe les mentions et les balises. Nouvelle option `chat_services` pour les transports du chatter qui ne se nomment
+  pas `discord` ou `slack`.
 - **Rupture.** Avec `store: dbal`, une migration crée la table `phil_notification_digest_run` ; les résumés échouent sans
   elle. Voir [Mise à niveau depuis 0.7](doc/fr/installation.md#mise-à-niveau-depuis-07).
 - **Rupture.** Un résumé laisse de côté les types sans le canal `email`, et ceux dont le destinataire a refusé le
@@ -61,6 +65,8 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Sécurité
 
+- Le nom d'un membre ou un titre qu'il a choisi, comme `@everyone` ou `<!channel>`, n'appelle plus tout un salon Discord
+  ou Slack quand une notification y est publiée.
 - Une livraison d'un réseau que ce site n'a pas réussi à recevoir n'est plus tenue pour traitée, ce qui la perdait à la
   tentative suivante : avec le magasin de phil/standard-webhooks-bundle, son identifiant et la notification forment une
   seule transaction.

@@ -6,6 +6,7 @@ namespace Phil\NotificationsBundle;
 
 use Override;
 use Phil\NotificationsBundle\Application\Channels;
+use Phil\NotificationsBundle\Application\ChatMessages;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryMode;
 use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
@@ -75,7 +76,13 @@ final class PhilNotificationsBundle extends AbstractBundle
             ->scalarNode('recipient_directory')->info('The RecipientDirectory service giving addresses and names; none skips email and SMS.')->defaultNull()->end()
             ->scalarNode('current_recipient')->info("The CurrentRecipient service naming, by a stable identifier, whose centre a request shows; none shows no one's.")->defaultNull()->end()
             ->scalarNode('web_push_sender')->info('The WebPushSender service of the "web_push" channel; the bundle\'s with "web_push" enabled, none otherwise, which skips the channel.')->defaultNull()->end()
-            ->scalarNode('message_bus')->info('The Messenger bus notifications and digests go through; none delivers at once.')->defaultValue('messenger.default_bus')->end();
+            ->scalarNode('message_bus')->info('The Messenger bus notifications and digests go through; none delivers at once.')->defaultValue('messenger.default_bus')->end()
+            ->arrayNode('chat_services')
+                ->info('The service each chatter transport leads to, by its name: "discord", "slack" or "other". A transport named "discord" or "slack" leads there unless this says otherwise.')
+                ->useAttributeAsKey('transport')
+                ->normalizeKeys(false)
+                ->enumPrototype()->values([ChatMessages::DISCORD, ChatMessages::SLACK, ChatMessages::OTHER])->end()
+            ->end();
 
         $this->defaults($children);
         $this->delivery($children);
@@ -140,7 +147,7 @@ final class PhilNotificationsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, member_subject_type: string, preferences: string, recipient_directory: ?string, current_recipient: ?string, web_push_sender: ?string, message_bus: ?string, defaults: array{digest: string, quiet_hours?: array{start: string, end: string, timezone: string}, opt_outs: list<string>, locale: ?string}, delivery: array{single_server: bool, from: ?string, dedupe: array{enabled: bool, ttl: int, store: ?string, cache_pool: ?string, lock_factory: string}, rate_limiter: ?string}, types: array<string, array{channels: list<string>, broadcast: list<string>, collapse: bool, digest: bool, toast: bool, importance: string, title: ?string, body: ?string, delivery: string, dedupe_ttl: ?int}>, toasts: array{transport: string, hub: string, topic_prefix: string, private: bool}, digest: array{enabled: bool, sender: ?string, from: ?string, template: string, text_template: string, preferences_route: ?string, unsubscribe: bool, unsubscriber: ?string, tracking_consent: ?string, at: string, weekday: string, limit: int}, retention: array{read_days: int, unread_days: int, purge_at: string}, schedule: array{enabled: bool, timezone: string}, remote: array{enabled: bool, receiver: ?string, origins: array<string, list<string>>}, web_push: array{enabled: bool, subject: ?string, public_key: string, private_key: string, ttl: int, push_services: list<string>, max_subscriptions: positive-int, worker: ?string, http_client: ?string, timeout: float}} $config */
+        /** @var array{store: string, connection: string, member_subject_type: string, preferences: string, recipient_directory: ?string, current_recipient: ?string, web_push_sender: ?string, message_bus: ?string, chat_services: array<array-key, string>, defaults: array{digest: string, quiet_hours?: array{start: string, end: string, timezone: string}, opt_outs: list<string>, locale: ?string}, delivery: array{single_server: bool, from: ?string, dedupe: array{enabled: bool, ttl: int, store: ?string, cache_pool: ?string, lock_factory: string}, rate_limiter: ?string}, types: array<string, array{channels: list<string>, broadcast: list<string>, collapse: bool, digest: bool, toast: bool, importance: string, title: ?string, body: ?string, delivery: string, dedupe_ttl: ?int}>, toasts: array{transport: string, hub: string, topic_prefix: string, private: bool}, digest: array{enabled: bool, sender: ?string, from: ?string, template: string, text_template: string, preferences_route: ?string, unsubscribe: bool, unsubscriber: ?string, tracking_consent: ?string, at: string, weekday: string, limit: int}, retention: array{read_days: int, unread_days: int, purge_at: string}, schedule: array{enabled: bool, timezone: string}, remote: array{enabled: bool, receiver: ?string, origins: array<string, list<string>>}, web_push: array{enabled: bool, subject: ?string, public_key: string, private_key: string, ttl: int, push_services: list<string>, max_subscriptions: positive-int, worker: ?string, http_client: ?string, timeout: float}} $config */
         NotificationsServices::register($builder, $config);
     }
 
