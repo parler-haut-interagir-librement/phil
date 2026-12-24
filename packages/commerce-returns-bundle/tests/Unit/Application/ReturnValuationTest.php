@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Phil\CommerceReturnsBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use Phil\CommerceBundle\Application\ConfiguredTaxRates;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceLogisticsBundle\Application\ShippingTaxProcessor;
 use Phil\CommerceReturnsBundle\Application\ReturnValuation;
 use Phil\CommerceReturnsBundle\Domain\Exception\ReturnRefused;
 use Phil\CommerceReturnsBundle\Domain\Model\ReturnRequest;
@@ -21,6 +23,7 @@ use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReturnValuation::class)]
@@ -175,6 +178,91 @@ final class ReturnValuationTest extends TestCase
 
         $other = ReturnRequest::request('A-1', Currency::of('CAD'), [ReturnLine::of('product:BOOK', 1, ReturnReason::Other, 100, 1)], 0, new DateTimeImmutable());
         self::assertSame(800, $this->valuation()->value($order, [$this->ask('product:DICE', 1, ReturnReason::Other)], [$other], DeliveryRefund::ShopsFault)['deliveryRefund'], 'The other return brought back the book: the dice end the order.');
+    }
+
+    /**
+     * The whole order back in two requests, whichever line comes first: what comes back is what was invoiced.
+     */
+    #[TestWith(['product:BOOK', 'product:DICE'])]
+    #[TestWith(['product:DICE', 'product:BOOK'])]
+    public function testTheTaxesOfTheDeliveryComeBackWithIt(string $first, string $second): void
+    {
+        $order = $this->delivered([Adjustment::of(AdjustmentType::Shipping, 'Delivery', $this->cad(1_000))], [
+            Adjustment::of(AdjustmentType::Tax, 'GST', $this->cad(50), origin: 'shipping'),
+            Adjustment::of(AdjustmentType::Tax, 'QST', $this->cad(100), origin: 'shipping'),
+        ]);
+
+        $one = $this->valuation()->value($order, [$this->ask($first, 1)], [], DeliveryRefund::WholeOrder);
+        self::assertSame([0, 0], [$one['deliveryRefund'], $one['deliveryTaxes']], 'The delivery stays while a line does.');
+
+        $other = $this->valuation()->value($order, [$this->ask($second, 1)], [$this->held($order, $one)], DeliveryRefund::WholeOrder);
+        self::assertSame([1_000, 150], [$other['deliveryRefund'], $other['deliveryTaxes']]);
+        self::assertSame($order->total()->minorUnits, $this->value($order, $one) + $this->value($order, $other));
+    }
+
+    /**
+     * The core taxes the charge a promotion already reduced: its taxes come back whole, not reduced once more.
+     */
+    public function testTheTaxesOfAReducedDeliveryComeBackAsTheyWereInvoiced(): void
+    {
+        $order = $this->delivered([
+            Adjustment::of(AdjustmentType::Shipping, 'Delivery', $this->cad(1_000)),
+            Adjustment::of(AdjustmentType::Shipping, 'Waiver', $this->cad(-200)),
+        ], [], place: false);
+        $order->changeTaxZone('QC');
+        new ShippingTaxProcessor(new ConfiguredTaxRates(['standard' => ['QC' => ['GST' => '5', 'QST' => '9.975']]]))->process($order);
+        $order->place(new DateTimeImmutable());
+
+        $valued = $this->valuation()->value($order, [$this->ask('product:BOOK', 1), $this->ask('product:DICE', 1)], [], DeliveryRefund::WholeOrder);
+
+        self::assertSame([800, 40 + 80], [$valued['deliveryRefund'], $valued['deliveryTaxes']]);
+        self::assertSame($order->total()->minorUnits, $this->value($order, $valued));
+    }
+
+    /**
+     * Only the taxes of the delivery count: on no line, not already in the price, and of its origin.
+     */
+    public function testOnlyTheTaxesOfTheDeliveryComeBackWithIt(): void
+    {
+        $order = $this->delivered([Adjustment::of(AdjustmentType::Shipping, 'Delivery', $this->cad(1_000))], [
+            Adjustment::of(AdjustmentType::Tax, 'Included', $this->cad(7), neutral: true, origin: 'shipping'),
+            Adjustment::of(AdjustmentType::Tax, 'Elsewhere', $this->cad(11), origin: 'eco-fee'),
+            Adjustment::of(AdjustmentType::Tax, 'On a line', $this->cad(13), SellableReference::of('product', 'BOOK'), origin: 'shipping'),
+            Adjustment::of(AdjustmentType::Tax, 'GST', $this->cad(50), origin: 'shipping'),
+        ]);
+
+        $valued = $this->valuation()->value($order, [$this->ask('product:BOOK', 1), $this->ask('product:DICE', 1)], [], DeliveryRefund::WholeOrder);
+
+        self::assertSame(50, $valued['deliveryTaxes']);
+        self::assertSame(3_000 + 13 + 2_000 + 1_000 + 50, $this->value($order, $valued));
+    }
+
+    public function testNoDeliveryGivenBackMeansNoTaxesOfIt(): void
+    {
+        $taxes = [Adjustment::of(AdjustmentType::Tax, 'GST', $this->cad(50), origin: 'shipping')];
+        $whole = [$this->ask('product:BOOK', 1), $this->ask('product:DICE', 1)];
+        $order = $this->delivered([Adjustment::of(AdjustmentType::Shipping, 'Delivery', $this->cad(1_000))], $taxes);
+
+        self::assertSame(0, $this->valuation()->value($order, $whole, [], DeliveryRefund::Never)['deliveryTaxes']);
+
+        $first = $this->valuation()->value($order, [$this->ask('product:BOOK', 1, ReturnReason::Defective)], [], DeliveryRefund::ShopsFault);
+        self::assertSame(50, $first['deliveryTaxes']);
+        self::assertSame(0, $this->valuation()->value($order, [$this->ask('product:DICE', 1)], [$this->held($order, $first)], DeliveryRefund::ShopsFault)['deliveryTaxes'], 'The earlier return took it.');
+
+        $waived = $this->delivered([Adjustment::of(AdjustmentType::Shipping, 'Delivery', $this->cad(1_000)), Adjustment::of(AdjustmentType::Shipping, 'Waiver', $this->cad(-1_000))], $taxes);
+        self::assertSame(0, $this->valuation()->value($waived, $whole, [], DeliveryRefund::WholeOrder)['deliveryTaxes']);
+    }
+
+    public function testNegativeTaxesOfTheDeliveryTakeNothingOff(): void
+    {
+        $order = $this->delivered([Adjustment::of(AdjustmentType::Shipping, 'Delivery', $this->cad(1_000))], [Adjustment::of(AdjustmentType::Tax, 'GST', $this->cad(-50), origin: 'shipping')]);
+
+        self::assertSame(0, $this->valuation()->value($order, [$this->ask('product:BOOK', 1, ReturnReason::Defective)], [], DeliveryRefund::ShopsFault)['deliveryTaxes']);
+    }
+
+    public function testTheTaxesOfTheDeliveryAreThoseLogisticsWrites(): void
+    {
+        self::assertSame(ShippingTaxProcessor::ORIGIN, ReturnValuation::SHIPPING_TAX_ORIGIN);
     }
 
     public function testADeliveryWaivedEntirelyGivesNothingBack(): void
@@ -343,6 +431,32 @@ final class ReturnValuationTest extends TestCase
         return ReturnRequest::request($order->number, $order->currency, $lines, 0, new DateTimeImmutable(), $charges);
     }
 
+    /**
+     * A book at 30.00 and dice at 20.00, delivered and taxed so.
+     *
+     * @param list<Adjustment> $delivery
+     * @param list<Adjustment> $taxes
+     */
+    private function delivered(array $delivery, array $taxes, bool $place = true): Order
+    {
+        $order = Order::open('A-4', Currency::of('CAD'));
+        $order->add(Sellable::of(SellableReference::of('product', 'BOOK'), 'Book', $this->cad(3_000), 'standard'), 1, $this->cad(3_000));
+        $order->add(Sellable::of(SellableReference::of('product', 'DICE'), 'Dice', $this->cad(2_000), 'standard'), 1, $this->cad(2_000));
+        $order->replaceAdjustments(AdjustmentType::Shipping, $delivery);
+        $order->replaceAdjustments(AdjustmentType::Tax, $taxes);
+
+        if ($place) {
+            $order->place(new DateTimeImmutable());
+        }
+
+        return $order;
+    }
+
+    private function cad(int $minorUnits): Money
+    {
+        return Money::of($minorUnits, Currency::of('CAD'));
+    }
+
     private function valuation(): ReturnValuation
     {
         return new ReturnValuation(new Specials([self::SPECIAL]), new Specials([self::SPECIAL]));
@@ -357,15 +471,15 @@ final class ReturnValuationTest extends TestCase
     }
 
     /**
-     * @param array{lines: list<ReturnLine>, specialCharges: array<string, int>, deliveryRefund: int} $valued
+     * @param array{lines: list<ReturnLine>, specialCharges: array<string, int>, deliveryRefund: int, deliveryTaxes: int} $valued
      */
     private function held(Order $order, array $valued): ReturnRequest
     {
-        return ReturnRequest::request($order->number, $order->currency, $valued['lines'], 0, new DateTimeImmutable(), $valued['specialCharges'], $valued['deliveryRefund']);
+        return ReturnRequest::request($order->number, $order->currency, $valued['lines'], 0, new DateTimeImmutable(), $valued['specialCharges'], $valued['deliveryRefund'], $valued['deliveryTaxes']);
     }
 
     /**
-     * @param array{lines: list<ReturnLine>, specialCharges: array<string, int>, deliveryRefund: int} $valued
+     * @param array{lines: list<ReturnLine>, specialCharges: array<string, int>, deliveryRefund: int, deliveryTaxes: int} $valued
      */
     private function value(Order $order, array $valued): int
     {

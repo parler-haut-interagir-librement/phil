@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a3d68c935dc3fd40f2a4ce3bfa7ab990b85fa8b4eef7d96e6cc099739fcf17e -->
+<!-- phil-dev source-sha256=c3bc36774c7b9e6bad86f2172477795b467d56d24001f79d08cabd9cd0c508d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/membership-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/commerce-subscription-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures, qui
+  passaient un cadeau de plusieurs périodes à un palier supérieur pour le prix d'une seule, ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 

@@ -6,6 +6,15 @@ All notable changes to `phil/content-access-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- Refuses `phil/commerce-subscription-bundle` before 0.4.1-alpha when installed: the earlier versions moved a gift of
+  several periods to a higher tier for the price of one.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed

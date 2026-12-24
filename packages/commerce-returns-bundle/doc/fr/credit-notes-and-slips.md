@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8ea628531869c50f87be7ab513187b320b1bef0dcf99106b802ecca0946a5e5 -->
+<!-- phil-dev source-sha256=af65622f90b2c9d0ee13ecb13f64fbe59191dfdb4687b366c2003649f823cc68 -->
 # Notes de crédit et bordereaux
 
 ## La note de crédit d'un retour
@@ -18,8 +18,9 @@ la livraison qu'il rend.
 | `returnId`, `orderNumber`, `receiptNumber`, `issuedAt`, `currency` | Ce qu'elle crédite, et quand |
 | `lines()` | Chaque ligne revenue : sa référence, sa description telle que le reçu l'a vendue, ses unités et celles de la ligne, son montant — sa part de ce qu'a coûté la ligne, taxes comprises —, la taxe que ce montant contient, ses frais de remise en stock |
 | `specialDiscount()` | Les rabais des promotions spéciales que le retour brise, jamais plus que ce que donnent les lignes |
-| `delivery()` | Les frais de livraison rendus |
-| `total()` | Les lignes moins leurs frais, moins les promotions spéciales, plus la livraison : la valeur du retour |
+| `delivery()` | Les frais de livraison rendus, avant leurs taxes |
+| `deliveryTaxes()` | Les taxes de ces frais de livraison, non comprises dedans |
+| `total()` | Les lignes moins leurs frais, moins les promotions spéciales, plus la livraison et ses taxes : la valeur du retour |
 
 Les montants sont positifs : ce qui est rendu. Une unité reçue `Missing` n'est pas créditée.
 
@@ -32,8 +33,8 @@ Les montants sont positifs : ce qui est rendu. Une unité reçue `Missing` n'est
 - **Une commande sans reçu n'a rien à créditer.**
 
 Une note est une rangée de `phil_commerce_return_credit_note` : `number` sa clé, `return_id` unique, `order_number`
-indexé, `receipt_number`, `issued_at`, `currency`, ses `lines` en JSON, `special_discount` et `delivery` en unités
-mineures.
+indexé, `receipt_number`, `issued_at`, `currency`, ses `lines` en JSON, `special_discount`, `delivery` et
+`delivery_taxes` en unités mineures.
 
 ## Le bordereau de retour
 

@@ -29,13 +29,15 @@ final class ReturnRequestRulesTest extends TestCase
 {
     public function testTheValueTakesTheSpecialsOffAndTheDeliveryOn(): void
     {
-        $return = $this->return(['promotion:duo' => 300, 'promotion:trio' => 200], 800);
+        $return = $this->return(['promotion:duo' => 300, 'promotion:trio' => 200], 800, 120);
 
         self::assertSame(['promotion:duo' => 300, 'promotion:trio' => 200], $return->specialCharges());
         self::assertSame(800, $return->deliveryRefund()->minorUnits);
         self::assertSame('CAD', $return->deliveryRefund()->currency->code);
-        // 20.00 less a fee of 10 % on a change of mind, less 5.00 of specials, plus 8.00 of delivery.
-        self::assertSame(2_000 - 200 - 500 + 800, $return->value()->minorUnits);
+        self::assertSame(120, $return->deliveryTaxes()->minorUnits);
+        self::assertSame('CAD', $return->deliveryTaxes()->currency->code);
+        // 20.00 less a fee of 10 % on a change of mind, less 5.00 of specials, plus 8.00 of delivery and 1.20 of its taxes.
+        self::assertSame(2_000 - 200 - 500 + 800 + 120, $return->value()->minorUnits);
         self::assertSame(200, $return->feeOn($return->lines()[0]));
     }
 
@@ -70,6 +72,22 @@ final class ReturnRequestRulesTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         $this->return($charges, $delivery);
+    }
+
+    public function testNegativeTaxesOfTheDeliveryAreRefused(): void
+    {
+        $this->expectException(InvalidValue::class);
+        $this->expectExceptionMessageIsOrContains('A return of A-1 gives back taxes of the delivery of zero or more.');
+
+        $this->return([], 800, -1);
+    }
+
+    public function testAReturnGivesNoTaxesOfTheDeliveryBackUnlessTold(): void
+    {
+        $return = ReturnRequest::request('A-1', Currency::of('CAD'), [ReturnLine::of('product:BOOK', 1, ReturnReason::Defective, 2_000, 1)], 0, new DateTimeImmutable(), [], 800);
+
+        self::assertSame(0, $return->deliveryTaxes()->minorUnits);
+        self::assertSame(2_800, $return->value()->minorUnits);
     }
 
     public function testAQuestionSendsTheReturnBackToTheCustomer(): void
@@ -200,8 +218,8 @@ final class ReturnRequestRulesTest extends TestCase
     /**
      * @param array<string, int> $charges
      */
-    private function return(array $charges, int $delivery): ReturnRequest
+    private function return(array $charges, int $delivery, int $deliveryTaxes = 0): ReturnRequest
     {
-        return ReturnRequest::request('A-1', Currency::of('CAD'), [ReturnLine::of('product:BOOK', 1, ReturnReason::ChangedMind, 2_000, 1)], 100_000, new DateTimeImmutable(), $charges, $delivery);
+        return ReturnRequest::request('A-1', Currency::of('CAD'), [ReturnLine::of('product:BOOK', 1, ReturnReason::ChangedMind, 2_000, 1)], 100_000, new DateTimeImmutable(), $charges, $delivery, $deliveryTaxes);
     }
 }

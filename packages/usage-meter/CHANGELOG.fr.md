@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c924b8645dd1d6727aeb16d9cb03bb042b535cc9a0aa5304368f9a55655eb48d -->
+<!-- phil-dev source-sha256=ffff2835a5140857c67c1a588830a1622263d8f754235bb57208c089b365e823 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.1-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/commerce-subscription-bundle` 0.3, la version mineure de sa branche
@@ -23,6 +21,11 @@ Développement seulement.
   ancienne.
 - Les dépendances de développement prennent `phil/commerce-subscription-bundle` 0.4, la version mineure qui sort avec
   lui, et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `phil/commerce-subscription-bundle` avant la 0.4.1-alpha quand il est installé : les versions antérieures
+  passaient un cadeau de plusieurs périodes à un palier supérieur pour le prix d'une seule.
 
 ## 0.1.0-alpha - 2026-11-20
 

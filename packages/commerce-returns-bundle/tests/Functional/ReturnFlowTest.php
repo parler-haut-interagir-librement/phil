@@ -228,6 +228,7 @@ final class ReturnFlowTest extends KernelTestCase
             Adjustment::of(AdjustmentType::Promotion, 'Duo', Money::of(-200, $cad), $diceLine, origin: 'promotion:duo'),
         ]);
         $order->replaceAdjustments(AdjustmentType::Shipping, [Adjustment::of(AdjustmentType::Shipping, 'Delivery', Money::of(900, $cad))]);
+        $order->replaceAdjustments(AdjustmentType::Tax, [Adjustment::of(AdjustmentType::Tax, 'GST', Money::of(45, $cad), origin: 'shipping')]);
         $order->place($at);
         $this->service(OrderRepository::class, OrderRepository::class)->add($order);
         $this->service(ReceiptRepository::class, ReceiptRepository::class)->add(Receipt::issue('R-1', $order, Issuer::fromArray(['name' => 'Shop', 'address' => ['1 Main St'], 'tax_numbers' => []]), $at));
@@ -252,14 +253,14 @@ final class ReturnFlowTest extends KernelTestCase
         self::assertSame('RS-00000001', $slip->number);
         $stored = $this->service(ReturnRepository::class, ReturnRepository::class)->findReturn($return->id);
         self::assertNotNull($stored);
-        self::assertSame([['promotion:duo' => 1_000], 900, 'RS-00000001'], [$stored->specialCharges(), $stored->deliveryRefund()->minorUnits, $stored->slipNumber()]);
-        self::assertSame(1_000 - 1_000 + 900, $stored->value()->minorUnits);
+        self::assertSame([['promotion:duo' => 1_000], 900, 45, 'RS-00000001'], [$stored->specialCharges(), $stored->deliveryRefund()->minorUnits, $stored->deliveryTaxes()->minorUnits, $stored->slipNumber()]);
+        self::assertSame(1_000 - 1_000 + 900 + 45, $stored->value()->minorUnits);
 
         $note = $entityManager->wrapInTransaction(fn (): ReturnCreditNote => $this->service(ReturnCreditNotes::class, ReturnCreditNotes::class)->issue($return->id, $at));
         $entityManager->clear();
         $read = $this->service(ReturnRepository::class, ReturnRepository::class)->findCreditNote($return->id);
         self::assertNotNull($read);
-        self::assertSame([$note->number, 'R-1', 900, 1_000, 900], [$read->number, $read->receiptNumber, $read->total()->minorUnits, $read->specialDiscount()->minorUnits, $read->delivery()->minorUnits]);
+        self::assertSame([$note->number, 'R-1', 945, 1_000, 900, 45], [$read->number, $read->receiptNumber, $read->total()->minorUnits, $read->specialDiscount()->minorUnits, $read->delivery()->minorUnits, $read->deliveryTaxes()->minorUnits]);
         self::assertSame([['product:DICE', 'Dice', 1, 1_000]], array_map(static fn (array $line): array => [$line['line'], $line['description'], $line['quantity'], $line['amount']->minorUnits], $read->lines()));
         self::assertNull($this->service(ReturnRepository::class, ReturnRepository::class)->findCreditNote('nope'));
 

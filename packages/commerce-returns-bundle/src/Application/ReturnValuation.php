@@ -27,12 +27,15 @@ use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLine;
  *   back: each return is charged the part of the discount, taxes included, that the units back so far break, the
  *   share of the most returned of its lines, less what earlier returns were charged. Returning every product of a
  *   special gives back what was paid, and no more.
- * - **The delivery charge**, on no line, is given back once per order, as the policy says.
+ * - **The delivery charge**, on no line, is given back once per order, as the policy says, and its taxes with it.
  *
  * Each order line, adjustment and holding return is read once per request.
  */
 final readonly class ReturnValuation
 {
+    /** The origin of the taxes of the delivery charge: `ShippingTaxProcessor::ORIGIN` of phil/commerce-logistics-bundle, which is optional here. */
+    public const string SHIPPING_TAX_ORIGIN = 'shipping';
+
     public function __construct(
         private ?SetParts $sets = null,
         private ?SpecialDiscounts $specials = null,
@@ -43,7 +46,7 @@ final readonly class ReturnValuation
      * @param list<array{line: string, quantity: int, reason: ReturnReason, shop_reason?: ?string}> $asked   the order lines as `type:id`
      * @param list<ReturnRequest>                                                                   $holding the order's returns still holding units
      *
-     * @return array{lines: list<ReturnLine>, specialCharges: array<string, int>, deliveryRefund: int}
+     * @return array{lines: list<ReturnLine>, specialCharges: array<string, int>, deliveryRefund: int, deliveryTaxes: int}
      */
     public function value(Order $order, array $asked, array $holding, DeliveryRefund $policy): array
     {
@@ -96,6 +99,7 @@ final readonly class ReturnValuation
             'lines' => $lines,
             'specialCharges' => $this->charges($specials, $orderLines, $held, $back, $charged, array_sum(array_map(static fn (ReturnLine $line): int => $line->value(), $lines))),
             'deliveryRefund' => $delivery,
+            'deliveryTaxes' => $delivery > 0 ? max(0, $this->deliveryTaxes($order)) : 0,
         ];
     }
 
@@ -232,6 +236,22 @@ final readonly class ReturnValuation
         }
 
         return $delivery;
+    }
+
+    /**
+     * The taxes added to the delivery charge, as invoiced: a waiver already lowered the charge they were computed on.
+     */
+    private function deliveryTaxes(Order $order): int
+    {
+        $taxes = 0;
+
+        foreach ($order->adjustments(AdjustmentType::Tax) as $tax) {
+            if (null === $tax->line && !$tax->neutral && self::SHIPPING_TAX_ORIGIN === $tax->origin) {
+                $taxes += $tax->amount->minorUnits;
+            }
+        }
+
+        return $taxes;
     }
 
     /**

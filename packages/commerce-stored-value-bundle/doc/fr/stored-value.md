@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e3079c91977d7e41445bb3f64c2ef9c6d4ba235277915e682cb3ebc88b897be0 -->
+<!-- phil-dev source-sha256=555df2360d155b0a38a26fe6bff953c7786e4c7cf41d59e56021c8f45a379494 -->
 # Valeur stockée
 
 Deux instruments gardent une valeur dans une devise : une **carte-cadeau**, connue par son code, au bénéfice de qui la
@@ -16,16 +16,19 @@ $orderModifier->add($order, GiftCardSellables::reference(Money::of(5_000, Curren
 ```
 
 La ligne se lit `Gift card CAD 50.00`, coûte sa valeur et prend la catégorie de taxe configurée. Une valeur au-dessus
-de `max_value` n'est pas vendue. Une fois la commande passée et entièrement payée, l'application émet ses cartes :
+de `max_value` n'est pas vendue. Une fois l'argent de la commande passée encaissé, l'application émet ses cartes :
 
 ```php
 $giftCardCodes->send($giftCards->issueFor($order, $clock->now()), GiftCardRecipient::buyer($email, $name), 'fr_CA');
 ```
 
-Une carte par unité, à la valeur nominale de la ligne, quelle que soit la promotion qui a baissé son prix. **Une
-commande qui a encore un montant à payer n'émet aucune carte** : `issueFor()` lève `StoredValueRefused` tant que
-`Payments::summary()` du noyau trouve encore quelque chose à payer — un paiement différé ou porté au compte compte une
-fois terminé. **Émettre deux fois ne change rien**, même depuis deux serveurs au même moment — voir
+Une carte par unité, à la valeur nominale de la ligne, quelle que soit la promotion qui a baissé son prix. **Seul
+l'argent encaissé compte** : `issueFor()` lève `StoredValueRefused`, avec le montant qui manque, tant que les paiements
+terminés, moins ce qui a été remboursé, ne couvrent pas la commande. Un paiement commencé, seulement autorisé, déclaré
+hors ligne et non reçu, ou contesté n'émet aucune carte ; un paiement différé ou porté au compte compte une fois
+terminé. Appelez `issueFor()` une fois la notification du processeur appliquée, jamais depuis la page où l'acheteur
+revient. Une contestation ouverte après l'émission fait lever l'appel aussi, et les cartes restent actives :
+`voidFor()` les annule. **Émettre deux fois ne change rien**, même depuis deux serveurs au même moment — voir
 [Valeur créée une seule fois](#valeur-créée-une-seule-fois). Le code n'est connu qu'à ce moment ; ensuite, le module
 garde son empreinte et ses quatre derniers caractères : le code s'envoie donc à ce moment — voir
 [Envoyer le code par courriel](#envoyer-le-code-par-courriel).
@@ -323,7 +326,8 @@ final readonly class GrantReturnCreditHandler
 ```
 
 Un handler qui émet les cartes d'une commande n'a besoin d'aucune clé : `issueFor()` est idempotente par la commande
-elle-même.
+elle-même. Elle lève `StoredValueRefused` tant que l'argent n'est pas encaissé : envoyez le message une fois le paiement
+terminé.
 
 ## La valeur portée à un moment
 

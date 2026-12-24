@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60fa2a40d9763df6733aebd445542491a34151d37d6938725f8e484ae82a18a3 -->
+<!-- phil-dev source-sha256=7b4c6fa48451e9f349b6d77b12ec704df8030d3b0e2129f99918c58889790127 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+Elle ajoute deux colonnes : les [notes de mise à niveau](UPGRADE.fr.md) donnent la migration.
+
+### Ajouté
+
+- `deliveryTaxes()` sur `ReturnRequest` et `ReturnCreditNote` : les taxes des frais de livraison rendus, à part.
+  `ReturnRequest::request()` les reçoit en dernier, zéro par défaut.
+
+### Corrigé
+
+- Un retour qui rend la livraison rend aussi ses taxes : seuls les frais l'étaient, et il manquait ces taxes à la note de
+  crédit, au remboursement et au crédit en magasin — 1,50 sur une livraison de 10,00 taxée à 15 %. Les taxes sont
+  rendues telles que facturées ; quand une promotion a réduit la livraison, elles portaient déjà sur les frais réduits.
+
+### Sécurité
+
+- Refuse `phil/commerce-stored-value-bundle` avant la 0.3.1-alpha quand il est installé : il émettait les cartes-cadeaux
+  d'une commande dont l'argent n'était pas encaissé.
 
 ## 0.4.0-alpha - 2026-12-22
 

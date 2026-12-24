@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab8fffbbc55daeae5968c3f05c3818994191493f8420d208c7fadb0cf9ee58fd -->
+<!-- phil-dev source-sha256=45b492d50ff0b5fa32bc74843fe1ed8cdddb48df3cc7f6744ae149168cc419b5 -->
 # Points d'extension
 
 Dix-neuf ports. Les modules et l'application se branchent aux onze que l'autoconfiguration étiquette, que lisent
@@ -192,7 +192,9 @@ Invariants :
 - **Répondre la référence même quand le processeur refuse** : une carte refusée, ou qui demande une authentification,
   nomme encore un paiement que sa notification fait échouer. Ne lever que si le processeur n'a rien créé.
 - **Prélever une fois** : prélevé de nouveau pour le même paiement, il ne doit pas prendre l'argent deux fois. Donner
-  au processeur une clé propre au paiement, comme `payment-<id du paiement>`, pour clé d'idempotence.
+  au processeur une clé propre au paiement, comme `payment-<id du paiement>`, pour clé d'idempotence. Cette clé ne
+  couvre pas un second appel de `Payments::chargeOffSession()`, qui crée un autre paiement
+  ([Paiements](payments.md#prélever-un-moyen-enregistré-sans-lacheteur)).
 
 ## `DeclaresCapabilities`
 

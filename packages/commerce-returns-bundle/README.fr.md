@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2777365c5c6193f2437875f24f21500be298ad0fe64519e03819fed68a41b4c4 -->
+<!-- phil-dev source-sha256=e7cef8914e83ac1a9561f571cf4449de5de0503a55cdb1b0d7c646dcec8bab57 -->
 # phil/commerce-returns-bundle
 
 **Les demandes de retour, de l'autorisation au remboursement, au crédit en magasin ou à l'échange, évaluées ligne par
@@ -44,7 +44,7 @@ bordereaux. Un échange est un paiement du noyau de méthode `exchange`, pris en
 | Les raisons de retour propres à la boutique, exigées du personnel | Implémenté et testé |
 | Les retours sans reçu, refusés par défaut : le plus bas prix récent, des bornes par client, crédit ou échange | Implémenté et testé |
 | L'autorisation, les questions au client, le refus, l'annulation, l'expiration, la réception et l'inspection | Implémenté et testé |
-| Les ensembles retournés en entier, les promotions spéciales défaites, la livraison rendue une fois par commande | Implémenté et testé |
+| Les ensembles retournés en entier, les promotions spéciales défaites, la livraison et ses taxes rendues une fois par commande | Implémenté et testé |
 | La remise en stock par le port `Restocking` | Implémenté et testé |
 | Le remboursement aux paiements, le crédit en magasin, l'échange | Implémenté et testé |
 | Les notes de crédit partielles, les bordereaux de retour en PDF, les étiquettes par un adaptateur de transporteur | Implémenté et testé |
@@ -56,6 +56,7 @@ bordereaux. Un échange est un paiement du noyau de méthode `exchange`, pris en
 | Document | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, l'enregistrement, la configuration. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version à la suivante, et les migrations à passer. |
 | [Retours](doc/fr/returns.md) | Le parcours d'un retour, sa valeur — ensembles, promotions spéciales, livraison —, la remise en stock, les remboursements, le crédit en magasin, les échanges, les étiquettes et les événements. |
 | [Notes de crédit et bordereaux](doc/fr/credit-notes-and-slips.md) | La note de crédit d'un retour, ses numéros et ses montants ; le bordereau de retour et son PDF. |
 | [Portée](doc/fr/scope.md) | Ce que le module contient, ce qu'il ne fait pas encore, et les ports qu'il utilise et qu'il offre. |

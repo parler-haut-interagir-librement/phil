@@ -109,9 +109,11 @@ final readonly class Subscriptions
      *   for the next renewal, as `changeTo()` does.
      *
      * A pending subscription not ordered yet gets its first period ordered at the new tier; one past due, cancelled or
-     * awaiting an order is refused.
+     * awaiting an order is refused, and so is one paid for several periods, as a gift may be, until its last one starts.
      *
      * @param string|null $taxZone the subscriber's tax zone, as the core's tax rates name it
+     *
+     * @throws SubscriptionRefused when the tier cannot be changed now
      */
     public function changeNow(Subscription $subscription, string $offerCode, string $orderNumber, ?string $taxZone, DateTimeImmutable $at): ?Order
     {

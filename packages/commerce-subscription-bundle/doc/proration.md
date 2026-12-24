@@ -62,11 +62,15 @@ up to the price. A currency without decimals, the yen, is rounded to the yen: 23
 | Trialing | Switches tier at once, without an order; the trial keeps its end and grants the new tier's features | `null` |
 | Asked for a lower tier | Waits for the next renewal, as `changeTo()` does, unless `immediate_downgrades` is set | `null` |
 | Asked for its current tier | Takes a change waiting for the renewal back | `null` |
+| Paid for several periods, as a gift may be, before the last one starts | Refused: the change is asked again in the last period paid, or waits for the renewal with `changeTo()` | — |
 | Past due, cancelled, or awaiting an order | Refused: the overdue period is settled, or the cancellation taken back, first | — |
 
 A tier is lower when its rank is lower. With `immediate_downgrades`, a change to a lower tier is ordered and prorated
 the same way: its credit is usually more than the new tier costs, so the order is zero and the rest is carried over.
 An order whose total is zero has nothing to charge: the application confirms it with `paid()` at once.
+
+A refusal is a `SubscriptionRefused`: a page that offers `changeNow()` catches it, and offers `changeTo()` instead to the
+holder of a gift paid for several periods.
 
 ## While the change is awaited
 

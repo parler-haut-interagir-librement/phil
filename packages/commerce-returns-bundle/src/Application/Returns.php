@@ -134,7 +134,7 @@ final readonly class Returns
         $this->returns->lockOrder($order->number);
         $holding = array_values(array_filter($this->returns->returnsOf($order->number), static fn (ReturnRequest $return): bool => $return->state()->holds()));
         $valued = $this->valuation->value($order, $asked, $holding, $this->policy->deliveryRefund);
-        $return = ReturnRequest::request($order->number, $order->currency, $valued['lines'], $this->policy->restockingFee, $at, $valued['specialCharges'], $valued['deliveryRefund']);
+        $return = ReturnRequest::request($order->number, $order->currency, $valued['lines'], $this->policy->restockingFee, $at, $valued['specialCharges'], $valued['deliveryRefund'], $valued['deliveryTaxes']);
         $this->returns->addReturn($return);
         $this->changed($return, null, $at);
 

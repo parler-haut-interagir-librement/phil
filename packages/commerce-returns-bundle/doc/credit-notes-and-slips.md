@@ -16,8 +16,9 @@ part of a line, its restocking fee, the specials it breaks and the delivery it g
 | `returnId`, `orderNumber`, `receiptNumber`, `issuedAt`, `currency` | What it credits, and when |
 | `lines()` | Each line that came back: its reference, its description as the receipt sold it, its units and the line's, its amount — its share of what the line came to, taxes included —, the tax that amount holds, its restocking fee |
 | `specialDiscount()` | The discounts of the specials the return breaks, never more than the lines give |
-| `delivery()` | The delivery charge given back |
-| `total()` | The lines less their fees, less the specials, plus the delivery: the return's value |
+| `delivery()` | The delivery charge given back, before its taxes |
+| `deliveryTaxes()` | The taxes of that delivery charge, not included in it |
+| `total()` | The lines less their fees, less the specials, plus the delivery and its taxes: the return's value |
 
 Amounts are positive: what is given back. A unit received `Missing` is not credited.
 
@@ -30,7 +31,8 @@ Amounts are positive: what is given back. A unit received `Missing` is not credi
 - **An order without a receipt has nothing to credit.**
 
 A note is one row of `phil_commerce_return_credit_note`: `number` its key, `return_id` unique, `order_number` indexed,
-`receipt_number`, `issued_at`, `currency`, its `lines` in JSON, `special_discount` and `delivery` in minor units.
+`receipt_number`, `issued_at`, `currency`, its `lines` in JSON, `special_discount`, `delivery` and `delivery_taxes` in
+minor units.
 
 ## The return slip
 

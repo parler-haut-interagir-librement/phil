@@ -187,6 +187,19 @@ $payment = $payments->chargeOffSession($order, $saved, $clock->now());
 $entityManager->flush();
 ```
 
+**Do not charge again on your own after a failure: the buyer may pay twice.** The payment is stored after the processor
+answered. When the gateway throws, because the answer was lost for example, or when the commit fails, the money may be
+taken and no payment says so. A second call creates another payment, under another idempotency key, which the processor
+takes for a new charge.
+
+- After an exception or a failed commit, look at the processor for a charge of that order, and charge again only if there
+  is none. Until then, keep the order out of the scheduled task.
+- With Messenger, do not let the message that charges be retried: throw `UnrecoverableMessageHandlingException`, or
+  give its transport no retry.
+- Charge an order from one worker at a time, under a lock: two calls at once both reach the processor, and only the
+  commit of the second is refused.
+- The notification of a charge that was not stored finds no payment (`UnknownPayment`, answered 404): watch for it.
+
 ## What a gateway can do
 
 Processors do not all refund in part, capture later or charge without the buyer, and one processor may do so or not by

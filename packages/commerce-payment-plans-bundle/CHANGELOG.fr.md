@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=192913ee3d7a9be49d58242aaf0809c30edb4dc7e5cf358d3186b49c6e92316d -->
+<!-- phil-dev source-sha256=b29b83ec4b22043e06106855bad334607d1e14c76c094992811a21cf022eef03 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,6 +37,8 @@ La prochaine version est la 0.1.0-alpha.
 - Une écriture demande une transaction, pour qu'un plan et sa vente différée soient gardés ensemble ou pas du tout.
 - `open()` reçoit les montants acceptés par l'acheteur et refuse un échéancier qui a changé depuis ; le plan n'est pas
   offert pour un total trop petit pour mettre un cent dans chaque versement.
+- `PaymentPlans` réalise le port `FrozenOrders` de `phil/commerce-bundle` 0.6.2, désormais exigé : de l'ouverture d'un
+  plan jusqu'à sa fin, son défaut ou son annulation, le noyau refuse tout changement de sa commande.
 - `amountToCharge()` retranche les paiements en cours, et `lapse()` attend leur résultat.
 - Un versement qu'un remboursement ou une contestation perdue rend de nouveau dû a un délai de correction entier à partir
   de là.

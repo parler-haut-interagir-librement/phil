@@ -7,7 +7,7 @@ Returns for the core of commerce.
 | Requests | Lines and reasons, the window from the placement or the last shipment, quantities left, a rate limit per customer | Implemented and tested ([returns.md](returns.md)) |
 | Steps | Authorization, questions to the customer, rejection, cancellation, expiry, reception with each line's condition | Implemented and tested |
 | Value | Each unit's share of its line, sets returned whole, specials undone, the restocking fee, missing units | Implemented and tested |
-| Delivery refunds | The delivery charge given back once per order, as `delivery_refund` says | Implemented and tested |
+| Delivery refunds | The delivery charge and its taxes given back once per order, as `delivery_refund` says | Implemented and tested |
 | Restocking | The `Restocking` port, called for the resellable units | Implemented and tested |
 | Settling | Refund to the payments, store credit, exchange | Implemented and tested |
 | Partial credit notes | A credit note for exactly what a return gives back, numbered in the core's series | Implemented and tested ([credit-notes-and-slips.md](credit-notes-and-slips.md)) |

@@ -76,7 +76,7 @@ $subscriptions->paymentFailed($subscription, $order->number, $clock->now());
 | `cancel(subscription, at)` | Active or trialing: ends at the end of the paid period, and is no longer due. Pending or past due: ends now. Ended: refused |
 | `resume(subscription)` | Takes a cancellation back before the period ends |
 | `changeTo(subscription, offerCode)` | The tier the next period is ordered at, within the family; the current tier takes a change back. Refused for another family, another currency, a withdrawn tier, an ended subscription or one awaiting a payment |
-| `changeNow(subscription, offerCode, number, taxZone, at)` | The tier changed now, on an order of its own, the unused part of the period credited — see [Changing tier at once](proration.md) |
+| `changeNow(subscription, offerCode, number, taxZone, at)` | The tier changed now, on an order of its own, the unused part of the period credited; refused before the last of several periods paid — see [Changing tier at once](proration.md) |
 
 **Cancelling while the next period's order awaits its payment** leaves the outcome to that payment, so that no
 money is captured for nothing: paid, the period is granted — the subscriber keeps what they paid for — and the

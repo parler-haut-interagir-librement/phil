@@ -22,8 +22,9 @@ interface OffSessionGateway extends PaymentGateway
      * processor's notifications, as for any other: a charge the processor declines, or that needs the buyer to
      * authenticate, is still answered with its reference, and its notification says it failed.
      *
-     * Charged again — after a timeout, a crash, a second worker —, one payment must not take the money twice, which
-     * the adapter ensures with a key of its own for the payment.
+     * The same payment, charged again, must not take the money twice, which the adapter ensures with a key of its own
+     * for the payment. That key does not cover a second call of `Payments::chargeOffSession()`, which creates another
+     * payment.
      */
     public function chargeOffSession(Payment $payment, Order $order, SavedPaymentMethod $saved): PaymentStart;
 }

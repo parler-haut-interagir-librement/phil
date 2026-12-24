@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\Payment\PaymentState;
 use Phil\CommerceStoredValueBundle\Domain\Exception\StoredValueRefused;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
@@ -54,13 +55,14 @@ final readonly class GiftCards
     }
 
     /**
-     * Issues the gift cards a placed and fully paid order sold, one per unit of each `gift_card` line, at its face
+     * Issues the gift cards a placed order sold, once its money came in, one per unit of each `gift_card` line, at its face
      * value, as paid cards without expiry, and stores them at once. **Issuing twice changes nothing**, even at the same
      * moment on two servers: each card is issued under its rank among the order's cards, which the storage keeps unique;
      * the call that comes second issues none and finds the cards of the first.
      *
      * @throws InvalidValue       when the order is not placed
-     * @throws StoredValueRefused when something of the order is still to pay
+     * @throws StoredValueRefused when the money collected does not cover the order: a payment under way, only
+     *                            authorized or disputed is not collected
      */
     public function issueFor(Order $order, DateTimeImmutable $at): GiftCardIssuance
     {
@@ -68,10 +70,10 @@ final readonly class GiftCards
             throw InvalidValue::because(\sprintf('The order %s is not placed: its gift cards are not issued.', $order->number));
         }
 
-        $payable = $this->payments->summary($order)->payable();
+        $missing = $this->toCollect($order);
 
-        if ($payable->isPositive()) {
-            throw StoredValueRefused::notPaid($order->number, $payable->toDecimal());
+        if ($missing->isPositive()) {
+            throw StoredValueRefused::notPaid($order->number, $missing->toDecimal());
         }
 
         $values = [];
@@ -168,5 +170,23 @@ final readonly class GiftCards
     public function find(string $code): Instrument
     {
         return $this->instruments->findByCodeHash(GiftCardCode::fromString($code)->hash()) ?? throw StoredValueRefused::unknownCard();
+    }
+
+    /**
+     * What the payments completed leave to collect. Not `payable()`, which also leaves out the payments under way, nor
+     * `net()`, which counts the disputed ones.
+     */
+    private function toCollect(Order $order): Money
+    {
+        $summary = $this->payments->summary($order);
+        $missing = $summary->total;
+
+        foreach ($summary->payments as $payment) {
+            if (PaymentState::Completed === $payment->state()) {
+                $missing = $missing->subtract($payment->refundable());
+            }
+        }
+
+        return $missing;
     }
 }

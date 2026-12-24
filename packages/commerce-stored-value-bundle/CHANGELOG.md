@@ -6,6 +6,20 @@ All notable changes to `phil/commerce-stored-value-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- `GiftCards::issueFor()` issues the cards of an order only once its money came in. It read what a new payment may still
+  ask, so a payment started and never finished, only authorized, declared offline and not received, or disputed let the
+  cards out, ready to spend. The completed payments, less their refunds, must now cover the order; otherwise
+  `StoredValueRefused` names the amount still to collect. An application that calls it from the page the buyer returns
+  to now gets that exception: call it once the notification of the processor is applied. For an order whose cards are
+  already issued, a dispute makes the call throw as well, instead of giving the cards back; they stay active until
+  `voidFor()`.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Changed

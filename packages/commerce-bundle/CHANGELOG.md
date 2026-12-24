@@ -21,6 +21,12 @@ The next version is 0.6.2-alpha.
   prepared before the freeze too; `FrozenOrderGuard` closes the `reopen` transition of the workflow. A frozen order is
   still paid and cancelled. Without an implementation of the port, nothing changes.
 
+### Changed
+
+- The documentation warns that `Payments::chargeOffSession()` is not to be called again on its own after an exception or
+  a failed commit: each call creates another payment, and the buyer may be charged twice. It says what to check at the
+  processor first.
+
 ## 0.6.1-alpha - 2026-12-22
 
 ### Fixed

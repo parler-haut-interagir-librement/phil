@@ -59,8 +59,8 @@ Each unit is worth its share of what its order line came to: the line's subtotal
 neutral adjustments, already in the price, aside —, divided among its units to the nearest minor unit. A line
 returned in several returns is shared so that the parts add up to the line: each return is worth the share of the
 units up to and including its own, less the share of the units earlier returns still hold — a line of 2.00 for 3
-units, returned one unit at a time, gives 0.67, 0.66 and 0.67. Delivery, tips and anything else on no line are not
-given back.
+units, returned one unit at a time, gives 0.67, 0.66 and 0.67. Tips and anything else on no line are not given back; the
+delivery follows [its own rule](#the-delivery).
 
 The restocking fee, `restocking_fee` parts per million, is kept on the lines whose reason is not the shop's fault —
 `ChangedMind`, `Other`; never on `Defective`, `Damaged`, `WrongItem` or `NotAsDescribed`. A unit received `Missing`
@@ -112,6 +112,16 @@ prices aside — comes back once per order, with the first holding return that `
 
 It adds to the return's value, `deliveryRefund()`; a rejected, cancelled or expired return lets the next one give it
 back.
+
+**Its taxes come back with it**, apart, `deliveryTaxes()`: the order's tax adjustments on no line whose origin is
+`shipping`, which `ShippingTaxProcessor` of `phil/commerce-logistics-bundle` writes; a tax already in the prices is in
+the charge. They come back as invoiced, whole: when a promotion reduced the delivery, they were computed on the reduced
+charge. An application that taxes the delivery itself gives its adjustments that origin.
+
+| Order | Given back for the delivery |
+|---|---|
+| A delivery of 10.00, taxed 0.50 and 1.00 | 10.00 and 1.50 |
+| The same, reduced to 8.00 by a promotion, taxed 0.40 and 0.80 | 8.00 and 1.20 |
 
 ## Restocking
 

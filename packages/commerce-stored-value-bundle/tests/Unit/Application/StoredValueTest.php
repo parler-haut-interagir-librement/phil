@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStoredValueBundle\Tests\Unit\Application;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
 use Phil\CommerceBundle\Application\Payments;
@@ -11,7 +12,10 @@ use Phil\CommerceBundle\Domain\Exception\InvalidNotification;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
+use Phil\CommerceBundle\Domain\Payment\PaymentEvent;
 use Phil\CommerceBundle\Domain\Payment\PaymentState;
+use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
+use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceStoredValueBundle\Application\GiftCardIssuance;
@@ -361,10 +365,97 @@ final class StoredValueTest extends TestCase
             $this->cards()->issueFor($order, $this->at);
             self::fail('Cards were issued for an order not paid.');
         } catch (StoredValueRefused $storedValueRefused) {
-            self::assertSame('The order A-1 still has 0.01 to pay: its gift cards are issued once it is paid.', $storedValueRefused->getMessage());
+            self::assertSame('The order A-1 still has 0.01 to collect: its gift cards are issued once it is paid.', $storedValueRefused->getMessage());
         }
 
         self::assertSame(0, $this->instruments->issuedFor('A-1'));
+    }
+
+    /**
+     * @param Closure(Order, Money, DateTimeImmutable): Payment $pay
+     */
+    #[DataProvider('paymentsNotCollected')]
+    public function testAPaymentNotCollectedIssuesNoCard(Closure $pay): void
+    {
+        $order = $this->order([['gift_card', 'CAD:5000', 1, 5_000]]);
+        $this->payments->add($pay($order, $this->cad(5_000), $this->at));
+
+        $this->assertMissing('50.00', $order);
+    }
+
+    /**
+     * @return iterable<string, array{Closure(Order, Money, DateTimeImmutable): Payment}>
+     */
+    public static function paymentsNotCollected(): iterable
+    {
+        yield 'new' => [static fn (Order $order, Money $amount, DateTimeImmutable $at): Payment => Payment::create($order, 'card', $amount, $at)];
+        yield 'left at the page of its processor' => [self::card(...)];
+        yield 'offline, not received' => [static fn (Order $order, Money $amount, DateTimeImmutable $at): Payment => Payment::declareOffline($order, 'cheque', $amount, $at)];
+        yield 'authorized' => [static fn (Order $order, Money $amount, DateTimeImmutable $at): Payment => self::card($order, $amount, $at, PaymentEvent::Authorized)];
+        yield 'disputed' => [static fn (Order $order, Money $amount, DateTimeImmutable $at): Payment => self::card($order, $amount, $at, PaymentEvent::Captured, PaymentEvent::DisputeOpened)];
+    }
+
+    /**
+     * @param Closure(Order, Money, DateTimeImmutable): Payment $pay
+     */
+    #[DataProvider('paymentsCollected')]
+    public function testAPaymentCollectedIssuesTheCards(Closure $pay): void
+    {
+        $order = $this->order([['gift_card', 'CAD:5000', 1, 5_000]]);
+        $this->payments->add($pay($order, $this->cad(5_000), $this->at));
+
+        self::assertCount(1, $this->cards()->issueFor($order, $this->at)->issued);
+    }
+
+    /**
+     * @return iterable<string, array{Closure(Order, Money, DateTimeImmutable): Payment}>
+     */
+    public static function paymentsCollected(): iterable
+    {
+        yield 'captured' => [static fn (Order $order, Money $amount, DateTimeImmutable $at): Payment => self::card($order, $amount, $at, PaymentEvent::Captured)];
+        yield 'dispute won' => [static fn (Order $order, Money $amount, DateTimeImmutable $at): Payment => self::card($order, $amount, $at, PaymentEvent::Captured, PaymentEvent::DisputeOpened, PaymentEvent::DisputeWon)];
+        yield 'offline, received' => [static function (Order $order, Money $amount, DateTimeImmutable $at): Payment {
+            $payment = Payment::declareOffline($order, 'cheque', $amount, $at);
+            $payment->confirmReceived();
+
+            return $payment;
+        }];
+    }
+
+    public function testEveryPaymentOfTheOrderIsCollectedBeforeItsCards(): void
+    {
+        $order = $this->order([['gift_card', 'CAD:5000', 1, 5_000]]);
+        $this->payments->add(self::card($order, $this->cad(3_000), $this->at, PaymentEvent::Captured));
+        $second = self::card($order, $this->cad(2_000), $this->at);
+        $this->payments->add($second);
+
+        $this->assertMissing('20.00', $order);
+
+        $second->apply(PaymentNotification::of('n-late', 'pi_1', PaymentEvent::Captured));
+
+        self::assertCount(1, $this->cards()->issueFor($order, $this->at)->issued);
+    }
+
+    public function testACaptureForLessLeavesTheRestToCollect(): void
+    {
+        $order = $this->order([['gift_card', 'CAD:5000', 1, 5_000]]);
+        $payment = self::card($order, $this->cad(5_000), $this->at);
+        $payment->apply(PaymentNotification::of('n-1', 'pi_1', PaymentEvent::Captured, $this->cad(4_999)));
+
+        $this->payments->add($payment);
+
+        $this->assertMissing('0.01', $order);
+    }
+
+    public function testWhatWasRefundedIsNoLongerCollected(): void
+    {
+        $order = $this->order([['gift_card', 'CAD:5000', 1, 5_000]]);
+        $payment = self::card($order, $this->cad(5_000), $this->at, PaymentEvent::Captured);
+        $payment->apply(PaymentNotification::of('n-refund', 'pi_1', PaymentEvent::Refunded, $this->cad(1_000)));
+
+        $this->payments->add($payment);
+
+        $this->assertMissing('10.00', $order);
     }
 
     public function testACancelledOrdersCardsAreVoided(): void
@@ -633,6 +724,33 @@ final class StoredValueTest extends TestCase
         $this->expectException(PaymentRefused::class);
 
         $this->stored()->payWithGiftCard(Order::open('A-3', Currency::of('CAD')), $issued->code->toString(), $this->at, $this->cad(1));
+    }
+
+    private function assertMissing(string $amount, Order $order): void
+    {
+        try {
+            $this->cards()->issueFor($order, $this->at);
+            self::fail('Cards were issued for an order whose money did not come in.');
+        } catch (StoredValueRefused $storedValueRefused) {
+            self::assertSame(\sprintf('The order A-1 still has %s to collect: its gift cards are issued once it is paid.', $amount), $storedValueRefused->getMessage());
+        }
+
+        self::assertSame(0, $this->instruments->issuedFor('A-1'));
+    }
+
+    /**
+     * A card payment handed to its processor, then told these events.
+     */
+    private static function card(Order $order, Money $amount, DateTimeImmutable $at, PaymentEvent ...$events): Payment
+    {
+        $payment = Payment::create($order, 'card', $amount, $at);
+        $payment->handOver(PaymentStart::of('pi_1'));
+
+        foreach ($events as $event) {
+            $payment->apply(PaymentNotification::of('n-'.$event->name, 'pi_1', $event));
+        }
+
+        return $payment;
     }
 
     private function gateway(): StoredValueGateway

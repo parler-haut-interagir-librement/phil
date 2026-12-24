@@ -17,6 +17,7 @@ use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -77,6 +78,53 @@ final class SubscriptionChangeTest extends TestCase
 
         self::assertSame(1_000, $subscription->pendingChange()?->credit->minorUnits);
         self::assertSame($subscription->pendingChange()->periodSeconds, $subscription->pendingChange()->secondsLeft);
+    }
+
+    #[DataProvider('momentsBeforeTheLastPeriod')]
+    public function testAGiftPaidAheadDoesNotChangeTierBeforeItsLastPeriod(int $periods, string $at, string $lastPeriod): void
+    {
+        $gift = $this->gift($periods);
+
+        foreach ([$this->monthly('premium', 2, 5_000), Offer::create('annual', 'plans', 3, 'Annual', $this->cad(50_000), BillingPeriod::of(BillingUnit::Year), 0, 'digital')] as $offer) {
+            try {
+                $gift->startImmediateChange($offer, new DateTimeImmutable($at.' UTC'));
+                self::fail('A gift of several periods changed tier for the price of one.');
+            } catch (SubscriptionRefused $subscriptionRefused) {
+                self::assertSame(\sprintf('The subscription %s is paid for more than one period: it changes tier at once from %s, when the last one starts, or with its renewal.', $gift->id, $lastPeriod), $subscriptionRefused->getMessage());
+            }
+
+            self::assertNull($gift->pendingChange());
+            self::assertSame('basic', $gift->offerCode());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{int, string, string}>
+     */
+    public static function momentsBeforeTheLastPeriod(): iterable
+    {
+        yield 'three years, the first day' => [36, '2026-04-01 00:00:00', '2029-03-01'];
+        yield 'two months, in the first' => [2, '2026-04-11 00:00:00', '2026-05-01'];
+        yield 'three months, in the second' => [3, '2026-05-16 00:00:00', '2026-06-01'];
+        yield 'three months, a second before the last' => [3, '2026-05-31 23:59:59', '2026-06-01'];
+    }
+
+    public function testAGiftChangesTierFromTheStartOfItsLastPeriod(): void
+    {
+        $premium = $this->monthly('premium', 2, 5_000);
+
+        $gift = $this->gift(3);
+        $gift->startImmediateChange($premium, $this->at('2026-06-01'));
+        self::assertSame(500, $gift->pendingChange()?->credit->minorUnits);
+
+        $gift = $this->gift(3);
+        $gift->startImmediateChange($premium, $this->at('2026-06-16'));
+        self::assertSame(250, $gift->pendingChange()?->credit->minorUnits);
+        self::assertSame('2026-07-01', $gift->periodEnd()?->format('Y-m-d'));
+
+        $gift = $this->gift(1);
+        $gift->startImmediateChange($premium, $this->at('2026-04-16'));
+        self::assertSame(250, $gift->pendingChange()?->credit->minorUnits);
     }
 
     public function testAChangeOutsideTheFamilyOrCurrencyOrSaleIsRefused(): void
@@ -403,6 +451,14 @@ final class SubscriptionChangeTest extends TestCase
 
         self::assertSame(1, $subscription->periodsPaid());
         self::assertSame('2026-02-28', $subscription->periodEnd()?->format('Y-m-d'));
+    }
+
+    /**
+     * A gift of the tier `basic` at 5.00 a month, redeemed on 2026-04-01.
+     */
+    private function gift(int $periods): Subscription
+    {
+        return Subscription::fromGift($this->monthly('basic', 1, 500), StableIdentifier::of('account-1', 'beneficiary'), 'account-1', $periods, $this->cad(500), $this->at('2026-04-01'));
     }
 
     private function active(Offer $offer): Subscription

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\CommercePaymentPlansBundle\Application;
 
 use DateTimeImmutable;
+use Override;
+use Phil\CommerceBundle\Application\Contract\FrozenOrders;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Deferred\BalanceTrigger;
@@ -39,7 +41,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * Each call that changes a plan runs in a transaction of the application that also flushes the unit of work, where its
  * deferred sale waits: `EntityManagerInterface::wrapInTransaction()`.
  */
-final readonly class PaymentPlans
+final readonly class PaymentPlans implements FrozenOrders
 {
     /** The most plans one call to `due()` or `lapse()` gives. */
     public const int MAX_BATCH = 500;
@@ -224,8 +226,9 @@ final readonly class PaymentPlans
 
     /**
      * Whether the order is held as it is: its plan is active, so neither its lines nor its total change before the
-     * last instalment.
+     * last instalment. The core asks it before each change of an order.
      */
+    #[Override]
     public function isFrozen(string $orderNumber): bool
     {
         $plan = $this->plans->find($orderNumber);

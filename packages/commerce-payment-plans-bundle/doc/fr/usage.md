@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52757e7e0d07c22bc5d27fb27ef5ee553ffdfe7707280e4d7035d7fa8d2db1fd -->
+<!-- phil-dev source-sha256=10061198d2af787567fd2d95930cc48b53c7d07bb16fe34aa0b3d3e8e3191a6d -->
 # Utilisation
 
 Chaque méthode reçoit le moment où elle agit : aucune classe ne lit l'horloge.
@@ -63,10 +63,14 @@ foreach ($paymentPlans->due($now) as $plan) {
 }
 ```
 
-`amountToCharge()` retranche ce que le processeur n'a pas encore réglé : une tâche relancée avant sa notification ne
-prélève rien deux fois. Le résultat arrive avec cette notification : appelez `recordPayments($order, $now)` quand le
-paiement est encaissé, `recordDecline($order->number, $now)` quand il a échoué. Ne prélevez pas un plan dont un paiement
-est contesté auprès de la banque avant qu'une personne l'ait regardé.
+`amountToCharge()` retranche les paiements stockés que le processeur n'a pas encore réglés : une tâche relancée avant sa
+notification ne prélève rien deux fois. **Elle ne peut pas retrancher un prélèvement qui n'a pas été stocké** : quand
+`chargeOffSession()` lève une exception, ou quand le flush échoue, l'argent est peut-être pris, et le passage suivant le
+prélèverait encore. Gardez cette commande hors de la tâche tant que personne n'a cherché le prélèvement chez le
+processeur, ne laissez pas la tâche se relancer d'elle-même, et n'en permettez qu'un passage à la fois. Le résultat
+arrive avec cette notification : appelez `recordPayments($order, $now)` quand le paiement est encaissé,
+`recordDecline($order->number, $now)` quand il a échoué. Ne prélevez pas un plan dont un paiement est contesté auprès de
+la banque avant qu'une personne l'ait regardé.
 
 `recordPayments()` lit ce que contiennent les paiements de la commande : chaque versement qu'ils couvrent désormais est
 payé, et le plan prend fin quand ils couvrent le total, soldant la vente différée pour que `DeferredSales::mayFulfil()`
@@ -92,8 +96,14 @@ revient à l'application, qui le rembourse ou le garde selon ses conditions de v
 
 ## Annuler et figer
 
-`cancel($orderNumber, $now)` abandonne le plan et sa vente différée. Tant qu'un plan est actif, `isFrozen()` est vrai :
-l'application garde les lignes et le total de la commande tels quels jusqu'au dernier versement.
+`cancel($orderNumber, $now)` abandonne le plan et sa vente différée.
+
+La commande d'un plan est gelée : l'échéancier a été calculé sur son total. Le gel commence quand `open()` enregistre le
+plan, avant le paiement du premier versement, et finit quand le plan prend fin, tombe en défaut ou est annulé. Entre les
+deux, `isFrozen()` est vrai, et `phil/commerce-bundle` refuse de rouvrir la commande ou de la changer : `OrderLocked`,
+ou `OrderChangeRefused` pour un changement préparé avant. Payer la commande et l'annuler restent permis. Un
+remboursement qui découvre un versement d'un plan terminé ne gèle pas de nouveau la commande. Une commande a un seul
+plan : pour la changer, annulez d'abord le plan ; un autre ne peut pas y être ouvert.
 
 ## Mises de côté et dépôts
 

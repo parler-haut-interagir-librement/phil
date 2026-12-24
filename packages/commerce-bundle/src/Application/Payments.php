@@ -108,6 +108,10 @@ final readonly class Payments
      *
      * The application charges only what the buyer agreed to, and keeps that consent with the saved method.
      *
+     * **Never called again on its own after an exception, or a commit that failed.** Each call creates another payment,
+     * under another idempotency key, and the first may have taken the money without being stored: look for its charge at
+     * the processor first.
+     *
      * @param Money|null $amount part of what is left to pay; all of it by default
      *
      * @return Payment the payment, stored with the next commit

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b0b96f817d8e6f70ae4835f6240a669aa75b6d12047ff77ad3d4d1c1a5b2736 -->
+<!-- phil-dev source-sha256=b7c3a0d03e73bbd9cc367d28d6ce4fd35358ec64690bdd9bb4fb8393720741b0 -->
 # Cadeaux
 
 Un cadeau est un abonnement offert à quelqu'un d'autre. **L'acheteur paie** une ou plusieurs périodes d'une offre, par
@@ -56,7 +56,9 @@ adresse courriel ou un nom d'utilisateur, qu'ils peuvent changer et qu'une autre
 
 `redeem(code, beneficiary, at)` démarre l'abonnement du bénéficiaire, actif sur-le-champ pour les périodes payées,
 quel que soit l'essai de l'offre, même si l'offre a été retirée depuis. Son `periodAmount()` est la part d'une période
-de ce que l'acheteur a payé, à partir de laquelle un changement de palier ultérieur crédite.
+de ce que l'acheteur a payé, à partir de laquelle un changement de palier ultérieur crédite. Un cadeau de plusieurs
+périodes ne change de palier sur-le-champ qu'à partir du début de la dernière : avant, `changeNow()` est refusée, et
+`changeTo()` change le palier au renouvellement.
 
 ## Quand les périodes payées sont écoulées
 
