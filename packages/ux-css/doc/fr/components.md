@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df9a188389d3d2dd30251934eb1c5ec2320e2311f9841fd172a83847eb3849ad -->
+<!-- phil-dev source-sha256=e61818c48c9d0435d4a1352773848de0e1b42761d4bebfb15a689a8b4a90ee28 -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -205,8 +205,9 @@ premier ; `hasActivityCalendar` contient le calendrier et `isActivityLegend`, le
 ## Tableaux
 
 `isStriped` raye les rangées d'un tableau, `hasHover` éclaire celle qui est sous le pointeur, et `isScrollable` est la
-boîte qui fait défiler un tableau trop large pour la page, quand un `figure` ne convient pas. Les classes supposent un
-tableau de données à un seul niveau d'en-têtes de colonne, aucun fusionné : voir
+boîte qui fait défiler un tableau trop large pour la page, quand un `figure` ne convient pas. Une `isTableRow`
+sélectionnée garde son propre remplissage parmi les rayures et sous le pointeur. Les classes supposent un tableau de
+données à un seul niveau d'en-têtes de colonne, aucun fusionné : voir
 [Tableaux de données](elements.md#tableaux-de-données).
 
 ## Codes QR et code coloré
@@ -494,7 +495,7 @@ la même façon ; l'alerte, plus haut, est habillée d'abord par son `data-slot`
 | Fil d'Ariane | `isBreadcrumbList`, `isBreadcrumbItem`, `isBreadcrumbLink`, `isBreadcrumbPage`, `isBreadcrumbEllipsis` ; `isBreadcrumbSeparator`, un élément qui remplace le séparateur dessiné |
 | Pagination | `isPaginationList`, `isPaginationItem`, `isPaginationLink`, `isPaginationEllipsis` |
 | Carrousel à boutons | `isCarouselFrame` autour de `isCarouselViewport`, qui défile, `isCarouselTrack` et `isCarouselSlide` ; `isCarouselPrevious`, `isCarouselNext`, `isCarouselToggle` ; `isVertical`, `hasCenteredSlides` ou `hasEndSlides` sur le cadre |
-| Tableau | `isTable`, `isTableCaption` sous lui, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow` éclairée par `aria-selected`, `isTableHead`, `isTableCell` |
+| Tableau | `isTable`, `isTableCaption` sous lui, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow`, à qui `aria-selected="true"` donne le remplissage discret de la marque et sa bordure forte, à 3:1, `isTableHead`, `isTableCell` |
 | Rapport d'aspect | `isAspectRatio`, son image ou sa vidéo le couvrant, tenu au rapport de sa classe, `hasRatio16x9`, `hasRatio4x3`, `hasRatio3x2`, `hasRatio1x1`, `hasRatio21x9`, `hasRatio3x4`, `hasRatio2x3`, `hasRatio9x16`, ou de ses `data-ratio-width` et `data-ratio-height` par un `attr()` typé là où le navigateur en lit un, sinon à `--phil-aspect-ratio`, sinon un carré |
 | Repliable | `isCollapsible`, un `details` sans cadre ; `isCollapsibleTrigger`, `isCollapsibleContent` |
 | Touches | `isKbdGroup`, les éléments `kbd` d'un raccourci côte à côte ; chaque touche est habillée par la base sans classe |
@@ -526,7 +527,7 @@ Chaque recette écrit l'une de ces classes sur chacune de ses parties.
 | Podium | `isPodium`, `isPodiumPlaces`, `isPodiumPlace` avec `data-place` de 1 à 3, la deuxième, la première et la troisième côte à côte ; `isPodiumName`, `isPodiumScore`, `isPodiumStep`, sa hauteur selon la place ; `isPodiumMessage`. `data-state="waiting"` garde les marches et les noms en bas, `rising` les lève, la troisième d'abord, seulement sans mouvement réduit |
 | Carte à gratter | `isScratchCard`, `isScratchCardPrize`, `isScratchCardCover`, le canvas sur le prix, gratté sans faire défiler ; `isScratchCardButton`, `isScratchCardMessage`, caché tant qu'il est vide |
 | Bouton animé | `isAnimatedButton` avec `hasShine`, `hasLift` ou `hasArrow` ; `isAnimatedButtonLabel`, `isAnimatedButtonArrow` |
-| Arbre | `isTree`, `isTreeItem`, `isTreeRow`, `isTreeToggle`, `isTreeLabel`, `isTreeGroup` |
+| Arbre | `isTree`, `isTreeItem`, dont `aria-selected="true"` donne à son `isTreeRow` le remplissage discret de la marque et sa bordure forte, à 3:1, `isTreeToggle`, `isTreeLabel`, `isTreeGroup` |
 | Note | `isRating`, avec `isReadonly` pour la note seule ; `isRatingLegend`, `isRatingStars`, `isRatingStar`, avec `isFilled` ou `isHalf` en lecture seule ; `isRatingIcon`, `isRatingClear` |
 | Champ numérique | `isNumberInput`, `isNumberInputField`, `isNumberInputStep` |
 | Champ de fichiers | `isFileInput`, `isFileInputZone`, avec `isDragging` pendant un glisser ; `isFileInputField`, `isFileInputLabel`, `isFileInputHint`, `isFileInputList`, `isFileInputItem`, `isFileInputError`, `isFileInputClear` |

@@ -224,6 +224,27 @@ final class StylesheetTest extends TestCase
         }
     }
 
+    /**
+     * The quiet fill of a selected row stands at 1.1:1 on the surface: its edge is what reaches 3:1 (WCAG 1.4.11).
+     */
+    public function testASelectedRowHasTheLoudEdgeOfTheBrand(): void
+    {
+        $css = $this->read('layers/components.css');
+
+        self::assertMatchesRegularExpression('/^\.isTableRow\[aria-selected="true"\][^{}]*\{[^}]*outline: [^;]*var\(--phil-color-brand-border-loud\);/m', $css);
+        self::assertMatchesRegularExpression('/^\.isTreeItem\[aria-selected="true"\] > \.isTreeRow \{[^}]*border-color: var\(--phil-color-brand-border-loud\);/m', $css);
+    }
+
+    public function testStripesAndHoverLeaveASelectedRowAlone(): void
+    {
+        $css = $this->read('layers/components.css');
+        $exclusion = ':where(:not(.isTableRow[aria-selected="true"]))';
+
+        foreach (['.isStriped tbody tr:nth-child(even)%s {', '.hasHover tbody tr:hover%s {', '.hasHover tbody tr:hover%s :is(td, th) {'] as $selector) {
+            self::assertStringContainsString("\n".\sprintf($selector, $exclusion), $css, $selector);
+        }
+    }
+
     public function testThePrintFallbackOfUjoShowsOnlyOnPaper(): void
     {
         $css = $this->read('layers/components.css');

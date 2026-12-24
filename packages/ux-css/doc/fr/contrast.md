@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06e0f893ce9f7acbe0bb2390bce05a279dd29567a6061613ee15bf1ac10ce67f -->
+<!-- phil-dev source-sha256=1268177c45fbe66996a865fcddcc68924f04dc8ef5984f63464da7ee566262cc -->
 # La règle de contraste
 
 Les jetons de phil-ux sont testés contre une règle de contraste, et un site passe la même règle sur ses surcharges.
@@ -13,8 +13,8 @@ Les jetons de phil-ux sont testés contre une règle de contraste, et un site pa
   et deux niveaux d'écart 3:1 l'un sur l'autre.
 - **La grille**, pour chaque rôle, dans les deux schémas : `on-quiet` sur `fill-quiet`, `on-loud` sur `fill-loud` et
   `on-quiet` sur les deux surfaces, pour un contrôle fantôme ou en contour et un message d'erreur, atteignent 4,5:1 ;
-  `border-loud` et `fill-loud`, pour le bord d'un contrôle, une jauge et un interrupteur, atteignent 3:1 sur les deux
-  surfaces.
+  `border-loud` et `fill-loud`, pour le bord d'un contrôle ou d'une ligne sélectionnée, une jauge et un interrupteur,
+  atteignent 3:1 sur les deux surfaces.
 - **Les états**, pour chaque rôle, dans les deux schémas : sous le pointeur et enfoncé, `on-loud` sur `fill-loud` et
   `on-quiet` sur `fill-quiet` atteignent encore 4,5:1, le remplissage mêlé à la couleur du texte par `--phil-mix-hover`
   et `--phil-mix-active` ; le texte de la page atteint 4,5:1 sur `fill-quiet`, pour une ligne ou un élément sous le

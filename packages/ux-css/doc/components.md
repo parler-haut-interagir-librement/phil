@@ -197,8 +197,9 @@ stands alone. `isActivityCalendarDay` is a day and `isActivityCalendarBlank` an 
 ## Tables
 
 `isStriped` stripes the rows of a table, `hasHover` lights the one under the pointer, and `isScrollable` is the box that
-scrolls a table too wide for the page, when a `figure` will not do. The classes assume a table of data with one level
-of column headers, none merged: see [Tables of data](elements.md#tables-of-data).
+scrolls a table too wide for the page, when a `figure` will not do. A selected `isTableRow` keeps its own fill among the
+stripes and under the pointer. The classes assume a table of data with one level of column headers, none merged: see
+[Tables of data](elements.md#tables-of-data).
 
 ## QR codes and highlighted code
 
@@ -482,7 +483,7 @@ same; the alert, above, is dressed by its `data-slot` first, as the other compon
 | Breadcrumb | `isBreadcrumbList`, `isBreadcrumbItem`, `isBreadcrumbLink`, `isBreadcrumbPage`, `isBreadcrumbEllipsis`; `isBreadcrumbSeparator`, an item that replaces the drawn separator |
 | Pagination | `isPaginationList`, `isPaginationItem`, `isPaginationLink`, `isPaginationEllipsis` |
 | Carousel with buttons | `isCarouselFrame` around `isCarouselViewport`, which scrolls, `isCarouselTrack` and `isCarouselSlide`; `isCarouselPrevious`, `isCarouselNext`, `isCarouselToggle`; `isVertical`, `hasCenteredSlides` or `hasEndSlides` on the frame |
-| Table | `isTable`, `isTableCaption` under it, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow` lit by `aria-selected`, `isTableHead`, `isTableCell` |
+| Table | `isTable`, `isTableCaption` under it, `isTableHeader`, `isTableBody`, `isTableFooter`, `isTableRow`, which `aria-selected="true"` gives the quiet fill of the brand and its loud border, at 3:1, `isTableHead`, `isTableCell` |
 | Aspect ratio | `isAspectRatio`, its picture or video covering it, kept to the ratio of its class, `hasRatio16x9`, `hasRatio4x3`, `hasRatio3x2`, `hasRatio1x1`, `hasRatio21x9`, `hasRatio3x4`, `hasRatio2x3`, `hasRatio9x16`, or of its `data-ratio-width` and `data-ratio-height` through a typed `attr()` where the browser reads one, else to `--phil-aspect-ratio`, else a square |
 | Collapsible | `isCollapsible`, a `details` without a frame; `isCollapsibleTrigger`, `isCollapsibleContent` |
 | Keys | `isKbdGroup`, the `kbd` elements of one shortcut side by side; each key is dressed by the classless base |
@@ -514,7 +515,7 @@ Each recipe writes one of these classes on each of its parts.
 | Podium | `isPodium`, `isPodiumPlaces`, `isPodiumPlace` with `data-place` from 1 to 3, the second, the first and the third side by side; `isPodiumName`, `isPodiumScore`, `isPodiumStep`, its height by place; `isPodiumMessage`. `data-state="waiting"` holds the steps and the names below, `rising` raises them, the third first, only without reduced motion |
 | Scratch card | `isScratchCard`, `isScratchCardPrize`, `isScratchCardCover`, the canvas over the prize, scratched without scrolling; `isScratchCardButton`, `isScratchCardMessage`, hidden while empty |
 | Animated button | `isAnimatedButton` with `hasShine`, `hasLift` or `hasArrow`; `isAnimatedButtonLabel`, `isAnimatedButtonArrow` |
-| Tree | `isTree`, `isTreeItem`, `isTreeRow`, `isTreeToggle`, `isTreeLabel`, `isTreeGroup` |
+| Tree | `isTree`, `isTreeItem`, whose `aria-selected="true"` gives its `isTreeRow` the quiet fill of the brand and its loud border, at 3:1, `isTreeToggle`, `isTreeLabel`, `isTreeGroup` |
 | Rating | `isRating`, with `isReadonly` for the note alone; `isRatingLegend`, `isRatingStars`, `isRatingStar`, with `isFilled` or `isHalf` when read-only; `isRatingIcon`, `isRatingClear` |
 | Number input | `isNumberInput`, `isNumberInputField`, `isNumberInputStep` |
 | File input | `isFileInput`, `isFileInputZone`, with `isDragging` under a drag; `isFileInputField`, `isFileInputLabel`, `isFileInputHint`, `isFileInputList`, `isFileInputItem`, `isFileInputError`, `isFileInputClear` |

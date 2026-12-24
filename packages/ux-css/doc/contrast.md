@@ -11,7 +11,7 @@ The tokens of phil-ux are tested against a contrast rule, and a site runs the sa
   The two highest levels of the activity calendar reach 3:1 on the surface, and two levels apart 3:1 on each other.
 - **The grid**, for every role, in both schemes: `on-quiet` on `fill-quiet`, `on-loud` on `fill-loud` and `on-quiet` on
   both surfaces, for a ghost or outlined control and an error message, reach 4.5:1; `border-loud` and `fill-loud`, for
-  the edge of a control, a gauge and a switch, reach 3:1 on both surfaces.
+  the edge of a control or of a selected row, a gauge and a switch, reach 3:1 on both surfaces.
 - **The states**, for every role, in both schemes: under the pointer and pressed, `on-loud` on `fill-loud` and
   `on-quiet` on `fill-quiet` still reach 4.5:1, the fill mixed towards the text by `--phil-mix-hover` and
   `--phil-mix-active`; the text of the page reaches 4.5:1 on `fill-quiet`, for a row or an item under the pointer, and

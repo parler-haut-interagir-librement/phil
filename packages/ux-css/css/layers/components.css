@@ -2569,20 +2569,23 @@ hr.isSeparator {
 
 .isActivityLegend > [data-level="0"] { background-color: var(--phil-color-activity-0); }
 
-/* A table that scrolls in a box of its own, its rows striped or lit under the pointer. */
+/*
+ * A table that scrolls in a box of its own, its rows striped or lit under the pointer, but for a selected one, which
+ * keeps its fill.
+ */
 .isScrollable {
     overflow-x: auto;
 }
 
-.isStriped tbody tr:nth-child(even) {
+.isStriped tbody tr:nth-child(even):where(:not(.isTableRow[aria-selected="true"])) {
     background-color: var(--phil-color-surface-raised);
 }
 
-.hasHover tbody tr:hover {
+.hasHover tbody tr:hover:where(:not(.isTableRow[aria-selected="true"])) {
     background-color: var(--phil-color-brand-fill-quiet);
 }
 
-.hasHover tbody tr:hover :is(td, th) {
+.hasHover tbody tr:hover:where(:not(.isTableRow[aria-selected="true"])) :is(td, th) {
     color: var(--phil-color-brand-on-quiet);
 }
 
@@ -2611,6 +2614,15 @@ hr.isSeparator {
 .isTableRow[aria-selected="true"] {
     color: var(--phil-color-brand-on-quiet);
     background-color: var(--phil-color-brand-fill-quiet);
+}
+
+/*
+ * The quiet fill stands too close to the surface to say a selection alone (WCAG 1.4.11). An outline, since a border
+ * would be merged with those of the cells; it gives way to the focus ring.
+ */
+.isTableRow[aria-selected="true"]:where(:not(:focus-visible)) {
+    outline: var(--phil-border-md) solid var(--phil-color-brand-border-loud);
+    outline-offset: calc(var(--phil-border-md) * -1);
 }
 
 .isTableHead {
@@ -3009,6 +3021,7 @@ hr.isSeparator {
     gap: var(--phil-space-2xs);
     min-block-size: var(--phil-control-sm);
     padding-inline: var(--phil-space-2xs);
+    border: var(--phil-border-sm) solid transparent;
     border-radius: var(--phil-radius-sm);
     cursor: pointer;
 }
@@ -3025,6 +3038,12 @@ hr.isSeparator {
 .isTreeItem[aria-selected="true"] > .isTreeRow {
     color: var(--phil-color-brand-on-quiet);
     background-color: var(--phil-color-brand-fill-quiet);
+    border-color: var(--phil-color-brand-border-loud);
+}
+
+/* The ring and the edge have almost the same colour: a line of the fill keeps them apart. */
+.isTreeItem[aria-selected="true"]:focus-visible > .isTreeRow {
+    outline-offset: calc((var(--phil-focus-width) + 2 * var(--phil-border-sm)) * -1);
 }
 
 .isTreeToggle {
@@ -4494,7 +4513,8 @@ a.isItem:hover {
     }
 
     .isTabs [role="tab"],
-    .isTab {
+    .isTab,
+    .isTreeRow {
         border-color: Canvas;
     }
 
