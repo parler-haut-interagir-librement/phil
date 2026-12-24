@@ -114,7 +114,7 @@ integration test of the library sends both archives to a real clamd, with and wi
 
 ## Versions
 
-Scan with ClamAV 1.5.4 or later, or 1.4.6 or later on the long-term 1.4 line: those releases, of 2026-08-07, fix seven
+Scan with ClamAV 1.5.5 or later, or 1.4.7 or later on the long-term 1.4 line: those releases, of 2026-11-18, fix ten
 vulnerabilities of the engine, several in the parsers of the formats an upload carries. `version()` answers the
 engine's version, such as `ClamAV 1.5.5/28189/…`: a health check that reads it shows an older clamd.
 

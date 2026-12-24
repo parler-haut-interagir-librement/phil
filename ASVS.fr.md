@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3f69201f52f8e68ae76973917df5753c4b9eff4d1e5b1e8d2a63068cb6c4627 -->
+<!-- phil-dev source-sha256=7733beb4ef5511fee61412e3636d567a0bf8fbf4226ecf4efa6582ab6f12b8ca -->
 # ASVS 5.0 : ce qui reste à l'application
 
 [English](ASVS.md)
@@ -48,7 +48,7 @@ La piste d'audit consigne ce qu'on lui donne. Ces événements reviennent à l'a
 | 8.4.1 | 2 | `framework.trusted_hosts`, dès que les hôtes choisissent le locataire : sans lui, un en-tête `Host` forgé le choisit. |
 | 3.3.1 à 3.3.4 | 1, 2 | Des témoins de session `Secure`, `HttpOnly` et `SameSite`, et le préfixe `__Host-` là où le témoin n'est pas partagé. |
 | 3.4.2 | 1 | Un `Access-Control-Allow-Origin` fixe, ou tiré d'une liste d'autorisation. |
-| 5.2.3 | 2 | ClamAV 1.5.4 ou plus récent, avec `AlertExceedsMax yes` ([clamd](packages/upload-scan/doc/fr/clamd.md#les-archives-et-leurs-limites)). |
+| 5.2.3 | 2 | ClamAV 1.5.5 ou plus récent, avec `AlertExceedsMax yes` ([clamd](packages/upload-scan/doc/fr/clamd.md#les-archives-et-leurs-limites)). |
 | 6.2.1 | 1 | Une contrainte `Length` d'au moins 8 caractères, 15 recommandés, à côté de `MinimumStrength`. |
 | 6.2.4 | 1 | `NotCompromised` à l'inscription et au changement de mot de passe : le dictionnaire hors ligne de `phil/passwords` contient les 3 000 mots de passe les plus courants mesurés par SecLists, la source des fuites les 3 000 plus courants et davantage. |
 

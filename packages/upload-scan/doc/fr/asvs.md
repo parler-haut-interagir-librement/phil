@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f68d8fed8d33fba660185459a8beffcb9cf3e4de8450767580bd5819fa45b6d -->
+<!-- phil-dev source-sha256=d695421fbde71a3430658cf3f89d2f665f9fb952860e5272036645ed826ed279 -->
 # Correspondance avec ASVS 5.0
 
 Les exigences d'[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en) que la bibliothèque satisfait, avec
@@ -26,4 +26,4 @@ rassemble ce que chaque paquet laisse.
 | 5.2.4 Des quotas par utilisateur | 3 | Le stockage de l'application |
 | 5.2.5 Archives avec liens symboliques refusées | 3 | Le code qui décompresse une archive ; clamd ne juge pas les liens |
 | 5.2.6 Images de trop de pixels refusées | 3 | Le `maxPixels` de la contrainte `Image` |
-| La version et les limites de clamd | — | Utilisez ClamAV 1.5.4 ou plus récent (1.4.6 sur la ligne 1.4) avec `AlertExceedsMax yes` |
+| La version et les limites de clamd | — | Utilisez ClamAV 1.5.5 ou plus récent (1.4.7 sur la ligne 1.4) avec `AlertExceedsMax yes` |

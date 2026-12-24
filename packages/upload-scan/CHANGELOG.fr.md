@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e586f0f13e2ce5936bb70589a75863e94e4a2e985065eab4a59ddacc3e7fd9e9 -->
+<!-- phil-dev source-sha256=84231090d2d4b5b5f031d6ac8ecda7cc63f514de4d08c133d4e701748795a9fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/upload-scan` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- La documentation demande ClamAV 1.5.5, ou 1.4.7 sur la ligne 1.4, les versions de sécurité du 2026-11-18 : elles
+  corrigent dix vulnérabilités qu'ont les versions qu'elle nommait. Mettez votre clamd à jour.
 
 ## 0.1.2-alpha - 2026-12-15
 
