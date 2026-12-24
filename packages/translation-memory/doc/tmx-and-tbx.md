@@ -2,7 +2,9 @@
 
 A translation memory leaves and arrives as TMX, a glossary as TBX: the exchange formats translation tools read and
 write. Both readers refuse a file that declares a document type before parsing it, fetch nothing from the network and
-expand no entity.
+expand no entity. Both count the units or the entries of a file, and its XML nodes, before its tree is built. A file holds
+4 000 000 nodes at most by default — elements, attributes and texts, blank ones included —, enough for 100 000 indented
+entries; `new TbxReader(maxNodes: 1_000_000)` and `new TmxReader(maxNodes: 1_000_000)` hold an upload to less.
 
 ## TMX 1.4b
 
@@ -37,8 +39,8 @@ sharing a number, any other tag a `<ph>`, each holding the HTML it stands for.
 `TmxReader` reads TMX 1.4b, and the earlier versions as far as they agree. The source of a `<tu>` is the `<tuv>` of its
 own `srclang`, or of the header's; with `*all*`, its first `<tuv>`. Every other `<tuv>` gives a unit from that source
 into its language, `xml:lang` or the older `lang`. Inline codes come back as the HTML they hold; `<hi>` and `<sub>` keep
-their words. A `<tuv>` without words, or a `<tu>` without its source, is left out. A file holds 100 000 units at most
-(`TmxReader::MAX_UNITS`).
+their words. A `<tuv>` without words, or a `<tu>` without its source, is left out. A file holds and gives 100 000 units at
+most (`TmxReader::MAX_UNITS`), and a `<tu>` holds 500 `<tuv>` at most (`TmxReader::MAX_VARIANTS`).
 
 To load a file into a memory:
 
@@ -49,7 +51,7 @@ foreach (new TmxReader()->read($xml) as $unit) {
 ```
 
 `InvalidTmx` is thrown for a text that is not well-formed XML with a `<tmx>` root, a document type, a missing
-`<header>` or `<body>`, a language that is not a tag, or too many units.
+`<header>` or `<body>`, a language that is not a tag, or too many units, `<tuv>` or nodes.
 
 ## TBX
 
@@ -82,4 +84,4 @@ out. A language matches its parent: an entry with a `fr` section and no `fr-CA` 
 
 TBX has no place for case: a case-sensitive term is read back as one that ignores case. A file holds 100 000 entries at
 most (`TbxReader::MAX_ENTRIES`). `InvalidTbx` is thrown for a text that is not well-formed XML with a `<tbx>` or
-`<martif>` root, a document type, a language that is not a tag, or too many entries.
+`<martif>` root, a document type, a language that is not a tag, or too many entries or nodes.

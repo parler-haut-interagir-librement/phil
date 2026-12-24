@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eafc5d13f8b22547bee351a8009c0c876c50cd4d1dee69ddd9cd87295c56ff4b -->
+<!-- phil-dev source-sha256=65b5f000dbb4e6cfc4f98aee47410e6e2502ffbeb9b01b93c050f35bb66415ca -->
 # XLIFF
 
 Les segments partent vers un outil de traduction dans un fichier XLIFF et en reviennent.
@@ -49,7 +49,14 @@ $result = XliffMerge::merge($segments, $file, LanguageTag::of('en'), LanguageTag
 
 `XliffReader` lit le XLIFF 2.0, 2.1 et 2.2 (espace de noms `urn:oasis:names:tc:xliff:document:2.0`) et le XLIFF 1.2
 (espace de noms `urn:oasis:names:tc:xliff:document:1.2`). Un fichier qui déclare un type de document est refusé avant
-d'être analysé ; rien n'est récupéré sur le réseau.
+d'être analysé ; rien n'est récupéré sur le réseau. Deux bornes tiennent quel que soit le fichier :
+
+- ses nœuds XML (éléments, attributs et textes, les blancs compris) sont comptés avant que son arbre soit construit,
+  4 000 000 au plus par défaut : `new XliffReader(maxNodes: 1_000_000)` tient un téléversement à moins ;
+- ses textes et les données de leurs codes en ligne font 32 Mio au plus (`XliffReader::MAX_TEXT_BYTES`), ces données
+  comptées chaque fois qu'un code y renvoie par `dataRef` : écrites une fois, des milliers de codes peuvent les demander.
+
+Au-delà de l'une ou l'autre, `InvalidXliff` est lancée.
 
 | | XLIFF 2.x | XLIFF 1.2 |
 |---|---|---|

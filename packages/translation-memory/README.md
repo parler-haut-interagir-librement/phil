@@ -21,10 +21,10 @@ sentence, the glossary keeps the vocabulary of a game or a product, and when an 
 segments that changed need work again.
 
 It is a plain PHP library whose requirements are `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`, `ext-mbstring`,
-`phil/ujo` — UJO (Universal JSON Output), the block document format —, `phil/text-diff`, which shows what changed in
-the source of a stale segment, and `phil/fonts`, which reads the character map of a template's font. Nothing is stored
-by the library: the application keeps segments where it likes, and gives the memory a store, in memory or its own;
-`phil/translation-bundle` keeps both in Doctrine and adds a translation screen.
+`ext-xmlreader`, `phil/ujo` — UJO (Universal JSON Output), the block document format —, `phil/text-diff`, which shows
+what changed in the source of a stale segment, and `phil/fonts`, which reads the character map of a template's font.
+Nothing is stored by the library: the application keeps segments where it likes, and gives the memory a store, in memory
+or its own; `phil/translation-bundle` keeps both in Doctrine and adds a translation screen.
 
 The design is small: a `Segment` is a value with a key, a source, a `Fingerprint`, a `SegmentState` and a target;
 `UjoSegmenter` cuts a document into `SourceSegment`s, with a `SentenceSplitter` when cutting by sentence, and puts
@@ -101,7 +101,8 @@ $french = $segmenter->assemble($document, $segments);  // a UJO document, untran
 
 ## Requirements
 
-PHP 8.5 or later, `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`, `ext-mbstring`, `phil/ujo`, `phil/text-diff` and `phil/fonts`.
+PHP 8.5 or later, `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`, `ext-mbstring`, `ext-xmlreader`, `phil/ujo`,
+`phil/text-diff` and `phil/fonts`.
 
 ## Contributing
 

@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TmxWriter::class)]
 #[CoversClass(TmxReader::class)]
+#[CoversClass(MemoryUnit::class)]
 #[CoversClass(Xml::class)]
 #[CoversClass(InvalidTmx::class)]
 final class TmxTest extends TestCase
@@ -166,5 +167,80 @@ final class TmxTest extends TestCase
         $this->expectException(InvalidTmx::class);
         $this->expectExceptionMessageIsOrContains('a file holds at most 100000 units.');
         new TmxReader()->read('<tmx><header srclang="en"/><body>'.$tus.'<tu/></body></tmx>');
+    }
+
+    public function testTheUnitsAreCountedBeforeTheTreeIsBuilt(): void
+    {
+        $this->expectException(InvalidTmx::class);
+        $this->expectExceptionMessageIsOrContains('a file holds at most 100000 units.');
+
+        // Not well-formed further than its last unit: only a count made on the way there names the units.
+        new TmxReader()->read('<tmx><header srclang="en"/><body>'.str_repeat('<tu/>', TmxReader::MAX_UNITS + 1).str_repeat('<a/>', 1_000).'<');
+    }
+
+    public function testTheNodesOfTheLimitAreReadAndOneMoreIsRefused(): void
+    {
+        self::assertSame([], new TmxReader(4)->read('<tmx><header srclang="en"/><body/></tmx>'));
+
+        $this->expectException(InvalidTmx::class);
+        $this->expectExceptionMessageIsOrContains('The TMX file cannot be read: a file holds at most 3 XML nodes.');
+        new TmxReader(3)->read('<tmx><header srclang="en"/><body/></tmx>');
+    }
+
+    public function testAUnitHoldsFiveHundredLanguagesAtMost(): void
+    {
+        self::assertCount(499, new TmxReader()->read($this->languages(500)));
+
+        $this->expectException(InvalidTmx::class);
+        $this->expectExceptionMessageIsOrContains('a <tu> holds at most 500 languages.');
+        new TmxReader()->read($this->languages(501));
+    }
+
+    public function testTheUnitsOfEveryLanguageAreCountedTogether(): void
+    {
+        $most = [...array_fill(0, 200, 500), 201];
+        self::assertCount(TmxReader::MAX_UNITS, new TmxReader()->read($this->languages(...$most)));
+
+        $this->expectException(InvalidTmx::class);
+        $this->expectExceptionMessageIsOrContains('a file gives at most 100000 units, one for each language of each <tu>.');
+        new TmxReader()->read($this->languages(...[...$most, 2]));
+    }
+
+    public function testEveryLanguageOfAUnitIsTheUnitBuiltFromItsTexts(): void
+    {
+        $units = new TmxReader()->read('<tmx><header srclang="en"/><body><tu><prop type="x-origin">page:1</prop><tuv xml:lang="fr"><seg>Un &amp; <ph>&lt;br&gt;</ph>deux</seg></tuv><tuv xml:lang="en"><seg>One &amp; two</seg></tuv><tuv xml:lang="de"><seg> </seg></tuv><tuv xml:lang="es"><seg>Uno</seg></tuv></tu></body></tmx>');
+
+        self::assertEquals([
+            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('fr'), 'One &amp; two', 'Un &amp; <br>deux', 'page:1'),
+            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('es'), 'One &amp; two', 'Uno', 'page:1'),
+        ], $units);
+    }
+
+    public function testTheLanguagesOfAUnitShareTheSourceReadOnce(): void
+    {
+        $xml = '<tmx><header srclang="en"/><body><tu><tuv xml:lang="en"><seg>'.str_repeat('a &lt;b&gt;c&lt;/b&gt; ', 10_000).'</seg></tuv>'.str_repeat('<tuv xml:lang="fr"><seg>b</seg></tuv>', 499).'</tu></body></tmx>';
+        $before = memory_get_usage();
+        $units = new TmxReader()->read($xml);
+
+        self::assertCount(499, $units);
+        // The plain text of the source is 50 KB: one for each language would be 20 MB.
+        self::assertLessThan(5_000_000, memory_get_usage() - $before);
+    }
+
+    public function testAUnitWithoutLanguagesIsLeftOutWhateverItsSourceLanguage(): void
+    {
+        foreach (['*all*', '!'] as $language) {
+            self::assertSame([], new TmxReader()->read('<tmx><header srclang="en"/><body><tu srclang="'.$language.'"/></body></tmx>'));
+        }
+    }
+
+    /**
+     * A file of one `<tu>` for each count, holding that many `<tuv>`, the first one its source.
+     */
+    private function languages(int ...$counts): string
+    {
+        $tus = array_map(static fn (int $count): string => '<tu><tuv xml:lang="en"><seg>a</seg></tuv>'.str_repeat('<tuv xml:lang="fr"><seg>b</seg></tuv>', $count - 1).'</tu>', $counts);
+
+        return '<tmx><header srclang="en"/><body>'.implode('', $tus).'</body></tmx>';
     }
 }

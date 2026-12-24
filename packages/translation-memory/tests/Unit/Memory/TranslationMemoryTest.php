@@ -309,4 +309,19 @@ final class TranslationMemoryTest extends TestCase
     {
         return LanguageTag::of('fr');
     }
+
+    public function testAUnitTranslatedIntoAnotherLanguageStillPairsWords(): void
+    {
+        $unit = new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('fr'), 'One', 'Un', 'page:1');
+        self::assertEquals(new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('es'), 'One', 'Uno', 'page:1'), $unit->translatedInto(LanguageTag::of('es'), 'Uno'));
+
+        foreach ([' ' => 'both hold words', "a\xff" => 'must be valid UTF-8'] as $target => $message) {
+            try {
+                $unit->translatedInto(LanguageTag::of('es'), $target);
+                self::fail('A target without words is paired.');
+            } catch (InvalidSegment $invalidSegment) {
+                self::assertStringContainsString($message, $invalidSegment->getMessage());
+            }
+        }
+    }
 }

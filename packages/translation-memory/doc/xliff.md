@@ -47,7 +47,14 @@ $result = XliffMerge::merge($segments, $file, LanguageTag::of('en'), LanguageTag
 
 `XliffReader` reads XLIFF 2.0, 2.1 and 2.2 — namespace `urn:oasis:names:tc:xliff:document:2.0` — and XLIFF 1.2 —
 namespace `urn:oasis:names:tc:xliff:document:1.2`. A file that declares a document type is refused before it is parsed;
-nothing is fetched from the network.
+nothing is fetched from the network. Two bounds hold whatever the file:
+
+- its XML nodes — elements, attributes and texts, blank ones included — are counted before its tree is built, 4 000 000 at
+  most by default: `new XliffReader(maxNodes: 1_000_000)` holds an upload to less;
+- its texts and the data of their inline codes are 32 MiB at most (`XliffReader::MAX_TEXT_BYTES`), that data counted each
+  time a code refers to it by `dataRef`: written once, it may be asked for by thousands of codes.
+
+Past either, `InvalidXliff` is thrown.
 
 | | XLIFF 2.x | XLIFF 1.2 |
 |---|---|---|

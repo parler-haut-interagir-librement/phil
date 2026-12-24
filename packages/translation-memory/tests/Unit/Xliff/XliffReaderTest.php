@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\TranslationMemory\Tests\Unit\Xliff;
 
 use Phil\TranslationMemory\Exception\InvalidXliff;
+use Phil\TranslationMemory\Xliff\TextBudget;
 use Phil\TranslationMemory\Xliff\XliffReader;
 use Phil\TranslationMemory\Xliff\XliffUnit;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(XliffReader::class)]
+#[CoversClass(TextBudget::class)]
 #[CoversClass(InvalidXliff::class)]
 final class XliffReaderTest extends TestCase
 {
@@ -190,5 +192,111 @@ final class XliffReaderTest extends TestCase
     private function describe(array $units): array
     {
         return array_map(static fn (XliffUnit $unit): array => [$unit->key, $unit->source, $unit->target, $unit->state->value], $units);
+    }
+
+    public function testTheDataOfACodeRepeatedByThousandsOfCodesIsRefused(): void
+    {
+        $data = '<originalData><data id="d">'.str_repeat('x', 100_000).'</data></originalData>';
+
+        $this->expectException(InvalidXliff::class);
+        $this->expectExceptionMessageIsOrContains('its texts and the data of their inline codes hold more than 33554432 bytes.');
+
+        new XliffReader()->read($this->xliff2('<unit id="u">'.$data.'<segment><source>a'.str_repeat('<ph dataRef="d"/>', 2_000).'</source></segment></unit>'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function repeated(): iterable
+    {
+        // Each file gives its million bytes 34 times, which is past the budget, or 33 times, which is not.
+        yield 'sc and ec, shared by several units' => ['<unit id="a">%1$s<segment><source>a%2$s</source></segment></unit><unit id="b">%1$s<segment><source>a%3$s</source></segment></unit>', '<sc dataRef="d"/>', '<ec dataRef="d"/>'];
+        yield 'pc, at its start and at its end' => ['<unit id="a">%1$s<segment><source>a%2$s</source><target>b%3$s</target></segment></unit>', '<pc dataRefStart="d">x</pc>', '<pc dataRefEnd="d">x</pc>'];
+        yield 'ignorable, its source copied and its target' => ['<unit id="a">%1$s<ignorable><source>%2$s</source><target>%3$s</target></ignorable></unit>', '<ph dataRef="d"/>', '<ph dataRef="d"/>'];
+    }
+
+    #[DataProvider('repeated')]
+    public function testEveryCodeThatCopiesItsDataSpendsTheSameBudget(string $units, string $first, string $second): void
+    {
+        $data = '<originalData><data id="d">'.str_repeat('x', 1_000_000).'</data></originalData>';
+        $file = fn (int $times): string => $this->xliff2(\sprintf($units, $data, str_repeat($first, 16), str_repeat($second, $times - 16)));
+
+        self::assertNotSame([], new XliffReader()->read($file(33))->units);
+
+        $this->expectException(InvalidXliff::class);
+        new XliffReader()->read($file(34));
+    }
+
+    public function testTheSourceAnIgnorableGivesToItsTargetIsCounted(): void
+    {
+        $data = '<originalData><data id="d">'.str_repeat('x', 1_000_000).'</data></originalData>';
+        $file = fn (int $times): string => $this->xliff2('<unit id="a">'.$data.'<ignorable><source>'.str_repeat('<ph dataRef="d"/>', $times).'</source></ignorable></unit>');
+
+        self::assertCount(1, new XliffReader()->read($file(16))->units);
+
+        $this->expectException(InvalidXliff::class);
+        new XliffReader()->read($file(17));
+    }
+
+    public function testTheBudgetIsSpentToItsLastByte(): void
+    {
+        $budget = new TextBudget(5);
+        self::assertSame('abc', $budget->spend('abc'));
+        self::assertSame('', $budget->spend(''));
+        self::assertSame('de', $budget->spend('de'));
+
+        $this->expectException(InvalidXliff::class);
+        $this->expectExceptionMessageIsOrContains('hold more than 5 bytes.');
+        $budget->spend('f');
+    }
+
+    public function testTheTextsOfAFileSpendTheBudgetOnceEncoded(): void
+    {
+        // Four texts of 8 MiB fill the budget, the last one with a `&` of five bytes once written `&amp;`.
+        $texts = static fn (int $last): array => [...array_fill(0, 3, str_repeat('x', 8_388_608)), str_repeat('x', $last).'&amp;'];
+        $version12 = static fn (int $last): string => '<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2"><file source-language="en" original="o"><body><trans-unit id="a"><source>'.implode('</source></trans-unit><trans-unit id="a"><source>', $texts($last)).'</source></trans-unit></body></file></xliff>';
+        $version2 = fn (int $last): string => $this->xliff2('<unit id="a"><segment><source>'.implode('</source></segment></unit><unit id="a"><segment><source>', $texts($last)).'</source></segment></unit>');
+
+        foreach ([$version12, $version2] as $file) {
+            self::assertCount(4, new XliffReader()->read($file(8_388_603))->units);
+
+            try {
+                new XliffReader()->read($file(8_388_604));
+                self::fail('The texts past the budget are read.');
+            } catch (InvalidXliff $invalidXliff) {
+                self::assertStringContainsString('hold more than 33554432 bytes', $invalidXliff->getMessage());
+            }
+        }
+    }
+
+    public function testTheCodesOfXliff12AndTheCharactersAreCounted(): void
+    {
+        $filler = '<unit id="a"><segment><source>'.str_repeat('x', 8_388_608).'</source></segment></unit>';
+        $file = fn (string $source): string => $this->xliff2(str_repeat($filler, 4).'<unit id="b"><segment><source>'.$source.'</source></segment></unit>');
+        self::assertCount(5, new XliffReader()->read($file(''))->units);
+
+        $refused = 0;
+        $filler12 = '<trans-unit id="a"><source>'.str_repeat('x', 8_388_608).'</source></trans-unit>';
+
+        foreach ([$file('<cp hex="0041"/>'), '<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2"><file source-language="en" original="o"><body>'.str_repeat($filler12, 4).'<trans-unit id="b"><source><ph>x</ph></source></trans-unit></body></file></xliff>'] as $xml) {
+            try {
+                new XliffReader()->read($xml);
+            } catch (InvalidXliff) {
+                ++$refused;
+            }
+        }
+
+        self::assertSame(2, $refused);
+    }
+
+    public function testTheNodesOfTheLimitAreReadAndOneMoreIsRefused(): void
+    {
+        // The root and its four attributes, then the file.
+        $xml = '<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="fr"><file/></xliff>';
+        self::assertSame([], new XliffReader(6)->read($xml)->units);
+
+        $this->expectException(InvalidXliff::class);
+        $this->expectExceptionMessageIsOrContains('The XLIFF file cannot be read: a file holds at most 5 XML nodes.');
+        new XliffReader(5)->read($xml);
     }
 }

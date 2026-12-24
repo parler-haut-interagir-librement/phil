@@ -9,11 +9,13 @@ use DOMDocumentType;
 use DOMElement;
 use DOMNode;
 use DOMText;
+use Phil\TranslationMemory\Exception\InvalidConfiguration;
 use Phil\TranslationMemory\Exception\InvalidLanguage;
 use Phil\TranslationMemory\Exception\InvalidXliff;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\SegmentState;
 use Phil\TranslationMemory\Text;
+use Phil\TranslationMemory\Xml;
 
 /**
  * Reads XLIFF 2.0, 2.1 and 2.2, and XLIFF 1.2, on PHP's DOM.
@@ -31,14 +33,35 @@ final readonly class XliffReader
 {
     public const string NAMESPACE_1_2 = 'urn:oasis:names:tc:xliff:document:1.2';
 
+    /** The most bytes of text a file gives, the data of an inline code counted each time a code refers to it. */
+    public const int MAX_TEXT_BYTES = 33_554_432;
+
+    /**
+     * @param int $maxNodes the most XML nodes a file holds — elements, attributes, texts, blank ones included —, counted
+     *                      before its tree is built
+     *
+     * @throws InvalidConfiguration when it is below 1
+     */
+    public function __construct(
+        private int $maxNodes = Xml::MAX_NODES,
+    ) {
+        Xml::checkMaxNodes($maxNodes);
+    }
+
     /**
      * @throws InvalidXliff when the text is not well-formed XML, declares a document type, or is not XLIFF 1.2 or
-     *                      2.x with its languages
+     *                      2.x with its languages, or holds more nodes or text than the limits allow
      */
     public function read(string $xml): XliffFile
     {
         if (false !== stripos($xml, '<!DOCTYPE')) {
             throw InvalidXliff::because('a document type declaration is not allowed.');
+        }
+
+        $excess = Xml::excess($xml, $this->maxNodes);
+
+        if (null !== $excess) {
+            throw InvalidXliff::because($excess);
         }
 
         $document = new DOMDocument();
@@ -59,10 +82,12 @@ final readonly class XliffReader
             throw InvalidXliff::because('it is not well-formed XML.');
         }
 
+        $budget = new TextBudget();
+
         try {
             return match (true) {
-                'xliff' === $root->localName && XliffWriter::XLIFF_NAMESPACE === $root->namespaceURI && str_starts_with($root->getAttribute('version'), '2.') => $this->version2($root),
-                'xliff' === $root->localName && self::NAMESPACE_1_2 === $root->namespaceURI && '1.2' === $root->getAttribute('version') => $this->version12($root),
+                'xliff' === $root->localName && XliffWriter::XLIFF_NAMESPACE === $root->namespaceURI && str_starts_with($root->getAttribute('version'), '2.') => $this->version2($root, $budget),
+                'xliff' === $root->localName && self::NAMESPACE_1_2 === $root->namespaceURI && '1.2' === $root->getAttribute('version') => $this->version12($root, $budget),
                 default => throw InvalidXliff::because('the root is not an XLIFF 1.2 or 2.x element.'),
             };
         } catch (InvalidLanguage $invalidLanguage) {
@@ -70,7 +95,7 @@ final readonly class XliffReader
         }
     }
 
-    private function version2(DOMElement $root): XliffFile
+    private function version2(DOMElement $root, TextBudget $budget): XliffFile
     {
         $target = $root->getAttribute('trgLang');
         $units = [];
@@ -80,14 +105,14 @@ final readonly class XliffReader
             $original = '' === $original ? $file->getAttribute('original') : $original;
 
             foreach ($file->getElementsByTagNameNS(XliffWriter::XLIFF_NAMESPACE, 'unit') as $unit) {
-                $units[] = $this->unit2($unit);
+                $units[] = $this->unit2($unit, $budget);
             }
         }
 
         return new XliffFile(LanguageTag::of($root->getAttribute('srcLang')), '' === $target ? null : LanguageTag::of($target), $original, $units);
     }
 
-    private function unit2(DOMElement $unit): XliffUnit
+    private function unit2(DOMElement $unit, TextBudget $budget): XliffUnit
     {
         $data = [];
 
@@ -106,17 +131,17 @@ final readonly class XliffReader
         foreach ($this->children($unit, 'segment', 'ignorable') as $part) {
             $partSource = $this->first($part, 'source');
             $partTarget = $this->first($part, 'target');
-            $read = $partSource instanceof DOMElement ? $this->content2($partSource, $data) : '';
+            $read = $partSource instanceof DOMElement ? $this->content2($partSource, $data, $budget) : '';
             $source .= $read;
 
             if ('ignorable' === $part->localName) {
-                $target .= $partTarget instanceof DOMElement ? $this->content2($partTarget, $data) : $read;
+                $target .= $partTarget instanceof DOMElement ? $this->content2($partTarget, $data, $budget) : $budget->spend($read);
 
                 continue;
             }
 
             ++$segments;
-            $translated = $partTarget instanceof DOMElement ? $this->content2($partTarget, $data) : null;
+            $translated = $partTarget instanceof DOMElement ? $this->content2($partTarget, $data, $budget) : null;
             $complete = $complete && null !== $translated && Text::hasWords($translated);
             $target .= $translated ?? '';
             $state = $this->least($state, match ($part->getAttribute('state')) {
@@ -134,19 +159,19 @@ final readonly class XliffReader
     /**
      * @param array<string, string> $data
      */
-    private function content2(DOMNode $node, array $data): string
+    private function content2(DOMNode $node, array $data, TextBudget $budget): string
     {
         $html = '';
 
         foreach ($node->childNodes as $child) {
             if ($child instanceof DOMText) {
-                $html .= InlineCodes::encode($child->data);
+                $html .= $budget->spend(InlineCodes::encode($child->data));
             } elseif ($child instanceof DOMElement) {
                 $html .= match ($child->localName) {
-                    'ph', 'sc', 'ec' => $data[$child->getAttribute('dataRef')] ?? '',
-                    'pc' => ($data[$child->getAttribute('dataRefStart')] ?? '').$this->content2($child, $data).($data[$child->getAttribute('dataRefEnd')] ?? ''),
-                    'cp' => InlineCodes::encode($this->character($child->getAttribute('hex'))),
-                    default => $this->content2($child, $data),
+                    'ph', 'sc', 'ec' => $budget->spend($data[$child->getAttribute('dataRef')] ?? ''),
+                    'pc' => $budget->spend($data[$child->getAttribute('dataRefStart')] ?? '').$this->content2($child, $data, $budget).$budget->spend($data[$child->getAttribute('dataRefEnd')] ?? ''),
+                    'cp' => $budget->spend(InlineCodes::encode($this->character($child->getAttribute('hex')))),
+                    default => $this->content2($child, $data, $budget),
                 };
             }
         }
@@ -154,7 +179,7 @@ final readonly class XliffReader
         return $html;
     }
 
-    private function version12(DOMElement $root): XliffFile
+    private function version12(DOMElement $root, TextBudget $budget): XliffFile
     {
         $files = $this->children($root, 'file');
         $first = $files[0] ?? null;
@@ -168,20 +193,20 @@ final readonly class XliffReader
 
         foreach ($files as $file) {
             foreach ($file->getElementsByTagNameNS(self::NAMESPACE_1_2, 'trans-unit') as $unit) {
-                $units[] = $this->unit12($unit);
+                $units[] = $this->unit12($unit, $budget);
             }
         }
 
         return new XliffFile(LanguageTag::of($first->getAttribute('source-language')), '' === $target ? null : LanguageTag::of($target), $first->getAttribute('original'), $units);
     }
 
-    private function unit12(DOMElement $unit): XliffUnit
+    private function unit12(DOMElement $unit, TextBudget $budget): XliffUnit
     {
         $source = $this->first($unit, 'source');
-        $source = $source instanceof DOMElement ? $this->content12($source) : '';
+        $source = $source instanceof DOMElement ? $this->content12($source, $budget) : '';
 
         $target = $this->first($unit, 'target');
-        $translated = $target instanceof DOMElement ? $this->content12($target) : '';
+        $translated = $target instanceof DOMElement ? $this->content12($target, $budget) : '';
 
         if (!$target instanceof DOMElement || !Text::hasWords($translated)) {
             return new XliffUnit($this->key($unit, 'resname'), $source);
@@ -196,17 +221,17 @@ final readonly class XliffReader
         return new XliffUnit($this->key($unit, 'resname'), $source, $translated, $state);
     }
 
-    private function content12(DOMNode $node): string
+    private function content12(DOMNode $node, TextBudget $budget): string
     {
         $html = '';
 
         foreach ($node->childNodes as $child) {
             if ($child instanceof DOMText) {
-                $html .= InlineCodes::encode($child->data);
+                $html .= $budget->spend(InlineCodes::encode($child->data));
             } elseif ($child instanceof DOMElement) {
                 $html .= match ($child->localName) {
-                    'ph', 'bpt', 'ept', 'it' => $child->textContent,
-                    default => $this->content12($child),
+                    'ph', 'bpt', 'ept', 'it' => $budget->spend($child->textContent),
+                    default => $this->content12($child, $budget),
                 };
             }
         }

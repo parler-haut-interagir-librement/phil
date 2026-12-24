@@ -29,6 +29,7 @@
         "ext-intl": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
+        "ext-xmlreader": "*",
         "phil/fonts": "^0.1@dev",
         "phil/text-diff": "^0.3@dev",
         "phil/ujo": "^0.3@dev",
