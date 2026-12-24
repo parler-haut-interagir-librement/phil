@@ -57,7 +57,8 @@ final readonly class PaidAttendance implements AttendancePolicy
 `PersonalCalendar::occurrences($member, $from, $through)` gives a member's own occurrences of a period, in order, each
 once:
 
-- those they attend — the dates they signed up for, every date of an event they attend;
+- those they attend — the dates they signed up for, every date of an event they attend; a date that moves stays there,
+  at its new times;
 - those of the events they host, when the application names them as a host by the same kind and reference;
   `hosted: false` leaves them out;
 - those of the sources they follow — a host's calendar, a tag, a venue, an event —, less those they hide.

@@ -18,6 +18,17 @@ The next version is 0.1.3-alpha.
   past them, throw `CardDavError`. A book whose cards hold more, large photos for example, needs a higher `maxBytes`
   (audit P-48).
 
+### Fixed
+
+- A passing failure of one card in a CardDAV answer (a `503` in a `207`) was read as a removal by `pull()`, and as
+  nothing by `changes()`, with the new token in both cases: the application deleted a contact that still existed, or
+  missed its change for good. A removal is now a `404` or a `410` of the card. For any other failure `pull()`,
+  `changes()`, `cards()` and `save()`, when it reads the other version of a conflict, throw `CardDavError` with the
+  status of the card, and the token of before stays good. `pull()` also throws when the answer says nothing of a card it
+  asked for. A call that used to succeed on such an answer now throws an exception it already documents.
+- `changes()` reads a `410` as a removal, as it reads a `404`, and every path of a response that groups several.
+- A card asked for as `%40` and answered as `@` is no longer both read and counted as removed.
+
 ## 0.1.2-alpha - 2026-12-18
 
 ### Changed

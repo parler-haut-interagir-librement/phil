@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\CalendarBundle\Infrastructure\Form;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\CalendarBundle\Application\EventDraft;
 use Phil\CalendarBundle\Domain\Model\Venue;
@@ -46,8 +48,8 @@ final class EventType extends AbstractType
 
         $builder
             ->add('title', TextType::class, ['label' => 'calendar.field.title', 'attr' => ['maxlength' => 200]])
-            ->add('start', DateTimeType::class, ['label' => 'calendar.field.start'] + $time)
-            ->add('end', DateTimeType::class, ['label' => 'calendar.field.end'] + $time)
+            ->add('start', DateTimeType::class, ['label' => 'calendar.field.start', 'getter' => static fn (EventDraft $draft): ?DateTimeImmutable => self::wall($draft->start)] + $time)
+            ->add('end', DateTimeType::class, ['label' => 'calendar.field.end', 'getter' => static fn (EventDraft $draft): ?DateTimeImmutable => self::wall($draft->end)] + $time)
             ->add('allDay', CheckboxType::class, ['label' => 'calendar.field.all_day', 'required' => false])
             ->add('timezone', TimezoneType::class, ['label' => 'calendar.field.timezone', 'empty_data' => $this->defaultTimezone])
             ->add('rule', RecurrenceRuleType::class, ['label' => 'calendar.field.rule', 'required' => false])
@@ -90,5 +92,13 @@ final class EventType extends AbstractType
             'data_class' => EventDraft::class,
             'translation_domain' => 'phil_calendar',
         ]);
+    }
+
+    /**
+     * The time as its wall clock shows it, named UTC: the fields know no other time zone, and refuse one.
+     */
+    private static function wall(?DateTimeImmutable $time): ?DateTimeImmutable
+    {
+        return $time instanceof DateTimeImmutable ? new DateTimeImmutable($time->format('Y-m-d H:i:s'), new DateTimeZone('UTC')) : null;
     }
 }

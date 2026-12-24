@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d5c90459c098f8d1a981b92f48e3fc8a3ce2cdabcb516fe97426c9fee3ddf53 -->
+<!-- phil-dev source-sha256=142bcfd36851dad6dead66668b93470a1a6d6086ddab138d7e6b4fba1af88977 -->
 # Formulaires et Twig
 
 ## `EventType`
@@ -17,6 +17,9 @@ if ($form->isSubmitted() && $form->isValid()) {
     $calendar->apply($event, $form->getData());
 }
 ```
+
+Le début et la fin se montrent et se lisent à l'heure locale du fuseau horaire de l'événement, quel qu'il soit : 19 h à
+Toronto est 19 h dans le formulaire. Choisir un autre fuseau garde les heures affichées.
 
 `EventDraft` porte les contraintes du validateur : un titre de 200 caractères au plus, un début, une fin, un fuseau
 horaire IANA, une page avec un domaine de premier niveau.

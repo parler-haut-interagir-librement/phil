@@ -14,6 +14,14 @@ The next version is 0.4.1-alpha.
 
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 
+### Fixed
+
+- `EventType` opens for an event in any time zone. Given `EventDraft::of()` of an event outside UTC, it threw a
+  `LogicException` before it was shown; the start and the end are now shown on the wall clock of the event's time zone.
+- A member who signed up for one date of a series keeps it in their calendar and in their feed when it moves, at its new
+  times. It disappeared from both, and a date moved onto the start of another one appeared to those who had signed up
+  for the other only.
+
 ## 0.4.0-alpha - 2026-12-22
 
 ### Added

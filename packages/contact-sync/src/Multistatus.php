@@ -80,31 +80,62 @@ final readonly class Multistatus
     }
 
     /**
-     * Each response: its path, the status it has on its own (a removed card), and the entity tag and address data of
-     * its successful properties.
+     * Each path the answer speaks of, with its response's own status, and what its successful properties hold. A
+     * response names several paths under one status when the server groups them (RFC 4918, section 14.24).
      *
-     * @return list<array{href: string, status: ?int, etag: ?string, data: ?string}>
+     * - `status` is null without one, and 0 when it cannot be read;
+     * - `failure` is the first status, of the response or of the properties asked for, that neither succeeds nor says
+     *   the card is gone: what the answer does not say of the card is then unknown;
+     * - `gone` says the server has no such card, or no card at that path.
+     *
+     * @return list<array{href: string, status: ?int, failure: ?int, gone: bool, etag: ?string, data: ?string}>
      */
     public function responses(): array
     {
         $responses = [];
 
         foreach ($this->xpath->query('/d:multistatus/d:response') as $response) {
-            $href = $this->text('d:href', $response);
+            $line = $this->text('d:status', $response);
+            $status = null === $line ? null : $this->status($line);
+            $failure = null === $status || self::isSuccess($status) || $this->isGone($status) ? null : $status;
+            $gone = null !== $status && $this->isGone($status);
+            $etag = null;
+            $data = null;
 
-            if (null === $href) {
-                continue;
+            // Any other property is left aside: SabreDAV answers 418 for an empty list of properties.
+            foreach ($this->xpath->query('d:propstat[d:prop/d:getetag or d:prop/c:address-data]', $response) as $properties) {
+                $of = $this->status($this->text('d:status', $properties) ?? '');
+
+                if (self::isSuccess($of)) {
+                    $etag ??= $this->text('d:prop/d:getetag', $properties);
+                    $data ??= $this->text('d:prop/c:address-data', $properties, trim: false);
+                } elseif (!$this->isGone($of)) {
+                    $failure ??= $of;
+                } elseif (0 < $this->xpath->query('d:prop/c:address-data', $properties)->length) {
+                    $gone = true;
+                }
             }
 
-            $responses[] = [
-                'href' => $href,
-                'status' => $this->status($this->text('d:status', $response)),
-                'etag' => $this->text('d:propstat[starts-with(substring-after(normalize-space(d:status), " "), "200")]/d:prop/d:getetag', $response),
-                'data' => $this->text('d:propstat[starts-with(substring-after(normalize-space(d:status), " "), "200")]/d:prop/c:address-data', $response, trim: false),
-            ];
+            foreach ($this->xpath->query('d:href', $response) as $path) {
+                $href = trim((string) $path->textContent);
+
+                if ('' !== $href) {
+                    $responses[] = ['href' => $href, 'status' => $status, 'failure' => $failure, 'gone' => $gone, 'etag' => $etag, 'data' => $data];
+                }
+            }
         }
 
         return $responses;
+    }
+
+    public static function isSuccess(int $status): bool
+    {
+        return $status >= 200 && $status < 300;
+    }
+
+    private function isGone(int $status): bool
+    {
+        return 404 === $status || 410 === $status;
     }
 
     private function text(string $expression, ?Node $context = null, bool $trim = true): ?string
@@ -117,8 +148,11 @@ final readonly class Multistatus
         return '' === $text ? null : $text;
     }
 
-    private function status(?string $line): ?int
+    /**
+     * The code of a status line, 0 when it cannot be read.
+     */
+    private function status(string $line): int
     {
-        return null !== $line && 1 === preg_match('/^HTTP\/\d(?:\.\d)? (\d{3})\b/', $line, $match) ? (int) $match[1] : null;
+        return 1 === preg_match('/^HTTP\/\d(?:\.\d)?\s+(\d{3})\b/', $line, $match) ? (int) $match[1] : 0;
     }
 }

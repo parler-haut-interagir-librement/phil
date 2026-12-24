@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc795b31affac1925c177a773a27d17d5383e74bdf54955e48e0161b17d4a559 -->
+<!-- phil-dev source-sha256=b272e29a1d8c22dc1bd6c7acffca2a41aa6b0885be61b9957eba67015b222601 -->
 # Écrire et supprimer
 
 ## Écrire une fiche
@@ -22,7 +22,8 @@ Le résultat est un `Saved` ou un `Conflict` :
 
 Le client ne tranche jamais un conflit : les deux versions sont gardées, et la personne, ou une règle de
 l'application, choisit. Réécrire la version choisie avec `theirs->etag` réussit alors, sauf si la fiche a changé une
-fois de plus.
+fois de plus. Quand le serveur échoue à donner sa version, `save()` lance `CardDavError` : rien n'a été écrit, et
+`theirs` n'est null que si le serveur n'a plus la fiche.
 
 ## Réécrire ce qui a été lu
 

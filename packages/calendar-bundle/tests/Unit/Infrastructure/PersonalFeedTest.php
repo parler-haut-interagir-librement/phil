@@ -151,6 +151,19 @@ final class PersonalFeedTest extends TestCase
         }
     }
 
+    public function testTheFeedGivesADateSignedUpForAtItsNewTimesOnceItMoves(): void
+    {
+        $club = $this->event('Club', '2026-11-10 19:00', '2026-11-10 21:00', 'FREQ=WEEKLY;COUNT=3');
+        new Attendees($this->attendances, $this->clock)->attend($club->occurrences($this->at('2026-11-17 00:00'), $this->at('2026-11-18 00:00'))[0], $this->ana);
+        $this->calendar->moveOccurrence($club, $this->at('2026-11-17 19:00'), $this->at('2026-11-18 20:00'), $this->at('2026-11-18 22:00'));
+
+        $body = (string) new PersonalFeedController($this->feeds, $this->personal, $this->clock)->ics(new Request(), $this->feeds->issue($this->ana))->getContent();
+
+        self::assertSame(1, substr_count($body, 'BEGIN:VEVENT'));
+        self::assertStringContainsString("UID:{$club->id}@20261118T000000Z\r\n", $body, 'the identifier it had before');
+        self::assertStringContainsString("DTSTART;TZID=America/Toronto:20261118T200000\r\nDTEND;TZID=America/Toronto:20261118T220000\r\n", $body);
+    }
+
     public function testThePrivacyOfAMember(): void
     {
         $club = $this->event('Club', '2026-11-10 19:00', '2026-11-10 21:00');

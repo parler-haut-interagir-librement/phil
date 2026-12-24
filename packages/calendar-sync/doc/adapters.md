@@ -29,7 +29,9 @@ for a calendar. It only reads.
   path, and deleted at that address; `404` and `410` to a removal are not errors.
 - **Transport**: Symfony's `NoPrivateNetworkHttpClient` around the client given, so a host that is or resolves to a
   private network is refused. `resolve` pins a host to an address, still checked.
-- **Multistatus**: read with `ext-dom`, without network access; a document type is refused.
+- **Multistatus**: read with `ext-dom`, without network access; a document type is refused. The status of each event is
+  read: `404` and `410` say that it no longer exists, and any other failure, `503` for one event or `507` for an answer
+  cut short, fails the whole read with `ProviderFailed`.
 
 ## `google`: Google Calendar
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e81ed613e9648a553f9a55cea038db6e2ba3cee4c015eddf84d133790bd26b0d -->
+<!-- phil-dev source-sha256=60e08d936bcdd5a6293f9fe7ca9329c3c8954f8dacb8769f641ac13b833db8fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,15 @@ La prochaine version est la 0.4.1-alpha.
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
   plus ancienne.
+
+### Corrigé
+
+- `EventType` s'ouvre pour un événement de n'importe quel fuseau horaire. Avec l'`EventDraft::of()` d'un événement hors
+  UTC, il levait une `LogicException` avant d'être affiché ; le début et la fin se montrent maintenant à l'heure locale
+  du fuseau de l'événement.
+- Un membre inscrit à une seule date d'une série la garde dans son calendrier et dans son flux quand elle est déplacée,
+  à ses nouvelles heures. Elle disparaissait des deux, et une date déplacée sur le début d'une autre apparaissait chez
+  ceux qui ne s'étaient inscrits qu'à l'autre.
 
 ## 0.4.0-alpha - 2026-12-22
 

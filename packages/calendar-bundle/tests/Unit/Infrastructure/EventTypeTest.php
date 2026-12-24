@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Phil\CalendarBundle\Tests\Unit\Infrastructure;
 
+use DateTimeImmutable;
+use DateTimeZone;
+use Phil\CalendarBundle\Application\Calendar;
 use Phil\CalendarBundle\Application\EventDraft;
+use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\CalendarBundle\Domain\Model\Venue;
 use Phil\CalendarBundle\Infrastructure\Form\EventType;
 use Phil\CalendarBundle\Infrastructure\Form\TagsTransformer;
+use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryEvents;
 use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryVenues;
+use Phil\Recurrence\RecurrenceRule;
 use Phil\RecurrenceBundle\Infrastructure\Form\RecurrenceRuleType;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
@@ -54,6 +61,73 @@ final class EventTypeTest extends TestCase
         $draft->timezone = 'Europe/Paris';
         self::assertSame('Europe/Paris', $this->forms('America/Toronto')->create(EventType::class, $draft)->createView()['timezone']->vars['value']);
         self::assertSame('UTC', $this->emptyTimezone($this->forms()));
+    }
+
+    /**
+     * @return iterable<string, array{EventDraft, string, string}>
+     */
+    public static function drafts(): iterable
+    {
+        yield 'in Toronto' => [self::draft('2026-11-10 19:00', '2026-11-10 22:00', 'America/Toronto'), '2026-11-10T19:00', '2026-11-10T22:00'];
+        yield 'east of UTC' => [self::draft('2026-11-10 00:30', '2026-11-10 02:00', 'Asia/Tokyo'), '2026-11-10T00:30', '2026-11-10T02:00'];
+        yield 'in UTC' => [self::draft('2026-11-10 19:00', '2026-11-10 22:00', 'UTC'), '2026-11-10T19:00', '2026-11-10T22:00'];
+
+        $allDay = self::draft('2026-11-10 00:00', '2026-11-12 00:00', 'America/Toronto');
+        $allDay->allDay = true;
+        yield 'whole days' => [$allDay, '2026-11-10T00:00', '2026-11-12T00:00'];
+
+        $mixed = self::draft('2026-11-10 19:00', '2026-11-10 22:00', 'America/Toronto');
+        $mixed->timezone = 'Europe/Paris';
+        yield "dates in another time zone than the draft's" => [$mixed, '2026-11-10T19:00', '2026-11-10T22:00'];
+
+        yield 'without dates' => [new EventDraft(), '', ''];
+    }
+
+    #[DataProvider('drafts')]
+    public function testTheTimesOfADraftAreShownOnItsWallClock(EventDraft $draft, string $start, string $end): void
+    {
+        $view = $this->forms()->create(EventType::class, $draft)->createView();
+
+        self::assertSame([$start, $end], [$view['start']->vars['value'], $view['end']->vars['value']]);
+    }
+
+    public function testAnEventSavedWithTheTimesShownKeepsThem(): void
+    {
+        $calendar = new Calendar(new InMemoryEvents());
+        $draft = self::draft('2026-11-10 19:00', '2026-11-10 22:00', 'America/Toronto');
+        $draft->rule = RecurrenceRule::parse('FREQ=WEEKLY;COUNT=3');
+
+        $event = $calendar->schedule($draft);
+        $zone = new DateTimeZone('America/Toronto');
+        $event->moveOccurrence(new DateTimeImmutable('2026-11-17 19:00', $zone), new DateTimeImmutable('2026-11-18 20:00', $zone), new DateTimeImmutable('2026-11-18 22:00', $zone));
+
+        $this->edit($calendar, $event, ['title' => 'Grande soirée']);
+
+        self::assertSame(['Grande soirée', '2026-11-10 19:00 America/Toronto', '2026-11-10 22:00 America/Toronto'], $this->read($event));
+        self::assertCount(1, $event->changedOccurrences(), 'the date moved stays moved');
+    }
+
+    /**
+     * 19:00 in Toronto and 00:00 the next day in UTC are the same moment, never the same time on the form.
+     */
+    public function testATimeChangedToTheSameMomentInUtcIsTaken(): void
+    {
+        $calendar = new Calendar(new InMemoryEvents());
+        $event = $calendar->schedule(self::draft('2026-11-10 19:00', '2026-11-10 21:00', 'America/Toronto'));
+
+        $this->edit($calendar, $event, ['start' => '2026-11-11T00:00', 'end' => '2026-11-11T02:00']);
+
+        self::assertSame(['Soirée', '2026-11-11 00:00 America/Toronto', '2026-11-11 02:00 America/Toronto'], $this->read($event));
+    }
+
+    public function testAnotherTimeZoneKeepsTheTimesShown(): void
+    {
+        $calendar = new Calendar(new InMemoryEvents());
+        $event = $calendar->schedule(self::draft('2026-11-10 19:00', '2026-11-10 22:00', 'America/Toronto'));
+
+        $this->edit($calendar, $event, ['timezone' => 'Europe/Paris']);
+
+        self::assertSame(['Soirée', '2026-11-10 19:00 Europe/Paris', '2026-11-10 22:00 Europe/Paris'], $this->read($event));
     }
 
     public function testADraftIsShownAndTheFieldsAreLabelled(): void
@@ -112,6 +186,43 @@ final class EventTypeTest extends TestCase
 
         self::assertSame(['', [], 'a, b', ['a', 'b']], [$transformer->transform(null), $transformer->reverseTransform(null), $transformer->transform(['a', 'b']), $transformer->reverseTransform('a,b')]);
         self::assertSame(['larp', 'jeux'], $transformer->reverseTransform(' larp ,, jeux , larp '));
+    }
+
+    /**
+     * Submits what the form of the event shows, but for the fields given.
+     *
+     * @param array<string, string> $changes
+     */
+    private function edit(Calendar $calendar, Event $event, array $changes): void
+    {
+        $draft = EventDraft::of($event);
+        $view = $this->forms()->create(EventType::class, $draft)->createView();
+        $form = $this->forms()->create(EventType::class, $draft);
+        $shown = array_map(static fn (string $field): mixed => $view[$field]->vars['value'], ['title' => 'title', 'start' => 'start', 'end' => 'end', 'timezone' => 'timezone']);
+        $form->submit([...$shown, ...$changes], false);
+
+        self::assertTrue($form->isSynchronized());
+        self::assertSame($draft, $form->getData());
+        $calendar->apply($event, $draft);
+    }
+
+    /**
+     * @return array{string, string, string}
+     */
+    private function read(Event $event): array
+    {
+        return [$event->title(), $event->start()->format('Y-m-d H:i e'), $event->end()->format('Y-m-d H:i e')];
+    }
+
+    private static function draft(string $start, string $end, string $timezone): EventDraft
+    {
+        $draft = new EventDraft();
+        $draft->title = 'Soirée';
+        $draft->start = new DateTimeImmutable($start, new DateTimeZone($timezone));
+        $draft->end = new DateTimeImmutable($end, new DateTimeZone($timezone));
+        $draft->timezone = $timezone;
+
+        return $draft;
     }
 
     private function emptyTimezone(FormFactoryInterface $forms): ?string

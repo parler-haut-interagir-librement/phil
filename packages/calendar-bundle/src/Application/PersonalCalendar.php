@@ -13,10 +13,11 @@ use Phil\CalendarBundle\Domain\ValueObject\Member;
 use Phil\CalendarBundle\Domain\ValueObject\Occurrence;
 
 /**
- * A member's own calendar: the occurrences of a period they attend — an occurrence signed up for, or every one of an
- * event attended as a whole —, those of the events they host when the application names them as a host too, and those
- * of the sources they follow — hosts' calendars, tags, venues, events — less those they hide, in order, each once. What
- * a member attends or hosts is always there: hiding a source only takes away what following brought.
+ * A member's own calendar: the occurrences of a period they attend — an occurrence signed up for, at its new times once
+ * it moved, or every one of an event attended as a whole —, those of the events they host when the application names
+ * them as a host too, and those of the sources they follow — hosts' calendars, tags, venues, events — less those they
+ * hide, in order, each once. What a member attends or hosts is always there: hiding a source only takes away what
+ * following brought.
  *
  * The period is read once, and the hosts of its events in one query; its occurrences count against the request's
  * `ExpansionBudget`, as any of the calendar's.
@@ -56,7 +57,7 @@ final readonly class PersonalCalendar
             $keys = $attended[$event->id] ?? [];
 
             $kept = \in_array(Attendance::EVERY_OCCURRENCE, $keys, true)
-                || \in_array(Attendance::key($occurrence->start), $keys, true)
+                || \in_array(Attendance::key($occurrence->recurrenceId()), $keys, true)
                 || ($hosted && \in_array($self, $of, true))
                 || (!$choices->hides($event, $of) && $choices->follows($event, $of));
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\CalendarSync\Adapter;
 
 use DOMDocument;
+use DOMNode;
+use DOMXPath;
 use Override;
 use Phil\CalendarSync\BusyPeriod;
 use Phil\CalendarSync\CalendarConnection;
@@ -13,6 +15,7 @@ use Phil\CalendarSync\Contract\CalendarDestination;
 use Phil\CalendarSync\Credentials;
 use Phil\CalendarSync\Exception\InvalidCalendarData;
 use Phil\CalendarSync\Exception\InvalidSync;
+use Phil\CalendarSync\Exception\ProviderFailed;
 use Phil\CalendarSync\ICalendar\ICalendarReader;
 use Phil\CalendarSync\ICalendar\ICalendarWriter;
 use Phil\CalendarSync\ICalendar\PeriodBudget;
@@ -122,7 +125,8 @@ final readonly class CalDav implements BusySource, CalendarDestination
     }
 
     /**
-     * The busy periods of each `calendar-data` of a multistatus answer.
+     * The busy periods of each `calendar-data` of a multistatus answer, which is refused as a whole when the server
+     * could not give one of them: its times would look free.
      *
      * @return list<BusyPeriod>
      */
@@ -135,17 +139,65 @@ final readonly class CalDav implements BusySource, CalendarDestination
             throw InvalidCalendarData::because('A CalDAV answer is an XML multistatus without a document type.');
         }
 
+        $xpath = new DOMXPath($document);
+        $xpath->registerNamespace('d', self::DAV);
+        $xpath->registerNamespace('c', self::CALDAV);
+
+        if (true !== $xpath->evaluate('boolean(/d:multistatus)')) {
+            throw InvalidCalendarData::because('The root of a CalDAV answer is DAV:multistatus.');
+        }
+
         $periods = [];
         $rules = new RuleBudget();
         $budget = new PeriodBudget();
 
-        foreach ($document->getElementsByTagNameNS(self::CALDAV, 'calendar-data') as $data) {
-            if ('' !== trim($data->textContent)) {
-                array_push($periods, ...ICalendarReader::busy($data->textContent, $window, $connection->timezone, $rules, $budget));
+        foreach ($this->nodes($xpath, '/d:multistatus/d:response') as $response) {
+            $this->refuseFailure($xpath, $response);
+
+            foreach ($this->nodes($xpath, 'd:propstat/d:prop/c:calendar-data', $response) as $data) {
+                if ('' !== trim($data->textContent)) {
+                    array_push($periods, ...ICalendarReader::busy($data->textContent, $window, $connection->timezone, $rules, $budget));
+                }
             }
         }
 
         return $periods;
+    }
+
+    /**
+     * Refuses an event the server could not give, by its own status or the one of its `calendar-data`; `404` and `410`
+     * say that it no longer exists, and are no failure.
+     *
+     * @throws ProviderFailed      when the server could not give it
+     * @throws InvalidCalendarData when its status cannot be read
+     */
+    private function refuseFailure(DOMXPath $xpath, DOMNode $response): void
+    {
+        foreach ($this->nodes($xpath, 'd:status | d:propstat[d:prop/c:calendar-data]/d:status', $response) as $line) {
+            if (1 !== preg_match('~^HTTP/\d(?:\.\d)? (\d{3})(?!\d)~', trim($line->textContent), $match)) {
+                throw InvalidCalendarData::because('A status of a CalDAV answer cannot be read.');
+            }
+
+            $status = (int) $match[1];
+
+            if (($status < 200 || $status > 299) && 404 !== $status && 410 !== $status) {
+                throw ProviderFailed::partial(self::NAME, $status);
+            }
+        }
+    }
+
+    /**
+     * @return iterable<DOMNode>
+     */
+    private function nodes(DOMXPath $xpath, string $expression, ?DOMNode $context = null): iterable
+    {
+        $nodes = $xpath->query($expression, $context);
+
+        foreach (false === $nodes ? [] : $nodes as $node) {
+            if ($node instanceof DOMNode) {
+                yield $node;
+            }
+        }
     }
 
     private function collection(CalendarConnection $connection): string
