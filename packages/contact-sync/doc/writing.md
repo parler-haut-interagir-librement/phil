@@ -21,6 +21,8 @@ The outcome is a `Saved` or a `Conflict`:
 
 A conflict is never settled by the client: both versions are kept, and the person, or a rule of the application,
 chooses. Writing the chosen version again with `theirs->etag` then succeeds, unless the card changed once more.
+When the server fails to give its version, `save()` throws `CardDavError`: nothing was written, and `theirs` is null
+only when the server no longer has the card.
 
 ## Writing back what was read
 

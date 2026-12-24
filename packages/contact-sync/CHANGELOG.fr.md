@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfbbdf3ab68260a3090bccf5d196eb1817d504c2db4e13a882dc6e7197f86617 -->
+<!-- phil-dev source-sha256=d508631a5c1cb68de63ef2f24d3d39d3bed2fac33c003310972210da09bfe54e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,11 +13,24 @@ La prochaine version est la 0.1.3-alpha.
 
 ### Sécurité
 
-- Un tirage réunissait vingt pages de changements et chaque fiche qu'un serveur donnait en réponse, demandée ou non, sans
-  borne sur le tout : un serveur hostile pouvait remplir la mémoire. `CardDavClient` gagne `maxCards`, 50 000 par défaut,
-  et `maxBytes`, 64 Mio par défaut. Une page qui les dépasse est laissée au tirage suivant, `complete` valant false ; une
-  première page ou des fiches qui les dépassent lèvent `CardDavError`. Un carnet dont les fiches contiennent davantage, de
-  grandes photos par exemple, demande un `maxBytes` plus haut (audit P-48).
+- Un tirage réunissait vingt pages de changements et chaque fiche qu'un serveur donnait en réponse, demandée ou non,
+  sans borne sur le tout : un serveur hostile pouvait remplir la mémoire. `CardDavClient` gagne `maxCards`, 50 000 par
+  défaut, et `maxBytes`, 64 Mio par défaut. Une page qui les dépasse est laissée au tirage suivant, `complete` valant
+  false ; une première page ou des fiches qui les dépassent lèvent `CardDavError`. Un carnet dont les fiches contiennent
+  davantage, de grandes photos par exemple, demande un `maxBytes` plus haut (audit P-48).
+
+### Corrigé
+
+- Un échec passager d'une seule fiche dans une réponse CardDAV (un `503` dans un `207`) était lu comme un retrait par
+  `pull()`, et ignoré par `changes()`, avec le nouveau jeton dans les deux cas : l'application supprimait un contact qui
+  existait encore, ou manquait son changement pour de bon. Un retrait est maintenant un `404` ou un `410` de la fiche.
+  Pour tout autre échec, `pull()`, `changes()`, `cards()` et `save()`, quand il lit l'autre version d'un conflit, lèvent
+  `CardDavError` avec le statut de la fiche, et le jeton d'avant reste bon. `pull()` lève aussi quand la réponse ne dit
+  rien d'une fiche demandée. Un appel qui réussissait sur une telle réponse lève maintenant une exception déjà
+  documentée.
+- `changes()` lit un `410` comme un retrait, comme il lit un `404`, et chaque chemin d'une réponse qui en groupe
+  plusieurs.
+- Une fiche demandée en `%40` et rendue en `@` n'est plus à la fois lue et comptée comme retirée.
 
 ## 0.1.2-alpha - 2026-12-18
 
