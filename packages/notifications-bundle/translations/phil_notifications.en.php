@@ -17,7 +17,7 @@ return [
     'push.failed' => 'Notifications in this browser could not be changed. Try again later.',
     'digest.heading.daily' => 'What happened today',
     'digest.heading.weekly' => 'What happened this week',
-    'digest.footer' => 'You get this digest because you chose it in your notification preferences.',
+    'digest.footer' => 'You get this digest according to your notification preferences or the settings of this site.',
     'digest.preferences' => 'Your notification preferences',
     'digest.text.preferences' => 'Your notification preferences: %url%',
     'digest.text.unsubscribe' => 'Stop this digest: %url%',

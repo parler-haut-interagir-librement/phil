@@ -25,7 +25,8 @@ use Throwable;
  * within the frequency's window — or since the last sweep, when the application missed some —, and sends each who chose
  * that frequency their digest — through one message each when a bus carries them, the messages of a page sent to the
  * transport in one batch through Messenger's `BatchDispatcher`. A digest holds the oldest unread notifications first, up
- * to the limit: the next digest holds the rest, and a notification collapsed into after it was sent comes back.
+ * to the limit, and says how many more wait in the centre: the next one holds those still in its window, and a
+ * notification collapsed into after it was sent comes back.
  *
  * It leaves out the notifications the recipient gets no email for — their type sends none, or they turned it off —, and
  * those of a type with `digest: false`, which are emailed at once.
@@ -89,12 +90,11 @@ final readonly class Digests
                     continue;
                 }
 
-                ++$sent;
-
-                if (!$batches instanceof BatchDispatcher) {
-                    $this->send($recipient, $frequency, $since);
-                } else {
+                if ($batches instanceof BatchDispatcher) {
                     $messages[] = new SendDigest($recipient, $frequency, $since);
+                    ++$sent;
+                } elseif ($this->send($recipient, $frequency, $since)) {
+                    ++$sent;
                 }
             }
 
@@ -121,12 +121,14 @@ final readonly class Digests
         }
 
         $contact = $this->directory->contact($recipient);
-        $notifications = $this->repository->undigested($recipient, $since, $this->limit, $this->held($settings));
+        $types = $this->held($settings);
+        $notifications = $this->repository->undigested($recipient, $since, $this->limit, $types);
 
         if (!$contact instanceof RecipientInterface || [] === $notifications) {
             return false;
         }
 
+        $full = \count($notifications) === $this->limit;
         $marked = $this->repository->markDigested($recipient, $notifications, $this->clock->now());
         $notifications = array_values(array_filter($notifications, static fn (Notification $n): bool => \in_array($n->id, $marked, true)));
 
@@ -135,7 +137,8 @@ final readonly class Digests
         }
 
         try {
-            $this->sender->send($contact, $frequency, array_map(fn (Notification $n): RenderedNotification => $this->renderer->render($n, $settings->locale), $notifications), $settings->locale);
+            $left = $full ? $this->repository->undigestedCount($recipient, $since, $types) : 0;
+            $this->sender->send($contact, $frequency, array_map(fn (Notification $n): RenderedNotification => $this->renderer->render($n, $settings->locale), $notifications), $settings->locale, $left);
         } catch (Throwable $throwable) {
             $this->repository->unmarkDigested($recipient, $marked);
 

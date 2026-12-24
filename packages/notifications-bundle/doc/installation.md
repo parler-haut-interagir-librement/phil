@@ -79,6 +79,9 @@ stay merged; values written from the migration on are kept apart. On PostgreSQL 
   store of the application's adds the parameter and follows it.
 - `NotificationRepository::markDigested()` takes the notifications `undigested()` gave, no longer their identifiers: a
   store of the application's marks only those still unread and with the same count.
+- `NotificationRepository::undigestedCount()` counts what `undigested()` would give without a limit, and
+  `DigestSender::send()` takes `int $left`, how many more wait in the centre: a store or a sender of the application's
+  adds them. A template of the application's reads `left`.
 
 ## Upgrading from 0.3
 

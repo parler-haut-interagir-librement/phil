@@ -2,10 +2,11 @@
 
 ## The digests
 
-A recipient who chose a daily or weekly digest gets, instead of an email for each notification of a type that allows
-it, one email holding their unread notifications the last digest did not hold, changed within the day or the week,
-oldest first, up to `digest.limit`. A notification collapsed into after its digest comes back in the next one. A digest
-holds only what the centre keeps: a type without the `site` channel is emailed at once.
+A recipient who chose a daily or weekly digest gets, instead of an email for each notification of a type that allows it,
+one email holding their unread notifications the last digest did not hold, changed within the day or the week, oldest
+first, up to `digest.limit`. Past that limit, it says how many more wait in the centre; the next digest holds those
+still in its window. A notification collapsed into after its digest comes back in the next one. A digest holds only what
+the centre keeps: a type without the `site` channel is emailed at once.
 
 It leaves out what the recipient gets no email for: the types without the `email` channel, and those the recipient
 turned email off for, `type:email` or `*:email` in their opt-outs. It leaves out the types with `digest: false` as well,
@@ -13,18 +14,18 @@ emailed at once. The centre still shows them all.
 
 `Digests::sweep()` finds the recipients with such notifications a page at a time, and sends each who chose that
 frequency their digest — through one `SendDigest` message each when a bus carries them, the messages of a page sent to
-the transport in one batch through Messenger's `BatchDispatcher`. `MailerDigestSender` writes it
-with `@PhilNotifications/email/digest.html.twig`, renders it with Twig's body renderer and sends it at once through the
+the transport in one batch through Messenger's `BatchDispatcher`. `MailerDigestSender` writes it with
+`@PhilNotifications/email/digest.html.twig`, renders it with Twig's body renderer and sends it at once through the
 transports of Symfony Mailer — never through `MailerInterface`, which would put a `SendEmailMessage` holding the address
 and every line of the digest on the bus when one is routed; a refusal of the transport goes up, for the worker to try
 the `SendDigest` message again. A transport past the limit of its own rate limiter, the `rate_limiter` of a Mailer
 transport, makes `DigestHandler` throw a `RecoverableMessageHandlingException` whose delay is the limiter's: Messenger
 tries the `SendDigest` or `SendDigests` message again once the limiter allows it, and a digest already sent is not sent
-twice. The template's context is `frequency` and `notifications`, each with its
-`id`, `type`, `title`, `body`, `url` and `count`; its subject is the translation of `digest.subject.daily` or
-`digest.subject.weekly`, in the catalogue `phil_notifications+intl-icu`, where `{count}` is the number of notifications.
-The text part is `@PhilNotifications/email/digest.txt.twig`, which writes the address of each notification after its
-title. An application that sends otherwise implements `DigestSender`.
+twice. The template's context is `frequency`, `notifications`, each with its `id`, `type`, `title`, `body`, `url` and
+`count`, and `left`, how many more the digest could not hold; its subject is the translation of `digest.subject.daily`
+or `digest.subject.weekly`, in the catalogue `phil_notifications+intl-icu`, where `{count}` is the number of
+notifications. The text part is `@PhilNotifications/email/digest.txt.twig`, which writes the address of each
+notification after its title. An application that sends otherwise implements `DigestSender`.
 
 ### A notification in one digest, however many runs
 
@@ -66,9 +67,12 @@ expires after a year; each digest carries a new one.
 
 - A `POST` to it — what a mail client sends from its own unsubscribe button, or the button of the page — sets the
   recipient's digest to `never` at once, without a CSRF token or a confirmation, and keeps the rest of their settings.
-  The recipient then gets an email for each notification of a type that allows one, as before they chose a digest.
+  The recipient then gets an email for each notification of a type that allows one, as before they chose a digest. With
+  the `dbal` preferences, the link of an erased member — no settings kept, no contact in the directory — answers the
+  same and writes nothing.
 - A `GET` changes nothing, since a link scanner or a preview may follow it: it shows
-  `@PhilNotifications/digest/unsubscribe.html.twig`, with a button that posts to the same link.
+  `@PhilNotifications/digest/unsubscribe.html.twig`, with a button that posts to the same link; without Twig, the same
+  form in plain HTML.
 - A link not signed, altered or expired gets a `403`.
 
 The route comes from `digest_routes.php`, imported outside the login firewall

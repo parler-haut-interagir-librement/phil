@@ -17,7 +17,7 @@ return [
     'push.failed' => 'Les notifications dans ce navigateur n’ont pas pu être changées. Réessayez plus tard.',
     'digest.heading.daily' => 'Ce qui s’est passé aujourd’hui',
     'digest.heading.weekly' => 'Ce qui s’est passé cette semaine',
-    'digest.footer' => 'Vous recevez ce résumé parce que vous l’avez choisi dans vos préférences de notification.',
+    'digest.footer' => 'Vous recevez ce résumé selon vos préférences de notification ou les réglages de ce site.',
     'digest.preferences' => 'Vos préférences de notification',
     'digest.text.preferences' => 'Vos préférences de notification : %url%',
     'digest.text.unsubscribe' => 'Arrêter ce résumé : %url%',

@@ -96,10 +96,16 @@ final class InMemoryNotificationRepository implements NotificationRepository, Me
     #[Override]
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array
     {
-        $pending = $this->select(fn (Notification $n): bool => $n->recipient === $recipient && $this->awaits($n, $since) && (null === $types || \in_array($n->type, $types, true)));
+        $pending = $this->awaitingOf($recipient, $since, $types);
         usort($pending, static fn (Notification $a, Notification $b): int => [$a->updatedAt, $a->id] <=> [$b->updatedAt, $b->id]);
 
         return \array_slice($pending, 0, $limit);
+    }
+
+    #[Override]
+    public function undigestedCount(string $recipient, DateTimeImmutable $since, ?array $types = null): int
+    {
+        return \count($this->awaitingOf($recipient, $since, $types));
     }
 
     #[Override]
@@ -180,6 +186,16 @@ final class InMemoryNotificationRepository implements NotificationRepository, Me
     {
         $this->notifications = [];
         $this->digested = [];
+    }
+
+    /**
+     * @param ?list<string> $types
+     *
+     * @return array<string, Notification>
+     */
+    private function awaitingOf(string $recipient, DateTimeImmutable $since, ?array $types): array
+    {
+        return $this->select(fn (Notification $n): bool => $n->recipient === $recipient && $this->awaits($n, $since) && (null === $types || \in_array($n->type, $types, true)));
     }
 
     private function awaits(Notification $notification, DateTimeImmutable $since): bool

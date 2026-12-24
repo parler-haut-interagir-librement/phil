@@ -11,6 +11,10 @@
   {{ item.url }}
 {% endif %}
 {% endfor %}
+{% if left|default(0) > 0 %}
+
+{{ 'digest.left'|trans({count: left}, 'phil_notifications') }}
+{% endif %}
 
 {{ 'digest.footer'|trans({}, 'phil_notifications') }}
 {% if preferences_url|default(null) %}

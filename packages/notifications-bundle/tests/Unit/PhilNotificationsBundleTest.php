@@ -45,6 +45,7 @@ use Phil\NotificationsBundle\Infrastructure\DependencyInjection\NotificationsSer
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalDigestRuns;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalNotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPreferences;
+use Phil\NotificationsBundle\Infrastructure\Doctrine\KnownRecipientUnsubscriber;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\NotificationSchemaListener;
 use Phil\NotificationsBundle\Infrastructure\Http\CentreController;
 use Phil\NotificationsBundle\Infrastructure\Http\CentreRequest;
@@ -265,7 +266,8 @@ final class PhilNotificationsBundleTest extends TestCase
         $container = $this->load([['preferences' => 'dbal', 'digest' => ['text_template' => 'mine.txt.twig', 'preferences_route' => 'app_settings']]]);
         $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
-        self::assertSame(DbalPreferences::class, (string) $container->getAlias(DigestUnsubscriber::class));
+        self::assertSame(KnownRecipientUnsubscriber::class, (string) $container->getAlias(DigestUnsubscriber::class));
+        self::assertEquals([new Reference(DbalPreferences::class), new Reference(RecipientDirectory::class)], $container->getDefinition(KnownRecipientUnsubscriber::class)->getArguments());
         self::assertTrue($container->getAlias(DigestUnsubscriber::class)->isPublic());
         $links = $container->getDefinition(DigestLinks::class);
         self::assertTrue($links->isPublic());

@@ -210,6 +210,10 @@ abstract class RepositoryTestCase extends TestCase
 
         self::assertSame(['a', 'b', 'c'], $this->ids($repository->undigested('42', $since, 10)));
         self::assertSame(['a'], $this->ids($repository->undigested('42', $since, 1)));
+        self::assertSame(3, $repository->undigestedCount('42', $since));
+        self::assertSame(3, $repository->undigestedCount('42', $since, ['comment.liked', 'comment.replied']));
+        self::assertSame(0, $repository->undigestedCount('42', $since, ['comment.liked']));
+        self::assertSame(1, $repository->undigestedCount('43', $since));
         self::assertSame([], $repository->undigested('42', $since, 10, []));
         self::assertSame([], $repository->undigested('42', $since, 10, ['comment.liked']));
         self::assertSame(['a', 'b', 'c'], $this->ids($repository->undigested('42', $since, 10, ['comment.liked', 'comment.replied'])));

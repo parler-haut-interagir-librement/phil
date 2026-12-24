@@ -1,13 +1,14 @@
-<!-- phil-dev source-sha256=96fedca48540f8557f5323f932a9161d8389157bde9b7cb039c60d1fee5cb8f6 -->
+<!-- phil-dev source-sha256=379f76553324dd6bf8a307a287c2211fe5c30ad936f77426d7cbc901eeef90f2 -->
 # Résumé et conservation
 
 ## Les résumés
 
 Un destinataire qui a choisi un résumé quotidien ou hebdomadaire reçoit, au lieu d'un courriel pour chaque notification
 d'un type qui le permet, un seul courriel qui contient ses notifications non lues que le dernier résumé ne contenait
-pas, changées dans la journée ou la semaine, la plus ancienne en premier, jusqu'à `digest.limit`. Une notification dans
-laquelle une autre est regroupée après son résumé revient dans le suivant. Un résumé ne contient que ce que garde le
-centre : un type sans le canal `site` est envoyé par courriel sur-le-champ.
+pas, changées dans la journée ou la semaine, la plus ancienne en premier, jusqu'à `digest.limit`. Au-delà de cette
+limite, il dit combien d'autres attendent dans le centre ; le résumé suivant contient celles qui sont encore dans sa
+fenêtre. Une notification dans laquelle une autre est regroupée après son résumé revient dans le suivant. Un résumé ne
+contient que ce que garde le centre : un type sans le canal `site` est envoyé par courriel sur-le-champ.
 
 Il laisse de côté ce dont le destinataire ne reçoit pas de courriel : les types sans le canal `email`, et ceux dont il a
 refusé le courriel, `type:email` ou `*:email` dans ses refus. Il laisse aussi de côté les types réglés `digest: false`,
@@ -15,18 +16,19 @@ envoyés par courriel sur-le-champ. Le centre les montre tous.
 
 `Digests::sweep()` trouve les destinataires qui ont de telles notifications, une page à la fois, et envoie à chacun de
 ceux qui ont choisi cette fréquence son résumé, par un message `SendDigest` chacun quand un bus les porte, les messages
-d'une page envoyés au transport en un seul lot par le `BatchDispatcher` de Messenger.
-`MailerDigestSender` le rédige avec `@PhilNotifications/email/digest.html.twig`, le rend avec le moteur de rendu du corps
-de Twig et l'envoie sur-le-champ par les transports de Symfony Mailer — jamais par `MailerInterface`, qui mettrait sur
-le bus un `SendEmailMessage` contenant l'adresse et chaque ligne du résumé quand il est acheminé ; un refus du
-transport remonte, pour que le *worker* retente le message `SendDigest`. Un transport qui a dépassé la limite de
-son propre limiteur de débit, le `rate_limiter` d'un transport de Mailer, fait lever à `DigestHandler` une
+d'une page envoyés au transport en un seul lot par le `BatchDispatcher` de Messenger. `MailerDigestSender` le rédige
+avec `@PhilNotifications/email/digest.html.twig`, le rend avec le moteur de rendu du corps de Twig et l'envoie
+sur-le-champ par les transports de Symfony Mailer — jamais par `MailerInterface`, qui mettrait sur le bus un
+`SendEmailMessage` contenant l'adresse et chaque ligne du résumé quand il est acheminé ; un refus du transport remonte,
+pour que le *worker* retente le message `SendDigest`. Un transport qui a dépassé la limite de son propre limiteur de
+débit, le `rate_limiter` d'un transport de Mailer, fait lever à `DigestHandler` une
 `RecoverableMessageHandlingException` dont le délai est celui du limiteur : Messenger retente le message `SendDigest` ou
-`SendDigests` dès que le limiteur le permet, et un résumé déjà envoyé ne l'est pas deux fois. Le contexte du gabarit est `frequency` et
-`notifications`, chacune avec ses `id`, `type`, `title`, `body`, `url` et `count` ; son objet est la traduction de
-`digest.subject.daily` ou de `digest.subject.weekly`, dans le catalogue `phil_notifications+intl-icu`, où `{count}` est le
-nombre de notifications. La partie texte est `@PhilNotifications/email/digest.txt.twig`, qui écrit l'adresse de chaque
-notification après son titre. Une application qui envoie autrement implémente `DigestSender`.
+`SendDigests` dès que le limiteur le permet, et un résumé déjà envoyé ne l'est pas deux fois. Le contexte du gabarit est
+`frequency`, `notifications`, chacune avec ses `id`, `type`, `title`, `body`, `url` et `count`, et `left`, combien
+d'autres le résumé n'a pas pu contenir ; son objet est la traduction de `digest.subject.daily` ou de
+`digest.subject.weekly`, dans le catalogue `phil_notifications+intl-icu`, où `{count}` est le nombre de notifications.
+La partie texte est `@PhilNotifications/email/digest.txt.twig`, qui écrit l'adresse de chaque notification après son
+titre. Une application qui envoie autrement implémente `DigestSender`.
 
 ### Une notification dans un seul résumé, quel que soit le nombre d'exécutions
 
@@ -72,9 +74,11 @@ l'application, désigne le destinataire par son identifiant et expire après un 
 - Un `POST` sur ce lien — ce qu'envoie un client de courriel depuis son propre bouton de désinscription, ou le bouton de
   la page — met aussitôt le résumé du destinataire à `never`, sans jeton CSRF ni confirmation, et garde le reste de ses
   réglages. Le destinataire reçoit alors un courriel pour chaque notification d'un type qui en permet un, comme avant
-  qu'il choisisse un résumé.
+  qu'il choisisse un résumé. Avec les préférences `dbal`, le lien d'un membre effacé — aucun réglage gardé, aucun
+  contact dans l'annuaire — répond la même chose et n'écrit rien.
 - Un `GET` ne change rien, car un analyseur de liens ou un aperçu peut le suivre : il affiche
-  `@PhilNotifications/digest/unsubscribe.html.twig`, avec un bouton qui envoie un `POST` au même lien.
+  `@PhilNotifications/digest/unsubscribe.html.twig`, avec un bouton qui envoie un `POST` au même lien ; sans Twig, le
+  même formulaire en HTML simple.
 - Un lien non signé, modifié ou expiré reçoit un `403`.
 
 La route vient de `digest_routes.php`, importé hors du pare-feu de connexion

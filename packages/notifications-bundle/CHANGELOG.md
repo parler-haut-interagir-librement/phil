@@ -31,7 +31,12 @@ The next version is 0.8.0-alpha.
 - **Break.** A digest leaves out the types without the `email` channel, and those the recipient turned email off for:
   it held them, so that who refused the emails of a type still got it by email. They take no place in `digest.limit`.
 - **Break.** `Digests` takes the `NotificationTypes`, and `NotificationRepository::undigested()` the types to keep.
-- **Break.** `NotificationRepository::markDigested()` takes the notifications, no longer their identifiers.
+- **Break.** `NotificationRepository::markDigested()` takes the notifications, no longer their identifiers, and
+  `undigestedCount()` joins the interface.
+- **Break.** `DigestSender::send()` takes `int $left`: a digest past `digest.limit` says how many more notifications
+  wait in the centre, where the rest could enter no digest without a word.
+- The footer of a digest no longer says the recipient chose it, which is false of the digest a site sends by default.
+- `Digests::sweep()`, without a bus, counts the digests sent, no longer the recipients without a contact.
 - The notifications of two sites about the same subject no longer collapse into one, nor replace each other in the
   browser: the one kept had the name of the first site and the data of the second.
 
@@ -41,6 +46,13 @@ The next version is 0.8.0-alpha.
 - A notification that arrives while the one it collapses into is read, or archived, stays unread instead of joining it
   unseen. Two that collapse at once both count.
 - A notification read, archived or collapsed into while a digest is built is no longer sent as it was, nor held as sent.
+- Without Twig, the signed link of a digest shows the button that stops it, where it showed the question alone.
+- [Preferences](doc/preferences.md) says to read the settings again right before `save()`, which replaces them all.
+
+### Security
+
+- The signed link of a digest, followed after the member was erased, no longer writes a row with their identifier:
+  `KnownRecipientUnsubscriber` stands before the `dbal` preferences.
 - A digest Messenger tries again no longer loses the notifications that left its window meanwhile: the message carries
   how far back it looks. The schedule counts it from the planned run, so that a run handled late leaves no gap after the
   one before it. The messages already queued are still read. See

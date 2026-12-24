@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=815178e1bb6bca489bbecfcb85b5fb7a6f5d5aee110fd6e1afd0b276962a5e0e -->
+<!-- phil-dev source-sha256=b01a2e23587ab87b1a7fee10cd91ec18a9e123a428ef957ab782082cf0afb4a8 -->
 # Installation
 
 ## Prérequis
@@ -82,6 +82,9 @@ brise une clé. Les lignes qu'une collation insensible à la casse avait déjà 
   null : un magasin propre à l'application ajoute le paramètre et le respecte.
 - `NotificationRepository::markDigested()` prend les notifications qu'a données `undigested()`, et non plus leurs
   identifiants : un magasin propre à l'application ne marque que celles encore non lues et de même compte.
+- `NotificationRepository::undigestedCount()` compte ce que donnerait `undigested()` sans limite, et
+  `DigestSender::send()` prend `int $left`, combien d'autres attendent dans le centre : un magasin ou un expéditeur
+  propre à l'application les ajoute. Un gabarit propre à l'application lit `left`.
 
 ## Mise à niveau depuis 0.3
 

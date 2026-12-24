@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62a59993dbc7849a821831332d84aae830a23b5f6bf6e9c6380791367a501366 -->
+<!-- phil-dev source-sha256=e7caf20ce108731a05394d972b6cb9c62d82010c548d01927cb2761e11e0e494 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,7 +33,13 @@ La prochaine version est la 0.8.0-alpha.
   courriel : il les contenait, si bien que qui refusait les courriels d'un type le recevait quand même par courriel. Ils
   ne prennent aucune place dans `digest.limit`.
 - **Rupture.** `Digests` prend les `NotificationTypes`, et `NotificationRepository::undigested()` les types à garder.
-- **Rupture.** `NotificationRepository::markDigested()` prend les notifications, et non plus leurs identifiants.
+- **Rupture.** `NotificationRepository::markDigested()` prend les notifications, et non plus leurs identifiants, et
+  `undigestedCount()` rejoint l'interface.
+- **Rupture.** `DigestSender::send()` prend `int $left` : un résumé qui dépasse `digest.limit` dit combien d'autres
+  notifications attendent dans le centre, alors que le reste pouvait n'entrer dans aucun résumé, sans un mot.
+- Le pied d'un résumé ne dit plus que le destinataire l'a choisi, ce qui est faux du résumé qu'un site envoie par
+  défaut.
+- `Digests::sweep()`, sans bus, compte les résumés envoyés, et non plus les destinataires sans contact.
 - Les notifications de deux sites au même sujet ne se regroupent plus en une seule, ni ne se remplacent dans le
   navigateur : celle qui restait portait le nom du premier site et les données du second.
 
@@ -44,6 +50,13 @@ La prochaine version est la 0.8.0-alpha.
   joindre sans être vue. Deux notifications regroupées en même temps comptent toutes les deux.
 - Une notification lue, archivée ou regroupée pendant que se construit un résumé n'y part plus dans son ancien état, et
   n'est plus tenue pour envoyée.
+- Sans Twig, le lien signé d'un résumé montre le bouton qui l'arrête, alors qu'il ne montrait que la question.
+- [Préférences](doc/fr/preferences.md) dit de relire les réglages juste avant `save()`, qui les remplace tous.
+
+### Sécurité
+
+- Le lien signé d'un résumé, suivi après l'effacement du membre, n'écrit plus de ligne avec son identifiant :
+  `KnownRecipientUnsubscriber` se place devant les préférences `dbal`.
 - Un résumé que Messenger retente ne perd plus les notifications sorties de sa fenêtre entre-temps : le message porte
   jusqu'où il regarde en arrière. Le calendrier le compte depuis l'exécution prévue, pour qu'une exécution traitée en
   retard ne laisse aucun trou après la précédente. Les messages déjà en file se lisent toujours. Voir

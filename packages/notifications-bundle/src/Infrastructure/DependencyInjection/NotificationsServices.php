@@ -53,6 +53,7 @@ use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalDigestRuns;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalNotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPreferences;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPushSubscriptions;
+use Phil\NotificationsBundle\Infrastructure\Doctrine\KnownRecipientUnsubscriber;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\NotificationSchemaListener;
 use Phil\NotificationsBundle\Infrastructure\Http\CentreController;
 use Phil\NotificationsBundle\Infrastructure\Http\CentreRequest;
@@ -392,7 +393,7 @@ final class NotificationsServices
             return;
         }
 
-        $unsubscriber = $digest['unsubscribe'] ? $digest['unsubscriber'] ?? ('dbal' === $config['preferences'] ? DbalPreferences::class : null) : null;
+        $unsubscriber = $digest['unsubscribe'] ? $digest['unsubscriber'] ?? ('dbal' === $config['preferences'] ? KnownRecipientUnsubscriber::class : null) : null;
 
         if ($digest['unsubscribe'] && null === $unsubscriber && 'config' === $config['preferences'] && DigestFrequency::Never->value !== $config['defaults']['digest']) {
             throw new LogicException('Every recipient gets a digest by default, and the "config" preferences cannot record that one stops it: use the "dbal" preferences, name a DigestUnsubscriber in "digest.unsubscriber", or set "digest.unsubscribe" to false.');
@@ -413,6 +414,11 @@ final class NotificationsServices
         }
 
         if (null !== $unsubscriber) {
+            if (KnownRecipientUnsubscriber::class === $unsubscriber) {
+                $container->register(KnownRecipientUnsubscriber::class, KnownRecipientUnsubscriber::class)
+                    ->setArguments([new Reference(DbalPreferences::class), new Reference(RecipientDirectory::class)]);
+            }
+
             $container->setAlias(DigestUnsubscriber::class, $unsubscriber)->setPublic(true);
             $container->register(DigestUnsubscribeController::class, DigestUnsubscribeController::class)
                 ->setArguments([

@@ -135,18 +135,18 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
     #[Override]
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array
     {
-        $query = $this->awaiting($this->select(), $since)
-            ->andWhere('recipient = :recipient')
-            ->setParameter('recipient', $recipient)
+        return $this->hydrate($this->awaitingOf($this->select(), $recipient, $since, $types)
             ->orderBy('updated_at', 'ASC')
             ->addOrderBy('id', 'ASC')
-            ->setMaxResults($limit);
+            ->setMaxResults($limit));
+    }
 
-        if (null !== $types) {
-            $query->andWhere('type IN (:types)')->setParameter('types', $types, ArrayParameterType::STRING);
-        }
+    #[Override]
+    public function undigestedCount(string $recipient, DateTimeImmutable $since, ?array $types = null): int
+    {
+        $count = $this->awaitingOf($this->connection->createQueryBuilder()->select('COUNT(*)')->from(self::TABLE), $recipient, $since, $types);
 
-        return $this->hydrate($query);
+        return new StoredRow(['n' => $count->executeQuery()->fetchOne()], 'count')->int('n');
     }
 
     #[Override]
@@ -279,6 +279,20 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
             ->where('state = :unread', 'digested_at IS NULL', 'updated_at >= :since')
             ->setParameter('unread', NotificationState::Unread->value)
             ->setParameter('since', $since, self::INSTANT);
+    }
+
+    /**
+     * @param ?list<string> $types
+     */
+    private function awaitingOf(QueryBuilder $query, string $recipient, DateTimeImmutable $since, ?array $types): QueryBuilder
+    {
+        $this->awaiting($query, $since)->andWhere('recipient = :recipient')->setParameter('recipient', $recipient);
+
+        if (null !== $types) {
+            $query->andWhere('type IN (:types)')->setParameter('types', $types, ArrayParameterType::STRING);
+        }
+
+        return $query;
     }
 
     private function hydrateFirst(QueryBuilder $query): ?Notification

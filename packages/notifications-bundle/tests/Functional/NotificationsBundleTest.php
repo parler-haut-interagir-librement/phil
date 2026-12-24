@@ -145,7 +145,7 @@ final class NotificationsBundleTest extends WebTestCase
         ];
 
         self::assertSame(
-            "What happened today\n\n- Ada replied & more\n  Two replies\n  https://example.test/c/9\n\n- Bob replied\n\nYou get this digest because you chose it in your notification preferences.\nYour notification preferences: https://example.test/settings\nStop this digest: https://example.test/notifications/digest/unsubscribe/42?_expiration=1&_hash=h",
+            "What happened today\n\n- Ada replied & more\n  Two replies\n  https://example.test/c/9\n\n- Bob replied\n\nYou get this digest according to your notification preferences or the settings of this site.\nYour notification preferences: https://example.test/settings\nStop this digest: https://example.test/notifications/digest/unsubscribe/42?_expiration=1&_hash=h",
             trim($twig->render(MailerDigestSender::TEXT_TEMPLATE, $context)),
         );
         $html = $twig->render(MailerDigestSender::TEMPLATE, $context);
@@ -154,9 +154,13 @@ final class NotificationsBundleTest extends WebTestCase
         self::assertStringContainsString('Ada replied &amp; more', $html);
 
         $plain = trim($twig->render(MailerDigestSender::TEXT_TEMPLATE, ['preferences_url' => null, 'unsubscribe_url' => null] + $context));
-        self::assertStringEndsWith('You get this digest because you chose it in your notification preferences.', $plain);
+        self::assertStringEndsWith('You get this digest according to your notification preferences or the settings of this site.', $plain);
         $bare = $twig->render(MailerDigestSender::TEMPLATE, ['preferences_url' => null, 'unsubscribe_url' => null] + $context);
-        self::assertStringNotContainsString('settings', $bare);
+        self::assertStringNotContainsString('/settings', $bare);
+        self::assertStringNotContainsString('centre', $bare);
+
+        self::assertStringContainsString("- Bob replied\n\n2 more notifications wait in your notification centre.\n\nYou get", $twig->render(MailerDigestSender::TEXT_TEMPLATE, ['left' => 2] + $context));
+        self::assertStringContainsString('<p>One more notification waits in your notification centre.</p>', $twig->render(MailerDigestSender::TEMPLATE, ['left' => 1] + $context));
         self::assertStringNotContainsString('·', $bare);
         self::assertStringNotContainsString('·', $twig->render(MailerDigestSender::TEMPLATE, ['unsubscribe_url' => null] + $context));
     }

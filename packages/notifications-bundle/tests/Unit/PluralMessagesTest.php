@@ -21,7 +21,7 @@ final class PluralMessagesTest extends TestCase
 
     /** The keys of each ICU catalogue, by domain. */
     private const array KEYS = [
-        'phil_notifications' => ['centre.unread', 'digest.subject.daily', 'digest.subject.weekly'],
+        'phil_notifications' => ['centre.unread', 'digest.left', 'digest.subject.daily', 'digest.subject.weekly'],
     ];
 
     /**
@@ -30,9 +30,11 @@ final class PluralMessagesTest extends TestCase
     public static function messages(): iterable
     {
         yield 'en, centre.unread' => ['en', 'phil_notifications', 'centre.unread', [], ['No unread notification', 'One unread notification', '2 unread notifications', '1.5 unread notifications', '1,000,000 unread notifications']];
+        yield 'en, digest.left' => ['en', 'phil_notifications', 'digest.left', [], ['0 more notifications wait in your notification centre.', 'One more notification waits in your notification centre.', '2 more notifications wait in your notification centre.', '1.5 more notifications wait in your notification centre.', '1,000,000 more notifications wait in your notification centre.']];
         yield 'en, digest.subject.daily' => ['en', 'phil_notifications', 'digest.subject.daily', [], ['Your 0 notifications of the day', 'Your notification of the day', 'Your 2 notifications of the day', 'Your 1.5 notifications of the day', 'Your 1,000,000 notifications of the day']];
         yield 'en, digest.subject.weekly' => ['en', 'phil_notifications', 'digest.subject.weekly', [], ['Your 0 notifications of the week', 'Your notification of the week', 'Your 2 notifications of the week', 'Your 1.5 notifications of the week', 'Your 1,000,000 notifications of the week']];
         yield 'fr, centre.unread' => ['fr', 'phil_notifications', 'centre.unread', [], ['Aucune notification non lue', 'Une notification non lue', '2 notifications non lues', '1,5 notification non lue', "1\u{202F}000\u{202F}000 notifications non lues"]];
+        yield 'fr, digest.left' => ['fr', 'phil_notifications', 'digest.left', [], ['0 autre notification vous attend dans votre centre de notifications.', 'Une autre notification vous attend dans votre centre de notifications.', '2 autres notifications vous attendent dans votre centre de notifications.', '1,5 autre notification vous attend dans votre centre de notifications.', "1\u{202F}000\u{202F}000 autres notifications vous attendent dans votre centre de notifications."]];
         yield 'fr, digest.subject.daily' => ['fr', 'phil_notifications', 'digest.subject.daily', [], ['Votre 0 notification du jour', 'Votre notification du jour', 'Vos 2 notifications du jour', 'Votre 1,5 notification du jour', "Vos 1\u{202F}000\u{202F}000 notifications du jour"]];
         yield 'fr, digest.subject.weekly' => ['fr', 'phil_notifications', 'digest.subject.weekly', [], ['Votre 0 notification de la semaine', 'Votre notification de la semaine', 'Vos 2 notifications de la semaine', 'Votre 1,5 notification de la semaine', "Vos 1\u{202F}000\u{202F}000 notifications de la semaine"]];
     }

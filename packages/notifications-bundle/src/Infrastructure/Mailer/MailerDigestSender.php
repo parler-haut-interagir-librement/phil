@@ -23,9 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Sends the digest through the transports of Symfony Mailer, written by the templates
  * `@PhilNotifications/email/digest.html.twig` and `digest.txt.twig` — or the application's own — and rendered before
- * it leaves, to the
- * address of an `EmailRecipientInterface`; a recipient without one is skipped. The sender is the configured address,
- * or the one the mailer's `headers` give when none is configured.
+ * it leaves, to the address of an `EmailRecipientInterface`; a recipient without one is skipped. The sender is the
+ * configured address, or the one the mailer's `headers` give when none is configured.
  *
  * It never goes through `MailerInterface`, which puts a `SendEmailMessage` on the bus when Messenger routes it: the
  * message would wait in the transport with the address and every line of the digest. The digest runs in a worker
@@ -33,6 +32,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * Each digest carries a `TrackingHeader`, which wins over the mailer's `tracking` option: opens and clicks are not
  * followed, unless the `EmailTrackingConsent` says the recipient agreed to it.
+ *
+ * The templates are given `left`, how many more notifications wait in the centre past the limit of the digest.
  *
  * With `DigestLinks`, the templates are given `preferences_url`, the application's page of notification preferences,
  * and `unsubscribe_url`, the signed link that stops the recipient's digest, each null when there is none; the signed
@@ -59,7 +60,7 @@ final readonly class MailerDigestSender implements DigestSender
     }
 
     #[Override]
-    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale): void
+    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale, int $left): void
     {
         if (!$contact instanceof EmailRecipientInterface || '' === $contact->getEmail()) {
             $this->logger?->notice('A {frequency} digest was not sent: the recipient has no email address.', ['frequency' => $frequency->value]);
@@ -78,6 +79,7 @@ final readonly class MailerDigestSender implements DigestSender
             ->context([
                 'frequency' => $frequency->value,
                 'notifications' => array_map(static fn (RenderedNotification $n): array => $n->toArray(), $notifications),
+                'left' => $left,
                 'preferences_url' => $this->links?->preferences(),
                 'unsubscribe_url' => $unsubscribe,
             ]);

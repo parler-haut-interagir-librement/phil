@@ -38,7 +38,7 @@ final class MailerDigestSenderTest extends TestCase
     public function testTheDigestIsATemplatedEmail(): void
     {
         $mailer = $this->mailer();
-        new MailerDigestSender($mailer, Translator::make(), 'notifications@example.test', 'digest.html.twig')->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1'), $this->item('n2')], 'fr');
+        new MailerDigestSender($mailer, Translator::make(), 'notifications@example.test', 'digest.html.twig')->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1'), $this->item('n2')], 'fr', 3);
 
         self::assertCount(1, $mailer->sent);
         $email = $mailer->sent[0];
@@ -48,7 +48,7 @@ final class MailerDigestSenderTest extends TestCase
         self::assertSame('2 aujourd’hui', $email->getSubject());
         self::assertSame('digest.html.twig', $email->getHtmlTemplate());
         self::assertSame('fr', $email->getLocale());
-        self::assertSame(['frequency' => 'daily', 'notifications' => [$this->item('n1')->toArray(), $this->item('n2')->toArray()], 'preferences_url' => null, 'unsubscribe_url' => null], $email->getContext());
+        self::assertSame(['frequency' => 'daily', 'notifications' => [$this->item('n1')->toArray(), $this->item('n2')->toArray()], 'left' => 3, 'preferences_url' => null, 'unsubscribe_url' => null], $email->getContext());
         self::assertSame(MailerDigestSender::TEXT_TEMPLATE, $email->getTextTemplate());
         self::assertFalse($email->getHeaders()->has('List-Unsubscribe'));
         self::assertFalse($email->getHeaders()->has('List-Unsubscribe-Post'));
@@ -57,7 +57,7 @@ final class MailerDigestSenderTest extends TestCase
     public function testTheMailersOwnSenderAndTheDefaultTemplate(): void
     {
         $mailer = $this->mailer();
-        new MailerDigestSender($mailer, Translator::make())->send(new Recipient('ada@example.test'), DigestFrequency::Weekly, [$this->item('n1')], null);
+        new MailerDigestSender($mailer, Translator::make())->send(new Recipient('ada@example.test'), DigestFrequency::Weekly, [$this->item('n1')], null, 0);
         $email = $mailer->sent[0];
 
         self::assertInstanceOf(TemplatedEmail::class, $email);
@@ -77,7 +77,7 @@ final class MailerDigestSenderTest extends TestCase
         $signer = new UriSigner('a secret of the tests', clock: new MockClock('2026-11-08 10:00:00 UTC'));
         $links = new DigestLinks(new UrlGenerator($routes, RequestContext::fromUri('https://example.test')), $signer, 'app_settings');
 
-        new MailerDigestSender($mailer, Translator::make(), links: $links, textTemplate: 'digest.txt.twig')->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null);
+        new MailerDigestSender($mailer, Translator::make(), links: $links, textTemplate: 'digest.txt.twig')->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null, 0);
         $email = $mailer->sent[0];
 
         self::assertInstanceOf(TemplatedEmail::class, $email);
@@ -95,7 +95,7 @@ final class MailerDigestSenderTest extends TestCase
     public function testOpensAndClicksAreNotFollowedByDefault(): void
     {
         $mailer = $this->mailer();
-        new MailerDigestSender($mailer, Translator::make())->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null);
+        new MailerDigestSender($mailer, Translator::make())->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null, 0);
         $email = $mailer->sent[0];
 
         self::assertInstanceOf(TemplatedEmail::class, $email);
@@ -129,7 +129,7 @@ final class MailerDigestSenderTest extends TestCase
                 return false;
             }
         };
-        new MailerDigestSender($mailer, Translator::make(), tracking: $consent)->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1'), $this->item('n2')], null);
+        new MailerDigestSender($mailer, Translator::make(), tracking: $consent)->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1'), $this->item('n2')], null, 0);
         $email = $mailer->sent[0];
 
         self::assertInstanceOf(TemplatedEmail::class, $email);
@@ -145,9 +145,9 @@ final class MailerDigestSenderTest extends TestCase
         $mailer = $this->mailer();
         $logs = new Logs();
         $sender = new MailerDigestSender($mailer, Translator::make(), logger: $logs);
-        $sender->send(new NoRecipient(), DigestFrequency::Daily, [$this->item('n1')], null);
-        $sender->send(new Recipient('', '+15550000000'), DigestFrequency::Daily, [$this->item('n1')], null);
-        new MailerDigestSender($mailer, Translator::make())->send(new NoRecipient(), DigestFrequency::Daily, [$this->item('n1')], null);
+        $sender->send(new NoRecipient(), DigestFrequency::Daily, [$this->item('n1')], null, 0);
+        $sender->send(new Recipient('', '+15550000000'), DigestFrequency::Daily, [$this->item('n1')], null, 0);
+        new MailerDigestSender($mailer, Translator::make())->send(new NoRecipient(), DigestFrequency::Daily, [$this->item('n1')], null, 0);
 
         self::assertSame([], $mailer->sent);
         self::assertSame(['notice: A daily digest was not sent: the recipient has no email address.', 'notice: A daily digest was not sent: the recipient has no email address.'], $logs->records);
@@ -166,7 +166,7 @@ final class MailerDigestSenderTest extends TestCase
                 $this->rendered[] = $message;
             }
         };
-        new MailerDigestSender($transport, Translator::make(), renderer: $renderer)->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null);
+        new MailerDigestSender($transport, Translator::make(), renderer: $renderer)->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null, 0);
 
         self::assertCount(1, $renderer->rendered);
         self::assertSame($transport->sent[0], $renderer->rendered[0]);
@@ -176,7 +176,7 @@ final class MailerDigestSenderTest extends TestCase
     {
         $this->expectException(TransportException::class);
 
-        new MailerDigestSender(MailerTransport::refusing(), Translator::make())->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null);
+        new MailerDigestSender(MailerTransport::refusing(), Translator::make())->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null, 0);
     }
 
     private function item(string $id): RenderedNotification
