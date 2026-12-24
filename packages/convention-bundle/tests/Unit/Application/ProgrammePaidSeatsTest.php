@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ConventionBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use LogicException;
 use Override;
 use Phil\ConventionBundle\Application\Programme;
 use Phil\ConventionBundle\Domain\Event\GameMasterWithdrew;
@@ -18,6 +19,7 @@ use Phil\ConventionBundle\Infrastructure\Memory\InMemoryProgrammeStore;
 use Phil\ConventionBundle\Tests\Unit\Fixture\RecordingDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Programme::class)]
@@ -145,6 +147,26 @@ final class ProgrammePaidSeatsTest extends TestCase
             new PaidSeatReleased($cy, 'NO-2', new Fee(1500, 'CAD'), ReleaseReason::SessionCancelled),
         ], $this->events->events);
         self::assertSame([], $this->programme->paidBy('NO-1'));
+    }
+
+    public function testAFailingListenerDoesNotKeepTheOtherPaidSeatsFromBeingTold(): void
+    {
+        foreach (['ana' => 'NO-1', 'ben' => 'NO-2', 'cy' => 'NO-3'] as $person => $order) {
+            $this->programme->signUp($this->paid->id, $person, order: $order);
+        }
+
+        $first = new RuntimeException('The mail server is down.');
+        $this->events->failures = [$first, new LogicException('Another failure.')];
+
+        try {
+            $this->programme->cancelSession($this->paid->id);
+            self::fail('The failure of the listener was hidden.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($first, $runtimeException);
+        }
+
+        self::assertSame(['NO-1', 'NO-2', 'NO-3'], array_map(static fn (object $event): ?string => $event instanceof PaidSeatReleased ? $event->order : null, $this->events->events));
+        self::assertNull($this->store->session($this->paid->id));
     }
 
     public function testAGameMasterWhoLeavesTellsTheTablesPlayers(): void
