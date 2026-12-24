@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\UsageMeterBundle;
 
 use Override;
+use Phil\SafeHttp\Limits;
 use Phil\UsageMeter\Dbal\DbalUsageStore;
 use Phil\UsageMeterBundle\Infrastructure\DependencyInjection\UsageMeterServices;
+use Phil\UsageMeterBundle\Infrastructure\RateLimit\MeterLimiter;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -94,7 +96,7 @@ final class PhilUsageMeterBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @phpstan-var array{store: string, dbal: array{connection: string, counter_table: string, key_table: string}, clock: string, limit_providers: list<string>, subscription_features: array{enabled: bool, prefix: string}, anchor_provider: string|null, meters: array<array-key, array{limit: mixed, calendar: string|null, timezone: string, rolling: int|null, buckets: int, billing: string|null, months: int}>, rate_limiters: array<array-key, array{meter: string, key: string, amount: int, idempotency_key: bool}>, idempotency_secret: string} $config */
+        /** @phpstan-var array{store: string, dbal: array{connection: string, counter_table: string, key_table: string}, clock: string, limit_providers: list<string>, subscription_features: array{enabled: bool, prefix: string}, anchor_provider: string|null, meters: array<array-key, array{limit: mixed, calendar: string|null, timezone: string, rolling: int|null, buckets: int, billing: string|null, months: int}>, rate_limiters: array<array-key, array{meter: string, key: string, amount: int, idempotency_key: bool, idempotency_max_body: int}>, idempotency_secret: string} $config */
         UsageMeterServices::register($builder, $config);
     }
 
@@ -153,6 +155,12 @@ final class PhilUsageMeterBundle extends AbstractBundle
                         ->booleanNode('idempotency_key')
                             ->info('Whether a POST, PUT, PATCH or DELETE request is counted once per Idempotency-Key header, so that a retry is not counted again.')
                             ->defaultFalse()
+                        ->end()
+                        ->integerNode('idempotency_max_body')
+                            ->info('The most bytes of the body of a request with an Idempotency-Key header, 1 to 64 MiB: a longer one is answered 413 and not counted.')
+                            ->defaultValue(MeterLimiter::MAX_BODY)
+                            ->min(1)
+                            ->max(Limits::MAX_BYTES)
                         ->end()
                     ->end()
                 ->end()

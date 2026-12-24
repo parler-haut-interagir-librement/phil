@@ -9,6 +9,7 @@
 | `symfony/config`, `symfony/dependency-injection` 8.2 | The configuration and the services |
 | `phil/rate-limit-bundle` | The rules that name the rate limiters, and the 429 answer |
 | `symfony/http-foundation`, `symfony/http-kernel` 8.2 | The requests the rate limiters count, the 400 answer of a malformed `Idempotency-Key` |
+| `phil/safe-http` | The body of a request with an `Idempotency-Key`, read to a ceiling |
 | `symfony/console` 8.2 | `phil:usage-meter:purge` |
 | `psr/clock` | The moment counted, from the application's clock |
 | `doctrine/dbal` 4.5, optional | The store `dbal`, the default |

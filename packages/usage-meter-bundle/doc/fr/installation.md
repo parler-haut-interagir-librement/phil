@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb521f18d439aad58b0871b521cea346dca892f3adec101ddeeac12aa6a05449 -->
+<!-- phil-dev source-sha256=dc945190c0b728864b88af16f861d1bc850589db7b440e9acf6c4062cf4a125f -->
 # Installation
 
 ## Prérequis
@@ -10,6 +10,7 @@
 | `symfony/config`, `symfony/dependency-injection` 8.2 | La configuration et les services |
 | `phil/rate-limit-bundle` | Les règles qui nomment les limiteurs de débit, et la réponse 429 |
 | `symfony/http-foundation`, `symfony/http-kernel` 8.2 | Les requêtes que comptent les limiteurs de débit, la réponse 400 d'un `Idempotency-Key` mal formé |
+| `phil/safe-http` | Le corps d'une requête avec une `Idempotency-Key`, lu jusqu'à un plafond |
 | `symfony/console` 8.2 | `phil:usage-meter:purge` |
 | `psr/clock` | Le moment compté, tiré de l'horloge de l'application |
 | `doctrine/dbal` 4.5, facultatif | Le stockage `dbal`, la valeur par défaut |

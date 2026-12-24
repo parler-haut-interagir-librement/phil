@@ -37,7 +37,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *     subscription_features: array{enabled: bool, prefix: string},
  *     anchor_provider: string|null,
  *     meters: array<array-key, MeterConfig>,
- *     rate_limiters: array<array-key, array{meter: string, key: string, amount: int, idempotency_key: bool}>,
+ *     rate_limiters: array<array-key, array{meter: string, key: string, amount: int, idempotency_key: bool, idempotency_max_body: int}>,
  *     idempotency_secret: string,
  * }
  */
@@ -153,7 +153,7 @@ final class UsageMeterServices
 
         foreach ($config['rate_limiters'] as $name => $limiter) {
             $container->register(self::RATE_LIMITER_PREFIX.$name, MeterLimiter::class)
-                ->setArguments([new Reference(UsageMeter::class), new Reference($config['clock']), (string) $name, $limiter['meter'], $limiter['idempotency_key'], $config['idempotency_secret']])
+                ->setArguments([new Reference(UsageMeter::class), new Reference($config['clock']), (string) $name, $limiter['meter'], $limiter['idempotency_key'], $config['idempotency_secret'], $limiter['idempotency_max_body']])
                 ->addTag(self::RATE_LIMITER_TAG, ['name' => (string) $name, 'key' => $limiter['key'], 'amount' => $limiter['amount']]);
         }
     }

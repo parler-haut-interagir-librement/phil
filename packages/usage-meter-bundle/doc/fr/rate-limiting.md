@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38cf15829141c0d10e78d90376e4a597957c1adb8c233ad3045e0b8425d0d474 -->
+<!-- phil-dev source-sha256=af3b6300009a7f38929b9668136f6ebf29741838d21bc2f7afe69f7992fec672 -->
 # Limitation de débit
 
 Les limiteurs de débit de ce bundle sont des limiteurs de `phil/rate-limit-bundle` qui comptent sur un compteur. Ce
@@ -74,6 +74,10 @@ Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
 - La valeur fait de 1 à 255 caractères ASCII imprimables, entre guillemets comme une chaîne de champ structuré ou non,
   sans guillemet ni barre oblique inverse à l'intérieur : `"abc"` et `abc` sont la même clé. Une autre valeur reçoit
   la réponse `400 Bad Request`. Une requête sans l'en-tête est comptée comme d'habitude.
+- Le corps est lu pour distinguer la requête d'une autre, jusqu'à `idempotency_max_body`, 10 Mio par défaut. Un corps
+  plus long reçoit la réponse `413 Content Too Large`, avant que rien ne soit compté ; montez le réglage sur le limiteur
+  d'une route qui prend de plus gros téléversements, ou envoyez-les sans l'en-tête. Le corps d'une requête sans l'en-tête
+  n'est jamais lu.
 - Le stockage ne garde jamais la valeur du client : il garde le HMAC-SHA-256, sous une clé dérivée de `idempotency_secret` par HKDF-SHA256
   sous `phil_usage_meter.meter_limiter`, du nom du
   limiteur, de la méthode, de l'URI avec sa chaîne de requête, du SHA-256 du corps et de la valeur. La même clé sur une

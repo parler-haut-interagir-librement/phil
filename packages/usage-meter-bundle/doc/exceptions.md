@@ -9,6 +9,7 @@ The bundle has no exception of its own.
 | The container is built with rate limiters and without `PhilRateLimitBundle` registered | `InvalidConfigurationException` |
 | The container is built with `store: dbal` without `doctrine/dbal` | `InvalidConfigurationException` |
 | A keyed limiter receives a malformed `Idempotency-Key` header | `Symfony\Component\HttpKernel\Exception\BadRequestHttpException`, rendered as 400 |
+| A keyed limiter receives, with that header, a body longer than `idempotency_max_body` | `Symfony\Component\HttpKernel\Exception\HttpException`, rendered as 413; nothing is counted |
 | A request would take its subject past the quota of a limiter's meter | `phil/rate-limit-bundle`'s `TooManyRequests`, rendered as 429 |
 
 The library's own exceptions — `QuotaExceeded`, `UnknownMeter`, `InvalidUsage` — reach the code that calls
