@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4c5796ecfd822fdf1bbbebc194a08c7a373dc5d9e9ac7c99981f5ea8eee5cb6 -->
+<!-- phil-dev source-sha256=bf18be1bb3093599668ffd507c53f3d4fb929af494fe03841933865b659adcb5 -->
 # Points d'extension
 
 | Point | Comment |
@@ -12,6 +12,8 @@
 | Plus de champs dans un formulaire de connexion ou d'inscription | Le bloc `content` de `LoginForm` et de `SignupForm` ; leurs noms de champs et leurs identifiants en props |
 | Les couleurs des séries d'un graphique | Les tonalités de phil-ux, `isPrimary` à `isNeutral`, dont la feuille de style de l'application surcharge les jetons `--phil-tone-*` ; les tirets sur `.isChartLine.isInfo` et les autres |
 | Les noms des copies | La configuration `ux_toolkit` de l'application : dossiers et sous-dossier |
+| Les noms par lesquels un bundle appelle les recettes | `phil_ux_kit.components.subdirectory`, celui d'`ux_toolkit` quand il est nul : voir [Installation](installation.md#les-recettes-quappelle-un-bundle) |
+| La page des bundles | Les blocs de `@PhilUxKit/layout.html.twig`, ou `templates/bundles/PhilUxKitBundle/layout.html.twig` à sa place |
 | Les textes d'une recette | Ses props et ses blocs : `closeLabel`, `label`, `text`, `pauseLabel`, `placeholder`… ; pour toutes les pages, les messages du domaine `phil_ux_kit` dans le catalogue de l'application |
 | Une recette du kit Common | Installée depuis le kit Common, avec `--kit=common` |
 | Ce que le navigateur fait nativement | `dialog`, `sheet` et `AlertDialog` portent `closedby="closerequest"`, les deux premiers `closedby="any"` avec `isLightDismiss`, tous trois `command` et `commandfor` ; le contrôleur `dialog` ne fait que ce que le navigateur ne fait pas, comme le détectent `hasInvokers()` et `hasLightDismiss()` |

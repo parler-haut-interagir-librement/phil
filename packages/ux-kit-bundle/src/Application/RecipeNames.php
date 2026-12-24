@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Phil\DataTableBundle\Infrastructure\Twig;
+namespace Phil\UxKitBundle\Application;
 
 /**
  * The names under which the recipes of the kit are installed, the application's components directory holding them in
- * the subdirectory of its `ux_toolkit` configuration: with `ui`, `Button` is `ui:Button`.
+ * the subdirectory of its `ux_toolkit` configuration: with `ui`, `Card:Title` is `ui:Card:Title`.
  */
-final readonly class KitComponents
+final readonly class RecipeNames
 {
     private string $prefix;
 

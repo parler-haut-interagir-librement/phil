@@ -63,6 +63,65 @@ Image, `symfony/ux-image` with its bundle registered; `image_json_ld()`, which t
 of the image recipes calls, writes through `phil/structured-data`. Each stays optional, and the function says so when
 its package is missing.
 
+## The recipes a bundle calls
+
+A bundle that draws with the kit requires `phil/ux-kit-bundle` and declares in its `composer.json` the recipes its
+templates call; those a recipe depends on come with it:
+
+```json
+{
+    "extra": {
+        "phil-ux-kit": {
+            "recipes": ["alert", "button"]
+        }
+    }
+}
+```
+
+Its templates name each component with `phil_ux_kit()`, since the application may install the recipes in a subdirectory
+and the Toolkit rewrites the names only in the files it copies:
+
+```twig
+{% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}Vote{% endblock %}{% endcomponent %}
+```
+
+Nothing copies the recipes into the application by itself. When the container is built, at the first start after a
+deployment too, a warning on the `phil_ux_kit` channel lists the declared recipes that are missing, or incomplete, the
+packages that call them and the commands to copy:
+
+```text
+- button, called by acme/polls-bundle: php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
+
+```yaml
+# config/packages/phil_ux_kit.yaml
+phil_ux_kit:
+    components:
+        subdirectory: null   # that of the UX Toolkit when null; "ui" for <twig:ui:Button>, "" for none
+    recipes:
+        check: true          # false when classes stand in for the templates of the recipes
+```
+
+The subdirectory comes from `ux_toolkit.components.subdirectory`. Where the UX Toolkit is not installed, as in
+production when it is a development dependency, say it again in `phil_ux_kit.components.subdirectory`.
+
+## The page of a bundle
+
+`@PhilUxKit/layout.html.twig` is the page the templates of a bundle extend: the stylesheet `phil-ux/phil-ux.css` through
+`asset()`, the link to the content, then `main`. It writes no style of its own, so a strict Content Security Policy
+holds. A bundle that extends it declares the recipe `skip-link`.
+
+```twig
+{% extends '@PhilUxKit/layout.html.twig' %}
+
+{% block title %}Votes{% endblock %}
+
+{% block content %}<h1>Votes</h1>{% endblock %}
+```
+
+Its other blocks are `head`, empty, `stylesheets` and `javascripts`, empty. The language is that of the request. The
+application replaces the page for every bundle in `templates/bundles/PhilUxKitBundle/layout.html.twig`.
+
 ## Until the repository is published
 
 Copy the files of the recipes the page needs, from this directory, keeping their names:

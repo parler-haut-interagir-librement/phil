@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Phil\AccessBundle\Infrastructure\DependencyInjection;
+namespace Phil\UxKitBundle\Infrastructure\DependencyInjection;
 
 use Override;
-use Phil\AccessBundle\Infrastructure\Twig\KitComponents;
+use Phil\UxKitBundle\Application\RecipeNames;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Names the recipes of the kit after the components subdirectory of the Symfony UX Toolkit, unless the bundle's own
- * configuration says it; nothing without Symfony UX Twig Component.
+ * Names the recipes after the components subdirectory of the Symfony UX Toolkit, unless `phil_ux_kit.components`
+ * says it. The parameter of the Toolkit exists only while the container is built.
  */
 final readonly class KitSubdirectoryPass implements CompilerPassInterface
 {
@@ -20,17 +20,13 @@ final readonly class KitSubdirectoryPass implements CompilerPassInterface
     #[Override]
     public function process(ContainerBuilder $container): void
     {
-        if (!$container->hasDefinition(KitComponents::class)) {
-            return;
-        }
+        $names = $container->getDefinition(RecipeNames::class);
 
-        $definition = $container->getDefinition(KitComponents::class);
-
-        if (null !== $definition->getArgument(0)) {
+        if (null !== $names->getArgument(0)) {
             return;
         }
 
         $subdirectory = $container->hasParameter(self::TOOLKIT_SUBDIRECTORY) ? $container->getParameter(self::TOOLKIT_SUBDIRECTORY) : null;
-        $definition->setArgument(0, \is_string($subdirectory) ? $subdirectory : '');
+        $names->setArgument(0, \is_string($subdirectory) ? $subdirectory : '');
     }
 }

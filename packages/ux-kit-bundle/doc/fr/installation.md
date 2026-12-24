@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2fa28d4b252a3515f3128198b0eb9821a59ad5bfc514161348fac4367478deeb -->
+<!-- phil-dev source-sha256=d4fccc8c6682ae056ca565f171e7ad2b1415203abef42869e472d65501226549 -->
 # Installation
 
 ## La feuille de style
@@ -65,6 +65,65 @@ débogage du noyau à moins d'être posé.
 Image, `symfony/ux-image` avec son bundle inscrit ; `image_json_ld()`, qu'appelle la prop
 `structured` des recettes d'images, écrit par `phil/structured-data`. Chacun reste facultatif, et la fonction le dit
 quand son paquet manque.
+
+## Les recettes qu'appelle un bundle
+
+Un bundle qui dessine avec le kit exige `phil/ux-kit-bundle` et déclare dans son `composer.json` les recettes
+qu'appellent ses gabarits ; celles dont une recette dépend viennent avec elle :
+
+```json
+{
+    "extra": {
+        "phil-ux-kit": {
+            "recipes": ["alert", "button"]
+        }
+    }
+}
+```
+
+Ses gabarits nomment chaque composant par `phil_ux_kit()`, puisque l'application peut installer les recettes dans un
+sous-dossier et que le Toolkit ne réécrit les noms que dans les fichiers qu'il copie :
+
+```twig
+{% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}Vote{% endblock %}{% endcomponent %}
+```
+
+Rien ne copie les recettes tout seul dans l'application. À la construction du conteneur, donc aussi au premier démarrage
+après un déploiement, un avertissement sur le canal `phil_ux_kit` donne les recettes déclarées qui manquent, ou qui sont
+incomplètes, les paquets qui les appellent et les commandes à copier :
+
+```text
+- button, called by acme/polls-bundle: php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
+
+```yaml
+# config/packages/phil_ux_kit.yaml
+phil_ux_kit:
+    components:
+        subdirectory: null   # that of the UX Toolkit when null; "ui" for <twig:ui:Button>, "" for none
+    recipes:
+        check: true          # false when classes stand in for the templates of the recipes
+```
+
+Le sous-dossier vient de `ux_toolkit.components.subdirectory`. Là où l'UX Toolkit n'est pas installé, comme en
+production quand il est une dépendance de développement, répétez-le dans `phil_ux_kit.components.subdirectory`.
+
+## La page d'un bundle
+
+`@PhilUxKit/layout.html.twig` est la page qu'étendent les gabarits d'un bundle : la feuille `phil-ux/phil-ux.css` par
+`asset()`, le lien vers le contenu, puis `main`. Elle n'écrit aucun style, donc une politique de sécurité du contenu
+stricte tient. Un bundle qui l'étend déclare la recette `skip-link`.
+
+```twig
+{% extends '@PhilUxKit/layout.html.twig' %}
+
+{% block title %}Votes{% endblock %}
+
+{% block content %}<h1>Votes</h1>{% endblock %}
+```
+
+Ses autres blocs sont `head`, vide, `stylesheets` et `javascripts`, vide. La langue est celle de la requête.
+L'application remplace la page pour tous les bundles dans `templates/bundles/PhilUxKitBundle/layout.html.twig`.
 
 ## Tant que le dépôt n'est pas publié
 

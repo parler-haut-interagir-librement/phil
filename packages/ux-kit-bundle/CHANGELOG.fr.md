@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f119a6f42c9c266a7a9a943bd3b16fdb6bebfa4400d7514dd128bbb133ebad7 -->
+<!-- phil-dev source-sha256=094c424092bcf485e618cb24b512a7c60cd32b0fd45d06db238d166c906139c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -57,6 +57,14 @@ La prochaine version est la 0.11.0-alpha.
 
 ### Ajouté
 
+- `phil_ux_kit()`, le nom d'un composant du kit pour les gabarits d'un bundle, dans le sous-dossier de la configuration
+  `ux_toolkit` ou de `phil_ux_kit.components.subdirectory` ; une seule fonction à la place de la copie que tenait chaque
+  bundle.
+- Un bundle déclare les recettes qu'appellent ses gabarits sous `extra.phil-ux-kit.recipes` de son `composer.json`. À la
+  construction du conteneur, un avertissement donne celles que l'application n'a pas installées, les paquets qui les
+  appellent et les commandes `ux:install` à copier ; `phil_ux_kit.recipes.check` le coupe.
+- `@PhilUxKit/layout.html.twig`, la page qu'étendent les gabarits d'un bundle : la feuille de style, le lien vers le
+  contenu et `main`, dans la langue de la requête, sans style à elle.
 - La recette `Link` : `isExternal` et `isWanted` disent en mots cachés qu'un lien ouvre une nouvelle fenêtre ou que sa
   page est encore à créer ; `isInline` à faux pour un lien seul.
 - La recette `Highlight`, le filtre `highlight_terms` et le noyau `highlight_core.js` : les mots cherchés dans des
