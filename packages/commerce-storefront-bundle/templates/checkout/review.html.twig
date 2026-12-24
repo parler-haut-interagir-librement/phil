@@ -4,6 +4,7 @@
 {% block storefront %}
 <h1>{{ 'storefront.checkout.review'|trans }}</h1>
 {% set order = cart.order %}
+{% if changed %}<p class="phil-storefront__error" role="alert">{{ 'storefront.checkout.changed'|trans }}</p>{% endif %}
 {% if issues is not empty %}
 <section class="isCard" role="alert">
     <h2>{{ 'storefront.checkout.issues'|trans }}</h2>
@@ -38,6 +39,7 @@
 <form class="phil-storefront__form" method="post" action="{{ path('phil_commerce_storefront_checkout_place') }}">
     <input type="hidden" name="_token" value="{{ csrf_token }}">
     <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+    <input type="hidden" name="reviewed" value="{{ reviewed }}">
     {% if payment_methods|length == 1 %}
     <input type="hidden" name="payment_method" value="{{ payment_methods|first }}">
     {% else %}

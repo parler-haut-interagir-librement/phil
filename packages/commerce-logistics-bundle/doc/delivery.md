@@ -45,15 +45,21 @@ $exclusions[0]->lines;          // the OrderLine of the figurine: what the cart 
   offered again.
 - **Only what ships counts**: a line that does not ship — a workshop, a download — excludes nothing.
 - **The chosen method follows**: `chosen()` reads the offered methods, so a method an item rules out no longer adds
-  its charge. The port is described in [extension-points.md](extension-points.md#deliveryeligibility).
+  its charge, and the order is not placed until another is chosen or the item leaves. The port is described in
+  [extension-points.md](extension-points.md#deliveryeligibility).
 
 ## What an order pays
 
 `ShippingProcessor` is an order processor of the core, tagged after the catalogue's `PromotionProcessor` and before the
 core's `TaxOrderProcessor`. For the method the order chose (`OrderModifier::chooseDeliveryMethod()`), if it still serves
 the order's tax zone in its currency, it adds one `Shipping` adjustment labelled as the method: its price, or zero once
-the lines, **after their promotions**, reach its threshold. A method withdrawn, of another zone or unknown adds nothing;
-the application checks `DeliveryOptions::chosen()` before placing the order.
+the lines, **after their promotions**, reach its threshold.
+
+A method of the store that no longer serves the order — withdrawn, of another zone or currency, ruled out by a line —
+adds nothing, and the processor leaves the core's `DeliveryMethodWithdrawn` issue on the order: `OrderModifier::place()`
+throws `OrderLocked` until the method serves it again or another is chosen. `DeliveryOptions::withdrawn()` returns that
+method, for a page to name it. A code the store does not know adds nothing and leaves no issue: a store may ship by
+methods of its own, and its application then checks them before placing the order.
 
 `ShippingTaxProcessor` taxes that charge, tagged after the core's `TaxOrderProcessor`: GST and QST apply to delivery
 the seller charges as they apply to the goods it carries. The charge is shared among the tax categories of the lines

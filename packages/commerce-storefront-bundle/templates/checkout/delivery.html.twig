@@ -4,6 +4,12 @@
 {% block storefront %}
 <h1>{{ 'storefront.checkout.delivery'|trans }}</h1>
 {% if error %}<p class="phil-storefront__error" role="alert">{{ error }}</p>{% endif %}
+{% if withdrawn %}<p class="phil-storefront__error" role="alert">{{ 'storefront.checkout.delivery_withdrawn'|trans }}</p>{% endif %}
+{% if options is empty %}
+<p>{{ 'storefront.checkout.no_delivery'|trans }}</p>
+<p><a href="{{ path('phil_commerce_storefront_checkout') }}">{{ 'storefront.checkout.change_details'|trans }}</a></p>
+<p><a href="{{ path('phil_commerce_storefront_cart') }}">{{ 'storefront.checkout.edit_cart'|trans }}</a></p>
+{% else %}
 <form class="phil-storefront__form" method="post" action="{{ path('phil_commerce_storefront_checkout_delivery') }}">
     <input type="hidden" name="_token" value="{{ csrf_token }}">
     <fieldset>
@@ -14,4 +20,5 @@
     </fieldset>
     <button class="isButton isPrimary" type="submit">{{ 'storefront.checkout.continue'|trans }}</button>
 </form>
+{% endif %}
 {% endblock %}

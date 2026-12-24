@@ -6,15 +6,25 @@ namespace Phil\CommerceLogisticsBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
 use Override;
+use Phil\CommerceBundle\Application\ChannelMethods;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\Port\OrderProcessor;
 use Phil\CommerceBundle\Application\Port\SellableResolver;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
+use Phil\CommerceBundle\Domain\Exception\OrderLocked;
+use Phil\CommerceBundle\Domain\Model\Channel;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Order\CartIssueKind;
+use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\Repository\ChannelRepository;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceLogisticsBundle\Application\AnyDeliveryEligibility;
+use Phil\CommerceLogisticsBundle\Application\Contract\DeliveryEligibility;
 use Phil\CommerceLogisticsBundle\Application\DeliveryOptions;
 use Phil\CommerceLogisticsBundle\Application\ShippingProcessor;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\DeliveryKind;
@@ -74,6 +84,128 @@ final class DeliveryTest extends TestCase
         self::assertNull(new DeliveryOptions($this->methods)->chosen($this->order(1, 'QC')));
     }
 
+    public function testAnOrderIsNotPlacedByAMethodWithdrawnSinceItWasChosen(): void
+    {
+        $order = $this->order(2, 'QC', 'post');
+        $this->methods->findMethod('post')?->withdraw();
+
+        $this->assertNotPlaced($order);
+        self::assertSame([], $this->shipping($order));
+
+        $this->methods->findMethod('post')?->restore();
+        $this->modifier()->place($order, new DateTimeImmutable());
+
+        self::assertSame(OrderState::Placed, $order->state());
+        self::assertSame([['Postes Canada', 1_200, null]], $this->shipping($order));
+    }
+
+    public function testAnOrderIsNotPlacedByAMethodThatDoesNotServeItsNewZone(): void
+    {
+        $order = $this->order(2, 'QC', 'post');
+        $this->modifier()->changeTaxZone($order, 'BC');
+        $this->assertNotPlaced($order);
+
+        $this->modifier()->chooseDeliveryMethod($order, 'pickup');
+        self::assertSame([], $order->issues());
+        $this->modifier()->place($order, new DateTimeImmutable());
+        self::assertSame(OrderState::Placed, $order->state());
+    }
+
+    public function testAnOrderIsNotPlacedByAMethodItsQuantityRulesOut(): void
+    {
+        $eligibility = new class implements DeliveryEligibility {
+            #[Override]
+            public function excludes(DeliveryMethod $method, OrderLine $line): bool
+            {
+                return 'post' === $method->code && $line->quantity > 3;
+            }
+        };
+        $modifier = $this->modifier(eligibility: $eligibility);
+        $order = $this->order(3, 'QC', 'post');
+        $dice = SellableReference::of('product', 'dice');
+        $modifier->changeQuantity($order, $dice, 4, PricingContext::of(4, new DateTimeImmutable()));
+        $this->assertNotPlaced($order, $modifier);
+
+        $modifier->changeQuantity($order, $dice, 3, PricingContext::of(3, new DateTimeImmutable()));
+        self::assertSame([], $order->issues());
+        self::assertSame([['Postes Canada', 1_200, null]], $this->shipping($order));
+    }
+
+    /**
+     * A store that ships by its own methods installs the bundle for its stock alone.
+     */
+    public function testACodeTheStoreDoesNotKnowIsLeftToTheApplication(): void
+    {
+        $order = $this->order(1, 'QC', 'drone');
+        self::assertNull(new DeliveryOptions($this->methods)->withdrawn($order));
+        $this->modifier()->place($order, new DateTimeImmutable());
+
+        self::assertSame(OrderState::Placed, $order->state());
+    }
+
+    public function testNoMethodChosenLeavesNoIssue(): void
+    {
+        $order = $this->order(1, 'QC');
+
+        self::assertNull(new DeliveryOptions($this->methods)->withdrawn($order));
+        self::assertSame([], $order->issues());
+    }
+
+    /**
+     * The core raises the issue for the channel before the processors run: a method the store still offers does not
+     * resolve it.
+     */
+    public function testTheIssueOfTheChannelStays(): void
+    {
+        $channels = new class implements ChannelRepository {
+            #[Override]
+            public function find(string $code): Channel
+            {
+                $channel = Channel::create($code, 'Web', Currency::of('CAD'), 'en_CA');
+                $channel->deliverBy(['pickup']);
+
+                return $channel;
+            }
+
+            #[Override]
+            public function all(): array
+            {
+                return [];
+            }
+
+            #[Override]
+            public function add(Channel $channel): void
+            {
+            }
+        };
+        $modifier = $this->modifier(channelMethods: new ChannelMethods($channels));
+        $order = Order::open('1', Currency::of('CAD'));
+        $order->changeChannel('web');
+
+        $modifier->add($order, SellableReference::of('product', 'dice'), 1, PricingContext::of(1, new DateTimeImmutable()));
+        $modifier->changeTaxZone($order, 'QC');
+
+        $order->chooseDeliveryMethod('post');
+        $this->assertNotPlaced($order, $modifier);
+        self::assertSame([['Postes Canada', 1_200, null]], $this->shipping($order));
+
+        $order->chooseDeliveryMethod('pickup');
+        $modifier->place($order, new DateTimeImmutable());
+        self::assertSame(OrderState::Placed, $order->state());
+    }
+
+    private function assertNotPlaced(Order $order, ?OrderModifier $modifier = null): void
+    {
+        try {
+            ($modifier ?? $this->modifier())->place($order, new DateTimeImmutable());
+            self::fail('The order was placed.');
+        } catch (OrderLocked) {
+        }
+
+        self::assertSame(OrderState::Cart, $order->state());
+        self::assertSame([[CartIssueKind::DeliveryMethodWithdrawn, 'post']], array_map(static fn (CartIssue $issue): array => [$issue->kind, $issue->deliveryMethod], $order->issues()));
+    }
+
     /**
      * @param list<DeliveryMethod> $methods
      *
@@ -93,6 +225,17 @@ final class DeliveryTest extends TestCase
     }
 
     private function order(int $quantity, ?string $zone, ?string $method = null, int $discount = 0): Order
+    {
+        $modifier = $this->modifier($discount);
+        $order = Order::open('1', Currency::of('CAD'));
+        $modifier->add($order, SellableReference::of('product', 'dice'), $quantity, PricingContext::of(1, new DateTimeImmutable()));
+        $modifier->changeTaxZone($order, $zone);
+        $modifier->chooseDeliveryMethod($order, $method);
+
+        return $order;
+    }
+
+    private function modifier(int $discount = 0, DeliveryEligibility $eligibility = new AnyDeliveryEligibility(), ?ChannelMethods $channelMethods = null): OrderModifier
     {
         $sellables = new class implements SellableResolver {
             #[Override]
@@ -118,13 +261,9 @@ final class DeliveryTest extends TestCase
                 $order->replaceAdjustments(AdjustmentType::Promotion, 0 === $this->discount ? [] : [Adjustment::of(AdjustmentType::Promotion, 'Promo', Money::of(-$this->discount, Currency::of('CAD')), SellableReference::of('product', 'dice'))]);
             }
         };
-        $modifier = new OrderModifier([$sellables], [], [$promotion, new ShippingProcessor(new DeliveryOptions($this->methods))]);
-        $order = Order::open('1', Currency::of('CAD'));
-        $modifier->add($order, SellableReference::of('product', 'dice'), $quantity, PricingContext::of(1, new DateTimeImmutable()));
-        $modifier->changeTaxZone($order, $zone);
-        $modifier->chooseDeliveryMethod($order, $method);
+        $shipping = new ShippingProcessor(new DeliveryOptions($this->methods, $eligibility), $channelMethods);
 
-        return $order;
+        return new OrderModifier([$sellables], [], [$promotion, $shipping], channelMethods: $channelMethods);
     }
 
     private function cad(int $minorUnits): Money

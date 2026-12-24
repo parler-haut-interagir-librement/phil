@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9cab1dc4fcdc173c7e73e17c59e1a37dcc2f6ddbd7e7e7c0a6a644cdb169fda -->
+<!-- phil-dev source-sha256=14817e51896c51f52522d8cd9936bf11c6601d44e1514e6d62abbac250440785 -->
 # Parcours
 
 Chaque page de la vitrine, sous le préfixe avec lequel l'application importe les routes. Une page GET ne change rien ;
@@ -46,7 +46,8 @@ dans le même panier ; une fois sa commande passée, le produit suivant en ouvre
 - `POST /cart/update` prend `lines[]` et `quantities[]`, une quantité de 0 retirant la ligne, ou `remove`, la référence
   de la ligne.
 - La page du panier affiche le Live Component `PhilStorefrontCart`, un simple formulaire qui envoie à `/cart/update`,
-  dont le composant reprend les boutons quand JavaScript s'exécute.
+  dont le composant reprend les boutons quand JavaScript s'exécute. Chaque action nomme sa ligne, jamais sa position :
+  quand le panier a changé dans un autre onglet et qu'une ligne affichée n'y est plus, rien ne change et la page le dit.
 
 Une ligne contient de 1 à `max_quantity` unités. Un produit que le canal ne laisse pas commander, un SKU inconnu ou
 une quantité hors des bornes répond 422 avec une page qui le dit.
@@ -58,21 +59,25 @@ une quantité hors des bornes répond 422 avec une page qui le dit.
    demande une. L'adresse fixe la zone de taxation de la commande par `TaxZones`, et les processeurs du noyau la
    taxent.
 2. **Livraison** (`/checkout/delivery`) : les méthodes de `DeliveryOptionSource`, avec ce que chacune coûte à la
-   commande. S'il n'y en a aucune, l'étape est sautée.
+   commande. S'il n'y en a aucune, l'étape est sautée. Une méthode choisie qui n'est plus offerte — le panier,
+   l'adresse ou la boutique a changé — ramène ici l'acheteur depuis la révision et depuis la passation, même quand il ne
+   reste aucune autre méthode : la page mène alors aux coordonnées et au panier.
 3. **Révision** (`/checkout/review`) : les lignes, les taxes et le total, l'adresse, la méthode de paiement parmi les
    `payment_methods` que le noyau accepte en ce moment — une méthode qu'aucun *gateway* ne sert est écartée —, et une
-   clé d'idempotence de 192 bits aléatoires dans le formulaire. Les problèmes que le noyau garde sur le panier sont
-   énumérés au-dessus : un prix changé, avec le prix que l'acheteur a vu et le nouveau, et le formulaire
+   clé d'idempotence de 192 bits aléatoires dans le formulaire, avec l'empreinte de ce que la page montre : le numéro de
+   la commande, ses lignes, ses frais et son total, la livraison et les adresses. Les problèmes que le noyau garde sur
+   le panier sont énumérés au-dessus : un prix changé, avec le prix que l'acheteur a vu et le nouveau, et le formulaire
    `POST /checkout/acknowledge` qui accepte les nouveaux prix ; une ligne qui n'est plus vendue, avec le retour au
    panier ; un mode de paiement retiré, qu'un autre choix règle.
 4. **Passation** (`POST /checkout/place`) : le `OrderModifier` du noyau revoit le panier selon ce qui est vendu en ce
    moment et le passe, puis son paiement est lancé par les `Payments` du noyau pour ce qui reste à payer. Une revue qui
-   trouve un problème ne passe rien : le problème est enregistré avec le panier et l'acheteur retourne à la révision.
-   La même clé sur une commande déjà passée répond par un 303 vers la confirmation et ne lance aucun second paiement ;
-   une autre clé est refusée. Quand la première soumission s'est arrêtée avant d'enregistrer un paiement, la même clé
-   lance ce paiement, par la méthode avec laquelle la commande a été passée, à partir de 90 secondes après la passation :
-   plus tôt, la première soumission attend peut-être encore le processeur, et l'acheteur arrive à la confirmation, qui
-   offre de payer.
+   trouve un problème ne passe rien : le problème est enregistré avec le panier et l'acheteur retourne à la révision. De
+   même quand la commande n'est plus celle qui a été relue, parce qu'un autre onglet l'a changée ou qu'une promotion est
+   terminée : la révision le dit et montre la commande telle qu'elle est. La même clé sur une commande déjà passée
+   répond par un 303 vers la confirmation et ne lance aucun second paiement ; une autre clé est refusée. Quand la
+   première soumission s'est arrêtée avant d'enregistrer un paiement, la même clé lance ce paiement, par la méthode avec
+   laquelle la commande a été passée, à partir de 90 secondes après la passation : plus tôt, la première soumission
+   attend peut-être encore le processeur, et l'acheteur arrive à la confirmation, qui offre de payer.
 
    - Un *gateway* qui donne une redirection envoie l'acheteur à la page https du processeur.
    - Celui qui donne un secret client affiche `checkout/pay.html.twig`, qu'une application dont le processeur exécute
@@ -104,7 +109,11 @@ un paiement échoué par exemple.
 `POST /checkout/claim` envoie un lien à usage unique à l'adresse avec laquelle la commande a été passée, une fois par
 commande, et répond de la même façon qu'un lien soit parti ou non. Avec `claims.bus`, la requête envoie un message
 `SendClaimLink`, qui porte le numéro de la commande et la locale, et le *worker* qui le traite émet le lien et envoie
-le courriel. Le lien ouvre une page qui nomme la commande et ne change rien ; un client connecté la confirme par un
+le courriel. Quand le serveur de courriel le refuse, la panne est levée, afin que le message soit repris, et l'essai
+suivant envoie un autre lien de la même revendication ; sans bus, l'acheteur redemande le lien. Un courriel dont l'envoi
+est suivi d'une panne peut partir deux fois : les deux liens s'ouvrent, pour une seule revendication. Un *worker* arrêté
+entre le lien qu'il a émis et le passage à la caisse qu'il enregistre laisse une revendication qu'aucune reprise ne
+termine. Le lien ouvre une page qui nomme la commande et ne change rien ; un client connecté la confirme par un
 formulaire, qui lui rattache la commande, puis utilise le lien. La page ne s'ouvre ensuite plus ; le même client qui
 confirme de nouveau est envoyé à la commande, afin qu'une revendication interrompue par une panne se termine avec le
 même lien, jusqu'à son expiration.

@@ -10,6 +10,7 @@ use LogicException;
 use Override;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
+use Phil\CommerceStorefrontBundle\Application\ClaimLink;
 use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinks;
 use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinkSender;
 use Phil\CommerceStorefrontBundle\Application\Contract\UnitOfWork;
@@ -141,9 +142,15 @@ final class ClaimLinkRequestsTest extends TestCase
         };
         $links = new class implements ClaimLinks {
             #[Override]
-            public function issue(string $orderNumber, DateTimeImmutable $expiresAt): ?string
+            public function issue(string $orderNumber, DateTimeImmutable $expiresAt): ClaimLink
             {
                 throw new LogicException('No link is issued for an order the store does not hold.');
+            }
+
+            #[Override]
+            public function reissue(string $id): ?ClaimLink
+            {
+                return null;
             }
 
             #[Override]

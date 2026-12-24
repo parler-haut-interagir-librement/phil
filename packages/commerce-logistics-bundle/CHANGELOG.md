@@ -6,6 +6,19 @@ All notable changes to `phil/commerce-logistics-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.2-alpha.
+
+### Fixed
+
+- An order is no longer placed by a delivery method that stopped serving it: withdrawn since it was chosen, of another
+  zone, or ruled out by a line. It lost its delivery charge and kept the method. `ShippingProcessor` now leaves the
+  core's `DeliveryMethodWithdrawn` issue on the order, until the method serves it again or another is chosen. The core
+  refuses a quote and the change of a placed order the same way: `OrderChanges::confirm()` then throws `OrderLocked`
+  after it reopened the order, so the application saves nothing. A code the store does not know stays the application's.
+- `DeliveryOptions::withdrawn()` returns the method of the store the order chose that no longer serves it, or `null`.
+
 ## 0.6.1-alpha - 2026-12-22
 
 ### Fixed

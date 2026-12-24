@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6815c883c174e8f9922f251bf73aac246101fd2b94c45530a5a1c991fa1cf0f -->
+<!-- phil-dev source-sha256=0ccc482ac2285e02d672d4ea5963b26327b8cc4ea35fabb81ca8110ab69a694e -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -11,11 +11,11 @@ Créez un alias du port vers votre propre service, ou nommez-le dans la configur
 | Port | Valeur par défaut | Implémentez-le pour |
 |---|---|---|
 | `Application\Contract\CustomerAccounts` | `UserIdentifierAccounts` : l'identifiant de l'utilisateur tient lieu de client, aucune fiche n'est créée | Associer vos utilisateurs à vos clients, et créer une fiche de client quand un acheteur en demande une (option `customer_accounts`). |
-| `Application\Contract\DeliveryOptionSource` | `LogisticsDeliveryOptions` avec `phil/commerce-logistics-bundle`, `NoDeliveryOptions` sinon | Offrir vos propres méthodes de livraison (option `delivery_options`) ; un processeur de commande de votre cru facture celle qui est choisie. |
+| `Application\Contract\DeliveryOptionSource` | `LogisticsDeliveryOptions` avec `phil/commerce-logistics-bundle`, `NoDeliveryOptions` sinon | Offrir vos propres méthodes de livraison (option `delivery_options`) ; un processeur de commande de votre cru facture celle qui est choisie. Une méthode choisie que la source ne donne plus arrête la commande à l'étape de livraison, même quand la liste est vide : quand il ne reste rien à livrer, retirez-la par `OrderModifier::chooseDeliveryMethod($order, null)`. |
 | `Application\Contract\TaxZones` | `ConfiguredTaxZones`, d'après `tax_zones` | Trouver autrement la zone de taxation d'une adresse. |
 | `Application\Contract\OrderNumbers` | `RandomOrderNumbers`, un préfixe et 80 bits aléatoires | Numéroter les commandes d'après votre propre séquence. |
 | `Application\Contract\CustomerOrders` | `DoctrineCustomerOrders` | Lire les commandes d'un client ailleurs. |
-| `Application\Contract\ClaimLinks` | `AccessLinksClaimLinks`, avec `claims.enabled` | Conserver ailleurs les liens de revendication ; `orderOf()` nomme la commande jusqu'à l'expiration du lien, même une fois utilisé. |
+| `Application\Contract\ClaimLinks` | `AccessLinksClaimLinks`, avec `claims.enabled` | Conserver ailleurs les liens de revendication ; `issue()` donne le premier lien d'une commande et `reissue()` un autre de la même revendication, par son identifiant, pour un courriel qui n'est pas parti ; `orderOf()` nomme la commande jusqu'à l'expiration du lien, même une fois utilisé. |
 | `Application\Contract\ClaimLinkSender` | `MailerClaimLinkSender`, avec `claims.enabled` | Envoyer autrement le lien de revendication ; il s'exécute là où `SendClaimLink` est traité : envoyez-le tout de suite plutôt que de mettre l'adresse en file. |
 | `Application\Contract\ClaimLinkRequests` | `ImmediateClaimLinkRequests`, ou `MessengerClaimLinkRequests` avec `claims.bus` | Confier la demande d'un lien de revendication à autre chose que la requête ou un bus de Messenger. |
 | `Application\Contract\UnitOfWork` | `DoctrineUnitOfWork` | Valider autrement les étapes. |

@@ -16,6 +16,7 @@ use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinkRequests;
 use Phil\CommerceStorefrontBundle\Application\Contract\CustomerAccounts;
 use Phil\CommerceStorefrontBundle\Application\GuestClaims;
 use Phil\CommerceStorefrontBundle\Application\PaymentRetries;
+use Phil\CommerceStorefrontBundle\Domain\Exception\ReviewOutdated;
 use Phil\CommerceStorefrontBundle\Domain\Model\Checkout;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\EmailAddress;
 use Phil\CommerceStorefrontBundle\Domain\ValueObject\ShippingAddress;
@@ -29,8 +30,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Checkout in plain forms: the buyer's details, the delivery when the store offers a choice, the review that places
  * the order and starts its payment, and the confirmation. Every page is private; every form carries the CSRF token,
- * and the review an idempotency key, so that a second submission of it places nothing. The review shows the issues
- * the core keeps on the cart; the confirmation of an order that still owes offers to pay it again.
+ * and the review an idempotency key, so that a second submission of it places nothing, and the fingerprint of what it
+ * shows, so that an order changed since is shown again instead of being placed. The review shows the issues the core keeps on the cart; the confirmation of an order that still owes offers to pay it again.
  */
 final readonly class CheckoutController
 {
@@ -114,8 +115,9 @@ final readonly class CheckoutController
         }
 
         $options = $this->flow->deliveryOptions($active);
+        $withdrawn = null !== $active->order->deliveryMethod() && $this->flow->needsDelivery($active);
 
-        if ([] === $options) {
+        if ([] === $options && !$withdrawn) {
             return $this->pages->redirect(self::REVIEW);
         }
 
@@ -139,6 +141,7 @@ final readonly class CheckoutController
             'cart' => $active,
             'options' => $options,
             'chosen' => $active->order->deliveryMethod(),
+            'withdrawn' => $withdrawn,
             'error' => $error,
         ], null === $error ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
     }
@@ -151,7 +154,7 @@ final readonly class CheckoutController
             return $this->pages->redirect(self::DETAILS);
         }
 
-        if ([] !== $this->flow->deliveryOptions($active) && null === $active->order->deliveryMethod()) {
+        if ($this->flow->needsDelivery($active)) {
             return $this->pages->redirect(self::DELIVERY);
         }
 
@@ -159,6 +162,8 @@ final readonly class CheckoutController
             'cart' => $active,
             'checkout' => $this->flow->checkoutOf($active),
             'issues' => $this->issues($active->order),
+            'changed' => '1' === $request->query->getString('changed'),
+            'reviewed' => $this->flow->fingerprint($active),
             'payment_methods' => $this->flow->paymentMethods(),
             'idempotency_key' => sodium_bin2base64(random_bytes(24), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING),
         ]);
@@ -177,8 +182,20 @@ final readonly class CheckoutController
         }
 
         try {
-            $placement = $this->flow->place($active, $request->request->getString('idempotency_key'), $request->request->getString('payment_method'), $this->context->customer());
+            $placement = $this->flow->place(
+                $active,
+                $request->request->getString('idempotency_key'),
+                $request->request->getString('payment_method'),
+                $request->request->getString('reviewed'),
+                $this->context->customer(),
+            );
+        } catch (ReviewOutdated) {
+            return $this->pages->redirect(self::REVIEW, ['changed' => '1']);
         } catch (DomainError) {
+            if ($this->flow->needsDelivery($active)) {
+                return $this->pages->redirect(self::DELIVERY);
+            }
+
             if ([] !== $active->order->issues()) {
                 return $this->pages->redirect(self::REVIEW);
             }

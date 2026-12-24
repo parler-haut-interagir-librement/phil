@@ -10,11 +10,14 @@ use Override;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\PaymentMethods;
 use Phil\CommerceBundle\Application\Payments;
+use Phil\CommerceBundle\Application\Port\OrderProcessor;
+use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Exception\OrderLocked;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\Order\CartIssueKind;
 use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
 use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -23,7 +26,9 @@ use Phil\CommerceStorefrontBundle\Application\CheckoutFlow;
 use Phil\CommerceStorefrontBundle\Application\Contract\CustomerAccounts;
 use Phil\CommerceStorefrontBundle\Application\Contract\DeliveryOptionSource;
 use Phil\CommerceStorefrontBundle\Application\Contract\TaxZones;
+use Phil\CommerceStorefrontBundle\Application\NoDeliveryOptions;
 use Phil\CommerceStorefrontBundle\Application\Placement;
+use Phil\CommerceStorefrontBundle\Domain\Exception\ReviewOutdated;
 use Phil\CommerceStorefrontBundle\Domain\Exception\StorefrontRefused;
 use Phil\CommerceStorefrontBundle\Domain\Model\Cart;
 use Phil\CommerceStorefrontBundle\Domain\Model\Checkout;
@@ -41,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * to start without undoing the placement.
  */
 #[CoversClass(CheckoutFlow::class)]
+#[CoversClass(ReviewOutdated::class)]
 #[CoversClass(Placement::class)]
 final class CheckoutFlowTest extends TestCase
 {
@@ -160,7 +166,7 @@ final class CheckoutFlowTest extends TestCase
         $flow = $this->flow();
         $this->commerce->now = new DateTimeImmutable('2026-12-08 21:00:00 UTC');
 
-        $placement = $flow->place($active, self::KEY, 'redirect');
+        $placement = $flow->place($active, self::KEY, 'redirect', $this->reviewed($active));
 
         self::assertSame('SHOP-1', $placement->orderNumber);
         self::assertSame('https://pay.example/', substr((string) $placement->payment?->redirectUrl, 0, 20));
@@ -174,13 +180,13 @@ final class CheckoutFlowTest extends TestCase
         self::assertSame(3, $this->commerce->commits, 'The details, the placement, then the payment.');
         self::assertCount(1, $this->commerce->payments->forOrder('SHOP-1'));
 
-        $repeat = $flow->place($active, self::KEY, 'redirect');
+        $repeat = $flow->place($active, self::KEY, 'redirect', $this->reviewed($active));
         self::assertTrue($repeat->repeated);
         self::assertNull($repeat->payment);
         self::assertCount(1, $this->commerce->payments->forOrder('SHOP-1'), 'The same key starts no second payment.');
 
         $this->expectException(StorefrontRefused::class);
-        $flow->place($active, 'another-key-of-sixteen', 'redirect');
+        $flow->place($active, 'another-key-of-sixteen', 'redirect', $this->reviewed($active));
     }
 
     public function testARepeatStartsThePaymentTheFirstSubmissionStoppedBefore(): void
@@ -190,18 +196,18 @@ final class CheckoutFlowTest extends TestCase
 
         // Until then, the first submission may still be waiting for the processor.
         $this->later(89);
-        self::assertEquals(new Placement('SHOP-1', null, true), $this->flow()->place($active, self::KEY, 'redirect'));
+        self::assertEquals(new Placement('SHOP-1', null, true), $this->flow()->place($active, self::KEY, 'redirect', $this->reviewed($active)));
         self::assertSame([], $this->commerce->payments->forOrder('SHOP-1'));
 
         $this->later(1);
-        $repeat = $this->flow()->place($active, self::KEY, 'inline');
+        $repeat = $this->flow()->place($active, self::KEY, 'inline', $this->reviewed($active));
         self::assertTrue($repeat->repeated);
         self::assertStringStartsWith('https://pay.example/', (string) $repeat->payment?->redirectUrl, 'The method is the one the order was placed with.');
         self::assertCount(1, $this->commerce->payments->forOrder('SHOP-1'));
         self::assertSame($commits + 1, $this->commerce->commits);
 
         $this->later(90);
-        self::assertNull($this->flow()->place($active, self::KEY, 'redirect')->payment);
+        self::assertNull($this->flow()->place($active, self::KEY, 'redirect', $this->reviewed($active))->payment);
         self::assertCount(1, $this->commerce->payments->forOrder('SHOP-1'), 'A payment started is never started again.');
     }
 
@@ -210,12 +216,12 @@ final class CheckoutFlowTest extends TestCase
         foreach (['refused' => 'SHOP-1', 'down' => 'SHOP-2'] as $method => $number) {
             $active = $this->interrupted($number, $method);
             $this->later(90);
-            self::assertEquals(new Placement($number, null, true), $this->flow()->place($active, self::KEY, $method));
+            self::assertEquals(new Placement($number, null, true), $this->flow()->place($active, self::KEY, $method, $this->reviewed($active)));
         }
 
         $withdrawn = $this->interrupted('SHOP-3');
         $this->later(90);
-        self::assertNull($this->flow(['offline'])->place($withdrawn, self::KEY, 'redirect')->payment);
+        self::assertNull($this->flow(['offline'])->place($withdrawn, self::KEY, 'redirect', $this->reviewed($withdrawn))->payment);
         self::assertSame([], $this->commerce->payments->forOrder('SHOP-3'));
 
         $failed = $this->interrupted('SHOP-4');
@@ -224,22 +230,22 @@ final class CheckoutFlowTest extends TestCase
 
         $this->commerce->payments->add($payment);
         $this->later(90);
-        self::assertNull($this->flow()->place($failed, self::KEY, 'redirect')->payment, 'The confirmation offers to pay again after a failure.');
+        self::assertNull($this->flow()->place($failed, self::KEY, 'redirect', $this->reviewed($failed))->payment, 'The confirmation offers to pay again after a failure.');
 
         $cancelled = $this->interrupted('SHOP-5');
         $cancelled->order->cancel($this->commerce->now);
         $this->later(90);
         $commits = $this->commerce->commits;
-        self::assertNull($this->flow()->place($cancelled, self::KEY, 'redirect')->payment);
+        self::assertNull($this->flow()->place($cancelled, self::KEY, 'redirect', $this->reviewed($cancelled))->payment);
         self::assertSame($commits, $this->commerce->commits);
 
         $free = $this->interrupted('SHOP-6', price: 0);
         $this->later(90);
-        self::assertNull($this->flow()->place($free, self::KEY, 'redirect')->payment);
+        self::assertNull($this->flow()->place($free, self::KEY, 'redirect', $this->reviewed($free))->payment);
         self::assertSame([], $this->commerce->payments->forOrder('SHOP-6'));
 
         $this->expectException(StorefrontRefused::class);
-        $this->flow()->place($withdrawn, 'another-key-of-sixteen', 'redirect');
+        $this->flow()->place($withdrawn, 'another-key-of-sixteen', 'redirect', $this->reviewed($withdrawn));
     }
 
     public function testASignedInBuyerOrdersAsTheirCustomerWithoutANewAccount(): void
@@ -247,7 +253,7 @@ final class CheckoutFlowTest extends TestCase
         $this->registers = true;
         $active = $this->described(wantsAccount: true);
 
-        $this->flow()->place($active, self::KEY, 'offline', 'ada');
+        $this->flow()->place($active, self::KEY, 'offline', $this->reviewed($active), 'ada');
 
         self::assertSame('ada', $active->order->customer());
         self::assertSame([], $this->registered);
@@ -269,7 +275,7 @@ final class CheckoutFlowTest extends TestCase
         $withdrawn = new OrderModifier([$this->commerce], [], [], paymentMethods: new PaymentMethods([], ['cash']));
 
         try {
-            $this->flow(modifier: $withdrawn)->place($active, self::KEY, 'redirect');
+            $this->flow(modifier: $withdrawn)->place($active, self::KEY, 'redirect', $this->reviewed($active));
             self::fail('A cart with an issue should not be placed.');
         } catch (OrderLocked) {
             self::assertSame(OrderState::Cart, $active->order->state());
@@ -280,13 +286,110 @@ final class CheckoutFlowTest extends TestCase
         }
     }
 
+    public function testADeliveryIsNeededWhileTheOneChosenIsNotOffered(): void
+    {
+        $post = DeliveryOption::of('post', 'Post', InMemoryCommerce::cad(900));
+        $pickup = DeliveryOption::of('pickup', 'Pickup', InMemoryCommerce::cad(0));
+        $active = $this->described();
+        self::assertFalse($this->flow()->needsDelivery($active), 'Nothing to choose from, and nothing chosen.');
+
+        $this->options = [$pickup, $post];
+        self::assertTrue($this->flow()->needsDelivery($active));
+        $this->flow()->chooseDelivery($active, 'post');
+        self::assertFalse($this->flow()->needsDelivery($active));
+
+        foreach ([[$pickup], []] as $left) {
+            $this->options = $left;
+            self::assertTrue($this->flow()->needsDelivery($active));
+            $this->assertNotPlaced($active, self::KEY, 'redirect');
+        }
+
+        $this->options = [$post];
+        $active->order->raise(CartIssue::unavailable(SellableReference::of('product', 'mat')));
+        self::assertFalse($this->flow()->needsDelivery($active), 'Another issue is for the review to show.');
+        $active->order->raise(CartIssue::deliveryMethodWithdrawn('post'));
+        self::assertTrue($this->flow()->needsDelivery($active), 'The core found the method withdrawn.');
+
+        self::assertFalse($this->flow()->needsDelivery($this->placedCart()), 'An order placed has nothing left to choose.');
+    }
+
+    public function testAnApplicationThatOffersNoOptionHandlesTheDeliveryItself(): void
+    {
+        $active = $this->described();
+        $active->order->chooseDeliveryMethod('its-own');
+
+        self::assertFalse($this->flow(delivery: new NoDeliveryOptions())->needsDelivery($active));
+        $this->flow(delivery: new NoDeliveryOptions())->place($active, self::KEY, 'offline', $this->reviewed($active));
+
+        self::assertSame(OrderState::Placed, $active->order->state());
+    }
+
+    public function testAnOrderThatIsNotTheOneReviewedIsNotPlaced(): void
+    {
+        $this->registers = true;
+        self::assertNull($this->flow()->fingerprint($this->active('SHOP-2')), 'There is nothing to review before the details.');
+        $active = $this->described(wantsAccount: true);
+        $reviewed = $this->reviewed($active);
+        $commits = $this->commerce->commits;
+        // The cart is the same, and its total is not: a charge began since the page was shown.
+        $charged = new OrderModifier([$this->commerce], [], [new class implements OrderProcessor {
+            #[Override]
+            public function process(Order $order): void
+            {
+                $order->replaceAdjustments(AdjustmentType::Fee, [Adjustment::of(AdjustmentType::Fee, 'Handling', InMemoryCommerce::cad(300))]);
+            }
+        }]);
+
+        foreach ([$reviewed, ''] as $given) {
+            try {
+                $this->flow(modifier: $charged)->place($active, self::KEY, 'redirect', $given);
+                self::fail('The order was placed at a total the buyer did not see.');
+            } catch (ReviewOutdated) {
+                self::assertSame(OrderState::Cart, $active->order->state());
+                self::assertSame([], $this->registered, 'No account is made for an order that is not placed.');
+                self::assertSame([], $this->commerce->payments->forOrder('SHOP-1'));
+            }
+        }
+
+        self::assertSame($commits + 2, $this->commerce->commits, 'The recomputed order is committed for the review to show.');
+        $this->flow(modifier: $charged)->place($active, self::KEY, 'redirect', $this->reviewed($active));
+        self::assertSame(OrderState::Placed, $active->order->state());
+        self::assertSame(1500, $active->order->total()->minorUnits);
+    }
+
+    /**
+     * The customer the order takes at its placement may change what the processors find.
+     */
+    public function testAnIssueFoundOnceTheOrderHasItsCustomerIsCommittedToo(): void
+    {
+        $active = $this->described();
+        $commits = $this->commerce->commits;
+        $withdrawn = new OrderModifier([$this->commerce], [], [new class implements OrderProcessor {
+            #[Override]
+            public function process(Order $order): void
+            {
+                if (null !== $order->customer()) {
+                    $order->raise(CartIssue::deliveryMethodWithdrawn('post'));
+                }
+            }
+        }]);
+
+        try {
+            $this->flow(modifier: $withdrawn)->place($active, self::KEY, 'redirect', $this->reviewed($active), 'ada');
+            self::fail('A cart with an issue should not be placed.');
+        } catch (OrderLocked) {
+            self::assertSame(OrderState::Cart, $active->order->state());
+            self::assertSame($commits + 1, $this->commerce->commits);
+        }
+    }
+
     public function testAPaymentThatFailsToStartLeavesTheOrderPlacedToPayAgain(): void
     {
         foreach (['refused' => 'SHOP-1', 'down' => 'SHOP-2'] as $method => $number) {
             $active = $this->described($number);
             $commits = $this->commerce->commits;
 
-            $placement = $this->flow()->place($active, self::KEY, $method);
+            $placement = $this->flow()->place($active, self::KEY, $method, $this->reviewed($active));
 
             self::assertSame($number, $placement->orderNumber);
             self::assertNull($placement->payment);
@@ -299,7 +402,7 @@ final class CheckoutFlowTest extends TestCase
     private function assertNotPlaced(ActiveCart $active, string $key, string $method): void
     {
         try {
-            $this->flow()->place($active, $key, $method);
+            $this->flow()->place($active, $key, $method, $this->reviewed($active));
             self::fail('The placement should have been refused.');
         } catch (StorefrontRefused) {
             self::assertSame(OrderState::Cart, $active->order->state());
@@ -310,7 +413,7 @@ final class CheckoutFlowTest extends TestCase
     /**
      * @param list<string> $methods
      */
-    private function flow(array $methods = ['redirect', 'inline', 'offline', 'refused', 'down'], ?PaymentMethods $accepted = null, ?OrderModifier $modifier = null): CheckoutFlow
+    private function flow(array $methods = ['redirect', 'inline', 'offline', 'refused', 'down'], ?PaymentMethods $accepted = null, ?OrderModifier $modifier = null, ?DeliveryOptionSource $delivery = null): CheckoutFlow
     {
         $test = $this;
 
@@ -340,7 +443,7 @@ final class CheckoutFlowTest extends TestCase
             },
             $modifier ?? new OrderModifier([$this->commerce], [], []),
             new Payments([$this->commerce->gateway], $this->commerce->payments),
-            new readonly class($this->options) implements DeliveryOptionSource {
+            $delivery ?? new readonly class($this->options) implements DeliveryOptionSource {
                 /**
                  * @param list<DeliveryOption> $options
                  */
@@ -407,6 +510,11 @@ final class CheckoutFlowTest extends TestCase
         $this->registered[] = $email->value;
 
         return 'customer-'.\count($this->registered);
+    }
+
+    private function reviewed(ActiveCart $active): string
+    {
+        return (string) $this->flow()->fingerprint($active);
     }
 
     private function active(string $number = 'SHOP-1'): ActiveCart

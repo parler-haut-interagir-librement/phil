@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5febe596937f1f458b96062e5860fb91edf8139aad27ce83f81b65d39d0d2c5 -->
+<!-- phil-dev source-sha256=958aefc9d0570a6aaeaaad03c65d70f80039ed832a8a1f71fb37f712c1309bbf -->
 # phil/commerce-storefront-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-storefront-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-storefront-bundle)
@@ -21,7 +21,7 @@ UX, et les quantités du panier changent sans rechargement grâce à un Live Com
 - **Passage à la caisse** : l'adresse et la livraison, les taxes du noyau, le paiement par le `PaymentGateway`
   configuré, une seconde soumission sans effet, et une page de confirmation sans pistage. Un prix changé, une ligne
   qui n'est plus vendue ou un mode retiré est montré à la révision et bloque la commande jusqu'à ce que l'acheteur le
-  règle.
+  règle, et une commande qui a changé depuis la révision est montrée de nouveau au lieu d'être passée.
 - **Payer de nouveau** : une commande dont le paiement a échoué ou a été abandonné se paie plus tard par un lien de
   paiement limité dans le temps, ses articles et ses prix gardés, depuis la confirmation ou depuis la page de la
   commande dans le compte du client.
@@ -53,6 +53,7 @@ UX, et les quantités du panier changent sans rechargement grâce à un Live Com
 | [Vie privée](doc/fr/privacy.md) | Ce qui est conservé pour un invité et pour un client, et pour combien de temps. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports à implémenter, les gabarits à remplacer, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et les serveurs que lisent ses tests d'intégration. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 | [Référence](doc/fr/reference.md) | Chaque classe, service, route et gabarit du bundle. |
 
 ## Démarrage rapide

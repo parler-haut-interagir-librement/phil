@@ -7,12 +7,13 @@ Every public type of the package, with its role. The namespaces are under `Phil\
 | Type | Role |
 |---|---|
 | `Domain\Model\Cart` | A browser's cart: the SHA-256 of its token, its order's number, its channel, its moments. Table `phil_storefront_cart`. |
-| `Domain\Model\Checkout` | What a buyer gave at checkout, beside the order: addresses, request for an account, idempotency key, placement, claim, forgetting. Table `phil_storefront_checkout`. |
+| `Domain\Model\Checkout` | What a buyer gave at checkout, beside the order: addresses, request for an account, idempotency key, placement, claim and its link, forgetting. Table `phil_storefront_checkout`. |
 | `Domain\Repository\CartRepository`, `Domain\Repository\CheckoutRepository` | Their persistence contracts. |
 | `Domain\ValueObject\ShippingAddress` | A shipping address, trimmed and bounded, with its subdivision (`CA-QC`). |
 | `Domain\ValueObject\EmailAddress` | An email address, at most 254 characters. |
 | `Domain\ValueObject\CatalogueFilter` | The filters of the list, read from and written to a query string. |
 | `Domain\ValueObject\DeliveryOption` | A delivery method offered at checkout and its cost. |
+| `Domain\Exception\ReviewOutdated` | The order is not the one the buyer reviewed: nothing is placed. |
 | `Domain\Exception\StorefrontRefused` | A step refused, by a rule that names no value. |
 
 ## Application
@@ -23,9 +24,10 @@ Every public type of the package, with its role. The namespaces are under `Phil\
 | `Application\ProductDetails`, `Application\ProductView`, `Application\VariantView` | A product's page. |
 | `Application\DisplayPrices` | The unit price a page shows, from the core's resolvers. |
 | `Application\Carts`, `Application\ActiveCart` | The carts: open, find, add, change, remove. |
-| `Application\CheckoutFlow`, `Application\Placement` | Checkout: details, delivery, the methods the core accepts now, new prices accepted, placement and payment. |
+| `Application\CheckoutFlow`, `Application\Placement` | Checkout: details, delivery and whether one is left to choose, the methods the core accepts now, new prices accepted, placement and payment. |
 | `Application\PaymentRetries` | Paying again an order whose payment failed or was given up, through the core's payment links. |
-| `Application\GuestClaims` | The claim of a guest's order. |
+| `Application\ReviewFingerprint` | The SHA-256 of what the review shows of an order. |
+| `Application\GuestClaims`, `Application\ClaimLink` | The claim of a guest's order, and a link of it with its identifier. |
 | `Application\Message\SendClaimLink`, `Application\Handler\SendClaimLinkHandler` | The request for a claim link, which holds the order's number and the locale only, and its handler, which reads the order and sends the link. |
 | `Application\ImmediateClaimLinkRequests` | Sends the claim link during the request, when `claims.bus` is null. |
 | `Application\CustomerOrderList` | A customer's orders, and who may see one. |

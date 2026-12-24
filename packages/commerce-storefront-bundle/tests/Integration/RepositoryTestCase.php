@@ -113,6 +113,25 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame('buyer@example.com', $repository->find('W-1')?->email()?->value);
     }
 
+    public function testAClaimLinkAndTheMomentItWasSentAreKept(): void
+    {
+        $repository = new DoctrineCheckoutRepository($this->entityManager);
+        $sent = $this->placed('W-1', '2026-11-01 10:00');
+        $sent->keepClaimLink('0123456789abcdef0123456789abcdef');
+        $sent->claimLinkSent(new DateTimeImmutable('2026-11-01 10:05'));
+
+        $repository->add($sent);
+        $repository->add($this->placed('W-2', '2026-11-01 10:00'));
+
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        self::assertSame('0123456789abcdef0123456789abcdef', $repository->find('W-1')?->claimLink());
+        self::assertEquals(new DateTimeImmutable('2026-11-01 10:05'), $repository->find('W-1')->claimSentAt());
+        self::assertNull($repository->find('W-2')?->claimLink());
+        self::assertNull($repository->find('W-2')?->claimSentAt());
+    }
+
     public function testACustomersOrdersComeNewestFirstPageAfterPage(): void
     {
         $this->order('A-1', 'ada', '2026-11-01 10:00');

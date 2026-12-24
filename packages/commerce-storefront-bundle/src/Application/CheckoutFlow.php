@@ -10,12 +10,15 @@ use Phil\CommerceBundle\Application\PaymentMethods;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Exception\OrderLocked;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Order\CartIssueKind;
 use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
 use Phil\CommerceStorefrontBundle\Application\Contract\CustomerAccounts;
 use Phil\CommerceStorefrontBundle\Application\Contract\DeliveryOptionSource;
 use Phil\CommerceStorefrontBundle\Application\Contract\TaxZones;
 use Phil\CommerceStorefrontBundle\Application\Contract\UnitOfWork;
+use Phil\CommerceStorefrontBundle\Domain\Exception\ReviewOutdated;
 use Phil\CommerceStorefrontBundle\Domain\Exception\StorefrontRefused;
 use Phil\CommerceStorefrontBundle\Domain\Model\Checkout;
 use Phil\CommerceStorefrontBundle\Domain\Repository\CheckoutRepository;
@@ -38,6 +41,10 @@ use RuntimeException;
  * - **The amount paid is the server's**: the core's `Payments` asks the configured gateway for what is left to pay.
  * - **The cart is reviewed when it is placed**: a price changed, a line no longer sold or a method withdrawn stays on
  *   the cart as the core's issue, committed for the review page to show, and nothing is placed.
+ * - **What is placed is what was reviewed**: the review page posts back the fingerprint of what it showed, and an order
+ *   that is no longer the same is shown again instead of being placed.
+ * - **A delivery no longer offered goes back to its step**: `needsDelivery()` compares the method chosen with what the
+ *   source offers now.
  * - **A payment that fails to start leaves the order placed**: the confirmation offers to pay it again.
  */
 final readonly class CheckoutFlow
@@ -125,6 +132,40 @@ final readonly class CheckoutFlow
     }
 
     /**
+     * Whether the buyer has a delivery to choose before the order is placed: none is chosen while some are offered, or
+     * the one chosen is no longer offered, even when nothing else is. Without a source of options, the application
+     * handles the delivery itself.
+     */
+    public function needsDelivery(ActiveCart $active): bool
+    {
+        $order = $active->order;
+
+        if (OrderState::Cart !== $order->state() || $this->delivery instanceof NoDeliveryOptions) {
+            return false;
+        }
+
+        $options = $this->deliveryOptions($active);
+        $chosen = $order->deliveryMethod();
+
+        if (null === $chosen) {
+            return [] !== $options;
+        }
+
+        return array_any($order->issues(), static fn (CartIssue $issue): bool => CartIssueKind::DeliveryMethodWithdrawn === $issue->kind)
+            || !array_any($options, static fn (DeliveryOption $option): bool => $option->code === $chosen);
+    }
+
+    /**
+     * The fingerprint of what the review shows, which its form posts back to `place()`; `null` before the details.
+     */
+    public function fingerprint(ActiveCart $active): ?string
+    {
+        $checkout = $this->checkoutOf($active);
+
+        return $checkout instanceof Checkout ? ReviewFingerprint::of($active->order, $checkout) : null;
+    }
+
+    /**
      * The configured methods the core accepts now.
      *
      * @return list<string>
@@ -157,12 +198,14 @@ final readonly class CheckoutFlow
     /**
      * Places the order and starts its payment, once per idempotency key.
      *
+     * @param string      $reviewed the fingerprint of what the buyer reviewed, as `fingerprint()` gave it to the page
      * @param string|null $customer the customer of the signed-in buyer, if any
      *
      * @throws StorefrontRefused when a step is missing, the method is not offered, or the order was placed under another key
      * @throws OrderLocked       when the review leaves issues on the cart, committed for the review page to show
+     * @throws ReviewOutdated    when the order is not the one reviewed; its recomputed state is committed for the review page
      */
-    public function place(ActiveCart $active, string $idempotencyKey, string $paymentMethod, ?string $customer = null): Placement
+    public function place(ActiveCart $active, string $idempotencyKey, string $paymentMethod, string $reviewed, ?string $customer = null): Placement
     {
         Checkout::checkKey($idempotencyKey);
         $checkout = $this->checkoutOf($active);
@@ -181,9 +224,14 @@ final readonly class CheckoutFlow
             throw StorefrontRefused::because('The store does not take that payment method.');
         }
 
-        if ([] !== $this->deliveryOptions($active) && null === $active->order->deliveryMethod()) {
-            throw StorefrontRefused::because('An order is placed once its delivery is chosen.');
+        if ($this->needsDelivery($active)) {
+            throw StorefrontRefused::because('An order is placed once its delivery is chosen among those offered.');
         }
+
+        $now = $this->clock->now();
+        // Before the review, which would otherwise refuse the order for a method the buyer just replaced.
+        $active->order->choosePaymentMethod($paymentMethod);
+        $this->checkReviewed($active->order, $checkout, $reviewed, $now);
 
         $email = $checkout->email();
         $address = $checkout->address();
@@ -192,9 +240,7 @@ final readonly class CheckoutFlow
             $customer = $this->accounts->register($email, $address);
         }
 
-        $now = $this->clock->now();
         $active->order->assignCustomer($customer);
-        $active->order->choosePaymentMethod($paymentMethod);
 
         try {
             $this->modifier->place($active->order, $now, $customer);
@@ -210,6 +256,26 @@ final readonly class CheckoutFlow
         $this->work->commit();
 
         return new Placement($active->order->number, $this->startPayment($active->order, $paymentMethod, $now));
+    }
+
+    /**
+     * Reviews the order as it would be placed now and compares it with what the buyer saw: a total may change without
+     * the cart, when a promotion ends.
+     *
+     * @throws OrderLocked
+     * @throws ReviewOutdated
+     */
+    private function checkReviewed(Order $order, Checkout $checkout, string $reviewed, DateTimeImmutable $now): void
+    {
+        $issues = $this->modifier->review($order, $now);
+
+        if ([] === $issues && hash_equals(ReviewFingerprint::of($order, $checkout), $reviewed)) {
+            return;
+        }
+
+        $this->work->commit();
+
+        throw [] === $issues ? ReviewOutdated::create() : OrderLocked::issues($order->number, $issues);
     }
 
     /**

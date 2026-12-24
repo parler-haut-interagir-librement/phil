@@ -61,8 +61,8 @@ Every public type of the module.
 | `Application\PaidShipmentAuthorization` | `final readonly class` | Lets an order leave once its payments cover what it is due |
 | `Application\AnyShipmentAuthorization` | `final readonly class` | Lets an order leave when one of the tagged authorizations does |
 | `Application\DenyShipmentForcing` | `final readonly class` | Nobody forces a shipment: the default alias of `ShipmentForcing` |
-| `Application\DeliveryOptions` | `final readonly class` | The methods serving an order that no line rules out, those a line rules out and why, the chosen one, its cost |
-| `Application\ShippingProcessor` | `final readonly class`, the core's `OrderProcessor` | The delivery charge, after the promotions and before the taxes |
+| `Application\DeliveryOptions` | `final readonly class` | The methods serving an order that no line rules out, those a line rules out and why, the chosen one, the chosen one that no longer serves the order, its cost |
+| `Application\ShippingProcessor` | `final readonly class`, the core's `OrderProcessor` | The delivery charge, after the promotions and before the taxes; the issue of a method that no longer serves the order |
 | `Application\ShippingTaxProcessor` | `final readonly class`, the core's `OrderProcessor` | The taxes of the delivery charge, shared among the categories of the lines that ship, after the core's taxes |
 | `Application\ShippingLabels` | `final readonly class` | Rates of the carriers, labels, the cost of each shipment, an order's margin |
 | `Application\ConventionStock` | `final readonly class` | Quantities per convention, what is left to print, the route of an order placed online |

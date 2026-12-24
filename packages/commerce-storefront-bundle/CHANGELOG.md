@@ -8,13 +8,34 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 
 ### Changed
+
+- **Break.** `CheckoutFlow::place()` takes the fingerprint of what the buyer reviewed before the customer, and the review
+  page posts it in `reviewed`: an application that overrides `checkout/review.html.twig` adds the field, without which
+  no order is placed. `CheckoutFlow::fingerprint()` gives it, and `needsDelivery()` tells whether a delivery is left to
+  choose.
+- **Break.** `ClaimLinks::issue()` returns a `ClaimLink`, the address and the identifier of the claim, and `reissue()`
+  gives another link of the same claim. `AccessLinksClaimLinks` takes a clock.
+- **Break.** The Live Component `PhilStorefrontCart` names a line by its reference: `remove` takes `line` instead of
+  `index`, and `quantities` is keyed by `lineKey()`. An application that overrides `components/Cart.html.twig` follows.
+- **Migration.** `phil_storefront_checkout` has two more columns, `claim_link` and `claim_sent_at`.
 
 - The development requirements accept `phil/access-links` 0.3, as well as 0.2.
 
 ### Fixed
+
+- A delivery method chosen and no longer offered, because the cart, the address or the store changed, sends the buyer
+  back to the delivery step, which says so, even when no other method is left. The order was placed without its delivery
+  charge.
+- An order that changed since the review was shown — a line, a price, the address, the delivery, a promotion that
+  ended — is not placed: the review is shown again, with what the order is now. A review left open in a tab placed
+  items and a total the buyer had not seen.
+- The claim link of an order leaves with the retry of its message when the mail server refused it. The retry sent
+  nothing and counted as a success. The email may leave twice when a failure follows it: both links open, for one claim.
+- "Remove" and the quantities of the cart's Live Component go to the line they were shown for. When another tab changed
+  the cart, they went to the line that had taken its position; now nothing changes, and the page says that the cart did.
 
 - A claim link is used once the order has its customer. It was used first: a failure of the commit then left the order
   without its customer, and no other link was ever sent. The same customer may confirm again until the link expires, and

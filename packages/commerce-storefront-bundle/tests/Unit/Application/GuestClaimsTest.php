@@ -6,6 +6,7 @@ namespace Phil\CommerceStorefrontBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
 use Override;
+use Phil\CommerceStorefrontBundle\Application\ClaimLink;
 use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinks;
 use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinkSender;
 use Phil\CommerceStorefrontBundle\Application\Contract\UnitOfWork;
@@ -44,6 +45,9 @@ final class GuestClaimsTest extends TestCase implements CheckoutRepository, Clai
     private ?DateTimeImmutable $expiresAt = null;
 
     private ?string $url = null;
+
+    /** @var list<string> what `reissue()` was asked */
+    private array $reissued = [];
 
     /** @var list<string> */
     private array $consumedBy = [];
@@ -149,8 +153,49 @@ final class GuestClaimsTest extends TestCase implements CheckoutRepository, Clai
 
         $this->stored = $guest;
         $sender = $this->createMock(ClaimLinkSender::class);
-        $sender->expects($this->once())->method('send')->with($guest->email(), $this->url, 'SHOP-1', 'fr');
+        $sender->expects($this->once())->method('send')->with($guest->email(), 'https://shop.example/claim/1', 'SHOP-1', 'fr');
         self::assertTrue($this->claims($sender)->send('SHOP-1', 'fr'));
+        self::assertEquals($this->commerce->now, $this->stored->claimSentAt());
+        self::assertFalse($this->claims($sender)->send('SHOP-1', 'fr'), 'A message handled twice sends one link.');
+        self::assertSame([], $this->reissued);
+    }
+
+    public function testALinkThatCouldNotBeSentIsSentByTheNextTry(): void
+    {
+        $this->url = 'https://shop.example/claim/1';
+        $sent = [];
+        $sender = $this->createMock(ClaimLinkSender::class);
+        $sender->expects($this->exactly(2))->method('send')->willReturnCallback(static function (EmailAddress $to, string $url) use (&$sent): void {
+            $sent[] = $url;
+
+            if (1 === \count($sent)) {
+                throw new RuntimeException('The mail server is out of reach.');
+            }
+        });
+
+        try {
+            $this->claims($sender)->send('SHOP-1');
+            self::fail('The failure is thrown, for the message to be tried again.');
+        } catch (RuntimeException) {
+            self::assertSame('claim-1', $this->stored->claimLink(), 'The link is kept before it is sent.');
+            self::assertNull($this->stored->claimSentAt());
+        }
+
+        self::assertTrue($this->claims($sender)->send('SHOP-1'));
+        self::assertSame(['https://shop.example/claim/1', 'https://shop.example/claim/again'], $sent);
+        self::assertSame(['claim-1'], $this->reissued);
+        self::assertFalse($this->claims($sender)->send('SHOP-1'));
+    }
+
+    public function testNoDeadLinkIsSentOnceTheClaimExpiredBetweenTwoTries(): void
+    {
+        $this->stored->keepClaimLink('claim-1');
+        $this->expired = true;
+        $sender = $this->createMock(ClaimLinkSender::class);
+        $sender->expects($this->never())->method('send');
+
+        self::assertFalse($this->claims($sender)->send('SHOP-1'));
+        self::assertNull($this->stored->claimSentAt());
     }
 
     #[Override]
@@ -181,11 +226,21 @@ final class GuestClaimsTest extends TestCase implements CheckoutRepository, Clai
     }
 
     #[Override]
-    public function issue(string $orderNumber, DateTimeImmutable $expiresAt): ?string
+    public function issue(string $orderNumber, DateTimeImmutable $expiresAt): ?ClaimLink
     {
         $this->expiresAt = $expiresAt;
+        $url = $this->url;
+        $this->url = null;
 
-        return $this->url;
+        return null === $url ? null : new ClaimLink('claim-1', $url);
+    }
+
+    #[Override]
+    public function reissue(string $id): ?ClaimLink
+    {
+        $this->reissued[] = $id;
+
+        return $this->expired ? null : new ClaimLink($id, 'https://shop.example/claim/again');
     }
 
     #[Override]

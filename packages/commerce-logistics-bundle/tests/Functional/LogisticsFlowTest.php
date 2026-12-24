@@ -11,9 +11,13 @@ use Override;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Deferred\StockCommitment;
+use Phil\CommerceBundle\Domain\Model\Channel;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Order\CartIssueKind;
+use Phil\CommerceBundle\Domain\Repository\ChannelRepository;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\DeferredSalePolicy;
 use Phil\CommerceBundle\Domain\ValueObject\Deposit;
 use Phil\CommerceBundle\Domain\ValueObject\GiftOptions;
@@ -96,6 +100,35 @@ final class LogisticsFlowTest extends KernelTestCase
         $locations->addLocation(Location::of('store', 'Store'));
         $this->service(DeliveryMethodRepository::class, DeliveryMethodRepository::class)->addMethod(DeliveryMethod::of('post', 'Postes Canada', DeliveryKind::Shipping, Money::of(1_200, Currency::of('CAD')), zones: ['QC']));
         $entityManager->flush();
+    }
+
+    public function testTheContainersProcessorKeepsAMethodWithdrawnOrRefusedByTheChannelFromBeingPlaced(): void
+    {
+        $channel = Channel::create('web', 'Web', Currency::of('CAD'), 'en_CA');
+        $channel->deliverBy(['pickup']);
+        $this->service(ChannelRepository::class, ChannelRepository::class)->add($channel);
+        $this->entityManager()->flush();
+        $processor = $this->service(ShippingProcessor::class, ShippingProcessor::class);
+        $order = Order::open('2026-0001', Currency::of('CAD'));
+        $order->changeTaxZone('QC');
+        $order->chooseDeliveryMethod('post');
+
+        $kinds = static fn (): array => array_map(static fn (CartIssue $issue): CartIssueKind => $issue->kind, $order->issues());
+
+        $this->service(DeliveryMethodRepository::class, DeliveryMethodRepository::class)->findMethod('post')?->withdraw();
+        $this->entityManager()->flush();
+        $processor->process($order);
+        self::assertSame([CartIssueKind::DeliveryMethodWithdrawn], $kinds());
+
+        $this->service(DeliveryMethodRepository::class, DeliveryMethodRepository::class)->findMethod('post')?->restore();
+        $this->entityManager()->flush();
+        $order->changeChannel('web');
+        $processor->process($order);
+        self::assertSame([CartIssueKind::DeliveryMethodWithdrawn], $kinds(), 'The channel does not offer it.');
+
+        $order->changeChannel(null);
+        $processor->process($order);
+        self::assertSame([], $kinds());
     }
 
     public function testAnOrderIsReservedShippedAndCharged(): void

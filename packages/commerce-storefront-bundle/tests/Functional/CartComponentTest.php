@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Phil\CommerceStorefrontBundle\Tests\Functional;
 
 use Phil\CommerceBundle\Domain\Model\Order;
-use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceStorefrontBundle\Domain\Model\Cart;
 use Phil\CommerceStorefrontBundle\Infrastructure\Twig\Components\CartComponent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 
 /**
@@ -29,7 +29,7 @@ final class CartComponentTest extends StorefrontTestCase
         $this->addToCart('MAP');
         $component = $this->createLiveComponent('PhilStorefrontCart', [], $this->client);
 
-        $component->set('quantities', [0 => '3', 1 => 2])->call('save', ['token' => 'csrf-token']);
+        $component->set('quantities', [$this->key('DICE') => '3', $this->key('MAP') => 2])->call('save', ['token' => 'csrf-token']);
 
         self::assertSame([3, 2], $this->quantities());
         $html = (string) $component->render();
@@ -43,10 +43,10 @@ final class CartComponentTest extends StorefrontTestCase
         $this->addToCart('MAP');
         $component = $this->createLiveComponent('PhilStorefrontCart', [], $this->client);
 
-        $component->call('remove', ['index' => 0, 'token' => 'csrf-token']);
+        $component->call('remove', ['line' => 'product:DICE', 'token' => 'csrf-token']);
         self::assertSame([1], $this->quantities());
 
-        $component->set('quantities', [0 => '0'])->call('save', ['token' => 'csrf-token']);
+        $component->set('quantities', [$this->key('MAP') => '0'])->call('save', ['token' => 'csrf-token']);
         self::assertSame([], $this->quantities());
         self::assertStringContainsString('Your cart is empty.', (string) $component->render());
     }
@@ -54,12 +54,56 @@ final class CartComponentTest extends StorefrontTestCase
     public function testAQuantityOutOfBoundsIsRefused(): void
     {
         $this->addToCart('DICE');
+        $this->addToCart('MAP');
         $component = $this->createLiveComponent('PhilStorefrontCart', [], $this->client);
 
-        $component->set('quantities', [0 => '11', 1 => 'x'])->call('save', ['token' => 'csrf-token']);
+        $component->set('quantities', [$this->key('DICE') => '11', $this->key('MAP') => 'x'])->call('save', ['token' => 'csrf-token']);
 
-        self::assertSame([1], $this->quantities());
+        self::assertSame([1, 1], $this->quantities());
         self::assertStringContainsString('The cart could not be changed.', (string) $component->render());
+    }
+
+    public function testTwoTabsThatRemoveTheSameLineLeaveTheOthers(): void
+    {
+        $this->addToCart('DICE');
+        $this->addToCart('MAP');
+        [$props, $args] = $this->tab('product:DICE');
+
+        $this->liveRequest('PhilStorefrontCart/remove', ['props' => $props, 'args' => $args]);
+        self::assertSelectorTextContains('[role=status]', 'The cart is updated.');
+        $this->liveRequest('PhilStorefrontCart/remove', ['props' => $props, 'args' => $args]);
+
+        self::assertSelectorTextContains('[role=status]', 'The cart changed in another page.');
+        self::assertSame(['product:MAP' => 1], $this->lines());
+    }
+
+    public function testTheQuantitiesOfATabGoToNoOtherLineOnceOneLeftTheCart(): void
+    {
+        $this->addToCart('DICE');
+        $this->addToCart('MAP');
+        [$props, $args, $models] = $this->tab('product:DICE');
+        self::assertCount(2, $models);
+        $this->liveRequest('PhilStorefrontCart/remove', ['props' => $props, 'args' => $args]);
+
+        $this->liveRequest('PhilStorefrontCart/save', ['props' => $props, 'updated' => [$models[0] => '5'], 'args' => ['token' => 'csrf-token']]);
+
+        self::assertSelectorTextContains('[role=status]', 'The cart changed in another page.');
+        self::assertSame(['product:MAP' => 1], $this->lines());
+
+        [$props, , $models] = $this->shown('product:MAP');
+        $this->liveRequest('PhilStorefrontCart/save', ['props' => $props, 'updated' => [$models[0] => '4'], 'args' => ['token' => 'csrf-token']]);
+        self::assertSame(['product:MAP' => 4], $this->lines(), 'The tab shows the cart as it is now, and goes on.');
+    }
+
+    public function testALineAddedInAnotherTabKeepsItsQuantity(): void
+    {
+        $this->addToCart('DICE');
+        [$props, , $models] = $this->tab('product:DICE');
+        $this->addToCart('MAP', 2);
+
+        $this->liveRequest('PhilStorefrontCart/save', ['props' => $props, 'updated' => [$models[0] => '3'], 'args' => ['token' => 'csrf-token']]);
+
+        self::assertSame(['product:DICE' => 3, 'product:MAP' => 2], $this->lines());
     }
 
     public function testAChangeWithoutTheTokenIsRefused(): void
@@ -68,7 +112,7 @@ final class CartComponentTest extends StorefrontTestCase
         $this->client->setServerParameter('HTTP_SEC_FETCH_SITE', 'cross-site');
         $component = $this->createLiveComponent('PhilStorefrontCart', [], $this->client);
 
-        $component->set('quantities', [0 => '5'])->call('save', ['token' => 'forged']);
+        $component->set('quantities', [$this->key('DICE') => '5'])->call('save', ['token' => 'forged']);
 
         self::assertSame([1], $this->quantities());
         self::assertStringContainsString('The page was out of date.', (string) $component->render());
@@ -93,7 +137,7 @@ final class CartComponentTest extends StorefrontTestCase
         $this->addToCart('DICE');
         $props = $this->props();
 
-        $this->liveRequest('PhilStorefrontCart/remove', ['props' => $props, 'args' => ['index' => 'first', 'token' => 'csrf-token']]);
+        $this->liveRequest('PhilStorefrontCart/remove', ['props' => $props, 'args' => ['line' => ['product:DICE'], 'token' => 'csrf-token']]);
 
         $response = $this->client->getResponse();
         self::assertTrue($response->isClientError(), (string) $response->getStatusCode());
@@ -106,7 +150,7 @@ final class CartComponentTest extends StorefrontTestCase
         $this->addToCart('DICE');
         $props = $this->props();
 
-        $this->liveRequest('PhilStorefrontCart/save', ['props' => $props, 'updated' => ['quantities' => [0 => '4']], 'args' => ['token' => 'csrf-token']], ['HTTP_X_LIVE_URL' => '/cart?page=2']);
+        $this->liveRequest('PhilStorefrontCart/save', ['props' => $props, 'updated' => ['quantities' => [$this->key('DICE') => '4']], 'args' => ['token' => 'csrf-token']], ['HTTP_X_LIVE_URL' => '/cart?page=2']);
 
         self::assertResponseIsSuccessful();
         self::assertSame([4], $this->quantities());
@@ -145,6 +189,49 @@ final class CartComponentTest extends StorefrontTestCase
         yield 'not JSON' => ['{"props": '];
         yield 'props that are not a map' => ['{"props": "cart"}'];
         yield 'updates that are not a map' => ['{"props": {}, "updated": 3}'];
+    }
+
+    /**
+     * What a tab opened now keeps, and sends whatever another tab does meanwhile.
+     *
+     * @return array{array<string, mixed>, array<string, string>, list<string>}
+     */
+    private function tab(string $line): array
+    {
+        $this->createLiveComponent('PhilStorefrontCart', [], $this->client)->render();
+
+        return $this->shown($line);
+    }
+
+    /**
+     * The props of the component drawn last, the arguments of the button that removes a line, and the prop each
+     * quantity is bound to, as the Stimulus controller reads them from the page.
+     *
+     * @return array{array<string, mixed>, array<string, string>, list<string>}
+     */
+    private function shown(string $line): array
+    {
+        $page = $this->client->getCrawler();
+        $props = json_decode((string) $page->filter('[data-live-props-value]')->attr('data-live-props-value'), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($props);
+        $button = $page->filter(\sprintf('button[name=remove][value="%s"]', $line));
+        $args = [];
+
+        foreach ($button->getNode(0)->attributes ?? [] as $attribute) {
+            if (1 === preg_match('/^data-live-(\w+)-param$/D', $attribute->nodeName, $match) && 'action' !== $match[1]) {
+                $args[$match[1]] = $attribute->nodeValue ?? '';
+            }
+        }
+
+        $models = $page->filter('input[data-model]')->each(static fn (Crawler $input): string => str_replace(['norender|', '[', ']'], ['', '.', ''], (string) $input->attr('data-model')));
+
+        /** @var array<string, mixed> $props */
+        return [$props, $args, $models];
+    }
+
+    private function key(string $sku): string
+    {
+        return 'l'.substr(hash('sha256', 'product:'.$sku), 0, 32);
     }
 
     /**
@@ -194,12 +281,26 @@ final class CartComponentTest extends StorefrontTestCase
      */
     private function quantities(): array
     {
+        return array_values($this->lines());
+    }
+
+    /**
+     * @return array<string, int> the quantities by the value of their line's reference
+     */
+    private function lines(): array
+    {
         $this->entityManager()->clear();
         $cart = $this->entityManager()->find(Cart::class, hash('sha256', (string) $this->client->getCookieJar()->get('phil_cart')?->getValue()));
         self::assertInstanceOf(Cart::class, $cart);
         $order = $this->entityManager()->find(Order::class, $cart->orderNumber);
         self::assertInstanceOf(Order::class, $order);
 
-        return array_map(static fn (OrderLine $line): int => $line->quantity, $order->lines());
+        $lines = [];
+
+        foreach ($order->lines() as $line) {
+            $lines[$line->reference->value()] = $line->quantity;
+        }
+
+        return $lines;
     }
 }

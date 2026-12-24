@@ -33,6 +33,7 @@ abstract class StorefrontTestCase extends WebTestCase
     protected function setUp(): void
     {
         TestDelivery::$enabled = true;
+        TestDelivery::$withdrawn = [];
         TestAccounts::$registered = [];
         TestGateway::$started = 0;
         $this->client = static::createClient(static::kernelOptions());
@@ -81,6 +82,21 @@ abstract class StorefrontTestCase extends WebTestCase
     protected function token(Crawler $page): string
     {
         return (string) $page->filter('input[name=_token]')->first()->attr('value');
+    }
+
+    /**
+     * What the form of the review page posts.
+     *
+     * @return array{_token: string, idempotency_key: string, reviewed: string, payment_method: string}
+     */
+    protected function placement(Crawler $review, string $paymentMethod): array
+    {
+        return [
+            '_token' => $this->token($review),
+            'idempotency_key' => (string) $review->filter('input[name=idempotency_key]')->attr('value'),
+            'reviewed' => (string) $review->filter('input[name=reviewed]')->attr('value'),
+            'payment_method' => $paymentMethod,
+        ];
     }
 
     protected function addToCart(string $sku, int $quantity = 1): void

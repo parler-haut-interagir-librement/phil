@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d13f127d141d72d1a1821badd995d024c637458e3b23c48897bf30d2c33b5f5 -->
+<!-- phil-dev source-sha256=d3a18121b1ccee1067702eff6348b9027226195811852d3660f7b2d685034d8d -->
 # Livraison
 
 Un mode de livraison est une façon dont une commande parvient à son acheteur : l'expédition par un transporteur, la
@@ -48,7 +48,8 @@ $exclusions[0]->lines;          // the OrderLine of the figurine: what the cart 
   commande, le mode est offert de nouveau.
 - **Seul ce qui s'expédie compte** : une ligne qui ne s'expédie pas — un atelier, un téléchargement — n'écarte rien.
 - **Le mode choisi suit** : `chosen()` lit les modes offerts, donc un mode qu'un article écarte n'ajoute plus ses
-  frais. Le port est décrit dans [extension-points.md](extension-points.md#deliveryeligibility).
+  frais, et la commande n'est pas passée tant qu'un autre n'est pas choisi ou que l'article ne part pas. Le port est
+  décrit dans [extension-points.md](extension-points.md#deliveryeligibility).
 
 ## Ce que paie une commande
 
@@ -56,8 +57,14 @@ $exclusions[0]->lines;          // the OrderLine of the figurine: what the cart 
 avant le `TaxOrderProcessor` du noyau. Pour le mode que la commande a choisi
 (`OrderModifier::chooseDeliveryMethod()`), s'il dessert toujours la zone de taxe de la commande dans sa devise, il
 ajoute un ajustement `Shipping` libellé comme le mode : son prix, ou zéro une fois que les lignes, **après leurs
-promotions**, atteignent son seuil. Un mode retiré, d'une autre zone ou inconnu n'ajoute rien ; l'application vérifie
-`DeliveryOptions::chosen()` avant de passer la commande.
+promotions**, atteignent son seuil.
+
+Un mode de la boutique qui ne dessert plus la commande — retiré, d'une autre zone ou d'une autre devise, écarté par une
+ligne — n'ajoute rien, et le processeur laisse sur la commande le problème `DeliveryMethodWithdrawn` du noyau :
+`OrderModifier::place()` lève `OrderLocked` jusqu'à ce que le mode la desserve de nouveau ou qu'un autre soit choisi.
+`DeliveryOptions::withdrawn()` rend ce mode, pour qu'une page le nomme. Un code que la boutique ne connaît pas n'ajoute
+rien et ne laisse aucun problème : une boutique peut livrer par ses propres modes, et son application les vérifie alors
+avant de passer la commande.
 
 `ShippingTaxProcessor` taxe ces frais, étiqueté après le `TaxOrderProcessor` du noyau : la TPS et la TVQ s'appliquent
 à la livraison que le vendeur facture comme elles s'appliquent aux biens qu'elle transporte. Les frais sont partagés

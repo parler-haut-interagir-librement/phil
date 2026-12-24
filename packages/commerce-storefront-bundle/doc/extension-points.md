@@ -10,11 +10,11 @@ Alias the port to your own service, or name it in the configuration where an opt
 | Port | Default | Implement it to |
 |---|---|---|
 | `Application\Contract\CustomerAccounts` | `UserIdentifierAccounts`: the user identifier is the customer, no record is made | Map your users to your customers, and make a customer record when a buyer asks for one (option `customer_accounts`). |
-| `Application\Contract\DeliveryOptionSource` | `LogisticsDeliveryOptions` with `phil/commerce-logistics-bundle`, `NoDeliveryOptions` otherwise | Offer your own delivery methods (option `delivery_options`); an order processor of yours charges the one chosen. |
+| `Application\Contract\DeliveryOptionSource` | `LogisticsDeliveryOptions` with `phil/commerce-logistics-bundle`, `NoDeliveryOptions` otherwise | Offer your own delivery methods (option `delivery_options`); an order processor of yours charges the one chosen. A method chosen that the source no longer gives stops the order at the delivery step, even when the list is empty: when nothing is left to deliver, clear it with `OrderModifier::chooseDeliveryMethod($order, null)`. |
 | `Application\Contract\TaxZones` | `ConfiguredTaxZones`, from `tax_zones` | Find the tax zone of an address another way. |
 | `Application\Contract\OrderNumbers` | `RandomOrderNumbers`, a prefix and 80 random bits | Number the orders from your own sequence. |
 | `Application\Contract\CustomerOrders` | `DoctrineCustomerOrders` | Read a customer's orders from elsewhere. |
-| `Application\Contract\ClaimLinks` | `AccessLinksClaimLinks`, with `claims.enabled` | Keep the claim links elsewhere; `orderOf()` names the order until the link expires, even once used. |
+| `Application\Contract\ClaimLinks` | `AccessLinksClaimLinks`, with `claims.enabled` | Keep the claim links elsewhere; `issue()` gives the first link of an order and `reissue()` another one of the same claim, by its identifier, for an email that did not leave; `orderOf()` names the order until the link expires, even once used. |
 | `Application\Contract\ClaimLinkSender` | `MailerClaimLinkSender`, with `claims.enabled` | Send the claim link another way; it runs where `SendClaimLink` is handled, so send at once rather than queue the address. |
 | `Application\Contract\ClaimLinkRequests` | `ImmediateClaimLinkRequests`, or `MessengerClaimLinkRequests` with `claims.bus` | Hand the request for a claim link to something else than the request or a Messenger bus. |
 | `Application\Contract\UnitOfWork` | `DoctrineUnitOfWork` | Commit the steps another way. |

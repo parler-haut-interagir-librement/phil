@@ -74,7 +74,7 @@ final class CheckoutTest extends StorefrontTestCase
         self::assertStringContainsString('HST', $page->filter('.phil-storefront__totals')->text());
         self::assertStringContainsString('buyer@example.com', $page->text());
         $key = (string) $page->filter('input[name=idempotency_key]')->attr('value');
-        $form = ['_token' => $this->token($page), 'idempotency_key' => $key, 'payment_method' => 'redirect'];
+        $form = $this->placement($page, 'redirect');
 
         $this->client->request('POST', '/shop/checkout/place', $form);
         self::assertResponseStatusCodeSame(303);
@@ -116,7 +116,7 @@ final class CheckoutTest extends StorefrontTestCase
 
         $page = $this->client->request('GET', '/shop/checkout/review');
         self::assertStringContainsString('QST', $page->filter('.phil-storefront__totals')->text());
-        $this->client->request('POST', '/shop/checkout/place', ['_token' => $this->token($page), 'idempotency_key' => (string) $page->filter('input[name=idempotency_key]')->attr('value'), 'payment_method' => 'inline']);
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($page, 'inline'));
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'waits for its payment');
     }
@@ -127,7 +127,7 @@ final class CheckoutTest extends StorefrontTestCase
         $this->addToCart('MAP');
         $this->giveDetails();
         $page = $this->client->request('GET', '/shop/checkout/review');
-        $this->client->request('POST', '/shop/checkout/place', ['_token' => $this->token($page), 'idempotency_key' => (string) $page->filter('input[name=idempotency_key]')->attr('value'), 'payment_method' => 'offline']);
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($page, 'offline'));
         self::assertResponseRedirects('/shop/checkout/complete', 303);
     }
 
@@ -160,7 +160,7 @@ final class CheckoutTest extends StorefrontTestCase
         self::assertTrue($this->checkout()->wantsAccount());
 
         $page = $this->client->request('GET', '/shop/checkout/review');
-        $this->client->request('POST', '/shop/checkout/place', ['_token' => $this->token($page), 'idempotency_key' => (string) $page->filter('input[name=idempotency_key]')->attr('value'), 'payment_method' => 'offline']);
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($page, 'offline'));
 
         self::assertSame(['buyer@example.com'], TestAccounts::$registered);
         self::assertSame('customer-new-1', $this->order()->customer());
@@ -176,7 +176,7 @@ final class CheckoutTest extends StorefrontTestCase
         self::assertCount(0, $page->filter('input[name=create_account]'), 'A customer is not offered an account.');
         $this->giveDetails(['create_account' => '1']);
         $page = $this->client->request('GET', '/shop/checkout/review');
-        $this->client->request('POST', '/shop/checkout/place', ['_token' => $this->token($page), 'idempotency_key' => (string) $page->filter('input[name=idempotency_key]')->attr('value'), 'payment_method' => 'offline']);
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($page, 'offline'));
 
         self::assertSame('customer-ada', $this->order()->customer());
         self::assertSame([], TestAccounts::$registered);
@@ -188,15 +188,96 @@ final class CheckoutTest extends StorefrontTestCase
         $this->addToCart('MAP');
         $this->giveDetails();
         $page = $this->client->request('GET', '/shop/checkout/review');
-        $key = (string) $page->filter('input[name=idempotency_key]')->attr('value');
+        $form = $this->placement($page, 'offline');
 
-        $this->client->request('POST', '/shop/checkout/place', ['idempotency_key' => $key, 'payment_method' => 'offline']);
+        $this->client->request('POST', '/shop/checkout/place', array_diff_key($form, ['_token' => true]));
         self::assertResponseStatusCodeSame(403);
-        $this->client->request('POST', '/shop/checkout/place', ['_token' => $this->token($page), 'idempotency_key' => $key, 'payment_method' => 'bitcoin']);
+        $this->client->request('POST', '/shop/checkout/place', [...$form, 'payment_method' => 'bitcoin']);
         self::assertResponseStatusCodeSame(422);
-        $this->client->request('POST', '/shop/checkout/place', ['_token' => $this->token($page), 'idempotency_key' => 'short', 'payment_method' => 'offline']);
+        $this->client->request('POST', '/shop/checkout/place', [...$form, 'idempotency_key' => 'short']);
         self::assertResponseStatusCodeSame(422);
         self::assertSame(OrderState::Cart, $this->order()->state());
+    }
+
+    public function testADeliveryNoLongerOfferedGoesBackToItsStep(): void
+    {
+        $page = $this->reviewWithDelivery('post');
+        TestDelivery::$withdrawn = ['post'];
+
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($page, 'offline'));
+        self::assertResponseRedirects('/shop/checkout/delivery', 303);
+        self::assertSame(OrderState::Cart, $this->order()->state());
+
+        $this->client->request('GET', '/shop/checkout/review');
+        self::assertResponseRedirects('/shop/checkout/delivery', 303);
+
+        $page = $this->client->request('GET', '/shop/checkout/delivery');
+        self::assertSelectorTextContains('[role=alert]', 'no longer offered');
+        self::assertCount(0, $page->filter('input[checked]'));
+        $this->client->request('POST', '/shop/checkout/delivery', ['_token' => $this->token($page), 'method' => 'pickup']);
+        $page = $this->client->request('GET', '/shop/checkout/review');
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($page, 'offline'));
+        self::assertResponseRedirects('/shop/checkout/complete', 303);
+        self::assertSame('pickup', $this->order()->deliveryMethod());
+    }
+
+    public function testADeliveryNoLongerOfferedWhenNoneIsLeftSaysSo(): void
+    {
+        $page = $this->reviewWithDelivery('post');
+        self::assertCount(0, $this->client->request('GET', '/shop/checkout/delivery')->filter('[role=alert]'));
+        TestDelivery::$enabled = false;
+
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($page, 'offline'));
+        self::assertResponseRedirects('/shop/checkout/delivery', 303);
+        self::assertSame(OrderState::Cart, $this->order()->state());
+
+        $page = $this->client->request('GET', '/shop/checkout/delivery');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', 'No delivery method serves this order');
+        self::assertCount(0, $page->filter('main form'));
+        self::assertCount(1, $page->filter('main a[href="/shop/checkout"]'));
+    }
+
+    public function testAnOrderChangedInAnotherTabIsReviewedAgainInsteadOfPlaced(): void
+    {
+        TestDelivery::$enabled = false;
+        $this->addToCart('MAP');
+        $this->giveDetails();
+        $stale = $this->client->request('GET', '/shop/checkout/review');
+        self::assertCount(0, $stale->filter('[role=alert]'));
+        $this->addToCart('DICE');
+
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($stale, 'redirect'));
+        self::assertResponseRedirects('/shop/checkout/review?changed=1', 303);
+        self::assertSame(OrderState::Cart, $this->order()->state());
+        self::assertSame(0, TestGateway::$started);
+
+        $page = $this->client->followRedirect();
+        self::assertSelectorTextContains('[role=alert]', 'Your order changed since you reviewed it');
+        $this->giveDetails(['line1' => '2 Main Street']);
+        $this->client->request('POST', '/shop/checkout/place', $this->placement($page, 'redirect'));
+        self::assertResponseRedirects('/shop/checkout/review?changed=1', 303, 'Another address is another order to review.');
+
+        $form = $this->placement($this->client->followRedirect(), 'redirect');
+        $this->client->request('POST', '/shop/checkout/place', array_diff_key($form, ['reviewed' => true]));
+        self::assertResponseRedirects('/shop/checkout/review?changed=1', 303, 'A form that does not say what it showed places nothing.');
+
+        $this->client->request('POST', '/shop/checkout/place', $form);
+        self::assertSame(OrderState::Placed, $this->order()->state());
+        self::assertSame(1, TestGateway::$started);
+
+        $this->client->request('POST', '/shop/checkout/place', [...$form, 'reviewed' => 'stale']);
+        self::assertResponseRedirects('/shop/checkout/complete', 303, 'The same submission again is that placement.');
+    }
+
+    private function reviewWithDelivery(string $method): Crawler
+    {
+        $this->addToCart('MAP');
+        $this->giveDetails();
+        $page = $this->client->request('GET', '/shop/checkout/delivery');
+        $this->client->request('POST', '/shop/checkout/delivery', ['_token' => $this->token($page), 'method' => $method]);
+
+        return $this->client->request('GET', '/shop/checkout/review');
     }
 
     private function cart(): Cart

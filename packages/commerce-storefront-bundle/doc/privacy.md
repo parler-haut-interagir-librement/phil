@@ -24,8 +24,11 @@ when the application's `CustomerAccounts` makes such records.
 | Payment method, idempotency key, moments | `phil_storefront_checkout` | With the order |
 | Lines, taxes, totals, payments | The core's tables | As the application keeps its orders |
 | The customer who claimed an order | `phil_storefront_checkout` | With the order |
+| The identifier of a claim, never its link, and the moment its email left | `phil_storefront_checkout` | With the order |
 | The hash of a claim link's token, the order's number | The tables of `phil/access-links` | Until the application deletes the closed invitations |
 | The SHA-256 of a payment link's token, the order's number, its moments | The core's `phil_commerce_payment_link` | With the order |
+
+The fingerprint of the order reviewed is in the page's form only: it is compared at the placement and never stored.
 
 Forgetting clears the addresses and the request for an account; the order keeps what accounting needs.
 

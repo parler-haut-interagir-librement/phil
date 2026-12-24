@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceStorefrontBundle\Application\Contract;
 
 use DateTimeImmutable;
+use Phil\CommerceStorefrontBundle\Application\ClaimLink;
 use SensitiveParameter;
 
 /**
@@ -14,11 +15,17 @@ use SensitiveParameter;
 interface ClaimLinks
 {
     /**
-     * Issues a link for the order, or `null` when one was issued already.
-     *
-     * @return string|null the absolute address to send, holding the token
+     * Issues the first link of the order, or `null` when it has one already.
      */
-    public function issue(string $orderNumber, DateTimeImmutable $expiresAt): ?string;
+    public function issue(string $orderNumber, DateTimeImmutable $expiresAt): ?ClaimLink;
+
+    /**
+     * Another link of the same claim, for one that could not be sent, or `null` when the claim is used, expired or
+     * unknown. The links already sent keep opening, until the moment the first one was given.
+     *
+     * @param string $id the identifier of the link `issue()` returned
+     */
+    public function reissue(string $id): ?ClaimLink;
 
     /**
      * The order a link names until it expires, used or not, without using it: a mail client's preview spends nothing,

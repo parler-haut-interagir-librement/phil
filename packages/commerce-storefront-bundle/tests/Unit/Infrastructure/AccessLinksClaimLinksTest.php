@@ -9,6 +9,7 @@ use Phil\AccessLinks\AccessLinks;
 use Phil\AccessLinks\InMemoryInvitationStore;
 use Phil\AccessLinks\LinkFormat;
 use Phil\AccessLinks\TokenHasher;
+use Phil\CommerceStorefrontBundle\Application\ClaimLink;
 use Phil\CommerceStorefrontBundle\Infrastructure\AccessLinks\AccessLinksClaimLinks;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,10 +35,9 @@ final class AccessLinksClaimLinksTest extends TestCase
 
     public function testALinkIsIssuedOncePerOrderAndUsedOnce(): void
     {
-        $claims = new AccessLinksClaimLinks($this->links);
-        $url = $claims->issue('W-1', new DateTimeImmutable('2026-11-28 10:00:00'));
+        $claims = new AccessLinksClaimLinks($this->links, $this->clock);
+        $url = (string) $claims->issue('W-1', new DateTimeImmutable('2026-11-28 10:00:00'))?->url;
 
-        self::assertNotNull($url);
         self::assertStringStartsWith('https://shop.example/claim?token=', $url);
         self::assertNull($claims->issue('W-1', new DateTimeImmutable('2026-11-28 10:00:00')));
         $token = substr($url, \strlen('https://shop.example/claim?token='));
@@ -51,8 +51,8 @@ final class AccessLinksClaimLinksTest extends TestCase
 
     public function testAnExpiredOrUnknownLinkOpensNothing(): void
     {
-        $claims = new AccessLinksClaimLinks($this->links);
-        $url = (string) $claims->issue('W-1', new DateTimeImmutable('2026-11-28 10:00:00'));
+        $claims = new AccessLinksClaimLinks($this->links, $this->clock);
+        $url = (string) $claims->issue('W-1', new DateTimeImmutable('2026-11-28 10:00:00'))?->url;
         $token = substr($url, \strlen('https://shop.example/claim?token='));
 
         self::assertNull($claims->orderOf('not a token'));
@@ -65,15 +65,52 @@ final class AccessLinksClaimLinksTest extends TestCase
     public function testALinkOfAnotherCampaignOpensNothing(): void
     {
         $other = $this->links->invite('other', 'W-1', new DateTimeImmutable('2026-11-28 10:00:00'));
-        $claims = new AccessLinksClaimLinks($this->links);
+        $claims = new AccessLinksClaimLinks($this->links, $this->clock);
 
         self::assertNull($claims->orderOf($other->token));
         self::assertNull($claims->consume($other->token, 'customer-1'));
     }
 
+    public function testAnotherLinkOfTheSameClaimOpensTheOrderAndLeavesTheFirstOneGood(): void
+    {
+        $claims = new AccessLinksClaimLinks($this->links, $this->clock);
+        $first = $claims->issue('W-1', new DateTimeImmutable('2026-11-28 10:00:00'));
+        self::assertInstanceOf(ClaimLink::class, $first);
+        $second = $claims->reissue($first->id);
+        self::assertInstanceOf(ClaimLink::class, $second);
+
+        self::assertSame($first->id, $second->id);
+        self::assertNotSame($first->url, $second->url);
+        self::assertSame('W-1', $claims->orderOf($this->token($second)));
+        self::assertSame('W-1', $claims->orderOf($this->token($first)));
+
+        self::assertSame('W-1', $claims->consume($this->token($second), 'customer-1'));
+        self::assertNull($claims->reissue($first->id), 'A claim used gets no other link.');
+        self::assertNull($claims->consume($this->token($first), 'customer-1'), 'The two links are one claim.');
+    }
+
+    public function testNoOtherLinkIsIssuedForAClaimThatIsOver(): void
+    {
+        $claims = new AccessLinksClaimLinks($this->links, $this->clock);
+        self::assertNull($claims->reissue(str_repeat('0', 32)), 'An unknown claim.');
+        self::assertNull($claims->reissue($this->links->invite('other', 'W-1', new DateTimeImmutable('2026-11-28 10:00:00'))->invitation->id), 'A link of another campaign.');
+
+        $link = $claims->issue('W-1', new DateTimeImmutable('2026-11-28 10:00:00'));
+        self::assertInstanceOf(ClaimLink::class, $link);
+        $this->clock->modify('2026-11-28 09:59:59');
+        self::assertNotNull($claims->reissue($link->id));
+        $this->clock->modify('2026-11-28 10:00:00');
+        self::assertNull($claims->reissue($link->id), 'An expired claim.');
+    }
+
     public function testAnOrderNumberThatCannotBeARecipientGetsNoLink(): void
     {
-        self::assertNull(new AccessLinksClaimLinks($this->links)->issue('W@1', new DateTimeImmutable('2026-11-28 10:00:00')));
-        self::assertNull(new AccessLinksClaimLinks($this->links)->issue('W-2', new DateTimeImmutable('2026-11-20 10:00:00')), 'An invitation that would close before now is refused.');
+        self::assertNull(new AccessLinksClaimLinks($this->links, $this->clock)->issue('W@1', new DateTimeImmutable('2026-11-28 10:00:00')));
+        self::assertNull(new AccessLinksClaimLinks($this->links, $this->clock)->issue('W-2', new DateTimeImmutable('2026-11-20 10:00:00')), 'An invitation that would close before now is refused.');
+    }
+
+    private function token(ClaimLink $link): string
+    {
+        return substr($link->url, \strlen('https://shop.example/claim?token='));
     }
 }

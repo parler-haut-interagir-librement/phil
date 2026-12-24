@@ -43,7 +43,8 @@ once its order is placed, the next product opens a new one.
 - `POST /cart/update` takes `lines[]` and `quantities[]`, a quantity of 0 taking the line out, or `remove`, the line's
   reference.
 - The cart page renders the Live Component `PhilStorefrontCart`, a plain form posting to `/cart/update`, whose buttons
-  the component takes over when JavaScript runs.
+  the component takes over when JavaScript runs. Each action names its line, never its position: when the cart changed
+  in another tab and a line shown is gone, nothing is changed and the page says so.
 
 A line holds 1 to `max_quantity` units. A product the channel does not let order, an unknown SKU or a quantity out of
 bounds answers 422 with a page that says so.
@@ -54,15 +55,20 @@ bounds answers 422 with a page that says so.
    and, when the store makes customer records and the buyer is signed out, the box that asks for one. The address
    sets the order's tax zone through `TaxZones`, and the core's processors tax it.
 2. **Delivery** (`/checkout/delivery`): the methods of `DeliveryOptionSource`, with what each costs the order. Without
-   any, the step is skipped.
+   any, the step is skipped. A method chosen and no longer offered — the cart, the address or the store changed — brings
+   the buyer back here from the review and from the placement, even when no other method is left: the page then links to
+   the details and to the cart.
 3. **Review** (`/checkout/review`): the lines, the taxes and the total, the address, the payment method among the
-   `payment_methods` the core accepts now — a method no gateway answers for is left out —, and an idempotency key of
-   192 random bits in the form. The issues the core keeps on the cart are listed above: a price changed, with the
-   price the buyer saw and the new one, and the form `POST /checkout/acknowledge` that accepts the new prices; a line
-   no longer sold, with the way back to the cart; a payment method withdrawn, which another choice resolves.
+   `payment_methods` the core accepts now — a method no gateway answers for is left out —, and an idempotency key of 192
+   random bits in the form, with the fingerprint of what the page shows: the number of the order, its lines, charges and
+   total, the delivery and the addresses. The issues the core keeps on the cart are listed above: a price changed, with
+   the price the buyer saw and the new one, and the form `POST /checkout/acknowledge` that accepts the new prices; a
+   line no longer sold, with the way back to the cart; a payment method withdrawn, which another choice resolves.
 4. **Place** (`POST /checkout/place`): the core's `OrderModifier` reviews the cart against what is sold now and
    places it, then its payment is started through the core's `Payments` for what is left to pay. A review that finds
-   an issue places nothing: the issue is committed with the cart and the buyer is sent back to the review. The same
+   an issue places nothing: the issue is committed with the cart and the buyer is sent back to the review. So is a buyer
+   whose order is no longer the one reviewed, because another tab changed it or a promotion ended: the review says so
+   and shows the order as it is now. The same
    key on an order placed already answers with a 303 to the confirmation and starts no second payment; another key is
    refused. When the first submission stopped before it recorded any payment, the same key starts that payment, by the
    method the order was placed with, from 90 seconds after the placement on: earlier, the first submission may still be
@@ -95,7 +101,11 @@ itself, by email after a failed payment for instance.
 
 `POST /checkout/claim` sends a one-time link to the address the order was placed with, once per order, and answers
 the same whether a link went or not. With `claims.bus`, the request dispatches a `SendClaimLink` message, which holds
-the order's number and the locale, and the worker that handles it issues the link and sends the email. The link opens
+the order's number and the locale, and the worker that handles it issues the link and sends the email. When the mail
+server refuses it, the failure is thrown, so that the message is tried again, and the next try sends another link of the
+same claim; without a bus, the buyer asks again. An email whose sending is followed by a failure may leave twice: both
+links open, for one claim. A worker stopped between the link it issued and the checkout it saves leaves a claim that no
+retry finishes. The link opens
 a page that names the order and changes nothing; a signed-in customer confirms it with a form, which attaches the
 order to them, then uses the link. The page then opens no more; the same customer who confirms again is sent to the
 order, so that a claim interrupted by a failure is finished with the same link, until the link expires.
