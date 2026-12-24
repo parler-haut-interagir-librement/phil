@@ -89,7 +89,7 @@ final class RunCommandTest extends TestCase
     public function testAComparisonNeedsABaselineAndValidOptions(): void
     {
         foreach ([
-            'No baseline of this machine at' => ['--compare' => true],
+            'No baseline of this machine with these settings at' => ['--compare' => true],
             '--baseline and --compare exclude each other.' => ['--compare' => true, '--baseline' => true],
             'The tolerance is 0 or more, -1 given.' => ['--tolerance' => -1],
         ] as $message => $input) {

@@ -12,7 +12,7 @@ use Phil\Bench\Series;
 use Phil\Bench\Worker\Message;
 
 /**
- * Keeps the series later runs are compared with, in one file per machine.
+ * Keeps the series later runs are compared with, in one file per machine and php.ini settings.
  */
 final readonly class BaselineStore
 {
@@ -22,7 +22,8 @@ final readonly class BaselineStore
 
     public function __construct(private Environment $environment, private string $directory = self::DEFAULT_DIRECTORY)
     {
-        $this->file = $directory.'/baseline-'.$environment->machine.'.json';
+        // No machine name holds a plus sign, so none can be taken for a name followed by settings.
+        $this->file = $directory.'/baseline-'.$environment->machine.('' === $environment->settings ? '' : '+'.$environment->settings).'.json';
     }
 
     /**
@@ -59,7 +60,7 @@ final readonly class BaselineStore
     public function load(): array
     {
         if (!is_file($this->file)) {
-            throw new InvalidBaseline(\sprintf('No baseline of this machine at "%s": measure it with --baseline.', $this->file));
+            throw new InvalidBaseline(\sprintf('No baseline of this machine with these settings at "%s": measure it with --baseline.', $this->file));
         }
 
         try {

@@ -180,8 +180,9 @@ default.
 | `--storage` | The directory of the baselines, to leave out of the repository | `var/bench` |
 | `--format` | `table`, one for each class as soon as it is measured, or `json` | `table` |
 
-`--revs=1 --iterations=1 --warmup=0` checks quickly that every benchmark still runs. OPcache is off on the command line
-unless `php.ini` says otherwise: `--ini=opcache.enable_cli=1` measures with it.
+`--revs=1 --iterations=1 --warmup=0` checks quickly that every benchmark still runs. In worker mode, `--revs` is raised
+to the number of tenants, since each needs a request. OPcache is off on the command line unless `php.ini` says
+otherwise: `--ini=opcache.enable_cli=1` measures with it.
 
 The status is 0 when every subject was measured, 1 when one failed or regressed, 2 when an option is invalid or the
 baseline cannot be used.
@@ -193,10 +194,12 @@ git switch main && vendor/bin/phil-bench run --baseline
 git switch my-branch && vendor/bin/phil-bench run --compare
 ```
 
-A timing belongs to the machine that measured it: the baseline is a file named after the machine, and it is refused when
-the PHP version or the `--ini` settings changed. The machine is known by a hash of its host name. A container has a new
-one each time it starts: name it with the variable `PHIL_BENCH_MACHINE`. A run replaces the subjects it measured, and
-keeps the others.
+A timing belongs to the machine that measured it: the baseline is a file named after the machine. The machine is known by
+a hash of its host name. A container has a new one each time it starts: name it with the variable `PHIL_BENCH_MACHINE`.
+
+Each set of `--ini` settings has a baseline of its own: give `--compare` the same ones as `--baseline`. A run replaces the
+subjects it measured, and keeps the others. After a change of PHP version, `--compare` refuses the baseline, and
+`--baseline` replaces it whole: measure every subject again.
 
 A subject is slower, or faster, when both are true:
 
@@ -233,14 +236,15 @@ final class ProductListBudgetTest extends TestCase
 
     public function testAPageStaysWithinItsBudget(): void
     {
-        self::assertWithinBudget(new Budget(queries: 3, retainedMemory: 1024), ProductListBench::class, 'benchFirstPage');
+        self::assertWithinBudget(new Budget(queries: 3, peakMemory: 16 * 1024 ** 2), ProductListBench::class, 'benchFirstPage');
     }
 }
 ```
 
 A `Budget` limits the SQL queries of a call, the peak of the memory in bytes, the memory a request retains in bytes, and
 the time in milliseconds. Every parameter set of the subject is measured in a process of its own, one iteration, and the
-message names what is over. A limit that cannot be checked, such as queries nobody counts, fails.
+message names what is over. A limit that cannot be checked fails: `queries` needs a benchmark that implements
+`CountsQueries`, and `retainedMemory` a subject in [worker mode](#worker-mode).
 
 Counts and memory hardly depend on the machine. A time does: give it several times what you measure, to catch a change
 of scale and not a busy machine. `RunSettings`, as the last argument, asks for more iterations. Override

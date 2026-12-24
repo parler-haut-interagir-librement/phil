@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da8283222331f1969391d55bd3012943b326d0c75d954f81731d8a1f0f08e4d6 -->
+<!-- phil-dev source-sha256=6baaeda1352320fabc222eb188e23b4cc4523f83dee3928f1403dcef3f11a2ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,9 @@ Tous les changements notables de `phil/bench` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-25
+## Non publié
+
+La prochaine version est la 0.1.0-alpha.
 
 ### Ajouté
 
@@ -18,10 +20,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   exception, une erreur fatale ou un processus qui dépasse son délai n'échoue qu'un sujet.
 - `Series` et `Statistics` : le mode des temps, estimé comme le fait PHPBench, leur moyenne et leur écart relatif.
 - `BenchmarkRunner` : une nouvelle série entière quand la première est instable, la plus stable étant gardée.
-- La commande `phil-bench run`, avec un filtre, des groupes, et des options qui remplacent les attributs.
+- La commande `phil-bench run`, avec un filtre, des groupes, et des options qui remplacent les attributs ; `--revs`
+  laisse une requête à chaque locataire d'un sujet en mode *worker*.
 - `Report\TableReport` et `Report\JsonReport` : un tableau par classe, ou un seul document JSON avec `--format=json`.
 - `--baseline` et `--compare` : une référence par machine, version de PHP et réglages, comparée par le test exact de
-  Mann-Whitney et une tolérance ; les deux portent un sujet à cinq itérations, sans quoi le test ne prouve rien.
+  Mann-Whitney et une tolérance ; une exécution avec d'autres réglages `--ini` ne touche pas à la référence des
+  premiers ; les deux portent un sujet à cinq itérations, sans quoi le test ne prouve rien.
 - `Contract\CountsQueries` : les requêtes SQL d'un appel, dont la hausse est une régression.
 - `WorkerMode` : un seul processus répond à toutes les requêtes, pour chaque locataire à tour de rôle, avec les services
   remis à zéro entre deux ; la mémoire qu'une requête retient est mesurée.
