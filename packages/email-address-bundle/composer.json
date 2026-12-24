@@ -44,6 +44,7 @@
         "symfony/form": "^8.2.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2.2",
+        "symfony/lock": "^8.2",
         "symfony/messenger": "^8.2",
         "symfony/options-resolver": "^8.2",
         "symfony/remote-event": "^8.2",
@@ -58,6 +59,7 @@
     "suggest": {
         "symfony/console": "For the commands that read a raw bounce and the bounce mailbox",
         "symfony/form": "For the email field with its typo suggestion and role warning",
+        "symfony/lock": "To decide each notice once and lose no soft bounce when several workers receive bounces at the same time",
         "symfony/messenger": "To send each bounce decision on to a worker, without the address",
         "symfony/remote-event": "To consume the bounce and complaint events of a mail provider's webhook",
         "symfony/routing": "For the route that serves the known domains to the Stimulus controller"

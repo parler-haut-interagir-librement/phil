@@ -103,6 +103,7 @@ directly, keeps the options its attribute gives and gets only the container's li
 | `bounces.soft_bounce_threshold` | `3` | The soft bounces within the window that suspend an address. |
 | `bounces.soft_bounce_window` | `P30D` | The sliding window soft bounces are counted in, a positive ISO 8601 duration. A notice is also decided once within it. |
 | `bounces.history` | `cache.app` | The cache pool that keeps the notices decided and the soft bounces. It must keep its items until they expire and be shared by every server that receives bounces. |
+| `bounces.lock_factory` | `lock.factory` | The lock factory under which that history is read and written, so that two workers never decide one notice twice nor lose a soft bounce. The default is used when it is defined, which takes `symfony/lock`; another one must be defined; `null` locks nothing. With several servers, its store must be shared by them: the `flock` store of one server is not. |
 | `bounces.authserv_ids` | `[]` | The names your mail server writes its `Authentication-Results` under. |
 | `bounces.feedback_domains` | `[]` | The DKIM signing domains of the feedback loops you subscribed to. With `authserv_ids`, an abuse report signed by one of them is authenticated. |
 | `bounces.authenticator` | `null` | The id of a service implementing `ReportAuthenticator`, in place of the two options above. |

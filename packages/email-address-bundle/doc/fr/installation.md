@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3064e2e1ea2e53ff350045862f423c1c69634318e386f84a451be4f047f7a81 -->
+<!-- phil-dev source-sha256=96bbdd15591f64206176de2b59aa86f721fc1d01f7ecdf247a36a01f7edb646a -->
 # Installation
 
 ```sh
@@ -24,6 +24,7 @@ Le bundle n'enregistre chaque partie que lorsque le paquet dont elle a besoin es
 | La route des domaines connus | `symfony/routing` |
 | `phil:email-address:read-bounce` et `phil:email-address:poll-mailbox` | `symfony/console` |
 | Le consommateur du webhook d'un fournisseur | `symfony/remote-event`, avec `symfony/webhook` et le pont Mailer du fournisseur |
+| Des workers qui reçoivent des rebonds en même temps | `symfony/lock` |
 | `BounceDecidedMessage` transmis à un worker | `symfony/messenger` |
 
 ## La route

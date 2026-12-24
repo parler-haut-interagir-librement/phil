@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Added
+
+- `bounces.lock_factory`, the lock factory under which the bounce history is read and written: `lock.factory` when the
+  application has it, by default; `null` for none.
+
 ### Changed
 
 - **Break.** `BounceHistoryRepository` gains `release()`, which gives up a claim, and `recordSoftBounce()` takes the key
@@ -18,6 +23,9 @@ The next version is 0.2.0-alpha.
 
 ### Fixed
 
+- Two workers that receive bounces at the same time no longer both decide the same notice, nor lose a soft bounce:
+  `CacheBounceHistoryRepository` reads and writes each entry under a lock, when the application has `symfony/lock`. Give
+  the workers of several servers a lock store they share.
 - A bounce decision is no longer lost when a listener of `BounceDecided` fails: the notice stayed marked as decided, its
   next reception was a `Duplicate`, and the address was never suspended. The notice is now decided and announced again
   when it comes back, and its soft bounce counts once. A listener can therefore see a decision twice: it recognizes it by

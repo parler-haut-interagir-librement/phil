@@ -23,6 +23,7 @@ The bundle registers each part only when the package it needs is installed:
 | The route of the known domains | `symfony/routing` |
 | `phil:email-address:read-bounce` and `phil:email-address:poll-mailbox` | `symfony/console` |
 | The consumer of a provider's webhook | `symfony/remote-event`, with `symfony/webhook` and the provider's Mailer bridge |
+| Workers that receive bounces at the same time | `symfony/lock` |
 | `BounceDecidedMessage` sent on to a worker | `symfony/messenger` |
 
 ## The route

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9367e5c2661ef87db34bb5f6cc33fbe643a38b74acb322eab5d03f1a63b5602 -->
+<!-- phil-dev source-sha256=716958480424d3f669e6394e22764a396dfff715010691acd325e6649625a992 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.0-alpha.
 
+### Ajouté
+
+- `bounces.lock_factory`, la fabrique de verrous sous laquelle l'historique des rebonds est lu et écrit :
+  `lock.factory` quand l'application l'a, par défaut ; `null` pour aucune.
+
 ### Modifié
 
 - **Rupture.** `BounceHistoryRepository` gagne `release()`, qui rend une revendication, et `recordSoftBounce()` reçoit la
@@ -19,6 +24,9 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Corrigé
 
+- Deux workers qui reçoivent des rebonds en même temps ne décident plus tous deux le même avis et ne perdent plus de
+  rebond temporaire : `CacheBounceHistoryRepository` lit et écrit chaque entrée sous un verrou, quand l'application a
+  `symfony/lock`. Donnez aux workers de plusieurs serveurs un magasin de verrous partagé.
 - Une décision de rebond n'est plus perdue quand un écouteur de `BounceDecided` échoue : l'avis restait marqué comme
   décidé, sa réception suivante donnait `Duplicate`, et l'adresse n'était jamais suspendue. L'avis est maintenant décidé
   et annoncé de nouveau quand il revient, et son rebond temporaire compte une seule fois. Un écouteur peut donc voir une
