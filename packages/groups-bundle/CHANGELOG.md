@@ -6,6 +6,16 @@ All notable changes to `phil/groups-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- Refuses `symfony/security-core` before 8.2.2 when installed: the pages of the groups run it, and the security releases
+  of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The advisories
+  fixed: `CVE-2026-149612`, `CVE-2026-151742` and `CVE-2026-149627`.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Added
