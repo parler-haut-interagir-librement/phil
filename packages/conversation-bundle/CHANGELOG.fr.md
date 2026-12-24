@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26947f7e4b8556db3e16f9bc7ae4561432895df5616035a59796675d2b8cae99 -->
+<!-- phil-dev source-sha256=971f34d4b02b9e51edeed288e18802a190a78ead47d4bd8d0a046d6d663f8ba7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,11 @@ La prochaine version est la 0.3.0-alpha.
   plus ancienne.
 - **Rupture.** L'exportation des données d'un membre n'a plus la clé `reception.blocked` : les blocages se lisent et
   s'effacent dans phil/user-blocks. Voyez [Vie privée](doc/fr/integrations.md#vie-privée).
+- **Migration.** Sur MySQL et MariaDB, `participant` de `phil_conversation_participant` et de
+  `phil_conversation_reception`, et `author` de `phil_conversation_message`, prennent le jeu de caractères `utf8mb4` et
+  la collation `utf8mb4_bin`. `ConversationTables::configure()` accepte la plateforme en second argument ; une
+  application qui l'appelle la donne. Voyez
+  [Mettre à niveau depuis la 0.2](doc/fr/installation.md#mettre-à-niveau-depuis-la-02).
 
 ### Corrigé
 
@@ -46,6 +51,14 @@ La prochaine version est la 0.3.0-alpha.
       $userBlocks->block($row['participant'], $row['blocked']);
   }
   ```
+
+### Sécurité
+
+- Sur MySQL et MariaDB, deux participants dont les identifiants ne diffèrent que par la casse ou les accents n'en
+  faisaient qu'un dans les tables. Un membre bloqué écrivait à `MEMBER-42` et `member-42` le lisait dans sa boîte,
+  quelqu'un ouvrait les conversations d'un voisin dont l'identifiant ressemblait au sien, et effacer `Ab3X` effaçait
+  les messages de `aB3x`. Les colonnes se comparent octet par octet, et une ligne lue pour un participant n'est gardée
+  que si elle le nomme exactement.
 
 ## 0.2.2-alpha - 2026-12-22
 

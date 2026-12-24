@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1f0cd754e38331a54c2f657a187cbf6fb70a36c65a4daab8b456468bf25d749 -->
+<!-- phil-dev source-sha256=8ed22f8efe4da5ed4f20c0d002e93a211aa6066b8fd17829819788243bd94252 -->
 # Installation
 
 ## Prérequis
@@ -74,7 +74,9 @@ le SQL :
 use Doctrine\DBAL\Schema\Schema;
 use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
 
-foreach (ConversationTables::configure(Schema::editor()->create())->toSql($connection->getDatabasePlatform()) as $sql) {
+$platform = $connection->getDatabasePlatform();
+
+foreach (ConversationTables::configure(Schema::editor()->create(), $platform)->toSql($platform) as $sql) {
     $connection->executeStatement($sql);
 }
 ```
@@ -87,6 +89,26 @@ foreach (ConversationTables::configure(Schema::editor()->create())->toSql($conne
 | `phil_conversation_reception` | Qui un participant laisse démarrer une conversation avec lui, quand ce n'est pas tout le monde |
 
 Les instants sont gardés en UTC. Le bundle fonctionne sur MySQL 8.4, PostgreSQL 17 et SQLite.
+
+Les participants se comparent octet par octet : `Ada` et `ada` sont deux participants. Sur MySQL et MariaDB, dont les
+collations par défaut ignorent la casse et les accents, leurs colonnes prennent `utf8mb4_bin`, d'après la plateforme
+donnée à `configure()`.
+
+### Mettre à niveau depuis la 0.2
+
+Sur MySQL et MariaDB, lancez `doctrine:migrations:diff`, ou changez les trois colonnes vous-même :
+
+```sql
+ALTER TABLE phil_conversation_participant
+    MODIFY participant VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL;
+ALTER TABLE phil_conversation_message
+    MODIFY author VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL;
+ALTER TABLE phil_conversation_reception
+    MODIFY participant VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL;
+```
+
+D'ici là, `Conversations` ne donne à un participant rien d'une autre graphie, mais effacer `Ada` efface encore les
+messages et les participations de `ada` : migrez avant le prochain effacement.
 
 ## Les routes
 

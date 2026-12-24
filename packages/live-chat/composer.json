@@ -24,7 +24,7 @@
         "ext-filter": "*",
         "ext-mbstring": "*",
         "ext-sodium": "*",
-        "phil/conversation-bundle": "^0.2.2@dev",
+        "phil/conversation-bundle": "^0.3@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/uid": "^8.2"

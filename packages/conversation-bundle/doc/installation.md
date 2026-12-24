@@ -70,7 +70,9 @@ SQL:
 use Doctrine\DBAL\Schema\Schema;
 use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
 
-foreach (ConversationTables::configure(Schema::editor()->create())->toSql($connection->getDatabasePlatform()) as $sql) {
+$platform = $connection->getDatabasePlatform();
+
+foreach (ConversationTables::configure(Schema::editor()->create(), $platform)->toSql($platform) as $sql) {
     $connection->executeStatement($sql);
 }
 ```
@@ -83,6 +85,25 @@ foreach (ConversationTables::configure(Schema::editor()->create())->toSql($conne
 | `phil_conversation_reception` | Whom a participant lets start a conversation with them, when it is not everyone |
 
 Moments are kept in UTC. The bundle runs on MySQL 8.4, PostgreSQL 17 and SQLite.
+
+Participants compare byte by byte: `Ada` and `ada` are two. On MySQL and MariaDB, whose default collations ignore case
+and accents, their columns take `utf8mb4_bin`, from the platform given to `configure()`.
+
+### Upgrading from 0.2
+
+On MySQL and MariaDB, run `doctrine:migrations:diff`, or change the three columns yourself:
+
+```sql
+ALTER TABLE phil_conversation_participant
+    MODIFY participant VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL;
+ALTER TABLE phil_conversation_message
+    MODIFY author VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL;
+ALTER TABLE phil_conversation_reception
+    MODIFY participant VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL;
+```
+
+Until then, `Conversations` gives a participant nothing of another spelling, but erasing `Ada` still erases the messages
+and the participations of `ada`: migrate before the next erasure.
 
 ## The routes
 

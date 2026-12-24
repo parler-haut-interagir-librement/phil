@@ -35,7 +35,7 @@
     },
     "require-dev": {
         "ext-pdo_sqlite": "*",
-        "phil/conversation-bundle": "^0.2@dev",
+        "phil/conversation-bundle": "^0.3@dev",
         "phil/helpdesk-bundle": "^0.3.1@dev",
         "phil/moderation-bundle": "^0.5@dev",
         "phpunit/phpunit": "^13.4",

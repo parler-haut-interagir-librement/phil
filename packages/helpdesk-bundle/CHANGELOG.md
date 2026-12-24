@@ -21,6 +21,7 @@ The next version is 0.3.1-alpha.
   `phil_helpdesk_read`, `/{id}/read`, up to the last message it showed. The controller of `phil/conversation-bundle`
   posts the form as the page opens; without it, the requester uses the button "Mark as read". An application that
   overrides `request.html.twig` adds this form.
+- Requires `phil/conversation-bundle` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.0-alpha - 2026-12-22
 

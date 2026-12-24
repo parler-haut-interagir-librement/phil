@@ -23,6 +23,10 @@ The next version is 0.3.0-alpha.
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 - **Break.** The export of a member's data no longer has the key `reception.blocked`: the blocks are read and erased in
   phil/user-blocks. See [Privacy](doc/integrations.md#privacy).
+- **Migration.** On MySQL and MariaDB, `participant` of `phil_conversation_participant` and
+  `phil_conversation_reception`, and `author` of `phil_conversation_message`, take the `utf8mb4` character set and the
+  `utf8mb4_bin` collation. `ConversationTables::configure()` takes the platform as an optional second argument; an
+  application that calls it gives it. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
 
 ### Fixed
 
@@ -43,6 +47,13 @@ The next version is 0.3.0-alpha.
       $userBlocks->block($row['participant'], $row['blocked']);
   }
   ```
+
+### Security
+
+- On MySQL and MariaDB, two participants whose identifiers differ by case or accents were one in the tables. A blocked
+  member wrote to `MEMBER-42` and `member-42` read it in their inbox, someone opened the conversations of a neighbour
+  whose identifier looked like theirs, and erasing `Ab3X` erased the messages of `aB3x`. The columns compare byte by
+  byte, and a row read for a participant is kept only when it names exactly that one.
 
 ## 0.2.2-alpha - 2026-12-22
 

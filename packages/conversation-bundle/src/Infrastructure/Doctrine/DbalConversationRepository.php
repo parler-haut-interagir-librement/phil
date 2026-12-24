@@ -29,6 +29,9 @@ use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
  * moments in UTC. A direct conversation carries a key made of the hash of its two participants, unique, so that two
  * participants share a single direct conversation. When two requests start it at once, the later one finds the key
  * taken: it removes the conversation it was writing and says so, under a savepoint when a transaction is open.
+ *
+ * A row read for a participant is kept only when it names exactly that one: tables created before they compared
+ * participants byte by byte also answer for `Ada` when asked for `ada`.
  */
 final readonly class DbalConversationRepository implements ConversationRepository
 {
@@ -100,7 +103,9 @@ final readonly class DbalConversationRepository implements ConversationRepositor
     {
         $row = $this->connection->fetchAssociative('SELECT '.self::PARTICIPATION.' FROM '.ConversationTables::PARTICIPANT.' p WHERE p.conversation_id = ? AND p.participant = ?', [$id->value, $participant->value]);
 
-        return false === $row ? null : $this->participationOf($row);
+        $participation = false === $row ? null : $this->participationOf($row);
+
+        return true === $participation?->participant->equals($participant) ? $participation : null;
     }
 
     #[Override]
@@ -167,7 +172,7 @@ final readonly class DbalConversationRepository implements ConversationRepositor
 
         $rows = $this->connection->fetchAllAssociative($this->connection->getDatabasePlatform()->modifyLimitQuery($sql.' ORDER BY c.last_sequence DESC', $limit), $parameters, $types);
 
-        return array_map(fn (array $row): InboxEntry => new InboxEntry($this->conversation($row), $this->participationOf($row), self::integer($row['unread'])), $rows);
+        return array_map(fn (array $row): InboxEntry => new InboxEntry($this->conversation($row), $this->participationOf($row), self::integer($row['unread'])), $this->naming($participant, 'participant', $rows));
     }
 
     #[Override]
@@ -189,7 +194,7 @@ final readonly class DbalConversationRepository implements ConversationRepositor
             [$participant->value],
         );
 
-        return array_map(fn (array $row): InboxEntry => new InboxEntry($this->conversation($row), $this->participationOf($row), 0), $rows);
+        return array_map(fn (array $row): InboxEntry => new InboxEntry($this->conversation($row), $this->participationOf($row), 0), $this->naming($participant, 'participant', $rows));
     }
 
     #[Override]
@@ -197,7 +202,7 @@ final readonly class DbalConversationRepository implements ConversationRepositor
     {
         $rows = $this->connection->fetchAllAssociative('SELECT seq, id, conversation_id, author, body, sent_at FROM '.ConversationTables::MESSAGE.' WHERE author = ? ORDER BY seq', [$participant->value]);
 
-        return array_map($this->message(...), $rows);
+        return array_map($this->message(...), $this->naming($participant, 'author', $rows));
     }
 
     #[Override]
@@ -287,6 +292,16 @@ final readonly class DbalConversationRepository implements ConversationRepositor
 
             throw DirectConversationExists::create();
         }
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     *
+     * @return list<array<string, mixed>> the rows whose column holds exactly the participant
+     */
+    private function naming(ParticipantId $participant, string $column, array $rows): array
+    {
+        return array_values(array_filter($rows, static fn (array $row): bool => $row[$column] === $participant->value));
     }
 
     private function exists(ConversationId $id): bool
