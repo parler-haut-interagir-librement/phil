@@ -17,6 +17,8 @@ The next version is 0.1.5-alpha.
   and 64 MiB at most; a longer one is answered 413 and not counted (audit P-63).
 - Requires `phil/safe-http` 0.5.1-alpha, and `phil/rate-limit-bundle` 0.4: with an earlier one, the 413 and the 400 of a
   malformed key were taken for a failure of the storage, and `on_store_failure: allow` let the request through uncounted.
+- Refuses `phil/commerce-subscription-bundle` before 0.4.1-alpha when installed: the earlier versions moved a gift of
+  several periods to a higher tier for the price of one.
 
 ## 0.1.4-alpha - 2026-12-22
 

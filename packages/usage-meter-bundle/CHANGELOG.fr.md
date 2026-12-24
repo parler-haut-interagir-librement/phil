@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ffbe75046a5bc46b9843a7a325b611baf70d389d446f1ff9558ba47af7043e77 -->
+<!-- phil-dev source-sha256=902a2ae538c13695a07d2b07242e3af0cb4c25f72219f6350b61bda7dd98e421 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ La prochaine version est la 0.1.5-alpha.
 - Exige `phil/safe-http` 0.5.1-alpha, et `phil/rate-limit-bundle` 0.4 : avec une version antérieure, le 413 et le 400
   d'une clé mal formée étaient pris pour une panne du stockage, et `on_store_failure: allow` laissait passer la requête
   sans la compter.
+- Refuse `phil/commerce-subscription-bundle` avant la 0.4.1-alpha quand il est installé : les versions antérieures
+  passaient un cadeau de plusieurs périodes à un palier supérieur pour le prix d'une seule.
 
 ## 0.1.4-alpha - 2026-12-22
 
