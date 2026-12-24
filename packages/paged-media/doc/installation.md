@@ -21,6 +21,10 @@ composer require symfony/http-client
 docker run --rm -p 3000:3000 gotenberg/gotenberg:9
 ```
 
+Use Gotenberg 9.13.0 or later: before it, a crafted document could make the server call addresses of its choice. The tag
+`gotenberg/gotenberg:9` follows the latest 9, but an image already downloaded stays as it was: run
+`docker pull gotenberg/gotenberg:9`.
+
 ## Installing
 
 ```sh

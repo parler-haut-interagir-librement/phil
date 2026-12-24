@@ -6,6 +6,15 @@ All notable changes to `phil/paged-media` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Changed
+
+- The documentation asks for Gotenberg 9.13.0 at least: before it, a crafted document could make the server call
+  addresses of its choice. Update your server.
+
 ## 0.2.1-alpha - 2026-12-18
 
 ### Changed
