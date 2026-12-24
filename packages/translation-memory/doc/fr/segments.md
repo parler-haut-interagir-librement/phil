@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60cb28ba41545cdcd0c3d57d748d02e1b527d2575d44e0a19586e264b7142044 -->
+<!-- phil-dev source-sha256=a7ffdccde0c7d979ca0b740ee1320d536ac8115c98906390d7aaf6ce9e4fb885 -->
 # Segments
 
 Un `Segment` est un morceau d'un document à traduire dans une langue. C'est une valeur : chaque changement retourne
@@ -19,6 +19,9 @@ une copie.
 espace, sans espace à l'une ou l'autre extrémité. Deux sources qui ne diffèrent que par les espaces ont la même
 empreinte ; un mot, un signe de ponctuation ou une balise la change. `Fingerprint::fromString()` en relit une depuis le
 stockage et refuse tout ce qui n'est pas 64 chiffres hexadécimaux en minuscules.
+
+`Fingerprint::exact($text)` distingue chaque changement, y compris une espace insécable mise pour une espace ; seules les
+fins de ligne sont rendues pareilles. C'est l'empreinte d'une cible, que porte un [fichier XLIFF](xliff.md#conflits).
 
 ## États
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca7558a293a9202bef84d72b26cbc5a03fb328c03cff45e996bbe8825919b3b3 -->
+<!-- phil-dev source-sha256=3ac94128356d15dbabbcb81cd721f381f608e7fd458c245e5ec437d7c1285fe5 -->
 # phil/translation-memory
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/translation-memory/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/translation-memory)
@@ -52,7 +52,7 @@ exécute les `Check` de l'espace de noms `Check`. `XliffWriter`, `XliffReader` e
 | Formes fléchies des termes du glossaire, écrites ou produites par un fléchisseur ; pluriels de l'anglais et du français par les fléchisseurs de `symfony/string` | Implémenté et testé |
 | Contrôles de qualité : ponctuation, espaces, balises, pluriels ICU, identique à la source, chacun écarté par un indicateur | Implémenté et testé |
 | Taille rendue en pixels à partir des chasses d'une police ; les caractères que dessine une face de `phil/fonts` | Implémenté et testé |
-| XLIFF 2.1 écrit, avec les balises en codes en ligne ; XLIFF 2.0, 2.1, 2.2 et 1.2 lus ; fichiers fusionnés dans les segments | Implémenté et testé |
+| XLIFF 2.1 écrit, avec les balises en codes en ligne ; XLIFF 2.0, 2.1, 2.2 et 1.2 lus ; fichiers fusionnés dans les segments, une cible changée depuis l'exportation gardée | Implémenté et testé |
 | TMX 1.4b écrit et lu ; TBX de 2019 écrit, TBX de 2019 et de 2008 lus | Implémenté et testé |
 
 ## Documentation
@@ -66,12 +66,13 @@ exécute les `Check` de l'espace de noms `Check`. `XliffWriter`, `XliffReader` e
 | [Variantes régionales](doc/fr/variants.md) | `Variants`, les langues parentes, les cibles héritées, la mémoire d'une variante. |
 | [Glossaire](doc/fr/glossary.md) | Les termes, les traductions permises, conservées et refusées, les formes fléchies, la recherche et la vérification. |
 | [Contrôles de qualité](doc/fr/checks.md) | Les contrôles, les catégories de pluriel, les indicateurs, la taille rendue en pixels, l'écriture d'un contrôle. |
-| [XLIFF](doc/fr/xliff.md) | L'exportation en XLIFF 2.1, l'importation de XLIFF 2.x et 1.2, la fusion, ce qui est refusé. |
+| [XLIFF](doc/fr/xliff.md) | L'exportation en XLIFF 2.1, l'importation de XLIFF 2.x et 1.2, la fusion, les conflits, ce qui est refusé. |
 | [TMX et TBX](doc/fr/tmx-and-tbx.md) | La mémoire en TMX, le glossaire en TBX, ce qui est lu et ce qui est refusé. |
 | [Exceptions](doc/fr/exceptions.md) | `TranslationMemoryException` et ses exceptions. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, les arguments et les données qu'une application choisit ou remplace. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque et son seuil de mutation, et comment tester du code qui traduit. |
 | [Référence](doc/fr/reference.md) | Chaque type de la bibliothèque, avec son rôle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

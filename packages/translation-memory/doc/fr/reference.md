@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=f8966b81bda12257e79d344ca67515712b067ed3873a0e0df477e91334c0a764 -->
+<!-- phil-dev source-sha256=e2153318de43583cee819a9f80634f10f7902e587bb88d8f84e21f0311eeeb9a -->
 # Référence
 
 | Type | Sorte | Rôle |
 |---|---|---|
 | `Phil\TranslationMemory\LanguageTag` | `final readonly class` | Une étiquette BCP 47 dans sa casse canonique |
 | `Phil\TranslationMemory\Text` | `final class` | Les mots du HTML en ligne, espaces normalisées |
-| `Phil\TranslationMemory\Fingerprint` | `final readonly class` | Le SHA-256 d'une source normalisée |
+| `Phil\TranslationMemory\Fingerprint` | `final readonly class` | Le SHA-256 d'une source normalisée, ou d'une cible telle qu'écrite |
 | `Phil\TranslationMemory\Variants` | `final readonly class` | Les variantes régionales qui héritent de leur parent, et les segments dont elles héritent |
 | `Phil\TranslationMemory\Xml` | `final class`, interne | Le XML d'un fichier d'échange lu en toute sécurité |
 | `Phil\TranslationMemory\Segment` | `final readonly class` | Un morceau d'un document dans une langue cible, et ses transitions |
@@ -49,11 +49,12 @@
 | `Phil\TranslationMemory\Check\AdvanceWidths` | `final readonly class` | Une largeur calculée à partir des chasses d'une police |
 | `Phil\TranslationMemory\Check\Glyphs` | `final readonly class` | Les caractères que dessine une police de `phil/fonts` |
 | `Phil\TranslationMemory\Xliff\XliffFile` | `final readonly class` | Les langues, l'original et les unités d'un fichier XLIFF |
-| `Phil\TranslationMemory\Xliff\XliffUnit` | `final readonly class` | Une unité : clé, source, cible, état, note |
+| `Phil\TranslationMemory\Xliff\XliffUnit` | `final readonly class` | Une unité : clé, source, cible, état, note, empreinte de la cible exportée |
 | `Phil\TranslationMemory\Xliff\XliffWriter` | `final readonly class` | Le XLIFF 2.1 écrit |
 | `Phil\TranslationMemory\Xliff\XliffReader` | `final readonly class` | Le XLIFF 2.x et 1.2 lu |
 | `Phil\TranslationMemory\Xliff\XliffMerge` | `final class` | Un fichier importé fusionné dans les segments |
-| `Phil\TranslationMemory\Xliff\MergeResult` | `final readonly class` | Les segments après une fusion, les clés appliquées, les unités ignorées |
+| `Phil\TranslationMemory\Xliff\MergeResult` | `final readonly class` | Les segments après une fusion, les clés appliquées, les unités ignorées, les conflits |
+| `Phil\TranslationMemory\Xliff\Conflict` | `final readonly class` | Une unité laissée au choix : le segment gardé, la cible et l'état du fichier |
 | `Phil\TranslationMemory\Xliff\Skipped` | `final readonly class` | Une unité qui n'a rien changé, et pourquoi |
 | `Phil\TranslationMemory\Xliff\SkipReason` | enum | Clé inconnue, source changée, pas de cible, inchangée |
 | `Phil\TranslationMemory\Xliff\InlineCodes` | `final class`, interne | Les balises du HTML en ligne en suites, limitées à celles d'une source |

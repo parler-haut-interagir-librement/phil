@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e1f087715e4ed156db0253b41d31cd141214c512830be9a35497e59c2085dc5 -->
+<!-- phil-dev source-sha256=bcc6f7886155962a0a427c653f33aae930bf06929b0dd04d5bd762982f372a94 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,30 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.5-alpha.
+La prochaine version est la 0.2.0-alpha. Le [guide de mise à niveau](UPGRADE.fr.md) dit ce qu'une application en fait.
+
+### Ajouté
+
+- `XliffWriter` écrit l'empreinte de la cible avec laquelle chaque segment part, dans l'attribut `phil:target-sha256` de
+  son unité, et `XliffReader` la relit : `XliffUnit::$targetFingerprint`, faite par `Fingerprint::exact()`.
+- `MergeResult::$conflicts` liste les unités qu'une fusion laisse au choix d'une personne : un `Conflict` contient le
+  segment gardé, la cible et l'état du fichier, et donne par `unit()` l'unité qui prend malgré tout la version du
+  fichier.
+- L'argument `held` de `XliffMerge::merge()` nomme les unités dont personne n'a décidé, jamais appliquées.
+
+### Modifié
+
+- Une clé répétée dans un fichier est un conflit quand sa seconde unité apporte un autre texte ; la dernière était
+  appliquée.
+- Une cible qui ne diffère de celle du segment que par l'écriture de ses caractères (`'` et `&apos;`) est le même
+  texte : rapportée dans le même état, elle est ignorée comme `unchanged`.
+
+### Corrigé
+
+- Fusionner un ancien fichier XLIFF remettait sa cible par-dessus une correction faite depuis l'exportation, même
+  révisée, et disait seulement qu'un segment était mis à jour. Le segment garde maintenant sa cible, et l'unité est un
+  conflit. Un fichier sans empreintes (une exportation plus ancienne, du XLIFF 1.2) est un conflit partout où le segment
+  a un autre texte.
 
 ### Sécurité
 

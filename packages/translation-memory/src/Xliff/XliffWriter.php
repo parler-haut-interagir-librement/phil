@@ -7,6 +7,7 @@ namespace Phil\TranslationMemory\Xliff;
 use DOMDocument;
 use DOMElement;
 use DOMText;
+use Phil\TranslationMemory\Fingerprint;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\SegmentState;
 
@@ -17,11 +18,19 @@ use Phil\TranslationMemory\SegmentState;
  * tags of a text become `<ph>` codes whose HTML is kept in the unit's `<originalData>`, so that a translation tool
  * shows them as codes to place rather than as text to translate; a tag of the target that the source also holds
  * takes the same code. The state of each segment is the XLIFF state — `initial`, `translated`, `reviewed` — and a
- * suggested or stale target says so in `subState`, `phil:suggested` or `phil:stale`.
+ * suggested or stale target says so in `subState`, `phil:suggested` or `phil:stale`. The fingerprint of the target is
+ * an attribute of the unit, `phil:target-sha256`, which XLIFF asks translation tools to keep.
  */
 final readonly class XliffWriter
 {
     public const string XLIFF_NAMESPACE = 'urn:oasis:names:tc:xliff:document:2.0';
+
+    /**
+     * The namespace of the attributes this library adds to a file: files already sent out carry it, it never changes.
+     */
+    public const string PHIL_NAMESPACE = 'https://ph-il.ca/ns/translation-memory';
+
+    public const string TARGET_FINGERPRINT = 'target-sha256';
 
     public function write(XliffFile $file): string
     {
@@ -33,6 +42,11 @@ final readonly class XliffWriter
 
         if ($file->targetLanguage instanceof LanguageTag) {
             $root->setAttribute('trgLang', $file->targetLanguage->value);
+        }
+
+        if (array_any($file->units, static fn (XliffUnit $unit): bool => $unit->targetFingerprint instanceof Fingerprint)) {
+            // Declared on the root, or the DOM repeats the declaration on every unit.
+            $root->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:phil', self::PHIL_NAMESPACE);
         }
 
         $element = $this->element($root, 'file');
@@ -51,6 +65,10 @@ final readonly class XliffWriter
         $element = $this->element($file, 'unit');
         $element->setAttribute('id', $id);
         $element->setAttribute('name', $unit->key);
+
+        if ($unit->targetFingerprint instanceof Fingerprint) {
+            $element->setAttributeNS(self::PHIL_NAMESPACE, 'phil:target-sha256', $unit->targetFingerprint->value);
+        }
 
         if (null !== $unit->note) {
             $this->element($this->element($element, 'notes'), 'note', $unit->note)->setAttribute('category', 'phil:previous-source');

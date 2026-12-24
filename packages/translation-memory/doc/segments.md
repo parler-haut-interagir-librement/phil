@@ -18,6 +18,9 @@ none at either end. Two sources that differ only by white space have the same fi
 or a tag changes it. `Fingerprint::fromString()` reads one back from storage and refuses anything but 64 lower-case
 hexadecimal digits.
 
+`Fingerprint::exact($text)` tells every change apart, a non-breaking space put for a space included; only line endings are
+made the same. It is the fingerprint of a target, which an [XLIFF file](xliff.md#conflicts) carries.
+
 ## States
 
 | State | Target | Usable | Meaning |

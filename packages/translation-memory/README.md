@@ -50,7 +50,7 @@ inherit from its parent; `TranslationMemory` looks up a `MemoryStore` and scores
 | Inflected forms of glossary terms, written or made by an inflector; plurals of English and French by the inflectors of `symfony/string` | Implemented and tested |
 | Quality checks: punctuation, spaces, tags, ICU plurals, identical to the source, each dismissed by a flag | Implemented and tested |
 | Rendered size in pixels from the advances of a font; the characters a `phil/fonts` face draws | Implemented and tested |
-| XLIFF 2.1 written, with tags as inline codes; XLIFF 2.0, 2.1, 2.2 and 1.2 read; files merged into segments | Implemented and tested |
+| XLIFF 2.1 written, with tags as inline codes; XLIFF 2.0, 2.1, 2.2 and 1.2 read; files merged into segments, a target changed since the export kept | Implemented and tested |
 | TMX 1.4b written and read; TBX of 2019 written, TBX of 2019 and 2008 read | Implemented and tested |
 
 ## Documentation
@@ -64,12 +64,13 @@ inherit from its parent; `TranslationMemory` looks up a `MemoryStore` and scores
 | [Regional variants](doc/variants.md) | `Variants`, parent languages, inherited targets, the memory of a variant. |
 | [Glossary](doc/glossary.md) | Terms, allowed, kept and refused translations, inflected forms, finding and checking. |
 | [Quality checks](doc/checks.md) | The checks, plural categories, flags, the rendered size in pixels, writing a check. |
-| [XLIFF](doc/xliff.md) | Export in XLIFF 2.1, import of XLIFF 2.x and 1.2, merging, what is refused. |
+| [XLIFF](doc/xliff.md) | Export in XLIFF 2.1, import of XLIFF 2.x and 1.2, merging, conflicts, what is refused. |
 | [TMX and TBX](doc/tmx-and-tbx.md) | The memory as TMX, the glossary as TBX, what is read and what is refused. |
 | [Exceptions](doc/exceptions.md) | `TranslationMemoryException` and its exceptions. |
 | [Extension points](doc/extension-points.md) | The ports, arguments and data an application chooses or replaces. |
 | [Testing](doc/testing.md) | The library's tests and mutation bar, and how to test code that translates. |
 | [Reference](doc/reference.md) | Every type of the library, with its role. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

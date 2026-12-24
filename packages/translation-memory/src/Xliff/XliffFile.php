@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TranslationMemory\Xliff;
 
+use Phil\TranslationMemory\Fingerprint;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\Segment;
 use Phil\TranslationMemory\SegmentState;
@@ -27,7 +28,8 @@ final readonly class XliffFile
 
     /**
      * The file of the segments of a document, one unit per segment; a stale segment carries the source its target was
-     * written for in a note.
+     * written for in a note, and each unit the fingerprint of the target it leaves with, so that a merge sees whether the
+     * segment changed in the meantime.
      *
      * @param iterable<Segment> $segments
      */
@@ -37,7 +39,7 @@ final readonly class XliffFile
 
         foreach ($segments as $segment) {
             $note = SegmentState::Stale === $segment->state && null !== $segment->translatedSource ? Text::plain($segment->translatedSource) : null;
-            $units[] = new XliffUnit($segment->key, $segment->source, $segment->target, $segment->state, $note);
+            $units[] = new XliffUnit($segment->key, $segment->source, $segment->target, $segment->state, $note, Fingerprint::exact($segment->target ?? ''));
         }
 
         return new self($sourceLanguage, $targetLanguage, $original, $units);

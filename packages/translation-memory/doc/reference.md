@@ -4,7 +4,7 @@
 |---|---|---|
 | `Phil\TranslationMemory\LanguageTag` | `final readonly class` | A BCP 47 tag in its canonical case |
 | `Phil\TranslationMemory\Text` | `final class` | The words of inline HTML, white space normalized |
-| `Phil\TranslationMemory\Fingerprint` | `final readonly class` | The SHA-256 of a normalized source |
+| `Phil\TranslationMemory\Fingerprint` | `final readonly class` | The SHA-256 of a normalized source, or of a target as written |
 | `Phil\TranslationMemory\Variants` | `final readonly class` | The regional variants that inherit from their parent, and the segments they inherit |
 | `Phil\TranslationMemory\Xml` | `final class`, internal | The XML of an exchange file read safely |
 | `Phil\TranslationMemory\Segment` | `final readonly class` | One piece of a document in one target language, and its transitions |
@@ -48,11 +48,12 @@
 | `Phil\TranslationMemory\Check\AdvanceWidths` | `final readonly class` | A width from the advances of a font |
 | `Phil\TranslationMemory\Check\Glyphs` | `final readonly class` | The characters a font of `phil/fonts` draws |
 | `Phil\TranslationMemory\Xliff\XliffFile` | `final readonly class` | The languages, original and units of an XLIFF file |
-| `Phil\TranslationMemory\Xliff\XliffUnit` | `final readonly class` | One unit: key, source, target, state, note |
+| `Phil\TranslationMemory\Xliff\XliffUnit` | `final readonly class` | One unit: key, source, target, state, note, fingerprint of the exported target |
 | `Phil\TranslationMemory\Xliff\XliffWriter` | `final readonly class` | XLIFF 2.1 written |
 | `Phil\TranslationMemory\Xliff\XliffReader` | `final readonly class` | XLIFF 2.x and 1.2 read |
 | `Phil\TranslationMemory\Xliff\XliffMerge` | `final class` | An imported file merged into segments |
-| `Phil\TranslationMemory\Xliff\MergeResult` | `final readonly class` | The segments after a merge, applied keys, skipped units |
+| `Phil\TranslationMemory\Xliff\MergeResult` | `final readonly class` | The segments after a merge, applied keys, skipped units, conflicts |
+| `Phil\TranslationMemory\Xliff\Conflict` | `final readonly class` | A unit left to a choice: the segment kept, and the file's target and state |
 | `Phil\TranslationMemory\Xliff\Skipped` | `final readonly class` | A unit that changed nothing, and why |
 | `Phil\TranslationMemory\Xliff\SkipReason` | enum | Unknown key, source changed, no target, unchanged |
 | `Phil\TranslationMemory\Xliff\InlineCodes` | `final class`, internal | The tags of inline HTML as runs, kept to those of a source |

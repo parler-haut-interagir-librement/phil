@@ -51,6 +51,21 @@ final class InlineCodes
     }
 
     /**
+     * The text as it comes back from an XLIFF file: its words decoded then escaped again, its line endings made the
+     * same, its tags untouched. `l&rsquo;eau` and `l’eau` are then one text.
+     */
+    public static function canonical(string $html): string
+    {
+        $text = '';
+
+        foreach (self::tokens($html) as [$tag, $token]) {
+            $text .= $tag ? $token : self::encode(self::decode($token));
+        }
+
+        return str_replace(["\r\n", "\r"], "\n", $text);
+    }
+
+    /**
      * The words of a run of inline HTML as an XML text node holds them, character references decoded.
      */
     public static function decode(string $text): string
