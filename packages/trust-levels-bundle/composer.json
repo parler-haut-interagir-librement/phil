@@ -42,6 +42,9 @@
         "symfony/scheduler": "^8.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "phil/notifications-bundle": "<0.8"
+    },
     "suggest": {
         "doctrine/orm": "To add the trust tables to the schema the ORM generates, so that a migration creates them",
         "phil/moderation-bundle": "For its members trusted to hide a content until the moderation reviews it, given by their trust level",
