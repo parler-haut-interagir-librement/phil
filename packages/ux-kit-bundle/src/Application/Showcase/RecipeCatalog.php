@@ -60,7 +60,9 @@ final readonly class RecipeCatalog
      */
     public function slugs(): array
     {
-        return array_values(array_filter(is_dir($this->directory) ? (array) scandir($this->directory) : [], fn (mixed $slug): bool => \is_string($slug) && $this->has($slug)));
+        $names = is_dir($this->directory) ? scandir($this->directory) : false;
+
+        return array_values(array_filter(false === $names ? [] : $names, $this->has(...)));
     }
 
     /**
@@ -96,7 +98,7 @@ final readonly class RecipeCatalog
             }
         }
 
-        $close = static fn (string $code): string => new ExampleCode($code, $name)->with($closed, -1)->code;
+        $close = static fn (string $code): string => new ExampleCode($code, $name)->with($closed, true)->code;
 
         return new ShowcaseRecipe(
             slug: $slug,
@@ -253,7 +255,7 @@ final readonly class RecipeCatalog
             return array_values(array_filter($values, static fn (mixed $value): bool => \is_string($value) || \is_int($value)));
         }
 
-        return 1 === preg_match("/^'[^']*'(?:\|'[^']*')+$/D", $type) ? explode("'|'", substr($type, 1, -1)) : [];
+        return 1 === preg_match("/^'[^']*'(?:\|'[^']*')+$/", $type) ? explode("'|'", substr($type, 1, -1)) : [];
     }
 
     /**
@@ -268,7 +270,7 @@ final readonly class RecipeCatalog
             return [];
         }
 
-        return array_values(array_unique([$locale, $match[1]]));
+        return [$locale, $match[1]];
     }
 
     private function translation(string $slug, string $language, string $extension): string
@@ -281,7 +283,6 @@ final readonly class RecipeCatalog
      */
     private function paths(string $source): array
     {
-        $source = rtrim($source, '/');
         $path = $this->directory.'/'.$source;
 
         if (!is_dir($path)) {
@@ -305,7 +306,9 @@ final readonly class RecipeCatalog
 
     private function contents(string $file): string
     {
-        return is_file($file) ? (string) file_get_contents($file) : '';
+        $contents = is_file($file) ? file_get_contents($file) : false;
+
+        return false === $contents ? '' : $contents;
     }
 
     /**

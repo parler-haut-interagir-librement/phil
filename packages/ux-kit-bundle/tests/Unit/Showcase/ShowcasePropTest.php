@@ -35,6 +35,7 @@ final class ShowcasePropTest extends TestCase
     public function testItsChoices(ShowcaseProp $prop, array $choices): void
     {
         self::assertSame($choices, $prop->choices());
+        self::assertSame('bool' === $prop->type, $prop->isBoolean());
     }
 
     public function testATextOfAFormSetsTheControlOnItsChoice(): void

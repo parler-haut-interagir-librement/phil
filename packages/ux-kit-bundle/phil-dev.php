@@ -41,6 +41,10 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     '\\$template = \\(string\\) file_get_contents\\(\\$file\\);',
                     '\\$masked = \\(string\\) preg_replace_callback\\(.+, \\$this->blank\\(\\.\\.\\.\\), \\$(template|masked)\\);',
+                    // Three fixed patterns on the code of an example: null only when PCRE fails.
+                    '\\$written = \\(string\\) preg_replace\\(.+;',
+                    '\\$code = \\(string\\) preg_replace\\(.+;',
+                    'return null === \\$this->translationDomain \\? \\$code : \\(string\\) preg_replace\\(.+;',
                 ],
             ],
         ],

@@ -62,10 +62,11 @@ final readonly class RecipeReadme
         $sections = array_filter($this->sections(), static fn (string $section): bool => 1 !== preg_match(self::SHOWN, $section));
         // A relative link leads to a file of the kit, which the site does not serve: its text stays.
         $notes = preg_replace('/(?<!!)\[([^\]\n]+)\]\((?![a-z][a-z0-9+.-]*:|#|\/)[^)\s]*\)/', '$1', implode('', $sections));
+        $cut = preg_split(self::PREVIEW, (string) $notes, flags: \PREG_SPLIT_DELIM_CAPTURE);
         $parts = [];
 
-        foreach (array_chunk((array) preg_split(self::PREVIEW, (string) $notes, flags: \PREG_SPLIT_DELIM_CAPTURE), 2) as $chunk) {
-            $part = ['markdown' => trim((string) $chunk[0]), 'preview' => (string) ($chunk[1] ?? '')];
+        foreach (array_chunk(false === $cut ? [] : $cut, 2) as $chunk) {
+            $part = ['markdown' => trim($chunk[0]), 'preview' => $chunk[1] ?? ''];
 
             if (['markdown' => '', 'preview' => ''] !== $part) {
                 $parts[] = $part;
@@ -85,6 +86,8 @@ final readonly class RecipeReadme
      */
     private function sections(): array
     {
-        return \array_slice(array_map(strval(...), (array) preg_split('/^(?=## )/m', $this->markdown)), 1);
+        $sections = preg_split('/^(?=## )/m', $this->markdown);
+
+        return \array_slice(false === $sections ? [] : $sections, 1);
     }
 }

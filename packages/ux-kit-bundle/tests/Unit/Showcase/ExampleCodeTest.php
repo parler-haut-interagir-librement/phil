@@ -99,9 +99,15 @@ final class ExampleCodeTest extends TestCase
         );
         self::assertSame(
             "<twig:Box\n    label=\"the size\"\n    loading\n/><twig:Box>x</twig:Box>",
-            $code->with(['size' => ''], -1)->code,
+            $code->with(['size' => ''], true)->code,
         );
         self::assertSame('<twig:Box a="$1" b="b"/>', new ExampleCode('<twig:Box/>', 'Box')->with(['a' => 'a="$1"', 'b' => 'b="b"'])->with([])->code);
+    }
+
+    public function testANameIsReadAsItself(): void
+    {
+        self::assertNull(new ExampleCode('<twig:Boxes size="lg"/>', 'Box..')->control(new ShowcaseProp('size', 'string', '', 'sm', values: ['sm', 'lg'])));
+        self::assertFalse(new ExampleCode('<twig:Box size="lg"/>', 'Box')->writes('s.ze'));
     }
 
     public function testAnAttributeIsWrittenOrNot(): void

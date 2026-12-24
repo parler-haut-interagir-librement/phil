@@ -69,10 +69,10 @@ final class RecipeCatalogTest extends TestCase
         $this->write('kit/avatar/manifest.json', '{"name": "Avatar"}');
         $this->write('kit/Card/manifest.json', '{"name": "Card"}');
         $this->write('kit/doc/index.md', '');
-        $this->write('kit/broken/manifest.json', '{');
+        $this->write('kit/bad/manifest.json', '{');
 
         self::assertSame('Acme UI', $this->catalog()->name());
-        self::assertSame(['avatar', 'box', 'broken'], $this->catalog()->slugs());
+        self::assertSame(['avatar', 'bad', 'box'], $this->catalog()->slugs());
         // A manifest that does not read leaves its recipe out.
         self::assertSame(['Avatar', 'Box'], array_map(static fn (ShowcaseRecipe $recipe): string => $recipe->name, $this->catalog()->recipes()));
         self::assertSame([], new RecipeCatalog($this->directory.'/none')->slugs());
@@ -138,6 +138,25 @@ final class RecipeCatalogTest extends TestCase
 
         self::assertSame([], $this->box()->props);
         self::assertSame([], $this->box()->controls());
+    }
+
+    public function testTheValuesOfTheShowcaseComeBeforeThoseOfTheProp(): void
+    {
+        $this->write('kit/box/component.json', '{"props": [{"name": "size", "type": "string", "values": ["sm", "md", "lg"]}, {"name": "tone", "type": "\'a\'|\'b\'|string"}], "showcase": {"values": {"size": ["sm", "lg"]}}}');
+
+        self::assertSame(['sm', 'lg'], $this->box()->props[0]->values);
+        self::assertSame([], $this->box()->props[1]->values);
+    }
+
+    public function testARecipeSaysNothingOfItsPlaceByDefault(): void
+    {
+        $recipe = new ShowcaseRecipe('box', 'Box', 'component', '', '<b>x</b>');
+        $size = new ShowcaseProp('size', 'string', '', 'sm', values: ['sm', 'lg']);
+
+        self::assertFalse($recipe->isWide);
+        self::assertFalse($recipe->isFramed);
+        // An example that does not call the component keeps its code.
+        self::assertSame('<b>x</b>', $recipe->previewWith([new ShowcaseControl($size, 'lg')]));
     }
 
     public function testTheControlsStartFromTheExampleAndTakeWhatIsAsked(): void
@@ -212,6 +231,7 @@ final class RecipeCatalogTest extends TestCase
 
         self::assertSame(['La taille.', 'fr'], [$props[0]->description, $props[0]->descriptionLocale]);
         self::assertSame(['The look.', 'en'], [$props[1]->description, $props[1]->descriptionLocale]);
+        self::assertSame('La taille.', $this->box('fr_CA', 'site')->props[0]->description);
 
         // A file that does not read leaves the English descriptions, or those of the language without the country.
         $this->write('site/box.fr_CA.yaml', "size: 'La\n");
@@ -251,6 +271,9 @@ final class RecipeCatalogTest extends TestCase
             ['templates/components/Box.html.twig', 'twig', 'box'],
             ['templates/components/Box/Title.html.twig', 'twig', 'title'],
         ], $files);
+
+        $this->write('kit/box/manifest.json', '{"name": "Box", "copy-files": {"templates": "x"}}');
+        self::assertSame('templates/components/Box.html.twig', $this->catalog()->files($this->box())[0]->path ?? null);
 
         $this->write('kit/box/manifest.json', '{"name": "Box", "copy-files": {"assets/box.css": "x"}}');
         $this->write('kit/box/assets/box.css', '');

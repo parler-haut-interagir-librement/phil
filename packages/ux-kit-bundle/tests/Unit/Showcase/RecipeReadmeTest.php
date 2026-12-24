@@ -69,6 +69,7 @@ final class RecipeReadmeTest extends TestCase
     {
         self::assertSame('`Box`, on two lines.', new RecipeReadme(self::README)->description());
         self::assertSame('', new RecipeReadme("# Box\n\n```twig\nx\n```\n")->description());
+        self::assertSame('A box.', new RecipeReadme("# Box\n\nA box.\n")->description());
     }
 
     public function testItsExamples(): void
@@ -84,6 +85,7 @@ final class RecipeReadmeTest extends TestCase
         self::assertSame('', new RecipeReadme("# Box\n\n```twig\na\n```\n\n## Usage\n\nNone.\n\n## Examples\n\n```twig\nb\n```\n")->usage());
         self::assertSame('', new RecipeReadme("# Box\n\n## Examples\n\n```twig\nb\n```\n")->usage());
         self::assertSame('', new RecipeReadme("# Box\n\n## Examples\n\n```twig\nb\n```\n")->preview());
+        self::assertSame('', new RecipeReadme("# Box\n\n## Examples\n\n### Usage\n\n```twig\nb\n```\n\n## Usage elsewhere\n\n```twig\nb\n```\n")->usage());
         self::assertSame('c', new RecipeReadme("# Boîte\n\n## Utilisation\n\n```twig\nc\n```\n")->usage());
     }
 
