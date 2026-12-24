@@ -19,6 +19,16 @@ final class SessionExposuresTest extends TestCase
 
         self::assertSame([], $none->toStored());
         self::assertFalse($none->isLethal());
+        self::assertTrue($none->remembered);
+        self::assertTrue(SessionExposures::fromStored(['private_data'])->remembered);
+    }
+
+    public function testWithoutMemoryStaysSoWhateverIsAdded(): void
+    {
+        $possible = SessionExposures::withoutMemory([Exposure::PrivateData])->with([Exposure::OutsideText]);
+
+        self::assertFalse($possible->remembered);
+        self::assertSame(['private_data', 'outside_text'], $possible->toStored());
     }
 
     public function testExposuresAddUpOnceEachInTheirOrder(): void

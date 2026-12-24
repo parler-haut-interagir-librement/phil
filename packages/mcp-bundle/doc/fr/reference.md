@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe86f19d28d7370e19a241c41be96d578a090f82b411a33a1b7e1706ff1a23d8 -->
+<!-- phil-dev source-sha256=311101e5e347037c9aab1e13e66d2c96d8c75bb2d65508d5bb53ed80ca92e313 -->
 # Référence
 
 | Type | Rôle |
@@ -7,7 +7,7 @@
 | `Domain\ToolDefinition` | Un outil tel qu'un module le déclare : nom, description, portée, accès, expositions, schéma d'entrée. |
 | `Domain\ToolAccess` | `Read` ou `Write`. |
 | `Domain\Exposure` | `PrivateData`, `OutsideText`, `Exfiltration` : les trois de la triade létale. |
-| `Domain\SessionExposures` | Ce à quoi les appels d'une session ont exposé l'agent. |
+| `Domain\SessionExposures` | Ce à quoi les appels d'une session ont exposé l'agent, ou ce que son jeton peut atteindre sans session. |
 | `Domain\Caller` | L'appelant : son identifiant, ses portées, et le compte pour lequel son jeton agit. |
 | `Domain\Refusal` | Pourquoi un appel est refusé, et ce que l'agent lit. |
 | `Domain\Approval\Approval`, `ApprovalStatus` | La décision d'une personne sur un appel qui écrit, et son propriétaire. |

@@ -18,7 +18,7 @@ only the site's rules, checked before every call:
   one then waits for the token's owner to approve it on a page of the site, then runs once, a lock keeping two
   identical calls from both using one approval;
 - a session that would combine private data, text from outside the site and a way to send data out — the "lethal
-  trifecta" — is refused the call that completes it;
+  trifecta" — is refused the call that completes it, and without a session a token that reaches the three cannot send;
 - every decision is logged with the tool and the caller, never with the arguments, and kept in the trail of
   phil/audit-bundle when it is installed.
 

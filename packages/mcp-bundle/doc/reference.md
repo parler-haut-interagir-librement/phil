@@ -6,7 +6,7 @@
 | `Domain\ToolDefinition` | A tool as a module declares it: name, description, scope, access, exposures, input schema. |
 | `Domain\ToolAccess` | `Read` or `Write`. |
 | `Domain\Exposure` | `PrivateData`, `OutsideText`, `Exfiltration`: the three of the lethal trifecta. |
-| `Domain\SessionExposures` | What the calls of one session exposed the agent to. |
+| `Domain\SessionExposures` | What the calls of one session exposed the agent to, or what its token could reach without a session. |
 | `Domain\Caller` | The caller: its id, its scopes, and the account its token acts for. |
 | `Domain\Refusal` | Why a call is refused, and what the agent reads. |
 | `Domain\Approval\Approval`, `ApprovalStatus` | A person's decision on one call that writes, and its owner. |

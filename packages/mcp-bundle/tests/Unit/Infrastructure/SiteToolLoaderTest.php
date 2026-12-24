@@ -12,6 +12,7 @@ use Mcp\Schema\JsonRpc\Response;
 use Mcp\Schema\Request\CallToolRequest;
 use Mcp\Schema\Result\CallToolResult;
 use Mcp\Schema\ToolAnnotations;
+use Mcp\Server;
 use Mcp\Server\Handler\Request\CallToolHandler;
 use Mcp\Server\Session\InMemorySessionStore;
 use Mcp\Server\Session\Session;
@@ -31,7 +32,9 @@ use Phil\McpBundle\Tests\Fixture\ExampleTool;
 use Phil\McpBundle\Tests\Fixture\FixedCaller;
 use Phil\McpBundle\Tests\Fixture\InMemoryApprovalStore;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(SiteToolLoader::class)]
@@ -48,6 +51,8 @@ final class SiteToolLoaderTest extends TestCase
     {
         $this->registry = new Registry();
         $this->session = new Session(new InMemorySessionStore());
+        $this->session->set('protocol_version', '2025-11-25');
+
         $this->approvals = new Approvals(new InMemoryApprovalStore(), new CountingLock(), new MockClock('2026-12-16 10:00:00'));
     }
 
@@ -190,12 +195,103 @@ final class SiteToolLoaderTest extends TestCase
         self::assertSame(['ran' => 'events.list', 'arguments' => ['id' => 7]], $loader->call($tool, ['id' => 7, '_session' => 'not a session', '_request' => null]));
     }
 
+    public function testTheProtocolWithoutSessionsDoesNotForgetTheTrifecta(): void
+    {
+        $post = new ExampleTool('web.post', ToolAccess::Read, [Exposure::Exfiltration]);
+        $loader = $this->loader([...$this->reading(), $post]);
+        $server = Server::builder()->setServerInfo('site', '1.0')->addLoaders([$loader])->buildStateless();
+        $results = [];
+
+        foreach (['members.read', 'comments.read', 'web.post'] as $id => $name) {
+            $message = $server->handleInline(json_encode(['jsonrpc' => '2.0', 'id' => $id + 1, 'method' => 'tools/call', 'params' => [
+                'name' => $name,
+                'arguments' => new stdClass(),
+                '_meta' => [
+                    'io.modelcontextprotocol/protocolVersion' => '2026-07-28',
+                    'io.modelcontextprotocol/clientInfo' => ['name' => 'agent', 'version' => '1'],
+                    'io.modelcontextprotocol/clientCapabilities' => new stdClass(),
+                ],
+            ]], \JSON_THROW_ON_ERROR));
+            $results[] = $message->toJson();
+        }
+
+        self::assertSame([], $post->calls());
+        self::assertStringContainsString('"ran":"members.read"', $results[0]);
+        self::assertStringContainsString('"ran":"comments.read"', $results[1]);
+        self::assertStringContainsString('Without a session, the API token could combine', $results[2]);
+    }
+
+    /**
+     * @return iterable<string, array{string|null}>
+     */
+    public static function versionsWithoutMemory(): iterable
+    {
+        yield 'the revision without sessions' => ['2026-07-28'];
+        yield 'an unknown revision' => ['2099-01-01'];
+        yield 'no revision' => [null];
+    }
+
+    #[DataProvider('versionsWithoutMemory')]
+    public function testASessionThatForgetsRefusesTheWayOutToATokenThatReachesTheThree(?string $version): void
+    {
+        $this->session->set('protocol_version', $version);
+        $post = new ExampleTool('web.post', ToolAccess::Read, [Exposure::Exfiltration]);
+        $this->loader([...$this->reading(), $post])->load($this->registry);
+
+        self::assertFalse($this->call('members.read', [])->isError);
+        self::assertFalse($this->call('comments.read', [])->isError);
+        self::assertStringStartsWith('Without a session, the API token could combine', $this->text($this->call('web.post', [])));
+        self::assertSame([], $post->calls());
+        self::assertNull($this->session->get(SiteToolLoader::EXPOSURES));
+    }
+
+    public function testWithoutASessionTheWayOutStaysOpenToATokenThatCannotReachTheThree(): void
+    {
+        $post = new ExampleTool('web.post', ToolAccess::Read, [Exposure::Exfiltration]);
+        $hidden = new ExampleTool('drafts.edit', ToolAccess::Write, [Exposure::PrivateData]);
+        [$members, $comments] = $this->reading('members:read');
+
+        $loader = $this->loader([$members, $comments, $hidden, $post]);
+        $loader->call($post, []);
+        self::assertCount(1, $post->calls(), 'a scope the token lacks and a tool that is not offered count for nothing');
+
+        $this->expectExceptionObject(new ToolCallException(Refusal::LethalToken->explain('web.post')));
+        $this->loader([$members, $comments, $post], caller: FixedCaller::holding('mcp', 'events:read', 'members:read'))->call($post, []);
+    }
+
+    public function testWithoutASessionTheTrifectaTheSiteAllowsRuns(): void
+    {
+        $post = new ExampleTool('web.post', ToolAccess::Read, [Exposure::Exfiltration]);
+        $this->loader([...$this->reading(), $post], lethal: true)->call($post, []);
+
+        self::assertCount(1, $post->calls());
+    }
+
+    public function testWithoutASessionNorACallerTheWayOutNeedsAToken(): void
+    {
+        $post = new ExampleTool('web.post', ToolAccess::Read, [Exposure::Exfiltration]);
+
+        $this->expectExceptionObject(new ToolCallException(Refusal::Unauthenticated->explain('web.post')));
+        $this->loader([...$this->reading(), $post], caller: new FixedCaller(null))->call($post, []);
+    }
+
+    /**
+     * @return array{ExampleTool, ExampleTool}
+     */
+    private function reading(string $membersScope = 'events:read'): array
+    {
+        return [
+            new ExampleTool('members.read', ToolAccess::Read, [Exposure::PrivateData], $membersScope),
+            new ExampleTool('comments.read', ToolAccess::Read, [Exposure::OutsideText]),
+        ];
+    }
+
     /**
      * @param list<SiteTool> $tools
      */
-    private function loader(array $tools, bool $enabled = true, bool $writes = false, ?FixedCaller $caller = null): SiteToolLoader
+    private function loader(array $tools, bool $enabled = true, bool $writes = false, ?FixedCaller $caller = null, bool $lethal = false): SiteToolLoader
     {
-        $guard = new ToolCallGuard(new CountingLimiter(), $this->approvals, $enabled, 'mcp', $writes);
+        $guard = new ToolCallGuard(new CountingLimiter(), $this->approvals, $enabled, 'mcp', $writes, $lethal);
 
         return new SiteToolLoader(new ToolCatalogue($tools, $writes), $guard, $caller ?? FixedCaller::holding('mcp', 'events:read', 'events:write'), $enabled);
     }

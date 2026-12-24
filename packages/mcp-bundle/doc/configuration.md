@@ -31,7 +31,7 @@ phil_mcp:
 | `enabled` | `false` | Whether agents may call the tools at all. Off, no tool is listed and every call is refused. |
 | `access_scope` | `mcp` | The scope an API token needs to call any tool, besides the scope of the tool. |
 | `allow_writes` | `false` | Whether the tools that change the site are listed; each call of one still waits for a person's approval. |
-| `allow_lethal_trifecta` | `false` | Whether one session may combine private data, outside text and a way out. Leave it off. |
+| `allow_lethal_trifecta` | `false` | Whether one session, or one token used without a session, may combine private data, outside text and a way out. Leave it off. |
 | `approval_ttl` | `900` | How many seconds an approval waits for its decision, then for its call; 60 at least. |
 | `rate_limit.limit` | `60` | The calls a token may make in the interval, on a sliding window; 1 at least. |
 | `rate_limit.interval` | `1 minute` | The window, as PHP reads a duration. |

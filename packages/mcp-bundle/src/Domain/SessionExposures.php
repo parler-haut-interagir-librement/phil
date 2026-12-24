@@ -10,16 +10,28 @@ namespace Phil\McpBundle\Domain;
 final readonly class SessionExposures
 {
     /**
-     * @param array<string, Exposure> $exposures by their value
+     * @param array<string, Exposure> $exposures  by their value
+     * @param bool                    $remembered whether they are what the calls before this one exposed the agent to
      */
     private function __construct(
         private array $exposures,
+        public bool $remembered,
     ) {
     }
 
     public static function none(): self
     {
-        return new self([]);
+        return new self([], true);
+    }
+
+    /**
+     * What an agent may have been exposed to by calls nothing kept, made without a session.
+     *
+     * @param iterable<Exposure> $possible
+     */
+    public static function withoutMemory(iterable $possible): self
+    {
+        return new self([], false)->with($possible);
     }
 
     /**
@@ -41,7 +53,7 @@ final readonly class SessionExposures
             }
         }
 
-        return new self($exposures);
+        return new self($exposures, true);
     }
 
     /**
@@ -66,7 +78,7 @@ final readonly class SessionExposures
             $all[$exposure->value] = $exposure;
         }
 
-        return new self($all);
+        return new self($all, $this->remembered);
     }
 
     public function has(Exposure $exposure): bool

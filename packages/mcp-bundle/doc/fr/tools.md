@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40fa5cc64dd947cb65e838041da65ed850d401cf1b1f086d5c2f74532f0d4896 -->
+<!-- phil-dev source-sha256=750606f0f147f09a6879dc39031b9070e68ba89caabccf6d4ab5aa9926312ff3 -->
 # Outils
 
 Un module offre un outil aux agents par un service qui implémente `Phil\McpBundle\Application\Contract\SiteTool`.
@@ -67,7 +67,8 @@ Déclarez chaque exposition de l'outil, quel que soit son accès :
 | `Exfiltration` | L'outil peut envoyer des données hors du site : un courriel, une requête vers une adresse que l'agent donne, une publication. |
 
 Le bundle refuse l'appel qui donnerait les trois à une même session, et n'appelle donc jamais un outil qui a les
-trois, sauf si `allow_lethal_trifecta` est ouvert.
+trois, sauf si `allow_lethal_trifecta` est ouvert. Sans session, il se fie aux portées du jeton : voir
+[Règles](rules.md#la-triade-létale). Donnez aux outils qui envoient des données une portée à eux.
 
 ## Le résultat
 
