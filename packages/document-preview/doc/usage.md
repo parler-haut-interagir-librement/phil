@@ -97,7 +97,8 @@ is wired to the Stimulus controller of the package, `phil--document-preview--pdf
   the opening page, fifty at most, each a `canvas` named like the images;
 - when PDF.js fails, the images stay and the button comes back; without JavaScript, the button never shows.
 
-PDF.js reads the document with `isEvalSupported: false`: a PDF uploaded by anyone runs no code in the page.
+The controller only draws the pages on a `canvas` and never turns on the scripts of a PDF. Keep `pdfjs-dist` at 6.2.108
+or later: before it, PDF.js with those scripts on let a crafted PDF run code in the page (CVE-2026-16633).
 
 The controller ships in `assets/` and declares `pdfjs-dist` in its importmap. The worker is the application's to serve,
 as `pdfjs-dist/build/pdf.worker.min.mjs` of the same version; the page's Content-Security-Policy then needs

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed5d40ea70e239af98d4b3f0f0ff8d4e239bf5d0d44d5542c809f299cabcf37c -->
+<!-- phil-dev source-sha256=2bcd30ca3c7f27b93193322477ad9f141483ac86de038f40b43eef33306039d8 -->
 # phil/document-preview
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/document-preview/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/document-preview)
@@ -74,7 +74,8 @@ echo new DocumentPreviewRenderer(PreviewLabels::english(), '/assets/pdf.worker.m
 ## Prérequis
 
 PHP 8.5 ou une version plus récente. Le générateur Gotenberg demande aussi `phil/paged-media`, `symfony/http-client`,
-`ext-zip` et un service Gotenberg 9 ; la visionneuse scriptée demande `pdfjs-dist` et Stimulus.
+`ext-zip` et un service Gotenberg 9.13 ; la visionneuse scriptée demande `pdfjs-dist` 6.2.108 ou plus récent et
+Stimulus.
 
 ## Contribuer
 
