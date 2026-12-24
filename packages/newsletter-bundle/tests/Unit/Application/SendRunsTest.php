@@ -50,6 +50,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -365,6 +366,21 @@ final class SendRunsTest extends TestCase
         self::assertEquals([new SendRunPaused('r1', 'c2', PauseReason::Complaints, $this->newsletter->clock->now())], $this->events(SendRunPaused::class));
     }
 
+    public function testARunSendsUnderOneProfileEvenWhenItsListOrCampaignChangesMeanwhile(): void
+    {
+        $this->subscribe('ada@example.com');
+        $this->subscribe('bob@example.com');
+        $this->campaignHandler($this->newsletter->sendRuns(profiles: $this->profiles()))(new SendCampaign($this->approved('c1')->id));
+        [$first, $second] = $this->newsletter->bus->messages(SendDelivery::class);
+
+        $this->deliveryHandler()($first);
+        $this->newsletter->list('news', false, profile: 'promo');
+        $this->newsletter->campaigns->save(new Campaign('c1', Site::default(), 'list-news-default', 'Hello', 'Hi', senderProfile: 'promo'));
+        $this->deliveryHandler()($second);
+
+        self::assertSame(['news@example.com', 'news@example.com'], array_map(static fn (Email $email): string => $email->getFrom()[0]->getAddress(), $this->newsletter->mailer->sent));
+    }
+
     public function testAnOperatorPausesAndCancelsARunWhoseMessagesAreThenSkipped(): void
     {
         foreach (['ada', 'bob', 'carl'] as $name) {
@@ -608,7 +624,7 @@ final class SendRunsTest extends TestCase
             $this->newsletter->lists,
             $this->newsletter->templates,
             $this->newsletter->suppressions,
-            new SenderProfiles([new SenderProfile('default', 'news@example.com', identity: Newsletter::identity())], 'default'),
+            $this->profiles(),
             new ScriptedThrottle(),
             $this->newsletter->renderer(),
             new MessageComposer(null, ''),
@@ -620,6 +636,14 @@ final class SendRunsTest extends TestCase
             $this->newsletter->clock,
             $this->runs($breaker),
         );
+    }
+
+    private function profiles(): SenderProfiles
+    {
+        return new SenderProfiles([
+            new SenderProfile('default', 'news@example.com', identity: Newsletter::identity()),
+            new SenderProfile('promo', 'promo@example.com', identity: Newsletter::identity()),
+        ], 'default');
     }
 
     private function deliverAll(?BreakerPolicy $breaker = null): void

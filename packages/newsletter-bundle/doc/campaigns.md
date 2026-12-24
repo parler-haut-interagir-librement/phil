@@ -223,6 +223,11 @@ try {
 complaints again: the operator who resumes the run has judged them, and the circuit breaker watches the rest of the
 run. The next campaign of the profile is held in its turn while the share stays over the limit.
 
+A run keeps the profile it starts under, and sends, is checked and is resumed under it to its last message. A list or a
+campaign that names another profile changes the runs to come: its past messages and their complaints stay with the
+profile that sent them. A paused run is therefore not freed by another profile: fix the one it keeps, in the
+configuration or the DNS, then resume it. A profile taken out of the configuration fails the runs that keep it.
+
 The check reads the DNS each time, in the worker that starts the campaign or the request that resumes a run, and keeps
 nothing. It covers campaigns only: a confirmation of a double opt-in and a template sent on its own go out unchecked,
 and a run already sending is not checked again. The DKIM signature itself is not read: name the selectors the transport
@@ -282,8 +287,9 @@ The preview of the editor refuses nothing.
 - **Every sender profile says who sends.** Give each an `identity`, with its `name`, `mailing_address` and `contact`,
   before you deploy: without it, no campaign, confirmation or template leaves, and the subscription page fails. No
   option turns this rule off.
-- **The table `phil_newsletter_consent` is added.** Run the migration before you deploy: every subscription and every
-  departure writes in it. Schedule `phil:newsletter:purge-consents` each day. The subscribers already there have no
+- **The tables `phil_newsletter_consent` and `phil_newsletter_soft_bounce` are added**, and the column `sender_profile`
+  of `phil_newsletter_send_run`. Run the migration before you deploy: subscriptions, departures, bounces and campaigns
+  write in them. See [Upgrading from 0.8](storage.md#upgrading-from-08) for the profile of the runs already there. Schedule `phil:newsletter:purge-consents` each day. The subscribers already there have no
   proof: the bundle invents none. See [The proof of consent](subscriptions.md#the-proof-of-consent).
 - A `subscribe.html.twig` the application overrides shows `consent`, the text kept as proof, near the button.
 - `Subscriptions` takes the `ConsentRepository` after the `EngagementRepository`; `SubscriptionController`, the
@@ -298,8 +304,15 @@ The preview of the editor refuses nothing.
 - **Each site needs its `base_url`.** A list, a subscription or a campaign of a site that `sites` leaves out is refused
   with `SiteWithoutBaseUrl`; the links of its messages took the host of the router before. Set
   `sites.<key>.base_url` for every site that has a list. See [Sites](subscriptions.md#sites).
-- `SendRunRepository` declares `totalOfProfile()`, `SendRuns` takes the `SendingCheck` as its last, optional
-  argument, and `SenderProfile` the DKIM selectors, the SPF includes, the return path and the identity as its
+- **An active subscriber confirms a list with a double opt-in too.** `Subscriptions::subscribe()` added them at once.
+  An application that already has their consent calls `join()`. See
+  [Lists and subscribers](subscriptions.md#lists-and-subscribers).
+- **The type of a provider's bounce is read.** Only a permanent or unknown failure of a `bounce` or `dropped` event
+  suppresses the address. See [Providers' webhooks](bounces.md#providers-webhooks).
+- A repository of the application's own implements `SubscriberRepository::countSoftBounce()`, and forgets the notices
+  counted in `remove()`; `Subscriber::softBounce()` is gone, the count being the store's.
+- `SendRunRepository` declares `totalOfProfile()` and keeps `SendRun::$senderProfile`, `SendRuns` takes the
+  `SendingCheck`, the `MailingListRepository` and the `SenderProfiles` as its last, optional arguments, and `SenderProfile` the DKIM selectors, the SPF includes, the return path and the identity as its
   last, optional ones.
 - `DbalMailingListRepository`, `Subscriptions` and `Campaigns` take the `NewsletterUrls` as an optional argument, and
   `Campaigns` a logger after it: code that builds them itself passes it to have the refusal.

@@ -73,6 +73,31 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
     {
         $this->connection->delete(NewsletterSchema::MEMBERSHIPS, ['subscriber_id' => $id]);
         $this->connection->delete(NewsletterSchema::SUBSCRIBERS, ['id' => $id]);
+        // After the subscriber, whose row a count in progress holds: it keeps no notice of someone forgotten.
+        $this->connection->delete(NewsletterSchema::SOFT_BOUNCES, ['subscriber_id' => $id]);
+    }
+
+    #[Override]
+    public function countSoftBounce(string $subscriberId, ?string $notice): ?int
+    {
+        return $this->connection->transactional(static function (Connection $connection) use ($subscriberId, $notice): ?int {
+            $counted = ['subscriber_id' => $subscriberId, 'notice_hash' => hash('sha256', (string) $notice)];
+
+            if (null !== $notice && !Sql::insertUnlessPresent($connection, NewsletterSchema::SOFT_BOUNCES, $counted, array_keys($counted))) {
+                return null;
+            }
+
+            $connection->executeStatement(\sprintf('UPDATE %s SET soft_bounces = soft_bounces + 1 WHERE id = ?', NewsletterSchema::SUBSCRIBERS), [$subscriberId]);
+            $count = $connection->fetchOne(\sprintf('SELECT soft_bounces FROM %s WHERE id = ?', NewsletterSchema::SUBSCRIBERS), [$subscriberId]);
+
+            if (false === $count) {
+                $connection->delete(NewsletterSchema::SOFT_BOUNCES, $counted);
+
+                return null;
+            }
+
+            return Sql::integer($count);
+        });
     }
 
     #[Override]

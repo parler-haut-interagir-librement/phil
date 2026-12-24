@@ -11,7 +11,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.9.0-alpha.
 
 **To do when upgrading**: give each sender profile an `identity`, without which nothing is sent; run the migration that
-adds the table `phil_newsletter_consent`, and schedule `phil:newsletter:purge-consents` each day; name the DKIM selectors
+adds the tables `phil_newsletter_consent` and `phil_newsletter_soft_bounce` and the column `sender_profile` of
+`phil_newsletter_send_run`, and schedule `phil:newsletter:purge-consents` each day; name the DKIM selectors
 of each profile, or turn the new check off, or the send run of every campaign is paused before its first message; set
 `sites.<key>.base_url` for every site that has a list: without it, its lists and campaigns are refused. See
 [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
@@ -44,6 +45,12 @@ of each profile, or turn the new check off, or the send run of every campaign is
 - **Break.** `Subscriptions`, `SubscriptionController` and `NewsletterPrivacy` take new arguments, and
   `ContentRenderer::template()` the identity of the sender: an application that builds or calls them itself follows
   [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
+- **Break.** `Subscriptions::subscribe()` asks an active or paused subscriber to confirm a list with a double opt-in: an
+  application that already has their consent calls `join()`.
+- **Break.** `SubscriberRepository` declares `countSoftBounce()`, and `Subscriber::softBounce()` is removed: the count is
+  the store's.
+- `BounceHandler::handleEvent()` takes the provider's identifier of the message as an optional last argument.
+- Requires `phil/bounce-parser` 0.2, which reads the type of a provider's bounce.
 - The erasure of a subscriber keeps the proof of their consents, under a keyed hash, for the time of the prescription.
 - Requires `phil/mail-auth-check` and `symfony/translation-contracts`.
 - `SendRuns::resume()` checks the SPF, DKIM and DMARC of the profile again, and throws `SendingBlocked` when one fails.
@@ -51,12 +58,26 @@ of each profile, or turn the new check off, or the send run of every campaign is
 
 ### Fixed
 
+- A list that takes another sender profile no longer takes along the messages it sent and their complaints: a send run
+  keeps its profile, in the new column `sender_profile`, and sends, is checked and is resumed under it. A profile was
+  blocked for the complaints of another, or freed of its own. See
+  [The check before sending](doc/campaigns.md#the-check-before-sending).
+- A message delayed several times counts as one soft bounce: each notice counted, and one message was enough to suppress
+  an address. See [Bounces](doc/bounces.md).
+- A `bounce` or `dropped` event of a provider suppresses the address only when the failure is permanent or its type
+  unknown: a full mailbox, a message refused for its content or its sender's reputation are soft bounces, and an
+  automatic reply changes nothing. Someone the provider holds as unsubscribed, code 606 of Mailgun, is unsubscribed and
+  their address is no longer suppressed. The fifteen Mailer bridges that report bounces are tested through their
+  converters. See [Providers' webhooks](doc/bounces.md#providers-webhooks).
 - A bounce report that says a message was delivered to one recipient and refused to another no longer suppresses the
   subscriber it was delivered to: only what the report says of the subscriber of the delivery counts, and a report that
   does not tell is left for review. See [Bounces](doc/bounces.md#the-bounce-mailbox).
 
 ### Security
 
+- Whoever typed the address of an active subscriber on the form of a list with a double opt-in subscribed them at once,
+  even to a list they had left, and the proof said that they had consented: the confirmation is now sent to them first.
+  See [Lists and subscribers](doc/subscriptions.md#lists-and-subscribers).
 - A site without a `base_url`, or with a blank one, is refused with the new exception `SiteWithoutBaseUrl`: its lists
   are not saved, nobody subscribes to them, its campaigns are neither sent nor scheduled, and a message already queued
   is not sent. The links of its messages, signed tokens included, took the host of the router, which may be another

@@ -25,6 +25,7 @@ use Phil\NewsletterBundle\Domain\Enum\PauseReason;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
+use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
@@ -193,6 +194,51 @@ final class SendingCheckTest extends TestCase
         self::assertSame('The sender profile "news" cannot send: No SPF. No DMARC.', SendingBlocked::unauthenticated($verdict)->getMessage());
     }
 
+    public function testAListThatChangesOfProfileLeavesItsHistoryToTheProfileItSentUnder(): void
+    {
+        $runs = $this->newsletter->sendRuns(profiles: $this->profiles());
+        $sent = $runs->start($this->campaign('c1'));
+        $this->newsletter->runs->add($sent->id, SendRunCounter::Sent, 100);
+        $this->newsletter->runs->add($sent->id, SendRunCounter::Complained, 50);
+        self::assertSame('default', $runs->get($sent->id)->senderProfile);
+
+        $this->newsletter->list('news', false, profile: 'promo');
+        $check = $this->check(SenderDns::records());
+        $next = $runs->current($this->campaign('c2'));
+
+        self::assertSame([PauseReason::Complaints, 100, 50], [$check->profile('default')->blockedBy, $check->profile('default')->sent, $check->profile('default')->complained]);
+        self::assertSame(['promo', null, 0], [$check->run($next)->profile, $check->run($next)->blockedBy, $check->run($next)->sent]);
+        self::assertSame(['default', PauseReason::Complaints], [$check->run($sent)->profile, $check->run($sent)->blockedBy], 'A run is checked under the profile it sends under.');
+        self::assertSame('promo', $check->run(new SendRun('old', 'c1', 9, $this->newsletter->clock->now()))->profile, 'A run that keeps none goes by its campaign.');
+    }
+
+    public function testARunKeepsTheProfileOfItsCampaignElseOfItsListElseTheDefaultOne(): void
+    {
+        $this->newsletter->list('offers', false, profile: 'promo');
+        $runs = $this->newsletter->sendRuns(profiles: $this->profiles());
+
+        self::assertSame('promo', $runs->start($this->campaign('own', profile: 'promo'))->senderProfile);
+        self::assertSame('promo', $runs->start($this->campaign('lists', 'list-offers-default'))->senderProfile);
+        self::assertSame('default', $runs->start($this->campaign('orphan', 'list-gone'))->senderProfile);
+
+        $unwired = $this->newsletter->sendRuns();
+        self::assertSame(['promo', null], [$unwired->start($this->campaign('own2', profile: 'promo'))->senderProfile, $unwired->start($this->campaign('lists2', 'list-offers-default'))->senderProfile]);
+    }
+
+    public function testARunIsHeldAndResumedUnderTheProfileItKeeps(): void
+    {
+        $runs = $this->newsletter->sendRuns(check: $this->check(['_dmarc.example.com' => []] + SenderDns::records()), profiles: $this->profiles());
+        $run = $runs->start($this->campaign('c1'));
+        $this->newsletter->lists->save(new MailingList('list-news-default', Site::default(), 'news', 'News', false, 'none', $this->newsletter->clock->now()));
+
+        $runs->holdUnlessSendable($run);
+        self::assertSame(PauseReason::Authentication, $runs->get($run->id)->pauseReason);
+
+        $this->expectException(SendingBlocked::class);
+        $this->expectExceptionMessageIsOrContains('The sender profile "default" cannot send');
+        $runs->resume($run->id);
+    }
+
     public function testAnOperatorMayResumeARunHeldForTheComplaintsOfItsProfile(): void
     {
         $this->sentRun('c1', '-1 day', 100, 50);
@@ -240,9 +286,12 @@ final class SendingCheckTest extends TestCase
         ], 'default');
     }
 
-    private function campaign(string $id, string $list = 'list-news-default', ?string $profile = null): void
+    private function campaign(string $id, string $list = 'list-news-default', ?string $profile = null): Campaign
     {
-        $this->newsletter->campaigns->save(new Campaign($id, Site::default(), $list, 'Hello', 'Hi', senderProfile: $profile));
+        $campaign = new Campaign($id, Site::default(), $list, 'Hello', 'Hi', senderProfile: $profile);
+        $this->newsletter->campaigns->save($campaign);
+
+        return $campaign;
     }
 
     private function sentRun(string $campaign, string $startedAt, int $sent, int $complained, ?string $profile = null): void

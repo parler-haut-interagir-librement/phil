@@ -11,8 +11,10 @@ use Phil\NewsletterBundle\Application\Event\SendRunResumed;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
 use Phil\NewsletterBundle\Application\Exception\SendingBlocked;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
+use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
 use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
+use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
 use Phil\NewsletterBundle\Domain\Contract\SendRunRepository;
 use Phil\NewsletterBundle\Domain\Enum\PauseReason;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
@@ -51,6 +53,8 @@ final readonly class SendRuns
         private ClockInterface $clock,
         private ?BreakerPolicy $breaker = new BreakerPolicy(),
         private ?SendingCheck $check = null,
+        private ?MailingListRepository $lists = null,
+        private ?SenderProfiles $profiles = null,
     ) {
     }
 
@@ -80,7 +84,7 @@ final readonly class SendRuns
      */
     public function start(Campaign $campaign): SendRun
     {
-        return $this->next($campaign->id, \count($this->runs->ofCampaign($campaign->id)) + 1);
+        return $this->next($campaign, \count($this->runs->ofCampaign($campaign->id)) + 1);
     }
 
     /**
@@ -95,7 +99,7 @@ final readonly class SendRuns
             return $last;
         }
 
-        return $this->next($campaign->id, \count($runs) + 1);
+        return $this->next($campaign, \count($runs) + 1);
     }
 
     /**
@@ -114,7 +118,7 @@ final readonly class SendRuns
      */
     public function holdUnlessSendable(SendRun $run): void
     {
-        $reason = SendRunStatus::Running === $run->status ? $this->check?->campaign($run->campaignId)->blockedBy : null;
+        $reason = SendRunStatus::Running === $run->status ? $this->check?->run($run)->blockedBy : null;
 
         if ($reason instanceof PauseReason) {
             $this->pauseFor($run, $reason);
@@ -177,7 +181,7 @@ final readonly class SendRuns
         $run = $this->get($runId);
         $run->resume();
 
-        $verdict = $this->check?->campaign($run->campaignId);
+        $verdict = $this->check?->run($run);
 
         if (PauseReason::Identification === $verdict?->blockedBy) {
             throw SendingBlocked::unidentified($verdict);
@@ -229,12 +233,25 @@ final readonly class SendRuns
         }
     }
 
-    private function next(string $campaignId, int $number): SendRun
+    private function next(Campaign $campaign, int $number): SendRun
     {
-        $run = new SendRun(SendRun::idFor($campaignId, $number), $campaignId, $number, $this->clock->now());
+        $run = new SendRun(SendRun::idFor($campaign->id, $number), $campaign->id, $number, $this->clock->now(), $this->profileOf($campaign));
         $this->runs->create($run);
 
         return $run;
+    }
+
+    /**
+     * The default profile is kept by its name too: a list that names another one later would otherwise take the run
+     * along.
+     */
+    private function profileOf(Campaign $campaign): ?string
+    {
+        if (null !== $campaign->senderProfile || !$this->lists instanceof MailingListRepository || !$this->profiles instanceof SenderProfiles) {
+            return $campaign->senderProfile;
+        }
+
+        return $this->lists->get($campaign->listId)->senderProfile ?? $this->profiles->get(null)->name;
     }
 
     private function settle(SendRun $run): void

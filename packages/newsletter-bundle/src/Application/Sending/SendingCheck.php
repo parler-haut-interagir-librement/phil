@@ -15,6 +15,7 @@ use Phil\NewsletterBundle\Domain\Contract\SendRunRepository;
 use Phil\NewsletterBundle\Domain\Enum\PauseReason;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
+use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit;
 use Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity;
 use Psr\Clock\ClockInterface;
@@ -58,6 +59,16 @@ final readonly class SendingCheck
         }
 
         return $this->profile($campaign->senderProfile ?? $this->lists->get($campaign->listId)?->senderProfile);
+    }
+
+    /**
+     * The verdict on the profile a send run keeps; that of its campaign for a run that keeps none.
+     *
+     * @throws NotFound when the profile is not configured, or there is no campaign of a run that keeps no profile
+     */
+    public function run(SendRun $run): SendingVerdict
+    {
+        return null === $run->senderProfile ? $this->campaign($run->campaignId) : $this->profile($run->senderProfile);
     }
 
     /**

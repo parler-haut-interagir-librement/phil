@@ -56,12 +56,15 @@ final class NewsletterSchema
 
     public const string CONSENTS = 'phil_newsletter_consent';
 
+    /** The soft bounces already counted, so that a notice received again counts once. */
+    public const string SOFT_BOUNCES = 'phil_newsletter_soft_bounce';
+
     /**
      * The columns that compare byte by byte on MySQL and MariaDB.
      */
-    public const array BINARY_COLUMNS = ['id', 'site', 'list_key', 'email_key', 'external_id', 'subscriber_id', 'list_id', 'campaign_id', 'url_hash', 'template_key', 'email_hash', 'run_id'];
+    public const array BINARY_COLUMNS = ['id', 'site', 'list_key', 'email_key', 'external_id', 'subscriber_id', 'list_id', 'campaign_id', 'url_hash', 'template_key', 'email_hash', 'run_id', 'notice_hash'];
 
-    public const array TABLES = [self::LISTS, self::SUBSCRIBERS, self::MEMBERSHIPS, self::CAMPAIGNS, self::LINKS, self::DELIVERIES, self::TEMPLATES, self::CLICKS, self::RECIPIENT_CLICKS, self::REASONS, self::SUPPRESSIONS, self::SEND_RUNS, self::CONSENTS];
+    public const array TABLES = [self::LISTS, self::SUBSCRIBERS, self::MEMBERSHIPS, self::CAMPAIGNS, self::LINKS, self::DELIVERIES, self::TEMPLATES, self::CLICKS, self::RECIPIENT_CLICKS, self::REASONS, self::SUPPRESSIONS, self::SEND_RUNS, self::CONSENTS, self::SOFT_BOUNCES];
 
     /**
      * Adds the tables the schema lacks, and the columns and indexes its tables of the newsletter lack: a column that a
@@ -154,7 +157,9 @@ final class NewsletterSchema
                 self::column('skipped', Types::INTEGER), self::column('bounced', Types::INTEGER), self::column('complained', Types::INTEGER), self::column('base_sent', Types::INTEGER),
                 self::column('base_failed', Types::INTEGER), self::column('base_bounced', Types::INTEGER), self::column('base_complained', Types::INTEGER), self::column('started_at', Types::BIGINT),
                 self::column('queued_at', Types::BIGINT, true), self::column('paused_at', Types::BIGINT, true), self::column('ended_at', Types::BIGINT, true),
+                self::string('sender_profile', 64, true, $binary),
             ], ['id'], unique: [['campaign_id', 'run_number']]),
+            self::table(self::SOFT_BOUNCES, [self::key('subscriber_id', 36, $binary), self::key('notice_hash', 64, $binary)], ['subscriber_id', 'notice_hash']),
             self::table(self::CONSENTS, [
                 self::key('id', 36, $binary), self::string('site', 64, false, $binary), self::string('email_hash', 64, false, $binary), self::string('list_id', 36, false, $binary),
                 self::string('act', 16, false, $binary), self::string('source', 16, false, $binary), self::column('wording', Types::TEXT, true), self::string('form_version', 64, true, $binary),

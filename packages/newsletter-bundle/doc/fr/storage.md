@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b9f8a745a55473850b3e6ad9dcdbc3867539f0228f4d2f8dd6062bfc00e9070 -->
+<!-- phil-dev source-sha256=4ef4298d7e374e0b87074a11bda8eee5c33dfb66e45813679b21736c357b5785 -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -17,7 +17,8 @@ Les instants sont des horodatages Unix.
 | `phil_newsletter_recipient_click` | Les clics par destinataire, pour les campagnes qui l'ont choisi |
 | `phil_newsletter_unsubscribe_reason` | Les raisons de partir, un total par site, liste, raison et jour |
 | `phil_newsletter_suppression` | Les adresses supprimées, sous forme d'empreintes à clé |
-| `phil_newsletter_send_run` | Une ligne par tentative d'envoi d'une campagne : son état, ses comptes et ses dates |
+| `phil_newsletter_send_run` | Une ligne par tentative d'envoi d'une campagne : son profil d'expéditeur, son état, ses comptes et ses dates |
+| `phil_newsletter_soft_bounce` | Les rebonds souples déjà comptés : l'abonné, et une empreinte du message dont chacun parle |
 | `phil_newsletter_consent` | La preuve des consentements : une ligne par changement, l'adresse sous forme d'empreinte à clé |
 
 ```php
@@ -61,6 +62,7 @@ sites, les clés et les identifiants sont comparés tels qu'ils sont écrits : l
 | `phil_newsletter_unsubscribe_reason` | `site`, `list_id` |
 | `phil_newsletter_suppression` | `site`, `email_hash` |
 | `phil_newsletter_send_run` | `id`, `campaign_id` |
+| `phil_newsletter_soft_bounce` | `subscriber_id`, `notice_hash` |
 | `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id`, `act`, `source`, `form_version` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
@@ -70,8 +72,21 @@ les octets : leurs colonnes gardent la valeur par défaut.
 
 ### Mise à niveau depuis 0.8
 
-La version 0.9 ajoute la table `phil_newsletter_consent`, vide, et ne touche à aucune autre. Avec l'ORM,
-`doctrine:migrations:diff` écrit la migration ; sans lui, `migrateSchema()` ci-dessus la crée.
+La version 0.9 ajoute les tables `phil_newsletter_consent` et `phil_newsletter_soft_bounce`, vides, et la colonne
+`sender_profile` de `phil_newsletter_send_run`, qui accepte un null. Avec l'ORM, `doctrine:migrations:diff` écrit la
+migration ; sans lui, `migrateSchema()` ci-dessus le fait.
+
+Les exécutions déjà là ne gardent aucun profil : elles comptent sous celui que nomme aujourd'hui leur campagne ou leur
+liste, comme avant. Pour leur donner le leur, exécutez ceci après la migration et **avant qu'une liste ou une campagne
+change de profil** :
+
+```sql
+UPDATE phil_newsletter_send_run SET sender_profile = (
+    SELECT COALESCE(c.sender_profile, l.sender_profile)
+    FROM phil_newsletter_campaign c LEFT JOIN phil_newsletter_list l ON l.id = c.list_id
+    WHERE c.id = phil_newsletter_send_run.campaign_id
+) WHERE sender_profile IS NULL;
+```
 
 ### Mise à niveau depuis 0.2
 

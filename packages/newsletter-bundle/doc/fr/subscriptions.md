@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b513f2ede4e2610bc95bdb05bc6cb1b248fa84b07b6ce5000334401e34194dab -->
+<!-- phil-dev source-sha256=280a35ab8297ee3a6264dac7cc16e61e0505862c70ac7f43e17a48ed58566bd8 -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -32,7 +32,11 @@ $subscriptions->resume($subscriberId);
 jetables — et lève `SubscriptionRefused` avec les problèmes et une suggestion en cas de faute de frappe. Il
 n'interroge jamais le DNS : la requête qui abonne n'attend pas un résolveur. Une adresse qui a rebondi ou s'est plainte
 n'est abonnée à rien et ne reçoit rien. Une liste à double confirmation garde l'abonnement en attente et envoie la
-confirmation par Messenger ; son lien signé est valide sept jours. L'abonnement garde le moment du départ de la
+confirmation par Messenger ; son lien signé est valide sept jours. Cela vaut aussi pour un abonné actif ou en pause,
+puisque n'importe qui peut taper son adresse dans le formulaire : il garde ses autres listes pendant que la nouvelle
+attend, et une liste jamais confirmée ne garde pas abonnée une personne qui quitte les autres. `join()` ne demande rien
+de plus : appelez-le pour un abonné que l'application connaît et dont elle a le consentement, comme le fait le centre de
+préférences. L'abonnement garde le moment du départ de la
 confirmation : un message que Messenger livre de nouveau n'envoie rien de plus, et s'abonner de nouveau lance une
 nouvelle confirmation. Chaque changement est sauvegardé, puis annoncé par un événement `AudienceChanged`.
 

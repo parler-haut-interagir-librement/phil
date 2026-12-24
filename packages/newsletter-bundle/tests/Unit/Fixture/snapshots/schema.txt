@@ -100,8 +100,13 @@ phil_newsletter_send_run
   queued_at bigint(-) null
   paused_at bigint(-) null
   ended_at bigint(-) null
+  sender_profile string(64) null
   primary id
   unique phil_newsletter_send_run_u0 (campaign_id,run_number)
+phil_newsletter_soft_bounce
+  subscriber_id string(36) not null
+  notice_hash string(64) not null
+  primary subscriber_id,notice_hash
 phil_newsletter_subscriber
   id string(36) not null
   site string(64) not null
