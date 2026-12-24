@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=bf18be1bb3093599668ffd507c53f3d4fb929af494fe03841933865b659adcb5 -->
+<!-- phil-dev source-sha256=74b801b64811409d78bfd864f23a77b3f0f2efd482e2724aa8b2bdf26dab2dc8 -->
 # Points d'extension
 
 | Point | Comment |
 |---|---|
 | Le balisage d'une recette | Une fois installé, le composant est le code de l'application : changez-le dans `templates/components/` |
+| Un composant à soi | Les règles du kit, dans [Défauts à ne pas reprendre](pitfalls.md), HTML des usagers compris |
 | La racine d'un composant | Tout attribut donné au composant va sur sa racine ; une `class` s'ajoute à la sienne |
 | L'apparence | Les jetons et les couches de phil-ux, surchargés dans la feuille de style de l'application |
 | Le rythme du titre | Les props `pause`, `duration` et `loop` ; le texte du bouton, `pauseLabel` et `playLabel` |

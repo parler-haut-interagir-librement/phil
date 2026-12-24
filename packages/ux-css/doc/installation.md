@@ -18,6 +18,7 @@ have is used as it is. What only some have is used where the page works without 
 | `interpolate-size` | `details` that opens to its height with an animation | It opens at once |
 | A typed `attr()` | A colour, a ratio or a place read from a `data-*` attribute | The value of the variant, or the property a class sets |
 | `::scroll-marker`, `::scroll-button()` | The markers and buttons of a gallery laid out as a carousel | The row scrolls by touch, by pointer and by the arrows |
+| `display: grid-lanes` | The columns of `isMasonry` filled without a gap | A grid, each row as tall as its tallest child |
 
 A feature leaves this table when Baseline counts it as newly available.
 

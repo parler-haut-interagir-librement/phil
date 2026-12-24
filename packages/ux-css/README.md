@@ -47,6 +47,7 @@ The recipes of the PHIL UX kit for the Symfony UX Toolkit take their look from t
 | [Themes](doc/themes.md) | Light and dark, `data-theme`, a site's overrides. |
 | [Elements](doc/elements.md) | What the classless base dresses, forms and Symfony's markup included. |
 | [Layout](doc/layout.md) | The layout classes. |
+| [Custom properties](doc/custom-properties.md) | What each class reads beside the tokens, its default, and whether a site sets it. |
 | [Components](doc/components.md) | Tones and sizes, buttons, every component, the utilities. |
 | [The contrast rule](doc/contrast.md) | The rule, and how a site checks its overrides with it. |
 | [Extension points](doc/extension-points.md) | What a site changes, and how. |

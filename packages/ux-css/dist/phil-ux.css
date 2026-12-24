@@ -1298,10 +1298,36 @@
     }
 
     /* As many columns as fit, each at least `--phil-grid-min` wide. */
-    .isGrid {
+    .isGrid,
+    .isMasonry {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(var(--phil-grid-min, var(--phil-panel-sm)), 100%), 1fr));
         gap: var(--phil-grid-gap, var(--phil-space-md));
+    }
+
+    /* The same columns, each child at its own height. Where the browser has lanes, the next child fills the shortest one;
+       elsewhere the rows stay. Neither CSS columns nor `order`: the page is read and tabbed in the order of the source. */
+    .isMasonry {
+        align-items: start;
+    }
+
+    @supports (display: grid-lanes) {
+        .isMasonry {
+            display: grid-lanes;
+        }
+    }
+
+    /* A band of the page: the same space above and below. */
+    .isSection {
+        padding-block: var(--phil-section-space, var(--phil-space-3xl));
+    }
+
+    .isSection.isShallow {
+        padding-block: var(--phil-section-space, var(--phil-space-lg));
+    }
+
+    .isSection.isDeep {
+        padding-block: var(--phil-section-space, var(--phil-space-4xl));
     }
 
     /* A block centred in its container, no wider than a readable line. */
@@ -5754,6 +5780,119 @@
     }
 
     /*
+     * An example: its bar, its scene and its code. The scene takes the surface and the colour of the text of its own scheme,
+     * without which `data-theme` would leave it those it inherits from the page.
+     */
+    :where([data-slot="preview"]) {
+        border: var(--phil-border-sm) solid var(--phil-color-border);
+        border-radius: var(--phil-radius-md);
+    }
+
+    :where([data-slot="preview-bar"]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--phil-space-xs) var(--phil-space-md);
+        padding: var(--phil-space-xs) var(--phil-space-sm);
+    }
+
+    :where([data-slot="preview-title"]) {
+        flex: 1 1 auto;
+        margin: 0;
+        font-size: var(--phil-text-md);
+    }
+
+    :where([data-slot="preview-stage"]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--phil-space-md);
+        min-block-size: 8rem;
+        padding: var(--phil-space-xl) var(--phil-space-lg);
+        border-block: var(--phil-border-sm) solid var(--phil-color-border);
+        background-color: var(--phil-color-surface);
+        color: var(--phil-color-text);
+    }
+
+    :where([data-slot="preview-stage"] > *) {
+        max-inline-size: 100%;
+    }
+
+    /* A gallery measures itself against its container: without a width of its own, it would fall to zero. */
+    :where([data-slot="preview-stage"] > .isGallery) {
+        inline-size: 100%;
+    }
+
+    :where([data-slot="preview-stage"]:has(> [data-slot="preview-frame"])) {
+        flex-wrap: nowrap;
+        align-items: stretch;
+        justify-content: start;
+        gap: 0;
+        padding: 0;
+    }
+
+    :where([data-slot="preview-frame"]) {
+        flex: 0 1 auto;
+        inline-size: 100%;
+        min-inline-size: 0;
+        block-size: 24rem;
+        border: 0;
+    }
+
+    /* A target of 1.5rem around a thin line (WCAG 2.5.8). */
+    :where([data-slot="preview-handle"]) {
+        display: grid;
+        flex: 0 0 1.5rem;
+        place-items: center;
+        cursor: col-resize;
+        touch-action: none;
+    }
+
+    :where([data-slot="preview-handle"])::before {
+        inline-size: var(--phil-space-2xs);
+        block-size: var(--phil-space-xl);
+        border-radius: var(--phil-radius-full);
+        background-color: var(--phil-color-neutral-border-loud);
+        content: "";
+        forced-color-adjust: none;
+    }
+
+    @media (forced-colors: active) {
+        :where([data-slot="preview-handle"])::before {
+            background-color: ButtonText;
+        }
+    }
+
+    :where([data-slot="preview"] > details) {
+        border: 0;
+    }
+
+    :where([data-slot="preview"] pre) {
+        margin: 0;
+    }
+
+    /* An example under its controls, as many of them side by side as fit. */
+    :where([data-slot="playground"]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    :where([data-slot="playground-controls"]) {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+        align-items: end;
+        gap: var(--phil-space-sm) var(--phil-space-md);
+    }
+
+    :where([data-slot="playground-status"]) {
+        min-block-size: 1lh;
+        margin-block: var(--phil-space-2xs);
+        color: var(--phil-color-text-muted);
+        font-size: var(--phil-text-sm);
+    }
+
+    /*
      * A header that stays at the top of the screen while the page scrolls. Anchors and the focus stop below it, by the
      * scroll padding of the root, which its controller keeps at its height. With `hasHideOnScroll` it slides away while
      * the reader scrolls down and comes back when they scroll up, never where motion is reduced; hidden, it is inert.
@@ -6026,5 +6165,110 @@
 
     .isGrow {
         flex-grow: 1;
+    }
+
+    /* Text cut after two lines, or as many as `--phil-truncate-lines`. A link cut with it would take the focus unseen: the
+       cut goes while something inside is focused, and on paper. */
+    .isTruncate {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: var(--phil-truncate-lines, 2);
+        line-clamp: var(--phil-truncate-lines, 2);
+    }
+
+    .isTruncate.hasThreeLines {
+        --phil-truncate-lines: 3;
+    }
+
+    .isTruncate.hasFourLines {
+        --phil-truncate-lines: 4;
+    }
+
+    .isTruncate.hasFiveLines {
+        --phil-truncate-lines: 5;
+    }
+
+    .isTruncate:has(:focus-visible) {
+        display: block;
+        overflow: visible;
+    }
+
+    @media print {
+        .isTruncate {
+            display: block;
+            overflow: visible;
+        }
+    }
+
+    /* A line of text sized to its container, on the wrapper. The size mixes `rem` and `cqi`, and its maximum stays within
+       2.5 times its minimum: with `cqi` alone, a zoom would not enlarge the text (WCAG 1.4.4). */
+    .isBillboard {
+        container-type: inline-size;
+        inline-size: 100%;
+    }
+
+    .isBillboard > * {
+        font-size: clamp(var(--phil-text-xl), 1rem + 6cqi, var(--phil-billboard-size, calc(var(--phil-text-xl) * 2.5)));
+        line-height: 1.1;
+        overflow-wrap: break-word;
+        text-wrap: balance;
+    }
+
+    /* Raised under the pointer or with the focus. The move stays small: the bottom edge must not slip from under the
+       pointer, which would drop it again. */
+    .isLift:is(:hover, :focus-visible, :has(:focus-visible)) {
+        box-shadow: var(--phil-shadow-lg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .isLift {
+            transition:
+                translate var(--phil-duration-sm) var(--phil-ease-out),
+                box-shadow var(--phil-duration-sm) var(--phil-ease-out);
+        }
+
+        .isLift:is(:hover, :focus-visible, :has(:focus-visible)) {
+            translate: 0 calc(-1 * var(--phil-space-3xs));
+        }
+
+        /* Each plays once. `scale` and `translate` leave the `transform` of a component alone. */
+        .isAttention {
+            animation: phil-attention var(--phil-duration-lg) var(--phil-ease-in-out);
+        }
+
+        .isAttention.hasShake {
+            animation-name: phil-shake;
+        }
+
+        /* Hidden by the first image of the animation alone: where it does not play, the element is there. */
+        .isEnter {
+            animation: phil-enter var(--phil-duration-md) var(--phil-ease-out);
+        }
+    }
+
+    @keyframes phil-attention {
+        50% {
+            scale: 1.05;
+        }
+    }
+
+    @keyframes phil-shake {
+        20%,
+        60% {
+            translate: calc(-1 * var(--phil-space-2xs)) 0;
+        }
+
+        40%,
+        80% {
+            translate: var(--phil-space-2xs) 0;
+        }
+    }
+
+    @keyframes phil-enter {
+        from {
+            opacity: 0;
+            translate: 0 var(--phil-space-sm);
+        }
     }
 }

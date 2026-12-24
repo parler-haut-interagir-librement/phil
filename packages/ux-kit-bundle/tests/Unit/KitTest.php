@@ -42,6 +42,11 @@ final class KitTest extends TestCase
      */
     private const array RECIPES_NAMING_A_CONTROLLER_OF_A_BUNDLE = ['reaction-picker'];
 
+    /**
+     * The one script that parses HTML, with `DOMParser`: a page of the same origin, whose template escaped every choice.
+     */
+    private const string READING_A_PAGE_OF_THE_SITE = 'playground_controller.js';
+
     private const array RECIPES = [
         'accordion' => ['component', 'Accordion'],
         'activity-calendar' => ['component', 'ActivityCalendar'],
@@ -90,8 +95,10 @@ final class KitTest extends TestCase
         'logo' => ['component', 'Logo'],
         'number-input' => ['component', 'NumberInput'],
         'pagination' => ['component', 'Pagination'],
+        'playground' => ['component', 'Playground'],
         'podium' => ['component', 'Podium'],
         'popover' => ['component', 'Popover'],
+        'preview' => ['component', 'Preview'],
         'progress' => ['component', 'Progress'],
         'progress-ring' => ['component', 'ProgressRing'],
         'qr-code' => ['component', 'QrCode'],
@@ -317,6 +324,25 @@ final class KitTest extends TestCase
         return $json;
     }
 
+    /**
+     * A text a script received must stay a text: see doc/pitfalls.md.
+     */
+    public function testNoScriptWritesHtml(): void
+    {
+        $scripts = [...(array) glob(self::KIT.'/*/assets/controllers/*.js'), ...(array) glob(self::KIT.'/assets/*.js')];
+        self::assertGreaterThan(50, \count($scripts));
+
+        foreach ($scripts as $script) {
+            if (self::READING_A_PAGE_OF_THE_SITE === basename((string) $script)) {
+                continue;
+            }
+
+            $code = (string) preg_replace(['#/\*.*?\*/#s', '#(?<!:)//.*$#m'], '', (string) file_get_contents((string) $script));
+
+            self::assertDoesNotMatchRegularExpression('/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|setHTML|setHTMLUnsafe|srcdoc|DOMParser)\b/', $code, (string) $script);
+        }
+    }
+
     public function testEveryClassATemplateWritesIsOneOfTheStylesheet(): void
     {
         $sheet = self::KIT.'/../ux-css/dist/phil-ux.css';
@@ -331,7 +357,8 @@ final class KitTest extends TestCase
         self::assertNotSame([], $templates);
 
         foreach ($templates as $template) {
-            $source = (string) preg_replace('/\{#.*?#\}/s', '', (string) file_get_contents($template));
+            // Nor is a prop given to another component, `:isScoped="true"`, a class.
+            $source = (string) preg_replace(['/\{#.*?#\}/s', '/\s:(?:is|has)[A-Z][A-Za-z]+(?==")/'], '', (string) file_get_contents($template));
             preg_match_all('/\\b(?:is|has)[A-Z][A-Za-z]+\\b/', $source, $classes);
             // A boolean prop named as a variant, `isLocal` of Time, is a variable of the template: it is a class only
             // where the template writes it as one, in a string of Twig or a class attribute.

@@ -8,6 +8,7 @@
 | A role | Set `--phil-color-<role>-<part>` to another `light-dark()` of two tones |
 | The scheme | `data-theme` on the root or on any element |
 | One element's gap or measure | The layout class's own custom property: `--phil-stack-gap`, `--phil-center-measure`… |
+| Any other property | The [list of the custom properties](custom-properties.md) says which ones a site sets |
 | A tone of one's own | A class that sets the six `--phil-tone-*`, in a layer after `phil.components` or outside any layer |
 | One button | `--phil-button-fill`, `--phil-button-fill-hover`, `--phil-button-fill-active`, `--phil-button-on`, `--phil-button-border` |
 | The size of controls | `--phil-control-sm`, `-md`, `-lg`; or `--phil-control-size` on one element |

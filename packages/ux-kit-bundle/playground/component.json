@@ -1,0 +1,182 @@
+{
+    "name": "Playground",
+    "summary": "An example whose props the reader changes, rendered again by the server at each choice.",
+    "lot": "A",
+    "element": "div",
+    "classes": [],
+    "pattern": {
+        "apg": null,
+        "html": "A form of checkboxes and selects sent by GET, and the Preview its page renders."
+    },
+    "props": [
+        {
+            "name": "id",
+            "type": "string",
+            "default": null,
+            "required": true,
+            "description": "A unique identifier, the same in the page of `action`."
+        },
+        {
+            "name": "title",
+            "type": "string",
+            "default": null,
+            "required": true,
+            "description": "The title of the example, which names it."
+        },
+        {
+            "name": "action",
+            "type": "string",
+            "default": null,
+            "required": true,
+            "description": "The URL, without a query, of the page that renders this playground with the choices, `props[name]` in its query."
+        },
+        {
+            "name": "controls",
+            "type": "array",
+            "default": [],
+            "description": "The controls, each a map of `name`, `type`, `bool` or `choice`, `values`, the texts of a choice, and `value`, the current one."
+        },
+        {
+            "name": "code",
+            "type": "string|null",
+            "default": null,
+            "description": "The code of the example as chosen; none when null."
+        },
+        {
+            "name": "theme",
+            "type": "'light'|'dark'",
+            "default": "light",
+            "values": [
+                "light",
+                "dark"
+            ],
+            "description": "The scheme of the scene at first."
+        },
+        {
+            "name": "level",
+            "type": "int",
+            "default": 3,
+            "description": "The level of the title, from 1 to 6."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "playground",
+        "core": "playground_core.js",
+        "values": {
+            "updated": "What the status says once the example is rendered.",
+            "failed": "What it says when it could not be."
+        },
+        "events": []
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": [
+            "playground.updated",
+            "playground.failed",
+            "playground.controls",
+            "playground.unset",
+            "playground.apply"
+        ]
+    },
+    "a11y": {
+        "role": "A named form, then the region of the Preview.",
+        "keyboard": "That of a checkbox and of a select.",
+        "live": "A status, empty at first: updated, or failed.",
+        "wcag": [
+            "1.3.1",
+            "2.1.1",
+            "3.2.2",
+            "3.3.2",
+            "4.1.2",
+            "4.1.3"
+        ],
+        "notes": [
+            "The focus stays on the control: only the scene and the code are replaced.",
+            "The scene is aria-busy while it is rendered."
+        ]
+    },
+    "states": [
+        {
+            "name": "idle",
+            "description": "The scene follows the controls.",
+            "next": [
+                "rendering"
+            ]
+        },
+        {
+            "name": "rendering",
+            "description": "aria-busy on the scene; another choice takes the place of the first.",
+            "next": [
+                "idle",
+                "failed"
+            ]
+        },
+        {
+            "name": "failed",
+            "description": "The scene as it was; the status says so.",
+            "next": [
+                "rendering"
+            ]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The button Apply opens the page of action, which holds the same playground."
+        },
+        {
+            "case": "no control",
+            "behaviour": "The example alone, without a form."
+        },
+        {
+            "case": "two choices in a row",
+            "behaviour": "The first request is dropped: a late answer never replaces a newer one."
+        },
+        {
+            "case": "an answer of another site, of another format or without the example",
+            "behaviour": "Refused: it counts as a failure."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/PlaygroundTest.php",
+                "covers": "The form, its controls and their values, the scene and the code.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/playground.test.mjs",
+                "covers": "The core, and the controller: a choice, two in a row, the failures.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left; a choice rendered again, the focus kept.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

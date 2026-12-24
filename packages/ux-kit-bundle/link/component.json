@@ -13,6 +13,7 @@
             "name": "href",
             "type": "string",
             "default": null,
+            "required": true,
             "description": "The address the link leads to; required."
         },
         {

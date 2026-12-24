@@ -73,6 +73,9 @@ final class ComponentManifestTest extends TestCase
         self::assertIsArray($manifest['props']);
         $names = array_map(fn (mixed $prop): string => $this->string(\is_array($prop) ? ($prop['name'] ?? null) : null), $manifest['props']);
         self::assertSame($props[1], $names);
+        // A prop without a default in the template is required: `null` alone would not say it.
+        $required = array_filter($manifest['props'], static fn (mixed $prop): bool => \is_array($prop) && true === ($prop['required'] ?? null));
+        self::assertSame(array_values(array_filter($props[1], static fn (string $name, int $index): bool => '' === ($props[2][$index] ?? ''), \ARRAY_FILTER_USE_BOTH)), array_column($required, 'name'));
 
         self::assertIsArray($manifest['variants']);
 

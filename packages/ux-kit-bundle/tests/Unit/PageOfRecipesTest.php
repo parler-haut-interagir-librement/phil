@@ -29,7 +29,7 @@ final class PageOfRecipesTest extends TestCase
             $component = str_replace(' ', '', ucwords(str_replace('-', ' ', $recipe)));
             self::assertFileExists(self::KIT.'/'.$recipe.'/templates/components/'.$component.'.html.twig');
 
-            if (1 !== preg_match('/<twig:'.$component.'[\s>]/', $page)) {
+            if (1 !== preg_match('/(?:<twig:|component\(\')'.$component.'[\s>\']/', $page)) {
                 $missing[] = $recipe;
             }
         }

@@ -1,0 +1,61 @@
+{#-
+ # An example: its scene, which the reader turns light or dark apart from the page, and its code, folded, to copy. With
+ # `src`, the scene is a page of the site in a frame, whose width the reader changes by three buttons, by the keys or by
+ # dragging, so that its media queries answer. The code is coloured by phil/highlight-bundle where it is installed.
+ #}
+{%- props
+    ## string A unique identifier, which every other one of the example starts with.
+    id,
+    ## string The title of the example, which names it.
+    title,
+    ## string|null The code to show and to copy; none when null.
+    code = null,
+    ## string The language of the code, for its colours.
+    language = 'twig',
+    ## 'light'|'dark' The scheme of the scene at first.
+    theme = 'light',
+    ## bool Whether the code is unfolded at first.
+    isOpen = false,
+    ## int The level of the title, from 1 to 6.
+    level = 3,
+    ## string|null The URL of a page of the site to show in a frame the reader resizes, in place of the content.
+    src = null
+-%}
+{%- set _level = max(1, min(6, level)) -%}
+{%- set _theme = {light: 'light', dark: 'dark'}[theme] -%}
+<section id="{{ id }}" data-slot="preview" aria-labelledby="{{ id }}-title"
+    {%- if src is not null %} data-preview-width-label-value="{{ 'preview.width'|trans({width: '{width}'}, 'phil_ux_kit') }}"{% endif %}
+    {{- attributes.defaults(src is null ? {} : {'data-controller': 'preview', 'data-action': 'theme-switcher:change->preview#paint'}) }}>
+    <div data-slot="preview-bar">
+        <h{{ _level }} id="{{ id }}-title" data-slot="preview-title">{{ title }}</h{{ _level }}>
+        {%- if src is not null -%}
+        <div class="isButtonGroup" role="group" aria-label="{{ 'preview.widths'|trans({}, 'phil_ux_kit') }}" hidden data-preview-target="sizes">
+            {%- for width in [320, 768] -%}
+            <button type="button" class="isGhost isSmall" data-preview-size-param="{{ width }}" data-action="preview#size">{{ 'preview.width'|trans({width: width}, 'phil_ux_kit') }}</button>
+            {%- endfor -%}
+            <button type="button" class="isGhost isSmall" data-preview-size-param="0" data-action="preview#size">{{ 'preview.full'|trans({}, 'phil_ux_kit') }}</button>
+        </div>
+        {%- endif -%}
+        <twig:ThemeSwitcher :isScoped="true" scope="{{ id }}-stage" name="{{ id }}-theme" theme="{{ _theme }}" label="{{ 'preview.theme'|trans({}, 'phil_ux_kit') }}" />
+    </div>
+    <div id="{{ id }}-stage" data-slot="preview-stage" data-theme="{{ _theme }}"{% if src is not null %} data-preview-target="stage"{% endif %}>
+        {%- if src is null -%}
+            {##- The scene: the example rendered. -#}
+            {%- block content %}{% endblock -%}
+        {%- else -%}
+            <iframe id="{{ id }}-frame" src="{{ src }}" title="{{ title }}" data-slot="preview-frame" data-preview-target="frame" data-action="load->preview#paint"></iframe>
+            <div data-slot="preview-handle" role="separator" tabindex="0" aria-orientation="vertical" aria-label="{{ 'preview.resize'|trans({}, 'phil_ux_kit') }}" aria-controls="{{ id }}-frame" hidden data-preview-target="handle" data-action="keydown->preview#press pointerdown->preview#grab pointermove->preview#drag lostpointercapture->preview#drop"></div>
+        {%- endif -%}
+    </div>
+    {%- if code is not null -%}
+    <twig:Collapsible open="{{ isOpen }}">
+        <twig:Collapsible:Trigger id="{{ id }}-label">{{ 'preview.code'|trans({}, 'phil_ux_kit') }}</twig:Collapsible:Trigger>
+        <twig:Collapsible:Content>
+            <pre tabindex="0" role="region" aria-labelledby="{{ id }}-label {{ id }}-title"><code id="{{ id }}-code">
+                {%- guard filter highlight %}{{ code|highlight(language) }}{% else %}{{ code }}{% endguard -%}
+            </code></pre>
+            <twig:CopyButton source="#{{ id }}-code" />
+        </twig:Collapsible:Content>
+    </twig:Collapsible>
+    {%- endif -%}
+</section>

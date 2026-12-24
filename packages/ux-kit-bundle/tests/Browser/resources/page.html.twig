@@ -299,8 +299,25 @@
             <twig:ReactionPicker label="More reactions" :groups="[{label: 'Emojis', options: [{label: 'Cheer', emoji: '&#x1F389;', image: null, imageAlt: null, attributes: {name: 'react', value: 'cheer'}}]}]" />
         </div>
         <twig:Timeline label="History"><twig:Timeline:Item datetime="2026-03-01">The first version.</twig:Timeline:Item><twig:Timeline:Item datetime="2026-11-12" dateLabel="Autumn 2026">The second.</twig:Timeline:Item></twig:Timeline>
-        {#- Its controller, which would write the scheme the modes set, is not registered in app.js. -#}
-        <twig:ThemeSwitcher />
+        {#- Without its controller, which would write over the scheme the modes set. -#}
+        {{ component('ThemeSwitcher')|replace({' data-controller="theme-switcher"': ''})|raw }}
+    </section>
+    <section id="previews" class="isStack">
+        <twig:Preview id="scene" title="A button" code="<twig:Button>Save</twig:Button>" :isOpen="true"><twig:Button variant="outline">Save</twig:Button></twig:Preview>
+        <twig:Preview id="framed" title="Two columns" src="media/frame.html" theme="{{ theme }}" />
+    </section>
+    <section id="playgrounds">
+        {#- The page asked for is a file: the choices of the query change nothing in it. ShowcaseTest covers the whole way. -#}
+        <twig:Playground id="try" title="Its props" action="media/playground.html" code="<twig:Button>Save</twig:Button>" :controls="[{name: 'variant', type: 'choice', values: ['', 'primary', 'danger'], value: 'primary'}, {name: 'disabled', type: 'bool', value: false}]"><twig:Button>Save</twig:Button></twig:Playground>
+        <twig:Playground id="missing" title="A page that is gone" action="media/gone.html" :controls="[{name: 'disabled', type: 'bool', value: true}]"><twig:Button>Stay</twig:Button></twig:Playground>
+    </section>
+    <section id="utilities" class="isStack">
+        <div id="truncated" class="isTruncate isNarrow"><p>A long text that is cut after two lines, however many words the page was given to say about it, so that every card of a list keeps the same height; the words go on and on, well past the width of the widest screen this suite ever opens, line after line, until nothing is left to add but <a href="#main">its last link</a>.</p></div>
+        <div id="billboard" class="isBillboard"><p>A line as wide as its box</p></div>
+        <div class="isMasonry"><p>One</p><p>Two</p></div>
+        <div id="attention" class="isAttention">Look here</div>
+        <div id="enter" class="isEnter">Just in</div>
+        <a id="lift" class="isLift" href="#main">Raised</a>
     </section>
     {#- What the base dresses without a class, and what the recipes keep of their own over it. -#}
     <section id="semantic" class="isStack">

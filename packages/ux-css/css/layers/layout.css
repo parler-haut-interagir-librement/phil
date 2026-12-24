@@ -25,10 +25,36 @@
 }
 
 /* As many columns as fit, each at least `--phil-grid-min` wide. */
-.isGrid {
+.isGrid,
+.isMasonry {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--phil-grid-min, var(--phil-panel-sm)), 100%), 1fr));
     gap: var(--phil-grid-gap, var(--phil-space-md));
+}
+
+/* The same columns, each child at its own height. Where the browser has lanes, the next child fills the shortest one;
+   elsewhere the rows stay. Neither CSS columns nor `order`: the page is read and tabbed in the order of the source. */
+.isMasonry {
+    align-items: start;
+}
+
+@supports (display: grid-lanes) {
+    .isMasonry {
+        display: grid-lanes;
+    }
+}
+
+/* A band of the page: the same space above and below. */
+.isSection {
+    padding-block: var(--phil-section-space, var(--phil-space-3xl));
+}
+
+.isSection.isShallow {
+    padding-block: var(--phil-section-space, var(--phil-space-lg));
+}
+
+.isSection.isDeep {
+    padding-block: var(--phil-section-space, var(--phil-space-4xl));
 }
 
 /* A block centred in its container, no wider than a readable line. */

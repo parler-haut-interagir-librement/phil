@@ -7,6 +7,8 @@ namespace Phil\UxKitBundle\Tests\Functional;
 use DateTimeImmutable;
 use Phil\UxKitBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Twig\Error\RuntimeError;
 
 #[CoversNothing]
 final class OwnRecipesTest extends KitTestCase
@@ -324,6 +326,36 @@ final class OwnRecipesTest extends KitTestCase
         self::assertStringContainsString('name="scheme" value="dark" data-theme-switcher-target="option" data-action="theme-switcher#choose">Sombre</label>', $html);
         self::assertStringContainsString('>&lt;Système&gt;</label>', $html);
         self::assertSame(3, substr_count($html, 'name="scheme"'));
+    }
+
+    public function testAScopedThemeSwitcherOffersLightAndDarkForOnePartOfThePage(): void
+    {
+        self::assertSame(
+            '<fieldset hidden data-theme-switcher-scope-value="a&quot;b" class="isThemeSwitcher isToggleGroup" data-controller="theme-switcher"><legend class="isVisuallyHidden">Theme</legend>'
+            .'<label class="isToggle isOutline"><input type="radio" class="isToggleInput" name="scene" value="light" data-theme-switcher-target="option" data-action="theme-switcher#choose">Light</label>'
+            .'<label class="isToggle isOutline"><input type="radio" class="isToggleInput" name="scene" value="dark" checked data-theme-switcher-target="option" data-action="theme-switcher#choose">Dark</label></fieldset>',
+            $this->render('<twig:ThemeSwitcher :isScoped="true" :scope="scope" name="scene" theme="dark" />', ['scope' => 'a"b']),
+        );
+        self::assertStringContainsString('value="light" checked', $this->render('<twig:ThemeSwitcher :isScoped="true" scope="scene" />'));
+    }
+
+    #[DataProvider('brokenScopes')]
+    public function testAScopedThemeSwitcherFailsTheRendering(string $props, string $message): void
+    {
+        $this->expectException(RuntimeError::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        $this->render('<twig:ThemeSwitcher :isScoped="true" '.$props.' />');
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function brokenScopes(): iterable
+    {
+        yield 'without its part' => ['', 'needs the id of its part'];
+        yield 'with an empty part' => ['scope=""', 'needs the id of its part'];
+        yield 'with the scheme of the system' => ['scope="scene" theme="system"', 'system'];
     }
 
     public function testTheScriptOfTheThemeNeverChangesSoThatAPolicyAllowsItByItsHash(): void

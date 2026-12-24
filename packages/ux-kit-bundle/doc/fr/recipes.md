@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=730e91768be3bd53256acbb5451437a3f57241c66e710b031a767277b328476a -->
+<!-- phil-dev source-sha256=30c3acf36f7739bfcb2de204d1e43c720b5a7cd6e00a488cd3444b9cea8e1664 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1774,6 +1774,13 @@ refusé, le choix ne vaut que pour la page.
 | `systemLabel` | `null` | Le nom du schéma du système ; `theme_switcher.system` quand il est nul |
 | `name` | `theme` | Le nom des boutons radio, unique dans la page |
 | `storageKey` | `theme` | La clé du choix dans le stockage du navigateur, la même que celle du script |
+| `isScoped` | `false` | S'il change une partie de la page, claire ou sombre, et ne garde rien |
+| `scope` | `null` | L'identifiant de cette partie ; sans lui, le rendu échoue quand `isScoped` est vrai |
+| `theme` | `light` | Le schéma coché au départ avec `isScoped`, `light` ou `dark` |
+
+Avec `isScoped`, il n'y a pas de choix du système, `data-theme` s'écrit sur l'élément de la page dont l'identifiant est
+`scope`, et le stockage n'est ni lu ni écrit. L'événement porte cet identifiant dans `detail.scope`, ce qui le distingue
+d'un changement de toute la page. Le groupe reste caché tant que l'élément n'est pas dans la page.
 
 `<twig:ThemeSwitcher:Script>`, dans le `head` avant les feuilles de style : un script en ligne classique, exécuté avant
 la première peinture, qui écrit le schéma gardé sur la racine, pour que la page ne clignote jamais dans l'autre. Son
@@ -1784,6 +1791,50 @@ texte ne change jamais : une politique de sécurité du contenu l'autorise par s
 |---|---|---|
 | `storageKey` | `theme` | La clé du choix dans le stockage du navigateur, la même que celle du sélecteur |
 | `nonce` | `null` | Le nonce de la politique de sécurité du contenu de la requête |
+
+## Playground
+
+`<twig:Playground>` : un formulaire des propriétés que le lecteur peut changer, au-dessus d'un `Preview` dont le
+contenu est l'exemple rendu avec ses choix. Le formulaire part en GET vers `action`, une page qui rend le même bac à
+sable : avec le contrôleur, seuls la scène et le code de cette page remplacent ceux de l'écran ; sans script, un
+bouton l'ouvre. L'état dit que l'exemple est à jour, ou qu'il n'a pas pu l'être. Contrôleur `playground` : l'action
+`update`, les cibles `form` et `status`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `id` | `required` | Un identifiant unique, le même dans la page d'`action` |
+| `title` | `required` | Le titre de l'exemple, qui le nomme |
+| `action` | `required` | L'URL, sans paramètres, de la page qui rend ce bac à sable avec les choix, `props[nom]` dans ses paramètres |
+| `controls` | `[]` | Les contrôles, chacun un tableau de `name`, `type`, `bool` ou `choice`, `values`, les textes d'un choix, et `value`, la valeur courante |
+| `code` | `null` | Le code de l'exemple tel que choisi ; aucun quand il est nul |
+| `theme` | `light` | Le schéma de la scène au départ, `light` ou `dark` |
+| `level` | `3` | Le niveau du titre, de 1 à 6 |
+
+Un choix est un texte du lecteur : la page doit garder les valeurs qu'elle offre et ignorer toute autre.
+
+## Preview
+
+`<twig:Preview>` : une `section` nommée par son titre, `data-slot="preview"`, pour les pages qui montrent des composants.
+Son contenu est la scène, dans le schéma `theme`, qu'un `ThemeSwitcher` limité à elle change à part de la page. `code`
+s'affiche comme du texte dans un `Collapsible` replié, avec un `CopyButton` ; le filtre `highlight` de
+`phil/highlight-bundle` le colore là où il est installé. Avec `src`, la scène est une page du site dans un `iframe`, dont
+le lecteur change la largeur : trois boutons, 320 pixels, 768 pixels et toute la largeur, et un `separator` que déplacent
+les flèches, Début et Fin, ou le glissement. Contrôleur `preview`, avec `src` seulement : les actions `size`, `press`,
+`grab`, `drag`, `drop` et `paint`, les cibles `stage`, `frame`, `handle` et `sizes`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `id` | `required` | Un identifiant unique, valide dans un sélecteur CSS, par lequel commencent tous les autres de l'exemple |
+| `title` | `required` | Le titre de l'exemple, qui le nomme ainsi que le cadre |
+| `code` | `null` | Le code à montrer et à copier ; aucun quand il est nul |
+| `language` | `twig` | La langue du code, pour ses couleurs |
+| `theme` | `light` | Le schéma de la scène au départ, `light` ou `dark` |
+| `isOpen` | `false` | Si le code est déplié au départ |
+| `level` | `3` | Le niveau du titre, de 1 à 6 |
+| `src` | `null` | L'URL d'une page du site à montrer dans un cadre que le lecteur redimensionne, à la place du contenu |
+
+La page du cadre doit laisser le site l'encadrer : `frame-ancestors 'self'`, ou `X-Frame-Options: SAMEORIGIN`. Le schéma
+de la scène s'écrit sur sa racine quand elle vient de la même origine ; une page d'ailleurs garde le sien.
 
 ## StickyHeader
 

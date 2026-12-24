@@ -13,6 +13,7 @@
             "name": "id",
             "type": "string",
             "default": null,
+            "required": true,
             "description": "The id of the accordion, the prefix of the ids of its parts, and the name its items share."
         },
         {

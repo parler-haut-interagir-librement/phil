@@ -3,7 +3,7 @@ import { beforeEach, test } from 'node:test';
 import StickyHeaderController from '../../sticky-header/assets/controllers/sticky_header_controller.js';
 import { hiddenAfter, SIZE } from '../../sticky-header/assets/controllers/sticky_header_core.js';
 import ThemeSwitcherController, { apply } from '../../theme-switcher/assets/controllers/theme_switcher_controller.js';
-import { stored } from '../../theme-switcher/assets/controllers/theme_switcher_core.js';
+import { scopedTheme, stored } from '../../theme-switcher/assets/controllers/theme_switcher_core.js';
 import { browser, FakeElement, stimulate } from './fake.mjs';
 
 let listeners;
@@ -46,13 +46,13 @@ beforeEach(() => page());
 
 const radio = (value) => Object.assign(new FakeElement(), { value, checked: value === 'system' });
 
-const switcher = (key = 'theme') => {
-    const options = ['light', 'dark', 'system'].map(radio);
+const switcher = (key = 'theme', scope = '') => {
+    const options = (scope ? ['light', 'dark'] : ['light', 'dark', 'system']).map(radio);
     const element = Object.assign(new FakeElement(), { hidden: true });
     const controller = stimulate(ThemeSwitcherController, {
         element,
         targets: { option: options },
-        values: { key },
+        values: { key, scope },
     });
 
     return { controller, element, options };
@@ -153,6 +153,56 @@ test('theme switcher: follows a choice made in another tab, for its own key alon
     listeners.window.get('storage')({ key: 'theme' });
     assert.deepEqual(checked(options), ['dark']);
     assert.equal(root.dataset.theme, 'dark');
+});
+
+/** A page with one part of its own, and a storage that refuses every call. */
+const scene = (theme) => {
+    storage({}, true);
+    const element = new FakeElement({ dataset: theme ? { theme } : {} });
+    globalThis.document.getElementById = (id) => (id === 'scene' ? element : null);
+
+    return element;
+};
+
+test('theme switcher, scoped: the scheme of its part, else the one checked, else light', () => {
+    assert.equal(scopedTheme('dark', 'light'), 'dark');
+    assert.equal(scopedTheme(undefined, 'dark'), 'dark');
+    assert.equal(scopedTheme('sepia', undefined), 'light');
+});
+
+test('theme switcher, scoped: writes on its part alone, stores nothing and names the part', () => {
+    const part = scene('dark');
+    root.dataset.theme = 'light';
+    const { controller, element, options } = switcher('theme', 'scene');
+    controller.connect();
+    assert.equal(element.hidden, false);
+    assert.deepEqual(checked(options), ['dark']);
+    assert.equal(listeners.window.has('storage'), false);
+    controller.choose({ target: options[0] });
+    assert.equal(part.dataset.theme, 'light');
+    assert.equal(root.dataset.theme, 'light');
+    assert.deepEqual(controller.dispatched, [['change', { detail: { theme: 'light', scope: 'scene' } }]]);
+    controller.disconnect();
+    controller.connect();
+    assert.equal(part.dataset.theme, 'light', 'the choice of the part outlives the group');
+});
+
+test('theme switcher, scoped: a part without a scheme takes the one checked', () => {
+    const part = scene();
+    const { controller, options } = switcher('theme', 'scene');
+    options[1].checked = true;
+    controller.connect();
+    assert.equal(part.dataset.theme, 'dark');
+});
+
+test('theme switcher, scoped: hidden, and without effect, while its part is missing', () => {
+    scene();
+    const { controller, element, options } = switcher('theme', 'elsewhere');
+    controller.connect();
+    assert.equal(element.hidden, true);
+    controller.choose({ target: options[1] });
+    assert.equal('theme' in root.dataset, false);
+    assert.deepEqual(controller.dispatched, []);
 });
 
 test('sticky header: hidden after a scroll down past it, shown after a scroll up or near the top', () => {

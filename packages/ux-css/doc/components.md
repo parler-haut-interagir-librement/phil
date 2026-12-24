@@ -503,6 +503,15 @@ by hand and the recipes of the PHIL UX kit read the same.
 | `isSkipLink` | Hidden until it has the focus: the link past the navigation |
 | `isMuted` | The muted text colour |
 | `isGrow` | Grows to take the space left in a flex container |
+| `isTruncate` | Cuts the text after two lines; `hasThreeLines`, `hasFourLines` and `hasFiveLines` keep more, `--phil-truncate-lines` any number. The cut goes while a link inside has the focus, and on paper |
+| `isBillboard` | On the wrapper of a line of text: the size of its child follows the width it has, up to `--phil-billboard-size` |
+| `isLift` | Raised under the pointer or with the focus; the shadow alone under reduced motion |
+| `isAttention` | Beats once when it enters the page; with `hasShake`, it shakes once |
+| `isEnter` | Fades in and rises once when it enters the page |
+
+A text cut by `isTruncate` must stay within reach whole, in a `details` or on the page it links to: a `title` alone is
+read neither by touch nor by the keyboard. None of these classes moves anything under reduced motion, where the element
+is there at once. An animation says nothing to a screen reader: what `isAttention` points at is also written.
 
 ## Recipes of the kit of its own
 
@@ -529,5 +538,7 @@ Each recipe writes one of these classes on each of its parts.
 | Colour picker | `isColorPicker`, `isColorPickerWell`, `isColorPickerValue`, `isColorPickerSwatches`, `isColorPickerSwatch` |
 | Date picker | `isDatePicker`, `isDatePickerField`, `isDatePickerTrigger`, `isDatePickerPanel`, `isDatePickerHeader`, `isDatePickerHeading`, `isDatePickerMonth`, `isDatePickerGrid`, `isDatePickerWeekday`, `isDatePickerDay`; with `hasRange`, two fields in `isDatePickerPart` labels and two months in `isDatePickerMonths`, each an `isDatePickerCalendar`, side by side where the panel holds both and stacked where it does not; the days of the range, marked by `data-range` (`start`, `within`, `end`), filled and underlined, the start and the end filled loud and bold |
 | Theme switcher | `isThemeSwitcher`, a `fieldset` without a frame holding an `isToggleGroup` of three `isToggle` labels, light, dark and the system's |
+| Preview | No class, but the slots `preview`, `preview-bar`, `preview-title`, `preview-stage`, which takes the surface and the text of its own `data-theme`, `preview-frame` and `preview-handle`, a target of 1.5rem |
+| Playground | No class, but the slots `playground`, `playground-controls`, its fields side by side, and `playground-status` |
 | Sticky header | `isStickyHeader`, at the top of the screen while the page scrolls, the scroll padding of the root kept at `--phil-sticky-header-size` so that anchors and the focus stop below it; with `hasHideOnScroll`, slid away by `data-hidden` while the reader scrolls down, at once where motion is reduced |
 | Timeline | `isTimeline`, `isTimelineItem` with its marker and the line to the next one, `isTimelineDate`, `isTimelineContent`; `--phil-timeline-marker` is the size of a marker |

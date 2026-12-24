@@ -236,6 +236,77 @@ final class StylesheetTest extends TestCase
         }
     }
 
+    public function testATextIsCutAfterTwoToFiveLinesButNeverUnderTheFocusNorOnPaper(): void
+    {
+        $css = $this->read('layers/utilities.css');
+
+        self::assertStringContainsString('line-clamp: var(--phil-truncate-lines, 2);', $css);
+
+        foreach (['hasThreeLines' => 3, 'hasFourLines' => 4, 'hasFiveLines' => 5] as $class => $lines) {
+            self::assertMatchesRegularExpression(\sprintf('/\.isTruncate\.%s \{\s*--phil-truncate-lines: %d;/', $class, $lines), $css);
+        }
+
+        self::assertMatchesRegularExpression('/\.isTruncate:has\(:focus-visible\) \{\s*display: block;\s*overflow: visible;/', $css);
+        self::assertMatchesRegularExpression('/@media print \{\s*\.isTruncate \{\s*display: block;\s*overflow: visible;/', $css);
+    }
+
+    public function testTheUtilitiesMoveOnceAndHideNothingWhereNoAnimationPlays(): void
+    {
+        $css = (string) preg_replace('#/\*.*?\*/#s', '', $this->read('layers/utilities.css'));
+        $motion = strpos($css, '@media (prefers-reduced-motion: no-preference)');
+
+        self::assertIsInt($motion);
+        self::assertDoesNotMatchRegularExpression('/animation|transition|translate|scale/', substr($css, 0, $motion));
+        self::assertStringContainsString('.isLift:is(:hover, :focus-visible, :has(:focus-visible))', substr($css, 0, $motion));
+
+        foreach (['.isAttention {', '.isAttention.hasShake {', '.isEnter {'] as $rule) {
+            self::assertStringContainsString($rule, substr($css, $motion));
+        }
+
+        self::assertDoesNotMatchRegularExpression('/infinite|iteration-count|forwards|backwards|both|fill-mode/', $css);
+        self::assertMatchesRegularExpression('/@keyframes phil-enter \{\s*from \{\s*opacity: 0;[^}]*\}\s*\}/', $css);
+        self::assertSame(1, substr_count($css, 'opacity: 0'));
+    }
+
+    public function testABillboardStillGrowsWithTheZoom(): void
+    {
+        $css = $this->read('layers/utilities.css');
+
+        self::assertMatchesRegularExpression('/\.isBillboard \{\s*container-type: inline-size;\s*inline-size: 100%;/', $css);
+        self::assertMatchesRegularExpression('/\.isBillboard > \* \{\s*font-size: clamp\(var\(--phil-text-xl\), 1rem \+ \d+cqi, /', $css);
+    }
+
+    public function testASectionHasThreeDepthsAndAMasonryKeepsTheOrderOfTheSource(): void
+    {
+        $css = (string) preg_replace('#/\*.*?\*/#s', '', $this->read('layers/layout.css'));
+
+        foreach (['.isSection' => '3xl', '.isSection.isShallow' => 'lg', '.isSection.isDeep' => '4xl'] as $selector => $space) {
+            self::assertStringContainsString(\sprintf("\n%s {\n    padding-block: var(--phil-section-space, var(--phil-space-%s));", $selector, $space), $css);
+        }
+
+        self::assertMatchesRegularExpression('/@supports \(display: grid-lanes\) \{\s*\.isMasonry \{\s*display: grid-lanes;/', $css);
+        self::assertDoesNotMatchRegularExpression('/(?<![-\w])(?:columns|column-count|column-width|order)\s*:/', $css);
+    }
+
+    public function testEveryCustomPropertyIsDocumented(): void
+    {
+        $layers = (string) preg_replace('#/\*.*?\*/#s', '', implode("\n", array_map($this->read(...), $this->layers())));
+        // The names of a `@position-try` rule and of an anchor look like properties and are none.
+        preg_match_all('/(?:@position-try|anchor-name:) (--phil-[a-z0-9-]+)/', $layers, $places);
+        preg_match_all('/--phil-[a-z0-9-]+/', $layers, $names);
+        $tokens = TokenSheet::fromCss(...array_map($this->read(...), array_values(array_filter($this->files(), static fn (string $file): bool => str_starts_with($file, 'tokens/')))));
+        $own = array_values(array_unique(array_filter($names[0], static fn (string $name): bool => !$tokens->has($name) && !\in_array($name, $places[1], true))));
+        sort($own);
+
+        foreach (['doc/custom-properties.md', 'doc/fr/custom-properties.md'] as $page) {
+            preg_match_all('/^\| `(--phil-[a-z0-9-]+)` \|/m', (string) file_get_contents(self::PACKAGE.$page), $documented);
+            $listed = $documented[1];
+            sort($listed);
+
+            self::assertSame($own, $listed, $page);
+        }
+    }
+
     public function testTheLayersHoldNoColourOfTheirOwnAndNeverReadThePalette(): void
     {
         foreach ($this->layers() as $path) {

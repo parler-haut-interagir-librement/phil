@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9053ef3b7ad25fbdb3e0cd28c96f54b8507f190d2281a6d1968904a13498f2f -->
+<!-- phil-dev source-sha256=af4500e0359c9b395ef7f952481a692e6fc9e99e4db7d6ee758e2a63efe1a5e9 -->
 # Points d'extension
 
 | Point | Comment |
@@ -9,6 +9,7 @@
 | Un rôle | Donner à `--phil-color-<role>-<part>` un autre `light-dark()` de deux tons |
 | Le schéma | `data-theme` sur la racine ou sur n'importe quel élément |
 | L'écart ou la mesure d'un élément | La propriété personnalisée de la classe de mise en page : `--phil-stack-gap`, `--phil-center-measure`… |
+| Toute autre propriété | La [liste des propriétés personnalisées](custom-properties.md) dit lesquelles un site règle |
 | Une tonalité à soi | Une classe qui définit les six `--phil-tone-*`, dans une couche après `phil.components` ou hors de toute couche |
 | Un bouton | `--phil-button-fill`, `--phil-button-fill-hover`, `--phil-button-fill-active`, `--phil-button-on`, `--phil-button-border` |
 | La taille des contrôles | `--phil-control-sm`, `-md`, `-lg` ; ou `--phil-control-size` sur un élément |

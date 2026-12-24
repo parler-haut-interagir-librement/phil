@@ -1748,6 +1748,13 @@ holds for the page alone.
 | `systemLabel` | `null` | The name of the scheme of the system; `theme_switcher.system` when null |
 | `name` | `theme` | The name of the radio buttons, unique in the page |
 | `storageKey` | `theme` | The key of the choice in the storage of the browser, the same as that of the script |
+| `isScoped` | `false` | Whether it changes one part of the page, light or dark, and keeps nothing |
+| `scope` | `null` | The id of that part; the rendering fails without it when scoped |
+| `theme` | `light` | The scheme checked at first when scoped, `light` or `dark` |
+
+With `isScoped`, there is no choice of the system, `data-theme` is written on the element of the page whose id is `scope`,
+and the storage is neither read nor written. The event carries that id in `detail.scope`, which tells it apart from a
+change of the whole page. The group stays hidden while the element is not in the page.
 
 `<twig:ThemeSwitcher:Script>`, in the `head` before the stylesheets: a classic inline script, run before the first
 paint, that writes the stored scheme on the root, so that the page never flashes in the other one. Its text never
@@ -1758,6 +1765,50 @@ changes: a Content Security Policy allows it by its hash, `'sha256-H4rtu+mjeozEL
 |---|---|---|
 | `storageKey` | `theme` | The key of the choice in the storage of the browser, the same as that of the switcher |
 | `nonce` | `null` | The nonce of the Content Security Policy of the request |
+
+## Playground
+
+`<twig:Playground>`: a form of the props the reader may change, over a `Preview`, whose content is the example rendered
+with the choices. The form is sent by GET to `action`, a page that renders the same playground: with the controller, only
+the scene and the code of that page replace those on the screen; without a script, a button opens it. The status says that
+the example was updated, or that it could not be. Controller `playground`: the action `update`, the targets `form` and
+`status`.
+
+| Prop | Default | |
+|---|---|---|
+| `id` | `required` | A unique identifier, the same in the page of `action` |
+| `title` | `required` | The title of the example, which names it |
+| `action` | `required` | The URL, without a query, of the page that renders this playground with the choices, `props[name]` in its query |
+| `controls` | `[]` | The controls, each a map of `name`, `type`, `bool` or `choice`, `values`, the texts of a choice, and `value`, the current one |
+| `code` | `null` | The code of the example as chosen; none when null |
+| `theme` | `light` | The scheme of the scene at first, `light` or `dark` |
+| `level` | `3` | The level of the title, from 1 to 6 |
+
+A choice is a text of the reader: the page must keep the values it offers and ignore any other.
+
+## Preview
+
+`<twig:Preview>`: a `section` named by its title, `data-slot="preview"`, for the pages that show components. Its
+content is the scene, in the scheme `theme`, which a scoped `ThemeSwitcher` changes apart from the page. `code` is
+shown as text in a folded `Collapsible`, with a `CopyButton`; the filter `highlight` of `phil/highlight-bundle`
+colours it where it is installed. With `src`, the scene is a page of the site in an `iframe`, whose width the reader
+changes: three buttons, 320 pixels, 768 pixels and the full width, and a `separator` moved by the arrows, by Home and
+End, or by dragging. Controller `preview`, with `src` alone: the actions `size`, `press`, `grab`, `drag`, `drop` and
+`paint`, the targets `stage`, `frame`, `handle` and `sizes`.
+
+| Prop | Default | |
+|---|---|---|
+| `id` | `required` | A unique identifier, valid in a CSS selector, which every other one of the example starts with |
+| `title` | `required` | The title of the example, which names it and the frame |
+| `code` | `null` | The code to show and to copy; none when null |
+| `language` | `twig` | The language of the code, for its colours |
+| `theme` | `light` | The scheme of the scene at first, `light` or `dark` |
+| `isOpen` | `false` | Whether the code is unfolded at first |
+| `level` | `3` | The level of the title, from 1 to 6 |
+| `src` | `null` | The URL of a page of the site to show in a frame the reader resizes, in place of the content |
+
+The page of the frame must let the site frame it: `frame-ancestors 'self'`, or `X-Frame-Options: SAMEORIGIN`. The scheme
+of the scene is written on its root when it comes from the same origin; a page from elsewhere keeps its own.
 
 ## StickyHeader
 

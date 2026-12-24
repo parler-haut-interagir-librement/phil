@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05f8427ad4e67d2651ebd7315056d78709b6ffbd911160f1362996aa88ce069e -->
+<!-- phil-dev source-sha256=1c6fa4a3e3fcb5901d1ffa079259b0724f43654a31843c0212ec7f86af164110 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,7 +20,6 @@ La prochaine version est la 0.9.0-alpha.
 - La cible de navigateurs, Baseline « newly available », avec un tableau de ce que seuls certains navigateurs ont et de
   ce qu'une page fait sans.
 - `isStandalone` et `isWanted`, sur un lien : celui qui est seul, et celui d'une page encore à créer.
-
 - La place d'un `isPopover`, d'un `isDropdownMenu`, d'un `isDatePickerPanel` et d'un `isTooltipWrapper` qui ont l'attribut
   `popover`, par le CSS d'ancrage, contre ce qui les a ouverts : `isTop`, `isBottom`, `isStart` et `isEnd` pour le côté,
   `isAlignedStart`, `isAlignedCenter` et `isAlignedEnd` le long de celui-ci. Sans place à cet endroit, le panneau est
@@ -28,6 +27,11 @@ La prochaine version est la 0.9.0-alpha.
 - La base habille quatre éléments de plus : `article` en carte, `output` en chiffres tabulaires, `[role="group"]` autour
   de contrôles en rangée, et `[aria-busy="true"]` sous un anneau, toujours utilisable. L'`article` qui contient le `h1`
   est la page elle-même et ne prend pas de cadre ; un `article` nu jusqu'ici, une réponse ou un avis, en gagne un.
+- `isSection`, avec `isShallow` et `isDeep`, et `isMasonry` parmi les classes de mise en page ; `isTruncate`,
+  `isBillboard`, `isLift`, `isAttention`, avec `hasShake`, et `isEnter` parmi les utilitaires. Aucun ne bouge sous
+  mouvement réduit.
+- L'allure des recettes `Preview` et `Playground` du kit, par leurs `data-slot`.
+- Une page des propriétés personnalisées que lisent les classes, chacune avec son défaut et si un site la règle.
 
 ### Modifié
 

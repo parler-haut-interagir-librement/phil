@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43858b160af262c68f26774aa1ca17800fbd1316993074fc25966197b1fbbc79 -->
+<!-- phil-dev source-sha256=a16d4f7c5a230952800b3d9f35fdb1967497bec477f8028c2997bebbb9466a9e -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -100,6 +100,8 @@ le seul kit avec lequel les bundles PHIL dessinent.
 | [BeforeAfter](before-after/README.md) | composant | Deux images l'une sur l'autre, la première coupée là où le dit un curseur. | Implémenté et testé |
 | [Chart](chart/README.md) | composant | Un graphique dessiné par le serveur en SVG, en barres ou en lignes, avec le tableau de ses valeurs. | Implémenté et testé |
 | [ThemeSwitcher](theme-switcher/README.md) | composant | Le choix du schéma de couleurs, clair, sombre ou celui du système, gardé dans le navigateur et écrit sur la page avant sa première peinture. | Implémenté et testé |
+| [Preview](preview/README.md) | composant | Un exemple de composant : sa scène, claire ou sombre à part de la page, son code à copier, ou une page du site dans un cadre que le lecteur redimensionne. | Implémenté et testé |
+| [Playground](playground/README.md) | composant | Un exemple dont le lecteur change les propriétés, que le serveur rend de nouveau à chaque choix, par un bouton sans script. | Implémenté et testé |
 | [StickyHeader](sticky-header/README.md) | composant | L'en-tête de la page, gardé en haut de l'écran, les ancres s'arrêtant sous lui ; il peut glisser hors de l'écran pendant que le lecteur défile vers le bas, inerte tant qu'il est caché. | Implémenté et testé |
 | [Timeline](timeline/README.md) | composant | Des entrées datées le long d'une ligne, chacune avec son marqueur, sa date et son contenu. | Implémenté et testé |
 
@@ -112,6 +114,7 @@ le seul kit avec lequel les bundles PHIL dessinent.
 | [Images](doc/fr/images.md) | Choisir `layout` et `sizes`, la liste de contrôle du LCP, et `phil:ux-kit:migrate-images`, qui fait passer les images écrites à la main aux recettes. |
 | [Une page « bientôt »](doc/fr/coming-soon.md) | Une page entière bâtie sur le bloc `ComingSoon`. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application change, et comment. |
+| [Défauts à ne pas reprendre](doc/fr/pitfalls.md) | Ce que les kits de composants ratent souvent, et les règles de celui-ci, HTML non fiable compris. |
 | [Tests](doc/fr/testing.md) | Comment le kit est testé. |
 | [Référence](doc/fr/reference.md) | Chaque fichier du kit. |
 
@@ -142,8 +145,8 @@ StimulusBundle pour les recettes qui bougent et l'aperçu flou d'`Image` ; `twig
 composant Translation et le bundle de ce paquet, enregistré, pour les recettes dont les mots viennent de ses catalogues
 `phil_ux_kit` : `AnimatedHeadline`, `AutosaveStatus`, `Breadcrumb`, `Carousel`, `Celebration`, `ColorPicker`,
 `CopyButton`, `DatePicker`, `Dialog`, `FileInput`, `Gallery`, `Image`, `Lightbox`, `Link`, `NumberInput`, `Pagination`,
-`Picture`, `Podium`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`, `SkipLink`, `Spinner`, `Tag`,
-`ThemeSwitcher`, `Time` et `Video` ; la feuille de style phil-ux de `phil/ux-css`.
+`Picture`, `Playground`, `Podium`, `Preview`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`,
+`SkipLink`, `Spinner`, `Tag`, `ThemeSwitcher`, `Time` et `Video` ; la feuille de style phil-ux de `phil/ux-css`.
 
 ## Contribuer
 

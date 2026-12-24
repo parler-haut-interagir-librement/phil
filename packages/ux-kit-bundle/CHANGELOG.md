@@ -81,6 +81,16 @@ The next version is 0.11.0-alpha.
 - The target of browsers of the recipes, Baseline newly available, in the installation guide.
 - axe-core audits every recipe in the browser tests, and the contrast of every text again under the pointer, pressed and
   focused; the suite also checks the states under forced colours. The look follows `phil/ux-css` 0.9.
+- The `Playground` recipe: an example whose props the reader changes, rendered again by the server at each choice, by a
+  button without a script.
+- The `component.json` of a recipe says `"required": true` for a prop without a default.
+- The `Preview` recipe, for the pages that show components: a scene, light or dark apart from the page, and its code to
+  copy; with `src`, a page of the site in a frame resized by three buttons, by the keys or by dragging. The core
+  `preview_core.js` knows nothing of the frame, for another splitter.
+- `ThemeSwitcher` with `isScoped`: the scheme of one part of the page, light or dark, on the element whose id is `scope`,
+  nothing kept in the browser.
+- [Pitfalls](doc/pitfalls.md), what component kits often get wrong and the rules of this one; a test keeps `innerHTML`
+  and its likes out of every script of the kit.
 
 ### Removed
 

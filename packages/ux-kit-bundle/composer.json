@@ -67,6 +67,7 @@
         "ext-gd": "To compare the screenshots of the browser test case of src/Test/ with their references",
         "liip/imagine-bundle": "For image_filters(), the props of a picture from the filter sets of LiipImagine",
         "phil/almanac": "For seasonal_decor(), the holiday of the day and its decor, from the rules of the configuration",
+        "phil/highlight-bundle": "For the filter highlight, which colours the code of the Preview recipe",
         "phil/structured-data": "For image_json_ld(), the ImageObject of an image in JSON-LD, which the structured prop of the image recipes writes",
         "php-webdriver/webdriver": "To extend the browser test case of src/Test/",
         "phpunit/phpunit": "To extend the browser test case of src/Test/",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c630986007169a570a1448e9375603ec0f6b4641abae1d52e31e4cfae8fdfd4d -->
+<!-- phil-dev source-sha256=5282baf64226b996107f56163ad03d4b475a2f911203619f1c2aeff6092e7c5f -->
 # phil/ux-css
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-css/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-css)
@@ -50,6 +50,7 @@ Les recettes du kit PHIL UX pour le Symfony UX Toolkit tirent leur apparence de 
 | [Thèmes](doc/fr/themes.md) | Le clair et le sombre, `data-theme`, les surcharges d'un site. |
 | [Éléments](doc/fr/elements.md) | Ce que la base sans classe habille, formulaires et balisage de Symfony compris. |
 | [Mise en page](doc/fr/layout.md) | Les classes de mise en page. |
+| [Propriétés personnalisées](doc/fr/custom-properties.md) | Ce que chaque classe lit en plus des jetons, son défaut, et si un site le règle. |
 | [Composants](doc/fr/components.md) | Tonalités et tailles, boutons, chaque composant, les utilitaires. |
 | [La règle de contraste](doc/fr/contrast.md) | La règle, et comment un site vérifie ses surcharges avec elle. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'un site change, et comment. |

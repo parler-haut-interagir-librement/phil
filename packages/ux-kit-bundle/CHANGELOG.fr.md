@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0692dcee6ccddb6b745ceacb734a3864573368bd4933dcc22fc60cd610035a3e -->
+<!-- phil-dev source-sha256=ec2f3f0ad5e731bafa4d92edb60bdcafb6f67dce5cedd40886e011888a935474 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -84,6 +84,16 @@ La prochaine version est la 0.11.0-alpha.
 - La cible de navigateurs des recettes, Baseline « newly available », dans le guide d'installation.
 - axe-core audite chaque recette dans les tests navigateur, et de nouveau le contraste de chaque texte sous le pointeur,
   enfoncé et au focus ; la suite vérifie aussi les états en couleurs forcées. L'apparence suit `phil/ux-css` 0.9.
+- La recette `Playground` : un exemple dont le lecteur change les propriétés, que le serveur rend de nouveau à chaque
+  choix, par un bouton sans script.
+- Le `component.json` d'une recette dit `"required": true` pour une propriété sans valeur par défaut.
+- La recette `Preview`, pour les pages qui montrent des composants : une scène, claire ou sombre à part de la page, et son
+  code à copier ; avec `src`, une page du site dans un cadre redimensionné par trois boutons, au clavier ou par
+  glissement. Le noyau `preview_core.js` ne sait rien du cadre, pour un autre séparateur.
+- `ThemeSwitcher` avec `isScoped` : le schéma d'une partie de la page, clair ou sombre, sur l'élément dont l'identifiant
+  est `scope`, sans rien garder dans le navigateur.
+- [Défauts à ne pas reprendre](doc/fr/pitfalls.md), ce que les kits de composants ratent souvent et les règles de
+  celui-ci ; un test écarte `innerHTML` et ses semblables de chaque script du kit.
 
 ### Retiré
 
