@@ -140,12 +140,18 @@ operator closed as failed leaves the deletion at `exported`, for the operator to
 
 ## The export
 
-The export is the ZIP archive of an access answer, a `README.txt` and one JSON file per module
+The export is the ZIP archive of an access answer, one JSON file per module and a `README.txt`
 ([export-and-erasure.md](export-and-erasure.md#the-archive-of-an-access-answer)). `EncryptedExportArchive` keeps it as a
 `0600` file of a `0700` directory (`account_deletion.export_directory`), sealed with libsodium under a key derived from
 the application secret by HKDF, for `account_deletion.export_retention`. From its expiry, read on the clock of
 `pages.clock`, an export reads as absent before it is opened, even while the file waits for the sweep; each sweep
-removes those that have expired.
+removes those that have expired, and the temporary files a killed process left more than a day ago.
+
+The archive is written as the modules answer: each is asked, its file compressed and sealed, then forgotten before the
+next. The memory an export takes is the one of its largest module, since a `PersonalDataExporter` gives an array. An
+archive of your own is written the same way when it implements
+[`StreamingExportArchive`](extension-points.md#streamingexportarchive). A module that fails, or a lock lost before the
+end, publishes nothing.
 
 ## The tables
 

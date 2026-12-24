@@ -10,10 +10,13 @@ use Monolog\LogRecord;
 use Override;
 use Phil\PrivacyBundle\Application\AccountDeletion\AccountDeletions;
 use Phil\PrivacyBundle\Application\AccountDeletion\DeletionWorkflow;
+use Phil\PrivacyBundle\Application\Contract\ExportArchive;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
 use Phil\PrivacyBundle\Application\Exception\AccountDeletionBusy;
 use Phil\PrivacyBundle\Application\Exception\ErasureIncomplete;
+use Phil\PrivacyBundle\Application\Export\ExportPackage;
+use Phil\PrivacyBundle\Application\Export\PlainExportReadme;
 use Phil\PrivacyBundle\Application\Lock\HeldLock;
 use Phil\PrivacyBundle\Application\SubjectErasure;
 use Phil\PrivacyBundle\Application\SubjectExport;
@@ -29,6 +32,8 @@ use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\RecordingEraser;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\RecordingLockStore;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\ScriptedLockStore;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\StaleFirstRead;
+use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\StreamedExportArchive;
+use Phil\PrivacyBundle\Tests\Unit\Fixture\Unzip;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -146,6 +151,41 @@ final class AccountDeletionsTest extends TestCase
         self::assertStringContainsString("\n", $content);
         self::assertStringContainsString('Éloïse', $content);
         self::assertStringContainsString('https://example.org/a', $content);
+    }
+
+    public function testAnArchiveThatStreamsIsGivenTheExportModuleByModule(): void
+    {
+        $archive = new StreamedExportArchive();
+        $service = $this->streamedService($archive, [new FixedExporter('members', ['name' => 'Ada']), new FixedExporter('posts', [])]);
+        $deletion = $service->request($this->subject);
+        $this->clock->modify('+30 days');
+
+        self::assertSame(DeletionPlace::Erased, $service->advance($deletion->id));
+        self::assertCount(3, $archive->files[$deletion->id][0]);
+        self::assertSame(['members.json', 'posts.json', 'README.txt'], array_keys(Unzip::files((string) $archive->get($deletion->id))));
+        self::assertSame('2026-02-07', $archive->files[$deletion->id][1]->format('Y-m-d'));
+    }
+
+    public function testAnArchiveThatDoesNotStreamIsGivenTheWholeExport(): void
+    {
+        $service = $this->streamedService($this->archive, [new FixedExporter('members', ['name' => 'Ada']), new FixedExporter('posts', [])]);
+        $deletion = $service->request($this->subject);
+        $this->clock->modify('+30 days');
+        $service->advance($deletion->id);
+
+        self::assertSame(['members.json', 'posts.json', 'README.txt'], array_keys(Unzip::files($this->archive->files[$deletion->id][0])));
+    }
+
+    public function testAStreamedExportWhoseLockWasTakenOverDuringItsLastModuleIsNotPublished(): void
+    {
+        $this->locks = new LockFactory(new ExpiringLockStore($this->clock));
+        $archive = new StreamedExportArchive();
+        $service = $this->streamedService($archive, [$this->takenOverDuring('members')]);
+        $deletion = $service->request($this->subject);
+        $this->clock->modify('+30 days');
+
+        self::assertSame(DeletionPlace::Requested, $service->advance($deletion->id));
+        self::assertSame([], $archive->files);
     }
 
     public function testTheWorkflowEventsReachTheApplicationBeforeTheErasure(): void
@@ -549,6 +589,14 @@ final class AccountDeletionsTest extends TestCase
     private function leasedService(array $exporters, array $erasers): AccountDeletions
     {
         return new AccountDeletions($this->store, DeletionWorkflow::create(), $this->locks, new SubjectExport($exporters), new SubjectErasure($erasers), $this->archive, $this->clock, 'P30D', 'P7D', new Logger('privacy', [$this->log]));
+    }
+
+    /**
+     * @param list<PersonalDataExporter> $exporters
+     */
+    private function streamedService(ExportArchive $archive, array $exporters): AccountDeletions
+    {
+        return new AccountDeletions($this->store, DeletionWorkflow::create(), $this->locks, new SubjectExport($exporters), new SubjectErasure([$this->eraser]), $archive, $this->clock, 'P30D', 'P7D', package: new ExportPackage(new PlainExportReadme(), $this->clock));
     }
 
     private function takenOverDuring(string $module): InterruptingModule

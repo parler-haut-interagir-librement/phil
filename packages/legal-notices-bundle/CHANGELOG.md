@@ -14,6 +14,8 @@ The next version is 0.2.4-alpha.
 
 - Refuses `phil/backup-bundle` before 0.3.0-alpha, its latest security release, when installed; earlier versions are no
   longer accepted.
+- Refuses `phil/markup` before 0.6.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 
 ## 0.2.3-alpha - 2026-12-22
 

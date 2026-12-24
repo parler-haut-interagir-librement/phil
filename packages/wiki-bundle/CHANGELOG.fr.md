@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9bdd3270a56f67346182f255eb9a47f881fbb1602f4fd9a1887cc8674f182cc -->
+<!-- phil-dev source-sha256=64ef973728efe0d006ba68bbecd2b78dcf431d387dfe87601385e0074bd64771 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.4.1-alpha - 2026-12-22
 

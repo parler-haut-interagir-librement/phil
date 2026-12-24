@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Phil\FormsAutosaveBundle\Infrastructure\Http;
 
 use DateTimeInterface;
-use JsonException;
+use Phil\ApiContract\Problem\ProblemDetails;
+use Phil\ApiContractBundle\Infrastructure\Http\ProblemDetailsResponse;
 use Phil\FormsAutosaveBundle\Application\Contract\DraftOwner;
 use Phil\FormsAutosaveBundle\Application\DraftCopy;
 use Phil\FormsAutosaveBundle\Application\Drafts;
@@ -26,10 +27,13 @@ use Symfony\Component\HttpFoundation\Response;
  * and answers `{"revision"}`, or `409` with the revision kept when another was saved meanwhile; `DELETE` answers `204`.
  * Each answers only a request of the controller, from a signed-in user — `403` otherwise —, and never caches. The body
  * of a `PUT` is read to twice the largest draft and no further: a longer one is `413`, unread when its `Content-Length`
- * says so.
+ * says so. Each error is a problem of RFC 9457, its words fixed; that of a `409` holds the `revision` kept.
  */
 final readonly class DraftController
 {
+    /** The start of the `type` of every error. */
+    public const string PROBLEM = 'urn:phil:problem:draft:';
+
     public function __construct(
         private Drafts $drafts,
         private DraftRequest $requests,
@@ -62,15 +66,9 @@ final readonly class DraftController
                 throw DraftTooLarge::above($this->maxBytes);
             }
 
-            try {
-                $json = json_decode($body, true, 4, \JSON_THROW_ON_ERROR);
-            } catch (JsonException) {
-                throw InvalidDraft::because('The body is a JSON object.');
-            }
-
-            if (!\is_array($json)) {
-                throw InvalidDraft::because('The body is a JSON object.');
-            }
+            // Anything but an object has no version, which `DraftContent` refuses.
+            $json = json_decode($body, true, 4);
+            $json = \is_array($json) ? $json : [];
 
             $revision = $json['revision'] ?? null;
 
@@ -101,18 +99,26 @@ final readonly class DraftController
         $user = $this->owner->current();
 
         if (null === $user || !$this->requests->isTrusted($request)) {
-            return $this->private(new JsonResponse(['error' => 'This request is not allowed.'], Response::HTTP_FORBIDDEN));
+            return $this->private($this->problem(Response::HTTP_FORBIDDEN, 'forbidden', 'Request not allowed', 'Drafts are kept for a signed-in user, from a form of this site.'));
         }
 
         try {
             return $this->private($answer($user, DraftKey::of($key)));
         } catch (RevisionConflict $conflict) {
-            return $this->private(new JsonResponse(['error' => $conflict->getMessage(), 'revision' => $conflict->current], Response::HTTP_CONFLICT));
-        } catch (DraftTooLarge $tooLarge) {
-            return $this->private(new JsonResponse(['error' => $tooLarge->getMessage()], Response::HTTP_REQUEST_ENTITY_TOO_LARGE));
-        } catch (InvalidDraft $invalid) {
-            return $this->private(new JsonResponse(['error' => $invalid->getMessage()], Response::HTTP_BAD_REQUEST));
+            return $this->private($this->problem(Response::HTTP_CONFLICT, 'conflict', 'Draft saved elsewhere', 'Another revision of the draft was saved meanwhile.', ['revision' => $conflict->current]));
+        } catch (DraftTooLarge) {
+            return $this->private($this->problem(Response::HTTP_REQUEST_ENTITY_TOO_LARGE, 'too-large', 'Draft too large', 'The draft is larger than the server keeps.'));
+        } catch (InvalidDraft) {
+            return $this->private($this->problem(Response::HTTP_BAD_REQUEST, 'invalid', 'Invalid draft', 'The key or the body is not one of a draft.'));
         }
+    }
+
+    /**
+     * @param array<string, int|null> $extensions
+     */
+    private function problem(int $status, string $type, string $title, string $detail, array $extensions = []): ProblemDetailsResponse
+    {
+        return new ProblemDetailsResponse(ProblemDetails::create($status, self::PROBLEM.$type, $title, $detail, extensions: $extensions));
     }
 
     private function private(Response $response): Response

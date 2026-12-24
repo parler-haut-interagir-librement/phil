@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d614735a1f568746552f5152b52ff620c8b0aed301be87d6d8faf0d835b0ed25 -->
+<!-- phil-dev source-sha256=7ad9df4d5ed0ceb34df72dca44932b15dfb357314c3904155b51c4d8c2d653cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+### Modifié
+
+- **Rupture.** Les erreurs d'`OfflineSaleController` sont des problèmes de la RFC 9457, `application/problem+json`,
+  avec un `type` stable (`urn:phil:problem:offline-sale:conflict`…) et un texte fixe, au lieu de `{"error": …}` avec
+  le message de l'exception, qui pouvait nommer une session ou venir de `phil/commerce-bundle` ou de `phil/money`. Les
+  statuts sont les mêmes, et la file de la caisse ne lit qu'eux. La raison va au journal, comme avertissement. Le
+  contrôleur prend un `LoggerInterface` facultatif, en dernier.
+- Exige `phil/api-contract` 0.2, `phil/api-contract-bundle` 0.3 et `psr/log`. La classe des réponses fonctionne sans
+  enregistrer le bundle.
 
 ## 0.4.0-alpha - 2026-12-18
 

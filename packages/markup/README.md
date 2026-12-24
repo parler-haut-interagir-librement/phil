@@ -60,6 +60,7 @@ two: source, reader, UJO, renderer, HTML, purifier.
 | A ceiling on every source, `maxBytes`, refused by `InputTooLarge` before it is read | Implemented and tested |
 | A budget of lines on every Markdown source, `maxLines`, refused by `InputTooComplex` before its lines are built | Implemented and tested |
 | A budget of table cells on every source, `maxTableCells`, the empty cells added included, refused by `InputTooComplex` | Implemented and tested |
+| A budget of nodes on a Markdown or BBCode source, `maxNodes`, and a source whose document passes a limit of `phil/ujo`, refused by `InputTooComplex` | Implemented and tested |
 | A budget of variables on every BBCode and wiki source, every use counted up to `maxBytes`, refused by `InputTooComplex` | Implemented and tested |
 | A ceiling on every HTML purified, `maxBytes`, refused by `InputTooLarge` before it is purified | Implemented and tested |
 | Mentions, embeds, external links, smart punctuation, in every format | Not started |

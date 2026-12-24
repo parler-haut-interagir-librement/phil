@@ -16,6 +16,8 @@ The next version is 0.1.2-alpha.
   the calls made before were forgotten, and the tool that sends data out ran after private data and outside text were
   read. Without a session, a tool that sends data out is now refused, as `Refusal::LethalToken`, to a token whose scopes
   also reach private data and outside text.
+- Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 
 ### Changed
 

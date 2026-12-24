@@ -298,7 +298,7 @@ final class RightsTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $files = Unzip::files((string) $this->response()->getContent());
-        self::assertSame(['README.txt', 'members.json'], array_keys($files));
+        self::assertSame(['members.json', 'README.txt'], array_keys($files));
         self::assertSame(['subject' => 'member-1'], json_decode($files['members.json'], true, 512, \JSON_THROW_ON_ERROR));
         self::assertStringContainsString('members.json : 1 entry.', $files['README.txt']);
         self::assertSame('attachment; filename="personal-data.zip"', $this->response()->headers->get('Content-Disposition'));

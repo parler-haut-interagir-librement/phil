@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c03a793f65a9c04fe56104df045a1c9a55d6a16204898beb703fb7611d4777c3 -->
+<!-- phil-dev source-sha256=2b3b0549a10a720fe90c32661cf5d36956484da2ea8a9bb1744c88219694edbe -->
 # Supprimer un compte
 
 `AccountDeletions` supprime un compte par étapes, sur `symfony/workflow` : une demande, un délai pendant lequel la
@@ -148,12 +148,18 @@ la ferme une fois la demande terminée. Une demande qu'un exploitant a fermée c
 
 ## L'export
 
-L'export est l'archive ZIP d'une réponse d'accès, un `README.txt` et un fichier JSON par module
+L'export est l'archive ZIP d'une réponse d'accès, un fichier JSON par module et un `README.txt`
 ([export-and-erasure.md](export-and-erasure.md#larchive-dune-réponse-daccès)). `EncryptedExportArchive` la garde comme
 fichier `0600` d'un répertoire `0700` (`account_deletion.export_directory`), scellée par libsodium sous une clé dérivée
 du secret de l'application par HKDF, pendant `account_deletion.export_retention`. À partir de son expiration, lue sur l'horloge de
 `pages.clock`, un export se lit comme absent avant d'être ouvert, même si le fichier attend le balayage ; chaque balayage
-retire celles qui ont expiré.
+retire ceux qui ont expiré, et les fichiers temporaires qu'un processus tué a laissés il y a plus d'un jour.
+
+L'archive est écrite à mesure que les modules répondent : chacun est interrogé, son fichier compressé et scellé, puis
+oublié avant le suivant. La mémoire que prend un export est celle de son plus gros module, puisqu'un
+`PersonalDataExporter` donne un tableau. Votre propre archive est écrite de la même façon quand elle implémente
+[`StreamingExportArchive`](extension-points.md#streamingexportarchive). Un module qui échoue, ou un verrou perdu avant la
+fin, ne publie rien.
 
 ## Les tables
 

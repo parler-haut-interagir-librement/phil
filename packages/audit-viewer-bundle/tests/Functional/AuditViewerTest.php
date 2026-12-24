@@ -76,6 +76,14 @@ final class AuditViewerTest extends WebTestCase
         $trail->record('orders', ['from' => 'paid', 'to' => 'shipped'], Facts::of('workflow.order.ship', 'acct-9', Subject::of('order', '42')));
     }
 
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        if (is_file(TestKernel::anchorFile())) {
+            unlink(TestKernel::anchorFile());
+        }
+    }
+
     public function testOnlyTheViewersRoleReadsTheLog(): void
     {
         $this->client->request('GET', '/admin/audit');
@@ -205,6 +213,17 @@ final class AuditViewerTest extends WebTestCase
 
         $this->client->request('GET', '/admin/audit/chain/payments');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnchorsThatCannotBeReadAreSaidWithoutTheirPlace(): void
+    {
+        file_put_contents(TestKernel::anchorFile(), 'damaged');
+        $this->client->loginUser(Auditors::account('reader'));
+        $this->client->request('GET', '/admin/audit/chain/orders');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.alert-danger', 'The anchors cannot be read: the segment was not verified.');
+        self::assertStringNotContainsString('anchors.jsonl', (string) $this->client->getResponse()->getContent());
     }
 
     public function testAnExportIsRecordedThenWritten(): void

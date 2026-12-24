@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da5da1fca601fd3de43492d5fa82d473f421b2ae3e2ad282e2c90dbd2bd9cec5 -->
+<!-- phil-dev source-sha256=274372651821ecfada226e145079a65960f1b638c599a1408a5f034133a98c13 -->
 # Référence de l'API
 
 Chaque type sous `Phil\AuditBundle\`, par couche.
@@ -36,7 +36,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 |---|---|---|
 | `CanonicalSerializer` | `version()` et `serialize($fields)` : les octets figés sur lesquels l'empreinte d'une ligne est calculée | Port seulement; aucune implémentation fournie, à dessein |
 | `AnchorWriter` | `write($segment, $periodEnd, $firstHash, $headHash)` vers un stockage en ajout seul | Port |
-| `AnchorReader` | `anchors($segment)` : les ancres écrites, de la plus ancienne à la plus récente | Port |
+| `AnchorReader` | `anchors($segment)` : les ancres écrites, de la plus ancienne à la plus récente ; lève `UnreadableAnchors` plutôt que d'en omettre une | Port |
 | `AuditRowRepository` | L'endroit où les lignes sont ajoutées, lues dans l'ordre (`rows()`, `rowsAfter()`), et où les deux extrémités d'un segment (`first()`, `head()`) sont lues par la clé | Port |
 | `SegmentPurger` | `purge($segment, $throughSequence)` : retire les lignes jusqu'à une séquence, jamais une après | Port |
 | `AuditLogReader` | `page()`, `row()` | Port |
@@ -48,6 +48,7 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 | Type | Rôle | État |
 |---|---|---|
 | `ChainConflict` | Une place d'un segment prise deux fois | Exception |
+| `UnreadableAnchors` | Des ancres écrites qui ne se relisent pas en entier ; `in($place)`, `atLine($file, $line)` | Exception |
 | `ExportedFact` | Ce qu'un tableau de bord reçoit d'une ligne, des identifiants seulement; `of()`, `toArray()`, `$unixNanos` | Implémenté et testé |
 
 ### `Domain\Read`
@@ -97,7 +98,8 @@ Chaque type sous `Phil\AuditBundle\`, par couche.
 
 ## Erreurs
 
-`ChainConflict` (un `DomainError`) pour une place dans un segment prise deux fois; `ExportFailed` (une
+`ChainConflict` (un `DomainError`) pour une place dans un segment prise deux fois; `UnreadableAnchors` (un
+`DomainError`) pour des ancres qui ne se relisent pas; `ExportFailed` (une
 `RuntimeException`) pour un lot de faits qui n'est pas arrivé. `Salt::fromBytes()`, `Commitment::fromBytes()`,
 `AuditRow::append()`, `Facts`, `Subject`, `SiteSegment::of()`, `AuditQuery` et `Cursor::fromToken()` lèvent
 `Phil\Ddd\Exception\InvalidValue` de `phil/ddd-bundle`.

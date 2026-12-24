@@ -99,6 +99,8 @@ head was found and the discontinuity rows, so its memory grows with the anchors 
 rows. The command prints every break and exits with a failure on any alarm: watch its code. With `--format=json`, it
 writes each segment with its state (`holds`, `explained`, `broken`) and its breaks — sequence, reason, whether
 explained — then `broken`, `explained` and `holds`, with the same exit code. The facts of a row are never in it.
+Anchors that cannot be read ([anchoring.md](anchoring.md#the-file-store)) fail the command before any segment is
+verified: `segments` is empty, `holds` false and `error` gives the reason.
 
 ### Symfony AI Mate
 

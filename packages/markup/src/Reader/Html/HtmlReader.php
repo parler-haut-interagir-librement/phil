@@ -16,7 +16,6 @@ use Phil\Markup\Reader\MarkupReader;
 use Phil\Markup\Reader\RawNormalizer;
 use Phil\Markup\Reader\Reading;
 use Phil\SvgSanitizer\SvgSanitizer;
-use Phil\Ujo\Document;
 use Phil\Ujo\Html\LanguageTag;
 use Phil\Ujo\Normalizer;
 use Phil\Ujo\Type\EmbedServices;
@@ -73,9 +72,8 @@ final readonly class HtmlReader implements MarkupReader
         $inline = new InlineParser($context);
         $body = $document->body;
         $blocks = $body instanceof HTMLElement ? new Walker($context, $document, $this->services, $this->store, $this->sanitizer, $this->base($document))->blocks($body, 0) : [];
-        $normalizer = $this->normalizer ?? RawNormalizer::get();
 
-        return new Reading($normalizer->normalize(new Document(new Resolver($context, $inline)->document($blocks))), $this->metadata($document), $context->losses);
+        return new Reading(RawNormalizer::document($this->normalizer, new Resolver($context, $inline)->document($blocks)), $this->metadata($document), $context->losses);
     }
 
     /**

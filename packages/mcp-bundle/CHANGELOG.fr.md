@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05f87f9a6694237130bcad49c07450b67f135a09f4b93d7c1cbacac041c91a79 -->
+<!-- phil-dev source-sha256=dd2e6e1f6e941f3d3ad97bdc54501653f0fb5a92737ab82df5f9cb5b5b72bf26 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.1.2-alpha.
   session : les appels précédents étaient oubliés, et l'outil qui envoie des données s'exécutait après la lecture de
   données privées et de texte extérieur. Sans session, un outil qui envoie des données est maintenant refusé, par
   `Refusal::LethalToken`, à un jeton dont les portées atteignent aussi des données privées et du texte extérieur.
+- Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

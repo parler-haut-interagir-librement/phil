@@ -59,5 +59,6 @@ return [
     'state.unverified' => 'Non vérifié.',
     'break.alarm' => 'alarme',
     'break.explained' => 'expliquée',
+    'segment.unreadable_anchors' => 'Les ancres ne se lisent pas : le segment n’a pas été vérifié. Lancez phil:audit:verify sur le serveur pour en connaître la raison.',
     'segment.head' => 'Tête : ligne nº %sequence%, enregistrée le',
 ];

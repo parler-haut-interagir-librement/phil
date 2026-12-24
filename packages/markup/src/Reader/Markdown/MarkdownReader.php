@@ -11,7 +11,6 @@ use Phil\Markup\Reader\Markdown\Contract\MarkdownDialect;
 use Phil\Markup\Reader\MarkupReader;
 use Phil\Markup\Reader\RawNormalizer;
 use Phil\Markup\Reader\Reading;
-use Phil\Ujo\Document;
 use Phil\Ujo\Normalizer;
 
 /**
@@ -22,7 +21,8 @@ use Phil\Ujo\Normalizer;
  *
  * Any text is a document: the reader never throws, except `InputTooLarge` for a source longer than its `maxBytes`, and
  * `InputTooComplex` for one holding more lines than its `maxLines`, both refused before it is parsed, or whose tables
- * hold more than `maxTableCells` cells, refused as they are read. The document is normalized by `phil/ujo` before it
+ * hold more than `maxTableCells` cells or which holds more than `maxNodes` blocks, items and inline elements, refused as
+ * they are read, or whose document passes a limit of `phil/ujo`. The document is normalized by `phil/ujo` before it
  * is returned.
  */
 final readonly class MarkdownReader implements MarkupReader
@@ -36,6 +36,7 @@ final readonly class MarkdownReader implements MarkupReader
      * @param int<1, max> $maxBytes      the longest source read, in bytes; a longer one is refused
      * @param int<1, max> $maxLines      the most lines a source holds, whatever ends them; one with more is refused
      * @param int<1, max> $maxTableCells the most cells its tables hold, together; one with more is refused
+     * @param int<1, max> $maxNodes      the most blocks, items and inline elements it holds; one with more is refused
      */
     public function __construct(
         private bool $rawHtml = false,
@@ -44,13 +45,15 @@ final readonly class MarkdownReader implements MarkupReader
         private int $maxBytes = self::DEFAULT_MAX_BYTES,
         private int $maxLines = self::DEFAULT_MAX_LINES,
         private int $maxTableCells = self::DEFAULT_MAX_TABLE_CELLS,
+        private int $maxNodes = self::DEFAULT_MAX_NODES,
     ) {
     }
 
     /**
      * @throws InputTooLarge   when the source is longer than `maxBytes`
-     * @throws InputTooComplex when the source holds more lines than `maxLines`, or its tables more than `maxTableCells`
-     *                         cells
+     * @throws InputTooComplex when the source holds more lines than `maxLines`, its tables more than `maxTableCells`
+     *                         cells, or itself more than `maxNodes` nodes, or when its document passes a limit of
+     *                         `phil/ujo`
      */
     #[Override]
     public function read(string $source): Reading
@@ -65,12 +68,11 @@ final readonly class MarkdownReader implements MarkupReader
         $source = str_replace(["\r\n", "\r", "\0"], ["\n", "\n", "\u{FFFD}"], $source);
         $lines = array_map($this->tabs(...), explode("\n", $source));
         [$metadata, $lines] = $this->dialect?->frontMatter($lines) ?? FrontMatter::split($lines);
-        $context = new Context($this->rawHtml, $this->dialect, $this->maxTableCells);
+        $context = new Context($this->rawHtml, $this->dialect, $this->maxTableCells, maxNodes: $this->maxNodes);
         $inline = new InlineParser($context);
         $blocks = new Resolver($context, $inline)->document(new BlockParser($context, $inline)->parse($lines));
-        $normalizer = $this->normalizer ?? RawNormalizer::get();
 
-        return new Reading($normalizer->normalize(new Document($blocks)), $metadata);
+        return new Reading(RawNormalizer::document($this->normalizer, $blocks), $metadata);
     }
 
     /**

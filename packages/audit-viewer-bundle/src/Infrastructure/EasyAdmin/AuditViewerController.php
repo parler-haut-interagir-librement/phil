@@ -15,9 +15,11 @@ use Phil\AuditBundle\Application\Contract\PayloadReader;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\Subject;
+use Phil\AuditBundle\Domain\Exception\UnreadableAnchors;
 use Phil\AuditBundle\Domain\Read\AuditPage;
 use Phil\AuditBundle\Domain\Read\AuditQuery;
 use Phil\AuditBundle\Domain\Read\Cursor;
+use Phil\AuditBundle\Domain\Read\SegmentStatus;
 use Phil\AuditViewerBundle\Infrastructure\Csv\AuditCsv;
 use Phil\AuditViewerBundle\Infrastructure\Http\AuditFilters;
 use Phil\AuditViewerBundle\Infrastructure\Security\AuditViewerVoter;
@@ -162,7 +164,13 @@ final readonly class AuditViewerController
     public function verify(string $segment): Response
     {
         $this->deny(AuditViewerVoter::VIEW, $segment);
-        $status = $this->chain->verify($segment);
+
+        try {
+            $status = $this->chain->verify($segment);
+        } catch (UnreadableAnchors) {
+            // The reason names a file of the server: `phil:audit:verify` gives it, the page only says so.
+            $status = array_find($this->chain->segments(), static fn (SegmentStatus $status): bool => $segment === $status->segment) ?? new SegmentStatus($segment, null);
+        }
 
         if (!$status->head instanceof AuditRow) {
             throw new NotFoundHttpException('No such segment of the audit log.');

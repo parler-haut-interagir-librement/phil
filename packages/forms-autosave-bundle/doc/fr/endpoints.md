@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f166b029516fef1a6f8543c921bca408e1644eec83244c8089603b7a78c2bf14 -->
+<!-- phil-dev source-sha256=f2391be0c6c77a732eee42b09b424b03e8cbaa1c1ba1655a2085c084db9890d5 -->
 # Points de terminaison
 
 Un chemin par brouillon, `/drafts/{key}`, sous le préfixe avec lequel l'application importe `config/routes.php`. La clé
@@ -8,11 +8,16 @@ dans l'URL.
 | Route | Méthode | Corps | Réponses |
 |---|---|---|---|
 | `phil_forms_autosave_draft` | `GET` | | `200` `{"revision", "savedAt", "version", "fields"}`, ou `204` quand aucun brouillon n'est conservé |
-| `phil_forms_autosave_draft_save` | `PUT` | `{"revision", "version", "fields"}` | `200` `{"revision"}` ; `409` `{"error", "revision"}` ; `413` ; `400` |
+| `phil_forms_autosave_draft_save` | `PUT` | `{"revision", "version", "fields"}` | `200` `{"revision"}` ; `409` avec `revision` ; `413` ; `400` |
 | `phil_forms_autosave_draft_discard` | `DELETE` | | `204` |
 
 `revision` est la révision que le navigateur a lue, ou null ; `fields` est un objet de listes de textes, par nom de
 champ. Chaque réponse porte `Cache-Control: no-store, private`.
+
+Chaque erreur est un problème de la RFC 9457, `application/problem+json` : un `type` stable, `urn:phil:problem:draft:`
+suivi de `forbidden`, `conflict`, `too-large` ou `invalid`, et un texte qui ne change jamais. Celui d'un `409` a un
+membre de plus, `revision`, la révision conservée ou null. Une clé qui n'en est pas une, un corps qui n'est pas un
+brouillon et une révision qui n'est pas un nombre sont tous `invalid`.
 
 ## À qui répondre
 

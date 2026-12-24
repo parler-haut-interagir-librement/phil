@@ -9,7 +9,6 @@ use Phil\Markup\Reader\Markdown\InlineParser;
 use Phil\Markup\Reader\Markdown\Resolver;
 use Phil\Markup\Reader\RawNormalizer;
 use Phil\Markup\Reader\Reading;
-use Phil\Ujo\Document;
 use Phil\Ujo\Normalizer;
 
 /**
@@ -32,8 +31,7 @@ final class Pipeline
         $inline = new InlineParser($context);
         $engine = new Engine(new Spans($context, $syntax, $links), $syntax, $inline, explode("\n", $source));
         $blocks = new Resolver($context, $inline)->document($engine->document());
-        $normalizer ??= RawNormalizer::get();
 
-        return new Reading($normalizer->normalize(new Document($blocks)), $engine->metadata);
+        return new Reading(RawNormalizer::document($normalizer, $blocks), $engine->metadata);
     }
 }

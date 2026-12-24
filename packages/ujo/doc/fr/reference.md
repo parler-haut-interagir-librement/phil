@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1cda58a0246dc6b9b4699adacdebb9bb770557d8db52fab6aeb34dc0e9b6a17c -->
+<!-- phil-dev source-sha256=d676b523d253fac38ea33e4bbb5ec1d23ef2d3f4f767ab4b28f6031784f482dd -->
 # Référence
 
 Chaque type de la bibliothèque, avec son rôle.
@@ -47,7 +47,7 @@ Chaque type de la bibliothèque, avec son rôle.
 | `Phil\Ujo\Text\PlainText` | `final readonly class` | Un document en texte brut, une conversion par type, lue par un `InlineSanitizer` |
 | `Phil\Ujo\Exception\UjoException` | interface, étend `Throwable` | Chaque exception de la bibliothèque |
 | `Phil\Ujo\Exception\InvalidJson` | `final class`, `InvalidArgumentException` | Un texte qui n'est pas du JSON UJO |
-| `Phil\Ujo\Exception\InvalidDocument` | `final class`, `InvalidArgumentException` | Une structure ou des données qui enfreignent le modèle, avec leur chemin |
+| `Phil\Ujo\Exception\InvalidDocument` | `final class`, `InvalidArgumentException` | Une structure ou des données qui enfreignent le modèle, avec leur `path` et la `limit` dépassée, s'il y en a une |
 | `Phil\Ujo\Exception\UnknownBlockType` | `final class`, `InvalidArgumentException` | Un type, un réglage ou un moteur de rendu non enregistré |
 | `Phil\Ujo\Exception\InvalidConfiguration` | `final class`, `LogicException` | Un profil en ligne non enregistré, un outil en ligne qui garde un gestionnaire d'événement |
 | `Phil\Ujo\Exception\InputTooComplex` | `final class`, `InvalidArgumentException` | Un fragment HTML qui compte plus de balises que le budget de l'assainisseur, ou qui imbrique plus profondément |

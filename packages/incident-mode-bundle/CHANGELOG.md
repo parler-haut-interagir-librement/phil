@@ -6,6 +6,15 @@ All notable changes to `phil/incident-mode-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.2.0-alpha - 2026-12-22
 
 ### Changed

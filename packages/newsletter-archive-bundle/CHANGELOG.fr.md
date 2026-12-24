@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51b8020de8bbe63713451f79481a0733fa10c9d516d57d51312df4ef0dd7d331 -->
+<!-- phil-dev source-sha256=dcc75abc1b00a09fd1480c1c25f61c26a82b098e69696a91c3b0f2e907a0d1af -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.1.5-alpha.
   versions antérieures ne sont plus acceptées.
 - Exige `phil/newsletter-bundle` 0.9, qui refuse les listes d'un site sans `base_url` au lieu de faire mener leurs
   messages à l'hôte du routeur ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/markup` 0.6.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-22
 

@@ -417,6 +417,7 @@ final readonly class BlockParser
                 break;
             }
 
+            $this->context->node();
             $item = [substr($lines[$next], $marker[2])];
 
             for (++$next; $next < $count; ++$next) {

@@ -28,7 +28,7 @@ phil_audit:
 | `connection` | `default`; `null` without DoctrineBundle | The connection of `phil_audit_row`, through `DbalAuditRowRepository`. With `null`, the bundle registers nothing: the application gives its own `AuditRowRepository` and wires the services over it |
 | `serializer` | `null` | The service of the `CanonicalSerializer` rows are written with; without it, no `AuditTrail` |
 | `anchor_writer` | `null` | The `AnchorWriter`; without it (and without `anchor_file`), no `Anchoring` and no `phil:audit:anchor` |
-| `anchor_reader` | `null` | The `AnchorReader` verification reads anchors back with; without it, the chain is verified without anchors |
+| `anchor_reader` | `null` | The `AnchorReader` verification reads anchors back with; without it, the chain is verified without anchors. It throws `UnreadableAnchors` when it cannot read them all |
 | `anchor_file` | `null` | A `JsonLinesAnchorStore` on that file, as writer and reader when they are not given: append-only only on WORM storage, so for development and tests |
 | `dispatch_bus` | `null` | The service id of a Messenger bus each recorded row is dispatched on, as an `AuditRecorded` message that carries its place only ([integrations.md](integrations.md)) |
 | `workflow_segment` | `null` | The segment the completed transitions of `Auditable` workflow subjects are recorded in; it needs `serializer`, and the container build fails without it |

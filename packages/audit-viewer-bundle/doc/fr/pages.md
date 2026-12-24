@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe8e91ea91ab2fdb971c64d344d7b771439948bb42a6e7490d1f077aca02a08e -->
+<!-- phil-dev source-sha256=ce97cafcff6a7431c447eb7c467d319da2e3e7b0b8ff3f9cb9a52fa00d4b2c7a -->
 # Pages
 
 Chaque page est une page EasyAdmin de chaque tableau de bord, dans sa mise en page, et demande `PHIL_AUDIT_VIEW`;
@@ -67,4 +67,5 @@ l'application lui a donné, son nom complet dans son titre. Dans un locataire, s
 listés, et le segment d'un autre site est un `404`. Vérifier un segment lit chacune de ses lignes et la compare à ses ancres, comme le fait `phil:audit:verify` : c'est donc
 un lien à part. La page du segment dit s'il tient, s'il tient avec des ruptures qu'une discontinuité consignée explique,
 ou s'il ne tient pas, et liste chaque rupture avec la ligne vers laquelle elle pointe, marquée comme alarme ou comme
-expliquée. Un segment sans lignes est un `404`.
+expliquée. Elle dit aussi quand les ancres ne se lisent pas, et le segment n'est alors pas vérifié : `phil:audit:verify`
+en donne la raison sur le serveur. Un segment sans lignes est un `404`.

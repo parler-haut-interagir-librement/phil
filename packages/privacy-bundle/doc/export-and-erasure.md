@@ -220,8 +220,8 @@ how many on the error output.
 
 ## The archive of an access answer
 
-A person's export is one ZIP archive: a `README.txt` that says what it is, when it was made and what each file holds,
-then one JSON file per module, `<module>.json`, in module order. A module that keeps nothing about the person is an
+A person's export is one ZIP archive: one JSON file per module, `<module>.json`, in module order, then a `README.txt`
+that says what it is, when it was made and what each file holds. A module that keeps nothing about the person is an
 empty object, and the README says so. The archive is written by `ZipFile`, without the zip extension: raw deflate when
 zlib is there, stored otherwise, names in UTF-8. It refuses a name that could escape the folder it is opened in — an
 absolute path, `..`, `.`, a backslash, a control character —, a name given twice, and what the plain format cannot
@@ -230,6 +230,18 @@ hold, beyond 65,535 files or 4 GiB.
 ```php
 $zip = $container->get(ExportPackage::class)->zip($subjectExport->export($subject));
 ```
+
+`stream()` gives the same bytes piece by piece. With `SubjectExport::sections()`, each module is asked when its file is
+written, and only one is in memory at a time:
+
+```php
+foreach ($exportPackage->stream($subjectExport->sections($subject)) as $bytes) {
+    fwrite($file, $bytes);
+}
+```
+
+The export written before an account is erased is made this way. A download, from the preferences or from the link of a
+request without an account, is still built whole in memory, during the request.
 
 The README comes from an `ExportReadme`: with Twig, `@PhilPrivacy/export/README.txt.twig` in the language of the
 request, its texts in the `phil_privacy` domain; without it, `PlainExportReadme`, in English. Override the template to

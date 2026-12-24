@@ -21,6 +21,7 @@ use Override;
 use Phil\PrivacyBundle\Domain\AccountDeletion\AccountDeletion;
 use Phil\PrivacyBundle\Domain\AccountDeletion\DeletionPlace;
 use Phil\PrivacyBundle\Domain\Consent\ConsentChoice;
+use Phil\PrivacyBundle\Domain\Identifier;
 use Phil\PrivacyBundle\Domain\Retention\PurgeOrder;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalAccountDeletions;
@@ -155,7 +156,7 @@ final class PrivacyDatabaseTest extends TestCase
                 'requested_at' => [null, true],
                 'effective_at' => [null, true],
                 'closed_at' => [null, false],
-                'export_reference' => [32, false],
+                'export_reference' => [Identifier::MAX_LENGTH, false],
             ],
             PrivacyTables::PROOFS => [
                 'id' => [36, true],
@@ -228,7 +229,7 @@ final class PrivacyDatabaseTest extends TestCase
                 'attempts' => [null, true],
                 'lease' => [32, false],
                 'lease_until' => [null, false],
-                'idempotency_key' => [97, true],
+                'idempotency_key' => [101, true],
                 'effects' => [null, false],
                 'reason' => [32, false],
                 'updated_at' => [null, true],

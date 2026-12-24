@@ -39,7 +39,7 @@
         "symfony/security-http": "^8.2.2"
     },
     "require-dev": {
-        "phil/audit-bundle": "^0.4@dev",
+        "phil/audit-bundle": "^0.4.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
         "symfony/clock": "^8.2",
@@ -51,6 +51,7 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/audit-bundle": "<0.4.2",
         "twig/twig": "<3.32.1"
     },
     "suggest": {

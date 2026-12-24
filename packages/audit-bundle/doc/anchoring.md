@@ -63,6 +63,11 @@ both writer and reader. **It is append-only only if the file lives on storage th
 rewrite** — a mount under object lock, a WORM volume —; on the application host it makes a full rewrite no harder.
 A write that does not reach the file throws.
 
+Reading is as strict: a line that is not a whole anchor, a file that cannot be read or a directory that is not there — a
+storage not mounted — throws `UnreadableAnchors`, which names the file and the line, never its content.
+`phil:audit:verify` and `phil:audit:purge` then fail with that reason, and nothing is purged. An absent file in a
+directory that is there holds no anchor yet, and an empty line is allowed.
+
 See [extension-points.md](extension-points.md) for the invariants an adapter keeps and an example.
 
 ## Without anchors

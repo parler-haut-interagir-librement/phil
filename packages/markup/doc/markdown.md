@@ -17,7 +17,8 @@ gives a `MarkdownDialect`, the syntax a dialect adds or reads differently: see
 `maxLines`, 100,000 by default — is refused by `InputTooComplex` before its lines are built: see
 [The budget of lines of Markdown](analyser.md#the-budget-of-lines-of-markdown). A source whose tables hold more cells
 than their budget — `maxTableCells`, 16,384 by default — is refused by `InputTooComplex` too: see
-[The budget of table cells](analyser.md#the-budget-of-table-cells).
+[The budget of table cells](analyser.md#the-budget-of-table-cells). So is one that makes more nodes than `maxNodes`,
+32,768 by default — [The budget of nodes](analyser.md#the-budget-of-nodes) —, or a document past a limit of `phil/ujo`.
 
 ## Blocks
 

@@ -6,8 +6,10 @@ namespace Phil\PrivacyBundle\Application\AccountDeletion;
 
 use DateInterval;
 use DateTimeImmutable;
+use Generator;
 use Phil\PrivacyBundle\Application\Contract\AccountDeletionStore;
 use Phil\PrivacyBundle\Application\Contract\ExportArchive;
+use Phil\PrivacyBundle\Application\Contract\StreamingExportArchive;
 use Phil\PrivacyBundle\Application\Erasure\ErasureRequests;
 use Phil\PrivacyBundle\Application\Exception\AccountDeletionBusy;
 use Phil\PrivacyBundle\Application\Exception\ErasureIncomplete;
@@ -215,17 +217,38 @@ final readonly class AccountDeletions
 
     private function exportFor(AccountDeletion $deletion, DateTimeImmutable $now, HeldLock $lock): void
     {
-        $sections = $this->export->export($deletion->subject, $lock);
-        $content = $this->package instanceof ExportPackage
-            ? $this->package->zip($sections)
-            : json_encode($sections, \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
-        $lock->renew();
-        $this->archive->put($deletion->id, $content, $now->add($this->exportRetention));
+        $pieces = $this->piecesOf($deletion->subject, $lock);
+        $expiresAt = $now->add($this->exportRetention);
+
+        if ($this->archive instanceof StreamingExportArchive) {
+            $this->archive->write($deletion->id, $pieces, $expiresAt);
+        } else {
+            $this->archive->put($deletion->id, implode('', [...$pieces]), $expiresAt);
+        }
+
         $deletion->exportedTo($deletion->id);
         $this->workflow->apply($deletion, DeletionWorkflow::EXPORT);
         $lock->renew();
         $this->store->save($deletion);
         $this->logger->info('Account deletion {id} exported.', ['id' => $deletion->id]);
+    }
+
+    /**
+     * The export, piece by piece; the lock is renewed after the last one, so that a stage that lost it publishes nothing.
+     *
+     * @return Generator<int, string>
+     */
+    private function piecesOf(DataSubject $subject, HeldLock $lock): Generator
+    {
+        if ($this->package instanceof ExportPackage) {
+            foreach ($this->package->stream($this->export->sections($subject, $lock)) as $piece) {
+                yield $piece;
+            }
+        } else {
+            yield json_encode($this->export->export($subject, $lock), \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
+        }
+
+        $lock->renew();
     }
 
     private function eraseFor(AccountDeletion $deletion, DateTimeImmutable $now, HeldLock $lock): void

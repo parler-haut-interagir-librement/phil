@@ -34,6 +34,8 @@ The next version is 0.2.0-alpha.
 - A run whose message was lost, because the bus was down or a worker died, no longer waits forever, once `BulkResumer` is
   scheduled.
 - A confirmation refused by the access rules, the limits or the check of the change no longer uses up the token.
+- Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 
 ## 0.1.3-alpha - 2026-12-22
 

@@ -6,6 +6,8 @@ namespace Phil\CommercePosBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use Override;
 use Phil\CommercePosBundle\Application\Contract\OfflineSaleGate;
 use Phil\CommercePosBundle\Application\OfflineSale;
@@ -20,10 +22,21 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 #[CoversClass(OfflineSaleController::class)]
 final class OfflineSaleControllerTest extends TestCase
 {
+    private const string INVALID = 'The sale cannot be read, is out of bounds, or holds a payment or an item the server does not take.';
+
+    private TestHandler $log;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        $this->log = new TestHandler();
+    }
+
     public function testASaleIsImportedThenRecognised(): void
     {
         [$controller, $session] = $this->controller(2);
@@ -64,7 +77,8 @@ final class OfflineSaleControllerTest extends TestCase
 
         $response = $controller($this->post($this->body('nope')));
 
-        self::assertSame([409, '{"error":"The session nope is closed."}'], [$response->getStatusCode(), $response->getContent()]);
+        $this->assertProblem(409, 'conflict', 'The session of the sale takes no sale, or the number of the sale is taken.', $response);
+        self::assertSame(['The session nope is closed.'], $this->reasons());
     }
 
     public function testAnUnreadableSaleIsUnprocessable(): void
@@ -73,8 +87,7 @@ final class OfflineSaleControllerTest extends TestCase
 
         foreach (['{not json', '[]', '"sale"', str_replace('"TEA"', '"GONE"', $this->body($session))] as $body) {
             $response = $controller($this->post($body));
-            self::assertSame(422, $response->getStatusCode(), $body);
-            self::assertStringStartsWith('{"error":', (string) $response->getContent());
+            $this->assertProblem(422, 'invalid', self::INVALID, $response);
         }
     }
 
@@ -85,7 +98,7 @@ final class OfflineSaleControllerTest extends TestCase
         foreach ([null, 'text/plain', 'application/x-www-form-urlencoded'] as $type) {
             $request = Request::create('/', 'POST', server: null === $type ? [] : ['CONTENT_TYPE' => $type], content: $this->body($session));
             $response = $controller($request);
-            self::assertSame([415, '{"error":"An offline sale is sent as application\/json."}'], [$response->getStatusCode(), $response->getContent()], (string) $type);
+            $this->assertProblem(415, 'unsupported-type', 'An offline sale is sent as application/json.', $response);
         }
 
         self::assertSame(201, $controller($this->post($this->body($session), 'application/json; charset=utf-8'))->getStatusCode());
@@ -103,7 +116,8 @@ final class OfflineSaleControllerTest extends TestCase
 
         $tooLarge = $controller($this->post($padded.' '));
 
-        self::assertSame([413, '{"error":"An offline sale is 1048576 bytes at most."}'], [$tooLarge->getStatusCode(), $tooLarge->getContent()]);
+        $this->assertProblem(413, 'too-large', 'An offline sale is 1048576 bytes at most.', $tooLarge);
+        self::assertSame([], $this->reasons());
     }
 
     public function testABodyAtTheCeilingIsRead(): void
@@ -154,8 +168,10 @@ final class OfflineSaleControllerTest extends TestCase
 
         foreach ([$overflowing, $giftCard] as $body) {
             $response = $controller($this->post($body));
-            self::assertSame(422, $response->getStatusCode(), (string) $response->getContent());
+            $this->assertProblem(422, 'invalid', self::INVALID, $response);
         }
+
+        self::assertCount(2, array_unique($this->reasons()), 'The log tells the refusal of the money package from that of the register.');
     }
 
     public function testASaleTheGateRefusesIsForbidden(): void
@@ -172,9 +188,34 @@ final class OfflineSaleControllerTest extends TestCase
 
         $response = $controller($this->post($this->body($session->id)));
 
-        self::assertSame(403, $response->getStatusCode());
-        self::assertSame(['error' => \sprintf('The offline sale sale-1 may not be imported into the session %s by whoever sent it.', $session->id)], json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR));
+        $this->assertProblem(403, 'forbidden', 'This sale may not be imported by whoever sent it.', $response);
         self::assertSame([], $till->pos->imported);
+    }
+
+    private function assertProblem(int $status, string $type, string $detail, Response $response): void
+    {
+        $problem = json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($problem);
+
+        self::assertSame([$status, 'application/problem+json'], [$response->getStatusCode(), $response->headers->get('Content-Type')]);
+        self::assertIsString($problem['title']);
+        self::assertSame(['type' => 'urn:phil:problem:offline-sale:'.$type, 'status' => $status, 'title' => $problem['title'], 'detail' => $detail], $problem);
+    }
+
+    /**
+     * @return list<string> what the log says of the refusals
+     */
+    private function reasons(): array
+    {
+        $reasons = [];
+
+        foreach ($this->log->getRecords() as $record) {
+            self::assertIsString($record->context['reason']);
+            self::assertGreaterThanOrEqual(400, $record->context['status']);
+            $reasons[] = $record->context['reason'];
+        }
+
+        return $reasons;
     }
 
     private function post(string $body, string $type = 'application/json'): Request
@@ -192,7 +233,7 @@ final class OfflineSaleControllerTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::exactly($flushes))->method('flush');
 
-        return [new OfflineSaleController($till->offline, $entityManager, new MockClock('2026-11-03 12:00:00')), $session->id];
+        return [new OfflineSaleController($till->offline, $entityManager, new MockClock('2026-11-03 12:00:00'), new Logger('pos', [$this->log])), $session->id];
     }
 
     private function body(string $session): string

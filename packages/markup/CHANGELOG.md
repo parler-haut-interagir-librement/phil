@@ -6,6 +6,27 @@ All notable changes to `phil/markup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+### Changed
+
+- **Break.** A source whose document passes a limit of `phil/ujo` — 10,000 blocks, the length of a text, the tags in
+  it — is refused by `InputTooComplex`, whose `$budget` is `document`, by the readers of Markdown, BBCode, the wikis,
+  HTML and plain text. They let the `InvalidDocument` or the `InputTooComplex` of `phil/ujo` out, neither of them a
+  `MarkupException`, so that a long text sent to a form ended in an error 500. The exception of `phil/ujo` is the
+  previous one. A document refused for any other reason is a fault of the reader, and stays an `InvalidDocument`.
+- Requires `phil/ujo` 0.3.1-alpha.
+
+### Security
+
+- `MarkdownReader` and `BBCodeReader` count the nodes a source is parsed into — blocks, items of lists, inline
+  elements, tags — and refuse one that makes more than `maxNodes`, 32,768 by default, by `InputTooComplex`, whose
+  `$budget` is `nodes`. Only table cells were counted: a source of 800 KB full of `[*]` was read within every ceiling
+  and took 400 MB. The budget is the last argument of both readers and of `DefaultCompiler`;
+  `MarkupReader::DEFAULT_MAX_NODES` is its default.
+
 ## 0.5.0-alpha - 2026-12-18
 
 The readers of BBCode and of the wikis refuse a source whose variables expand to more

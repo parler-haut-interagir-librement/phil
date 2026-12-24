@@ -62,7 +62,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/audit-bundle": "^0.4@dev",
+        "phil/audit-bundle": "^0.4.2@dev",
         "phil/bench": "^0.1@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/rate-limit-bundle": "^0.3.3@dev || ^0.4@dev",
@@ -93,6 +93,7 @@
         "symfony/yaml": "^8.2"
     },
     "conflict": {
+        "phil/audit-bundle": "<0.4.2",
         "spomky-labs/pki-framework": "<1.6.5",
         "symfony/mailer": "<8.2.2",
         "symfony/mime": "<8.2.2"

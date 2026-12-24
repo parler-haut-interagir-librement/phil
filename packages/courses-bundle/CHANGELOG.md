@@ -26,6 +26,8 @@ The next version is 0.9.0-alpha.
   accepted. A manifest too large is refused before it is uncompressed, `tincan.xml` included (audit P-41).
 - The files a SCORM manifest names are bounded by `import.limits.references`, 50 000 by default, and what resolving them
   reads by `import.limits.reference_bytes`, 16 MiB by default (audit P-87).
+- Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 
 ## 0.8.0-alpha - 2026-12-22
 

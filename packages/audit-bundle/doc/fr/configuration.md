@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=593eea2f40c54ab20c58458ef1d18790e8205aac06efd19a57d243f69cc06678 -->
+<!-- phil-dev source-sha256=3f57bfefee5e1dd359e77451052b67e673942e3093fa32180fe2be7900ccc672 -->
 # Configuration
 
 ```yaml
@@ -29,7 +29,7 @@ phil_audit:
 | `connection` | `default`; `null` sans DoctrineBundle | La connexion de `phil_audit_row`, par `DbalAuditRowRepository`. Avec `null`, le bundle n'enregistre rien : l'application fournit son propre `AuditRowRepository` et câble les services par-dessus |
 | `serializer` | `null` | Le service du `CanonicalSerializer` avec lequel les lignes sont écrites; sans lui, aucun `AuditTrail` |
 | `anchor_writer` | `null` | L'`AnchorWriter`; sans lui (et sans `anchor_file`), ni `Anchoring` ni `phil:audit:anchor` |
-| `anchor_reader` | `null` | L'`AnchorReader` avec lequel la vérification relit les ancres; sans lui, la chaîne est vérifiée sans ancres |
+| `anchor_reader` | `null` | L'`AnchorReader` avec lequel la vérification relit les ancres; sans lui, la chaîne est vérifiée sans ancres. Il lève `UnreadableAnchors` quand il ne peut pas toutes les lire |
 | `anchor_file` | `null` | Un `JsonLinesAnchorStore` sur ce fichier, comme auteur et lecteur quand ils ne sont pas fournis : en ajout seul uniquement sur un stockage WORM, donc pour le développement et les tests |
 | `dispatch_bus` | `null` | L'identifiant de service d'un bus de Messenger sur lequel chaque ligne consignée est envoyée, sous la forme d'un message `AuditRecorded` qui ne porte que son emplacement ([integrations.md](integrations.md)) |
 | `workflow_segment` | `null` | Le segment où sont consignées les transitions terminées des sujets `Auditable` d'un workflow; il exige `serializer`, et la construction du conteneur échoue sans lui |

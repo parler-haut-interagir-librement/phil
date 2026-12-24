@@ -318,7 +318,7 @@ final class CapabilityDataMappersTest extends TestCase
 
     /**
      * A source over a budget of the compiler is refused as content, not left to fail the request: its bytes, or the
-     * bytes its variables expand to.
+     * bytes its variables expand to, or the characters `phil/ujo` takes in a field, which let its own exception out.
      */
     public function testABodyOverABudgetOfTheCompilerIsRefused(): void
     {
@@ -336,6 +336,12 @@ final class CapabilityDataMappersTest extends TestCase
                 self::assertStringContainsString($reason, $invalidContent->getMessage());
             }
         }
+
+        $this->expectException(InvalidContent::class);
+        $this->expectExceptionMessageIsOrContains('past one of its limits, 100000');
+
+        new BodyDataMapper(new DefaultCompiler(), new MarkingHtmlPurifier())
+            ->map($this->unlocalized, $this->localized, ['bodySource' => str_repeat('a', 100_001), 'bodyFormat' => 'markdown']);
     }
 
     /**

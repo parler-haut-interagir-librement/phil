@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
+### Fixed
+
+- A backup is on the disk before it takes its name: `BackupDirectory::publish()` synchronizes the temporary file, then
+  the directory on the systems that can. After a power failure, a named backup could be empty, and the rotation then
+  removed the good one. A content the disk does not take fails the backup.
+- `TarWriter::close()` fails when the last bytes of the archive cannot be written, on a full disk for instance, and
+  leaves the archive already in place. The failure was ignored and the file cut short took the path.
+
 ### Security
 
 - **Break.** `Backups` takes `requireSetManifest`, true by default: `restore()` and `verify()` refuse an encrypted file

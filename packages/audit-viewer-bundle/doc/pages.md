@@ -62,4 +62,5 @@ site first, then each site under its tenant, each segment shown by the name the 
 its title. In a tenant, only that site's segments are listed, and another site's segment is a `404`. Verifying a
 segment reads every row of it and compares it with its anchors, as `phil:audit:verify` does, so it is a link of its
 own. The segment's page says whether it holds, holds with breaks a recorded discontinuity explains, or does not hold,
-and lists each break with the row it points to, marked as an alarm or explained. A segment without rows is a `404`.
+and lists each break with the row it points to, marked as an alarm or explained. Anchors that cannot be read are said too, and the segment is then not verified:
+`phil:audit:verify` gives the reason on the server. A segment without rows is a `404`.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d82458b7c44249ed8622cf9e57e825e371512eb12961f378c17d0c06acbabcd -->
+<!-- phil-dev source-sha256=4fce55e15675a85ecdcf034cbe46460f6e7e5a9c34ac90f5ff3fe0844cc314dc -->
 # Points d'extension
 
 Toute interface du bundle est un contrat, sous `Phil\PrivacyBundle\Application\Contract`, ou sous
@@ -245,6 +245,16 @@ Garde l'export écrit avant un effacement. Le défaut est `EncryptedExportArchiv
 | `put(string $reference, string $content, DateTimeImmutable $expiresAt)` | Garde le document, hors des journaux. |
 | `get(string $reference)` | Le document, ou `null` — `null` aussi à partir de son expiration, que la purge ait eu lieu ou non. |
 | `purgeExpired(DateTimeImmutable $now)` | Retire ce qui a expiré, et dit combien. |
+
+### `StreamingExportArchive`
+
+Une `ExportArchive` qui ne tient jamais un export entier. Implémentez-la plutôt qu'`ExportArchive` quand votre stockage
+prend un flux : les suppressions de compte écrivent alors par elle. `EncryptedExportArchive` le fait.
+
+| Méthode | Contrat |
+|---|---|
+| `write(string $reference, iterable $pieces, DateTimeImmutable $expiresAt)` | Garde les morceaux à mesure qu'ils viennent. L'export existe une fois le dernier gardé : des morceaux qui finissent par une exception ne laissent rien, et laissent un export antérieur tel quel. |
+| `read(string $reference)` | Les morceaux, ou `null` quand l'export est absent, expiré ou altéré, ce qui est su avant le premier morceau. |
 
 ## `ConsentProofs`
 

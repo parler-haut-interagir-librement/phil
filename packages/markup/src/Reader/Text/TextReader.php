@@ -8,9 +8,9 @@ use Override;
 use Phil\Markup\Adapter\Autolink;
 use Phil\Markup\Exception\InputTooLarge;
 use Phil\Markup\Reader\MarkupReader;
+use Phil\Markup\Reader\RawNormalizer;
 use Phil\Markup\Reader\Reading;
 use Phil\Ujo\Block;
-use Phil\Ujo\Document;
 use Phil\Ujo\Normalizer;
 
 /**
@@ -48,6 +48,6 @@ final readonly class TextReader implements MarkupReader
             $blocks[] = new Block('b'.(\count($blocks) + 1), 'paragraph', ['text' => implode('<br>', $lines)]);
         }
 
-        return new Reading($this->normalizer->normalize(new Document($blocks)));
+        return new Reading(RawNormalizer::document($this->normalizer, $blocks));
     }
 }

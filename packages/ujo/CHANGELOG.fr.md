@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4649b3848504cb3ba1e364d8e4fcc421290d935476ea5b44cafb58a86298414b -->
+<!-- phil-dev source-sha256=80005d7fbadc961663f0fee15214d1e50f3a592e229c62927cb57b0dc2a6a48c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/ujo` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Ajouté
+
+- `InvalidDocument::$limit`, la limite que dépasse un document qui contient trop de quelque chose (blocs, niveaux,
+  éléments, entrées, caractères), null pour tout autre refus, et `InvalidDocument::exceeding()` : un lecteur distingue
+  une source trop grosse d'une faute à lui.
 
 ## 0.3.0-alpha - 2026-12-18
 

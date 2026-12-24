@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99a1e519e70fe37982918ab45f26f981ed82e2b1cd8d2382b88b0eb702ebb3af -->
+<!-- phil-dev source-sha256=af7b2e8fa4947d3f3f60883cc616caf38a1baee6dc8c54d908579cad93033a99 -->
 # Référence de l'API
 
 Chaque type sous `Phil\PrivacyBundle\`, par couche. « Implémenté » veut dire implémenté et couvert par des tests
@@ -180,7 +180,7 @@ unitaires.
 
 | Type | Rôle | État |
 |---|---|---|
-| `SubjectExport` | Assemble une section triée par exportateur ; `export($subject, ?$lock)`, le verrou renouvelé avant chaque module | Implémenté ; branché sur `phil_privacy.exporter` |
+| `SubjectExport` | Assemble une section triée par exportateur ; `export($subject, ?$lock)`, ou `sections()` une à la fois, le verrou renouvelé avant chaque module | Implémenté ; branché sur `phil_privacy.exporter` |
 | `SubjectErasure` | Exécute chaque effaceur, isole les échecs ; `erase($subject, ?$lock)`, le verrou renouvelé avant chaque effaceur | Implémenté ; branché sur `phil_privacy.eraser` |
 | `RetentionRun` | Vérifie que chaque ordre de purge a un purgeur, puis purge ; `orders($now)`, `run($now, ?$lock)`, `jobsWithoutCutoff()` | Implémenté ; branché avec un calendrier |
 | `RetentionJob` | L'exécution à l'instant présent, une à la fois, son verrou renouvelé avant chaque ordre de purge ; `plan()`, `run()`, `LOCK`, `LOCK_TTL` | Implémenté ; branché avec un calendrier |
@@ -192,8 +192,8 @@ unitaires.
 | `EmailTracking\EmailTrackingConsents` | Le consentement de chaque membre aux courriels suivis ; `opens()`, `clicks()`, `current()`, `decide()`, `version()` ; exportateur et effaceur du module `email_tracking` | Implémenté ; branché une fois activé |
 | `PersonalDataDownload` | L'export d'un membre en archive, un à la fois ; `of($subject)` | Implémenté ; branché |
 | `Register\ProcessingRegister`, `Register\RegisterEntry`, `Register\ProcessingActivity` | Le registre des traitements ; `activities()`, `entries()`, `gaps()` | Implémenté ; branché |
-| `Export\ZipFile` | Une archive ZIP écrite en mémoire ; `add()`, `bytes()` | Implémenté |
-| `Export\ExportPackage` | L'archive d'une réponse d'accès ; `zip($sections)` | Implémenté ; branché |
+| `Export\ZipFile` | Une archive ZIP, en mémoire par `add()` et `bytes()`, ou morceau par morceau par `file()` et `end()` | Implémenté |
+| `Export\ExportPackage` | L'archive d'une réponse d'accès ; `zip($sections)`, `stream($sections)` | Implémenté ; branché |
 | `Export\PlainExportReadme` | Le README en anglais simple | Implémenté ; branché sans Twig |
 | `GuestRequest\GuestRequests` | Les demandes sans compte ; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()`, `acceptsRectifications()`, `rectify()` ; `WORKFLOW_RETENTION` | Implémenté ; branché une fois activé |
 | `Rectification\RectificationForms` | Les formulaires de chaque module, triés par module ; `of($subject)` | Implémenté ; branché |
@@ -223,6 +223,7 @@ unitaires.
 | `AnonymizationTarget` | `keyOf()`, `rows()`, `update()`, `transactional()` | Port ; `DbalAnonymizationTarget` |
 | `AccountDeletionStore` | `find()`, `openFor()`, `save()`, `dueIdentifiers()` | Port ; `DbalAccountDeletions` |
 | `ExportArchive` | `put()`, `get()`, `purgeExpired()` | Port ; `EncryptedExportArchive` |
+| `StreamingExportArchive` | `write()`, `read()`, morceau par morceau, et celles d'`ExportArchive` | Port ; `EncryptedExportArchive` |
 | `ConsentProofs` | `record()` | Port ; `DbalConsentProofs`, `LoggedConsentProofs` |
 | `CurrentDataSubject` | `current()` | Port ; `SecurityCurrentDataSubject` |
 | `DataSubjectUser` | `dataSubjectIdentifier()`, sur la classe de l'utilisateur de l'application | Port |

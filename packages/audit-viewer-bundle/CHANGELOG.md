@@ -6,6 +6,18 @@ All notable changes to `phil/audit-viewer-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Security
+
+- The page of a segment says when the anchors cannot be read, and shows the segment as not verified:
+  `phil/audit-bundle` 0.4.2 refuses anchors it cannot read whole instead of leaving them out. `segment.html.twig`
+  receives a `status` whose state is `unverified` in that case only. The reason, which names a file of the server, is
+  left to `phil:audit:verify`.
+- Requires `phil/audit-bundle` 0.4.2-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.2-alpha - 2026-12-22
 
 ### Security

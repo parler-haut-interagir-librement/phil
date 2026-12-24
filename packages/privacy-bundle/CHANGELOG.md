@@ -6,6 +6,38 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.5-alpha.
+
+### Added
+
+- `StreamingExportArchive`, an `ExportArchive` that writes and reads an export piece by piece, by `write()` and
+  `read()`. `EncryptedExportArchive` implements it: it seals chunks of 64 KiB with the secret stream of libsodium,
+  bound to the reference, and authenticates a whole file before it gives its first piece. The exports sealed by an
+  earlier version still open. An archive of your own that implements `ExportArchive` alone works as before.
+- `SubjectExport::sections()`, `ExportPackage::stream()`, `ZipFile::file()` and `ZipFile::end()`: the archive of an
+  access answer, one module at a time.
+
+### Changed
+
+- The export written before an account is erased goes to the archive as each module answers: it takes the memory of the
+  largest module, not that of every module and of the archive together.
+- The `README.txt` of an export archive is its last file: it counts what the others hold.
+
+### Fixed
+
+- The account deletions reach their erasure: `EncryptedExportArchive` takes the identifier of a request, a UUID, as a
+  reference. It accepted only the 32 characters of the identifiers written before 0.5.0, so that the export of every
+  deletion failed and nobody was erased. **Run the migration** `doctrine:migrations:diff` writes: `export_reference`
+  of `phil_privacy_account_deletion` holds 36 characters, and `idempotency_key` of `phil_privacy_erasure_step` 101.
+- The SQL of the tables in the documentation has identifiers of 36 characters.
+- An export is readable by its owner alone from its first byte: `EncryptedExportArchive` writes it to a `0600`
+  temporary file, checks it, then gives it its name. The file, encrypted, had the mode of the process for a moment
+  before it was narrowed. A write cut short is refused and leaves nothing.
+- A purge removes the temporary files of the export directory a day old or more, left by a process killed while it
+  wrote.
+
 ## 0.6.4-alpha - 2026-12-22
 
 ### Changed

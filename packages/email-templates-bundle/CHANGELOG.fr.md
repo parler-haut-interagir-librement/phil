@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cf1d5c528be903ef3a698461c7a0fbb4860c59f02119eb257b5e90c07ba3c37 -->
+<!-- phil-dev source-sha256=0837881b086089c1a3de23607aa285921f50888bc7cefcff87515cdf1f43dc28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,9 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Sécurité
 
+- Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
+- Exige `phil/markup` 0.6.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 - Refuse `phil/tenancy-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 

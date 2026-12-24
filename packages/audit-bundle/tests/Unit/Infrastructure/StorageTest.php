@@ -26,16 +26,20 @@ use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\RowKind;
 use Phil\AuditBundle\Domain\Chain\Subject;
 use Phil\AuditBundle\Domain\Exception\ChainConflict;
+use Phil\AuditBundle\Domain\Exception\UnreadableAnchors;
 use Phil\AuditBundle\Infrastructure\Anchor\JsonLinesAnchorStore;
 use Phil\AuditBundle\Infrastructure\Doctrine\AuditSchemaListener;
 use Phil\AuditBundle\Infrastructure\Doctrine\AuditTable;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditRowRepository;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalSegmentPurger;
+use Phil\AuditBundle\Tests\Unit\Fixture\CutShortFile;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(DbalAuditRowRepository::class)]
+#[CoversClass(UnreadableAnchors::class)]
 #[CoversClass(AuditTable::class)]
 #[CoversClass(AuditSchemaListener::class)]
 #[CoversClass(JsonLinesAnchorStore::class)]
@@ -184,7 +188,7 @@ final class StorageTest extends TestCase
 
     public function testAnchorsAreAppendedAndReadBack(): void
     {
-        $file = sys_get_temp_dir().'/phil-audit-'.bin2hex(random_bytes(4)).'.jsonl';
+        $file = $this->anchorFile();
         $store = new JsonLinesAnchorStore($file);
         $at = new DateTimeImmutable('2026-11-04T23:59:00+00:00');
 
@@ -192,7 +196,7 @@ final class StorageTest extends TestCase
         $store->write('orders', $at, str_repeat('a', 64), str_repeat('b', 64));
         $store->write('members', $at, str_repeat('c', 64), str_repeat('d', 64));
         $store->write('orders', $at->modify('+1 day'), str_repeat('a', 64), str_repeat('e', 64));
-        file_put_contents($file, "not json\n".'{"segment":"orders","period_end":1}'."\n\n".'{"segment":"orders","period_end":"2026-11-06T00:00:00+00:00","first_hash":"a","head_hash":5}'."\n".'{"segment":"orders","first_hash":"a","head_hash":"b"}'."\n".'{"segment":"orders","period_end":"2026-11-06T00:00:00+00:00","head_hash":"b"}'."\n", \FILE_APPEND);
+        file_put_contents($file, "\n", \FILE_APPEND);
 
         self::assertEquals([new Anchor('orders', $at, str_repeat('a', 64), str_repeat('b', 64)), new Anchor('orders', $at->modify('+1 day'), str_repeat('a', 64), str_repeat('e', 64))], $store->anchors('orders'));
         self::assertCount(1, $store->anchors('members'));
@@ -201,6 +205,97 @@ final class StorageTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageIsOrContains('The anchor of "orders" could not be written to /nonexistent/directory/anchors.jsonl.');
         new JsonLinesAnchorStore('/nonexistent/directory/anchors.jsonl')->write('orders', $at, 'a', 'b');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function damagedLines(): iterable
+    {
+        $anchor = ['segment' => 'orders', 'period_end' => '2026-11-06T00:00:00+00:00', 'first_hash' => 'a', 'head_hash' => 'b'];
+
+        yield 'not json' => ['not json'];
+        yield 'a text' => ['"orders"'];
+        yield 'a line cut short' => [substr(json_encode($anchor, \JSON_THROW_ON_ERROR), 0, -5)];
+
+        foreach (array_keys($anchor) as $field) {
+            yield 'without '.$field => [json_encode(array_diff_key($anchor, [$field => true]), \JSON_THROW_ON_ERROR)];
+            yield $field.' not a text' => [json_encode([$field => 5] + $anchor, \JSON_THROW_ON_ERROR)];
+        }
+
+        yield 'a date that does not read' => [json_encode(['period_end' => 'yesterday'] + $anchor, \JSON_THROW_ON_ERROR)];
+        yield 'a date that does not exist' => [json_encode(['period_end' => '2026-02-30T00:00:00+00:00'] + $anchor, \JSON_THROW_ON_ERROR)];
+    }
+
+    /**
+     * The line is named, its content never shown, and it fails the reading of every segment: which one it was an
+     * anchor of can no longer be told.
+     */
+    #[DataProvider('damagedLines')]
+    public function testADamagedAnchorIsNamed(string $line): void
+    {
+        $file = $this->anchorFile();
+        $store = new JsonLinesAnchorStore($file);
+        $store->write('orders', new DateTimeImmutable('2026-11-04T23:59:00+00:00'), 'a', 'b');
+        file_put_contents($file, "\n".$line, \FILE_APPEND);
+
+        foreach (['orders', 'members'] as $segment) {
+            try {
+                $store->anchors($segment);
+                self::fail('A damaged anchor must not pass unseen.');
+            } catch (UnreadableAnchors $unreadableAnchors) {
+                self::assertSame(\sprintf('Line 3 of %s is not an anchor: the file was damaged or changed.', $file), $unreadableAnchors->getMessage());
+            }
+        }
+    }
+
+    public function testALastAnchorWithoutItsLineEndIsRead(): void
+    {
+        $file = $this->anchorFile();
+        $store = new JsonLinesAnchorStore($file);
+        $store->write('orders', new DateTimeImmutable('2026-11-04T23:59:00+00:00'), 'a', 'b');
+        file_put_contents($file, trim((string) file_get_contents($file)));
+
+        self::assertCount(1, $store->anchors('orders'));
+    }
+
+    public function testAnchorsThatCannotBeReadAreNotAbsent(): void
+    {
+        $directory = $this->anchorFile();
+        mkdir($directory);
+        symlink($directory.'/gone', $directory.'/link');
+        CutShortFile::$content = '{"segment":"orders","period_end":"2026-11-04T23:59:00+00:00","first_hash":"a","head_hash":"b"}'."\n";
+        stream_wrapper_register('cut-short', CutShortFile::class);
+        $files = ['a storage not mounted' => $directory.'/absent/anchors.jsonl', 'a directory' => $directory, 'a link to nothing' => $directory.'/link', 'a read the disk fails' => 'cut-short://anchors'];
+
+        if (0 !== posix_getuid()) {
+            touch($directory.'/closed');
+            chmod($directory.'/closed', 0);
+            $files['a file of another user'] = $directory.'/closed';
+            mkdir($directory.'/shut');
+            touch($directory.'/shut/anchors.jsonl');
+            chmod($directory.'/shut', 0);
+            $files['a directory of another user'] = $directory.'/shut/anchors.jsonl';
+        }
+
+        try {
+            foreach ($files as $case => $file) {
+                try {
+                    new JsonLinesAnchorStore($file)->anchors('orders');
+                    self::fail($case);
+                } catch (UnreadableAnchors $unreadableAnchors) {
+                    self::assertSame(\sprintf('The anchors of %s cannot be read.', $file), $unreadableAnchors->getMessage());
+                }
+            }
+        } finally {
+            stream_wrapper_unregister('cut-short');
+            @chmod($directory.'/shut', 0o700);
+        }
+    }
+
+    private function anchorFile(): string
+    {
+        return sys_get_temp_dir().'/phil-audit-'.bin2hex(random_bytes(4)).'.jsonl';
     }
 
     private function emptySchema(): Schema

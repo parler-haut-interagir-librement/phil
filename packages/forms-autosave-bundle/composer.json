@@ -24,6 +24,8 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "ext-sodium": "*",
+        "phil/api-contract": "^0.2@dev",
+        "phil/api-contract-bundle": "^0.3@dev",
         "phil/safe-http": "^0.5.1@dev",
         "psr/clock": "^1.0",
         "symfony/config": "^8.2",
@@ -91,7 +93,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

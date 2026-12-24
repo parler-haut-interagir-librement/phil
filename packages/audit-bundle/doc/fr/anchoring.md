@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=551fd4d2fa4cd3b7695cc5ab4044362f751207e01a4957df88b987f04cb86c2a -->
+<!-- phil-dev source-sha256=85012e1f7a08491635cd9c1d80861df2ae9f90fbb2d235f37f378ef042d0069b -->
 # L'ancrage
 
 **État : implémenté.** `AnchorWriter` et `AnchorReader` sont des ports; `Anchoring` et `phil:audit:anchor` écrivent
@@ -65,6 +65,11 @@ sert à la fois d'auteur et de lecteur. **Il n'est en ajout seul que si le fichi
 l'administrateur de la base de données ne peut pas réécrire** (un montage sous verrouillage d'objets, un volume WORM).
 Sur l'hôte de l'application, il ne rend pas une réécriture complète plus difficile. Une écriture qui n'atteint pas le
 fichier lève une exception.
+
+La lecture est aussi stricte : une ligne qui n'est pas une ancre entière, un fichier qui ne peut pas être lu ou un
+répertoire absent (un stockage qui n'est pas monté) lève `UnreadableAnchors`, qui nomme le fichier et la ligne, jamais
+son contenu. `phil:audit:verify` et `phil:audit:purge` échouent alors avec cette raison, et rien n'est purgé. Un fichier
+absent d'un répertoire présent n'a pas encore d'ancre, et une ligne vide est permise.
 
 Voir [extension-points.md](extension-points.md) pour les invariants que respecte un adaptateur et un exemple.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec618466c65999c0e06888805fc8443aa4c44526477fe03a7092910b52de080b -->
+<!-- phil-dev source-sha256=b94efdaf0f3fa1eed80fa042e79c2c0e9117cb6aaf99391be9b92ccd9c2a08cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.4-alpha.
 
 - Refuse `phil/backup-bundle` avant la 0.3.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
+- Refuse `phil/markup` avant la 0.6.0-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.2.3-alpha - 2026-12-22
 

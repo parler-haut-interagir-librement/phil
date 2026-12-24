@@ -28,12 +28,15 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "doctrine/orm": "^3.8",
+        "phil/api-contract": "^0.2@dev",
+        "phil/api-contract-bundle": "^0.3@dev",
         "phil/commerce-bundle": "^0.6@dev",
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.1@dev || ^0.2@dev",
         "phil/safe-http": "^0.5.1@dev",
         "psr/clock": "^1.0",
+        "psr/log": "^3.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/http-foundation": "^8.2.2",
@@ -44,9 +47,9 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
+        "monolog/monolog": "^3.13",
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "psr/log": "^3.0",
         "symfony/asset-mapper": "^8.2",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",
@@ -77,7 +80,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

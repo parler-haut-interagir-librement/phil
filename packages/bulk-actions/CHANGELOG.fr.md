@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2aac588db96947a386f62ec92959daddd65c462cf9bf561112a7dbef6293c634 -->
+<!-- phil-dev source-sha256=546999d837ab40ae0a69ced8b4f1eb17b597c1b3837f3465af8ff97e2b40d8d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,6 +38,8 @@ La prochaine version est la 0.2.0-alpha.
   indéfiniment, une fois `BulkResumer` planifié.
 - Une confirmation refusée par les règles d'accès, les limites ou la vérification de la modification n'use plus le
   jeton.
+- Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-22
 

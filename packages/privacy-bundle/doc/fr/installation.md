@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c113be92111d73c9e66922e4d34751d820cc9202b309455b663730f535a660e -->
+<!-- phil-dev source-sha256=f6bdc3a87bad8b0ee79283c2b70a7e69ee017a97968203ac0200bed902d06252 -->
 # Installation
 
 ## Prérequis
@@ -77,6 +77,13 @@ Une application avec un pare-feu et les valeurs par défaut reçoit donc les sup
 consentement et le registre des incidents ; une application sans `symfony/security-bundle` reçoit les preuves et le
 registre. Sans Doctrine DBAL, aucune : les preuves de consentement deviennent des lignes de journal, et les autres
 fonctionnalités demandent un stockage de l'application.
+
+## Passer à la version 0.6.5
+
+**Les suppressions de compte.** Lancez la migration qu'écrit `doctrine:migrations:diff` : elle élargit
+`export_reference` de `phil_privacy_account_deletion` à 36 caractères et `idempotency_key` de
+`phil_privacy_erasure_step` à 101. Depuis la 0.5, l'archive du bundle refusait l'identifiant d'une nouvelle demande :
+les suppressions qui attendent leur export sont reprises par le prochain passage, une fois la migration lancée.
 
 ## Passer à la version 0.5
 

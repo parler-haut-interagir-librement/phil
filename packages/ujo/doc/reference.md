@@ -46,7 +46,7 @@ Every type of the library, with its role.
 | `Phil\Ujo\Text\PlainText` | `final readonly class` | A document as plain text, a conversion per type, read through an `InlineSanitizer` |
 | `Phil\Ujo\Exception\UjoException` | interface, extends `Throwable` | Every exception of the library |
 | `Phil\Ujo\Exception\InvalidJson` | `final class`, `InvalidArgumentException` | A text that is not UJO JSON |
-| `Phil\Ujo\Exception\InvalidDocument` | `final class`, `InvalidArgumentException` | A structure or data that breaks the model, with its path |
+| `Phil\Ujo\Exception\InvalidDocument` | `final class`, `InvalidArgumentException` | A structure or data that breaks the model, with its `path` and the `limit` it passes, if any |
 | `Phil\Ujo\Exception\UnknownBlockType` | `final class`, `InvalidArgumentException` | A type, tune or renderer not registered |
 | `Phil\Ujo\Exception\InvalidConfiguration` | `final class`, `LogicException` | An inline profile not registered, an inline tool keeping an event handler |
 | `Phil\Ujo\Exception\InputTooComplex` | `final class`, `InvalidArgumentException` | An HTML fragment holding more tags than the sanitizer's budget, or nesting deeper |

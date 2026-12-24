@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ecc846600595cce5789cd4a6521e2ad6ce942caaf7bb5148c7b1c963c9855d8 -->
+<!-- phil-dev source-sha256=a59c2010cd31073098dbb62f8000a3ec2a2115845b8b2e7e5fa20944a3e6d1f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/faq-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.6-alpha.
+
+### Sécurité
+
+- Exige `phil/markup` 0.6.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.5-alpha - 2026-12-22
 

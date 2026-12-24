@@ -15,7 +15,9 @@ use Phil\AuditBundle\Application\TrailVerification;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\Subject;
+use Phil\AuditBundle\Domain\Contract\AnchorReader;
 use Phil\AuditBundle\Domain\Contract\CanonicalSerializer;
+use Phil\AuditBundle\Domain\Exception\UnreadableAnchors;
 use Phil\AuditBundle\Infrastructure\Scan\ScanningAuditLogReader;
 use Phil\AuditViewerBundle\Infrastructure\EasyAdmin\AuditViewerController;
 use Phil\AuditViewerBundle\Infrastructure\Security\AuditViewerVoter;
@@ -45,6 +47,8 @@ final class ControllerTest extends TestCase
     private AuditTrail $trail;
 
     private Grants $grants;
+
+    private ?AnchorReader $anchors = null;
 
     #[Override]
     protected function setUp(): void
@@ -160,6 +164,23 @@ final class ControllerTest extends TestCase
 
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessageIsOrContains('No such segment of the audit log.');
+        $controller->verify('payments');
+    }
+
+    public function testASegmentWhoseAnchorsCannotBeReadIsShownUnverified(): void
+    {
+        $this->anchors = new class implements AnchorReader {
+            #[Override]
+            public function anchors(string $segment): never
+            {
+                throw UnreadableAnchors::in('/mnt/anchors.jsonl');
+            }
+        };
+        $controller = $this->controller();
+
+        self::assertSame('segment|orders:unverified|head:2|tz:America/Toronto', $controller->verify('orders')->getContent());
+
+        $this->expectException(NotFoundHttpException::class);
         $controller->verify('payments');
     }
 
@@ -310,7 +331,7 @@ final class ControllerTest extends TestCase
         $arguments = [
             $twig,
             new AuditLog(new ScanningAuditLogReader($this->rows)),
-            new ChainStatus($this->rows, new TrailVerification($this->rows)),
+            new ChainStatus($this->rows, new TrailVerification($this->rows, $this->anchors)),
             $this->grants,
             new OneToken(AuditViewerController::CSRF_ID),
             $this->clock,

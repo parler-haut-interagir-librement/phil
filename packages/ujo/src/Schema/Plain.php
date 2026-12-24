@@ -60,7 +60,7 @@ final readonly class Plain implements Sized
         }
 
         if (null !== $this->maxLength && mb_strlen($value) > $this->maxLength) {
-            throw InvalidDocument::at($path, \sprintf('the text is longer than %d characters', $this->maxLength));
+            throw InvalidDocument::exceeding($path, \sprintf('the text is longer than %d characters', $this->maxLength), $this->maxLength);
         }
 
         if (null !== $this->pattern && 1 !== preg_match($this->pattern, $value)) {

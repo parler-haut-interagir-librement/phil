@@ -6,6 +6,20 @@ All notable changes to `phil/commerce-pos-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+### Changed
+
+- **Break.** The errors of `OfflineSaleController` are RFC 9457 problems, `application/problem+json`, with a stable
+  `type` (`urn:phil:problem:offline-sale:conflict`…) and fixed words, instead of `{"error": …}` with the message of
+  the exception, which could name a session or come from `phil/commerce-bundle` or `phil/money`. The statuses are the
+  same, and the queue of the register reads only them. The reason goes to the log, as a warning. The controller takes
+  an optional `LoggerInterface`, last.
+- Requires `phil/api-contract` 0.2, `phil/api-contract-bundle` 0.3 and `psr/log`. The class of the answers works
+  without registering the bundle.
+
 ## 0.4.0-alpha - 2026-12-18
 
 ### Changed

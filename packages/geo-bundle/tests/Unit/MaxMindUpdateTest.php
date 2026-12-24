@@ -10,6 +10,8 @@ use Phil\GeoBundle\Infrastructure\MaxMind\DatabaseUpdater;
 use Phil\GeoBundle\Infrastructure\MaxMind\UpdateFailed;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
@@ -114,6 +116,63 @@ final class MaxMindUpdateTest extends TestCase
         self::assertNotNull($this->updater()->update());
         file_put_contents($this->database.'.sha256', str_repeat('0', 64));
         self::assertNotNull($this->updater()->update());
+    }
+
+    /**
+     * A hard link to the old checksum keeps its content: the new one takes its name, never written over it, where a
+     * reader or a power failure could find half of it.
+     */
+    public function testTheChecksumIsReplacedInOneStep(): void
+    {
+        $this->serve($this->archive(['GeoLite2-City.mmdb' => self::mmdb('GeoLite2-City')]));
+        file_put_contents($this->database.'.sha256', 'old');
+        chmod($this->database.'.sha256', 0o600);
+        link($this->database.'.sha256', $this->directory.'/witness');
+
+        $this->updater()->update();
+
+        self::assertSame('old', file_get_contents($this->directory.'/witness'));
+        self::assertSame($this->checksum."\n", file_get_contents($this->database.'.sha256'));
+        self::assertSame(0o666 & ~umask(), fileperms($this->database.'.sha256') & 0o777);
+    }
+
+    /**
+     * @param list<string> $left the files, the lock's aside
+     */
+    #[TestWith(['', 'The MaxMind database was not updated: the file "%s" cannot be replaced.', []])]
+    #[TestWith(['.sha256', 'The MaxMind database was updated, but the file "%s" cannot be replaced: the next update downloads the archive again.', ['GeoLite2-City.mmdb']])]
+    public function testAFileThatCannotBeReplacedIsSaid(string $suffix, string $message, array $left): void
+    {
+        $this->serve($this->archive(['GeoLite2-City.mmdb' => self::mmdb('GeoLite2-City')]));
+        mkdir($this->database.$suffix);
+
+        try {
+            $this->updater()->update();
+            self::fail('A directory holds the name.');
+        } catch (UpdateFailed $updateFailed) {
+            self::assertSame(\sprintf($message, $this->database.$suffix), $updateFailed->getMessage());
+        }
+
+        self::assertSame($left, array_values(array_filter(array_map(basename(...), $this->files()), static fn (string $file): bool => !str_starts_with($file, 'sf.'))));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAChecksumTheDiskDoesNotTakeKeepsTheOldPair(): void
+    {
+        require_once __DIR__.'/Fixture/file_put_contents.php';
+        $this->serve($this->archive(['GeoLite2-City.mmdb' => self::mmdb('GeoLite2-City')]));
+        file_put_contents($this->database, 'old');
+        file_put_contents($this->database.'.sha256', 'old sum');
+
+        try {
+            $this->updater()->update();
+            self::fail('The disk is full.');
+        } catch (UpdateFailed $updateFailed) {
+            self::assertSame(\sprintf('The MaxMind database was not updated: the file "%s.sha256" cannot be written.', $this->database), $updateFailed->getMessage());
+        }
+
+        self::assertSame(['old', 'old sum'], [file_get_contents($this->database), file_get_contents($this->database.'.sha256')]);
+        self::assertSame([$this->database, $this->database.'.sha256', $this->lockFile()], $this->files());
     }
 
     public function testTheAccountIsSentAsBasicAuth(): void

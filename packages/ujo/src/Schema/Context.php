@@ -62,13 +62,13 @@ final class Context
     public function count(string $type, ?int $maxPerDocument, string $path): void
     {
         if (++$this->blocks > $this->maxBlocks) {
-            throw InvalidDocument::at($path, \sprintf('the document holds more blocks than the %d it may', $this->maxBlocks));
+            throw InvalidDocument::exceeding($path, \sprintf('the document holds more blocks than the %d it may', $this->maxBlocks), $this->maxBlocks);
         }
 
         $this->types[$type] = ($this->types[$type] ?? 0) + 1;
 
         if (null !== $maxPerDocument && $this->types[$type] > $maxPerDocument) {
-            throw InvalidDocument::at($path, \sprintf('the document holds more "%s" blocks than the %d it may', $type, $maxPerDocument));
+            throw InvalidDocument::exceeding($path, \sprintf('the document holds more "%s" blocks than the %d it may', $type, $maxPerDocument), $maxPerDocument);
         }
     }
 
@@ -91,7 +91,7 @@ final class Context
         }
 
         if ($this->depth >= $this->maxDepth) {
-            throw InvalidDocument::at($path, \sprintf('blocks are nested deeper than %d levels', $this->maxDepth));
+            throw InvalidDocument::exceeding($path, \sprintf('blocks are nested deeper than %d levels', $this->maxDepth), $this->maxDepth);
         }
 
         ++$this->depth;

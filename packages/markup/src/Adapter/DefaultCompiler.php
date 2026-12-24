@@ -40,7 +40,8 @@ use Phil\Ujo\Ujo;
  * readers the compiler gives have the same ceiling, those of the add-ons behind it. A UJO source has its own ceiling,
  * `ujoMaxBytes`, which its reader and the decoder of `phil/ujo` behind it share. A source whose tables hold more cells
  * than `maxTableCells`, in a format of this library, is refused while it is read, and so is one whose variables, in
- * BBCode or a wiki, write more than `maxBytes`.
+ * BBCode or a wiki, write more than `maxBytes`, one of Markdown or BBCode parsed into more than `maxNodes` nodes, and one
+ * whose document passes a limit of `phil/ujo`.
  */
 final readonly class DefaultCompiler implements LevelAwareCompiler
 {
@@ -65,6 +66,8 @@ final readonly class DefaultCompiler implements LevelAwareCompiler
      *                                                        is refused
      * @param int<1, max>                      $maxTableCells the most cells the tables of a source hold, together, in a format
      *                                                        of this library; one with more is refused
+     * @param int<1, max>                      $maxNodes      the most tags, blocks, items and inline elements a source of
+     *                                                        Markdown or BBCode holds; one with more is refused
      *
      * @throws UnknownFormat when a name is already a format, or not a name
      */
@@ -74,6 +77,7 @@ final readonly class DefaultCompiler implements LevelAwareCompiler
         private int $maxBytes = MarkupReader::DEFAULT_MAX_BYTES,
         private int $ujoMaxBytes = UjoReader::DEFAULT_MAX_BYTES,
         private int $maxTableCells = MarkupReader::DEFAULT_MAX_TABLE_CELLS,
+        private int $maxNodes = MarkupReader::DEFAULT_MAX_NODES,
     ) {
         $this->renderer = $renderer ?? HtmlRenderer::default();
         $this->textRenderer = $this->renderer->withFilter(new CheckboxText());
@@ -144,8 +148,8 @@ final readonly class DefaultCompiler implements LevelAwareCompiler
         $name = MarkupFormat::nameOf($format);
 
         return match (MarkupFormat::tryFrom($name)) {
-            MarkupFormat::Markdown => new MarkdownReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells),
-            MarkupFormat::BBCode => new BBCodeReader(Level::All === $level, $this->normalizer, $this->maxBytes, $this->maxTableCells),
+            MarkupFormat::Markdown => new MarkdownReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells, maxNodes: $this->maxNodes),
+            MarkupFormat::BBCode => new BBCodeReader(Level::All === $level, $this->normalizer, $this->maxBytes, $this->maxTableCells, $this->maxNodes),
             MarkupFormat::MediaWiki => new MediaWikiReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells),
             MarkupFormat::DokuWiki => new DokuWikiReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells),
             MarkupFormat::Creole => new CreoleReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells),

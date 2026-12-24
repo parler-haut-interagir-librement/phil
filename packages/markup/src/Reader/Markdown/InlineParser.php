@@ -195,6 +195,8 @@ final class InlineParser
             $token = $rule->lex($cursor, $this);
 
             if (null !== $token) {
+                $this->context->node();
+
                 return $token;
             }
         }

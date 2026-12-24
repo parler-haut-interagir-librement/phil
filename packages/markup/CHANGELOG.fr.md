@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7f8e944edeb1a49f9f5ffe858cc544ae33008727902a69261df4e929aff302f -->
+<!-- phil-dev source-sha256=47e82db874e11ae0da9a5c6ff3b725bfa4f2559089529a5dc77dfed30a0b33a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `phil/markup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+### Modifié
+
+- **Rupture.** Une source dont le document dépasse une limite de `phil/ujo` (10 000 blocs, la longueur d'un texte, les
+  balises qu'il contient) est refusée par `InputTooComplex`, dont `$budget` est `document`, par les lecteurs de
+  Markdown, de BBCode, des wikis, de HTML et de texte brut. Ils laissaient sortir l'`InvalidDocument` ou
+  l'`InputTooComplex` de `phil/ujo`, dont aucune n'est une `MarkupException` : un long texte envoyé à un formulaire
+  finissait en erreur 500. L'exception de `phil/ujo` est la précédente. Un document refusé pour toute autre raison est
+  une faute du lecteur, et reste une `InvalidDocument`.
+- Exige `phil/ujo` 0.3.1-alpha.
+
+### Sécurité
+
+- `MarkdownReader` et `BBCodeReader` comptent les nœuds que donne une source (blocs, éléments de liste, éléments en
+  ligne, balises) et refusent celle qui en fait plus que `maxNodes`, 32 768 par défaut, par `InputTooComplex`, dont
+  `$budget` est `nodes`. Seules les cellules de tableau étaient comptées : une source de 800 Ko pleine de `[*]`
+  passait sous tous les plafonds et prenait 400 Mo. Le budget est le dernier argument des deux lecteurs et de
+  `DefaultCompiler` ; `MarkupReader::DEFAULT_MAX_NODES` est sa valeur par défaut.
 
 ## 0.5.0-alpha - 2026-12-18
 

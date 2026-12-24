@@ -137,7 +137,7 @@ override it in `templates/bundles/PhilAuditViewerBundle/`:
 | `row.html.twig` | A row | `row` (`AuditRow`), `fields` (array or `null`), `timezone` |
 | `history.html.twig` | A history | `subject` (`Subject`), `page`, `fields` (one per row), `timezone`, `viewer` (whether the log may be read too) |
 | `chain.html.twig` | The chain | `sites` (lists of `SegmentStatus` by tenant, `''` for the shared segments, first), `timezone` |
-| `segment.html.twig` | A segment | `status` (`SegmentStatus`, verified), `timezone` |
+| `segment.html.twig` | A segment | `status` (`SegmentStatus`, verified, or in the state `unverified` when the anchors cannot be read), `timezone` |
 | `_rows.html.twig`, `_fields.html.twig` | The table of rows, a payload | `rows`; `fields` and `row` |
 
 ## Translations

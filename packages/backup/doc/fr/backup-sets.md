@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b00a73eedd78dba9e0233c649a4b91555ab84a9c3691936b126ee9c1c28690a -->
+<!-- phil-dev source-sha256=ee9a590d49f2f1241e388338064bcfe8b6578785eef1a97715b42330d952fa41 -->
 # Jeux de sauvegarde
 
 ## `Backups`
@@ -52,6 +52,12 @@ deux sauvegardes d'un même nom, la seconde échoue toujours au lieu d'écraser 
 réservation derrière lui. Une copie en clair n'existe que
 pendant qu'un fichier est chiffré, déchiffré ou testé, sous forme d'un autre fichier temporaire du répertoire. Chaque
 fichier temporaire est supprimé quoi qu'il arrive.
+
+Un fichier est sur le disque avant de recevoir son nom (`fsync()`) : une panne de courant ne laisse aucune sauvegarde
+vide sous un bon nom, que la rotation préférerait à une plus ancienne ; un contenu que le disque ne prend pas fait
+échouer la sauvegarde. Le répertoire est synchronisé ensuite. Windows et certains systèmes de fichiers réseau ne savent
+pas synchroniser un répertoire : la sauvegarde est gardée, mais le nom reçu dans les dernières secondes avant une panne
+de courant peut y être perdu.
 
 Un répertoire atteint par un lien symbolique est utilisé là où le lien pointe : ses fichiers temporaires y sont créés.
 

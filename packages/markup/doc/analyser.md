@@ -125,7 +125,8 @@ the cells written, sixty-four at most in a row, and the empty ones added to even
 the cells it adds — and refuse the source whole by `Exception\InputTooComplex`, whose `$budget` is `cells` and
 `$limit` the budget, once all its tables together hold more. The budget is the `maxTableCells` argument of each
 constructor, and of `DefaultCompiler`, which gives it to the readers it builds: `MarkupReader::DEFAULT_MAX_TABLE_CELLS`
-— 16,384 — by default, a table of sixteen columns over a thousand rows, under 40 MB of memory.
+— 16,384 — by default, a table of sixteen columns over a thousand rows, under 40 MB of
+memory; the same number of cells each in a row of its own takes 65 MB.
 
 The BBCode reader bounds its tags as well, before it makes a table: a tag takes some 400 bytes once lexed, and half a
 megabyte of `[tr][td]x` took 80 MB before its cells were counted. The rows `[tr]` opened, the cells a row keeps — its
@@ -134,7 +135,7 @@ and one more refuses the source the same way; more rows than the budget would ad
 unless every row is empty.
 
 ```php
-$reader = new BBCodeReader(maxTableCells: 65_536);   // larger tables, up to 140 MB
+$reader = new BBCodeReader(maxTableCells: 65_536);   // larger tables, up to 250 MB
 $compiler = new DefaultCompiler(maxTableCells: 4_096); // comments: small tables only
 ```
 A UJO source is refused by the ceiling of `UjoReader` before the decoder of `phil/ujo` sees it.
@@ -145,6 +146,31 @@ The ceiling bounds the time and the memory a reading takes whatever its source, 
 normalizer of `phil/ujo` checks afterwards — the number of blocks, the length of an HTML field. 1 MiB holds a long
 chapter written by hand many times over; an application that takes longer texts raises it, one that takes comments
 lowers it. A UJO document of the same chapter, with its block identifiers and its markup, needs more.
+
+## The budget of nodes
+
+What a megabyte is made of matters more than its length: a list item written `[*]a` is a megabyte's four bytes, and up to
+two or three kilobytes once read, so that 800 KB of them took 400 MB. The readers of Markdown and BBCode count what they
+parse a source into — in Markdown each block, list item and inline element, a run of `*` or `_` included; in BBCode each
+tag, but the rows and cells of tables, which have [their own budget](#the-budget-of-table-cells) — and refuse the source
+whole by `Exception\InputTooComplex`, whose `$budget` is `nodes` and `$limit` the budget, at the first one too many. The
+budget is the `maxNodes` argument of each constructor, and of `DefaultCompiler`, which gives it to them:
+`MarkupReader::DEFAULT_MAX_NODES` — 32,768 — by default, under 90 MB of memory whatever the nodes.
+
+```php
+$compiler = new DefaultCompiler(maxNodes: 2_048); // comments: a few hundred links and list items
+```
+
+The wikis and HTML have no such budget: their ceiling of bytes, their tables and the limits below bound them.
+
+## The limits of the document
+
+The normalizer of `phil/ujo` has limits of its own on the document a source makes: 10,000 blocks, the depth they nest,
+the length of a text, the tags in it. A source that passes one is refused by `Exception\InputTooComplex` as well, whose
+`$budget` is `document`, `$limit` the limit passed, and `getPrevious()` the exception of `phil/ujo`, which says where.
+Catching `MarkupException` is enough to refuse what a visitor sends. A normalizer that refuses the document for any other
+reason — a type a dialect makes and never registers, data of another shape — still throws the exception of `phil/ujo`:
+that is a fault to fix.
 
 ## The budget of variables
 

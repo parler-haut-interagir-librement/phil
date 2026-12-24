@@ -7,6 +7,7 @@ namespace Phil\AuditBundle\Infrastructure\Console;
 use Override;
 use Phil\AuditBundle\Application\Purging;
 use Phil\AuditBundle\Domain\Chain\Purge;
+use Phil\AuditBundle\Domain\Exception\UnreadableAnchors;
 use Phil\Ddd\Exception\InvalidValue;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -20,7 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * Removes whole the segments whose last row is older than the retention, each once an anchor holds its first row and
  * its head. A segment old enough that no anchor holds is kept and said, and the command fails: run
- * `phil:audit:anchor`, then purge again.
+ * `phil:audit:anchor`, then purge again. Anchors that cannot be read fail it, and nothing is removed without them.
  */
 #[AsCommand(name: 'phil:audit:purge', description: 'Removes the segments of the audit trail older than the retention, keeping their anchors')]
 final class PurgeCommand extends Command
@@ -66,7 +67,15 @@ final class PurgeCommand extends Command
         $dryRun = true === $input->getOption('dry-run');
         $kept = 0;
 
-        foreach ($this->purging->purge($before, $dryRun) as $segment => $purge) {
+        try {
+            $purges = $this->purging->purge($before, $dryRun);
+        } catch (UnreadableAnchors $unreadableAnchors) {
+            $output->writeln($unreadableAnchors->getMessage().' Nothing more was purged.', OutputInterface::OUTPUT_RAW);
+
+            return Command::FAILURE;
+        }
+
+        foreach ($purges as $segment => $purge) {
             if ($purge instanceof Purge) {
                 $output->writeln(\sprintf('%s: rows %d to %d %s', $segment, $purge->firstSequence, $purge->headSequence, $dryRun ? 'would be purged' : 'purged'));
 

@@ -34,7 +34,7 @@ final readonly class Dictionary implements Sized
         }
 
         if (\count($value) > $this->maxEntries) {
-            throw InvalidDocument::at($path, \sprintf('more than %d entries', $this->maxEntries));
+            throw InvalidDocument::exceeding($path, \sprintf('more than %d entries', $this->maxEntries), $this->maxEntries);
         }
 
         $entries = [];

@@ -178,7 +178,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 
 | Type | Role | State |
 |---|---|---|
-| `SubjectExport` | Assembles one sorted section per exporter; `export($subject, ?$lock)`, the lock renewed before each module | Implemented; wired over `phil_privacy.exporter` |
+| `SubjectExport` | Assembles one sorted section per exporter; `export($subject, ?$lock)`, or `sections()` one at a time, the lock renewed before each module | Implemented; wired over `phil_privacy.exporter` |
 | `SubjectErasure` | Runs every eraser, isolates failures; `erase($subject, ?$lock)`, the lock renewed before each eraser | Implemented; wired over `phil_privacy.eraser` |
 | `RetentionRun` | Checks every purge order has a purger, then purges; `orders($now)`, `run($now, ?$lock)`, `jobsWithoutCutoff()` | Implemented; wired with a schedule |
 | `RetentionJob` | The run at the present instant, one at a time, its lock renewed before each purge order; `plan()`, `run()`, `LOCK`, `LOCK_TTL` | Implemented; wired with a schedule |
@@ -190,8 +190,8 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `EmailTracking\EmailTrackingConsents` | Each member's consent to tracked emails; `opens()`, `clicks()`, `current()`, `decide()`, `version()`; exporter and eraser of the module `email_tracking` | Implemented; wired when enabled |
 | `PersonalDataDownload` | A member's export as an archive, one at a time; `of($subject)` | Implemented; wired |
 | `Register\ProcessingRegister`, `Register\RegisterEntry`, `Register\ProcessingActivity` | The register of processing; `activities()`, `entries()`, `gaps()` | Implemented; wired |
-| `Export\ZipFile` | A ZIP archive written in memory; `add()`, `bytes()` | Implemented |
-| `Export\ExportPackage` | The archive of an access answer; `zip($sections)` | Implemented; wired |
+| `Export\ZipFile` | A ZIP archive, in memory by `add()` and `bytes()`, or piece by piece by `file()` and `end()` | Implemented |
+| `Export\ExportPackage` | The archive of an access answer; `zip($sections)`, `stream($sections)` | Implemented; wired |
 | `Export\PlainExportReadme` | The README in plain English | Implemented; wired without Twig |
 | `GuestRequest\GuestRequests` | The requests without an account; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()`, `acceptsRectifications()`, `rectify()`; `WORKFLOW_RETENTION` | Implemented; wired when enabled |
 | `Rectification\RectificationForms` | The forms of every module, sorted by module; `of($subject)` | Implemented; wired |
@@ -221,6 +221,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `AnonymizationTarget` | `keyOf()`, `rows()`, `update()`, `transactional()` | Port; `DbalAnonymizationTarget` |
 | `AccountDeletionStore` | `find()`, `openFor()`, `save()`, `dueIdentifiers()` | Port; `DbalAccountDeletions` |
 | `ExportArchive` | `put()`, `get()`, `purgeExpired()` | Port; `EncryptedExportArchive` |
+| `StreamingExportArchive` | `write()`, `read()`, piece by piece, and those of `ExportArchive` | Port; `EncryptedExportArchive` |
 | `ConsentProofs` | `record()` | Port; `DbalConsentProofs`, `LoggedConsentProofs` |
 | `CurrentDataSubject` | `current()` | Port; `SecurityCurrentDataSubject` |
 | `DataSubjectUser` | `dataSubjectIdentifier()`, on the application's user class | Port |
