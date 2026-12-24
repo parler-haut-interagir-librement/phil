@@ -8,10 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.8-alpha.
+
 ### Changed
 
-- The development requirements take `phil/courses-bundle` 0.8, the minor version its main branch opens, and no earlier
+- The development requirements take `phil/courses-bundle` 0.9, the minor version its main branch opens, and no earlier
   one.
+
+### Security
+
+- Refuses `phil/courses-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 
 ## 0.1.7-alpha - 2026-12-18
 

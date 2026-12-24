@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e8bd493649b1b35913f40112a39a61300dd90a77773638ea4a134d8ea7449bd -->
+<!-- phil-dev source-sha256=41ba9cd346a20895598aa1b5f9c808c56076af991bbfc240b04ac80619337a71 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.1.8-alpha.
+
 ### Modifié
 
-- Les dépendances de développement prennent `phil/courses-bundle` 0.8, la version mineure qu'ouvre sa branche
+- Les dépendances de développement prennent `phil/courses-bundle` 0.9, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `phil/courses-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.7-alpha - 2026-12-18
 

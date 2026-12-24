@@ -15,6 +15,9 @@ final class MemoryArchive implements PackageArchive
 {
     public bool $closed = false;
 
+    /** @var array<string, int|null> the bound each file was read with */
+    public array $bounds = [];
+
     /**
      * @param array<string, string> $files
      */
@@ -36,8 +39,10 @@ final class MemoryArchive implements PackageArchive
     }
 
     #[Override]
-    public function read(string $name): string
+    public function read(string $name, ?int $maxBytes = null): string
     {
+        $this->bounds[$name] = $maxBytes;
+
         return $this->files[$name] ?? throw PackageRefused::because('No such file: '.$name);
     }
 

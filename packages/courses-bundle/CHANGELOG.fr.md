@@ -9,12 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.8.1-alpha.
+La prochaine version est la 0.9.0-alpha.
 
 ### Modifié
 
+- **Rupture** : exige `phil/elearning-packages` 0.3, dont `PackageArchive::read()` prend un second argument,
+  `?int $maxBytes = null` : l'archive d'un `PackageOpener` de votre cru l'ajoute.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Exige au moins `phil/elearning-packages` 0.3.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées. Un manifeste trop gros est refusé avant d'être décompressé, `tincan.xml` compris (audit P-41).
+- Les fichiers qu'un manifeste SCORM nomme sont bornés par `import.limits.references`, 50 000 par défaut, et ce que leur
+  résolution lit par `import.limits.reference_bytes`, 16 Mio par défaut (audit P-87).
 
 ## 0.8.0-alpha - 2026-12-22
 

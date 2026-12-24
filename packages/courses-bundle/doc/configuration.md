@@ -36,6 +36,8 @@ phil_courses:
             items: 5000
             manifest_nodes: 500000
             manifest_depth: 64
+            references: 50000
+            reference_bytes: 16777216
     cmi5:
         actor_home_page: 'https://www.example.org'
         session_ttl: 14400
@@ -110,6 +112,8 @@ phil_courses:
 | `import.limits.items` | 5 000 | How many items, resources, blocks or units a manifest describes. |
 | `import.limits.manifest_nodes` | 500 000 | How many XML nodes a manifest holds, counted before it is loaded. |
 | `import.limits.manifest_depth` | 64 | How deep the XML elements of a manifest nest, checked before it is loaded. |
+| `import.limits.references` | 50000 | How many files and dependencies the resources of a SCORM manifest name in all. |
+| `import.limits.reference_bytes` | 16777216 | The bytes of those references read in all, each counted with the `xml:base` it is resolved against. |
 | `cmi5.actor_home_page` | `null` | The site's address: the home page of the accounts that name the learners, and the root of the activities' IRIs. Null leaves cmi5 launches refused. |
 | `cmi5.session_ttl` | 14 400 | How many seconds the token of a session holds, from 60 to 86 400. |
 | `cmi5.secret` | `%kernel.secret%` | The secret the tokens are derived from. |
