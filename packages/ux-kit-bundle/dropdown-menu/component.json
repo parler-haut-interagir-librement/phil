@@ -1,0 +1,166 @@
+{
+    "name": "DropdownMenu",
+    "summary": "A menu of actions opened by a button, on the popover API.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isDropdown",
+        "isDropdownItem",
+        "isDropdownIndicator",
+        "isTop",
+        "isStart",
+        "isEnd",
+        "isAlignedCenter",
+        "isAlignedEnd",
+        "isDropdownMenu",
+        "isDropdownGroup",
+        "isDanger",
+        "isInset",
+        "isDropdownLabel",
+        "isDropdownSeparator",
+        "isDropdownShortcut",
+        "isDropdownSub",
+        "isDropdownSubIcon"
+    ],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+        "html": "A div around a button with popovertarget and a div with popover, holding buttons or links."
+    },
+    "props": [
+        {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Unique identifier used to generate the internal DropdownMenu IDs."
+        },
+        {
+            "name": "open",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the menu is open on initial render."
+        },
+        {
+            "name": "side",
+            "type": "'top'|'right'|'bottom'|'left'",
+            "default": "bottom",
+            "values": ["bottom", "top", "left", "right"],
+            "description": "Which side of the trigger the menu appears on, `left` being the start of the reading direction."
+        },
+        {
+            "name": "align",
+            "type": "'start'|'center'|'end'",
+            "default": "start",
+            "values": ["start", "center", "end"],
+            "description": "Alignment of the menu along the cross axis."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "side",
+            "class": "isTop isStart isEnd",
+            "description": "Written on the menu; no class for bottom."
+        },
+        {
+            "prop": "align",
+            "class": "isAlignedCenter isAlignedEnd",
+            "description": "Written on the menu; no class for start."
+        }
+    ],
+    "controller": {
+        "identifier": "dropdown-menu",
+        "core": "dropdown_menu_core.js",
+        "values": {
+            "open": "Whether the menu is open."
+        },
+        "events": [],
+        "others": [
+            {
+                "identifier": "dropdown-menu-sub",
+                "values": {
+                    "openDelay": "Milliseconds before the pointer opens the sub-menu.",
+                    "closeDelay": "Milliseconds before the pointer closes it."
+                },
+                "events": []
+            }
+        ]
+    },
+    "translations": null,
+    "a11y": {
+        "role": "menu, named by its button; menuitem, menuitemcheckbox and menuitemradio.",
+        "keyboard": "The up and down arrows, Home, End and the first letters move; Enter and Space choose; the forward arrow opens a sub-menu, the back arrow closes it; Escape closes the menu; Tab leaves it.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.1.1", "2.4.3", "4.1.2"],
+        "notes": [
+            "For actions: the links of a site go in a nav.",
+            "The arrows are mirrored right to left.",
+            "Its parts are Trigger, Content, Group, Label, Item, CheckboxItem, RadioGroup, RadioItem, Separator, Shortcut, Sub, SubTrigger and SubContent."
+        ]
+    },
+    "states": [
+        {
+            "name": "closed",
+            "description": "Hidden by the browser.",
+            "next": ["open"]
+        },
+        {
+            "name": "open",
+            "description": "The focus on an item.",
+            "next": ["closed"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a disabled item",
+            "behaviour": "Passed over by the keyboard, and does nothing at a click."
+        },
+        {
+            "case": "without JavaScript",
+            "behaviour": "The browser opens and closes the menu; its items are not reached by the arrows."
+        },
+        {
+            "case": "a click outside",
+            "behaviour": "The browser closes it."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OverlayRecipesTest.php",
+                "covers": "The menu, its items, checkboxes, radios and sub-menu.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/dropdown_menu.test.mjs",
+                "covers": "The controllers: the keys, the letters, the sub-menu.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It opens at the arrow, its sub-menu at the side arrow.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["The same letter typed again does not go to the next item that starts with it (VB8)."]
+    }
+}

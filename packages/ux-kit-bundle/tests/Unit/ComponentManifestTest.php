@@ -23,84 +23,6 @@ final class ComponentManifestTest extends TestCase
 
     private const array LOCALES = ['en', 'fr'];
 
-    /** The recipes still to be given their manifest: a name leaves the list with its file. */
-    private const array WITHOUT_MANIFEST = [
-        'activity-calendar',
-        'alert-dialog',
-        'animated-button',
-        'animated-headline',
-        'aspect-ratio',
-        'autosave-status',
-        'avatar',
-        'badge',
-        'before-after',
-        'breadcrumb',
-        'button-group',
-        'card',
-        'carousel',
-        'celebration',
-        'chart',
-        'checkbox',
-        'collapsible',
-        'color-picker',
-        'coming-soon',
-        'copy-button',
-        'date-picker',
-        'dialog',
-        'dropdown-menu',
-        'empty',
-        'error-summary',
-        'field',
-        'figure',
-        'file-input',
-        'gallery',
-        'hero',
-        'hotspots',
-        'illustration',
-        'image',
-        'input',
-        'item',
-        'kbd',
-        'label',
-        'lightbox',
-        'login-form',
-        'logo',
-        'number-input',
-        'podium',
-        'popover',
-        'progress',
-        'progress-ring',
-        'qr-code',
-        'radio-group',
-        'rating',
-        'reaction-button',
-        'reaction-picker',
-        'scratch-card',
-        'scroll-area',
-        'seasonal-decor',
-        'separator',
-        'sheet',
-        'signup-form',
-        'skeleton',
-        'skip-link',
-        'sparkline',
-        'spinner',
-        'stepper',
-        'sticky-header',
-        'switch',
-        'table',
-        'tabs',
-        'tag',
-        'textarea',
-        'theme-switcher',
-        'timeline',
-        'toggle',
-        'toggle-group',
-        'tooltip',
-        'tree',
-        'video',
-    ];
-
     /**
      * @return iterable<string, array{string}>
      */
@@ -120,7 +42,7 @@ final class ComponentManifestTest extends TestCase
         self::assertIsArray($paths);
         $without = array_filter(array_map(static fn (string $path): string => basename(\dirname($path)), $paths), static fn (string $recipe): bool => !is_file(self::KIT.'/'.$recipe.'/component.json'));
 
-        self::assertEqualsCanonicalizing(self::WITHOUT_MANIFEST, array_values($without));
+        self::assertSame([], array_values($without));
     }
 
     #[DataProvider('manifests')]

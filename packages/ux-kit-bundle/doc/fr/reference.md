@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2853ac4d9530a3d3709280fda5366fa8b7e48f11bf9947206fbec83e0be61fad -->
+<!-- phil-dev source-sha256=ec6aaf4d6bdac31aedbf768820018bd5c8e3a62091988dfdf92bf3d8dcb8e258 -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -35,6 +35,7 @@
 | `src/Test/RecipesPage.php` | `Phil\UxKitBundle\Test\RecipesPage` : la racine web de chaque recette d'un kit, dans chaque mode tel quel et sous une politique de sécurité du contenu stricte, avec sa feuille de style, celle de sa page, ses contrôleurs et les modules à côté, Stimulus et les fichiers de son dossier `media` |
 | `assets/listbox_core.js` | Le noyau d'une liste à choix simple, en attendant sa recette : les touches, les déplacements qui font le tour |
 | `assets/toolbar_core.js` | Le noyau d'une barre d'outils, en attendant sa recette : les flèches de son orientation, arrêtées aux bouts |
+| `<recette>/component.json` | Le manifeste du composant : ses props, ses variantes, son contrôleur, ses messages, son accessibilité, ses états, ses cas limites, ses tests et ses défauts connus, vérifié contre la recette |
 | `logo/manifest.json`, `logo/README.md` | La recette `Logo` |
 | `logo/templates/components/Logo.html.twig` | Le composant `Logo` |
 | `animated-headline/manifest.json`, `animated-headline/README.md` | La recette `AnimatedHeadline` |
@@ -72,7 +73,6 @@
 | `badge/manifest.json`, `badge/README.md` | La recette `Badge` |
 | `badge/templates/components/` | Le composant `Badge` et ses parties |
 | `button/manifest.json`, `button/README.md` | La recette `Button` |
-| `button/component.json` | Le manifeste du composant `Button`, vérifié contre la recette |
 | `button/templates/components/` | Le composant `Button` et ses parties |
 | `button-group/manifest.json`, `button-group/README.md` | La recette `ButtonGroup` |
 | `button-group/templates/components/` | Le composant `ButtonGroup` et ses parties |
@@ -89,7 +89,6 @@
 | `tabs/templates/components/` | Le composant `Tabs` et ses parties |
 | `tabs/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `tabs_core.js` |
 | `accordion/manifest.json`, `accordion/README.md` | La recette `Accordion` |
-| `accordion/component.json` | Le manifeste du composant `Accordion`, vérifié contre la recette |
 | `accordion/templates/components/` | Le composant `Accordion` et ses parties |
 | `dialog/manifest.json`, `dialog/README.md` | La recette `Dialog` |
 | `dialog/templates/components/` | Le composant `Dialog` et ses parties |
@@ -102,7 +101,6 @@
 | `tooltip/templates/components/` | Le composant `Tooltip` et ses parties |
 | `tooltip/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `tooltip_core.js` |
 | `pagination/manifest.json`, `pagination/README.md` | La recette `Pagination` |
-| `pagination/component.json` | Le manifeste du composant `Pagination`, vérifié contre la recette |
 | `pagination/templates/components/` | Le composant `Pagination` et ses parties |
 | `carousel/manifest.json`, `carousel/README.md` | La recette `Carousel` |
 | `carousel/templates/components/` | Le composant `Carousel` et ses parties |
@@ -114,7 +112,6 @@
 | `skip-link/manifest.json`, `skip-link/README.md` | La recette `SkipLink` |
 | `skip-link/templates/components/` | Le composant `SkipLink` |
 | `alert/manifest.json`, `alert/README.md` | La recette `Alert` |
-| `alert/component.json` | Le manifeste du composant `Alert`, vérifié contre la recette |
 | `alert/templates/components/` | Le composant `Alert` et ses parties |
 | `avatar/manifest.json`, `avatar/README.md` | La recette `Avatar` |
 | `avatar/templates/components/` | Le composant `Avatar` et ses parties |
@@ -196,7 +193,6 @@
 | `highlight/templates/components/` | Le composant `Highlight` |
 | `highlight/assets/controllers/` | Le noyau, `highlight_core.js` |
 | `time/manifest.json`, `time/README.md` | La recette `Time` |
-| `time/component.json` | Le manifeste du composant `Time` : ses props, ses variantes, son accessibilité, ses états, ses cas limites et ses tests, vérifiés contre la recette |
 | `time/templates/components/` | Le composant `Time` |
 | `time/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `time_core.js`, sans Stimulus ni DOM |
 | `progress-ring/manifest.json`, `progress-ring/README.md` | La recette `ProgressRing` |

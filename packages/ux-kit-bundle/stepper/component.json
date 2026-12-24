@@ -1,0 +1,92 @@
+{
+    "name": "Stepper",
+    "summary": "The steps of a process: the finished ones marked, the current one announced.",
+    "lot": "A",
+    "element": "ol",
+    "classes": ["isStepper", "isStepperItem", "isDone", "isVisuallyHidden", "isStepperLabel"],
+    "pattern": {
+        "apg": null,
+        "html": "An ol of li, the current one with aria-current=\"step\"."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers call the list of steps."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "list, named by label.",
+        "keyboard": "The steps with an address are links; the others take no focus.",
+        "live": "None.",
+        "wcag": ["1.3.1", "1.4.1", "2.4.4", "4.1.2"],
+        "notes": [
+            "doneLabel says in words what the mark of a finished step shows.",
+            "Its part is Stepper:Item, its state upcoming, current or done."
+        ]
+    },
+    "states": [
+        {
+            "name": "upcoming",
+            "description": "A step to come.",
+            "next": ["current"]
+        },
+        {
+            "name": "current",
+            "description": "aria-current=\"step\".",
+            "next": ["done"]
+        },
+        {
+            "name": "done",
+            "description": "isDone, and doneLabel read first.",
+            "next": ["current"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "done without doneLabel",
+            "behaviour": "The mark alone says it: a screen reader does not know."
+        },
+        {
+            "case": "an unknown state",
+            "behaviour": "Written as upcoming."
+        },
+        {
+            "case": "no current step",
+            "behaviour": "None is announced."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The list, the finished step and its words, the current one, a step with a link.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

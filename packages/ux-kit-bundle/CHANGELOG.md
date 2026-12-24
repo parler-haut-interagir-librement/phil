@@ -76,7 +76,8 @@ The next version is 0.11.0-alpha.
 - The `Highlight` recipe, the filter `highlight_terms` and the core `highlight_core.js`: the words searched for in `mark`
   elements, whatever their case, their accents and their ligatures.
 - The filters `signed`, `value_change`, `number_compact`, `bytes` and `duration_long`, written by ICU.
-- The `component.json` of `RelativeTime`, `Link` and `Highlight`.
+- The `component.json` of every recipe: its props, variants, controller, messages, accessibility, states, edge cases,
+  tests and known issues, checked against its templates.
 - The target of browsers of the recipes, Baseline newly available, in the installation guide.
 - axe-core audits every recipe in the browser tests, and the contrast of every text again under the pointer, pressed and
   focused; the suite also checks the states under forced colours. The look follows `phil/ux-css` 0.9.

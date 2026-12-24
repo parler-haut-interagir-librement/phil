@@ -1,0 +1,425 @@
+{
+    "name": "Image",
+    "summary": "An image of the content, alone or under its sources, with its caption, its credit and its preview.",
+    "lot": "A",
+    "element": "img",
+    "classes": [
+        "hasRatio16x9",
+        "hasRatio4x3",
+        "hasRatio3x2",
+        "hasRatio1x1",
+        "hasRatio21x9",
+        "hasRatio3x4",
+        "hasRatio2x3",
+        "hasRatio9x16",
+        "hasRatio",
+        "hasRounded",
+        "hasFramed",
+        "hasRaised",
+        "hasToken",
+        "hasLayoutFixed",
+        "hasLayoutFullWidth",
+        "hasFitCover",
+        "hasFitContain",
+        "hasPositionCenter",
+        "hasPositionTop",
+        "hasPositionBottom",
+        "hasPositionLeft",
+        "hasPositionRight",
+        "hasPlaceholderNeutral",
+        "hasPlaceholderBrand",
+        "hasPlaceholderRed",
+        "hasPlaceholderGreen",
+        "hasPlaceholderAmber",
+        "hasPlaceholderBlue",
+        "hasPlaceholderViolet",
+        "hasPlaceholder",
+        "hasPreview",
+        "hasPixelated",
+        "hasTransition",
+        "hasOverlayCaption"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "An img, in a picture with Picture, in a figure with a caption."
+    },
+    "props": [
+        {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "description": "The URL of the image."
+        },
+        {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "description": "The text alternative; an empty string for a decorative image, which screen readers then skip."
+        },
+        {
+            "name": "width",
+            "type": "int",
+            "required": true,
+            "description": "The width of the image, so that its space is reserved at its ratio before it loads."
+        },
+        {
+            "name": "height",
+            "type": "int",
+            "required": true,
+            "description": "The height of the image, so that its space is reserved at its ratio before it loads."
+        },
+        {
+            "name": "srcset",
+            "type": "string|array<int|string,string>|null",
+            "default": null,
+            "description": "The candidates as HTML writes them, or a map of densities, or of widths with sizes or a fluid layout, to URLs."
+        },
+        {
+            "name": "sizes",
+            "type": "string|null",
+            "default": null,
+            "description": "The sizes of a srcset of widths, preceded by \"auto, \" while the image loads lazily; computed from the layout when null."
+        },
+        {
+            "name": "layout",
+            "type": "string|null",
+            "default": null,
+            "values": ["constrained", "fixed", "full-width"],
+            "description": "How the image fills its container: \"fixed\", at its width; \"constrained\", never wider than its width; \"full-width\"; none by default."
+        },
+        {
+            "name": "aspect",
+            "type": "string|null",
+            "default": null,
+            "description": "The ratio of its box, \"16/9\", \"4/3\", \"3/2\", \"1/1\", \"21/9\", \"3/4\", \"2/3\", \"9/16\", or \"custom\", read from a custom property a class sets."
+        },
+        {
+            "name": "fit",
+            "type": "string|null",
+            "default": null,
+            "values": ["cover", "contain"],
+            "description": "How the image fills its box, \"cover\" or \"contain\": \"cover\" by default when it has a ratio."
+        },
+        {
+            "name": "position",
+            "type": "string|null",
+            "default": null,
+            "values": ["center", "top", "bottom", "left", "right"],
+            "description": "Where the image is cropped in its box: \"center\", \"top\", \"bottom\", \"left\" or \"right\"."
+        },
+        {
+            "name": "priority",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it is the main image above the fold: loaded eagerly, fetched first and preloaded, its decoding left to the browser."
+        },
+        {
+            "name": "preload",
+            "type": "bool|null",
+            "default": null,
+            "description": "Whether the image is preloaded through Symfony WebLink, in a Link header the server may send as an early hint: with priority when null."
+        },
+        {
+            "name": "loading",
+            "type": "string|null",
+            "default": null,
+            "values": ["lazy", "eager"],
+            "description": "How it loads, \"lazy\" or \"eager\": \"lazy\" by default, \"eager\" with priority."
+        },
+        {
+            "name": "decoding",
+            "type": "string|null",
+            "default": null,
+            "values": ["async", "sync", "auto"],
+            "description": "How it is decoded, \"async\", \"sync\" or \"auto\": \"async\" by default, none written with priority."
+        },
+        {
+            "name": "caption",
+            "type": "string|null",
+            "default": null,
+            "description": "A caption under the image, which a figure then holds with it; shown even when the image is decorative."
+        },
+        {
+            "name": "captionPosition",
+            "type": "string",
+            "default": "below",
+            "values": ["below", "overlay"],
+            "description": "Where the caption stands: \"below\" the image, by default, or \"overlay\", over its foot on a veil dark enough for light text."
+        },
+        {
+            "name": "credit",
+            "type": "string|null",
+            "default": null,
+            "description": "Who made the image, as the site writes it, \"Photo: Ana Lima\", under the caption."
+        },
+        {
+            "name": "license",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the license of the image, \"CC BY 4.0\", under the caption."
+        },
+        {
+            "name": "licenseHref",
+            "type": "string|null",
+            "default": null,
+            "description": "The address of the license, which its name then links to with rel=\"license\"."
+        },
+        {
+            "name": "creation",
+            "type": "string|BackedEnum|null",
+            "default": null,
+            "description": "How the image was made, a code of the IPTC Digital Source Type vocabulary such as \"digitalCapture\" or \"trainedAlgorithmicMedia\", or an enum whose value is one."
+        },
+        {
+            "name": "creationLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The words that say how the image was made, in the language of the page; those of the phil_ux_kit catalog, the name the vocabulary gives the code, when null."
+        },
+        {
+            "name": "deferred",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the image lies far below the fold and is fetched after the others, with fetchpriority=\"low\"; priority wins over it."
+        },
+        {
+            "name": "placeholder",
+            "type": "string|null",
+            "default": null,
+            "description": "The colour its box is painted while it loads, a tone of the tokens: \"neutral\", \"brand\", \"red\", \"green\", \"amber\", \"blue\", \"violet\", or \"custom\", read from a custom property a class sets."
+        },
+        {
+            "name": "preview",
+            "type": "string|null",
+            "default": null,
+            "description": "A tiny version of the image, inline in base 64, PNG, JPEG, GIF, WebP or AVIF, shown blurred while it loads by the image-preview controller of the recipe."
+        },
+        {
+            "name": "description",
+            "type": "string|null",
+            "default": null,
+            "description": "A long description, for a chart or a diagram, in a disclosure after the image, which it is described by."
+        },
+        {
+            "name": "descriptionLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The words of the summary of the description's disclosure; those of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "structured",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the image is described to search engines as a schema.org ImageObject in JSON-LD, from its address, size, caption, credit, license address and creation, through phil/structured-data."
+        },
+        {
+            "name": "frame",
+            "type": "string|null",
+            "default": null,
+            "description": "A frame drawn from the tokens, words separated by spaces: \"rounded\" corners, a \"framed\" line around it, \"raised\" over the page by a shadow, or \"token\", a disc in a ring for a pawn or an avatar."
+        },
+        {
+            "name": "pixelated",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it is pixel art, enlarged without blurring its pixels."
+        },
+        {
+            "name": "transition",
+            "type": "string|null",
+            "default": null,
+            "description": "Its name in a view transition, a CSS identifier unique in the page and the same on the next one, so that it moves from one page to the other as one."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "layout",
+            "class": "hasLayoutFixed hasLayoutFullWidth",
+            "description": "fixed and full-width; no class for constrained."
+        },
+        {
+            "prop": "aspect",
+            "class": "hasRatio16x9 hasRatio4x3 hasRatio3x2 hasRatio1x1 hasRatio21x9 hasRatio3x4 hasRatio2x3 hasRatio9x16 hasRatio",
+            "description": "One class by ratio; hasRatio for custom, set by the site."
+        },
+        {
+            "prop": "fit",
+            "class": "hasFitCover hasFitContain",
+            "description": "cover as soon as a ratio is asked."
+        },
+        {
+            "prop": "position",
+            "class": "hasPositionCenter hasPositionTop hasPositionBottom hasPositionLeft hasPositionRight",
+            "description": "Where the crop holds."
+        },
+        {
+            "prop": "frame",
+            "class": "hasRounded hasFramed hasRaised hasToken",
+            "description": "Words separated by spaces."
+        },
+        {
+            "prop": "pixelated",
+            "class": "hasPixelated",
+            "description": "The pixels stay sharp."
+        },
+        {
+            "prop": "placeholder",
+            "class": "hasPlaceholderNeutral hasPlaceholderBrand hasPlaceholderRed hasPlaceholderGreen hasPlaceholderAmber hasPlaceholderBlue hasPlaceholderViolet hasPlaceholder",
+            "description": "The colour held until the image arrives; hasPlaceholder for custom, set by the site."
+        },
+        {
+            "prop": "preview",
+            "class": "hasPreview",
+            "description": "A tiny image, painted by the controller until the image arrives."
+        },
+        {
+            "prop": "captionPosition",
+            "class": "hasOverlayCaption",
+            "description": "overlay: the caption on a veil at the foot of the image."
+        },
+        {
+            "prop": "transition",
+            "class": "hasTransition",
+            "description": "The name is read from data-transition."
+        }
+    ],
+    "controller": {
+        "identifier": "image-preview",
+        "core": "image_preview_core.js",
+        "values": {
+            "src": "The tiny image, as a data: URL."
+        },
+        "events": []
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": [
+            "image.description",
+            "image.creation.digitalCapture",
+            "image.creation.computationalCapture",
+            "image.creation.negativeFilm",
+            "image.creation.positiveFilm",
+            "image.creation.print",
+            "image.creation.humanEdits",
+            "image.creation.compositeWithTrainedAlgorithmicMedia",
+            "image.creation.algorithmicallyEnhanced",
+            "image.creation.digitalCreation",
+            "image.creation.dataDrivenMedia",
+            "image.creation.trainedAlgorithmicMedia",
+            "image.creation.algorithmicMedia",
+            "image.creation.screenCapture",
+            "image.creation.virtualRecording",
+            "image.creation.composite",
+            "image.creation.compositeCapture",
+            "image.creation.compositeSynthetic",
+            "image.creation.minorHumanEdits",
+            "image.creation.softwareImage",
+            "image.creation.digitalArt"
+        ]
+    },
+    "a11y": {
+        "role": "img; figure with a caption.",
+        "keyboard": "The links of the credit and the license, and the disclosure of a long description.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.3.1", "1.4.3", "1.4.11", "2.3.3"],
+        "notes": [
+            "alt is required; empty, the image is decorative and its title and aria-* are left out.",
+            "width and height are required: the page does not shift while it loads.",
+            "Its parts are Picture and Figure; Picture adds the sources, for the dark theme, reduced motion and forced colours."
+        ]
+    },
+    "states": [
+        {
+            "name": "loading",
+            "description": "Its space kept, over its placeholder or its preview.",
+            "next": ["loaded", "broken"]
+        },
+        {
+            "name": "loaded",
+            "description": "The image.",
+            "next": []
+        },
+        {
+            "name": "broken",
+            "description": "Its text alternative.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an address image_origin() refuses, or javascript:",
+            "behaviour": "Nothing is written; a refused srcset is left out whole."
+        },
+        {
+            "case": "an image of a listed host",
+            "behaviour": "Fetched without a referrer."
+        },
+        {
+            "case": "a preview that is no tiny inline image",
+            "behaviour": "Left out."
+        },
+        {
+            "case": "without JavaScript",
+            "behaviour": "The preview does not show; the image does."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ImageTest.php",
+                "covers": "The image, its sources, its caption, what is refused.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ImageCheckTest.php",
+                "covers": "The warnings of image_check().",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ImageFramesTest.php",
+                "covers": "The frames, the pixel art, the transition.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/image_preview.test.mjs",
+                "covers": "The controller: painted, then taken away.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The ratios, the crops, the variants, the preview until the image arrives.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

@@ -1,0 +1,94 @@
+{
+    "name": "Collapsible",
+    "summary": "A part of the page that opens and closes.",
+    "lot": "A",
+    "element": "details",
+    "classes": [],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+        "html": "A details and its summary."
+    },
+    "props": [
+        {
+            "name": "open",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the collapsible is open on initial render."
+        },
+        {
+            "name": "disabled",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the collapsible is disabled."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "The disclosure of the browser.",
+        "keyboard": "Enter and the space bar on the summary, by the browser.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.1.1", "4.1.2"],
+        "notes": [
+            "The search of the page opens it when it finds a word inside, where the browser does so.",
+            "Its parts are Trigger, the summary, and Content."
+        ]
+    },
+    "states": [
+        {
+            "name": "closed",
+            "description": "The summary alone.",
+            "next": ["open", "disabled"]
+        },
+        {
+            "name": "open",
+            "description": "The content shown.",
+            "next": ["closed", "disabled"]
+        },
+        {
+            "name": "disabled",
+            "description": "inert: neither opened nor focused.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "disabled and open",
+            "behaviour": "The content shows, out of the reach of the keyboard and of screen readers: write open only for one that can be closed."
+        },
+        {
+            "case": "a page without a script",
+            "behaviour": "It works whole: the browser alone runs it."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "The details, its parts, open, disabled.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

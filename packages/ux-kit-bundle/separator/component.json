@@ -1,0 +1,88 @@
+{
+    "name": "Separator",
+    "summary": "A line between two parts of a page.",
+    "lot": "A",
+    "element": "hr",
+    "classes": ["isVertical"],
+    "pattern": {
+        "apg": null,
+        "html": "An hr."
+    },
+    "props": [
+        {
+            "name": "orientation",
+            "type": "'horizontal'|'vertical'",
+            "default": "horizontal",
+            "values": ["horizontal", "vertical"],
+            "description": "The separator orientation."
+        },
+        {
+            "name": "decorative",
+            "type": "bool",
+            "default": true,
+            "description": "Whether the separator is purely decorative (not semantic)."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "orientation",
+            "class": "isVertical",
+            "description": "Written for vertical."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "none while decorative, else separator with its orientation.",
+        "keyboard": "None.",
+        "live": "None.",
+        "wcag": ["1.3.1", "4.1.2"],
+        "notes": ["Decorative by default: what it separates is said by the headings."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "data-slot given",
+            "behaviour": "It replaces separator, for ButtonGroup:Separator."
+        },
+        {
+            "case": "vertical in a box without a height",
+            "behaviour": "Nothing shows: it takes the height of its row."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/PrimitiveRecipesTest.php",
+                "covers": "Decorative, then announced and vertical.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

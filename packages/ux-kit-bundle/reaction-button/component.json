@@ -1,0 +1,135 @@
+{
+    "name": "ReactionButton",
+    "summary": "One reaction: a button that says whether it is pressed, its emoji or its image, its label and its counter; the same as plain text for a viewer who cannot press it.",
+    "lot": "A",
+    "element": "button or span",
+    "classes": ["isVisuallyHidden", "isReaction"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+        "html": "A button of type submit with aria-pressed, or a span when interactive is false."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The name of the reaction."
+        },
+        {
+            "name": "emoji",
+            "type": "string|null",
+            "default": null,
+            "description": "The Unicode emoji; hidden from screen readers, which read the label."
+        },
+        {
+            "name": "image",
+            "type": "string|null",
+            "default": null,
+            "description": "The address of the image, when the reaction has no emoji."
+        },
+        {
+            "name": "imageAlt",
+            "type": "string|null",
+            "default": null,
+            "description": "The replacement text of the image; the label when null."
+        },
+        {
+            "name": "count",
+            "type": "int|null",
+            "default": null,
+            "description": "The counter; none is shown when null."
+        },
+        {
+            "name": "countLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers read instead of the counter."
+        },
+        {
+            "name": "pressed",
+            "type": "bool",
+            "default": false,
+            "description": "Whether this reaction is the viewer's."
+        },
+        {
+            "name": "interactive",
+            "type": "bool",
+            "default": true,
+            "description": "A button, or plain text for a viewer who cannot press it."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "interactive",
+            "class": null,
+            "description": "false writes a span, neither focused nor pressed."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "button, pressed or not; none for plain text.",
+        "keyboard": "Enter and the space bar press it, by the browser.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.4.1", "2.1.1", "4.1.2"],
+        "notes": [
+            "The emoji is hidden from screen readers, which read the label.",
+            "countLabel says what the counter counts; without it, the bare number is read."
+        ]
+    },
+    "states": [
+        {
+            "name": "not pressed",
+            "description": "aria-pressed=\"false\".",
+            "next": ["pressed"]
+        },
+        {
+            "name": "pressed",
+            "description": "aria-pressed=\"true\".",
+            "next": ["not pressed"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a count of zero or null",
+            "behaviour": "No counter."
+        },
+        {
+            "case": "an image and an emoji",
+            "behaviour": "The image is written; its alt is the label without imageAlt."
+        },
+        {
+            "case": "name and value of a form",
+            "behaviour": "Attributes, on the button."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ReactionRecipesTest.php",
+                "covers": "Pressed or not, an emoji or an image, the counter and its label, none at zero, the plain text.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

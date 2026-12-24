@@ -1,0 +1,72 @@
+{
+    "name": "Table",
+    "summary": "A table of data, which scrolls sideways inside its own box on a small screen.",
+    "lot": "A",
+    "element": "table",
+    "classes": ["isScrollable"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/table/",
+        "html": "A table in a div that scrolls."
+    },
+    "props": [],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "table.",
+        "keyboard": "None; the browser makes the box reachable where it does so for a scroller.",
+        "live": "None.",
+        "wcag": ["1.3.1", "1.4.10", "2.1.1"],
+        "notes": [
+            "Table:Caption names it.",
+            "Table:Head has scope=\"col\", or the scope given.",
+            "Its parts are Header, Body, Footer, Row, Head, Cell and Caption."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "attributes",
+            "behaviour": "They go on the table, not on the box around it."
+        },
+        {
+            "case": "a selected row",
+            "behaviour": "aria-selected on Table:Row, dressed with an edge at 3:1."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ContentRecipesTest.php",
+                "covers": "The table and its parts without a class, the scope of a header.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The edge and the fill of a selected row.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

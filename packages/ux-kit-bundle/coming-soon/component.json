@@ -1,0 +1,224 @@
+{
+    "name": "ComingSoon",
+    "summary": "A page for a site still to come: its logo, a line, an animated headline, paragraphs and an illustration.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isSplit",
+        "isFullHeight",
+        "isCover",
+        "isCoverBody",
+        "isNarrow",
+        "isEyebrow",
+        "isBleed",
+        "hasEntrance"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div with a header and a main, the headline in an hgroup."
+    },
+    "props": [
+        {
+            "name": "logoSrc",
+            "type": "string",
+            "required": true,
+            "description": "The logo image, PNG or SVG; \"{theme}\" and \"{locale}\" in it are replaced."
+        },
+        {
+            "name": "logoAlt",
+            "type": "string",
+            "required": true,
+            "description": "The text alternative of the logo, the name it writes."
+        },
+        {
+            "name": "eyebrow",
+            "type": "string",
+            "required": true,
+            "description": "The label above the headline, such as \"Coming soon\"."
+        },
+        {
+            "name": "words",
+            "type": "list<string>|string",
+            "required": true,
+            "description": "The word, or the words to cycle through, of the headline."
+        },
+        {
+            "name": "logoWebp",
+            "type": "string|null",
+            "default": null,
+            "description": "The WebP source of the logo."
+        },
+        {
+            "name": "logoHref",
+            "type": "string|null",
+            "default": null,
+            "description": "A link around the logo."
+        },
+        {
+            "name": "theme",
+            "type": "string|null",
+            "default": null,
+            "description": "The theme written in place of \"{theme}\" in the logo's sources."
+        },
+        {
+            "name": "locale",
+            "type": "string|null",
+            "default": null,
+            "description": "The locale written in place of \"{locale}\" in the logo's sources."
+        },
+        {
+            "name": "headlineText",
+            "type": "string|null",
+            "default": null,
+            "description": "Static text before the words of the headline."
+        },
+        {
+            "name": "paragraphs",
+            "type": "list<string>",
+            "default": [],
+            "description": "Paragraphs under the headline, each escaped."
+        },
+        {
+            "name": "illustrations",
+            "type": "list<string|array<string,mixed>>|string",
+            "default": [],
+            "description": "The illustrations to choose from; none leaves the column out."
+        },
+        {
+            "name": "illustrationAlt",
+            "type": "string",
+            "default": "",
+            "description": "The text alternative of an illustration that has none; an empty string for a decorative one."
+        },
+        {
+            "name": "seed",
+            "type": "int|null",
+            "default": null,
+            "description": "The seed of the illustration's choice; null draws one at random."
+        },
+        {
+            "name": "landmarks",
+            "type": "bool",
+            "default": true,
+            "description": "Whether the column is written as header and main landmarks; false when the page's layout has them."
+        },
+        {
+            "name": "logoWidth",
+            "type": "int|null",
+            "default": null,
+            "description": "The width of the logo, to reserve its space before it loads."
+        },
+        {
+            "name": "logoHeight",
+            "type": "int|null",
+            "default": null,
+            "description": "The height of the logo, to reserve its space before it loads."
+        },
+        {
+            "name": "logoPriority",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the logo is the main image of the page: fetched first and preloaded through Symfony WebLink."
+        },
+        {
+            "name": "logoLayout",
+            "type": "string|null",
+            "default": null,
+            "description": "How the logo fills its container, as for Image: \"fixed\", \"constrained\" or \"full-width\"."
+        },
+        {
+            "name": "logoAspect",
+            "type": "string|null",
+            "default": null,
+            "description": "The ratio of the logo's box, as for Image."
+        },
+        {
+            "name": "logoFit",
+            "type": "string|null",
+            "default": null,
+            "description": "How the logo fills its box, \"cover\" or \"contain\"."
+        },
+        {
+            "name": "logoPosition",
+            "type": "string|null",
+            "default": null,
+            "description": "Where the logo is cropped in its box."
+        },
+        {
+            "name": "illustrationLoading",
+            "type": "string",
+            "default": "lazy",
+            "values": ["lazy", "eager"],
+            "description": "How the illustration loads: \"lazy\" by default, \"eager\" when it shows above the fold at once."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "landmarks",
+            "class": null,
+            "description": "false writes div elements in place of header and main."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "banner and main, unless landmarks is false.",
+        "keyboard": "The link of the logo and those of the content.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.3.1", "2.2.2", "2.3.3", "2.4.6"],
+        "notes": [
+            "The line above the headline is no heading of its own.",
+            "The controller is that of AnimatedHeadline, installed with this recipe."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "inside the main of a layout",
+            "behaviour": "landmarks at false: a page has one main."
+        },
+        {
+            "case": "no illustration",
+            "behaviour": "One column."
+        },
+        {
+            "case": "a picture chosen at random in a page kept in cache",
+            "behaviour": "The same for everyone until the cache expires; seed chooses it."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ComingSoonTest.php",
+                "covers": "The whole page, its landmarks, its content, without landmarks nor illustration.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

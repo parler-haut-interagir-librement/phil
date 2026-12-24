@@ -34,6 +34,7 @@
 | `src/Test/RecipesPage.php` | `Phil\UxKitBundle\Test\RecipesPage`: the web root of every recipe of a kit, in each mode plain and under a strict Content Security Policy, with its stylesheet, that of its page, its controllers and the modules beside them, Stimulus and the files of its `media` directory |
 | `assets/listbox_core.js` | The core of a list box with a single choice, until its recipe comes: the keys, the moves going around |
 | `assets/toolbar_core.js` | The core of a toolbar, until its recipe comes: the arrows of its orientation, stopping at the ends |
+| `<recipe>/component.json` | The manifest of the component: its props, variants, controller, messages, accessibility, states, edge cases, tests and known issues, checked against the recipe |
 | `logo/manifest.json`, `logo/README.md` | The `Logo` recipe |
 | `logo/templates/components/Logo.html.twig` | The `Logo` component |
 | `animated-headline/manifest.json`, `animated-headline/README.md` | The `AnimatedHeadline` recipe |
@@ -71,7 +72,6 @@
 | `badge/manifest.json`, `badge/README.md` | The `Badge` recipe |
 | `badge/templates/components/` | The `Badge` component and its parts |
 | `button/manifest.json`, `button/README.md` | The `Button` recipe |
-| `button/component.json` | The manifest of the `Button` component, checked against the recipe |
 | `button/templates/components/` | The `Button` component and its parts |
 | `button-group/manifest.json`, `button-group/README.md` | The `ButtonGroup` recipe |
 | `button-group/templates/components/` | The `ButtonGroup` component and its parts |
@@ -88,7 +88,6 @@
 | `tabs/templates/components/` | The `Tabs` component and its parts |
 | `tabs/assets/controllers/` | The Stimulus controller of the recipe and its core, `tabs_core.js` |
 | `accordion/manifest.json`, `accordion/README.md` | The `Accordion` recipe |
-| `accordion/component.json` | The manifest of the `Accordion` component, checked against the recipe |
 | `accordion/templates/components/` | The `Accordion` component and its parts |
 | `dialog/manifest.json`, `dialog/README.md` | The `Dialog` recipe |
 | `dialog/templates/components/` | The `Dialog` component and its parts |
@@ -101,7 +100,6 @@
 | `tooltip/templates/components/` | The `Tooltip` component and its parts |
 | `tooltip/assets/controllers/` | The Stimulus controller of the recipe and its core, `tooltip_core.js` |
 | `pagination/manifest.json`, `pagination/README.md` | The `Pagination` recipe |
-| `pagination/component.json` | The manifest of the `Pagination` component, checked against the recipe |
 | `pagination/templates/components/` | The `Pagination` component and its parts |
 | `carousel/manifest.json`, `carousel/README.md` | The `Carousel` recipe |
 | `carousel/templates/components/` | The `Carousel` component and its parts |
@@ -113,7 +111,6 @@
 | `skip-link/manifest.json`, `skip-link/README.md` | The `SkipLink` recipe |
 | `skip-link/templates/components/` | The `SkipLink` component |
 | `alert/manifest.json`, `alert/README.md` | The `Alert` recipe |
-| `alert/component.json` | The manifest of the `Alert` component, checked against the recipe |
 | `alert/templates/components/` | The `Alert` component and its parts |
 | `avatar/manifest.json`, `avatar/README.md` | The `Avatar` recipe |
 | `avatar/templates/components/` | The `Avatar` component and its parts |
@@ -195,7 +192,6 @@
 | `highlight/templates/components/` | The `Highlight` component |
 | `highlight/assets/controllers/` | The core, `highlight_core.js` |
 | `time/manifest.json`, `time/README.md` | The `Time` recipe |
-| `time/component.json` | The manifest of the `Time` component: its props, variants, accessibility, states, edge cases and tests, checked against the recipe |
 | `time/templates/components/` | The `Time` component |
 | `time/assets/controllers/` | The Stimulus controller of the recipe and its core, `time_core.js`, without Stimulus or the DOM |
 | `progress-ring/manifest.json`, `progress-ring/README.md` | The `ProgressRing` recipe |

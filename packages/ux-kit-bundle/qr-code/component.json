@@ -1,0 +1,105 @@
+{
+    "name": "QrCode",
+    "summary": "A QR code in a figure, with what it holds written beside it, drawn on the server by phil/qr-code-bundle.",
+    "lot": "A",
+    "element": "figure",
+    "classes": ["isQrCode"],
+    "pattern": {
+        "apg": null,
+        "html": "The figure written by the component PhilQrCode:QrCode."
+    },
+    "props": [
+        {
+            "name": "content",
+            "type": "mixed",
+            "required": true,
+            "description": "A text, or the array of a typed content of the bundle."
+        },
+        {
+            "name": "alt",
+            "type": "string",
+            "default": "",
+            "description": "The name of the image for screen readers."
+        },
+        {
+            "name": "caption",
+            "type": "bool",
+            "default": true,
+            "description": "Whether what the code holds is written beside it."
+        },
+        {
+            "name": "size",
+            "type": "int|null",
+            "default": null,
+            "description": "The width and height of the image in pixels; the size of the bundle when null."
+        },
+        {
+            "name": "level",
+            "type": "string|null",
+            "default": null,
+            "description": "The error correction level, L, M, Q or H; the level of the bundle when null."
+        },
+        {
+            "name": "logo",
+            "type": "string",
+            "default": "",
+            "description": "The name of a logo of the configuration of the bundle."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "figure; img with alt.",
+        "keyboard": "The link of the caption, for a web address.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.4.1", "2.4.4"],
+        "notes": ["The caption says what the code holds; without alt the image is hidden behind it, read once."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without phil/qr-code-bundle",
+            "behaviour": "The rendering fails: the recipe requires it."
+        },
+        {
+            "case": "caption at false without alt",
+            "behaviour": "Nothing says what the code holds: give one of them."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/PrimitiveRecipesTest.php",
+                "covers": "The code through its bundle, its props and its class.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

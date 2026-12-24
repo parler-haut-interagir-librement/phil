@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4855b13761948839fa8fd42471e8ee61230e1167209188366091c4965df6188 -->
+<!-- phil-dev source-sha256=0692dcee6ccddb6b745ceacb734a3864573368bd4933dcc22fc60cd610035a3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -79,7 +79,8 @@ La prochaine version est la 0.11.0-alpha.
 - La recette `Highlight`, le filtre `highlight_terms` et le noyau `highlight_core.js` : les mots cherchés dans des
   éléments `mark`, quels que soient leur casse, leurs accents et leurs ligatures.
 - Les filtres `signed`, `value_change`, `number_compact`, `bytes` et `duration_long`, écrits par ICU.
-- Le `component.json` de `RelativeTime`, de `Link` et de `Highlight`.
+- Le `component.json` de chaque recette : ses props, ses variantes, son contrôleur, ses messages, son accessibilité, ses
+  états, ses cas limites, ses tests et ses défauts connus, vérifié contre ses gabarits.
 - La cible de navigateurs des recettes, Baseline « newly available », dans le guide d'installation.
 - axe-core audite chaque recette dans les tests navigateur, et de nouveau le contraste de chaque texte sous le pointeur,
   enfoncé et au focus ; la suite vérifie aussi les états en couleurs forcées. L'apparence suit `phil/ux-css` 0.9.

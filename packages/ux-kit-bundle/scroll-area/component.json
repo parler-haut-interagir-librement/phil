@@ -1,0 +1,88 @@
+{
+    "name": "ScrollArea",
+    "summary": "A box whose content scrolls inside it, with thin scroll bars.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isScrollArea", "isVertical", "isHorizontal"],
+    "pattern": {
+        "apg": null,
+        "html": "A div that scrolls; with label, a region in the tab order."
+    },
+    "props": [
+        {
+            "name": "orientation",
+            "type": "'vertical'|'horizontal'|'both'",
+            "default": "vertical",
+            "values": ["vertical", "horizontal", "both"],
+            "description": "The direction in which the content scrolls."
+        },
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the region, read by screen readers; it makes the box reachable at the keyboard."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "orientation",
+            "class": "isVertical isHorizontal",
+            "description": "The axis that scrolls; both writes neither."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "region with label, none without.",
+        "keyboard": "With label, Tab reaches it and the arrows scroll it, by the browser.",
+        "live": "None.",
+        "wcag": ["1.4.10", "2.1.1", "2.4.7", "4.1.2"],
+        "notes": ["A region needs a name: without label, no role."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "The content where it was scrolled.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without label, nothing focusable inside",
+            "behaviour": "The browser makes the scroller reachable itself, where it does so; give a label for the others."
+        },
+        {
+            "case": "an unknown orientation",
+            "behaviour": "vertical."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "A region only when named, its orientation.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The keyboard scrolls it.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

@@ -1,0 +1,87 @@
+{
+    "name": "Checkbox",
+    "summary": "The checkbox of the browser, drawn by phil-ux, linked to the field that holds it.",
+    "lot": "A",
+    "element": "input",
+    "classes": [],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
+        "html": "An input of type checkbox, in or beside its label."
+    },
+    "props": [],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "checkbox, that of the element.",
+        "keyboard": "The space bar checks it, by the browser.",
+        "live": "None.",
+        "wcag": ["1.3.1", "1.4.11", "3.3.2", "4.1.2"],
+        "notes": [
+            "Named by a Label or a Field:Label.",
+            "Inside a Field with for, it takes the identifier, aria-describedby and aria-invalid."
+        ]
+    },
+    "states": [
+        {
+            "name": "unchecked",
+            "description": "Not submitted with the form.",
+            "next": ["checked", "disabled"]
+        },
+        {
+            "name": "checked",
+            "description": "Submitted with its value, on without one.",
+            "next": ["unchecked", "disabled"]
+        },
+        {
+            "name": "disabled",
+            "description": "The disabled attribute: not focused, not submitted.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an attribute of the page",
+            "behaviour": "Every attribute reaches the element, and wins over what a field gives."
+        },
+        {
+            "case": "a mixed state",
+            "behaviour": "Only a script sets indeterminate, a property without an attribute: the recipe offers no prop for it."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/FormRecipesTest.php",
+                "covers": "The checkbox and its attributes.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "Inside a Field, the links of the field.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["No prop for the mixed state of a parent checkbox (VB10), put off until after 1.0."]
+    }
+}

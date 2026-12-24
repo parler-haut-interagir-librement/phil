@@ -1,0 +1,220 @@
+{
+    "name": "Gallery",
+    "summary": "A list of images in a grid as wide as its container, or in a row that snaps, each under its caption, opened in a Lightbox when asked.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isGallery", "isDeferred", "hasLayoutCarousel"],
+    "pattern": {
+        "apg": null,
+        "html": "A div around a ul of li, each with a Picture or a Lightbox."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The name of the list, which screen readers read, such as \"Photos of the festival\"."
+        },
+        {
+            "name": "images",
+            "type": "list<array{src:string,alt:string,width:int,height:int,srcset?:string|array<int|string,string>,sources?:list<array<string,mixed>>,position?:string,full?:array<string,mixed>,caption?:string,credit?:string,license?:string,licenseHref?:string,creation?:string,creationLabel?:string,preview?:string,description?:string,id?:string,transition?:string}>",
+            "default": [],
+            "description": "The images, each with the props of a Picture, its name in a view transition, and the full image of its lightbox."
+        },
+        {
+            "name": "aspect",
+            "type": "string|null",
+            "default": null,
+            "description": "The ratio every image is cropped to, as for Image, so that the rows line up."
+        },
+        {
+            "name": "fit",
+            "type": "string|null",
+            "default": null,
+            "description": "How every image fills its box, \"cover\" or \"contain\"."
+        },
+        {
+            "name": "sizes",
+            "type": "string|null",
+            "default": null,
+            "description": "The sizes of the candidates of widths, as wide as a column of the grid, \"(min-width: 48rem) 33vw, 100vw\"."
+        },
+        {
+            "name": "lightbox",
+            "type": "bool",
+            "default": false,
+            "description": "Whether each image opens in a Lightbox, which the lightbox recipe draws."
+        },
+        {
+            "name": "id",
+            "type": "string|null",
+            "default": null,
+            "description": "The identifier of the gallery, from which those of its lightboxes are made: \"gallery\" when null."
+        },
+        {
+            "name": "openLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "Words screen readers read after the text alternative of each lightbox's button, such as \"Enlarge\"."
+        },
+        {
+            "name": "closeLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers read for the close button of each lightbox; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "deferred",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the gallery is long or far below the fold: its figures off screen rendered only as they come near, with content-visibility, and its images fetched after the others."
+        },
+        {
+            "name": "placeholder",
+            "type": "string|null",
+            "default": null,
+            "description": "The colour the box of every image is painted while it loads, as for Image."
+        },
+        {
+            "name": "descriptionLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The words of the summary of each description's disclosure; those of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "layout",
+            "type": "string|null",
+            "default": null,
+            "description": "How the figures are laid out: in a grid that fills the container when null, or \"carousel\", a row that scrolls and snaps."
+        },
+        {
+            "name": "previousLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers read for the button that scrolls a carousel back, where the browser draws it; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "nextLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers read for the button that scrolls a carousel on, where the browser draws it; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "captionPosition",
+            "type": "string",
+            "default": "below",
+            "description": "Where the caption of each image stands, as for Image: \"below\" or \"overlay\"; a lightbox keeps its own under its thumbnail."
+        },
+        {
+            "name": "frame",
+            "type": "string|null",
+            "default": null,
+            "description": "The frame of every image, as for Image: \"rounded\", \"framed\", \"raised\" or \"token\", separated by spaces."
+        },
+        {
+            "name": "pixelated",
+            "type": "bool",
+            "default": false,
+            "description": "Whether every image is pixel art, enlarged without blurring its pixels, in its lightbox too."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "layout",
+            "class": "hasLayoutCarousel",
+            "description": "carousel: a row that scrolls and snaps."
+        },
+        {
+            "prop": "deferred",
+            "class": "isDeferred",
+            "description": "Figures off screen are not rendered until they come near."
+        },
+        {
+            "prop": "lightbox",
+            "class": null,
+            "description": "Each image in a Lightbox."
+        }
+    ],
+    "controller": null,
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["gallery.previous", "gallery.next"]
+    },
+    "a11y": {
+        "role": "list, named by label.",
+        "keyboard": "As a carousel, Tab reaches the row and the arrows scroll it, by the browser; with lightbox, each thumbnail is a button.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.3.1", "1.4.10", "2.1.1", "2.2.2", "4.1.2"],
+        "notes": [
+            "role=\"list\" keeps the list where the browser drops it without markers.",
+            "A carousel never moves on its own; its markers and buttons are those of the browser, named by the recipe.",
+            "With lightbox, the controller is that of the recipe Lightbox, installed with this one."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an image refused or without an address",
+            "behaviour": "It takes no place; without an image left, nothing is written."
+        },
+        {
+            "case": "two galleries with lightbox",
+            "behaviour": "Each needs its id, from which the identifiers of its dialogs derive."
+        },
+        {
+            "case": "a browser without ::scroll-marker",
+            "behaviour": "The row still scrolls and snaps."
+        },
+        {
+            "case": "deferred without the size of an image",
+            "behaviour": "Its figure takes the size of the stylesheet until it is drawn."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/GalleryTest.php",
+                "covers": "The list, its figures and lightboxes, their identifiers, a refused image, deferred, as a carousel.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ImageFramesTest.php",
+                "covers": "The frame, the pixel art and the transition of each image.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The columns follow the container; the row snaps and scrolls at the arrows; deferred figures keep their ratio.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

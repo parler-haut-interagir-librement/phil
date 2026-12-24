@@ -1,0 +1,131 @@
+{
+    "name": "Toggle",
+    "summary": "A button that stays pressed, on a checkbox submitted with the form.",
+    "lot": "A",
+    "element": "label",
+    "classes": ["isSmall", "isLarge", "isToggle", "isOutline", "isToggleInput"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
+        "html": "A label around an input of type checkbox."
+    },
+    "props": [
+        {
+            "name": "variant",
+            "type": "'default'|'outline'",
+            "default": "default",
+            "values": ["default", "outline"],
+            "description": "The visual style variant."
+        },
+        {
+            "name": "size",
+            "type": "'default'|'sm'|'lg'",
+            "default": "default",
+            "values": ["default", "sm", "lg"],
+            "description": "The toggle size."
+        },
+        {
+            "name": "pressed",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the toggle is pressed on initial render."
+        },
+        {
+            "name": "disabled",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the toggle is disabled."
+        },
+        {
+            "name": "name",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the form field, submitted while the toggle is pressed."
+        },
+        {
+            "name": "value",
+            "type": "string",
+            "default": "on",
+            "description": "The value submitted while the toggle is pressed."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "variant",
+            "class": "isOutline",
+            "description": "Written for outline."
+        },
+        {
+            "prop": "size",
+            "class": "isSmall isLarge",
+            "description": "sm and lg."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "checkbox.",
+        "keyboard": "Tab reaches it, the space bar presses it, by the browser.",
+        "live": "None.",
+        "wcag": ["1.4.1", "1.4.11", "2.1.1", "2.4.7", "4.1.2"],
+        "notes": [
+            "The checkbox is out of sight, never display: none; the focus ring goes around the whole toggle.",
+            "An icon alone needs hidden words."
+        ]
+    },
+    "states": [
+        {
+            "name": "off",
+            "description": "Not submitted.",
+            "next": ["on", "disabled"]
+        },
+        {
+            "name": "on",
+            "description": "Submitted with value; the loud edge of the brand.",
+            "next": ["off", "disabled"]
+        },
+        {
+            "name": "disabled",
+            "description": "Not focused, not submitted.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without name",
+            "behaviour": "Nothing is submitted."
+        },
+        {
+            "case": "a page without a script",
+            "behaviour": "It works whole: the browser alone runs it."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "The checkbox in its label, pressed, disabled, its name and value, its variants.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The space bar presses it; its edge when it is on.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

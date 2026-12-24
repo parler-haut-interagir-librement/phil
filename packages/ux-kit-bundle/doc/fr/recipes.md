@@ -1,8 +1,10 @@
-<!-- phil-dev source-sha256=2dcf2173e3e64effae435937abb10f194c4daf1484d29c408c772cc706c30880 -->
+<!-- phil-dev source-sha256=730e91768be3bd53256acbb5451437a3f57241c66e710b031a767277b328476a -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
-composant prend aussi d'autres attributs, écrits sur son élément racine, une `class` s'ajoutant à la sienne.
+composant prend aussi d'autres attributs, écrits sur son élément racine, une `class` s'ajoutant à la sienne. Le
+`component.json` à côté de chaque README donne le reste : variantes, accessibilité, états, cas limites, tests et défauts
+connus.
 
 ## Logo
 
@@ -473,7 +475,7 @@ avec `as="a"`. Sa couleur vient du vocabulaire partagé : `primary`, l'apparence
 et `isNeutral`. `outline`, `ghost` et `link` sont des apparences, gardées dans `variant` jusqu'à ce qu'elles deviennent
 des props à elles. `destructive` devient `danger` et `default` devient `primary`, sans alias : une valeur inconnue fait
 échouer le rendu là où Twig est strict. Ni `data-variant` ni `data-size`. `loading` écrit `aria-busy="true"`, que
-phil-ux habille d'un indicateur de chargement ; le bouton reste actif. Son manifeste est `button/component.json`.
+phil-ux habille d'un indicateur de chargement ; le bouton reste actif.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -770,7 +772,7 @@ Composants : `<twig:Pagination>`, `<twig:Pagination:Content>`, `<twig:Pagination
 
 Ses mots viennent des messages `pagination.*` du domaine `phil_ux_kit`, dans la langue de la page ; une prop laissée à
 `null` prend son message. `Pagination:Previous` et `Pagination:Next` sans `href`, ou avec un `href` nul ou vide, gardent
-leur place avec `role="link"` et `aria-disabled="true"`, hors du focus. Son manifeste est `pagination/component.json`.
+leur place avec `role="link"` et `aria-disabled="true"`, hors du focus.
 
 `<twig:Pagination>`
 
@@ -908,8 +910,7 @@ Composants : `<twig:Alert>`, `<twig:Alert:Action>`, `<twig:Alert:Description>`, 
 `neutral` et `secondary` n'écrivent aucune classe, `primary`, `success`, `warning` et `danger` une tonalité de phil-ux.
 `destructive` devient `danger` et `default` devient `neutral`, sans alias : une valeur inconnue fait échouer le rendu là
 où Twig est strict. Elle ne prend **aucun rôle d'elle-même** : un avis rendu avec la page se lit dans son fil ; donnez
-`role="status"` à un avis écrit plus tard, et `role="alert"` seulement à un avis urgent, qui interrompt. Son manifeste
-est `alert/component.json`.
+`role="status"` à un avis écrit plus tard, et `role="alert"` seulement à un avis urgent, qui interrompt.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1636,8 +1637,7 @@ l'événement `tag:remove`, qui peut être annulé et dont le `detail.name` est 
 
 `<twig:RelativeTime>` : un `time` sans classe, le moment écrit en entier par ICU, puis comme le temps écoulé depuis
 maintenant par le contrôleur `relative-time`, sur une seule minuterie, relancée quand la page revient. La date suit en
-texte caché, jamais dans un `title`. Les mots viennent du noyau `relative_time_core.js`. Son manifeste est
-`relative-time/component.json`.
+texte caché, jamais dans un `title`. Les mots viennent du noyau `relative_time_core.js`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1651,7 +1651,7 @@ texte caché, jamais dans un `title`. Les mots viennent du noyau `relative_time_
 
 ## Link
 
-`<twig:Link>` : un `a`, sans classe dans une phrase. Son manifeste est `link/component.json`.
+`<twig:Link>` : un `a`, sans classe dans une phrase.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1664,7 +1664,7 @@ texte caché, jamais dans un `title`. Les mots viennent du noyau `relative_time_
 
 `<twig:Highlight>` : un texte dont les mots cherchés sont dans des éléments `mark`, écrit par le filtre
 `highlight_terms`. Un script fait de même avec `highlight()` de `highlight_core.js`, qui donne des morceaux de texte,
-jamais de HTML. Son manifeste est `highlight/component.json`.
+jamais de HTML.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1691,8 +1691,7 @@ dernier, ou dans celle de la page ; une valeur absente n'écrit rien.
 `<twig:Time>` : un `time` sans classe, habillé par la base de `phil/ux-css`, son texte écrit par `format_datetime` de `twig/intl-extra`, son
 `datetime` l'instant avec son décalage, ou le jour pour une date seule ; rien pour un moment manquant. Avec `isLocal`,
 contrôleur `time`, qui réécrit le moment une fois dans le fuseau du navigateur, par son noyau `time_core.js`. Le fuseau
-et l'heure du lecteur sont dits par les messages `time.zone` et `time.local` du domaine `phil_ux_kit`. Son manifeste
-est `time/component.json`.
+et l'heure du lecteur sont dits par les messages `time.zone` et `time.local` du domaine `phil_ux_kit`.
 
 | Prop | Par défaut | |
 |---|---|---|

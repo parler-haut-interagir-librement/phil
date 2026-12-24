@@ -1,0 +1,155 @@
+{
+    "name": "Chart",
+    "summary": "A chart drawn by the server in SVG, bars or lines, with the table of its values.",
+    "lot": "A",
+    "element": "figure",
+    "classes": [
+        "isPrimary",
+        "isInfo",
+        "isSuccess",
+        "isWarning",
+        "isDanger",
+        "isNeutral",
+        "isChart",
+        "isChartCaption",
+        "isChartImage",
+        "isChartGrid",
+        "isChartTick",
+        "isChartSeries",
+        "isChartBar",
+        "isChartLine",
+        "isChartAxis",
+        "isChartLegend",
+        "isChartSwatch",
+        "isChartTable",
+        "isChartData",
+        "isVisuallyHidden"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A figure, its figcaption, an svg and a table."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the chart shows, written as its caption."
+        },
+        {
+            "name": "labels",
+            "type": "array",
+            "required": true,
+            "description": "The labels of the values, along the horizontal axis, oldest first."
+        },
+        {
+            "name": "series",
+            "type": "array",
+            "required": true,
+            "description": "The series, each a mapping of its `label` and its `values`, one per label."
+        },
+        {
+            "name": "type",
+            "type": "'bar'|'line'",
+            "default": "bar",
+            "values": ["bar", "line"],
+            "description": "How the values are drawn."
+        },
+        {
+            "name": "width",
+            "type": "int",
+            "default": 640,
+            "description": "The width of the drawing."
+        },
+        {
+            "name": "height",
+            "type": "int",
+            "default": 320,
+            "description": "The height of the drawing."
+        },
+        {
+            "name": "tableLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The summary of a disclosure showing the table of the values; without it, the table is read by screen readers alone."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "type",
+            "class": null,
+            "description": "data-type; a rect per value, or a path per series."
+        },
+        {
+            "prop": "tableLabel",
+            "class": null,
+            "description": "The table in a disclosure everyone sees."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "figure, named by its caption; the drawing is hidden.",
+        "keyboard": "The disclosure of the table, by the browser; none without.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.3.1", "1.4.1", "1.4.11"],
+        "notes": [
+            "Screen readers read the table of the same values.",
+            "With several series, the legend writes each name and the lines differ by their dashes."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a missing value",
+            "behaviour": "Left out, the line broken there; a value alone between two of them is a dot."
+        },
+        {
+            "case": "more than 366 labels or six series",
+            "behaviour": "The last 366 labels and the first six series."
+        },
+        {
+            "case": "every value equal, or none",
+            "behaviour": "The scale keeps a step above."
+        },
+        {
+            "case": "negative values",
+            "behaviour": "The scale goes under zero, its axis drawn there."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ChartRecipesTest.php",
+                "covers": "The steps of the scale, bars and lines, a missing value, the legend, the table, the bounds.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. Each series has its colour; the chart fits a phone.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

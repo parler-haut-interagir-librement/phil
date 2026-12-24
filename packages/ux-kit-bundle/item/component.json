@@ -1,0 +1,125 @@
+{
+    "name": "Item",
+    "summary": "One entry of a list: its media, its title and description, its actions.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isOutline",
+        "isMuted",
+        "isItem",
+        "isSmall",
+        "isItemActions",
+        "isItemContent",
+        "isItemDescription",
+        "isItemFooter",
+        "isItemGroup",
+        "isItemHeader",
+        "isItemMedia",
+        "hasIcon",
+        "hasImage",
+        "isItemSeparator",
+        "isItemTitle"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div, an li in an Item:Group, or an a."
+    },
+    "props": [
+        {
+            "name": "variant",
+            "type": "'default'|'outline'|'muted'",
+            "default": "default",
+            "values": ["default", "outline", "muted"],
+            "description": "The visual style variant."
+        },
+        {
+            "name": "size",
+            "type": "'default'|'sm'",
+            "default": "default",
+            "values": ["default", "sm"],
+            "description": "The item size."
+        },
+        {
+            "name": "as",
+            "type": "'div'|'a'|'li'",
+            "default": "div",
+            "values": ["div", "a", "li"],
+            "description": "The HTML tag to render; use `a` when the whole item navigates and `li` in an `Item:Group`."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "variant",
+            "class": "isOutline isMuted",
+            "description": "outline and muted."
+        },
+        {
+            "prop": "size",
+            "class": "isSmall",
+            "description": "Written for sm."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "None; listitem with as=\"li\", link with as=\"a\".",
+        "keyboard": "That of the link and of the actions.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.3.1", "2.4.4", "4.1.2"],
+        "notes": [
+            "Item:Group is a list, role=\"list\" keeping it one without markers.",
+            "Item:Media is hidden from screen readers: the title says what the picture would.",
+            "Its parts are Group, Media, Content, Title, Description, Actions, Header, Footer and Separator."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "as=\"a\" with a button inside",
+            "behaviour": "Invalid: an item that is a link holds no other control."
+        },
+        {
+            "case": "an unknown element in as",
+            "behaviour": "div."
+        },
+        {
+            "case": "an Item without as=\"li\" in an Item:Group",
+            "behaviour": "Invalid: a list holds li elements."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "The item, its parts, its variants, the list and its separators, the link.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

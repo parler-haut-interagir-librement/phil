@@ -1,0 +1,220 @@
+{
+    "name": "SignupForm",
+    "summary": "A sign-up form in a card: an optional name, the email address, the new password with its rule and its repetition, each field naming its errors.",
+    "lot": "A",
+    "element": "section",
+    "classes": [
+        "isCard",
+        "isSignupForm",
+        "isStack",
+        "isField",
+        "isDanger",
+        "isFieldDescription",
+        "isFieldError",
+        "isPrimary"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A section named by its h2, around a form sent by POST; no script."
+    },
+    "props": [
+        {
+            "name": "action",
+            "type": "string",
+            "required": true,
+            "description": "The address the form posts to."
+        },
+        {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "The title of the card."
+        },
+        {
+            "name": "emailLabel",
+            "type": "string",
+            "required": true,
+            "description": "The label of the email field."
+        },
+        {
+            "name": "passwordLabel",
+            "type": "string",
+            "required": true,
+            "description": "The label of the password field."
+        },
+        {
+            "name": "submitLabel",
+            "type": "string",
+            "required": true,
+            "description": "The label of the button that signs up."
+        },
+        {
+            "name": "description",
+            "type": "string|null",
+            "default": null,
+            "description": "A sentence under the title."
+        },
+        {
+            "name": "id",
+            "type": "string",
+            "default": "signup",
+            "description": "The identifier of the form, from which the identifiers of its fields are made."
+        },
+        {
+            "name": "nameLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The label of a name field, left out when null."
+        },
+        {
+            "name": "confirmLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The label of the repeated password, left out when null."
+        },
+        {
+            "name": "passwordHint",
+            "type": "string|null",
+            "default": null,
+            "description": "The rule of the password, written under its field."
+        },
+        {
+            "name": "passwordMinLength",
+            "type": "int",
+            "default": 12,
+            "description": "The shortest password the field accepts."
+        },
+        {
+            "name": "nameField",
+            "type": "string",
+            "default": "name",
+            "description": "The name of the name field."
+        },
+        {
+            "name": "emailField",
+            "type": "string",
+            "default": "email",
+            "description": "The name of the email field."
+        },
+        {
+            "name": "passwordField",
+            "type": "string",
+            "default": "password",
+            "description": "The name of the password field."
+        },
+        {
+            "name": "confirmField",
+            "type": "string",
+            "default": "password_confirmation",
+            "description": "The name of the repeated password field."
+        },
+        {
+            "name": "values",
+            "type": "array<string,mixed>",
+            "default": {},
+            "description": "The values written back after a refused submission, by field name; passwords are never written back."
+        },
+        {
+            "name": "errors",
+            "type": "array<string,list<string>>",
+            "default": {},
+            "description": "The error messages by field name, already translated."
+        },
+        {
+            "name": "csrfToken",
+            "type": "string|null",
+            "default": null,
+            "description": "The CSRF token, written in a hidden field when given."
+        },
+        {
+            "name": "csrfField",
+            "type": "string",
+            "default": "_token",
+            "description": "The name of the CSRF field."
+        },
+        {
+            "name": "loginHref",
+            "type": "string|null",
+            "default": null,
+            "description": "The address of the sign-in page."
+        },
+        {
+            "name": "loginLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The text of the link to the sign-in page."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "region, named by its title.",
+        "keyboard": "That of the fields and the button.",
+        "live": "None: the errors are part of the page.",
+        "wcag": ["1.3.1", "1.3.5", "3.3.1", "3.3.2", "3.3.8", "4.1.2"],
+        "notes": [
+            "The autocompletion is name, email, then new-password, for which a password manager proposes one.",
+            "The rule of the password and the errors of a field are named by aria-describedby."
+        ]
+    },
+    "states": [
+        {
+            "name": "first",
+            "description": "No error.",
+            "next": ["refused"]
+        },
+        {
+            "name": "refused",
+            "description": "The page rendered again with the errors and the values, never a password.",
+            "next": ["refused"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "nameLabel or confirmLabel null",
+            "behaviour": "The field is left out."
+        },
+        {
+            "case": "errors under a name the form does not write",
+            "behaviour": "Not shown: the keys are the names of the fields."
+        },
+        {
+            "case": "loginHref without loginLabel, or the reverse",
+            "behaviour": "The link is left out."
+        },
+        {
+            "case": "minlength",
+            "behaviour": "Only a help in the browser: the server checks the password."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/BlockRecipesTest.php",
+                "covers": "The form alone and refused: names, autocompletion, rule, errors, no password written back.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

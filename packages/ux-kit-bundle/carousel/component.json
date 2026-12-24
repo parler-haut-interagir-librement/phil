@@ -1,0 +1,227 @@
+{
+    "name": "Carousel",
+    "summary": "Slides in a row, on native scroll snapping, with buttons and an automatic play on request.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isCarouselFrame",
+        "isVertical",
+        "hasCenteredSlides",
+        "hasEndSlides",
+        "isCarouselToggle",
+        "isCarouselViewport",
+        "isCarouselTrack",
+        "isCarouselSlide",
+        "isCarouselNext",
+        "isVisuallyHidden",
+        "isCarouselPrevious"
+    ],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/",
+        "html": "A div around a group that scrolls and buttons."
+    },
+    "props": [
+        {
+            "name": "orientation",
+            "type": "'horizontal'|'vertical'",
+            "default": "horizontal",
+            "values": ["horizontal", "vertical"],
+            "description": "The axis the slides scroll along."
+        },
+        {
+            "name": "align",
+            "type": "'start'|'center'|'end'",
+            "default": "center",
+            "values": ["start", "center", "end"],
+            "description": "The alignment of the selected slide inside the viewport."
+        },
+        {
+            "name": "loop",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the carousel wraps around after the last slide."
+        },
+        {
+            "name": "options",
+            "type": "array",
+            "default": {},
+            "description": "Extra options read by the controller, merged over `align` and `loop`."
+        },
+        {
+            "name": "autoplay",
+            "type": "int",
+            "default": 0,
+            "description": "The delay in milliseconds between two automatic slide changes. Zero disables autoplay."
+        },
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "The accessible name of the carousel region; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "roleDescription",
+            "type": "string|null",
+            "default": null,
+            "description": "What the carousel is announced as; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "pauseLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The text of the button while the slides play; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "playLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The text of the button once paused; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "slideLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of each slide, `{index}` and `{count}` replaced: its position from 1 and the number of slides; that of the phil_ux_kit catalog when null."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "orientation",
+            "class": "isVertical",
+            "description": "Written for vertical."
+        },
+        {
+            "prop": "align",
+            "class": "hasCenteredSlides hasEndSlides",
+            "description": "center and end; no class for start."
+        }
+    ],
+    "controller": {
+        "identifier": "carousel",
+        "core": "carousel_core.js",
+        "values": {
+            "orientation": "The direction the slides scroll in.",
+            "options": "loop, whether the end leads to the start.",
+            "autoplay": "Milliseconds between two slides; 0 for none.",
+            "pauseLabel": "The text of the button while it plays.",
+            "playLabel": "The text of the button once paused.",
+            "slideLabel": "The name of a slide, its position and their number replaced."
+        },
+        "events": [
+            {
+                "name": "carousel:select",
+                "description": "The slide shown changed; detail holds its index and the count."
+            }
+        ]
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": [
+            "carousel.slide",
+            "carousel.pause",
+            "carousel.label",
+            "carousel.role",
+            "carousel.play",
+            "carousel.slide_role",
+            "carousel.next",
+            "carousel.previous"
+        ]
+    },
+    "a11y": {
+        "role": "region with a role description, its slides groups named by their position.",
+        "keyboard": "Tab reaches the slides, then the buttons; the arrows go from slide to slide.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.1.1", "2.2.2", "2.3.3", "4.1.2"],
+        "notes": [
+            "The automatic play has a pause button, holds under the pointer, the focus or in a hidden tab, and never runs under prefers-reduced-motion.",
+            "Its parts are Content, Item, Previous and Next."
+        ]
+    },
+    "states": [
+        {
+            "name": "still",
+            "description": "The slides move only when asked.",
+            "next": []
+        },
+        {
+            "name": "playing",
+            "description": "With autoplay: a slide after the other.",
+            "next": ["held", "paused"]
+        },
+        {
+            "name": "held",
+            "description": "Under the pointer or the focus, or in a hidden tab.",
+            "next": ["playing"]
+        },
+        {
+            "name": "paused",
+            "description": "By its button.",
+            "next": ["playing"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The slides scroll; the buttons stay hidden."
+        },
+        {
+            "case": "the first or the last slide",
+            "behaviour": "The button that leads nowhere is disabled, unless loop."
+        },
+        {
+            "case": "a slide with a label",
+            "behaviour": "Its label, in place of its position."
+        },
+        {
+            "case": "right to left",
+            "behaviour": "The arrows and the buttons follow the direction of the page."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/InteractiveRecipesTest.php",
+                "covers": "The region, the slides, the buttons, the names, the automatic play.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/carousel.test.mjs",
+                "covers": "The controller: the steps, the ends, the pause.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It moves at its button and at the arrows.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

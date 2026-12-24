@@ -1,0 +1,82 @@
+{
+    "name": "Timeline",
+    "summary": "Dated entries down a line, each with its marker, its date and its content.",
+    "lot": "A",
+    "element": "ol",
+    "classes": ["isTimeline", "isTimelineItem", "isTimelineDate", "isTimelineContent"],
+    "pattern": {
+        "apg": null,
+        "html": "An ol of li, each with a time."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers call the list of entries."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "list, named by label.",
+        "keyboard": "None.",
+        "live": "None.",
+        "wcag": ["1.3.1", "1.4.1"],
+        "notes": [
+            "The line and the markers are drawn by the stylesheet alone, in the colour of the text under forced colours.",
+            "Its part is Timeline:Item, its date a time element."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "The entries in the order given.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "entries out of order",
+            "behaviour": "Not sorted: the caller orders them."
+        },
+        {
+            "case": "allDay",
+            "behaviour": "The date in its own zone, never moved; false writes the moment with its offset."
+        },
+        {
+            "case": "format",
+            "behaviour": "A PHP format, not translated: dateLabel writes the date in the language of the page."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The entries by day and by moment, their format, a label instead, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

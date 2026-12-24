@@ -1,0 +1,123 @@
+{
+    "name": "RadioGroup",
+    "summary": "Radio buttons that share a name: the browser checks one at a time, moves between them with the arrows and submits it.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isRadioGroup", "isHorizontal"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
+        "html": "A div with role radiogroup around inputs of type radio with one name."
+    },
+    "props": [
+        {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "The name of the form field the radio buttons share."
+        },
+        {
+            "name": "value",
+            "type": "string|null",
+            "default": null,
+            "description": "The value checked on initial render."
+        },
+        {
+            "name": "orientation",
+            "type": "'vertical'|'horizontal'",
+            "default": "vertical",
+            "values": ["vertical", "horizontal"],
+            "description": "The direction in which the radio buttons are laid out."
+        },
+        {
+            "name": "disabled",
+            "type": "bool",
+            "default": false,
+            "description": "Whether every radio button is disabled."
+        },
+        {
+            "name": "required",
+            "type": "bool",
+            "default": false,
+            "description": "Whether a value must be checked before the form can be submitted."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "orientation",
+            "class": "isHorizontal",
+            "description": "Written for horizontal, side by side."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "radiogroup, its items radio.",
+        "keyboard": "One Tab reaches the group, the arrows move and check, the space bar checks, by the browser.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.1.1", "3.3.2", "4.1.2"],
+        "notes": [
+            "The group is named by aria-label or aria-labelledby, each RadioGroup:Item by a Label.",
+            "Inside a Field with for, the group takes aria-describedby and aria-invalid."
+        ]
+    },
+    "states": [
+        {
+            "name": "none",
+            "description": "No button checked: value null or unknown.",
+            "next": ["checked", "disabled"]
+        },
+        {
+            "name": "checked",
+            "description": "The button whose value is that of the group.",
+            "next": ["checked", "disabled"]
+        },
+        {
+            "name": "disabled",
+            "description": "The whole group, or one item.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "the types of value and of an item differ",
+            "behaviour": "They are compared strictly: 1 does not check the item \"1\"."
+        },
+        {
+            "case": "an item without an id in a linked field",
+            "behaviour": "It takes <for>-<value>."
+        },
+        {
+            "case": "a page without a script",
+            "behaviour": "The control works whole: the browser alone runs it."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "The group, its items, the one checked, disabled and required, the links of the field.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The arrows move the choice.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

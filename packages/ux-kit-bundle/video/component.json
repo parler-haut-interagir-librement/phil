@@ -1,0 +1,209 @@
+{
+    "name": "Video",
+    "summary": "A video with the controls of the browser, which never plays on its own, its text tracks and its transcript.",
+    "lot": "A",
+    "element": "video",
+    "classes": ["isVideo"],
+    "pattern": {
+        "apg": null,
+        "html": "A video, its source and track elements, in a figure with its caption."
+    },
+    "props": [
+        {
+            "name": "width",
+            "type": "int",
+            "required": true,
+            "description": "The width of the video, so that its space is reserved at its ratio before it loads."
+        },
+        {
+            "name": "height",
+            "type": "int",
+            "required": true,
+            "description": "The height of the video, so that its space is reserved at its ratio before it loads."
+        },
+        {
+            "name": "src",
+            "type": "string|null",
+            "default": null,
+            "description": "The URL of the video, when it has a single source."
+        },
+        {
+            "name": "sources",
+            "type": "list<array{src:string,type?:string}>",
+            "default": [],
+            "description": "The sources, each a URL and its type, \"video/webm\" or \"video/mp4\", in the order the browser tries them, after src."
+        },
+        {
+            "name": "poster",
+            "type": "string|null",
+            "default": null,
+            "description": "The image shown until the video plays: a URL, the src of a Picture, or a data:image/ one."
+        },
+        {
+            "name": "tracks",
+            "type": "list<array{src:string,srclang:string,label:string,kind?:string,default?:bool}>",
+            "default": [],
+            "description": "The text tracks, WebVTT files: \"captions\" by default, or \"subtitles\", \"descriptions\" or \"chapters\"; the first marked default is shown at once."
+        },
+        {
+            "name": "preload",
+            "type": "string",
+            "default": "none",
+            "values": ["none", "metadata"],
+            "description": "How much is fetched before the reader plays it: \"none\" by default, or \"metadata\", its duration and size."
+        },
+        {
+            "name": "muted",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it plays without sound until the reader turns it on."
+        },
+        {
+            "name": "loop",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it starts again once ended."
+        },
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the video, which screen readers read, when no caption names it."
+        },
+        {
+            "name": "fallbackLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The words of the link to the first source, shown by a browser that plays no video; those of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "caption",
+            "type": "string|null",
+            "default": null,
+            "description": "A caption under the video, which a figure then holds with it."
+        },
+        {
+            "name": "credit",
+            "type": "string|null",
+            "default": null,
+            "description": "Who made the video, as the site writes it, under the caption."
+        },
+        {
+            "name": "license",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the license of the video, under the caption."
+        },
+        {
+            "name": "licenseHref",
+            "type": "string|null",
+            "default": null,
+            "description": "The address of the license, which its name then links to with rel=\"license\"."
+        },
+        {
+            "name": "creation",
+            "type": "string|BackedEnum|null",
+            "default": null,
+            "description": "How the video was made, a code of the IPTC Digital Source Type vocabulary, or an enum whose value is one, as for Image."
+        },
+        {
+            "name": "creationLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The words that say how the video was made; those of the phil_ux_kit catalog, the name the vocabulary gives the code, when null."
+        },
+        {
+            "name": "transcript",
+            "type": "string|null",
+            "default": null,
+            "description": "The transcript of the video, what is said and shown, in a disclosure after it, which it is described by."
+        },
+        {
+            "name": "transcriptLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The words of the summary of the transcript's disclosure; those of the phil_ux_kit catalog when null."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["video.transcript", "video.download"]
+    },
+    "a11y": {
+        "role": "That of the video; figure with a caption.",
+        "keyboard": "The controls of the browser.",
+        "live": "None.",
+        "wcag": ["1.2.1", "1.2.2", "1.2.3", "1.2.8", "1.4.2", "2.1.1", "2.2.2"],
+        "notes": [
+            "Captions serve those who do not hear, the transcript those who neither see nor hear.",
+            "The transcript is a disclosure that describes the video."
+        ]
+    },
+    "states": [
+        {
+            "name": "waiting",
+            "description": "The poster; nothing is fetched with preload=\"none\".",
+            "next": ["playing"]
+        },
+        {
+            "name": "playing",
+            "description": "Started by the reader, never by the page.",
+            "next": ["waiting"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a source refused or of another type than video/*",
+            "behaviour": "Left out; without a source left, nothing is written."
+        },
+        {
+            "case": "a track without language or label, or of another kind",
+            "behaviour": "Left out."
+        },
+        {
+            "case": "a browser that plays no video",
+            "behaviour": "A link to the first source."
+        },
+        {
+            "case": "no track and no transcript",
+            "behaviour": "Not warned about: the page has to give them."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/VideoTest.php",
+                "covers": "The poster, the sources and the tracks, what is left out, no autoplay, the transcript.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It waits for its reader.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

@@ -1,0 +1,95 @@
+{
+    "name": "Progress",
+    "summary": "The progress of a task: a value up to a maximum, or none while the end is unknown.",
+    "lot": "A",
+    "element": "progress",
+    "classes": [],
+    "pattern": {
+        "apg": null,
+        "html": "A progress."
+    },
+    "props": [
+        {
+            "name": "value",
+            "type": "int|float|null",
+            "default": null,
+            "description": "The progress, between 0 and the maximum; null while it is unknown."
+        },
+        {
+            "name": "max",
+            "type": "int|float",
+            "default": 100,
+            "description": "The value of a finished task."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "progressbar.",
+        "keyboard": "None.",
+        "live": "None.",
+        "wcag": ["1.4.11", "2.2.2", "4.1.2"],
+        "notes": ["Named by aria-label or a Label.", "phil-ux stills the moving bar under prefers-reduced-motion."]
+    },
+    "states": [
+        {
+            "name": "unknown",
+            "description": "Without a value: the bar moves, announced as busy.",
+            "next": ["going"]
+        },
+        {
+            "name": "going",
+            "description": "A value under the maximum.",
+            "next": ["done", "unknown"]
+        },
+        {
+            "name": "done",
+            "description": "The value at the maximum.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a value under 0 or beyond max",
+            "behaviour": "Brought back to the nearest."
+        },
+        {
+            "case": "max at 0 or less",
+            "behaviour": "100."
+        },
+        {
+            "case": "the end of the task",
+            "behaviour": "Not announced: the page says it in a status region."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "The value kept within its bounds, none, the maximum.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["No aria-valuetext, for a value that is no percentage (VB11), put off until after 1.0."]
+    }
+}

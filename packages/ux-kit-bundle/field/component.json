@@ -1,0 +1,141 @@
+{
+    "name": "Field",
+    "summary": "A form field: its label, its control, its help and its errors, tied together by one identifier; and sets of fields under a legend.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isField",
+        "isHorizontal",
+        "isResponsive",
+        "isDanger",
+        "isFieldContent",
+        "isFieldDescription",
+        "isFieldError",
+        "isFieldGroup",
+        "isFieldLabel",
+        "isFieldLegend",
+        "isSmall",
+        "isFieldSeparator",
+        "isFieldSet",
+        "isFieldTitle"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div with role group around a label, a control, a p and the errors; Field:Set is a fieldset, Field:Legend its legend."
+    },
+    "props": [
+        {
+            "name": "orientation",
+            "type": "'vertical'|'horizontal'|'responsive'",
+            "default": "vertical",
+            "values": ["vertical", "horizontal", "responsive"],
+            "description": "How the label and the control are laid out; responsive goes horizontal on a wide container."
+        },
+        {
+            "name": "invalid",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the field holds an invalid value: its error shows and its colours say so."
+        },
+        {
+            "name": "for",
+            "type": "string|null",
+            "default": null,
+            "description": "The identifier of the control, which ties the label, the description and the error to it."
+        },
+        {
+            "name": "described",
+            "type": "bool",
+            "default": false,
+            "description": "Whether a `Field:Description` follows, which the control then names."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "orientation",
+            "class": "isHorizontal",
+            "description": "isHorizontal beside each other, isResponsive beside each other once there is room, no class for vertical."
+        },
+        {
+            "prop": "invalid",
+            "class": "isDanger",
+            "description": "With data-invalid=\"true\"."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "group.",
+        "keyboard": "None of its own: that of the control.",
+        "live": "None: an error rendered with the page is read through its control; the page gives role=\"alert\" to one it writes later.",
+        "wcag": ["1.3.1", "3.3.1", "3.3.2", "4.1.2"],
+        "notes": [
+            "With for, the label points at the control, which names the description and the error in aria-describedby and says aria-invalid.",
+            "Its parts are Content, Description, Error, Group, Label, Legend, Separator, Set and Title.",
+            "A field links one control; a RadioGroup takes the description and the state, and each of its radio buttons without an id takes <for>-<value>."
+        ]
+    },
+    "states": [
+        {
+            "name": "valid",
+            "description": "The error is not written and not named.",
+            "next": ["invalid"]
+        },
+        {
+            "name": "invalid",
+            "description": "The error is named by the control, which says aria-invalid.",
+            "next": ["valid"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without for",
+            "behaviour": "Nothing is linked: the application writes the attributes itself."
+        },
+        {
+            "case": "a field inside another",
+            "behaviour": "The inner field provides its own links, even none: it never takes those of the outer one."
+        },
+        {
+            "case": "several errors",
+            "behaviour": "Field:Error writes a list; one error, a paragraph; none, nothing."
+        },
+        {
+            "case": "described without a Field:Description",
+            "behaviour": "aria-describedby names an identifier that is not in the page: described says that the description follows."
+        },
+        {
+            "case": "an attribute written on the control or a part",
+            "behaviour": "It wins over that of the field."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "The field and its parts, the links to each native control and to the controls of the kit, the errors, the sets, the attributes of the application winning.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The error summary leads to the fields it names.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

@@ -1,0 +1,145 @@
+{
+    "name": "Tag",
+    "summary": "A short label, which a button can take away.",
+    "lot": "A",
+    "element": "span",
+    "classes": ["isTag", "isTagLabel", "isTagRemove"],
+    "pattern": {
+        "apg": null,
+        "html": "A span, with a hidden field and a button when asked."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the tag says."
+        },
+        {
+            "name": "removable",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it can be taken away."
+        },
+        {
+            "name": "name",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of a hidden field carrying the tag in a form."
+        },
+        {
+            "name": "value",
+            "type": "string|null",
+            "default": null,
+            "description": "What the field and the event carry; the label when null."
+        },
+        {
+            "name": "removeLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the button, `{label}` replaced; that of the phil_ux_kit catalog when null."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "tag",
+        "core": "tag_core.js",
+        "values": {
+            "name": "What tag:remove carries: the value, or the label."
+        },
+        "events": [
+            {
+                "name": "tag:remove",
+                "description": "About to go, can be cancelled; detail holds its name."
+            }
+        ]
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["tag.remove"]
+    },
+    "a11y": {
+        "role": "None; button to take it away, named by removeLabel.",
+        "keyboard": "That of the button; the focus then goes to the tag beside it, or to the list.",
+        "live": "None.",
+        "wcag": ["2.1.1", "2.4.3", "4.1.2"],
+        "notes": []
+    },
+    "states": [
+        {
+            "name": "shown",
+            "description": "In its list.",
+            "next": ["gone"]
+        },
+        {
+            "name": "gone",
+            "description": "Out of the page, its field with it.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The button stays hidden."
+        },
+        {
+            "case": "tag:remove cancelled",
+            "behaviour": "The tag stays: the application takes it away once the server has answered."
+        },
+        {
+            "case": "the last tag",
+            "behaviour": "The focus goes to the element around it."
+        },
+        {
+            "case": "a tag gone",
+            "behaviour": "Not announced: the page says it in a status region when it matters."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The label, the field, the button and its name.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/own_recipes.test.mjs",
+                "covers": "The controller: the event, the focus.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/recipe_cores.test.mjs",
+                "covers": "Its core alone.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It goes away and the focus stays nearby.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

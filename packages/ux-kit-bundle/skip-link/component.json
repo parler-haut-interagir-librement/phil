@@ -1,0 +1,98 @@
+{
+    "name": "SkipLink",
+    "summary": "A link past the blocks repeated on every page, hidden until the keyboard reaches it.",
+    "lot": "A",
+    "element": "a",
+    "classes": ["isSkipLink"],
+    "pattern": {
+        "apg": null,
+        "html": "An a to a fragment, the first of the body."
+    },
+    "props": [
+        {
+            "name": "target",
+            "type": "string",
+            "default": "main",
+            "description": "The identifier of the element the link leads to, usually the `main` element."
+        },
+        {
+            "name": "text",
+            "type": "string|null",
+            "default": null,
+            "description": "The text of the link; that of the phil_ux_kit catalog when null."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["skip_link.text"]
+    },
+    "a11y": {
+        "role": "link.",
+        "keyboard": "The first Tab shows it, Enter follows it, by the browser.",
+        "live": "None.",
+        "wcag": ["2.4.1", "2.4.3", "2.4.7", "4.1.2"],
+        "notes": [
+            "It stays in the accessibility tree while hidden.",
+            "The browser starts the next Tab from the target, which needs no tabindex."
+        ]
+    },
+    "states": [
+        {
+            "name": "hidden",
+            "description": "Out of sight, in the tab order.",
+            "next": ["shown"]
+        },
+        {
+            "name": "shown",
+            "description": "It has the focus.",
+            "next": ["hidden"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a target that is not in the page",
+            "behaviour": "The link leads nowhere: the page gives the identifier to its main content."
+        },
+        {
+            "case": "a target with a space or an accent",
+            "behaviour": "Encoded in the address."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "The link, its target encoded and its text.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The first Tab shows it, Enter leads to the main content.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["Several links to several blocks are still to be checked (lot Time of the grid, lot A)."]
+    }
+}

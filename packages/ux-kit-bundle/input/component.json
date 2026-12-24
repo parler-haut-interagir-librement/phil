@@ -1,0 +1,87 @@
+{
+    "name": "Input",
+    "summary": "A text field; any attribute reaches the element.",
+    "lot": "A",
+    "element": "input",
+    "classes": [],
+    "pattern": {
+        "apg": null,
+        "html": "An input, of the type its attribute says."
+    },
+    "props": [],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "That of its type: textbox, spinbutton, searchbox.",
+        "keyboard": "That of the browser.",
+        "live": "None.",
+        "wcag": ["1.3.1", "1.3.5", "1.4.11", "3.3.2", "4.1.2"],
+        "notes": [
+            "Named by a Label or a Field:Label; a placeholder is not a name.",
+            "Inside a Field with for, it takes the identifier, aria-describedby and aria-invalid."
+        ]
+    },
+    "states": [
+        {
+            "name": "valid",
+            "description": "As written.",
+            "next": ["invalid", "disabled"]
+        },
+        {
+            "name": "invalid",
+            "description": "aria-invalid=\"true\", given by the field or the page.",
+            "next": ["valid", "disabled"]
+        },
+        {
+            "name": "disabled",
+            "description": "The disabled attribute: not focused, not submitted.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an attribute of the page",
+            "behaviour": "Every attribute reaches the element, and wins over what a field gives."
+        },
+        {
+            "case": "data-slot given",
+            "behaviour": "It replaces input: a recipe that holds an Input names its own part."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/FormRecipesTest.php",
+                "covers": "The field with its label.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "Inside a Field, its links, those of the application winning.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

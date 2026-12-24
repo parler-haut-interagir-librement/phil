@@ -1,0 +1,285 @@
+{
+    "name": "Lightbox",
+    "summary": "An image enlarged in a modal dialog, opened from its thumbnail.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isLightbox", "isLightboxTrigger", "isVisuallyHidden", "isLightboxDialog", "isLightboxClose"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+        "html": "A div around a button with command and commandfor, and a dialog with closedby."
+    },
+    "props": [
+        {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "The identifier of the lightbox, unique in the page, from which that of its dialog is made."
+        },
+        {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "description": "The URL of the thumbnail."
+        },
+        {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "description": "The text alternative, which also names the dialog; an empty string names it by the caption."
+        },
+        {
+            "name": "width",
+            "type": "int",
+            "required": true,
+            "description": "The width of the thumbnail, so that its space is reserved at its ratio before it loads."
+        },
+        {
+            "name": "height",
+            "type": "int",
+            "required": true,
+            "description": "The height of the thumbnail, so that its space is reserved at its ratio before it loads."
+        },
+        {
+            "name": "srcset",
+            "type": "string|array<int|string,string>|null",
+            "default": null,
+            "description": "The candidates of the thumbnail as HTML writes them, or a map of densities, or of widths with sizes, to URLs."
+        },
+        {
+            "name": "sizes",
+            "type": "string|null",
+            "default": null,
+            "description": "The sizes of the thumbnail's candidates of widths."
+        },
+        {
+            "name": "sources",
+            "type": "list<array{type?:string,srcset:string|array<int|string,string>,sizes?:string,media?:string,width?:int,height?:int}>",
+            "default": [],
+            "description": "The sources of the thumbnail, as for Picture."
+        },
+        {
+            "name": "aspect",
+            "type": "string|null",
+            "default": null,
+            "description": "The ratio of the thumbnail's box, as for Image."
+        },
+        {
+            "name": "fit",
+            "type": "string|null",
+            "default": null,
+            "description": "How the thumbnail fills its box, \"cover\" or \"contain\"."
+        },
+        {
+            "name": "position",
+            "type": "string|null",
+            "default": null,
+            "description": "Where the thumbnail is cropped in its box."
+        },
+        {
+            "name": "full",
+            "type": "array{src:string,width:int,height:int,srcset?:string|array<int|string,string>,sizes?:string,sources?:list<array<string,mixed>>}|null",
+            "default": null,
+            "description": "The full image shown in the dialog: the thumbnail itself when null; its candidates sized to the width of the screen unless it has sizes."
+        },
+        {
+            "name": "caption",
+            "type": "string|null",
+            "default": null,
+            "description": "A caption under the thumbnail and under the full image."
+        },
+        {
+            "name": "credit",
+            "type": "string|null",
+            "default": null,
+            "description": "Who made the image, as the site writes it, under the caption."
+        },
+        {
+            "name": "license",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the license of the image, under the caption."
+        },
+        {
+            "name": "licenseHref",
+            "type": "string|null",
+            "default": null,
+            "description": "The address of the license, which its name then links to with rel=\"license\"."
+        },
+        {
+            "name": "creation",
+            "type": "string|BackedEnum|null",
+            "default": null,
+            "description": "How the image was made, a code of the IPTC Digital Source Type vocabulary, or an enum whose value is one."
+        },
+        {
+            "name": "creationLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The words that say how the image was made; those of the phil_ux_kit catalog, the name the vocabulary gives the code, when null."
+        },
+        {
+            "name": "openLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "Words screen readers read after the text alternative in the button, such as \"Enlarge\"."
+        },
+        {
+            "name": "closeLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers read for the close button; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "deferred",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the thumbnail lies far below the fold and is fetched after the others, as for Image."
+        },
+        {
+            "name": "placeholder",
+            "type": "string|null",
+            "default": null,
+            "description": "The colour the thumbnail's box is painted while it loads, as for Image."
+        },
+        {
+            "name": "preview",
+            "type": "string|null",
+            "default": null,
+            "description": "A tiny version of the thumbnail, inline in base 64, shown blurred while it loads, as for Image."
+        },
+        {
+            "name": "description",
+            "type": "string|null",
+            "default": null,
+            "description": "A long description of the image, in a disclosure after the thumbnail, which its button is described by."
+        },
+        {
+            "name": "descriptionLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The words of the summary of the description's disclosure; those of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "frame",
+            "type": "string|null",
+            "default": null,
+            "description": "The frame of the thumbnail, as for Image: \"rounded\", \"framed\", \"raised\" or \"token\", separated by spaces; the full image is shown bare."
+        },
+        {
+            "name": "pixelated",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the image is pixel art, enlarged without blurring its pixels, the thumbnail and the full image."
+        },
+        {
+            "name": "transition",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the thumbnail in a view transition, as for Image."
+        },
+        {
+            "name": "isLightDismiss",
+            "type": "bool",
+            "default": false,
+            "description": "Whether a click outside closes the dialog too, as Escape and its buttons do."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "lightbox",
+        "core": "lightbox_core.js",
+        "values": {},
+        "events": []
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["lightbox.close"]
+    },
+    "a11y": {
+        "role": "button named by the text alternative; dialog, modal, named by it or by the caption.",
+        "keyboard": "Enter or Space on the thumbnail opens it; Escape or its button closes it.",
+        "live": "None.",
+        "wcag": ["1.1.1", "2.1.1", "2.1.2", "2.4.3", "4.1.2"],
+        "notes": [
+            "The browser gives the focus back to the thumbnail.",
+            "The full image is fetched when the dialog opens."
+        ]
+    },
+    "states": [
+        {
+            "name": "closed",
+            "description": "Out of the page, nothing of it read.",
+            "next": ["open"]
+        },
+        {
+            "name": "open",
+            "description": "Modal: the rest of the page is inert.",
+            "next": ["closed"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an address image_origin() refuses, or javascript:",
+            "behaviour": "Nothing is written."
+        },
+        {
+            "case": "an empty alt",
+            "behaviour": "Give caption and openLabel: they name the dialog and the button."
+        },
+        {
+            "case": "a click on the backdrop",
+            "behaviour": "Closes it only with isLightDismiss."
+        },
+        {
+            "case": "a browser without the invokers or closedby",
+            "behaviour": "The controller opens and closes it in their place."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/LightboxTest.php",
+                "covers": "The thumbnail, the dialog, their names, the full image, a refused address.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/lightbox.test.mjs",
+                "covers": "The controller with and without the invokers.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It opens at its thumbnail and closes at Escape or by its button.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

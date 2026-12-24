@@ -1,0 +1,105 @@
+{
+    "name": "BeforeAfter",
+    "summary": "Two pictures one above the other, the first cut where a slider says.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isBeforeAfter", "isBeforeAfterAfter", "isBeforeAfterBefore", "isBeforeAfterRange"],
+    "pattern": {
+        "apg": null,
+        "html": "A div around two boxes and an input of type range."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the slider moves, read by screen readers."
+        },
+        {
+            "name": "position",
+            "type": "int",
+            "default": 50,
+            "description": "Where the cut starts, as a percentage."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "before-after",
+        "core": "before_after_core.js",
+        "values": {},
+        "events": []
+    },
+    "translations": null,
+    "a11y": {
+        "role": "slider, named by label.",
+        "keyboard": "That of the range: the arrows, Home and End.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.4.11", "2.1.1", "2.5.7", "4.1.2"],
+        "notes": [
+            "Each picture keeps its own text alternative.",
+            "The position goes through a custom property, which a strict Content Security Policy allows."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "Cut at the place of the slider.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The two pictures stand one under the other."
+        },
+        {
+            "case": "a position under 0 or beyond 100",
+            "behaviour": "Brought back to the nearest."
+        },
+        {
+            "case": "two pictures of different sizes",
+            "behaviour": "Not matched: give them the same ratio."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The two pictures and the slider, its position kept within its ends.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/own_recipes.test.mjs",
+                "covers": "The controller: the cut follows the slider.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/recipe_cores.test.mjs",
+                "covers": "Its core alone.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It cuts where its slider stands.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}
