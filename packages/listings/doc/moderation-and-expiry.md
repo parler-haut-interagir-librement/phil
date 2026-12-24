@@ -6,7 +6,9 @@ A kind's `moderation` is `Moderation::BeforePublication` or `Moderation::AfterPu
 
 - **Before publication**: `submit()` sends a listing to `pending_review`, and nobody else sees it until a moderator
   calls `approve()`, which publishes it, or `reject()`, which returns it to its author with a `ModerationReason`. A
-  published listing its author edits goes back to `pending_review`, with its expiry kept.
+  published listing that is edited goes back to `pending_review`, with its expiry kept. So does an expired one, which
+  `extend()` and `relaunch()` refuse until a moderator approves it: approval publishes it for a whole `lifetimeDays`. An
+  expired listing left as it was is extended or relaunched without a moderator.
 - **After publication**: `submit()` publishes a listing at once. Members report what should not be there.
 
 A moderator can `remove()` a pending, published, hidden or expired listing for good, with its reason. The reasons are

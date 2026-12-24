@@ -10,6 +10,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Security
+
+- An expired listing of a kind moderated before publication goes back to `pending_review` when it is edited, as a
+  published one does. It stayed expired, and `extend()` then showed the new text to everyone without a moderator reading
+  it. A listing edited while expired under an earlier version is still stored as `expired`: have a moderator read those
+  before they are extended.
+
 ### Added
 
 - `KindPolicy` takes `editHours`, 24 by default: how long the author may rewrite a listing once it is published, null for

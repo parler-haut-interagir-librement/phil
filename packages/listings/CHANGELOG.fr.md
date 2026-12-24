@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=645a617a595fe31440a81bfed84c7f41516a9379fc98a04d46310cd3cd39f8c3 -->
+<!-- phil-dev source-sha256=1e58314650dd4cc2447a51a73a04acfc49f8fa4f6ce0c8035eaf54ceaaea7aa4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- Une annonce expirée d'un genre modéré avant publication retourne à `pending_review` quand elle est modifiée, comme une
+  annonce publiée. Elle restait expirée, et `extend()` montrait ensuite le nouveau texte à tous sans qu'un modérateur
+  l'ait lu. Une annonce modifiée pendant qu'elle était expirée, sous une version antérieure, est encore stockée comme
+  `expired` : un modérateur devrait lire celles-là avant qu'elles soient prolongées.
 
 ### Ajouté
 

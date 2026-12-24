@@ -194,8 +194,9 @@ final readonly class Listing
     }
 
     /**
-     * The team rewrites the listing, whatever its age; the author does by {@see self::editByAuthor()}. A published listing of a kind moderated before publication goes back to
-     * the moderators; any other keeps its status.
+     * The team rewrites the listing, whatever its age; the author does by {@see self::editByAuthor()}. A published or
+     * expired listing of a kind moderated before publication goes back to the moderators: an extension or a relaunch
+     * would otherwise show what none of them read. Any other keeps its status.
      *
      * @throws ForbiddenTransition
      * @throws InvalidListing
@@ -204,7 +205,7 @@ final readonly class Listing
     {
         $this->expect($policy, 'edited', ListingStatus::Draft, ListingStatus::PendingReview, ListingStatus::Rejected, ListingStatus::Published, ListingStatus::Expired);
 
-        $status = ListingStatus::Published === $this->status && Moderation::BeforePublication === $policy->moderation
+        $status = Moderation::BeforePublication === $policy->moderation && \in_array($this->status, [ListingStatus::Published, ListingStatus::Expired], true)
             ? ListingStatus::PendingReview
             : $this->status;
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbbdcd72be9ac3656ed2e06daeba40da86a825c9f72de7b7fa12dfd9e1b90561 -->
+<!-- phil-dev source-sha256=4482703e3c8400842644432136158b3968d626f3f81e27cfe104fa6c45ee0e06 -->
 # Annonces
 
 Un `Listing` est immuable. Chaque transition prend le `KindPolicy` du genre de l'annonce (la politique d'un autre genre
@@ -79,8 +79,8 @@ annonce expirée, pour un stockage qui tient ses statuts à jour ou un planifica
 - `remove($policy, $reason)` : une annonce en attente, publiée, masquée ou expirée est retirée pour de bon.
 - `report($policy, $reporter, $at)` : voir [Modération et expiration](moderation-and-expiry.md).
 - `edit($policy, $title, $criteria, $location, $minimumAge)` : l'équipe réécrit un brouillon ou une annonce en attente,
-  rejetée, publiée ou expirée. Une annonce publiée d'un genre modéré avant publication retourne à `pending_review` en
-  gardant son expiration ; toute autre garde son statut.
+  rejetée, publiée ou expirée. Une annonce publiée ou expirée d'un genre modéré avant publication retourne à
+  `pending_review` en gardant son expiration ; toute autre garde son statut.
 - `editByAuthor($policy, $title, $criteria, $location, $minimumAge, $at)` : l'auteur fait de même, pendant les heures du
   genre ; voir [Modération et expiration](moderation-and-expiry.md#modifications-et-relances).
 - `extend($policy, $at)`, `relaunch($policy, $at)` et `markReminded($at)` : voir [Modération et expiration](moderation-and-expiry.md).

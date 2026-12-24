@@ -142,6 +142,52 @@ final class ListingTest extends TestCase
         self::assertSame('2026-01-31T00:00:00+00:00', $approved->expiresAt?->format(\DATE_ATOM));
     }
 
+    public function testAModeratedListingEditedOnceExpiredIsNotShownBeforeAModeratorReadsIt(): void
+    {
+        $policy = $this->before();
+        $expired = $this->draft($policy)->submit($policy, $this->moment(0))->approve($policy, $this->moment(0))->at($this->day(30));
+        $edited = $expired->edit($policy, Title::of('New title'), Criteria::of(), Location::online(), null);
+
+        self::assertSame(ListingStatus::PendingReview, $edited->status);
+
+        $republications = [
+            'extended' => fn (): Listing => $edited->extend($policy, $this->day(31)),
+            'relaunched' => fn (): Listing => $edited->relaunch($policy, $this->day(31)),
+        ];
+
+        foreach ($republications as $transition => $republish) {
+            try {
+                $republish();
+                self::fail(\sprintf('A listing no moderator read was %s.', $transition));
+            } catch (ForbiddenTransition $forbiddenTransition) {
+                self::assertSame(\sprintf('A listing that is pending_review cannot be %s.', $transition), $forbiddenTransition->getMessage());
+            }
+        }
+
+        $approved = $edited->approve($policy, $this->day(31));
+
+        self::assertTrue($approved->isVisibleAt($this->day(31)));
+        self::assertEquals($this->day(61), $approved->expiresAt);
+    }
+
+    public function testAModeratedListingLeftAsItWasIsPublishedAgainWithoutAModerator(): void
+    {
+        $policy = $this->before();
+        $expired = $this->draft($policy)->submit($policy, $this->moment(0))->approve($policy, $this->moment(0))->at($this->day(30));
+
+        self::assertSame(ListingStatus::Published, $expired->extend($policy, $this->day(31))->status);
+        self::assertSame(ListingStatus::Published, $expired->relaunch($policy, $this->day(31))->status);
+    }
+
+    public function testEditingAnUnmoderatedExpiredListingKeepsItExpired(): void
+    {
+        $policy = $this->after();
+        $edited = $this->restored(ListingStatus::Expired)->edit($policy, Title::of('New title'), Criteria::of(), Location::online(), null);
+
+        self::assertSame(ListingStatus::Expired, $edited->status);
+        self::assertSame(ListingStatus::Published, $edited->extend($policy, $this->day(31))->status);
+    }
+
     public function testEditingAnUnmoderatedPublishedListingKeepsItPublished(): void
     {
         $policy = $this->after();
@@ -466,7 +512,7 @@ final class ListingTest extends TestCase
         yield 'remove an expired listing' => [ListingStatus::Expired, 'remove', ListingStatus::Removed];
         yield 'edit a draft' => [ListingStatus::Draft, 'edit', ListingStatus::Draft];
         yield 'edit a pending listing' => [ListingStatus::PendingReview, 'edit', ListingStatus::PendingReview];
-        yield 'edit an expired listing' => [ListingStatus::Expired, 'edit', ListingStatus::Expired];
+        yield 'edit an expired listing' => [ListingStatus::Expired, 'edit', ListingStatus::PendingReview];
         yield 'close a draft' => [ListingStatus::Draft, 'close', ListingStatus::Closed];
         yield 'close a pending listing' => [ListingStatus::PendingReview, 'close', ListingStatus::Closed];
         yield 'close a rejected listing' => [ListingStatus::Rejected, 'close', ListingStatus::Closed];

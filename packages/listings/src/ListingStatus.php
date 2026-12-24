@@ -12,7 +12,7 @@ enum ListingStatus: string
     /** Written by its author, seen by no one else. */
     case Draft = 'draft';
 
-    /** Submitted, or edited after publication, and waiting for a moderator. */
+    /** Submitted, or edited once published or expired, and waiting for a moderator. */
     case PendingReview = 'pending_review';
 
     /** Shown and open to responses until it expires. */

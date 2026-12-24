@@ -75,7 +75,7 @@ store that keeps its statuses current or a scheduler that sweeps them.
 - `remove($policy, $reason)` — a pending, published, hidden or expired listing is removed for good.
 - `report($policy, $reporter, $at)` — see [Moderation and expiry](moderation-and-expiry.md).
 - `edit($policy, $title, $criteria, $location, $minimumAge)` — the team rewrites a draft, a pending, rejected,
-  published or expired listing. A published listing of a kind moderated before publication goes back to
+  published or expired listing. A published or expired listing of a kind moderated before publication goes back to
   `pending_review`, keeping its expiry; any other keeps its status.
 - `editByAuthor($policy, $title, $criteria, $location, $minimumAge, $at)` — the author does the same, during the hours of
   the kind; see [Moderation and expiry](moderation-and-expiry.md#edits-and-relaunches).
