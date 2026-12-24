@@ -6,6 +6,18 @@ All notable changes to `phil/contact-sync` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- A pull gathered twenty pages of changes and every card a server answered with, asked for or not, without a bound over
+  the whole: a hostile server could fill the memory. `CardDavClient` gains `maxCards`, 50 000 by default, and `maxBytes`,
+  64 MiB by default. A page past them is left to the next pull, `complete` being false; a first page past them, or cards
+  past them, throw `CardDavError`. A book whose cards hold more, large photos for example, needs a higher `maxBytes`
+  (audit P-48).
+
 ## 0.1.2-alpha - 2026-12-18
 
 ### Changed

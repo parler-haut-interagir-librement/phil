@@ -36,4 +36,9 @@ final class CardDavError extends RuntimeException implements ContactSyncExceptio
     {
         return new self(\sprintf('The CardDAV server answered %s with what cannot be read: %s', $operation, $why), $operation, $status, $previous);
     }
+
+    public static function beyond(string $operation, int $cards, int $bytes): self
+    {
+        return new self(\sprintf('The CardDAV server answered %s with more than one pull gathers, %d cards or %d bytes: read the address book page by page with changes() and cards(), or raise the limits.', $operation, $cards, $bytes), $operation, 207);
+    }
 }

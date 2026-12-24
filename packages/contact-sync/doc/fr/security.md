@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3dc83a596941b20b0000b9e687649784f590ab5db1b8a8374a3d1ef08cb9794 -->
+<!-- phil-dev source-sha256=21fb0960587c3261f762cdf4bac041e5dd39b04aeede6bb69b2cd1fb06abf7f3 -->
 # Sécurité
 
 ## Où vont les requêtes
@@ -32,6 +32,8 @@ refusée avant d'être analysée : aucune entité n'est jamais définie, dévelo
 | Une réponse, lue morceau par morceau et abandonnée au-delà | 16 Mio (`CardDavClient::MAX_ANSWER_BYTES`) |
 | Fiches lues par un rapport | 50 (`CardDavClient::BATCH`) |
 | Pages de changements lues par un tirage | 20 par défaut (`maxPages`) |
+| Changements et retraits réunis par un tirage, et fiches lues, y compris celles que le serveur ajoute sans qu'on les demande | 50 000 par défaut (`maxCards`) |
+| Octets réunis par un tirage, des changements, puis des fiches | 64 Mio par défaut (`maxBytes`) |
 | Une vCard | 1 Mio et 5 000 lignes (`VCardReader::MAX_BYTES`, `MAX_LINES`) |
 | Un jeton de synchronisation | 1 024 caractères ASCII imprimables |
 | Un `UID` qui nomme une nouvelle fiche | 200 lettres, chiffres, points, tirets et soulignés |
