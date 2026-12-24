@@ -90,11 +90,12 @@
     },
     "conflict": {
         "phil/audit-bundle": "<0.4.2",
+        "phil/notifications-bundle": "<0.8",
         "symfony/security-core": "<8.2.2",
         "twig/twig": "<3.32.1"
     },
     "suggest": {
-        "ext-intl": "To write the prices of the catalogues as the locale of the request writes them",
+        "ext-intl": "To write the prices of the catalogues as the locale of the request writes them, and for the title of the overdue notice to who assigned a course, an ICU message",
         "doctrine/orm": "For the tables added to the schema the ORM generates",
         "phil/audit-bundle": "To write the second chances asked for, granted, refused and waived to the audit trail",
         "phil/certificates-bundle": "To issue certificates on the completion of a course, answered through its CourseCompletions port",

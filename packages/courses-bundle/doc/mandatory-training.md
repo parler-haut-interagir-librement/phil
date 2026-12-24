@@ -94,8 +94,11 @@ With phil/notifications-bundle registered, the bundle declares the types `course
 application that declares a type of the same key changes it — and sends them through its `Notifications` service, about
 the course, with identifiers only: the assignment, the learner, the cycle and, in `due`, the last day to complete the
 course, `YYYY-MM-DD` in the site's time zone. Their English and French templates are in the `phil_notifications` domain
-of the bundle. An application that tells its people otherwise names its own `TrainingNotifier` in
-`phil_courses.training.notifier`.
+of the bundle.
+
+The learner is the actor of `overdue_manager`: its title names them as the `RecipientDirectory` of the application does,
+and says “in your team” without a name. Their identifier leaves the notice with their erasure. An application that tells
+its people otherwise names its own `TrainingNotifier` in `phil_courses.training.notifier`.
 
 ## The run
 

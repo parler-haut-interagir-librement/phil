@@ -636,16 +636,21 @@ final class PhilCoursesBundleTest extends TestCase
 
     public function testTheNotificationsOfTheTrainingAreTranslatedInBothLanguages(): void
     {
-        $english = require \dirname(__DIR__, 2).'/translations/phil_notifications.en.php';
-        $french = require \dirname(__DIR__, 2).'/translations/phil_notifications.fr.php';
+        $keys = ['en' => [], 'fr' => []];
 
-        self::assertIsArray($english);
-        self::assertIsArray($french);
-        self::assertSame(array_keys($english), array_keys($french));
+        foreach (['en', 'fr'] as $locale) {
+            foreach (['', '+intl-icu'] as $format) {
+                $messages = require \dirname(__DIR__, 2).'/translations/phil_notifications'.$format.'.'.$locale.'.php';
+                self::assertIsArray($messages);
+                $keys[$locale] = [...$keys[$locale], ...array_keys($messages)];
+            }
+        }
+
+        self::assertSame($keys['en'], $keys['fr']);
 
         foreach (array_keys(NotificationsTrainingNotifier::types()) as $type) {
-            self::assertArrayHasKey($type.'.title', $english);
-            self::assertArrayHasKey($type.'.body', $english);
+            self::assertContains($type.'.title', $keys['en']);
+            self::assertContains($type.'.body', $keys['en']);
         }
     }
 
