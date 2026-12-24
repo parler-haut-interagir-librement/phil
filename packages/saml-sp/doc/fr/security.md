@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7c1d8365364469b1c392d88723988af0a856f0dc8f17ae4e7784aba6518672d -->
+<!-- phil-dev source-sha256=5e48c6a59fe5a921517723ea6e02de87d1e69aaab1bb63b95fcc64940d152f51 -->
 # Sécurité
 
 ## XML
@@ -30,7 +30,8 @@ le commentaire omis, ce qui est aussi ce que contient la forme canonique que cou
 - canonicalisation par C14N exclusive sans commentaires, avec sa liste de préfixes `InclusiveNamespaces` ; les
   transformations sont la signature enveloppée et la C14N exclusive, une fois chacune — aucun XPath, XSLT ou autre
   transformation ne s'exécute ;
-- RSA avec SHA-256, SHA-384 ou SHA-512, des empreintes de la même famille ; SHA-1 refusé sauf `SignaturePolicy::$allowSha1` ;
+- RSA avec SHA-256, SHA-384 ou SHA-512, des empreintes de la même famille ; SHA-1 refusé sauf
+  `SignaturePolicy::$allowSha1` ;
 - les certificats de confiance du fournisseur d'identité vérifient la signature, jamais une clé ou un certificat que la
   signature porte dans son `KeyInfo` ; un certificat dont la clé RSA est plus courte que 2048 bits est refusé ;
 - l'empreinte est comparée en temps constant.
@@ -94,7 +95,9 @@ est celle du certificat. La bibliothèque ne signe qu'avec RSA-SHA256 et plus, j
 ## Messages et journaux
 
 Le message de chaque `SamlException` nomme ce qui a été refusé — jamais un identifiant de nom, une valeur d'attribut ou
-une clé — de sorte qu'on puisse le journaliser.
+une clé — de sorte qu'on puisse le journaliser. `IdentityProviderRefused` ne nomme que les codes de statut définis par
+SAML 2.0 ; ses `$status` et `$subStatus` contiennent le texte reçu, avant toute vérification de signature : ne pas les
+journaliser tels quels.
 
 ## Ce qui revient à l'application
 

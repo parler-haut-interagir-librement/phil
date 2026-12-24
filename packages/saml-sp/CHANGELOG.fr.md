@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc3034a35d683eb2f41d56d91c3232c2bbbd59d99b329c8a1cc9c6444c23dc15 -->
+<!-- phil-dev source-sha256=7a1af971e6e98106098e1f01f4179259f6086a552c5f3b020ec3a0c761c6e59a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,15 +9,38 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `PendingRequest::$kind`, un `RequestKind` : si une requête demandait une connexion, la valeur par défaut, ou une
+  déconnexion. Une application qui garde ses requêtes de déconnexion avec `PendingRequests` leur donne
+  `RequestKind::Logout`, et contrôle le genre de celle qu'elle reprend, pour qu'une requête de l'une ne serve jamais à
+  l'autre.
+
+### Modifié
+
+- `ServiceProviderMetadata` ne publie le service de déconnexion que si le fournisseur de service a une paire de clés de
+  signature : sans elle, il ne peut pas répondre à une requête de déconnexion. Son adresse reste acceptée comme
+  destination d'une telle requête.
+
+### Corrigé
+
+- `MetadataLoader::fromUrl(..., refresh: true)` garde les métadonnées en cache jusqu'à ce que les nouvelles soient
+  récupérées et lues : une adresse qui ne répondait pas vidait le cache, et chaque connexion l'attendait ensuite, puis
+  échouait.
 
 ### Sécurité
 
-- Le `cacheDuration` des métadonnées borne la durée pendant laquelle `MetadataLoader` les garde, une minute au moins : il
-  était ignoré, si bien qu'un certificat retiré par le fournisseur d'identité restait de confiance jusqu'à la fin de la
-  durée de vie du cache, un jour par défaut. `IdentityProviderMetadata::$cacheDuration` le donne en secondes ; un texte
-  qui n'est pas une durée est refusé. La clé du cache nomme aussi l'entité : les métadonnées sont récupérées une fois de
-  plus après la mise à jour.
+- Le message d'`IdentityProviderRefused` ne nomme que les codes de statut définis par SAML 2.0, et dit
+  `an unknown status` pour tout autre : le statut est lu avant la signature, si bien qu'un inconnu pouvait écrire
+  n'importe quel texte, saut de ligne compris, dans les journaux de l'application. `$status` et `$subStatus` contiennent
+  toujours le texte reçu, non vérifié.
+- Le `cacheDuration` des métadonnées borne la durée pendant laquelle `MetadataLoader` les garde, une minute au moins :
+  il était ignoré, si bien qu'un certificat retiré par le fournisseur d'identité restait de confiance jusqu'à la fin de
+  la durée de vie du cache, un jour par défaut. `IdentityProviderMetadata::$cacheDuration` le donne en secondes ; un
+  texte qui n'est pas une durée est refusé. La clé du cache nomme aussi l'entité : les métadonnées sont récupérées une
+  fois de plus après la mise à jour.
 - Un document signé qui a un espace de noms relatif est refusé avec `InvalidSignature`, sans avertissement de PHP : une
   réponse forgée en écrivait un pour chacun de ses niveaux, et finissait en erreur 500 là où les avertissements sont des
   exceptions.

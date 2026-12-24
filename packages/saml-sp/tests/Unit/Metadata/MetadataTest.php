@@ -9,6 +9,7 @@ use DOMDocument;
 use InvalidArgumentException;
 use Phil\SamlSp\Binding\Binding;
 use Phil\SamlSp\Exception\InvalidMetadata;
+use Phil\SamlSp\Exception\MetadataUnavailable;
 use Phil\SamlSp\Metadata\IdentityProviderMetadata;
 use Phil\SamlSp\Metadata\MetadataLoader;
 use Phil\SamlSp\Metadata\MetadataReader;
@@ -275,6 +276,13 @@ final class MetadataTest extends TestCase
         self::assertStringNotContainsString('NameIDFormat', $xml);
     }
 
+    public function testNoLogoutServiceIsPublishedWithoutASigningKey(): void
+    {
+        $sp = new ServiceProvider(Stage::SP, Url::fromString(Stage::ACS), Url::fromString(Stage::SLO), signRequests: false);
+
+        self::assertStringNotContainsString('SingleLogoutService', ServiceProviderMetadata::xml($sp));
+    }
+
     public function testTheMetadataOfAServiceProviderWithoutKeys(): void
     {
         $sp = new ServiceProvider(Stage::SP, Url::fromString(Stage::ACS), nameIdFormat: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent', signRequests: false);
@@ -335,6 +343,29 @@ final class MetadataTest extends TestCase
 
         $loader->fromUrl($url, refresh: true);
         self::assertSame(2, $fetcher->calls);
+    }
+
+    public function testARefreshThatFailsKeepsTheCachedMetadata(): void
+    {
+        $fetcher = new CountingFetcher(self::okta());
+        $loader = new MetadataLoader($fetcher, Stage::clock(), new ArrayAdapter());
+        $url = Url::fromString('https://example.okta.com/app/metadata');
+        $loader->fromUrl($url);
+
+        foreach (['' => MetadataUnavailable::class, '<a/>' => InvalidMetadata::class] as $answer => $expected) {
+            $fetcher->xml = $answer;
+
+            try {
+                $loader->fromUrl($url, refresh: true);
+                self::fail('The metadata was refreshed.');
+            } catch (MetadataUnavailable|InvalidMetadata $exception) {
+                self::assertInstanceOf($expected, $exception);
+            }
+        }
+
+        self::assertSame(3, $fetcher->calls);
+        self::assertSame(Stage::OKTA, $loader->fromUrl($url)->entityId);
+        self::assertSame(3, $fetcher->calls);
     }
 
     public function testTheLoaderForgetsMetadataItRefuses(): void

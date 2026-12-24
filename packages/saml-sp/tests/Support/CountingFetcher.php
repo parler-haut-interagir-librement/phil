@@ -10,13 +10,13 @@ use Phil\SamlSp\Exception\MetadataUnavailable;
 use Phil\Url\Url;
 
 /**
- * A fetcher that answers the same text and counts its calls.
+ * A fetcher that answers a text, fails when it is empty, and counts its calls.
  */
 final class CountingFetcher implements MetadataFetcher
 {
     public int $calls = 0;
 
-    public function __construct(private readonly string $xml)
+    public function __construct(public string $xml)
     {
     }
 

@@ -85,7 +85,8 @@ certificate's. The library signs only with RSA-SHA256 and above, never SHA-1.
 ## Messages and logs
 
 The message of every `SamlException` names what was refused — never a name identifier, an attribute value or a key —
-so that it can be logged.
+so that it can be logged. `IdentityProviderRefused` names only the status codes SAML 2.0 defines; its `$status` and
+`$subStatus` hold the text received, before any signature is verified: do not log them as they are.
 
 ## What is left to the application
 

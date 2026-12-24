@@ -173,9 +173,9 @@ final class ProvidersTest extends TestCase
 
     public function testARefusalWithoutSecondLevel(): void
     {
-        $refused = IdentityProviderRefused::withStatus('urn:x', null);
+        $refused = IdentityProviderRefused::withStatus('urn:oasis:names:tc:SAML:2.0:status:Requester', null);
 
-        self::assertSame('The identity provider answered the status "urn:x".', $refused->getMessage());
+        self::assertSame('The identity provider answered the status "urn:oasis:names:tc:SAML:2.0:status:Requester".', $refused->getMessage());
         self::assertNull($refused->subStatus);
     }
 }

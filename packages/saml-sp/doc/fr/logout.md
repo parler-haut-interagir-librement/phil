@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36273a7380f4f45aa19c83bfcc6cc7cedda18106a75470d755d67ab2523d34b6 -->
+<!-- phil-dev source-sha256=6ca5c71e52b5ea72b6434783897837a03294106dd1f513f41d7cd8b2ecfbaa82 -->
 # Déconnexion unique
 
 La déconnexion unique est facultative : un fournisseur d'identité sans service de déconnexion dans ses métadonnées n'en
@@ -22,8 +22,9 @@ a pas, et `MessageFactory` lance `InvalidMetadata` quand on lui demande un messa
 2. `new LogoutProcessor($clock, $replayGuard)->request($message, $idp, $sp)` la vérifie et retourne une
    `LogoutRequest` : son ID, l'identifiant de nom de la personne et les index de session qu'elle nomme. La garde est
    celle de `ResponseProcessor` ; une requête présentée de nouveau est refusée avec `ReplayedLogoutRequest`.
-3. L'application termine les sessions de cette personne, puis répond avec
-   `MessageFactory::logoutResponse($sp, $idp, $request->id)`, avec succès sauf si l'on passe `false`.
+3. L'application termine d'abord les sessions de cette personne, puis répond, quand elle a une paire de clés de
+   signature et le fournisseur d'identité un service de déconnexion, avec `MessageFactory::logoutResponse($sp, $idp,
+   $request->id)`, avec succès sauf si l'on passe `false`.
 
 ## Ce qui est contrôlé
 

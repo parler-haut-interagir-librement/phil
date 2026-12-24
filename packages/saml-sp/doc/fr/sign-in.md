@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8115dec77920b5c4c05fd454d84140ad756f444cc9e75fe9ae1b3f94c56a820b -->
+<!-- phil-dev source-sha256=683b7cc20e872a17a512a195a5419c5c26915d7190b7618d9d8e7ad1c14a9db4 -->
 # Connexion
 
 ## La requête
@@ -19,9 +19,11 @@ donne un `Outbound` : sur HTTP-Redirect, l'adresse où rediriger, la requête co
 avec RSA-SHA256 ; sur HTTP-POST, l'action et les champs d'un formulaire, la requête signée à l'intérieur.
 
 L'application garde l'ID de la requête jusqu'au retour de la réponse, avec `PendingRequests` : `CachePendingRequests` le
-garde dix minutes dans une réserve PSR-6, et `take()` l'oublie en le retournant, de sorte qu'une réponse ne réponde à une
-requête qu'une fois. Une `PendingRequest` contient aussi l'endroit où la personne va une fois connectée et, quand
-l'application lie la requête au navigateur qui l'a envoyée, l'empreinte d'un jeton que ce navigateur détient.
+garde dix minutes dans une réserve PSR-6, et `take()` l'oublie en le retournant, de sorte qu'une réponse ne réponde à
+une requête qu'une fois. Une `PendingRequest` contient aussi l'endroit où la personne va une fois connectée et, quand
+l'application lie la requête au navigateur qui l'a envoyée, l'empreinte d'un jeton que ce navigateur détient. Son `kind`
+dit si elle demandait une connexion, la valeur par défaut, ou une déconnexion : l'application refuse une réponse dont la
+requête est de l'autre genre.
 
 ## La réponse
 
@@ -31,7 +33,7 @@ l'application lie la requête au navigateur qui l'a envoyée, l'empreinte d'un j
 2. la racine est une `Response` SAML 2.0, chaque `ID` du document est unique, et le document contient exactement une
    assertion — en clair ou chiffrée —, enfant direct de la réponse ;
 3. le statut est un succès ; tout autre statut lance `IdentityProviderRefused`, qui porte le code de statut et son
-   second niveau, `AuthnFailed` ou `RequestDenied` par exemple ;
+   second niveau, `AuthnFailed` ou `RequestDenied` par exemple, tous deux non vérifiés à ce stade ;
 4. l'émetteur de la réponse, quand il est présent, est le fournisseur d'identité ; sa destination est le service de
    consommation d'assertions, et une réponse signée doit en avoir une ; son `InResponseTo` est la requête de ce
    navigateur ; elle a été émise dans les dix dernières minutes, à un décalage d'horloge près ;
@@ -40,9 +42,9 @@ l'application lie la requête au navigateur qui l'a envoyée, l'empreinte d'un j
    `wantAssertionsSigned: false` et que la réponse est signée ;
 6. l'assertion est SAML 2.0, émise par le fournisseur d'identité, dans le délai accepté ; son sujet a un identifiant de
    nom et une confirmation par porteur dont le destinataire est le service de consommation d'assertions, dont
-   l'`InResponseTo` est la requête, et dont le `NotOnOrAfter` est dans le futur ; ses conditions sont valides
-   maintenant et la limitent à une audience qui nomme le fournisseur de service — chaque `AudienceRestriction` doit le
-   faire ; sa déclaration d'authentification a un instant, et un `SessionNotOnOrAfter` dans le futur quand elle en a un ;
+   l'`InResponseTo` est la requête, et dont le `NotOnOrAfter` est dans le futur ; ses conditions sont valides maintenant
+   et la limitent à une audience qui nomme le fournisseur de service — chaque `AudienceRestriction` doit le faire ; sa
+   déclaration d'authentification a un instant, et un `SessionNotOnOrAfter` dans le futur quand elle en a un ;
 7. l'assertion n'a pas été acceptée auparavant : `ReplayGuard::firstUse()` retient son ID jusqu'à la dernière de ses
    expirations plus le décalage d'horloge.
 

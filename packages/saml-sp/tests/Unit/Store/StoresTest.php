@@ -7,6 +7,7 @@ namespace Phil\SamlSp\Tests\Unit\Store;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Phil\SamlSp\Message\PendingRequest;
+use Phil\SamlSp\Message\RequestKind;
 use Phil\SamlSp\Store\CachePendingRequests;
 use Phil\SamlSp\Store\CacheReplayGuard;
 use Phil\SamlSp\Store\InMemoryPendingRequests;
@@ -122,7 +123,7 @@ final class StoresTest extends TestCase
 
         $request = new CachePendingRequests($pool)->take('_a');
         self::assertNotNull($request);
-        self::assertSame(['id' => '_a', 'idp' => 'acme', 'created' => 1_795_089_600, 'target' => '/courses', 'binding' => 'hash'], $request->toArray());
+        self::assertSame(['id' => '_a', 'idp' => 'acme', 'created' => 1_795_089_600, 'target' => '/courses', 'binding' => 'hash', 'kind' => 'sign_in'], $request->toArray());
         self::assertNull($requests->take('_a'));
         self::assertNull($requests->take('_b'));
     }
@@ -192,12 +193,21 @@ final class StoresTest extends TestCase
         self::assertNull($request->target);
         self::assertNull($request->browserBinding);
         self::assertSame(10, $request->createdAt->getTimestamp());
+        self::assertSame(RequestKind::SignIn, $request->kind, 'one kept before requests had a kind');
         self::assertNull(PendingRequest::fromArray(['id' => '_a', 'idp' => 'acme', 'created' => 10, 'target' => 3, 'binding' => []])?->target);
         self::assertNull(PendingRequest::fromArray(['id' => '_a', 'idp' => 'acme', 'created' => 10, 'binding' => 1])?->browserBinding);
 
-        foreach ([null, [], ['id' => 1, 'idp' => 'a', 'created' => 1], ['id' => 'a', 'idp' => 1, 'created' => 1], ['id' => 'a', 'idp' => 'b', 'created' => '1']] as $data) {
+        foreach ([null, [], ['id' => 1, 'idp' => 'a', 'created' => 1], ['id' => 'a', 'idp' => 1, 'created' => 1], ['id' => 'a', 'idp' => 'b', 'created' => '1'], ['id' => '_a', 'idp' => 'acme', 'created' => 10, 'kind' => 'other'], ['id' => '_a', 'idp' => 'acme', 'created' => 10, 'kind' => 1]] as $data) {
             self::assertNull(PendingRequest::fromArray($data));
         }
+    }
+
+    public function testAPendingRequestKeepsItsKind(): void
+    {
+        $pool = new ArrayAdapter();
+        new CachePendingRequests($pool)->save(new PendingRequest('_a', 'acme', new DateTimeImmutable(), kind: RequestKind::Logout));
+
+        self::assertSame(RequestKind::Logout, new CachePendingRequests($pool)->take('_a')?->kind);
     }
 
     public function testAPendingRequestHasAnIdAndAnIdentityProvider(): void
