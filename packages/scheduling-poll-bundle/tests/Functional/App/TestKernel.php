@@ -95,7 +95,7 @@ final class TestKernel extends Kernel
         $container->extension('twig', ['strict_variables' => true, 'paths' => [$this->installRecipes()]]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
         $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:']]);
-        $container->extension('phil_scheduling_poll', ['links' => ['keys' => [Fixtures::KEY], 'page' => 'https://example.org/scheduling-poll/answer']]);
+        $container->extension('phil_scheduling_poll', ['links' => ['keys' => [Fixtures::KEY], 'page' => 'https://example.org/scheduling-poll/answer'], 'rate_limit' => ['limit' => 3]]);
 
         $services = $container->services()->defaults()->autowire()->autoconfigure();
         $services->set('logger', NullLogger::class);

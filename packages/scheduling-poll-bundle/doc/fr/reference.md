@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad402cf1a049ab36fc07b93456297e61a1cfd123842e9cfbcc65a09e5b942f68 -->
+<!-- phil-dev source-sha256=b31b47e75c72c6b5b1feb109700db32adcdcdd9402a403ba77dd37d3b25e48e8 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -48,4 +48,5 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Privacy\SchedulingPollPrivacy` | L'export et l'effacement par `phil/privacy-bundle`. |
 | `Infrastructure\Twig\SchedulingPollTwig` | Les fonctions des gabarits. |
 | `Infrastructure\Http\AnswerController` | Les pages d'un répondant. |
+| `Infrastructure\RateLimiter\JoinRateLimiter` | La limite de la page publique d'un sondage, par sondage et par réseau. |
 | `Infrastructure\DependencyInjection\SchedulingPollServices`, `KitSubdirectoryPass`, `OptionalServicesPass` | Les services, le nom des recettes du kit, les services omis sans leurs collaborateurs. |

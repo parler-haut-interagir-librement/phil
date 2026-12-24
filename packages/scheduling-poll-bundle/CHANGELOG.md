@@ -10,14 +10,24 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
+### Added
+
+- `rate_limit`, the limit of the public page of a poll: 30 people per 10 minutes join one poll from one network, on by
+  default. Past it, the page answers 429 with `Retry-After` and keeps what was typed.
+- The recipe of 0.4, in `recipe/0.4`.
+
 ### Changed
 
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 - **Break.** `Domain\Contract\RespondentRepository::add()` takes the most respondents its poll may have, and returns whether
   the respondent was added: a store of the application counts and writes in one atomic step.
+- **Break.** In the `prod` environment, the container of an application that serves the pages does not build while the
+  limit counts in a cache pool local to each server, which `cache.app` is by default. Name a pool on a shared store in
+  `rate_limit.cache_pool`, or set `rate_limit.single_server: true` when the application runs on one server.
 
 ### Security
 
+- The public page of a poll is limited: anyone with its address could join without end, and take every place.
 - People who join a poll at the same moment no longer pass `max_respondents`: the places are counted again as the
   respondent is written, under a lock of the row of the poll. Whoever finds no place left is refused as before, and the
   invitation made for them is revoked.

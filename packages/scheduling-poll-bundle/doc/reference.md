@@ -47,4 +47,5 @@ Every public type of the package, with its role.
 | `Infrastructure\Privacy\SchedulingPollPrivacy` | The export and the erasure through `phil/privacy-bundle`. |
 | `Infrastructure\Twig\SchedulingPollTwig` | The functions of the templates. |
 | `Infrastructure\Http\AnswerController` | The pages of a respondent. |
+| `Infrastructure\RateLimiter\JoinRateLimiter` | The limit of the public page of a poll, per poll and network. |
 | `Infrastructure\DependencyInjection\SchedulingPollServices`, `KitSubdirectoryPass`, `OptionalServicesPass` | The services, the name of the kit's recipes, the services left out without their collaborators. |

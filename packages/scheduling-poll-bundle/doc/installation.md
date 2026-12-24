@@ -55,6 +55,10 @@ phil_scheduling_poll:
 
 The page of the links, `links.page`, is the address of the route `phil_scheduling_poll_answer` under that prefix.
 
+The people who join a poll from one network are limited, and the limit counts in `cache.app`. In production, the
+container does not build when that pool is local to each server, as it is by default: name a shared pool, or say that the
+application runs on one server ([configuration](configuration.md#the-limit-of-the-public-page)).
+
 ## The schedule and the worker
 
 The deadlines are closed and the names erased by the schedule `phil_scheduling_poll`, and the mails are sent by the

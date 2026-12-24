@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a35089c836e5bd7d24516df5d7a6f282a0d90724e648904888105b896ee64fcf -->
+<!-- phil-dev source-sha256=42b37ef0473edcf9fd8a5e5d97d8d5a9f20e2480a83358eab9b13bc038775f0f -->
 # Pages et gabarits
 
 ## Les routes
@@ -12,7 +12,9 @@
 
 Les deux répondent avec `Referrer-Policy: no-referrer`, afin qu'un lien sortant de la page ne porte jamais le jeton,
 `Cache-Control: private, no-store` et `X-Robots-Tag: noindex`. Un lien qui n'ouvre rien répond 404 avec une seule phrase
-pour toutes les raisons ; les réponses refusées répondent 422 avec le message. Quand l'application a
+pour toutes les raisons ; les réponses refusées répondent 422 avec le message. Un réseau d'où trop de personnes se
+joignent à un sondage reçoit 429, un en-tête `Retry-After`, et de nouveau le formulaire avec ce qu'il a saisi
+([configuration](configuration.md#la-limite-de-la-page-publique)). Quand l'application a
 `symfony/security-csrf`, les deux formulaires portent un jeton CSRF. Une page pour l'organisateur — créer un sondage,
 inviter, clôturer — revient à l'application, qui appelle `SchedulingPolls` et dessine
 `@PhilSchedulingPoll/results.html.twig`.
