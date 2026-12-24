@@ -6,10 +6,13 @@ namespace Phil\IdentityClientBundle\Infrastructure\DependencyInjection;
 
 use LogicException;
 use Phil\IdentityClientBundle\Application\Contract\UserProvisioner;
+use Phil\IdentityClientBundle\Application\Elevation\AssuranceLevels;
 use Phil\IdentityClientBundle\Infrastructure\Saml\ProvisionedSamlAccounts;
+use Phil\IdentityClientBundle\Infrastructure\Saml\SamlSignInListener;
 use Phil\SamlSpBundle\Application\Contract\SamlAccounts;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
+use Symfony\Component\Security\Http\Event\AuthenticationTokenCreatedEvent;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
@@ -53,6 +56,10 @@ final class SamlAccountsComposer
         }
 
         $services->set(self::SERVICE, ProvisionedSamlAccounts::class)
-            ->args([service(UserProvisioner::class), $config['claims'], $config['saml']['verified_email_from']]);
+            ->args([service(UserProvisioner::class), $config['claims'], $config['saml']['verified_email_from'], service(AssuranceLevels::class)]);
+
+        $services->set(SamlSignInListener::class)
+            ->args([service('clock')])
+            ->tag('kernel.event_listener', ['event' => AuthenticationTokenCreatedEvent::class]);
     }
 }

@@ -29,6 +29,11 @@ services:
 Without a port of its own, the application gets `StatelessUserProvisioner`: a user known by its subject, with the
 `ROLE_USER` role.
 
+`find()` has the last word on the sessions this bundle opened. Symfony asks every user provider of the application, and
+keeps the session as soon as one finds the user, so an `entity` provider on the same class would keep a suspended
+account signed in; `AccountCheckListener` ends the session all the same. For the sessions of other authenticators, turn
+on `user_checker_on_refresh` in the firewall, with a user checker that refuses suspended accounts.
+
 ## The identity
 
 `VerifiedIdentity` carries the issuer, the subject and the claims named in `claims`. Everything else the provider

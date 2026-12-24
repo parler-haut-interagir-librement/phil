@@ -6,7 +6,9 @@ namespace Phil\IdentityClientBundle\Infrastructure\Saml;
 
 use Override;
 use Phil\IdentityClientBundle\Application\Contract\UserProvisioner;
+use Phil\IdentityClientBundle\Application\Elevation\AssuranceLevels;
 use Phil\IdentityClientBundle\Application\Identity\VerifiedIdentity;
+use Phil\IdentityClientBundle\Infrastructure\Saml\Exception\SamlAssuranceNotReached;
 use Phil\SamlSp\Attribute\SamlIdentity;
 use Phil\SamlSp\Attribute\UserField;
 use Phil\SamlSpBundle\Application\Contract\SamlAccounts;
@@ -43,6 +45,7 @@ final readonly class ProvisionedSamlAccounts implements SamlAccounts
         private UserProvisioner $provisioner,
         private array $keptClaims,
         private array $verifiedEmailFrom = [],
+        private AssuranceLevels $levels = new AssuranceLevels([]),
     ) {
     }
 
@@ -56,10 +59,14 @@ final readonly class ProvisionedSamlAccounts implements SamlAccounts
 
     /**
      * The account of a person who signed in before, brought up to date with this sign-in; null for a first sign-in.
+     *
+     * @throws SamlAssuranceNotReached
      */
     #[Override]
     public function find(string $identityProvider, SamlIdentity $identity): ?UserInterface
     {
+        $this->requireAssurance($identityProvider, $identity);
+
         if (!$this->provisioner->find(self::subject($identityProvider, $identity)) instanceof UserInterface) {
             return null;
         }
@@ -67,9 +74,14 @@ final readonly class ProvisionedSamlAccounts implements SamlAccounts
         return $this->provisioner->provision($this->identity($identityProvider, $identity));
     }
 
+    /**
+     * @throws SamlAssuranceNotReached
+     */
     #[Override]
     public function create(string $identityProvider, SamlIdentity $identity): UserInterface
     {
+        $this->requireAssurance($identityProvider, $identity);
+
         return $this->provisioner->provision($this->identity($identityProvider, $identity));
     }
 
@@ -79,6 +91,13 @@ final readonly class ProvisionedSamlAccounts implements SamlAccounts
     public function identity(string $identityProvider, SamlIdentity $identity): VerifiedIdentity
     {
         return VerifiedIdentity::fromClaims($identity->issuer, self::subject($identityProvider, $identity), $this->claims($identityProvider, $identity), $this->keptClaims);
+    }
+
+    private function requireAssurance(string $identityProvider, SamlIdentity $identity): void
+    {
+        if (!$this->levels->reachesRequired($identity->authnContext)) {
+            throw SamlAssuranceNotReached::from($identityProvider);
+        }
     }
 
     /**

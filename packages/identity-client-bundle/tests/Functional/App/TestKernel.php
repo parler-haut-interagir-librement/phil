@@ -56,6 +56,11 @@ final class TestKernel extends Kernel
         return __DIR__;
     }
 
+    private function signsInThroughSaml(): bool
+    {
+        return \array_key_exists('saml', $this->client);
+    }
+
     private function configureContainer(ContainerConfigurator $container): void
     {
         $container->extension('framework', [
@@ -67,10 +72,10 @@ final class TestKernel extends Kernel
             'http_client' => ['enabled' => true],
         ]);
         $container->extension('security', [
-            'providers' => ['memory' => ['memory' => null]],
+            'providers' => ['memory' => ['memory' => null], 'another' => ['id' => AnotherUserProvider::class]],
             'firewalls' => [
                 'dev' => ['pattern' => '^/_dev', 'security' => false],
-                'main' => ['lazy' => true, 'logout' => ['path' => '/logout']],
+                'main' => ['lazy' => true, 'logout' => ['path' => '/logout']] + ($this->signsInThroughSaml() ? ['custom_authenticators' => [SamlDoor::class]] : []),
             ],
             'access_control' => [
                 ['path' => '^/private', 'roles' => 'IS_AUTHENTICATED_FULLY'],
@@ -107,6 +112,11 @@ final class TestKernel extends Kernel
             $log->tag('kernel.event_listener', ['event' => $event]);
         }
 
+        $services->set(AnotherUserProvider::class);
+        if ($this->signsInThroughSaml()) {
+            $services->set(SamlDoor::class)->args([service(SamlAccountsComposer::SERVICE)]);
+        }
+
         $services->set('test.page', TestPage::class)->public();
         $services->set('test.saml_accounts', ArrayObject::class)->args([[service(SamlAccountsComposer::SERVICE)->nullOnInvalid()]])->public();
     }
@@ -114,7 +124,7 @@ final class TestKernel extends Kernel
     private function configureRoutes(RoutingConfigurator $routes): void
     {
         $routes->import('security.route_loader', 'service');
-        foreach (['home' => '/', 'private' => '/private', 'strong' => '/strong', 'fresh' => '/fresh', 'recent' => '/recent', 'logout' => '/logout'] as $name => $path) {
+        foreach (['home' => '/', 'private' => '/private', 'strong' => '/strong', 'fresh' => '/fresh', 'recent' => '/recent', 'logout' => '/logout', 'saml_door' => SamlDoor::PATH] as $name => $path) {
             $routes->add($name, $path)->controller('test.page');
         }
     }

@@ -280,6 +280,18 @@ final class SignInTest extends FunctionalTestCase
         self::assertStringNotContainsString('private', $authorization);
     }
 
+    public function testAnAccountTheApplicationSuspendsIsSignedOutThoughAnotherProviderFindsIt(): void
+    {
+        $this->boot();
+        $this->signIn();
+        self::assertSame(Response::HTTP_OK, $this->get('/private')->getStatusCode());
+
+        $this->provisioner()->exists = false;
+
+        self::assertTrue($this->get('/private')->isRedirection());
+        self::assertNull($this->securityToken());
+    }
+
     public function testTheParameterNameIsConfigurable(): void
     {
         $this->boot(['return_to' => ['parameter' => 'next']]);

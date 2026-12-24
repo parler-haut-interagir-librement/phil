@@ -67,6 +67,30 @@ final class FirewallComposerTest extends TestCase
         self::assertSame(90000, $authenticator['backchannel_logout']['lifetime']);
     }
 
+    /**
+     * @return iterable<string, array{array<string, int>, ?int, int}>
+     */
+    public static function endedSessionLifetimes(): iterable
+    {
+        yield 'no cap' => [[], 0, 30 * 86400];
+        yield 'no cap, tokens remembered longer' => [['replay_ttl' => 31 * 86400], null, 31 * 86400];
+        yield 'explicit, no cap' => [['ended_session_ttl' => 1], 0, 1];
+        yield 'explicit, at the cap' => [['ended_session_ttl' => 600], 600, 600];
+        yield 'a cap of one second' => [['replay_ttl' => 1], 1, 1];
+    }
+
+    /**
+     * @param array<string, int> $logout
+     */
+    #[DataProvider('endedSessionLifetimes')]
+    public function testAnEndedSessionIsRememberedAsLongAsItCanComeBack(array $logout, ?int $cap, int $expected): void
+    {
+        $authenticator = FirewallComposer::authenticator($this->config(['back_channel_logout' => $logout, 'session' => ['max_lifetime' => $cap]]));
+
+        self::assertIsArray($authenticator['backchannel_logout']);
+        self::assertSame($expected, $authenticator['backchannel_logout']['lifetime']);
+    }
+
     public function testBackChannelLogoutCanBeOff(): void
     {
         self::assertSame(['enabled' => false], FirewallComposer::authenticator($this->config(['back_channel_logout' => false]))['backchannel_logout']);
@@ -128,6 +152,8 @@ final class FirewallComposerTest extends TestCase
     {
         yield 'time drift' => [['allowed_time_drift' => -1]];
         yield 'session cap' => [['session' => ['max_lifetime' => -1]]];
+        yield 'ended sessions forgotten before the cap' => [['back_channel_logout' => ['ended_session_ttl' => 599], 'session' => ['max_lifetime' => 600]]];
+        yield 'ended session ttl' => [['back_channel_logout' => ['ended_session_ttl' => 0], 'session' => ['max_lifetime' => 0]]];
         yield 'replay ttl' => [['back_channel_logout' => ['replay_ttl' => 0]]];
         yield 'replay floor' => [['back_channel_logout' => ['cold_start_floor' => ['not_before' => -1]]]];
         yield 'global max age' => [['elevation' => ['max_age' => -1]]];

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=46490ea2d2d6f914a2c40157ba4bee9faee66c75a3cdb2640e080738c65578e9 -->
+<!-- phil-dev source-sha256=4d1184b734c451c556bb1259df7b651cc6ece0c9653b4e210c52fa016170c038 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,15 +9,46 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.6-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- **Rupture** : un niveau avec un `max_age` est jugé sur l'instant où le fournisseur dit avoir authentifié
+  l'utilisateur. Une connexion sans `auth_time` ne l'atteint plus, ni une preuve que l'application demande elle-même.
+  Chaque requête d'autorisation demande maintenant `auth_time`, dans le paramètre `claims`, quand un niveau a un
+  `max_age` et que `elevation.max_age` n'est pas fixé.
+- **Rupture** : avec `saml`, `elevation.required_level` s'applique aux connexions SAML : un contexte que l'échelle ne
+  liste pas, ou sous le niveau, est refusé. Déclarez les contextes de vos fournisseurs d'identité dans
+  `elevation.levels`.
+- Avec `saml`, le plafond de session met fin aux sessions SAML aussi.
+- Après un renouvellement des jetons dont la réponse s'est perdue, la session abandonne son jeton de renouvellement : il
+  faut une nouvelle connexion une fois le jeton d'accès expiré, au lieu d'un nouvel essai.
+
+### Ajouté
+
+- `back_channel_logout.ended_session_ttl` : combien de temps une session que le fournisseur a terminée est retenue.
 
 ### Sécurité
 
 - Refuse `spomky-labs/pki-framework` avant la 1.6.5, que `web-token/jwt-library` installe : les versions antérieures
   ont des avis de sécurité, le dernier `GHSA-p4fv-3wh4-fgcj` du 2026-12-23, par lequel une chaîne de certificats coûte
   des secondes de processeur.
-- Refuse `phil/saml-sp-bundle` avant la 0.2.1-alpha, sa dernière version de sécurité, quand il est installé ; les
-  versions antérieures ne sont plus acceptées.
+- Refuse `phil/saml-sp-bundle` avant la 0.3, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
+- Un niveau avec un `max_age` était accordé sans authentification récente quand le fournisseur n'envoyait pas
+  `auth_time` : la connexion elle-même tenait lieu de preuve, même quand le fournisseur y avait répondu en silence.
+- Sans plafond de session, une session que le fournisseur avait terminée était acceptée de nouveau après un jour. Sa fin
+  est maintenant retenue 30 jours, ou pendant `ended_session_ttl`.
+- Un jeton de déconnexion dont la fin de session n'avait pas pu être enregistrée recevait une réponse favorable, puis un
+  refus à la livraison suivante. La fin est maintenant enregistrée d'abord, et le jeton refusé sans prendre son `jti`
+  quand la réserve ne l'a pas gardée.
+- `elevation.required_level` et le plafond de session ne s'appliquaient pas aux connexions de `phil/saml-sp-bundle`.
+- Un compte que `UserProvisioner::find()` ne trouve plus restait connecté quand un autre fournisseur d'utilisateurs de
+  l'application acceptait la même classe.
+- Un jeton de renouvellement pouvait être présenté deux fois après une réponse perdue, ce qu'un fournisseur prend pour
+  un vol.
+- Pendant une usurpation, `LocalSessionEnded` nommait la personne dont l'identité était prise, sans la session du
+  fournisseur.
 
 ## 0.3.5-alpha - 2026-12-22
 
@@ -77,7 +108,8 @@ La prochaine version est la 0.3.6-alpha.
 ## 0.3.0-alpha - 2026-11-24
 
 Un niveau que chaque connexion doit atteindre, et un plancher de démarrage à froid du magasin de rejeu. Voir
-[Authentification renforcée](doc/fr/step-up.md#le-niveau-exigé) et [Déconnexion](doc/fr/logout.md#le-plancher-de-démarrage-à-froid).
+[Authentification renforcée](doc/fr/step-up.md#le-niveau-exigé) et
+[Déconnexion](doc/fr/logout.md#le-plancher-de-démarrage-à-froid).
 
 ### Ajouté
 

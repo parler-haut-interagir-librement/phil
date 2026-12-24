@@ -10,12 +10,14 @@ use Phil\IdentityClientBundle\Application\Elevation\AssuranceLevels;
 use Phil\IdentityClientBundle\Application\Event\ElevationRequested;
 use Phil\IdentityClientBundle\Application\Event\ReturnToDiscarded;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use stdClass;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Event\OidcAuthorizationRequestEvent;
 
 /**
  * Prepares each authorization request: keeps the validated `return_to` in the session, where the provider never sees
- * it, and asks for the `acr_values` of the elevation under way, or of the level every sign-in has to reach.
+ * it, and asks for the `acr_values` of the elevation under way, or of the level every sign-in has to reach, and for the
+ * `auth_time` the levels bound to an age are judged on.
  */
 final readonly class AuthorizationRequestListener
 {
@@ -25,6 +27,7 @@ final readonly class AuthorizationRequestListener
         private ElevationAttempts $attempts,
         private EventDispatcherInterface $dispatcher,
         private string $parameter,
+        private bool $asksForAuthTime,
     ) {
     }
 
@@ -33,6 +36,29 @@ final readonly class AuthorizationRequestListener
         $request = $event->getRequest();
         $this->keepReturnTo($request, $event->getFirewallName());
         $this->askForLevel($event, $request);
+        if ($this->asksForAuthTime) {
+            $this->askForAuthTime($event);
+        }
+    }
+
+    /**
+     * Through the `claims` parameter (OpenID Connect Core 1.0, section 5.5), added to the one the application sends.
+     * `max_age` would ask for it too, but would also make the provider authenticate again.
+     */
+    private function askForAuthTime(OidcAuthorizationRequestEvent $event): void
+    {
+        $claims = json_decode($event->getParams()['claims'] ?? '{}');
+        if (!$claims instanceof stdClass) {
+            return;
+        }
+
+        $claims->id_token ??= new stdClass();
+        if (!$claims->id_token instanceof stdClass) {
+            return;
+        }
+
+        $claims->id_token->auth_time = ['essential' => true];
+        $event->setParam('claims', json_encode($claims, \JSON_THROW_ON_ERROR));
     }
 
     private function keepReturnTo(Request $request, string $firewall): void

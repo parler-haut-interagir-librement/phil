@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ace8e883a7ce4b6d64781720d2032ae8b4ae50c8de38d027e170c18b17d0545a -->
+<!-- phil-dev source-sha256=9423fd2acfd931a467a2414e2dac782c002d4f277adee04584f2d337d2d45800 -->
 # Authentification renforcée
 
 Une application peut demander une authentification plus forte ou plus récente sur les pages qui en ont besoin.
@@ -23,7 +23,19 @@ public function payout(): Response
 ```
 
 Un niveau est atteint par sa classe ou par une classe plus forte sur l'échelle. Un `acr` que l'échelle ne liste pas
-n'atteint rien. `max_age` compare la dernière preuve d'authentification à l'horloge.
+n'atteint rien.
+
+`max_age` compare à l'horloge l'instant où le fournisseur dit avoir authentifié l'utilisateur, le `auth_time` du jeton
+d'identité. Une connexion sans `auth_time` n'atteint aucun niveau qui a un `max_age` : le fournisseur a pu y répondre en
+silence, à partir d'une session ouverte le matin même. OpenID Connect permet à un fournisseur d'omettre `auth_time` si
+on ne le demande pas. Dès qu'un niveau a un `max_age` et que `elevation.max_age` n'est pas fixé, chaque requête
+d'autorisation le demande donc comme revendication essentielle, dans le paramètre `claims` ; un `claims` de
+`authorization_params` est gardé, et complété. Avec un fournisseur qui ne l'envoie jamais, ces niveaux restent hors
+d'atteinte.
+
+Une preuve que l'application demande elle-même, comme un second facteur à elle, ne rend pas plus récente
+l'authentification chez le fournisseur. Elle compte toujours pour un utilisateur connecté sans fournisseur, dont la
+dernière preuve de Symfony est comparée.
 
 ## Le niveau exigé
 
@@ -44,8 +56,11 @@ exigées. Le fournisseur peut tout de même répondre avec une classe plus faibl
 connexion sous le niveau échoue avec `AssuranceLevelNotReachedException` et aboutit à `paths.failure`. Un `acr` que
 l'échelle ne liste pas, ou aucun, n'atteint rien.
 
-Une session sous le niveau, comme une session commencée avant que l'exigence soit relevée, prend fin à sa requête
-suivante. `LocalSessionEnded` le signale avec `LocalSessionEndReason::AssuranceNotReached`.
+Les connexions de `phil/saml-sp-bundle` doivent atteindre le niveau aussi, par le contexte que leur fournisseur
+d'identité énonce : voir [Comptes SAML](saml.md#le-niveau-dassurance).
+
+Une session du fournisseur OpenID Connect sous le niveau, comme une session commencée avant que l'exigence soit relevée,
+prend fin à sa requête suivante. `LocalSessionEnded` le signale avec `LocalSessionEndReason::AssuranceNotReached`.
 
 ## Ce que voit l'utilisateur
 
@@ -59,8 +74,9 @@ pendant `elevation.retry_after` secondes au lieu de renvoyer le navigateur en bo
 ## Le temps seul
 
 `IS_AUTHENTICATED_RECENTLY` et `IS_AUTHENTICATED_VERY_RECENTLY` de Symfony fonctionnent sans changement, sur le
-`auth_time` du jeton d'identité. Leurs fenêtres sont `security.recent_authentication_lifetime` et
-`security.very_recent_authentication_lifetime`.
+`auth_time` du jeton d'identité. Sans `auth_time`, Symfony prend à sa place le moment de la connexion : pour une page
+qui exige une authentification récente quoi qu'envoie le fournisseur, utilisez un niveau avec un `max_age`. Leurs
+fenêtres sont `security.recent_authentication_lifetime` et `security.very_recent_authentication_lifetime`.
 
 `prompt=login` est une demande. `elevation.max_age` ajoute `max_age` à chaque requête d'autorisation, et
 l'authentificateur refuse alors un jeton d'identité dont le `auth_time` est trop ancien.

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Phil\IdentityClientBundle\Tests\Unit\Infrastructure\Saml;
 
 use DateTimeImmutable;
+use Phil\IdentityClientBundle\Application\Elevation\AssuranceLevel;
+use Phil\IdentityClientBundle\Application\Elevation\AssuranceLevels;
 use Phil\IdentityClientBundle\Application\Identity\VerifiedIdentity;
+use Phil\IdentityClientBundle\Infrastructure\Saml\Exception\SamlAssuranceNotReached;
 use Phil\IdentityClientBundle\Infrastructure\Saml\ProvisionedSamlAccounts;
 use Phil\IdentityClientBundle\Tests\Functional\App\RecordingProvisioner;
 use Phil\SamlSp\Attribute\SamlIdentity;
@@ -14,10 +17,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ProvisionedSamlAccounts::class)]
+#[CoversClass(SamlAssuranceNotReached::class)]
 #[CoversClass(VerifiedIdentity::class)]
 final class ProvisionedSamlAccountsTest extends TestCase
 {
     private const string ENTITY_ID = 'https://sts.example.test/tenant/';
+
+    private const string PASSWORD = 'urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport';
 
     private const array ALL_CLAIMS = ['email', 'given_name', 'family_name', 'name', 'groups', 'roles', 'acr', 'auth_time', 'sid'];
 
@@ -58,6 +64,26 @@ final class ProvisionedSamlAccountsTest extends TestCase
         self::assertSame('acme|5f0c1a52', $user->getUserIdentifier());
         self::assertInstanceOf(VerifiedIdentity::class, $provisioner->last);
         self::assertSame(self::ENTITY_ID, $provisioner->last->issuer);
+    }
+
+    public function testAContextBelowTheRequiredLevelIsRefusedBeforeTheProvisioner(): void
+    {
+        $provisioner = new RecordingProvisioner();
+        $accounts = new ProvisionedSamlAccounts($provisioner, self::ALL_CLAIMS, levels: new AssuranceLevels([new AssuranceLevel('password', self::PASSWORD), new AssuranceLevel('two_factor', 'urn:example:mfa')], 'two_factor'));
+
+        foreach ([self::PASSWORD, 'urn:example:unknown', null] as $context) {
+            foreach ([$accounts->find(...), $accounts->create(...)] as $ask) {
+                try {
+                    $ask('acme', $this->identity(context: $context));
+                    self::fail('A context below the required level must be refused.');
+                } catch (SamlAssuranceNotReached $refusal) {
+                    self::assertSame('The authentication context stated by the identity provider "acme" does not reach the required assurance level.', $refusal->getMessage());
+                }
+            }
+        }
+
+        self::assertNull($provisioner->last);
+        self::assertNotNull($accounts->find('acme', $this->identity(context: 'urn:example:mfa')));
     }
 
     public function testTheFieldsBecomeClaimsOfTheOpenIdConnectNames(): void

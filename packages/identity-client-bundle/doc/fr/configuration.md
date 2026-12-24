@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3ab7225a9039af139be8239d23fb91a5977256e0f7ea6b14d0e475ef713016e -->
+<!-- phil-dev source-sha256=48da476f9e11a0bf8cbd9775014a38cf8bc261ab7364a8f92550c32c0a980759 -->
 # Configuration
 
 Chaque clé de `phil_identity_client`, avec sa valeur par défaut. Seuls `issuer`, `client_id` et un identifiant de
@@ -45,6 +45,7 @@ phil_identity_client:
         enabled: true
         path: /oidc/back-channel-logout
         replay_ttl: 86400
+        ended_session_ttl: ~          # how long an ended session is remembered; the cap, or 30 days without one
         cache: cache.security
         cold_start_floor:
             enabled: false            # refuse what predates the last time the pool was found empty
@@ -90,6 +91,7 @@ configuration, jamais du code :
 | `elevation.required_level` | Le niveau sous lequel aucune application du groupe ne connecte personne |
 | `session.start_claim`, `session.max_lifetime` | La revendication qui date une session chez le fournisseur, et combien de temps elle vit à partir de là |
 | `back_channel_logout.replay_ttl` | Combien de temps un `jti` accepté est retenu |
+| `back_channel_logout.ended_session_ttl` | Combien de temps une session terminée est retenue : au moins le temps qu'une session locale peut rester inactive ; voir [Déconnexion](logout.md#combien-de-temps-une-fin-est-retenue) |
 | `back_channel_logout.cold_start_floor.not_before` | Un instant avant lequel rien n'est accepté, comme un changement de clés |
 
 Une variable d'environnement porte un entier avec le processeur `int:` :

@@ -87,6 +87,34 @@ identity provider reads, such as the object ID of Microsoft Entra ID or the `use
 The list `claims` applies as it does for the OpenID Connect provider: a claim it does not name never reaches the
 provisioner. An empty field is left out.
 
+## The assurance level
+
+With [`elevation.required_level`](step-up.md#the-required-level), a SAML sign-in has to reach the level too: the
+authentication context of the assertion is compared with the scale, and a sign-in below the level, or with a context the
+scale does not list, is refused before the provisioner is asked for anything. Place the contexts of the identity
+providers on the scale, at the strength the application grants them:
+
+```yaml
+phil_identity_client:
+    elevation:
+        required_level: two_factor
+        levels:
+            password: { acr: 'urn:example:password' }
+            two_factor: { acr: 'urn:example:two-factor' }
+            saml_two_factor: { acr: 'http://schemas.microsoft.com/claims/multipleauthn' }
+```
+
+The level is checked at the sign-in. Raising it later leaves the SAML sessions already open until the cap, unlike those
+of the OpenID Connect provider.
+
+A level with a `max_age` is judged on the instant of the authentication the assertion states. A level with an `acr` is
+never reached by a SAML session: its security token carries no class.
+
+## The end of a session
+
+A SAML session ends at the [session cap](logout.md#the-session-cap), counted from the sign-in, and `LocalSessionEnded`
+reports it. It also ends when `UserProvisioner::find()` returns null for its subject.
+
 ## Email addresses
 
 SAML has no statement that an address was verified. An address only reaches the provisioner from an identity provider

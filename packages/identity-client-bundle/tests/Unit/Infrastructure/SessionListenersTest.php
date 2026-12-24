@@ -19,6 +19,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Http\Event\CheckRefreshedUserEvent;
@@ -89,6 +90,36 @@ final class SessionListenersTest extends TestCase
         self::assertSame([], $dispatcher->events);
     }
 
+    public function testAnImpersonationReportsThePersonWhoSignedIn(): void
+    {
+        $dispatcher = new SpyDispatcher();
+        $token = TokenFixture::token([TokenAttribute::PROVIDER_SESSION => 's1'], 'admin');
+        foreach (['member', 'another-member'] as $member) {
+            $token = new SwitchUserToken(new InMemoryUser($member, null), 'main', ['ROLE_USER'], $token);
+        }
+
+        new EndedSessionListener($dispatcher)(new TokenDeauthenticatedEvent($token, new Request(), 'x', [], new OidcSessionEndedException()));
+
+        self::assertEquals([new LocalSessionEnded('admin', 's1', LocalSessionEndReason::ProviderLogout)], $dispatcher->events);
+    }
+
+    public function testASamlSessionAtTheCapEnds(): void
+    {
+        self::assertFalse($this->check(self::NOW - 99, TokenAttribute::SAML_SIGNED_IN_AT)->isUserChanged());
+        self::assertTrue($this->check(self::NOW - 100, TokenAttribute::SAML_SIGNED_IN_AT)->isUserChanged());
+    }
+
+    public function testTheStartAtTheProviderComesBeforeASamlSignIn(): void
+    {
+        $user = new InMemoryUser('subject-1', null);
+        $token = TokenFixture::token([TokenAttribute::SESSION_STARTED_AT => self::NOW - 100, TokenAttribute::SAML_SIGNED_IN_AT => self::NOW]);
+        $event = new CheckRefreshedUserEvent($token, $user, $user);
+
+        new SessionCapListener(new MockClock(new DateTimeImmutable('@'.self::NOW)), 100)($event);
+
+        self::assertTrue($event->isUserChanged());
+    }
+
     public function testARequestWithoutSessionOnlyReports(): void
     {
         $dispatcher = new SpyDispatcher();
@@ -135,10 +166,10 @@ final class SessionListenersTest extends TestCase
         return [$session, $request];
     }
 
-    private function check(?int $startedAt): CheckRefreshedUserEvent
+    private function check(?int $startedAt, string $attribute = TokenAttribute::SESSION_STARTED_AT): CheckRefreshedUserEvent
     {
         $user = new InMemoryUser('subject-1', null);
-        $token = TokenFixture::token(null === $startedAt ? [] : [TokenAttribute::SESSION_STARTED_AT => $startedAt]);
+        $token = TokenFixture::token(null === $startedAt ? [] : [$attribute => $startedAt]);
         $event = new CheckRefreshedUserEvent($token, $user, $user);
         new SessionCapListener(new MockClock(new DateTimeImmutable('@'.self::NOW)), 100)($event);
 

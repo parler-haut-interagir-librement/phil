@@ -8,14 +8,40 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.6-alpha.
+The next version is 0.4.0-alpha.
+
+### Changed
+
+- **Breaking**: a level with a `max_age` is judged on the instant the provider says it authenticated the user. A sign-in
+  without `auth_time` no longer reaches it, nor does a proof the application asks for itself. Each authorization request
+  now asks for `auth_time`, in the `claims` parameter, when a level has a `max_age` and `elevation.max_age` is not set.
+- **Breaking**: with `saml`, `elevation.required_level` applies to the SAML sign-ins: a context the scale does not list,
+  or below the level, is refused. Declare the contexts of your identity providers in `elevation.levels`.
+- With `saml`, the session cap ends the SAML sessions too.
+- After a token refresh whose answer was lost, the session gives its refresh token up: a new sign-in is needed once the
+  access token expired, instead of another try.
+
+### Added
+
+- `back_channel_logout.ended_session_ttl`: how long a session the provider ended is remembered.
 
 ### Security
 
 - Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have
   advisories, the last one `GHSA-p4fv-3wh4-fgcj` of 2026-12-23, by which a chain of certificates costs seconds of CPU.
-- Refuses `phil/saml-sp-bundle` before 0.2.1-alpha, its latest security release, when installed; earlier versions are
-  no longer accepted.
+- Refuses `phil/saml-sp-bundle` before 0.3, its latest security release, when installed; earlier versions are no longer
+  accepted.
+- A level with a `max_age` was granted without a recent authentication when the provider sent no `auth_time`: the
+  sign-in itself was taken for the proof, even one the provider answered in silence.
+- Without a session cap, a session the provider ended was accepted again after a day. Its end is now remembered for 30
+  days, or for `ended_session_ttl`.
+- A logout token whose session could not be recorded as ended was acknowledged, and refused when delivered again. The
+  end is now recorded first, and the token refused without using its `jti` when the pool did not keep it.
+- `elevation.required_level` and the session cap did not apply to the sign-ins of `phil/saml-sp-bundle`.
+- An account `UserProvisioner::find()` no longer finds stayed signed in when another user provider of the application
+  accepted the same class.
+- A refresh token could be presented twice after a lost answer, which a provider takes for a theft.
+- During an impersonation, `LocalSessionEnded` named the person impersonated, without the provider session.
 
 ## 0.3.5-alpha - 2026-12-22
 

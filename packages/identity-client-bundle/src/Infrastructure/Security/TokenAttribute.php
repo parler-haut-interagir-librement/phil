@@ -28,6 +28,18 @@ final class TokenAttribute
     /** When the application last signed the user in, which the replay floor is compared with. */
     public const string SIGNED_IN_AT = 'phil_identity_client_signed_in_at';
 
+    /** When the provider authenticated the user, as it states it; absent when it does not say. */
+    public const string AUTHENTICATED_AT = 'phil_identity_client_authenticated_at';
+
+    /**
+     * When `phil/saml-sp-bundle` last signed the user in. Apart from {@see self::SESSION_STARTED_AT}, which marks the
+     * sessions of the OpenID Connect provider.
+     */
+    public const string SAML_SIGNED_IN_AT = 'phil_identity_client_saml_signed_in_at';
+
+    /** The key of the identity provider, as `phil/saml-sp-bundle` names it. */
+    public const string SAML_IDENTITY_PROVIDER = 'phil_saml_sp.identity_provider';
+
     /**
      * The attributes a refresh can change.
      */

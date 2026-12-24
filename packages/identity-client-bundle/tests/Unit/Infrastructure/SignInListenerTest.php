@@ -17,6 +17,7 @@ use Phil\IdentityClientBundle\Infrastructure\Security\SignInListener;
 use Phil\IdentityClientBundle\Infrastructure\Security\TokenAttribute;
 use Phil\IdentityClientBundle\Tests\Functional\App\FakeOidcProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
@@ -116,6 +117,38 @@ final class SignInListenerTest extends TestCase
     {
         self::assertSame(self::NOW, $this->started($this->signIn([])));
         self::assertSame(self::NOW, $this->started($this->signIn(['session_start' => 'yesterday'])));
+    }
+
+    public function testTheInstantOfTheAuthenticationIsTheOneTheProviderStates(): void
+    {
+        self::assertSame(self::NOW - 5, $this->signIn(['session_start' => self::NOW - 10, 'auth_time' => self::NOW - 5])->getAttribute(TokenAttribute::AUTHENTICATED_AT));
+        self::assertSame(self::NOW, $this->signIn(['auth_time' => self::NOW + 5])->getAttribute(TokenAttribute::AUTHENTICATED_AT));
+        self::assertFalse($this->signIn(['session_start' => self::NOW - 10])->hasAttribute(TokenAttribute::AUTHENTICATED_AT));
+        self::assertFalse($this->signIn(['auth_time' => 'now'])->hasAttribute(TokenAttribute::AUTHENTICATED_AT));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, int>, int}>
+     */
+    public static function elevations(): iterable
+    {
+        yield 'dated by the provider' => [['auth_time' => self::NOW], 0];
+        yield 'not dated' => [[], 1];
+    }
+
+    /**
+     * @param array<string, int> $claims
+     */
+    #[DataProvider('elevations')]
+    public function testAnElevationIsJudgedOnTheStatedInstant(array $claims, int $refusals): void
+    {
+        $levels = new AssuranceLevels([new AssuranceLevel('recent', null, 60)]);
+        $this->attempts = new ElevationAttempts($levels, new AssuranceEvaluator($levels, $this->clock), $this->dispatcher, $this->clock, 60);
+        $this->attempts->begin($this->session, 'recent');
+
+        $this->signIn($claims);
+
+        self::assertCount($refusals, array_filter($this->dispatcher->events, static fn (object $event): bool => $event instanceof ElevationRefused));
     }
 
     public function testAStartInTheFutureIsTheSignIn(): void

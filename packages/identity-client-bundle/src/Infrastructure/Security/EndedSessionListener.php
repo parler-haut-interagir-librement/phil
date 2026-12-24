@@ -10,6 +10,7 @@ use Phil\IdentityClientBundle\Application\Exception\AssuranceLevelNotReachedExce
 use Phil\IdentityClientBundle\Application\Exception\SessionLifetimeExceededException;
 use Phil\IdentityClientBundle\Application\Exception\SessionPredatesReplayFloorException;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\Event\TokenDeauthenticatedEvent;
 use Symfony\Component\Security\Http\Exception\OidcSessionEndedException;
@@ -38,6 +39,10 @@ final readonly class EndedSessionListener
         }
 
         $token = $event->getOriginalToken();
+        while ($token instanceof SwitchUserToken) {
+            $token = $token->getOriginalToken();
+        }
+
         $this->dispatcher->dispatch(new LocalSessionEnded($token->getUserIdentifier(), TokenAttribute::string($token, TokenAttribute::PROVIDER_SESSION), $reason));
     }
 

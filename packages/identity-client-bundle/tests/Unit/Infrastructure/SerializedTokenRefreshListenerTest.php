@@ -7,6 +7,7 @@ namespace Phil\IdentityClientBundle\Tests\Unit\Infrastructure;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
+use LogicException;
 use Override;
 use Phil\IdentityClientBundle\Application\Contract\RefreshOutcomes;
 use Phil\IdentityClientBundle\Application\Event\RefreshTokenRejected;
@@ -17,13 +18,16 @@ use Phil\IdentityClientBundle\Infrastructure\Security\SerializedTokenRefreshList
 use Phil\IdentityClientBundle\Infrastructure\Security\TokenAttribute;
 use Phil\IdentityClientBundle\Infrastructure\Store\EncryptedRefreshOutcomes;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -40,6 +44,8 @@ use Symfony\Component\Security\Http\Authenticator\Oidc\OidcTokenRefresher;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 use Symfony\Component\Security\Http\Exception\OidcInvalidGrantException;
 use Symfony\Component\Security\Http\Oidc\OidcDiscovery;
+use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
+use Throwable;
 
 #[CoversClass(SerializedTokenRefreshListener::class)]
 final class SerializedTokenRefreshListenerTest extends TestCase
@@ -60,6 +66,8 @@ final class SerializedTokenRefreshListenerTest extends TestCase
 
     private RecordingLogger $logger;
 
+    private MockResponse $discovery;
+
     #[Override]
     protected function setUp(): void
     {
@@ -70,6 +78,7 @@ final class SerializedTokenRefreshListenerTest extends TestCase
         $this->store = new InMemoryStore();
         $this->client = new FakeOidcClient();
         $this->logger = new RecordingLogger();
+        $this->discovery = new MockResponse('{"issuer": "https://id.example.test"}');
     }
 
     public function testSupportsDefersToAuthenticate(): void
@@ -370,9 +379,81 @@ final class SerializedTokenRefreshListenerTest extends TestCase
         self::assertSame('kept', $session->get('cart'));
     }
 
-    public function testAnUnavailableProviderLeavesTheTokensAndIsRemembered(): void
+    /**
+     * @return iterable<string, array{Throwable}>
+     */
+    public static function callsNeverProcessed(): iterable
     {
-        $this->client->failure = new AuthenticationException('down');
+        yield 'curl, refused' => [new TransportException('Failed to connect to id.example.test port 443 after 4 ms: Couldn\'t connect to server for "https://id.example.test/token".')];
+        yield 'curl, unknown host' => [new TransportException('Could not resolve host: id.example.test for "https://id.example.test/token".')];
+        yield 'PHP streams, refused' => [new TransportException('fopen(https://id.example.test/token): Failed to open stream: Connection refused')];
+        yield 'throttled' => [self::answer(429)];
+    }
+
+    /**
+     * @return iterable<string, array{?Throwable}>
+     */
+    public static function uncertainFailures(): iterable
+    {
+        yield 'a timeout' => [new TransportException('Idle timeout reached for "https://id.example.test/token".')];
+        yield 'a connection closed' => [new TransportException('Connection closed before the end of the response headers for "https://id.example.test/token".')];
+        yield 'a server error' => [self::answer(503)];
+        yield 'a server error that reads like an outage' => [self::answer(502, 'Connection refused')];
+        yield 'an answer that cannot be verified' => [null];
+    }
+
+    #[DataProvider('uncertainFailures')]
+    public function testAnAnswerThatNeverCameIsNotAskedForTwice(?Throwable $cause): void
+    {
+        $this->client->failure = new AuthenticationException('lost', previous: $cause);
+        $token = $this->expiring(self::NOW);
+        $this->storage->setToken($token);
+
+        $this->listener()->authenticate($this->event());
+
+        self::assertSame(RefreshStatus::Pending, $this->outcomes->find('rt1')?->status);
+        self::assertSame([TokenAttribute::ACCESS_TOKEN => 'at1', TokenAttribute::ACCESS_TOKEN_EXPIRES_AT => self::NOW], $token->getAttributes());
+        self::assertSame(['The renewal of the session tokens failed without telling whether the provider rotated them; the session gives its refresh token up.'], $this->logger->messages);
+
+        foreach ([6, 115] as $seconds) {
+            $this->clock->sleep($seconds);
+            $this->listener()->authenticate($this->event());
+        }
+
+        self::assertSame(['rt1'], $this->client->presented);
+        self::assertSame($token, $this->storage->getToken());
+        self::assertSame([], $this->dispatcher->events);
+    }
+
+    public function testAnUnreadableDiscoveryDocumentIsAnOutage(): void
+    {
+        $this->discovery = new MockResponse('', ['http_code' => 503]);
+        $token = $this->expiring(self::NOW);
+        $this->storage->setToken($token);
+
+        $this->listener()->authenticate($this->event());
+
+        self::assertSame([], $this->client->presented);
+        self::assertSame('rt1', $token->getAttribute(TokenAttribute::REFRESH_TOKEN));
+        self::assertSame(RefreshStatus::Unavailable, $this->outcomes->find('rt1')?->status);
+    }
+
+    public function testTheTokenOfAnotherFirewallIsLeftAlone(): void
+    {
+        $token = $this->expiring(self::NOW);
+        $this->storage->setToken($token);
+
+        $this->listener(firewall: 'admin')->authenticate($this->event());
+
+        self::assertSame([], $this->client->presented);
+        self::assertSame('rt1', $token->getAttribute(TokenAttribute::REFRESH_TOKEN));
+        self::assertNull($this->outcomes->find('rt1'));
+    }
+
+    #[DataProvider('callsNeverProcessed')]
+    public function testAnUnavailableProviderLeavesTheTokensAndIsRemembered(Throwable $cause): void
+    {
+        $this->client->failure = new AuthenticationException('down', previous: $cause);
         $token = $this->expiring(self::NOW);
         $this->storage->setToken($token);
 
@@ -495,6 +576,15 @@ final class SerializedTokenRefreshListenerTest extends TestCase
         self::assertSame(30.0, $seen);
     }
 
+    private static function answer(int $status, string $body = ''): Throwable
+    {
+        try {
+            return new LogicException(new MockHttpClient(new MockResponse($body, ['http_code' => $status]))->request('POST', 'https://id.example.test/token')->getContent());
+        } catch (HttpExceptionInterface $httpException) {
+            return $httpException;
+        }
+    }
+
     private function expiring(int $expiresAt): PostAuthenticationToken
     {
         return TokenFixture::token([TokenAttribute::REFRESH_TOKEN => 'rt1', TokenAttribute::ACCESS_TOKEN => 'at1', TokenAttribute::ACCESS_TOKEN_EXPIRES_AT => $expiresAt]);
@@ -505,15 +595,16 @@ final class SerializedTokenRefreshListenerTest extends TestCase
         return new RequestEvent(self::createStub(HttpKernelInterface::class), new Request(), HttpKernelInterface::MAIN_REQUEST);
     }
 
-    private function listener(?ClockInterface $clock = null, float $waitTimeout = 10.0, ?LockFactory $lockFactory = null): SerializedTokenRefreshListener
+    private function listener(?ClockInterface $clock = null, float $waitTimeout = 10.0, ?LockFactory $lockFactory = null, string $firewall = 'main'): SerializedTokenRefreshListener
     {
         $logger = $this->logger;
-        $discovery = new OidcDiscovery(new MockHttpClient(), new ArrayAdapter(), 'https://id.example.test/.well-known/openid-configuration');
+        $discovery = new OidcDiscovery(new MockHttpClient($this->discovery), new ArrayAdapter(), 'https://id.example.test/.well-known/openid-configuration');
         $refresher = new OidcTokenRefresher($this->client, $discovery, new OidcIdToken($this->clock), 'client', null, 30, $this->clock);
 
         return new SerializedTokenRefreshListener(
             $this->storage,
             $refresher,
+            $discovery,
             $lockFactory ?? new LockFactory($this->store),
             $this->outcomes,
             $this->dispatcher,
@@ -522,6 +613,7 @@ final class SerializedTokenRefreshListenerTest extends TestCase
             30,
             $waitTimeout,
             30.0,
+            $firewall,
         );
     }
 }

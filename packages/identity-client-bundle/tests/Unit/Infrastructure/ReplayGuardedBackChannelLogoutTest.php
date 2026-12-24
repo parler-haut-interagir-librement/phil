@@ -68,7 +68,7 @@ final class ReplayGuardedBackChannelLogoutTest extends TestCase
         self::assertSame(90001, $this->replays->claims[0][1]);
     }
 
-    public function testAReplayEndsNothing(): void
+    public function testAReplayIsRefusedAndNotReported(): void
     {
         $this->replays->answer = false;
 
@@ -80,8 +80,30 @@ final class ReplayGuardedBackChannelLogoutTest extends TestCase
             self::assertSame(['A back-channel logout token was presented again.'], $this->logger->messages);
         }
 
-        self::assertFalse($this->ended->has(FakeOidcProvider::SESSION_ID));
         self::assertSame([], $this->dispatcher->events);
+    }
+
+    public function testAnEndThatCouldNotBeRecordedLeavesTheTokenToBeDeliveredAgain(): void
+    {
+        $token = $this->provider->logoutToken(['jti' => 'j1']);
+        $working = $this->ended;
+        $this->ended = new OidcEndedSessions(new RefusingPool(), 'main', 3600);
+
+        try {
+            $this->logout($token);
+            self::fail('A logout that was not recorded must not be acknowledged.');
+        } catch (AuthenticationException $authenticationException) {
+            self::assertSame('The end of the session could not be recorded.', $authenticationException->getMessage());
+            self::assertSame(['The end of a provider session could not be recorded; its logout token is refused, so that the provider delivers it again.'], $this->logger->messages);
+        }
+
+        self::assertSame([], $this->replays->claims);
+        self::assertSame([], $this->dispatcher->events);
+
+        $this->ended = $working;
+        $this->logout($token);
+
+        self::assertEquals([new ProviderSessionEnded(FakeOidcProvider::SESSION_ID)], $this->dispatcher->events);
     }
 
     public function testASignatureFailureIsAnsweredWithoutItsDetail(): void

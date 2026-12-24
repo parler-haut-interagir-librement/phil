@@ -25,24 +25,32 @@ seconds of expiring:
 |---|---|
 | Rotated | The new tokens are applied to the session |
 | Refused by the provider (`invalid_grant`) | The whole local session is invalidated, and `RefreshTokenRejected` reports it |
-| Provider unreachable | The tokens stay, and the next try comes after 5 seconds |
-| Pending: the result was lost by the pool, or the request renewing died | The tokens stay, and the old refresh token is never presented again; the pending outcome lasts `refresh.outcome_ttl` seconds |
+| The provider surely did not process the call: its discovery document cannot be read, the connection was never opened, or it answered `429` | The tokens stay, and the next try comes after 5 seconds |
+| Pending: a request is renewing the tokens, or the result was lost | The tokens stay, and the refresh token is not presented while the pending outcome lasts, `refresh.outcome_ttl` seconds |
 
-A request that times out keeps its tokens and tries again on its next request.
+Any other failure is uncertain: after a timeout, a server error or an ID token that cannot be verified, the provider may
+have rotated the tokens. The outcome stays pending, and the request that called gives up the refresh token of its
+session. The access token serves until it expires, then the application asks for a new sign-in: that costs less than a
+token presented twice, which revokes the family and ends the session.
+
+One case is left: when the process dies during the call, the session keeps its refresh token, and presents it again once
+the pending outcome expired.
+
+A request that gives up waiting for the lock keeps its tokens and tries again on its next request.
 
 `TokensRefreshed` and `RefreshTokenRejected` are dispatched last, once the outcome is published, applied to the session
 and the lock released. A subscriber that throws cannot lose tokens the provider has already rotated: its exception
 reaches the caller, as with every other event of the bundle, but every request holding the old token still finds the
 outcome.
 
-Outcomes live in a cache pool for `refresh.outcome_ttl` seconds, encrypted with a key derived from the refresh token they
-answer. The pool alone reveals nothing, and there is no key to manage.
+Outcomes live in a cache pool for `refresh.outcome_ttl` seconds, encrypted with a key derived from the refresh token
+they answer. The pool alone reveals nothing, and there is no key to manage.
 
 ## Settings
 
 Keep `lock_ttl` above the timeout of the HTTP client, so that a lock cannot expire during a call to the provider. Keep
-`outcome_ttl` above the longest request the application serves: a request that started before the rotation and writes its
-session afterwards leaves the old token behind, and the next request must still find the outcome.
+`outcome_ttl` above the longest request the application serves: a request that started before the rotation and writes
+its session afterwards leaves the old token behind, and the next request must still find the outcome.
 
 ## Lock lifetimes
 

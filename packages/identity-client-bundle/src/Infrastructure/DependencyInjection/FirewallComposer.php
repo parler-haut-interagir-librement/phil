@@ -18,6 +18,8 @@ final class FirewallComposer
 
     public const string USER_PROVIDER_SERVICE = 'phil_identity_client.user_provider';
 
+    private const int UNCAPPED_SESSION = 30 * 86400;
+
     /**
      * Prepends the composed block; the configuration of the application is read after it and has the last word.
      *
@@ -80,7 +82,7 @@ final class FirewallComposer
             'enable_end_session' => $config['end_session']['enabled'],
             'post_logout_redirect_path' => $config['end_session']['post_logout_path'],
             'backchannel_logout' => $logout['enabled']
-                ? ['enabled' => true, 'path' => $logout['path'], 'cache' => $logout['cache'], 'lifetime' => max($logout['replay_ttl'], $config['session']['max_lifetime'])]
+                ? ['enabled' => true, 'path' => $logout['path'], 'cache' => $logout['cache'], 'lifetime' => self::endedSessionLifetime($config)]
                 : ['enabled' => false],
         ];
 
@@ -91,6 +93,19 @@ final class FirewallComposer
         }
 
         return $authenticator;
+    }
+
+    /**
+     * An ended session has to be remembered as long as a local session can still present it: up to the cap, or for a
+     * long while when nothing bounds that session.
+     *
+     * @param Config $config
+     */
+    private static function endedSessionLifetime(array $config): int
+    {
+        $logout = $config['back_channel_logout'];
+
+        return $logout['ended_session_ttl'] ?? max($logout['replay_ttl'], 0 < $config['session']['max_lifetime'] ? $config['session']['max_lifetime'] : self::UNCAPPED_SESSION);
     }
 
     /**

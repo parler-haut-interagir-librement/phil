@@ -23,6 +23,9 @@ use Symfony\Component\Security\Http\Oidc\OidcLogoutToken;
  * It stands in for the native service behind the native endpoint, which only calls {@see logout()}. The entry lives at
  * least as long as the token can still pass the `exp` check, so a token the store forgot is one the clock refuses.
  *
+ * The end of the session is recorded before the `jti` is claimed: when the pool fails between the two, the token can be
+ * delivered again, and recording the same end twice changes nothing.
+ *
  * With a replay floor, a token issued before it is refused before its `jti` is looked up: a store that lost its
  * entries cannot tell a new token from one it already accepted.
  */
@@ -73,10 +76,18 @@ final readonly class ReplayGuardedBackChannelLogout
             throw new AuthenticationException('Invalid logout token: the "jti" claim must be a non-empty string.');
         }
 
-        if ($this->floor instanceof ReplayFloor && $this->floor->floor() > $this->issuedAt($claims)) {
+        $issuedAt = $claims['iat'] ?? null;
+        if ($this->floor instanceof ReplayFloor && (!is_numeric($issuedAt) || $this->floor->floor() > $issuedAt)) {
             $this->logger->warning('A back-channel logout token issued before the replay floor was refused.');
 
             throw new AuthenticationException('The logout token was issued before the replay floor.');
+        }
+
+        $this->endedSessions->record($sid);
+        if (!$this->endedSessions->has($sid)) {
+            $this->logger->error('The end of a provider session could not be recorded; its logout token is refused, so that the provider delivers it again.');
+
+            throw new AuthenticationException('The end of the session could not be recorded.');
         }
 
         if (!$this->replays->claim($jti, $this->entryLifetime($claims['exp'] ?? null))) {
@@ -85,21 +96,7 @@ final readonly class ReplayGuardedBackChannelLogout
             throw new AuthenticationException('The logout token was already used.');
         }
 
-        $this->endedSessions->record($sid);
         $this->dispatcher->dispatch(new ProviderSessionEnded($sid));
-    }
-
-    /**
-     * The `iat` the native validation already required to be a number.
-     *
-     * @param array<array-key, mixed> $claims
-     */
-    private function issuedAt(array $claims): float|int
-    {
-        $issuedAt = $claims['iat'] ?? null;
-        \assert(\is_int($issuedAt) || \is_float($issuedAt));
-
-        return $issuedAt;
     }
 
     private function entryLifetime(mixed $expiresAt): int
