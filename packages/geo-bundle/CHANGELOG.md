@@ -6,6 +6,16 @@ All notable changes to `phil/geo-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Fixed
+
+- `DatabaseUpdater` writes the new checksum to a file of its own, checks it, then renames it over the old one, once
+  the database has its place. It was written in place without a check: a full disk or a stop halfway left half a
+  checksum. A database or a checksum that cannot be replaced is now said, by `UpdateFailed`.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Security

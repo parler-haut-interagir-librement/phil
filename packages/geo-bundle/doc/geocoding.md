@@ -185,7 +185,8 @@ database, in `GeoLite2-City.mmdb.sha256`, nothing is downloaded. Otherwise it:
 2. checks it against that checksum;
 3. reads `GeoLite2-City.mmdb` out of it, block by block, never the whole archive in memory;
 4. opens it, to make sure it is a MaxMind database of the edition asked for;
-5. renames it over the old one, in one step, and keeps its checksum.
+5. writes the checksum to a file of its own, then renames the database over the old one, in one step, and the checksum
+   after it. Stopped between the two, the next update only downloads the archive again.
 
 Any failure — an account refused, an archive that does not match, a file that is not the edition — leaves the
 database in place and its temporary files removed, and the command fails with the reason. One update runs at a time:

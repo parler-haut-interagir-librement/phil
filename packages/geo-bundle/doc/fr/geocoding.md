@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9fe9c675879a5b4226f0f93d93704c4ccc016c4828206b2fac9abdb1589e3eb -->
+<!-- phil-dev source-sha256=6eb3b806f45956bf2d33b6b4e123b7040e2740fb6fb8863f9fffca20fade23af -->
 # Géocodage
 
 ```yaml
@@ -191,7 +191,8 @@ compte et la clé de licence ; quand c'est la somme de contrôle conservée à c
 2. la vérifie avec cette somme de contrôle ;
 3. en extrait `GeoLite2-City.mmdb`, bloc par bloc, sans jamais garder toute l'archive en mémoire ;
 4. l'ouvre, pour s'assurer que c'est une base MaxMind de l'édition demandée ;
-5. la renomme par-dessus l'ancienne, en une seule étape, et garde sa somme de contrôle.
+5. écrit la somme de contrôle dans un fichier à elle, puis renomme la base par-dessus l'ancienne, en une seule étape, et
+   la somme après elle. Arrêtée entre les deux, la prochaine mise à jour télécharge seulement l'archive une fois de plus.
 
 Tout échec (un compte refusé, une archive qui ne correspond pas, un fichier qui n'est pas de l'édition demandée) laisse
 la base en place et retire ses fichiers temporaires, et la commande échoue en donnant la raison. Une seule mise à jour

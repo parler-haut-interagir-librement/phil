@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ea4e16d788c78c2ced5939e1bdf54b985cc4d76572848fc68a36053cc0631fc -->
+<!-- phil-dev source-sha256=454a595ad78d35bb39a624a6cbc5c28328695da783e4513c91d7a51e3ae35f8b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/geo-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Corrigé
+
+- `DatabaseUpdater` écrit la nouvelle somme de contrôle dans un fichier à elle, la vérifie, puis la renomme par-dessus
+  l'ancienne, une fois la base en place. Elle était écrite sur place sans vérification : un disque plein ou un arrêt à
+  mi-chemin laissait une demi-somme. Une base ou une somme qui ne peut pas être remplacée est maintenant signalée, par
+  `UpdateFailed`.
 
 ## 0.3.1-alpha - 2026-12-22
 

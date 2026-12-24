@@ -21,14 +21,15 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  * The archive is checked against the SHA-256 MaxMind publishes beside it, the database is read out of it as it is
  * decompressed — never whole in memory —, opened to make sure it is the edition asked for, then renamed over the old
  * one in a single step: a lookup reads the old file or the new one, never half of either. The checksum is kept beside
- * the database, and an archive with the same checksum is not downloaded again.
+ * the database, renamed over the old one as well, and an archive with the same checksum is not downloaded again.
  *
  * One update runs at a time for a database: it holds a Symfony Lock named after the path of the database, and an
  * update that finds the lock taken fails at once. Without a factory of its own, the lock is a flock file left beside
  * the database; a factory whose store is shared — Redis, a database — keeps hosts on shared storage apart, where
  * flock may not. In such a store the lock expires after `$lockTtl` seconds, so that a host that dies holding it does
- * not block the updates for good; the flock file ignores it and is freed with the process. The archive and the extracted file take names of their own in the directory of the database, so that
- * nothing another run wrote is ever read or removed.
+ * not block the updates for good; the flock file ignores it and is freed with the process. The archive, the extracted
+ * file and the new checksum take names of their own in the directory of the database, so that nothing another run wrote
+ * is ever read or removed.
  */
 final readonly class DatabaseUpdater
 {
@@ -109,17 +110,11 @@ final readonly class DatabaseUpdater
             return null;
         }
 
-        $archive = $this->temporary($directory);
+        $temporaries = [];
 
         try {
-            $extracted = $this->temporary($directory);
-        } catch (UpdateFailed $updateFailed) {
-            unlink($archive);
-
-            throw $updateFailed;
-        }
-
-        try {
+            $temporaries[] = $archive = $this->temporary($directory);
+            $temporaries[] = $extracted = $this->temporary($directory);
             $this->download($archive, $account);
 
             if (!hash_equals($checksum, (string) hash_file('sha256', $archive))) {
@@ -128,18 +123,35 @@ final readonly class DatabaseUpdater
 
             $this->extract($archive, $extracted);
             $metadata = $this->check($extracted);
-            chmod($extracted, 0o666 & ~umask());
-            rename($extracted, $this->database);
-            file_put_contents($this->database.'.sha256', $checksum."\n");
+            // Written before the database takes its place: a full disk then leaves the old pair.
+            $temporaries[] = $sum = $this->temporary($directory);
+
+            if (\strlen($checksum) + 1 !== @file_put_contents($sum, $checksum."\n")) {
+                throw UpdateFailed::because(\sprintf('the file "%s.sha256" cannot be written.', $this->database));
+            }
+
+            // The database first: stopped between the two, the next update only downloads it again.
+            if (!$this->place($extracted, $this->database)) {
+                throw UpdateFailed::because(\sprintf('the file "%s" cannot be replaced.', $this->database));
+            }
+
+            if (!$this->place($sum, $this->database.'.sha256')) {
+                throw UpdateFailed::afterwards(\sprintf('the file "%s.sha256" cannot be replaced: the next update downloads the archive again.', $this->database));
+            }
 
             return $metadata;
         } finally {
-            foreach ([$archive, $extracted] as $file) {
+            foreach ($temporaries as $file) {
                 if (is_file($file)) {
                     unlink($file);
                 }
             }
         }
+    }
+
+    private function place(string $temporary, string $file): bool
+    {
+        return chmod($temporary, 0o666 & ~umask()) && @rename($temporary, $file);
     }
 
     /**
