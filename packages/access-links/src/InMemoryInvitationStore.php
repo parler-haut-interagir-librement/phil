@@ -6,12 +6,13 @@ namespace Phil\AccessLinks;
 
 use DateTimeImmutable;
 use Override;
+use Phil\AccessLinks\Contract\ErasableInvitations;
 use Phil\AccessLinks\Contract\InvitationStore;
 
 /**
  * The invitations and links of one process: for tests, and for scripts that invite and answer in one run.
  */
-final class InMemoryInvitationStore implements InvitationStore
+final class InMemoryInvitationStore implements InvitationStore, ErasableInvitations
 {
     /** @var array<string, Invitation> */
     private array $invitations = [];
@@ -140,6 +141,62 @@ final class InMemoryInvitationStore implements InvitationStore
         }
 
         return new CampaignCounts($invited, $responded, $revoked);
+    }
+
+    #[Override]
+    public function ofRecipient(string $recipient, string $campaignPrefix): array
+    {
+        $invitations = $this->matching($campaignPrefix, static fn (Invitation $invitation): bool => $invitation->recipient === $recipient);
+        usort($invitations, static fn (Invitation $a, Invitation $b): int => [$a->createdAt, $a->id] <=> [$b->createdAt, $b->id]);
+
+        return $invitations;
+    }
+
+    #[Override]
+    public function removeRecipient(string $recipient, string $campaignPrefix): int
+    {
+        return $this->remove($this->ofRecipient($recipient, $campaignPrefix));
+    }
+
+    #[Override]
+    public function removeAnswered(array $answers, string $campaignPrefix): int
+    {
+        return $this->remove($this->matching($campaignPrefix, static fn (Invitation $invitation): bool => \in_array($invitation->answer, $answers, true)));
+    }
+
+    #[Override]
+    public function removeExpired(DateTimeImmutable $now, int $limit, string $campaignPrefix): int
+    {
+        $expired = $this->matching($campaignPrefix, static fn (Invitation $invitation): bool => $invitation->expiresAt <= $now);
+        usort($expired, static fn (Invitation $a, Invitation $b): int => $a->expiresAt <=> $b->expiresAt);
+
+        return $this->remove(\array_slice($expired, 0, $limit));
+    }
+
+    /**
+     * @param callable(Invitation): bool $matches
+     *
+     * @return array<string, Invitation>
+     */
+    private function matching(string $campaignPrefix, callable $matches): array
+    {
+        return array_filter(
+            $this->invitations,
+            static fn (Invitation $invitation): bool => str_starts_with($invitation->campaign, $campaignPrefix) && $matches($invitation),
+        );
+    }
+
+    /**
+     * @param array<Invitation> $invitations
+     */
+    private function remove(array $invitations): int
+    {
+        foreach ($invitations as $invitation) {
+            unset($this->invitations[$invitation->id], $this->linkCounts[$invitation->id]);
+            $this->links = array_diff($this->links, [$invitation->id]);
+        }
+
+        return \count($invitations);
     }
 
     private static function isDue(Invitation $invitation, DateTimeImmutable $now): bool

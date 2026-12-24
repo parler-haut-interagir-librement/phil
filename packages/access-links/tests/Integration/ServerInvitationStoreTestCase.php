@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
+use Phil\AccessLinks\Contract\ErasableInvitations;
 use Phil\AccessLinks\Contract\InvitationStore;
 use Phil\AccessLinks\Dbal\DbalInvitationStore;
 use Phil\AccessLinks\Tests\Unit\InvitationStoreTestCase;
@@ -62,7 +63,7 @@ abstract class ServerInvitationStoreTestCase extends InvitationStoreTestCase
     }
 
     #[Override]
-    protected function store(): InvitationStore
+    protected function store(): ErasableInvitations&InvitationStore
     {
         $connection = $this->connection();
         $store = new DbalInvitationStore($connection);

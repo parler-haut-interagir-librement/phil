@@ -11,6 +11,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.2.1-alpha.
 
+### Modifié
+
+- Les exigences de développement acceptent `phil/access-links` 0.3, ainsi que 0.2.
+
 ### Corrigé
 
 - Un lien de revendication est utilisé une fois que la commande a son client. Il l'était avant : une panne à

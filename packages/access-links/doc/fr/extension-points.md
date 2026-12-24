@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc3c963815f898a1581a91589d9a6702ada87d76753f85a098d1c08d0450b9ae -->
+<!-- phil-dev source-sha256=366a345bf5051e7a6d5725728a998c9c1d5280b91f7fee02bb8b143352940359 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -26,6 +26,19 @@ d'empreintes, un format de lien, une horloge et, facultativement, un calendrier 
 
 Un magasin propre à l'application reçoit des empreintes, jamais des jetons, et garde chaque écriture conditionnelle : de
 deux appels au même moment, un seul l'emporte.
+
+## `ErasableInvitations`
+
+`Phil\AccessLinks\Contract\ErasableInvitations` — lire et supprimer des invitations, pour une demande d'accès, un
+effacement ou une durée de conservation ; les deux magasins l'implémentent. Voir
+[Stockage](storage.md#supprimer-des-invitations).
+
+| Méthode | Contrat |
+|---|---|
+| `ofRecipient(string $recipient, string $campaignPrefix): list<Invitation>` | Les invitations d'un destinataire, les plus anciennes d'abord |
+| `removeRecipient(string $recipient, string $campaignPrefix): int` | Les supprime ; combien |
+| `removeAnswered(array $answers, string $campaignPrefix): int` | Supprime les invitations dont la réponse est l'une de celles-ci |
+| `removeExpired(DateTimeImmutable $now, int $limit, string $campaignPrefix): int` | Supprime celles dont le lien a expiré, l'expiration la plus ancienne d'abord |
 
 ## `ReminderSender`
 

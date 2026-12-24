@@ -22,6 +22,7 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Modifié
 
+- Accepte `phil/access-links` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 - **Rupture.** `UnitStore` gagne `activeChildNamed()`, qu'un stockage de l'application implémente.
 - Les dépendances de développement prennent `phil/access-bundle` 0.4, la version mineure qui sort avec lui, et aucune
   plus ancienne.

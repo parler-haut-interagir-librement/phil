@@ -20,6 +20,7 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\AccessLinks\CampaignCounts;
+use Phil\AccessLinks\Contract\ErasableInvitations;
 use Phil\AccessLinks\Contract\InvitationStore;
 use Phil\AccessLinks\Exception\InvalidConfiguration;
 use Phil\AccessLinks\Invitation;
@@ -45,13 +46,16 @@ use UnexpectedValueException;
  * and SQLite compares bytes, so their columns keep the default. An application whose identifiers are case-insensitive
  * normalizes them before they reach the library.
  */
-final readonly class DbalInvitationStore implements InvitationStore
+final readonly class DbalInvitationStore implements InvitationStore, ErasableInvitations
 {
     public const string INVITATION_TABLE = 'phil_access_link_invitation';
 
     public const string LINK_TABLE = 'phil_access_link';
 
     private const string COLUMNS = 'i.id, i.campaign, i.recipient, i.created_at, i.valid_from, i.closes_at, i.expires_at, i.answer, i.responded_at, i.answered_at, i.reminders_sent, i.next_reminder_at, i.revoked_at';
+
+    /** How many values one statement names: databases bound them. */
+    private const int CHUNK = 500;
 
     /** @var non-empty-string */
     private string $invitationTable;
@@ -239,6 +243,82 @@ final readonly class DbalInvitationStore implements InvitationStore
         }
 
         return new CampaignCounts($this->integer($row['invited']), $this->integer($row['responded']), $this->integer($row['revoked']));
+    }
+
+    #[Override]
+    public function ofRecipient(string $recipient, string $campaignPrefix): array
+    {
+        return array_map($this->invitation(...), $this->connection->fetchAllAssociative(
+            \sprintf('SELECT %s FROM %s i WHERE i.recipient = ? AND %s ORDER BY i.created_at, i.id', self::COLUMNS, $this->invitationTable, $this->within($campaignPrefix)),
+            [$recipient, $campaignPrefix],
+        ));
+    }
+
+    #[Override]
+    public function removeRecipient(string $recipient, string $campaignPrefix): int
+    {
+        return $this->remove(array_map(static fn (Invitation $invitation): string => $invitation->id, $this->ofRecipient($recipient, $campaignPrefix)));
+    }
+
+    #[Override]
+    public function removeAnswered(array $answers, string $campaignPrefix): int
+    {
+        $removed = 0;
+
+        foreach (array_chunk($answers, self::CHUNK) as $chunk) {
+            $rows = $this->connection->fetchAllAssociative(
+                \sprintf('SELECT i.id, i.answer FROM %s i WHERE i.answer IN (?) AND %s', $this->invitationTable, $this->within($campaignPrefix)),
+                [$chunk, $campaignPrefix],
+                [ArrayParameterType::STRING, ParameterType::STRING],
+            );
+            // The answer keeps the collation of the connection, which on MySQL folds case and accents.
+            $ids = [];
+
+            foreach ($rows as $row) {
+                if (\in_array($row['answer'], $chunk, true)) {
+                    $ids[] = $this->text($row['id']);
+                }
+            }
+
+            $removed += $this->remove($ids);
+        }
+
+        return $removed;
+    }
+
+    #[Override]
+    public function removeExpired(DateTimeImmutable $now, int $limit, string $campaignPrefix): int
+    {
+        return $this->remove(array_map($this->text(...), $this->connection->fetchFirstColumn(
+            \sprintf('SELECT i.id FROM %s i WHERE i.expires_at <= %d AND %s ORDER BY i.expires_at, i.id LIMIT %d', $this->invitationTable, $now->getTimestamp(), $this->within($campaignPrefix), $limit),
+            [$campaignPrefix],
+        )));
+    }
+
+    /**
+     * Not `LIKE`: "_" is a wildcard there, and SQLite ignores the case. A campaign is ASCII, so bytes are characters.
+     */
+    private function within(string $campaignPrefix): string
+    {
+        return \sprintf('SUBSTR(i.campaign, 1, %d) = ?', \strlen($campaignPrefix));
+    }
+
+    /**
+     * The invitations go first: a link issued at the same moment waits for their rows, then finds none, instead of
+     * outliving them.
+     *
+     * @param list<string> $ids
+     */
+    private function remove(array $ids): int
+    {
+        return $this->connection->transactional(function () use ($ids): int {
+            foreach (array_chunk($ids, self::CHUNK) as $chunk) {
+                $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE id IN (?)', $this->invitationTable), [$chunk], [ArrayParameterType::STRING]);
+                $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE invitation_id IN (?)', $this->linkTable), [$chunk], [ArrayParameterType::STRING]);
+            }
+
+            return \count($ids);
+        });
     }
 
     /**

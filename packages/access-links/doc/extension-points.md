@@ -26,6 +26,18 @@ optionally a reminder schedule and a randomizer.
 A store of the application's own receives hashes, never tokens, and keeps every write conditional: of two calls at
 the same moment, one wins.
 
+## `ErasableInvitations`
+
+`Phil\AccessLinks\Contract\ErasableInvitations` — reading and deleting invitations, for an access request, an erasure
+or a retention; both stores implement it. See [Storage](storage.md#deleting-invitations).
+
+| Method | Contract |
+|---|---|
+| `ofRecipient(string $recipient, string $campaignPrefix): list<Invitation>` | The invitations of a recipient, the oldest first |
+| `removeRecipient(string $recipient, string $campaignPrefix): int` | Deletes them; how many |
+| `removeAnswered(array $answers, string $campaignPrefix): int` | Deletes the invitations whose answer is one of these |
+| `removeExpired(DateTimeImmutable $now, int $limit, string $campaignPrefix): int` | Deletes those whose link expired, the oldest expiry first |
+
 ## `ReminderSender`
 
 `Phil\AccessLinks\Contract\ReminderSender` — how the application reaches a recipient; see [Reminders](reminders.md).

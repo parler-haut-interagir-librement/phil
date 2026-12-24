@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49ab155ba0c6f3d39266db427ee449393fd937f3114eb76be7f26d2b2b636b42 -->
+<!-- phil-dev source-sha256=02e2a666da4f9a64e5390074191c045e3a22d5f70e014bd45c9031a2ef5fb0c5 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -15,6 +15,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessLinks\LinkFormat` | `final readonly class` | L'adresse de la page d'invitation avec un jeton |
 | `Phil\AccessLinks\ReminderSchedule` | `final readonly class` | Quand les rappels échoient |
 | `Phil\AccessLinks\Contract\InvitationStore` | interface | Là où vivent les invitations et les empreintes de leurs liens |
+| `Phil\AccessLinks\Contract\ErasableInvitations` | interface | Lire et supprimer les invitations d'une personne, les répondues et les expirées |
 | `Phil\AccessLinks\Contract\ReminderSender` | interface | Comment l'application joint un destinataire |
 | `Phil\AccessLinks\InMemoryInvitationStore` | `final class` | Les invitations d'un seul processus |
 | `Phil\AccessLinks\Dbal\DbalInvitationStore` | `final readonly class` | Les invitations dans deux tables d'une connexion Doctrine DBAL |

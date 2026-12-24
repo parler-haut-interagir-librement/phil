@@ -6,6 +6,16 @@ All notable changes to `phil/access-links` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `Contract\ErasableInvitations`, implemented by both stores: the invitations of a recipient read or deleted, those
+  answered by a record deleted, and the expired ones deleted a batch at a time, within the campaigns whose name starts
+  with a prefix. `InvitationStore` keeps its methods, and the tables do not change.
+
 ## 0.2.4-alpha - 2026-12-22
 
 ### Fixed

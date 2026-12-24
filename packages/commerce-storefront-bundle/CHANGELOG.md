@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Changed
+
+- The development requirements accept `phil/access-links` 0.3, as well as 0.2.
+
 ### Fixed
 
 - A claim link is used once the order has its customer. It was used first: a failure of the commit then left the order

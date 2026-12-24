@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=524418b5890c663e9dcc4d36ab9eec4b14aa6b315a0b9425891957cfa7399a5a -->
+<!-- phil-dev source-sha256=f1a5be9d7a882f12b6b648adf7bf4eabffaa67433ddad9c24ce57ec5093a2a84 -->
 # Stockage
 
 | Magasin | Pour |
@@ -75,6 +75,23 @@ Sur PostgreSQL et SQLite, rien ne change.
 | Un rappel | Un seul `UPDATE` où le compte de rappels est celui lu, sans réponse, sans révocation, avant la clôture et une fois échu |
 | Une révocation | Un seul `UPDATE` où l'invitation n'est pas encore révoquée |
 
+## Supprimer des invitations
+
 La réponse est une donnée de l'application, conservée dans la colonne `answer` ; le destinataire est un identifiant
-stable. Effacer les données d'un membre, c'est supprimer ses invitations selon cet identifiant, ce qui ne supprime rien
-d'autre.
+stable. Rien n'est supprimé de soi-même : les deux magasins implémentent `ErasableInvitations`, que l'application
+appelle.
+
+```php
+$store->ofRecipient('member-7', 'poll:');
+$store->removeRecipient('member-7', 'poll:');
+$store->removeAnswered([$deletedEntryId], 'poll:');
+$store->removeExpired($clock->now(), 500, 'poll:');
+```
+
+Ces appels servent, dans l'ordre, à une demande d'accès, à un effacement, à la suppression d'un enregistrement que nomme
+une réponse, et à la durée de conservation, répété jusqu'à ce qu'il renvoie moins de 500.
+
+Le dernier argument est le début du nom des campagnes, comparé octet par octet : des paquets qui partagent les tables
+s'en tiennent chacun aux leurs, et un texte vide les couvre toutes. Une invitation part avec ses liens, dans une seule
+transaction ; ses liens n'ouvrent plus rien, le destinataire peut être invité de nouveau, et `counts()` ne la compte
+plus.

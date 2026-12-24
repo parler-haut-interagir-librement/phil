@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a83bb7e0bd1054557a5c6af69b1a2a9e1c577064730b36b930a73f4d60f9fc81 -->
+<!-- phil-dev source-sha256=70513d175e9b126d8b926fcd31dedc6bcb5da274b128b927051dc165a6c7d777 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/access-links` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `Contract\ErasableInvitations`, qu'implémentent les deux magasins : les invitations d'un destinataire lues ou
+  supprimées, celles auxquelles un enregistrement a répondu supprimées, et les expirées supprimées un lot à la fois, dans
+  les campagnes dont le nom commence par un préfixe. `InvitationStore` garde ses méthodes, et les tables ne changent pas.
 
 ## 0.2.4-alpha - 2026-12-22
 

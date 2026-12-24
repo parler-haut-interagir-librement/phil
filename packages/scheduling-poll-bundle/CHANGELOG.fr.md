@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=409c0b99cb25838bb4d37a38e628d6e1d43bba170c7826138dc1a5e97b622244 -->
+<!-- phil-dev source-sha256=d6ac9f8d4c8cec6720ac6d3dcd8ed010a005457c025d6033c16d7945fb5103a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Modifié
 
+- Accepte `phil/access-links` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
   plus ancienne.
 - **Rupture.** `Domain\Contract\RespondentRepository::add()` prend le plus grand nombre de répondants que son sondage peut

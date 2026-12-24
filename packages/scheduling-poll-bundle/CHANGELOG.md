@@ -18,6 +18,7 @@ The next version is 0.4.0-alpha.
 
 ### Changed
 
+- Accepts `phil/access-links` 0.3, the minor version its main branch opens, as well as 0.2.
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 - **Break.** `Domain\Contract\RespondentRepository::add()` takes the most respondents its poll may have, and returns whether
   the respondent was added: a store of the application counts and writes in one atomic step.

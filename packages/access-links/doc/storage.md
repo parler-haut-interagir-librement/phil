@@ -73,5 +73,21 @@ nothing changes.
 | A reminder | One `UPDATE` where the count of reminders is the one read, with no answer, no revocation, before the closure and once due |
 | A revocation | One `UPDATE` where the invitation is not revoked yet |
 
-The answer is the application's data, kept in the `answer` column; the recipient is a stable identifier. Deleting a
-member's data is deleting their invitations by that identifier, which deletes nothing else.
+## Deleting invitations
+
+The answer is the application's data, kept in the `answer` column; the recipient is a stable identifier. Nothing is
+deleted on its own: both stores implement `ErasableInvitations`, which the application calls.
+
+```php
+$store->ofRecipient('member-7', 'poll:');
+$store->removeRecipient('member-7', 'poll:');
+$store->removeAnswered([$deletedEntryId], 'poll:');
+$store->removeExpired($clock->now(), 500, 'poll:');
+```
+
+These calls serve, in order, an access request, an erasure, the deletion of a record an answer names, and the retention,
+repeated until it returns less than 500.
+
+The last argument is what the campaigns' names start with, compared byte by byte: packages that share the tables each
+keep to their own, and an empty text covers them all. An invitation leaves with its links, in one transaction; its
+links open nothing any more, the recipient can be invited again, and `counts()` no longer counts it.
