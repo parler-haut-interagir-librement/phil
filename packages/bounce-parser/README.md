@@ -49,6 +49,7 @@ The design: `Mime\MimeParser` reads the message into `Mime\Part`s; `BounceParser
 | [Parsing](doc/parsing.md) | What the parser recognises, in which order, and the report it returns. |
 | [Kinds and actions](doc/kinds-and-actions.md) | How a bounce becomes hard or soft, and the action of each kind. |
 | [Status codes](doc/status-codes.md) | `StatusCode`, its class, subject and detail, and the failures about the message. |
+| [Webhooks](doc/webhooks.md) | What the webhook of each mail provider says of a failure. |
 | [Feedback reports](doc/feedback-reports.md) | Abuse reports, their fields, and the authenticators. |
 | [Finding the message](doc/finding-the-message.md) | `OriginalMessage`, `Feedback-ID`, the application's own field, and VERP. |
 | [Rules](doc/rules.md) | Declaring rules, their fields and scopes, ordering them, and their actions. |

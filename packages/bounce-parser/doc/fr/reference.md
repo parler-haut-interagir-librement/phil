@@ -1,9 +1,11 @@
-<!-- phil-dev source-sha256=c66866d5d21c1524fa333f22be9822cd5d87548e16453acf6b80dd6c5fcf6e35 -->
+<!-- phil-dev source-sha256=b598da5c6bde8715689f9ce7317c44158a8f8356bc22fc8c5c0db953ae1286ec -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `BounceParser` | Lit un message de la boîte de rebonds et retourne un `BounceReport` |
+| `Webhook\ProviderBounce` | Lit pourquoi le webhook d'un fournisseur dit qu'un message a échoué : `of($payload, $reason)` |
+| `Webhook\ProviderVerdict` | Ce que cet échec dit de l'adresse |
 | `BounceReport` | Ce que dit un message : format, genre, action, destinataires, rapport de plainte, message original, étiquette VERP, règle |
 | `ReportFormat` | Comment le message a été reconnu |
 | `BounceKind` | Ce que le message dit du message envoyé |

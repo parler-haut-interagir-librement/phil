@@ -17,7 +17,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *     bin/console phil:forms:purge --batch=500.
  *
  * Run every night by cron or a schedule: the entries whose retention is over are deleted, a batch at a time until
- * none is left, then the attached files still waiting to be — one whose deletion failed, or whose entry left in a
+ * none is left, then the personal links that expired, then the attached files still waiting to be — one whose deletion failed, or whose entry left in a
  * transaction of the application. A file that still cannot be deleted fails the command, and is tried again the next
  * time.
  */
@@ -48,14 +48,12 @@ final class PurgeEntriesCommand extends Command
             return Command::INVALID;
         }
 
-        $total = 0;
+        $output->writeln(\sprintf('%d entry(ies) deleted.', $this->inBatches($this->retention->purge(...), (int) $batch)));
+        $links = $this->inBatches($this->retention->purgeLinks(...), (int) $batch);
 
-        do {
-            $deleted = $this->retention->purge((int) $batch);
-            $total += $deleted;
-        } while ($deleted === (int) $batch);
-
-        $output->writeln(\sprintf('%d entry(ies) deleted.', $total));
+        if ($links > 0) {
+            $output->writeln(\sprintf('%d expired personal link(s) deleted.', $links));
+        }
 
         if (!$this->attachments instanceof EntryAttachments) {
             return Command::SUCCESS;
@@ -70,5 +68,20 @@ final class PurgeEntriesCommand extends Command
         }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * @param callable(int): int $purge
+     */
+    private function inBatches(callable $purge, int $batch): int
+    {
+        $total = 0;
+
+        do {
+            $deleted = $purge($batch);
+            $total += $deleted;
+        } while ($deleted === $batch);
+
+        return $total;
     }
 }

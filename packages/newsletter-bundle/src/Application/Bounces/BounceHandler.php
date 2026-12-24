@@ -39,8 +39,8 @@ use SensitiveParameter;
  * A report whose recipients had different results — delivered to one, refused for another — counts for what it says of
  * the subscriber of the delivery, never for its worst result; it is left to review when it does not tell which is theirs.
  *
- * A hard bounce or a complaint suppresses the address; soft bounces are counted, and the address is suppressed at the
- * threshold; a request to leave unsubscribes; anything else changes nothing. The bounce or complaint of a delivery is
+ * A hard bounce or a complaint suppresses the address; soft bounces are counted, those of one message once,
+ * and the address is suppressed at the threshold; a request to leave unsubscribes; anything else changes nothing. The bounce or complaint of a delivery is
  * counted once in its send run, for the run's circuit breaker.
  */
 final readonly class BounceHandler
@@ -96,13 +96,16 @@ final readonly class BounceHandler
 
     /**
      * A provider's event: `Hard`, `Soft`, `Complaint`, or `Feedback` for a request to leave.
+     *
+     * @param ?string $eventId the provider's identifier of the message, else of the event: it tells a notice received again
+     *                         when the delivery is unknown
      */
-    public function handleEvent(BounceKind $kind, string $email, ?string $deliveryId): BounceOutcome
+    public function handleEvent(BounceKind $kind, string $email, ?string $deliveryId, ?string $eventId = null): BounceOutcome
     {
         $delivery = null === $deliveryId ? null : $this->deliveries->get($deliveryId);
         $subscriber = $delivery instanceof Delivery ? $this->subscribers->get($delivery->subscriberId) : $this->subscribers->byEmail($this->site->site(), Subscriber::keyOf($email));
 
-        return $this->apply($kind, $subscriber, $delivery);
+        return $this->apply($kind, $subscriber, $delivery, $eventId);
     }
 
     /**
@@ -162,8 +165,19 @@ final readonly class BounceHandler
         return array_values($kinds);
     }
 
-    private function apply(BounceKind $kind, ?Subscriber $subscriber, ?Delivery $delivery): BounceOutcome
+    private function apply(BounceKind $kind, ?Subscriber $subscriber, ?Delivery $delivery, ?string $eventId = null): BounceOutcome
     {
+        if (BounceKind::Soft === $kind && $subscriber instanceof Subscriber) {
+            $outcome = $this->countSoft($subscriber, $delivery, $eventId);
+
+            if (BounceOutcome::Bounced !== $outcome) {
+                return $outcome;
+            }
+
+            // The store counted: the subscriber read before has the old count.
+            $subscriber = $this->subscribers->get($subscriber->id);
+        }
+
         if (!$subscriber instanceof Subscriber) {
             return BounceOutcome::Ignored;
         }
@@ -176,8 +190,7 @@ final readonly class BounceHandler
 
         $outcome = match ($kind) {
             BounceKind::Complaint => BounceOutcome::Complained,
-            BounceKind::Hard => BounceOutcome::Bounced,
-            BounceKind::Soft => $subscriber->softBounce($this->softBounceThreshold) ? BounceOutcome::Bounced : BounceOutcome::Counted,
+            BounceKind::Hard, BounceKind::Soft => BounceOutcome::Bounced,
             default => BounceOutcome::Ignored,
         };
 
@@ -187,23 +200,40 @@ final readonly class BounceHandler
 
         if (BounceOutcome::Complained === $outcome) {
             $subscriber->complained();
-        } elseif (BounceOutcome::Bounced === $outcome) {
+        } else {
             $subscriber->bounced();
         }
 
         $this->subscribers->save($subscriber);
 
-        if ($delivery instanceof Delivery && BounceOutcome::Counted !== $outcome && DeliveryStatus::Bounced !== $delivery->status) {
+        if ($delivery instanceof Delivery && DeliveryStatus::Bounced !== $delivery->status) {
             $delivery->bounced();
             $this->deliveries->save($delivery);
             $this->runs?->record($delivery->runId, BounceOutcome::Complained === $outcome ? SendRunCounter::Complained : SendRunCounter::Bounced);
         }
 
-        if (BounceOutcome::Counted !== $outcome) {
-            $this->suppressions->suppress($subscriber->site, $subscriber->emailKey(), $subscriber->status->value);
-            $this->subscriptions->announce(BounceOutcome::Complained === $outcome ? AudienceEventType::Complained : AudienceEventType::Bounced, $subscriber, null, $now);
-        }
+        $this->suppressions->suppress($subscriber->site, $subscriber->emailKey(), $subscriber->status->value);
+        $this->subscriptions->announce(BounceOutcome::Complained === $outcome ? AudienceEventType::Complained : AudienceEventType::Bounced, $subscriber, null, $now);
 
         return $outcome;
+    }
+
+    /**
+     * A server that refuses a message for now is asked again, and each refusal may give a notice: they count once.
+     */
+    private function countSoft(Subscriber $subscriber, ?Delivery $delivery, ?string $eventId): BounceOutcome
+    {
+        $notice = match (true) {
+            $delivery instanceof Delivery => 'delivery:'.$delivery->id,
+            \in_array($eventId, [null, ''], true) => null,
+            default => 'event:'.$eventId,
+        };
+        $count = $this->subscribers->countSoftBounce($subscriber->id, $notice);
+
+        return match (true) {
+            null === $count => BounceOutcome::Ignored,
+            $count >= $this->softBounceThreshold => BounceOutcome::Bounced,
+            default => BounceOutcome::Counted,
+        };
     }
 }

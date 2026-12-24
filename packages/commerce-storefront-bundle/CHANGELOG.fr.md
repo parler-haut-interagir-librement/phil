@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=183bca2b38032f2389d7118752d2120f7d2e414feafbfaf2e6b731aa56e19a9b -->
+<!-- phil-dev source-sha256=05225c31401a2a4cdd6c0ffac8741682bc17a13335dd5c025089de31165289ed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Les exigences de développement acceptent `phil/access-links` 0.3, ainsi que 0.2.
 
 ### Corrigé
 

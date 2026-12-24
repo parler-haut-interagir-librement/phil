@@ -103,8 +103,13 @@ final readonly class Subscriptions
 
         $membership ??= new Membership($subscriber->id, $list->id, MembershipStatus::Pending, $now);
 
-        if ($list->doubleOptIn && SubscriberStatus::Active !== $subscriber->status && SubscriberStatus::Paused !== $subscriber->status) {
-            $subscriber->awaitConfirmation();
+        // Whoever types an address on the form may not be its owner: an active subscriber confirms each list too, and
+        // meanwhile keeps their other lists, or their pause.
+        if ($list->doubleOptIn) {
+            if (SubscriberStatus::Paused !== $subscriber->status) {
+                $subscriber->awaitConfirmation();
+            }
+
             $this->prove($subscriber, $list->id, ConsentAct::Requested, $consent, $now);
             $this->subscribers->save($subscriber);
             $this->subscribers->saveMembership(new Membership($subscriber->id, $list->id, MembershipStatus::Pending, $now));
@@ -215,7 +220,12 @@ final readonly class Subscriptions
             }
         }
 
-        $remaining = array_filter($this->subscribers->memberships($subscriberId), static fn (Membership $membership): bool => MembershipStatus::Unsubscribed !== $membership->status);
+        // A list that anyone may have asked for with the address does not keep subscribed someone who left the others.
+        $confirmed = \in_array($subscriber->status, [SubscriberStatus::Active, SubscriberStatus::Paused], true);
+        $remaining = array_filter(
+            $this->subscribers->memberships($subscriberId),
+            static fn (Membership $membership): bool => $membership->isActive() || (!$confirmed && MembershipStatus::Pending === $membership->status),
+        );
 
         if ([] === $remaining && SubscriberStatus::Unsubscribed !== $subscriber->status && !$subscriber->isSuppressed()) {
             $subscriber->unsubscribe();

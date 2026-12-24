@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\AccessLinks\Tests\Unit;
 
 use DateTimeImmutable;
+use Phil\AccessLinks\Contract\ErasableInvitations;
 use Phil\AccessLinks\Contract\InvitationStore;
 use Phil\AccessLinks\Invitation;
 use PHPUnit\Framework\TestCase;
@@ -14,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class InvitationStoreTestCase extends TestCase
 {
-    abstract protected function store(): InvitationStore;
+    abstract protected function store(): ErasableInvitations&InvitationStore;
 
     public function testAnInvitationIsKeptAndFoundByItsLink(): void
     {
@@ -218,6 +219,108 @@ abstract class InvitationStoreTestCase extends TestCase
         self::assertSame([1, 0, 0, 1], [$store->counts('poll-2')->invited, $store->counts('poll-2')->responded, $store->counts('poll-2')->revoked, $store->counts('poll-2')->pending()]);
         self::assertSame(0, $store->counts('poll-9')->invited);
         self::assertSame(0, $store->counts('poll-9')->revoked);
+    }
+
+    public function testTheInvitationsOfARecipientAreReadWithinAPrefix(): void
+    {
+        $store = $this->store();
+        $store->add(self::invitation('b', 'member-1', 'a_b:2'), self::hash(2));
+        $store->add(self::invitation('a', 'member-1', 'a_b:1', expiresAt: 10_000), self::hash(1));
+        $store->add(new Invitation(self::id('c'), 'a_b:3', 'member-1', self::at(-60), self::at(10_000)), self::hash(3));
+        $store->add(self::invitation('d', 'member-1', 'axb:1'), self::hash(4));
+        $store->add(self::invitation('e', 'member-1', 'A_B:1'), self::hash(5));
+        $store->add(self::invitation('f', 'Member-1', 'a_b:1'), self::hash(6));
+        $store->respond(self::id('a'), 'entry-1', self::at(10));
+        $store->revoke(self::id('b'), self::at(10));
+
+        $ids = static fn (array $invitations): array => array_column($invitations, 'id');
+        self::assertSame([self::id('c'), self::id('a'), self::id('b')], $ids($store->ofRecipient('member-1', 'a_b:')));
+        self::assertSame('entry-1', $store->ofRecipient('member-1', 'a_b:1')[0]->answer);
+        self::assertSame([self::id('c'), self::id('a'), self::id('b'), self::id('d'), self::id('e')], $ids($store->ofRecipient('member-1', '')));
+        self::assertSame([], $store->ofRecipient('member-2', 'a_b:'));
+    }
+
+    public function testRemovingARecipientTakesTheirLinksAndNothingElse(): void
+    {
+        $store = $this->store();
+        $store->add(self::invitation('a', 'member-1', 'a_b:1'), self::hash(1));
+        $store->add(self::invitation('b', 'member-1', 'a_b:2'), self::hash(2));
+        $store->add(self::invitation('c', 'member-1', 'axb:1'), self::hash(3));
+        $store->add(self::invitation('d', 'member-2', 'a_b:1'), self::hash(4));
+        $store->addLink(self::id('a'), self::hash(5), 3);
+
+        self::assertSame(2, $store->removeRecipient('member-1', 'a_b:'));
+        self::assertSame(0, $store->removeRecipient('member-1', 'a_b:'));
+
+        self::assertNull($store->get(self::id('a')));
+        self::assertNull($store->get(self::id('b')));
+        self::assertNull($store->findByToken([self::hash(1)]));
+        self::assertNull($store->findByToken([self::hash(5)]));
+        self::assertSame(self::id('c'), $store->findByToken([self::hash(3)])?->id);
+        self::assertSame(self::id('d'), $store->findByToken([self::hash(4)])?->id);
+        self::assertFalse($store->addLink(self::id('a'), self::hash(6), 3));
+        self::assertTrue($store->add(self::invitation('e', 'member-1', 'a_b:1'), self::hash(1)));
+        self::assertSame(self::id('e'), $store->findByToken([self::hash(1)])?->id);
+    }
+
+    public function testTheInvitationsAnsweredByARecordAreRemoved(): void
+    {
+        $store = $this->store();
+
+        foreach (['a' => 'entry-1', 'b' => 'entry-2', 'c' => 'ENTRY-1', 'd' => null] as $letter => $answer) {
+            $store->add(self::invitation($letter, 'member-'.$letter), self::hash(\ord($letter[0])));
+
+            if (null !== $answer) {
+                $store->respond(self::id($letter), $answer, self::at(10));
+            }
+        }
+
+        $store->add(self::invitation('e', 'member-e', 'quiz-1'), self::hash(5));
+        $store->respond(self::id('e'), 'entry-1', self::at(10));
+
+        self::assertSame(0, $store->removeAnswered([], 'poll-'));
+        self::assertSame(2, $store->removeAnswered(['entry-1', 'entry-2', 'entry-3'], 'poll-'));
+        self::assertNull($store->get(self::id('a')));
+        self::assertNull($store->get(self::id('b')));
+        self::assertNull($store->findByToken([self::hash(\ord('a'))]));
+        self::assertNotNull($store->get(self::id('c')));
+        self::assertNotNull($store->get(self::id('d')));
+        self::assertNotNull($store->get(self::id('e')));
+    }
+
+    public function testMoreRecordsThanOneStatementHoldsAreRemoved(): void
+    {
+        $store = $this->store();
+        $answers = [];
+
+        for ($n = 0; $n < 501; ++$n) {
+            $answers[] = 'entry-'.$n;
+        }
+
+        foreach (['a' => 'entry-0', 'b' => 'entry-499', 'c' => 'entry-500'] as $letter => $answer) {
+            $store->add(self::invitation($letter, 'member-'.$letter), self::hash(\ord($letter[0])));
+            $store->respond(self::id($letter), $answer, self::at(10));
+        }
+
+        self::assertSame(3, $store->removeAnswered($answers, 'poll-1'));
+    }
+
+    public function testExpiredInvitationsAreRemovedTheOldestFirst(): void
+    {
+        $store = $this->store();
+        $store->add(self::invitation('a', 'member-1', expiresAt: 10_002), self::hash(1));
+        $store->add(self::invitation('b', 'member-2', expiresAt: 10_001), self::hash(2));
+        $store->add(self::invitation('c', 'member-3', expiresAt: 10_000), self::hash(3));
+        $store->add(self::invitation('d', 'member-4', 'quiz-1', expiresAt: 10_000), self::hash(4));
+
+        self::assertSame(0, $store->removeExpired(self::at(9_999), 10, 'poll-'));
+        self::assertSame(1, $store->removeExpired(self::at(10_001), 1, 'poll-'));
+        self::assertNull($store->get(self::id('c')));
+        self::assertNotNull($store->get(self::id('b')));
+        self::assertSame(1, $store->removeExpired(self::at(10_001), 10, 'poll-'));
+        self::assertNull($store->findByToken([self::hash(2)]));
+        self::assertNotNull($store->get(self::id('a')));
+        self::assertNotNull($store->get(self::id('d')));
     }
 
     protected static function at(int $seconds): DateTimeImmutable

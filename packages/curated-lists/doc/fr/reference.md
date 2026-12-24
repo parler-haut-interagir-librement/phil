@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cbaf2afdbdc91c2bab53255cac0e059562e19796bb3f250cc167a912918dd852 -->
+<!-- phil-dev source-sha256=309cf77a441fe496581041f4f4191c50ba6e3fb45bd2bd2176c65548d76f654e -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -9,7 +9,7 @@ Chaque type public du paquet, avec son rôle.
 | `ListDefinition` | Ce qu'un membre demande d'une liste : titre, description, accès, classée ; `fromArray()`, `toArray()`. |
 | `CuratedList` | Une liste tenue : identifiant, propriétaire, définition, collaborateurs, moments de création et de modification ; `isCurator()`, `isPublic()`, `isVisibleTo()`, `withDefinition()`, `withCollaborators()`, `toArray()`. |
 | `Access` | Privée, fermée ou ouverte. |
-| `Entry` | Un élément sur une liste : identifiant, liste, élément, note, qui l'a ajouté, moments d'ajout et de modification ; `note()`, `withNote()`, `toArray()`. |
+| `Entry` | Un élément sur une liste : identifiant, liste, élément, note et qui l'a écrite (`noteBy`), qui l'a ajouté, moments d'ajout et de modification ; `note()`, `withNote()`, `toArray()`. |
 | `ItemRef` | Un élément de l'application par son type et son identifiant ; `key()`, `equals()`. |
 | `ItemView` | Comment un export montre un élément : un libellé rendu sûr et une adresse web absolue. |
 | `Identifier` | Les vérifications des membres et des identifiants de liste et d'entrée. |

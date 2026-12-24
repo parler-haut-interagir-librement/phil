@@ -32,8 +32,8 @@ interface SendRunRepository
     public function ofCampaign(string $campaignId): array;
 
     /**
-     * The sum of a count over the send runs started since a moment under a sender profile: the campaign's, else its
-     * list's.
+     * The sum of a count over the send runs started since a moment under a sender profile: the one the run
+     * keeps, else, for a run that keeps none, the campaign's, else its list's.
      */
     public function totalOfProfile(string $senderProfile, SendRunCounter $counter, DateTimeImmutable $since): int;
 

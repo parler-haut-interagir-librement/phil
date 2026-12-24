@@ -16,6 +16,7 @@ use Phil\NewsletterBundle\Application\Content\ContentRenderer;
 use Phil\NewsletterBundle\Application\Content\SandboxedTemplates;
 use Phil\NewsletterBundle\Application\Content\TextPart;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
+use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
 use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Application\SendRuns;
 use Phil\NewsletterBundle\Application\SignedLinks;
@@ -124,9 +125,9 @@ final class Newsletter
      * The send runs, with the circuit breaker and the check before sending given; none by default, so that a test
      * reaches them only on purpose.
      */
-    public function sendRuns(?BreakerPolicy $breaker = null, ?SendingCheck $check = null): SendRuns
+    public function sendRuns(?BreakerPolicy $breaker = null, ?SendingCheck $check = null, ?SenderProfiles $profiles = null): SendRuns
     {
-        return new SendRuns($this->runs, $this->deliveries, $this->bus, $this->events, $this->clock, $breaker, $check);
+        return new SendRuns($this->runs, $this->deliveries, $this->bus, $this->events, $this->clock, $breaker, $check, $this->lists, $profiles);
     }
 
     public function twig(): Environment

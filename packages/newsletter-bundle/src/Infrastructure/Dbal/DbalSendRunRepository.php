@@ -21,7 +21,7 @@ use Phil\NewsletterBundle\Domain\Model\SendRun;
  */
 final readonly class DbalSendRunRepository implements SendRunRepository
 {
-    private const string COLUMNS = 'id, campaign_id, run_number, status, pause_reason, queued, sent, failed, skipped, bounced, complained, base_sent, base_failed, base_bounced, base_complained, started_at, queued_at, paused_at, ended_at';
+    private const string COLUMNS = 'id, campaign_id, run_number, status, pause_reason, queued, sent, failed, skipped, bounced, complained, base_sent, base_failed, base_bounced, base_complained, started_at, queued_at, paused_at, ended_at, sender_profile';
 
     public function __construct(
         private Connection $connection,
@@ -42,6 +42,7 @@ final readonly class DbalSendRunRepository implements SendRunRepository
             'queued_at' => $run->queuedAt?->getTimestamp(),
             'paused_at' => $run->pausedAt?->getTimestamp(),
             'ended_at' => $run->endedAt?->getTimestamp(),
+            'sender_profile' => $run->senderProfile,
         ];
 
         foreach (SendRunCounter::cases() as $counter) {
@@ -73,7 +74,7 @@ final readonly class DbalSendRunRepository implements SendRunRepository
     public function totalOfProfile(string $senderProfile, SendRunCounter $counter, DateTimeImmutable $since): int
     {
         return Sql::integer($this->connection->fetchOne(
-            \sprintf('SELECT COALESCE(SUM(r.%s), 0) FROM %s r INNER JOIN %s c ON c.id = r.campaign_id INNER JOIN %s l ON l.id = c.list_id WHERE r.started_at >= ? AND COALESCE(c.sender_profile, l.sender_profile) = ?', $counter->value, NewsletterSchema::SEND_RUNS, NewsletterSchema::CAMPAIGNS, NewsletterSchema::LISTS),
+            \sprintf('SELECT COALESCE(SUM(r.%s), 0) FROM %s r LEFT JOIN %s c ON c.id = r.campaign_id LEFT JOIN %s l ON l.id = c.list_id WHERE r.started_at >= ? AND COALESCE(r.sender_profile, c.sender_profile, l.sender_profile) = ?', $counter->value, NewsletterSchema::SEND_RUNS, NewsletterSchema::CAMPAIGNS, NewsletterSchema::LISTS),
             [$since->getTimestamp(), $senderProfile],
         ));
     }
@@ -128,7 +129,7 @@ final readonly class DbalSendRunRepository implements SendRunRepository
         $reason = Sql::nullableString($row['pause_reason']);
 
         return SendRun::restore(
-            new SendRun(Sql::string($row['id']), Sql::string($row['campaign_id']), Sql::integer($row['run_number']), Sql::instant($row['started_at'])),
+            new SendRun(Sql::string($row['id']), Sql::string($row['campaign_id']), Sql::integer($row['run_number']), Sql::instant($row['started_at']), Sql::nullableString($row['sender_profile'])),
             SendRunStatus::from(Sql::string($row['status'])),
             null === $reason ? null : PauseReason::from($reason),
             Sql::integer($row['queued']),

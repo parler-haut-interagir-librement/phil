@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7039505d0cdfb50b70729ea16b56d292269ef039bd6b6768708cde1434271e91 -->
+<!-- phil-dev source-sha256=7b63000c7bc0c3c3beca6c01d9193efc2f42e2f56c514e04a6910eb17f888303 -->
 # Listes
 
 Une liste est tenue par un membre, son **propriétaire**, et contient des **entrées**, chacune pointant vers un élément
@@ -27,7 +27,7 @@ les chiffres, `_` et `-`, commençant par une lettre (`game`, `book`, `blog-post
 image et sa page.
 
 À côté de l'élément, une entrée garde sa **note**, au plus 1 000 caractères, sans espace autour, sauts de ligne
-permis, aucun autre caractère de contrôle ; qui l'a ajoutée ; et quand elle a été ajoutée et modifiée pour la dernière
+permis, aucun autre caractère de contrôle, et qui l'a écrite ; qui a ajouté l'élément ; et quand elle a été ajoutée et modifiée pour la dernière
 fois. Un élément figure au plus une fois sur une liste ; un même élément figure dans autant de listes qu'il en faut.
 
 Les entrées gardent l'ordre que leur donnent leurs curateurs : une nouvelle va à la fin, et `move()` en place une à un

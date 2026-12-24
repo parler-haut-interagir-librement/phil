@@ -14,6 +14,7 @@ use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
+use Phil\AccessLinks\Contract\ErasableInvitations;
 use Phil\AccessLinks\Contract\InvitationStore;
 use Phil\AccessLinks\Dbal\DbalInvitationStore;
 use Phil\AccessLinks\Exception\InvalidConfiguration;
@@ -28,6 +29,20 @@ use PHPUnit\Framework\Attributes\CoversClass;
 final class DbalInvitationStoreTest extends InvitationStoreTestCase
 {
     private ?Connection $connection = null;
+
+    public function testAnAnswerIsComparedExactlyUnderACollationThatFoldsCase(): void
+    {
+        $store = $this->store();
+        $table = $this->connection()->fetchOne("SELECT sql FROM sqlite_master WHERE name = 'phil_access_link_invitation'");
+        self::assertIsString($table);
+        $this->connection()->executeStatement('DROP TABLE phil_access_link_invitation');
+        $this->connection()->executeStatement(str_replace('answer CLOB', 'answer CLOB COLLATE NOCASE', $table));
+        $store->add(self::invitation('a', 'member-1'), self::hash(1));
+        $store->respond(self::id('a'), 'Entry-1', self::at(10));
+
+        self::assertSame(0, $store->removeAnswered(['entry-1'], ''));
+        self::assertSame(1, $store->removeAnswered(['Entry-1'], ''));
+    }
 
     public function testTheSchemaHoldsBothTablesOnce(): void
     {
@@ -213,7 +228,7 @@ final class DbalInvitationStoreTest extends InvitationStoreTestCase
     }
 
     #[Override]
-    protected function store(): InvitationStore
+    protected function store(): ErasableInvitations&InvitationStore
     {
         $connection = $this->connection();
         $store = new DbalInvitationStore($connection);

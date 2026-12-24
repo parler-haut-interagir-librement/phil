@@ -6,6 +6,20 @@ All notable changes to `phil/sms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Added
+
+- REVOKE, OPT OUT, OPT-OUT and OPTOUT withdraw the consent, as the FCC asks in the United States. See
+  [Receiving](doc/sending-and-receiving.md#receiving).
+
+### Fixed
+
+- "Arrêt !" and "DÉSABONNER" withdraw the consent when the phone sends the accent as a mark after its letter, in
+  decomposed Unicode: the text was read as a message, and the person went on receiving texts.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

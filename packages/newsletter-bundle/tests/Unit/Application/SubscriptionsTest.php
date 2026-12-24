@@ -15,11 +15,13 @@ use Phil\NewsletterBundle\Application\Message\SendConfirmation;
 use Phil\NewsletterBundle\Application\SubscribeOutcome;
 use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Domain\Enum\AudienceEventType;
+use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
 use Phil\NewsletterBundle\Domain\Enum\UnsubscribeReason;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
+use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -111,9 +113,58 @@ final class SubscriptionsTest extends TestCase
         self::assertSame([AudienceEventType::Subscribed, AudienceEventType::Confirmed], $this->types());
 
         $other = $this->newsletter->list('events', true);
-        self::assertSame(SubscribeOutcome::Subscribed, $this->newsletter->subscriptions->subscribe($other, 'ada@example.com', 'u'));
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($other, 'ada@example.com', 'u'));
         self::assertSame('u', $this->subscriber('ada@example.com')->externalId);
-        self::assertSame([AudienceEventType::Subscribed, AudienceEventType::Confirmed, AudienceEventType::Confirmed], $this->types());
+        self::assertSame([AudienceEventType::Subscribed, AudienceEventType::Confirmed, AudienceEventType::Subscribed], $this->types());
+    }
+
+    /**
+     * Whoever types the address of a subscriber on a form does not put them back on a list they left.
+     */
+    public function testAnActiveSubscriberConfirmsADoubleOptInListToo(): void
+    {
+        $n = $this->newsletter;
+        $news = $n->list('news', false);
+        $weekly = $n->list('weekly');
+        $n->subscriptions->subscribe($news, 'ada@example.com');
+        $id = $this->subscriber('ada@example.com')->id;
+        $n->subscriptions->join($id, $weekly);
+        $n->subscriptions->leave($id, $weekly->id);
+
+        $given = $this->given($weekly->id);
+
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $n->subscriptions->subscribe($weekly, 'ada@example.com'));
+
+        self::assertSame([SubscriberStatus::Active, MembershipStatus::Active, MembershipStatus::Pending], [$this->subscriber('ada@example.com')->status, $n->subscribers->membership($id, $news->id)?->status, $n->subscribers->membership($id, $weekly->id)?->status]);
+        self::assertEquals([new SendConfirmation($id, $weekly->id)], $n->bus->messages(SendConfirmation::class));
+        self::assertSame($given, $this->given($weekly->id), 'Nobody agreed to the list yet.');
+
+        self::assertTrue($n->subscriptions->confirm($id, $weekly->id));
+        self::assertSame(MembershipStatus::Active, $n->subscribers->membership($id, $weekly->id)?->status);
+        self::assertSame($given + 1, $this->given($weekly->id));
+        self::assertSame(SubscribeOutcome::AlreadySubscribed, $n->subscriptions->subscribe($weekly, 'ada@example.com'));
+    }
+
+    public function testAListNeverConfirmedDoesNotKeepSubscribedWhoLeftTheOthers(): void
+    {
+        $news = $this->newsletter->list('news', false);
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com');
+
+        self::assertTrue($this->newsletter->subscriptions->leave($this->subscriber('ada@example.com')->id, $news->id));
+        self::assertSame(SubscriberStatus::Unsubscribed, $this->subscriber('ada@example.com')->status);
+    }
+
+    public function testASubscriberWhoConfirmedNothingYetLeavesOneListAndStillWaitsForTheOther(): void
+    {
+        $news = $this->newsletter->list('news');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com');
+
+        self::assertTrue($this->newsletter->subscriptions->leave($this->subscriber('ada@example.com')->id, $news->id));
+        self::assertSame(SubscriberStatus::Pending, $this->subscriber('ada@example.com')->status);
+        self::assertTrue($this->newsletter->subscriptions->leave($this->subscriber('ada@example.com')->id, 'list-weekly-default'));
+        self::assertSame(SubscriberStatus::Unsubscribed, $this->subscriber('ada@example.com')->status);
     }
 
     public function testASubscriberWhoLeftSubscribesAgainWithAConfirmation(): void
@@ -137,7 +188,9 @@ final class SubscriptionsTest extends TestCase
         $id = $this->subscriber('ada@example.com')->id;
         $this->newsletter->subscriptions->pause($id, $this->newsletter->clock->now()->modify('+1 week'));
 
-        self::assertSame(SubscribeOutcome::Subscribed, $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com'));
+        self::assertSame(SubscribeOutcome::Subscribed, $this->newsletter->subscriptions->subscribe($this->newsletter->list('events', false), 'ada@example.com'));
+        self::assertSame(SubscriberStatus::Paused, $this->subscriber('ada@example.com')->status);
+        self::assertSame(SubscribeOutcome::ConfirmationSent, $this->newsletter->subscriptions->subscribe($this->newsletter->list('weekly'), 'ada@example.com'));
         self::assertSame(SubscriberStatus::Paused, $this->subscriber('ada@example.com')->status);
     }
 
@@ -293,6 +346,14 @@ final class SubscriptionsTest extends TestCase
 
         self::assertNull($n->subscribers->byEmail($list->site, 'ada@example.com'));
         self::assertSame([], $n->bus->envelopes);
+    }
+
+    /**
+     * How many times the consent to a list was proven.
+     */
+    private function given(string $list): int
+    {
+        return \count(array_filter($this->newsletter->consents->history(Site::default(), 'ada@example.com'), static fn (ConsentRecord $consent): bool => $consent->listId === $list && ConsentAct::Given === $consent->act));
     }
 
     private function subscriber(string $email): Subscriber

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3955de7200594fdbff799c5f55bf9788cec56974dd2f0f6c7c67f0a5cb36f66f -->
+<!-- phil-dev source-sha256=8a7af612dcdf09baede0d5c1f4eb5a585803672247c09ab319d859d42cca743b -->
 # Intégrer une fonctionnalité
 
 ## La page d'un élément
@@ -112,8 +112,9 @@ en pièce jointe au nom de la liste.
 ## Les données d'un membre et l'effacement d'un contenu
 
 - `exportOf($member)` donne les listes dont le membre est propriétaire avec leurs entrées, et les entrées qu'il a
-  ajoutées à d'autres listes, pour l'export de ses données.
+  ajoutées à d'autres listes, pour l'export de ses données. La note d'une telle entrée est omise quand un autre membre
+  l'a écrite, ou quand son auteur n'est pas connu.
 - `forgetMember($member)` supprime les listes dont il est propriétaire avec leurs entrées, le retire des collaborateurs
-  de toutes les listes, et retire toutes les entrées qu'il a ajoutées. Rien n'est déclenché : l'effacement d'un compte
-  n'est pas un changement à annoncer.
+  de toutes les listes, retire toutes les entrées qu'il a ajoutées, et vide les notes qu'il a écrites sur les entrées
+  des autres. Rien n'est déclenché : l'effacement d'un compte n'est pas un changement à annoncer.
 - `forgetItem($item)` retire un contenu de toutes les listes quand l'application le supprime ; rien n'est déclenché.

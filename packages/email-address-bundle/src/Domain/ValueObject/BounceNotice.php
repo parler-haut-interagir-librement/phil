@@ -39,12 +39,12 @@ final readonly class BounceNotice
     }
 
     /**
-     * What names this notice among all others: its report and its address. A report about two recipients gives two
-     * notices, each decided once.
+     * What names this notice among all others: its report, its kind and its address. A report about two recipients gives
+     * two notices, each decided once; a provider names a delay and the failure that follows it after the same message.
      */
     public function key(): string
     {
-        return hash('sha256', $this->reportKey."\n".($this->fingerprint->value ?? '')."\n".($this->recipientId ?? ''));
+        return hash('sha256', $this->reportKey."\n".$this->kind->value."\n".($this->fingerprint->value ?? '')."\n".($this->recipientId ?? ''));
     }
 
     /**

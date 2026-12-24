@@ -49,7 +49,7 @@ final class EntryTest extends TestCase
     {
         $entry = $this->entry('Long.');
         $later = new DateTimeImmutable('2026-12-05T10:00:00+00:00');
-        $changed = $entry->withNote(' Short. ', $later);
+        $changed = $entry->withNote(' Short. ', $later, 'ada');
 
         self::assertSame('Short.', $changed->note);
         self::assertSame('Long.', $entry->note);
@@ -59,6 +59,31 @@ final class EntryTest extends TestCase
         self::assertSame($entry->addedBy, $changed->addedBy);
         self::assertSame($entry->addedAt, $changed->addedAt);
         self::assertSame($later, $changed->updatedAt);
+        self::assertSame(['bob', 'ada'], [$entry->noteBy, $changed->noteBy]);
+    }
+
+    public function testTheAuthorOfANoteStaysUntilItsTextChanges(): void
+    {
+        $later = new DateTimeImmutable('2026-12-05T10:00:00+00:00');
+        $entry = $this->entry('Long.');
+
+        self::assertSame('bob', $entry->withNote(" Long.\n", $later, 'ada')->noteBy);
+        self::assertNull($entry->withNote(' ', $later, 'ada')->noteBy, 'Nobody wrote an empty note.');
+        self::assertNull($this->entry('')->noteBy);
+        self::assertSame('ada', $this->entry('')->withNote('Hers.', $later, 'ada')->noteBy);
+    }
+
+    public function testANoteWhoseAuthorIsNotToldIsThatOfWhoAddedAnEntryNeverChanged(): void
+    {
+        $at = new DateTimeImmutable('2026-12-04T10:00:00+00:00');
+        $entry = static fn (DateTimeImmutable $updatedAt, ?string $noteBy = null): Entry => new Entry('E1', 'L1', new ItemRef('game', '1'), 'Long.', 'bob', $at, $updatedAt, $noteBy);
+
+        self::assertSame('bob', $entry(new DateTimeImmutable('2026-12-04T11:00:00+01:00'))->noteBy);
+        self::assertSame('ada', $entry($at, 'ada')->noteBy);
+
+        $changed = $entry($at->modify('+1 day'));
+        self::assertNull($changed->noteBy);
+        self::assertNull($changed->withNote('Long.', $at->modify('+2 days'), 'ada')->noteBy, 'Giving it back unchanged does not make it theirs.');
     }
 
     public function testAnEntryIsExported(): void

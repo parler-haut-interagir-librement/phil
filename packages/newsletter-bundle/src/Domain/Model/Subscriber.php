@@ -134,24 +134,6 @@ final class Subscriber
     }
 
     /**
-     * Counts a soft bounce; at the threshold, the address counts as bounced.
-     *
-     * @return bool whether the subscriber is now bounced
-     */
-    public function softBounce(int $threshold): bool
-    {
-        ++$this->softBounces;
-
-        if ($this->softBounces >= max(1, $threshold)) {
-            $this->bounced();
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
      * A message delivered resets the count of soft bounces.
      */
     public function delivered(): void

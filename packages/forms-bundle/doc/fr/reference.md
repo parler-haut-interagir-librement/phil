@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b291fcdbfe63d4386d6ceab12e379ecc49811ec9e0e4b0e82e230f6fd16c8fa -->
+<!-- phil-dev source-sha256=a7fc1cdd1384c8fc1daacaeb058cfd409fa2e5a448b36ec5e7fbe7d6f35c2de3 -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -26,7 +26,8 @@
 | `Application\EntryNotifier`, `NotificationFailed` | interface, exception | Avertir quelqu'un d'une entrée |
 | `Infrastructure\Doctrine\DoctrineFormRepository` | adaptateur | Doctrine ORM ; les places dans les choix |
 | `Infrastructure\Doctrine\DoctrineAttachments`, `DoctrineAbandonmentCounts` | adaptateurs | Les fichiers joints ; les décomptes d'abandon |
-| `Infrastructure\AccessLinks\AccessLinksPersonalLinks`, `LinkSchemaListener` | adaptateur, écouteur | Les liens personnels de `phil/access-links` ; ses tables dans le schéma de l'ORM |
+| `Application\Contract\LinkRecords` | interface | Ce que les liens personnels gardent sur les personnes : exporté, effacé, supprimé à terme |
+| `Infrastructure\AccessLinks\AccessLinksPersonalLinks`, `InvitationRecords`, `LinkSchemaListener` | adaptateurs, écouteur | Les liens personnels de `phil/access-links` et ce qu'ils gardent ; ses tables dans le schéma de l'ORM |
 | `Infrastructure\Doctrine\BinaryKeysListener` | écouteur | Les clés des tables en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM ([installation.md](installation.md#collation-des-clés)) |
 | `Infrastructure\KeyManagement\KeyManagementFieldSealer` | adaptateur | Le scellement par le chiffrement d'enveloppe du composant KeyManagement de Symfony |
 | `Infrastructure\DependencyInjection\FormsServices`, `FieldSealerPass` | câblage | Les services de la configuration ; le scelleur quand `sealing.key` nomme une clé maîtresse |

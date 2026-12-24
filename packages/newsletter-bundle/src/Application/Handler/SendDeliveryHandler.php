@@ -31,6 +31,7 @@ use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\Membership;
+use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\Model\Template;
 use Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity;
@@ -94,9 +95,9 @@ final readonly class SendDeliveryHandler
             return;
         }
 
-        $run = $this->runs?->status($delivery->runId);
+        $run = null === $delivery->runId ? null : $this->runs?->find($delivery->runId);
 
-        if (SendRunStatus::Paused === $run || !$this->deliveries->claim($delivery->id)) {
+        if (SendRunStatus::Paused === $run?->status || !$this->deliveries->claim($delivery->id)) {
             return;
         }
 
@@ -112,20 +113,20 @@ final readonly class SendDeliveryHandler
         }
     }
 
-    private function send(Delivery $delivery, ?SendRunStatus $run): void
+    private function send(Delivery $delivery, ?SendRun $run): void
     {
         $now = $this->clock->now();
         $subscriber = $this->subscribers->get($delivery->subscriberId);
         $campaign = null === $delivery->campaignId ? null : $this->campaigns->get($delivery->campaignId);
         $list = $campaign instanceof Campaign ? $this->lists->get($campaign->listId) : null;
 
-        if (SendRunStatus::Cancelled === $run || !$subscriber instanceof Subscriber || !$this->mayReceive($subscriber, $campaign, $list, $now)) {
+        if (SendRunStatus::Cancelled === $run?->status || !$subscriber instanceof Subscriber || !$this->mayReceive($subscriber, $campaign, $list, $now)) {
             $this->skip($delivery);
 
             return;
         }
 
-        $profile = $this->profiles->get($campaign->senderProfile ?? $list->senderProfile ?? null);
+        $profile = $this->profiles->get($run->senderProfile ?? $campaign->senderProfile ?? $list->senderProfile ?? null);
         $sender = $profile->identified();
 
         if (!$profile->window->contains($now)) {

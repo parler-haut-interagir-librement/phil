@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d01a3a59623a5e09d04a1a4e7c1e9af3157623016d75725d196a102cd821833 -->
+<!-- phil-dev source-sha256=fe2774d9a79445bba53313ba2a57387b9dff715ade5416142156c8e2d39043ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `phil/curated-lists` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.2.0-alpha.
+
+### Modifié
+
+- **Rupture** : `Entry::withNote()` prend en troisième argument le membre qui écrit la note. `Entry` a une dernière
+  propriété, `noteBy`, et un magasin à vous la garde avec la note.
+- `DbalCuratedListsStore` garde l'auteur d'une note dans une nouvelle colonne, `note_by`, de
+  `phil_curated_list_entry` ; `configureSchema()` l'ajoute à une table qui ne l'a pas.
+- `forgetMember()` vide aussi les notes que le membre a écrites sur les entrées des autres.
+
+### Corrigé
+
+- `exportOf()` donnait à un membre les notes qu'un autre avait écrites sur les entrées ajoutées autrefois à une liste,
+  même après son départ. Une telle entrée vient maintenant sans sa `note`, comme celle dont le magasin ne connaît pas
+  l'auteur de la note.
+
+### À faire en montant de version
+
+- Créez et lancez une migration pour la nouvelle colonne : voir « Monter depuis la 0.1 » dans
+  [doc/fr/storage.md](doc/fr/storage.md).
+- Lisez `note` comme facultative dans les `contributions` de `exportOf()`.
 
 ## 0.1.0-alpha - 2026-12-11
 

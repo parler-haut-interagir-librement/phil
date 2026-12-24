@@ -32,6 +32,7 @@ final class MySqlNewsletterSchemaCollationTest extends ServerNewsletterSchemaCol
             NewsletterSchema::REASONS => ['list_id', 'site'],
             NewsletterSchema::SUPPRESSIONS => ['email_hash', 'site'],
             NewsletterSchema::SEND_RUNS => ['campaign_id', 'id'],
+            NewsletterSchema::SOFT_BOUNCES => ['notice_hash', 'subscriber_id'],
         ] as $table => $columns) {
             self::assertSame($columns, $connection->fetchFirstColumn(
                 "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLLATION_NAME = 'utf8mb4_bin' ORDER BY COLUMN_NAME",

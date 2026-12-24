@@ -15,6 +15,7 @@ use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Schema\TableEditor;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\CuratedLists\Access;
@@ -44,7 +45,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
 
     private const string LIST_COLUMNS = 'l.id, l.owner_id, l.title, l.description, l.access, l.ranked, l.created_at, l.updated_at';
 
-    private const string ENTRY_COLUMNS = 'id, list_id, item_type, item_id, note, added_by, added_at, updated_at';
+    private const string ENTRY_COLUMNS = 'id, list_id, item_type, item_id, note, note_by, added_by, added_at, updated_at';
 
     /** @var non-empty-string */
     private string $lists;
@@ -79,7 +80,8 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     }
 
     /**
-     * Adds the tables to a schema that lacks them: one a migration builds, or the one the ORM generates.
+     * Adds the tables to a schema that lacks them, and the column a later version adds to one of them: a schema a
+     * migration builds, or the one the ORM generates.
      */
     public function configureSchema(Schema $schema): Schema
     {
@@ -96,6 +98,13 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
                 $editor->addTable($table());
                 $changed = true;
             }
+        }
+
+        if ($schema->hasTable($this->entries) && !$schema->getTable($this->entries)->hasColumn('note_by')) {
+            $editor->modifyTableByUnquotedName($this->entries, function (TableEditor $table): void {
+                $table->addColumn($this->noteByColumn());
+            });
+            $changed = true;
         }
 
         return $changed ? $editor->create() : $schema;
@@ -231,6 +240,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
                 'item_type' => $entry->item->type,
                 'item_id' => $entry->item->id,
                 'note' => $entry->note,
+                'note_by' => $entry->noteBy,
                 'added_by' => $entry->addedBy,
                 'added_at' => $entry->addedAt,
                 'updated_at' => $entry->updatedAt,
@@ -244,7 +254,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     {
         $this->connection->update(
             $this->entries,
-            ['note' => $entry->note, 'updated_at' => $entry->updatedAt],
+            ['note' => $entry->note, 'note_by' => $entry->noteBy, 'updated_at' => $entry->updatedAt],
             ['list_id' => $entry->list, 'id' => $entry->id],
             ['updated_at' => Types::DATETIME_UTC_IMMUTABLE],
         );
@@ -312,6 +322,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE owner_id = ?', $this->lists), [$member]);
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE member_id = ?', $this->collaborators), [$member]);
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE added_by = ?', $this->entries), [$member]);
+            $connection->update($this->entries, ['note' => '', 'note_by' => null], ['note_by' => $member]);
             $connection->executeStatement(\sprintf('DELETE FROM %s WHERE owner_id = ?', $this->owners), [$member]);
         });
     }
@@ -364,6 +375,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
                 $this->string($row['added_by']),
                 $this->instant($row['added_at']),
                 $this->instant($row['updated_at']),
+                null === $row['note_by'] ? null : $this->string($row['note_by']),
             ),
             $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE %s ORDER BY position', self::ENTRY_COLUMNS, $this->entries, $condition), $parameters),
         );
@@ -523,6 +535,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
                 $this->instantColumn('added_at'),
                 $this->instantColumn('updated_at'),
                 Column::editor()->setUnquotedName('position')->setTypeName(Types::INTEGER)->create(),
+                $this->noteByColumn(),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
             ->setIndexes(
@@ -532,6 +545,14 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
                 Index::editor()->setUnquotedName($this->entries.'_by_adder')->setUnquotedColumnNames('added_by')->create(),
             )
             ->create();
+    }
+
+    /**
+     * Last and nullable, as version 0.2 adds it to a table that holds rows.
+     */
+    private function noteByColumn(): Column
+    {
+        return $this->memberColumn('note_by')->edit()->setNotNull(false)->create();
     }
 
     private function ownersTable(): Table

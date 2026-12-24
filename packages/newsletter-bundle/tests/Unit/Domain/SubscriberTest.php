@@ -65,13 +65,7 @@ final class SubscriberTest extends TestCase
     {
         $subscriber = $this->subscriber(SubscriberStatus::Active);
 
-        self::assertFalse($subscriber->softBounce(3));
-        self::assertFalse($subscriber->softBounce(3));
-        self::assertSame(2, $subscriber->softBounces);
-        $subscriber->delivered();
-        self::assertSame(0, $subscriber->softBounces);
-        self::assertFalse($subscriber->softBounce(2));
-        self::assertTrue($subscriber->softBounce(2));
+        $subscriber->bounced();
         self::assertSame(SubscriberStatus::Bounced, $subscriber->status);
         self::assertTrue($subscriber->isSuppressed());
         self::assertFalse($subscriber->canReceive(new DateTimeImmutable()));
@@ -82,7 +76,6 @@ final class SubscriberTest extends TestCase
         self::assertSame(SubscriberStatus::Complained, $subscriber->status);
         $subscriber->bounced();
         self::assertSame(SubscriberStatus::Complained, $subscriber->status);
-        self::assertTrue($this->subscriber(SubscriberStatus::Active)->softBounce(0));
 
         $this->expectException(InvalidNewsletterValue::class);
         $this->expectExceptionMessageIsOrContains('An address that bounced or complained is never subscribed again.');

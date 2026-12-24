@@ -11,8 +11,13 @@ use Doctrine\DBAL\Schema\TableEditor;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
 use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
+use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
+use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
+use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
+use Phil\NewsletterBundle\Domain\Model\Subscriber;
+use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use Phil\NewsletterBundle\Tests\Unit\Infrastructure\RepositoriesTestCase;
@@ -76,6 +81,49 @@ abstract class ServerRepositoriesTestCase extends RepositoriesTestCase
         self::assertTrue($manager->introspectSchema()->getTable(NewsletterSchema::DELIVERIES)->hasIndex(NewsletterSchema::DELIVERIES.'_i2'));
         $after = $manager->introspectSchema();
         self::assertSame([], $connection->getDatabasePlatform()->getAlterSchemaSQL($manager->createComparator()->compareSchemas($after, NewsletterSchema::configure($after, $connection->getDatabasePlatform()))));
+    }
+
+    /**
+     * The runs of version 0.9 before it kept their profile: the column is added, and the rows keep none.
+     */
+    public function testTheRunsThatKeptNoProfileAreMigrated(): void
+    {
+        $connection = $this->newsletter->connection;
+        $connection->executeStatement('DROP TABLE '.NewsletterSchema::SOFT_BOUNCES);
+        $connection->executeStatement(\sprintf('ALTER TABLE %s DROP COLUMN sender_profile', NewsletterSchema::SEND_RUNS));
+
+        $row = ['id' => 'r1', 'campaign_id' => 'c1', 'run_number' => 1, 'status' => 'completed', 'started_at' => 1800000000];
+
+        foreach (['queued', 'sent', 'failed', 'skipped', 'bounced', 'complained', 'base_sent', 'base_failed', 'base_bounced', 'base_complained'] as $count) {
+            $row[$count] = 3;
+        }
+
+        $connection->insert(NewsletterSchema::SEND_RUNS, $row);
+
+        $manager = $connection->createSchemaManager();
+        $manager->migrateSchema(NewsletterSchema::configure($manager->introspectSchema(), $connection->getDatabasePlatform()));
+
+        $run = $this->newsletter->runs->get('r1');
+        self::assertInstanceOf(SendRun::class, $run);
+        self::assertNull($run->senderProfile);
+        self::assertSame(3, $run->count(SendRunCounter::Sent));
+
+        $this->newsletter->list(profile: 'promo');
+        $this->newsletter->campaigns->save(new Campaign('c1', Site::default(), 'list-news-default', 'Hello', 'Hi'));
+        self::assertSame(1, preg_match('/```sql\n(.+?);\n```/s', (string) file_get_contents(\dirname(__DIR__, 2).'/doc/storage.md'), $documented));
+        $connection->executeStatement($documented[1]);
+        self::assertSame('promo', $this->newsletter->runs->get('r1')?->senderProfile);
+        self::assertNull($this->newsletter->subscribers->countSoftBounce('nobody', 'delivery:d1'));
+    }
+
+    public function testTwoConnectionsCountANoticeOnce(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $this->newsletter->subscribers->save(new Subscriber('s1', Site::default(), 'ada@example.com', null, SubscriberStatus::Active, $at));
+        $other = new Newsletter($this->connect(false), false);
+
+        self::assertSame([1, null, 2], [$this->newsletter->subscribers->countSoftBounce('s1', 'event:e'), $other->subscribers->countSoftBounce('s1', 'event:e'), $other->subscribers->countSoftBounce('s1', 'event:f')]);
+        $other->connection->close();
     }
 
     #[Override]

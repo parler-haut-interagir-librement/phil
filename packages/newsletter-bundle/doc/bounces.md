@@ -5,13 +5,18 @@ A bounce changes the subscriber it is about:
 | Bounce | Effect |
 |---|---|
 | Hard: no such mailbox, domain gone | The address is suppressed: `bounced`, never mailed again |
-| Soft: mailbox full, server busy | Counted; at `bounces.soft_threshold`, three by default, the address is suppressed; a message delivered resets the count |
+| Soft: mailbox full, server busy, message refused for its content or its sender's reputation | Counted, once for each message; at `bounces.soft_threshold`, three by default, the address is suppressed; a message delivered resets the count |
 | Complaint: an abuse report | The address is suppressed: `complained` |
 | A request to leave | The subscriber is unsubscribed |
 | An automatic reply, anything else | Nothing |
 
 A message of the bounce mailbox changes a subscriber only when it names a delivery under a signed VERP tag (see below);
 a provider's event, posted to a signed webhook, finds its delivery or its subscriber as the last section says.
+
+A server that refuses a message for now is asked again, and each refusal may give a notice: the notices of one message
+count once, and so does a report of the mailbox read twice. When a provider's event names no delivery, the provider's
+own identifier of the message tells them apart. The notices counted are kept in `phil_newsletter_soft_bounce` until the
+subscriber is forgotten.
 
 A suppressed address is kept in `phil_newsletter_suppression` as an HMAC of the site and the address under the
 bundle's key: it survives the erasure of the subscriber without keeping the address. Each change is announced by an
@@ -92,9 +97,36 @@ The names of several configuration files add up.
 
 | Event | Effect |
 |---|---|
-| `bounce`, `dropped` | Hard bounce |
+| `bounce`, `dropped` | By the type the provider gives, as below |
 | `deferred` | Soft bounce |
 | `spam` | Complaint |
 | `unsubscribe` | A request to leave |
+
+Symfony makes one event of a mailbox that does not exist and of a message refused for its content. The type is read in
+the provider's payload, by `ProviderBounce` of `phil/bounce-parser`: what may pass is a soft bounce, a permanent
+failure or **a type that is not known** is a hard one, and an automatic reply changes nothing. Whatever the provider
+calls it, a status 4.x.x or 5.7.x may pass. Someone the provider holds as unsubscribed — code 606 of Mailgun — is
+unsubscribed, and their address is not suppressed: they may subscribe again.
+
+| Bridge | May pass | Permanent | Other |
+|---|---|---|---|
+| Postmark | `Transient`, `SoftBounce`, `DnsError`, `Blocked`, `SpamNotification`, `VirusNotification`, `DMARCPolicy`, `SMTPApiError`, `TemplateRenderingFailed` | `HardBounce`, `BadEmailAddress`, `ManuallyDeactivated`, `Unknown`, `Unconfirmed` | `Unsubscribe`: unsubscribed; `AutoResponder`, `AddressChange`, `ChallengeVerification`, `Subscribe`, `OpenRelayTest`, `InboundError`: nothing |
+| Mailgun | code 625 (list of poor quality); `rejected` | the other codes, and 605 (bounced before) | 606: unsubscribed; 607: complaint |
+| SendGrid | type `blocked`; classified `Technical`, `Content`, `Reputation`, `Frequency/Volume`, `Mailbox Unavailable`; dropped for its header, its template, its domain or `Expired` | `Invalid Address`, `Unclassified`; dropped as `Bounced Address` or `Invalid` | `Unsubscribed Address`, `Group Unsubscribe`: unsubscribed; `Spam Reporting Address`: complaint |
+| Brevo | `soft_bounce`, `blocked`, `error` | `hard_bounce`, `invalid_email` | `blocked` for an unsubscribed user: unsubscribed |
+| Mailjet | `hard_bounce` false; `content`, `spam`, `policy issue`, `system`; `quota exceeded`, `greylisted`, `relay/access denied`, `duplicate in campaign` | the other errors with `hard_bounce` true; `preblocked`, `blacklisted` | `spam reporter`: complaint |
+| Resend | `Transient`; a full mailbox, a message too large, refused content; `email.failed` for the quota, the key or the domain of the account | `Permanent`, `Undetermined`, `email.suppressed`, another `email.failed` | |
+| Mailchimp | `soft_bounce` | `hard_bounce`, `reject` | |
+| MailerSend | `activity.soft_bounced` | `activity.hard_bounced` | |
+| AhaSend | | `message.bounced`, `message.failed`, `message.suppressed` | |
+| Azure | `Quarantined`, `FilteredSpam` | `Bounced`, `Suppressed`, `Failed` | |
+| Mailomat | `not_accepted` when the account has no email left | `failure_perm`, another `not_accepted` | |
+| Mailtrap | `soft bounce`, `suspension` (the account reached its limit); category `spam` or `greylisting` | `bounce`, `reject` | `reject` for an unsubscription: unsubscribed; for spam: complaint |
+| Scaleway | | `email_mailbox_not_found`, `email_dropped`, `email_blocklisted` | |
+| Sweego | `soft-bounce` | `hard_bounce` | |
+| TurboSMTP | | `bounced`, `dropped` | `dropped` for an unsubscribed recipient: unsubscribed; for a complaining one: complaint |
+
+A bridge that Symfony ships without a converter of events, or one of the application's own, gives types that are not
+known: its `bounce` and `dropped` events are hard bounces, unless their reason holds a status that may pass.
 
 The delivery is found by the metadata the bundle set on each message, else the subscriber by the address.

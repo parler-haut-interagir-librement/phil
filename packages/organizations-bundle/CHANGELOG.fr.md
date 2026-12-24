@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04ecd14177781757cdb728b86f3ca0d5c48c25592b4c1cf39bea3108fdd45069 -->
+<!-- phil-dev source-sha256=9c32ab7e7cf58043a5456e34c7b7879124a94bf4d6c853d3497b431c735e99d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,7 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Modifié
 
+- Accepte `phil/access-links` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 - **Rupture.** `UnitStore` gagne `activeChildNamed()`, qu'un stockage de l'application implémente.
 - Les dépendances de développement prennent `phil/access-bundle` 0.4, la version mineure qui sort avec lui, et aucune
   plus ancienne.

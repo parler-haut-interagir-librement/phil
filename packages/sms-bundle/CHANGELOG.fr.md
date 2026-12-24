@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3395a43d7f83370a8402e5a84506d5fcd99d1f3d267c6c131730c70866f4f844 -->
+<!-- phil-dev source-sha256=f2d3b3a7a0d73b6e8a8c17e9ecf03140a26499aff1d24ebf0ccd7e87e4850308 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/sms-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Ajouté
+
+- REVOKE, OPT OUT, OPT-OUT et OPTOUT retirent le consentement, comme le demande la FCC aux États-Unis. Voir
+  [Recevoir](doc/fr/sending-and-receiving.md#recevoir).
+
+### Corrigé
+
+- « Arrêt ! » et « DÉSABONNER » retirent le consentement quand le téléphone envoie l'accent comme un signe après sa
+  lettre, en Unicode décomposé : le texto était lu comme un message, et la personne continuait d'en recevoir.
 
 ## 0.1.0-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e064882545014642caba4b1105a08b081bff100d5603690fdb7df13793c1f0e -->
+<!-- phil-dev source-sha256=d4ab7c718313f7cadcf2de09b20c5ef8851b954d1384c6732de0408abdb2c661 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,7 +12,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 La prochaine version est la 0.9.0-alpha.
 
 **À faire à la mise à niveau** : donner à chaque profil d'expéditeur une `identity`, sans laquelle rien n'est envoyé ;
-exécuter la migration qui ajoute la table `phil_newsletter_consent`, et planifier `phil:newsletter:purge-consents`
+exécuter la migration qui ajoute les tables `phil_newsletter_consent` et `phil_newsletter_soft_bounce` et la colonne
+`sender_profile` de `phil_newsletter_send_run`, et planifier `phil:newsletter:purge-consents`
 chaque jour ; nommer les sélecteurs DKIM de chaque profil, ou désactiver le nouveau contrôle, sans quoi l'exécution
 d'envoi de chaque campagne est mise en pause avant son premier message ; régler `sites.<key>.base_url` pour chaque site
 qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
@@ -47,6 +48,12 @@ qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
 - **Rupture.** `Subscriptions`, `SubscriptionController` et `NewsletterPrivacy` prennent de nouveaux arguments, et
   `ContentRenderer::template()` l'identité de l'expéditeur : une application qui les construit ou les appelle elle-même
   suit [Mise à niveau vers 0.9](doc/fr/campaigns.md#mise-à-niveau-vers-09).
+- **Rupture.** `Subscriptions::subscribe()` demande à un abonné actif ou en pause de confirmer une liste à double
+  confirmation : une application qui a déjà son consentement appelle `join()`.
+- **Rupture.** `SubscriberRepository` déclare `countSoftBounce()`, et `Subscriber::softBounce()` est retirée : le compte
+  est celui du dépôt.
+- `BounceHandler::handleEvent()` prend l'identifiant que le fournisseur donne au message en dernier argument, facultatif.
+- Exige `phil/bounce-parser` 0.2, qui lit le type du rebond d'un fournisseur.
 - L'effacement d'un abonné garde la preuve de ses consentements, sous une empreinte à clé, le temps de la prescription.
 - Exige `phil/mail-auth-check` et `symfony/translation-contracts`.
 - `SendRuns::resume()` vérifie de nouveau le SPF, le DKIM et le DMARC du profil, et lance `SendingBlocked` quand l'un
@@ -55,12 +62,27 @@ qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
 
 ### Corrigé
 
+- Une liste qui prend un autre profil d'expéditeur n'emporte plus les messages qu'elle a envoyés ni leurs plaintes : une
+  exécution d'envoi garde son profil, dans la nouvelle colonne `sender_profile`, et envoie, est contrôlée et reprend sous
+  lui. Un profil était bloqué pour les plaintes d'un autre, ou libéré des siennes. Voir
+  [Le contrôle avant envoi](doc/fr/campaigns.md#le-contrôle-avant-envoi).
+- Un message retardé plusieurs fois compte pour un seul rebond souple : chaque avis comptait, et un seul message suffisait
+  à supprimer une adresse. Voir [Rebonds](doc/fr/bounces.md).
+- Un événement `bounce` ou `dropped` d'un fournisseur ne supprime l'adresse que si l'échec est définitif ou d'un type
+  inconnu : une boîte pleine, un message refusé pour son contenu ou la réputation de l'expéditeur sont des rebonds
+  souples, et une réponse automatique ne change rien. Une personne que le fournisseur tient pour désabonnée, le code 606
+  de Mailgun, est désinscrite et son adresse n'est plus supprimée. Les quinze ponts Mailer qui rapportent des rebonds sont
+  testés par leurs convertisseurs. Voir
+  [Les webhooks des fournisseurs](doc/fr/bounces.md#les-webhooks-des-fournisseurs).
 - Un rapport de rebond qui dit un message remis à un destinataire et refusé à un autre ne supprime plus l'abonné à qui
   il a été remis : seul compte ce que le rapport dit de l'abonné de l'envoi, et un rapport qui ne le dit pas est laissé
   à la revue. Voir [Rebonds](doc/fr/bounces.md#la-boîte-des-rebonds).
 
 ### Sécurité
 
+- Taper l'adresse d'un abonné actif dans le formulaire d'une liste à double confirmation l'y abonnait tout de suite, même
+  à une liste qu'il avait quittée, et la preuve disait qu'il avait consenti : la confirmation lui est maintenant envoyée
+  d'abord. Voir [Les listes et les abonnés](doc/fr/subscriptions.md#les-listes-et-les-abonnés).
 - Un site sans `base_url`, ou dont elle est vide, est refusé par la nouvelle exception `SiteWithoutBaseUrl` : ses listes
   ne sont pas enregistrées, personne ne s'y inscrit, ses campagnes ne sont ni envoyées ni planifiées, et un message déjà
   en file n'est pas envoyé. Les liens de ses messages, jetons signés compris, prenaient l'hôte du routeur, qui peut être

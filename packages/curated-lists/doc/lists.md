@@ -23,7 +23,7 @@ and `-`, starting with a letter (`game`, `book`, `blog-post`), and its **identif
 of printable UTF-8. The library never reads the item: the application shows its label, its picture and its page.
 
 Beside the item, an entry keeps its **note**, up to 1 000 characters, trimmed, line breaks allowed, no other control
-character; who added it; and when it was added and last changed. An item is on a list once at most; one item stands in
+character, and who wrote it; who added the item; and when it was added and last changed. An item is on a list once at most; one item stands in
 as many lists as hold it.
 
 The entries keep the order their curators give them: a new one goes last, and `move()` sets one at a place counted

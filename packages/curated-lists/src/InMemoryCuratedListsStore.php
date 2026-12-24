@@ -189,6 +189,14 @@ final class InMemoryCuratedListsStore implements CuratedListsStoreInterface
         foreach ($this->entriesAddedBy($member) as $entry) {
             $this->removeEntry($entry->list, $entry->id);
         }
+
+        foreach ($this->entries as $entries) {
+            foreach ($entries as $entry) {
+                if ($entry->noteBy === $member) {
+                    $this->saveEntry($entry->withNote('', $entry->updatedAt, $member));
+                }
+            }
+        }
     }
 
     public function forgetItem(ItemRef $item): void

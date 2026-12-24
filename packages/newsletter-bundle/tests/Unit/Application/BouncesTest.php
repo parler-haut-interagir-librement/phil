@@ -28,12 +28,14 @@ use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
+use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
 use Phil\NewsletterBundle\Infrastructure\Site\ConfiguredSite;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\RecordingLockStore;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\ScriptedMailbox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Lock\LockFactory;
@@ -164,16 +166,68 @@ final class BouncesTest extends TestCase
     public function testSoftBouncesAreCountedToTheThreshold(): void
     {
         $ada = $this->subscriber('ada@example.org');
-        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
-        $soft = $this->dsn('ada@example.org', '4.2.2', $this->verp->encodeSigned('d1', self::KEY));
+        $soft = fn (string $delivery): string => $this->dsn('ada@example.org', '4.2.2', $this->verp->encodeSigned($delivery, self::KEY));
+
+        foreach (['d1', 'd2', 'd3'] as $id) {
+            $this->newsletter->deliveries->create(new Delivery($id, $ada->id, 'c1', null, $this->newsletter->clock->now()));
+        }
+
         $this->newsletter->events->events = [];
 
-        self::assertSame([BounceOutcome::Counted], $this->handler()->handleMessage($soft));
-        self::assertSame([BounceOutcome::Counted], $this->handler()->handleMessage($soft));
+        self::assertSame([BounceOutcome::Counted], $this->handler()->handleMessage($soft('d1')));
+        self::assertSame([BounceOutcome::Counted], $this->handler()->handleMessage($soft('d2')));
         self::assertFalse($this->newsletter->suppressions->isSuppressed(Site::default(), 'ada@example.org'));
         self::assertSame([], $this->newsletter->events->events);
-        self::assertSame([BounceOutcome::Bounced], $this->handler()->handleMessage($soft));
-        self::assertSame(SubscriberStatus::Bounced, $this->newsletter->subscribers->get($ada->id)?->status);
+        self::assertSame([BounceOutcome::Bounced], $this->handler()->handleMessage($soft('d3')));
+        $stored = $this->newsletter->subscribers->get($ada->id);
+        self::assertSame([SubscriberStatus::Bounced, 3], [$stored?->status, $stored?->softBounces]);
+        self::assertTrue($this->newsletter->suppressions->isSuppressed(Site::default(), 'ada@example.org'));
+    }
+
+    /**
+     * A server that asks to try again later gives a notice at each attempt, and a message of the mailbox that was not
+     * acknowledged is read again.
+     */
+    public function testTheNoticesOfOneMessageCountOnce(): void
+    {
+        $ada = $this->subscriber('ada@example.org');
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+        $handler = $this->handler();
+        $soft = $this->dsn('ada@example.org', '4.2.2', $this->verp->encodeSigned('d1', self::KEY));
+
+        self::assertSame([[BounceOutcome::Counted], [BounceOutcome::Ignored]], [$handler->handleMessage($soft), $handler->handleMessage($soft)]);
+        self::assertSame(BounceOutcome::Ignored, $handler->handleEvent(BounceKind::Soft, 'ada@example.org', 'd1', 'another-event'));
+        self::assertSame(1, $this->newsletter->subscribers->get($ada->id)?->softBounces);
+
+        self::assertSame([BounceOutcome::Counted, BounceOutcome::Ignored], [$handler->handleEvent(BounceKind::Soft, 'ada@example.org', null, 'd1'), $handler->handleEvent(BounceKind::Soft, 'ada@example.org', null, 'd1')], 'An event is not a delivery of the same name.');
+        self::assertEqualsCanonicalizing([hash('sha256', 'delivery:d1'), hash('sha256', 'event:d1')], $this->newsletter->connection->fetchFirstColumn('SELECT notice_hash FROM '.NewsletterSchema::SOFT_BOUNCES));
+
+        $stored = $this->newsletter->subscribers->get($ada->id);
+        self::assertInstanceOf(Subscriber::class, $stored);
+        $stored->delivered();
+        $this->newsletter->subscribers->save($stored);
+        self::assertSame([BounceOutcome::Ignored], $handler->handleMessage($soft), 'A message delivered since does not count the notice again.');
+
+        self::assertSame([BounceOutcome::Bounced], $handler->handleMessage($this->dsn('ada@example.org', '5.1.1', $this->verp->encodeSigned('d1', self::KEY))), 'What failed for good after a delay is a hard bounce.');
+    }
+
+    /**
+     * @param ?string $event no identifier tells a notice from another
+     */
+    #[TestWith([null])]
+    #[TestWith([''])]
+    public function testANoticeThatNamesNothingCountsEachTime(?string $event): void
+    {
+        $this->subscriber('ada@example.org');
+
+        self::assertSame(BounceOutcome::Counted, $this->handler()->handleEvent(BounceKind::Soft, 'ada@example.org', null, $event));
+        self::assertSame(BounceOutcome::Counted, $this->handler()->handleEvent(BounceKind::Soft, 'ada@example.org', null, $event));
+        self::assertSame(BounceOutcome::Bounced, $this->handler()->handleEvent(BounceKind::Soft, 'ada@example.org', null, $event));
+    }
+
+    public function testASoftBounceOfNobodyIsIgnored(): void
+    {
+        self::assertSame(BounceOutcome::Ignored, $this->handler()->handleEvent(BounceKind::Soft, 'nobody@example.org', null, 'e'));
     }
 
     public function testAnAutomaticReplyChangesNothing(): void

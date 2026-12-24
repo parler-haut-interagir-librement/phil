@@ -354,10 +354,7 @@ final class SendingTest extends TestCase
         $list = $this->newsletter->list('news', false);
         $ada = $this->subscribe($list, 'ada@example.com');
         $this->newsletter->subscriptions->pause($ada->id, $this->newsletter->clock->now()->modify('+1 day'));
-        $stored = $this->newsletter->subscribers->get($ada->id);
-        self::assertInstanceOf(Subscriber::class, $stored);
-        $stored->softBounce(5);
-        $this->newsletter->subscribers->save($stored);
+        self::assertSame(1, $this->newsletter->subscribers->countSoftBounce($ada->id, null));
         $this->newsletter->templates->save(new Template('welcome', null, 'Hi', 'Hi', $this->newsletter->clock->now()));
         $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, null, 'welcome', $this->newsletter->clock->now()));
         $this->newsletter->clock->modify('+1 day');

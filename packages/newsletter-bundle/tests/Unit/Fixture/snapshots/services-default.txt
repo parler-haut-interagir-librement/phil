@@ -224,6 +224,8 @@ Phil\NewsletterBundle\Application\SendRuns
       argument 2: 5.0
       argument 3: 0.3
   argument 6: @Phil\NewsletterBundle\Application\Sending\SendingCheck
+  argument 7: @Phil\NewsletterBundle\Domain\Contract\MailingListRepository
+  argument 8: @Phil\NewsletterBundle\Application\Sending\SenderProfiles
 Phil\NewsletterBundle\Application\Sending\MessageComposer
   class: (none)
   public: no

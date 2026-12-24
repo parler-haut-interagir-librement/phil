@@ -14,6 +14,7 @@ Every public type of the package, with its role.
 | `Phil\AccessLinks\LinkFormat` | `final readonly class` | The invitation page's address with a token |
 | `Phil\AccessLinks\ReminderSchedule` | `final readonly class` | When the reminders fall due |
 | `Phil\AccessLinks\Contract\InvitationStore` | interface | Where the invitations and the hashes of their links live |
+| `Phil\AccessLinks\Contract\ErasableInvitations` | interface | Reading and deleting the invitations of a person, the answered and the expired ones |
 | `Phil\AccessLinks\Contract\ReminderSender` | interface | How the application reaches a recipient |
 | `Phil\AccessLinks\InMemoryInvitationStore` | `final class` | The invitations of one process |
 | `Phil\AccessLinks\Dbal\DbalInvitationStore` | `final readonly class` | The invitations in two tables of a Doctrine DBAL connection |

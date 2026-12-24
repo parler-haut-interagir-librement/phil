@@ -39,9 +39,13 @@ A **keyword** is the whole message, in any case, accents and surrounding spaces 
 
 | Keyword | Words |
 |---|---|
-| `Keyword::Stop` | STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT, ARRÊT, ARRET, DÉSABONNER |
+| `Keyword::Stop` | STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT, REVOKE, OPT OUT, OPT-OUT, OPTOUT, ARRÊT, ARRET, DÉSABONNER |
 | `Keyword::Start` | START, UNSTOP, ABONNER |
 | `Keyword::Help` | HELP, INFO, AIDE |
+
+These words are at least those the FCC, in the United States, takes for a withdrawal whatever the sender asks for
+([47 CFR 64.1200(a)(10)](https://www.ecfr.gov/current/title-47/section-64.1200)). An accent counts for nothing, whether
+the phone sends it with its letter or as a mark after it, and the words of OPT OUT may stand apart by any spaces.
 
 "please stop" is a message, not a keyword: a person who means to stop and writes a sentence is read by the
 application, which may withdraw the consent through `Consents::optOut()`.

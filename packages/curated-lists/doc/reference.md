@@ -8,7 +8,7 @@ Every public type of the package, with its role.
 | `ListDefinition` | What a member asks of a list: title, description, access, ranked; `fromArray()`, `toArray()`. |
 | `CuratedList` | A list kept: identifier, owner, definition, collaborators, moments made and changed; `isCurator()`, `isPublic()`, `isVisibleTo()`, `withDefinition()`, `withCollaborators()`, `toArray()`. |
 | `Access` | Private, closed or open. |
-| `Entry` | An item on a list: identifier, list, item, note, who added it, moments added and changed; `note()`, `withNote()`, `toArray()`. |
+| `Entry` | An item on a list: identifier, list, item, note and who wrote it (`noteBy`), who added it, moments added and changed; `note()`, `withNote()`, `toArray()`. |
 | `ItemRef` | An item of the application by type and identifier; `key()`, `equals()`. |
 | `ItemView` | How an export shows an item: a label made safe and an absolute web address. |
 | `Identifier` | The checks of members, list and entry identifiers. |

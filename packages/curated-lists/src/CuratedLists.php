@@ -251,7 +251,7 @@ final readonly class CuratedLists
     public function annotate(string $member, string $list, string $entry, string $note): Entry
     {
         [$member, $current] = $this->editable($member, $list, $entry);
-        $updated = $current->withNote($note, $this->clock->now());
+        $updated = $current->withNote($note, $this->clock->now(), $member);
         $this->store->saveEntry($updated);
         $this->events?->dispatch(new EntryUpdated($updated->list, $updated->id, $member));
 
@@ -331,7 +331,7 @@ final readonly class CuratedLists
 
     /**
      * The lists the member owns with their entries, and the entries they added to other lists, for the export of their
-     * data.
+     * data. The note of such an entry is left out when another member wrote it, or when its author is not known.
      *
      * @return array{lists: list<array<string, mixed>>, contributions: list<array<string, mixed>>}
      */
@@ -350,7 +350,13 @@ final readonly class CuratedLists
 
         foreach ($this->store->entriesAddedBy($member) as $entry) {
             if (!isset($owned[$entry->list])) {
-                $contributions[] = ['list' => $entry->list] + $entry->toArray();
+                $contribution = ['list' => $entry->list] + $entry->toArray();
+
+                if ('' !== $entry->note && $entry->noteBy !== $member) {
+                    unset($contribution['note']);
+                }
+
+                $contributions[] = $contribution;
             }
         }
 
@@ -358,8 +364,8 @@ final readonly class CuratedLists
     }
 
     /**
-     * Erases a member: the lists they own, with their entries, their place among collaborators, and every entry they
-     * added. Nothing is dispatched.
+     * Erases a member: the lists they own, with their entries, their place among collaborators, every entry they
+     * added, and the notes they wrote on the entries of others. Nothing is dispatched.
      */
     public function forgetMember(string $member): void
     {

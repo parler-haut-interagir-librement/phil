@@ -87,7 +87,7 @@ interface CuratedListsStoreInterface
     public function addEntry(Entry $entry, int $maxEntries): void;
 
     /**
-     * Records the note of an entry; its place stays, and an entry removed meanwhile stays removed.
+     * Records the note of an entry and who wrote it; its place stays, and an entry removed meanwhile stays removed.
      */
     public function saveEntry(Entry $entry): void;
 
@@ -122,8 +122,8 @@ interface CuratedListsStoreInterface
     public function entriesAddedBy(string $member): array;
 
     /**
-     * Removes every list the member owns, with their entries; takes the member off the collaborators of every list; and
-     * removes every entry the member added.
+     * Removes every list the member owns, with their entries; takes the member off the collaborators of every list;
+     * removes every entry the member added; and empties the notes they wrote on the other entries.
      */
     public function forget(string $member): void;
 

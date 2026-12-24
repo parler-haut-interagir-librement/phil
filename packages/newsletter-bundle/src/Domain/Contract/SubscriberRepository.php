@@ -33,9 +33,20 @@ interface SubscriberRepository
     public function withExternalId(string $externalId): array;
 
     /**
-     * Forgets a subscriber and their memberships.
+     * Forgets a subscriber, their memberships and the soft bounces counted.
      */
     public function remove(string $id): void;
+
+    /**
+     * Counts a soft bounce, once for a notice however often it is received, even by two processes at once. The count is
+     * the store's: a subscriber read before is not saved after.
+     *
+     * @param ?string $notice what the bounce is about, the same when it is received again; `null` when nothing says it
+     *
+     * @return ?int the soft bounces of the subscriber since the last message delivered; `null` when this one was counted
+     *              already, or the subscriber is gone
+     */
+    public function countSoftBounce(string $subscriberId, ?string $notice): ?int;
 
     public function saveMembership(Membership $membership): void;
 

@@ -26,6 +26,8 @@ use Phil\NewsletterBundle\Domain\Model\Template;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
+use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
+use Phil\NewsletterBundle\Infrastructure\Dbal\Sql;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use PHPUnit\Framework\TestCase;
 
@@ -89,6 +91,27 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertNull($this->newsletter->subscribers->get('s1'));
         self::assertSame([], $this->newsletter->subscribers->memberships('s1'));
         self::assertNotNull($this->newsletter->subscribers->get('s2'));
+    }
+
+    public function testASoftBounceIsCountedOnceForANotice(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $subscribers = $this->newsletter->subscribers;
+
+        foreach (['s1', 's2'] as $id) {
+            $subscribers->save(new Subscriber($id, Site::default(), $id.'@example.com', null, SubscriberStatus::Active, $at));
+        }
+
+        self::assertSame([1, null, 2, null], [$subscribers->countSoftBounce('s1', 'delivery:d1'), $subscribers->countSoftBounce('s1', 'delivery:d1'), $subscribers->countSoftBounce('s1', 'delivery:D1'), $subscribers->countSoftBounce('s1', 'delivery:d1')]);
+        self::assertSame([1, 2, 3], [$subscribers->countSoftBounce('s2', 'delivery:d1'), $subscribers->countSoftBounce('s2', null), $subscribers->countSoftBounce('s2', null)]);
+        self::assertSame(2, $subscribers->get('s1')?->softBounces);
+
+        self::assertNull($subscribers->countSoftBounce('gone', 'delivery:d1'));
+        self::assertNull($subscribers->countSoftBounce('gone', null));
+        self::assertSame([['s1', 2], ['s2', 1]], $this->notices());
+
+        $subscribers->remove('s1');
+        self::assertSame([['s2', 1]], $this->notices());
     }
 
     public function testRecipientsArePagedAndFiltered(): void
@@ -264,6 +287,29 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertSame(22, $this->newsletter->runs->totalOfProfile('default', SendRunCounter::Complained, $at));
         self::assertSame(1100, $this->newsletter->runs->totalOfProfile('promo', SendRunCounter::Sent, $at));
         self::assertSame(0, $this->newsletter->runs->totalOfProfile('none', SendRunCounter::Sent, $at));
+    }
+
+    public function testTheHistoryOfASenderProfileStaysWithTheProfileARunKeeps(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $list = new MailingList('l1', Site::default(), 'news', 'News', true, 'default', $at);
+        $this->newsletter->lists->save($list);
+        $this->newsletter->campaigns->save(new Campaign('c1', Site::default(), 'l1', 'Hello', 'Hi'));
+
+        foreach ([['r1', 'c1', 'default'], ['r2', 'c1', null], ['r3', 'gone', 'default'], ['r4', 'gone', null]] as $index => [$id, $campaign, $profile]) {
+            $run = new SendRun($id, $campaign, $index + 1, $at, $profile);
+            $this->newsletter->runs->create($run);
+            $this->newsletter->runs->add($id, SendRunCounter::Sent, 10 ** $index);
+            self::assertSame($profile, $this->newsletter->runs->get($id)?->senderProfile);
+        }
+
+        self::assertSame(111, $this->newsletter->runs->totalOfProfile('default', SendRunCounter::Sent, $at));
+
+        $list->change('News', true, 'promo');
+        $this->newsletter->lists->save($list);
+
+        self::assertSame(101, $this->newsletter->runs->totalOfProfile('default', SendRunCounter::Sent, $at));
+        self::assertSame(10, $this->newsletter->runs->totalOfProfile('promo', SendRunCounter::Sent, $at), 'A run that keeps no profile counts under the one its list names now.');
     }
 
     public function testASendRunIsKeptWithItsCountsAtItsLastResumption(): void
@@ -484,5 +530,16 @@ abstract class RepositoriesTestCase extends TestCase
         $this->newsletter->suppressions->suppress(Site::default(), 'ada@example.com', 'abcdefghijklmnopqrstuvwxyz');
 
         self::assertSame('abcdefghijklmnop', $this->newsletter->connection->fetchOne('SELECT reason FROM phil_newsletter_suppression'));
+    }
+
+    /**
+     * @return list<array{string, int}> the subscribers and how many notices each keeps
+     */
+    private function notices(): array
+    {
+        return array_map(
+            static fn (array $row): array => [Sql::string($row['subscriber_id']), Sql::integer($row['notices'])],
+            $this->newsletter->connection->fetchAllAssociative('SELECT subscriber_id, COUNT(*) AS notices FROM '.NewsletterSchema::SOFT_BOUNCES.' GROUP BY subscriber_id ORDER BY subscriber_id'),
+        );
     }
 }

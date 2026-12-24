@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=051af8cbc2ae129c8d5ed2b6099ed88805050d0e70830df3a98b653b56d8c878 -->
+<!-- phil-dev source-sha256=1a06b102f0e03872fd990a7585d23d6e70c1de8a0dcedc09121fd021bc063152 -->
 # Rebonds
 
 Les règles de rebond décident ce qu'un rebond ou une plainte fait à son adresse, quelle que soit son arrivée :
@@ -10,8 +10,8 @@ ou un message de la boîte des rebonds. Chaque entrée transforme ce qu'elle re�
 
 | Avis | Décision |
 |---|---|
-| Un rebond définitif : la boîte n'existe pas | `Suspend` |
-| Un rebond temporaire sous le seuil dans la fenêtre | `Count` |
+| Un rebond définitif : la boîte n'existe pas, ou un échec d'un type inconnu | `Suspend` |
+| Un rebond temporaire — une boîte pleine, un message refusé pour son contenu ou la réputation de l'expéditeur — sous le seuil dans la fenêtre | `Count` |
 | Le rebond temporaire qui atteint le seuil dans la fenêtre | `Suspend` |
 | Une plainte ou une demande de départ, d'un expéditeur authentifié | `Unsubscribe` |
 | Une plainte ou une demande de départ dont aucun authentificateur ne répond | `Review` |
@@ -21,9 +21,10 @@ ou un message de la boîte des rebonds. Chaque entrée transforme ce qu'elle re�
 La fenêtre glisse : avec un seuil de 3 et une fenêtre de `P30D`, le troisième rebond temporaire en trente jours
 suspend l'adresse. Une suspension ou un désabonnement oublie les rebonds temporaires comptés ; une révision les garde.
 
-Un avis est désigné par son rapport et son adresse : le même rapport reçu de nouveau — un fournisseur qui réessaie son
+Un avis est désigné par son rapport, son genre et son adresse : le même rapport reçu de nouveau — un fournisseur qui réessaie son
 webhook, un message envoyé deux fois à la commande — est un `Duplicate`. Un rapport est désigné par l'identifiant
-d'événement du fournisseur, ou par l'empreinte du message brut.
+d'événement du fournisseur, ou par l'empreinte du message brut. Beaucoup de fournisseurs désignent le message, et non
+l'événement : un échec définitif après un retard est d'un autre genre, et est décidé lui aussi.
 
 Une plainte ne désabonne que si l'expéditeur est authentifié, parce que n'importe qui peut écrire un rapport d'abus
 dans la boîte des rebonds. Un rapport d'abus est authentifié quand l'authentificateur configuré en répond — par défaut
@@ -111,11 +112,38 @@ phil_email_address:
 
 | Événement | Avis |
 |---|---|
-| `bounce`, `dropped` | définitif |
+| `bounce`, `dropped` | selon le type que donne le fournisseur, ci-dessous |
 | `deferred` | temporaire |
 | `spam` | plainte, authentifiée |
 | `unsubscribe` | demande de départ, authentifiée |
 | `received`, `delivered`, `open`, `click` | aucun |
+
+Symfony fait un même événement d'une boîte qui n'existe pas et d'un message refusé pour son contenu. Le type est lu dans
+la charge du fournisseur, par `ProviderBounce` de `phil/bounce-parser` : ce qui peut passer est un rebond temporaire, un
+échec définitif ou **d'un type inconnu** est un rebond définitif, et une réponse automatique ne donne aucun avis. Quel
+que soit le nom que lui donne le fournisseur, un état 4.x.x ou 5.7.x peut passer. Une personne que le fournisseur tient
+pour désabonnée — le code 606 de Mailgun — donne une demande de départ, et son adresse n'est pas suspendue.
+
+| Pont | Passager | Définitif | Autre |
+|---|---|---|---|
+| Postmark | `Transient`, `SoftBounce`, `DnsError`, `Blocked`, `SpamNotification`, `VirusNotification`, `DMARCPolicy`, `SMTPApiError`, `TemplateRenderingFailed` | `HardBounce`, `BadEmailAddress`, `ManuallyDeactivated`, `Unknown`, `Unconfirmed` | `Unsubscribe` : désabonnement ; `AutoResponder`, `AddressChange`, `ChallengeVerification`, `Subscribe`, `OpenRelayTest`, `InboundError` : rien |
+| Mailgun | code 625 (liste de mauvaise qualité) ; `rejected` | les autres codes, et 605 (déjà rebondie) | 606 : désabonnement ; 607 : plainte |
+| SendGrid | type `blocked` ; classé `Technical`, `Content`, `Reputation`, `Frequency/Volume`, `Mailbox Unavailable` ; abandonné pour son en-tête, son gabarit, son domaine ou `Expired` | `Invalid Address`, `Unclassified` ; abandonné pour `Bounced Address` ou `Invalid` | `Unsubscribed Address`, `Group Unsubscribe` : désabonnement ; `Spam Reporting Address` : plainte |
+| Brevo | `soft_bounce`, `blocked`, `error` | `hard_bounce`, `invalid_email` | `blocked` pour une personne désabonnée : désabonnement |
+| Mailjet | `hard_bounce` faux ; `content`, `spam`, `policy issue`, `system` ; `quota exceeded`, `greylisted`, `relay/access denied`, `duplicate in campaign` | les autres erreurs avec `hard_bounce` vrai ; `preblocked`, `blacklisted` | `spam reporter` : plainte |
+| Resend | `Transient` ; une boîte pleine, un message trop gros, un contenu refusé ; `email.failed` pour le quota, la clé ou le domaine du compte | `Permanent`, `Undetermined`, `email.suppressed`, un autre `email.failed` | |
+| Mailchimp | `soft_bounce` | `hard_bounce`, `reject` | |
+| MailerSend | `activity.soft_bounced` | `activity.hard_bounced` | |
+| AhaSend | | `message.bounced`, `message.failed`, `message.suppressed` | |
+| Azure | `Quarantined`, `FilteredSpam` | `Bounced`, `Suppressed`, `Failed` | |
+| Mailomat | `not_accepted` quand le compte n'a plus de courriels à envoyer | `failure_perm`, un autre `not_accepted` | |
+| Mailtrap | `soft bounce`, `suspension` (le compte a atteint sa limite) ; catégorie `spam` ou `greylisting` | `bounce`, `reject` | `reject` pour un désabonnement : désabonnement ; pour du pourriel : plainte |
+| Scaleway | | `email_mailbox_not_found`, `email_dropped`, `email_blocklisted` | |
+| Sweego | `soft-bounce` | `hard_bounce` | |
+| TurboSMTP | | `bounced`, `dropped` | `dropped` pour un destinataire désabonné : désabonnement ; pour un destinataire qui s'est plaint : plainte |
+
+Un pont que Symfony livre sans convertisseur d'événements, ou un pont propre à l'application, donne des types inconnus :
+ses événements `bounce` et `dropped` sont définitifs, sauf si leur raison contient un état qui peut passer.
 
 Avec `recipient_metadata`, l'identifiant du destinataire est lu dans les métadonnées que l'application a posées sur le
 message.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e50abcd9479885b4af8c8bc0e92ff9879927d2c5cc3c63c48e8d3459a223493 -->
+<!-- phil-dev source-sha256=e6195600737a854dfbd69648e9d09a9bc1b87a1f2cbe5f63f14a7229c145b774 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -240,6 +240,12 @@ try {
 pas les plaintes : l'opérateur qui reprend l'exécution les a jugées, et le disjoncteur surveille le reste de
 l'exécution. La campagne suivante du profil est retenue à son tour tant que la part reste au-dessus de la limite.
 
+Une exécution garde le profil sous lequel elle démarre, et envoie, est contrôlée et reprend sous lui jusqu'à son dernier
+message. Une liste ou une campagne qui nomme un autre profil change les exécutions à venir : ses messages passés et
+leurs plaintes restent au profil qui les a envoyés. Un autre profil ne libère donc pas une exécution en pause : corrigez
+celui qu'elle garde, dans la configuration ou le DNS, puis reprenez-la. Un profil retiré de la configuration fait
+échouer les exécutions qui le gardent.
+
 Le contrôle lit le DNS chaque fois, dans le *worker* qui démarre la campagne ou la requête qui reprend une exécution, et
 ne garde rien. Il ne couvre que les campagnes : une confirmation de double adhésion et un gabarit envoyé seul partent
 sans contrôle, et une exécution déjà en cours n'est pas contrôlée de nouveau. La signature DKIM elle-même n'est pas
@@ -300,8 +306,10 @@ L'aperçu de l'éditeur ne refuse rien.
 - **Chaque profil d'expéditeur dit qui envoie.** Donnez à chacun une `identity`, avec son `name`, son `mailing_address`
   et son `contact`, avant de déployer : sans elle, aucune campagne, aucune confirmation ni aucun gabarit ne part, et la
   page d'abonnement échoue. Aucune option ne désactive cette règle.
-- **La table `phil_newsletter_consent` s'ajoute.** Exécutez la migration avant le déploiement : chaque abonnement et
-  chaque départ y écrivent. Planifiez `phil:newsletter:purge-consents` chaque jour. Les abonnés déjà là n'ont aucune
+- **Les tables `phil_newsletter_consent` et `phil_newsletter_soft_bounce` s'ajoutent**, et la colonne `sender_profile`
+  de `phil_newsletter_send_run`. Exécutez la migration avant le déploiement : les abonnements, les départs, les rebonds
+  et les campagnes y écrivent. Voir [Mise à niveau depuis 0.8](storage.md#mise-à-niveau-depuis-08) pour le profil des
+  exécutions déjà là. Planifiez `phil:newsletter:purge-consents` chaque jour. Les abonnés déjà là n'ont aucune
   preuve : le bundle n'en invente pas. Voir [La preuve du consentement](subscriptions.md#la-preuve-du-consentement).
 - Un gabarit `subscribe.html.twig` remplacé par l'application montre `consent`, le texte gardé comme preuve, près du
   bouton.
@@ -317,8 +325,15 @@ L'aperçu de l'éditeur ne refuse rien.
 - **Chaque site a besoin de son `base_url`.** Une liste, une inscription ou une campagne d'un site absent de `sites`
   est refusée par `SiteWithoutBaseUrl` ; les liens de ses messages prenaient jusqu'ici l'hôte du routeur. Réglez
   `sites.<key>.base_url` pour chaque site qui a une liste. Voir [Les sites](subscriptions.md#les-sites).
-- `SendRunRepository` déclare `totalOfProfile()`, `SendRuns` prend le `SendingCheck` comme dernier argument,
-  facultatif, et `SenderProfile` les sélecteurs DKIM, les inclusions SPF, le chemin de retour et
+- **Un abonné actif confirme lui aussi une liste à double confirmation.** `Subscriptions::subscribe()` l'y ajoutait tout
+  de suite. Une application qui a déjà son consentement appelle `join()`. Voir
+  [Les listes et les abonnés](subscriptions.md#les-listes-et-les-abonnés).
+- **Le type du rebond d'un fournisseur est lu.** Seul un échec définitif ou inconnu d'un événement `bounce` ou `dropped`
+  supprime l'adresse. Voir [Les webhooks des fournisseurs](bounces.md#les-webhooks-des-fournisseurs).
+- Un dépôt propre à l'application implémente `SubscriberRepository::countSoftBounce()`, et oublie les avis comptés dans
+  `remove()` ; `Subscriber::softBounce()` disparaît, le compte étant celui du dépôt.
+- `SendRunRepository` déclare `totalOfProfile()` et garde `SendRun::$senderProfile`, `SendRuns` prend le `SendingCheck`,
+  le `MailingListRepository` et les `SenderProfiles` comme derniers arguments, facultatifs, et `SenderProfile` les sélecteurs DKIM, les inclusions SPF, le chemin de retour et
   l'identité comme derniers arguments, facultatifs.
 - `DbalMailingListRepository`, `Subscriptions` et `Campaigns` prennent le `NewsletterUrls` en argument facultatif, et
   `Campaigns` un journal après lui : le code qui les construit lui-même le passe pour avoir le refus.
