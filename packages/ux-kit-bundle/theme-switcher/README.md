@@ -20,6 +20,17 @@ The choice of the colour scheme, light, dark or the system's, kept in the browse
 <twig:ThemeSwitcher />
 ```
 
+### One part of the page
+
+With `isScoped`, it changes the element whose id is `scope`, light or dark, and keeps nothing: a scene, a preview.
+
+```twig
+<twig:ThemeSwitcher :isScoped="true" scope="scene" name="scene-theme" />
+<div id="scene" data-theme="light">…</div>
+```
+
+Give the element its own background and text colour, or it keeps those it inherits from the page.
+
 ## Accessibility
 
 Three radio buttons in a group named by its legend, each with its visible name, used with the keys of the browser. The group stays hidden without a script, which it needs. The script of the head writes the stored scheme before the first paint, so the page never flashes in the other one.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=959589564a8d642cc31e3a7741a34b353b0e42036a29b61ef2d93b0b5d6609c2 -->
+<!-- phil-dev source-sha256=1d11a625807ed40f4800358da6f8930baac512117681587133c724cd7d9ef08e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -84,6 +84,8 @@ La prochaine version est la 0.11.0-alpha.
 - La cible de navigateurs des recettes, Baseline « newly available », dans le guide d'installation.
 - axe-core audite chaque recette dans les tests navigateur, et de nouveau le contraste de chaque texte sous le pointeur,
   enfoncé et au focus ; la suite vérifie aussi les états en couleurs forcées. L'apparence suit `phil/ux-css` 0.9.
+- `ThemeSwitcher` avec `isScoped` : le schéma d'une partie de la page, clair ou sombre, sur l'élément dont l'identifiant
+  est `scope`, sans rien garder dans le navigateur.
 - [Défauts à ne pas reprendre](doc/fr/pitfalls.md), ce que les kits de composants ratent souvent et les règles de celui-ci ;
   un test écarte `innerHTML` et ses semblables de chaque script du kit.
 

@@ -1748,6 +1748,13 @@ holds for the page alone.
 | `systemLabel` | `null` | The name of the scheme of the system; `theme_switcher.system` when null |
 | `name` | `theme` | The name of the radio buttons, unique in the page |
 | `storageKey` | `theme` | The key of the choice in the storage of the browser, the same as that of the script |
+| `isScoped` | `false` | Whether it changes one part of the page, light or dark, and keeps nothing |
+| `scope` | `null` | The id of that part; the rendering fails without it when scoped |
+| `theme` | `light` | The scheme checked at first when scoped, `light` or `dark` |
+
+With `isScoped`, there is no choice of the system, `data-theme` is written on the element of the page whose id is `scope`,
+and the storage is neither read nor written. The event carries that id in `detail.scope`, which tells it apart from a
+change of the whole page. The group stays hidden while the element is not in the page.
 
 `<twig:ThemeSwitcher:Script>`, in the `head` before the stylesheets: a classic inline script, run before the first
 paint, that writes the stored scheme on the root, so that the page never flashes in the other one. Its text never

@@ -44,6 +44,25 @@
             "type": "string",
             "default": "theme",
             "description": "The key of the choice in the storage of the browser, the same as that of the script."
+        },
+        {
+            "name": "isScoped",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it changes one part of the page, light or dark, and keeps nothing."
+        },
+        {
+            "name": "scope",
+            "type": "string|null",
+            "default": null,
+            "description": "The id of that part, required with isScoped."
+        },
+        {
+            "name": "theme",
+            "type": "'light'|'dark'",
+            "default": "light",
+            "values": ["light", "dark"],
+            "description": "The scheme checked at first, that of the part, with isScoped."
         }
     ],
     "variants": [],
@@ -51,12 +70,13 @@
         "identifier": "theme-switcher",
         "core": "theme_switcher_core.js",
         "values": {
-            "key": "The key the choice is stored under."
+            "key": "The key the choice is stored under.",
+            "scope": "The id of the part of the page it changes, with isScoped."
         },
         "events": [
             {
                 "name": "theme-switcher:change",
-                "description": "The scheme changed; detail holds it."
+                "description": "The scheme changed: detail.theme, and detail.scope, the id of the part, with isScoped."
             }
         ]
     },
@@ -107,6 +127,18 @@
         {
             "case": "the storage refused",
             "behaviour": "The choice holds for the page alone."
+        },
+        {
+            "case": "isScoped without a scope",
+            "behaviour": "The rendering fails."
+        },
+        {
+            "case": "isScoped, its part missing from the page",
+            "behaviour": "The group stays hidden."
+        },
+        {
+            "case": "isScoped, taken out of the page and put back",
+            "behaviour": "It checks the scheme its part has."
         }
     ],
     "tests": {
@@ -114,13 +146,13 @@
             {
                 "suite": "PHPUnit",
                 "file": "tests/Functional/OwnRecipesTest.php",
-                "covers": "The three choices, their words, the script and its hash.",
+                "covers": "The three choices, their words, the script and its hash; the two of a part, and what fails.",
                 "result": "passed"
             },
             {
                 "suite": "node --test",
                 "file": "tests/js/theme_sticky_header.test.mjs",
-                "covers": "The controller: the choice, another tab, the storage refused.",
+                "covers": "The controller: the choice, another tab, the storage refused; one part of the page, without the storage.",
                 "result": "passed"
             },
             {

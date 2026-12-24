@@ -1,8 +1,8 @@
 # Pitfalls
 
 What component kits often get wrong, why it costs a reader something, and what the kit does. A component of an
-application, or a recipe changed after its installation, holds to the same rules. The numbers are those of the criteria of
-[WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+application, or a recipe changed after its installation, holds to the same rules. The numbers are those of the criteria
+of [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 
 ## Behaviour
 

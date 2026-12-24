@@ -1,17 +1,20 @@
 import { Controller } from '@hotwired/stimulus';
-import { choice, stored, THEMES } from './theme_switcher_core.js';
+import { choice, scopedTheme, stored, THEMES } from './theme_switcher_core.js';
 
 /*
  * The choice of the colour scheme: it checks the stored choice, shows the group, and writes each new choice in the
  * storage of the browser and on the root, `data-theme`, which phil-ux reads; the system's removes both. A choice made
  * in another tab follows here.
+ *
+ * With the value `scope`, the id of an element of the page, the scheme is that of this element alone, and nothing is
+ * stored. The group stays hidden while the element is not there.
  */
 
 const storage = () => globalThis.localStorage;
 
-/** Writes the scheme on the root, or takes it away for the system's. */
-export function apply(theme) {
-    const dataset = document.documentElement.dataset;
+/** Writes the scheme on the root, or on another element, or takes it away for the system's. */
+export function apply(theme, element = document.documentElement) {
+    const { dataset } = element;
 
     if (THEMES.includes(theme)) {
         dataset.theme = theme;
@@ -23,7 +26,7 @@ export function apply(theme) {
 export default class extends Controller {
     static targets = ['option'];
 
-    static values = { key: { type: String, default: 'theme' } };
+    static values = { key: { type: String, default: 'theme' }, scope: { type: String, default: '' } };
 
     #follow = (event) => {
         if (event.key === this.keyValue) {
@@ -32,6 +35,12 @@ export default class extends Controller {
     };
 
     connect() {
+        if (this.scopeValue) {
+            this.#connectScope();
+
+            return;
+        }
+
         this.#show(stored(storage, this.keyValue));
         this.element.hidden = false;
         window.addEventListener('storage', this.#follow);
@@ -43,6 +52,17 @@ export default class extends Controller {
 
     choose(event) {
         const theme = choice(event.target.value);
+
+        if (this.scopeValue) {
+            const scope = this.#scope();
+
+            if (scope) {
+                apply(theme, scope);
+                this.dispatch('change', { detail: { theme, scope: this.scopeValue } });
+            }
+
+            return;
+        }
 
         try {
             if (theme === 'system') {
@@ -58,8 +78,24 @@ export default class extends Controller {
         this.dispatch('change', { detail: { theme } });
     }
 
-    #show(theme) {
-        apply(theme);
+    #scope() {
+        return document.getElementById(this.scopeValue);
+    }
+
+    #connectScope() {
+        const scope = this.#scope();
+
+        if (!scope) {
+            return;
+        }
+
+        const checked = this.optionTargets.find((option) => option.checked)?.value;
+        this.#show(scopedTheme(scope.dataset.theme, checked), scope);
+        this.element.hidden = false;
+    }
+
+    #show(theme, element) {
+        apply(theme, element);
 
         for (const option of this.optionTargets) {
             option.checked = option.value === theme;

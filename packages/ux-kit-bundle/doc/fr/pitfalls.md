@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b375711460409832346186827a1142660e3ea92833f6d65b554b889e0f227457 -->
+<!-- phil-dev source-sha256=0c82e5cd68488ef3fba9b0be140c4203183004a11a4ad24e4ecf5a3aa088e2ee -->
 # Défauts à ne pas reprendre
 
 Ce que les kits de composants ratent souvent, ce que cela coûte à qui lit, et ce que fait le kit. Un composant d'une

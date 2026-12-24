@@ -18,3 +18,8 @@ export function stored(read, key) {
         return 'system';
     }
 }
+
+/** The scheme of one part of the page: the one it already has, else the one checked, else `light`. */
+export function scopedTheme(current, checked) {
+    return [current, checked].find((theme) => THEMES.includes(theme)) ?? 'light';
+}

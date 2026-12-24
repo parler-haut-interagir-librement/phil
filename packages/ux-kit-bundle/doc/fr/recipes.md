@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=730e91768be3bd53256acbb5451437a3f57241c66e710b031a767277b328476a -->
+<!-- phil-dev source-sha256=e4605b369117e58dde6961bab798574439f138467e8c73ba50ec5843f50ee644 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1774,6 +1774,13 @@ refusé, le choix ne vaut que pour la page.
 | `systemLabel` | `null` | Le nom du schéma du système ; `theme_switcher.system` quand il est nul |
 | `name` | `theme` | Le nom des boutons radio, unique dans la page |
 | `storageKey` | `theme` | La clé du choix dans le stockage du navigateur, la même que celle du script |
+| `isScoped` | `false` | S'il change une partie de la page, claire ou sombre, et ne garde rien |
+| `scope` | `null` | L'identifiant de cette partie ; sans lui, le rendu échoue quand `isScoped` est vrai |
+| `theme` | `light` | Le schéma coché au départ avec `isScoped`, `light` ou `dark` |
+
+Avec `isScoped`, il n'y a pas de choix du système, `data-theme` s'écrit sur l'élément de la page dont l'identifiant est
+`scope`, et le stockage n'est ni lu ni écrit. L'événement porte cet identifiant dans `detail.scope`, ce qui le distingue
+d'un changement de toute la page. Le groupe reste caché tant que l'élément n'est pas dans la page.
 
 `<twig:ThemeSwitcher:Script>`, dans le `head` avant les feuilles de style : un script en ligne classique, exécuté avant
 la première peinture, qui écrit le schéma gardé sur la racine, pour que la page ne clignote jamais dans l'autre. Son
