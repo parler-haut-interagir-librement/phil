@@ -65,10 +65,7 @@ final readonly class RequiredRecipesPass implements CompilerPassInterface
     private function declared(string $file, string $bundle): array
     {
         $composer = json_decode((string) file_get_contents($file), true);
-
-        if (!\is_array($composer)) {
-            return [];
-        }
+        $composer = \is_array($composer) ? $composer : [];
 
         $package = \is_string($composer['name'] ?? null) ? $composer['name'] : $bundle;
         $extra = \is_array($composer['extra'] ?? null) ? $composer['extra'] : [];

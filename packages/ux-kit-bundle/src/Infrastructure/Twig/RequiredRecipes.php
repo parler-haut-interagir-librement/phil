@@ -98,7 +98,7 @@ final readonly class RequiredRecipes implements CacheWarmerInterface
         $directory = $this->kit.'/'.$recipe.'/templates/components';
 
         // The name comes from the composer.json of any bundle: a path would lead out of the kit.
-        if (1 !== preg_match('/^[a-z0-9-]+$/D', $recipe) || !is_dir($directory)) {
+        if (1 !== preg_match('/^[a-z0-9-]+$/', $recipe) || !is_dir($directory)) {
             return [];
         }
 
