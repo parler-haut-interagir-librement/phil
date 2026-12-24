@@ -20,6 +20,8 @@ extracted, fetched or run.
 | `items` | 5 000 | The items, the resources, the blocks and units, or the xAPI activities a manifest describes |
 | `manifestNodes` | 500 000 | The XML nodes of a manifest — its elements, attributes, text and comments —, counted before it is loaded |
 | `manifestDepth` | 64 | How deep the XML elements of a manifest nest, its root at 1, checked before it is loaded |
+| `references` | 50 000 | The files and the dependencies the resources of a SCORM manifest name in all |
+| `referenceBytes` | 16 MiB | The bytes of the references of a SCORM manifest, each counted with the `xml:base` values it is resolved against |
 
 ```php
 use Phil\ElearningPackages\PackageLimits;
@@ -47,7 +49,8 @@ The constants of `PackageLimits` hold the defaults, for a configuration that sho
 A directory entry is checked for its name and otherwise left out: `files()` lists files only.
 
 `read()` then reads a file through a stream that stops one byte past what its entry announced, so that an archive
-whose headers lie is refused rather than believed. A file whose size is not the announced one, whose data ends early,
+whose headers lie is refused rather than believed. Its second argument, `$maxBytes`, refuses a larger file before a byte of it is uncompressed: `PackageReader`
+gives it `manifestBytes`. A file whose size is not the announced one, whose data ends early,
 or whose CRC-32 does not match is refused, and the bytes read across the archive count against `totalBytes` again.
 A warning the zip extension raises on a corrupt entry is turned into the refusal, never left to the error handler of
 the application. After `close()`, every read is refused.
@@ -70,7 +73,8 @@ fragment set apart, its escapes decoded — so that `%2e%2e/` is `../` —, its 
 
 `imsmanifest.xml`, `cmi5.xml` and `tincan.xml` are parsed by PHP's DOM extension:
 
-- a document longer than `manifestBytes` is refused before it is parsed;
+- a document longer than `manifestBytes` is refused by the size its entry announces, before it is uncompressed, then
+  again before it is parsed;
 - a streaming pass of `XMLReader` counts its nodes and checks the depth of its elements one node at a time, holding no
   tree, and refuses a document past `manifestNodes` or `manifestDepth` at the node past the budget, before the DOM
   builds anything of it: a manifest that fits in its bytes cannot grow into more nodes than the budget;
@@ -79,6 +83,8 @@ fragment set apart, its escapes decoded — so that `%2e%2e/` is `../` —, its 
 - the parser runs with `LIBXML_NONET`, never reaching the network, and its errors are collected and cleared, leaving
   the error state of libxml as it was;
 - the depth of the items or blocks and their number are bounded by `depth` and `items`, counted as they are read;
+- the files and dependencies of the SCORM resources are bounded by `references`, and what resolving them reads by
+  `referenceBytes`, counted before each resolution: a long `xml:base` repeated by thousands of files is refused;
 - an identifier is bounded to 255 bytes, a cmi5 URL and an xAPI IRI to 2 048, a text to 4 096 characters, the texts
   of an xAPI activity to 32 languages, and a sequencing element larger than 64 KiB is not kept as XML;
 - an xAPI launch is a file of the package, checked as any path, or an absolute `http` or `https` address read by

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e342186ddb92e871bf8c4078aece7943e0ec838b63cebfcbb624fe2aacb778e -->
+<!-- phil-dev source-sha256=9b8727736b4f60db6f640b0058aaf8073ca70065a2546b4001fc47b6d4a069f3 -->
 # Référence
 
 Chaque classe de la bibliothèque, par espace de noms sous `Phil\ElearningPackages`.
@@ -19,7 +19,7 @@ Chaque classe de la bibliothèque, par espace de noms sous `Phil\ElearningPackag
 | Classe | Rôle |
 |---|---|
 | `Contract\PackageOpener` | Ouvre un paquet en lecture : `open(string $path, PackageLimits $limits): PackageArchive` |
-| `Contract\PackageArchive` | Un paquet ouvert : `files()`, `has()`, `read()`, `close()` |
+| `Contract\PackageArchive` | Un paquet ouvert : `files()`, `has()`, `read(string $name, ?int $maxBytes = null)`, `close()` |
 | `Archive\ZipPackageOpener` | L'ouvreur des archives ZIP |
 | `Archive\ZipPackage` | Une archive ZIP vérifiée avant qu'un fichier soit lu, ses fichiers lus dans les limites ; `ZipPackage::open()` |
 

@@ -172,6 +172,9 @@ final readonly class ScormManifestReader
 
         $base = XmlDocument::attribute($element, 'base');
 
+        $references = 0;
+        $bytes = 0;
+
         foreach (XmlDocument::children($element, 'resource') as $resource) {
             if (\count($resources) >= $this->limits->items) {
                 throw PackageRefused::because(\sprintf('The SCORM manifest describes more than %d resources.', $this->limits->items));
@@ -180,28 +183,43 @@ final readonly class ScormManifestReader
             // An empty base adds an empty segment, which the resolution drops.
             $bases = [$base ?? '', XmlDocument::attribute($resource, 'base') ?? ''];
             $identifier = $this->identifier(XmlDocument::attribute($resource, 'identifier'), 'resource');
+            $href = $this->href($bases, XmlDocument::attribute($resource, 'href'), $bytes);
+            $files = [];
+            $dependencies = [];
+
+            foreach (XmlDocument::children($resource, 'file') as $file) {
+                $this->countReference($references);
+                $files[] = $this->href($bases, XmlDocument::attribute($file, 'href'), $bytes);
+            }
+
+            foreach (XmlDocument::children($resource, 'dependency') as $dependency) {
+                $this->countReference($references);
+                $dependencies[] = XmlDocument::attribute($dependency, 'identifierref');
+            }
+
             $resources[$identifier] = new ScormResource(
                 $identifier,
                 strtolower(XmlDocument::attribute($resource, 'scormtype', 'scormType') ?? 'asset'),
-                self::href($bases, XmlDocument::attribute($resource, 'href')),
-                array_values(array_filter(array_map(
-                    static fn (DOMElement $file): ?string => self::href($bases, XmlDocument::attribute($file, 'href')),
-                    XmlDocument::children($resource, 'file'),
-                ), static fn (?string $file): bool => null !== $file)),
-                array_values(array_filter(array_map(
-                    static fn (DOMElement $dependency): ?string => XmlDocument::attribute($dependency, 'identifierref'),
-                    XmlDocument::children($resource, 'dependency'),
-                ), static fn (?string $dependency): bool => null !== $dependency && '' !== $dependency)),
+                $href,
+                array_values(array_filter($files, static fn (?string $file): bool => null !== $file)),
+                array_values(array_filter($dependencies, static fn (?string $dependency): bool => null !== $dependency && '' !== $dependency)),
             );
         }
 
         return $resources;
     }
 
+    private function countReference(int &$references): void
+    {
+        if (++$references > $this->limits->references) {
+            throw PackageRefused::because(\sprintf('The SCORM manifest names more than %d files and dependencies.', $this->limits->references));
+        }
+    }
+
     /**
      * @param list<string> $bases
      */
-    private static function href(array $bases, ?string $href): ?string
+    private function href(array $bases, ?string $href, int &$bytes): ?string
     {
         if (null === $href || '' === $href) {
             return null;
@@ -209,6 +227,13 @@ final readonly class ScormManifestReader
 
         if (PackagePath::isWebAddress($href)) {
             return $href;
+        }
+
+        // Each resolution reads the bases again: a long one repeated by thousands of files is what this bounds.
+        $bytes += array_sum(array_map(\strlen(...), $bases)) + \strlen($href);
+
+        if ($bytes > $this->limits->referenceBytes) {
+            throw PackageRefused::because(\sprintf('The references of the SCORM manifest and their bases hold more than %d bytes.', $this->limits->referenceBytes));
         }
 
         [$path, $suffix] = PackagePath::resolve($bases, $href);

@@ -20,9 +20,12 @@ interface PackageArchive
     public function has(string $name): bool;
 
     /**
+     * @param int|null $maxBytes the most this file may hold, below the limits of the archive: a larger one is refused
+     *                           before it is uncompressed
+     *
      * @throws PackageRefused when the file is missing or past a limit
      */
-    public function read(string $name): string;
+    public function read(string $name, ?int $maxBytes = null): string;
 
     /**
      * Releases the archive; reading after it is refused.

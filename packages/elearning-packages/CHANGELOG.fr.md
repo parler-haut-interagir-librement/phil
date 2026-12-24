@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4da78d80a386adf1c189ead0cfa5dfaf37eeeae00f6bc9ae54994dccc167a434 -->
+<!-- phil-dev source-sha256=60f292d6330beb9b4e56d08f8847b564148316bd797cdb95b9ed60450168b2c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/elearning-packages` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Modifié
+
+- **Rupture** : `Contract\PackageArchive::read()` prend un second argument, `?int $maxBytes = null`, le plus que le
+  fichier peut contenir. Une archive de votre cru l'ajoute, et refuse un fichier plus gros avant de le lire.
+
+### Sécurité
+
+- Un manifeste était décompressé jusqu'à `entryBytes`, 256 Mio, avant que `manifestBytes`, 4 Mio, le refuse.
+  `PackageReader` donne maintenant cette borne à l'archive, et `ZipPackage` refuse le fichier d'après la taille que son
+  entrée annonce, avant d'en décompresser un octet (audit P-41).
+- Les fichiers et les dépendances d'un manifeste SCORM n'étaient pas comptés, et son `xml:base` était relu à chaque
+  fichier : un manifeste de 108 Ko prenait plus de quatre secondes. `PackageLimits` gagne `references`, 50 000 par
+  défaut, et `referenceBytes`, 16 Mio par défaut, comptés avant la résolution de chaque référence (audit P-87).
 
 ## 0.2.3-alpha - 2026-12-22
 

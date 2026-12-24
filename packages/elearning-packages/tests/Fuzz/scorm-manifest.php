@@ -22,7 +22,7 @@ if (!is_string($autoload)) {
 
 require $autoload;
 
-$reader = new ScormManifestReader(new PackageLimits(manifestBytes: 65_536, depth: 8, items: 200, manifestNodes: 256, manifestDepth: 32));
+$reader = new ScormManifestReader(new PackageLimits(manifestBytes: 65_536, depth: 8, items: 200, manifestNodes: 256, manifestDepth: 32, references: 100, referenceBytes: 16_384));
 
 /** @var PhpFuzzer\Config $config */
 $config->setTarget(static function (string $input) use ($reader): void {

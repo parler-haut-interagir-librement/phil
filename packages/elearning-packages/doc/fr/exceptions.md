@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=480a3ec8896414d69066d8fedea1e4cc888050982cc42c7c168ee03ff93dd259 -->
+<!-- phil-dev source-sha256=3324a41952c2c89df69a2cf09bd5ba13cef1c48d45b74f7bca6e928bf6a3383f -->
 # Exceptions
 
 Chaque exception que la bibliothèque lève volontairement implémente
@@ -19,9 +19,9 @@ Son message dit pourquoi, en une phrase anglaise, bonne à montrer à la personn
 | Levée par | Quand |
 |---|---|
 | `ZipPackage::open()`, `ZipPackageOpener::open()`, `PackageReader::readFile()` | Le fichier est absent, trop gros ou n'est pas une archive ZIP ; une entrée n'est pas sûre ou dépasse une limite |
-| `ZipPackage::read()` | Le fichier est absent du paquet, illisible, corrompu, n'a pas la taille que son entrée annonçait, ou les octets lus dépassent `totalBytes` ; l'archive est fermée |
+| `ZipPackage::read()` | Le fichier est absent du paquet, illisible, corrompu, n'a pas la taille que son entrée annonçait, est plus gros que `$maxBytes`, ou les octets lus dépassent `totalBytes` ; l'archive est fermée |
 | `PackagePath::check()`, `PackagePath::resolve()` | Le chemin n'est pas de ceux qu'a un fichier d'un paquet |
-| `ScormManifestReader::read()` | Le manifeste est trop gros, déclare un type de document ou une entité, est mal formé, n'a pas de racine `<manifest>`, ne nomme aucune version que le lecteur connaît, a un identifiant absent ou trop long, imbrique ou contient trop d'éléments, ou ne décrit aucune organisation qui ait des éléments |
+| `ScormManifestReader::read()` | Le manifeste est trop gros, déclare un type de document ou une entité, est mal formé, n'a pas de racine `<manifest>`, ne nomme aucune version que le lecteur connaît, a un identifiant absent ou trop long, imbrique ou contient trop d'éléments, nomme trop de fichiers et de dépendances ou en résout trop d'octets, ou ne décrit aucune organisation qui ait des éléments |
 | `Cmi5CourseReader::read()` | La structure est trop grosse, non sûre ou mal formée, n'a pas de racine `<courseStructure>` ni de `<course>`, a un identifiant absent, trop long, contenant une espace blanche ou utilisé deux fois, une unité sans URL, un `moveOn`, un `launchMethod` ou un `masteryScore` que cmi5 n'admet pas, imbrique ou contient trop de blocs et d'unités, ou ne contient aucune unité |
 | `XapiCourseReader::read()` | La description est trop grosse, non sûre ou mal formée, n'a pas de racine `<tincan>` ni de `<activities>`, a une activité sans IRI, plus d'activités que `items`, aucune activité avec un lancement, ou un lancement qui sort du paquet, d'un autre schéma, ou une adresse absolue que `phil/url` refuse |
 | `SequencingReader::read()` | L'un des refus de `ScormManifestReader::read()` ; le manifeste n'a aucune organisation de cet identifiant ; une activité déclare plus de règles, de conditions, d'objectifs ou de correspondances que les bornes le permettent |

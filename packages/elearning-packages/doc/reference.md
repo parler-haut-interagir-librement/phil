@@ -18,7 +18,7 @@ Every class of the library, by namespace under `Phil\ElearningPackages`.
 | Class | Role |
 |---|---|
 | `Contract\PackageOpener` | Opens a package for reading: `open(string $path, PackageLimits $limits): PackageArchive` |
-| `Contract\PackageArchive` | A package opened: `files()`, `has()`, `read()`, `close()` |
+| `Contract\PackageArchive` | A package opened: `files()`, `has()`, `read(string $name, ?int $maxBytes = null)`, `close()` |
 | `Archive\ZipPackageOpener` | The opener of ZIP archives |
 | `Archive\ZipPackage` | A ZIP archive checked before any file is read, its files read within the limits; `ZipPackage::open()` |
 

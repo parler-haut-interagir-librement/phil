@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=248aa4225c651c3a6bbc5be9aeea904c30cf619dcf79ecc69b8e2f8a94925cf0 -->
+<!-- phil-dev source-sha256=3bae630175a264bf2b455ca80979d809090b9099cc80acbf272b8b3d184d77ae -->
 # Points d'extension
 
 La bibliothèque est un ensemble de lecteurs et de valeurs immuables. Ce qu'une application configure, remplace ou sur quoi
@@ -21,6 +21,8 @@ pour que `name()` et `description()` y choisissent.
 
 `Phil\ElearningPackages\Contract\PackageOpener` ouvre un paquet en lecture et renvoie un
 `Phil\ElearningPackages\Contract\PackageArchive` : les noms de ses fichiers, `has()`, `read()` et `close()`.
+`read()` prend un second argument facultatif, le plus que le fichier peut contenir : une archive refuse un fichier plus
+gros avant de le lire.
 `ZipPackageOpener` ouvre les archives ZIP par l'extension zip de PHP, et c'est la valeur par défaut de `PackageReader`.
 
 Une application qui garde ses paquets sous une autre forme — un stockage d'objets, une archive déjà dépaquetée par un

@@ -47,6 +47,66 @@ final class ManifestBudgetTest extends TestCase
         }
     }
 
+    public function testTheReferencesHaveTheirDefaultsAndAreAtLeastOne(): void
+    {
+        $limits = new PackageLimits();
+
+        self::assertSame([50_000, 16_777_216], [$limits->references, $limits->referenceBytes]);
+        self::assertSame([1, 1], [new PackageLimits(references: 1)->references, new PackageLimits(referenceBytes: 1)->referenceBytes]);
+
+        foreach ([['references' => 0], ['referenceBytes' => 0]] as $arguments) {
+            try {
+                new PackageLimits(...$arguments);
+                self::fail('A budget of 0 is accepted.');
+            } catch (InvalidLimits $invalidLimits) {
+                self::assertSame('Every limit of a package is a positive number.', $invalidLimits->getMessage());
+            }
+        }
+    }
+
+    public function testTheFilesAndDependenciesOfTheBudgetAreReadAndOneMoreIsRefused(): void
+    {
+        $xml = $this->resources('<resource identifier="a"><file href="a"/><dependency identifierref="b"/></resource><resource identifier="b"><file/><dependency/></resource>');
+
+        self::assertSame(['a'], new ScormManifestReader(new PackageLimits(references: 4))->read($xml)->resources['a']->files);
+
+        foreach ([1, 2, 3] as $references) {
+            try {
+                new ScormManifestReader(new PackageLimits(references: $references))->read($xml);
+                self::fail('The references past the budget are read.');
+            } catch (PackageRefused $packageRefused) {
+                self::assertSame(\sprintf('The SCORM manifest names more than %d files and dependencies.', $references), $packageRefused->getMessage());
+            }
+        }
+    }
+
+    public function testTheBytesOfTheReferencesCountTheirBasesEachTime(): void
+    {
+        // Each of the three references counts the bases `aa/` and `b/` with its own four bytes; an absolute address and
+        // an empty reference are not resolved.
+        $xml = $this->resources('<resource identifier="a" xml:base="b/" href="1234"><file href="1234"/><file href="1234"/><file href="https://example.org/f"/><file href=""/></resource>', ' xml:base="aa/"');
+
+        self::assertSame(['aa/b/1234', 'aa/b/1234', 'https://example.org/f'], new ScormManifestReader(new PackageLimits(referenceBytes: 27))->read($xml)->resources['a']->files);
+
+        $this->expectException(PackageRefused::class);
+        $this->expectExceptionMessageIsOrContains('The references of the SCORM manifest and their bases hold more than 26 bytes.');
+
+        new ScormManifestReader(new PackageLimits(referenceBytes: 26))->read($xml);
+    }
+
+    public function testALongBaseSharedByManyFilesIsRefused(): void
+    {
+        $this->expectException(PackageRefused::class);
+        $this->expectExceptionMessageIsOrContains('hold more than 1000000 bytes');
+
+        new ScormManifestReader(new PackageLimits(referenceBytes: 1_000_000))->read($this->resources('<resource identifier="a" xml:base="'.str_repeat('./', 50_000).'">'.str_repeat('<file href="f"/>', 500).'</resource>'));
+    }
+
+    private function resources(string $resources, string $attributes = ''): string
+    {
+        return str_replace('</manifest>', '<resources'.$attributes.'>'.$resources.'</resources></manifest>', self::MANIFEST);
+    }
+
     /**
      * @return iterable<string, array{string, int}>
      */

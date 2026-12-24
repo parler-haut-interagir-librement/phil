@@ -6,6 +6,24 @@ All notable changes to `phil/elearning-packages` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Changed
+
+- **Breaking**: `Contract\PackageArchive::read()` takes a second argument, `?int $maxBytes = null`, the most the file may
+  hold. An archive of your own adds it, and refuses a larger file before it reads it.
+
+### Security
+
+- A manifest was uncompressed up to `entryBytes`, 256 MiB, before `manifestBytes`, 4 MiB, refused it. `PackageReader` now
+  gives that bound to the archive, and `ZipPackage` refuses the file by the size its entry announces, before it
+  uncompresses a byte (audit P-41).
+- The files and dependencies of a SCORM manifest were not counted, and its `xml:base` was read again for each file: a
+  manifest of 108 KB took over four seconds. `PackageLimits` gains `references`, 50 000 by default, and `referenceBytes`,
+  16 MiB by default, counted before each reference is resolved (audit P-87).
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Changed
