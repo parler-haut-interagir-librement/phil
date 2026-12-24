@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aad5ff25856e54eaa37a19624692d2188ba6f95c52a0e1db5b5668d21e0a8015 -->
+<!-- phil-dev source-sha256=b318bc39f8b8948c20b1c2e3268fc2aba60f2bbd5be4aad4e5b0f62d301c24e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,9 @@ La prochaine version est la 0.1.2-alpha.
 
 ### Modifié
 
-- Les questions d'un résultat, d'une tentative à corriger et de la page d'une question sont des cartes par leur `article`,
-  sans la classe `isCard`. Elles demandent `phil/ux-css` 0.9 : avec une version antérieure, elles perdent leur cadre.
+- Les questions d'un résultat, d'une tentative à corriger et de la page d'une question sont des cartes par leur
+  `article`, sans la classe `isCard`. Elles demandent `phil/ux-css` 0.9 : avec une version antérieure, elles perdent
+  leur cadre.
 
 ## 0.1.1-alpha - 2026-12-22
 

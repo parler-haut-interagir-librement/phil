@@ -13,8 +13,8 @@ La prochaine version est la 0.1.6-alpha.
 
 ### Modifié
 
-- La liste des liens écrit un simple tableau, marqué `data-slot="table"`, sans les classes `isTable…` que `phil/ux-css` 0.9
-  n'a plus.
+- La liste des liens écrit un simple tableau, marqué `data-slot="table"`, sans les classes `isTable…` que `phil/ux-css`
+  0.9 n'a plus.
 
 ## 0.1.5-alpha - 2026-12-22
 

@@ -12,8 +12,8 @@ The next version is 0.2.1-alpha.
 
 ### Changed
 
-- The styles of a snapshot saved without a stylesheet find the cards by their `data-slot`, which every version of the Card
-  recipe writes: `phil/ux-kit-bundle` 0.11 no longer writes `isCard` nor `isCardTitle`.
+- The styles of a snapshot saved without a stylesheet find the cards by their `data-slot`, which every version of the
+  Card recipe writes: `phil/ux-kit-bundle` 0.11 no longer writes `isCard` nor `isCardTitle`.
 
 ## 0.2.0-alpha - 2026-12-22
 

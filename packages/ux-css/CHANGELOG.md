@@ -22,9 +22,9 @@ The next version is 0.9.0-alpha.
   `popover`, by anchor positioning, against what opened it: `isTop`, `isBottom`, `isStart` and `isEnd` for the side,
   `isAlignedStart`, `isAlignedCenter` and `isAlignedEnd` along it. With no room there, it is pushed back into the screen,
   goes to the other side, or lies at the foot of the screen, as it does in a browser without anchors.
-- The base dresses four more elements: `article` as a card, `output` in tabular figures, `[role="group"]` around controls
-  as a row, and `[aria-busy="true"]` under a ring, still usable. The `article` that holds the `h1` is the page itself and
-  takes no frame; an `article` that was bare until now, an answer or a review, gains one.
+- The base dresses four more elements: `article` as a card, `output` in tabular figures, `[role="group"]` around
+  controls as a row, and `[aria-busy="true"]` under a ring, still usable. The `article` that holds the `h1` is the page
+  itself and takes no frame; an `article` that was bare until now, an answer or a review, gains one.
 
 ### Changed
 
@@ -47,14 +47,14 @@ The next version is 0.9.0-alpha.
   selected row is any `tr` with `aria-selected="true"`. The header of a row, in the body, is centred like its cells.
 - **Break.** `isDialog`, `isDialogHeader`, `isDialogTitle`, `isDialogDescription`, `isDialogFooter` and the same of
   `isSheet`, for the `data-slot` of each part; `isCollapsible`, `isCollapsibleTrigger` and `isCollapsibleContent`, for
-  `details` and theirs; `isCredit`, `isLicense` and `isCreation`, for any `small` of a `figcaption`; `isDescription`, for the
-  `details` of a `figure`. An `hr` needs no `isSeparator`, which stays for a `div` with a label. A `dialog` without a class
-  is as wide as its panel size allows.
-- **Break.** `isImage`: the base already makes a block of every `img`. The classes that go with it stay, on the `img`. In an
-  `isAspectRatio`, an `isBeforeAfter` or an `isProse`, what the image asks for wins over the box, as before.
-- **Break.** `isCardHeader`, `isCardBody`, `isCardTitle`, `isCardDescription`, `isCardFooter` and `isCardAction`, for the
-  `data-slot` of each part: `card-header`, `card-content`, `card-title`, `card-description`, `card-footer` and `card-action`.
-  `isCard` stays, for a card that is not an `article`.
+  `details` and theirs; `isCredit`, `isLicense` and `isCreation`, for any `small` of a `figcaption`; `isDescription`,
+  for the `details` of a `figure`. An `hr` needs no `isSeparator`, which stays for a `div` with a label. A `dialog`
+  without a class is as wide as its panel size allows.
+- **Break.** `isImage`: the base already makes a block of every `img`. The classes that go with it stay, on the `img`.
+  In an `isAspectRatio`, an `isBeforeAfter` or an `isProse`, what the image asks for wins over the box, as before.
+- **Break.** `isCardHeader`, `isCardBody`, `isCardTitle`, `isCardDescription`, `isCardFooter` and `isCardAction`, for
+  the `data-slot` of each part: `card-header`, `card-content`, `card-title`, `card-description`, `card-footer` and
+  `card-action`. `isCard` stays, for a card that is not an `article`.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb82a6b68b441abc7fb1f3c62ca843e92c9bda7c95de89eb500d31b0950c26e3 -->
+<!-- phil-dev source-sha256=7ab81fac14b9f9263b98aec0e9b808d4b8ff04b1e30a87badbfc2a7da64c26f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,8 @@ La prochaine version est la 0.2.1-alpha.
 
 ### Modifié
 
-- Les styles d'un instantané enregistré sans feuille de style trouvent les cartes par leur `data-slot`, que toute version de
-  la recette Card écrit : `phil/ux-kit-bundle` 0.11 n'écrit plus `isCard` ni `isCardTitle`.
+- Les styles d'un instantané enregistré sans feuille de style trouvent les cartes par leur `data-slot`, que toute
+  version de la recette Card écrit : `phil/ux-kit-bundle` 0.11 n'écrit plus `isCard` ni `isCardTitle`.
 
 ## 0.2.0-alpha - 2026-12-22
 

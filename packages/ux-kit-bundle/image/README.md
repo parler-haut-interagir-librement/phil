@@ -533,9 +533,9 @@ prints with its veil. Nothing is to do: the rules are those of `phil/ux-css`, un
 
 ### Other attributes
 
-Of the other attributes, only `id`, `class`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`,
-`data-*` and `aria-*` reach the `img`, the `class` added to those of the recipe; an event handler, a `style` or any other is
-left out. On a `Picture`, they go to its `img` too.
+Of the other attributes, only `id`, `class`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*`
+and `aria-*` reach the `img`, the `class` added to those of the recipe; an event handler, a `style` or any other is left
+out. On a `Picture`, they go to its `img` too.
 
 ```twig
 <twig:Image src="/images/team.jpg" alt="The team" :width="800" :height="533" class="rounded" itemprop="image" />

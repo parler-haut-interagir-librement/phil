@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6784d260114f22f298a3af099703d999be891e76efb22be88d3e0a5aa31508ff -->
+<!-- phil-dev source-sha256=8ff3d5144ee491d7b591f8b9459f1e8977918555f838f5175f86c5270c43e9e5 -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -92,10 +92,10 @@ recette `ErrorSummary` du kit PHIL UX.
 
 ## Cartes et états vides
 
-Un `article` est une carte, une surface avec une bordure et une ombre ; `isCard` en fait une d'une `section`, d'un `aside` ou
-d'un `li`. Son image `isCardMedia` prend le rapport de `--phil-card-media-ratio` (4 / 3), son `data-slot="card-content"`
-l'espace qui reste, et un `header` et un `footer` directs d'une Card ou d'un `isCard` sont séparés par un filet. Un
-`isCardLink` couvre toute la carte et y déplace l'anneau de focus.
+Un `article` est une carte, une surface avec une bordure et une ombre ; `isCard` en fait une d'une `section`, d'un
+`aside` ou d'un `li`. Son image `isCardMedia` prend le rapport de `--phil-card-media-ratio` (4 / 3), son
+`data-slot="card-content"` l'espace qui reste, et un `header` et un `footer` directs d'une Card ou d'un `isCard` sont
+séparés par un filet. Un `isCardLink` couvre toute la carte et y déplace l'anneau de focus.
 
 `isEmptyState` : un cadre en tirets, un titre et ce qu'il faut faire, centrés.
 
@@ -206,9 +206,9 @@ premier ; `hasActivityCalendar` contient le calendrier et `isActivityLegend`, le
 ## Tableaux
 
 `isStriped` raye les rangées d'un tableau, `hasHover` éclaire celle qui est sous le pointeur, et `isScrollable` est la
-boîte qui fait défiler un tableau trop large pour la page, quand un `figure` ne convient pas. Une rangée
-sélectionnée, `aria-selected="true"`, garde son propre remplissage parmi les rayures et sous le pointeur. Les classes supposent un tableau de
-données à un seul niveau d'en-têtes de colonne, aucun fusionné : voir
+boîte qui fait défiler un tableau trop large pour la page, quand un `figure` ne convient pas. Une rangée sélectionnée,
+`aria-selected="true"`, garde son propre remplissage parmi les rayures et sous le pointeur. Les classes supposent un
+tableau de données à un seul niveau d'en-têtes de colonne, aucun fusionné : voir
 [Tableaux de données](elements.md#tableaux-de-données).
 
 ## Codes QR et code coloré
@@ -275,9 +275,9 @@ transition. Les mots animés sont faits pour être `aria-hidden`, le titre entie
 
 ## L'image
 
-Une `img` n'a pas besoin de classe : la base en fait un bloc, jamais plus large que son conteneur, sa hauteur suivant sa largeur, pour que
-les `width` et `height` écrits sur elle réservent sa place à son rapport avant qu'elle se charge, sans l'étirer quand
-le conteneur est plus étroit.
+Une `img` n'a pas besoin de classe : la base en fait un bloc, jamais plus large que son conteneur, sa hauteur suivant sa
+largeur, pour que les `width` et `height` écrits sur elle réservent sa place à son rapport avant qu'elle se charge, sans
+l'étirer quand le conteneur est plus étroit.
 
 Une classe sur l'`img` dit le reste, jamais un attribut `style` :
 
@@ -475,8 +475,8 @@ remplit sa cellule.
 
 ## Les parties des composants
 
-Une partie est habillée par son élément, par son `data-slot` ou par sa classe, selon ce que dit le tableau, pour qu'une page
-écrite à la main et les recettes du kit PHIL UX se lisent de la même façon.
+Une partie est habillée par son élément, par son `data-slot` ou par sa classe, selon ce que dit le tableau, pour qu'une
+page écrite à la main et les recettes du kit PHIL UX se lisent de la même façon.
 
 | Composant | Parties |
 |---|---|

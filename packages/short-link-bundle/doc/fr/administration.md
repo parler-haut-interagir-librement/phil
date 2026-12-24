@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=faa74e70764bb0284b6f1a7c0ceb2eb495818b1b9fe8adec2e7fb870533d1476 -->
+<!-- phil-dev source-sha256=b35112c1c579b436bcd1433506713da5a867db685d15611f62dcc89dd29d61c4 -->
 # Administration
 
 L'administration liste les liens ; elle les crée, les modifie, les active, les désactive et les supprime, et elle

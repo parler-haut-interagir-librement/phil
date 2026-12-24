@@ -86,10 +86,10 @@ focus ring follows `:focus`, not only `:focus-visible`, which a browser may leav
 
 ## Cards and empty states
 
-An `article` is a card, a surface with a border and a shadow; `isCard` makes one of a `section`, an `aside` or an `li`. Its
-`isCardMedia` image takes the ratio of `--phil-card-media-ratio` (4 / 3), its `data-slot="card-content"` the space left, and
-a direct `header` and `footer` of a Card or an `isCard` are ruled off.
-An `isCardLink` covers the whole card and moves the focus ring to it.
+An `article` is a card, a surface with a border and a shadow; `isCard` makes one of a `section`, an `aside` or an `li`.
+Its `isCardMedia` image takes the ratio of `--phil-card-media-ratio` (4 / 3), its `data-slot="card-content"` the space
+left, and a direct `header` and `footer` of a Card or an `isCard` are ruled off. An `isCardLink` covers the whole card
+and moves the focus ring to it.
 
 `isEmptyState`: a dashed frame, a title and what to do about it, centred.
 
@@ -199,9 +199,9 @@ stands alone. `isActivityCalendarDay` is a day and `isActivityCalendarBlank` an 
 ## Tables
 
 `isStriped` stripes the rows of a table, `hasHover` lights the one under the pointer, and `isScrollable` is the box that
-scrolls a table too wide for the page, when a `figure` will not do. A selected row, `aria-selected="true"`, keeps its own fill among the
-stripes and under the pointer. The classes assume a table of data with one level of column headers, none merged: see
-[Tables of data](elements.md#tables-of-data).
+scrolls a table too wide for the page, when a `figure` will not do. A selected row, `aria-selected="true"`, keeps its
+own fill among the stripes and under the pointer. The classes assume a table of data with one level of column headers,
+none merged: see [Tables of data](elements.md#tables-of-data).
 
 ## QR codes and highlighted code
 
@@ -464,8 +464,8 @@ room before the headings, rounded media.
 
 ## The parts of the components
 
-A part is dressed by its element, by its `data-slot` or by its class, whichever the table gives, so that a page written by
-hand and the recipes of the PHIL UX kit read the same.
+A part is dressed by its element, by its `data-slot` or by its class, whichever the table gives, so that a page written
+by hand and the recipes of the PHIL UX kit read the same.
 
 | Component | Parts |
 |---|---|

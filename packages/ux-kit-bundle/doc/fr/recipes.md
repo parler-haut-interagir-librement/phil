@@ -153,14 +153,13 @@ transition de vue sont des classes de phil-ux sur l'`img` (`hasLayoutFixed`, `ha
 `hasTransition`), jamais un style en ligne : la recette fonctionne sous une politique de sécurité du contenu stricte,
 que la suite navigateur applique.
 
-Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à celles de la recette), `title`,
-`crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
+Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à celles de la recette),
+`title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
 `twig/html-extra` ; une image décorative laisse aussi de côté `title` et `aria-*`, qui la nommeraient. Une valeur de
-`loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:`
-ou `data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces ou des caractères de
-contrôle, ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un `srcset` refusé
-est laissé de côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a un autre type
-qu'`image/*`.
+`loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:` ou
+`data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces ou des caractères de contrôle,
+ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un `srcset` refusé est laissé de
+côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a un autre type qu'`image/*`.
 
 Une adresse d'un autre hôte est refusée à moins que `phil_ux_kit.image.hosts` liste son hôte, lu par `phil/url` : un
 chemin relatif, un chemin `data:image/` et l'origine même de la page sont à la page. Une image d'un hôte listé est
