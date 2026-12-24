@@ -207,6 +207,10 @@ limiter in observation lets every request through. Either way, the bundle dispat
 error on the `rate_limit` channel with the failure as its `exception` — never the key. Alert on it: a limit that cannot
 count protects nothing.
 
+An HTTP exception a limiter of your own throws is no failure of its storage, but its answer to a request it cannot count
+— a malformed header, a body too large: it reaches the client with its own status, whatever `on_store_failure` says,
+unless the limiter is in observation.
+
 A pool of `symfony/cache` does not throw when its server is down: it logs the error on the `cache` channel and answers as
 if the key were new. The bundle counts in it through the `StrictCacheStorage` of `phil/rate-limit`, which throws when the
 pool did not save the count, so that the setting applies. A `storage` of your own throws by itself; Symfony's

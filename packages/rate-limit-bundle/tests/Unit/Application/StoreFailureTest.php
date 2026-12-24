@@ -25,10 +25,12 @@ use Phil\RateLimitBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\ScriptedLimiter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Lock\Exception\LockAcquiringException;
 use Symfony\Component\Lock\Exception\LockStorageException;
 use Symfony\Component\RateLimiter\LimiterStateInterface;
@@ -125,6 +127,32 @@ final class StoreFailureTest extends TestCase
         self::assertSame('The storage of the rate limit "{limiter}" failed: the request was {outcome}.', $message);
         self::assertSame(['limiter' => 'api', 'outcome' => $denied ? 'refused' : 'let through uncounted', 'route' => 'search', 'form' => $formName], array_diff_key($context, ['exception' => true]));
         self::assertInstanceOf(RuntimeException::class, $context['exception'] ?? null);
+    }
+
+    #[TestWith(['auto', 'GET'])]
+    #[TestWith(['auto', 'POST'])]
+    #[TestWith(['deny', 'POST'])]
+    #[TestWith(['allow', 'POST'])]
+    public function testAnHttpExceptionOfALimiterIsItsAnswerNotAFailure(string $setting, string $method): void
+    {
+        $answer = new BadRequestHttpException('The header is malformed.');
+
+        try {
+            $this->enforcer(['api' => new FailingLimiter($answer)], ['api' => $setting])->enforce($this->request($method), [new Rule('api')]);
+            self::fail('The answer of the limiter is lost.');
+        } catch (BadRequestHttpException $badRequestHttpException) {
+            self::assertSame($answer, $badRequestHttpException);
+        }
+
+        self::assertSame([[], []], [$this->events->events, $this->logger->records]);
+    }
+
+    public function testALimiterInObservationRefusesNothingWhateverItThrows(): void
+    {
+        $enforcer = Enforcers::of(['api' => new FailingLimiter(new BadRequestHttpException())], $this->events, observed: ['api'], logger: $this->logger);
+
+        self::assertNull($enforcer->enforce($this->request('POST'), [new Rule('api')]));
+        self::assertCount(1, $this->logger->records);
     }
 
     public function testAnAcceptedDecisionWithoutLimitIsReturnedByConsume(): void

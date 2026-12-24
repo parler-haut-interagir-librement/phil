@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fe90807a0a561b73f75808439e67a063fb3a51e95fb87554ff04082318d0576 -->
+<!-- phil-dev source-sha256=6c20fd67c452a398ff49428b798f07c9e364e93bf2450e29b3333e51049cfcfe -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -14,7 +14,7 @@ refus sans les appliquer.
 
 | Méthode | Contrat |
 |---|---|
-| `consume(string $key, int $amount, Request $request): Decision` | Consomme et décide ; garde son état dans son stockage, jamais dans le service |
+| `consume(string $key, int $amount, Request $request): Decision` | Consomme et décide ; garde son état dans son stockage, jamais dans le service ; une exception HTTP qu'il lance est la réponse à une requête qu'il ne peut pas compter, toute autre `RuntimeException` une [panne de son stockage](configuration.md#quand-le-stockage-tombe) |
 
 ```yaml
 services:

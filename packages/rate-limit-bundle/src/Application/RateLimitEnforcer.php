@@ -19,6 +19,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\RateLimiter\Event\RateLimitExceededEvent;
 use Symfony\Component\RateLimiter\RateLimit;
 
@@ -42,7 +43,8 @@ use Symfony\Component\RateLimiter\RateLimit;
  * refuses the request with `RateLimitUnavailable` or lets it through uncounted, as its `on_store_failure` says: by
  * default, a form's submission and a request of an unsafe method are refused, a read goes through; a limiter in
  * observation lets every request through. Either way, `RateLimitStoreFailed` is dispatched and an error logged, naming
- * the limiter, the route and the form.
+ * the limiter, the route and the form. An HTTP exception a limiter throws is no failure of its storage: it is the answer
+ * to a request it cannot count, and goes through as it is, unless the limiter is in observation.
  *
  * It keeps nothing between requests: the decision the headers are written from travels in a request attribute.
  */
@@ -136,6 +138,11 @@ final readonly class RateLimitEnforcer
         try {
             $decision = $counting->consume($key, $amount, $request)->named($limiter);
         } catch (RuntimeException $runtimeException) {
+            // An HTTP exception is a RuntimeException too, but the limiter's answer to the request, not a failure.
+            if ($runtimeException instanceof HttpExceptionInterface && !$this->limiters->observes($limiter)) {
+                throw $runtimeException;
+            }
+
             return $this->storeFailed($request, $limiter, $route, $form, $runtimeException);
         }
 
