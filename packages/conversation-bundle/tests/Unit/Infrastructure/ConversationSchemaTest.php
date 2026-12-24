@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Tests\Unit\Infrastructure;
 
+use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Schema;
 use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
@@ -53,6 +58,33 @@ final class ConversationSchemaTest extends TestCase
                 'who_can_write:string:1:16:0:0',
             ],
         ], $this->columns($schema));
+    }
+
+    public function testTheParticipantsCompareByteByByteOnMySqlAlone(): void
+    {
+        $collated = static function (AbstractPlatform $platform): array {
+            $columns = [];
+
+            foreach (ConversationTables::configure(Schema::editor()->create(), $platform)->getTables() as $table) {
+                foreach ($table->getColumns() as $column) {
+                    if (null !== $column->getCollation() || null !== $column->getCharset()) {
+                        $columns[] = $table->getObjectName()->toString().'.'.$column->getObjectName()->toString().' '.$column->getCharset().' '.$column->getCollation().($column->getNotnull() ? ' required' : '');
+                    }
+                }
+            }
+
+            return $columns;
+        };
+        $binary = [
+            'phil_conversation_participant.participant utf8mb4 utf8mb4_bin required',
+            'phil_conversation_message.author utf8mb4 utf8mb4_bin',
+            'phil_conversation_reception.participant utf8mb4 utf8mb4_bin required',
+        ];
+
+        self::assertSame($binary, $collated(new MySQLPlatform()));
+        self::assertSame($binary, $collated(new MariaDBPlatform()));
+        self::assertSame([], $collated(new PostgreSQLPlatform()));
+        self::assertSame([], $collated(new SQLitePlatform()));
     }
 
     /**

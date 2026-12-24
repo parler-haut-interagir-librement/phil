@@ -257,6 +257,38 @@ final class AccountFlowTest extends FunctionalTestCase
         self::assertResponseRedirects('/home');
     }
 
+    public function testANewPasswordEndsTheLinkOfAChangeOfAddress(): void
+    {
+        foreach (['reset', 'change'] as $way) {
+            $account = $this->account($way.'@example.com', verified: false);
+            $this->signIn($way.'@example.com');
+            $this->client->request('GET', '/account');
+            $this->client->submitForm('Change the address', ['email' => 'intruder-'.$way.'@example.com']);
+            $link = $this->lastLink();
+            $this->client->request('GET', $link);
+            $form = $this->client->getCrawler()->selectButton('Confirm')->form();
+
+            if ('reset' === $way) {
+                $this->client->request('GET', '/forgot-password');
+                $this->client->submitForm('Send the link', ['email' => 'reset@example.com']);
+                $this->client->request('GET', $this->lastLink());
+                $this->client->submitForm('Save the password', ['password' => 'violet staple horse battery correct']);
+                self::assertSelectorTextContains('main', 'Your address had never been verified');
+            } else {
+                $this->client->request('GET', '/account');
+                $this->client->submitForm('Change the password', ['password' => 'violet staple horse battery correct']);
+                self::assertResponseRedirects('/account?saved=1');
+            }
+
+            $this->client->request('GET', $link);
+            self::assertResponseStatusCodeSame(410);
+            $this->client->submit($form);
+            self::assertResponseStatusCodeSame(410);
+            self::assertSame([$way.'@example.com', null], [$this->accounts()->get($account->id())?->email(), $this->accounts()->get($account->id())?->pendingEmail()]);
+            $this->client->getCookieJar()->clear();
+        }
+    }
+
     public function testAFormWithoutItsTokenIsRefused(): void
     {
         $this->client->request('POST', '/register', ['email' => 'ada@example.com', 'password' => self::PASSWORD, '_token' => 'forged']);

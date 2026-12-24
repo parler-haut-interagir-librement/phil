@@ -71,7 +71,9 @@ final readonly class Store
 
     public static function create(Connection $connection): void
     {
-        foreach (ConversationTables::configure(Schema::editor()->create())->toSql($connection->getDatabasePlatform()) as $sql) {
+        $platform = $connection->getDatabasePlatform();
+
+        foreach (ConversationTables::configure(Schema::editor()->create(), $platform)->toSql($platform) as $sql) {
             $connection->executeStatement($sql);
         }
     }

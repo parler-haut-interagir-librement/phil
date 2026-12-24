@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c251d15a437478175d5c791d9c71ad347e05bfa6ec7c9e735bedd3e0013dbe54 -->
+<!-- phil-dev source-sha256=f3f1b6bde5f3c14e4530324d870a978e95c0b861da814022e010bd9451752d2f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/conversation-bundle` 0.3, sa dernière version de sécurité, et aucune
+  plus ancienne.
 
 ### Sécurité
 

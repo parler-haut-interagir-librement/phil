@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5409f4c993d94ac157d6b350851baf8304a3acde8bc8ace217a1eb8fbee3ecf8 -->
+<!-- phil-dev source-sha256=f1d5739cda611c4591c2cc97fdeaa29c29db695b6189ca73e9b458cd3c8b7abc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Unreleased
 
-La prochaine version est la 0.3.2-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Modifié
 
@@ -18,6 +18,24 @@ La prochaine version est la 0.3.2-alpha.
   les métadonnées de toutes les entités à son premier flush : sous PHP-FPM, 2,5 ms par requête qui écrit, pour
   100 entités, et moins de 0,1 ms maintenant. Seul le mappage est gardé, jamais les données d'un locataire.
   `TenantEncryptedColumns` reçoit le cache et la compilation en arguments facultatifs.
+- **Rupture.** Les sessions des fournisseurs que nomme `authentication.tenant_user_providers` sont limitées au locataire
+  où leurs comptes se sont connectés. Un compte de `default` connecté hors de tout locataire, ou un fournisseur que deux
+  locataires partagent, demande maintenant `shared_sessions`, `shared_tenants` ou un `AccountSharing`
+  ([mise à niveau](doc/fr/upgrading.md#de-la-03-à-la-04)).
+- **Rupture.** Le locataire d'une connexion est mémorisé pour chaque contexte de pare-feu :
+  `RememberSignInTenant::SESSION_KEY` cède la place à `SESSION_KEY_PREFIX`, suivi du contexte, et les sessions ouvertes
+  demandent une nouvelle connexion.
+- **Rupture.** La limitation exige `symfony/security-bundle`, suggéré à la place de `symfony/security-http`.
+
+### Sécurité
+
+- Avec `authentication.tenant_user_providers`, la session d'un compte connecté sur un locataire, son témoin recopié sur
+  l'hôte d'un autre que sert le même pare-feu, y était connectée : le pare-feu essayait les autres fournisseurs de
+  `security.providers`, et celui du compte le rafraîchissait.
+- Un fournisseur déclaré par `id` dans `security.providers` et listé sous `authentication.user_providers` n'était pas
+  limité : le pare-feu gardait le service derrière lui.
+- Se connecter à un pare-feu ne déplace plus la session d'un autre vers le locataire de cette connexion : une personne
+  qui administre un locataire, connectée comme cliente sur un second, ouvrait l'administration du second.
 
 ## 0.3.1-alpha - 2026-12-22
 

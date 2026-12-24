@@ -341,4 +341,24 @@ final class SecurityFlowTest extends FunctionalTestCase
         $this->client->request('GET', '/account');
         self::assertResponseIsSuccessful();
     }
+
+    public function testAResetThatProvesTheAddressLeavesNoSecondStepOfSomeoneElse(): void
+    {
+        $account = $this->account(verified: false);
+        $factors = $this->service(SecondFactors::class);
+        $factors->confirm($account, Totp::fromBase32($factors->enroll($account)['secret'])->at(time()));
+
+        $this->client->request('GET', '/forgot-password');
+        $this->client->submitForm('Send the link', ['email' => 'ada@example.com']);
+        $this->client->request('GET', $this->lastLink());
+        $this->client->submitForm('Save the password', ['password' => 'violet staple horse battery correct']);
+        self::assertSelectorTextContains('main', 'Your address had never been verified');
+
+        $stored = $this->accounts()->get($account->id());
+        self::assertNotNull($stored);
+        self::assertFalse($factors->hasTotp($stored));
+        $this->signIn(password: 'violet staple horse battery correct');
+        $this->client->request('GET', '/account');
+        self::assertResponseIsSuccessful();
+    }
 }

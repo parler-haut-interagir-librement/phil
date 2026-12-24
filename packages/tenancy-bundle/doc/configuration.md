@@ -86,8 +86,8 @@ phil_tenancy:
 | `host_aliases` | `{}` | The canonical host of each alias, one of `hosts`; an alias serves the tenant of its host. An alias that is a host, listed twice or of no host stops the compilation |
 | `redirect_host_aliases` | `true` | Registers `RedirectHostAlias`, which sends a request for an alias to its canonical host, permanently, before any tenant is entered |
 | `shops.<shop>.includes` | `[]` | The shops whose catalogues the shop includes and takes payment for; a malformed network stops the compilation |
-| `authentication.enabled` | `false` | Scopes the sessions of `user_providers`, when `symfony/security-http` is installed ([authentication.md](authentication.md)) |
-| `authentication.user_providers` | `[]` | The service ids of the user providers to decorate |
+| `authentication.enabled` | `false` | Scopes the sessions of `user_providers` and of the providers of `tenant_user_providers`, when `symfony/security-bundle` is installed ([authentication.md](authentication.md)) |
+| `authentication.user_providers` | `[]` | The service ids of the user providers to scope, besides those of `tenant_user_providers` |
 | `authentication.account_sharing` | `null` | The id of the application's `AccountSharing`; by default `ConfiguredAccountSharing` |
 | `authentication.shared_sessions` | `false` | Whether a session opened in no tenant, as on a central back office, is signed in on every tenant; read by `ConfiguredAccountSharing` |
 | `authentication.shared_tenants` | `[]` | Groups of tenants whose accounts are signed in on every tenant of the group |
@@ -121,8 +121,8 @@ phil_tenancy:
 | `Application\Shop\ShopContext` | always; public | The shop of the request, its catalogues and the origin of an order |
 | `Infrastructure\Http\ConfiguredHostTenants`, `ResolveHostTenant` | `hosts` or `host_aliases` set | The tenant of each host and alias, entered before the firewall; `HostTenants` and `HostAliases` aliased to `ConfiguredHostTenants` |
 | `Infrastructure\Http\RedirectHostAlias` | `host_aliases` set, `redirect_host_aliases` | Each alias sent to its canonical host, before `ResolveHostTenant` and the firewall |
-| `Infrastructure\Security\ConfiguredAccountSharing`, `RememberSignInTenant` | `authentication.enabled`, `symfony/security-http` installed | The shared accounts; the tenant of each login, in the session |
-| `phil_tenancy.scoped_user_provider.<provider>` | `authentication.enabled`, one per user provider | `TenantScopedUserProvider`, decorating the provider |
+| `Infrastructure\Security\ConfiguredAccountSharing`, `RememberSignInTenant` | `authentication.enabled`, `symfony/security-bundle` installed | The shared accounts; the tenant of each login, in the session |
+| `phil_tenancy.scoped_user_provider.<provider>` | `authentication.enabled`, one per user provider of `user_providers` and `tenant_user_providers` | `TenantScopedUserProvider`, decorating the provider |
 | `phil_tenancy.request_matcher.<name>` | `authentication.enabled`, one per tenant firewall | `TenantRequestMatcher` |
 | `phil_tenancy.user_provider.<name>` | `authentication.enabled`, one per entry of `tenant_user_providers` | `TenantUserProviders`; each tenant's provider built only when asked for |
 | `Infrastructure\Mailer\ConfiguredTenantMailSettings` | `mailer.tenants` set | The mail settings of each tenant |
@@ -176,4 +176,4 @@ autoconfiguration and called by the context.
 | `TenantPools::MAX_TENANTS` | `32` | Most tenants' pools a scoped pool keeps at once |
 | `TenantCachePass::SHARED_POOLS` | Symfony's pools built on `cache.app` | The pools every tenant shares without being listed ([cache.md](cache.md)) |
 | `TenantCachePass::DECORATOR_SUFFIX` | `.phil_tenancy` | The suffix of the decorator of each scoped pool |
-| `RememberSignInTenant::SESSION_KEY` | `_phil_tenancy.signed_in_on` | The session attribute holding the tenant an account signed in on |
+| `RememberSignInTenant::SESSION_KEY_PREFIX` | `_phil_tenancy.signed_in_on.` | Followed by the context of a firewall, the session attribute holding the tenant an account signed in on |

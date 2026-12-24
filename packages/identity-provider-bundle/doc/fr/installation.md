@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d98b6bdea0b7a3a332589730728c96492432945ba35c751b130397ac860e41da -->
+<!-- phil-dev source-sha256=6f474fe0ac62036a0a29fa3a2910fbdb1e923ced6f24909564f3d90f481ee205 -->
 # Installation
 
 ```sh
@@ -41,6 +41,12 @@ utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/
 - `ExternalProvider::start()` rend un `ExternalStart`, la réponse et son `state`, et `state()` lit celui que le retour
   rapporte : un fournisseur à vous ajoute les deux. Avec un gabarit à vous pour `external/identities`, faites le lien
   vers la route `phil_identity_provider_external_link_confirm`.
+- Les liens qui confirment un changement d'adresse envoyés avant la mise à niveau cessent de fonctionner : la personne
+  redemande le changement.
+- Une réinitialisation qui vérifie l'adresse pour la première fois retire les clés d'accès, seconds facteurs, identités
+  liées, numéro de téléphone, autres adresses et consentements ajoutés avant. Avec un gabarit à vous pour
+  `account/reset_done`, montrez `reset.first_proof` quand `first_proof` est vrai. Un `Accounts` que vous construisez
+  vous-même prend `SignInMethods` en dernier pour le faire.
 
 ## Mise à niveau depuis 0.5
 

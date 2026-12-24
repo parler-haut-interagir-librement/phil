@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ed72ca269d624fed07a9ef5c1e06fcf0a2906c12163f7738fa6f1c9233e0ffd -->
+<!-- phil-dev source-sha256=ec4eca31eaf9df773627b0e664c0264eaa1628eca585b88b01254eb7287b0c2f -->
 # Référence
 
 ## Types publics
@@ -13,6 +13,7 @@
 | `Application\EmailCanonicalizer` | La forme canonique d'une adresse, son sous-adressage omis sur demande. |
 | `Application\Identifier\UlidAccountIdGenerator`, `UuidV7AccountIdGenerator` | Les identifiants des nouveaux comptes : ULID ou UUIDv7. |
 | `Application\AccountLinks`, `Application\SignedLinks` | Les liens qui vérifient une adresse, confirment un changement d'adresse et réinitialisent un mot de passe, signés ou conservés. |
+| `Application\SignInMethods` | Les clés d'accès, seconds facteurs, identités liées, autres adresses et consentements d'un compte, retirés ensemble. |
 | `Application\PasswordRules` | Ce qu'un nouveau mot de passe doit être. |
 | `Application\Passkeys` | Les cérémonies WebAuthn et la liste des clés d'accès. |
 | `Application\SecondFactors` | L'application d'authentification et les codes de récupération. |

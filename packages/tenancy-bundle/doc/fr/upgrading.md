@@ -1,5 +1,31 @@
-<!-- phil-dev source-sha256=ce5a4bb8fd72d9630abd78d2bc307a3d4efdf354a38797af32272e8578085c22 -->
+<!-- phil-dev source-sha256=d331ba6d9552fffd1ba2acdb37c0f5a9cdd3635d21d9e96ef28d0ef0a45508c6 -->
 # Mise à niveau
+
+## De la 0.3 à la 0.4
+
+La 0.4 ferme deux passages entre locataires dans les sessions limitées ([authentication.md](authentication.md)). Chaque
+session ouverte sur un locataire avant la mise à niveau demande une nouvelle connexion.
+
+### Les fournisseurs des locataires sont limités
+
+Les fournisseurs que `authentication.tenant_user_providers` nomme sous `tenants` et `default` sont limités au locataire
+où leurs comptes se sont connectés, sans être listés sous `user_providers`. Deux usages qui marchaient sont maintenant
+refusés tant que l'application ne les déclare pas :
+
+- un compte de `default` qui se connecte sur un hôte sans locataire, comme le personnel sur un hôte central, puis va sur
+  l'hôte d'un locataire : réglez `shared_sessions: true`, ou donnez un `AccountSharing` ;
+- deux locataires servis par un même fournisseur, dont les comptes passent de l'un à l'autre : listez les deux dans un
+  groupe de `shared_tenants`.
+
+### Un locataire mémorisé pour chaque pare-feu
+
+La session garde le locataire d'une connexion sous `_phil_tenancy.signed_in_on.<contexte>`, le contexte du pare-feu, et
+non plus sous `_phil_tenancy.signed_in_on` pour tous. Le code qui lisait `RememberSignInTenant::SESSION_KEY` lit
+`RememberSignInTenant::SESSION_KEY_PREFIX` suivi du contexte ; la valeur est `false` pour une connexion hors de tout
+locataire. `RememberSignInTenant` et `TenantScopedUserProvider` prennent de nouveaux arguments, pour une application qui
+les construit elle-même.
+
+La limitation exige maintenant `symfony/security-bundle` : avec `symfony/security-http` seul, rien n'est enregistré.
 
 ## De la 0.2 à la 0.3
 

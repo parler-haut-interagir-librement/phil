@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Changed
+
+- The development requirements take `phil/conversation-bundle` 0.3, its latest security release, and no earlier one.
+
 ### Security
 
 - Refuses `phil/helpdesk-bundle` before 0.3.1-alpha, its latest security release, when installed; earlier versions are

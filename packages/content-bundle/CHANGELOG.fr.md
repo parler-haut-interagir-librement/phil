@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b204e6f49782aad0539f4170085d8b30120478cac2bad18fcd2ba0ebfea6050e -->
+<!-- phil-dev source-sha256=e50e89ee2da0cb64687d3584ef732b04d7b23e87b82b619709c2f2373745e144 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.5.2-alpha.
 
 - Les dépendances de développement prennent `phil/search-bundle` 0.6, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Refuse `phil/tenancy-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.5.1-alpha - 2026-12-22
 

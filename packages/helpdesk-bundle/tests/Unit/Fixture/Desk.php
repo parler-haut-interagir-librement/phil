@@ -89,7 +89,9 @@ final readonly class Desk
 
     public static function create(Connection $connection): void
     {
-        foreach (HelpdeskTables::configure(ConversationTables::configure(Schema::editor()->create()))->toSql($connection->getDatabasePlatform()) as $sql) {
+        $platform = $connection->getDatabasePlatform();
+
+        foreach (HelpdeskTables::configure(ConversationTables::configure(Schema::editor()->create(), $platform))->toSql($platform) as $sql) {
             $connection->executeStatement($sql);
         }
     }

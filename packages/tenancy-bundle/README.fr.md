@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9be9b676a6386aeafc8cb06bbb9d2a8c2e21b50aa7f59d921933fb61ad831c69 -->
+<!-- phil-dev source-sha256=7cf55ece11b398c73e2158e232c46e9d43ff43be70b755ff55f4dd323ab52a17 -->
 # phil/tenancy-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tenancy-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tenancy-bundle)
@@ -124,7 +124,7 @@ public function orders(#[CurrentTenant] TenantId $tenant, OrderRepository $order
 
 PHP 8.5 ou plus récent ; `doctrine/orm` 3.5 ou plus récent ; `phil/ddd-bundle` 0.1 ; `symfony/config`,
 `symfony/dependency-injection`, `symfony/http-foundation`, `symfony/http-kernel` et `symfony/routing` 8.2 ou plus
-récent ; `phil/url` 0.1 ; `psr/event-dispatcher` 1.0. `symfony/console`, `symfony/messenger`, `symfony/security-http`,
+récent ; `phil/url` 0.1 ; `psr/event-dispatcher` 1.0. `symfony/console`, `symfony/messenger`, `symfony/security-bundle`,
 `symfony/mailer`, `league/flysystem` et `twig/twig` sont suggérés.
 
 ## Contribuer

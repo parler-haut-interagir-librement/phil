@@ -148,6 +148,20 @@ abstract class ServerTestCase extends TestCase
         self::assertSame([$direct->id->value], $this->connection->fetchFirstColumn('SELECT id FROM '.ConversationTables::CONVERSATION));
     }
 
+    public function testAnotherSpellingOfAParticipantIsSomeoneElse(): void
+    {
+        $store = new Store($this->connection);
+        $store->blocks->block('member-42', 'ada');
+        $store->conversations->startDirect(Store::id('ada'), Store::id('MEMBER-42'), 'Despite the block');
+        self::assertSame([], $store->conversations->inbox(Store::id('member-42')));
+        self::assertSame(0, $store->conversations->unreadConversations(Store::id('member-42')));
+
+        $group = $store->conversations->startGroup(Store::id('aB3x'), [Store::id('Ab3X')], null, 'From aB3x');
+        $store->repository->forget(Store::id('Ab3X'));
+        self::assertSame(['From aB3x'], $this->bodies($store->repository->messages($group->id, 5)));
+        self::assertTrue($store->repository->participation($group->id, Store::id('aB3x'))?->isActive());
+    }
+
     public function testTheMasterKeyRotates(): void
     {
         $before = new Store($this->connection, new SealerStandIn('k2025'));

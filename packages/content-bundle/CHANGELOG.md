@@ -14,6 +14,11 @@ The next version is 0.5.2-alpha.
 
 - The development requirements take `phil/search-bundle` 0.6, the minor version released with it, and no earlier one.
 
+### Security
+
+- Refuses `phil/tenancy-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.5.1-alpha - 2026-12-22
 
 ### Changed

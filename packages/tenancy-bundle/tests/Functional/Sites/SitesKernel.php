@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  * Several sites in one application: four shop hosts under `shop.test`, whose session cookie they share, so that only
  * the bundle keeps an account signed in on one shop from being signed in on another. `general` includes the
  * catalogue of `rose`; `tavern` stands alone. SecurityBundle signs in the account named by `X-Login`, from a memory
- * provider the bundle scopes. Mail is sent through a queue, and each shop sends it its own way.
+ * provider the bundle scopes; `/admin` has a firewall of its own, and `/api` a stateless one. Mail is sent through a queue, and each shop sends it its own way.
  */
 final class SitesKernel extends Kernel
 {
@@ -69,7 +69,11 @@ final class SitesKernel extends Kernel
 
         $container->extension('security', [
             'providers' => ['members' => ['memory' => ['users' => ['ana' => ['roles' => ['ROLE_USER']]]]]],
-            'firewalls' => ['main' => ['lazy' => true, 'provider' => 'members', 'custom_authenticators' => [HeaderAuthenticator::class]]],
+            'firewalls' => [
+                'admin' => ['pattern' => '^/admin', 'lazy' => true, 'provider' => 'members', 'custom_authenticators' => [HeaderAuthenticator::class]],
+                'api' => ['pattern' => '^/api', 'stateless' => true, 'provider' => 'members', 'custom_authenticators' => [HeaderAuthenticator::class]],
+                'main' => ['lazy' => true, 'provider' => 'members', 'custom_authenticators' => [HeaderAuthenticator::class]],
+            ],
             'access_control' => [['path' => '^/account', 'roles' => 'ROLE_USER']],
         ]);
 
@@ -97,6 +101,8 @@ final class SitesKernel extends Kernel
     {
         $routes->add('whoami', '/whoami')->controller([SitesController::class, 'whoami']);
         $routes->add('account', '/account')->controller([SitesController::class, 'whoami']);
+        $routes->add('admin', '/admin/whoami')->controller([SitesController::class, 'whoami']);
+        $routes->add('api', '/api/whoami')->controller([SitesController::class, 'whoami']);
         $routes->add('mail', '/mail')->controller([SitesController::class, 'mail']);
         $routes->add('catalogues', '/catalogues')->controller([SitesController::class, 'catalogues']);
     }

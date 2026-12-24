@@ -11,10 +11,12 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Component\Security\Core\User\InMemoryUserProvider;
 
 /**
- * Two clubs in one application, each with its own members: `club-a.test`, also reached as `www.club-a.test`, and
- * `club-b.test`, which signs its members in with a firewall of its own. Each club loads its accounts from its own
+ * Clubs in one application, each with its own members: `club-a.test`, also reached as `www.club-a.test`, `club-b.test`,
+ * which signs its members in with a firewall of its own, and `club-c.test`, whose provider is a service of the
+ * application. Each club loads its accounts from its own
  * provider; a request in no club, from the staff's. SecurityBundle signs in the account named by `X-Login`.
  */
 final class MembersKernel extends Kernel
@@ -63,6 +65,7 @@ final class MembersKernel extends Kernel
             'providers' => [
                 'a_members' => ['memory' => ['users' => ['ana' => ['roles' => ['ROLE_MEMBER']]]]],
                 'b_members' => ['memory' => ['users' => ['ben' => ['roles' => ['ROLE_MEMBER']]]]],
+                'c_members' => ['id' => 'app.c_members'],
                 'staff' => ['memory' => ['users' => ['sam' => ['roles' => ['ROLE_STAFF']]]]],
                 'members' => ['id' => 'phil_tenancy.user_provider.members'],
             ],
@@ -73,13 +76,13 @@ final class MembersKernel extends Kernel
         ]);
 
         $container->extension('phil_tenancy', [
-            'hosts' => ['club-a.test' => 'a', 'club-b.test' => 'b'],
+            'hosts' => ['club-a.test' => 'a', 'club-b.test' => 'b', 'club-c.test' => 'c'],
             'host_aliases' => ['www.club-a.test' => 'club-a.test'],
             'authentication' => [
                 'tenant_firewalls' => ['club_b' => ['b']],
                 'tenant_user_providers' => [
                     'members' => [
-                        'tenants' => ['a' => 'security.user.provider.concrete.a_members', 'b' => 'security.user.provider.concrete.b_members'],
+                        'tenants' => ['a' => 'security.user.provider.concrete.a_members', 'b' => 'security.user.provider.concrete.b_members', 'c' => 'security.user.provider.concrete.c_members'],
                         'default' => 'security.user.provider.concrete.staff',
                     ],
                 ],
@@ -90,6 +93,7 @@ final class MembersKernel extends Kernel
         $services->defaults()->autowire();
         $services->set('logger', NullLogger::class);
         $services->set(HeaderAuthenticator::class);
+        $services->set('app.c_members', InMemoryUserProvider::class)->args([['cid' => ['roles' => ['ROLE_MEMBER']]]]);
         $services->set(MembersController::class)->tag('controller.service_arguments')->public();
     }
 

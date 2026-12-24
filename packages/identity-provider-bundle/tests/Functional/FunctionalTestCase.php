@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Mime\Email;
 
 /**
  * A browser on the test application, its tables created afresh, with the helpers every flow starts from.
@@ -119,6 +120,18 @@ abstract class FunctionalTestCase extends WebTestCase
     protected function content(): string
     {
         return (string) $this->client->getResponse()->getContent();
+    }
+
+    /**
+     * The first link of the last email sent.
+     */
+    protected function lastLink(): string
+    {
+        $email = array_last(self::getMailerMessages());
+        self::assertInstanceOf(Email::class, $email);
+        preg_match('#href="([^"]+)"#', (string) $email->getHtmlBody(), $link);
+
+        return html_entity_decode($link[1] ?? '');
     }
 
     protected function location(): string

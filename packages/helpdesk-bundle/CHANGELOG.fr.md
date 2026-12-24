@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9e186d6846bdc292c0600278603aa5255a03bf3aa7f229a4caa49be0ce11a08 -->
+<!-- phil-dev source-sha256=130e503b4b4a1def9596e48ab7ff53222fb9a0d04b1ff78456690c743333d01f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.3.1-alpha.
   la nouvelle route `phil_helpdesk_read`, `/{id}/read`, jusqu'au dernier message qu'elle a montré. Le contrôleur de
   `phil/conversation-bundle` soumet le formulaire à l'ouverture de la page ; sans lui, le demandeur emploie le bouton
   « Marquer comme lue ». Une application qui surcharge `request.html.twig` y ajoute ce formulaire.
+- Exige `phil/conversation-bundle` 0.3.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.0-alpha - 2026-12-22
 

@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.2-alpha.
+The next version is 0.4.0-alpha.
 
 ### Changed
 
@@ -17,6 +17,22 @@ The next version is 0.3.2-alpha.
   its first flush: under PHP-FPM, 2.5 ms per request that writes, for 100 entities, and less than 0.1 ms now. Only the
   mapping is kept, never the data of a tenant. `TenantEncryptedColumns` takes the cache and the build as optional
   arguments.
+- **Break.** The sessions of the providers `authentication.tenant_user_providers` names are scoped to the tenant their
+  accounts signed in on. An account of `default` signed in on no tenant, or a provider two tenants share, now needs
+  `shared_sessions`, `shared_tenants` or an `AccountSharing` ([upgrading](doc/upgrading.md#from-03-to-04)).
+- **Break.** The tenant of a login is remembered for each firewall context: `RememberSignInTenant::SESSION_KEY` gives
+  way to `SESSION_KEY_PREFIX`, followed by the context, and the open sessions ask for a new login.
+- **Break.** Scoping needs `symfony/security-bundle`, suggested in place of `symfony/security-http`.
+
+### Security
+
+- With `authentication.tenant_user_providers`, the session of an account signed in on one tenant, its cookie copied to
+  the host of another that the same firewall serves, was signed in there: the firewall tried the other providers of
+  `security.providers`, and the account's own refreshed it.
+- A provider declared by `id` in `security.providers` and listed under `authentication.user_providers` was not scoped:
+  the firewall kept the service behind it.
+- Signing in on one firewall no longer moves the session of another to the tenant of that login: an administrator of one
+  tenant, signed in as a customer on a second one, opened the administration of the second.
 
 ## 0.3.1-alpha - 2026-12-22
 

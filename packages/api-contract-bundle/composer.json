@@ -36,7 +36,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phil/tenancy-bundle": "^0.3@dev",
+        "phil/tenancy-bundle": "^0.4@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "psr/log": "^3.0",
@@ -57,6 +57,7 @@
         "symfony/yaml": "^8.2"
     },
     "conflict": {
+        "phil/tenancy-bundle": "<0.4",
         "symfony/http-client": "<8.2.2",
         "symfony/security-core": "<8.2.2"
     },

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a521659227bfb6a2175b650e75c0f7940643245eab5649671b09cbe8ae711b89 -->
+<!-- phil-dev source-sha256=4f7b12b9369a3ab50100817daf17c4fbbaa21992683a2cf17991f23ae4637433 -->
 # Authentification par locataire
 
 Trois choses peuvent différer d'un locataire à l'autre : une session ouverte sur un locataire est-elle ouverte sur un
@@ -29,20 +29,29 @@ phil_tenancy:
 
 `user_providers` liste les identifiants de service des fournisseurs à limiter ; SecurityBundle nomme
 `security.user.provider.concrete.members` le fournisseur `members` de `security.providers`. La limitation exige
-`symfony/security-http`.
+`symfony/security-bundle`.
 
 ### Comment ça marche
 
 | Quand | Ce qui se passe |
 |---|---|
-| Une connexion réussit (`LoginSuccessEvent`) | `RememberSignInTenant` écrit le locataire de la requête de connexion dans la session de l'application, sous `_phil_tenancy.signed_in_on` ; une connexion dans aucun locataire le supprime |
-| Une déconnexion (`LogoutEvent`) | Le locataire est supprimé, même quand le pare-feu garde la session |
-| Le pare-feu rafraîchit le compte d'une session | `TenantScopedUserProvider` laisse le fournisseur de l'application rafraîchir le compte, puis le refuse quand la requête agit dans un autre locataire que celui où la session s'est connectée, à moins qu'`AccountSharing` ne le partage |
+| Une connexion réussit (`LoginSuccessEvent`) | `RememberSignInTenant` écrit le locataire de la requête de connexion dans la session de l'application, sous `_phil_tenancy.signed_in_on.<contexte>`, le contexte du pare-feu qui connecte ; `false` pour une connexion dans aucun locataire. Un pare-feu sans état n'écrit rien |
+| Une déconnexion (`LogoutEvent`) | Le locataire de ce contexte est supprimé, même quand le pare-feu garde la session |
+| Le pare-feu rafraîchit le compte d'une session | `TenantScopedUserProvider` laisse le fournisseur de l'application rafraîchir le compte, puis le refuse quand la requête agit dans un autre locataire que celui où la session s'est connectée sous ce contexte de pare-feu, à moins qu'`AccountSharing` ne le partage |
 
 Le refus est une `UserNotFoundException`, la réponse d'un fournisseur dont le compte n'existe plus : l'écouteur de
 contexte du pare-feu abandonne le jeton **avant** `access_control` et les authentificateurs. La requête continue en
 anonyme, et une page protégée demande une connexion sur ce locataire. Le pare-feu retire aussi le jeton de la session
 partagée : le compte doit donc se reconnecter aussi sur le premier locataire.
+
+Chaque contexte de pare-feu garde son propre locataire, comme il garde son propre jeton : connectée sur `rose` dans
+l'administration, puis sur `tavern` comme cliente, une même session n'ouvre ni l'administration de `tavern` ni le compte
+client de `rose`.
+
+Le pare-feu essaie tour à tour chaque fournisseur de `security.providers` qui reconnaît la classe d'un compte, jusqu'à
+ce que l'un d'eux le rafraîchisse : un fournisseur oublié ramènerait le compte qu'un autre a refusé. Listez sous
+`user_providers` chaque fournisseur dont les comptes doivent rester sur leur locataire. Ceux que `tenant_user_providers`
+nomme sont limités sans être listés.
 
 Le locataire de la requête doit être connu pendant que le pare-feu s'exécute : il l'est quand l'hôte de la requête le
 sert ([hosts-and-shops.md](hosts-and-shops.md)). Le locataire que `ResolveActiveTenant` trouve d'après le choix du
@@ -193,8 +202,13 @@ security:
 
 Un compte inconnu est une `UserNotFoundException`, la réponse d'un fournisseur dont le compte n'existe pas. Le locataire
 est celui de la requête au moment où le pare-feu s'exécute, que l'hôte de la requête donne. Les fournisseurs des
-locataires ne sont construits que lorsqu'une requête en demande un. Un fournisseur d'utilisateurs que `user_providers`
-limite peut être l'un d'eux, ou celui-ci.
+locataires ne sont construits que lorsqu'une requête en demande un.
+
+Les sessions des fournisseurs listés sous `tenants` et `default` sont [limitées à leur
+locataire](#des-sessions-limitées-à-leur-locataire), sans les nommer sous `user_providers` : la session d'un club, son
+témoin recopié sur l'hôte d'un autre, n'y connecte personne. Il en va de même de la session d'un compte de `default`,
+ouverte hors de tout locataire, sur l'hôte d'un locataire. Déclarez ce qui doit être partagé, par `shared_sessions`,
+`shared_tenants` ou un `AccountSharing` ([comptes partagés](#les-comptes-partagés)).
 
 Désignez chaque membre par un identifiant stable — la `property` d'un fournisseur d'entités, l'identifiant d'un
 fournisseur d'identité —, jamais par une adresse courriel : l'identifiant est ce que la session mémorise et ce que lit

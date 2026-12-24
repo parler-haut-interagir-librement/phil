@@ -5,50 +5,61 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Infrastructure\Security;
 
 use Phil\TenancyBundle\Application\TenantContext;
-use Phil\TenancyBundle\Domain\ValueObject\TenantId;
+use Psr\Container\ContainerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 
 /**
  * Remembers, in the application's session, the tenant an account signed in on — the tenant the login request acted
- * in — and forgets it on logout, so that {@see TenantScopedUserProvider} can tell the tenant of the session from the
- * tenant of a later request. A login in no tenant remembers none, and its session is not scoped.
+ * in, or none — and forgets it on logout, so that {@see TenantScopedUserProvider} can tell the tenant of the session
+ * from the tenant of a later request.
+ *
+ * Each firewall context keeps its own, as it keeps its own token: one session can hold an account of the
+ * administration signed in on a tenant and a customer signed in on another. A stateless firewall keeps none.
  */
 final readonly class RememberSignInTenant
 {
-    public const string SESSION_KEY = '_phil_tenancy.signed_in_on';
+    /**
+     * Followed by the context of the firewall. The value is the tenant's reference, or false for a login in no tenant.
+     */
+    public const string SESSION_KEY_PREFIX = '_phil_tenancy.signed_in_on.';
 
+    /**
+     * @param ContainerInterface $firewalls the {@see FirewallConfig} of each firewall, by its name
+     */
     public function __construct(
         private TenantContext $context,
+        private ContainerInterface $firewalls,
+        private Security $security,
     ) {
     }
 
     public function onLoginSuccess(LoginSuccessEvent $event): void
     {
-        $request = $event->getRequest();
+        // Not the firewall of the request: `Security::login()` may sign in on another one.
+        $firewall = $this->firewalls->has($event->getFirewallName()) ? $this->firewalls->get($event->getFirewallName()) : null;
+        $context = $firewall instanceof FirewallConfig ? $this->sessionContext($firewall) : null;
 
-        if (!$request->hasSession()) {
-            return;
+        if (null !== $context && $event->getRequest()->hasSession()) {
+            $event->getRequest()->getSession()->set(self::SESSION_KEY_PREFIX.$context, $this->context->current()->value ?? false);
         }
-
-        $tenant = $this->context->current();
-        $session = $request->getSession();
-
-        if ($tenant instanceof TenantId) {
-            $session->set(self::SESSION_KEY, $tenant->value);
-
-            return;
-        }
-
-        $session->remove(self::SESSION_KEY);
     }
 
     public function onLogout(LogoutEvent $event): void
     {
         $request = $event->getRequest();
+        $firewall = $this->security->getFirewallConfig($request);
+        $context = $firewall instanceof FirewallConfig ? $this->sessionContext($firewall) : null;
 
-        if ($request->hasSession()) {
-            $request->getSession()->remove(self::SESSION_KEY);
+        if (null !== $context && $request->hasSession()) {
+            $request->getSession()->remove(self::SESSION_KEY_PREFIX.$context);
         }
+    }
+
+    private function sessionContext(FirewallConfig $firewall): ?string
+    {
+        return $firewall->isStateless() ? null : $firewall->getContext();
     }
 }

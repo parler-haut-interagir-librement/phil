@@ -16,6 +16,8 @@ The next version is 0.9.0-alpha.
   keys an earlier version kept in clear. To run once after the upgrade.
 - `GET /account/identities/link/{provider}`, the page that asks to confirm the link of a federated identity, where the
   person comes back after a recent proof; the page of the linked identities leads to it.
+- `SignInMethods`, which removes together the passkeys, second factors, linked identities, other addresses and consents
+  of an account, and the event `identity.account.unproven_methods_removed`.
 
 ### Changed
 
@@ -24,11 +26,21 @@ The next version is 0.9.0-alpha.
 - **Break.** `secrets.allow_plaintext_secrets` and `PlainSecretCipher` are gone. `SecretCipher` is registered only with
   `secrets.kms_key`, and `SigningKeys` only with the source `database`. With the source `file` or `service`, the module
   `oidc` starts without `secrets.kms_key`.
+- **Break.** The links that confirm a change of address sent before the upgrade stop working: the person asks for the
+  change again.
+- **Break.** A password reset that verifies the address for the first time removes the passkeys, the authenticator
+  application, the recovery codes, the linked identities, the phone number, the other addresses and the consents added
+  before; the page says so. An account whose address was already verified keeps them.
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.3.3.
 
 ### Security
 
+- A new password, changed, reset or removed, drops the change of address that waits and ends its link. Someone who had
+  registered the address of another person, or stolen the password, could keep that link, follow it after the owner had
+  reset the password, and take the account back.
+- A password reset that proves the address for the first time removes the other ways to sign in that someone else could
+  have added before: their passkey still opened the account, and the owner could not remove it.
 - A federated identity is linked only by the answer of the start the person confirmed, told by its `state`: when they had
   left a link halfway at the provider, a page of another site could, for ten minutes, send them back with an identity of
   its own, which was linked to their account and could then sign in to it (audit P-2).

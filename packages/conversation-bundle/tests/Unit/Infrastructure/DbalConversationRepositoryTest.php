@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Phil\ConversationBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
@@ -183,6 +186,43 @@ final class DbalConversationRepositoryTest extends TestCase
         self::assertSame(['messages' => 0, 'participations' => 0, 'conversations' => 0], $store->repository->forget(Store::id('ada')));
     }
 
+    /**
+     * The tables of an earlier version on MySQL, before their migration: SQLite plays their collation.
+     */
+    public function testATableThatIgnoresCaseGivesAParticipantNothingOfAnother(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+
+        foreach (ConversationTables::configure(Schema::editor()->create())->toSql($connection->getDatabasePlatform()) as $sql) {
+            $connection->executeStatement((string) preg_replace('/\b(participant|author) VARCHAR\(190\)/', '$0 COLLATE NOCASE', $sql));
+        }
+
+        $store = new Store($connection);
+        $other = $store->conversations->startGroup(Store::id('ADA'), [Store::id('bob')], null, 'Not for ada');
+        $own = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], null, 'From ada');
+        self::assertEquals(2, $connection->fetchOne("SELECT COUNT(*) FROM phil_conversation_participant WHERE participant = 'ada'"), 'The table mixes them.');
+
+        $conversations = static fn (array $entries): array => array_map(static fn (InboxEntry $entry): string => $entry->conversation->id->value, $entries);
+        self::assertNull($store->repository->participation($other->id, Store::id('ada')));
+        self::assertInstanceOf(Participation::class, $store->repository->participation($own->id, Store::id('ada')));
+        self::assertSame([$own->id->value], $conversations($store->repository->inbox(Store::id('ada'), 10)));
+        self::assertSame([$own->id->value], $conversations($store->repository->conversationsOf(Store::id('ada'))));
+        self::assertSame(['From ada'], array_map(static fn (Message $message): ?string => $message->body, $store->repository->messagesBy(Store::id('ada'))));
+    }
+
+    public function testTheTablesOfMySqlAreGeneratedWithTheirCollation(): void
+    {
+        $connection = self::createStub(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn(new MySQLPlatform());
+        $manager = self::createStub(EntityManagerInterface::class);
+        $manager->method('getConnection')->willReturn($connection);
+        $event = new GenerateSchemaEventArgs($manager, Schema::editor()->create());
+
+        new SchemaListener($connection)->postGenerateSchema($event);
+
+        self::assertSame('utf8mb4_bin', $event->getSchema()->getTable(ConversationTables::PARTICIPANT)->getColumn('participant')->getCollation());
+    }
+
     public function testAParticipationTheStoreCountsNoChangeOfIsNotInsertedTwice(): void
     {
         $store = new Store(ChangedRowsConnection::sqlite());
@@ -197,6 +237,15 @@ final class DbalConversationRepositoryTest extends TestCase
 
         self::assertCount(1, $store->repository->participations($id));
         self::assertTrue($store->repository->participation($id, Store::id('ada'))?->isMuted());
+    }
+
+    public function testAReadMarkThatIsNoNumberLeavesEverythingUnread(): void
+    {
+        $store = new Store();
+        $direct = $store->conversations->startDirect(Store::id('ada'), Store::id('bob'), 'Hi');
+        $store->connection->executeStatement("UPDATE phil_conversation_participant SET read_up_to = 'x' WHERE participant = 'bob'");
+
+        self::assertSame(0, $store->repository->participation($direct->id, Store::id('bob'))?->readUpTo());
     }
 
     public function testAMuteIsKeptAsABooleanNotAsText(): void

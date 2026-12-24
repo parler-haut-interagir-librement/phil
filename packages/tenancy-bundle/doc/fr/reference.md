@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3462fe0bbe3a5caf17e00b7090d3f41269f59f6aaf8d91fb0f1e8d8188dc5d7c -->
+<!-- phil-dev source-sha256=0a2da5d2d7170fde99ac680c66d0f1cdc528f5681b3c80282222664acbd50c12 -->
 # Référence
 
 Chaque type public du bundle, par couche.
@@ -61,7 +61,8 @@ Chaque type public du bundle, par couche.
 | `Http\RedirectHostAlias` | `final readonly class`, écouteur de requêtes | Envoie un alias vers son hôte canonique : `301`, ou `308` pour une méthode autre que `GET` et `HEAD` | Implémenté et testé |
 | `Http\ResolveHostTenant` | `final class`, écouteur de requêtes | Entre le locataire de l'hôte avant le pare-feu ; avertit une fois par processus sans hôtes de confiance | Implémenté et testé |
 | `Security\TenantScopedUserProvider` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | Refuse le compte d'une session sur un autre locataire que le sien | Implémenté et testé |
-| `Security\RememberSignInTenant` | `final readonly class`, écouteur de sécurité | Le locataire de chaque connexion, dans la session | Implémenté et testé |
+| `Security\RememberSignInTenant` | `final readonly class`, écouteur de sécurité | Le locataire de chaque connexion, dans la session, par contexte de pare-feu | Implémenté et testé |
+| `Security\ScopedUserProvidersPass` | `final class`, passe de compilation | Dirige les pare-feux vers les fournisseurs limités | Implémenté et testé |
 | `Security\TenantRequestMatcher` | `final readonly class`, `RequestMatcherInterface` | Retient les requêtes de ses locataires, pour un pare-feu de chaque locataire | Implémenté et testé |
 | `Security\TenantUserProviders` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | Le fournisseur d'utilisateurs du locataire de la requête, ou celui par défaut ; aucun compte sans l'un ni l'autre | Implémenté et testé |
 | `Security\ConfiguredAccountSharing` | `final readonly class`, `AccountSharing` | Les groupes de locataires partagés et les liens entre boutiques | Implémenté et testé |

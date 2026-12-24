@@ -28,7 +28,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/bench": "^0.1@dev",
-        "phil/tenancy-bundle": "^0.3@dev",
+        "phil/tenancy-bundle": "^0.4@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
@@ -48,6 +48,7 @@
         "symfony/workflow": "^8.2.2"
     },
     "conflict": {
+        "phil/tenancy-bundle": "<0.4",
         "symfony/http-foundation": "<8.2.2",
         "symfony/http-kernel": "<8.2.2",
         "symfony/security-core": "<8.2.2",

@@ -12,6 +12,7 @@ The next version is 0.1.1-alpha.
 
 ### Changed
 
+- The development requirements take `phil/conversation-bundle` 0.3, its latest security release, and no earlier one.
 - The development requirements take `phil/helpdesk-bundle` 0.3, the minor version its main branch opens, and no earlier
   one.
 

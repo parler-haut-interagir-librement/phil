@@ -12,6 +12,8 @@ use Phil\TenancyBundle\Infrastructure\Security\RememberSignInTenant;
 use Phil\TenancyBundle\Infrastructure\Security\TenantScopedUserProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -116,10 +118,10 @@ final class TenantScopedUserProviderTest extends TestCase
     public function testARequestWithoutASessionIsNotScoped(): void
     {
         $requests = new RequestStack([Request::create('/')]);
-        $provider = new TenantScopedUserProvider($this->users(), $this->context('tavern'), $requests, new ConfiguredAccountSharing());
+        $provider = new TenantScopedUserProvider($this->users(), $this->context('tavern'), $requests, new ConfiguredAccountSharing(), $this->security());
 
         self::assertSame('ana', $provider->refreshUser(new InMemoryUser('ana', null))->getUserIdentifier());
-        self::assertSame('ana', new TenantScopedUserProvider($this->users(), $this->context('tavern'), new RequestStack(), new ConfiguredAccountSharing())->refreshUser(new InMemoryUser('ana', null))->getUserIdentifier());
+        self::assertSame('ana', new TenantScopedUserProvider($this->users(), $this->context('tavern'), new RequestStack(), new ConfiguredAccountSharing(), $this->security())->refreshUser(new InMemoryUser('ana', null))->getUserIdentifier());
     }
 
     public function testARememberedTenantThatIsNoLongerAReferenceRefusesTheAccount(): void
@@ -132,6 +134,49 @@ final class TenantScopedUserProviderTest extends TestCase
                 self::assertSame('ana', $refused->getUserIdentifier());
             }
         }
+    }
+
+    public function testASessionSignedInInNoTenantIsHomeInNone(): void
+    {
+        self::assertSame('ana', $this->provider(false, null)->refreshUser(new InMemoryUser('ana', null))->getUserIdentifier());
+
+        $this->expectException(UserNotFoundException::class);
+        $this->provider(false, 'tavern')->refreshUser(new InMemoryUser('ana', null));
+    }
+
+    /**
+     * The tenant another firewall context signed in on says nothing of this one, nor does the single key of earlier
+     * versions, which stood for every firewall.
+     */
+    public function testOnlyTheTenantOfTheFirewallsOwnContextCounts(): void
+    {
+        foreach ([RememberSignInTenant::SESSION_KEY_PREFIX.'admin' => [], '_phil_tenancy.signed_in_on' => [null, 'tavern']] as $key => $alsoRefusedOn) {
+            foreach (['rose', ...$alsoRefusedOn] as $visited) {
+                $request = Request::create('/');
+                $request->setSession(new Session(new MockArraySessionStorage()));
+                $request->getSession()->set($key, 'rose');
+
+                try {
+                    new TenantScopedUserProvider($this->users(), $this->context($visited), new RequestStack([$request]), new ConfiguredAccountSharing(), $this->security())->refreshUser(new InMemoryUser('ana', null));
+                    self::fail($key.' signed the account in.');
+                } catch (UserNotFoundException $refused) {
+                    self::assertSame('ana', $refused->getUserIdentifier());
+                }
+            }
+        }
+    }
+
+    public function testAStatelessFirewallIsNotScopedAndNoFirewallIsRefused(): void
+    {
+        $request = Request::create('/');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+
+        $provider = fn (?FirewallConfig $firewall): TenantScopedUserProvider => new TenantScopedUserProvider($this->users(), $this->context('tavern'), new RequestStack([$request]), new ConfiguredAccountSharing(), $this->security($firewall));
+
+        self::assertSame('ana', $provider(new FirewallConfig('api', 'checker', stateless: true))->refreshUser(new InMemoryUser('ana', null))->getUserIdentifier());
+
+        $this->expectException(UserNotFoundException::class);
+        $provider(null)->refreshUser(new InMemoryUser('ana', null));
     }
 
     public function testTheApplicationsProviderStillRefreshesTheAccount(): void
@@ -176,8 +221,8 @@ final class TenantScopedUserProviderTest extends TestCase
             }
         };
 
-        new TenantScopedUserProvider($inner, new TenantContext(), new RequestStack(), new ConfiguredAccountSharing())->upgradePassword(new InMemoryUser('ana', 'old'), 'new');
-        new TenantScopedUserProvider($this->users(), new TenantContext(), new RequestStack(), new ConfiguredAccountSharing())->upgradePassword(new InMemoryUser('ana', 'old'), 'new');
+        new TenantScopedUserProvider($inner, new TenantContext(), new RequestStack(), new ConfiguredAccountSharing(), $this->security())->upgradePassword(new InMemoryUser('ana', 'old'), 'new');
+        new TenantScopedUserProvider($this->users(), new TenantContext(), new RequestStack(), new ConfiguredAccountSharing(), $this->security())->upgradePassword(new InMemoryUser('ana', 'old'), 'new');
 
         self::assertSame('new', $inner->upgraded);
     }
@@ -188,14 +233,22 @@ final class TenantScopedUserProviderTest extends TestCase
         $request->setSession(new Session(new MockArraySessionStorage()));
 
         if (null !== $signedInOn) {
-            $request->getSession()->set(RememberSignInTenant::SESSION_KEY, $signedInOn);
+            $request->getSession()->set(RememberSignInTenant::SESSION_KEY_PREFIX.'main', $signedInOn);
         }
 
         $requests = new RequestStack([$request]);
 
         return null === $reachableTenantsDecide
-            ? new TenantScopedUserProvider($this->users(), $this->context($visited), $requests, $sharing)
-            : new TenantScopedUserProvider($this->users(), $this->context($visited), $requests, $sharing, $reachableTenantsDecide);
+            ? new TenantScopedUserProvider($this->users(), $this->context($visited), $requests, $sharing, $this->security())
+            : new TenantScopedUserProvider($this->users(), $this->context($visited), $requests, $sharing, $this->security(), $reachableTenantsDecide);
+    }
+
+    private function security(?FirewallConfig $firewall = new FirewallConfig('customers', 'checker', context: 'main')): Security
+    {
+        $security = self::createStub(Security::class);
+        $security->method('getFirewallConfig')->willReturn($firewall);
+
+        return $security;
     }
 
     private function context(?string $tenant): TenantContext

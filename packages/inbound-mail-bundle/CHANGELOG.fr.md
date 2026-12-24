@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dcf43ba5f5bcd730bccb238529c2a1d5875f60edad7b1cf20646f85420e61884 -->
+<!-- phil-dev source-sha256=a24154cea4791ce2788142a1564b2ac8f677747a2d1396ea49a0eaa509bfcad7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Modifié
 
+- Les dépendances de développement prennent `phil/conversation-bundle` 0.3, sa dernière version de sécurité, et aucune
+  plus ancienne.
 - Les dépendances de développement prennent `phil/helpdesk-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
 

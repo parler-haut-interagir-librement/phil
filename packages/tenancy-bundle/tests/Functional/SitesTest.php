@@ -82,6 +82,22 @@ final class SitesTest extends WebTestCase
     }
 
     /**
+     * Each firewall context keeps the tenant of its own login: signing in as a customer elsewhere does not carry the
+     * account of the administration along.
+     */
+    public function testALoginOnAnotherFirewallDoesNotMoveTheSessionOfTheFirst(): void
+    {
+        $browser = self::createClient();
+        $this->json($browser, 'rose', '/admin/whoami', ['HTTP_X_LOGIN' => 'ana']);
+        $this->json($browser, 'tavern', '/api/whoami', ['HTTP_X_LOGIN' => 'ana']);
+        self::assertSame(['account' => 'ana', 'shop' => 'rose'], $this->json($browser, 'rose', '/admin/whoami'));
+
+        $this->json($browser, 'tavern', '/whoami', ['HTTP_X_LOGIN' => 'ana']);
+        self::assertSame(['account' => null, 'shop' => 'tavern'], $this->json($browser, 'tavern', '/admin/whoami'));
+        self::assertSame(['account' => 'ana', 'shop' => 'tavern'], $this->json($browser, 'tavern'));
+    }
+
+    /**
      * A session opened on a host of no tenant — a central domain whose cookie the shops share — is signed in there
      * only: without reachable tenants nor shared sessions, no shop takes it.
      */
