@@ -444,7 +444,7 @@ final class CoursesServices
         $container->register(TrainingSettings::class, TrainingSettings::class)->setArguments([$training['reminder_days'], $training['renewal_grace_days'], $training['max_members'], TrainingSettings::BATCH]);
 
         if (null === $training['notifier'] && class_exists(Notifications::class) && \in_array('PhilNotificationsBundle', $bundles, true)) {
-            $container->register(NotificationsTrainingNotifier::class, NotificationsTrainingNotifier::class)->setArguments([new Reference(Notifications::class)]);
+            $container->register(NotificationsTrainingNotifier::class, NotificationsTrainingNotifier::class)->setArguments([new Reference(Notifications::class), new Reference('phil_courses.site_zone')]);
             $container->setAlias(TrainingNotifier::class, NotificationsTrainingNotifier::class);
         } elseif (null !== $training['notifier']) {
             $container->setAlias(TrainingNotifier::class, $training['notifier']);
@@ -713,6 +713,7 @@ final class CoursesServices
                     new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                     $config['training']['manager_role'],
                     $config['layout'],
+                    new Reference('phil_courses.site_zone'),
                 ])
                 ->addTag('controller.service_arguments')
                 ->setPublic(true);

@@ -67,14 +67,14 @@ since; a member who left keeps theirs.
 | `overdue` | The due moment passed, the course not completed in this cycle. |
 | `completed` | Completed in this cycle. |
 
-The learner sees their assigned courses on the page `phil_courses_training` (`/courses/training` with the recipe),
-the earliest due first, each with its due date and its state — overdue in the destructive variant of the recipe
-`Badge` —, and a link to their [transcript](credits-and-transcripts.md).
+The learner sees their assigned courses on the page `phil_courses_training` (`/courses/training` with the recipe), the
+earliest due first, each with its last day, in the site's time zone, and its state — overdue in the destructive variant
+of the recipe `Badge` —, and a link to their [transcript](credits-and-transcripts.md).
 
 A manager — who holds `phil_courses.training.manager_role`, `ROLE_COURSES_MANAGER` by default — sees on the page
 `phil_courses_admin_training` (`/admin/courses/training`) the obligations of every learner overdue or due soon, the
-earliest due first, each with a link to that learner's transcript. Without an authorization checker, the page is
-refused to everyone.
+earliest due first, each with the same last day and a link to that learner's transcript. Without an authorization
+checker, the page is refused to everyone.
 
 ## Reminders
 
@@ -89,12 +89,13 @@ Each run reminds every learner whose obligation is not completed, once a cycle f
 A run that first reaches an obligation late sends the stage of that moment only. `ObligationOverdue` is dispatched
 with the overdue reminder.
 
-With phil/notifications-bundle registered, the bundle declares the types `courses.training.assigned`, `due_soon`,
-`due`, `overdue`, `overdue_manager` and `renewed` — on the site's centre and by e-mail, the overdue ones of high
-importance; an application that declares a type of the same key changes it — and sends them through its
-`Notifications` service, about the course, with identifiers only: the assignment, the learner, the cycle and the due
-date, `YYYY-MM-DD` in UTC. Their English and French templates are in the `phil_notifications` domain of the bundle. An
-application that tells its people otherwise names its own `TrainingNotifier` in `phil_courses.training.notifier`.
+With phil/notifications-bundle registered, the bundle declares the types `courses.training.assigned`, `due_soon`, `due`,
+`overdue`, `overdue_manager` and `renewed` — on the site's centre and by e-mail, the overdue ones of high importance; an
+application that declares a type of the same key changes it — and sends them through its `Notifications` service, about
+the course, with identifiers only: the assignment, the learner, the cycle and, in `due`, the last day to complete the
+course, `YYYY-MM-DD` in the site's time zone. Their English and French templates are in the `phil_notifications` domain
+of the bundle. An application that tells its people otherwise names its own `TrainingNotifier` in
+`phil_courses.training.notifier`.
 
 ## The run
 

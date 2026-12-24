@@ -3,6 +3,7 @@
  # link to their transcript, the course, the due date and where they stand — the recipe `Badge` of the kit.
  #
  # statuses: list of TrainingStatus.
+ # zone: the site's time zone, in which the due date is the last day to complete the course.
  #}
 {% extends layout %}
 
@@ -28,7 +29,7 @@
         <tr class="phil-courses__obligation is-{{ state|replace({_: '-'}) }}">
             <th scope="row"><a href="{{ path('phil_courses_admin_transcript', {learner: status.obligation.learner.value}) }}">{{ status.obligation.learner.value }}</a></th>
             <td>{{ status.course.title }}</td>
-            <td><time datetime="{{ status.obligation.dueAt|date('c') }}">{{ status.obligation.dueAt|date('Y-m-d', false) }}</time></td>
+            <td>{% set last_day = status.obligation.lastDay(zone)|date('Y-m-d', false) %}<time datetime="{{ last_day }}">{{ last_day }}</time></td>
             <td>{% component (phil_courses_kit('Badge')) with {variant: state == 'overdue' ? 'destructive' : 'outline'} %}{% block content %}{{ ('training.' ~ state)|trans({}, 'phil_courses') }}{% endblock %}{% endcomponent %}</td>
         </tr>
         {%- endfor %}

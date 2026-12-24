@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39696185d3aaf3c6a6ba576e6d4cc5c6c4876f35712ac790c5cd7fffd968d7c3 -->
+<!-- phil-dev source-sha256=5e7871b66d473e7f85efeb6a0800c55250776cd31dade888e3a4b792c725ef05 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,19 @@ La prochaine version est la 0.9.0-alpha.
   aucune plus ancienne.
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+
+- `NotificationsTrainingNotifier` et `TrainingController` prennent le fuseau horaire du site comme dernier argument.
+
+### Corrigé
+
+- La date d'échéance d'un cours assigné était montrée un jour trop tard dans les avis, sur la page de l'apprenant et sur
+  celle du gestionnaire, pour un site en UTC ou à l'ouest : un cours à terminer le 20 janvier affichait `2027-01-21`, et
+  qui s'y fiait était en retard. Les trois montrent maintenant le dernier jour pour terminer le cours, dans
+  `phil_courses.timezone`, que donne `Obligation::lastDay()`. Le moment où un cours passe en retard ne change pas. Une
+  application qui a remplacé `training.html.twig` ou `training_admin.html.twig` affiche
+  `status.obligation.lastDay(zone)` au lieu de `status.obligation.dueAt`.
+- `phil:courses:assign` répond avec ce dernier jour et le fuseau horaire du site, et non plus avec le minuit suivant en
+  UTC.
 
 ### Sécurité
 

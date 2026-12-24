@@ -33,6 +33,7 @@ use Phil\NotificationsBundle\Application\NotificationTypes;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
@@ -52,7 +53,16 @@ use Symfony\Component\Scheduler\Trigger\PeriodicalTrigger;
 #[CoversClass(TrainingPrivacy::class)]
 final class TrainingInfrastructureTest extends TestCase
 {
-    public function testANoticeIsANotificationOfIdentifiersOnly(): void
+    #[TestWith(['America/Toronto', '2027-01-20'])]
+    #[TestWith(['America/Toronto', '2027-03-14'])]
+    #[TestWith(['America/Toronto', '2027-11-07'])]
+    #[TestWith(['UTC', '2027-01-20'])]
+    #[TestWith(['UTC', '2027-03-14'])]
+    #[TestWith(['UTC', '2027-11-07'])]
+    #[TestWith(['Europe/Paris', '2027-01-20'])]
+    #[TestWith(['Europe/Paris', '2027-03-14'])]
+    #[TestWith(['Europe/Paris', '2027-11-07'])]
+    public function testANoticeIsANotificationOfIdentifiersAndOfTheLastDayInTheZoneOfTheSite(string $zone, string $lastDay): void
     {
         $bus = new class implements MessageBusInterface {
             /** @var list<object> */
@@ -67,15 +77,15 @@ final class TrainingInfrastructureTest extends TestCase
         };
         $types = array_map(static fn (string $key): NotificationType => new NotificationType($key), array_keys(NotificationsTrainingNotifier::types()));
         $handler = new ReflectionClass(SendNotificationHandler::class)->newInstanceWithoutConstructor();
-        $notifier = new NotificationsTrainingNotifier(new Notifications(new NotificationTypes(...$types), $handler, $bus));
-        $obligation = new Obligation(AssignmentId::of('a1'), CourseId::of('c1'), LearnerId::of('ada'), new DateTimeImmutable('2026-12-01 04:59:59 UTC'), new DateTimeImmutable('2026-11-01 00:00:00 UTC'), 3);
+        $notifier = new NotificationsTrainingNotifier(new Notifications(new NotificationTypes(...$types), $handler, $bus), new DateTimeZone($zone));
+        $obligation = new Obligation(AssignmentId::of('a1'), CourseId::of('c1'), LearnerId::of('ada'), new DateTimeImmutable($lastDay.' +1 day', new DateTimeZone($zone)), new DateTimeImmutable('2026-11-01 00:00:00 UTC'), 3);
 
         $notifier->notify(TrainingNotice::OverdueManager, 'grace', $obligation);
 
         self::assertCount(1, $bus->messages);
         $message = $bus->messages[0];
         self::assertInstanceOf(SendNotification::class, $message);
-        self::assertSame(['courses.training.overdue_manager', ['grace'], 'course', 'c1', ['assignment' => 'a1', 'cycle' => '3', 'due' => '2026-12-01', 'learner' => 'ada']], [$message->type, $message->recipients, $message->subjectType, $message->subjectId, $message->data]);
+        self::assertSame(['courses.training.overdue_manager', ['grace'], 'course', 'c1', ['assignment' => 'a1', 'cycle' => '3', 'due' => $lastDay, 'learner' => 'ada']], [$message->type, $message->recipients, $message->subjectType, $message->subjectId, $message->data]);
     }
 
     public function testTheTypesAreDeclaredOnTheSiteAndByEmail(): void

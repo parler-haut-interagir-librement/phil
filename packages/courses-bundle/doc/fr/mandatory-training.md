@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2df09e951b45a90940c551c37e8944c7868a0f32bd5f12138ba3f79c515823e9 -->
+<!-- phil-dev source-sha256=fa781dbcc83b658448e6d91ad5be0798f637f6ee7e3228464065434a9c546a3e -->
 # Formation obligatoire
 
 Un cours peut être assigné : à un apprenant, aux membres d'un groupe ou aux membres d'une unité d'une organisation,
@@ -71,13 +71,13 @@ arrivés depuis ; un membre parti garde la sienne.
 | `completed` | Terminée dans ce cycle. |
 
 L'apprenant voit ses cours assignés sur la page `phil_courses_training` (`/courses/training` avec la recette), le plus
-proche de l'échéance d'abord, chacun avec sa date d'échéance et son état — le retard dans la variante destructive du
-`Badge` de la recette —, et un lien vers son [relevé](credits-and-transcripts.md).
+proche de l'échéance d'abord, chacun avec son dernier jour, dans le fuseau horaire du site, et son état — le retard dans
+la variante destructive du `Badge` de la recette —, et un lien vers son [relevé](credits-and-transcripts.md).
 
 Un gestionnaire — qui détient `phil_courses.training.manager_role`, `ROLE_COURSES_MANAGER` par défaut — voit sur la page
 `phil_courses_admin_training` (`/admin/courses/training`) les obligations de chaque apprenant en retard ou bientôt dues,
-la plus proche de l'échéance d'abord, chacune avec un lien vers le relevé de cet apprenant. Sans vérificateur
-d'autorisation, la page est refusée à tout le monde.
+la plus proche de l'échéance d'abord, chacune avec ce même dernier jour et un lien vers le relevé de cet apprenant. Sans
+vérificateur d'autorisation, la page est refusée à tout le monde.
 
 ## Les rappels
 
@@ -95,9 +95,10 @@ Une exécution qui atteint une obligation pour la première fois en retard n'env
 Avec phil/notifications-bundle enregistré, le bundle déclare les types `courses.training.assigned`, `due_soon`, `due`,
 `overdue`, `overdue_manager` et `renewed` — dans le centre du site et par courriel, ceux de retard d'importance élevée ;
 une application qui déclare un type de même clé le modifie — et les envoie par son service `Notifications`, au sujet du
-cours, avec des identifiants seulement : l'assignation, l'apprenant, le cycle et l'échéance, `YYYY-MM-DD` en UTC. Leurs
-gabarits anglais et français sont dans le domaine `phil_notifications` du bundle. Une application qui avertit ses gens
-autrement nomme son propre `TrainingNotifier` dans `phil_courses.training.notifier`.
+cours, avec des identifiants seulement : l'assignation, l'apprenant, le cycle et, dans `due`, le dernier jour pour
+terminer le cours, `YYYY-MM-DD` dans le fuseau horaire du site. Leurs gabarits anglais et français sont dans le domaine
+`phil_notifications` du bundle. Une application qui avertit ses gens autrement nomme son propre `TrainingNotifier` dans
+`phil_courses.training.notifier`.
 
 ## L'exécution
 
