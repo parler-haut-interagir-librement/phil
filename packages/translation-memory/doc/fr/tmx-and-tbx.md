@@ -1,9 +1,12 @@
-<!-- phil-dev source-sha256=26f0308ea5c6b6a9f9cc9899b9a62e599dbf1272a2b27e5ab974555117bb0b87 -->
+<!-- phil-dev source-sha256=aa9df315d055d56c813234110c329bd480bd90620ec00d9714bf07519e98384b -->
 # TMX et TBX
 
 Une mémoire de traduction part et arrive en TMX, un glossaire en TBX : les formats d'échange que lisent et écrivent les
 outils de traduction. Les deux lecteurs refusent un fichier qui déclare un type de document avant de l'analyser, ne
-récupèrent rien sur le réseau et ne développent aucune entité.
+récupèrent rien sur le réseau et ne développent aucune entité. Les deux comptent les unités ou les entrées d'un fichier, et ses nœuds XML, avant que son
+arbre soit construit. Un fichier contient au plus 4 000 000 de nœuds par défaut (éléments, attributs et textes, les blancs
+compris), assez pour 100 000 entrées indentées ; `new TbxReader(maxNodes: 1_000_000)` et
+`new TmxReader(maxNodes: 1_000_000)` tiennent un téléversement à moins.
 
 ## TMX 1.4b
 
@@ -40,7 +43,8 @@ HTML qu'il représente.
 le `<tuv>` de son propre `srclang`, ou de celui de l'en-tête ; avec `*all*`, son premier `<tuv>`. Chaque autre `<tuv>`
 donne une unité de cette source vers sa langue, `xml:lang` ou l'ancien `lang`. Les codes en ligne reviennent sous forme
 du HTML qu'ils contiennent ; `<hi>` et `<sub>` gardent leurs mots. Un `<tuv>` sans mots, ou un `<tu>` sans sa source,
-est omis. Un fichier contient au plus 100 000 unités (`TmxReader::MAX_UNITS`).
+est omis. Un fichier contient et donne au plus 100 000 unités (`TmxReader::MAX_UNITS`), et un `<tu>` contient au
+plus 500 `<tuv>` (`TmxReader::MAX_VARIANTS`).
 
 Pour charger un fichier dans une mémoire :
 
@@ -51,7 +55,7 @@ foreach (new TmxReader()->read($xml) as $unit) {
 ```
 
 `InvalidTmx` est lancée pour un texte qui n'est pas du XML bien formé avec une racine `<tmx>`, un type de document, un
-`<header>` ou un `<body>` manquant, une langue qui n'est pas une étiquette, ou trop d'unités.
+`<header>` ou un `<body>` manquant, une langue qui n'est pas une étiquette, ou trop d'unités, de `<tuv>` ou de nœuds.
 
 ## TBX
 
@@ -86,4 +90,4 @@ section `fr` et sans section `fr-CA` est lue pour `fr-CA`.
 Le TBX n'a pas de place pour la casse : un terme sensible à la casse est relu comme un terme qui l'ignore. Un fichier
 contient au plus 100 000 entrées (`TbxReader::MAX_ENTRIES`). `InvalidTbx` est lancée pour un texte qui n'est pas du XML
 bien formé avec une racine `<tbx>` ou `<martif>`, un type de document, une langue qui n'est pas une étiquette, ou trop
-d'entrées.
+d'entrées ou de nœuds.

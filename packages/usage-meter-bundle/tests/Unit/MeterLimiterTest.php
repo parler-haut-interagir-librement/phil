@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Phil\UsageMeterBundle\Tests\Unit;
 
 use Override;
+use Phil\RateLimitBundle\Application\KeyResolvers;
+use Phil\RateLimitBundle\Application\Limiters;
+use Phil\RateLimitBundle\Application\RateLimitEnforcer;
+use Phil\RateLimitBundle\Application\RateLimitHeaders;
 use Phil\RateLimitBundle\Domain\ValueObject\Decision;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
 use Phil\UsageMeter\InMemoryUsageStore;
 use Phil\UsageMeter\Limit;
 use Phil\UsageMeter\Meter;
@@ -14,11 +19,15 @@ use Phil\UsageMeter\Period\CalendarPeriod;
 use Phil\UsageMeter\Period\RollingWindow;
 use Phil\UsageMeter\UsageMeter;
 use Phil\UsageMeterBundle\Infrastructure\RateLimit\MeterLimiter;
+use Phil\UsageMeterBundle\Tests\Unit\Fixture\HeaderKey;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 #[CoversClass(MeterLimiter::class)]
 final class MeterLimiterTest extends TestCase
@@ -138,6 +147,68 @@ final class MeterLimiterTest extends TestCase
         $keyed->consume('alice', 1, $this->request('GET', ''));
         $this->limiter('plain', 'actions')->consume('alice', 1, $this->request('POST', ''));
         self::assertSame(4, $this->meter->usage('alice', 'actions')->used, 'A safe method and a limiter without idempotency_key ignore the header.');
+    }
+
+    public function testABodyLongerThanTheCeilingIsRefusedAndNotCounted(): void
+    {
+        $limiter = new MeterLimiter($this->meter, $this->clock, 'keyed', 'actions', true, 'secret', 10);
+
+        $read = $this->request('POST', 'k', '/', '0123456789');
+        self::assertSame(99, $limiter->consume('alice', 1, $read)->remaining);
+        self::assertSame('0123456789', $read->getContent(), 'The controller still reads the body.');
+
+        foreach (['11', '3', null, 'many'] as $length) {
+            $request = $this->request('POST', 'k', '/', '0123456789a');
+            null === $length ? $request->headers->remove('Content-Length') : $request->headers->set('Content-Length', $length);
+
+            try {
+                $limiter->consume('alice', 1, $request);
+                self::fail('A body past the ceiling is read: '.var_export($length, true));
+            } catch (HttpException $httpException) {
+                self::assertSame([413, 'The body of a request with an Idempotency-Key header is at most 10 bytes.'], [$httpException->getStatusCode(), $httpException->getMessage()]);
+                self::assertInstanceOf(RequestBodyTooLarge::class, $httpException->getPrevious());
+            }
+        }
+
+        self::assertSame(1, $this->meter->usage('alice', 'actions')->used);
+    }
+
+    public function testTheBodyOfARequestWithoutAKeyIsNeverRead(): void
+    {
+        $limiter = new MeterLimiter($this->meter, $this->clock, 'keyed', 'actions', true, 'secret', 1);
+        $limiter->consume('alice', 1, $this->request('POST', null, '/', 'long'));
+        $limiter->consume('alice', 1, $this->request('GET', 'k', '/', 'long'));
+        new MeterLimiter($this->meter, $this->clock, 'plain', 'actions', false, 'secret', 1)->consume('alice', 1, $this->request('POST', 'k', '/', 'long'));
+
+        self::assertSame(3, $this->meter->usage('alice', 'actions')->used);
+    }
+
+    public function testTheCeilingIsTenMebibytesByDefault(): void
+    {
+        $limiter = $this->limiter('keyed', 'actions', true);
+        $limiter->consume('alice', 1, $this->request('POST', 'k', '/', str_repeat('a', 10_485_760)));
+
+        $this->expectException(HttpException::class);
+        $limiter->consume('alice', 1, $this->request('POST', 'k', '/', str_repeat('a', 10_485_761)));
+    }
+
+    #[TestWith(['k', 413])]
+    #[TestWith(['a"b', 400])]
+    public function testARefusedRequestDoesNotPassAsAFailureOfTheStorage(string $key, int $status): void
+    {
+        $limiter = new MeterLimiter($this->meter, $this->clock, 'keyed', 'actions', true, 'secret', 1);
+        $enforcer = new RateLimitEnforcer(
+            new Limiters(new ServiceLocator(['keyed' => static fn (): MeterLimiter => $limiter]), ['keyed' => ['key' => 'header', 'amount' => 1, 'observe' => false, 'on_store_failure' => 'allow']]),
+            new KeyResolvers(new ServiceLocator(['header' => static fn (): HeaderKey => new HeaderKey()]), ['header']),
+            new RateLimitHeaders(),
+        );
+
+        try {
+            $enforcer->consume($this->request('POST', $key, '/', 'long'), 'keyed', 'alice', 1);
+            self::fail('The request went through uncounted.');
+        } catch (HttpException $httpException) {
+            self::assertSame($status, $httpException->getStatusCode());
+        }
     }
 
     private function limiter(string $name, string $meter, bool $idempotencyKey = false): MeterLimiter

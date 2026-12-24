@@ -7,6 +7,7 @@ namespace Phil\CalendarImport\Tests\Unit\ICalendar;
 use Phil\CalendarImport\Exception\LimitExceeded;
 use Phil\CalendarImport\ICalendar\ContentLine;
 use Phil\CalendarImport\ICalendar\ContentLines;
+use Phil\CalendarImport\ICalendar\Limit;
 use Phil\CalendarImport\ICalendar\ReaderLimits;
 use Phil\CalendarImport\ICalendar\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -88,23 +89,23 @@ final class ContentLinesTest extends TestCase
 
     public function testLinesAreUnfoldedAndCutAtEveryLineBreak(): void
     {
-        $lines = ContentLines::of("A:1\r\n 2\n\t3\r\nB:4\nC:5\rD:6\r\n\r\n", new ReaderLimits());
+        $lines = iterator_to_array(ContentLines::of("A:1\r\n 2\n\t3\r\nB:4\nC:5\rD:6\r\n\r\n", new ReaderLimits()));
 
         self::assertSame(['A' => '123', 'B' => '4', 'C' => '5', 'D' => '6'], array_combine(array_map(static fn (ContentLine $line): string => $line->name, $lines), array_map(static fn (ContentLine $line): string => $line->value, $lines)));
     }
 
     public function testAByteOrderMarkIsSkippedOnlyAtTheStart(): void
     {
-        self::assertSame('A', ContentLines::of("\u{FEFF}A:1", new ReaderLimits())[0]->name);
-        self::assertNotNull(ContentLines::of("A:1\r\n\u{FEFF}B:2", new ReaderLimits())[1]->error);
+        self::assertSame('A', iterator_to_array(ContentLines::of("\u{FEFF}A:1", new ReaderLimits()))[0]->name);
+        self::assertNotNull(iterator_to_array(ContentLines::of("A:1\r\n\u{FEFF}B:2", new ReaderLimits()))[1]->error);
     }
 
     public function testALineAtItsBoundIsReadAndOnePastIsRefused(): void
     {
-        self::assertCount(1, ContentLines::of('X:'.str_repeat('a', 73), new ReaderLimits(lineBytes: 75)));
+        self::assertCount(1, iterator_to_array(ContentLines::of('X:'.str_repeat('a', 73), new ReaderLimits(lineBytes: 75))));
 
         $this->expectException(LimitExceeded::class);
-        ContentLines::of('X:'.str_repeat('a', 74), new ReaderLimits(lineBytes: 75));
+        iterator_to_array(ContentLines::of('X:'.str_repeat('a', 74), new ReaderLimits(lineBytes: 75)));
     }
 
     /**
@@ -135,7 +136,7 @@ final class ContentLinesTest extends TestCase
                 }
             }
 
-            $lines = ContentLines::of($folded."\r\n", new ReaderLimits());
+            $lines = iterator_to_array(ContentLines::of($folded."\r\n", new ReaderLimits()));
 
             self::assertCount(1, $lines);
             self::assertSame($value, $lines[0]->value, $folded);
@@ -179,5 +180,27 @@ final class ContentLinesTest extends TestCase
         self::assertSame(['a', 'b,c', 'd\\', 'e'], Text::list(' a ,b\,c,,d\\\\, e ,a'));
         self::assertSame(['x\\'], Text::list('x\\'));
         self::assertSame([], Text::list(', ,'));
+    }
+
+    public function testTheLinesOfTheLimitAreReadAndOneMoreIsRefusedBeforeTheNextIsRead(): void
+    {
+        // A folded line counts once, and a blank one does not.
+        $text = "\r\nA:1\r\n 2\r\n\r\nB:3\r\n";
+        self::assertCount(2, iterator_to_array(ContentLines::of($text, new ReaderLimits(lines: 2))));
+
+        $lines = ContentLines::of($text."C:4\r\n", new ReaderLimits(lines: 2));
+        self::assertSame('A', $lines->current()->name);
+        $lines->next();
+        self::assertSame('B', $lines->current()->name);
+
+        $this->expectExceptionObject(LimitExceeded::of(Limit::Lines, 2));
+
+        $lines->next();
+    }
+
+    public function testATextOfBlankLinesHasNone(): void
+    {
+        self::assertSame([], iterator_to_array(ContentLines::of('', new ReaderLimits(lines: 1))));
+        self::assertSame([], iterator_to_array(ContentLines::of("\n\r\n\n", new ReaderLimits(lines: 1))));
     }
 }

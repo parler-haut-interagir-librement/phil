@@ -28,6 +28,9 @@ The next version is 0.4.0-alpha.
 ### Fixed
 
 - A limiter in observation lets the request through when its storage fails, as it does for any refusal.
+- An HTTP exception thrown by a limiter — the 400 of a malformed `Idempotency-Key`, a 413 — was taken for a failure of its
+  storage: another status was answered, and with `on_store_failure: allow` the request went through uncounted. It now
+  reaches the client as it is, unless the limiter is in observation.
 
 ## 0.3.3-alpha - 2026-12-22
 

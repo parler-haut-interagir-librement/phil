@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16f87251be5b205efc46ba92b489883e8a0399db2ddc0b46b485c42e96b61c61 -->
+<!-- phil-dev source-sha256=1c50e65411fcbbdccd9e0674752c600ddbe9d26ddbf8b7cc042669af8c68bfba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/video-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Exige au moins `phil/timed-text` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.0-alpha - 2026-12-22
 

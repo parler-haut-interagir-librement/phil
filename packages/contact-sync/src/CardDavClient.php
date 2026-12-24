@@ -28,12 +28,25 @@ final readonly class CardDavClient
     /** The paths read by one `addressbook-multiget` report. */
     public const int BATCH = 50;
 
+    /**
+     * @param int $maxPages the pages of changes one pull reads
+     * @param int $maxCards the changes and removals one pull gathers, and the cards it reads
+     * @param int $maxBytes the bytes one pull gathers of the changes, and of the cards
+     *
+     * @throws InvalidArgumentException when one is below 1
+     */
     public function __construct(
         private HttpClientInterface $client,
         private int $maxPages = 20,
+        private int $maxCards = 50_000,
+        private int $maxBytes = 67_108_864,
     ) {
         if ($maxPages < 1) {
             throw new InvalidArgumentException('A pull reads one page of changes or more.');
+        }
+
+        if (min($maxCards, $maxBytes) < 1) {
+            throw new InvalidArgumentException('A pull gathers one card and one byte or more.');
         }
     }
 
@@ -135,34 +148,47 @@ final readonly class CardDavClient
 
     /**
      * Everything that changed since `token`, or every card without one: page after page while the server truncates
-     * its answer, up to the client's limit, then the changed cards read whole, `BATCH` at a time. A card removed
+     * its answer, up to the client's limits, then the changed cards read whole, `BATCH` at a time. A card removed
      * between the two steps is counted as removed.
      *
      * @throws InvalidSyncToken when the server no longer knows the token
-     * @throws CardDavError     when the server refuses, fails, is not reached, or answers with something else
+     * @throws CardDavError     when the server refuses, fails, is not reached, or answers with something else, or when
+     *                          the first page or the cards are beyond the client's limits
      */
     public function pull(AddressBook $book, ?SyncToken $token = null): Pull
     {
         $changed = [];
         $removed = [];
         $page = 0;
+        $entries = 0;
+        $bytes = 0;
 
         do {
             $changes = $this->changes($book, $token);
+            $entries += \count($changes->changed) + \count($changes->removed);
+            $bytes += self::weigh(array_keys($changes->changed)) + self::weigh($changes->changed) + self::weigh($changes->removed);
+
+            if ($entries > $this->maxCards || $bytes > $this->maxBytes) {
+                if (!$token instanceof SyncToken || 0 === $page) {
+                    throw CardDavError::beyond('a synchronization report', $this->maxCards, $this->maxBytes);
+                }
+
+                // The token of the page before asks for this one again.
+                $complete = false;
+
+                break;
+            }
+
             $token = $changes->token;
+            $complete = !$changes->truncated;
             $changed = array_diff_key($changed, array_flip($changes->removed)) + $changes->changed;
             $removed = [...array_diff($removed, array_keys($changes->changed)), ...$changes->removed];
-        } while ($changes->truncated && ++$page < $this->maxPages);
+        } while (!$complete && ++$page < $this->maxPages);
 
-        $cards = [];
-
-        foreach (array_chunk(array_keys($changed), self::BATCH) as $batch) {
-            $cards = [...$cards, ...$this->cards($book, $batch)];
-        }
-
+        $cards = $this->changedCards($book, array_keys($changed));
         $read = array_map(static fn (RemoteCard $card): string => $card->href, $cards);
 
-        return new Pull($cards, array_values(array_unique([...$removed, ...array_diff(array_keys($changed), $read)])), $token, !$changes->truncated);
+        return new Pull($cards, array_values(array_unique([...$removed, ...array_diff(array_keys($changed), $read)])), $token, $complete);
     }
 
     /**
@@ -207,6 +233,32 @@ final readonly class CardDavClient
             412 => DeleteOutcome::Conflict,
             default => throw CardDavError::answered($operation, $status),
         };
+    }
+
+    /**
+     * The cards at these paths, counted batch after batch: a server may answer with more than it was asked for.
+     *
+     * @param list<string> $hrefs
+     *
+     * @return list<RemoteCard>
+     */
+    private function changedCards(AddressBook $book, array $hrefs): array
+    {
+        $cards = [];
+        $bytes = 0;
+
+        foreach (array_chunk($hrefs, self::BATCH) as $batch) {
+            $read = $this->cards($book, $batch);
+            $bytes += array_sum(array_map(static fn (RemoteCard $card): int => self::weigh([$card->href, $card->etag, $card->vcard]), $read));
+
+            if (\count($cards) + \count($read) > $this->maxCards || $bytes > $this->maxBytes) {
+                throw CardDavError::beyond('a multiget report', $this->maxCards, $this->maxBytes);
+            }
+
+            array_push($cards, ...$read);
+        }
+
+        return $cards;
     }
 
     /**
@@ -279,6 +331,14 @@ final readonly class CardDavClient
         }
 
         return $own;
+    }
+
+    /**
+     * @param array<string> $texts
+     */
+    private static function weigh(array $texts): int
+    {
+        return array_sum(array_map(\strlen(...), $texts));
     }
 
     private static function xml(string $text): string

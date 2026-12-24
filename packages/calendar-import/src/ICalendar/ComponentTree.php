@@ -35,13 +35,13 @@ final class ComponentTree
     }
 
     /**
-     * @param list<ContentLine> $lines
+     * @param iterable<ContentLine> $lines
      *
      * @return list<Component> the `VCALENDAR` components, in the order of the text
      *
      * @throws UnreadableCalendar
      */
-    public static function of(array $lines, ReaderLimits $limits): array
+    public static function of(iterable $lines, ReaderLimits $limits): array
     {
         $tree = new self($limits);
 

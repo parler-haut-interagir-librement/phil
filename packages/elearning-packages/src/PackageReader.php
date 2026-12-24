@@ -60,21 +60,21 @@ final readonly class PackageReader
         $warnings = new Warnings();
 
         if ($archive->has(Cmi5CourseReader::FILE)) {
-            $course = new Cmi5CourseReader($this->limits, $this->language)->read($archive->read(Cmi5CourseReader::FILE));
+            $course = new Cmi5CourseReader($this->limits, $this->language)->read($archive->read(Cmi5CourseReader::FILE, $this->limits->manifestBytes));
             $this->units($course->children, $archive, $warnings);
 
             return new Package(PackageFormat::Cmi5, $course, $archive->files(), $warnings->all());
         }
 
         if ($archive->has(ScormManifestReader::FILE)) {
-            $manifest = new ScormManifestReader($this->limits)->read($archive->read(ScormManifestReader::FILE));
+            $manifest = new ScormManifestReader($this->limits)->read($archive->read(ScormManifestReader::FILE, $this->limits->manifestBytes));
             $this->scorm($manifest, $archive, $warnings);
 
             return new Package($manifest->format, $manifest, $archive->files(), $warnings->all());
         }
 
         if ($archive->has(XapiCourseReader::FILE)) {
-            $course = new XapiCourseReader($this->limits, $this->language)->read($archive->read(XapiCourseReader::FILE));
+            $course = new XapiCourseReader($this->limits, $this->language)->read($archive->read(XapiCourseReader::FILE, $this->limits->manifestBytes));
             $this->activities($course, $archive, $warnings);
 
             return new Package(PackageFormat::Xapi, $course, $archive->files(), $warnings->all());

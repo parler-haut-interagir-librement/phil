@@ -180,6 +180,8 @@ final class PhilCoursesBundle extends AbstractBundle
                             ->integerNode('items')->info('How many items, resources, blocks or units a manifest describes.')->min(1)->defaultValue(PackageLimits::ITEMS)->end()
                             ->integerNode('manifest_nodes')->info('How many XML nodes a manifest holds, counted before it is loaded.')->min(1)->defaultValue(PackageLimits::MANIFEST_NODES)->end()
                             ->integerNode('manifest_depth')->info('How deep the XML elements of a manifest nest, checked before it is loaded.')->min(1)->defaultValue(PackageLimits::MANIFEST_DEPTH)->end()
+                            ->integerNode('references')->info('How many files and dependencies the resources of a SCORM manifest name in all.')->min(1)->defaultValue(PackageLimits::REFERENCES)->end()
+                            ->integerNode('reference_bytes')->info('The bytes of those references read in all, each counted with the xml:base it is resolved against.')->min(1)->defaultValue(PackageLimits::REFERENCE_BYTES)->end()
                         ->end()
                     ->end()
                 ->end()

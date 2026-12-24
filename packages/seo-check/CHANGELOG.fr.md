@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5f28cfb13cf5ee04b61d6ca696a93dd1e246f06b035f16f2b5a7bcf775919b6 -->
+<!-- phil-dev source-sha256=9aeffb83130297f4b8448bdc4030a10a2c88c7e60593189f245c28368c21b2ca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/seo-check` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/link-checker` avant la 0.2.1-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=872a1502f7b11db2e5223b25e813f3b94f6b4b4674c94216741eb802e08a9978 -->
+<!-- phil-dev source-sha256=f37000a69038c0975be1be548f154a53c4a708a6e23703eaada7140e0382a69d -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_courses`. Chaque option a une valeur par défaut ; une application nomme
@@ -37,6 +37,8 @@ phil_courses:
             items: 5000
             manifest_nodes: 500000
             manifest_depth: 64
+            references: 50000
+            reference_bytes: 16777216
     cmi5:
         actor_home_page: 'https://www.example.org'
         session_ttl: 14400
@@ -111,6 +113,8 @@ phil_courses:
 | `import.limits.items` | 5 000 | Le nombre d'éléments, de ressources, de blocs ou d'unités que décrit un manifeste. |
 | `import.limits.manifest_nodes` | 500 000 | Le nombre de nœuds XML d'un manifeste, comptés avant son chargement. |
 | `import.limits.manifest_depth` | 64 | La profondeur d'imbrication des éléments XML d'un manifeste, vérifiée avant son chargement. |
+| `import.limits.references` | 50000 | Le nombre de fichiers et de dépendances que les ressources d'un manifeste SCORM nomment en tout. |
+| `import.limits.reference_bytes` | 16777216 | Les octets de ces références lus en tout, chacune comptée avec le `xml:base` contre lequel elle est résolue. |
 | `cmi5.actor_home_page` | `null` | L'adresse du site : la page d'accueil des comptes qui nomment les apprenants, et la racine des IRI des activités. Si null, les lancements cmi5 sont refusés. |
 | `cmi5.session_ttl` | 14 400 | Pendant combien de secondes le jeton d'une session est valide, de 60 à 86 400. |
 | `cmi5.secret` | `%kernel.secret%` | Le secret dont les jetons sont dérivés. |

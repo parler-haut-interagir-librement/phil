@@ -348,6 +348,18 @@ final class HttpTest extends TestCase
         self::assertSame(SegmentState::Reviewed, $this->stores->translations->segment('page:1', LanguageTag::of('fr'), 'p1/text')->state);
     }
 
+    public function testRefusesAnXliffFileOfTooManyNodes(): void
+    {
+        $file = static fn (int $elements): string => '<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="fr"><file>'.str_repeat('<a/>', $elements).'</file></xliff>';
+
+        // The root, its four attributes and the file are six nodes.
+        self::assertSame(200, $this->controller()->import($this->upload($file(999_994)), 'page:1', 'fr')->getStatusCode());
+
+        $response = $this->controller()->import($this->upload($file(999_995)), 'page:1', 'fr');
+        self::assertSame(422, $response->getStatusCode());
+        self::assertStringContainsString('a file holds at most 1000000 XML nodes.', (string) $response->getContent());
+    }
+
     public function testRefusesAnImportWithoutAnUsableFile(): void
     {
         $missing = $this->controller()->import($this->post([]), 'page:1', 'fr');

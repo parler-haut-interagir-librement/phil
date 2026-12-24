@@ -35,7 +35,7 @@ final readonly class ElearningXapiPackageReader implements XapiPackageReader
     public function read(PackageArchive $archive): XapiPackage
     {
         try {
-            $course = new XapiCourseReader($this->limits, $this->language)->read($archive->read(self::MANIFEST));
+            $course = new XapiCourseReader($this->limits, $this->language)->read($archive->read(self::MANIFEST, $this->limits->manifestBytes));
         } catch (UnreadablePackage $unreadablePackage) {
             throw PackageRefused::from($unreadablePackage);
         }

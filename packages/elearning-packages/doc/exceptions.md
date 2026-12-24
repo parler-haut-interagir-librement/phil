@@ -17,9 +17,9 @@ Its message says why, in one English sentence, fit to show to the person who sen
 | Thrown by | When |
 |---|---|
 | `ZipPackage::open()`, `ZipPackageOpener::open()`, `PackageReader::readFile()` | The file is missing, too large or not a ZIP archive; an entry is unsafe or past a limit |
-| `ZipPackage::read()` | The file is missing from the package, cannot be read, is corrupt, is not the size its entry announced, or the bytes read pass `totalBytes`; the archive is closed |
+| `ZipPackage::read()` | The file is missing from the package, cannot be read, is corrupt, is not the size its entry announced, is larger than `$maxBytes`, or the bytes read pass `totalBytes`; the archive is closed |
 | `PackagePath::check()`, `PackagePath::resolve()` | The path is not one a file of a package has |
-| `ScormManifestReader::read()` | The manifest is too large, declares a document type or an entity, is not well formed, has no `<manifest>` root, names no version the reader knows, has an identifier missing or too long, nests or holds too many items, or describes no organization with items |
+| `ScormManifestReader::read()` | The manifest is too large, declares a document type or an entity, is not well formed, has no `<manifest>` root, names no version the reader knows, has an identifier missing or too long, nests or holds too many items, names too many files and dependencies or resolves too many bytes of them, or describes no organization with items |
 | `Cmi5CourseReader::read()` | The structure is too large, unsafe or malformed, has no `<courseStructure>` root or `<course>`, has an identifier missing, too long, holding white space or used twice, a unit without a URL, a `moveOn`, `launchMethod` or `masteryScore` cmi5 does not allow, nests or holds too many blocks and units, or holds no unit |
 | `XapiCourseReader::read()` | The description is too large, unsafe or malformed, has no `<tincan>` root or `<activities>`, an activity without an IRI, more activities than `items`, no activity with a launch, or a launch that leaves the package, of another scheme, or an absolute address `phil/url` refuses |
 | `SequencingReader::read()` | One of the refusals of `ScormManifestReader::read()`; the manifest has no organization of that identifier; an activity declares more rules, conditions, objectives or maps than the bounds allow |

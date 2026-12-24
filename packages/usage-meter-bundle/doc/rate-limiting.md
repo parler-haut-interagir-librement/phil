@@ -69,6 +69,9 @@ Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
 - The value is 1 to 255 printable ASCII characters, quoted as a structured-field string or not, without a quote or a
   backslash inside: `"abc"` and `abc` are the same key. Another value is answered `400 Bad Request`. A request
   without the header is counted as usual.
+- The body is read to tell the request from another, up to `idempotency_max_body`, 10 MiB by default. A longer one is
+  answered `413 Content Too Large`, before anything is counted; raise the setting on the limiter of a route that takes
+  larger uploads, or send those without the header. A request without the header never has its body read.
 - The store never keeps the client's value: it keeps the HMAC-SHA-256, under a key derived from `idempotency_secret` by
 HKDF-SHA256 under `phil_usage_meter.meter_limiter`, of the limiter's
   name, the method, the URI with its query, the SHA-256 of the body and the value. The same key on another action,

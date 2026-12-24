@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=394a0678fb1582ecb501c1d3c4812c4ebe3139263d9214cbff89339031ef542a -->
+<!-- phil-dev source-sha256=11193a0e0b309808cda60d9cf620e8461e27a523ae9ecc5dd545dd41c030ac07 -->
 # Entrée hostile
 
 Une boîte de courriel ouverte au monde reçoit des messages écrits pour casser leur lecteur. Le lecteur respecte trois
@@ -14,15 +14,21 @@ permettent, et il n'agit jamais sur ce qu'un message contient.
 | `maxParts` | 256 | Les parties lues en tout, le message lui-même compris |
 | `maxHeaders` | 500 | Les champs d'en-tête lus dans chaque partie |
 | `maxParameters` | 32 | Les paramètres lus dans un champ d'en-tête |
+| `maxHeaderBytes` | 1 MiB | Les octets de lignes d'en-tête lus dans chaque partie |
 
 Chacune vaut au moins 1 ; sinon `InvalidLimits` le dit. Une partie coupée par une limite est marquée `incomplete` : le
 message coupé à `maxBytes`, une multipartie dont les parties ont dépassé `maxParts`, un conteneur à `maxDepth` dont les
-parties restent non lues et sont gardées comme son corps. Les parties lues avant la limite sont conservées.
+parties restent non lues et sont gardées comme son corps, une partie dont les lignes d'en-tête ont dépassé
+`maxHeaderBytes`. Les parties lues avant la limite sont conservées. Un champ d'en-tête que `maxHeaderBytes` coupe est
+écarté en entier, puisqu'une moitié de frontière découperait les parties ailleurs ; le corps commence toujours après la
+ligne vide.
 
 ## Un travail borné
 
 Chaque recherche d'une frontière ou d'une ligne vide reste dans sa partie, par fenêtres qui passent de 4 KiB à 1 MiB,
-de sorte qu'une frontière jamais fermée n'envoie pas chaque partie chercher jusqu'à la fin du message. Les parties d'un
+de sorte qu'une frontière jamais fermée n'envoie pas chaque partie chercher jusqu'à la fin du message. Une frontière
+répétée dans une ligne ne fait pas relire cette ligne. Les champs d'en-tête et les groupes de `fieldGroups()` sont lus un
+à la fois, jusqu'au nombre demandé. Les parties d'un
 message partagent ses octets au lieu de les copier, et les corps ne sont décodés que sur demande, par morceaux de
 64 KiB. Des milliers de parties, une imbrication bien plus profonde que la limite et un mégaoctet de texte coûtent
 chacun des millisecondes, comme le mesurent les bancs d'essai.

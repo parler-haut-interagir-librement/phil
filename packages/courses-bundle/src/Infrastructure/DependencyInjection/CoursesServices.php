@@ -164,7 +164,7 @@ use Twig\Environment;
  *     locked_activities: 'show'|'hide',
  *     storage: array{directory: string, service: ?string},
  *     content: array{base_url: ?string, application_origin: ?string, allow_localhost: bool, url_ttl: int, secret: string},
- *     import: array{language: ?string, xapi_reader: ?string, limits: array{archive_bytes: int, entries: int, entry_bytes: int, total_bytes: int, ratio: int, manifest_bytes: int, depth: int, items: int, manifest_nodes: int, manifest_depth: int}},
+ *     import: array{language: ?string, xapi_reader: ?string, limits: array{archive_bytes: int, entries: int, entry_bytes: int, total_bytes: int, ratio: int, manifest_bytes: int, depth: int, items: int, manifest_nodes: int, manifest_depth: int, references: int, reference_bytes: int}},
  *     cmi5: array{actor_home_page: ?string, session_ttl: int, secret: string, allowed_origins: list<string>, lrs: ?string, remote_lrs: array{enabled: bool, endpoint: ?string, username: ?string, password: ?string, version: string, timeout: float, max_duration: float}},
  *     scorm: array{enabled: bool, token_ttl: int, secret: string},
  *     training: array{enabled: bool, reminder_days: int, renewal_grace_days: int, max_members: int, run_at: string, schedule: bool, manager_role: string, notifier: ?string, keep_transcripts: bool},
@@ -219,7 +219,7 @@ final class CoursesServices
         self::service($container, SecondChances::class, [new Reference(RetryRequestRepository::class), new Reference(Courses::class), new Reference(Enrollments::class), new Reference(Availabilities::class), $clock, $events]);
 
         $limits = $config['import']['limits'];
-        $container->register(PackageLimits::class, PackageLimits::class)->setArguments([$limits['archive_bytes'], $limits['entries'], $limits['entry_bytes'], $limits['total_bytes'], $limits['ratio'], $limits['manifest_bytes'], $limits['depth'], $limits['items'], $limits['manifest_nodes'], $limits['manifest_depth']]);
+        $container->register(PackageLimits::class, PackageLimits::class)->setArguments([$limits['archive_bytes'], $limits['entries'], $limits['entry_bytes'], $limits['total_bytes'], $limits['ratio'], $limits['manifest_bytes'], $limits['depth'], $limits['items'], $limits['manifest_nodes'], $limits['manifest_depth'], $limits['references'], $limits['reference_bytes']]);
         $container->register(ZipPackageOpener::class, ZipPackageOpener::class);
         $container->setAlias(PackageOpener::class, ZipPackageOpener::class);
         $container->register(PackageReader::class, PackageReader::class)->setArguments([new Reference(PackageLimits::class), $config['import']['language'], new Reference(PackageOpener::class)]);

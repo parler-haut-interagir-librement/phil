@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c5b53e25a63aee253b0e2c584cd7b2f3ea32046136569a7d16c3a017520ed24 -->
+<!-- phil-dev source-sha256=01c65d36e490017c9d15deb77fbd769a6cad02abc8668d3a91f638289e8c77c3 -->
 # Vérifier les liens
 
 Une vérification mène un contenu de son HTML à son rapport en quatre étapes : les liens sont lus, chaque adresse reçoit
@@ -41,6 +41,8 @@ retiré.
 
 Un contenu est lu jusqu'à `maxBytes` (4 Mio par défaut, 64 Mio au plus) et au plus `maxLinks` liens sont gardés (2 000
 par défaut, 100 000 au plus). Au-delà de l'une ou l'autre, l'extraction s'arrête et le rapport dit qu'il est tronqué.
+Elle s'arrête aussi quand les mots des liens feraient lire plus de deux fois `maxBytes`, comptés par nœud et par octet :
+des liens imbriqués lisent chacun le texte qu'ils partagent. Un contenu dont les liens ne s'imbriquent pas reste dessous.
 
 ## La clé d'une adresse
 

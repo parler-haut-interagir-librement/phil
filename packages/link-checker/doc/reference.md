@@ -17,7 +17,7 @@ Every public type of the package, with its role. The types marked internal are n
 | Type | Role |
 |---|---|
 | `Extraction\LinkExtractor` | Reads the links of HTML with `Dom\HTMLDocument` and resolves them: `extract(string $html, Url $page)`. `maxBytes` (4 MiB, `MAX_BYTES` 64 MiB) and `maxLinks` (2,000, `MAX_LINKS` 100,000). |
-| `Extraction\ExtractedLinks` | The links in document order, and `truncated` when a limit was reached. |
+| `Extraction\ExtractedLinks` | The links in document order, and `truncated` when a limit was reached: the bytes, the links, or the words of nested links. |
 | `Extraction\Link` | One link: `href` as written, `url` resolved or null, `element`, `attribute`, `text`, and `status` when judged without a request (`Invalid`, `Refused`). `MAX_TEXT` is 200 characters. |
 | `Extraction\AnchorIndex` | Internal. The `id`s and `a[name]`s of a page, for its fragments. |
 | `Extraction\SrcsetParser` | Internal. The addresses of a `srcset`, by the HTML Standard's rules. |

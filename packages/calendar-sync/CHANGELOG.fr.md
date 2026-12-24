@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b415b194ea26d566e6670521c2f84afae803b02c7d441ef102ee67f37c897219 -->
+<!-- phil-dev source-sha256=93ac72e957883f17087014db9c49a5321752ab209fdb0260df6567f1936a328c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/calendar-sync` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.8-alpha.
+
+### Sécurité
+
+- Les 10 000 plages occupées qu'un calendrier donne au plus étaient comptées pour chaque `calendar-data` d'une réponse
+  CalDAV : une réponse qui en avait beaucoup remplissait la mémoire avant que le tout soit refusé. Elles partagent
+  maintenant un seul budget, comme les événements répétés (audit P-50).
 
 ## 0.1.7-alpha - 2026-12-22
 

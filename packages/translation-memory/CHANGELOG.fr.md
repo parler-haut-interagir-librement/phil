@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32a1ddbdf9278415dd9adcba957823c169b793a03acc2d78ab4ec4797c2b375a -->
+<!-- phil-dev source-sha256=0e1f087715e4ed156db0253b41d31cd141214c512830be9a35497e59c2085dc5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/translation-memory` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- Les données d'un code en ligne, écrites une seule fois dans un fichier XLIFF 2, étaient copiées par chaque code qui y
+  renvoie : 300 Ko demandaient des centaines de mégaoctets. Les textes et les données qu'une lecture assemble font
+  maintenant 32 Mio au plus (`XliffReader::MAX_TEXT_BYTES`), comptés avant d'être assemblés ; au-delà, `InvalidXliff`
+  est lancée (audit P-56).
+- Un `<tu>` de milliers de `<tuv>` relisait sa source pour chacun d'eux, et donnait plus d'unités que
+  `TmxReader::MAX_UNITS`. Un `<tu>` contient au plus 500 `<tuv>` (`TmxReader::MAX_VARIANTS`), `MAX_UNITS` borne aussi les
+  unités qu'un fichier donne, et la source est lue une seule fois (audit P-57).
+- Les entrées d'un fichier TBX et les unités d'un fichier TMX étaient comptées une fois son arbre entier construit. Elles
+  le sont maintenant avant, avec les nœuds XML du fichier : `XliffReader`, `TmxReader` et `TbxReader` gagnent `maxNodes`,
+  4 000 000 par défaut. Exige `ext-xmlreader` (audit P-89).
 
 ## 0.1.4-alpha - 2026-12-22
 

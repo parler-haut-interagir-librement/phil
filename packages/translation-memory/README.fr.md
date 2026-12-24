@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3f521d2ad1fed81609e2362cd3bfbcee42899b7ec8edf8e4d0b3a08f565a444 -->
+<!-- phil-dev source-sha256=ca7558a293a9202bef84d72b26cbc5a03fb328c03cff45e996bbe8825919b3b3 -->
 # phil/translation-memory
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/translation-memory/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/translation-memory)
@@ -22,11 +22,11 @@ fois la même phrase, le glossaire garde le vocabulaire d'un jeu ou d'un produit
 seuls les segments qui ont changé demandent du travail de nouveau.
 
 C'est une bibliothèque PHP simple dont les prérequis sont `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`,
-`ext-mbstring`, `phil/ujo` (UJO (Universal JSON Output), le format de document à blocs), `phil/text-diff`, qui montre ce
-qui a changé dans la source d'un segment périmé, et `phil/fonts`, qui lit la table des caractères de la police d'un
-gabarit. La bibliothèque n'enregistre rien : l'application conserve les segments où elle veut et donne un stockage à la
-mémoire, en mémoire ou le sien. `phil/translation-bundle` conserve les deux dans Doctrine et ajoute un écran de
-traduction.
+`ext-mbstring`, `ext-xmlreader`, `phil/ujo` (UJO (Universal JSON Output), le format de document à blocs),
+`phil/text-diff`, qui montre ce qui a changé dans la source d'un segment périmé, et `phil/fonts`, qui lit la table des
+caractères de la police d'un gabarit. La bibliothèque n'enregistre rien : l'application conserve les segments où elle
+veut et donne un stockage à la mémoire, en mémoire ou le sien. `phil/translation-bundle` conserve les deux dans Doctrine
+et ajoute un écran de traduction.
 
 La conception est petite : un `Segment` est une valeur avec une clé, une source, une `Fingerprint`, un `SegmentState`
 et une cible. `UjoSegmenter` découpe un document en `SourceSegment`, avec un `SentenceSplitter` pour le découpage par
@@ -103,8 +103,8 @@ $french = $segmenter->assemble($document, $segments);  // a UJO document, untran
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`, `ext-mbstring`, `phil/ujo`, `phil/text-diff`
-et `phil/fonts`.
+PHP 8.5 ou plus récent, `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`, `ext-mbstring`, `ext-xmlreader`,
+`phil/ujo`, `phil/text-diff` et `phil/fonts`.
 
 ## Contribuer
 

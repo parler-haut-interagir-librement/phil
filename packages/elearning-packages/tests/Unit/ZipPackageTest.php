@@ -52,6 +52,21 @@ final class ZipPackageTest extends TestCase
         $package->read('content/a.html');
     }
 
+    public function testAFilePastTheBoundOfItsReadingIsRefused(): void
+    {
+        $package = ZipPackage::open(Packages::zip(['a.txt' => str_repeat('a', 60)]), new PackageLimits(totalBytes: 60));
+
+        try {
+            $package->read('a.txt', 59);
+            self::fail('A file past its bound is read.');
+        } catch (PackageRefused $packageRefused) {
+            self::assertSame('The file "a.txt" of the package is larger than 59 bytes.', $packageRefused->getMessage());
+        }
+
+        // The refused file was not read: the bytes of the whole package are still left.
+        self::assertSame(60, \strlen($package->read('a.txt', 60)));
+    }
+
     public function testTheBytesReadAcrossThePackageAreCounted(): void
     {
         $package = ZipPackage::open(Packages::zip(['a.txt' => str_repeat('a', 60), 'b.txt' => str_repeat('b', 60)]), new PackageLimits(totalBytes: 120));

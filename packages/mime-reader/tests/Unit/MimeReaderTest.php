@@ -296,6 +296,56 @@ final class MimeReaderTest extends TestCase
         self::assertSame(['charset' => 'utf-8'], $parameters->parameters);
     }
 
+    public function testTheHeaderLinesPastTheLimitAreNotReadAndMarkThePart(): void
+    {
+        $raw = "A: 1\r\nB: 2\r\n\r\nbody";
+
+        $whole = new MimeReader(new Limits(maxHeaderBytes: 12))->read($raw);
+        self::assertSame([['A', '1'], ['B', '2']], $whole->headers->fields);
+        self::assertFalse($whole->incomplete);
+
+        $cut = new MimeReader(new Limits(maxHeaderBytes: 11))->read($raw);
+        self::assertSame([['A', '1']], $cut->headers->fields);
+        self::assertTrue($cut->incomplete);
+        self::assertSame('body', $cut->content());
+
+        $line = new MimeReader(new Limits(maxHeaderBytes: 6))->read($raw);
+        self::assertSame([['A', '1']], $line->headers->fields);
+        self::assertSame([], new MimeReader(new Limits(maxHeaderBytes: 5))->read($raw)->headers->fields);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function foldings(): iterable
+    {
+        yield 'a space' => [' '];
+        yield 'a tab' => ["\t"];
+    }
+
+    #[DataProvider('foldings')]
+    public function testAFieldWhoseFoldedLinesPassTheLimitIsLeftOut(string $folding): void
+    {
+        $raw = "A: 1\nB: 2\n".$folding."3\n\nbody";
+
+        foreach (range(5, 12) as $octets) {
+            self::assertSame([['A', '1']], new MimeReader(new Limits(maxHeaderBytes: $octets))->read($raw)->headers->fields, (string) $octets);
+        }
+
+        self::assertCount(2, new MimeReader(new Limits(maxHeaderBytes: 13))->read($raw)->headers->fields);
+    }
+
+    public function testTheHeaderOctetsAreCountedInEachPart(): void
+    {
+        $raw = "Content-Type: multipart/mixed; boundary=b\n\n--b\nX: ".str_repeat('x', 50)."\n\none\n--b\nY: y\n\ntwo\n--b--";
+        $message = new MimeReader(new Limits(maxHeaderBytes: 42))->read($raw);
+
+        self::assertFalse($message->incomplete);
+        self::assertSame([true, false], array_column($message->parts, 'incomplete'));
+        self::assertSame('one', $message->parts[0]->content());
+        self::assertSame('y', $message->parts[1]->headers->get('Y'));
+    }
+
     public function testAMessageIsReadFromAStream(): void
     {
         $stream = fopen('php://memory', 'w+');
@@ -334,7 +384,7 @@ final class MimeReaderTest extends TestCase
      */
     public static function invalidLimits(): iterable
     {
-        foreach (['maxBytes', 'maxDepth', 'maxParts', 'maxHeaders', 'maxParameters'] as $name) {
+        foreach (['maxBytes', 'maxDepth', 'maxParts', 'maxHeaders', 'maxParameters', 'maxHeaderBytes'] as $name) {
             yield $name => [[$name => 0]];
         }
     }
@@ -353,8 +403,8 @@ final class MimeReaderTest extends TestCase
     {
         $limits = new Limits();
 
-        self::assertSame([26_214_400, 12, 256, 500, 32], [$limits->maxBytes, $limits->maxDepth, $limits->maxParts, $limits->maxHeaders, $limits->maxParameters]);
-        self::assertSame(1, new Limits(1, 1, 1, 1, 1)->maxBytes);
+        self::assertSame([26_214_400, 12, 256, 500, 32, 1_048_576], [$limits->maxBytes, $limits->maxDepth, $limits->maxParts, $limits->maxHeaders, $limits->maxParameters, $limits->maxHeaderBytes]);
+        self::assertSame(1, new Limits(1, 1, 1, 1, 1, 1)->maxBytes);
     }
 
     public function testTheBudgetNeverGoesBelowZero(): void

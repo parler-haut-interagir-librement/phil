@@ -23,6 +23,9 @@ use IntlTimeZone;
  */
 final class TimeZones
 {
+    /** The segments of the longest IANA names, such as `America/Argentina/Buenos_Aires`. */
+    private const int SEGMENTS = 3;
+
     /** @var array<string, string> the IANA names, by their lowercase form */
     private readonly array $names;
 
@@ -41,7 +44,12 @@ final class TimeZones
 
     public function resolve(string $tzid): ?DateTimeZone
     {
-        return $this->resolved[$tzid] ??= $this->find($tzid);
+        // An unknown zone is kept too: a calendar may name the same one in every event.
+        if (!\array_key_exists($tzid, $this->resolved)) {
+            $this->resolved[$tzid] = $this->find($tzid);
+        }
+
+        return $this->resolved[$tzid];
     }
 
     /**
@@ -75,7 +83,7 @@ final class TimeZones
         $zone = null === $location ? null : $this->iana($location->value);
         $segments = explode('/', $tzid);
 
-        for ($from = 1, $count = \count($segments); $from < $count && !$zone instanceof DateTimeZone; ++$from) {
+        for ($count = \count($segments), $from = max(1, $count - self::SEGMENTS); $from < $count && !$zone instanceof DateTimeZone; ++$from) {
             $zone = $this->iana(implode('/', \array_slice($segments, $from)));
         }
 

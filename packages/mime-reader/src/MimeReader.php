@@ -57,6 +57,12 @@ final readonly class MimeReader
     {
         $budget->take();
         [$headerEnd, $bodyStart] = $this->headerEnd($source, $start, $end);
+
+        if ($headerEnd - $start > $this->limits->maxHeaderBytes) {
+            $incomplete = true;
+            $headerEnd = $this->lastFieldEnd($source, $start, $start + $this->limits->maxHeaderBytes);
+        }
+
         $headers = Headers::parse(substr($source, $start, $headerEnd - $start), $this->limits->maxHeaders);
         $contentType = HeaderValue::parse($headers->get('Content-Type') ?? '', $this->limits->maxParameters);
         $type = strtolower($contentType->value);
@@ -127,6 +133,19 @@ final readonly class MimeReader
     }
 
     /**
+     * Where the last field that ends whole at `$end` or before ends, its folded lines included: a field cut in the
+     * middle, such as a boundary, would be read as another value.
+     */
+    private function lastFieldEnd(string $source, int $start, int $end): int
+    {
+        while ($end > $start && ("\n" !== $source[$end - 1] || ' ' === $source[$end] || "\t" === $source[$end])) {
+            --$end;
+        }
+
+        return $end;
+    }
+
+    /**
      * @return array{string, int, int}
      */
     private function decoded(string $source, int $start, int $end, string $encoding): array
@@ -152,31 +171,31 @@ final readonly class MimeReader
     {
         $ranges = [];
         $current = null;
-        $at = $start;
+        $length = \strlen($delimiter);
+        // Only the start of the body may open a delimiter line without a line break before it.
+        $found = Bytes::find($source, $delimiter, $start, min($end, $start + $length))
+            ?? $this->nextDelimiter($source, $delimiter, $start, $end);
 
-        while (\count($ranges) < $limit && null !== ($found = Bytes::find($source, $delimiter, $at, $end))) {
-            $after = $found + \strlen($delimiter);
-            $lineEnd = Bytes::find($source, "\n", $after, $end) ?? $end;
-            $rest = rtrim(substr($source, $after, $lineEnd - $after), " \t\r");
-            $closing = '--' === $rest;
-            $at = min($lineEnd + 1, $end);
+        while (\count($ranges) < $limit && null !== $found) {
+            $after = $found + $length;
+            $closing = '--' === substr($source, $after, 2);
+            $after += $closing ? 2 : 0;
+            $lineEnd = $after + strspn($source, " \t\r", $after);
 
-            if (($found > $start && "\n" !== $source[$found - 1]) || ('' !== $rest && !$closing)) {
-                $at = $found + 1;
+            if ($lineEnd >= $end || "\n" === $source[$lineEnd]) {
+                if (null !== $current) {
+                    $partEnd = $found - 1 - ("\r" === $source[$found - 2] ? 1 : 0);
+                    $ranges[] = [$current, max($current, $partEnd)];
+                }
 
-                continue;
+                if ($closing) {
+                    return $ranges;
+                }
+
+                $current = min($lineEnd + 1, $end);
             }
 
-            if (null !== $current) {
-                $partEnd = $found - 1 - ("\r" === $source[$found - 2] ? 1 : 0);
-                $ranges[] = [$current, max($current, $partEnd)];
-            }
-
-            if ($closing) {
-                return $ranges;
-            }
-
-            $current = $at;
+            $found = $this->nextDelimiter($source, $delimiter, $lineEnd, $end);
         }
 
         if (null !== $current && \count($ranges) < $limit) {
@@ -184,5 +203,18 @@ final readonly class MimeReader
         }
 
         return $ranges;
+    }
+
+    /**
+     * The next delimiter that follows a line break. Looking for both together passes over the delimiters inside a line
+     * without reading that line again for each of them.
+     *
+     * @param non-empty-string $delimiter
+     */
+    private function nextDelimiter(string $source, string $delimiter, int $from, int $end): ?int
+    {
+        $break = Bytes::find($source, "\n".$delimiter, $from, $end);
+
+        return null === $break ? null : $break + 1;
     }
 }

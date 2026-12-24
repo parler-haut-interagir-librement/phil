@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a8622c4d0032611a722e8cb0b200cce338fedfd8577035e1b5b2f649c9ee05b -->
+<!-- phil-dev source-sha256=4e4fee25fed106163019c28f6127fc9ea8dc3175e02ca2d82d166401f85d5fe9 -->
 # Configuration
 
 ```yaml
@@ -212,6 +212,10 @@ n'ajoute aucun en-tête, et un limiteur en observation laisse passer toutes les 
 distribue `Application\Event\RateLimitStoreFailed`, avec le limiteur, s'il a refusé, la route et le formulaire, et
 journalise une erreur sur le canal `rate_limit` avec la panne en `exception` — jamais la clé. Alertez dessus : une
 limite qui ne peut pas compter ne protège rien.
+
+Une exception HTTP que lance un limiteur à vous n'est pas une panne de son stockage, mais sa réponse à une requête qu'il
+ne peut pas compter — un en-tête mal formé, un corps trop gros : elle arrive au client avec son propre statut, quoi que
+dise `on_store_failure`, sauf si le limiteur est en observation.
 
 Un pool de `symfony/cache` ne lève rien quand son serveur est en panne : il journalise l'erreur sur le canal `cache` et
 répond comme si la clé était neuve. Le bundle y compte par le `StrictCacheStorage` de `phil/rate-limit`, qui lève une

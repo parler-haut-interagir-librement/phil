@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2884cb7910fa839bfc20d4cd9cd53254d4b10f37bfdda03cf400a3c216eab18 -->
+<!-- phil-dev source-sha256=52bdbb64d86ee22e5ad33fae8aac1c5ef55d8c0c79acd7d642b948950a48c989 -->
 # Limites et sécurité
 
 Un paquet est écrit par quelqu'un d'autre, sur une autre plateforme, et peut être fabriqué pour nuire au serveur qui le
@@ -22,6 +22,8 @@ cas contraire.
 | `items` | 5 000 | Les éléments, les ressources, les blocs et les unités, ou les activités xAPI qu'un manifeste décrit |
 | `manifestNodes` | 500 000 | Les nœuds XML d'un manifeste — ses éléments, attributs, textes et commentaires —, comptés avant qu'il soit chargé |
 | `manifestDepth` | 64 | La profondeur d'imbrication des éléments XML d'un manifeste, sa racine à 1, vérifiée avant qu'il soit chargé |
+| `references` | 50 000 | Les fichiers et les dépendances que les ressources d'un manifeste SCORM nomment en tout |
+| `referenceBytes` | 16 Mio | Les octets des références d'un manifeste SCORM, chacune comptée avec les `xml:base` contre lesquels elle est résolue |
 
 ```php
 use Phil\ElearningPackages\PackageLimits;
@@ -50,7 +52,8 @@ Une entrée de répertoire est vérifiée pour son nom et laissée de côté pou
 fichiers.
 
 `read()` lit ensuite un fichier par un flux qui s'arrête un octet après ce que son entrée annonçait, de sorte qu'une
-archive dont les en-têtes mentent est refusée plutôt que crue. Un fichier dont la taille n'est pas celle annoncée, dont
+archive dont les en-têtes mentent est refusée plutôt que crue. Son second argument, `$maxBytes`, refuse un fichier plus
+gros avant que le moindre octet soit décompressé : `PackageReader` lui donne `manifestBytes`. Un fichier dont la taille n'est pas celle annoncée, dont
 les données s'arrêtent trop tôt ou dont le CRC-32 ne correspond pas est refusé, et les octets lus dans l'archive
 comptent de nouveau contre `totalBytes`. Un avertissement que l'extension zip lève sur une entrée corrompue est
 transformé en refus, jamais laissé au gestionnaire d'erreurs de l'application. Après `close()`, toute lecture est
@@ -76,7 +79,8 @@ puis vérifiée.
 
 `imsmanifest.xml`, `cmi5.xml` et `tincan.xml` sont analysés par l'extension DOM de PHP :
 
-- un document plus long que `manifestBytes` est refusé avant d'être analysé ;
+- un document plus long que `manifestBytes` est refusé d'après la taille que son entrée annonce, avant d'être décompressé,
+  puis de nouveau avant d'être analysé ;
 - un passage en flux de `XMLReader` compte les nœuds et vérifie la profondeur des éléments un nœud à la fois, sans garder
   d'arbre, et refuse un document qui dépasse `manifestNodes` ou `manifestDepth` au nœud qui dépasse le budget, avant que
   le DOM n'en construise quoi que ce soit : un manifeste qui tient dans ses octets ne peut pas devenir plus de nœuds que
@@ -88,6 +92,8 @@ puis vérifiée.
   effacées, ce qui laisse l'état d'erreur de libxml tel qu'il était ;
 - la profondeur des éléments ou des blocs et leur nombre sont bornés par `depth` et `items`, comptés à mesure de la
   lecture ;
+- les fichiers et les dépendances des ressources SCORM sont bornés par `references`, et ce que leur résolution lit par
+  `referenceBytes`, compté avant chaque résolution : un long `xml:base` répété par des milliers de fichiers est refusé ;
 - un identifiant est borné à 255 octets, une URL cmi5 et une IRI xAPI à 2 048, un texte à 4 096 caractères, les textes
   d'une activité xAPI à 32 langues, et un élément de séquencement de plus de 64 Kio n'est pas conservé en XML ;
 - un lancement xAPI est un fichier du paquet, vérifié comme tout chemin, ou une adresse absolue `http` ou `https` lue par

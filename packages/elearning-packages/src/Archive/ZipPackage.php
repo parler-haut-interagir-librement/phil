@@ -85,9 +85,14 @@ final class ZipPackage implements PackageArchive
     }
 
     #[Override]
-    public function read(string $name): string
+    public function read(string $name, ?int $maxBytes = null): string
     {
         $announced = $this->sizes[$name] ?? throw PackageRefused::because(\sprintf('The package has no file "%s".', mb_substr($name, 0, 120)));
+
+        if (null !== $maxBytes && $announced > $maxBytes) {
+            throw PackageRefused::because(\sprintf('The file "%s" of the package is larger than %d bytes.', $name, $maxBytes));
+        }
+
         $stream = $this->open ? $this->zip->getStream($name) : false;
 
         if (false === $stream) {

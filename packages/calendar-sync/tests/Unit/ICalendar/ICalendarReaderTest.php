@@ -12,6 +12,7 @@ use Phil\CalendarSync\Exception\InvalidCalendarData;
 use Phil\CalendarSync\ICalendar\Components;
 use Phil\CalendarSync\ICalendar\EventTimes;
 use Phil\CalendarSync\ICalendar\ICalendarReader;
+use Phil\CalendarSync\ICalendar\PeriodBudget;
 use Phil\CalendarSync\ICalendar\Periods;
 use Phil\CalendarSync\ICalendar\RuleBudget;
 use Phil\CalendarSync\SyncWindow;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Components::class)]
 #[CoversClass(EventTimes::class)]
 #[CoversClass(RuleBudget::class)]
+#[CoversClass(PeriodBudget::class)]
 final class ICalendarReaderTest extends TestCase
 {
     private const string TORONTO = 'America/Toronto';
@@ -385,6 +387,23 @@ final class ICalendarReaderTest extends TestCase
             ICalendarReader::MAX_RULES + 1,
             $this->read(self::calendar(...array_merge(...array_fill(0, ICalendarReader::MAX_RULES, $repeated), ...[$single, $cancelled]))),
         );
+    }
+
+    public function testTheTextsOfAnAnswerShareThePeriodsTheyKeep(): void
+    {
+        $window = new SyncWindow(new DateTimeImmutable('2026-11-01T00:00:00Z'), new DateTimeImmutable('2026-12-01T00:00:00Z'));
+        $text = "BEGIN:VCALENDAR\r\nBEGIN:VFREEBUSY\r\nFREEBUSY:20261110T190000Z/PT1H\r\nEND:VFREEBUSY\r\nEND:VCALENDAR\r\n";
+        $budget = new PeriodBudget();
+
+        for ($spent = 1; $spent < BusyPeriods::MAX; ++$spent) {
+            $budget->spend();
+        }
+
+        self::assertCount(1, ICalendarReader::busy($text, $window, new DateTimeZone('UTC'), budget: $budget));
+
+        $this->expectExceptionObject(InvalidCalendarData::because('A calendar gives 10000 busy periods in a window at most.'));
+
+        ICalendarReader::busy($text, $window, new DateTimeZone('UTC'), budget: $budget);
     }
 
     public function testTheRepeatedEventsOfSeveralTextsShareOneBudget(): void

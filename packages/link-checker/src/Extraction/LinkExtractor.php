@@ -23,13 +23,17 @@ use Uri\WhatWg\Url as WhatWgUrl;
  * `dns-prefetch`, which name an origin, not a resource.
  *
  * A content is read up to `$maxBytes`, and at most `$maxLinks` links are kept: past either, the result says it was
- * truncated.
+ * truncated. The words of the links are read within twice `$maxBytes`, counted by the node and by the byte: links nest,
+ * and a text inside a thousand of them would be read a thousand times; past it, the result is truncated too.
  */
 final readonly class LinkExtractor
 {
     public const int MAX_BYTES = 64 * 1024 * 1024;
 
     public const int MAX_LINKS = 100_000;
+
+    /** What the labels of the links may read, in times `$maxBytes`: a content whose links do not nest stays below it. */
+    private const int LABEL_BUDGET = 2;
 
     /** One selector per element: a list of `img[src], img[srcset]` would give an image with both twice on some builds. */
     private const string SELECTOR = 'a[href], img, link[href], iframe[src], source';
@@ -53,6 +57,7 @@ final readonly class LinkExtractor
         $document = HTMLDocument::createFromString(substr($html, 0, $this->maxBytes), \LIBXML_NOERROR, 'UTF-8');
         $base = $this->base($document, WhatWgUrl::parse($page->toString()));
         $links = [];
+        $labels = new LinkLabels(self::LABEL_BUDGET * $this->maxBytes);
 
         foreach ($document->querySelectorAll(self::SELECTOR) as $element) {
             $name = $element->localName;
@@ -71,13 +76,13 @@ final readonly class LinkExtractor
                 $candidates = 'srcset' === $attribute ? SrcsetParser::candidates($value, $this->maxLinks + 1) : [[$value, false]];
 
                 foreach ($candidates as [$href, $discarded]) {
-                    $link = $this->link($href, $base, $element, $attribute, $discarded);
+                    $link = $this->link($href, $base, $element, $attribute, $discarded, $labels);
 
                     if (!$link instanceof Link) {
                         continue;
                     }
 
-                    if (\count($links) >= $this->maxLinks) {
+                    if ($labels->exhausted || \count($links) >= $this->maxLinks) {
                         return new ExtractedLinks($links, true);
                     }
 
@@ -122,7 +127,7 @@ final readonly class LinkExtractor
         return [] !== $rel && [] === array_diff($rel, ['preconnect', 'dns-prefetch']);
     }
 
-    private function link(string $href, ?WhatWgUrl $base, Element $element, string $attribute, bool $discarded): ?Link
+    private function link(string $href, ?WhatWgUrl $base, Element $element, string $attribute, bool $discarded, LinkLabels $labels): ?Link
     {
         $href = trim($href, " \t\n\r\f");
 
@@ -130,59 +135,27 @@ final readonly class LinkExtractor
             return null;
         }
 
-        $text = $this->text($element);
-        $written = $this->clean($href);
+        $written = LinkLabels::clean($href);
         $resolved = WhatWgUrl::parse($href, $base);
 
         if ($discarded) {
-            return new Link($written, null, $element->localName, $attribute, $text, LinkStatus::Invalid, 'the browser discards this srcset candidate: its descriptors are not valid');
+            return new Link($written, null, $element->localName, $attribute, $labels->of($element), LinkStatus::Invalid, 'the browser discards this srcset candidate: its descriptors are not valid');
         }
 
         if (!$resolved instanceof WhatWgUrl) {
-            return new Link($written, null, $element->localName, $attribute, $text, LinkStatus::Invalid);
+            return new Link($written, null, $element->localName, $attribute, $labels->of($element), LinkStatus::Invalid);
         }
 
         if (!\in_array($resolved->getScheme(), ['http', 'https'], true)) {
             return null;
         }
 
+        $text = $labels->of($element);
+
         try {
             return new Link($written, Url::fromString($resolved->toAsciiString()), $element->localName, $attribute, $text);
         } catch (UrlException) {
             return new Link($written, null, $element->localName, $attribute, $text, LinkStatus::Refused);
         }
-    }
-
-    /**
-     * The words a reader sees for the link: the text of a link, or the alternative text of its image; the alternative
-     * text or the title of an image or a frame; the `rel` of a `link` element.
-     */
-    private function text(Element $element): string
-    {
-        $text = match ($element->localName) {
-            'a' => $this->linkText($element),
-            'link' => (string) $element->getAttribute('rel'),
-            default => (string) ($element->getAttribute('alt') ?? $element->getAttribute('title')),
-        };
-
-        return $this->clean($text);
-    }
-
-    private function linkText(Element $element): string
-    {
-        $text = trim((string) $element->textContent);
-
-        return '' !== $text ? $text : (string) ($element->querySelector('img[alt]')?->getAttribute('alt') ?? $element->getAttribute('title'));
-    }
-
-    /**
-     * The text on one line: whitespace and control characters collapsed to single spaces, cut to `Link::MAX_TEXT`
-     * characters.
-     */
-    private function clean(string $text): string
-    {
-        $text = trim((string) preg_replace('/[\s\p{C}]+/u', ' ', $text));
-
-        return mb_strlen($text) > Link::MAX_TEXT ? mb_substr($text, 0, Link::MAX_TEXT - 1).'…' : $text;
     }
 }

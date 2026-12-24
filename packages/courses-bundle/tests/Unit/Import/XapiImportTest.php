@@ -16,6 +16,7 @@ use Phil\CoursesBundle\Domain\Exception\PackageRefused;
 use Phil\CoursesBundle\Domain\Model\Activity;
 use Phil\CoursesBundle\Domain\Progress\CompletionRequirement;
 use Phil\CoursesBundle\Infrastructure\Import\ElearningXapiPackageReader;
+use Phil\CoursesBundle\Tests\Unit\Fixture\MemoryArchive;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Packages;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use Phil\ElearningPackages\Archive\ZipPackageOpener;
@@ -171,6 +172,10 @@ final class XapiImportTest extends TestCase
         self::assertCount(4, $report->warnings, implode("\n", $report->warnings));
         self::assertStringContainsString('declared twice', implode(' ', $report->warnings));
         self::assertContains('A correct response of the activity "https://example.org/xapi/q2" names "bowline", which its choices do not declare: the response is kept.', $report->warnings);
+
+        $archive = new MemoryArchive(['tincan.xml' => $tincan]);
+        new ElearningXapiPackageReader(new PackageLimits(manifestBytes: 100_000))->read($archive);
+        self::assertSame(['tincan.xml' => 100_000], $archive->bounds);
 
         $english = new ElearningXapiPackageReader()->read(new ZipPackageOpener()->open(Packages::zip(['tincan.xml' => $tincan]), new PackageLimits()));
         self::assertSame(['Sailing', 'Knots and sails.', 'Knots', 'knots/index.html?step=1', null], [$english->title, $english->description, $english->activities[0]->title, $english->activities[0]->launch, $english->activities[0]->masteryScore]);

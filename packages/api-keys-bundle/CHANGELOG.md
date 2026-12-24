@@ -6,6 +6,20 @@ All notable changes to `phil/api-keys-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- Refuses `phil/usage-meter-bundle` before 0.1.5-alpha, its latest security release, when installed; earlier versions are
+  no longer accepted.
+
+### Changed
+
+- The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
+  0.2 and 0.3.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Changed

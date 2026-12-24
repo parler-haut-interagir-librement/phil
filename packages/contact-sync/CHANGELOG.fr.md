@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95cb80240500253d072d00dcaa1e77043926099255cfc0a43e1d1d1180a58cac -->
+<!-- phil-dev source-sha256=bfbbdf3ab68260a3090bccf5d196eb1817d504c2db4e13a882dc6e7197f86617 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/contact-sync` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- Un tirage réunissait vingt pages de changements et chaque fiche qu'un serveur donnait en réponse, demandée ou non, sans
+  borne sur le tout : un serveur hostile pouvait remplir la mémoire. `CardDavClient` gagne `maxCards`, 50 000 par défaut,
+  et `maxBytes`, 64 Mio par défaut. Une page qui les dépasse est laissée au tirage suivant, `complete` valant false ; une
+  première page ou des fiches qui les dépassent lèvent `CardDavError`. Un carnet dont les fiches contiennent davantage, de
+  grandes photos par exemple, demande un `maxBytes` plus haut (audit P-48).
 
 ## 0.1.2-alpha - 2026-12-18
 

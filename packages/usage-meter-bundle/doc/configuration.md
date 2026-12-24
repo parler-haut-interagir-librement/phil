@@ -19,7 +19,7 @@ phil_usage_meter:
         ai.tokens: { limit: 50000, billing: '2026-01-01T00:00:00-05:00', months: 1 }
         projects: { limit: unlimited, calendar: year }
     rate_limiters:
-        api: { meter: requests, key: ip, amount: 1, idempotency_key: false }
+        api: { meter: requests, key: ip, amount: 1, idempotency_key: false, idempotency_max_body: 10485760 }
     idempotency_secret: '%kernel.secret%'
 ```
 
@@ -85,6 +85,7 @@ reads the meters' limits alone.
 | `rate_limiters.<name>.key` | `ip` | Who a request counts for when a rule names no key: a key strategy of `phil/rate-limit-bundle` — `ip`, `user`, `user_or_ip`, `ip_route` — or the id of a service implementing its `KeyResolver` |
 | `rate_limiters.<name>.amount` | `1` | What one request counts when a route default or a form rule names no amount, one or more; Symfony's `#[RateLimit]` counts its `tokens` |
 | `rate_limiters.<name>.idempotency_key` | `false` | Whether a POST, PUT, PATCH or DELETE request is counted once per `Idempotency-Key` header; see [rate-limiting.md](rate-limiting.md) |
+| `rate_limiters.<name>.idempotency_max_body` | `10485760` | The most bytes of the body of a request with that header, 1 to 67 108 864: a longer one is answered 413 and not counted |
 | `idempotency_secret` | `%kernel.secret%` | The key of the hashes the idempotency keys are kept as |
 
 A limiter on a meter the `meters` section does not declare fails the container build, and so do limiters without

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b3d606374a8d603018e711522275b224f63b33ecb566c34528c7072d3ef6037 -->
+<!-- phil-dev source-sha256=19e25ea0e3e9a3b5ac866940ac722b23dbb0e30e776f5836df0682f96973460f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/translation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.7-alpha.
+
+### Sécurité
+
+- Exige au moins `phil/translation-memory` 0.1.5-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Un fichier XLIFF ou TBX téléversé de 10 Mio pouvait contenir des millions de nœuds XML, et prendre des gigaoctets de
+  mémoire une fois son arbre construit. Les deux écrans d'importation refusent maintenant plus de 1 000 000 de nœuds
+  (`Translations::MAX_FILE_NODES`) avec `422`, avant que l'arbre soit construit (audit P-89).
 
 ## 0.2.6-alpha - 2026-12-22
 

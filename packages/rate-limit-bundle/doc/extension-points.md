@@ -13,7 +13,7 @@ without enforcing them.
 
 | Method | Contract |
 |---|---|
-| `consume(string $key, int $amount, Request $request): Decision` | Consumes and decides; keeps its state in its storage, never in the service |
+| `consume(string $key, int $amount, Request $request): Decision` | Consumes and decides; keeps its state in its storage, never in the service; an HTTP exception it throws is the answer to a request it cannot count, any other `RuntimeException` a [failure of its storage](configuration.md#when-the-storage-fails) |
 
 ```yaml
 services:

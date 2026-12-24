@@ -44,7 +44,7 @@
         "ext-pdo": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phil/courses-bundle": "^0.8@dev",
+        "phil/courses-bundle": "^0.9@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
@@ -62,6 +62,7 @@
         "symfony/yaml": "^8.2"
     },
     "conflict": {
+        "phil/courses-bundle": "<0.9",
         "symfony/security-core": "<8.2.2"
     },
     "suggest": {

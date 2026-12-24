@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=799006ef48f1744997ab587d1a019a40faf2b63fa2c5a2e987616c5e8a3f16c5 -->
+<!-- phil-dev source-sha256=4988ffd20f75db17555143ad06c3a0a298fbf16475f7ca97145cd0954ad3e180 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms sont relatifs à `Phil\CalendarImport`. Les types marqués
@@ -10,8 +10,8 @@ Chaque type public du paquet, avec son rôle. Les noms sont relatifs à `Phil\Ca
 | Type | Genre | Rôle |
 |---|---|---|
 | `ICalendar\ICalendarReader` | `final readonly class` | `read(string $text, ?DateTimeZone $zone = null): ReadResult` ; lance `UnreadableCalendar`. |
-| `ICalendar\ReaderLimits` | `final readonly class` | Les bornes : `bytes`, `events`, `lineBytes`, `depth`, `components`, avec leurs constantes `MAX_*`. |
-| `ICalendar\Limit` | `enum` | La borne qu'un texte a dépassée : `Bytes`, `Events`, `LineBytes`, `Depth`, `Components` ; `describe()`. |
+| `ICalendar\ReaderLimits` | `final readonly class` | Les bornes : `bytes`, `events`, `lineBytes`, `depth`, `components`, `lines`, avec leurs constantes `MAX_*`. |
+| `ICalendar\Limit` | `enum` | La borne qu'un texte a dépassée : `Bytes`, `Events`, `LineBytes`, `Depth`, `Components`, `Lines` ; `describe()`. |
 | `ICalendar\ReadResult` | `final readonly class` | `events` (liste de `SourceEvent`), `rejected` (liste de `RejectedEvent`), `name`. |
 | `ICalendar\RejectedEvent` | `final readonly class` | Un événement refusé seul : `uid` et `key` quand ils sont connus, `reason`, `message`. |
 | `ICalendar\Rejection` | `enum` | Pourquoi un événement a été refusé ; voir [Lire de l'iCalendar](reading.md#un-seul-événement). |

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\TranslationMemory\Tests\Unit\Tbx;
 
+use Phil\TranslationMemory\Exception\InvalidConfiguration;
 use Phil\TranslationMemory\Exception\InvalidTbx;
 use Phil\TranslationMemory\Glossary\Glossary;
 use Phil\TranslationMemory\Glossary\Term;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\Tbx\TbxReader;
 use Phil\TranslationMemory\Tbx\TbxWriter;
+use Phil\TranslationMemory\Tmx\TmxReader;
+use Phil\TranslationMemory\Xliff\XliffReader;
 use Phil\TranslationMemory\Xml;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TbxWriter::class)]
 #[CoversClass(TbxReader::class)]
+#[CoversClass(TmxReader::class)]
+#[CoversClass(XliffReader::class)]
 #[CoversClass(Xml::class)]
 #[CoversClass(InvalidTbx::class)]
 final class TbxTest extends TestCase
@@ -172,6 +177,23 @@ final class TbxTest extends TestCase
         }
     }
 
+    public function testAFileRefusedBeforeItsTreeLeavesNoLibxmlErrorBehind(): void
+    {
+        libxml_use_internal_errors(true);
+        libxml_clear_errors();
+
+        try {
+            // The prefix is not declared, which libxml reports as it goes on.
+            new TbxReader(2)->read('<tbx><x:a/><x:b/></tbx>', LanguageTag::of('en'), LanguageTag::of('fr'));
+            self::fail('The nodes past the limit are read.');
+        } catch (InvalidTbx $invalidTbx) {
+            self::assertStringContainsString('at most 2 XML nodes', $invalidTbx->getMessage());
+            self::assertSame([], libxml_get_errors());
+        } finally {
+            libxml_use_internal_errors(false);
+        }
+    }
+
     public function testReadsNothingFromAFileWithoutBody(): void
     {
         self::assertSame([], new TbxReader()->read('<tbx/>', LanguageTag::of('en'), LanguageTag::of('fr'))->terms);
@@ -207,6 +229,55 @@ final class TbxTest extends TestCase
         $this->expectException(InvalidTbx::class);
         $this->expectExceptionMessageIsOrContains('a file holds at most 100000 entries.');
         new TbxReader()->read('<tbx><text><body>'.$entries.'<conceptEntry/></body></text></tbx>', LanguageTag::of('en'), LanguageTag::of('fr'));
+    }
+
+    public function testTheEntriesAreCountedBeforeTheTreeIsBuilt(): void
+    {
+        foreach (['tbx' => 'conceptEntry', 'martif' => 'termEntry'] as $root => $entry) {
+            try {
+                // Not well-formed further than its last entry: only a count made on the way there names the entries.
+                new TbxReader()->read('<'.$root.'><text><body>'.str_repeat('<'.$entry.'/>', TbxReader::MAX_ENTRIES + 1).str_repeat('<a/>', 1_000).'<', LanguageTag::of('en'), LanguageTag::of('fr'));
+                self::fail('The entries past the limit are read.');
+            } catch (InvalidTbx $invalidTbx) {
+                self::assertStringContainsString('a file holds at most 100000 entries.', $invalidTbx->getMessage());
+            }
+        }
+    }
+
+    public function testTheNodesOfTheLimitAreReadAndOneMoreIsRefused(): void
+    {
+        // Six elements, an attribute on each of the two sections, a text and a blank one: ten nodes, and an end adds none.
+        $xml = '<tbx><text><body><conceptEntry><langSec xml:lang="en"/><langSec xml:lang="fr">t</langSec></conceptEntry> </body></text></tbx>';
+        self::assertSame([], new TbxReader(10)->read($xml, LanguageTag::of('en'), LanguageTag::of('fr'))->terms);
+        self::assertSame([], new TbxReader(10)->read(mb_convert_encoding('<?xml version="1.0" encoding="UTF-16"?>'.$xml, 'UTF-16', 'UTF-8'), LanguageTag::of('en'), LanguageTag::of('fr'))->terms);
+
+        $this->expectException(InvalidTbx::class);
+        $this->expectExceptionMessageIsOrContains('The TBX file cannot be read: a file holds at most 9 XML nodes.');
+        new TbxReader(9)->read($xml, LanguageTag::of('en'), LanguageTag::of('fr'));
+    }
+
+    public function testADocumentTypeHiddenByItsEncodingDoesNotEscapeTheCount(): void
+    {
+        $xml = '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE tbx [<!ENTITY e "x">]><tbx>'.str_repeat('<a/>', 20).'</tbx>';
+
+        $this->expectException(InvalidTbx::class);
+        $this->expectExceptionMessageIsOrContains('a file holds at most 10 XML nodes.');
+        new TbxReader(10)->read(mb_convert_encoding($xml, 'UTF-16', 'UTF-8'), LanguageTag::of('en'), LanguageTag::of('fr'));
+    }
+
+    public function testAReaderAcceptsOneNodeOrMore(): void
+    {
+        self::assertSame([], new TbxReader(1)->read('<tbx/>', LanguageTag::of('en'), LanguageTag::of('fr'))->terms);
+        self::assertSame(4_000_000, Xml::MAX_NODES);
+
+        foreach ([static fn (): object => new TbxReader(0), static fn (): object => new TmxReader(0), static fn (): object => new XliffReader(0)] as $build) {
+            try {
+                $build();
+                self::fail('A reader of no node is built.');
+            } catch (InvalidConfiguration $invalidConfiguration) {
+                self::assertSame('A file may hold at least one XML node.', $invalidConfiguration->getMessage());
+            }
+        }
     }
 
     private function glossary(): Glossary

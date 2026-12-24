@@ -22,6 +22,7 @@ use Phil\ContactSync\SyncToken;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use RuntimeException;
 use Symfony\Component\HttpClient\DecoratorTrait;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -315,6 +316,92 @@ final class CardDavClientTest extends TestCase
         self::assertSame(['/books/ada/first.vcf', '/books/ada/a.vcf', '/books/ada/b.vcf'], $pull->removed);
     }
 
+    public function testAPagePastTheLimitsIsLeftToTheNextPull(): void
+    {
+        $first = $this->multistatus(self::changed('a.vcf', '"1"'), $this->removed('b.vcf'), $this->own(507), '<d:sync-token>t1</d:sync-token>');
+        $second = $this->multistatus(self::changed('c.vcf', '"1"'), $this->removed('d.vcf'), '<d:sync-token>t2</d:sync-token>');
+        // Two paths on each page, and the entity tag of the change.
+        $weight = 2 * (2 * \strlen(self::BOOK.'a.vcf') + 3);
+
+        foreach ([['maxCards' => 3], ['maxBytes' => $weight - 1]] as $limits) {
+            $pull = $this->limited([$first, $second, $this->multistatus(self::card('a.vcf', '"1"'))], ...$limits)->pull($this->book());
+
+            self::assertFalse($pull->complete);
+            self::assertSame('t1', $pull->token->value);
+            self::assertSame(['/books/ada/a.vcf'], array_column($pull->cards, 'href'));
+            self::assertSame(['/books/ada/b.vcf'], $pull->removed);
+        }
+
+        $pull = $this->limited([$first, $second, $this->multistatus(self::card('a.vcf', '"1"'), self::card('c.vcf', '"1"'))], maxCards: 4)->pull($this->book());
+        self::assertTrue($pull->complete);
+        self::assertSame('t2', $pull->token->value);
+        self::assertCount(2, $pull->cards);
+    }
+
+    public function testAFirstPagePastTheLimitsIsAnError(): void
+    {
+        $page = $this->multistatus(self::changed('a.vcf', '"1"'), $this->removed('b.vcf'), '<d:sync-token>t1</d:sync-token>');
+        $weight = 2 * \strlen(self::BOOK.'a.vcf') + 3;
+        $refused = [];
+
+        foreach ([null, SyncToken::of('t0')] as $token) {
+            foreach ([['maxCards' => 1], ['maxBytes' => $weight - 1]] as $limits) {
+                try {
+                    $this->limited([$page], ...$limits)->pull($this->book(), $token);
+                } catch (CardDavError $cardDavError) {
+                    $refused[] = $cardDavError->operation;
+                    self::assertSame(207, $cardDavError->status);
+                    self::assertStringNotContainsString('a.vcf', $cardDavError->getMessage());
+                }
+            }
+        }
+
+        self::assertSame(array_fill(0, 4, 'a synchronization report'), $refused);
+        self::assertSame('t1', $this->limited([$page, $this->multistatus()], maxCards: 2, maxBytes: $weight)->pull($this->book())->token->value);
+    }
+
+    public function testTheCardsAreCountedBatchAfterBatchEvenThoseNotAskedFor(): void
+    {
+        [$page, $batch, $last] = $this->fiftyOneCards();
+        $more = $this->multistatus(self::card('c51.vcf', '"1"'), self::card('unasked.vcf', '"1"'));
+
+        self::assertCount(51, $this->limited([$page, $batch, $last], maxCards: 51)->pull($this->book())->cards);
+        self::assertCount(52, $this->limited([$page, $batch, $more], maxCards: 52)->pull($this->book())->cards);
+
+        $this->expectException(CardDavError::class);
+        $this->expectExceptionMessageIs('The CardDAV server answered a multiget report with more than one pull gathers, 51 cards or 67108864 bytes: read the address book page by page with changes() and cards(), or raise the limits.');
+
+        $this->limited([$page, $batch, $more], maxCards: 51)->pull($this->book());
+    }
+
+    public function testTheBytesOfTheCardsAreCountedOverTheWholePull(): void
+    {
+        $answers = $this->fiftyOneCards();
+        $cards = $this->limited($answers)->pull($this->book())->cards;
+        $weight = array_sum(array_map(static fn (RemoteCard $card): int => \strlen($card->href.$card->etag.$card->vcard), $cards));
+
+        self::assertCount(51, $this->limited($answers, maxBytes: $weight)->pull($this->book())->cards);
+
+        $this->expectException(CardDavError::class);
+        $this->limited($answers, maxBytes: $weight - 1)->pull($this->book());
+    }
+
+    public function testTheLimitsOfAPullHaveDefaultsAndAreAtLeastOne(): void
+    {
+        $parameters = new ReflectionMethod(CardDavClient::class, '__construct')->getParameters();
+        self::assertSame([20, 50_000, 67_108_864], [$parameters[1]->getDefaultValue(), $parameters[2]->getDefaultValue(), $parameters[3]->getDefaultValue()]);
+        $this->limited([], maxCards: 1, maxBytes: 1);
+
+        foreach ([['maxCards' => 0], ['maxBytes' => 0]] as $limits) {
+            try {
+                $this->limited([], ...$limits);
+                self::fail('A limit of 0 is accepted.');
+            } catch (InvalidArgumentException $invalidArgumentException) {
+                self::assertSame('A pull gathers one card and one byte or more.', $invalidArgumentException->getMessage());
+            }
+        }
+    }
+
     public function testAPullOfOnePageReadsOnce(): void
     {
         $pull = $this->clientWith([$this->multistatus('<d:sync-token>t</d:sync-token>')], 1)->pull($this->book());
@@ -514,6 +601,28 @@ final class CardDavClientTest extends TestCase
         });
 
         return null === $maxPages ? new CardDavClient($http) : new CardDavClient($http, $maxPages);
+    }
+
+    /**
+     * @param list<MockResponse> $responses
+     */
+    private function limited(array $responses, int $maxCards = 50_000, int $maxBytes = 67_108_864): CardDavClient
+    {
+        return new CardDavClient(new MockHttpClient($responses), maxCards: $maxCards, maxBytes: $maxBytes);
+    }
+
+    /**
+     * @return array{MockResponse, MockResponse, MockResponse} a page of 51 changes, then their cards in two batches
+     */
+    private function fiftyOneCards(): array
+    {
+        $paths = array_map(static fn (int $index): string => 'c'.$index.'.vcf', range(1, 51));
+
+        return [
+            $this->multistatus(...[...array_map(static fn (string $path): string => self::changed($path, '"1"'), $paths), '<d:sync-token>t1</d:sync-token>']),
+            $this->multistatus(...array_map(static fn (string $path): string => self::card($path, '"1"'), \array_slice($paths, 0, 50))),
+            $this->multistatus(self::card('c51.vcf', '"1"')),
+        ];
     }
 
     /**

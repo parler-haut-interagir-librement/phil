@@ -132,9 +132,10 @@ The event is refused with a `Rejection`, and the others are read:
 | `lineBytes`, of an unfolded line | 16 KiB | 1 MiB |
 | `depth`, `VCALENDAR` counted | 6 | 16 |
 | `components`, of every kind | 20,000 | 200,000 |
+| `lines`, unfolded, blank ones left out | 200,000 | 5,000,000 |
 
 A bound outside its range throws `InvalidLimits`. Each bound is checked as the text is read, and the reading stops at
-the first one passed.
+the first one passed. An application that raises `events` raises `lines` with it: an event is often ten to forty lines.
 
 ## Text, never HTML
 

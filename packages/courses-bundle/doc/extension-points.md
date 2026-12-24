@@ -157,7 +157,8 @@ reminder or renews an enrollment only when it answers `true`.
 
 Opening a package for reading: the contracts of phil/elearning-packages. `ZipPackageOpener` reads ZIP archives through
 PHP's zip extension within the limits of the import; an application that receives packages in another form aliases
-`Phil\ElearningPackages\Contract\PackageOpener` to its own service, whose archive keeps the same checks.
+`Phil\ElearningPackages\Contract\PackageOpener` to its own service, whose archive keeps the same checks. `read()`
+receives the most a manifest may hold as its second argument, and refuses a larger file before it reads it.
 
 `Phil\ElearningPackages\PackageReader` is a service with the limits and the language of `phil_courses.import`: an
 upload form checks a package with it before the import.

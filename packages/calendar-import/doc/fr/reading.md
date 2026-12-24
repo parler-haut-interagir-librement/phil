@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d97bf8d16001048198ffa2de8479986ec951929cb331fa72da475df205d1f69 -->
+<!-- phil-dev source-sha256=432592875ae5737fb977f3a09b2bb6885c93e31679aa26df6e176b88d24c19a5 -->
 # Lire de l'iCalendar
 
 `ICalendarReader::read($text, $zone)` lit les événements d'un texte iCalendar (RFC 5545) et donne un `ReadResult` :
@@ -139,9 +139,11 @@ L'événement est refusé avec une `Rejection`, et les autres sont lus :
 | `lineBytes`, d'une ligne dépliée | 16 Kio | 1 Mio |
 | `depth`, `VCALENDAR` compris | 6 | 16 |
 | `components`, de tout genre | 20 000 | 200 000 |
+| `lines`, dépliées, les vides non comptées | 200 000 | 5 000 000 |
 
 Une borne hors de sa plage lance `InvalidLimits`. Chaque borne est vérifiée à mesure que le texte est lu, et la lecture
-s'arrête à la première dépassée.
+s'arrête à la première dépassée. Une application qui relève `events` relève `lines` aussi : un événement prend souvent de
+dix à quarante lignes.
 
 ## Du texte, jamais du HTML
 

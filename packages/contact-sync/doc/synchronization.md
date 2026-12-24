@@ -34,6 +34,11 @@ When it stops at the limit, `complete` is false: the cards and removals so far a
 `token` gives the rest. The changed cards are then read 50 at a time (`addressbook-multiget`). A card removed between
 the two steps is counted among the removed.
 
+A pull gathers `maxCards` changes and removals, 50 000 by default, and `maxBytes` bytes of them, 64 MiB by default. A
+page that goes past either is left to the next pull: `complete` is false, and `token` is that of the page before. When
+the first page alone goes past them, or when the cards read do, `pull()` throws `CardDavError`: raise the limits, or read
+the book page by page with `changes()`, then its cards with `cards()`, storing each batch before the next one.
+
 ## An expired token
 
 A server forgets old tokens. It then refuses the report with `DAV:valid-sync-token`, and `pull()` throws

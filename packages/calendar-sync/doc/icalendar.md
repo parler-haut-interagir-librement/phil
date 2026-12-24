@@ -39,7 +39,7 @@ of an occurrence is as many days and seconds after its start as the event's end 
 | A property read | 20,000 bytes once unfolded |
 | Repeated events | 1,000, counted before any is expanded, and across the `calendar-data` of one CalDAV answer |
 | Dates added or removed, for an event | 10,000 |
-| Periods within the window | 10,000 |
+| Periods within the window | 10,000, across the `calendar-data` of one CalDAV answer |
 
 ## What is refused
 

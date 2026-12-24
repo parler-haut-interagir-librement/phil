@@ -22,12 +22,15 @@ final readonly class ReaderLimits
 
     public const int MAX_COMPONENTS = 200_000;
 
+    public const int MAX_LINES = 5_000_000;
+
     /**
      * @param int $bytes      the bytes of the whole text
      * @param int $events     the events (`VEVENT`) of the text
      * @param int $lineBytes  the bytes of a line once unfolded
      * @param int $depth      the components nested in one another, `VCALENDAR` counted
      * @param int $components the components of the text, of every kind
+     * @param int $lines      the lines of the text once unfolded, blank ones left out
      */
     public function __construct(
         public int $bytes = 5 * 1024 * 1024,
@@ -35,12 +38,14 @@ final readonly class ReaderLimits
         public int $lineBytes = 16_384,
         public int $depth = 6,
         public int $components = 20_000,
+        public int $lines = 200_000,
     ) {
         $this->check('The bytes of a calendar', $bytes, 64, self::MAX_BYTES);
         $this->check('The events of a calendar', $events, 1, self::MAX_EVENTS);
         $this->check('The bytes of a line', $lineBytes, 75, self::MAX_LINE_BYTES);
         $this->check('The depth of a calendar', $depth, 2, self::MAX_DEPTH);
         $this->check('The components of a calendar', $components, 2, self::MAX_COMPONENTS);
+        $this->check('The lines of a calendar', $lines, 1, self::MAX_LINES);
     }
 
     private function check(string $what, int $value, int $min, int $max): void

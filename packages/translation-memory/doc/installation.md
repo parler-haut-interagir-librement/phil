@@ -9,6 +9,7 @@
 | `ext-dom` and `ext-libxml` | XLIFF, TMX and TBX written and read on PHP's DOM |
 | `ext-intl` | The plural categories of a language, from the plural rules of ICU |
 | `ext-mbstring` | Offsets, lengths and distances counted in code points |
+| `ext-xmlreader` | The nodes of an XLIFF, TMX or TBX file counted before its tree is built |
 | `phil/ujo` | The documents cut into segments and put back together |
 | `phil/text-diff` | What changed in the source of a stale segment |
 | `phil/fonts` | The character map of a template's font, for the check of the characters it draws |

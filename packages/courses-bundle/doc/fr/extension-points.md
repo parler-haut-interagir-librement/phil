@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43713833c453c182f059e55e380d18a7a0543f1f9c15bd6c5ab15a96e315b17b -->
+<!-- phil-dev source-sha256=61d03ec855e3e5c5daa6ffdd5730d911b986ac595911e599d201e567fd7bfe18 -->
 # Points d'extension
 
 Le bundle est en versions `0.x` : les ports, les événements et les services ci-dessous peuvent changer dans une version
@@ -161,7 +161,8 @@ une inscription que si elle répond `true`.
 L'ouverture d'un paquet en lecture : les contrats de phil/elearning-packages. `ZipPackageOpener` lit les archives ZIP par
 l'extension zip de PHP dans les limites de l'import ; une application qui reçoit des paquets sous une autre forme fait de
 `Phil\ElearningPackages\Contract\PackageOpener` un alias vers son propre service, dont l'archive garde les mêmes
-vérifications.
+vérifications. `read()` reçoit en second argument le plus qu'un manifeste peut contenir, et refuse un fichier plus gros
+avant de le lire.
 
 `Phil\ElearningPackages\PackageReader` est un service qui a les limites et la langue de `phil_courses.import` : un
 formulaire de téléversement y vérifie un paquet avant l'import.

@@ -30,16 +30,26 @@ final readonly class MemoryUnit
         public string $target,
         public ?string $origin = null,
     ) {
-        if (!mb_check_encoding([$source, $target, $origin ?? ''], 'UTF-8')) {
-            throw InvalidSegment::because('The texts of a translation unit must be valid UTF-8.');
-        }
-
-        if (!Text::hasWords($source) || !Text::hasWords($target)) {
-            throw InvalidSegment::because('A translation unit pairs a source and a target that both hold words.');
-        }
+        $this->checkTexts($source, $target, $origin ?? '');
+        $this->checkWords($source, $target);
 
         $this->fingerprint = Fingerprint::of($source);
         $this->plain = Text::plain($source);
+    }
+
+    /**
+     * The same source translated into another language, without reading that source again.
+     *
+     * @internal
+     *
+     * @throws InvalidSegment when the target has no words, or is not valid UTF-8
+     */
+    public function translatedInto(LanguageTag $language, string $target): self
+    {
+        $this->checkTexts($target);
+        $this->checkWords($target);
+
+        return clone($this, ['targetLanguage' => $language, 'target' => $target]);
     }
 
     /**
@@ -48,5 +58,21 @@ final readonly class MemoryUnit
     public function length(): int
     {
         return mb_strlen($this->plain);
+    }
+
+    private function checkTexts(string ...$texts): void
+    {
+        if (!mb_check_encoding($texts, 'UTF-8')) {
+            throw InvalidSegment::because('The texts of a translation unit must be valid UTF-8.');
+        }
+    }
+
+    private function checkWords(string ...$texts): void
+    {
+        foreach ($texts as $text) {
+            if (!Text::hasWords($text)) {
+                throw InvalidSegment::because('A translation unit pairs a source and a target that both hold words.');
+            }
+        }
     }
 }

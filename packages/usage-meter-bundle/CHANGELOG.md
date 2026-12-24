@@ -6,6 +6,18 @@ All notable changes to `phil/usage-meter-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Security
+
+- A limiter with `idempotency_key` read the whole body of a request with an `Idempotency-Key` header before the quota was
+  looked at, however long. The body is now read to `idempotency_max_body`, a setting of each limiter, 10 MiB by default
+  and 64 MiB at most; a longer one is answered 413 and not counted (audit P-63).
+- Requires `phil/safe-http` 0.5.1-alpha, and `phil/rate-limit-bundle` 0.4: with an earlier one, the 413 and the 400 of a
+  malformed key were taken for a failure of the storage, and `on_store_failure: allow` let the request through uncounted.
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Changed

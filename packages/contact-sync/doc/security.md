@@ -30,6 +30,8 @@ it is parsed, so that no entity is ever defined, expanded or fetched.
 | An answer, read chunk by chunk and given up beyond | 16 MiB (`CardDavClient::MAX_ANSWER_BYTES`) |
 | Cards read by one report | 50 (`CardDavClient::BATCH`) |
 | Pages of changes read by one pull | 20 by default (`maxPages`) |
+| Changes and removals gathered by one pull, and cards read, those the server adds unasked included | 50 000 by default (`maxCards`) |
+| Bytes gathered by one pull, of the changes, then of the cards | 64 MiB by default (`maxBytes`) |
 | A vCard | 1 MiB and 5 000 lines (`VCardReader::MAX_BYTES`, `MAX_LINES`) |
 | A synchronization token | 1 024 printable ASCII characters |
 | A `UID` naming a new card | 200 letters, digits, dots, dashes and underscores |

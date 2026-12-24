@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4773ba6bfa2d10a7916d686544d5c3c1284913b8a1153eb3dc883f78e2dd593f -->
+<!-- phil-dev source-sha256=dcf43ba5f5bcd730bccb238529c2a1d5875f60edad7b1cf20646f85420e61884 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,8 @@ La prochaine version est la 0.1.1-alpha.
 
 - Refuse `phil/helpdesk-bundle` avant la 0.3.1-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
+- Exige au moins `phil/mime-reader` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-18
 

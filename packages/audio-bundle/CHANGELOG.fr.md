@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f42821918b2b8da796c5344636d0fbd3e702aba1c7474fc9a75517a244812e3 -->
+<!-- phil-dev source-sha256=dbfa82327d671c94ac581f01133d50cfc9fa417464a073d2d2f4c146ecf1f022 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/audio-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Exige au moins `phil/timed-text` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.0-alpha - 2026-12-22
 

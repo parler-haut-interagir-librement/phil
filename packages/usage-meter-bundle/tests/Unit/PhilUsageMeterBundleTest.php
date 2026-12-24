@@ -79,7 +79,7 @@ final class PhilUsageMeterBundleTest extends TestCase
             'rate_limiters' => [
                 'api' => ['meter' => 'requests'],
                 'paying-members' => ['meter' => 'requests', 'key' => 'user', 'amount' => 2],
-                'accounts' => ['meter' => 'exports', 'key' => 'app.accounts', 'idempotency_key' => true],
+                'accounts' => ['meter' => 'exports', 'key' => 'app.accounts', 'idempotency_key' => true, 'idempotency_max_body' => 67_108_864],
                 '42' => ['meter' => 'exports'],
             ],
             'idempotency_secret' => 'pepper',
@@ -119,7 +119,7 @@ final class PhilUsageMeterBundleTest extends TestCase
         foreach ($limiters as $name => [[$meter, $keyed, $key, $amount]]) {
             $limiter = $container->getDefinition(UsageMeterServices::RATE_LIMITER_PREFIX.$name);
             self::assertSame(MeterLimiter::class, $limiter->getClass());
-            self::assertEquals([new Reference(UsageMeter::class), new Reference('app.clock'), (string) $name, $meter, $keyed, 'pepper'], $limiter->getArguments());
+            self::assertEquals([new Reference(UsageMeter::class), new Reference('app.clock'), (string) $name, $meter, $keyed, 'pepper', 'accounts' === $name ? 67_108_864 : 10_485_760], $limiter->getArguments());
             self::assertSame((string) $name, $limiter->getArgument(2));
             self::assertSame([UsageMeterServices::RATE_LIMITER_TAG => [['name' => (string) $name, 'key' => $key, 'amount' => $amount]]], $limiter->getTags());
         }
@@ -186,6 +186,8 @@ final class PhilUsageMeterBundleTest extends TestCase
             'phil_usage_meter.rate_limiters.api counts on the meter "requests", which the meters section does not declare.' => ['meters' => ['exports' => ['limit' => 1, 'calendar' => 'day']], 'rate_limiters' => ['api' => ['meter' => 'requests']]],
             'The value "hour" is not allowed' => ['meters' => ['exports' => ['limit' => 1, 'calendar' => 'hour']]],
             'Should be greater than or equal to 1' => ['meters' => ['exports' => ['limit' => 1, 'calendar' => 'day']], 'rate_limiters' => ['api' => ['meter' => 'exports', 'amount' => 0]]],
+            'api.idempotency_max_body". Should be greater than or equal to 1' => ['meters' => ['exports' => ['limit' => 1, 'calendar' => 'day']], 'rate_limiters' => ['api' => ['meter' => 'exports', 'idempotency_max_body' => 0]]],
+            'Should be less than or equal to 67108864' => ['meters' => ['exports' => ['limit' => 1, 'calendar' => 'day']], 'rate_limiters' => ['api' => ['meter' => 'exports', 'idempotency_max_body' => 67_108_865]]],
             'The child config "limit" under "phil_usage_meter.meters.exports" must be configured' => ['meters' => ['exports' => ['calendar' => 'day']]],
             'The path "phil_usage_meter.store" cannot contain an empty value' => ['store' => ''],
         ];

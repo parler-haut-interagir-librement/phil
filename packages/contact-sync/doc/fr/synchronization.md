@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b360b11bf87c3aec0f1cc40e8b6fc1b1552ba9ebb62721a33a52c7b167f38fc -->
+<!-- phil-dev source-sha256=31acd5f6a84db97c3fdfb1269e28e833f933f1c816154c80382af2f8d9dfc5c0 -->
 # Synchronisation
 
 ## Tirer les changements
@@ -34,6 +34,12 @@ $client = new CardDavClient($httpClient, maxPages: 50);
 Quand il s'arrête à la limite, `complete` vaut false : les fiches et les retraits obtenus sont justes, et tirer de
 nouveau depuis `token` donne le reste. Les fiches changées sont ensuite lues 50 à la fois (`addressbook-multiget`).
 Une fiche retirée entre les deux étapes compte parmi les retirées.
+
+Un tirage réunit `maxCards` changements et retraits, 50 000 par défaut, et `maxBytes` octets, 64 Mio par défaut. Une page
+qui dépasse l'une de ces limites est laissée au tirage suivant : `complete` vaut false, et `token` est celui de la page
+d'avant. Quand la première page à elle seule les dépasse, ou quand les fiches lues les dépassent, `pull()` lève
+`CardDavError` : relevez les limites, ou lisez le carnet page par page avec `changes()`, puis ses fiches avec `cards()`,
+en enregistrant chaque lot avant le suivant.
 
 ## Un jeton expiré
 

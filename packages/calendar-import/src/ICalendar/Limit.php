@@ -14,6 +14,7 @@ enum Limit: string
     case LineBytes = 'line-bytes';
     case Depth = 'depth';
     case Components = 'components';
+    case Lines = 'lines';
 
     public function describe(): string
     {
@@ -23,6 +24,7 @@ enum Limit: string
             self::LineBytes => 'bytes in an unfolded line',
             self::Depth => 'components nested in one another',
             self::Components => 'components',
+            self::Lines => 'lines',
         };
     }
 }

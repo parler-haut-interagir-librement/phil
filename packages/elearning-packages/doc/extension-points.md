@@ -18,7 +18,8 @@ is absent or not given. SCORM titles have no language. `XapiActivity` keeps ever
 ## `PackageOpener` and `PackageArchive`
 
 `Phil\ElearningPackages\Contract\PackageOpener` opens a package for reading, and returns a
-`Phil\ElearningPackages\Contract\PackageArchive`: the names of its files, `has()`, `read()` and `close()`.
+`Phil\ElearningPackages\Contract\PackageArchive`: the names of its files, `has()`, `read()` and `close()`. `read()` takes an
+optional second argument, the most the file may hold: an archive refuses a larger file before it reads it.
 `ZipPackageOpener` opens ZIP archives through PHP's zip extension, and is the default of `PackageReader`.
 
 An application that keeps packages in another form — an object storage, an archive already unpacked by a scanner —

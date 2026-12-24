@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=620a2d1d939cc1b2246e73608cdfe1eabcf782d32c857a48ad7bd9e6a06cc637 -->
+<!-- phil-dev source-sha256=c6c15c196a55cda1b3b62406307487b3604012aa0eac87d24ea18d4ee3265ac4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,9 @@ La prochaine version est la 0.4.0-alpha.
 ### Corrigé
 
 - Un limiteur en observation laisse passer la requête quand son stockage tombe, comme il le fait pour tout refus.
+- Une exception HTTP lancée par un limiteur — le 400 d'une `Idempotency-Key` mal formée, un 413 — était prise pour une
+  panne de son stockage : un autre statut était répondu, et avec `on_store_failure: allow` la requête passait sans être
+  comptée. Elle arrive maintenant au client telle quelle, sauf si le limiteur est en observation.
 
 ## 0.3.3-alpha - 2026-12-22
 

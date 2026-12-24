@@ -6,6 +6,22 @@ All notable changes to `phil/translation-memory` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Security
+
+- The data of an inline code, written once in an XLIFF 2 file, was copied by every code that refers to it: 300 KB asked
+  for hundreds of megabytes. The texts and the data one reading joins are now 32 MiB at most
+  (`XliffReader::MAX_TEXT_BYTES`), counted before they are joined; past it, `InvalidXliff` is thrown (audit P-56).
+- A `<tu>` of thousands of `<tuv>` read its source again for each of them, and gave more units than
+  `TmxReader::MAX_UNITS`. A `<tu>` holds 500 `<tuv>` at most (`TmxReader::MAX_VARIANTS`), `MAX_UNITS` also bounds the
+  units a file gives, and the source is read once (audit P-57).
+- The entries of a TBX file and the units of a TMX one were counted once its whole tree was built. They are now counted
+  before it, with the XML nodes of the file: `XliffReader`, `TmxReader` and `TbxReader` gain `maxNodes`, 4 000 000 by
+  default. Requires `ext-xmlreader` (audit P-89).
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Changed

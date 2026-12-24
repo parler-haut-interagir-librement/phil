@@ -31,7 +31,8 @@ use Phil\Recurrence\RecurrenceRule;
  *
  * Bounded: at most `MAX_BYTES` bytes, `MAX_COMPONENTS` components nested `MAX_DEPTH` deep, `MAX_LINE` bytes for a
  * property read, `MAX_RULES` repeated events — counted before any is expanded, and across the texts of one answer when
- * they share a `RuleBudget` —, `BusyPeriods::MAX` periods and as many added or removed dates for an event. A text past one of them,
+ * they share a `RuleBudget` —, `BusyPeriods::MAX` periods, across those texts when they share a `PeriodBudget`, and as
+ * many added or removed dates for an event. A text past one of them,
  * not iCalendar, or with a rule `phil/recurrence` does not read is refused whole rather than half read: a calendar half
  * read would leave times free that are not.
  */
@@ -50,13 +51,14 @@ final class ICalendarReader
     private const string DURATION = '/^([+-]?)P(?:(\d{1,6})W|(?=\d|T\d)(?:(\d{1,6})D)?(?:T(?=\d)(?:(\d{1,6})H)?(?:(\d{1,6})M)?(?:(\d{1,6})S)?)?)$/D';
 
     /**
-     * @param RuleBudget|null $rules the repeated events already counted by the other texts of the same answer
+     * @param RuleBudget|null   $rules  the repeated events already counted by the other texts of the same answer
+     * @param PeriodBudget|null $budget the periods already kept from them
      *
      * @return list<BusyPeriod> in the order they were found, overlapping or not
      *
      * @throws InvalidCalendarData
      */
-    public static function busy(string $text, SyncWindow $window, DateTimeZone $timezone, ?RuleBudget $rules = null): array
+    public static function busy(string $text, SyncWindow $window, DateTimeZone $timezone, ?RuleBudget $rules = null, ?PeriodBudget $budget = null): array
     {
         $rules ??= new RuleBudget();
 
@@ -64,7 +66,7 @@ final class ICalendarReader
             throw InvalidCalendarData::because(\sprintf('A calendar is %d bytes at most.', self::MAX_BYTES));
         }
 
-        $periods = new Periods($window);
+        $periods = new Periods($window, $budget ?? new PeriodBudget());
         $events = [];
         $changed = [];
 

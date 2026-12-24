@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5964418820c376e2f832777e5a748f4a16f3c11f894be4818f48565d3f5dc780 -->
+<!-- phil-dev source-sha256=265ba7f1a188e9de0d72795e14dab439a6b0248113f09a61c22d8c8ed0d8477e -->
 # Exceptions
 
 Le bundle n'a aucune exception propre.
@@ -10,6 +10,7 @@ Le bundle n'a aucune exception propre.
 | Le conteneur est construit avec des limiteurs de débit sans que `PhilRateLimitBundle` soit enregistré | `InvalidConfigurationException` |
 | Le conteneur est construit avec `store: dbal` sans `doctrine/dbal` | `InvalidConfigurationException` |
 | Un limiteur à clé reçoit un en-tête `Idempotency-Key` mal formé | `Symfony\Component\HttpKernel\Exception\BadRequestHttpException`, rendue en 400 |
+| Un limiteur à clé reçoit, avec cet en-tête, un corps plus long que `idempotency_max_body` | `Symfony\Component\HttpKernel\Exception\HttpException`, rendue en 413 ; rien n'est compté |
 | Une requête ferait dépasser à son sujet le quota du compteur d'un limiteur | Le `TooManyRequests` de `phil/rate-limit-bundle`, rendu en 429 |
 
 Les exceptions propres à la bibliothèque (`QuotaExceeded`, `UnknownMeter`, `InvalidUsage`) atteignent le code qui

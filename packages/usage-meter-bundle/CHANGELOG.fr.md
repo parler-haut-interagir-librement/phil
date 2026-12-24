@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=608be530a88d1ddf26cd8096feb9306da558f21ddf7d651f031d21d010ad51b4 -->
+<!-- phil-dev source-sha256=ffbe75046a5bc46b9843a7a325b611baf70d389d446f1ff9558ba47af7043e77 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/usage-meter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- Un limiteur avec `idempotency_key` lisait en entier le corps d'une requête portant l'en-tête `Idempotency-Key` avant de
+  regarder le quota, si long soit-il. Le corps est maintenant lu jusqu'à `idempotency_max_body`, un réglage de chaque
+  limiteur, 10 Mio par défaut et 64 Mio au plus ; un corps plus long reçoit un 413 et n'est pas compté (audit P-63).
+- Exige `phil/safe-http` 0.5.1-alpha, et `phil/rate-limit-bundle` 0.4 : avec une version antérieure, le 413 et le 400
+  d'une clé mal formée étaient pris pour une panne du stockage, et `on_store_failure: allow` laissait passer la requête
+  sans la compter.
 
 ## 0.1.4-alpha - 2026-12-22
 

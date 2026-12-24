@@ -136,6 +136,20 @@ final class PackageReaderTest extends TestCase
         self::assertSame($limits, $opener->limits);
     }
 
+    public function testEachManifestIsReadWithinItsOwnBound(): void
+    {
+        foreach (['cmi5.xml', 'imsmanifest.xml', 'tincan.xml'] as $manifest) {
+            $archive = new MemoryArchive([$manifest => '<a/>']);
+
+            try {
+                new PackageReader(new PackageLimits(manifestBytes: 1_000))->read($archive);
+                self::fail('A manifest that describes nothing is read.');
+            } catch (PackageRefused) {
+                self::assertSame([$manifest => 1_000], $archive->bounds);
+            }
+        }
+    }
+
     public function testTheLimitsApplyToTheManifests(): void
     {
         $limits = new PackageLimits(manifestBytes: 100);

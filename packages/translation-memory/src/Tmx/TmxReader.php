@@ -7,6 +7,7 @@ namespace Phil\TranslationMemory\Tmx;
 use DOMElement;
 use DOMNode;
 use DOMText;
+use Phil\TranslationMemory\Exception\InvalidConfiguration;
 use Phil\TranslationMemory\Exception\InvalidLanguage;
 use Phil\TranslationMemory\Exception\InvalidTmx;
 use Phil\TranslationMemory\LanguageTag;
@@ -26,17 +27,39 @@ use Phil\TranslationMemory\Xml;
  */
 final readonly class TmxReader
 {
-    /** The most `<tu>` elements a file holds. */
+    /** The most `<tu>` elements a file holds, and the most units they give. */
     public const int MAX_UNITS = 100_000;
+
+    /** The most `<tuv>` elements, languages, a `<tu>` holds. */
+    public const int MAX_VARIANTS = 500;
+
+    /**
+     * @param int $maxNodes the most XML nodes a file holds — elements, attributes, texts, blank ones included —, counted
+     *                      before its tree is built
+     *
+     * @throws InvalidConfiguration when it is below 1
+     */
+    public function __construct(
+        private int $maxNodes = Xml::MAX_NODES,
+    ) {
+        Xml::checkMaxNodes($maxNodes);
+    }
 
     /**
      * @return list<MemoryUnit>
      *
      * @throws InvalidTmx when the text is not well-formed XML, declares a document type, is not TMX with a source
-     *                    language, holds a language tag that is not one, or more than 100 000 units
+     *                    language, holds a language tag that is not one, or more units, languages or nodes than the limits
+     *                    allow
      */
     public function read(string $xml): array
     {
+        $excess = Xml::excess($xml, $this->maxNodes, self::MAX_UNITS, 'units', 'tu');
+
+        if (null !== $excess) {
+            throw InvalidTmx::because($excess);
+        }
+
         $root = Xml::root($xml);
 
         if (!$root instanceof DOMElement || 'tmx' !== $root->localName) {
@@ -50,17 +73,15 @@ final readonly class TmxReader
             throw InvalidTmx::because('a TMX file holds a <header> and a <body>.');
         }
 
-        $tus = Xml::children($body, 'tu');
-
-        if (\count($tus) > self::MAX_UNITS) {
-            throw InvalidTmx::because(\sprintf('a file holds at most %d units.', self::MAX_UNITS));
-        }
-
         try {
             $units = [];
 
-            foreach ($tus as $tu) {
+            foreach (Xml::children($body, 'tu') as $tu) {
                 array_push($units, ...$this->unit($tu, '' === $tu->getAttribute('srclang') ? $header->getAttribute('srclang') : $tu->getAttribute('srclang')));
+
+                if (\count($units) > self::MAX_UNITS) {
+                    throw InvalidTmx::because(\sprintf('a file gives at most %d units, one for each language of each <tu>.', self::MAX_UNITS));
+                }
             }
 
             return $units;
@@ -74,17 +95,28 @@ final readonly class TmxReader
      */
     private function unit(DOMElement $tu, string $sourceLanguage): array
     {
+        $tuvs = Xml::children($tu, 'tuv');
+
+        if (\count($tuvs) > self::MAX_VARIANTS) {
+            throw InvalidTmx::because(\sprintf('a <tu> holds at most %d languages.', self::MAX_VARIANTS));
+        }
+
         $variants = [];
 
-        foreach (Xml::children($tu, 'tuv') as $tuv) {
+        foreach ($tuvs as $tuv) {
             $seg = Xml::children($tuv, 'seg')[0] ?? null;
             $variants[] = [LanguageTag::of(Xml::language($tuv)), $seg instanceof DOMElement ? $this->content($seg) : ''];
         }
 
+        if ([] === $variants) {
+            return [];
+        }
+
+        $wanted = '*all*' === $sourceLanguage ? $variants[0][0] : LanguageTag::of($sourceLanguage);
         $source = null;
 
         foreach ($variants as $index => [$language]) {
-            if ('*all*' === $sourceLanguage ? 0 === $index : $language->equals(LanguageTag::of($sourceLanguage))) {
+            if ($language->equals($wanted)) {
                 $source = $index;
 
                 break;
@@ -103,10 +135,13 @@ final readonly class TmxReader
 
         [$sourceTag, $sourceText] = $variants[$source];
         $units = [];
+        $unit = null;
 
         foreach ($variants as $index => [$language, $text]) {
             if ($index !== $source && Text::hasWords($text)) {
-                $units[] = new MemoryUnit($sourceTag, $language, $sourceText, $text, $origin);
+                // The source is read once: its fingerprint and its plain text are those of every language.
+                $unit = $unit?->translatedInto($language, $text) ?? new MemoryUnit($sourceTag, $language, $sourceText, $text, $origin);
+                $units[] = $unit;
             }
         }
 

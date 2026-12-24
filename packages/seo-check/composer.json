@@ -34,10 +34,13 @@
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",
-        "phil/link-checker": "^0.2@dev",
+        "phil/link-checker": "^0.2.1@dev",
         "phil/social-cards": "^0.1@dev",
         "phil/structured-data": "^0.2@dev",
         "phpunit/phpunit": "^13.4"
+    },
+    "conflict": {
+        "phil/link-checker": "<0.2.1"
     },
     "suggest": {
         "phil/link-checker": "For the broken-links rule, whose link statuses LinkCheckerStatuses reads from its link checker, and the robots-txt rule, whose RobotsTxtChannels reads the robots.txt of each channel",
