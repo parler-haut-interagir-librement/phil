@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a962b05f339554cbe7696c1d2a32ade642568ad49d3428dc89c31fc18c9e8bcd -->
+<!-- phil-dev source-sha256=5af676095651849a4e5fc2ba0c9b954df3f1c5f307b6c4f191f25a258793e766 -->
 # Installation
 
 ```sh
@@ -14,6 +14,7 @@ composer require phil/social-cards
 | `ext-intl` | La coupure des lignes d'un titre selon les règles de sa langue, et ses caractères |
 | `ext-mbstring` | Le décompte et la coupe des textes en caractères |
 | `phil/fonts` | La lecture des polices d'un gabarit : leur format, leur famille, leur licence et leur empreinte |
+| `phil/safe-http` | Le refus d'une page dont l'arbre prendrait trop de mémoire ou de temps, avant de l'analyser |
 | `phil/url` | La vérification des adresses lues dans les pages d'autres sites : un nom d'hôte public, jamais une adresse IP ni `localhost` |
 | `ext-imagick`, suggérée | `ImagickCardRenderer` : avec ImageMagick compilé avec libraqm, le texte de l'arabe, de l'hébreu et des écritures de l'Inde mis en forme et disposé dans son sens |
 

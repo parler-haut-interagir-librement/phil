@@ -14,6 +14,9 @@ dropped, and each value is put on one line and cut at 2,048 characters. A tag th
 the HTML5 parser drops it. The character set the server declared is used when PHP knows it; otherwise the parser reads
 the page's own `<meta charset>`. A page that is not HTML gives empty tags; the reader never throws.
 
+A page whose tree would take too much memory or time gives empty tags too, as does a page in UTF-16 or ISO-2022-JP:
+`HtmlGuard` of phil/safe-http tells so before the parser builds the tree.
+
 ## Link previews
 
 `LinkPreview::fromTags()` makes the card of a link from the tags:

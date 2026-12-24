@@ -6,6 +6,7 @@ namespace Phil\SocialCards\Preview;
 
 use Dom\Element;
 use Dom\HTMLDocument;
+use Phil\SafeHttp\HtmlGuard;
 use Phil\SocialCards\Text;
 use ValueError;
 
@@ -17,7 +18,8 @@ use const Dom\HTML_NO_DEFAULT_NS;
  *
  * Its cost is bounded: the page is cut at `$maxBytes` and at the end of its head, at most `MAX_TAGS` tags are read, at
  * most `MAX_VALUES` contents are kept for one key, and each content is put on one line and cut at `MAX_LENGTH`
- * characters. A page that is not HTML gives tags that are empty, never an exception.
+ * characters. A page that is not HTML, or whose tree would take too much memory or time as HtmlGuard says, gives tags
+ * that are empty, never an exception.
  */
 final readonly class TagReader
 {
@@ -50,7 +52,7 @@ final readonly class TagReader
             $html = substr($html, 0, $end);
         }
 
-        $document = $this->parse($html, $charset);
+        $document = $this->parse(HtmlGuard::accepts($html) ? $html : '', $charset);
         $meta = [];
         $tags = $document->getElementsByTagName('meta');
         $count = min($tags->length, self::MAX_TAGS);

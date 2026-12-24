@@ -15,7 +15,7 @@ return [
         // The core of PHP outside the default: the HTML5 parser of the DOM extension reads the pages of other sites,
         // and the WHATWG parser of the URI extension resolves their addresses, which phil/url then checks.
         'ruleset' => [
-            'PhilSocialCards' => ['DefaultAllowed', 'PhilFonts', 'PhilUrl', 'Forbidden'],
+            'PhilSocialCards' => ['DefaultAllowed', 'PhilFonts', 'PhilSafeHttp', 'PhilUrl', 'Forbidden'],
         ],
     ],
     'infection' => [

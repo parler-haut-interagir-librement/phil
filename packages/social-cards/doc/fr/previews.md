@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dba714e0f774c94c43de1761de6a9ea108258fbc501fd2c0e211cc2f311962ae -->
+<!-- phil-dev source-sha256=6f3fc625da0a2740553166576d4c3994d1f2331abf101dd2efc6e45b65e5eab0 -->
 # Aperçus et vérifications
 
 ## Lire les balises d'une page
@@ -15,6 +15,9 @@ caractères est abandonnée, et chaque valeur est mise sur une ligne et coupée 
 laisse inachevée est abandonnée, comme l'abandonne l'analyseur HTML5. Le jeu de caractères qu'a déclaré le serveur est
 employé quand PHP le connaît ; sinon, l'analyseur lit le `<meta charset>` propre à la page. Une page qui n'est pas du
 HTML donne des balises vides ; le lecteur ne lance jamais d'exception.
+
+Une page dont l'arbre prendrait trop de mémoire ou de temps donne aussi des balises vides, comme une page en UTF-16 ou
+en ISO-2022-JP : `HtmlGuard` de phil/safe-http le dit avant que l'analyseur bâtisse l'arbre.
 
 ## Les aperçus de lien
 
