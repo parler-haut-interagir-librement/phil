@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb218d2f84e2075dbbfe9fe3eef89c1c971f63852135ab9f0576c007d6f33799 -->
+<!-- phil-dev source-sha256=fdca63396221cd6417bae986eeee8a89d73a45a0ce315c944c23ee4f4435a0ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,9 @@ La prochaine version est la 0.1.6-alpha.
 
 - La liste des liens écrit un simple tableau, marqué `data-slot="table"`, sans les classes `isTable…` que `phil/ux-css`
   0.9 n'a plus.
+- Les champs, l'avis et la pagination de l'administration sont marqués par les `data-slot` du kit, `field`, `alert`,
+  `pagination` et leurs parties, sans les classes `isField…`, `isAlert…` et `isPagination…`, que `phil/ux-css` 0.9 n'a
+  plus. Il leur faut `phil/ux-css` 0.9 : avec une version antérieure, ils perdent leur allure.
 
 ### Sécurité
 

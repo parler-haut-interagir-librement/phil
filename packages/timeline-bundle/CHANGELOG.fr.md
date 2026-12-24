@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2fac8f204ca30e928c0407439c0c47fcd560ec741e75a352aa80ffaec498b3ac -->
+<!-- phil-dev source-sha256=956321d2bdda61d0e9c0c52eff5ff66de7e3189493274f45e26a65170d3df010 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/timeline-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Une ligne du temps est marquée `data-slot="timeline"`, `timeline-item`, `timeline-date` et `timeline-content`, sans les
+  classes `isTimeline…`, que `phil/ux-css` 0.9 n'a plus. Il lui faut `phil/ux-css` 0.9 : avec une version antérieure,
+  c'est une liste ordonnée sans son allure. Les styles d'un site qui lisent ces classes lisent plutôt le `data-slot`.
 
 ## 0.1.1-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa1eb02228fa6f22cb50d282696168acda274963f40c35ff06a9092b5cfece71 -->
+<!-- phil-dev source-sha256=4ab8af96d138db9d596318d8dc8b54abe2c1aaf01feb6ab79e24b6df4ea2fc3f -->
 # Lignes du temps
 
 Une ligne du temps se déclare dans la configuration : son nom, son titre, ses sources, ses fils et ses ères.
@@ -117,8 +117,8 @@ le bundle n'écrit pas, comme une adresse `javascript:`, est refusée avec `Stor
 | `level` | `2` | Le niveau de l'intertitre de la ligne du temps, de 1 à 6 ; les ères et les fils sont un niveau plus bas, 6 au plus |
 | `title` | celui de la ligne du temps | L'intertitre |
 
-Chaque entrée est un `li` de classe `isTimelineItem` avec son identifiant, `timeline-<timeline>-<source>-<entry>`, et
-son fil et son lieu dans `data-thread` et `data-place`. Sa date est un `time` dont HTML lit le `datetime`, ou un
+Chaque entrée est un `li` de `data-slot` `timeline-item` avec son identifiant, `timeline-<timeline>-<source>-<entry>`,
+et son fil et son lieu dans `data-thread` et `data-place`. Sa date est un `time` dont HTML lit le `datetime`, ou un
 `span` quand HTML ne sait pas la dire : une décennie, un siècle, une année avant l'an 1, ou un intervalle. Son titre
 mène à sa page quand elle en a une. Chaque valeur est échappée.
 

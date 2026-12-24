@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00fcdb60ef19c6c7e0921b90b69db8595f9fd0a12e2e93eaf6a2bb668d53716d -->
+<!-- phil-dev source-sha256=9a323dc6195176fce0f911c0bf14e8ab3a695bb6b2aece264527ebf8c3322f81 -->
 # Installation
 
 ```sh
@@ -32,6 +32,6 @@ base de données : `doctrine:migrations:diff` écrit la migration qui la crée. 
 
 ## La feuille de style
 
-Les gabarits emploient les classes de la frise du kit PHIL UX, `isTimeline`, `isTimelineItem`, `isTimelineDate` et
-`isTimelineContent`, que dessine la feuille de style de `phil/ux-css`. Sans elle, une ligne du temps est une liste
-ordonnée.
+Les gabarits écrivent les `data-slot` de la frise du kit PHIL UX, `timeline`, `timeline-item`, `timeline-date` et
+`timeline-content`, que dessine la feuille de style de `phil/ux-css` depuis sa version 0.9. Sans elle, une ligne du
+temps est une liste ordonnée.

@@ -34,9 +34,9 @@ concern. The form type is registered for the application's own forms too.
 ## The pages
 
 The pages extend `admin.layout`, whose `content` block holds them. They use the class names of the PHIL UX kit —
-`isField`, `isButton`, `isAlert`, `isPagination`… — and its `data-slot="table"`, which its stylesheet draws, without
-requiring the kit's components. Their words are the messages of the `phil_short_link` domain, in English and French. The
-templates under `@PhilShortLink/admin/` can be overridden in `templates/bundles/PhilShortLinkBundle/admin/`.
+`isButton`, `isBadge`… — and its `data-slot`, `field`, `alert`, `pagination`, `table`…, which its stylesheet draws,
+without requiring the kit's components. Their words are the messages of the `phil_short_link` domain, in English and
+French. The templates under `@PhilShortLink/admin/` can be overridden in `templates/bundles/PhilShortLinkBundle/admin/`.
 
 ## QR codes
 

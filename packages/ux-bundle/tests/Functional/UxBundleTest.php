@@ -67,7 +67,7 @@ final class UxBundleTest extends KernelTestCase
         self::bootKernel();
 
         self::assertSame(
-            '<div class="isField" data-slot="field"><label class="isFieldLabel required" for="event_title">Title</label><input type="text" id="event_title" name="event[title]" required="required" /></div>',
+            '<div data-slot="field"><label data-slot="field-label" for="event_title" class="required">Title</label><input type="text" id="event_title" name="event[title]" required="required" /></div>',
             $this->render($this->form(), 'title'),
         );
     }
@@ -77,7 +77,7 @@ final class UxBundleTest extends KernelTestCase
         self::bootKernel();
 
         self::assertSame(
-            '<div class="isField wide" data-slot="field"><label class="isFieldLabel strong" for="event_place">Place</label><input type="text" id="event_place" name="event[place]" aria-describedby="event_place_help" /><div id="event_place_help" class="isFieldDescription muted" data-slot="field-description">Where it happens.</div></div>',
+            '<div class="wide" data-slot="field"><label class="strong" data-slot="field-label" for="event_place">Place</label><input type="text" id="event_place" name="event[place]" aria-describedby="event_place_help" /><div id="event_place_help" class="muted" data-slot="field-description">Where it happens.</div></div>',
             $this->render($this->form(), 'place'),
         );
     }
@@ -89,7 +89,7 @@ final class UxBundleTest extends KernelTestCase
         $form->get('title')->addError(new FormError('Too <short>.'));
 
         self::assertSame(
-            '<div class="isField isDanger" data-slot="field" data-invalid="true"><label class="isFieldLabel required" for="event_title">Title</label><div class="isFieldError" data-slot="field-error"><p id="event_title_error1">Too &lt;short&gt;.</p></div><input type="text" id="event_title" name="event[title]" required="required" aria-describedby="event_title_error1" aria-invalid="true" /></div>',
+            '<div data-slot="field" class="isDanger" data-invalid="true"><label data-slot="field-label" for="event_title" class="required">Title</label><div data-slot="field-error"><p id="event_title_error1">Too &lt;short&gt;.</p></div><input type="text" id="event_title" name="event[title]" required="required" aria-describedby="event_title_error1" aria-invalid="true" /></div>',
             $this->render($form, 'title'),
         );
     }
@@ -102,7 +102,7 @@ final class UxBundleTest extends KernelTestCase
         $form->get('place')->addError(new FormError('Closed.'));
 
         self::assertStringContainsString(
-            '<div class="isFieldError" data-slot="field-error"><ul><li id="event_place_error1">Unknown.</li><li id="event_place_error2">Closed.</li></ul></div>',
+            '<div data-slot="field-error"><ul><li id="event_place_error1">Unknown.</li><li id="event_place_error2">Closed.</li></ul></div>',
             $this->render($form, 'place'),
         );
         self::assertStringContainsString('aria-describedby="event_place_help event_place_error1 event_place_error2" aria-invalid="true"', $this->render($form, 'place'));
@@ -115,7 +115,7 @@ final class UxBundleTest extends KernelTestCase
         $form->get('format')->addError(new FormError('Choose one.'));
 
         self::assertSame(
-            '<fieldset class="isFieldSet isDanger" data-slot="field-set" data-invalid="true"><legend class="isFieldLegend required">Format</legend><div class="isFieldError" data-slot="field-error"><p id="event_format_error1">Choose one.</p></div><div id="event_format" aria-describedby="event_format_error1" aria-invalid="true" class="isRadioGroup"><input type="radio" id="event_format_0" name="event[format]" required="required" value="online" /><label for="event_format_0">Online</label><input type="radio" id="event_format_1" name="event[format]" required="required" value="onsite" /><label for="event_format_1">On site</label></div></fieldset>',
+            '<fieldset data-slot="field-set" class="isDanger" data-invalid="true"><legend data-slot="field-legend" class="required">Format</legend><div data-slot="field-error"><p id="event_format_error1">Choose one.</p></div><div id="event_format" aria-describedby="event_format_error1" aria-invalid="true" class="isRadioGroup"><input type="radio" id="event_format_0" name="event[format]" required="required" value="online" /><label for="event_format_0">Online</label><input type="radio" id="event_format_1" name="event[format]" required="required" value="onsite" /><label for="event_format_1">On site</label></div></fieldset>',
             $this->render($form, 'format'),
         );
         self::assertStringContainsString('<div id="event_tags" class="tags"><input type="checkbox"', $this->render($form, 'tags'));
@@ -127,7 +127,7 @@ final class UxBundleTest extends KernelTestCase
         $form = $this->form();
         $form->addError(new FormError('Try again.'));
 
-        self::assertStringStartsWith('<div id="event"><div class="isFieldError" data-slot="field-error"><p id="event_error1">Try again.</p></div>', $this->render($form));
+        self::assertStringStartsWith('<div id="event"><div data-slot="field-error"><p id="event_error1">Try again.</p></div>', $this->render($form));
     }
 
     public function testTheStatelessCsrfTokenIsWrittenForItsControllerOutsideAnyField(): void
@@ -137,7 +137,7 @@ final class UxBundleTest extends KernelTestCase
 
         $page = $this->render($this->form());
         self::assertStringEndsWith('<input type="hidden" id="event__token" name="event[_token]" data-controller="csrf-protection" value="csrf-token" /></div>', $page);
-        self::assertStringNotContainsString('isField" data-slot="field"><input type="hidden"', $page);
+        self::assertStringNotContainsString('data-slot="field"><input type="hidden"', $page);
     }
 
     public function testARefusedCsrfTokenIsSaidAtTheTopOfTheForm(): void
@@ -146,7 +146,7 @@ final class UxBundleTest extends KernelTestCase
         self::bootKernel();
         $requests = self::getContainer()->get('request_stack');
         self::assertInstanceOf(RequestStack::class, $requests);
-        $error = '<div id="event"><div class="isFieldError" data-slot="field-error"><p id="event_error1">The CSRF token is invalid. Please try to resubmit the form.</p></div>';
+        $error = '<div id="event"><div data-slot="field-error"><p id="event_error1">The CSRF token is invalid. Please try to resubmit the form.</p></div>';
 
         foreach (['same-origin' => false, 'same-site' => true, 'cross-site' => true] as $site => $refused) {
             $requests->push(Request::create('/', 'POST', server: ['HTTP_SEC_FETCH_SITE' => $site]));
@@ -163,8 +163,8 @@ final class UxBundleTest extends KernelTestCase
         self::bootKernel();
 
         self::assertSame(
-            '<div class="isField" data-slot="field"><label class="isFieldLabel strong" for="event_place">Place</label><input type="text" id="event_place" name="event[place]" aria-describedby="event_place_help" /><small id="event_place_help">Where it happens.</small></div>',
-            str_replace(' wide', '', $this->render($this->form(), 'place')),
+            '<div data-slot="field"><label class="strong" data-slot="field-label" for="event_place">Place</label><input type="text" id="event_place" name="event[place]" aria-describedby="event_place_help" /><small id="event_place_help">Where it happens.</small></div>',
+            str_replace('class="wide" ', '', $this->render($this->form(), 'place')),
         );
     }
 
