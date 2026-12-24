@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40eb53bfcfde201094ae72bf8c40194ef78f37e718bb1819c03362c86eedac82 -->
+<!-- phil-dev source-sha256=5a842f8c2f2122be13699bf7dab233a80b18f41414d1b94fa195a13a3ff0d361 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -14,6 +14,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\SafeHttp\SystemResolver` | `final readonly class` | Le résolveur du système, par défaut |
 | `Phil\SafeHttp\AddressGuard` | `final class` | La vérification d'une première adresse et d'une redirection |
 | `Phil\SafeHttp\RequestBody` | `final class` | Le corps d'une requête reçue, lu jusqu'à un plafond : `read()` |
+| `Phil\SafeHttp\HtmlGuard` | `final readonly class` | Si l'arbre d'une page peut être bâti dans ses budgets : `accepts()` |
 | `Phil\SafeHttp\Exception\SafeHttpException` | interface | Toute exception du paquet |
 | `Phil\SafeHttp\Exception\RefusedAddress` | `final class` | Une adresse, une redirection, une redirection de HTTPS vers HTTP ou un hôte refusés |
 | `Phil\SafeHttp\Exception\TooManyRedirects` | `final class` | Une chaîne de redirections trop longue |

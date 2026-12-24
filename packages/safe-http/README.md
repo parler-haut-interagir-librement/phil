@@ -22,7 +22,9 @@ a database, an administration page on the loopback. phil/safe-http reads such ad
   `GET`, `HEAD` or `OPTIONS`, follows no redirect;
 - `RequestBody::read()` reads, in the other direction, the body another site posts — a webhook, a notification —
   to a ceiling before anything verifies it: a `Content-Length` that declares more is refused unread, and the stream is
-  read to one byte past the ceiling and no further.
+  read to one byte past the ceiling and no further;
+- `HtmlGuard::accepts()` refuses a page whose tree would take too much memory or time, before PHP's HTML5 parser builds
+  it: a few KiB can ask for hundreds of MiB.
 
 A read gives a `SafeResponse` — the address that answered, the redirects, the status, the headers and the body as far
 as it was read — or an exception: the address or a redirect is refused, the redirects are too many, the request is
@@ -36,6 +38,7 @@ An error status is an answer, so that a link check can tell a `404` from a timeo
 | `SafeHttpClient`: `get()`, `head()`, `send()`; `Limits`, `ReadRule`, `SafeResponse` | Implemented and tested |
 | `AddressGuard` | Implemented, tested and fuzzed |
 | `RequestBody` | Implemented, tested and fuzzed |
+| `HtmlGuard` | Implemented, tested and fuzzed |
 
 ## Documentation
 
@@ -46,6 +49,7 @@ An error status is an answer, so that a link check can tell a `404` from a timeo
 | [Retries](doc/retries.md) | Sending a request that failed again: which, after what, and how long to wait. |
 | [The guard](doc/guard.md) | What an address must be, redirects, private networks, and what the guard does not cover. |
 | [Reading a request body](doc/request-body.md) | The body another site posts, read to a ceiling before it is verified, and what the server bounds. |
+| [Reading a page](doc/html-guard.md) | What the tree of a page may cost, checked before it is built. |
 | [Extension points](doc/extension-points.md) | The transport, fixed addresses, and what stays closed. |
 | [Testing](doc/testing.md) | The package's tests and its fuzz targets. |
 | [Reference](doc/reference.md) | Every public type, with its role. |

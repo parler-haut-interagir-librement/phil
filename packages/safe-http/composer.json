@@ -32,6 +32,8 @@
         "symfony/service-contracts": "^3.8"
     },
     "require-dev": {
+        "ext-dom": "*",
+        "ext-libxml": "*",
         "phpunit/phpunit": "^13.4",
         "roave/security-advisories": "dev-latest"
     },

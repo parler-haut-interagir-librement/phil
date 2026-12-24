@@ -13,6 +13,7 @@ vendor/bin/phpunit packages/safe-http/tests
 | `Retries` | The methods and the `Idempotency-Key` that allow a retry, the statuses retried, the backoff doubled up to its longest delay, a `Retry-After` in seconds or as a date for a `429` or a `503` only, an unreadable one, the bounds |
 | Retries of `SafeHttpClient` | Retried until an answer, the last answer or error returned once the retries are spent, none by default, other statuses and a `POST` not retried, a `POST` with an `Idempotency-Key` retried, the waits added up on a `MockClock`, a `Retry-After` or a backoff past the whole duration not waited, private addresses and headers past the limits not retried, a retry from the address a redirect led to |
 | `RequestBody` | A body under the ceiling, empty, of the ceiling itself and one byte past it, the stream read to one byte past the ceiling and no further; a `Content-Length` past the ceiling refused before a byte is read — one more, longer, larger with as many digits, with leading zeros, longer than an integer —; a length within the ceiling, zero, negative, empty, or with other characters before or after it leaving the read to decide; a body longer than its length still bounded; the bounds of the ceiling; a body already read as text |
+| `HtmlGuard` | Pages whose tree would take too much, by formatting elements, nesting, attributes, end tags the parser ignores or hidden in a comment; ordinary pages without their optional end tags, with scripts and drawings; pages whose tags are uncertain; the exact bound of each kind of tag; the tree of an accepted page within its budget |
 
 The tests use Symfony's `MockHttpClient` and fixed addresses: no test resolves a name or opens a connection.
 
@@ -32,8 +33,13 @@ The target `safe-http-retry-after` gives `Retries::delay()` values of `Retry-Aft
 the backoff of the `502` within the longest delay, never an exception. It found that a NUL byte made PHP's date parser
 throw: the shape of an HTTP date is now checked first.
 
+The target `safe-http-html-guard` gives `HtmlGuard` pages nobody wrote, from the seeds of
+`tests/Fuzz/corpus/safe-http-html-guard`: the first line starts the page, the rest is repeated 200 times. The tree of
+an accepted page is built, and takes no more than twice the memory it was accepted for.
+
 ```sh
 composer fuzz -- safe-http-addresses
+composer fuzz -- safe-http-html-guard
 composer fuzz -- safe-http-request-body
 composer fuzz -- safe-http-retry-after
 ```

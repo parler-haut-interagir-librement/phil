@@ -13,6 +13,7 @@ Every public type of the package, with its role.
 | `Phil\SafeHttp\SystemResolver` | `final readonly class` | The system's resolver, the default |
 | `Phil\SafeHttp\AddressGuard` | `final class` | The check of a first address and of a redirect |
 | `Phil\SafeHttp\RequestBody` | `final class` | The body of an incoming request, read to a ceiling: `read()` |
+| `Phil\SafeHttp\HtmlGuard` | `final readonly class` | Whether the tree of a page can be built within its budgets: `accepts()` |
 | `Phil\SafeHttp\Exception\SafeHttpException` | interface | Every exception of the package |
 | `Phil\SafeHttp\Exception\RefusedAddress` | `final class` | An address, a redirect, a redirect from HTTPS to HTTP or a host refused |
 | `Phil\SafeHttp\Exception\TooManyRedirects` | `final class` | A chain of redirects too long |

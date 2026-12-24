@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6432e186c27a04010578f095b6dc75e3f0120e29ef82743ee8b5a7c54e4c77e -->
+<!-- phil-dev source-sha256=fa759f221c85deb16ad5c2ae9f2935c2725f9cb76c73ba1259f0a73dcb8ee531 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.5.3-alpha.
+
+### Ajouté
+
+- `HtmlGuard::accepts()` dit si la page d'un autre site peut être donnée à l'analyseur HTML5 de PHP, avant de bâtir
+  l'arbre : un seul passage sur ses balises compte la mémoire et les pas que l'arbre prendrait au plus, 64 Mio par
+  défaut. Une page de 9 Kio qui laisse 250 éléments de mise en forme ouverts prend 180 Mio et tue le processus qui la
+  lit ; 1 Mio d'éléments imbriqués ou d'attributs prend des minutes. Les paquets qui lisent les pages d'autres sites la
+  consultent d'abord.
 
 ### Modifié
 

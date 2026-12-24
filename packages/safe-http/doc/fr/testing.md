@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=029bb9799413c40ddf067780773467c1abaefbcbd5b6534f4fa9368b186da493 -->
+<!-- phil-dev source-sha256=deae521f99f5463f2b99a30c4dd66de63345f23074bce714686a67ae09215ace -->
 # Tests
 
 ```sh
@@ -14,6 +14,7 @@ vendor/bin/phpunit packages/safe-http/tests
 | `Retries` | Les méthodes et l'`Idempotency-Key` qui permettent une reprise, les statuts repris, le recul doublé jusqu'à son plus long délai, un `Retry-After` en secondes ou en date pour une `429` ou une `503` seulement, un illisible, les bornes |
 | Reprises de `SafeHttpClient` | Repris jusqu'à une réponse, la dernière réponse ou erreur rendue une fois les reprises épuisées, aucune par défaut, les autres statuts et un `POST` non repris, un `POST` avec une `Idempotency-Key` repris, les attentes additionnées sur une `MockClock`, un `Retry-After` ou un recul au-delà de la durée totale non attendu, les adresses privées et les en-têtes au-delà des limites non repris, une reprise depuis l'adresse où menait une redirection |
 | `RequestBody` | Un corps sous le plafond, vide, du plafond lui-même et d'un octet au-delà, le flux lu jusqu'à un octet au-delà du plafond et pas plus loin ; un `Content-Length` au-delà du plafond refusé avant qu'un octet soit lu — un de plus, plus long, plus grand avec autant de chiffres, avec des zéros de tête, plus long qu'un entier — ; une longueur dans le plafond, nulle, négative, vide, ou avec d'autres caractères avant ou après, qui laisse la lecture décider ; un corps plus long que sa longueur encore borné ; les bornes du plafond ; un corps déjà lu comme texte |
+| `HtmlGuard` | Des pages dont l'arbre prendrait trop, par les éléments de mise en forme, l'imbrication, les attributs, des balises fermantes que l'analyseur ignore ou cachées dans un commentaire ; des pages ordinaires sans leurs balises fermantes facultatives, avec des scripts et des dessins ; des pages aux balises incertaines ; la borne exacte de chaque sorte de balise ; l'arbre d'une page acceptée dans son budget |
 
 Les tests utilisent le `MockHttpClient` de Symfony et des adresses fixes : aucun test ne résout de nom ni n'ouvre de
 connexion.
@@ -37,8 +38,13 @@ une attente finie à partir de 0 seconde, le recul de la `502` dans le plus long
 trouvé qu'un octet NUL faisait lever une exception à l'analyseur de dates de PHP : la forme d'une date HTTP est
 désormais vérifiée d'abord.
 
+La cible `safe-http-html-guard` donne à `HtmlGuard` des pages que personne n'a écrites, à partir des graines de
+`tests/Fuzz/corpus/safe-http-html-guard` : la première ligne commence la page, le reste est répété 200 fois. L'arbre
+d'une page acceptée est bâti, et ne prend pas plus du double de la mémoire pour laquelle elle l'a été.
+
 ```sh
 composer fuzz -- safe-http-addresses
+composer fuzz -- safe-http-html-guard
 composer fuzz -- safe-http-request-body
 composer fuzz -- safe-http-retry-after
 ```

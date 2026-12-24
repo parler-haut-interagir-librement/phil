@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5850814a518f16cd41729d3918718b51ccf8fb78ea849a85e93a3398c34ef35a -->
+<!-- phil-dev source-sha256=dff9ec505cf1dabf4a7e7e3adb802d46f695edb532f240fb900b8157f4d8b49f -->
 # phil/safe-http
 
 **Reading other sites safely: an HTTP client on Symfony HttpClient that refuses private networks, follows redirects it checks itself, and bounds the time, the size and the redirects of what it reads; and the bodies other sites post, read to a ceiling before they are verified.**
@@ -23,7 +23,9 @@ d'administration sur la boucle locale. phil/safe-http lit de telles adresses :
   un corps, ou d'une méthode autre que `GET`, `HEAD` ou `OPTIONS`, ne suit aucune redirection ;
 - `RequestBody::read()` lit, dans l'autre sens, le corps qu'un autre site envoie — un webhook, une notification —
   jusqu'à un plafond avant que rien ne le vérifie : un `Content-Length` qui annonce plus est refusé sans être lu, et le
-  flux est lu jusqu'à un octet au-delà du plafond et pas plus loin.
+  flux est lu jusqu'à un octet au-delà du plafond et pas plus loin ;
+- `HtmlGuard::accepts()` refuse une page dont l'arbre prendrait trop de mémoire ou de temps, avant que l'analyseur HTML5
+  de PHP le bâtisse : quelques Kio peuvent demander des centaines de Mio.
 
 Une lecture donne une `SafeResponse` — l'adresse qui a répondu, les redirections, le statut, les en-têtes et le corps
 dans la mesure où il a été lu — ou une exception : l'adresse ou une redirection est refusée, les redirections sont
@@ -37,6 +39,7 @@ un `404` d'un délai dépassé.
 | `SafeHttpClient` : `get()`, `head()`, `send()` ; `Limits`, `ReadRule`, `SafeResponse` | Implémentés et testés |
 | `AddressGuard` | Implémenté, testé et soumis au fuzzing |
 | `RequestBody` | Implémenté, testé et soumis au fuzzing |
+| `HtmlGuard` | Implémentée, testée et soumise au fuzzing |
 
 ## Documentation
 
@@ -47,6 +50,7 @@ un `404` d'un délai dépassé.
 | [Reprises](doc/fr/retries.md) | Renvoyer une requête qui a échoué : laquelle, après quoi, et combien de temps attendre. |
 | [La garde](doc/fr/guard.md) | Ce qu'une adresse doit être, les redirections, les réseaux privés, et ce que la garde ne couvre pas. |
 | [Lire le corps d'une requête](doc/fr/request-body.md) | Le corps qu'un autre site envoie, lu jusqu'à un plafond avant d'être vérifié, et ce que le serveur borne. |
+| [Lecture d'une page](doc/fr/html-guard.md) | Ce que l'arbre d'une page peut coûter, contrôlé avant de le bâtir. |
 | [Points d'extension](doc/fr/extension-points.md) | Le transport, les adresses fixes, et ce qui reste fermé. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet et ses cibles de fuzzing. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |

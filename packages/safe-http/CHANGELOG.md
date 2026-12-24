@@ -10,6 +10,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.3-alpha.
 
+### Added
+
+- `HtmlGuard::accepts()` says whether the page of another site can be given to the HTML5 parser of PHP, before any tree
+  is built: one pass over its tags counts the memory and the steps the tree would take at most, 64 MiB by default.
+  A page of 9 KiB that leaves 250 formatting elements open takes 180 MiB, and kills the process that reads it; 1 MiB of
+  nested elements or of attributes takes minutes. The packages that read the pages of other sites ask it first.
+
 ### Changed
 
 - `Retries` also sends an `OPTIONS` request again: it is idempotent (RFC 9110 § 9.2.2), as the other methods retried.
