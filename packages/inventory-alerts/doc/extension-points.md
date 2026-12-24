@@ -53,9 +53,35 @@ The movements given to `LowStockMonitor::record()` come from the same records: e
 
 ## The low-stock state
 
-`LowStockStateStore` keeps one row per SKU and location told: `situation()` reads it, `remember()` writes it after
-the digest is sent, `forget()` deletes it when the stock rises above its threshold. A table with a primary key on SKU
-and location, or a cache without expiry, both fit.
+`LowStockStateStore` keeps one row per SKU and location told, in a table with a primary key on both. `situation()` reads
+it. `change($sku, $location, $from, $to)` writes `$to` only if the row still says `$from`, and returns whether it did: of
+two calls at once, one wins and tells the staff. Null stands for no row. Read then write is not enough: the condition is
+part of the statement.
+
+```php
+public function change(string $sku, string $location, ?LowStockSituation $from, ?LowStockSituation $to): bool
+{
+    $key = ['sku' => $sku, 'location' => $location];
+
+    if (null === $from) {
+        try {
+            return null === $to
+                ? null === $this->situation($sku, $location)
+                : 1 === $this->connection->insert('low_stock_state', [...$key, 'situation' => $to->value]);
+        } catch (UniqueConstraintViolationException) {
+            return false; // another call told it first
+        }
+    }
+
+    $told = [...$key, 'situation' => $from->value];
+
+    return 1 === (null === $to
+        ? $this->connection->delete('low_stock_state', $told)
+        : $this->connection->update('low_stock_state', ['situation' => $to->value], $told));
+}
+```
+
+Commit it before the digest is sent: call `record()` outside a transaction.
 
 ## The notifiers
 
@@ -109,11 +135,32 @@ UUID v7 of 36 characters, or 32 hexadecimal characters for a subscription made b
 - `active()` returns the active subscriptions of a kind and SKU **ordered by subscription date then identifier**, at
   most `$limit`; for a price drop, only those whose threshold the price is at or below, in the same currency. An index
   on kind, SKU, notification date and subscription date serves it.
-- `markNotified()` sets the notification date of the identifiers it is given.
+- `reserve($ids, $at, $until)` writes `$until` in a nullable `reserved_until` column of the active subscriptions that
+  have no reservation running at `$at`, and returns the identifiers **this call** wrote; `release()` empties it.
+- `save()` leaves the reservation of a subscription it replaces as it is.
+- `markNotified()` sets the notification date of the identifiers it is given, and lifts their reservation.
 - `delete()` and `deleteNotifiedBefore()` delete rows, address included.
+
+The condition of `reserve()` is part of the statement, so that of two calls at once one alone reserves a subscription.
+One statement per identifier says which ones were written:
+
+```php
+public function reserve(array $ids, DateTimeImmutable $at, DateTimeImmutable $until): array
+{
+    return array_values(array_filter($ids, fn (string $id): bool => 1 === $this->connection->executeStatement(
+        'UPDATE stock_subscription SET reserved_until = :until
+         WHERE id = :id AND notified_at IS NULL AND (reserved_until IS NULL OR reserved_until <= :at)',
+        ['id' => $id, 'at' => $at, 'until' => $until],
+        ['at' => Types::DATETIME_IMMUTABLE, 'until' => Types::DATETIME_IMMUTABLE],
+    )));
+}
+```
+
+Here too, call `SubscriberAlerts` outside a transaction, so that the reservation is committed before the wave is sent.
 
 ## Options
 
 - `WavePolicy`: subscribers per unit (2), minimum of a wave (10), maximum of a wave (500, at most 10,000).
+- `SubscriberAlerts`: how long a wave's subscriptions are reserved (600 seconds, at most a day).
 - `UnsubscribeTokens`: the signing key, 32 bytes or more.
 - `ReplenishmentRule`: min/max or fixed quantity, pack size.

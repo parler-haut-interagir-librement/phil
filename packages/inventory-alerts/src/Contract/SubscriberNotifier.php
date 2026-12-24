@@ -13,7 +13,8 @@ interface SubscriberNotifier
 {
     /**
      * Sends the wave. A notifier that queues it puts the subscription identifiers in the messages, never an address;
-     * the handler reads each subscription back from the store.
+     * the handler reads each subscription back from the store. A process killed after sending leaves its wave to be
+     * sent again: a subscription serves one alert, so its identifier tells an alert already sent.
      */
     public function notify(Wave $wave): void;
 }

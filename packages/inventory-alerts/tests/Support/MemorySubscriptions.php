@@ -19,6 +19,9 @@ final class MemorySubscriptions implements SubscriptionStore
     /** @var array<string, Subscription> */
     public array $rows = [];
 
+    /** @var array<string, DateTimeImmutable> until when each is reserved */
+    public array $reservations = [];
+
     /** @var list<int> */
     public array $limits = [];
 
@@ -56,8 +59,31 @@ final class MemorySubscriptions implements SubscriptionStore
         return \array_slice($rows, 0, $limit);
     }
 
+    public function reserve(array $ids, DateTimeImmutable $at, DateTimeImmutable $until): array
+    {
+        $reserved = [];
+
+        foreach ($ids as $id) {
+            if (isset($this->rows[$id]) && $this->rows[$id]->isActive() && ($this->reservations[$id] ?? $at) <= $at) {
+                $this->reservations[$id] = $until;
+                $reserved[] = $id;
+            }
+        }
+
+        return $reserved;
+    }
+
+    public function release(array $ids): void
+    {
+        foreach ($ids as $id) {
+            unset($this->reservations[$id]);
+        }
+    }
+
     public function markNotified(array $ids, DateTimeImmutable $at): void
     {
+        $this->release($ids);
+
         foreach ($ids as $id) {
             $this->rows[$id] = $this->rows[$id]->notified($at);
         }
@@ -65,7 +91,7 @@ final class MemorySubscriptions implements SubscriptionStore
 
     public function delete(string $id): void
     {
-        unset($this->rows[$id]);
+        unset($this->rows[$id], $this->reservations[$id]);
     }
 
     public function deleteNotifiedBefore(DateTimeImmutable $before): int

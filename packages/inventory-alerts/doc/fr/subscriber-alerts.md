@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3088d7ceb715e96ecbe47a6419ce0e9838eb57a9fe16b48b2588f9e79f879314 -->
+<!-- phil-dev source-sha256=2036b69d5cd909778081817be78f48517d4d3c056e0189b36b2f9d643195780f -->
 # Alertes aux abonnés
 
 ## S'abonner
@@ -70,6 +70,24 @@ La bibliothèque vérifie de nouveau ce que renvoie le magasin de données — a
 `SubscriberNotifier` envoie la vague ; ses abonnements sont ensuite marqués comme notifiés, et ne sont plus actifs. Si
 le notificateur lève une exception, rien n'est marqué et la vague est renvoyée au prochain appel. Un abonnement sert
 une seule alerte : une fois celle-ci livrée, `Subscriptions::purgeNotified($before)` le supprime, adresse comprise.
+
+## Deux appels en même temps
+
+Deux processus qui reçoivent les mêmes unités, ou une tâche lancée deux fois, ne préviennent jamais quelqu'un deux
+fois : les abonnements d'une vague sont **réservés** dans le magasin avant l'envoi, et chaque appel n'envoie que ce qu'il a
+réservé. L'autre appel renvoie null, ou une vague plus petite. Pendant l'envoi d'une vague, un appel peut donc renvoyer
+null alors que d'autres attendent derrière : rappelez plus tard, comme pour une vague pleine.
+
+Une réservation dure 10 minutes, le cinquième argument de `SubscriberAlerts`, en secondes. Donnez-lui plus que le temps
+que prend le notificateur pour sa plus grande vague ; un notificateur qui lève une exception la libère aussitôt.
+
+```php
+$alerts = new SubscriberAlerts($store, $notifier, new WavePolicy(), $sellableSkus, reservationSeconds: 1_800);
+```
+
+Un processus tué pendant l'envoi laisse sa vague réservée : une fois la réservation échue, l'appel suivant renvoie la
+vague, en entier. Un notificateur qui ne doit pas répéter les alertes déjà parties garde les identifiants d'abonnement
+qu'il a envoyés : un abonnement sert une seule alerte, son identifiant est donc la clé.
 
 Une vague porte le type, l'UGS, les abonnements et, pour une baisse de prix, le nouveau prix — jamais les unités
 restantes. Une alerte dit que l'UGS est de retour ou moins chère ; elle ne presse jamais par une rareté.

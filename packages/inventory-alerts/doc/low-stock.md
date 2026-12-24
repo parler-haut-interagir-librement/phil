@@ -36,8 +36,8 @@ $digests = $monitor->record([
 ## Digests by location
 
 The alerts are grouped by location into a `LowStockDigest`, in the order of the movements, and each digest is sent
-by `StaffNotifier`: the staff of a store hears about the store only. A situation is remembered once its digest is
-sent; if the notifier throws, that location's situations are not remembered and the next movement tells them again.
+by `StaffNotifier`: the staff of a store hears about the store only. If the notifier throws, that location's situations
+are given back and the next movement tells them again.
 
 ```php
 foreach ($digests as $digest) {
@@ -46,4 +46,14 @@ foreach ($digests as $digest) {
 ```
 
 A notifier that hands the digest to a queue puts the location and `movementIds()` in the message; the handler reads
-the stock again.
+the stock again. `$digest->key()` is the same for the same alerts: a queue that drops duplicates takes it as their key.
+
+## Two calls at once
+
+Two workers that record movements of the same SKU at the same location send one digest: each situation is changed in the
+store **before** the digest is sent, only if it is still the one that was read, and a digest holds only the alerts its
+call changed. A call that loses a change reads the stock once more, so that an older reading does not hide a SKU that ran
+out since.
+
+A process killed between the change and the sending loses these alerts: the SKU is told again at its next change of
+situation.

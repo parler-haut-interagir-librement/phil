@@ -6,6 +6,30 @@ All notable changes to `phil/inventory-alerts` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `LowStockDigest::key()`, the same for the same alerts at the same location, for a queue that drops duplicates.
+- How long the subscriptions of a wave are reserved, the last argument of `SubscriberAlerts`: 600 seconds by default.
+
+### Changed
+
+- **Break.** `Contract\SubscriptionStore` gains `reserve()` and `release()`. In an application's adapter, add a nullable
+  `reserved_until` column, write it with a conditional `UPDATE`, leave it as it is in `save()`, and empty it in
+  `markNotified()`.
+- **Break.** In `Contract\LowStockStateStore`, `change()` replaces `remember()` and `forget()`: it writes the new
+  situation only if the one kept is still the one that was read, and says whether it did.
+  [Extension points](doc/extension-points.md) shows both methods.
+
+### Security
+
+- Two calls at once no longer send the same alert twice. `SubscriberAlerts` and `LowStockMonitor` read what to tell, sent
+  it, then marked it: a second call in between told the same subscribers and the same staff again. Each now takes its
+  alerts in the store before it sends them, and gives them back when the notifier fails.
+
 ## 0.1.4-alpha - 2026-12-16
 
 ### Security

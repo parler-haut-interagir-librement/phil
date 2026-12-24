@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5ca756ffa7ea7667222d36b5625c12742068aa10bb16c9b6f6c695f502007dc -->
+<!-- phil-dev source-sha256=39dcc1642f74541c16c1be8e7b984e86f919fa15ea9c26aabb9bdd1a9b5765b2 -->
 # Tests
 
 ## Les tests du paquet
@@ -14,8 +14,8 @@ vendor/bin/phpunit --no-configuration tests
 Ils s'exécutent sans noyau, sans base de données et sans réseau. Les calculs sont vérifiés contre des valeurs
 établies à la main, écrites à côté de chaque assertion. `tests/Support` contient les ports en mémoire : `MemoryStock`
 (niveaux et seuils, avec le nombre de lectures), `MemoryLowStockStates`, `MemorySubscriptions` (ordonnés comme le
-ferait une table), et deux notificateurs qui retiennent ce qu'ils envoient ou échouent sur demande. Dans le monodépôt,
-Infection maintient le paquet à 100 % des mutants couverts.
+ferait une table), et deux notificateurs qui retiennent ce qu'ils envoient, échouent sur demande, ou lancent un second
+appel pendant leur envoi. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
 
 ## Les tests de propriétés
 
@@ -39,6 +39,9 @@ use Phil\InventoryAlerts\Stock\StockMovement;
 $monitor = new LowStockMonitor(new LogisticsStockSource($repository, $purchaseOrders), $thresholds, $states, $notifier);
 $digests = $monitor->record([new StockMovement('m1', 'MUG-BLUE', 'store', -3, new DateTimeImmutable())]);
 ```
+
+Testez les deux écritures atomiques d'un adaptateur sur sa vraie base de données : `change()` deux fois depuis la même
+situation renvoie vrai puis faux, et `reserve()` deux fois sur les mêmes identifiants les renvoie, puis une liste vide.
 
 ## Le banc d'essai
 

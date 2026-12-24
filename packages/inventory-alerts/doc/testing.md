@@ -12,8 +12,8 @@ vendor/bin/phpunit --no-configuration tests
 They run without a kernel, a database or a network. The calculations are checked against values worked out by hand,
 written beside each assertion. `tests/Support` holds the ports in memory: `MemoryStock` (levels and thresholds, with
 the number of reads), `MemoryLowStockStates`, `MemorySubscriptions` (ordered as a table would order them), and two
-notifiers that remember what they send or fail on demand. In the monorepo, Infection holds the package at 100 % of
-covered mutants.
+notifiers that remember what they send, fail on demand, or run a second call while they send. In the
+monorepo, Infection holds the package at 100 % of covered mutants.
 
 ## The property tests
 
@@ -36,6 +36,9 @@ use Phil\InventoryAlerts\Stock\StockMovement;
 $monitor = new LowStockMonitor(new LogisticsStockSource($repository, $purchaseOrders), $thresholds, $states, $notifier);
 $digests = $monitor->record([new StockMovement('m1', 'MUG-BLUE', 'store', -3, new DateTimeImmutable())]);
 ```
+
+Test the two atomic writes of an adapter against its real database: `change()` from the same situation twice returns true
+then false, and `reserve()` of the same identifiers twice returns them, then an empty list.
 
 ## The benchmark
 

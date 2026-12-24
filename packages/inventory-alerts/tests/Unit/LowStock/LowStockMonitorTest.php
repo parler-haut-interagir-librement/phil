@@ -6,6 +6,7 @@ namespace Phil\InventoryAlerts\Tests\Unit\LowStock;
 
 use DateTimeImmutable;
 use Generator;
+use Phil\InventoryAlerts\Contract\LowStockStateStore;
 use Phil\InventoryAlerts\Exception\InvalidInput;
 use Phil\InventoryAlerts\Internal\Check;
 use Phil\InventoryAlerts\LowStock\LowStockAlert;
@@ -124,7 +125,7 @@ final class LowStockMonitorTest extends TestCase
 
         self::assertSame([], $this->monitor()->record([$this->movement('MUG', 'store', 36)]));
         self::assertNull($this->states->situation('MUG', 'store'));
-        self::assertSame(1, $this->states->forgets);
+        self::assertSame(2, $this->states->changes);
 
         $this->stock->set(new StockLevel('MUG', 'store', 5));
 
@@ -137,7 +138,7 @@ final class LowStockMonitorTest extends TestCase
         $this->stock->set(new StockLevel('MUG', 'store', 40));
 
         self::assertSame([], $this->monitor()->record([$this->movement('MUG', 'store', 1)]));
-        self::assertSame(0, $this->states->forgets);
+        self::assertSame(0, $this->states->changes);
     }
 
     public function testAlertsAreGroupedByLocationInTheOrderOfTheMovements(): void
@@ -188,7 +189,7 @@ final class LowStockMonitorTest extends TestCase
         self::assertSame(LowStockSituation::Out, $digests[0]->alerts[0]->situation);
     }
 
-    public function testASituationIsRememberedOnlyOnceItsDigestIsSent(): void
+    public function testASituationIsGivenBackWhenItsDigestIsNotSent(): void
     {
         $this->stock->set(new StockLevel('MUG', 'store', 1))->set(new StockLevel('MUG', 'depot', 1));
         $notifier = new RecordingStaffNotifier(failOnLocation: 'depot');
@@ -202,6 +203,132 @@ final class LowStockMonitorTest extends TestCase
 
         self::assertSame(LowStockSituation::Low, $this->states->situation('MUG', 'store'));
         self::assertNull($this->states->situation('MUG', 'depot'));
+
+        // The next movement tells the depot, and the depot alone.
+        $digests = $this->monitor()->record([$this->movement('MUG', 'store', -1), $this->movement('MUG', 'depot', -1)]);
+        self::assertSame(['depot'], array_map(static fn (LowStockDigest $digest): string => $digest->location, $digests));
+    }
+
+    public function testASituationGivenBackIsTheOneLastTold(): void
+    {
+        $this->states->situations = ["MUG\0depot" => LowStockSituation::Low];
+        $monitor = new LowStockMonitor($this->stock, $this->stock, $this->states, new RecordingStaffNotifier(failOnLocation: 'depot'));
+
+        try {
+            $monitor->record([$this->movement('MUG', 'depot', -1)]);
+            self::fail('The notifier failed.');
+        } catch (RuntimeException) {
+        }
+
+        self::assertSame(LowStockSituation::Low, $this->states->situation('MUG', 'depot'));
+    }
+
+    public function testTwoRequestsAtOnceTellASituationOnce(): void
+    {
+        $this->stock->set(new StockLevel('MUG', 'store', 1));
+        $movement = $this->movement('MUG', 'store', -1);
+        $second = null;
+        $this->notifier->meanwhile = function () use ($movement, &$second): void {
+            $second = $this->monitor()->record([$movement]);
+        };
+
+        self::assertCount(1, $this->monitor()->record([$movement]));
+        self::assertSame([], $second);
+        self::assertCount(1, $this->notifier->digests);
+    }
+
+    public function testADigestKeepsTheAlertsNoOtherRequestTells(): void
+    {
+        $this->stock->set(new StockLevel('MUG', 'store', 1))->set(new StockLevel('CAP', 'store', 1));
+        $cap = $this->movement('CAP', 'store', -1);
+        // Between the read and the change, another request tells the MUG.
+        $this->states->beforeChange = function (): void {
+            $this->states->situations["MUG\0store"] = LowStockSituation::Low;
+        };
+
+        $digests = $this->monitor()->record([$this->movement('MUG', 'store', -1), $cap]);
+
+        self::assertCount(1, $digests);
+        self::assertSame([$cap->id], $digests[0]->movementIds());
+    }
+
+    public function testNoDigestIsSentWhenAnotherRequestTellsAllItsAlerts(): void
+    {
+        $this->stock->set(new StockLevel('MUG', 'store', 1))->set(new StockLevel('MUG', 'depot', 1));
+        $this->states->beforeChange = function (): void {
+            $this->states->situations["MUG\0store"] = LowStockSituation::Low;
+        };
+
+        $digests = $this->monitor()->record([$this->movement('MUG', 'store', -1), $this->movement('MUG', 'depot', -1)]);
+
+        self::assertSame(['depot'], array_map(static fn (LowStockDigest $digest): string => $digest->location, $digests));
+        self::assertSame($digests, $this->notifier->digests);
+    }
+
+    public function testAnOlderReadingThatWonDoesNotHideThatTheStockRanOut(): void
+    {
+        $this->stock->set(new StockLevel('MUG', 'store', 0));
+        // Another request read the stock when it was low, and changes the situation first.
+        $this->states->beforeChange = function (): void {
+            $this->states->situations["MUG\0store"] = LowStockSituation::Low;
+        };
+
+        $digests = $this->monitor()->record([$this->movement('MUG', 'store', -1)]);
+
+        self::assertCount(1, $digests);
+        self::assertSame(LowStockSituation::Out, $digests[0]->alerts[0]->situation);
+        self::assertSame(LowStockSituation::Out, $this->states->situation('MUG', 'store'));
+    }
+
+    public function testAChangeLostTwiceIsLeftToTheOtherRequests(): void
+    {
+        $this->stock->set(new StockLevel('MUG', 'store', 0));
+        $states = self::createMock(LowStockStateStore::class);
+        $states->method('situation')->willReturn(null);
+        $states->expects(self::exactly(2))->method('change')->willReturn(false);
+
+        self::assertSame([], new LowStockMonitor($this->stock, $this->stock, $states, $this->notifier)->record([$this->movement('MUG', 'store', -1)]));
+        self::assertSame([], $this->notifier->digests);
+    }
+
+    public function testAFailureWhileTheAlertsAreTakenGivesThemBack(): void
+    {
+        $this->stock->set(new StockLevel('MUG', 'store', 1))->set(new StockLevel('CAP', 'store', 1));
+        $this->states->beforeChange = function (): void {
+            $this->states->beforeChange = static fn (): never => throw new RuntimeException('The store is down.');
+        };
+
+        try {
+            $this->monitor()->record([$this->movement('MUG', 'store', -1), $this->movement('CAP', 'store', -1)]);
+            self::fail('The store failed.');
+        } catch (RuntimeException) {
+        }
+
+        self::assertNull($this->states->situation('MUG', 'store'));
+        self::assertSame([], $this->notifier->digests);
+    }
+
+    public function testTheKeyOfADigestNamesItsAlerts(): void
+    {
+        $movement = new StockMovement('m1', 'MUG', 'store', -1, new DateTimeImmutable());
+        $low = new LowStockAlert('MUG', 'store', LowStockSituation::Low, 1, 5, $movement);
+        $key = new LowStockDigest('store', [$low])->key();
+
+        self::assertSame(hash('sha256', "store\nMUG\0low\0m1"), $key);
+        // The units may have moved since: the alert is the same.
+        self::assertSame($key, new LowStockDigest('store', [new LowStockAlert('MUG', 'store', LowStockSituation::Low, 2, 5, $movement)])->key());
+
+        $others = [
+            new LowStockDigest('depot', [$low]),
+            new LowStockDigest('store', [$low, $low]),
+            new LowStockDigest('store', [new LowStockAlert('CAP', 'store', LowStockSituation::Low, 1, 5, $movement)]),
+            new LowStockDigest('store', [new LowStockAlert('MUG', 'store', LowStockSituation::Out, 1, 5, $movement)]),
+            new LowStockDigest('store', [new LowStockAlert('MUG', 'store', LowStockSituation::Low, 1, 5, new StockMovement('m2', 'MUG', 'store', -1, new DateTimeImmutable()))]),
+        ];
+
+        foreach ($others as $other) {
+            self::assertNotSame($key, $other->key());
+        }
     }
 
     public function testANegativeThresholdIsRefused(): void
