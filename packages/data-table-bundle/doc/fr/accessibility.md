@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=913b30dc92262f521952818be87bc24d1012c724d65b5e0dd87063f82921aace -->
+<!-- phil-dev source-sha256=45415d4ad9c78626da98d3c53c44e869fc64351322d34db9ff5005ce05cb13ec -->
 # Accessibilité
 
 - Un vrai `<table>` avec son `<caption>`, `scope="col"` sur les en-têtes et `scope="row"` sur la première cellule de
@@ -6,6 +6,8 @@
 - `aria-sort` sur la colonne triée, et un vrai `<button>` dans chaque en-tête triable.
 - Le nombre de résultats, et ce qu'a fait une action ou une modification, dans une région active `role="status"`.
 - La pagination est un `<nav>` étiqueté, et la page courante porte `aria-current="page"`.
+- Une ligne sélectionnée le dit par sa case à cocher, et à l'œil par un bord à 3:1, qui reste là où le système force ses
+  couleurs.
 - La case à cocher et l'action de chaque ligne sont nommées d'après la ligne.
 - Les erreurs d'une modification sont dans `role="alert"` et liées au contrôle par `aria-invalid` et
   `aria-describedby`.

@@ -11,7 +11,7 @@ cd packages/data-table-bundle && node --import ./tests/js/register.mjs --test te
 | `tests/Functional` | A kernel with a page of two tables: plain GET state, a block cell drawn by the cell theme, the Live Component through its route, plain forms and the dialog, the notice of an edit that left the page, the export and its refusals, CSRF and voters |
 | `tests/js` | The Stimulus controller under Node's test runner |
 | `tests/Benchmark` | 100 rows of 10 columns laid out in PHP, and drawn by the whole component |
-| `tests/Browser` | The page of the functional application in a real Chrome, served by PHP's built-in server: a filter typed and submitted, a column hidden, a sort, the focus given back after each, and the dialog of an action, modal, dismissed by Escape, the focus back on its button |
+| `tests/Browser` | The page of the functional application in a real Chrome, served by PHP's built-in server: a filter typed and submitted, a column hidden, a sort, the focus given back after each, and the dialog of an action, modal, dismissed by Escape, the focus back on its button; the edge of a selected row at 3:1, in light, in dark and where colours are forced |
 
 The functional application installs the Button recipe of the PHIL UX kit where `ux:install` puts it, in the
 subdirectory `ui` of its components, and checks the export as CSV and XLSX with phil/data-table-export.

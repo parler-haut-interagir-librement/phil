@@ -4,6 +4,8 @@
 - `aria-sort` on the sorted column, and a real `<button>` in each sortable heading.
 - The count of results, and what an action or an edit did, in a `role="status"` live region.
 - The pagination is a labelled `<nav>`, and the current page carries `aria-current="page"`.
+- A selected row says so by its checkbox, and to the eye by an edge at 3:1, which stays where the system forces its
+  colours.
 - Each row's checkbox and action is named after the row.
 - Errors of an edit are in `role="alert"` and tied to the control with `aria-invalid` and `aria-describedby`.
 - The question of an action is a native `<dialog>` with the role `alertdialog`, named by its question. It is drawn open,

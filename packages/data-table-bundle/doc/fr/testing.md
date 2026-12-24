@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9db775974900f97cdad97e2fa4a02912f6229b5da72be82eab9a188705a5ba30 -->
+<!-- phil-dev source-sha256=d27c6fd32de7349ba0bf9c2a83a1714bfdd5657df95ce2df6ed3b9715d6482f0 -->
 # Tests
 
 ```sh
@@ -12,7 +12,7 @@ cd packages/data-table-bundle && node --import ./tests/js/register.mjs --test te
 | `tests/Functional` | Un noyau avec une page de deux tableaux : l'état en simple GET, une cellule en bloc dessinée par le thème de cellules, le Live Component par sa route, les simples formulaires et le dialogue, l'avis d'une modification sortie de la page, l'export et ses refus, le CSRF et les *voters* |
 | `tests/js` | Le contrôleur Stimulus sous l'exécuteur de tests de Node |
 | `tests/Benchmark` | 100 lignes de 10 colonnes disposées en PHP, puis dessinées par le composant entier |
-| `tests/Browser` | La page de l'application fonctionnelle dans un vrai Chrome, servie par le serveur intégré de PHP : un filtre saisi et soumis, une colonne masquée, un tri, le focus redonné après chacun, et le dialogue d'une action, modal, fermé par Échap, le focus revenu sur son bouton |
+| `tests/Browser` | La page de l'application fonctionnelle dans un vrai Chrome, servie par le serveur intégré de PHP : un filtre saisi et soumis, une colonne masquée, un tri, le focus redonné après chacun, et le dialogue d'une action, modal, fermé par Échap, le focus revenu sur son bouton ; le bord d'une ligne sélectionnée à 3:1, en clair, en sombre et sous des couleurs forcées |
 
 L'application fonctionnelle installe la recette Button du kit PHIL UX là où `ux:install` la met, dans le
 sous-répertoire `ui` de ses composants, et vérifie l'export en CSV et en XLSX avec phil/data-table-export.
