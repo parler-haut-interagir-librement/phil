@@ -65,9 +65,9 @@ final class PageTest extends KernelTestCase
         $current = StatementReader::fromArray(Statements::complete());
         $html = (string) $this->controller([$current, StatementReader::fromArray(Statements::minimal(2))], feedbackForm: 'accessibility-feedback')->current()->getContent();
 
-        self::assertMatchesRegularExpression('~<li>\s*<article data-slot="card" data-size="sm" class="isCard isSmall">~', $html);
+        self::assertMatchesRegularExpression('~<li>\s*<article data-slot="card" data-size="sm" class="isSmall">~', $html);
         self::assertStringContainsString('<h4 class="phil-accessibility-statement__criterion">1.4.3 Contrast (Minimum) (level AA)</h4>', $html);
-        self::assertStringContainsString('<div data-slot="card-content" class="isCardBody">', $html);
+        self::assertStringContainsString('<div data-slot="card-content">', $html);
         self::assertStringContainsString('<table data-slot="table">', $html);
         self::assertStringContainsString('<th data-slot="table-head" scope="col">Version</th>', $html);
         self::assertMatchesRegularExpression('~<span data-slot="badge" data-variant="secondary" class="isBadge isSecondary">\s*in force\s*</span>~', $html);

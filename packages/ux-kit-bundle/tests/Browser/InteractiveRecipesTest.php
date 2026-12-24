@@ -1209,7 +1209,7 @@ final class InteractiveRecipesTest extends BrowserTestCase
         // A part may be dressed by its element, a button, or by its data-slot, as the CSS of phil-ux wants it, rather
         // than by a class.
         $this->perform('const rules = (list) => [...list].flatMap((rule) => [rule, ...(rule.cssRules ? rules(rule.cssRules) : [])]); window.dressed = rules([...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])).map((rule) => rule.selectorText ?? "").join(" ")');
-        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "select-option", "select-optgroup", "alert-dialog-trigger", "accordion-item", "accordion-trigger", "accordion-content", "kbd", "progress", "radio-group-item"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
+        self::assertSame([], $this->read('[...document.querySelectorAll("[data-slot]")].map((part) => part.dataset.slot).filter((slot, index, slots) => slots.indexOf(slot) === index).filter((slot) => !["checkbox", "input", "label", "textarea", "dialog-trigger", "sheet-trigger", "popover-trigger", "dropdown-menu-trigger", "tooltip-trigger", "select", "select-option", "select-optgroup", "alert-dialog-trigger", "accordion-item", "accordion-trigger", "accordion-content", "kbd", "progress", "radio-group-item", "dialog-content", "alert-dialog-content", "collapsible", "separator", "table-caption", "table-header", "table-body", "table-footer", "table-row", "table-head", "table-cell"].includes(slot) && !document.querySelector(`[data-slot="${slot}"]`).matches("[class*=is], [class*=has], button") && !window.dressed.includes(`[data-slot="${slot}"]`))'));
     }
 
     /**
@@ -1745,6 +1745,28 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         $this->perform('document.querySelector("#dialog-modal").showModal(); document.querySelector("#busy-popover").showPopover()');
         self::assertSame(['fixed', 'fixed', 'phil-spin'], $this->read('[getComputedStyle(document.querySelector("#dialog-modal")).position, getComputedStyle(document.querySelector("#busy-popover")).position, ring("#busy-popover")]'));
+    }
+
+    /**
+     * What an image asks for holds in a box that has a say on its images: whole in an AspectRatio and in a BeforeAfter, a
+     * disc in a text; and an image that asks for nothing covers the box, or is rounded by the text.
+     */
+    #[DataProvider('plainAndStrict')]
+    public function testAnImageKeepsItsFitAndItsFrameInTheBoxesOfOthers(string $page): void
+    {
+        $this->open($page);
+        $this->perform('window.look = (selector, property) => getComputedStyle(document.querySelector(selector))[property]');
+
+        self::assertSame(['contain', 'cover', 'contain', 'contain'], $this->read('["#contained-ratio img", "#covered-ratio img", "#contained-cut .isBeforeAfterAfter img", "#contained-cut .isBeforeAfterBefore img"].map((selector) => look(selector, "objectFit"))'));
+        self::assertSame(['50%', true], $this->read('[look("#prose-token", "borderTopLeftRadius"), look("#prose-plain", "borderTopLeftRadius") !== "0px"]'));
+
+        $this->emulate([], 'print');
+
+        try {
+            self::assertSame(['contain', 'contain', 'cover', 'cover'], $this->read('["#contained-ratio img", "#covered-ratio img", "#pawn", ".isBleed img"].map((selector) => look(selector, "objectFit"))'), 'on paper, whole unless it covers its box by itself');
+        } finally {
+            $this->emulate([]);
+        }
     }
 
     /**

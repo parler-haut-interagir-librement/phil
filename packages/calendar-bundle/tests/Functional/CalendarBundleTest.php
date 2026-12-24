@@ -316,9 +316,9 @@ final class CalendarBundleTest extends KernelTestCase
 
         $posters = $render('posters');
         self::assertStringContainsString('src="/affiches/festival.jpg"', $posters);
-        self::assertStringContainsString('<article data-slot="card" data-size="default" class="isCard">', $posters, 'the Card recipe of the kit');
+        self::assertStringContainsString('<article data-slot="card" data-size="default">', $posters, 'the Card recipe of the kit');
         self::assertStringContainsString('<img class="isCardMedia phil-calendar__poster"', $posters);
-        self::assertStringContainsString('data-slot="card-title" class="isCardTitle">Festival</h3>', $posters);
+        self::assertStringContainsString('data-slot="card-title">Festival</h3>', $posters);
 
         self::assertStringContainsString('Rien pour cette période', $twig->createTemplate('<twig:PhilCalendar:Calendar view="list" date="2027-03-01" />')->render());
         self::assertStringContainsString('aria-current="true"', $twig->createTemplate('<twig:PhilCalendar:Calendar view="nope" date="nope" :views="[\'day\', \'list\']" />')->render(), 'an unknown view is the first offered');

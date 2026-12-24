@@ -26,7 +26,7 @@ it depends.
 | `width`, `height` | `null` | The image's size, to reserve its space |
 | `loading` | `eager` | `eager` above the fold, `lazy` below |
 
-The `img` carries `isImage`, under the height of `isLogo`; a refused URL is left out as in `Picture`.
+The `img` takes the height of `isLogo`; a refused URL is left out as in `Picture`.
 
 ## AnimatedHeadline
 
@@ -96,7 +96,7 @@ The `image` recipe holds two components, under the prop names of Symfony UX Imag
 `image_check()` of the bundle of `phil/ux-kit-bundle` and `preload()` of Symfony WebLink, and needs both packages and
 the StimulusBundle.
 
-`<twig:Image>`: an `img` of class `isImage`, in a `figure` with its `caption`, its credit, its license, its creation and
+`<twig:Image>`: an `img` in a `figure` with its `caption`, its credit, its license, its creation and
 its description.
 
 | Prop | Default | |
@@ -149,7 +149,7 @@ placeholder, the preview, the frame, the pixel art and the view transition are c
 `hasPreview`, `hasRounded`…, `hasPixelated`, `hasTransition`), never an inline style: the recipe works under a strict
 Content Security Policy, which the browser suite applies.
 
-The other attributes go to the `img`, not to a root, and only `id`, `class` (added to `isImage`), `title`,
+The other attributes go to the `img`, not to a root, and only `id`, `class` (added to those of the recipe), `title`,
 `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` and `aria-*`, written with `html_attr()` of
 `twig/html-extra`; a decorative image also leaves out `title` and `aria-*`, which would name it. A value of `loading`
 or `decoding` outside the listed ones falls back to the default. A `javascript:`, `vbscript:` or `data:` URL other

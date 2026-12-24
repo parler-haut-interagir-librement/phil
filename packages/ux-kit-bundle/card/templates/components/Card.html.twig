@@ -5,7 +5,7 @@
     as = 'article'
 -%}
 {%- set _tag = as in ['article', 'section', 'aside', 'div', 'li'] ? as : 'article' -%}
-<{{ _tag }} data-slot="card" data-size="{{ size }}"{{ attributes.defaults({class: 'isCard' ~ (size is same as('sm') ? ' isSmall' : '')}) }}>
+<{{ _tag }} data-slot="card" data-size="{{ size }}"{{ attributes.defaults(size is same as('sm') ? {class: 'isSmall'} : {}) }}>
 {##- The card content, typically includes `Card:Header`, `Card:Content`, and/or `Card:Footer`. -#}
 {%- block content %}{% endblock -%}
 </{{ _tag }}>

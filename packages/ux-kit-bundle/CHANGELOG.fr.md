@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f7d7bc26ad12cae0eadf72a05ce6f2676e18d85b38b6f97810ebef835570fb6 -->
+<!-- phil-dev source-sha256=3dd2e0e01131915ab4024d1476b56531a004168d3c37df50ed4ab93534c36dbc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -48,10 +48,11 @@ La prochaine version est la 0.11.0-alpha.
 - Chaque recette exige `symfony/ux-twig-component` et `symfony/stimulus-bundle` en `^3.9`, et le kit `phil/ux-css` en
   `^0.9` : `^0.6.3` écartait toutes les versions depuis la 0.7. Le bundle exige l'extension `intl` de PHP.
 - **Rupture.** Les recettes n'écrivent plus de classe pour ce que la feuille de style lit de l'élément ou du `data-slot` :
-  `Table`, `Dialog`, `AlertDialog`, `Sheet`, `Collapsible`, la légende d'une `Image` et un `Separator` horizontal n'en ont
-  aucune. Une page stylée par l'une d'elles lit plutôt l'élément ou le `data-slot`. Une
+  `Image`, `Table`, `Collapsible`, un `Separator` horizontal, une `Card` de taille normale et les parties de `Card`,
+  `Dialog`, `AlertDialog`, `Sheet`, `LoginForm` et `SignupForm` perdent les leurs, dont le journal de `phil/ux-css` donne les
+  noms et ce qui les remplace. Une page stylée par l'une d'elles lit plutôt l'élément ou le `data-slot`. Une
   copie de recette installée plus tôt garde son apparence avec `phil/ux-css` 0.9 : ses éléments et ses `data-slot` sont
-  les mêmes.
+  les mêmes. `LoginForm` et `SignupForm` sont à réinstaller : leurs parties n'avaient pas de `data-slot`.
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9097621f5931dd89cd3e6c79b9a5de5bdd0760d2db7725a8b9060f77533a981b -->
+<!-- phil-dev source-sha256=6d65b3f5d6ad407a8fefcf3d93382f9a3fbae96324086198c925fc0d40e14e87 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,7 +33,7 @@ La prochaine version est la 0.9.0-alpha.
 
 - Un `isToggle` coché prend la bordure forte de la marque : son remplissage seul était trop proche de la surface pour le
   distinguer d'un autre qui ne l'est pas (WCAG 1.4.11).
-- Une `isTableRow` ou un `isTreeItem` sélectionné prend la bordure forte de la marque, à 3:1, pour la même raison. Chaque
+- Une rangée de tableau ou un `isTreeItem` sélectionné prend la bordure forte de la marque, à 3:1, pour la même raison. Chaque
   `isTreeRow` garde la place de cette bordure, un pixel de chaque côté, pour que rien ne bouge à la sélection.
 - La couleur du `data-color` d'une pastille garde sa teinte mais déplace sa clarté autant qu'il le faut pour que son
   texte atteigne 4,5:1 : un violet sombre ne se lisait pas dans le schéma sombre, ni un jaune dans le clair.
@@ -55,6 +55,11 @@ La prochaine version est la 0.9.0-alpha.
   `small` d'un `figcaption` ; `isDescription`, au profit du `details` d'une `figure`. Un `hr` n'a plus besoin
   d'`isSeparator`, qui reste pour un `div` avec un libellé. Un `dialog` sans classe est aussi large que le permet la taille
   de son panneau.
+- **Rupture.** `isImage` : la base fait déjà un bloc de toute `img`. Les classes qui l'accompagnent restent, sur l'`img`.
+  Dans un `isAspectRatio`, un `isBeforeAfter` ou un `isProse`, ce que l'image demande l'emporte sur la boîte, comme avant.
+- **Rupture.** `isCardHeader`, `isCardBody`, `isCardTitle`, `isCardDescription`, `isCardFooter` et `isCardAction`, au profit du
+  `data-slot` de chaque partie : `card-header`, `card-content`, `card-title`, `card-description`, `card-footer` et
+  `card-action`. `isCard` reste, pour une carte qui n'est pas un `article`.
 
 ### Corrigé
 
@@ -68,7 +73,7 @@ La prochaine version est la 0.9.0-alpha.
   ou d'arbre. `progress` et `meter`, qui disparaissaient, ont un bord et une valeur ; les échantillons d'un sélecteur de
   couleur, la légende d'un graphique et les niveaux d'un calendrier d'activité gardent leurs couleurs ; un bouton occupé
   cache son libellé sous son anneau.
-- Une `isTableRow` sélectionnée garde son remplissage dans un tableau `isStriped`, où une sur deux prenait celui des
+- Une rangée sélectionnée garde son remplissage dans un tableau `isStriped`, où une sur deux prenait celui des
   rayures, et ses couleurs sous le pointeur dans un tableau `hasHover`, là où le système les force.
 
 ## 0.8.0-alpha - 2026-12-22

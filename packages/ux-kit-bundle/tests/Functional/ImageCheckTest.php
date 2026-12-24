@@ -17,7 +17,7 @@ final class ImageCheckTest extends KitTestCase
     public function testATextAlternativeLeftWrongIsLoggedInDebug(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/images/hall.jpg" alt="hall" width="8" loading="lazy" decoding="async">',
+            '<img src="/images/hall.jpg" alt="hall" width="8" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/images/hall.jpg" alt="hall" :width="8" :height="null" />'),
         );
         self::assertSame(

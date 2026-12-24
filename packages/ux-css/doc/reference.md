@@ -28,14 +28,14 @@
 | Sizes | `isSmall` `isLarge` |
 | Buttons | `isButton` `isSecondary` `isGhost` `isOutline` `isLoading` `hasIcon` `isIconOnly` `isButtonGroup` |
 | Status | `isBadge` `isAlert` `isLoud` `isSpinner` `isSkeleton` |
-| Surfaces | `isCard` `isCardMedia` `isCardBody` `isCardTitle` `isCardLink` `isEmptyState` `isSheet` `isStart` `isTop` `isBottom` |
+| Surfaces | `isCard` `isCardMedia` `isCardLink` `isEmptyState` `isSheet` `isStart` `isTop` `isBottom` |
 | Controls | `isSwitch` `isTabs` `isDropdown` `isDropdownMenu` `isTooltip` `hasTooltip` `isAccordion` |
 | Paths | `isBreadcrumb` `isPagination` `isStepper` `isDone` |
 | Content | `isAvatar` `isSeparator` `isVertical` `isCarousel` `isActivityCalendar` `isStriped` `hasHover` `isScrollable` `isQrCode` `isQrCodeCaption` |
 | Forms | `isField` `isHorizontal` `isResponsive` `isFieldSet` `isToggle` `isToggleInput` `isToggleGroup` `isRadioGroup` `isLoginForm` `isSignupForm` |
 | Lists and boxes | `isItem` `isItemGroup` `isScrollArea` `isAspectRatio` `isKbdGroup` |
 | Charts | `isChart` `isChartImage` `isChartSeries` `isChartBar` `isChartLine` `isChartLegend` `isChartTable` |
-| Display | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `isImage` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
+| Display | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
 | Layout | `isStack` `isCluster` `isGrid` `isCenter` `isNarrow` `isSplit` `isFullHeight` `isCover` `isCoverBody` `isBleed` `hasEntrance` |
 | Utilities | `isVisuallyHidden` `isSkipLink` `isMuted` `isGrow` |
 

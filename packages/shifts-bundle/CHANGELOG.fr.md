@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8636587cdf738e8cae7ad27b820a06c9ab4843102985294d4f69b875532ae34c -->
+<!-- phil-dev source-sha256=89db1021abe768b635cfa61876d4539a4b0c7300d63585ae57522d0a32f404d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/shifts-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- La documentation montre `ShiftCard` sans `isCard` : son `article` est une carte par lui-même avec `phil/ux-css` 0.9.
 
 ## 0.3.0-alpha - 2026-12-22
 

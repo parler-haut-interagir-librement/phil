@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e828a9c266ad413aa808e85e2b7052cbb611af7450f43496385aa1825d3264f -->
+<!-- phil-dev source-sha256=6784d260114f22f298a3af099703d999be891e76efb22be88d3e0a5aa31508ff -->
 # Composants
 
 Ce que la base sans classe ne peut pas deviner, dans la couche `phil.components`, et les utilitaires, en tout dernier.
@@ -92,9 +92,10 @@ recette `ErrorSummary` du kit PHIL UX.
 
 ## Cartes et états vides
 
-`isCard` : une surface avec une bordure et une ombre. Son image `isCardMedia` prend le rapport de
-`--phil-card-media-ratio` (4 / 3), son `isCardBody` l'espace qui reste, son `isCardTitle` le titre, et un `header` et un
-`footer` directs sont séparés par un filet. Un `isCardLink` couvre toute la carte et y déplace l'anneau de focus.
+Un `article` est une carte, une surface avec une bordure et une ombre ; `isCard` en fait une d'une `section`, d'un `aside` ou
+d'un `li`. Son image `isCardMedia` prend le rapport de `--phil-card-media-ratio` (4 / 3), son `data-slot="card-content"`
+l'espace qui reste, et un `header` et un `footer` directs d'une Card ou d'un `isCard` sont séparés par un filet. Un
+`isCardLink` couvre toute la carte et y déplace l'anneau de focus.
 
 `isEmptyState` : un cadre en tirets, un titre et ce qu'il faut faire, centrés.
 
@@ -274,11 +275,11 @@ transition. Les mots animés sont faits pour être `aria-hidden`, le titre entie
 
 ## L'image
 
-`isImage` : une image du contenu en bloc, jamais plus large que son conteneur, sa hauteur suivant sa largeur, pour que
+Une `img` n'a pas besoin de classe : la base en fait un bloc, jamais plus large que son conteneur, sa hauteur suivant sa largeur, pour que
 les `width` et `height` écrits sur elle réservent sa place à son rapport avant qu'elle se charge, sans l'étirer quand
 le conteneur est plus étroit.
 
-Avec elle, sur le même élément, jamais dans un attribut `style` :
+Une classe sur l'`img` dit le reste, jamais un attribut `style` :
 
 | Classe | Ce qu'elle fait |
 |---|---|
@@ -299,14 +300,14 @@ un `style` en ligne serait retiré :
 ```
 
 ```html
-<img class="isImage hasRatio hasFitCover isHeroPhoto" src="/hall.jpg" alt="The hall" width="1500" height="1000">
+<img class="hasRatio hasFitCover isHeroPhoto" src="/hall.jpg" alt="The hall" width="1500" height="1000">
 ```
 
 Chaque `small` d'une légende prend sa ligne : qui a fait l'image, sa licence et comment elle a été faite.
 
 ```html
 <figure>
-    <img class="isImage" src="/bridge.jpg" alt="A bridge" width="800" height="600">
+    <img src="/bridge.jpg" alt="A bridge" width="800" height="600">
     <figcaption>The bridge at dusk<small>Photo: Ana Lima</small><small><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption>
 </figure>
 ```
@@ -326,7 +327,7 @@ le paragraphe qu'il contient.
 
 ```html
 <figure>
-    <img class="isImage hasPlaceholderBlue" src="/chart.png" alt="Visits by month" width="800" height="600" aria-describedby="visits-description">
+    <img class="hasPlaceholderBlue" src="/chart.png" alt="Visits by month" width="800" height="600" aria-describedby="visits-description">
     <details><summary>Description</summary><p id="visits-description">Visits rose from 12 in January to 30 in February.</p></details>
 </figure>
 ```
@@ -337,7 +338,7 @@ description reste sous les deux.
 
 ```html
 <figure class="hasOverlayCaption">
-    <img class="isImage" src="/hall.jpg" alt="The main hall" width="960" height="640">
+    <img src="/hall.jpg" alt="The main hall" width="960" height="640">
     <figcaption>The main hall</figcaption>
 </figure>
 ```
@@ -353,7 +354,7 @@ Un cadre vient des jetons, sur l'image seule, jamais sur sa légende, et les cla
 | `hasPixelated` | Du pixel art, agrandi sans flouter ses pixels, `image-rendering: pixelated` | |
 
 ```html
-<img class="isImage hasToken hasRaised" src="/pawns/knight.png" alt="The knight" width="96" height="96">
+<img class="hasToken hasRaised" src="/pawns/knight.png" alt="The knight" width="96" height="96">
 ```
 
 `hasTransition` nomme l'image dans une transition de vue, pour qu'elle passe d'une page à la suivante d'un seul tenant :
@@ -363,7 +364,7 @@ sécurité du contenu stricte écarterait. Un nom ne figure qu'une fois par page
 transition. Donnez à l'image le même nom sur les deux pages, sur une liste et sur la page où elle mène.
 
 ```html
-<img class="isImage hasTransition" src="/posters/42.jpg" alt="The poster of the festival" width="400" height="600" data-transition="poster-42">
+<img class="hasTransition" src="/posters/42.jpg" alt="The poster of the festival" width="400" height="600" data-transition="poster-42">
 ```
 
 Sur papier, une figure n'est jamais coupée entre deux pages et sa légende reste avec son image ; une image n'est jamais
@@ -383,7 +384,7 @@ sa case.
 ```html
 <div class="isGallery">
     <ul role="list" aria-label="The festival">
-        <li><img class="isImage hasRatio1x1 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600"></li>
+        <li><img class="hasRatio1x1 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600"></li>
     </ul>
 </div>
 ```
@@ -398,7 +399,7 @@ son confinement du dessin couperait sinon.
 ```html
 <div class="isGallery isDeferred">
     <ul role="list" aria-label="The archive">
-        <li data-width="4" data-height="3"><img class="isImage hasRatio4x3 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600" loading="lazy" fetchpriority="low"></li>
+        <li data-width="4" data-height="3"><img class="hasRatio4x3 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600" loading="lazy" fetchpriority="low"></li>
     </ul>
 </div>
 ```
@@ -413,7 +414,7 @@ droite et pointe vers elle.
 ```html
 <div class="isGallery hasLayoutCarousel">
     <ul role="list" aria-label="The strip" tabindex="0" data-previous="Previous" data-next="Next">
-        <li data-marker="The stage"><img class="isImage hasRatio1x1 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600"></li>
+        <li data-marker="The stage"><img class="hasRatio1x1 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600"></li>
     </ul>
 </div>
 ```
@@ -437,7 +438,7 @@ leur sens. Sous 36rem, les points se lisent en liste sous l'image.
 
 ```html
 <div class="isHotspots">
-    <img class="isImage" src="/plan.png" alt="The plan of the hall" width="800" height="400">
+    <img src="/plan.png" alt="The plan of the hall" width="800" height="400">
     <ul role="list" class="isHotspotsList" aria-label="Rooms">
         <li class="isHotspot hasHotspotX75 hasHotspotY65" data-x="72.5" data-y="64"><a href="/bar">Bar</a></li>
     </ul>
@@ -474,14 +475,14 @@ remplit sa cellule.
 
 ## Les parties des composants
 
-Chaque partie d'un composant a sa classe, pour qu'une page écrite à la main et les recettes du kit PHIL UX se lisent de
-la même façon ; l'alerte, plus haut, est habillée d'abord par son `data-slot`, comme le seront les autres composants.
+Une partie est habillée par son élément, par son `data-slot` ou par sa classe, selon ce que dit le tableau, pour qu'une page
+écrite à la main et les recettes du kit PHIL UX se lisent de la même façon.
 
 | Composant | Parties |
 |---|---|
 | Alerte | `isAlertTitle`, `isAlertDescription`, `isAlertAction` |
 | Avatar | `isAvatarImage`, `isAvatarFallback`, `isAvatarBadge`, sur le bord de l'image ; `isAvatarGroup` les fait se chevaucher, `isAvatarGroupCount` compte ceux qui sont laissés de côté |
-| Carte | `isCardHeader`, `isCardBody`, `isCardTitle`, `isCardDescription`, `isCardFooter`, `isCardAction` au bout de l'en-tête ; `isSmall` sur la carte les resserre |
+| Carte | Les `data-slot` `card-header`, `card-title`, `card-description`, `card-action` au bout de l'en-tête, `card-content` et `card-footer` ; `isSmall` sur la carte les resserre |
 | État vide | `isEmptyHeader`, `isEmptyMedia`, `isEmptyTitle`, `isEmptyDescription`, `isEmptyContent` |
 | Onglets | `isTabList`, `isTab`, `isTabPanel` ; sur le panneau, `isCurrent` dit lequel s'affiche tant qu'un script n'a pas encore tourné ; `isVertical` sur le `isTabs` |
 | Accordéon | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`, ou les `data-slot` `accordion-item`, `accordion-trigger` et `accordion-content` |

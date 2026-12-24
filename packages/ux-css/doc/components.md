@@ -86,8 +86,9 @@ focus ring follows `:focus`, not only `:focus-visible`, which a browser may leav
 
 ## Cards and empty states
 
-`isCard`: a surface with a border and a shadow. Its `isCardMedia` image takes the ratio of `--phil-card-media-ratio`
-(4 / 3), its `isCardBody` the space left, its `isCardTitle` the title, and a direct `header` and `footer` are ruled off.
+An `article` is a card, a surface with a border and a shadow; `isCard` makes one of a `section`, an `aside` or an `li`. Its
+`isCardMedia` image takes the ratio of `--phil-card-media-ratio` (4 / 3), its `data-slot="card-content"` the space left, and
+a direct `header` and `footer` of a Card or an `isCard` are ruled off.
 An `isCardLink` covers the whole card and moves the focus ring to it.
 
 `isEmptyState`: a dashed frame, a title and what to do about it, centred.
@@ -266,11 +267,11 @@ animated words are meant to be `aria-hidden`, with the whole headline in an `isV
 
 ## The image
 
-`isImage`: an image of the content as a block, never wider than its container, its height following its width, so
+An `img` needs no class: the base makes it a block, never wider than its container, its height following its width, so
 that the `width` and `height` written on it reserve its space at its ratio before it loads without stretching it
 once the container is narrower.
 
-With it, on the same element, never in a `style` attribute:
+A class on the `img` says the rest, never in a `style` attribute:
 
 | Class | What it does |
 |---|---|
@@ -291,14 +292,14 @@ where an inline `style` would be dropped:
 ```
 
 ```html
-<img class="isImage hasRatio hasFitCover isHeroPhoto" src="/hall.jpg" alt="The hall" width="1500" height="1000">
+<img class="hasRatio hasFitCover isHeroPhoto" src="/hall.jpg" alt="The hall" width="1500" height="1000">
 ```
 
 Each `small` of a caption takes a line of its own: who made the image, its license, and how it was made.
 
 ```html
 <figure>
-    <img class="isImage" src="/bridge.jpg" alt="A bridge" width="800" height="600">
+    <img src="/bridge.jpg" alt="A bridge" width="800" height="600">
     <figcaption>The bridge at dusk<small>Photo: Ana Lima</small><small><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption>
 </figure>
 ```
@@ -318,7 +319,7 @@ described by the paragraph inside.
 
 ```html
 <figure>
-    <img class="isImage hasPlaceholderBlue" src="/chart.png" alt="Visits by month" width="800" height="600" aria-describedby="visits-description">
+    <img class="hasPlaceholderBlue" src="/chart.png" alt="Visits by month" width="800" height="600" aria-describedby="visits-description">
     <details><summary>Description</summary><p id="visits-description">Visits rose from 12 in January to 30 in February.</p></details>
 </figure>
 ```
@@ -329,7 +330,7 @@ under both.
 
 ```html
 <figure class="hasOverlayCaption">
-    <img class="isImage" src="/hall.jpg" alt="The main hall" width="960" height="640">
+    <img src="/hall.jpg" alt="The main hall" width="960" height="640">
     <figcaption>The main hall</figcaption>
 </figure>
 ```
@@ -345,7 +346,7 @@ A frame comes from the tokens, on the image alone, never on its caption, and the
 | `hasPixelated` | Pixel art, enlarged without blurring its pixels, `image-rendering: pixelated` | |
 
 ```html
-<img class="isImage hasToken hasRaised" src="/pawns/knight.png" alt="The knight" width="96" height="96">
+<img class="hasToken hasRaised" src="/pawns/knight.png" alt="The knight" width="96" height="96">
 ```
 
 `hasTransition` names the image in a view transition, so that it moves from one page to the next as one: the name is
@@ -355,7 +356,7 @@ Policy would drop. A name stands once in a page: two images under the same name 
 same name on both pages, on a list and on the page it leads to.
 
 ```html
-<img class="isImage hasTransition" src="/posters/42.jpg" alt="The poster of the festival" width="400" height="600" data-transition="poster-42">
+<img class="hasTransition" src="/posters/42.jpg" alt="The poster of the festival" width="400" height="600" data-transition="poster-42">
 ```
 
 On paper, a figure is never cut between two pages and its caption stays with its image; an image is never taller than
@@ -374,7 +375,7 @@ as many as its own width holds, read by a container query rather than the width 
 ```html
 <div class="isGallery">
     <ul role="list" aria-label="The festival">
-        <li><img class="isImage hasRatio1x1 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600"></li>
+        <li><img class="hasRatio1x1 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600"></li>
     </ul>
 </div>
 ```
@@ -389,7 +390,7 @@ otherwise clip.
 ```html
 <div class="isGallery isDeferred">
     <ul role="list" aria-label="The archive">
-        <li data-width="4" data-height="3"><img class="isImage hasRatio4x3 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600" loading="lazy" fetchpriority="low"></li>
+        <li data-width="4" data-height="3"><img class="hasRatio4x3 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600" loading="lazy" fetchpriority="low"></li>
     </ul>
 </div>
 ```
@@ -403,7 +404,7 @@ the right, and the button at its start stands on the right and points to it.
 ```html
 <div class="isGallery hasLayoutCarousel">
     <ul role="list" aria-label="The strip" tabindex="0" data-previous="Previous" data-next="Next">
-        <li data-marker="The stage"><img class="isImage hasRatio1x1 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600"></li>
+        <li data-marker="The stage"><img class="hasRatio1x1 hasFitCover" src="/stage.jpg" alt="The stage" width="800" height="600"></li>
     </ul>
 </div>
 ```
@@ -427,7 +428,7 @@ the same right to left: the list is laid out left to right, each link reading it
 
 ```html
 <div class="isHotspots">
-    <img class="isImage" src="/plan.png" alt="The plan of the hall" width="800" height="400">
+    <img src="/plan.png" alt="The plan of the hall" width="800" height="400">
     <ul role="list" class="isHotspotsList" aria-label="Rooms">
         <li class="isHotspot hasHotspotX75 hasHotspotY65" data-x="72.5" data-y="64"><a href="/bar">Bar</a></li>
     </ul>
@@ -463,14 +464,14 @@ room before the headings, rounded media.
 
 ## The parts of the components
 
-Every part of a component has its class, so that a page written by hand and the recipes of the PHIL UX kit read the
-same; the alert, above, is dressed by its `data-slot` first, as the other components will be.
+A part is dressed by its element, by its `data-slot` or by its class, whichever the table gives, so that a page written by
+hand and the recipes of the PHIL UX kit read the same.
 
 | Component | Parts |
 |---|---|
 | Alert | `isAlertTitle`, `isAlertDescription`, `isAlertAction` |
 | Avatar | `isAvatarImage`, `isAvatarFallback`, `isAvatarBadge`, on the edge of the picture; `isAvatarGroup` overlaps them, `isAvatarGroupCount` counts those left out |
-| Card | `isCardHeader`, `isCardBody`, `isCardTitle`, `isCardDescription`, `isCardFooter`, `isCardAction` at the end of the header; `isSmall` on the card tightens them |
+| Card | The `data-slot` `card-header`, `card-title`, `card-description`, `card-action` at the end of the header, `card-content` and `card-footer`; `isSmall` on the card tightens them |
 | Empty state | `isEmptyHeader`, `isEmptyMedia`, `isEmptyTitle`, `isEmptyDescription`, `isEmptyContent` |
 | Tabs | `isTabList`, `isTab`, `isTabPanel`; on the panel, `isCurrent` says which one shows while a script is yet to run; `isVertical` on the `isTabs` |
 | Accordion | `isAccordionItem`, `isAccordionTrigger`, `isAccordionContent`, or the `data-slot` `accordion-item`, `accordion-trigger` and `accordion-content` |

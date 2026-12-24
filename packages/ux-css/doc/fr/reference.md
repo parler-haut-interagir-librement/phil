@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70e6dcd87a090b988941545093df20ee2686b439d42e4fd512438e33886ff098 -->
+<!-- phil-dev source-sha256=8e74615cbc059b954f550fa07d5868ef4842aea317bc01918a682a250d50ecc1 -->
 # Référence
 
 ## Fichiers
@@ -29,14 +29,14 @@
 | Tailles | `isSmall` `isLarge` |
 | Boutons | `isButton` `isSecondary` `isGhost` `isOutline` `isLoading` `hasIcon` `isIconOnly` `isButtonGroup` |
 | État | `isBadge` `isAlert` `isLoud` `isSpinner` `isSkeleton` |
-| Surfaces | `isCard` `isCardMedia` `isCardBody` `isCardTitle` `isCardLink` `isEmptyState` `isSheet` `isStart` `isTop` `isBottom` |
+| Surfaces | `isCard` `isCardMedia` `isCardLink` `isEmptyState` `isSheet` `isStart` `isTop` `isBottom` |
 | Contrôles | `isSwitch` `isTabs` `isDropdown` `isDropdownMenu` `isTooltip` `hasTooltip` `isAccordion` |
 | Parcours | `isBreadcrumb` `isPagination` `isStepper` `isDone` |
 | Contenu | `isAvatar` `isSeparator` `isVertical` `isCarousel` `isActivityCalendar` `isStriped` `hasHover` `isScrollable` `isQrCode` `isQrCodeCaption` |
 | Formulaires | `isField` `isHorizontal` `isResponsive` `isFieldSet` `isToggle` `isToggleInput` `isToggleGroup` `isRadioGroup` `isLoginForm` `isSignupForm` |
 | Listes et boîtes | `isItem` `isItemGroup` `isScrollArea` `isAspectRatio` `isKbdGroup` |
 | Graphiques | `isChart` `isChartImage` `isChartSeries` `isChartBar` `isChartLine` `isChartLegend` `isChartTable` |
-| Affichage | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `isImage` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
+| Affichage | `isEyebrow` `isHeadline` `isReveal` `isRevealToggle` `isLogo` `hasLayoutFixed` `hasLayoutFullWidth` `hasRatio` `hasRatio16x9` `hasRatio4x3` `hasRatio3x2` `hasRatio1x1` `hasRatio21x9` `hasRatio3x4` `hasRatio2x3` `hasRatio9x16` `hasFitCover` `hasFitContain` `hasPositionCenter` `hasPositionTop` `hasPositionBottom` `hasPositionLeft` `hasPositionRight` `isGallery` `isLightbox` `isLightboxTrigger` `isLightboxDialog` `isLightboxClose` `isProse` `isReaction` `isReactionPicker` `isReactionPickerPanel` |
 | Mise en page | `isStack` `isCluster` `isGrid` `isCenter` `isNarrow` `isSplit` `isFullHeight` `isCover` `isCoverBody` `isBleed` `hasEntrance` |
 | Utilitaires | `isVisuallyHidden` `isSkipLink` `isMuted` `isGrow` |
 

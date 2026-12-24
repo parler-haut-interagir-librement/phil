@@ -22,7 +22,7 @@ final class ImageIntegrationsTest extends KitTestCase
         [$html] = $this->renderInRequest('<twig:Image src="/images/bridge.jpg" alt="A bridge at dusk" :width="800" :height="600" caption="The bridge" credit="Photo: Ana Lima" license="CC BY 4.0" licenseHref="https://creativecommons.org/licenses/by/4.0/" :creation="creation" :structured="true" />', ['creation' => SourceType::Captured]);
 
         self::assertStringStartsWith(
-            '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageObject","digitalSourceType":"https://schema.org/DigitalCaptureDigitalSource","contentUrl":"https://www.example.org/images/bridge.jpg","caption":"The bridge","width":800,"height":600,"license":"https://creativecommons.org/licenses/by/4.0/","creditText":"Photo: Ana Lima"}]}</script><figure><img class="isImage" src="/images/bridge.jpg"',
+            '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageObject","digitalSourceType":"https://schema.org/DigitalCaptureDigitalSource","contentUrl":"https://www.example.org/images/bridge.jpg","caption":"The bridge","width":800,"height":600,"license":"https://creativecommons.org/licenses/by/4.0/","creditText":"Photo: Ana Lima"}]}</script><figure><img src="/images/bridge.jpg"',
             $html,
         );
         self::assertStringNotContainsString('nonce', $html);
@@ -34,7 +34,7 @@ final class ImageIntegrationsTest extends KitTestCase
 
         self::assertSame(
             '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageObject","contentUrl":"https://www.example.org/images/hall.jpg","width":960,"height":640}]}</script>'
-            .'<picture><source type="image/avif" srcset="/images/hall.avif"><img class="isImage" src="/images/hall.jpg" alt="The hall" width="960" height="640" loading="lazy" decoding="async"></picture>',
+            .'<picture><source type="image/avif" srcset="/images/hall.avif"><img src="/images/hall.jpg" alt="The hall" width="960" height="640" loading="lazy" decoding="async"></picture>',
             $html,
         );
     }
@@ -57,7 +57,7 @@ final class ImageIntegrationsTest extends KitTestCase
     {
         [$html] = $this->renderInRequest('<twig:Image src="data:image/png;base64,iVBORw0KGgo=" alt="A dot" :width="1" :height="1" :structured="true" />');
 
-        self::assertStringStartsWith('<img class="isImage"', $html);
+        self::assertStringStartsWith('<img', $html);
     }
 
     public function testTheTextOfTheDescriptionCannotCloseItsScript(): void
@@ -71,7 +71,7 @@ final class ImageIntegrationsTest extends KitTestCase
     public function testAProviderGivesThePropsOfAPicture(): void
     {
         self::assertSame(
-            '<figure><picture><source type="image/avif" srcset="/posters/spring.avif"><img class="isImage" src="/posters/spring.jpg" alt="The poster of spring" width="600" height="900" loading="lazy" decoding="async"></picture><figcaption><small>Studio</small></figcaption></figure>',
+            '<figure><picture><source type="image/avif" srcset="/posters/spring.avif"><img src="/posters/spring.jpg" alt="The poster of spring" width="600" height="900" loading="lazy" decoding="async"></picture><figcaption><small>Studio</small></figcaption></figure>',
             $this->render("<twig:Picture {{ ...picture_props(poster, {credit: 'Studio'}) }} />", ['poster' => new Poster('spring')]),
         );
     }

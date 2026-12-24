@@ -14,7 +14,7 @@ final class ComingSoonTest extends KitTestCase
         self::assertSame(
             '<div class="isSplit isFullHeight">'
             .'<div class="isCover">'
-            .'<header><a href="/" class="isLogo"><picture><source type="image/webp" srcset="/logo-fr.webp"><img class="isImage" src="/logo-fr.png" alt="Studio" loading="eager" decoding="async"></picture></a></header>'
+            .'<header><a href="/" class="isLogo"><picture><source type="image/webp" srcset="/logo-fr.webp"><img src="/logo-fr.png" alt="Studio" loading="eager" decoding="async"></picture></a></header>'
             .'<main class="isCoverBody"><div class="isNarrow">'
             .'<hgroup><p class="isEyebrow">Bientôt</p>'
             .'<h1 data-animated-headline-pause-value="2500" data-animated-headline-duration-value="600" data-animated-headline-loop-value="false" class="isHeadline" data-controller="animated-headline">'
@@ -59,7 +59,7 @@ final class ComingSoonTest extends KitTestCase
     {
         [$html, $links] = $this->renderInRequest('<twig:ComingSoon logoSrc="/logo.png" logoAlt="Studio" :logoWidth="160" :logoHeight="40" :logoPriority="true" logoLayout="fixed" logoAspect="1/1" logoFit="contain" logoPosition="left" eyebrow="Soon" words="Studio" :illustrations="[\'/main.png\']" illustrationLoading="eager" />');
 
-        self::assertStringContainsString('<header><span class="isLogo"><img class="isImage hasLayoutFixed hasRatio1x1 hasFitContain hasPositionLeft" src="/logo.png" alt="Studio" width="160" height="40" loading="eager" fetchpriority="high"></span></header>', $html);
+        self::assertStringContainsString('<header><span class="isLogo"><img class="hasLayoutFixed hasRatio1x1 hasFitContain hasPositionLeft" src="/logo.png" alt="Studio" width="160" height="40" loading="eager" fetchpriority="high"></span></header>', $html);
         self::assertStringContainsString('<img src="/main.png" alt="" loading="eager" decoding="async">', $html);
         self::assertSame([[['preload'], '/logo.png', ['as' => 'image', 'fetchpriority' => 'high']]], $links);
     }

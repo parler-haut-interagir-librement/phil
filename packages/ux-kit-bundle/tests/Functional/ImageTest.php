@@ -18,7 +18,7 @@ final class ImageTest extends KitTestCase
     public function testAnImageLoadsLazilyAndDecodesAsynchronously(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/photo.jpg" alt="A bridge" width="800" height="600" loading="lazy" decoding="async">',
+            '<img src="/photo.jpg" alt="A bridge" width="800" height="600" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/photo.jpg" alt="A bridge" :width="800" :height="600" />'),
         );
     }
@@ -26,7 +26,7 @@ final class ImageTest extends KitTestCase
     public function testThePriorityLoadsEagerlyAndFetchesFirst(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/cover.jpg" srcset="/cover-960.jpg 960w, /cover-1600.jpg 1600w" sizes="100vw" alt="The stage" width="1600" height="900" loading="eager" fetchpriority="high">',
+            '<img src="/cover.jpg" srcset="/cover-960.jpg 960w, /cover-1600.jpg 1600w" sizes="100vw" alt="The stage" width="1600" height="900" loading="eager" fetchpriority="high">',
             $this->render('<twig:Image src="/cover.jpg" :srcset="{960: \'/cover-960.jpg\', 1600: \'/cover-1600.jpg\'}" sizes="100vw" alt="The stage" :width="1600" :height="900" :priority="true" />'),
         );
     }
@@ -34,16 +34,16 @@ final class ImageTest extends KitTestCase
     public function testLoadingAndDecodingCanBeChosen(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="eager" decoding="sync">',
+            '<img src="/a.png" alt="A" width="1" height="1" loading="eager" decoding="sync">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" loading="eager" decoding="sync" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" fetchpriority="high">',
+            '<img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" fetchpriority="high">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" :priority="true" loading="lazy" decoding="async" />'),
             'priority, then a choice that overrides it',
         );
         self::assertSame(
-            '<img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" loading="soon" decoding="later" />'),
             'an unknown value falls back to the default',
         );
@@ -52,7 +52,7 @@ final class ImageTest extends KitTestCase
     public function testADensityMap(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.png" srcset="/a.png 1x, /a@2x.png 2x, /a@3x.png 3x" alt="A" width="96" height="96" loading="lazy" decoding="async">',
+            '<img src="/a.png" srcset="/a.png 1x, /a@2x.png 2x, /a@3x.png 3x" alt="A" width="96" height="96" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.png" :srcset="{1: \'/a.png\', 2: \'/a@2x.png\', 3: \'/a@3x.png\'}" alt="A" :width="96" :height="96" />'),
         );
     }
@@ -60,16 +60,16 @@ final class ImageTest extends KitTestCase
     public function testAWidthMapIsSizedAutomaticallyWhileLazy(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" srcset="/a-480.jpg 480w, /a-960.jpg 960w" sizes="auto, (min-width: 48rem) 50vw, 100vw" alt="A" width="960" height="640" loading="lazy" decoding="async">',
+            '<img src="/a.jpg" srcset="/a-480.jpg 480w, /a-960.jpg 960w" sizes="auto, (min-width: 48rem) 50vw, 100vw" alt="A" width="960" height="640" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" :srcset="{480: \'/a-480.jpg\', 960: \'/a-960.jpg\'}" sizes="(min-width: 48rem) 50vw, 100vw" alt="A" :width="960" :height="640" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" srcset="/a-480.jpg 480w" sizes="auto, 100vw" alt="A" width="960" height="640" loading="lazy" decoding="async">',
+            '<img src="/a.jpg" srcset="/a-480.jpg 480w" sizes="auto, 100vw" alt="A" width="960" height="640" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" srcset="/a-480.jpg 480w" sizes="auto, 100vw" alt="A" :width="960" :height="640" />'),
             'sizes already starting with auto is kept',
         );
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" alt="A" width="960" height="640" loading="lazy" decoding="async">',
+            '<img src="/a.jpg" alt="A" width="960" height="640" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" sizes="50vw" alt="A" :width="960" :height="640" />'),
             'no sizes without a srcset',
         );
@@ -78,11 +78,11 @@ final class ImageTest extends KitTestCase
     public function testADecorativeImageDropsWhatWouldNameIt(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/swirl.svg" alt="" width="10" height="10" loading="lazy" decoding="async" id="swirl" data-depth="2">',
+            '<img src="/swirl.svg" alt="" width="10" height="10" loading="lazy" decoding="async" id="swirl" data-depth="2">',
             $this->render('<twig:Image src="/swirl.svg" alt="" :width="10" :height="10" id="swirl" title="Swirl" aria-label="Swirl" aria-describedby="note" data-depth="2" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/map.png" alt="The map" width="10" height="10" loading="lazy" decoding="async" title="Map" aria-describedby="note">',
+            '<img src="/map.png" alt="The map" width="10" height="10" loading="lazy" decoding="async" title="Map" aria-describedby="note">',
             $this->render('<twig:Image src="/map.png" alt="The map" :width="10" :height="10" title="Map" aria-describedby="note" />'),
             'an image with a text alternative keeps them',
         );
@@ -91,7 +91,7 @@ final class ImageTest extends KitTestCase
     public function testOnlyTheAllowedAttributesReachTheImage(): void
     {
         self::assertSame(
-            '<img class="isImage rounded" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" id="hero" title="Hero" crossorigin="anonymous" referrerpolicy="no-referrer" itemprop="image" draggable="false" data-controller="zoom" aria-describedby="credit">',
+            '<img class="rounded" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" id="hero" title="Hero" crossorigin="anonymous" referrerpolicy="no-referrer" itemprop="image" draggable="false" data-controller="zoom" aria-describedby="credit">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" class="rounded" id="hero" title="Hero" crossorigin="anonymous" referrerpolicy="no-referrer" itemprop="image" draggable="false" data-controller="zoom" aria-describedby="credit" onerror="alert(1)" onload="x()" style="display:none" usemap="#m" hidden fetchpriority="low" />'),
         );
     }
@@ -99,11 +99,11 @@ final class ImageTest extends KitTestCase
     public function testACaptionPutsTheImageInAFigure(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/map.png" alt="The map" width="10" height="10" loading="lazy" decoding="async"><figcaption>Where we meet</figcaption></figure>',
+            '<figure><img src="/map.png" alt="The map" width="10" height="10" loading="lazy" decoding="async"><figcaption>Where we meet</figcaption></figure>',
             $this->render('<twig:Image src="/map.png" alt="The map" :width="10" :height="10" caption="Where we meet" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/map.png" alt="The map" width="10" height="10" loading="lazy" decoding="async">',
+            '<img src="/map.png" alt="The map" width="10" height="10" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/map.png" alt="The map" :width="10" :height="10" caption="" />'),
             'an empty caption writes no figure',
         );
@@ -112,7 +112,7 @@ final class ImageTest extends KitTestCase
     public function testADecorativeImageKeepsItsCaption(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/swirl.svg" alt="" width="10" height="10" loading="lazy" decoding="async"><figcaption>Drawn by Ana</figcaption></figure>',
+            '<figure><img src="/swirl.svg" alt="" width="10" height="10" loading="lazy" decoding="async"><figcaption>Drawn by Ana</figcaption></figure>',
             $this->render('<twig:Image src="/swirl.svg" alt="" :width="10" :height="10" caption="Drawn by Ana" aria-label="Swirl" />'),
         );
     }
@@ -120,11 +120,11 @@ final class ImageTest extends KitTestCase
     public function testTheCaptionIsEscaped(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption>&lt;em&gt;A&lt;/em&gt; &amp; B</figcaption></figure>',
+            '<figure><img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption>&lt;em&gt;A&lt;/em&gt; &amp; B</figcaption></figure>',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" :caption="caption" />', ['caption' => '<em>A</em> & B']),
         );
         self::assertSame(
-            '<figure><picture><source type="image/webp" srcset="/a.webp"><img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture><figcaption>&lt;script&gt;</figcaption></figure>',
+            '<figure><picture><source type="image/webp" srcset="/a.webp"><img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture><figcaption>&lt;script&gt;</figcaption></figure>',
             $this->render('<twig:Picture src="/a.png" :sources="[{type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A" :width="1" :height="1" :caption="caption" />', ['caption' => '<script>']),
         );
     }
@@ -132,7 +132,7 @@ final class ImageTest extends KitTestCase
     public function testEverythingIsEscaped(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a?b=1&amp;c=&quot;2&quot;" srcset="/a.png?x=&quot;&gt;&lt;script&gt; 2x" alt="&lt;b&gt;&quot;" width="1" height="1" loading="lazy" decoding="async" data-note="&lt;i&gt;">',
+            '<img src="/a?b=1&amp;c=&quot;2&quot;" srcset="/a.png?x=&quot;&gt;&lt;script&gt; 2x" alt="&lt;b&gt;&quot;" width="1" height="1" loading="lazy" decoding="async" data-note="&lt;i&gt;">',
             $this->render('<twig:Image :src="src" :alt="alt" :srcset="srcset" :width="1" :height="1" data-note="<i>" />', ['src' => '/a?b=1&c="2"', 'alt' => '<b>"', 'srcset' => '/a.png?x="><script> 2x']),
         );
     }
@@ -171,11 +171,11 @@ final class ImageTest extends KitTestCase
     public function testARefusedSetIsLeftOut(string $url): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.png" :srcset="{1: \'/a.png\', 2: url}" alt="A" :width="1" :height="1" />', ['url' => $url]),
         );
         self::assertSame(
-            '<picture><source type="image/webp" srcset="/a.webp"><img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/webp" srcset="/a.webp"><img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/a.png" :sources="[{type: \'image/avif\', srcset: url}, {type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A" :width="1" :height="1" />', ['url' => $url]),
         );
     }
@@ -183,7 +183,7 @@ final class ImageTest extends KitTestCase
     public function testADataImageIsAllowed(): void
     {
         self::assertSame(
-            '<img class="isImage" src="data:image/png;base64,iVBORw0KGgo=" srcset="data:image/png;base64,iVBORw0KGgo= 1x" alt="A dot" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="data:image/png;base64,iVBORw0KGgo=" srcset="data:image/png;base64,iVBORw0KGgo= 1x" alt="A dot" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="data:image/png;base64,iVBORw0KGgo=" :srcset="{1: \'data:image/png;base64,iVBORw0KGgo=\'}" alt="A dot" :width="1" :height="1" />'),
         );
     }
@@ -191,7 +191,7 @@ final class ImageTest extends KitTestCase
     public function testASchemeLaterInThePathIsNotRefused(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/img/javascript:logo.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/img/javascript:logo.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/img/javascript:logo.png" alt="A" :width="1" :height="1" />'),
         );
     }
@@ -226,7 +226,7 @@ final class ImageTest extends KitTestCase
     public function testAPictureOffersItsSourcesInTheirOrderBeforeTheImage(): void
     {
         self::assertSame(
-            '<picture><source type="image/avif" srcset="/a.avif"><source type="image/webp" srcset="/a.webp"><img class="isImage" src="/a.jpg" alt="A bridge" width="800" height="600" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/avif" srcset="/a.avif"><source type="image/webp" srcset="/a.webp"><img src="/a.jpg" alt="A bridge" width="800" height="600" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/avif\', srcset: \'/a.avif\'}, {type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A bridge" :width="800" :height="600" />'),
         );
     }
@@ -234,7 +234,7 @@ final class ImageTest extends KitTestCase
     public function testAPictureByDensityLikeTheStaticImagesOfASite(): void
     {
         self::assertSame(
-            '<picture><source type="image/avif" srcset="/1x/n.avif 1x, /2x/n.avif 2x, /3x/n.avif 3x"><source type="image/webp" srcset="/1x/n.webp 1x, /2x/n.webp 2x, /3x/n.webp 3x"><img class="isImage" src="/1x/n.png" srcset="/1x/n.png 1x, /2x/n.png 2x, /3x/n.png 3x" alt="Network" width="300" height="200" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/avif" srcset="/1x/n.avif 1x, /2x/n.avif 2x, /3x/n.avif 3x"><source type="image/webp" srcset="/1x/n.webp 1x, /2x/n.webp 2x, /3x/n.webp 3x"><img src="/1x/n.png" srcset="/1x/n.png 1x, /2x/n.png 2x, /3x/n.png 3x" alt="Network" width="300" height="200" loading="lazy" decoding="async"></picture>',
             $this->render(
                 '<twig:Picture src="/1x/n.png" :srcset="sets.png" :sources="[{type: \'image/avif\', srcset: sets.avif}, {type: \'image/webp\', srcset: sets.webp}]" alt="Network" :width="300" :height="200" />',
                 ['sets' => array_map(static fn (string $type): array => [1 => '/1x/n.'.$type, 2 => '/2x/n.'.$type, 3 => '/3x/n.'.$type], ['png' => 'png', 'avif' => 'avif', 'webp' => 'webp'])],
@@ -245,7 +245,7 @@ final class ImageTest extends KitTestCase
     public function testAPictureByWidthArtDirectionAndPriority(): void
     {
         self::assertSame(
-            '<picture><source type="image/avif" srcset="/w-480.avif 480w, /w-960.avif 960w" sizes="50vw" media="(min-width: 48rem)"><source type="image/webp" srcset="/w-480.webp 480w" sizes="100vw"><img class="isImage hero" src="/w.jpg" srcset="/w-480.jpg 480w" sizes="100vw" alt="Wide" width="960" height="540" loading="eager" fetchpriority="high" id="cover"></picture>',
+            '<picture><source type="image/avif" srcset="/w-480.avif 480w, /w-960.avif 960w" sizes="50vw" media="(min-width: 48rem)"><source type="image/webp" srcset="/w-480.webp 480w" sizes="100vw"><img class="hero" src="/w.jpg" srcset="/w-480.jpg 480w" sizes="100vw" alt="Wide" width="960" height="540" loading="eager" fetchpriority="high" id="cover"></picture>',
             $this->render('<twig:Picture src="/w.jpg" srcset="/w-480.jpg 480w" sizes="100vw" :sources="[{type: \'image/avif\', srcset: {480: \'/w-480.avif\', 960: \'/w-960.avif\'}, sizes: \'50vw\', media: \'(min-width: 48rem)\'}, {type: \'image/webp\', srcset: {480: \'/w-480.webp\'}}]" alt="Wide" :width="960" :height="540" :priority="true" class="hero" id="cover" onerror="x()" />'),
         );
     }
@@ -253,7 +253,7 @@ final class ImageTest extends KitTestCase
     public function testALazyPictureSizesItsSourcesAutomatically(): void
     {
         self::assertSame(
-            '<picture><source type="image/webp" srcset="/a-480.webp 480w" sizes="auto, 50vw"><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/webp" srcset="/a-480.webp 480w" sizes="auto, 50vw"><img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/a.jpg" sizes="50vw" :sources="[{type: \'image/webp\', srcset: {480: \'/a-480.webp\'}}]" alt="A" :width="1" :height="1" />'),
         );
     }
@@ -261,11 +261,11 @@ final class ImageTest extends KitTestCase
     public function testAPictureLeavesOutASourceOfAnUnknownTypeOrWithoutCandidates(): void
     {
         self::assertSame(
-            '<picture><source srcset="/a-wide.png" media="(min-width: 60rem)"><img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
+            '<picture><source srcset="/a-wide.png" media="(min-width: 60rem)"><img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/a.png" :sources="[{type: \'text/html\', srcset: \'/a.html\'}, {type: \'image/webp\'}, {srcset: \'/a-wide.png\', media: \'(min-width: 60rem)\'}]" alt="A" :width="1" :height="1" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/a.png" alt="" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.png" alt="" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Picture src="/a.png" alt="" :width="1" :height="1" />'),
             'without sources, the image alone',
         );
@@ -274,11 +274,11 @@ final class ImageTest extends KitTestCase
     public function testACaptionPutsThePictureInAFigure(): void
     {
         self::assertSame(
-            '<figure><picture><source type="image/avif" srcset="/a.avif"><img class="isImage" src="/a.jpg" alt="" width="8" height="6" loading="lazy" decoding="async"></picture><figcaption>The bridge at dusk</figcaption></figure>',
+            '<figure><picture><source type="image/avif" srcset="/a.avif"><img src="/a.jpg" alt="" width="8" height="6" loading="lazy" decoding="async"></picture><figcaption>The bridge at dusk</figcaption></figure>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/avif\', srcset: \'/a.avif\'}]" alt="" :width="8" :height="6" caption="The bridge at dusk" />'),
         );
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Alone</figcaption></figure>',
+            '<figure><img src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Alone</figcaption></figure>',
             $this->render('<twig:Picture src="/a.jpg" alt="A" :width="8" :height="6" caption="Alone" />'),
             'without sources, the image alone in its figure',
         );
@@ -288,11 +288,11 @@ final class ImageTest extends KitTestCase
     public function testAConstrainedLayoutSizesItsWidthMap(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" srcset="/a-480.jpg 480w, /a-960.jpg 960w" sizes="auto, (min-width: 960px) 960px, 100vw" alt="A" width="960" height="640" loading="lazy" decoding="async">',
+            '<img src="/a.jpg" srcset="/a-480.jpg 480w, /a-960.jpg 960w" sizes="auto, (min-width: 960px) 960px, 100vw" alt="A" width="960" height="640" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" :srcset="{480: \'/a-480.jpg\', 960: \'/a-960.jpg\'}" layout="constrained" alt="A" :width="960" :height="640" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" srcset="/a-480.jpg 480w" sizes="50vw" alt="A" width="960" height="640" loading="eager" fetchpriority="high">',
+            '<img src="/a.jpg" srcset="/a-480.jpg 480w" sizes="50vw" alt="A" width="960" height="640" loading="eager" fetchpriority="high">',
             $this->render('<twig:Image src="/a.jpg" srcset="/a-480.jpg 480w" sizes="50vw" layout="constrained" alt="A" :width="960" :height="640" :priority="true" />'),
             'a sizes given wins over the layout',
         );
@@ -301,7 +301,7 @@ final class ImageTest extends KitTestCase
     public function testAFullWidthLayoutFillsItsContainer(): void
     {
         self::assertSame(
-            '<img class="isImage hasLayoutFullWidth" src="/a.jpg" srcset="/a-960.jpg 960w, /a-1920.jpg 1920w" sizes="auto, 100vw" alt="A" width="1920" height="1080" loading="lazy" decoding="async">',
+            '<img class="hasLayoutFullWidth" src="/a.jpg" srcset="/a-960.jpg 960w, /a-1920.jpg 1920w" sizes="auto, 100vw" alt="A" width="1920" height="1080" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" :srcset="{960: \'/a-960.jpg\', 1920: \'/a-1920.jpg\'}" layout="full-width" alt="A" :width="1920" :height="1080" />'),
         );
     }
@@ -309,11 +309,11 @@ final class ImageTest extends KitTestCase
     public function testAFixedLayoutKeepsItsSizeAndReadsDensities(): void
     {
         self::assertSame(
-            '<img class="isImage hasLayoutFixed" src="/a.png" srcset="/a.png 1x, /a@2x.png 2x" alt="A" width="96" height="96" loading="lazy" decoding="async">',
+            '<img class="hasLayoutFixed" src="/a.png" srcset="/a.png 1x, /a@2x.png 2x" alt="A" width="96" height="96" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.png" :srcset="{1: \'/a.png\', 2: \'/a@2x.png\'}" layout="fixed" alt="A" :width="96" :height="96" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/a.png" alt="A" width="96" height="96" loading="lazy" decoding="async">',
+            '<img src="/a.png" alt="A" width="96" height="96" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.png" layout="stretched" alt="A" :width="96" :height="96" />'),
             'an unknown layout is left out',
         );
@@ -322,15 +322,15 @@ final class ImageTest extends KitTestCase
     public function testAnAspectRatioCoversByDefault(): void
     {
         self::assertSame(
-            '<img class="isImage hasRatio16x9 hasFitCover" src="/a.jpg" alt="A" width="800" height="600" loading="lazy" decoding="async">',
+            '<img class="hasRatio16x9 hasFitCover" src="/a.jpg" alt="A" width="800" height="600" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" aspect="16/9" alt="A" :width="800" :height="600" />'),
         );
         self::assertSame(
-            '<img class="isImage hasRatio1x1 hasFitContain hasPositionTop rounded" src="/a.jpg" alt="A" width="800" height="600" loading="lazy" decoding="async">',
+            '<img class="hasRatio1x1 hasFitContain hasPositionTop rounded" src="/a.jpg" alt="A" width="800" height="600" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" aspect="1 / 1" fit="contain" position="top" class="rounded" alt="A" :width="800" :height="600" />'),
         );
         self::assertSame(
-            '<img class="isImage hasRatio hasFitCover hero" src="/a.jpg" alt="A" width="800" height="600" loading="lazy" decoding="async">',
+            '<img class="hasRatio hasFitCover hero" src="/a.jpg" alt="A" width="800" height="600" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" aspect="custom" class="hero" alt="A" :width="800" :height="600" />'),
             'a custom ratio read from --phil-image-ratio, set by a class of the site',
         );
@@ -354,17 +354,17 @@ final class ImageTest extends KitTestCase
     #[DataProvider('ratios')]
     public function testEachRatioHasItsClass(string $aspect, string $class): void
     {
-        self::assertStringStartsWith('<img class="isImage '.$class.' hasFitCover"', $this->render('<twig:Image src="/a.jpg" :aspect="aspect" alt="A" :width="1" :height="1" />', ['aspect' => $aspect]));
+        self::assertStringStartsWith('<img class="'.$class.' hasFitCover"', $this->render('<twig:Image src="/a.jpg" :aspect="aspect" alt="A" :width="1" :height="1" />', ['aspect' => $aspect]));
     }
 
     public function testFitAndPositionWithoutRatioAndUnknownValues(): void
     {
         self::assertSame(
-            '<img class="isImage hasFitCover hasPositionBottom" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img class="hasFitCover hasPositionBottom" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" fit="cover" position="bottom" alt="A" :width="1" :height="1" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" aspect="5/4" fit="fill" position="middle" alt="A" :width="1" :height="1" />'),
         );
     }
@@ -372,7 +372,7 @@ final class ImageTest extends KitTestCase
     public function testAPictureCarriesTheLayoutAndTheRatioToItsImageAndSources(): void
     {
         self::assertSame(
-            '<picture><source type="image/avif" srcset="/a-480.avif 480w, /a-960.avif 960w" sizes="auto, (min-width: 960px) 960px, 100vw"><img class="isImage hasRatio4x3 hasFitCover hasPositionLeft" src="/a.jpg" alt="A" width="960" height="720" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/avif" srcset="/a-480.avif 480w, /a-960.avif 960w" sizes="auto, (min-width: 960px) 960px, 100vw"><img class="hasRatio4x3 hasFitCover hasPositionLeft" src="/a.jpg" alt="A" width="960" height="720" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/avif\', srcset: {480: \'/a-480.avif\', 960: \'/a-960.avif\'}}]" layout="constrained" aspect="4/3" position="left" alt="A" :width="960" :height="720" />'),
         );
     }
@@ -387,7 +387,7 @@ final class ImageTest extends KitTestCase
             .'<source type="image/avif" srcset="/wide.avif">'
             .'<source type="image/webp" srcset="/wide.webp">'
             .'<source srcset="/wide.jxl">'
-            .'<img class="isImage" src="/wide.jpg" alt="A" width="1600" height="900" loading="lazy" decoding="async"></picture>',
+            .'<img src="/wide.jpg" alt="A" width="1600" height="900" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/wide.jpg" :sources="[
                 {srcset: \'/wide.jxl\'},
                 {type: \'image/webp\', srcset: \'/wide.webp\'},
@@ -402,7 +402,7 @@ final class ImageTest extends KitTestCase
     public function testAMediaOfTheWrongShapeLeavesItsSourceOutAndASizeOfTheWrongShapeIsDropped(): void
     {
         self::assertSame(
-            '<picture><source type="image/webp" srcset="/b.webp" media="(min-width: 40rem)"><source type="image/webp" srcset="/c.webp"><img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/webp" srcset="/b.webp" media="(min-width: 40rem)"><source type="image/webp" srcset="/c.webp"><img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/a.png" :sources="[{type: \'image/webp\', srcset: \'/a.webp\', media: \'screen{}<x>\'}, {type: \'image/webp\', srcset: \'/b.webp\', media: \'(min-width: 40rem)\', width: \'wide\', height: -3}, {type: \'image/webp\', srcset: \'/c.webp\', media: \'\'}]" alt="A" :width="1" :height="1" />'),
         );
     }
@@ -410,7 +410,7 @@ final class ImageTest extends KitTestCase
     public function testAPictureEscapesItsSources(): void
     {
         self::assertSame(
-            '<picture><source type="image/webp" srcset="/a.webp?&quot;&gt;" media="(min-width: 1px) and &quot;x&quot; &amp; y"><img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/webp" srcset="/a.webp?&quot;&gt;" media="(min-width: 1px) and &quot;x&quot; &amp; y"><img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/a.png" :sources="[{type: \'image/webp\', srcset: srcset, media: media}]" alt="A" :width="1" :height="1" />', ['srcset' => '/a.webp?">', 'media' => '(min-width: 1px) and "x" & y']),
         );
     }
@@ -419,7 +419,7 @@ final class ImageTest extends KitTestCase
     {
         self::assertSame(
             [
-                '<img class="isImage" src="/cover.jpg" srcset="/cover-960.jpg 960w, /cover-1600.jpg 1600w" sizes="100vw" alt="The stage" width="1600" height="900" loading="eager" fetchpriority="high">',
+                '<img src="/cover.jpg" srcset="/cover-960.jpg 960w, /cover-1600.jpg 1600w" sizes="100vw" alt="The stage" width="1600" height="900" loading="eager" fetchpriority="high">',
                 [[['preload'], '/cover.jpg', ['as' => 'image', 'imagesrcset' => '/cover-960.jpg 960w, /cover-1600.jpg 1600w', 'imagesizes' => '100vw', 'fetchpriority' => 'high']]],
             ],
             $this->renderInRequest('<twig:Image src="/cover.jpg" :srcset="{960: \'/cover-960.jpg\', 1600: \'/cover-1600.jpg\'}" sizes="100vw" alt="The stage" :width="1600" :height="900" :priority="true" />'),
@@ -435,7 +435,7 @@ final class ImageTest extends KitTestCase
     {
         self::assertSame([], $this->renderInRequest('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" />')[1]);
         self::assertSame(
-            ['<img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="eager" fetchpriority="high">', []],
+            ['<img src="/a.jpg" alt="A" width="1" height="1" loading="eager" fetchpriority="high">', []],
             $this->renderInRequest('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" :priority="true" :preload="false" />'),
         );
         self::assertSame(
@@ -449,7 +449,7 @@ final class ImageTest extends KitTestCase
     {
         self::assertSame(
             [
-                '<picture><source type="image/avif" srcset="/a.avif 1x, /a@2x.avif 2x"><source type="image/webp" srcset="/a.webp"><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="eager" fetchpriority="high"></picture>',
+                '<picture><source type="image/avif" srcset="/a.avif 1x, /a@2x.avif 2x"><source type="image/webp" srcset="/a.webp"><img src="/a.jpg" alt="A" width="8" height="6" loading="eager" fetchpriority="high"></picture>',
                 [[['preload'], '/a.jpg', ['as' => 'image', 'imagesrcset' => '/a.avif 1x, /a@2x.avif 2x', 'type' => 'image/avif', 'fetchpriority' => 'high']]],
             ],
             $this->renderInRequest('<twig:Picture src="/a.jpg" :sources="[{type: \'image/webp\', srcset: \'/a.webp\'}, {type: \'image/avif\', srcset: {1: \'/a.avif\', 2: \'/a@2x.avif\'}}]" alt="A" :width="8" :height="6" :priority="true" />'),
@@ -470,11 +470,11 @@ final class ImageTest extends KitTestCase
     public function testADarkVariantIsOfferedFirstWhereTheSystemIsDark(): void
     {
         self::assertSame(
-            '<picture><source srcset="/logo-dark.png 1x, /logo-dark@2x.png 2x" media="(prefers-color-scheme: dark)"><source type="image/webp" srcset="/logo.webp"><img class="isImage" src="/logo.png" alt="Studio" width="160" height="40" loading="lazy" decoding="async"></picture>',
+            '<picture><source srcset="/logo-dark.png 1x, /logo-dark@2x.png 2x" media="(prefers-color-scheme: dark)"><source type="image/webp" srcset="/logo.webp"><img src="/logo.png" alt="Studio" width="160" height="40" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/logo.png" :sources="[{type: \'image/webp\', srcset: \'/logo.webp\'}]" :dark="{1: \'/logo-dark.png\', 2: \'/logo-dark@2x.png\'}" alt="Studio" :width="160" :height="40" />'),
         );
         self::assertSame(
-            '<picture><source type="image/avif" srcset="/d.avif" media="(prefers-color-scheme: dark)"><source type="image/webp" srcset="/d.webp" media="(prefers-color-scheme: dark)"><img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/avif" srcset="/d.avif" media="(prefers-color-scheme: dark)"><source type="image/webp" srcset="/d.webp" media="(prefers-color-scheme: dark)"><img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/a.png" :dark="[{type: \'image/webp\', srcset: \'/d.webp\'}, {type: \'image/avif\', srcset: \'/d.avif\', media: \'print\'}]" alt="A" :width="1" :height="1" />'),
             'dark sources of their own types, their media replaced',
         );
@@ -483,11 +483,11 @@ final class ImageTest extends KitTestCase
     public function testAStillImageIsOfferedFirstWhereMotionIsReduced(): void
     {
         self::assertSame(
-            '<picture><source srcset="/spin-still.png" media="(prefers-reduced-motion: reduce)"><source srcset="/spin-dark.gif" media="(prefers-color-scheme: dark)"><source type="image/avif" srcset="/spin.avif"><img class="isImage" src="/spin.gif" alt="A spinning top" width="4" height="4" loading="lazy" decoding="async"></picture>',
+            '<picture><source srcset="/spin-still.png" media="(prefers-reduced-motion: reduce)"><source srcset="/spin-dark.gif" media="(prefers-color-scheme: dark)"><source type="image/avif" srcset="/spin.avif"><img src="/spin.gif" alt="A spinning top" width="4" height="4" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/spin.gif" :sources="[{type: \'image/avif\', srcset: \'/spin.avif\'}]" dark="/spin-dark.gif" still="/spin-still.png" alt="A spinning top" :width="4" :height="4" />'),
         );
         self::assertSame(
-            '<picture><source type="image/webp" srcset="/still.webp" media="(prefers-reduced-motion: reduce)"><img class="isImage" src="/spin.gif" alt="A" width="4" height="4" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/webp" srcset="/still.webp" media="(prefers-reduced-motion: reduce)"><img src="/spin.gif" alt="A" width="4" height="4" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/spin.gif" :still="[{type: \'image/webp\', srcset: \'/still.webp\'}, {type: \'text/plain\', srcset: \'/x\'}]" alt="A" :width="4" :height="4" />'),
         );
     }
@@ -495,7 +495,7 @@ final class ImageTest extends KitTestCase
     public function testARefusedDarkOrStillVariantIsLeftOut(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Picture src="/a.png" dark="javascript:x" still="https://tracker.example.com/s.png" alt="A" :width="1" :height="1" />'),
         );
     }
@@ -503,7 +503,7 @@ final class ImageTest extends KitTestCase
     public function testACreditAndALicenseFollowTheCaption(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/bridge.jpg" alt="A bridge" width="8" height="6" loading="lazy" decoding="async"><figcaption>The bridge at dusk<small>Photo: Ana Lima</small><small><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption></figure>',
+            '<figure><img src="/bridge.jpg" alt="A bridge" width="8" height="6" loading="lazy" decoding="async"><figcaption>The bridge at dusk<small>Photo: Ana Lima</small><small><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></small></figcaption></figure>',
             $this->render('<twig:Image src="/bridge.jpg" alt="A bridge" :width="8" :height="6" caption="The bridge at dusk" credit="Photo: Ana Lima" license="CC BY 4.0" licenseHref="https://creativecommons.org/licenses/by/4.0/" />'),
         );
     }
@@ -511,11 +511,11 @@ final class ImageTest extends KitTestCase
     public function testACreditAloneMakesAFigureAndALicenseWithoutLinkIsText(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="" width="1" height="1" loading="lazy" decoding="async"><figcaption><small>Ana Lima</small><small>All rights reserved</small></figcaption></figure>',
+            '<figure><img src="/a.jpg" alt="" width="1" height="1" loading="lazy" decoding="async"><figcaption><small>Ana Lima</small><small>All rights reserved</small></figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="" :width="1" :height="1" credit="Ana Lima" license="All rights reserved" licenseHref="javascript:alert(1)" />'),
         );
         self::assertSame(
-            '<figure><picture><source type="image/webp" srcset="/a.webp"><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture><figcaption><small><a href="/licence" rel="license">&lt;CC0&gt;</a></small></figcaption></figure>',
+            '<figure><picture><source type="image/webp" srcset="/a.webp"><img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture><figcaption><small><a href="/licence" rel="license">&lt;CC0&gt;</a></small></figcaption></figure>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A" :width="1" :height="1" license="<CC0>" licenseHref="/licence" />'),
         );
     }
@@ -536,7 +536,7 @@ final class ImageTest extends KitTestCase
     public function testTheCreationIsSaidInTheCaptionInTheWordsOfTheVocabulary(string $code, string $label): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption><small data-digital-source-type="'.$code.'">'.$label.'</small></figcaption></figure>',
+            '<figure><img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption><small data-digital-source-type="'.$code.'">'.$label.'</small></figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" :creation="creation" />', ['creation' => $code]),
         );
     }
@@ -544,11 +544,11 @@ final class ImageTest extends KitTestCase
     public function testTheCreationTakesAnEnumAndALabelOfTheSite(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption>Dusk<small data-digital-source-type="trainedAlgorithmicMedia">Image générée par IA</small></figcaption></figure>',
+            '<figure><img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"><figcaption>Dusk<small data-digital-source-type="trainedAlgorithmicMedia">Image générée par IA</small></figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" caption="Dusk" :creation="creation" creationLabel="Image générée par IA" />', ['creation' => SourceType::Generated]),
         );
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" creation="madeUp" />'),
             'a code outside the vocabulary says nothing',
         );
@@ -557,11 +557,11 @@ final class ImageTest extends KitTestCase
     public function testAnImageOfAListedHostKeepsTheReferrerToItself(): void
     {
         self::assertSame(
-            '<img class="isImage" src="https://images.example.com/a.jpg" srcset="https://images.example.com/a@2x.jpg 2x" alt="A" width="1" height="1" loading="lazy" decoding="async" referrerpolicy="no-referrer">',
+            '<img src="https://images.example.com/a.jpg" srcset="https://images.example.com/a@2x.jpg 2x" alt="A" width="1" height="1" loading="lazy" decoding="async" referrerpolicy="no-referrer">',
             $this->render('<twig:Image src="https://images.example.com/a.jpg" srcset="https://images.example.com/a@2x.jpg 2x" alt="A" :width="1" :height="1" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="https://eu.images.example.com/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async" referrerpolicy="origin">',
+            '<img src="https://eu.images.example.com/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async" referrerpolicy="origin">',
             $this->render('<twig:Image src="https://eu.images.example.com/a.jpg" alt="A" :width="1" :height="1" referrerpolicy="origin" />'),
             'a policy given wins',
         );
@@ -573,7 +573,7 @@ final class ImageTest extends KitTestCase
         self::assertSame('', $this->render('<twig:Image src="//tracker.example.com/p.gif" alt="" :width="1" :height="1" />'));
         self::assertSame('', $this->render('<twig:Picture src="https://tracker.example.com/p.gif" alt="" :width="1" :height="1" caption="C" />'));
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" srcset="/a.jpg 1x, https://tracker.example.com/a.jpg 2x" alt="A" :width="1" :height="1" />'),
             'a set holding another host is left out',
         );
@@ -582,7 +582,7 @@ final class ImageTest extends KitTestCase
     public function testTheOwnOriginOfThePageIsLocal(): void
     {
         self::assertSame(
-            '<img class="isImage" src="https://www.example.org/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="https://www.example.org/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->renderInRequest('<twig:Image src="https://www.example.org/a.jpg" alt="A" :width="1" :height="1" />')[0],
         );
     }
@@ -590,7 +590,7 @@ final class ImageTest extends KitTestCase
     public function testAPictureLeavesOutTheSourcesOfAnotherHostAndKeepsTheReferrerFromListedOnes(): void
     {
         self::assertSame(
-            '<picture><source type="image/webp" srcset="https://images.example.com/a.webp"><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async" referrerpolicy="no-referrer"></picture>',
+            '<picture><source type="image/webp" srcset="https://images.example.com/a.webp"><img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async" referrerpolicy="no-referrer"></picture>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/avif\', srcset: \'https://tracker.example.com/a.avif\'}, {type: \'image/webp\', srcset: \'https://images.example.com/a.webp\'}]" alt="A" :width="1" :height="1" />'),
         );
     }
@@ -598,7 +598,7 @@ final class ImageTest extends KitTestCase
     public function testImageSourcesReadsTheAssetsOfAssetMapper(): void
     {
         self::assertMatchesRegularExpression(
-            '#^<picture><source type="image/webp" srcset="/assets/images/logo-[\w-]+\.webp 1x, /assets/images/logo@2x-[\w-]+\.webp 2x"><img class="isImage" src="/assets/images/logo-[\w-]+\.png" srcset="/assets/images/logo-[\w-]+\.png 1x, /assets/images/logo@2x-[\w-]+\.png 2x" alt="Studio" width="160" height="40" loading="lazy" decoding="async"></picture>$#',
+            '#^<picture><source type="image/webp" srcset="/assets/images/logo-[\w-]+\.webp 1x, /assets/images/logo@2x-[\w-]+\.webp 2x"><img src="/assets/images/logo-[\w-]+\.png" srcset="/assets/images/logo-[\w-]+\.png 1x, /assets/images/logo@2x-[\w-]+\.png 2x" alt="Studio" width="160" height="40" loading="lazy" decoding="async"></picture>$#',
             $this->render('<twig:Picture {{ ...image_sources(\'images/logo\') }} alt="Studio" />'),
         );
     }
@@ -606,15 +606,15 @@ final class ImageTest extends KitTestCase
     public function testADeferredImageIsFetchedLast(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async" fetchpriority="low">',
+            '<img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async" fetchpriority="low">',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" :deferred="true" />'),
         );
         self::assertSame(
-            '<picture><source type="image/webp" srcset="/a.webp"><img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async" fetchpriority="low"></picture>',
+            '<picture><source type="image/webp" srcset="/a.webp"><img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async" fetchpriority="low"></picture>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A" :width="1" :height="1" :deferred="true" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="eager" fetchpriority="high">',
+            '<img src="/a.jpg" alt="A" width="1" height="1" loading="eager" fetchpriority="high">',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" :deferred="true" :priority="true" />'),
             'the priority wins',
         );
@@ -639,7 +639,7 @@ final class ImageTest extends KitTestCase
     public function testAPlaceholderPaintsTheBoxWithAColourOfTheTokens(string $placeholder, string $class): void
     {
         self::assertSame(
-            '<img class="isImage hasRatio16x9 hasFitCover '.$class.' rounded" src="/a.jpg" alt="A" width="16" height="9" loading="lazy" decoding="async">',
+            '<img class="hasRatio16x9 hasFitCover '.$class.' rounded" src="/a.jpg" alt="A" width="16" height="9" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="16" :height="9" aspect="16/9" :placeholder="placeholder" class="rounded" />', ['placeholder' => $placeholder]),
         );
     }
@@ -647,11 +647,11 @@ final class ImageTest extends KitTestCase
     public function testAnUnknownPlaceholderPaintsNothingAndAPictureCarriesItToItsImage(): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="1" :height="1" placeholder="#336699" />'),
         );
         self::assertSame(
-            '<picture><source type="image/webp" srcset="/a.webp"><img class="isImage hasPlaceholderBlue" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/webp" srcset="/a.webp"><img class="hasPlaceholderBlue" src="/a.jpg" alt="A" width="1" height="1" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A" :width="1" :height="1" placeholder="blue" />'),
         );
     }
@@ -659,16 +659,16 @@ final class ImageTest extends KitTestCase
     public function testAPreviewIsHandedToItsControllerWithoutAStyle(): void
     {
         self::assertSame(
-            '<img class="isImage hasPreview" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" data-controller="image-preview" data-image-preview-src-value="data:image/webp;base64,UklGRhoAAABXRUJQ+/8=">',
+            '<img class="hasPreview" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" data-controller="image-preview" data-image-preview-src-value="data:image/webp;base64,UklGRhoAAABXRUJQ+/8=">',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="8" :height="6" preview="data:image/webp;base64,UklGRhoAAABXRUJQ+/8=" />'),
         );
         self::assertSame(
-            '<img class="isImage hasPreview" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" id="hero" data-controller="zoom image-preview" data-image-preview-src-value="data:image/png;base64,iVBORw0KGgo=">',
+            '<img class="hasPreview" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" id="hero" data-controller="zoom image-preview" data-image-preview-src-value="data:image/png;base64,iVBORw0KGgo=">',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="8" :height="6" preview="data:image/png;base64,iVBORw0KGgo=" id="hero" data-controller="zoom" />'),
             'beside a controller of the page',
         );
         self::assertSame(
-            '<picture><source type="image/webp" srcset="/a.webp"><img class="isImage hasPreview" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" data-controller="image-preview" data-image-preview-src-value="data:image/jpeg;base64,/9j/4AAQ"></picture>',
+            '<picture><source type="image/webp" srcset="/a.webp"><img class="hasPreview" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" data-controller="image-preview" data-image-preview-src-value="data:image/jpeg;base64,/9j/4AAQ"></picture>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A" :width="8" :height="6" preview="data:image/jpeg;base64,/9j/4AAQ" />'),
         );
     }
@@ -691,7 +691,7 @@ final class ImageTest extends KitTestCase
     public function testAPreviewIsATinyInlineImageOrNothing(string $preview): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async">',
+            '<img src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="8" :height="6" :preview="preview" />', ['preview' => $preview]),
         );
     }
@@ -699,11 +699,11 @@ final class ImageTest extends KitTestCase
     public function testAForcedColoursVariantIsOfferedBeforeEveryOther(): void
     {
         self::assertSame(
-            '<picture><source srcset="/map-forced.png" media="(forced-colors: active)"><source srcset="/map-still.png" media="(prefers-reduced-motion: reduce)"><source srcset="/map-dark.png" media="(prefers-color-scheme: dark)"><source type="image/webp" srcset="/map.webp"><img class="isImage" src="/map.png" alt="The map" width="8" height="6" loading="lazy" decoding="async"></picture>',
+            '<picture><source srcset="/map-forced.png" media="(forced-colors: active)"><source srcset="/map-still.png" media="(prefers-reduced-motion: reduce)"><source srcset="/map-dark.png" media="(prefers-color-scheme: dark)"><source type="image/webp" srcset="/map.webp"><img src="/map.png" alt="The map" width="8" height="6" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/map.png" :sources="[{type: \'image/webp\', srcset: \'/map.webp\'}]" dark="/map-dark.png" still="/map-still.png" forced="/map-forced.png" alt="The map" :width="8" :height="6" />'),
         );
         self::assertSame(
-            '<picture><source type="image/svg+xml" srcset="/map-forced.svg" media="(forced-colors: active)"><img class="isImage" src="/map.png" alt="The map" width="8" height="6" loading="lazy" decoding="async"></picture>',
+            '<picture><source type="image/svg+xml" srcset="/map-forced.svg" media="(forced-colors: active)"><img src="/map.png" alt="The map" width="8" height="6" loading="lazy" decoding="async"></picture>',
             $this->render('<twig:Picture src="/map.png" :forced="[{type: \'image/svg+xml\', srcset: \'/map-forced.svg\'}, {srcset: \'https://tracker.example.com/x.png\'}]" alt="The map" :width="8" :height="6" />'),
             'sources of their own types, one of another host left out',
         );
@@ -713,12 +713,12 @@ final class ImageTest extends KitTestCase
     public function testADescriptionIsADisclosureTheImageIsDescribedBy(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/chart.png" alt="Visits by month" width="8" height="6" loading="lazy" decoding="async" id="visits" aria-describedby="visits-description">'
+            '<figure><img src="/chart.png" alt="Visits by month" width="8" height="6" loading="lazy" decoding="async" id="visits" aria-describedby="visits-description">'
             .'<details><summary>Description</summary><p id="visits-description">Visits rose from 12 in January to 30 in February.</p></details></figure>',
             $this->render('<twig:Image src="/chart.png" alt="Visits by month" :width="8" :height="6" id="visits" description="Visits rose from 12 in January to 30 in February." />'),
         );
         self::assertSame(
-            '<figure><picture><source type="image/webp" srcset="/chart.webp"><img class="isImage" src="/chart.png" alt="Visits" width="8" height="6" loading="lazy" decoding="async" id="visits" aria-describedby="note visits-description"></picture>'
+            '<figure><picture><source type="image/webp" srcset="/chart.webp"><img src="/chart.png" alt="Visits" width="8" height="6" loading="lazy" decoding="async" id="visits" aria-describedby="note visits-description"></picture>'
             .'<details><summary>Long description</summary><p id="visits-description">&lt;b&gt;Rising&lt;/b&gt;</p></details><figcaption>Visits in 2026</figcaption></figure>',
             $this->render('<twig:Picture src="/chart.png" :sources="[{type: \'image/webp\', srcset: \'/chart.webp\'}]" alt="Visits" :width="8" :height="6" id="visits" aria-describedby="note" caption="Visits in 2026" description="<b>Rising</b>" descriptionLabel="Long description" />'),
             'escaped, before the caption, beside a description of the page',
@@ -729,14 +729,14 @@ final class ImageTest extends KitTestCase
     {
         $html = $this->render('<twig:Image src="/chart.png" alt="Visits" :width="8" :height="6" description="Rising" />');
 
-        self::assertMatchesRegularExpression('#^<figure><img class="isImage" src="/chart.png" alt="Visits" width="8" height="6" loading="lazy" decoding="async" aria-describedby="(image-description-\d+)"><details><summary>Description</summary><p id="\1">Rising</p></details></figure>$#', $html);
+        self::assertMatchesRegularExpression('#^<figure><img src="/chart.png" alt="Visits" width="8" height="6" loading="lazy" decoding="async" aria-describedby="(image-description-\d+)"><details><summary>Description</summary><p id="\1">Rising</p></details></figure>$#', $html);
         self::assertNotSame($html, $this->render('<twig:Image src="/chart.png" alt="Visits" :width="8" :height="6" description="Rising" />'), 'two images, two identifiers');
     }
 
     public function testADecorativeImageShowsItsDescriptionWithoutBeingDescribed(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.png" alt="" width="1" height="1" loading="lazy" decoding="async" id="a"><details><summary>Description</summary><p id="a-description">Lines</p></details></figure>',
+            '<figure><img src="/a.png" alt="" width="1" height="1" loading="lazy" decoding="async" id="a"><details><summary>Description</summary><p id="a-description">Lines</p></details></figure>',
             $this->render('<twig:Image src="/a.png" alt="" :width="1" :height="1" id="a" description="Lines" />'),
         );
     }
@@ -744,11 +744,11 @@ final class ImageTest extends KitTestCase
     public function testACaptionLaidOverItsImageGivesTheFigureItsClass(): void
     {
         self::assertSame(
-            '<figure class="hasOverlayCaption"><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Over it<small>Ana Lima</small></figcaption></figure>',
+            '<figure class="hasOverlayCaption"><img src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Over it<small>Ana Lima</small></figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="8" :height="6" caption="Over it" credit="Ana Lima" captionPosition="overlay" />'),
         );
         self::assertSame(
-            '<figure class="hasOverlayCaption"><picture><source type="image/webp" srcset="/a.webp"><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"></picture><figcaption>Over it</figcaption></figure>',
+            '<figure class="hasOverlayCaption"><picture><source type="image/webp" srcset="/a.webp"><img src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"></picture><figcaption>Over it</figcaption></figure>',
             $this->render('<twig:Picture src="/a.jpg" :sources="[{type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A" :width="8" :height="6" caption="Over it" captionPosition="overlay" />'),
         );
     }
@@ -756,16 +756,16 @@ final class ImageTest extends KitTestCase
     public function testACaptionStandsBelowByDefaultAndAnOverlayNeedsACaption(): void
     {
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Under it</figcaption></figure>',
+            '<figure><img src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Under it</figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="8" :height="6" caption="Under it" captionPosition="below" />'),
         );
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Under it</figcaption></figure>',
+            '<figure><img src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async"><figcaption>Under it</figcaption></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="8" :height="6" caption="Under it" captionPosition="aside" />'),
             'an unknown position stands below',
         );
         self::assertSame(
-            '<figure><img class="isImage" src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" id="a" aria-describedby="a-description"><details><summary>Description</summary><p id="a-description">Long</p></details></figure>',
+            '<figure><img src="/a.jpg" alt="A" width="8" height="6" loading="lazy" decoding="async" id="a" aria-describedby="a-description"><details><summary>Description</summary><p id="a-description">Long</p></details></figure>',
             $this->render('<twig:Image src="/a.jpg" alt="A" :width="8" :height="6" id="a" description="Long" captionPosition="overlay" />'),
             'without a caption, nothing is laid over the image',
         );

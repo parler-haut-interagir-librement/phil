@@ -150,7 +150,7 @@ final class LibraryBundleTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame('Azul', $page->filter('h1')->text());
-        self::assertStringContainsString('Game — Michael Kiesling', $page->filter('.isCard')->text());
+        self::assertStringContainsString('Game — Michael Kiesling', $page->filter('[data-slot="card"]')->text());
         self::assertSame(['Out until 2026-11-27', 'On the shelf', 'Withdrawn'], $page->filter('td .isBadge')->each(static fn (Crawler $badge): string => $badge->text()));
         self::assertStringContainsString('Withdrawn — Burnt.', $page->filter('tbody')->text());
 

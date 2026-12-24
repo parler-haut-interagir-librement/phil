@@ -46,8 +46,11 @@ The next version is 0.11.0-alpha.
 - Every recipe requires `symfony/ux-twig-component` and `symfony/stimulus-bundle` at `^3.9`, and the kit `phil/ux-css` at
   `^0.9`: `^0.6.3` left out every version since 0.7. The bundle requires the `intl` extension of PHP.
 - **Break.** The recipes no longer write a class for what the stylesheet reads from the element or from the `data-slot`:
-  `Table`, `Dialog`, `AlertDialog`, `Sheet`, `Collapsible`, the caption of an `Image` and a horizontal `Separator` have none. A page styled by one of them reads the element or the `data-slot` instead. A copy of a
+  `Image`, `Table`, `Collapsible`, a horizontal `Separator`, a `Card` of the default size and the parts of `Card`, `Dialog`,
+  `AlertDialog`, `Sheet`, `LoginForm` and `SignupForm` lose theirs, whose names and replacements the changelog of
+  `phil/ux-css` gives. A page styled by one of them reads the element or the `data-slot` instead. A copy of a
   recipe installed earlier keeps its look with `phil/ux-css` 0.9: its elements and its `data-slot` are the same.
+  `LoginForm` and `SignupForm` are to be installed again: their parts had no `data-slot`.
 
 ### Added
 

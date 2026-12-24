@@ -17,11 +17,11 @@ final class ImageFramesTest extends KitTestCase
     public function testEachWordOfTheFrameIsAClass(): void
     {
         self::assertSame(
-            '<img class="isImage hasRounded hasFramed hasRaised" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img class="hasRounded hasFramed hasRaised" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" frame="rounded  framed raised" />'),
         );
         self::assertSame(
-            '<img class="isImage hasToken" src="/pawn.png" alt="The knight" width="64" height="64" loading="lazy" decoding="async">',
+            '<img class="hasToken" src="/pawn.png" alt="The knight" width="64" height="64" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/pawn.png" alt="The knight" :width="64" :height="64" frame="token" />'),
         );
     }
@@ -29,11 +29,11 @@ final class ImageFramesTest extends KitTestCase
     public function testAnUnknownWordOfTheFrameIsLeftOut(): void
     {
         self::assertSame(
-            '<img class="isImage hasRaised" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img class="hasRaised" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" frame="golden raised hasRounded" />'),
         );
         self::assertSame(
-            '<img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" frame="" />'),
         );
     }
@@ -41,7 +41,7 @@ final class ImageFramesTest extends KitTestCase
     public function testPixelArtIsAClass(): void
     {
         self::assertSame(
-            '<img class="isImage hasRatio1x1 hasFitCover hasPixelated" src="/map.png" alt="The map" width="32" height="32" loading="lazy" decoding="async">',
+            '<img class="hasRatio1x1 hasFitCover hasPixelated" src="/map.png" alt="The map" width="32" height="32" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/map.png" alt="The map" :width="32" :height="32" aspect="1/1" :pixelated="true" />'),
         );
     }
@@ -49,11 +49,11 @@ final class ImageFramesTest extends KitTestCase
     public function testTheNameOfAViewTransitionIsAClassAndADataAttribute(): void
     {
         self::assertSame(
-            '<img class="isImage hasTransition" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" data-transition="poster-42">',
+            '<img class="hasTransition" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" data-transition="poster-42">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" transition="poster-42" />'),
         );
         self::assertSame(
-            '<img class="isImage hasTransition" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" data-transition="-_cover">',
+            '<img class="hasTransition" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" data-transition="-_cover">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" transition="-_cover" />'),
         );
     }
@@ -62,7 +62,7 @@ final class ImageFramesTest extends KitTestCase
     public function testANameThatIsNoIdentifierOrAKeywordIsLeftOut(string $name): void
     {
         self::assertSame(
-            '<img class="isImage" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
+            '<img src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async">',
             $this->render('<twig:Image src="/a.png" alt="A" :width="1" :height="1" :transition="name" />', ['name' => $name]),
         );
     }
@@ -92,7 +92,7 @@ final class ImageFramesTest extends KitTestCase
     public function testAPictureHandsThemToItsImage(): void
     {
         self::assertSame(
-            '<picture><source type="image/webp" srcset="/a.webp"><img class="isImage hasRounded hasPixelated hasTransition" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" data-transition="hero"></picture>',
+            '<picture><source type="image/webp" srcset="/a.webp"><img class="hasRounded hasPixelated hasTransition" src="/a.png" alt="A" width="1" height="1" loading="lazy" decoding="async" data-transition="hero"></picture>',
             $this->render('<twig:Picture src="/a.png" :sources="[{type: \'image/webp\', srcset: \'/a.webp\'}]" alt="A" :width="1" :height="1" frame="rounded" :pixelated="true" transition="hero" />'),
         );
     }
@@ -101,7 +101,7 @@ final class ImageFramesTest extends KitTestCase
     {
         $html = $this->render('<twig:Gallery label="Pawns" frame="token raised" :pixelated="true" :images="[{src: \'/a.png\', alt: \'A\', width: 8, height: 8, transition: \'pawn-a\'}, {src: \'/b.png\', alt: \'B\', width: 8, height: 8}]" />');
 
-        self::assertSame(2, substr_count($html, 'class="isImage hasToken hasRaised hasPixelated'));
+        self::assertSame(2, substr_count($html, 'class="hasToken hasRaised hasPixelated'));
         self::assertSame(1, substr_count($html, 'hasTransition'));
         self::assertStringContainsString('data-transition="pawn-a"', $html);
     }
@@ -112,23 +112,23 @@ final class ImageFramesTest extends KitTestCase
 
         self::assertSame(1, substr_count($html, 'hasRounded'));
         self::assertSame(2, substr_count($html, 'hasPixelated'));
-        self::assertMatchesRegularExpression('#<button[^>]*isLightboxTrigger.*?<img class="isImage hasRounded hasPixelated hasTransition"[^>]*data-transition="map-a"#s', $html);
-        self::assertMatchesRegularExpression('#<dialog[^>]*>.*?<img class="isImage hasFitContain hasPixelated"#s', $html);
+        self::assertMatchesRegularExpression('#<button[^>]*isLightboxTrigger.*?<img class="hasRounded hasPixelated hasTransition"[^>]*data-transition="map-a"#s', $html);
+        self::assertMatchesRegularExpression('#<dialog[^>]*>.*?<img class="hasFitContain hasPixelated"#s', $html);
     }
 
     public function testALightboxAloneTakesThemToo(): void
     {
         $html = $this->render('<twig:Lightbox id="one" src="/a.png" alt="A" :width="8" :height="8" frame="framed" :pixelated="true" transition="one" />');
 
-        self::assertSame(1, substr_count($html, 'class="isImage hasFramed hasPixelated hasTransition"'));
-        self::assertSame(1, substr_count($html, 'class="isImage hasFitContain hasPixelated"'));
+        self::assertSame(1, substr_count($html, 'class="hasFramed hasPixelated hasTransition"'));
+        self::assertSame(1, substr_count($html, 'class="hasFitContain hasPixelated"'));
     }
 
     public function testThePointsStandOnAFramedImageOfPixelArtButNeverOnAToken(): void
     {
         $html = $this->render('<twig:Hotspots src="/board.png" alt="The board" :width="64" :height="32" label="Squares" frame="token rounded" :pixelated="true" :spots="[{x: 10, y: 10, label: \'Start\', href: \'#start\'}]" />');
 
-        self::assertStringContainsString('<img class="isImage hasRounded hasPixelated" src="/board.png"', $html);
+        self::assertStringContainsString('<img class="hasRounded hasPixelated" src="/board.png"', $html);
         self::assertStringNotContainsString('hasToken', $html);
     }
 

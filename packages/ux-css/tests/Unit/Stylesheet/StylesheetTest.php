@@ -31,7 +31,7 @@ final class StylesheetTest extends TestCase
         'isPrimary', 'isSecondary', 'isGhost', 'isDanger', 'isOutline', 'isSmall', 'isLarge', 'isLoading', 'hasIcon',
         'isBadge', 'isButtonGroup', 'isCard', 'isEmptyState', 'isTabs', 'isAlert', 'isSheet', 'isSwitch', 'isTooltip',
         'isPagination', 'isCarousel', 'isSpinner', 'isSkeleton', 'isAvatar', 'isSeparator', 'isBreadcrumb',
-        'isAccordion', 'isDropdown', 'isStepper', 'isActivityCalendar', 'isLink', 'isCardHeader', 'isCardFooter',
+        'isAccordion', 'isDropdown', 'isStepper', 'isActivityCalendar', 'isLink',
         'isDialogClose', 'isSheetClose', 'isTabList', 'isTab', 'isTabPanel',
         'isDropdownItem', 'isAccordionItem', 'isAlertTitle', 'isAvatarImage', 'isBreadcrumbItem', 'isPaginationLink',
         'isCarouselFrame', 'isCarouselViewport', 'isTooltipWrapper',
@@ -50,7 +50,8 @@ final class StylesheetTest extends TestCase
         'isTable', 'isTableHead', 'isTableRow', 'isTableHeader', 'isTableCaption', 'isTableFooter', 'isTableBody', 'isTableCell',
         'isDialog', 'isDialogHeader', 'isDialogTitle', 'isDialogDescription', 'isDialogFooter', 'isSheetHeader',
         'isSheetTitle', 'isSheetDescription', 'isSheetFooter', 'isCollapsible', 'isCollapsibleTrigger', 'isCollapsibleContent',
-        'isCredit', 'isLicense', 'isCreation', 'isDescription',
+        'isCredit', 'isLicense', 'isCreation', 'isDescription', 'isImage',
+        'isCardHeader', 'isCardBody', 'isCardTitle', 'isCardDescription', 'isCardFooter', 'isCardAction',
     ];
 
     public function testTheEntryImportsEachFileIntoItsLayerInOrder(): void

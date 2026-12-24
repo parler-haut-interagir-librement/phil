@@ -70,7 +70,7 @@ final class StatusPageTest extends TestCase
 
         $incident = $page->filter('#incident-api-errors');
         self::assertSame('li', $incident->nodeName());
-        self::assertStringContainsString('isCard', (string) $incident->attr('class'));
+        self::assertSame('card', $incident->attr('data-slot'));
         self::assertSame('Errors <b>on</b> the API', $incident->filter('h3')->text());
         self::assertStringContainsString('Errors &lt;b&gt;on&lt;/b&gt; the API', $html);
         self::assertStringContainsString('Affects: API', $incident->text());

@@ -18,7 +18,8 @@ final class OwnRecipesTest extends KitTestCase
         'isTable', 'isTableHead', 'isTableRow', 'isTableHeader', 'isTableCaption', 'isTableFooter', 'isTableBody', 'isTableCell',
         'isDialog', 'isDialogHeader', 'isDialogTitle', 'isDialogDescription', 'isDialogFooter', 'isSheetHeader',
         'isSheetTitle', 'isSheetDescription', 'isSheetFooter', 'isCollapsible', 'isCollapsibleTrigger', 'isCollapsibleContent',
-        'isCredit', 'isLicense', 'isCreation', 'isDescription',
+        'isCredit', 'isLicense', 'isCreation', 'isDescription', 'isImage',
+        'isCardHeader', 'isCardBody', 'isCardTitle', 'isCardDescription', 'isCardFooter', 'isCardAction',
     ];
 
     public function testNoRecipeWritesAClassTheBaseCarries(): void

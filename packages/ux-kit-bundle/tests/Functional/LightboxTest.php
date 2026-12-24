@@ -21,10 +21,10 @@ final class LightboxTest extends KitTestCase
         self::assertSame(
             '<div class="isLightbox" data-controller="lightbox">'
             .'<button type="button" class="isLightboxTrigger" command="show-modal" commandfor="lightbox-bridge" aria-haspopup="dialog" data-action="click->lightbox#open">'
-            .'<img class="isImage" src="/bridge-640.jpg" alt="A bridge" width="640" height="480" loading="lazy" decoding="async">'
+            .'<img src="/bridge-640.jpg" alt="A bridge" width="640" height="480" loading="lazy" decoding="async">'
             .'<span class="isVisuallyHidden">Enlarge</span></button>'
             .'<dialog id="lightbox-bridge" class="isLightboxDialog" closedby="closerequest" aria-label="A bridge" data-lightbox-target="dialog">'
-            .'<img class="isImage hasFitContain" src="/bridge.jpg" alt="A bridge" width="1600" height="1200" loading="lazy" decoding="async">'
+            .'<img class="hasFitContain" src="/bridge.jpg" alt="A bridge" width="1600" height="1200" loading="lazy" decoding="async">'
             .self::CLOSE.'</dialog></div>',
             $this->render('<twig:Lightbox id="bridge" src="/bridge-640.jpg" alt="A bridge" :width="640" :height="480" :full="{src: \'/bridge.jpg\', width: 1600, height: 1200}" openLabel="Enlarge" />'),
         );
@@ -35,10 +35,10 @@ final class LightboxTest extends KitTestCase
         self::assertSame(
             '<div class="isLightbox" data-controller="lightbox">'
             .'<figure><button type="button" class="isLightboxTrigger" command="show-modal" commandfor="lightbox-bridge" aria-haspopup="dialog" data-action="click->lightbox#open">'
-            .'<picture><source type="image/avif" srcset="/b-480.avif 480w, /b-960.avif 960w" sizes="auto, 50vw"><img class="isImage hasRatio1x1 hasFitCover" src="/b.jpg" alt="A bridge" width="960" height="720" loading="lazy" decoding="async"></picture>'
+            .'<picture><source type="image/avif" srcset="/b-480.avif 480w, /b-960.avif 960w" sizes="auto, 50vw"><img class="hasRatio1x1 hasFitCover" src="/b.jpg" alt="A bridge" width="960" height="720" loading="lazy" decoding="async"></picture>'
             .'</button><figcaption>Dusk<small>Ana Lima</small></figcaption></figure>'
             .'<dialog id="lightbox-bridge" class="isLightboxDialog" closedby="closerequest" aria-label="A bridge" data-lightbox-target="dialog">'
-            .'<figure><picture><source type="image/avif" srcset="/b-480.avif 480w, /b-960.avif 960w" sizes="auto, 100vw"><img class="isImage hasFitContain" src="/b.jpg" alt="A bridge" width="960" height="720" loading="lazy" decoding="async"></picture>'
+            .'<figure><picture><source type="image/avif" srcset="/b-480.avif 480w, /b-960.avif 960w" sizes="auto, 100vw"><img class="hasFitContain" src="/b.jpg" alt="A bridge" width="960" height="720" loading="lazy" decoding="async"></picture>'
             .'<figcaption>Dusk<small>Ana Lima</small></figcaption></figure>'
             .self::CLOSE.'</dialog></div>',
             $this->render('<twig:Lightbox id="bridge" src="/b.jpg" :sources="[{type: \'image/avif\', srcset: {480: \'/b-480.avif\', 960: \'/b-960.avif\'}}]" sizes="50vw" aspect="1/1" alt="A bridge" :width="960" :height="720" caption="Dusk" credit="Ana Lima" />'),
@@ -77,7 +77,7 @@ final class LightboxTest extends KitTestCase
     public function testTheThumbnailTakesThePlaceholderThePreviewAndTheDeferral(): void
     {
         self::assertStringContainsString(
-            '<img class="isImage hasPlaceholderAmber hasPreview" src="/b.jpg" alt="A bridge" width="8" height="6" loading="lazy" decoding="async" fetchpriority="low" data-controller="image-preview" data-image-preview-src-value="data:image/png;base64,iVBORw0KGgo="><span class="isVisuallyHidden">Enlarge</span></button>',
+            '<img class="hasPlaceholderAmber hasPreview" src="/b.jpg" alt="A bridge" width="8" height="6" loading="lazy" decoding="async" fetchpriority="low" data-controller="image-preview" data-image-preview-src-value="data:image/png;base64,iVBORw0KGgo="><span class="isVisuallyHidden">Enlarge</span></button>',
             $this->render('<twig:Lightbox id="bridge" src="/b.jpg" alt="A bridge" :width="8" :height="6" placeholder="amber" preview="data:image/png;base64,iVBORw0KGgo=" :deferred="true" openLabel="Enlarge" />'),
         );
     }
@@ -85,7 +85,7 @@ final class LightboxTest extends KitTestCase
     public function testADescriptionFollowsTheThumbnailAndDescribesItsButton(): void
     {
         self::assertStringContainsString(
-            '<figure><button type="button" class="isLightboxTrigger" command="show-modal" commandfor="lightbox-bridge" aria-haspopup="dialog" aria-describedby="lightbox-bridge-description" data-action="click->lightbox#open"><img class="isImage" src="/b.jpg" alt="A bridge" width="8" height="6" loading="lazy" decoding="async"></button>'
+            '<figure><button type="button" class="isLightboxTrigger" command="show-modal" commandfor="lightbox-bridge" aria-haspopup="dialog" aria-describedby="lightbox-bridge-description" data-action="click->lightbox#open"><img src="/b.jpg" alt="A bridge" width="8" height="6" loading="lazy" decoding="async"></button>'
             .'<details><summary>Details</summary><p id="lightbox-bridge-description">Stone arches</p></details><figcaption>Dusk</figcaption></figure>',
             $this->render('<twig:Lightbox id="bridge" src="/b.jpg" alt="A bridge" :width="8" :height="6" caption="Dusk" description="Stone arches" descriptionLabel="Details" />'),
         );

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=671f6156d8cd564a85757412b8799afc168c7a8b3a5edea729eb8d27e3eedcd0 -->
+<!-- phil-dev source-sha256=2dcf2173e3e64effae435937abb10f194c4daf1484d29c408c772cc706c30880 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -27,7 +27,7 @@ composant prend aussi d'autres attributs, écrits sur son élément racine, une 
 | `width`, `height` | `null` | La taille de l'image, pour réserver sa place |
 | `loading` | `eager` | `eager` au-dessus de la ligne de flottaison, `lazy` en dessous |
 
-L'`img` porte `isImage`, sous la hauteur d'`isLogo` ; une URL refusée est laissée de côté comme dans `Picture`.
+L'`img` prend la hauteur d'`isLogo` ; une URL refusée est laissée de côté comme dans `Picture`.
 
 ## AnimatedHeadline
 
@@ -99,7 +99,7 @@ La recette `image` contient deux composants, sous les noms de props de Symfony U
 `image_origin()` et `image_check()` du bundle de `phil/ux-kit-bundle` et `preload()` de Symfony WebLink, et demande les
 deux paquets et le StimulusBundle.
 
-`<twig:Image>` : une `img` de classe `isImage`, dans une `figure` avec sa `caption`, son crédit, sa licence, sa création
+`<twig:Image>` : une `img` dans une `figure` avec sa `caption`, son crédit, sa licence, sa création
 et sa description.
 
 | Prop | Par défaut | |
@@ -153,7 +153,7 @@ transition de vue sont des classes de phil-ux sur l'`img` (`hasLayoutFixed`, `ha
 `hasTransition`), jamais un style en ligne : la recette fonctionne sous une politique de sécurité du contenu stricte,
 que la suite navigateur applique.
 
-Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à `isImage`), `title`,
+Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à celles de la recette), `title`,
 `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
 `twig/html-extra` ; une image décorative laisse aussi de côté `title` et `aria-*`, qui la nommeraient. Une valeur de
 `loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:`
