@@ -8,6 +8,7 @@ use Phil\LinkChecker\Exception\InvalidOption;
 use Phil\LinkChecker\Extraction\ExtractedLinks;
 use Phil\LinkChecker\Extraction\Link;
 use Phil\LinkChecker\Extraction\LinkExtractor;
+use Phil\LinkChecker\Extraction\LinkLabels;
 use Phil\LinkChecker\Extraction\SrcsetParser;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(LinkExtractor::class)]
+#[CoversClass(LinkLabels::class)]
 #[CoversClass(ExtractedLinks::class)]
 #[CoversClass(Link::class)]
 #[CoversClass(SrcsetParser::class)]
@@ -231,6 +233,50 @@ final class LinkExtractorTest extends TestCase
         $srcset = $extractor->extract('<img srcset="a.png 1x, b.png 2x, c.png 3x">', $page);
         self::assertCount(2, $srcset->links);
         self::assertTrue($srcset->truncated);
+    }
+
+    public function testTheWordsOfAnImageAreReadOnceForAllItsCandidates(): void
+    {
+        $srcset = implode(', ', array_map(static fn (int $width): string => "/{$width} {$width}w", range(1, 1_000)));
+        $html = '<img alt="'.str_repeat('a', 5_000).'" srcset="'.$srcset.'">';
+
+        // Read for each candidate, the words would be five million bytes, far past the budget of so small a content.
+        $extracted = new LinkExtractor(\strlen($html))->extract($html, Url::fromString(self::PAGE));
+        self::assertCount(1_000, $extracted->links);
+        self::assertFalse($extracted->truncated);
+    }
+
+    public function testTheTimeOfAnImageFollowsItsCandidatesNotTheirProductWithItsWords(): void
+    {
+        $words = str_repeat('a ', 100_000);
+        $time = static function (int $candidates) use ($words): float {
+            $html = '<img alt="'.$words.'" srcset="'.implode(', ', array_map(static fn (int $width): string => "/{$width} {$width}w", range(1, $candidates))).'">';
+            $start = hrtime(true);
+            new LinkExtractor()->extract($html, Url::fromString(self::PAGE));
+
+            return (hrtime(true) - $start) / 1e6;
+        };
+
+        // The words are read once: 500 candidates cost little more than one, where they cost 500 times as much.
+        self::assertLessThan(50 * max(1.0, $time(1)), $time(500));
+    }
+
+    public function testLinksNestedAroundOneTextStopTheExtraction(): void
+    {
+        $extracted = new LinkExtractor()->extract(str_repeat('<a href="/x"><object>', 2_000).str_repeat('t', 500_000), Url::fromString(self::PAGE));
+
+        // 8 MiB of budget, and half a million bytes for each link around the text: sixteen links.
+        self::assertCount(16, $extracted->links);
+        self::assertTrue($extracted->truncated);
+    }
+
+    public function testLinksThatDoNotNestAreNeverTruncated(): void
+    {
+        $html = str_repeat('<a href="/x">t</a><img src="i" alt="u"><link rel="r" href="l">', 600);
+        $extracted = new LinkExtractor(\strlen($html))->extract($html, Url::fromString(self::PAGE));
+
+        self::assertCount(1_800, $extracted->links);
+        self::assertFalse($extracted->truncated);
     }
 
     public function testAContentPastItsBytesIsReadUpToThem(): void

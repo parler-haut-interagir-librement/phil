@@ -37,6 +37,8 @@ dropped.
 
 A content is read up to `maxBytes` (4 MiB by default, 64 MiB at most) and at most `maxLinks` links are kept (2,000 by
 default, 100,000 at most). Past either, the extraction stops and the report says it was truncated.
+So does it when the words of the links would read more than twice `maxBytes`, counted by the node and by the byte: links
+nested in one another each read the text they share. A content whose links do not nest stays below.
 
 ## The key of an address
 

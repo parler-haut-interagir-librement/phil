@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35686cedfdff2090484084c63e1492a66836ff467aff31be8d6f4b72f716d7ed -->
+<!-- phil-dev source-sha256=c2de0cdcc3c48ebef4bf99290ccf412b38ba29a25f1444d7c84a515543a9c3be -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes ne font pas partie de l'API publique.
@@ -18,7 +18,7 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes ne fon
 | Type | Rôle |
 |---|---|
 | `Extraction\LinkExtractor` | Lit les liens du HTML avec `Dom\HTMLDocument` et les résout : `extract(string $html, Url $page)`. `maxBytes` (4 Mio, `MAX_BYTES` 64 Mio) et `maxLinks` (2 000, `MAX_LINKS` 100 000). |
-| `Extraction\ExtractedLinks` | Les liens dans l'ordre du document, et `truncated` quand une limite a été atteinte. |
+| `Extraction\ExtractedLinks` | Les liens dans l'ordre du document, et `truncated` quand une limite a été atteinte : les octets, les liens, ou les mots de liens imbriqués. |
 | `Extraction\Link` | Un lien : `href` tel qu'écrit, `url` résolue ou null, `element`, `attribute`, `text`, et `status` quand il est jugé sans requête (`Invalid`, `Refused`). `MAX_TEXT` vaut 200 caractères. |
 | `Extraction\AnchorIndex` | Interne. Les `id` et les `a[name]` d'une page, pour ses fragments. |
 | `Extraction\SrcsetParser` | Interne. Les adresses d'un `srcset`, selon les règles du standard HTML. |
