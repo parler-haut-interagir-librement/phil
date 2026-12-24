@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fb3ea017c28d9196524e5cf99055d836f5ac0488a8dac44b97aad8139f5844e -->
+<!-- phil-dev source-sha256=46490ea2d2d6f914a2c40157ba4bee9faee66c75a3cdb2640e080738c65578e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ La prochaine version est la 0.3.6-alpha.
 
 ### Sécurité
 
+- Refuse `spomky-labs/pki-framework` avant la 1.6.5, que `web-token/jwt-library` installe : les versions antérieures
+  ont des avis de sécurité, le dernier `GHSA-p4fv-3wh4-fgcj` du 2026-12-23, par lequel une chaîne de certificats coûte
+  des secondes de processeur.
 - Refuse `phil/saml-sp-bundle` avant la 0.2.1-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 

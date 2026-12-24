@@ -12,6 +12,8 @@ The next version is 0.3.6-alpha.
 
 ### Security
 
+- Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have
+  advisories, the last one `GHSA-p4fv-3wh4-fgcj` of 2026-12-23, by which a chain of certificates costs seconds of CPU.
 - Refuses `phil/saml-sp-bundle` before 0.2.1-alpha, its latest security release, when installed; earlier versions are
   no longer accepted.
 
