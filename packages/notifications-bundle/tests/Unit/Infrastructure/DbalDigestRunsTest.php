@@ -41,8 +41,10 @@ final class DbalDigestRunsTest extends DigestRunsTestCase
         $connection->beforeTransaction = static fn (): int|string => $connection->executeStatement(\sprintf("INSERT INTO %s VALUES ('daily', '%s')", NotificationTables::DIGEST_RUNS, $rival));
 
         $connection->beginTransaction();
+
         $runs = new DbalDigestRuns($connection);
         $runs->record(DigestFrequency::Daily, new DateTimeImmutable('2026-11-08 05:00:00 UTC'));
+
         $connection->commit();
 
         self::assertEquals(new DateTimeImmutable($kept.' UTC'), $runs->coveredUntil(DigestFrequency::Daily));

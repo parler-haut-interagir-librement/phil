@@ -654,6 +654,7 @@ final class SendingTest extends TestCase
         $ada = $this->subscribe($list, 'ada@example.com');
         $this->newsletter->campaigns->save(new Campaign('c1', Site::default(), $list->id, 'Hello', 'Hi'));
         $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+
         $dns = new CountingTxtResolver([]);
 
         $this->deliveryHandler(authentication: $this->authenticationWarning($dns, new RecordingLogger()))(new SendDelivery('d1'));
