@@ -24,7 +24,7 @@ interface MentionStore
     public function save(Mention $mention): void;
 
     /**
-     * The mentions due for verification, the oldest received first.
+     * The mentions due for verification, the oldest first: by their last attempt, or their reception before any.
      *
      * @param positive-int $limit
      *
@@ -33,6 +33,19 @@ interface MentionStore
     public function due(int $limit): array;
 
     public function countDue(): int;
+
+    /**
+     * Writes that a verification of the mention starts now, before its source is read: one that kills the process is
+     * then counted, and its mention passes behind the others. In one operation, so that two passes never both start.
+     *
+     * The attempts are forgotten once the mention is saved and no longer due.
+     *
+     * @param DateTimeImmutable $expired an attempt started after this moment is still under way
+     *
+     * @return int the attempts since the mention is due, this one included, 1 for a mention the store does not have; 0
+     *             when another is under way, and this one must not start
+     */
+    public function attempt(string $id, DateTimeImmutable $now, DateTimeImmutable $expired): int;
 
     /**
      * Saves the mention, due, only while the mentions due are fewer than `$maxDue`, in one operation that concurrent

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05eb8854787a52433460ec5024a6346364fdbd5d6a08abd6a9cb4bfd3e4c820e -->
+<!-- phil-dev source-sha256=68bb12426257ed5b5b835abb6a893c34793fabef75187cad8b6c15e7ee45f833 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -18,7 +18,8 @@ mineure peut les changer, et son CHANGELOG dit comment.
 | Effacer les mentions écartées depuis une file | Appeler `Retention::purge()` |
 | Envoyer | Appeler `Sender::send()`, `sendFor()` ou `targets()` |
 
-Un magasin garde une mention par paire de source et de cible, donne celles qui sont dues et celles d'une cible ou d'un
-statut, la plus ancienne reçue d'abord, compte celles qui sont dues, et purge les rejetées et les disparues fixées avant
+Un magasin garde une mention par paire de source et de cible, donne celles d'une cible ou d'un statut, la plus ancienne
+reçue d'abord, et celles qui sont dues selon leur dernière tentative ou leur réception, écrit chaque tentative avant que
+sa source soit lue, compte celles qui sont dues, et purge les rejetées et les disparues fixées avant
 un moment, jamais une redevenue due. Une politique d'approbation n'est consultée que tant qu'aucun modérateur n'a décidé.
 Un `CommentSubjects` répond `null` pour une page dont les réponses restent des mentions.

@@ -44,6 +44,13 @@ final class RelMeTest extends TestCase
         self::assertSame([], RelMe::links('<p>Nothing</p>', Url::fromString('https://blog.example/')));
     }
 
+    public function testAPageWhoseTreeWouldCostTooMuchHasNoLinks(): void
+    {
+        $formats = implode('', array_map(static fn (int $number): string => '<b a='.$number.'>', range(1, 250)));
+
+        self::assertSame([], RelMe::links('<p><a rel="me" href="/ana">Me</a>'.$formats.str_repeat('<p>x', 1700), Url::fromString('https://blog.example/')));
+    }
+
     public function testALinkBack(): void
     {
         $page = Url::fromString('https://blog.example/');

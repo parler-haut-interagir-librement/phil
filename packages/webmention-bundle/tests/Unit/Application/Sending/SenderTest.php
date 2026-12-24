@@ -101,6 +101,14 @@ final class SenderTest extends TestCase
         self::assertSame(['https://friend.example/removed', 'https://other.example/'], array_map(static fn (Url $url): string => $url->toString(), $this->sender($this->endpointAt())->targets(Web::url(Web::SOURCE), '', $previous)));
     }
 
+    public function testAContentWhoseTreeWouldCostTooMuchNamesNoTarget(): void
+    {
+        $costly = Web::costlyPage('<a href="https://example.com/1">1</a>');
+        $targets = $this->sender($this->endpointAt())->targets(Web::url(Web::SOURCE), $costly, '<a href="https://example.com/2">2</a>');
+
+        self::assertSame(['https://example.com/2'], array_map(static fn (Url $url): string => $url->toString(), $targets));
+    }
+
     public function testTheTargetsStopAtTheCeiling(): void
     {
         $html = '<a href="https://example.com/1">1</a><a href="https://example.com/2">2</a><a href="https://example.com/3">3</a>';

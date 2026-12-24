@@ -26,7 +26,7 @@ bounded, and only HTML, XHTML and plain text are read. Then:
 | The source answers | The mention becomes |
 |---|---|
 | `410` | Gone |
-| Another status than `2xx`, or nothing | Rejected if it was never verified; kept as it was otherwise, so that a site down for an hour does not erase what it said |
+| Another status than `2xx`, nothing, or a page too costly to read | Rejected if it was never verified; kept as it was otherwise, so that a site down for an hour does not erase what it said |
 | `2xx`, without a link to the target | Rejected, or gone when it was verified before |
 | `2xx`, with a link to the target | Approved or held, as the approval policy says, unless a moderator decided already |
 
@@ -34,6 +34,14 @@ An HTML page links to the target when an `a` or `area` element names it by `href
 `source` or `iframe` element by `src`, once resolved against the address that answered; fragments are left out of
 the comparison. A plain text page links to it when it holds its address as written. A page longer than `max_bytes` is
 read to that point only.
+
+A few KiB of HTML can ask for hundreds of MiB once parsed. `HtmlGuard` of `phil/safe-http` tells so before the page is
+parsed, and such a page is too costly to read, whatever `max_bytes`.
+
+Each verification is written in the store before the source is read. When one kills its process — out of memory, or
+stopped by the system —, its mention passes behind the others, and after three of them its source counts as one that
+does not answer. A mention whose verification started less than 5 minutes ago is left to the process that verifies it:
+two passes may overlap.
 
 ## What is read of a source
 

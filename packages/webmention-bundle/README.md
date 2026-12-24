@@ -54,6 +54,7 @@ a view of the page tells no other site of the reader.
 | [Extension points](doc/extension-points.md) | The services to replace, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests and its fuzz targets. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

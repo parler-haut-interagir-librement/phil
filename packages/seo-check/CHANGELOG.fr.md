@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9aeffb83130297f4b8448bdc4030a10a2c88c7e60593189f245c28368c21b2ca -->
+<!-- phil-dev source-sha256=ccc1ba1a24f757447d12dc421e22a589eb6d5f5296234b200ee058223f4daa8d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.3.1-alpha.
 
 - Refuse `phil/link-checker` avant la 0.2.1-alpha, sa dernière version de sécurité, quand il est installé ; les versions
   antérieures ne sont plus acceptées.
+- Refuse `phil/social-cards` avant la 0.1.4-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-22
 

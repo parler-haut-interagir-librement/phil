@@ -139,8 +139,8 @@ final class DbalMentionStoreTest extends MentionStoreContract
     public function testARowThatIsNotTextIsRefused(): void
     {
         $this->connection->executeStatement('DROP TABLE '.MentionTables::MENTIONS);
-        $this->connection->executeStatement('CREATE TABLE '.MentionTables::MENTIONS.' (id TEXT, pair_hash TEXT, target_hash TEXT, status TEXT, due INTEGER, received_at TEXT, mention INTEGER)');
-        $this->connection->executeStatement('INSERT INTO '.MentionTables::MENTIONS." VALUES ('a', 'b', 'c', 'pending', 1, '2026-12-05 10:00:00', 12)");
+        $this->connection->executeStatement('CREATE TABLE '.MentionTables::MENTIONS.' (id TEXT, pair_hash TEXT, target_hash TEXT, status TEXT, due INTEGER, received_at TEXT, attempts INTEGER, attempted_at TEXT, mention INTEGER)');
+        $this->connection->executeStatement('INSERT INTO '.MentionTables::MENTIONS." VALUES ('a', 'b', 'c', 'pending', 1, '2026-12-05 10:00:00', 0, NULL, 12)");
 
         $this->expectExceptionObject(InvalidStoredMention::because('the row is not text.'));
 
@@ -217,12 +217,14 @@ final class DbalMentionStoreTest extends MentionStoreContract
         self::assertSame($schema, MentionTables::configure($schema));
 
         $table = $schema->getTable(MentionTables::MENTIONS);
-        self::assertSame(['id', 'pair_hash', 'target_hash', 'status', 'due', 'received_at', 'mention'], array_map(static fn (Column $column): string => $column->getObjectName()->toString(), $table->getColumns()));
+        self::assertSame(['id', 'pair_hash', 'target_hash', 'status', 'due', 'received_at', 'attempts', 'attempted_at', 'mention'], array_map(static fn (Column $column): string => $column->getObjectName()->toString(), $table->getColumns()));
         self::assertSame(IndexType::UNIQUE, $table->getIndex('uniq_phil_webmention_pair')->getType());
         self::assertSame(['target_hash', 'status'], $this->columns($table->getIndex('idx_phil_webmention_target')));
         self::assertSame(['due', 'received_at'], $this->columns($table->getIndex('idx_phil_webmention_due')));
         self::assertSame(['status', 'received_at'], $this->columns($table->getIndex('idx_phil_webmention_status')));
         self::assertSame(32, $table->getColumn('id')->getLength());
+        self::assertEquals(0, $table->getColumn('attempts')->getDefault());
+        self::assertFalse($table->getColumn('attempted_at')->getNotnull());
         self::assertSame(64, $table->getColumn('pair_hash')->getLength());
         self::assertSame(64, $table->getColumn('target_hash')->getLength());
         self::assertSame(16, $table->getColumn('status')->getLength());

@@ -6,6 +6,7 @@ namespace Phil\WebmentionBundle\Application\Sending;
 
 use Dom\HTMLDocument;
 use Phil\SafeHttp\Exception\SafeHttpException;
+use Phil\SafeHttp\HtmlGuard;
 use Phil\SafeHttp\ReadRule;
 use Phil\SafeHttp\SafeHttpClient;
 use Phil\Url\Url;
@@ -16,7 +17,7 @@ use Phil\WebmentionBundle\Application\Source\Addresses;
  * phil/safe-http, its redirects followed; the first `Link` header with `rel="webmention"` wins, then the first `link`
  * or `a` element of the page with that relation, in document order. The endpoint is resolved against the address that
  * answered — an empty one is that address — and kept only when it is a public http or https address. The body is read
- * only for HTML, within the bytes of the client's limits.
+ * only for HTML, within the bytes of the client's limits, and when HtmlGuard accepts its tree.
  */
 final readonly class EndpointDiscovery
 {
@@ -46,6 +47,10 @@ final readonly class EndpointDiscovery
             foreach (LinkHeader::webmentionTargets($header) as $href) {
                 return $this->endpoint($href, $response->url, DiscoveredBy::LinkHeader);
             }
+        }
+
+        if (!HtmlGuard::accepts($response->body)) {
+            return null;
         }
 
         $document = HTMLDocument::createFromString($response->body, \LIBXML_NOERROR, 'UTF-8');

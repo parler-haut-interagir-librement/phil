@@ -35,6 +35,8 @@ The bundle's `HttpLinkChecker` fetches each page with Symfony's HTTP client:
 - a `GET` asking for HTML, three redirections at most, five seconds to answer and ten in all;
 - a page that answers 200 with `text/html` or `application/xhtml+xml`, read up to 512 KiB; any other answer, or a
   failure, does not link back;
+- a page whose tree would take too much memory or time, as `HtmlGuard` of `phil/safe-http` tells before parsing it, does
+  not link back either;
 - a page served, after the redirections, from another origin than the link's — another host, port or scheme — does not
   link back either: its links prove nothing of the address the member gave. Only an upgrade from `http` to `https` on
   the same host is followed.

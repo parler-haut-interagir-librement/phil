@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6456c2d1a4b9c9b8d5ef2a435ba538fdeaf81be57cc525bd807d784bc90532ee -->
+<!-- phil-dev source-sha256=e1990b2dcad494be752c364ac890713d52b1fb91f8f33c63c95457e0ef5a9801 -->
 # Vérification des liens
 
 Un lien est vérifié quand la page où il mène renvoie vers la page du profil par un lien `rel="me"`, comme Mastodon
@@ -36,6 +36,8 @@ Le `HttpLinkChecker` du bundle récupère chaque page avec le client HTTP de Sym
 - un `GET` qui demande du HTML, trois redirections au plus, cinq secondes pour répondre et dix en tout ;
 - une page qui répond 200 avec `text/html` ou `application/xhtml+xml`, lue jusqu'à 512 Kio ; toute autre réponse, ou un
   échec, ne renvoie pas ;
+- une page dont l'arbre prendrait trop de mémoire ou de temps, comme `HtmlGuard` de `phil/safe-http` le dit avant de
+  l'analyser, ne renvoie pas non plus ;
 - une page servie, après les redirections, depuis une autre origine que celle du lien — un autre hôte, port ou schéma —
   ne renvoie pas non plus : ses liens ne prouvent rien de l'adresse donnée par le membre. Seul le passage de `http` à
   `https` sur le même hôte est suivi.

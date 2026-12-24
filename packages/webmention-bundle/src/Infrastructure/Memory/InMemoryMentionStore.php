@@ -19,6 +19,9 @@ final class InMemoryMentionStore implements MentionStore
     /** @var array<string, Mention> by identifier, in the order received */
     private array $mentions = [];
 
+    /** @var array<string, array{int, DateTimeImmutable}> the attempts of the mentions due, and the last one */
+    private array $attempts = [];
+
     #[Override]
     public function find(string $id): ?Mention
     {
@@ -41,12 +44,38 @@ final class InMemoryMentionStore implements MentionStore
     public function save(Mention $mention): void
     {
         $this->mentions[$mention->id] = $mention;
+
+        if (!$mention->due) {
+            unset($this->attempts[$mention->id]);
+        }
     }
 
     #[Override]
     public function due(int $limit): array
     {
-        return \array_slice($this->sorted(static fn (Mention $mention): bool => $mention->due), 0, $limit);
+        $due = $this->sorted(static fn (Mention $mention): bool => $mention->due);
+        $turn = fn (Mention $mention): array => [$this->attempts[$mention->id][1] ?? $mention->receivedAt, $this->attempts[$mention->id][0] ?? 0];
+        usort($due, static fn (Mention $a, Mention $b): int => $turn($a) <=> $turn($b));
+
+        return \array_slice($due, 0, $limit);
+    }
+
+    #[Override]
+    public function attempt(string $id, DateTimeImmutable $now, DateTimeImmutable $expired): int
+    {
+        if (!isset($this->mentions[$id])) {
+            return 1;
+        }
+
+        [$count, $last] = $this->attempts[$id] ?? [0, null];
+
+        if ($last > $expired) {
+            return 0;
+        }
+
+        $this->attempts[$id] = [$count + 1, $now];
+
+        return $count + 1;
     }
 
     #[Override]
@@ -82,7 +111,7 @@ final class InMemoryMentionStore implements MentionStore
     #[Override]
     public function remove(string $id): void
     {
-        unset($this->mentions[$id]);
+        unset($this->mentions[$id], $this->attempts[$id]);
     }
 
     #[Override]
@@ -100,6 +129,7 @@ final class InMemoryMentionStore implements MentionStore
     public function reset(): void
     {
         $this->mentions = [];
+        $this->attempts = [];
     }
 
     /**

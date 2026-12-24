@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85c1c4567ba2c9ce769ed1bd5f3d34604f4079366fcc0608937bdb4fa88ba12d -->
+<!-- phil-dev source-sha256=6ea0abfc7f0e834be182dcfaabb5ceba0614bd506e82cd5cad98b0706f97df51 -->
 # Tests
 
 ## Les tests du paquet
@@ -15,15 +15,15 @@ noms d'hôte fixés à des adresses publiques pour qu'aucun test ne résolve un 
 reçoit, vérifie, modère et envoie des mentions. Dans le monodépôt, Infection tient le paquet à 100 % des mutants
 couverts.
 
-La suite `tests/Integration` admet des mentions par deux connexions sur MySQL 8.4 et PostgreSQL 17, à
-`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux.
+La suite `tests/Integration` admet des mentions et commence leur vérification par deux connexions sur
+MySQL 8.4 et PostgreSQL 17, à `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux.
 
 ## Cibles de fuzz
 
 | Cible | Ce qu'elle vérifie |
 |---|---|
 | `webmention-link-header` | La lecture d'un en-tête `Link` n'échoue jamais, et ne donne que des cibles écrites entre chevrons |
-| `webmention-source-page` | La lecture d'une page source n'échoue jamais, et garde un extrait de 500 caractères et un nom de 100 au plus, en UTF-8 valide sans caractère de contrôle |
+| `webmention-source-page` | La lecture d'une page source n'échoue jamais, sauf pour une page trop coûteuse à lire, et garde un extrait de 500 caractères et un nom de 100 au plus, en UTF-8 valide sans caractère de contrôle |
 
 Les graines sont dans `tests/Fuzz/corpus/<target>`. Pour `webmention-source-page`, la première ligne d'une entrée
 choisit le type de média — `h` pour HTML, `x` pour XHTML, `t` pour le texte brut, tout autre chose pour un autre type —

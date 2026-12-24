@@ -60,6 +60,9 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "phil/social-cards": "<0.1.4"
+    },
     "suggest": {
         "doctrine/orm": "To add the archive's tables to the schema the ORM generates, with ArchiveSchemaListener",
         "phil/slug-bundle": "To make the slugs of the issues with a slugger of the configuration, named by the slugger option",

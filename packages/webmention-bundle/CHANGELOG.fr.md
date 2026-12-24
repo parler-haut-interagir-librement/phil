@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e32726d30ec30cfca3c6c0ec15bb56ef477bc88fc9d95f67729d055139085ab -->
+<!-- phil-dev source-sha256=bb5402b28e133b943d3a99d5435d02d0b2d369b093555f3201ecb4d3e12e2379 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha. Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 ### Modifié
 
@@ -18,10 +18,25 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
+- Une page dont l'arbre prendrait trop de mémoire ou de temps n'est plus analysée, comme `HtmlGuard` de `phil/safe-http`
+  0.5.3-alpha, maintenant exigé, le dit avant : une source est alors une source qui ne répond pas, une cible ne nomme
+  aucun point de réception par ses éléments, un contenu ne nomme aucune cible. N'importe qui pouvait envoyer une seule
+  mention depuis une page de 9 Kio, 250 éléments de mise en forme laissés ouverts avant 1 700 paragraphes, qui prenait
+  180 Mio : `phil:webmention:verify` en mourait à chaque passage, aucune mention suivante n'était vérifiée, et le point
+  de réception répondait `429` à tout le monde une fois la file pleine.
+- Une vérification qui tue son processus n'arrête plus la file : `MentionStore::attempt()` écrit qu'elle commence, avant
+  que la source soit lue. La mention passe derrière les autres et, après trois vérifications interrompues, elle est
+  rejetée, ou gardée telle quelle si elle a déjà été vérifiée, sans relire sa source. Une mention qu'un autre processus
+  vérifie depuis moins de 5 minutes lui est laissée.
 - Le plafond de la file, `max_due`, tient quand plusieurs mentions arrivent à la fois : `DbalMentionStore::admit()` prend
   d'abord un verrou consultatif de la base, `pg_advisory_xact_lock` sur PostgreSQL, `GET_LOCK` sur MySQL et MariaDB. Sur
   PostgreSQL, deux requêtes pouvaient chacune compter la file avant que l'autre soit validée, et un flot la dépassait. Un
   verrou que MySQL ne donne pas en 5 secondes répond `429`, comme une file pleine.
+
+### Ajouté
+
+- Les colonnes `attempts` et `attempted_at` de `phil_webmention_mentions` : l'application génère leur migration.
+- `MentionStore::attempt()`, qu'un magasin de l'application implémente ; `UnreadablePage`, que lance `SourcePage::of()`.
 
 ## 0.1.0-alpha - 2026-12-18
 

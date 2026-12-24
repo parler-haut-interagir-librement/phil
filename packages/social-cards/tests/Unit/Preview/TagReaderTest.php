@@ -13,6 +13,16 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PageTags::class)]
 final class TagReaderTest extends TestCase
 {
+    public function testAPageWhoseTreeWouldCostTooMuchGivesNoTags(): void
+    {
+        $formats = implode('', array_map(static fn (int $number): string => '<b a='.$number.'>', range(1, 250)));
+        $tags = new TagReader()->read('<title>Title</title><meta name="description" content="Text"><p>'.$formats.str_repeat('<p>x', 1700), 'https://example.com/');
+
+        self::assertSame('https://example.com/', $tags->url);
+        self::assertNull($tags->title);
+        self::assertSame([], $tags->meta);
+    }
+
     public function testTheTagsOfAPage(): void
     {
         $html = <<<'HTML'

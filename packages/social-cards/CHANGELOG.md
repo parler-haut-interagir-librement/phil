@@ -6,6 +6,18 @@ All notable changes to `phil/social-cards` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- `TagReader` gives empty tags for a page whose tree would take too much memory or time, as `HtmlGuard` of
+  `phil/safe-http` 0.5.3-alpha, now required, tells before the page is parsed. A page of 9 KiB without a `</head>`,
+  250 formatting elements left open before 1,700 paragraphs, took 180 MiB and killed the process that made the preview
+  of a link, which no `catch` sees; nested elements or attributes held it for minutes. A page in UTF-16 or ISO-2022-JP,
+  whose tags cannot be counted, gives empty tags too.
+
 ## 0.1.3-alpha - 2026-12-22
 
 ### Changed

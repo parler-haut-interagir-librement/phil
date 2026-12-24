@@ -15,6 +15,7 @@ Every public type of the package, with its role.
 | `Domain\Exception\WebmentionException` | Every exception of the bundle. |
 | `Domain\Exception\MentionRefused` | A mention the receiver does not accept, with the reason; `tooMany` for a full queue. |
 | `Domain\Exception\InvalidStoredMention` | A stored mention that cannot be read back. |
+| `Domain\Exception\UnreadablePage` | A page of another site too costly to read. |
 | `Application\Receiver` | The first step of the reception: the request checked, the mention kept due. |
 | `Application\Verifier` | The second step: the source read, its link checked, its h-entry read, the mention updated. |
 | `Application\Mentions` | The mentions shown beside a page, alone or as threads, those held, a moderator's decision, the erasure of a mention. |

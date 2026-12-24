@@ -13,6 +13,7 @@ composer require phil/social-cards
 | `ext-intl` | Breaking the lines of a title by the rules of its language, and its characters |
 | `ext-mbstring` | Counting and cutting texts in characters |
 | `phil/fonts` | Reading the fonts of a template: their format, family, licence and hash |
+| `phil/safe-http` | Refusing a page whose tree would take too much memory or time, before it is parsed |
 | `phil/url` | Checking the addresses read in the pages of other sites: a public host name, never an IP address nor `localhost` |
 | `ext-imagick`, suggested | `ImagickCardRenderer`: with ImageMagick built with libraqm, the text of Arabic, Hebrew and the scripts of India shaped and laid out in its direction |
 

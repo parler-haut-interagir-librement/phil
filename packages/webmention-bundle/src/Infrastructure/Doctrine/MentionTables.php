@@ -17,7 +17,8 @@ use Doctrine\DBAL\Types\Types;
 /**
  * The bundle's table: one row by mention, the mention kept in JSON, beside the columns its searches read — the SHA-256
  * of its pair and of its target, which an address of 2048 characters could not index on every database, its status,
- * whether it is due (1, or 0, compared as a number on every database), and when it was received.
+ * whether it is due (1, or 0, compared as a number on every database), when it was received, and, while it is due, how
+ * many verifications were started and when the last one was: a later pass leaves alone one still under way.
  *
  * On MySQL and MariaDB the text columns are stored with the `utf8mb4_bin` collation, so that they compare byte by byte,
  * as PostgreSQL and SQLite compare them.
@@ -59,6 +60,8 @@ final class MentionTables
                 $text('status', 16),
                 Column::editor()->setUnquotedName('due')->setTypeName(Types::SMALLINT)->create(),
                 Column::editor()->setUnquotedName('received_at')->setTypeName(Types::DATETIME_IMMUTABLE)->create(),
+                Column::editor()->setUnquotedName('attempts')->setTypeName(Types::SMALLINT)->setDefaultValue(0)->create(),
+                Column::editor()->setUnquotedName('attempted_at')->setTypeName(Types::DATETIME_IMMUTABLE)->setNotNull(false)->create(),
                 Column::editor()->setUnquotedName('mention')->setTypeName(Types::TEXT)->create(),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())

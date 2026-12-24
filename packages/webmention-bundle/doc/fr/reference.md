@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b667d39cfaf45d8cb192a4c2dc92a421dcd3d2d5e297a9b8e6ac8d10cabff976 -->
+<!-- phil-dev source-sha256=a3febf7921eb45ab9933ef5704d4e30e0b9e8ae7846836d49faa11472c2bbbc8 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -16,6 +16,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\WebmentionException` | Toute exception du bundle. |
 | `Domain\Exception\MentionRefused` | Une mention que le récepteur n'accepte pas, avec la raison ; `tooMany` pour une file pleine. |
 | `Domain\Exception\InvalidStoredMention` | Une mention gardée qui ne peut pas être relue. |
+| `Domain\Exception\UnreadablePage` | Une page d'un autre site trop coûteuse à lire. |
 | `Application\Receiver` | Le premier temps de la réception : la requête vérifiée, la mention gardée due. |
 | `Application\Verifier` | Le second temps : la source lue, son lien vérifié, son h-entry lu, la mention mise à jour. |
 | `Application\Mentions` | Les mentions montrées à côté d'une page, seules ou en fils, celles retenues, la décision d'un modérateur, l'effacement d'une mention. |

@@ -24,8 +24,12 @@ final class InMemoryMentionStoreTest extends MentionStoreContract
         $store = new InMemoryMentionStore();
         $store->save(Web::mention());
 
+        $store->attempt(Web::ID, Web::at(), Web::at());
+
         $store->reset();
 
         self::assertNull($store->find(Web::ID));
+        $store->save(Web::mention());
+        self::assertSame(1, $store->attempt(Web::ID, Web::at(), Web::at('2026-12-05 09:00:00')));
     }
 }

@@ -6,6 +6,15 @@ All notable changes to `phil/social-cards-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.9-alpha.
+
+### Security
+
+- Requires `phil/social-cards` 0.1.4-alpha, its latest security release; earlier versions are no longer accepted. The
+  preview of a link no longer dies on a page of a few KiB whose tree would take hundreds of MiB.
+
 ## 0.1.8-alpha - 2026-12-22
 
 ### Changed

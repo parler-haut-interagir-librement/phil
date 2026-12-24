@@ -52,6 +52,14 @@ final class Web
         return new MockResponse($body, ['http_code' => $status, 'response_headers' => ['Content-Type' => 'text/html; charset=UTF-8', ...$headers]]);
     }
 
+    /**
+     * A page of 9 KiB whose tree would take more than 128 MiB: 250 formatting elements opened again in each paragraph.
+     */
+    public static function costlyPage(string $content = ''): string
+    {
+        return '<p>'.$content.implode('', array_map(static fn (int $number): string => '<b a='.$number.'>', range(1, 250))).str_repeat('<p>x', 1700);
+    }
+
     public static function url(string $url): Url
     {
         return Url::fromString($url, allowLocalhost: true);
