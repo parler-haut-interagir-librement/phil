@@ -81,6 +81,11 @@ final readonly class Translations
     public const int MACHINE_BATCH = 50;
 
     /**
+     * The most XML nodes an uploaded XLIFF or TBX file holds: its tree takes far more memory than its bytes.
+     */
+    public const int MAX_FILE_NODES = 1_000_000;
+
+    /**
      * Cuts the source of a document and brings its segments in a target language up to date.
      */
     public function prepare(string $document, Document $source, LanguageTag $sourceLanguage, LanguageTag $targetLanguage): SyncResult
@@ -285,7 +290,7 @@ final readonly class Translations
     {
         $records = $this->prepared($document, $targetLanguage);
         $sourceLanguage = $records[0]->sourceLanguage();
-        $merged = XliffMerge::merge(array_map(static fn (SegmentRecord $record): Segment => $record->segment(), $records), new XliffReader()->read($xliff), $sourceLanguage, $targetLanguage);
+        $merged = XliffMerge::merge(array_map(static fn (SegmentRecord $record): Segment => $record->segment(), $records), new XliffReader(maxNodes: self::MAX_FILE_NODES)->read($xliff), $sourceLanguage, $targetLanguage);
         $result = $canReview ? $merged : new MergeResult(array_map($this->unreviewed(...), $merged->segments), $merged->applied, $merged->skipped);
         $now = $this->now();
         $changed = [];

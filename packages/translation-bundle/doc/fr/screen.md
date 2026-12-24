@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92c2fd08e742b9498b3610362c70fd83dcf75a4028df7afb3026ad15d9a47f86 -->
+<!-- phil-dev source-sha256=1c447838a25590ce9d6ac6406e833c8424ed6a36027445f9546c3ade75b91b7f -->
 # L'écran de traduction
 
 ## Routes
@@ -45,7 +45,7 @@ automatiques, exporter et importer), `canReview()` (marquer des cibles comme ré
 | 404 | Aucun `sources` ou aucune `policy` configuré ; un document que l'application ne trouve pas ; une langue qui n'est pas une étiquette ; un segment que le document n'a pas ; un commentaire qu'il n'a pas ; la traduction automatique alors qu'elle est désactivée |
 | 403 | La langue cible est celle de la source ; l'utilisateur ne peut pas traduire ; une révision ou la suppression d'un commentaire par un utilisateur qui ne peut pas réviser ; un formulaire venu d'un autre site |
 | 400 | Une action que l'écran ne connaît pas |
-| 422 | Un changement que le segment ne peut pas accepter ; un contrôle qui n'est pas le nom d'un indicateur, ou des indicateurs trop longs ; un commentaire vide ou de plus de 4000 caractères ; une importation sans fichier, d'un fichier de plus de 10 Mio, illisible, ou d'autres langues ; la page dit pourquoi |
+| 422 | Un changement que le segment ne peut pas accepter ; un contrôle qui n'est pas le nom d'un indicateur, ou des indicateurs trop longs ; un commentaire vide ou de plus de 4000 caractères ; une importation sans fichier, d'un fichier de plus de 10 Mio ou de plus de 1 000 000 de nœuds XML, illisible, ou d'autres langues ; la page dit pourquoi |
 | 502 | Le traducteur automatique a échoué, ou n'a pas répondu une cible par source ; la page le dit, sans ce que le service a répondu |
 
 ## La page

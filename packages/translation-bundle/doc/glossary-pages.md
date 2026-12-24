@@ -39,7 +39,8 @@ A term without words, or longer than 255 bytes, is refused with `422` and the re
 
 `Glossaries::export()` writes the terms as they are kept — without the forms an inflector adds — as TBX-Basic, and
 `Glossaries::import()` puts the terms of a TBX file of 2019 or 2008 into the glossary: new terms added, terms it has
-replaced. A file larger than 10 MiB, unreadable, or with a term longer than 255 bytes is refused with `422`.
+replaced. A file larger than 10 MiB, of more than 1 000 000 XML nodes, unreadable, or with a term longer than 255
+bytes is refused with `422`.
 
 ## EasyAdmin
 

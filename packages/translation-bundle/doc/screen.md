@@ -44,7 +44,7 @@ of languages.
 | 404 | No `sources` or no `policy` configured; a document the application does not find; a language that is not a tag; a segment the document does not have; a comment it does not have; machine translation while it is off |
 | 403 | The target language is the source's; the user may not translate; a review or the removal of a comment by a user who may not review; a form from another site |
 | 400 | An action the screen does not know |
-| 422 | A change the segment cannot take; a check that is not a flag's name, or flags too long; a comment empty or longer than 4000 characters; an import without a file, of a file larger than 10 MiB, unreadable, or of other languages — the page shows why |
+| 422 | A change the segment cannot take; a check that is not a flag's name, or flags too long; a comment empty or longer than 4000 characters; an import without a file, of a file larger than 10 MiB or of more than 1 000 000 XML nodes, unreadable, or of other languages — the page shows why |
 | 502 | The machine translator failed, or did not answer one target per source — the page says so, without what the service answered |
 
 ## The page

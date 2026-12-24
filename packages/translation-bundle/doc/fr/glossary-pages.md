@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e34acad3fdc418dd1ed910df268661242ba1f8adaa98fc66c1f57bce1dec74c -->
+<!-- phil-dev source-sha256=6c1e62780aadaa94d12d60314e57cb397a2b1a8401699f412b5795ad34cd7b52 -->
 # Pages de glossaire
 
 Le glossaire d'une paire de langues se modifie à l'écran : un tableau de ses termes, un formulaire qui ajoute ou change
@@ -41,8 +41,8 @@ Un terme sans mots, ou de plus de 255 octets, est refusé avec `422` et la raiso
 
 `Glossaries::export()` écrit les termes tels qu'ils sont conservés, sans les formes qu'ajoute un fléchisseur, en
 TBX-Basic, et `Glossaries::import()` verse dans le glossaire les termes d'un fichier TBX de 2019 ou de 2008 : les
-nouveaux termes sont ajoutés, ceux qu'il a remplacés sont comptés. Un fichier de plus de 10 Mio, illisible ou contenant
-un terme de plus de 255 octets est refusé avec `422`.
+nouveaux termes sont ajoutés, ceux qu'il a remplacés sont comptés. Un fichier de plus de 10 Mio ou de
+plus de 1 000 000 de nœuds XML, illisible ou contenant un terme de plus de 255 octets est refusé avec `422`.
 
 ## EasyAdmin
 

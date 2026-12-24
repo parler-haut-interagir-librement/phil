@@ -6,6 +6,18 @@ All notable changes to `phil/translation-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.7-alpha.
+
+### Security
+
+- Requires `phil/translation-memory` 0.1.5-alpha, its latest security release, at least; earlier versions are no longer
+  accepted.
+- An uploaded XLIFF or TBX file of 10 MiB could hold millions of XML nodes, and take gigabytes of memory once its tree was
+  built. The two import screens now refuse more than 1 000 000 nodes (`Translations::MAX_FILE_NODES`) with `422`, before
+  the tree is built (audit P-89).
+
 ## 0.2.6-alpha - 2026-12-22
 
 ### Changed

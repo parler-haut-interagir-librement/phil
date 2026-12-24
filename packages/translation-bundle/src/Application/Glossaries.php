@@ -51,7 +51,7 @@ final readonly class Glossaries
      */
     public function import(LanguageTag $sourceLanguage, LanguageTag $targetLanguage, string $tbx): int
     {
-        $glossary = new TbxReader()->read($tbx, $sourceLanguage, $targetLanguage);
+        $glossary = new TbxReader(maxNodes: Translations::MAX_FILE_NODES)->read($tbx, $sourceLanguage, $targetLanguage);
 
         foreach ($glossary->terms as $term) {
             $this->put($sourceLanguage, $targetLanguage, $term);

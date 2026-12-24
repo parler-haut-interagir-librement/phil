@@ -222,6 +222,14 @@ final class GlossaryPagesTest extends TestCase
         self::assertSame(['dragon', 'hit points'], array_map(static fn (Term $term): string => $term->source, $this->terms('fr')));
     }
 
+    public function testRefusesATbxFileOfTooManyNodes(): void
+    {
+        $response = $this->controller()->import($this->upload('<tbx>'.str_repeat('<a/>', 1_000_000).'</tbx>'), 'en', 'fr');
+
+        self::assertSame(422, $response->getStatusCode());
+        self::assertStringContainsString('a file holds at most 1000000 XML nodes.', (string) $response->getContent());
+    }
+
     public function testRefusesAnImportWithoutAnUsableFile(): void
     {
         $response = $this->controller()->import($this->post([]), 'en', 'fr');
