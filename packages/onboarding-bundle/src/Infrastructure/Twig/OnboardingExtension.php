@@ -16,28 +16,12 @@ use Twig\Environment;
  * {{ onboarding_tour('author') }}
  * {% set progress = onboarding_progress('author') %}
  * ```
- *
- * and `phil_onboarding_kit()`, the name under which a recipe of the kit is installed, for the templates of the bundle.
  */
 final readonly class OnboardingExtension
 {
-    private KitComponents $kit;
-
     public function __construct(
         private OnboardingView $view,
-        ?KitComponents $kit = null,
     ) {
-        $this->kit = $kit ?? new KitComponents();
-    }
-
-    /**
-     * `ui:Button` for `Button` when the recipes are installed in the subdirectory `ui`; a template calls the recipe with
-     * `{% component (phil_onboarding_kit('Button')) %}`.
-     */
-    #[AsTwigFunction(name: 'phil_onboarding_kit')]
-    public function kit(string $recipe): string
-    {
-        return $this->kit->name($recipe);
     }
 
     #[AsTwigFunction(name: 'onboarding_progress')]

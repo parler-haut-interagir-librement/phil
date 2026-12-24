@@ -16,4 +16,5 @@ return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
     ->ignoreErrorsOnPackages(['phil/reservation', 'phil/reservation-bundle', 'symfony/asset-mapper'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
-    ->ignoreErrorsOnExtensions(['ext-gd'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnExtensions(['ext-gd'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackage('phil/ux-kit-bundle', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);

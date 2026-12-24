@@ -21,10 +21,10 @@ final class KitTest extends TestCase
     private const string KIT = __DIR__.'/../..';
 
     /**
-     * The directories of the package that are not recipes; `translations/` holds the phil_ux_kit catalogs, which the
-     * bundle gives the application.
+     * The directories of the package that are not recipes; `templates/` holds the page the bundles extend and
+     * `translations/` the phil_ux_kit catalogs, both given by the bundle.
      */
-    private const array PACKAGE_DIRECTORIES = ['doc', 'src', 'tests', 'translations'];
+    private const array PACKAGE_DIRECTORIES = ['doc', 'src', 'templates', 'tests', 'translations'];
 
     /**
      * The directories of the package the archive leaves out; `src/` stays, for Composer to install the browser test

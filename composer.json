@@ -55,7 +55,7 @@
         "phil/bench": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/ux-css": "^0.8@dev",
-        "phil/ux-kit-bundle": "^0.10@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13.4",

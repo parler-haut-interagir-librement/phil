@@ -106,7 +106,7 @@ The templates are overridden as any bundle's; the events of [Events](events.md) 
 without changing the bundle.
 
 The buttons are the application's own copy of the recipe `Button`, installed by the Symfony UX Toolkit: changing it
-changes them, and `kit_subdirectory` says where it is.
+changes them, and `phil_ux_kit.components.subdirectory` says where it is.
 
 Every service of the bundle keeps no state between requests. A `CurrentUser`, a `StepChecker`, an `AnswerGrants` or a
 `TourPreference` of the application keeps none either, or resets it with `kernel.reset`.

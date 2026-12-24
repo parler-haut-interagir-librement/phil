@@ -20,14 +20,12 @@ use Phil\AccessBundle\Infrastructure\Console\PurgeCommand;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
-use Phil\AccessBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsController;
 use Phil\AccessBundle\Infrastructure\Security\AccessVoter;
 use Phil\AccessBundle\Infrastructure\Session\SessionViewAsStore;
 use Phil\AccessBundle\Infrastructure\Twig\AccessExtension;
 use Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent;
 use Phil\AccessBundle\Infrastructure\Twig\Components\ViewAsBannerComponent;
-use Phil\AccessBundle\Infrastructure\Twig\KitComponents;
 use Phil\AccessBundle\PhilAccessBundle;
 use Phil\ResourcePermissions\Budget;
 use Phil\ResourcePermissions\Contract\RelationCheck;
@@ -136,8 +134,8 @@ final class AccessServicesWiringTest extends TestCase
 
         self::assertEquals([new Reference(ItemAccess::class), new Reference(SharingLevels::class), new Reference(ViewAs::class)], $container->getDefinition(AccessVoter::class)->getArguments());
         self::assertEquals([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(AccessSubject::class), new Reference(ViewAs::class)], $container->getDefinition(AccessExtension::class)->getArguments());
-        self::assertEquals([new Reference(ViewAs::class), new Reference(KitComponents::class), new Reference('router'), new Reference('security.csrf.token_manager')], $container->getDefinition(ViewAsBannerComponent::class)->getArguments());
-        self::assertEquals([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(Sharing::class), new Reference(SharingLevels::class), new Reference(KitComponents::class)], $container->getDefinition(AccessSummaryComponent::class)->getArguments());
+        self::assertEquals([new Reference(ViewAs::class), new Reference('router'), new Reference('security.csrf.token_manager')], $container->getDefinition(ViewAsBannerComponent::class)->getArguments());
+        self::assertEquals([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(Sharing::class), new Reference(SharingLevels::class)], $container->getDefinition(AccessSummaryComponent::class)->getArguments());
         self::assertTrue($container->getDefinition(ViewAsController::class)->isPublic());
         self::assertEquals([new Reference(TupleStore::class), null, new Reference(TuplePartitions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(PurgeCommand::class)->getArguments());
     }
@@ -150,7 +148,6 @@ final class AccessServicesWiringTest extends TestCase
         $passes = array_map(static fn (object $pass): string => $pass::class, $container->getCompilerPassConfig()->getPasses());
 
         self::assertContains(CsrfProtectionPass::class, $passes);
-        self::assertContains(KitSubdirectoryPass::class, $passes);
     }
 
     public function testTheDbalStoreIsAChoiceOfTheConfiguration(): void

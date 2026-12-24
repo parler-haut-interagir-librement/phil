@@ -20,7 +20,7 @@
         <div class="phil-reactions__bar" role="group" aria-label="{{ 'reactions.bar'|trans({}, domain) }}">
             {%- for item in panel.bar %}
             {%- set action = item.pressed ? 'withdraw' : 'react' %}
-            {{- component(this.kit('ReactionButton'), {
+            {{- component(phil_ux_kit('ReactionButton'), {
                 label: item.label,
                 emoji: item.emoji,
                 image: item.image,
@@ -61,7 +61,7 @@
                 {%- endfor %}
                 {%- set groups = groups|merge([{label: group.label, options: options}]) %}
             {%- endfor %}
-            {{- component(this.kit('ReactionPicker'), {
+            {{- component(phil_ux_kit('ReactionPicker'), {
                 label: 'reactions.picker.open'|trans({}, domain),
                 groups: groups,
                 searchLabel: 'reactions.picker.search'|trans({}, domain),

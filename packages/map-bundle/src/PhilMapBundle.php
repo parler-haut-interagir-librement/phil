@@ -12,7 +12,6 @@ use Phil\MapBundle\Domain\ValueObject\SiteAddress;
 use Phil\MapBundle\Domain\ValueObject\TilePath;
 use Phil\MapBundle\Domain\ValueObject\TileSource;
 use Phil\MapBundle\Infrastructure\DependencyInjection\BoothAvailabilityPass;
-use Phil\MapBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\MapBundle\Infrastructure\DependencyInjection\MapServices;
 use Phil\MapBundle\Infrastructure\Gd\GdImageTiler;
 use Phil\MapBundle\Infrastructure\Pmtiles\PmtilesLayer;
@@ -115,7 +114,6 @@ final class PhilMapBundle extends AbstractBundle
                         ->integerNode('tile_size')->info('The side of a tile, in pixels.')->min(64)->max(1024)->defaultValue(GdImageTiler::TILE_SIZE)->end()
                     ->end()
                 ->end()
-                ->scalarNode('kit_subdirectory')->info('Where the recipes of the PHIL UX kit are installed; the subdirectory of ux_toolkit when null.')->defaultNull()->end()
             ->end();
     }
 
@@ -149,7 +147,6 @@ final class PhilMapBundle extends AbstractBundle
     #[Override]
     public function build(ContainerBuilder $container): void
     {
-        $container->addCompilerPass(new KitSubdirectoryPass());
         $container->addCompilerPass(new BoothAvailabilityPass());
     }
 

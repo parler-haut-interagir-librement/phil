@@ -25,5 +25,4 @@
 | `Infrastructure\Console\ReindexCommand`, `SynonymsCommand` | console commands | `phil:search:reindex`, `phil:search:synonyms` |
 | `Infrastructure\SearchSynonyms\SynonymStoreProvider` | adapter | The store of `phil/search-synonyms` as a `SynonymProvider` |
 | `Infrastructure\Twig\Components\SearchFiltersComponent` | Twig component | `PhilSearchFilters` |
-| `Infrastructure\Twig\KitComponents`, `Infrastructure\DependencyInjection\KitSubdirectoryPass` | services | The names of the recipes of the kit |
 | `assets/src/filters_controller.js` | Stimulus controller | `phil--search-bundle--filters` |

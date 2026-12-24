@@ -33,7 +33,6 @@ use Phil\ReactionsBundle\Infrastructure\RateLimiter\SymfonyThrottle;
 use Phil\ReactionsBundle\Infrastructure\Security\AuthorizationCheckerAccess;
 use Phil\ReactionsBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\ReactionsBundle\Infrastructure\Settings\SettingsVisibility;
-use Phil\ReactionsBundle\Infrastructure\Twig\KitComponents;
 use Phil\ReactionsBundle\Infrastructure\Twig\ReactionsTwig;
 use Phil\ReactionsBundle\Tests\Fixtures\Stage;
 use Phil\Resource\ResourceReference;
@@ -70,7 +69,6 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(ReactionsPrivacy::class)]
 #[CoversClass(MediaEmojiImages::class)]
 #[CoversClass(SettingsVisibility::class)]
-#[CoversClass(KitComponents::class)]
 #[CoversClass(ReactionsTwig::class)]
 final class IntegrationsTest extends TestCase
 {
@@ -321,15 +319,6 @@ final class IntegrationsTest extends TestCase
         $settings->reset();
 
         self::assertEquals(new ReactionVisibility(Audience::Everyone, Audience::Members, Audience::Nobody), $policy->of($article));
-    }
-
-    public function testTheNamesOfTheRecipes(): void
-    {
-        self::assertSame('ReactionButton', new KitComponents()->name('ReactionButton'));
-        self::assertSame('ReactionButton', new KitComponents('/')->name('ReactionButton'));
-        self::assertSame('ui:ReactionButton', new KitComponents('ui')->name('ReactionButton'));
-        self::assertSame('ui:kit:ReactionPicker', new KitComponents('ui/kit/')->name('ReactionPicker'));
-        self::assertSame('ui:kit:ReactionPicker', new KitComponents('/ui/kit')->name('ReactionPicker'));
     }
 
     public function testPreloadingFromATemplate(): void

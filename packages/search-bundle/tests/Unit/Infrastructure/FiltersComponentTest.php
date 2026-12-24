@@ -7,21 +7,16 @@ namespace Phil\SearchBundle\Tests\Unit\Infrastructure;
 use LogicException;
 use Phil\SearchBundle\Application\SearchRequest;
 use Phil\SearchBundle\Domain\ValueObject\SearchResult;
-use Phil\SearchBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\SearchBundle\Infrastructure\Twig\Components\SearchFiltersComponent;
-use Phil\SearchBundle\Infrastructure\Twig\KitComponents;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 #[CoversClass(SearchFiltersComponent::class)]
-#[CoversClass(KitComponents::class)]
-#[CoversClass(KitSubdirectoryPass::class)]
 final class FiltersComponentTest extends TestCase
 {
     public function testEachFacetShowsItsValuesAndTheValuesChosen(): void
     {
-        $component = new SearchFiltersComponent(new KitComponents('ui'));
+        $component = new SearchFiltersComponent();
         $component->request = SearchRequest::fromQuery(['q' => 'jeu', 'filter' => ['genre' => ['jdr', 'gone'], 'year' => ['2026']]], ['genre', 'year']);
         $component->result = new SearchResult([], 3, ['genre' => ['jdr' => 2, 'plateau' => 1], 'year' => ['2026' => 3], 'locale' => ['fr' => 3]]);
         $component->labels = ['genre' => 'Genre', 'year' => 'Année', 'empty' => 'Vide'];
@@ -29,7 +24,6 @@ final class FiltersComponentTest extends TestCase
 
         $id = static fn (string $field, string $value): string => 'phil-search-filters-'.$field.'-'.hash('xxh3', $value);
 
-        self::assertSame('ui:Checkbox', $component->kit('Checkbox'));
         self::assertSame([
             ['field' => 'genre', 'label' => 'Genre', 'values' => [
                 ['value' => 'jdr', 'label' => 'Jeu de rôle', 'count' => 2, 'checked' => true, 'id' => $id('genre', 'jdr')],
@@ -52,33 +46,9 @@ final class FiltersComponentTest extends TestCase
         self::assertSame([['facet' => 'year', 'label' => '2026', 'value' => '2026', 'href' => '?']], $component->chosen());
     }
 
-    public function testTheRecipesAreNamedAfterTheToolkitSubdirectory(): void
-    {
-        self::assertSame(['Badge', 'ui:Badge', 'ui:kit:Field:Set'], [new KitComponents()->name('Badge'), new KitComponents('/ui/')->name('Badge'), new KitComponents('ui/kit')->name('Field:Set')]);
-
-        $container = new ContainerBuilder();
-        new KitSubdirectoryPass()->process($container);
-        self::assertFalse($container->hasDefinition(KitComponents::class), 'without the component, nothing to name');
-
-        $container->register(KitComponents::class, KitComponents::class)->setArguments([null]);
-        $container->setParameter('.ux_toolkit.components.subdirectory', 'ui');
-        new KitSubdirectoryPass()->process($container);
-        self::assertSame('ui', $container->getDefinition(KitComponents::class)->getArgument(0));
-
-        $container->getDefinition(KitComponents::class)->setArguments(['mine']);
-        new KitSubdirectoryPass()->process($container);
-        self::assertSame('mine', $container->getDefinition(KitComponents::class)->getArgument(0));
-
-        $bare = new ContainerBuilder();
-        $bare->register(KitComponents::class, KitComponents::class)->setArguments([null]);
-        $bare->setParameter('.ux_toolkit.components.subdirectory', null);
-        new KitSubdirectoryPass()->process($bare);
-        self::assertSame('', $bare->getDefinition(KitComponents::class)->getArgument(0));
-    }
-
     public function testTheRequestAndTheResultAreGivenOrAnExceptionSaysSo(): void
     {
-        $component = new SearchFiltersComponent(new KitComponents());
+        $component = new SearchFiltersComponent();
         $component->result = new SearchResult([], 0);
 
         try {

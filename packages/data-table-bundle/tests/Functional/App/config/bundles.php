@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Phil\DataTableBundle\PhilDataTableBundle;
+use Phil\UxKitBundle\PhilUxKitBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\UX\LiveComponent\LiveComponentBundle;
@@ -15,5 +16,6 @@ return [
     StimulusBundle::class => ['all' => true],
     TwigComponentBundle::class => ['all' => true],
     LiveComponentBundle::class => ['all' => true],
+    PhilUxKitBundle::class => ['all' => true],
     PhilDataTableBundle::class => ['all' => true],
 ];

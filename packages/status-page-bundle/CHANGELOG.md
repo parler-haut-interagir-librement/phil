@@ -8,10 +8,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
 
 ### Changed
 
+- **Break.** The bundle requires `phil/ux-kit-bundle` 0.11, whose bundle is to be registered, and names the recipes with
+  its `phil_ux_kit()`. The option `phil_status_page.kit_subdirectory`, the class `KitComponents` and
+  `phil_status_kit()` are gone: write `phil_ux_kit.components.subdirectory` in place of the option, and
+  `phil_ux_kit()` in place of `phil_status_kit()` in a template that replaces one of the bundle.
+- The recipes the templates call are declared in `composer.json`: the kit logs those the application has not installed,
+  with the commands that install them.
 - The styles of a snapshot saved without a stylesheet find the cards by their `data-slot`, which every version of the
   Card recipe writes: `phil/ux-kit-bundle` 0.11 no longer writes `isCard` nor `isCardTitle`.
 

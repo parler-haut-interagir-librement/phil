@@ -4,9 +4,10 @@
 composer require phil/access-bundle
 ```
 
-Then register the bundle in `config/bundles.php`:
+Then register the bundle and that of the PHIL UX kit, which it requires, in `config/bundles.php`:
 
 ```php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\AccessBundle\PhilAccessBundle::class => ['all' => true],
 ```
 
@@ -44,7 +45,8 @@ turn; see [Tenants](tenants.md#purging-every-tenant).
 
 ## The recipes of the kit
 
-The banner and the summary draw the recipes `Alert`, `Badge`, `Button` and `Table`:
+The banner and the summary draw the recipes `Alert`, `Badge`, `Button` and `Table`; the kit warns of those that are
+missing when the container is built:
 
 ```sh
 php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle

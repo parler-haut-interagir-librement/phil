@@ -54,6 +54,14 @@ The next version is 0.11.0-alpha.
 
 ### Added
 
+- `phil_ux_kit()`, the name of a component of the kit for the templates of a bundle, in the subdirectory of the
+  `ux_toolkit` configuration or of `phil_ux_kit.components.subdirectory`; one function in place of the copy each bundle
+  held.
+- A bundle declares the recipes its templates call under `extra.phil-ux-kit.recipes` of its `composer.json`. When the
+  container is built, a warning lists those the application has not installed, the packages that call them and the
+  `ux:install` commands to copy; `phil_ux_kit.recipes.check` turns it off.
+- `@PhilUxKit/layout.html.twig`, the page the templates of a bundle extend: the stylesheet, the link to the content and
+  `main`, in the language of the request, without a style of its own.
 - The `Link` recipe: `isExternal` and `isWanted` say in hidden words that a link opens a new window or that its page is
   still to be written; `isInline` at false for a link that stands alone.
 - The `Highlight` recipe, the filter `highlight_terms` and the core `highlight_core.js`: the words searched for in `mark`

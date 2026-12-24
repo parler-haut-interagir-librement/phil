@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ad020a23361cfc4ac0b9a20e284b9306c9d4758e091f9f9cdcdeef43dc71153 -->
+<!-- phil-dev source-sha256=045a8cdbac1b8ee317fb8230b60424b6281767afe5ea35c6af6238498aa0b681 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/reviews-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.7-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
+  plus ancienne.
 
 ## 0.1.6-alpha - 2026-12-22
 

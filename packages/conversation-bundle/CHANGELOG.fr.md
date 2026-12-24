@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28c941ac64fe779fae5aac6b866db81c73e7d831612057ff19718182d3168d11 -->
+<!-- phil-dev source-sha256=26947f7e4b8556db3e16f9bc7ae4561432895df5616035a59796675d2b8cae99 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
+  plus ancienne.
 - **Rupture.** L'exportation des données d'un membre n'a plus la clé `reception.blocked` : les blocages se lisent et
   s'effacent dans phil/user-blocks. Voyez [Vie privée](doc/fr/integrations.md#vie-privée).
 

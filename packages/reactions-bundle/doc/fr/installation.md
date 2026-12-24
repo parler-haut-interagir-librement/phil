@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ef4356c8f94c6e1e14c411959472187710d400e15f795527d6c7ec22a37b8ca -->
+<!-- phil-dev source-sha256=90114af64df7a0fa5806f99ca4459ae76459c760b73a88b8d6a1302b22d0f621 -->
 # Installation
 
 ## Prérequis
@@ -22,6 +22,7 @@ Symfony Security. La recette vit dans le dépôt de recettes de PHIL, lu une foi
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\ReactionsBundle\PhilReactionsBundle::class => ['all' => true],
 ```
 
@@ -58,7 +59,10 @@ php bin/console ux:install reaction-picker --kit=github.com/parler-haut-interagi
 
 Les composants sont trouvés sous le sous-répertoire des composants de la configuration `ux_toolkit`. Dans un
 environnement où le Toolkit n'est pas activé, comme l'est souvent la production, répétez-le dans l'option
-`kit_subdirectory`.
+`phil_ux_kit.components.subdirectory`.
+
+Le kit, dont le bundle est enregistré à côté de celui-ci, avertit d'une recette qui manque à la construction du
+conteneur.
 
 ## Les contrôleurs Stimulus et la feuille de style
 

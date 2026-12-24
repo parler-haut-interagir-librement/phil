@@ -79,7 +79,7 @@ php bin/console ux:install field --kit=github.com/parler-haut-interagir-libremen
 ```
 
 The recipes are named after the components subdirectory of the Toolkit — with `ui`, `ui:Checkbox` —, or after
-`phil_search.kit_subdirectory`. The texts are in the domain `phil_search`, in English and French.
+`phil_ux_kit.components.subdirectory`. The texts are in the domain `phil_search`, in English and French.
 
 ## The controller
 

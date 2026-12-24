@@ -14,7 +14,6 @@ use Phil\ReactionsBundle\Application\ReactionBoard;
 use Phil\ReactionsBundle\Application\Reactions;
 use Phil\ReactionsBundle\Application\View\ReactionPanel;
 use Phil\ReactionsBundle\Infrastructure\Http\ReactionGuard;
-use Phil\ReactionsBundle\Infrastructure\Twig\KitComponents;
 use Phil\Resource\ResourceReference;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Uid\Uuid;
@@ -59,7 +58,6 @@ final class ReactionsComponent
         private readonly ReactionBoard $board,
         private readonly CurrentMember $member,
         private readonly ReactionGuard $guard,
-        private readonly KitComponents $kit,
         private readonly RequestStack $requests,
         private readonly TranslatorInterface $translator,
     ) {
@@ -93,14 +91,6 @@ final class ReactionsComponent
     public function getLocale(): string
     {
         return $this->translator->getLocale();
-    }
-
-    /**
-     * The name of a recipe of the kit, where the application installed it.
-     */
-    public function kit(string $recipe): string
-    {
-        return $this->kit->name($recipe);
     }
 
     #[LiveAction]

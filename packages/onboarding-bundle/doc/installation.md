@@ -26,6 +26,7 @@ composer require phil/onboarding-bundle
 // config/bundles.php
 return [
     // …
+    Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
     Phil\OnboardingBundle\PhilOnboardingBundle::class => ['all' => true],
 ];
 ```
@@ -112,7 +113,9 @@ php bin/console ux:install button --kit=github.com/parler-haut-interagir-libreme
 
 The recipe is found under the components subdirectory of the
 `ux_toolkit` configuration; in an environment where the Toolkit is not enabled, as production often is, repeat it in
-the option `kit_subdirectory`.
+the option `phil_ux_kit.components.subdirectory`.
+
+The kit, whose bundle is registered beside this one, warns of a recipe that is missing when the container is built.
 
 ## The assets
 

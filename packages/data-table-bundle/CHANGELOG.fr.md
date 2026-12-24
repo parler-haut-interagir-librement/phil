@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=539c85169c8cb548ca9cdd62b60e2bd8bdf4d0a5988ec1b5fbd128920cb8ad78 -->
+<!-- phil-dev source-sha256=d62bb7b9e34c74941641b62c2325e581a0842301803b1d513e9931354fe15326 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/data-table-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Modifié
+
+- **Rupture.** Le bundle exige `phil/ux-kit-bundle` 0.11, dont le bundle est à enregistrer, et nomme les recettes par
+  son `phil_ux_kit()`. L'option `phil_data_table.kit_subdirectory`, la classe `KitComponents` et
+  `phil_data_table_kit()` disparaissent : écrivez `phil_ux_kit.components.subdirectory` à la place de l'option, et
+  `phil_ux_kit()` à la place de `phil_data_table_kit()` dans un gabarit qui remplace l'un de ceux du bundle.
+- Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
+  l'application n'a pas installées, avec les commandes qui les installent.
 
 ## 0.2.1-alpha - 2026-12-22
 

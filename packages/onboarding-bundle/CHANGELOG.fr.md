@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d27ebf190e82056cf0ea2db05e9480470b88c82104fc98a23204b02ccb851d6e -->
+<!-- phil-dev source-sha256=30f6aab0c34c80151a997fe581ac52927f88dc0b2f9117625a6e89a37831974e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/onboarding-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Modifié
+
+- **Rupture.** Le bundle exige `phil/ux-kit-bundle` 0.11, dont le bundle est à enregistrer, et nomme les recettes par
+  son `phil_ux_kit()`. L'option `phil_onboarding.kit_subdirectory`, la classe `KitComponents` et
+  `phil_onboarding_kit()` disparaissent : écrivez `phil_ux_kit.components.subdirectory` à la place de l'option, et
+  `phil_ux_kit()` à la place de `phil_onboarding_kit()` dans un gabarit qui remplace l'un de ceux du bundle.
+- Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
+  l'application n'a pas installées, avec les commandes qui les installent.
 
 ## 0.2.6-alpha - 2026-12-22
 

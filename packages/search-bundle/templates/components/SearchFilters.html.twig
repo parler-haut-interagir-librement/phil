@@ -12,13 +12,13 @@
 {%- set clearHref = this.clearHref -%}
 {%- set facets = this.facets -%}
 {%- set kit = {
-    badge: this.kit('Badge'),
-    button: this.kit('Button'),
-    checkbox: this.kit('Checkbox'),
-    field: this.kit('Field'),
-    label: this.kit('Field:Label'),
-    legend: this.kit('Field:Legend'),
-    set: this.kit('Field:Set'),
+    badge: phil_ux_kit('Badge'),
+    button: phil_ux_kit('Button'),
+    checkbox: phil_ux_kit('Checkbox'),
+    field: phil_ux_kit('Field'),
+    label: phil_ux_kit('Field:Label'),
+    legend: phil_ux_kit('Field:Legend'),
+    set: phil_ux_kit('Field:Set'),
 } -%}
 <div{{ attributes.defaults({
     id: this.id,

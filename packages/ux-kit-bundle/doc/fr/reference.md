@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=041c3ab8b0a6ccf3362f09050c6da0bb6d3e094b7bbcbed19faccaff4a76ef5c -->
+<!-- phil-dev source-sha256=ed7c155c57a005caf902ce1e879a44475615b8d8746ae27acfb2725c53bea7e3 -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -6,7 +6,12 @@
 | `manifest.json` | Le kit : nom, description, licence, page d'accueil, couleur, icône, dépendances |
 | `icon.svg` | L'icône du kit |
 | `.gitattributes` | Laisse les fichiers propres au paquet hors de l'archive que télécharge `ux:install`, sauf `src/` et `tests/`, que nomme l'autoload-dev de `composer.json` |
-| `src/PhilUxKitBundle.php` | `Phil\UxKitBundle\PhilUxKitBundle` : le bundle, `phil_ux_kit.image.hosts`, `allow_localhost` et `check`, la balise `phil_ux_kit.picture_props`, et les fonctions Twig des recettes d'images |
+| `src/PhilUxKitBundle.php` | `Phil\UxKitBundle\PhilUxKitBundle` : le bundle, `phil_ux_kit.image.hosts`, `allow_localhost` et `check`, `phil_ux_kit.components.subdirectory`, `phil_ux_kit.recipes.check`, la balise `phil_ux_kit.picture_props`, et les fonctions Twig des recettes d'images |
+| `templates/layout.html.twig` | `@PhilUxKit/layout.html.twig` : la page qu'étendent les gabarits des bundles |
+| `src/Application/RecipeNames.php`, `src/Infrastructure/Twig/KitExtension.php` | `phil_ux_kit()` : le nom d'un composant du kit dans l'application, son sous-dossier d'abord |
+| `src/Infrastructure/DependencyInjection/KitSubdirectoryPass.php` | Lit le sous-dossier dans la configuration de l'UX Toolkit, à moins que `phil_ux_kit.components.subdirectory` ne le dise |
+| `src/Infrastructure/DependencyInjection/RequiredRecipesPass.php` | Rassemble les `extra.phil-ux-kit.recipes` des `composer.json` des bundles enregistrés |
+| `src/Infrastructure/Twig/RequiredRecipes.php` | Journalise les recettes déclarées que l'application n'a pas installées, avec leurs commandes, à la construction du conteneur |
 | `src/Application/ImageOrigin.php` | `Phil\UxKitBundle\Application\ImageOrigin` : d'où vient l'image d'une adresse, ou chaque candidate d'un `srcset`, lue par `phil/url` : `local`, `external` ou `refused` |
 | `src/Application/ImageSources.php` | `Phil\UxKitBundle\Application\ImageSources` : les props d'une `Picture` d'après les fichiers d'une image parmi les ressources d'AssetMapper |
 | `src/Application/ImageTextCheck.php` | `Phil\UxKitBundle\Application\ImageTextCheck` : ce qu'un développeur a pu laisser de travers dans une image, un texte de remplacement qui est le nom de son fichier, un mot générique ou qui commence par dire que c'est une image, une largeur ou une hauteur absente |

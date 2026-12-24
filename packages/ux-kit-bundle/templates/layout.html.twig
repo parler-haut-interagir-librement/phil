@@ -1,0 +1,30 @@
+{#
+    The page the templates of the bundles extend: the stylesheet of the kit, the link to the content and `main`. It writes no style of its own, which a strict Content Security Policy refuses; the
+    application replaces it at templates/bundles/PhilUxKitBundle/layout.html.twig.
+
+    The blocks are `title`, `head`, `stylesheets`, `javascripts` and `content`. The page calls the `skip-link` recipe,
+    which a bundle that extends it declares.
+#}
+<!DOCTYPE html>
+<html lang="{{ (app.request.locale ?? 'en')|replace({_: '-'}) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    {% block head %}{% endblock %}
+    {% block stylesheets %}
+        {% guard function asset %}
+            <link rel="stylesheet" href="{{ asset('phil-ux/phil-ux.css') }}">
+        {% endguard %}
+    {% endblock %}
+    {% block javascripts %}{% endblock %}
+</head>
+<body>
+{% guard function component %}
+    {{ component(phil_ux_kit('SkipLink')) }}
+{% endguard %}
+<main id="main">
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30191c60dfe61194dbf766976447650cdfa13c525adbfdc84397cdcbfb966452 -->
+<!-- phil-dev source-sha256=ce25517d95ef35b93930830ddffb3bf4b6c2ce8e2fbba52aa1fce06d971145b9 -->
 # Configuration
 
 ```yaml
@@ -9,7 +9,6 @@ phil_onboarding:
     current_user: ~               # a CurrentUser service; Symfony Security's user by default
     tour_preference: ~            # a TourPreference service; see below
     answer_grants: ~              # the AnswerGrants service; required when a choice grants a role or a subscription
-    kit_subdirectory: ~           # where the recipe Button is; the subdirectory of ux_toolkit when null
     flows:
         author:
             title: onboarding.author.title
@@ -49,7 +48,6 @@ phil_onboarding:
 | `current_user` | `null` | Le service `CurrentUser` qui dit de qui une requête montre la progression ; `SecurityCurrentUser` quand il est nul. |
 | `tour_preference` | `null` | Le service `TourPreference` qui dit qui veut les visites ; le réglage `onboarding.tours` quand `phil/settings-bundle` est installé, `AlwaysTours` sinon. |
 | `answer_grants` | `null` | Le service `AnswerGrants` qui accorde les rôles et les abonnements des réponses ; `NoAnswerGrants` quand il est nul, que le conteneur refuse dès qu'un choix accorde quelque chose. |
-| `kit_subdirectory` | `null` | Où se trouve la recette `Button` du kit, sous le répertoire des composants ; le sous-répertoire de `ux_toolkit` quand il est nul. |
 | `flows` | `{}` | Les parcours, par identifiant. |
 
 ## Un parcours

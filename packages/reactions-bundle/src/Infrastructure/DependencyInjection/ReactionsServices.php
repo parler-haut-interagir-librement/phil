@@ -41,7 +41,6 @@ use Phil\ReactionsBundle\Infrastructure\Security\AuthorizationCheckerAccess;
 use Phil\ReactionsBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\ReactionsBundle\Infrastructure\Settings\SettingsVisibility;
 use Phil\ReactionsBundle\Infrastructure\Twig\Components\ReactionsComponent;
-use Phil\ReactionsBundle\Infrastructure\Twig\KitComponents;
 use Phil\ReactionsBundle\Infrastructure\Twig\ReactionsTwig;
 use Phil\ReactionsBundle\Infrastructure\UserBlocks\UserBlocksReactions;
 use Phil\SettingsBundle\Application\Settings;
@@ -91,7 +90,6 @@ final class ReactionsServices
      *     content_authors: ?string,
      *     rate_limiter: string,
      *     messenger: bool,
-     *     kit_subdirectory: ?string,
      *     per_member: int,
      * } $config
      */
@@ -101,7 +99,6 @@ final class ReactionsServices
         self::ports($container, $config);
         self::catalog($container, $config);
 
-        $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
         $container->register(SymfonyThrottle::class, SymfonyThrottle::class)->setArguments([new Reference($config['rate_limiter']), new Reference('clock')]);
         $container->setAlias(ReactionThrottle::class, SymfonyThrottle::class);
 
@@ -137,7 +134,7 @@ final class ReactionsServices
             ->setArguments([new Reference(Reactions::class), new Reference(CurrentMember::class), new Reference(ReactionGuard::class), new Reference('twig'), new Reference('translator')])
             ->setPublic(true);
         $container->register(ReactionsComponent::class, ReactionsComponent::class)
-            ->setArguments([new Reference(Reactions::class), new Reference(ReactionBoard::class), new Reference(CurrentMember::class), new Reference(ReactionGuard::class), new Reference(KitComponents::class), new Reference('request_stack'), new Reference('translator')])
+            ->setArguments([new Reference(Reactions::class), new Reference(ReactionBoard::class), new Reference(CurrentMember::class), new Reference(ReactionGuard::class), new Reference('request_stack'), new Reference('translator')])
             ->setAutowired(true)
             ->setAutoconfigured(true);
         $container->register(ReactionsTwig::class, ReactionsTwig::class)

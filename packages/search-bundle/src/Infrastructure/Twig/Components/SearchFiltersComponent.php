@@ -7,7 +7,6 @@ namespace Phil\SearchBundle\Infrastructure\Twig\Components;
 use LogicException;
 use Phil\SearchBundle\Application\SearchRequest;
 use Phil\SearchBundle\Domain\ValueObject\SearchResult;
-use Phil\SearchBundle\Infrastructure\Twig\KitComponents;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 /**
@@ -46,11 +45,6 @@ final class SearchFiltersComponent
     /** Where the form goes: the same page when empty. */
     public string $action = '';
 
-    public function __construct(
-        private readonly KitComponents $kit,
-    ) {
-    }
-
     /**
      * The words looked for, kept in the form so that ticking a box keeps them.
      */
@@ -65,14 +59,6 @@ final class SearchFiltersComponent
     public function total(): int
     {
         return $this->result()->total;
-    }
-
-    /**
-     * The name under which the application installed a recipe of the kit.
-     */
-    public function kit(string $recipe): string
-    {
-        return $this->kit->name($recipe);
     }
 
     /**

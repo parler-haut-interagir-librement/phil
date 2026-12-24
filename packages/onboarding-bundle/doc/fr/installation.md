@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=154314708645f9558f20d06a8fbe169ad7e0fde10c2b0b186a42ae7609db2707 -->
+<!-- phil-dev source-sha256=d67fae877a2ed4fa2f931cd9b254668a8973f18dc1074482cf0a21354ecfc717 -->
 # Installation
 
 ## Prérequis
@@ -27,6 +27,7 @@ composer require phil/onboarding-bundle
 // config/bundles.php
 return [
     // …
+    Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
     Phil\OnboardingBundle\PhilOnboardingBundle::class => ['all' => true],
 ];
 ```
@@ -114,7 +115,10 @@ php bin/console ux:install button --kit=github.com/parler-haut-interagir-libreme
 
 La recette se trouve sous le sous-répertoire des composants de la
 configuration `ux_toolkit` ; dans un environnement où le Toolkit n'est pas activé, comme l'est souvent la production,
-répétez-le dans l'option `kit_subdirectory`.
+répétez-le dans l'option `phil_ux_kit.components.subdirectory`.
+
+Le kit, dont le bundle est enregistré à côté de celui-ci, avertit d'une recette qui manque à la construction du
+conteneur.
 
 ## Les ressources
 

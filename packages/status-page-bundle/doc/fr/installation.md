@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7485bc8cfef159de1120f1028c28d8d39fe23bb76d4b4d79b15f23dfdc9f3be -->
+<!-- phil-dev source-sha256=d66413ef19d3148c8f9f9bd0bf48d395b05a76efb001f6cb84e9a5db40114b54 -->
 # Installation
 
 ## Prérequis
@@ -30,6 +30,7 @@ importe les routes dans `config/routes/phil_status_page.yaml`. Sans Flex :
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\StatusPageBundle\PhilStatusPageBundle::class => ['all' => true],
 ```
 
@@ -54,4 +55,7 @@ php bin/console ux:install badge --kit=github.com/parler-haut-interagir-libremen
 
 On les trouve sous le sous-répertoire des composants de la configuration `ux_toolkit` ;
 dans un environnement où le Toolkit n'est pas activé, comme l'est souvent la production, répétez-le dans
-`kit_subdirectory`.
+`phil_ux_kit.components.subdirectory`.
+
+Le kit, dont le bundle est enregistré à côté de celui-ci, avertit d'une recette qui manque à la construction du
+conteneur.

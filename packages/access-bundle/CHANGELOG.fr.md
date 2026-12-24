@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fedaab30a39da3049384dfc2c2808a921b2c1e9702fa23e6c4061faedda5aa02 -->
+<!-- phil-dev source-sha256=4d8ab09b296efbe6d15f3762625d362c3979506a5b5b1769bbc816f1bbdee648 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/access-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- **Rupture.** Le bundle exige `phil/ux-kit-bundle` 0.11, dont le bundle est à enregistrer, et nomme les recettes par
+  son `phil_ux_kit()`. L'option `phil_access.kit_subdirectory`, la classe `KitComponents` et la méthode `kit()` des deux
+  composants disparaissent : écrivez `phil_ux_kit.components.subdirectory` à la place de l'option, et `phil_ux_kit()` à
+  la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
+- Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
+  l'application n'a pas installées, avec les commandes qui les installent.
 
 ## 0.3.3-alpha - 2026-12-22
 

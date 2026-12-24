@@ -33,8 +33,8 @@
 | `Infrastructure\Settings\SettingsVisibility` | The visibility among the settings |
 | `Infrastructure\Http\ReactionController`, `ReactionGuard` | The plain form and its checks |
 | `Infrastructure\Twig\Components\ReactionsComponent` | The Live Component `PhilReactions`, and the language its list of names is written in |
-| `Infrastructure\Twig\KitComponents`, `ReactionsTwig` | The names of the recipes; `reactions_preload` |
-| `Infrastructure\DependencyInjection\*` | `ReactionsServices`, with the extension of twig/intl-extra when TwigExtraBundle is absent; `CsrfProtectionPass`, `KitSubdirectoryPass` |
+| `Infrastructure\Twig\ReactionsTwig` | `reactions_preload` |
+| `Infrastructure\DependencyInjection\*` | `ReactionsServices`, with the extension of twig/intl-extra when TwigExtraBundle is absent; `CsrfProtectionPass` |
 | `config/routes.php` | The route of the plain form |
 | `templates/components/Reactions.html.twig`, `templates/stopped.html.twig` | The component and the page of a stopped reaction |
 | `translations/phil_reactions.{en,fr}.php` | The texts |

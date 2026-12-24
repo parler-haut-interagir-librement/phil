@@ -20,13 +20,18 @@ use Phil\UxKitBundle\Application\ImageOrigin;
 use Phil\UxKitBundle\Application\ImageTextCheck;
 use Phil\UxKitBundle\Application\PictureProps;
 use Phil\UxKitBundle\Application\Quantities;
+use Phil\UxKitBundle\Application\RecipeNames;
 use Phil\UxKitBundle\Application\TermHighlighter;
 use Phil\UxKitBundle\Infrastructure\Console\MigrateImagesCommand;
 use Phil\UxKitBundle\Infrastructure\DependencyInjection\ImageFiltersPass;
+use Phil\UxKitBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
+use Phil\UxKitBundle\Infrastructure\DependencyInjection\RequiredRecipesPass;
 use Phil\UxKitBundle\Infrastructure\LiipImagine\ImageFilters;
 use Phil\UxKitBundle\Infrastructure\StructuredData\ImageJsonLd;
 use Phil\UxKitBundle\Infrastructure\Twig\CelebrationExtension;
 use Phil\UxKitBundle\Infrastructure\Twig\ImageExtension;
+use Phil\UxKitBundle\Infrastructure\Twig\KitExtension;
+use Phil\UxKitBundle\Infrastructure\Twig\RequiredRecipes;
 use Phil\UxKitBundle\Infrastructure\Twig\SeasonalDecorExtension;
 use Phil\UxKitBundle\Infrastructure\Twig\TextExtension;
 use Phil\UxKitBundle\Infrastructure\UxImage\UxImageProps;
@@ -37,6 +42,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ReferenceConfigurator;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\UX\Image\Renderer\ImageRendererInterface;
 
 /**
@@ -49,8 +55,9 @@ use Symfony\UX\Image\Renderer\ImageRendererInterface;
  * `celebrate()`, the Turbo Stream that plays a celebration from the server, with `celebration_messages()`, the words it
  * says in turn; and `seasonal_decor()`, the holiday of the day and its decor, from the rules of phil/almanac in the
  * configuration, when the seasonal decor is on; and the filters of numbers and texts, `signed`, `value_change`,
- * `number_compact`, `bytes`, `duration_long` and `highlight_terms`. With the Console component, `phil:ux-kit:migrate-images` proposes the image recipes in place of the
- * images written by hand.
+ * `number_compact`, `bytes`, `duration_long` and `highlight_terms`; and `phil_ux_kit()`, the name of a component in the
+ * application, with a warning for the recipes the bundles declare and the application has not installed. With the
+ * Console component, `phil:ux-kit:migrate-images` proposes the image recipes in place of the images written by hand.
  */
 final class PhilUxKitBundle extends AbstractBundle
 {
@@ -64,6 +71,8 @@ final class PhilUxKitBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new ImageFiltersPass());
+        $container->addCompilerPass(new KitSubdirectoryPass());
+        $container->addCompilerPass(new RequiredRecipesPass());
     }
 
     #[Override]
@@ -71,6 +80,24 @@ final class PhilUxKitBundle extends AbstractBundle
     {
         $definition->rootNode()
             ->children()
+                ->arrayNode('components')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('subdirectory')
+                            ->info('The subdirectory of the components directory the recipes are installed in, "ui" for "<twig:ui:Button>". When null, that of the UX Toolkit, which production often leaves out: say it there. An empty text is the directory itself.')
+                            ->defaultNull()
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('recipes')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('check')
+                            ->info('Whether the recipes the bundles declare and the application has not installed are logged as a warning when the container is built. Turn it off when classes stand in for the templates of the recipes.')
+                            ->defaultTrue()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('image')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -137,6 +164,7 @@ final class PhilUxKitBundle extends AbstractBundle
         $builder->registerForAutoconfiguration(PicturePropsProvider::class)->addTag(self::PICTURE_PROPS_TAG);
 
         $services = $container->services();
+        $this->loadRecipes($config, $services);
         $services->set(ImageOrigin::class)
             ->args([$hosts, $allowLocalhost]);
         $services->set(ImageTextCheck::class);
@@ -208,6 +236,37 @@ final class PhilUxKitBundle extends AbstractBundle
             ->tag('twig.runtime');
 
         $this->loadSeasonal(\is_array($config['seasonal'] ?? null) ? $config['seasonal'] : [], $container);
+    }
+
+    /**
+     * `phil_ux_kit()`, and the check of the recipes the bundles declare.
+     *
+     * @param array<array-key, mixed> $config
+     */
+    private function loadRecipes(array $config, ServicesConfigurator $services): void
+    {
+        $components = \is_array($config['components'] ?? null) ? $config['components'] : [];
+        $recipes = \is_array($config['recipes'] ?? null) ? $config['recipes'] : [];
+
+        $services->set(RecipeNames::class)
+            ->args([$components['subdirectory'] ?? null]);
+        $services->set(KitExtension::class)
+            ->args([new ReferenceConfigurator(RecipeNames::class)])
+            ->tag('twig.attribute_extension')
+            ->tag('twig.runtime');
+
+        if (true === ($recipes['check'] ?? true)) {
+            $services->set(RequiredRecipes::class)
+                ->args([
+                    [],
+                    \dirname(__DIR__),
+                    new ReferenceConfigurator(RecipeNames::class),
+                    new ReferenceConfigurator('ux.twig_component.component_template_finder')->nullOnInvalid(),
+                    new ReferenceConfigurator('logger')->nullOnInvalid(),
+                ])
+                ->tag('kernel.cache_warmer')
+                ->tag('monolog.logger', ['channel' => 'phil_ux_kit']);
+        }
     }
 
     /**

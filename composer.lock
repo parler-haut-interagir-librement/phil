@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ced2e3331e1f3102405a87ed1046a26a",
+    "content-hash": "e5c06e38ca653e2765c359506f3c243b",
     "packages": [],
     "packages-dev": [
         {
@@ -5298,7 +5298,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit-bundle",
-                "reference": "7231a35c046b5fda2e7651346204df58440f4404"
+                "reference": "ae49ca7181c2a2aeca32224d62e00a968cac0afd"
             },
             "require": {
                 "ext-intl": "*",
@@ -5329,6 +5329,7 @@
                 "symfony/asset": "^8.2",
                 "symfony/asset-mapper": "^8.2",
                 "symfony/console": "^8.2",
+                "symfony/filesystem": "^8.2",
                 "symfony/framework-bundle": "^8.2",
                 "symfony/panther": "^2.4",
                 "symfony/routing": "^8.2.2",
@@ -5358,7 +5359,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.10.x-dev"
+                    "dev-main": "0.11.x-dev"
                 }
             },
             "autoload": {

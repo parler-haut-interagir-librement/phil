@@ -19,4 +19,5 @@ return new Configuration()
     ->addPathToScan(__DIR__.'/tests', isDev: true)
     ->ignoreErrorsOnPackages(['phil/media-bundle', 'phil/privacy-bundle', 'phil/settings-bundle', 'phil/user-blocks', 'symfony/messenger', 'symfony/security-core'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreErrorsOnPackages(['symfony/translation', 'symfony/ux-twig-component'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
-    ->ignoreErrorsOnExtension('ext-intl', [ErrorType::UNUSED_DEPENDENCY]);
+    ->ignoreErrorsOnExtension('ext-intl', [ErrorType::UNUSED_DEPENDENCY])
+    ->ignoreErrorsOnPackage('phil/ux-kit-bundle', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);

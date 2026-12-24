@@ -32,8 +32,8 @@
 | `Infrastructure\Doctrine\DoctrineDataSource` | Rows from a QueryBuilder |
 | `Infrastructure\Http\TableGuard`, `TableController` | The checks of a change; the routes of plain forms |
 | `Infrastructure\Http\TableExportController`, `Infrastructure\Export\TableExports` | The export of a table; its links and checks |
-| `Infrastructure\DependencyInjection\DataTablesPass`, `CsrfProtectionPass`, `KitSubdirectoryPass` | The tables by name; the CSRF protection required; the subdirectory of the recipes |
-| `Infrastructure\Twig\DataTableExtension`, `KitComponents` | `phil_data_table_kit()`, the name of a recipe of the kit; `phil_data_table_cell()`, a block cell |
+| `Infrastructure\DependencyInjection\DataTablesPass`, `CsrfProtectionPass` | The tables by name; the CSRF protection required |
+| `Infrastructure\Twig\DataTableExtension` | `phil_data_table_cell()`, a block cell |
 | `Infrastructure\Twig\CellBlocks` | The block cells drawn by a `Twig\BlockChain` of the cell themes and the column's template, kept for the request and dropped by `kernel.reset` |
 | `Infrastructure\Security\AuthorizationCheckerAccess` | Symfony Security's voters |
 | `Infrastructure\Settings\SettingsTablePreferences` | The preferences in phil/settings-bundle |

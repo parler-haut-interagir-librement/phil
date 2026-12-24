@@ -6,7 +6,6 @@ namespace Phil\OnboardingBundle;
 
 use Override;
 use Phil\OnboardingBundle\Domain\Flow\Completion;
-use Phil\OnboardingBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\OnboardingBundle\Infrastructure\DependencyInjection\OnboardingPass;
 use Phil\OnboardingBundle\Infrastructure\DependencyInjection\OnboardingServices;
 use Phil\OnboardingBundle\Infrastructure\Http\OnboardingRequest;
@@ -57,10 +56,6 @@ final class PhilOnboardingBundle extends AbstractBundle
                 ->end()
                 ->scalarNode('answer_grants')
                     ->info('The AnswerGrants service granting the roles and subscriptions of the answers; required when a choice grants any.')
-                    ->defaultNull()
-                ->end()
-                ->scalarNode('kit_subdirectory')
-                    ->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null. To set in an environment without the Toolkit.')
                     ->defaultNull()
                 ->end()
                 ->scalarNode('tour_preference')
@@ -173,6 +168,5 @@ final class PhilOnboardingBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new OnboardingPass());
-        $container->addCompilerPass(new KitSubdirectoryPass());
     }
 }

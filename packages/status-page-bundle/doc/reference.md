@@ -44,9 +44,8 @@
 | `Infrastructure\Messenger\PushStatusSnapshotHandler` | Handles `PushStatusSnapshot`. |
 | `Infrastructure\Scheduler\StatusPageSchedule` | The schedule `phil_status_page`. |
 | `Infrastructure\Twig\TwigPageRenderer` | The page drawn by Twig. |
-| `Infrastructure\Twig\StatusPageExtension` | `phil_status_kit()`, `phil_status_variant()`. |
-| `Infrastructure\Twig\KitComponents` | The names of the kit's recipes. |
-| `Infrastructure\DependencyInjection\StatusPageServices`, `MonitoringPass`, `KitSubdirectoryPass` | The wiring. |
+| `Infrastructure\Twig\StatusPageExtension` | `phil_status_variant()`. |
+| `Infrastructure\DependencyInjection\StatusPageServices`, `MonitoringPass` | The wiring. |
 
 ## Services
 

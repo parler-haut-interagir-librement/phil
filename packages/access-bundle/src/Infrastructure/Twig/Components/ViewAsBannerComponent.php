@@ -6,7 +6,6 @@ namespace Phil\AccessBundle\Infrastructure\Twig\Components;
 
 use Phil\AccessBundle\Application\ViewAs;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsController;
-use Phil\AccessBundle\Infrastructure\Twig\KitComponents;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
@@ -22,7 +21,6 @@ final readonly class ViewAsBannerComponent
 
     public function __construct(
         private ViewAs $viewAs,
-        private KitComponents $kit,
         private UrlGeneratorInterface $urls,
         private CsrfTokenManagerInterface $tokens,
     ) {
@@ -44,10 +42,5 @@ final readonly class ViewAsBannerComponent
     public function token(): string
     {
         return $this->tokens->getToken(ViewAsController::TOKEN_ID)->getValue();
-    }
-
-    public function kit(string $recipe): string
-    {
-        return $this->kit->name($recipe);
     }
 }

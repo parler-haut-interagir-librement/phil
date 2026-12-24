@@ -47,9 +47,7 @@ Every public type of the package, with its role.
 | `Phil\AccessBundle\Infrastructure\Twig\AccessExtension` | `access_can`, `access_visibility`, `access_viewing_as`. |
 | `Phil\AccessBundle\Infrastructure\Twig\Components\ViewAsBannerComponent` | `PhilAccess:ViewAsBanner`. |
 | `Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent` | `PhilAccess:AccessSummary`. |
-| `Phil\AccessBundle\Infrastructure\Twig\KitComponents` | The names of the kit's recipes. |
 | `Phil\AccessBundle\Infrastructure\Console\PurgeCommand` | `phil:access:purge`, in the command's tenant or, with `--all-tenants`, in each tenant in turn. |
 | `Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions` | The partitions of the DBAL tuple table. |
 | `Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices` | Registers the services. |
 | `Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass` | Stops a container without CSRF protection. |
-| `Phil\AccessBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass` | Names the recipes after the Toolkit's subdirectory. |

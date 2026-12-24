@@ -7119,11 +7119,6 @@
                             "store": null,
                             "rejected_forms": []
                         }
-                    },
-                    "kit_subdirectory": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": null,
-                        "description": "Where the recipes of the kit are, under the components directory; the subdirectory of \"ux_toolkit\" when null."
                     }
                 },
                 "additionalProperties": false

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d525e792d3544f1e893c06212b8c70b0a5c8a2e4ca58936f160a6dbcbf753771 -->
+<!-- phil-dev source-sha256=3af7c93d5a6f3d4dfe161d241819551ad209710c1a246a2b43a240d1b253d867 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/courses-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.8.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
+  plus ancienne.
 
 ## 0.8.0-alpha - 2026-12-22
 

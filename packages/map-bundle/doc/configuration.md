@@ -34,7 +34,6 @@ phil_map:
     image_tiles:
         max_pixels: 40000000
         tile_size: 256
-    kit_subdirectory: ~
 ```
 
 | Option | Default | What it does |
@@ -62,7 +61,6 @@ phil_map:
 | `booths.availability` | `null` | The service, a `BoothAvailability`, that gives the booths' states; `phil/reservation-bundle`'s when it is enabled, else none. |
 | `image_tiles.max_pixels` | `40000000` | The largest image the tiler decodes; GD holds about five bytes a pixel in memory. |
 | `image_tiles.tile_size` | `256` | The side of a tile, from 64 to 1024 pixels. |
-| `kit_subdirectory` | `null` | Where the recipes of the PHIL UX kit are installed; the subdirectory of `ux_toolkit` when null. |
 
 A tile template that is no address, or lacks a placeholder, a proxy path that `TilePath` refuses, and a PMTiles source
 without an archive stop the container from compiling.

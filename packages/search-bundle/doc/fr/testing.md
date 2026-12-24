@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=3aa6f8949fc67c503a6785c9cee0fd92534ca711a319740ad934d19015334b32 -->
+<!-- phil-dev source-sha256=7ab04fcebef99ba9274e74c9268e5f4c0bd2362fa65365ade4843711365d9289 -->
 # Tests
 
 | Aspect | Ce qui est couvert |
 |---|---|
 | `Document`, `Index`, `SearchQuery`, `SearchResult`, `Phrase`, `SynonymRule`, `InvalidSearch` | Chaque vérification et chaque borne ; les mots séparés sur toute espace ; les listes de valeurs, les facettes, les langues, les termes ; les facettes triées et plafonnées ; un refus et sa cause |
 | `SynonymExpander`, `RejectedFormSynonyms`, `SynonymStoreProvider` | L'expression la plus longue d'abord, les règles fusionnées, les variantes plafonnées, une langue lue une fois jusqu'à la réinitialisation, la liste que reçoit un moteur, les formes rejetées |
-| `SearchRequest`, `PhilSearchFilters`, `KitComponents` | Ce que contient une chaîne de requête et ce qui est écarté, les liens qui retirent des filtres ; les facettes et les valeurs affichées, les noms des recettes |
+| `SearchRequest`, `PhilSearchFilters` | Ce que contient une chaîne de requête et ce qui est écarté, les liens qui retirent des filtres ; les facettes et les valeurs affichées, les noms des recettes |
 | `DbalSearchIndex`, sa table et son écouteur | Les mots et les filtres, l'échappement, le classement, les pages, le remplacement, le retrait, le vidage, une reconstruction en une seule transaction, les noms d'index, les variantes et les expressions, les listes de valeurs, les facettes comptées sans leur propre filtre |
 | `MeilisearchIndex` | Les requêtes envoyées, les attributs filtrables fusionnés avec ceux de l'index, les valeurs de filtre avec accents, barres obliques et guillemets, les listes avec `IN`, les facettes en une recherche ou dans `/multi-search`, les synonymes, une reconstruction par échange, les réponses lues, les refus, les noms d'index |
 | `Search`, `IndexOnFlushListener`, `ReindexCommand`, `SynonymsCommand` | L'indexation, plusieurs ressources en un appel et leurs retraits en un appel par index, les brouillons, plusieurs fournisseurs, les reconstructions par lots et leur échec, les noms d'index, les `flush`, leurs entités indexées ensemble dans l'ordre des changements, les suppressions sous l'identifiant lu avant le `flush`, les `flush` en échec et vidés, les commandes, les synonymes lus ou donnés au moteur |

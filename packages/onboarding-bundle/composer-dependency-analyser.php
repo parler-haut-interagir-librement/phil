@@ -24,4 +24,5 @@ return new Configuration()
         'symfony/security-core',
         'symfony/ux-twig-component',
         'twig/twig',
-    ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackage('phil/ux-kit-bundle', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);

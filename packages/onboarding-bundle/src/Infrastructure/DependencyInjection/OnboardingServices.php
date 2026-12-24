@@ -23,7 +23,6 @@ use Phil\OnboardingBundle\Infrastructure\Memory\InMemoryProgressRepository;
 use Phil\OnboardingBundle\Infrastructure\Privacy\OnboardingPrivacy;
 use Phil\OnboardingBundle\Infrastructure\Security\SecurityCurrentUser;
 use Phil\OnboardingBundle\Infrastructure\Twig\ChecklistComponent;
-use Phil\OnboardingBundle\Infrastructure\Twig\KitComponents;
 use Phil\OnboardingBundle\Infrastructure\Twig\OnboardingExtension;
 use Phil\OnboardingBundle\Infrastructure\Twig\OnboardingView;
 use Phil\OnboardingBundle\Infrastructure\Twig\TourComponent;
@@ -44,7 +43,7 @@ use Twig\Environment;
  *
  * @phpstan-type StepConfig array{title: string, description: ?string, route: ?string, route_parameters: array<string, scalar>, target: ?string, completion: string, event: ?string, checker: ?string, skippable: bool, before: list<string>, after: list<string>, question?: QuestionDeclaration}
  * @phpstan-type FlowConfig array{title: string, description: ?string, translation_domain: string, steps: array<string, StepConfig>}
- * @phpstan-type Config array{store: string, entity_manager: string, current_user: ?string, answer_grants: ?string, kit_subdirectory: ?string, tour_preference: ?string, flows: array<string, FlowConfig>}
+ * @phpstan-type Config array{store: string, entity_manager: string, current_user: ?string, answer_grants: ?string, tour_preference: ?string, flows: array<string, FlowConfig>}
  */
 final class OnboardingServices
 {
@@ -113,7 +112,7 @@ final class OnboardingServices
                 ->addTag(self::ERASER_TAG);
         }
 
-        self::twig($container, $config['kit_subdirectory']);
+        self::twig($container);
 
         $tag = static function (ChildDefinition $definition): void {
             $definition->addTag(self::DECLARATION_TAG);
@@ -164,14 +163,11 @@ final class OnboardingServices
             ->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
     }
 
-    private static function twig(ContainerBuilder $container, ?string $kitSubdirectory): void
+    private static function twig(ContainerBuilder $container): void
     {
         if (!class_exists(Environment::class)) {
             return;
         }
-
-        // The subdirectory of the Toolkit is read by KitSubdirectoryPass when the configuration names none.
-        $container->register(KitComponents::class, KitComponents::class)->setArguments([$kitSubdirectory]);
 
         $container->register(OnboardingView::class, OnboardingView::class)
             ->setArguments([
@@ -183,7 +179,7 @@ final class OnboardingServices
             ])
             ->setPublic(true);
         $container->register(OnboardingExtension::class, OnboardingExtension::class)
-            ->setArguments([new Reference(OnboardingView::class), new Reference(KitComponents::class)])
+            ->setArguments([new Reference(OnboardingView::class)])
             ->addTag('twig.attribute_extension')
             ->addTag('twig.runtime');
 

@@ -28,7 +28,6 @@ use Phil\ReactionsBundle\Application\Reactions;
 use Phil\ReactionsBundle\Application\ReactionsPerMember;
 use Phil\ReactionsBundle\Domain\Repository\ReactionRepository;
 use Phil\ReactionsBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
-use Phil\ReactionsBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\ReactionsBundle\Infrastructure\DependencyInjection\ReactionsServices;
 use Phil\ReactionsBundle\Infrastructure\Doctrine\DoctrineReactionRepository;
 use Phil\ReactionsBundle\Infrastructure\Http\ReactionController;
@@ -42,7 +41,6 @@ use Phil\ReactionsBundle\Infrastructure\Security\AuthorizationCheckerAccess;
 use Phil\ReactionsBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\ReactionsBundle\Infrastructure\Settings\SettingsVisibility;
 use Phil\ReactionsBundle\Infrastructure\Twig\Components\ReactionsComponent;
-use Phil\ReactionsBundle\Infrastructure\Twig\KitComponents;
 use Phil\ReactionsBundle\Infrastructure\Twig\ReactionsTwig;
 use Phil\ReactionsBundle\Infrastructure\UserBlocks\UserBlocksReactions;
 use Phil\ReactionsBundle\PhilReactionsBundle;
@@ -68,7 +66,6 @@ use Twig\Extra\TwigExtraBundle\DependencyInjection\TwigExtraExtension;
 #[CoversClass(PhilReactionsBundle::class)]
 #[CoversClass(ReactionsServices::class)]
 #[CoversClass(CsrfProtectionPass::class)]
-#[CoversClass(KitSubdirectoryPass::class)]
 final class PhilReactionsBundleTest extends TestCase
 {
     public function testTheDefaults(): void
@@ -89,7 +86,6 @@ final class PhilReactionsBundleTest extends TestCase
         self::assertSame(SymfonyThrottle::class, (string) $container->getAlias(ReactionThrottle::class));
         self::assertSame(['everyone', 'everyone', 'nobody'], $container->getDefinition(ConfiguredVisibility::class)->getArguments());
         self::assertEquals([new Reference('limiter.phil_reactions'), new Reference('clock')], $container->getDefinition(SymfonyThrottle::class)->getArguments());
-        self::assertSame([null], $container->getDefinition(KitComponents::class)->getArguments());
         self::assertFalse($container->hasDefinition(EventsOnTheBus::class));
         self::assertFalse($container->hasDefinition(SettingsVisibility::class));
         self::assertFalse($container->hasDefinition(MediaEmojiImages::class));
@@ -110,7 +106,7 @@ final class PhilReactionsBundleTest extends TestCase
         self::assertTrue($container->getDefinition(ReactionController::class)->isPublic());
         self::assertEquals([new Reference('security.csrf.token_manager'), new Reference('uri_signer'), new Reference('router')], $container->getDefinition(ReactionGuard::class)->getArguments());
         self::assertEquals([new Reference(Reactions::class), new Reference(CurrentMember::class), new Reference(ReactionGuard::class), new Reference('twig'), new Reference('translator')], $container->getDefinition(ReactionController::class)->getArguments());
-        self::assertEquals([new Reference(Reactions::class), new Reference(ReactionBoard::class), new Reference(CurrentMember::class), new Reference(ReactionGuard::class), new Reference(KitComponents::class), new Reference('request_stack'), new Reference('translator')], $container->getDefinition(ReactionsComponent::class)->getArguments());
+        self::assertEquals([new Reference(Reactions::class), new Reference(ReactionBoard::class), new Reference(CurrentMember::class), new Reference(ReactionGuard::class), new Reference('request_stack'), new Reference('translator')], $container->getDefinition(ReactionsComponent::class)->getArguments());
         self::assertEquals([new Reference(ReactionRepository::class), new Reference(ReactionCatalog::class), new Reference(ReactionAccess::class), new Reference(CurrentMember::class), new Reference(VisibilityPolicy::class), new Reference(MemberNames::class), new Reference('translator'), new Reference(ReactionsPerMember::class)], $container->getDefinition(ReactionBoard::class)->getArguments());
         self::assertEquals([new Reference(ReactionBoard::class)], $container->getDefinition(ReactionsTwig::class)->getArguments());
         self::assertTrue($container->getDefinition(ReactionsTwig::class)->isAutoconfigured());
@@ -148,7 +144,6 @@ final class PhilReactionsBundleTest extends TestCase
             'member_names' => 'c',
             'visibility_policy' => 'd',
             'rate_limiter' => 'limiter.mine',
-            'kit_subdirectory' => 'ui',
             'per_member' => 3,
         ]);
 
@@ -171,7 +166,6 @@ final class PhilReactionsBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(DenyingReactionAccess::class));
         self::assertFalse($container->hasDefinition(NoCurrentMember::class));
         self::assertEquals(new Reference('limiter.mine'), $container->getDefinition(SymfonyThrottle::class)->getArgument(0));
-        self::assertSame(['ui'], $container->getDefinition(KitComponents::class)->getArguments());
     }
 
     public function testOneAudienceGivenLeavesTheOthersInPlace(): void
@@ -398,14 +392,6 @@ final class PhilReactionsBundleTest extends TestCase
         self::assertSame('security.csrf.token_manager', CsrfProtectionPass::TOKEN_MANAGER);
     }
 
-    public function testTheSubdirectoryOfTheToolkit(): void
-    {
-        self::assertSame('', $this->kit(null, null));
-        self::assertSame('ui', $this->kit(null, 'ui'));
-        self::assertSame('own', $this->kit('own', 'ui'));
-        self::assertSame('', $this->kit(null, false));
-    }
-
     public function testTheBuildAddsThePasses(): void
     {
         $container = new ContainerBuilder();
@@ -413,21 +399,6 @@ final class PhilReactionsBundleTest extends TestCase
 
         $classes = array_map(get_class(...), $container->getCompilerPassConfig()->getBeforeOptimizationPasses());
         self::assertContains(CsrfProtectionPass::class, $classes);
-        self::assertContains(KitSubdirectoryPass::class, $classes);
-    }
-
-    private function kit(?string $own, string|false|null $toolkit): mixed
-    {
-        $container = new ContainerBuilder();
-        $container->register(KitComponents::class)->setArguments([$own]);
-
-        if (null !== $toolkit) {
-            $container->setParameter('.ux_toolkit.components.subdirectory', false === $toolkit ? null : $toolkit);
-        }
-
-        new KitSubdirectoryPass()->process($container);
-
-        return $container->getDefinition(KitComponents::class)->getArgument(0);
     }
 
     /**

@@ -37,7 +37,6 @@ phil_reactions:
     content_authors: ~           # a ContentAuthors service, required with user_blocks
     rate_limiter: limiter.phil_reactions # a rate limiter factory
     messenger: false             # whether the events are also sent on the message bus
-    kit_subdirectory: ~          # where the recipes are; the subdirectory of ux_toolkit when null
     per_member: 1                # how many reactions a member gives one content: 1, replaced by a new one, up to 20
 ```
 

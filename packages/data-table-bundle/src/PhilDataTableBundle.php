@@ -19,7 +19,6 @@ use Phil\DataTableBundle\Application\Tables;
 use Phil\DataTableBundle\Application\View\TableViews;
 use Phil\DataTableBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\DataTableBundle\Infrastructure\DependencyInjection\DataTablesPass;
-use Phil\DataTableBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\DataTableBundle\Infrastructure\Export\TableExports;
 use Phil\DataTableBundle\Infrastructure\Http\TableController;
 use Phil\DataTableBundle\Infrastructure\Http\TableExportController;
@@ -29,7 +28,6 @@ use Phil\DataTableBundle\Infrastructure\Settings\SettingsTablePreferences;
 use Phil\DataTableBundle\Infrastructure\Twig\CellBlocks;
 use Phil\DataTableBundle\Infrastructure\Twig\Components\TableComponent;
 use Phil\DataTableBundle\Infrastructure\Twig\DataTableExtension;
-use Phil\DataTableBundle\Infrastructure\Twig\KitComponents;
 use Phil\DataTableExport\ExportWriters;
 use Phil\SettingsBundle\Application\Contract\CurrentUser;
 use Phil\SettingsBundle\Application\Settings;
@@ -65,7 +63,6 @@ final class PhilDataTableBundle extends AbstractBundle
     {
         $container->addCompilerPass(new CsrfProtectionPass());
         $container->addCompilerPass(new DataTablesPass());
-        $container->addCompilerPass(new KitSubdirectoryPass());
     }
 
     #[Override]
@@ -84,10 +81,6 @@ final class PhilDataTableBundle extends AbstractBundle
                 ->arrayNode('cell_themes')
                     ->info("The templates whose blocks draw the cells of Column::block() before the column's own template, the first one over the others.")
                     ->scalarPrototype()->cannotBeEmpty()->end()
-                ->end()
-                ->scalarNode('kit_subdirectory')
-                    ->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null. To set in an environment without the Toolkit.')
-                    ->defaultNull()
                 ->end()
             ->end();
     }
@@ -123,7 +116,7 @@ final class PhilDataTableBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{access: ?string, preferences: ?string, cell_themes: list<string>, kit_subdirectory: ?string} $config */
+        /** @var array{access: ?string, preferences: ?string, cell_themes: list<string>} $config */
         $builder->registerForAutoconfiguration(DataTable::class)->addTag(DataTablesPass::TAG);
         $services = $container->services();
 
@@ -142,10 +135,8 @@ final class PhilDataTableBundle extends AbstractBundle
         $services->set(TableViews::class)->args([new Reference(StateResolver::class), new Reference(TableAccess::class), new Reference(RowValues::class), new Reference(EditValues::class), new Reference(TableOperations::class), new Reference('translator')]);
         $services->set(TableGuard::class)->args([new Reference(CsrfProtectionPass::TOKEN_MANAGER), '%kernel.secret%']);
         $services->set(TableController::class)->args([new Reference(Tables::class), new Reference(TableOperations::class), new Reference(TableGuard::class), new Reference('twig'), new Reference('translator')])->public();
-        // The subdirectory of the Toolkit is read by KitSubdirectoryPass when the configuration names none.
-        $services->set(KitComponents::class)->args([$config['kit_subdirectory']]);
         $services->set(CellBlocks::class)->args([$config['cell_themes']])->tag('kernel.reset', ['method' => 'reset']);
-        $services->set(DataTableExtension::class)->args([new Reference(KitComponents::class), new Reference(CellBlocks::class)])->tag('twig.attribute_extension')->tag('twig.runtime');
+        $services->set(DataTableExtension::class)->args([new Reference(CellBlocks::class)])->tag('twig.attribute_extension')->tag('twig.runtime');
         $services->set(ExportRows::class)->args([new Reference(StateResolver::class), new Reference(RowValues::class), new Reference('translator')]);
         $this->exports($builder);
         $services->set(TableComponent::class)

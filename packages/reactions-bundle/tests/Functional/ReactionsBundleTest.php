@@ -6,7 +6,6 @@ namespace Phil\ReactionsBundle\Tests\Functional;
 
 use Override;
 use Phil\ReactionsBundle\Infrastructure\Twig\Components\ReactionsComponent;
-use Phil\ReactionsBundle\Infrastructure\Twig\KitComponents;
 use Phil\ReactionsBundle\PhilReactionsBundle;
 use Phil\ReactionsBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -171,15 +170,6 @@ final class ReactionsBundleTest extends WebTestCase
         self::assertCount(2, $ids);
         self::assertMatchesRegularExpression('/^live-\d+-1$/', (string) $ids[0]);
         self::assertMatchesRegularExpression('/^live-\d+-2$/', (string) $ids[1]);
-    }
-
-    public function testTheSubdirectoryIsTakenFromTheToolkit(): void
-    {
-        $client = $this->client('ux-kit-bundle', 'ui', 'ada');
-        $kit = $client->getContainer()->get(KitComponents::class);
-        $this->assertInstanceOf(KitComponents::class, $kit);
-
-        self::assertSame('ui:ReactionButton', $kit->name('ReactionButton'));
     }
 
     public function testSeveralReactionsUpToTheCapWithoutJavaScript(): void

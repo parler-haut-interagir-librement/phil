@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc0918b2b425fb97f37e30b8ee76acc147f2321006e23aed88eb07157a1c3fa5 -->
+<!-- phil-dev source-sha256=e81ed613e9648a553f9a55cea038db6e2ba3cee4c015eddf84d133790bd26b0d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
+  plus ancienne.
 
 ## 0.4.0-alpha - 2026-12-22
 

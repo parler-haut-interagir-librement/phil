@@ -28,6 +28,7 @@
         "ext-sodium": "*",
         "phil/geo": "^0.2@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
         "psr/log": "^3.0",
         "symfony/cache-contracts": "^3.8",
         "symfony/config": "^8.2",
@@ -47,7 +48,6 @@
         "ext-uri": "*",
         "phil/reservation": "^0.1@dev",
         "phil/reservation-bundle": "^0.1@dev",
-        "phil/ux-kit-bundle": "^0.10@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/clock": "^1.0",
@@ -69,7 +69,6 @@
     "suggest": {
         "ext-gd": "To cut large images into the tiles of a floor plan",
         "phil/reservation-bundle": "For the states of the booths of a floor plan, from the resources they are booked as",
-        "phil/ux-kit-bundle": "For the Item recipe the list under each map is drawn with, through the Symfony UX Toolkit",
         "symfony/asset-mapper": "To serve the controller and its stylesheet without a build step, and to find whether the PMTiles packages are in the import map",
         "symfony/ux-twig-component": "For the list under each map, drawn with the Item recipe of the PHIL UX kit"
     },
@@ -88,6 +87,11 @@
     "extra": {
         "branch-alias": {
             "dev-main": "0.3.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "item"
+            ]
         }
     }
 }

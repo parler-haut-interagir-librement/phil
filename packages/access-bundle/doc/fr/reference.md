@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8cd683de3299da7cc6fb8e395f52e5f85824420703e3ee81b639069e7f93026 -->
+<!-- phil-dev source-sha256=9edd78f5bfbd1ed787ecff9baf7e035ff2332778e8e40a479d894c419aa82fcf -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -48,9 +48,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\Infrastructure\Twig\AccessExtension` | `access_can`, `access_visibility`, `access_viewing_as`. |
 | `Phil\AccessBundle\Infrastructure\Twig\Components\ViewAsBannerComponent` | `PhilAccess:ViewAsBanner`. |
 | `Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent` | `PhilAccess:AccessSummary`. |
-| `Phil\AccessBundle\Infrastructure\Twig\KitComponents` | Les noms des recettes du kit. |
 | `Phil\AccessBundle\Infrastructure\Console\PurgeCommand` | `phil:access:purge`, dans le locataire de la commande ou, avec `--all-tenants`, dans chaque locataire à tour de rôle. |
 | `Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions` | Les partitions de la table DBAL des tuples. |
 | `Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices` | Enregistre les services. |
 | `Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass` | Arrête un conteneur sans protection CSRF. |
-| `Phil\AccessBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass` | Nomme les recettes d'après le sous-répertoire du Toolkit. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c3ae296f83591e60b3c83ee99ac49d4b7a29b2455f1b5178b675dc3c204108e -->
+<!-- phil-dev source-sha256=6ff8e5f5b2cc090aeb8c2b97cddc9ce29ede4971ebb819f15b0ce134d23991e0 -->
 # Installation
 
 ```sh
@@ -9,6 +9,7 @@ Avec Symfony Flex, la recette enregistre le bundle, écrit `config/packages/phil
 mandataire de tuiles sous `/_map`. Sans elle, enregistrez le bundle dans `config/bundles.php` :
 
 ```php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\MapBundle\PhilMapBundle::class => ['all' => true],
 ```
 
@@ -46,9 +47,12 @@ rien n'est rendu depuis `vendor/` :
 php bin/console ux:install item --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-Le gabarit l'appelle par `phil_map_kit('Item')`, sous le sous-répertoire des composants de la configuration
+Le gabarit l'appelle par `phil_ux_kit('Item')`, sous le sous-répertoire des composants de la configuration
 `ux_toolkit` ; dans un environnement où le Toolkit n'est pas activé, comme l'est souvent la production, répétez-le dans
-`kit_subdirectory`.
+`phil_ux_kit.components.subdirectory`.
+
+Le kit, dont le bundle est enregistré à côté de celui-ci, avertit d'une recette qui manque à la construction du
+conteneur.
 
 ## Paquets facultatifs
 

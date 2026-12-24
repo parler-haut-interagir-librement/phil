@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e4d6a0fdc3caf6d3edb6c8097a90cf9a8e5a39bd6cb4561db22242136d37ea8 -->
+<!-- phil-dev source-sha256=7d4dbf883b204e746605dbf4e3f6ccb3b73fcd9600896fa9076133f313ea31fd -->
 # Filtres
 
 Les filtres d'une page de résultats : une case par valeur de chaque facette, avec son compte ; les valeurs choisies,
@@ -82,7 +82,7 @@ php bin/console ux:install field --kit=github.com/parler-haut-interagir-libremen
 ```
 
 Les recettes portent le nom du sous-répertoire des composants du Toolkit — avec `ui`, `ui:Checkbox` —, ou celui de
-`phil_search.kit_subdirectory`. Les textes sont dans le domaine `phil_search`, en anglais et en français.
+`phil_ux_kit.components.subdirectory`. Les textes sont dans le domaine `phil_search`, en anglais et en français.
 
 ## Le contrôleur
 

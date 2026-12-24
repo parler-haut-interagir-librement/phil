@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6f9d1bdf72fb65ab09a96aa5c82d475734f09a23c5a910e2378961c4160f321 -->
+<!-- phil-dev source-sha256=cb200a79f7058d870e2f96b279e7b3dc404f4ba7e949cff70655855b85fa483b -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_map`. Chaque option a une valeur par défaut :
@@ -35,7 +35,6 @@ phil_map:
     image_tiles:
         max_pixels: 40000000
         tile_size: 256
-    kit_subdirectory: ~
 ```
 
 | Option | Valeur par défaut | Effet |
@@ -63,7 +62,6 @@ phil_map:
 | `booths.availability` | `null` | Le service, un `BoothAvailability`, qui donne les états des kiosques ; celui de `phil/reservation-bundle` lorsqu'il est activé, sinon aucun. |
 | `image_tiles.max_pixels` | `40000000` | La plus grande image que le découpeur décode ; GD occupe environ cinq octets de mémoire par pixel. |
 | `image_tiles.tile_size` | `256` | Le côté d'une tuile, de 64 à 1024 pixels. |
-| `kit_subdirectory` | `null` | L'endroit où les recettes du kit PHIL UX sont installées ; le sous-répertoire de `ux_toolkit` lorsque la valeur est nulle. |
 
 Un gabarit de tuile qui n'est pas une adresse ou qui manque d'un substitut, un chemin de mandataire que `TilePath`
 refuse, et une source PMTiles sans archive, empêchent la compilation du conteneur.

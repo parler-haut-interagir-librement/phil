@@ -1,0 +1,8 @@
+{
+    "name": "acme/polls-bundle",
+    "extra": {
+        "phil-ux-kit": {
+            "recipes": ["button", "skip-link"]
+        }
+    }
+}

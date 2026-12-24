@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=705efb977b8df4731f1a3d223ea5d0cd81a4f5d59d4ed4e32de86940a76f9317 -->
+<!-- phil-dev source-sha256=34ddddfe5fd05de3aaed537c3b712cb25e9994a26bb9d30f1f7d88ffef44933d -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut :
@@ -38,7 +38,6 @@ phil_reactions:
     content_authors: ~           # a ContentAuthors service, required with user_blocks
     rate_limiter: limiter.phil_reactions # a rate limiter factory
     messenger: false             # whether the events are also sent on the message bus
-    kit_subdirectory: ~          # where the recipes are; the subdirectory of ux_toolkit when null
     per_member: 1                # how many reactions a member gives one content: 1, replaced by a new one, up to 20
 ```
 

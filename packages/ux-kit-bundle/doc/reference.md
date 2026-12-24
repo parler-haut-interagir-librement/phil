@@ -5,7 +5,12 @@
 | `manifest.json` | The kit: name, description, licence, homepage, colour, icon, dependencies |
 | `icon.svg` | The kit's icon |
 | `.gitattributes` | Leaves the package's own files out of the archive `ux:install` downloads, but `src/` and `tests/`, which the autoload-dev of `composer.json` names |
-| `src/PhilUxKitBundle.php` | `Phil\UxKitBundle\PhilUxKitBundle`: the bundle, `phil_ux_kit.image.hosts`, `allow_localhost` and `check`, the tag `phil_ux_kit.picture_props`, and the Twig functions of the image recipes |
+| `src/PhilUxKitBundle.php` | `Phil\UxKitBundle\PhilUxKitBundle`: the bundle, `phil_ux_kit.image.hosts`, `allow_localhost` and `check`, `phil_ux_kit.components.subdirectory`, `phil_ux_kit.recipes.check`, the tag `phil_ux_kit.picture_props`, and the Twig functions of the image recipes |
+| `templates/layout.html.twig` | `@PhilUxKit/layout.html.twig`: the page the templates of the bundles extend |
+| `src/Application/RecipeNames.php`, `src/Infrastructure/Twig/KitExtension.php` | `phil_ux_kit()`: the name of a component of the kit in the application, its subdirectory first |
+| `src/Infrastructure/DependencyInjection/KitSubdirectoryPass.php` | Reads the subdirectory from the configuration of the UX Toolkit, unless `phil_ux_kit.components.subdirectory` says it |
+| `src/Infrastructure/DependencyInjection/RequiredRecipesPass.php` | Gathers `extra.phil-ux-kit.recipes` from the `composer.json` of the registered bundles |
+| `src/Infrastructure/Twig/RequiredRecipes.php` | Logs the declared recipes the application has not installed, with their commands, when the container is built |
 | `src/Application/ImageOrigin.php` | `Phil\UxKitBundle\Application\ImageOrigin`: where the image at an address, or every candidate of a `srcset`, comes from, read by `phil/url`: `local`, `external` or `refused` |
 | `src/Application/ImageSources.php` | `Phil\UxKitBundle\Application\ImageSources`: the props of a `Picture` from the files of one image among the assets of AssetMapper |
 | `src/Application/ImageTextCheck.php` | `Phil\UxKitBundle\Application\ImageTextCheck`: what a developer may have left wrong in an image, a text alternative that is the name of its file, a generic word or one that starts by saying it is an image, a missing width or height |

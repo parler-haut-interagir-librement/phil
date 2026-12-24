@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=adc18a79c68d829ed061cf1913beb501c8f1897bd25f066b4aa0f769a059bf54 -->
+<!-- phil-dev source-sha256=dc3f057ec8478da7e787ae2644399ced7b59b02f758aa6beb260819573e07c06 -->
 # Points d'extension
 
 ## `CurrentUser`
@@ -109,7 +109,7 @@ Les gabarits se redéfinissent comme ceux de tout bundle. Les événements décr
 d'agir après un changement sans modifier le bundle.
 
 Les boutons sont la copie qu'a l'application de la recette `Button`, installée par le Symfony UX Toolkit : la modifier
-les modifie, et `kit_subdirectory` dit où elle se trouve.
+les modifie, et `phil_ux_kit.components.subdirectory` dit où elle se trouve.
 
 Aucun service du bundle ne garde d'état entre les requêtes. Un `CurrentUser`, un `StepChecker`, un `AnswerGrants` ou un
 `TourPreference` de l'application n'en garde pas non plus, ou le remet à zéro avec `kernel.reset`.

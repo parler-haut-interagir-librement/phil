@@ -29,6 +29,7 @@ and imports the routes in `config/routes/phil_status_page.yaml`. Without Flex:
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\StatusPageBundle\PhilStatusPageBundle::class => ['all' => true],
 ```
 
@@ -52,4 +53,6 @@ php bin/console ux:install badge --kit=github.com/parler-haut-interagir-libremen
 ```
 
 They are found under the components subdirectory of the `ux_toolkit` configuration; in an
-environment where the Toolkit is not enabled, as production often is, repeat it in `kit_subdirectory`.
+environment where the Toolkit is not enabled, as production often is, repeat it in `phil_ux_kit.components.subdirectory`.
+
+The kit, whose bundle is registered beside this one, warns of a recipe that is missing when the container is built.

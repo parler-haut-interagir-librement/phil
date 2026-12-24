@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca7128ca76baa5c7a5f7a224e1e7c7ddf7c5083834cb1e752cc88914ff30a1e6 -->
+<!-- phil-dev source-sha256=a5e76350d900d70be2ccadb90964a51525034a8bdfaaad3116f6d583d3d7495f -->
 # Référence
 
 ## Domaine
@@ -45,9 +45,8 @@
 | `Infrastructure\Messenger\PushStatusSnapshotHandler` | Gère `PushStatusSnapshot`. |
 | `Infrastructure\Scheduler\StatusPageSchedule` | L'horaire `phil_status_page`. |
 | `Infrastructure\Twig\TwigPageRenderer` | La page dessinée par Twig. |
-| `Infrastructure\Twig\StatusPageExtension` | `phil_status_kit()`, `phil_status_variant()`. |
-| `Infrastructure\Twig\KitComponents` | Les noms des recettes du kit. |
-| `Infrastructure\DependencyInjection\StatusPageServices`, `MonitoringPass`, `KitSubdirectoryPass` | Le câblage. |
+| `Infrastructure\Twig\StatusPageExtension` | `phil_status_variant()`. |
+| `Infrastructure\DependencyInjection\StatusPageServices`, `MonitoringPass` | Le câblage. |
 
 ## Services
 

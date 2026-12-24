@@ -30,7 +30,6 @@ phil_access:
         read_only: true
     easyadmin:
         actions: { detail: view, edit: edit, delete: manage }
-    kit_subdirectory: ~
 ```
 
 | Option | Default | What it does |
@@ -49,4 +48,3 @@ phil_access:
 | `view_as.redirect` | `/` | The path of the site the forms of "view as this member" go back to; a path, never an address. |
 | `view_as.read_only` | `true` | Whether the guard answers 403, during a view, to a request that is not safe or whose controller carries `#[RefusedDuringViewAs]`. See [the boundary](view-as.md#the-boundary). |
 | `easyadmin.actions` | as shown | Each EasyAdmin action and the level it needs. Without it, the default levels map `detail`, `edit` and `delete`; other levels map `detail` to the narrowest. |
-| `kit_subdirectory` | none | Where the recipes of the kit are, under the components directory; the subdirectory of `ux_toolkit` when null. |

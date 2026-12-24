@@ -31,10 +31,9 @@
 | `Phil\OnboardingBundle\Infrastructure\Privacy\OnboardingPrivacy` | `final readonly class` | A user's progress in the export and the erasure of `phil/privacy-bundle` |
 | `Phil\OnboardingBundle\Infrastructure\Security\SecurityCurrentUser` | `final readonly class` | The current user of Symfony Security |
 | `Phil\OnboardingBundle\Infrastructure\Settings\SettingsTourPreference` | `final readonly class` | The setting `onboarding.tours` of `phil/settings-bundle` |
-| `Phil\OnboardingBundle\Infrastructure\Twig\OnboardingView`, `OnboardingExtension` | `final class` | What the templates show; the Twig functions, `phil_onboarding_kit()` among them |
-| `Phil\OnboardingBundle\Infrastructure\Twig\KitComponents` | `final readonly class` | The name of a recipe of the kit under the Toolkit's components subdirectory |
+| `Phil\OnboardingBundle\Infrastructure\Twig\OnboardingView`, `OnboardingExtension` | `final class` | What the templates show; the Twig functions |
 | `Phil\OnboardingBundle\Infrastructure\Twig\ChecklistComponent`, `TourComponent` | `final class` | `PhilOnboarding:Checklist`, `PhilOnboarding:Tour` |
-| `Phil\OnboardingBundle\Infrastructure\DependencyInjection\OnboardingServices`, `OnboardingPass`, `KitSubdirectoryPass` | `final class` | The services; the declarations of attributes, the checkers, the grants and the listeners; the subdirectory of the recipes |
+| `Phil\OnboardingBundle\Infrastructure\DependencyInjection\OnboardingServices`, `OnboardingPass` | `final class` | The services; the declarations of attributes, the checkers, the grants and the listeners; the subdirectory of the recipes |
 | `config/routes.php` | routes | The endpoints |
 | `templates/_checklist.html.twig`, `_tour.html.twig`, `_question.html.twig`, `components/*.html.twig` | templates | The checklist, the tour, the form of a question and their components |
 | `assets/src/tour_controller.js`, `assets/styles/onboarding.css` | assets | The Stimulus controller and the stylesheet |

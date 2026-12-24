@@ -1,7 +1,7 @@
 {#
  # The status page: the overall state, the incidents going on, the maintenances, each component in its state and the
  # incidents resolved within the history. Its parts are recipes of the kit — Card, Badge —, installed in the
- # application by the Symfony UX Toolkit and called by the names `phil_status_kit()` gives, drawn by the partials
+ # application by the Symfony UX Toolkit and called by the names `phil_ux_kit()` gives, drawn by the partials
  # `_badge`, `_moment`, `_incident` and `_maintenance`. It carries no script.
  #}
 {% extends layout %}
@@ -44,7 +44,7 @@
                 {% if group is not same as('') %}<h3>{{ group }}</h3>{% endif %}
                 <ul class="phil-status-page__list">
                     {% for state in states %}
-                        {% component (phil_status_kit('Card')) with {as: 'li', size: 'sm', id: 'component-' ~ state.component.id} %}
+                        {% component (phil_ux_kit('Card')) with {as: 'li', size: 'sm', id: 'component-' ~ state.component.id} %}
                             {% block content %}
                                 <p>
                                     <strong>{{ state.component.name }}</strong>

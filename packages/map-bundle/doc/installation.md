@@ -8,6 +8,7 @@ With Symfony Flex, the recipe registers the bundle, writes `config/packages/phil
 route under `/_map`. Without it, register the bundle in `config/bundles.php`:
 
 ```php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\MapBundle\PhilMapBundle::class => ['all' => true],
 ```
 
@@ -45,9 +46,11 @@ nothing is rendered from `vendor/`:
 php bin/console ux:install item --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-The template calls it through `phil_map_kit('Item')`, under the components subdirectory of the `ux_toolkit`
+The template calls it through `phil_ux_kit('Item')`, under the components subdirectory of the `ux_toolkit`
 configuration; in an environment where the Toolkit is not enabled, as production often is, repeat it in
-`kit_subdirectory`.
+`phil_ux_kit.components.subdirectory`.
+
+The kit, whose bundle is registered beside this one, warns of a recipe that is missing when the container is built.
 
 ## Optional packages
 

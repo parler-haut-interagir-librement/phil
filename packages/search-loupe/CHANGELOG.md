@@ -6,6 +6,14 @@ All notable changes to `phil/search-loupe` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Changed
+
+- Accepts `phil/search-bundle` 0.6, whose break concerns its Twig component only.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Security

@@ -17,7 +17,6 @@ use Phil\StatusPageBundle\Application\SnapshotPush;
 use Phil\StatusPageBundle\Application\StatusPageBuilder;
 use Phil\StatusPageBundle\Domain\ValueObject\Component;
 use Phil\StatusPageBundle\Infrastructure\Console\PushCommand;
-use Phil\StatusPageBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\StatusPageBundle\Infrastructure\DependencyInjection\MonitoringPass;
 use Phil\StatusPageBundle\Infrastructure\DependencyInjection\StatusPageServices;
 use Phil\StatusPageBundle\Infrastructure\Http\StatusPageController;
@@ -29,7 +28,6 @@ use Phil\StatusPageBundle\Infrastructure\Records\JsonFileRecords;
 use Phil\StatusPageBundle\Infrastructure\Scheduler\StatusPageSchedule;
 use Phil\StatusPageBundle\Infrastructure\Source\DeclaredStatuses;
 use Phil\StatusPageBundle\Infrastructure\Source\MonitoringStatuses;
-use Phil\StatusPageBundle\Infrastructure\Twig\KitComponents;
 use Phil\StatusPageBundle\Infrastructure\Twig\StatusPageExtension;
 use Phil\StatusPageBundle\Infrastructure\Twig\TwigPageRenderer;
 use Phil\StatusPageBundle\PhilStatusPageBundle;
@@ -48,7 +46,6 @@ use Symfony\Component\DependencyInjection\Reference;
 #[CoversClass(PhilStatusPageBundle::class)]
 #[CoversClass(StatusPageServices::class)]
 #[CoversClass(MonitoringPass::class)]
-#[CoversClass(KitSubdirectoryPass::class)]
 final class PhilStatusPageBundleTest extends TestCase
 {
     public function testTheDefaultsServeAPageOfDeclaredStatesFromTheConfiguration(): void
@@ -72,10 +69,9 @@ final class PhilStatusPageBundleTest extends TestCase
         self::assertSame(['incidents' => [], 'maintenances' => []], $container->getDefinition(ConfiguredRecords::class)->getArgument(0));
         self::assertSame(TwigPageRenderer::class, (string) $container->getAlias(PageRenderer::class));
         self::assertSame([TwigPageRenderer::LAYOUT, null], \array_slice($container->getDefinition(TwigPageRenderer::class)->getArguments(), 1));
-        self::assertNull($container->getDefinition(KitComponents::class)->getArgument(0));
         self::assertTrue($container->getDefinition(StatusPageExtension::class)->hasTag('twig.attribute_extension'));
         self::assertTrue($container->getDefinition(StatusPageExtension::class)->hasTag('twig.runtime'));
-        self::assertEquals([new Reference(KitComponents::class)], $container->getDefinition(StatusPageExtension::class)->getArguments());
+        self::assertEquals([], $container->getDefinition(StatusPageExtension::class)->getArguments());
         foreach ([RecordsReader::class, JsonDocument::class, AtomFeed::class] as $id) {
             self::assertTrue($container->hasDefinition($id), $id.' is a service.');
         }
@@ -105,7 +101,6 @@ final class PhilStatusPageBundleTest extends TestCase
             'cache_max_age' => 0,
             'clock' => 'app.clock',
             'layout' => 'base.html.twig',
-            'kit_subdirectory' => 'kit',
             'monitoring' => ['cache_ttl' => 15, 'cache_pool' => 'cache.status'],
             'components' => [
                 'web-site' => ['name' => 'Website', 'description' => 'Pages', 'checks' => ['database']],
@@ -133,7 +128,6 @@ final class PhilStatusPageBundleTest extends TestCase
         self::assertSame(15, $monitoring->getArgument(5));
 
         self::assertSame(['base.html.twig', null], \array_slice($container->getDefinition(TwigPageRenderer::class)->getArguments(), 1));
-        self::assertSame('kit', $container->getDefinition(KitComponents::class)->getArgument(0));
         self::assertSame(0, $container->getDefinition(StatusPageController::class)->getArgument(5));
     }
 
@@ -331,39 +325,12 @@ final class PhilStatusPageBundleTest extends TestCase
         self::assertSame(DeclaredStatuses::class, (string) $container->getAlias(ComponentStatuses::class));
     }
 
-    public function testTheKitIsNamedAfterTheToolkitUnlessTheConfigurationSaysIt(): void
-    {
-        $container = $this->load([]);
-        $container->setParameter('.ux_toolkit.components.subdirectory', 'ui');
-        new KitSubdirectoryPass()->process($container);
-        self::assertSame('ui', $container->getDefinition(KitComponents::class)->getArgument(0));
-
-        $plain = $this->load([]);
-        new KitSubdirectoryPass()->process($plain);
-        self::assertSame('', $plain->getDefinition(KitComponents::class)->getArgument(0));
-
-        $nullToolkit = $this->load([]);
-        $nullToolkit->setParameter('.ux_toolkit.components.subdirectory', null);
-        new KitSubdirectoryPass()->process($nullToolkit);
-        self::assertSame('', $nullToolkit->getDefinition(KitComponents::class)->getArgument(0));
-
-        $own = $this->load([['kit_subdirectory' => 'kit']]);
-        $own->setParameter('.ux_toolkit.components.subdirectory', 'ui');
-        new KitSubdirectoryPass()->process($own);
-        self::assertSame('kit', $own->getDefinition(KitComponents::class)->getArgument(0));
-
-        $empty = new ContainerBuilder();
-        new KitSubdirectoryPass()->process($empty);
-        self::assertFalse($empty->hasDefinition(KitComponents::class));
-    }
-
     public function testTheBundleAddsItsPasses(): void
     {
         $container = new ContainerBuilder();
         new PhilStatusPageBundle()->build($container);
         $passes = array_map(static fn (object $pass): string => $pass::class, $container->getCompilerPassConfig()->getBeforeOptimizationPasses());
 
-        self::assertContains(KitSubdirectoryPass::class, $passes);
         self::assertContains(MonitoringPass::class, $passes);
     }
 

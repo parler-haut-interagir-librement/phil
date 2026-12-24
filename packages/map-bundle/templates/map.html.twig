@@ -21,14 +21,14 @@
             <span class="phil-map-search-status" role="status"></span>
         </p>
         {%- endif -%}
-        {%- component (phil_map_kit('Item:Group')) -%}
+        {%- component (phil_ux_kit('Item:Group')) -%}
             {%- block content -%}
                 {%- for place in view.places -%}
-                    {%- component (phil_map_kit('Item')) with {as: 'li', size: 'sm', variant: 'outline'} -%}
+                    {%- component (phil_ux_kit('Item')) with {as: 'li', size: 'sm', variant: 'outline'} -%}
                         {%- block content -%}
-                            {%- component (phil_map_kit('Item:Content')) -%}
+                            {%- component (phil_ux_kit('Item:Content')) -%}
                                 {%- block content -%}
-                                    {%- component (phil_map_kit('Item:Title')) -%}
+                                    {%- component (phil_ux_kit('Item:Title')) -%}
                                         {%- block content -%}
                                             {%- if place.href is not null -%}
                                                 <a href="{{ place.href }}">{{ place.name }}</a>
@@ -38,7 +38,7 @@
                                         {%- endblock -%}
                                     {%- endcomponent -%}
                                     {%- if place.description is not null -%}
-                                        {%- component (phil_map_kit('Item:Description')) -%}
+                                        {%- component (phil_ux_kit('Item:Description')) -%}
                                             {%- block content %}{{ place.description }}{% endblock -%}
                                         {%- endcomponent -%}
                                     {%- endif -%}

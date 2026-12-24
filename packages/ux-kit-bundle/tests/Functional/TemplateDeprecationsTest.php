@@ -12,13 +12,14 @@ use Twig\Environment;
 use Twig\Source;
 
 /**
- * Every template of every recipe compiles without a deprecation of Twig: those of today are the syntax errors of its
- * next major version, as the "??" written without parentheses next to another operator, whose precedence changes.
+ * Every template of every recipe, and the page the bundles extend, compile without a deprecation of Twig: those of
+ * today are the syntax errors of its next major version, as the "??" written without parentheses next to another
+ * operator, whose precedence changes.
  */
 #[CoversNothing]
 final class TemplateDeprecationsTest extends KitTestCase
 {
-    public function testNoTemplateOfARecipeTriggersADeprecationOfTwig(): void
+    public function testNoTemplateTriggersADeprecationOfTwig(): void
     {
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
@@ -35,7 +36,7 @@ final class TemplateDeprecationsTest extends KitTestCase
         }, \E_USER_DEPRECATED);
 
         try {
-            foreach ($recipes as $directory) {
+            foreach ([...$recipes, \dirname(__DIR__, 2).'/templates'] as $directory) {
                 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, RecursiveDirectoryIterator::SKIP_DOTS)) as $file) {
                     if ($file instanceof SplFileInfo && str_ends_with($file->getFilename(), '.twig')) {
                         ++$templates;
