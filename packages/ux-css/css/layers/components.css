@@ -4360,6 +4360,99 @@ a.isItem:hover {
 }
 
 /*
+ * An example: its bar, its scene and its code. The scene takes the surface and the colour of the text of its own scheme,
+ * without which `data-theme` would leave it those it inherits from the page.
+ */
+:where([data-slot="preview"]) {
+    border: var(--phil-border-sm) solid var(--phil-color-border);
+    border-radius: var(--phil-radius-md);
+}
+
+:where([data-slot="preview-bar"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--phil-space-xs) var(--phil-space-md);
+    padding: var(--phil-space-xs) var(--phil-space-sm);
+}
+
+:where([data-slot="preview-title"]) {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: var(--phil-text-md);
+}
+
+:where([data-slot="preview-stage"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--phil-space-md);
+    min-block-size: 8rem;
+    padding: var(--phil-space-xl) var(--phil-space-lg);
+    border-block: var(--phil-border-sm) solid var(--phil-color-border);
+    background-color: var(--phil-color-surface);
+    color: var(--phil-color-text);
+}
+
+:where([data-slot="preview-stage"] > *) {
+    max-inline-size: 100%;
+}
+
+/* A gallery measures itself against its container: without a width of its own, it would fall to zero. */
+:where([data-slot="preview-stage"] > .isGallery) {
+    inline-size: 100%;
+}
+
+:where([data-slot="preview-stage"]:has(> [data-slot="preview-frame"])) {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: start;
+    gap: 0;
+    padding: 0;
+}
+
+:where([data-slot="preview-frame"]) {
+    flex: 0 1 auto;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 24rem;
+    border: 0;
+}
+
+/* A target of 1.5rem around a thin line (WCAG 2.5.8). */
+:where([data-slot="preview-handle"]) {
+    display: grid;
+    flex: 0 0 1.5rem;
+    place-items: center;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+:where([data-slot="preview-handle"])::before {
+    inline-size: var(--phil-space-2xs);
+    block-size: var(--phil-space-xl);
+    border-radius: var(--phil-radius-full);
+    background-color: var(--phil-color-neutral-border-loud);
+    content: "";
+    forced-color-adjust: none;
+}
+
+@media (forced-colors: active) {
+    :where([data-slot="preview-handle"])::before {
+        background-color: ButtonText;
+    }
+}
+
+:where([data-slot="preview"] > details) {
+    border: 0;
+}
+
+:where([data-slot="preview"] pre) {
+    margin: 0;
+}
+
+/*
  * A header that stays at the top of the screen while the page scrolls. Anchors and the focus stop below it, by the
  * scroll padding of the root, which its controller keeps at its height. With `hasHideOnScroll` it slides away while
  * the reader scrolls down and comes back when they scroll up, never where motion is reduced; hidden, it is inert.

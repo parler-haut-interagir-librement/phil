@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\UxKitBundle\Tests\Browser;
 
+use Facebook\WebDriver\Remote\DriverCommand;
 use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Facebook\WebDriver\WebDriverDimension;
 use Facebook\WebDriver\WebDriverKeys;
@@ -573,6 +574,150 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->waitForFocus('#stay-panel [data-date="2026-03-22"]');
 
         self::assertSame([], $this->axe('#range'));
+    }
+
+    /**
+     * The scene of an example turns dark or light at its own radio buttons, the page as it was; text and surface follow.
+     */
+    #[DataProvider('modes')]
+    #[DataProvider('strictModes')]
+    public function testTheSceneOfAPreviewHasASchemeOfItsOwn(string $page): void
+    {
+        $this->open($page);
+        $this->waitUntil('!document.querySelector("#scene .isThemeSwitcher").hidden');
+        $before = $this->read('document.documentElement.dataset.theme');
+        $stage = '(() => { const style = getComputedStyle(document.querySelector("#scene-stage")); return [style.backgroundColor, style.color]; })()';
+        $clear = $this->read($stage);
+        self::assertIsArray($clear);
+        $this->focus('#scene [name="scene-theme"]:checked');
+        $this->press(WebDriverKeys::ARROW_RIGHT);
+        $this->waitUntil('document.querySelector("#scene-stage").dataset.theme === "dark"');
+        $dark = $this->read($stage);
+        self::assertIsArray($dark);
+
+        self::assertNotSame($clear[0], $dark[0]);
+        self::assertNotSame($clear[1], $dark[1]);
+        self::assertSame($before, $this->read('document.documentElement.dataset.theme'));
+        self::assertNull($this->read('localStorage.getItem("theme")'));
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+        self::assertSame([], $this->axe('#previews'));
+    }
+
+    /**
+     * The page in the frame answers to the width given by the buttons, by the keys and by a drag, and takes the scheme.
+     */
+    #[DataProvider('modes')]
+    #[DataProvider('strictModes')]
+    public function testAFramedPreviewIsResizedAtItsButtonsByTheKeysAndByADrag(string $page): void
+    {
+        $this->open($page);
+        $this->waitUntil('!document.querySelector("#framed [role=separator]").hidden');
+        $width = 'Math.round(document.querySelector("#framed-frame").getBoundingClientRect().width)';
+        $columns = 'getComputedStyle(document.querySelector("#framed-frame").contentDocument.querySelector("main")).gridTemplateColumns.split(" ").length';
+        $this->waitUntil('document.querySelector("#framed-frame").contentDocument?.querySelector("main") && 2 === '.$columns);
+        $whole = $this->read($width);
+        self::assertIsInt($whole);
+
+        $this->click('#framed [data-preview-size-param="320"]');
+        $this->waitUntil('320 === '.$width);
+        $this->waitUntil('1 === '.$columns);
+        self::assertSame(['320', '320 pixels', '320'], $this->read('["aria-valuenow", "aria-valuetext", "aria-valuemin"].map((name) => document.querySelector("#framed [role=separator]").getAttribute(name))'));
+
+        $this->focus('#framed [role=separator]');
+        $this->press($this->isRightToLeft($page) ? WebDriverKeys::ARROW_LEFT : WebDriverKeys::ARROW_RIGHT);
+        $this->waitUntil('336 === '.$width);
+        $this->press(WebDriverKeys::END);
+        $this->waitUntil($whole.' === '.$width);
+        self::assertSame('', $this->read('document.querySelector("#framed-frame").style.inlineSize'));
+
+        // Over the frame, which would take the pointer were it not held by the handle.
+        $this->drag('#framed [role=separator]', $this->isRightToLeft($page) ? 200 : -200);
+        $this->waitUntil(($whole - 200).' === '.$width);
+
+        self::assertSame('', $this->read('document.querySelector("#framed-frame").style.pointerEvents'));
+        self::assertGreaterThanOrEqual(24, $this->read('document.querySelector("#framed [role=separator]").getBoundingClientRect().width'));
+
+        $this->click('#framed [data-preview-size-param="0"]');
+        $scheme = 'document.querySelector("#framed-frame").contentDocument.documentElement.dataset.theme';
+        self::assertSame($this->read('document.querySelector("#framed-stage").dataset.theme'), $this->read($scheme));
+        $this->focus('#framed [name="framed-theme"]:checked');
+        $before = $this->read($scheme);
+        $this->press(WebDriverKeys::ARROW_RIGHT);
+        $this->waitUntil(json_encode($before, \JSON_THROW_ON_ERROR).' !== '.$scheme);
+    }
+
+    /**
+     * A drag with the mouse, across, in one command: between two, the driver forgets that the button is down.
+     */
+    private function drag(string $selector, int $across): void
+    {
+        $this->perform(\sprintf('document.querySelector(%s).scrollIntoView({block: "center"})', json_encode($selector, \JSON_THROW_ON_ERROR)));
+        $at = $this->read(\sprintf('(() => { const box = document.querySelector(%s).getBoundingClientRect(); return [Math.round(box.left + box.width / 2), Math.round(box.top + box.height / 2)]; })()', json_encode($selector, \JSON_THROW_ON_ERROR)));
+        self::assertIsArray($at);
+        $driver = $this->browser()->getWebDriver();
+        self::assertInstanceOf(RemoteWebDriver::class, $driver);
+        $driver->execute(DriverCommand::ACTIONS, ['actions' => [[
+            'type' => 'pointer',
+            'id' => 'mouse',
+            'parameters' => ['pointerType' => 'mouse'],
+            'actions' => [
+                ['type' => 'pointerMove', 'duration' => 0, 'x' => $at[0], 'y' => $at[1]],
+                ['type' => 'pointerDown', 'button' => 0],
+                ['type' => 'pointerMove', 'duration' => 100, 'origin' => 'pointer', 'x' => $across, 'y' => 0],
+                ['type' => 'pointerUp', 'button' => 0],
+            ],
+        ]]]);
+    }
+
+    /**
+     * On the narrowest screen, that of a page enlarged to 400%, nothing scrolls across.
+     */
+    #[DataProvider('modes')]
+    public function testThePreviewsAndTheBillboardFitTheNarrowestScreen(string $page): void
+    {
+        $this->browser()->manage()->window()->setSize(new WebDriverDimension(320, 800));
+
+        try {
+            $this->open($page);
+            $this->waitUntil('!document.querySelector("#framed [role=separator]").hidden');
+
+            self::assertSame([], $this->read('[...document.querySelectorAll("#previews *, #billboard *")].filter((part) => !part.closest("pre") && !part.matches(".isVisuallyHidden, .isToggleInput") && (part.getBoundingClientRect().right > document.documentElement.clientWidth + 1 || part.getBoundingClientRect().left < -1)).map((part) => part.outerHTML.slice(0, 80))'));
+        } finally {
+            $this->browser()->manage()->window()->setSize(new WebDriverDimension(1280, 800));
+        }
+    }
+
+    public function testACutTextShowsWholeWhileItsLinkHasTheFocus(): void
+    {
+        $this->open('index.html');
+        $height = 'document.querySelector("#truncated").getBoundingClientRect().height';
+        $cut = $this->read($height);
+        self::assertTrue($this->read('document.querySelector("#truncated").scrollHeight > document.querySelector("#truncated").clientHeight'));
+        // The focus of a script shows its ring only once the keyboard was used.
+        $this->press(WebDriverKeys::TAB);
+        $this->focus('#truncated a');
+
+        self::assertGreaterThan($cut, $this->read($height));
+    }
+
+    public function testTheUtilitiesMoveNothingWhereMotionIsReduced(): void
+    {
+        $names = '["#attention", "#enter"].map((selector) => getComputedStyle(document.querySelector(selector)).animationName)';
+        $this->open('index.html');
+        self::assertSame(['phil-attention', 'phil-enter'], $this->read($names));
+
+        $this->emulate([['name' => 'prefers-reduced-motion', 'value' => 'reduce']]);
+
+        try {
+            $this->open('index.html');
+            self::assertSame(['none', 'none'], $this->read($names));
+            self::assertSame('1', $this->read('getComputedStyle(document.querySelector("#enter")).opacity'));
+            $this->press(WebDriverKeys::TAB);
+            $this->focus('#lift');
+            self::assertSame('none', $this->read('getComputedStyle(document.querySelector("#lift")).translate'));
+        } finally {
+            $this->emulate([]);
+        }
     }
 
     /**

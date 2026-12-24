@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d9f2a91d4391d2056e11a8e378721ee017dfed53f8d7b6abcc12fb6d03a6cbb -->
+<!-- phil-dev source-sha256=162a8c3cdbe302dfa4cd9289d9d82e03848b72016f6189eaf17415c81b25a84f -->
 # Installation
 
 ## La feuille de style
@@ -200,6 +200,8 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | BeforeAfter | `before-after/assets/controllers/` | `assets/controllers/` |
 | ThemeSwitcher | `theme-switcher/templates/components/` | `templates/components/` |
 | ThemeSwitcher | `theme-switcher/assets/controllers/` | `assets/controllers/` |
+| Preview | `preview/templates/components/` | `templates/components/` |
+| Preview | `preview/assets/controllers/` | `assets/controllers/` |
 | StickyHeader | `sticky-header/templates/components/` | `templates/components/` |
 | StickyHeader | `sticky-header/assets/controllers/` | `assets/controllers/` |
 | Timeline | `timeline/templates/components/` | `templates/components/` |

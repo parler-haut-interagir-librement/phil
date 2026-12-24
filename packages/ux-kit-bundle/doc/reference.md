@@ -235,6 +235,9 @@
 | `theme-switcher/manifest.json`, `theme-switcher/README.md` | The `ThemeSwitcher` recipe |
 | `theme-switcher/templates/components/` | The `ThemeSwitcher` component and its `Script` |
 | `theme-switcher/assets/controllers/` | The Stimulus controller of the recipe and its core, `theme_switcher_core.js` |
+| `preview/manifest.json`, `preview/README.md` | The `Preview` recipe |
+| `preview/templates/components/` | The `Preview` component |
+| `preview/assets/controllers/` | The Stimulus controller of the recipe and its core, `preview_core.js` |
 | `sticky-header/manifest.json`, `sticky-header/README.md` | The `StickyHeader` recipe |
 | `sticky-header/templates/components/` | The `StickyHeader` component |
 | `sticky-header/assets/controllers/` | The Stimulus controller of the recipe and its core, `sticky_header_core.js` |

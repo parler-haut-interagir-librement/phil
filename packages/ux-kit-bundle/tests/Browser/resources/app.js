@@ -15,11 +15,13 @@ import lightbox from './controllers/lightbox_controller.js';
 import numberInput from './controllers/number_input_controller.js';
 import podium from './controllers/podium_controller.js';
 import popover from './controllers/popover_controller.js';
+import preview from './controllers/preview_controller.js';
 import relativeTime from './controllers/relative_time_controller.js';
 import scratchCard from './controllers/scratch_card_controller.js';
 import seasonalDecor from './controllers/seasonal_decor_controller.js';
 import tabs from './controllers/tabs_controller.js';
 import tag from './controllers/tag_controller.js';
+import themeSwitcher from './controllers/theme_switcher_controller.js';
 import time from './controllers/time_controller.js';
 import tooltip from './controllers/tooltip_controller.js';
 import tree from './controllers/tree_controller.js';
@@ -45,11 +47,13 @@ for (const [identifier, controller] of Object.entries({
     'number-input': numberInput,
     podium,
     popover,
+    preview,
     'relative-time': relativeTime,
     'scratch-card': scratchCard,
     'seasonal-decor': seasonalDecor,
     tabs,
     tag,
+    'theme-switcher': themeSwitcher,
     time,
     tooltip,
     tree,

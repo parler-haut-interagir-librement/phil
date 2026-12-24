@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4605b369117e58dde6961bab798574439f138467e8c73ba50ec5843f50ee644 -->
+<!-- phil-dev source-sha256=dd91632e03d30aeb11236fd4440ded631e5dee780e68be7d06d664998b71fb83 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1791,6 +1791,30 @@ texte ne change jamais : une politique de sécurité du contenu l'autorise par s
 |---|---|---|
 | `storageKey` | `theme` | La clé du choix dans le stockage du navigateur, la même que celle du sélecteur |
 | `nonce` | `null` | Le nonce de la politique de sécurité du contenu de la requête |
+
+## Preview
+
+`<twig:Preview>` : une `section` nommée par son titre, `data-slot="preview"`, pour les pages qui montrent des composants.
+Son contenu est la scène, dans le schéma `theme`, qu'un `ThemeSwitcher` limité à elle change à part de la page. `code`
+s'affiche comme du texte dans un `Collapsible` replié, avec un `CopyButton` ; le filtre `highlight` de
+`phil/highlight-bundle` le colore là où il est installé. Avec `src`, la scène est une page du site dans un `iframe`, dont
+le lecteur change la largeur : trois boutons, 320 pixels, 768 pixels et toute la largeur, et un `separator` que déplacent
+les flèches, Début et Fin, ou le glissement. Contrôleur `preview`, avec `src` seulement : les actions `size`, `press`,
+`grab`, `drag`, `drop` et `paint`, les cibles `stage`, `frame`, `handle` et `sizes`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `id` | `required` | Un identifiant unique, valide dans un sélecteur CSS, par lequel commencent tous les autres de l'exemple |
+| `title` | `required` | Le titre de l'exemple, qui le nomme ainsi que le cadre |
+| `code` | `null` | Le code à montrer et à copier ; aucun quand il est nul |
+| `language` | `twig` | La langue du code, pour ses couleurs |
+| `theme` | `light` | Le schéma de la scène au départ, `light` ou `dark` |
+| `isOpen` | `false` | Si le code est déplié au départ |
+| `level` | `3` | Le niveau du titre, de 1 à 6 |
+| `src` | `null` | L'URL d'une page du site à montrer dans un cadre que le lecteur redimensionne, à la place du contenu |
+
+La page du cadre doit laisser le site l'encadrer : `frame-ancestors 'self'`, ou `X-Frame-Options: SAMEORIGIN`. Le schéma
+de la scène s'écrit sur sa racine quand elle vient de la même origine ; une page d'ailleurs garde le sien.
 
 ## StickyHeader
 

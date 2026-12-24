@@ -99,6 +99,7 @@ the only kit the PHIL bundles draw with.
 | [BeforeAfter](before-after/README.md) | component | Two pictures one above the other, the first cut where a slider says. | Implemented and tested |
 | [Chart](chart/README.md) | component | A chart drawn by the server in SVG, bars or lines, with the table of its values. | Implemented and tested |
 | [ThemeSwitcher](theme-switcher/README.md) | component | The choice of the colour scheme, light, dark or the system's, kept in the browser and written on the page before it is first painted. | Implemented and tested |
+| [Preview](preview/README.md) | component | An example of a component: its scene, light or dark apart from the page, its code to copy, or a page of the site in a frame the reader resizes. | Implemented and tested |
 | [StickyHeader](sticky-header/README.md) | component | The header of the page, kept at the top of the screen, anchors stopping below it; it may slide away while the reader scrolls down, inert while hidden. | Implemented and tested |
 | [Timeline](timeline/README.md) | component | Dated entries down a line, each with its marker, its date and its content. | Implemented and tested |
 
@@ -142,8 +143,8 @@ the bundle of this package for `Image`, which lists the hosts whose images a pag
 the bundle of this package, registered, for the recipes whose words come from its `phil_ux_kit` catalogs:
 `AnimatedHeadline`, `AutosaveStatus`, `Breadcrumb`, `Carousel`, `Celebration`, `ColorPicker`, `CopyButton`,
 `DatePicker`, `Dialog`, `FileInput`, `Gallery`, `Image`, `Lightbox`, `Link`, `NumberInput`, `Pagination`, `Picture`,
-`Podium`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`, `SkipLink`, `Spinner`, `Tag`,
-`ThemeSwitcher`, `Time` and `Video`; the phil-ux stylesheet of `phil/ux-css`.
+`Podium`, `Preview`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`, `SkipLink`, `Spinner`,
+`Tag`, `ThemeSwitcher`, `Time` and `Video`; the phil-ux stylesheet of `phil/ux-css`.
 
 ## Contributing
 

@@ -123,6 +123,13 @@ return [
     'seasonal_decor.counter' => 'Eggs found: {found} of {total}',
     'seasonal_decor.hunted' => 'Every egg found!',
     'seasonal_decor.code' => 'You found the secret code!',
+    // Preview: the summary of the code, the choices of the scheme and of the width of the scene, then its handle.
+    'preview.code' => 'Code',
+    'preview.theme' => 'Theme of the example',
+    'preview.width' => '{width} pixels',
+    'preview.widths' => 'Width of the example',
+    'preview.full' => 'Full width',
+    'preview.resize' => 'Resize the example',
     // Link: what screen readers read after its text, for a page that does not exist yet and for another window.
     'link.wanted' => '(page to be written)',
     'link.external' => '(opens in a new window)',

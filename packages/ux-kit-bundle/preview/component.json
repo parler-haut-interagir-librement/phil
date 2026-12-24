@@ -1,0 +1,190 @@
+{
+    "name": "Preview",
+    "summary": "An example: its scene, light or dark apart from the page, and its code to copy.",
+    "lot": "A",
+    "element": "section",
+    "classes": [
+        "isButtonGroup",
+        "isGhost",
+        "isSmall"
+    ],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/",
+        "html": "A section, a details for its code and, with src, an iframe beside a separator."
+    },
+    "props": [
+        {
+            "name": "id",
+            "type": "string",
+            "default": null,
+            "description": "A unique identifier, which every other one of the example starts with."
+        },
+        {
+            "name": "title",
+            "type": "string",
+            "default": null,
+            "description": "The title of the example, which names it."
+        },
+        {
+            "name": "code",
+            "type": "string|null",
+            "default": null,
+            "description": "The code to show and to copy; none when null."
+        },
+        {
+            "name": "language",
+            "type": "string",
+            "default": "twig",
+            "description": "The language of the code, for its colours."
+        },
+        {
+            "name": "theme",
+            "type": "'light'|'dark'",
+            "default": "light",
+            "values": [
+                "light",
+                "dark"
+            ],
+            "description": "The scheme of the scene at first."
+        },
+        {
+            "name": "isOpen",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the code is unfolded at first."
+        },
+        {
+            "name": "level",
+            "type": "int",
+            "default": 3,
+            "description": "The level of the title, from 1 to 6."
+        },
+        {
+            "name": "src",
+            "type": "string|null",
+            "default": null,
+            "description": "The URL of a page of the site to show in a frame the reader resizes, in place of the content."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "src",
+            "description": "A page of the site in a frame, with a handle and three buttons for its width."
+        }
+    ],
+    "controller": {
+        "identifier": "preview",
+        "core": "preview_core.js",
+        "values": {
+            "widthLabel": "The width in words, {width} its place."
+        },
+        "events": []
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": [
+            "preview.width",
+            "preview.widths",
+            "preview.full",
+            "preview.theme",
+            "preview.resize",
+            "preview.code"
+        ]
+    },
+    "a11y": {
+        "role": "A region named by its title; the code, a region of its own; the handle, a separator with its width as a value.",
+        "keyboard": "On the handle, the arrows by 16 pixels, by 64 with Shift, mirrored right to left, Home and End; the buttons do the same.",
+        "live": "None.",
+        "wcag": [
+            "1.3.1",
+            "1.4.10",
+            "2.1.1",
+            "2.5.7",
+            "2.5.8",
+            "4.1.2"
+        ],
+        "notes": [
+            "The code is text, never rendered.",
+            "The width is said in words by aria-valuetext."
+        ]
+    },
+    "states": [
+        {
+            "name": "whole",
+            "description": "The frame takes all the room, whatever the screen becomes.",
+            "next": [
+                "resized"
+            ]
+        },
+        {
+            "name": "resized",
+            "description": "The frame keeps the width chosen, within its bounds.",
+            "next": [
+                "whole"
+            ]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The scene or the frame shows whole, in the scheme it was given; the code unfolds."
+        },
+        {
+            "case": "a container narrower than 320 pixels",
+            "behaviour": "The frame takes it whole."
+        },
+        {
+            "case": "a page of another site in the frame",
+            "behaviour": "It keeps its own scheme."
+        },
+        {
+            "case": "phil/highlight-bundle not installed",
+            "behaviour": "The code is written without colours."
+        },
+        {
+            "case": "an unknown theme",
+            "behaviour": "The rendering fails where Twig is strict."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/PreviewTest.php",
+                "covers": "The scene, the code escaped or coloured, the frame, two examples on one page, what fails.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/preview.test.mjs",
+                "covers": "The core, and the controller: the keys, the pointer, the buttons, the scheme of the frame.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left; the keys, the pointer, the buttons, the scheme of the frame, a phone.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

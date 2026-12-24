@@ -1766,6 +1766,30 @@ changes: a Content Security Policy allows it by its hash, `'sha256-H4rtu+mjeozEL
 | `storageKey` | `theme` | The key of the choice in the storage of the browser, the same as that of the switcher |
 | `nonce` | `null` | The nonce of the Content Security Policy of the request |
 
+## Preview
+
+`<twig:Preview>`: a `section` named by its title, `data-slot="preview"`, for the pages that show components. Its
+content is the scene, in the scheme `theme`, which a scoped `ThemeSwitcher` changes apart from the page. `code` is
+shown as text in a folded `Collapsible`, with a `CopyButton`; the filter `highlight` of `phil/highlight-bundle`
+colours it where it is installed. With `src`, the scene is a page of the site in an `iframe`, whose width the reader
+changes: three buttons, 320 pixels, 768 pixels and the full width, and a `separator` moved by the arrows, by Home and
+End, or by dragging. Controller `preview`, with `src` alone: the actions `size`, `press`, `grab`, `drag`, `drop` and
+`paint`, the targets `stage`, `frame`, `handle` and `sizes`.
+
+| Prop | Default | |
+|---|---|---|
+| `id` | `required` | A unique identifier, valid in a CSS selector, which every other one of the example starts with |
+| `title` | `required` | The title of the example, which names it and the frame |
+| `code` | `null` | The code to show and to copy; none when null |
+| `language` | `twig` | The language of the code, for its colours |
+| `theme` | `light` | The scheme of the scene at first, `light` or `dark` |
+| `isOpen` | `false` | Whether the code is unfolded at first |
+| `level` | `3` | The level of the title, from 1 to 6 |
+| `src` | `null` | The URL of a page of the site to show in a frame the reader resizes, in place of the content |
+
+The page of the frame must let the site frame it: `frame-ancestors 'self'`, or `X-Frame-Options: SAMEORIGIN`. The scheme
+of the scene is written on its root when it comes from the same origin; a page from elsewhere keeps its own.
+
 ## StickyHeader
 
 `<twig:StickyHeader>`: a `header` of class `isStickyHeader`, kept at the top of the screen while the page scrolls, its

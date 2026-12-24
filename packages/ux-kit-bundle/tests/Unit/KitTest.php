@@ -92,6 +92,7 @@ final class KitTest extends TestCase
         'pagination' => ['component', 'Pagination'],
         'podium' => ['component', 'Podium'],
         'popover' => ['component', 'Popover'],
+        'preview' => ['component', 'Preview'],
         'progress' => ['component', 'Progress'],
         'progress-ring' => ['component', 'ProgressRing'],
         'qr-code' => ['component', 'QrCode'],
@@ -346,7 +347,8 @@ final class KitTest extends TestCase
         self::assertNotSame([], $templates);
 
         foreach ($templates as $template) {
-            $source = (string) preg_replace('/\{#.*?#\}/s', '', (string) file_get_contents($template));
+            // Nor is a prop given to another component, `:isScoped="true"`, a class.
+            $source = (string) preg_replace(['/\{#.*?#\}/s', '/\s:(?:is|has)[A-Z][A-Za-z]+(?==")/'], '', (string) file_get_contents($template));
             preg_match_all('/\\b(?:is|has)[A-Z][A-Za-z]+\\b/', $source, $classes);
             // A boolean prop named as a variant, `isLocal` of Time, is a variable of the template: it is a class only
             // where the template writes it as one, in a string of Twig or a class attribute.

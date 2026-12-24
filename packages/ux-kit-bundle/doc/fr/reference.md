@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec6aaf4d6bdac31aedbf768820018bd5c8e3a62091988dfdf92bf3d8dcb8e258 -->
+<!-- phil-dev source-sha256=92f41cdcf1fdfed2e91a4bb3e0f36c8aef209d6e75471b6d9d9e79c5c2415bc4 -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -236,6 +236,9 @@
 | `theme-switcher/manifest.json`, `theme-switcher/README.md` | La recette `ThemeSwitcher` |
 | `theme-switcher/templates/components/` | Le composant `ThemeSwitcher` et son `Script` |
 | `theme-switcher/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `theme_switcher_core.js` |
+| `preview/manifest.json`, `preview/README.md` | La recette `Preview` |
+| `preview/templates/components/` | Le composant `Preview` |
+| `preview/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `preview_core.js` |
 | `sticky-header/manifest.json`, `sticky-header/README.md` | La recette `StickyHeader` |
 | `sticky-header/templates/components/` | Le composant `StickyHeader` |
 | `sticky-header/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `sticky_header_core.js` |

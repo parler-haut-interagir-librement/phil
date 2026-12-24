@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bdeb06bdf0fc1a75c407403ff1dcde368f17480f441e7ec0baf618a11747092 -->
+<!-- phil-dev source-sha256=169fa9db0bd92ef0e7dd7c85a5e00ee13dfb38d1570a42efe00c065ef689fec1 -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
@@ -100,6 +100,7 @@ le seul kit avec lequel les bundles PHIL dessinent.
 | [BeforeAfter](before-after/README.md) | composant | Deux images l'une sur l'autre, la première coupée là où le dit un curseur. | Implémenté et testé |
 | [Chart](chart/README.md) | composant | Un graphique dessiné par le serveur en SVG, en barres ou en lignes, avec le tableau de ses valeurs. | Implémenté et testé |
 | [ThemeSwitcher](theme-switcher/README.md) | composant | Le choix du schéma de couleurs, clair, sombre ou celui du système, gardé dans le navigateur et écrit sur la page avant sa première peinture. | Implémenté et testé |
+| [Preview](preview/README.md) | composant | Un exemple de composant : sa scène, claire ou sombre à part de la page, son code à copier, ou une page du site dans un cadre que le lecteur redimensionne. | Implémenté et testé |
 | [StickyHeader](sticky-header/README.md) | composant | L'en-tête de la page, gardé en haut de l'écran, les ancres s'arrêtant sous lui ; il peut glisser hors de l'écran pendant que le lecteur défile vers le bas, inerte tant qu'il est caché. | Implémenté et testé |
 | [Timeline](timeline/README.md) | composant | Des entrées datées le long d'une ligne, chacune avec son marqueur, sa date et son contenu. | Implémenté et testé |
 
@@ -143,8 +144,8 @@ StimulusBundle pour les recettes qui bougent et l'aperçu flou d'`Image` ; `twig
 composant Translation et le bundle de ce paquet, enregistré, pour les recettes dont les mots viennent de ses catalogues
 `phil_ux_kit` : `AnimatedHeadline`, `AutosaveStatus`, `Breadcrumb`, `Carousel`, `Celebration`, `ColorPicker`,
 `CopyButton`, `DatePicker`, `Dialog`, `FileInput`, `Gallery`, `Image`, `Lightbox`, `Link`, `NumberInput`, `Pagination`,
-`Picture`, `Podium`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`, `SkipLink`, `Spinner`, `Tag`,
-`ThemeSwitcher`, `Time` et `Video` ; la feuille de style phil-ux de `phil/ux-css`.
+`Picture`, `Podium`, `Preview`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`, `SkipLink`,
+`Spinner`, `Tag`, `ThemeSwitcher`, `Time` et `Video` ; la feuille de style phil-ux de `phil/ux-css`.
 
 ## Contribuer
 
