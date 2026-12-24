@@ -13,7 +13,7 @@
     </p>
 
     {% if done == 'machine-translated' %}<p class="done" role="status">{{ count }} segment{{ count == 1 ? '' : 's' }} proposed by machine translation.</p>{% elseif done == 'commented' %}<p class="done" role="status">Comment added.</p>{% elseif done == 'uncommented' %}<p class="done" role="status">Comment removed.</p>{% elseif done %}<p class="done" role="status">Segment {{ done }}.</p>{% endif %}
-    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if error %}<p class="error" role="alert">{{ error }}{% if refused_anchor %} <a href="#{{ refused_anchor }}">Go to the segment</a>{% endif %}</p>{% endif %}
 
     {% if report %}
         <section class="report" role="status">
@@ -24,7 +24,32 @@
                     {% for skipped in report.skipped %}<li><code>{{ skipped.key }}</code>: {{ skipped.reason.value }}</li>{% endfor %}
                 </ul>
             {% endif %}
+            {% if report.conflicts is not empty %}<p>{{ report.conflicts|length }} segment{{ report.conflicts|length == 1 ? '' : 's' }} changed on this site since the export: the site’s version was kept. <a href="#conflicts">Choose a version</a></p>{% endif %}
         </section>
+        {% if report.conflicts is not empty %}
+            <section class="conflicts" id="conflicts">
+                <h2>Two versions of the same segment</h2>
+                <form method="post" action="{{ urls.resolve }}" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_cookie }}">
+                    <input type="hidden" name="pending" value="{{ pending }}">
+                    {% for conflict in report.conflicts %}
+                        <fieldset class="conflict">
+                            <legend><code>{{ conflict.segment.key }}</code></legend>
+                            <p>Source: <code lang="{{ source_language }}">{{ conflict.segment.source }}</code></p>
+                            <p>
+                                <label><input type="radio" name="choice[{{ loop.index0 }}]" value="site" required> Keep the site’s version ({{ conflict.segment.state.value }})</label>
+                                {% if conflict.segment.target is null %}<em>no target</em>{% else %}<code lang="{{ target_language }}">{{ conflict.segment.target }}</code>{% endif %}
+                            </p>
+                            <p>
+                                <label><input type="radio" name="choice[{{ loop.index0 }}]" value="file" required> Take the file’s version ({{ conflict.state.value }})</label>
+                                <code lang="{{ target_language }}">{{ conflict.target }}</code>
+                            </p>
+                        </fieldset>
+                    {% endfor %}
+                    <button type="submit">Apply these choices</button>
+                </form>
+            </section>
+        {% endif %}
     {% endif %}
 
     <section class="exchange">
@@ -49,6 +74,7 @@
         <tbody>
         {% for row in rows %}
             {% set segment = row.segment %}
+            {% set mine = refused and refused.key == segment.key and not row.shown.isTarget(refused.text) ? refused : null %}
             <tr id="{{ row.anchor }}">
                 <td>
                     <span class="state state-{{ segment.state.value }}">{{ segment.state.value }}</span>
@@ -69,7 +95,14 @@
                     <form method="post" action="{{ urls.save }}">
                         <input type="hidden" name="key" value="{{ segment.key }}">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_cookie }}">
-                        <label>Target <textarea name="target" lang="{{ target_language }}">{{ segment.target }}</textarea></label>
+                        <input type="hidden" name="shown_source" value="{{ row.shown.source }}">
+                        <input type="hidden" name="shown_target" value="{{ row.shown.target }}">
+                        <label>Target <textarea name="target" lang="{{ target_language }}">{{ mine and mine.typed ? mine.text : segment.target }}</textarea></label>
+                        {% if mine and mine.typed %}
+                            <p class="kept">The field holds the text you typed. Saved: {% if segment.target is null %}<em>no target</em>{% else %}<code lang="{{ target_language }}">{{ segment.target }}</code>{% endif %}</p>
+                        {% elseif mine %}
+                            <p class="kept">The field holds the text now saved. You had read: <code lang="{{ target_language }}">{{ mine.text }}</code></p>
+                        {% endif %}
                         <button type="submit" name="action" value="save">Save</button>
                         <button type="submit" name="action" value="suggest">Propose</button>
                         {% if can_review and segment.target is not null and segment.state.value != 'stale' %}<button type="submit" name="action" value="review">Review</button>{% endif %}

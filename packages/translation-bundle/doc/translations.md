@@ -41,6 +41,10 @@ and export are such `GET` requests.
 | `confirm($document, $language, $key)` | `translated` again, for a stale segment whose target still holds |
 | `clear($document, $language, $key)` | `untranslated` |
 
+`review()` and `confirm()` take as a last argument what the person read, a `ShownSegment`: made with
+`ShownSegment::of($segment)`, or from the two fingerprints a form carried. When the source or the target stored is
+another, they throw `SegmentChanged`, and nothing is written or learnt. Without it, they approve whatever is stored.
+
 Each returns the new `Segment`, throws `NotFound` for a key the document does not have, and lets `InvalidSegment`
 through for a change the segment cannot take. A target that becomes usable — translated, reviewed or confirmed — is
 learnt by the memory, its origin the document. Each also writes who wrote and who reviewed the target, as
@@ -82,12 +86,27 @@ $report = $translations->import('article:42', LanguageTag::of('fr'), $uploadedXm
 
 `export()` writes the segments of a prepared document as XLIFF 2.1; `import()` reads XLIFF 2.x or 1.2, checks that the
 file is of the document's languages, merges it, writes the segments it changed and learns those it made usable. The
-`MergeResult` lists the keys applied and the units skipped with their reason. Both throw `NotFound` for a document not
+`MergeResult` lists the keys applied, the units skipped with their reason, and the conflicts. Both throw `NotFound` for a document not
 prepared in the language; `import()` lets through `InvalidXliff` and `InvalidLanguage` from the library.
 
 `import()` merges a unit marked `final` or `signed-off` as reviewed only when `canReview` is `true`; by default, and
 for whoever may not review, it merges it as translated, its target kept, and the `MergeResult` says so. The screen
 passes `canReview()` of the policy.
+
+### Conflicts
+
+A target changed since the file was exported stays, and is not learnt: when the file brings another text, the unit is in
+`$report->conflicts`, with the segment kept and the file's target. The XLIFF documentation of `phil/translation-memory`
+says how a change is seen, and what happens to a file that does not carry the fingerprints of an export.
+
+```php
+$pending = $translations->pending('article:42', LanguageTag::of('fr'), $report);   // the conflicts, as XLIFF
+$report = $translations->resolve('article:42', LanguageTag::of('fr'), $pending, [0 => ConflictChoice::File, 1 => ConflictChoice::Site], canReview: false);
+```
+
+`resolve()` takes the choices by position of the conflict. `ConflictChoice::File` writes the file's version and learns it,
+as `import()` does; `ConflictChoice::Site` changes nothing. A conflict without a choice comes back in the new report, and
+so does one whose target changed again since `pending()`. It throws what `import()` throws.
 
 ## Machine translation
 

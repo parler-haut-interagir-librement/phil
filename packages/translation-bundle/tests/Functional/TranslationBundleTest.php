@@ -100,6 +100,39 @@ final class TranslationBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testATranslatorSettlesTheConflictsOfAnOldFile(): void
+    {
+        $this->client->getCookieJar()->set(new Cookie('csrf-token_'.self::TOKEN, 'csrf-token', null, '/', 'localhost'));
+        $headers = ['HTTP_SEC_FETCH_SITE' => 'same-origin'];
+        $this->client->request('POST', '/translate/page:1/fr/segment', ['key' => 'p1/text#1', 'action' => 'save', 'target' => 'Bonjour.', '_csrf_token' => self::TOKEN], [], $headers);
+        $this->client->request('GET', '/translate/page:1/fr/xliff');
+
+        $xml = (string) $this->client->getResponse()->getContent();
+        $this->client->request('POST', '/translate/page:1/fr/segment', ['key' => 'p1/text#1', 'action' => 'save', 'target' => 'Bonjour le monde.', '_csrf_token' => self::TOKEN], [], $headers);
+        $crawler = $this->client->followRedirect();
+        $this->client->submit($crawler->selectButton('Review')->form(['_csrf_token' => self::TOKEN]), [], $headers);
+        self::assertResponseRedirects();
+
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        $entityManager->clear();
+
+        $path = (string) tempnam(sys_get_temp_dir(), 'xlf');
+        file_put_contents($path, $xml);
+        $crawler = $this->client->request('POST', '/translate/page:1/fr/xliff', ['_csrf_token' => self::TOKEN], ['xliff' => new UploadedFile($path, 'page.xlf', null, null, true)], $headers);
+        unlink($path);
+        self::assertSelectorCount(1, 'fieldset.conflict');
+
+        $entityManager->clear();
+        $translations = $this->service(Translations::class, Translations::class);
+        $segment = $translations->segment('page:1', LanguageTag::of('fr'), 'p1/text#1');
+        self::assertSame(['Bonjour le monde.', SegmentState::Reviewed], [$segment->target, $segment->state], 'the correction stays in the database');
+
+        $this->client->submit($crawler->selectButton('Apply these choices')->form(['_csrf_token' => self::TOKEN, 'choice[0]' => 'file']), [], $headers);
+        self::assertSelectorTextContains('section.report', '1 segment updated, 0 units skipped.');
+        $entityManager->clear();
+        self::assertSame('Bonjour.', $translations->segment('page:1', LanguageTag::of('fr'), 'p1/text#1')->target);
+    }
+
     public function testAnEditorKeepsTheGlossaryAndATranslatorComments(): void
     {
         $this->client->getCookieJar()->set(new Cookie('csrf-token_'.self::TOKEN, 'csrf-token', null, '/', 'localhost'));

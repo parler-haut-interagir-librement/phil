@@ -23,6 +23,9 @@
 | `Phil\TranslationBundle\Application\SourceDocuments` | interface | The application's documents, by reference |
 | `Phil\TranslationBundle\Application\SourceDocument` | `final readonly class` | A document: content, language, title |
 | `Phil\TranslationBundle\Application\TranslationPolicy` | interface | Who may translate, review and edit glossaries |
+| `Phil\TranslationBundle\Application\ShownSegment` | `final readonly class` | The source and target a person read before approving, by their fingerprints |
+| `Phil\TranslationBundle\Application\ConflictChoice` | enum | The version kept in a conflict: the site's or the file's |
+| `Phil\TranslationBundle\Application\Exception\SegmentChanged` | `final class` | An approval of a text that is not the one stored |
 | `Phil\TranslationBundle\Application\Exception\NotFound` | `final class` | A segment, document, term or comment the stores do not hold |
 | `Phil\TranslationBundle\Infrastructure\Doctrine\DoctrineSegmentRepository` | `final readonly class` | The segments in Doctrine |
 | `Phil\TranslationBundle\Infrastructure\Doctrine\DoctrineTermRepository` | `final readonly class` | The terms in Doctrine |

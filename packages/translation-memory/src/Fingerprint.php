@@ -7,9 +7,11 @@ namespace Phil\TranslationMemory;
 use Phil\TranslationMemory\Exception\InvalidSegment;
 
 /**
- * The fingerprint of a source text: the SHA-256 of the text with its white space normalized, in hexadecimal. Two
- * sources that differ only by white space have the same fingerprint; a change of a word, a punctuation mark or a tag
- * changes it, and makes the translations written for the old source stale.
+ * The fingerprint of a text: a SHA-256, in hexadecimal.
+ *
+ * That of a source, {@see self::of()}, is taken with the white space normalized: a change of a word, a punctuation mark
+ * or a tag changes it, and makes the translations written for the old source stale. That of a target,
+ * {@see self::exact()}, tells any change apart, a non-breaking space put for a space included.
  */
 final readonly class Fingerprint
 {
@@ -23,6 +25,14 @@ final readonly class Fingerprint
     public static function of(string $text): self
     {
         return new self(hash('sha256', Text::normalize($text)));
+    }
+
+    /**
+     * The fingerprint of the text as it is written; only its line endings are made the same, which forms and XML change.
+     */
+    public static function exact(string $text): self
+    {
+        return new self(hash('sha256', str_replace(["\r\n", "\r"], "\n", $text)));
     }
 
     /**

@@ -32,12 +32,12 @@ final class XliffWriterTest extends TestCase
 
         self::assertSame(
             '<?xml version="1.0" encoding="UTF-8"?>'."\n"
-            .'<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.1" srcLang="en" trgLang="fr-CA"><file id="f1" original="page:1">'
-            .'<unit id="u1" name="b1/text"><segment state="initial"><source>Hello</source></segment></unit>'
-            .'<unit id="u2" name="b2/text"><segment state="initial" subState="phil:suggested"><source>Tom &amp; Jerry</source><target>Tom et Jerry</target></segment></unit>'
-            .'<unit id="u3" name="b3/text"><segment state="translated"><source>Yes</source><target>Oui</target></segment></unit>'
-            .'<unit id="u4" name="b4/text"><segment state="reviewed"><source>No</source><target>Non</target></segment></unit>'
-            .'<unit id="u5" name="b5/text"><notes><note category="phil:previous-source">Old</note></notes><segment state="initial" subState="phil:stale"><source>New &lt;one&gt;</source><target>Vieux</target></segment></unit>'
+            .'<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" xmlns:phil="https://ph-il.ca/ns/translation-memory" version="2.1" srcLang="en" trgLang="fr-CA"><file id="f1" original="page:1">'
+            .'<unit id="u1" name="b1/text" phil:target-sha256="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"><segment state="initial"><source>Hello</source></segment></unit>'
+            .'<unit id="u2" name="b2/text" phil:target-sha256="a229609ad59fb98f138a8cf3f201e946507610168e110d18637629c6dba406fb"><segment state="initial" subState="phil:suggested"><source>Tom &amp; Jerry</source><target>Tom et Jerry</target></segment></unit>'
+            .'<unit id="u3" name="b3/text" phil:target-sha256="0a90407639c4155a2fa08ac4c97bfd08fa4856b31f167978918ffe0f1fa8defa"><segment state="translated"><source>Yes</source><target>Oui</target></segment></unit>'
+            .'<unit id="u4" name="b4/text" phil:target-sha256="7f62496b0cb865f7b99f9ff14f7de540a57119ec57b8ac99b4f45064318645ea"><segment state="reviewed"><source>No</source><target>Non</target></segment></unit>'
+            .'<unit id="u5" name="b5/text" phil:target-sha256="7331c095bfe9e522770354e783dff3f74abfad653af9a8d27f1a391023fa7e80"><notes><note category="phil:previous-source">Old</note></notes><segment state="initial" subState="phil:stale"><source>New &lt;one&gt;</source><target>Vieux</target></segment></unit>'
             .'</file></xliff>'."\n",
             new XliffWriter()->write(XliffFile::fromSegments('page:1', LanguageTag::of('en'), LanguageTag::of('fr-ca'), $segments)),
         );
@@ -65,6 +65,13 @@ final class XliffWriterTest extends TestCase
         $xml = new XliffWriter()->write(new XliffFile(LanguageTag::of('en'), null, 'd', [new XliffUnit('k', 'Hi')]));
 
         self::assertStringContainsString('<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.1" srcLang="en"><file', $xml);
+    }
+
+    public function testComparesTextsAsTheyComeBackFromAFile(): void
+    {
+        self::assertSame('l’eau &amp; <a title="&rsquo;">l&apos;air</a>'."\n\n", InlineCodes::canonical('l&rsquo;eau & <a title="&rsquo;">l\'air</a>'."\r\n\r"));
+        self::assertSame("a\u{A0}b", InlineCodes::canonical('a&nbsp;b'));
+        self::assertSame('', InlineCodes::canonical(''));
     }
 
     public function testCutsInlineHtmlIntoWordsAndTags(): void

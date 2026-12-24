@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1982d7dc02022c207f5c40a951519c2b8f39debae5ae6a8d962cb7c04622307c -->
+<!-- phil-dev source-sha256=a6ce5696811a91391e485b3b2416d7212af2745d041b336976a3dbf3d92c3a7c -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -24,6 +24,9 @@
 | `Phil\TranslationBundle\Application\SourceDocuments` | interface | Les documents de l'application, par référence |
 | `Phil\TranslationBundle\Application\SourceDocument` | `final readonly class` | Un document : contenu, langue, titre |
 | `Phil\TranslationBundle\Application\TranslationPolicy` | interface | Qui peut traduire, réviser et modifier les glossaires |
+| `Phil\TranslationBundle\Application\ShownSegment` | `final readonly class` | La source et la cible qu'une personne a lues avant d'approuver, par leurs empreintes |
+| `Phil\TranslationBundle\Application\ConflictChoice` | enum | La version gardée dans un conflit : celle du site ou celle du fichier |
+| `Phil\TranslationBundle\Application\Exception\SegmentChanged` | `final class` | Une approbation d'un texte qui n'est pas celui enregistré |
 | `Phil\TranslationBundle\Application\Exception\NotFound` | `final class` | Un segment, un document, un terme ou un commentaire que les stockages ne contiennent pas |
 | `Phil\TranslationBundle\Infrastructure\Doctrine\DoctrineSegmentRepository` | `final readonly class` | Les segments dans Doctrine |
 | `Phil\TranslationBundle\Infrastructure\Doctrine\DoctrineTermRepository` | `final readonly class` | Les termes dans Doctrine |

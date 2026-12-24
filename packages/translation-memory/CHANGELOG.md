@@ -8,7 +8,27 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.5-alpha.
+The next version is 0.2.0-alpha. The [upgrade guide](UPGRADE.md) says what an application does about it.
+
+### Added
+
+- `XliffWriter` writes the fingerprint of the target each segment leaves with, in the attribute `phil:target-sha256` of
+  its unit, and `XliffReader` reads it back: `XliffUnit::$targetFingerprint`, made by `Fingerprint::exact()`.
+- `MergeResult::$conflicts` lists the units a merge left for a person to choose: a `Conflict` holds the segment kept, the
+  target and the state of the file, and gives with `unit()` the unit that takes the file's version after all.
+- The argument `held` of `XliffMerge::merge()` names the units nobody decided on, never applied.
+
+### Changed
+
+- A key repeated in a file is a conflict when its second unit brings another text; the last one was applied.
+- A target that differs from the segment's only by the way its characters are written — `'` and `&apos;` — is the same
+  text: brought back in the same state, it is skipped as `unchanged`.
+
+### Fixed
+
+- Merging an old XLIFF file put its target back over a correction made since the export, even a reviewed one, and said
+  only that a segment was updated. The segment now keeps its target, and the unit is a conflict. A file without
+  fingerprints — an older export, XLIFF 1.2 — is a conflict wherever the segment has another text.
 
 ### Security
 

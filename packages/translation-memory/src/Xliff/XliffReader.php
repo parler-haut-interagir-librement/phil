@@ -11,7 +11,9 @@ use DOMNode;
 use DOMText;
 use Phil\TranslationMemory\Exception\InvalidConfiguration;
 use Phil\TranslationMemory\Exception\InvalidLanguage;
+use Phil\TranslationMemory\Exception\InvalidSegment;
 use Phil\TranslationMemory\Exception\InvalidXliff;
+use Phil\TranslationMemory\Fingerprint;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\SegmentState;
 use Phil\TranslationMemory\Text;
@@ -153,7 +155,19 @@ final readonly class XliffReader
 
         $complete = $complete && 0 < $segments;
 
-        return new XliffUnit($this->key($unit, 'name'), $source, $complete ? $target : null, $complete ? $state : SegmentState::Untranslated);
+        return new XliffUnit($this->key($unit, 'name'), $source, $complete ? $target : null, $complete ? $state : SegmentState::Untranslated, targetFingerprint: $this->fingerprint($unit));
+    }
+
+    /**
+     * The fingerprint a unit carries; one a tool damaged counts as none, and the merge is then the more careful.
+     */
+    private function fingerprint(DOMElement $unit): ?Fingerprint
+    {
+        try {
+            return Fingerprint::fromString($unit->getAttributeNS(XliffWriter::PHIL_NAMESPACE, XliffWriter::TARGET_FINGERPRINT));
+        } catch (InvalidSegment) {
+            return null;
+        }
     }
 
     /**

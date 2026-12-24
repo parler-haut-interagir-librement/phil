@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\TranslationMemory\Xliff;
 
 use Phil\TranslationMemory\Exception\InvalidLanguage;
+use Phil\TranslationMemory\Fingerprint;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\Segment;
 use Phil\TranslationMemory\SegmentState;
@@ -17,6 +18,10 @@ use Phil\TranslationMemory\Text;
  * was made from the current source —, and when it brings a target: as suggested, translated or reviewed, as the file
  * says. Tags the source does not hold are left out of the target, so a file cannot bring markup the document never
  * had. Every other unit is skipped, with its reason.
+ *
+ * A segment whose target changed since the export keeps it: a unit that brings another text is a {@see Conflict}. The
+ * unit's fingerprint says whether it changed; without one — an older export, XLIFF 1.2, a tool that dropped it —, any
+ * target the segment has counts as changed.
  */
 final class XliffMerge
 {
@@ -26,10 +31,12 @@ final class XliffMerge
 
     /**
      * @param iterable<Segment> $segments
+     * @param list<int>         $held     the positions in the file of the units nobody decided on: one that would be applied
+     *                                    is a conflict, whatever its fingerprint
      *
      * @throws InvalidLanguage when a language is given and the file's is another
      */
-    public static function merge(iterable $segments, XliffFile $file, ?LanguageTag $sourceLanguage = null, ?LanguageTag $targetLanguage = null): MergeResult
+    public static function merge(iterable $segments, XliffFile $file, ?LanguageTag $sourceLanguage = null, ?LanguageTag $targetLanguage = null, array $held = []): MergeResult
     {
         if ($sourceLanguage instanceof LanguageTag && !$file->sourceLanguage->equals($sourceLanguage)) {
             throw InvalidLanguage::mismatch('source', $sourceLanguage->value, $file->sourceLanguage->value);
@@ -47,8 +54,9 @@ final class XliffMerge
 
         $applied = [];
         $skipped = [];
+        $conflicts = [];
 
-        foreach ($file->units as $unit) {
+        foreach ($file->units as $position => $unit) {
             $segment = $byKey[$unit->key] ?? null;
             $target = null === $segment || null === $unit->target ? '' : InlineCodes::restrictTo($unit->target, $segment->source);
             $reason = match (true) {
@@ -65,6 +73,12 @@ final class XliffMerge
                 continue;
             }
 
+            if (\in_array($position, $held, true) || self::isConflict($segment, $unit, $target)) {
+                $conflicts[] = new Conflict($segment, $target, $unit->state);
+
+                continue;
+            }
+
             $byKey[$unit->key] = match ($unit->state) {
                 SegmentState::Translated => $segment->translate($target),
                 SegmentState::Reviewed => $segment->translate($target)->review(),
@@ -73,7 +87,7 @@ final class XliffMerge
             $applied[] = $unit->key;
         }
 
-        return new MergeResult(array_values($byKey), $applied, $skipped);
+        return new MergeResult(array_values($byKey), $applied, $skipped, $conflicts);
     }
 
     /**
@@ -81,6 +95,20 @@ final class XliffMerge
      */
     private static function isUnchanged(Segment $segment, XliffUnit $unit, string $target): bool
     {
-        return Text::normalize($target) === Text::normalize($segment->target ?? '') && (SegmentState::Suggested === $unit->state || $unit->state === $segment->state);
+        return Text::normalize(InlineCodes::canonical($target)) === Text::normalize(InlineCodes::canonical($segment->target ?? '')) && (SegmentState::Suggested === $unit->state || $unit->state === $segment->state);
+    }
+
+    /**
+     * Whether the unit would replace a target it was not made from by another text.
+     */
+    private static function isConflict(Segment $segment, XliffUnit $unit, string $target): bool
+    {
+        $current = $segment->target ?? '';
+
+        if (InlineCodes::canonical($target) === InlineCodes::canonical($current)) {
+            return false;
+        }
+
+        return $unit->targetFingerprint instanceof Fingerprint ? !$unit->targetFingerprint->equals(Fingerprint::exact($current)) : null !== $segment->target;
     }
 }

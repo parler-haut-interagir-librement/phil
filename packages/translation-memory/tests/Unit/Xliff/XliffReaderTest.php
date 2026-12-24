@@ -50,6 +50,24 @@ final class XliffReaderTest extends TestCase
         ], $this->describe($file->units));
     }
 
+    public function testReadsTheFingerprintOfTheTargetWhateverItsPrefix(): void
+    {
+        $value = hash('sha256', 'Un');
+        $units = new XliffReader()->read(\sprintf(<<<'XML'
+            <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" xmlns:t="https://ph-il.ca/ns/translation-memory" xmlns:o="urn:other" version="2.1" srcLang="en" trgLang="fr"><file id="f1">
+              <unit id="u1" t:target-sha256="%1$s"><segment><source>One.</source><target>Un.</target></segment><segment><source>Two.</source><target>Deux.</target></segment></unit>
+              <unit id="u2"/>
+              <unit id="u3" t:target-sha256=""/>
+              <unit id="u4" t:target-sha256="%2$s"/>
+              <unit id="u5" t:target-sha256="%3$s"/>
+              <unit id="u6" target-sha256="%1$s" o:target-sha256="%1$s"/>
+            </file></xliff>
+            XML, $value, substr($value, 1), strtoupper($value)))->units;
+
+        self::assertSame([$value, null, null, null, null, null], array_map(static fn (XliffUnit $unit): ?string => $unit->targetFingerprint?->value, $units));
+        self::assertSame('Un.Deux.', $units[0]->target);
+    }
+
     public function testJoinsTheSegmentsOfAUnitWithTheLeastState(): void
     {
         $units = new XliffReader()->read($this->xliff2(<<<'XML'

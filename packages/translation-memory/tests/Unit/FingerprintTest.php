@@ -20,6 +20,14 @@ final class FingerprintTest extends TestCase
         self::assertFalse(Fingerprint::of('a b')->equals(Fingerprint::of('a <b>b</b>')));
     }
 
+    public function testTheExactOneTellsEveryChangeButLineEndings(): void
+    {
+        self::assertSame(hash('sha256', "a\nb\n"), Fingerprint::exact("a\r\nb\r")->value);
+        self::assertSame(hash('sha256', ''), Fingerprint::exact('')->value);
+        self::assertSame(hash('sha256', ' a  b '), Fingerprint::exact(' a  b ')->value);
+        self::assertFalse(Fingerprint::exact("Deux\u{A0}!")->equals(Fingerprint::exact('Deux !')));
+    }
+
     public function testIsReadBackFromStorage(): void
     {
         $value = hash('sha256', 'x');

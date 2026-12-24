@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=533476da258e78e9143f442fd430aa16b5934697c89539ed0ba67475246d049f -->
+<!-- phil-dev source-sha256=bcecb03d4ca0ea72b3bb81049920418ca5b486c57afbba416ffecdd5b17746a9 -->
 # Contrôles de qualité
 
 Les contrôles de l'espace de noms `Check` lisent un segment traduit et signalent ce qui semble anormal dans sa cible par

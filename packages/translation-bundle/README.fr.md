@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6e4fa194618309b05cda9aadfd91d853f6cc02efa37318a8a3bb42c98cf8d1e -->
+<!-- phil-dev source-sha256=3e4e926845ae493b198473562bca126ab5ddb30c3843aae12f201badc2925e6a -->
 # phil/translation-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/translation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/translation-bundle)
@@ -43,7 +43,7 @@ la fonction Twig des crédits, les liens EasyAdmin et le branchement des service
 | Correspondances exactes de la mémoire proposées aux nouveaux segments | Implémenté et testé |
 | Traduire, proposer, réviser, confirmer et vider un segment ; cibles utilisables apprises par la mémoire | Implémenté et testé |
 | Mémoire de traduction et glossaires dans Doctrine, partagés par tous les documents | Implémenté et testé |
-| Exportation XLIFF 2.1, importation XLIFF 2.x et 1.2 avec un rapport | Implémenté et testé |
+| Exportation XLIFF 2.1, importation XLIFF 2.x et 1.2 avec un rapport et un choix pour chaque conflit | Implémenté et testé |
 | Le document traduit assemblé à partir des segments utilisables | Implémenté et testé |
 | Écran de traduction en Twig : segments, correspondances, termes, problèmes, changements, formulaires, exportation et importation | Implémenté et testé |
 | Variantes régionales lues par leur parent, `fr-CA` et `en-CA` par défaut ; lectures traduite et brute | Implémenté et testé |
@@ -71,6 +71,7 @@ la fonction Twig des crédits, les liens EasyAdmin et le branchement des service
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et comment tester une application qui l'utilise. |
 | [Référence](doc/fr/reference.md) | Chaque type du bundle, avec son rôle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

@@ -8,11 +8,33 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.7-alpha.
+The next version is 0.3.0-alpha. The [upgrade guide](UPGRADE.md) says what an application does about it.
+
+### Added
+
+- Conflicts of an XLIFF import are settled on the screen: the report shows both texts of each, with an explicit choice,
+  posted to the new route `phil_translation_resolve`. In code, `Translations::pending()` and `Translations::resolve()`,
+  with the enum `ConflictChoice`.
+- `Translations::review()` and `Translations::confirm()` take a `ShownSegment`, what the person read; when the source or
+  the target stored is another, they throw `SegmentChanged` and change nothing.
+
+### Changed
+
+- The forms of the segments carry `shown_source` and `shown_target`, which "Review" and "Still right" require. An
+  application that overrides `translate.html.twig` adds them.
+
+### Fixed
+
+- "Review" and "Still right" approved the target stored, whatever the screen showed: a text typed and not saved was lost
+  and the older one marked as reviewed, and a target or a source someone else had changed was approved unread. They now
+  answer `409`, approve nothing, and show the page again with the text typed.
+- Importing an old XLIFF file put its targets back over the corrections made since the export, even reviewed ones, and
+  the translation memory learnt them. The site's version now stays, the memory learns nothing, and the unit is a
+  conflict.
 
 ### Security
 
-- Requires `phil/translation-memory` 0.1.5-alpha, its latest security release, at least; earlier versions are no longer
+- Requires `phil/translation-memory` 0.2.0-alpha, its latest security release, at least; earlier versions are no longer
   accepted.
 - An uploaded XLIFF or TBX file of 10 MiB could hold millions of XML nodes, and take gigabytes of memory once its tree was
   built. The two import screens now refuse more than 1 000 000 nodes (`Translations::MAX_FILE_NODES`) with `422`, before

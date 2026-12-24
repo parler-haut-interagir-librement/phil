@@ -39,7 +39,7 @@ credits, the EasyAdmin links, and the service wiring.
 | Exact matches of the memory proposed to new segments | Implemented and tested |
 | Translate, propose, review, confirm and clear a segment; usable targets learnt by the memory | Implemented and tested |
 | Translation memory and glossaries in Doctrine, shared by every document | Implemented and tested |
-| XLIFF 2.1 export, XLIFF 2.x and 1.2 import with a report | Implemented and tested |
+| XLIFF 2.1 export, XLIFF 2.x and 1.2 import with a report and a choice for each conflict | Implemented and tested |
 | The translated document put together from usable segments | Implemented and tested |
 | Translation screen in Twig: segments, matches, terms, issues, changes, forms, export and import | Implemented and tested |
 | Regional variants read through their parent, `fr-CA` and `en-CA` by default; translated and raw readings | Implemented and tested |
@@ -67,6 +67,7 @@ credits, the EasyAdmin links, and the service wiring.
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | The bundle's tests, and how to test an application that uses it. |
 | [Reference](doc/reference.md) | Every type of the bundle, with its role. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

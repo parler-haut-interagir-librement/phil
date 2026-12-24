@@ -5,7 +5,8 @@
 The bundle keeps one translation memory for the whole application, in the table `phil_translation_memory`: one unit
 per pair of languages and source fingerprint, the latest translation winning. A regional variant reads the units of
 its parent after its own. Every target that becomes usable —
-translated, reviewed, confirmed, or imported as such — is learnt, its origin the document. The memory then proposes
+translated, reviewed, confirmed, or imported as such — is learnt, its origin the document; the file's version of an
+import conflict only once someone chose it. The memory then proposes
 it:
 
 - to the new segments of any document, as `suggested`, when the source is the same, white space aside (`prefill`);

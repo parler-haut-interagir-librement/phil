@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\TranslationBundle\Tests\Unit\Infrastructure;
 
+use Phil\TranslationBundle\Application\Exception\SegmentChanged;
+use Phil\TranslationBundle\Application\ShownSegment;
 use Phil\TranslationBundle\Application\SourceDocument;
 use Phil\TranslationBundle\Infrastructure\Http\Routes;
 use Phil\TranslationBundle\Infrastructure\Http\SameOriginGuard;
@@ -14,15 +16,18 @@ use Phil\TranslationBundle\Tests\Unit\Fixture\Router;
 use Phil\TranslationBundle\Tests\Unit\Fixture\Sources;
 use Phil\TranslationBundle\Tests\Unit\Fixture\Stores;
 use Phil\TranslationMemory\Check\Flags;
+use Phil\TranslationMemory\Fingerprint;
 use Phil\TranslationMemory\Glossary\Term;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\Memory\MemoryUnit;
+use Phil\TranslationMemory\Segment;
 use Phil\TranslationMemory\SegmentState;
 use Phil\TranslationMemory\Xliff\XliffFile;
 use Phil\TranslationMemory\Xliff\XliffReader;
 use Phil\TranslationMemory\Xliff\XliffUnit;
 use Phil\TranslationMemory\Xliff\XliffWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,6 +41,8 @@ use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
 #[CoversClass(TranslationController::class)]
+#[CoversClass(ShownSegment::class)]
+#[CoversClass(SegmentChanged::class)]
 #[CoversClass(SameOriginGuard::class)]
 #[CoversClass(Routes::class)]
 final class HttpTest extends TestCase
@@ -179,8 +186,8 @@ final class HttpTest extends TestCase
         $this->controller()->page(new Request(), 'page:1', 'fr');
         $anchor = '#segment-'.hash('xxh3', 'p1/text');
 
-        foreach ([['save', 'Bonjour.', 'translated', 'saved'], ['review', '', 'reviewed', 'reviewed'], ['suggest', 'Salut.', 'suggested', 'suggested'], ['clear', '', 'untranslated', 'cleared']] as [$action, $target, $state, $done]) {
-            $response = $this->controller()->save($this->post(['key' => 'p1/text', 'action' => $action, 'target' => $target]), 'page:1', 'fr');
+        foreach ([['save', 'Bonjour.', 'translated', 'saved'], ['review', 'Bonjour.', 'reviewed', 'reviewed'], ['suggest', 'Salut.', 'suggested', 'suggested'], ['clear', '', 'untranslated', 'cleared']] as [$action, $target, $state, $done]) {
+            $response = $this->controller()->save($this->post([...$this->shown('Hello world.', 'Bonjour.'), 'key' => 'p1/text', 'action' => $action, 'target' => $target]), 'page:1', 'fr');
 
             self::assertSame(Response::HTTP_SEE_OTHER, $response->getStatusCode());
             self::assertSame('/_t/phil_translation_page?document=page%3A1&language=fr&done='.$done.$anchor, $response->headers->get('Location'));
@@ -188,7 +195,7 @@ final class HttpTest extends TestCase
         }
 
         $this->stores->translations->translate('page:1', LanguageTag::of('fr'), 'p1/text', 'Bonjour.');
-        $this->controller(new Sources(['page:1' => new SourceDocument(Sources::page('Hello world!'), LanguageTag::of('en'))]))->save($this->post(['key' => 'p1/text', 'action' => 'confirm']), 'page:1', 'fr');
+        $this->controller(new Sources(['page:1' => new SourceDocument(Sources::page('Hello world!'), LanguageTag::of('en'))]))->save($this->post([...$this->shown('Hello world!', 'Bonjour.'), 'key' => 'p1/text', 'action' => 'confirm', 'target' => 'Bonjour.']), 'page:1', 'fr');
         self::assertSame(SegmentState::Translated, $this->stores->translations->segment('page:1', LanguageTag::of('fr'), 'p1/text')->state);
         self::assertSame('Hello world!', $this->stores->translations->segment('page:1', LanguageTag::of('fr'), 'p1/text')->translatedSource);
     }
@@ -219,10 +226,112 @@ final class HttpTest extends TestCase
 
     public function testShowsWhyASegmentCannotTakeTheChange(): void
     {
-        $response = $this->controller()->save($this->post(['key' => 'p1/text', 'action' => 'review']), 'page:1', 'fr');
+        $response = $this->controller()->save($this->post([...$this->shown('Hello world.', ''), 'key' => 'p1/text', 'action' => 'review', 'target' => '']), 'page:1', 'fr');
 
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
         self::assertStringContainsString('<p class="error" role="alert">Segment &quot;p1/text&quot; is untranslated: only a target written for its source can be reviewed.</p>', (string) $response->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function approvals(): iterable
+    {
+        yield 'Review' => ['review'];
+        yield 'Still right' => ['confirm'];
+    }
+
+    #[DataProvider('approvals')]
+    public function testATextTypedAndNotSavedIsNotApprovedNorLost(string $action): void
+    {
+        [$sources, $source] = $this->waiting($action);
+        $response = $this->controller($sources)->save($this->post([...$this->shown($source, 'Bonjour.'), 'key' => 'p1/text', 'action' => $action, 'target' => 'Salut <b>toi</b></textarea>.']), 'page:1', 'fr');
+        $html = (string) $response->getContent();
+
+        self::assertSame(Response::HTTP_CONFLICT, $response->getStatusCode());
+        self::assertStringContainsString('<p class="error" role="alert">The text typed for segment &quot;p1/text&quot; is not saved: nothing was approved. Save it first. <a href="#segment-'.hash('xxh3', 'p1/text').'">Go to the segment</a></p>', $html);
+        self::assertStringContainsString('<textarea name="target" lang="fr">Salut &lt;b&gt;toi&lt;/b&gt;&lt;/textarea&gt;.</textarea>', $html);
+        self::assertStringContainsString('<p class="kept">The field holds the text you typed. Saved: <code lang="fr">Bonjour.</code></p>', $html);
+        self::assertStringContainsString('<textarea name="target" lang="fr">La porte.</textarea>', $html, 'the other rows are as they were');
+        self::assertSame(1, substr_count($html, 'class="kept"'));
+        $this->assertNotApproved($action, 'Bonjour.');
+    }
+
+    #[DataProvider('approvals')]
+    public function testATargetSomeoneElseChangedIsNotApprovedUnread(string $action): void
+    {
+        [$sources, $source] = $this->waiting($action, 'Coucou.');
+        $fields = [...$this->shown($source, 'Bonjour.'), 'key' => 'p1/text', 'action' => $action];
+        $response = $this->controller($sources)->save($this->post([...$fields, 'target' => 'Bonjour.']), 'page:1', 'fr');
+        $html = (string) $response->getContent();
+
+        self::assertSame(Response::HTTP_CONFLICT, $response->getStatusCode());
+        self::assertStringContainsString('The target of segment &quot;p1/text&quot; changed since this page was shown', $html);
+        self::assertStringContainsString('<textarea name="target" lang="fr">Coucou.</textarea>', $html);
+        self::assertStringContainsString('<p class="kept">The field holds the text now saved. You had read: <code lang="fr">Bonjour.</code></p>', $html);
+        self::assertStringContainsString('name="shown_target" value="'.hash('sha256', 'Coucou.').'"', $html);
+        $this->assertNotApproved($action, 'Coucou.');
+
+        $html = (string) $this->controller($sources)->save($this->post([...$fields, 'target' => 'Salut.']), 'page:1', 'fr')->getContent();
+        self::assertStringContainsString('The text typed for segment', $html);
+        self::assertStringContainsString('Salut.</textarea>', $html);
+        self::assertStringContainsString('Saved: <code lang="fr">Coucou.</code>', $html);
+
+        self::assertSame(Response::HTTP_SEE_OTHER, $this->controller($sources)->save($this->post([...$fields, ...$this->shown($source, 'Coucou.'), 'target' => 'Coucou.']), 'page:1', 'fr')->getStatusCode(), 'read again, it is approved');
+    }
+
+    #[DataProvider('approvals')]
+    public function testASourceThatChangedAgainIsNotApprovedUnread(string $action): void
+    {
+        [$sources] = $this->waiting($action);
+        $response = $this->controller($sources)->save($this->post([...$this->shown('Hello, you.', 'Bonjour.'), 'key' => 'p1/text', 'action' => $action, 'target' => 'Bonjour.']), 'page:1', 'fr');
+        $html = (string) $response->getContent();
+
+        self::assertSame(Response::HTTP_CONFLICT, $response->getStatusCode());
+        self::assertStringContainsString('The source of segment &quot;p1/text&quot; changed since this page was shown', $html);
+        self::assertStringNotContainsString('class="kept"', $html, 'the target is the one read');
+        $this->assertNotApproved($action, 'Bonjour.');
+    }
+
+    #[DataProvider('approvals')]
+    public function testATargetClearedMeanwhileIsNotApproved(string $action): void
+    {
+        // Without the memory, which would propose the same target again.
+        $this->stores = new Stores(prefill: false);
+        [$sources, $source] = $this->waiting($action);
+        $this->stores->translations->clear('page:1', LanguageTag::of('fr'), 'p1/text');
+        $fields = [...$this->shown($source, 'Bonjour.'), 'key' => 'p1/text', 'action' => $action];
+
+        self::assertSame(Response::HTTP_CONFLICT, $this->controller($sources)->save($this->post([...$fields, 'target' => 'Bonjour.']), 'page:1', 'fr')->getStatusCode());
+        self::assertStringContainsString('you typed. Saved: <em>no target</em></p>', (string) $this->controller($sources)->save($this->post([...$fields, 'target' => 'Salut.']), 'page:1', 'fr')->getContent());
+    }
+
+    public function testAnApprovalSaysWhatItsFormShowed(): void
+    {
+        $this->waiting('review');
+        $shown = $this->shown('Hello world.', 'Bonjour.');
+
+        foreach ([[], ['shown_source' => $shown['shown_source']], ['shown_target' => $shown['shown_target']]] as $fields) {
+            $response = $this->controller()->save($this->post([...$fields, 'key' => 'p1/text', 'action' => 'review', 'target' => 'Bonjour.']), 'page:1', 'fr');
+
+            self::assertSame(Response::HTTP_CONFLICT, $response->getStatusCode());
+            self::assertStringContainsString('The form does not say which texts of segment &quot;p1/text&quot; were shown', (string) $response->getContent());
+        }
+
+        $this->assertNotApproved('review', 'Bonjour.');
+
+        $this->expectException(NotFoundHttpException::class);
+        $this->controller()->save($this->post(['key' => 'p9/text', 'action' => 'review']), 'page:1', 'fr');
+    }
+
+    public function testTheLineBreaksAFormChangesAreNoChange(): void
+    {
+        $this->waiting('review', "\n\nBonjour,\nmonde.");
+        $html = (string) $this->controller()->page(new Request(), 'page:1', 'fr')->getContent();
+        self::assertSame(1, preg_match('/name="shown_source" value="([0-9a-f]{64})">\s+<input type="hidden" name="shown_target" value="([0-9a-f]{64})"/', $html, $shown));
+
+        $response = $this->controller()->save($this->post(['key' => 'p1/text', 'action' => 'review', 'shown_source' => $shown[1], 'shown_target' => $shown[2], 'target' => "\r\nBonjour,\r\nmonde."]), 'page:1', 'fr');
+        self::assertSame(Response::HTTP_SEE_OTHER, $response->getStatusCode());
     }
 
     public function testShowsWhyTheFlagsOfASegmentCannotBeKept(): void
@@ -333,6 +442,90 @@ final class HttpTest extends TestCase
         self::assertStringContainsString('0 segments updated, 2 units skipped.', $html);
     }
 
+    public function testAnImportOverACorrectionShowsBothTextsAndAppliesTheChoice(): void
+    {
+        [$xml, $french] = [$this->corrected(), LanguageTag::of('fr')];
+        $html = (string) $this->controller()->import($this->upload($xml), 'page:1', 'fr')->getContent();
+
+        self::assertStringContainsString('0 segments updated, 0 units skipped.', $html);
+        self::assertStringContainsString('2 segments changed on this site since the export: the site’s version was kept.', $html);
+        self::assertStringContainsString('<form method="post" action="/_t/phil_translation_resolve?document=page%3A1&amp;language=fr" enctype="multipart/form-data">', $html);
+        self::assertStringContainsString('<p>Source: <code lang="en">The &lt;b&gt;red&lt;/b&gt; door.</code></p>', $html);
+        self::assertMatchesRegularExpression('~name="choice\[0\]" value="site" required> Keep the site’s version \(reviewed\)</label>\s+<code lang="fr">Bonjour le monde\.</code>~', $html);
+        self::assertMatchesRegularExpression('~name="choice\[0\]" value="file" required> Take the file’s version \(translated\)</label>\s+<code lang="fr">Bonjour\.</code>~', $html);
+        self::assertMatchesRegularExpression('~name="choice\[1\]" value="site" required> Keep the site’s version \(untranslated\)</label>\s+<em>no target</em>~', $html);
+        self::assertStringNotContainsString(' checked', $html, 'the choice is the person’s');
+        self::assertSame(['Bonjour le monde.', null], $this->targets());
+
+        $pending = $this->pending($html);
+        $html = (string) $this->controller()->resolve($this->choose($pending, ['1' => 'file', '7' => 'file', '0' => 'both']), 'page:1', 'fr')->getContent();
+        self::assertStringContainsString('1 segment updated, 0 units skipped.', $html);
+        self::assertStringContainsString('1 segment changed on this site since the export', $html, 'no choice is no answer');
+        self::assertSame(['Bonjour le monde.', 'La <b>porte</b>.'], $this->targets());
+
+        $html = (string) $this->controller()->resolve($this->choose($this->pending($html), ['0' => 'site']), 'page:1', 'fr')->getContent();
+        self::assertStringContainsString('0 segments updated, 0 units skipped.', $html);
+        self::assertStringNotContainsString('class="conflicts"', $html);
+        self::assertSame(SegmentState::Reviewed, $this->stores->translations->segment('page:1', $french, 'p1/text')->state);
+
+        $this->controller()->resolve($this->choose($pending, ['0' => 'file']), 'page:1', 'fr');
+        self::assertSame(['Bonjour.', 'La <b>porte</b>.'], $this->targets());
+    }
+
+    public function testAChoiceIsMadeWithTheRightsOfWhoMakesIt(): void
+    {
+        $this->corrected();
+        $french = LanguageTag::of('fr');
+        $pending = new XliffWriter()->write(new XliffFile(LanguageTag::of('en'), $french, 'page:1', [new XliffUnit('p1/text', 'Hello world.', 'Salut.', SegmentState::Reviewed, targetFingerprint: Fingerprint::exact('Bonjour le monde.'))]));
+
+        $this->policy->review = false;
+        $this->controller()->resolve($this->choose($pending, ['0' => 'file']), 'page:1', 'fr');
+        self::assertSame(SegmentState::Translated, $this->stores->translations->segment('page:1', $french, 'p1/text')->state);
+
+        $this->stores->translations->translate('page:1', $french, 'p1/text', 'Bonjour le monde.');
+        $this->policy->review = true;
+        $this->controller()->resolve($this->choose($pending, ['0' => 'file']), 'page:1', 'fr');
+        self::assertSame(SegmentState::Reviewed, $this->stores->translations->segment('page:1', $french, 'p1/text')->state);
+    }
+
+    public function testAChoicePreparesTheDocumentFirst(): void
+    {
+        $pending = new XliffWriter()->write(new XliffFile(LanguageTag::of('en'), LanguageTag::of('fr'), 'page:1', [new XliffUnit('p1/text', 'Hello world.', 'Salut.', SegmentState::Translated)]));
+
+        self::assertStringContainsString('1 segment updated', (string) $this->controller()->resolve($this->choose($pending, ['0' => 'file']), 'page:1', 'fr')->getContent());
+    }
+
+    public function testRefusesConflictsItCannotRead(): void
+    {
+        $other = new XliffWriter()->write(new XliffFile(LanguageTag::of('de'), LanguageTag::of('fr'), 'page:1'));
+
+        foreach ([
+            'it is not well-formed XML.' => str_repeat(' ', TranslationController::MAX_UPLOAD),
+            'The conflicts of an import are at most 10 MiB: import a smaller file.' => str_repeat(' ', TranslationController::MAX_UPLOAD + 1),
+            'a document type declaration is not allowed.' => '<!DOCTYPE x><x/>',
+            'The source language is &quot;en&quot;, but &quot;de&quot; was given.' => $other,
+        ] as $message => $pending) {
+            $response = $this->controller()->resolve($this->choose($pending, []), 'page:1', 'fr');
+
+            self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+            self::assertStringContainsString($message, (string) $response->getContent());
+        }
+    }
+
+    public function testRefusesAChoiceFromAnotherSiteOrWithoutTheRightToTranslate(): void
+    {
+        try {
+            $this->controller()->resolve($this->post([], ['Sec-Fetch-Site' => 'cross-site']), 'page:1', 'fr');
+            self::fail('The form was accepted.');
+        } catch (AccessDeniedHttpException $accessDeniedHttpException) {
+            self::assertSame('The form was not posted from this site.', $accessDeniedHttpException->getMessage());
+        }
+
+        $this->policy->translate = false;
+        $this->expectException(AccessDeniedHttpException::class);
+        $this->controller()->resolve($this->choose('', []), 'page:1', 'fr');
+    }
+
     public function testAnImportMarksReviewedOnlyForAReviewer(): void
     {
         $xml = new XliffWriter()->write(new XliffFile(LanguageTag::of('en'), LanguageTag::of('fr'), 'page:1', [
@@ -389,6 +582,83 @@ final class HttpTest extends TestCase
         }
     }
 
+    /**
+     * The fields of a form that showed these texts.
+     *
+     * @return array{shown_source: string, shown_target: string}
+     */
+    private function shown(string $source, string $target): array
+    {
+        $shown = ShownSegment::of(new Segment('k', $source)->translate($target));
+
+        return ['shown_source' => $shown->source, 'shown_target' => $shown->target];
+    }
+
+    /**
+     * The first segment translated, stale when it waits for a confirmation, and the source the page then shows.
+     *
+     * @return array{Sources, string}
+     */
+    private function waiting(string $action, string $target = 'Bonjour.'): array
+    {
+        $this->stores->translations->prepare('page:1', new Sources()->documents['page:1']->content, LanguageTag::of('en'), LanguageTag::of('fr'));
+        $this->stores->translations->translate('page:1', LanguageTag::of('fr'), 'p2/text', 'La porte.');
+        $this->stores->translations->translate('page:1', LanguageTag::of('fr'), 'p1/text', $target);
+
+        $source = 'confirm' === $action ? 'Hello world!' : 'Hello world.';
+
+        return [new Sources(['page:1' => new SourceDocument(Sources::page($source, 'The <b>red</b> door.'), LanguageTag::of('en'))]), $source];
+    }
+
+    private function assertNotApproved(string $action, string $target): void
+    {
+        $segment = $this->stores->translations->segment('page:1', LanguageTag::of('fr'), 'p1/text');
+
+        self::assertSame(['confirm' === $action ? SegmentState::Stale : SegmentState::Translated, $target], [$segment->state, $segment->target]);
+    }
+
+    /**
+     * The export of a document whose two targets changed since: one corrected and reviewed, one cleared.
+     */
+    private function corrected(): string
+    {
+        $this->stores = new Stores(prefill: false);
+        $french = LanguageTag::of('fr');
+        $this->stores->translations->prepare('page:1', new Sources()->documents['page:1']->content, LanguageTag::of('en'), $french);
+        $this->stores->translations->translate('page:1', $french, 'p1/text', 'Bonjour.');
+        $this->stores->translations->translate('page:1', $french, 'p2/text', 'La <b>porte</b>.');
+
+        $xml = (string) $this->controller()->export('page:1', 'fr')->getContent();
+        $this->stores->translations->translate('page:1', $french, 'p1/text', 'Bonjour le monde.');
+        $this->stores->translations->review('page:1', $french, 'p1/text');
+        $this->stores->translations->clear('page:1', $french, 'p2/text');
+
+        return $xml;
+    }
+
+    /**
+     * @return list<?string>
+     */
+    private function targets(): array
+    {
+        return array_map(static fn (Segment $segment): ?string => $segment->target, $this->stores->translations->segments('page:1', LanguageTag::of('fr')));
+    }
+
+    private function pending(string $html): string
+    {
+        self::assertSame(1, preg_match('/name="pending" value="([^"]+)"/', $html, $match));
+
+        return html_entity_decode($match[1], \ENT_QUOTES | \ENT_HTML5);
+    }
+
+    /**
+     * @param array<int|string, string> $choices
+     */
+    private function choose(string $pending, array $choices): Request
+    {
+        return $this->post(['pending' => $pending, 'choice' => $choices]);
+    }
+
     private function controller(?Sources $sources = null): TranslationController
     {
         return new TranslationController($this->stores->translations, $this->stores->comments, $this->twig(), new Router(), $this->guard, PhilTranslationBundle::DEFAULT_LAYOUT, $sources ?? new Sources(), $this->policy);
@@ -403,10 +673,10 @@ final class HttpTest extends TestCase
     }
 
     /**
-     * @param array<string, string>       $fields
-     * @param array<string, string>       $headers
-     * @param array<string, UploadedFile> $files
-     * @param array<string, string>       $cookies
+     * @param array<string, string|array<int|string, string>> $fields
+     * @param array<string, string>                           $headers
+     * @param array<string, UploadedFile>                     $files
+     * @param array<string, string>                           $cookies
      */
     private function post(array $fields, array $headers = ['Sec-Fetch-Site' => 'same-origin'], array $files = [], array $cookies = ['csrf-token_'.self::TOKEN => 'csrf-token']): Request
     {

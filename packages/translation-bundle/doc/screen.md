@@ -10,6 +10,7 @@
 | `phil_translation_machine` | `POST /{document}/{language}/machine` | Machine translations proposed to the untranslated segments, then back with their count |
 | `phil_translation_export` | `GET /{document}/{language}/xliff` | The document as an XLIFF 2.1 attachment |
 | `phil_translation_import` | `POST /{document}/{language}/xliff` | An XLIFF file merged, and the page with a report |
+| `phil_translation_resolve` | `POST /{document}/{language}/xliff/conflicts` | The version chosen for each conflict of an import, and the page with a report |
 
 A document reference is 1 to 255 letters, digits, `_`, `.`, `:` or `-`; a language, 2 to 35 letters, digits or `-`.
 The same file imports the [glossary pages](glossary-pages.md).
@@ -44,7 +45,8 @@ of languages.
 | 404 | No `sources` or no `policy` configured; a document the application does not find; a language that is not a tag; a segment the document does not have; a comment it does not have; machine translation while it is off |
 | 403 | The target language is the source's; the user may not translate; a review or the removal of a comment by a user who may not review; a form from another site |
 | 400 | An action the screen does not know |
-| 422 | A change the segment cannot take; a check that is not a flag's name, or flags too long; a comment empty or longer than 4000 characters; an import without a file, of a file larger than 10 MiB or of more than 1 000 000 XML nodes, unreadable, or of other languages — the page shows why |
+| 409 | A review or a confirmation of a text that is not the one stored: the field holds a text nobody saved, or the target or the source changed since the page was shown, or the form does not say what it showed — the page comes back with the text typed |
+| 422 | A change the segment cannot take; a check that is not a flag's name, or flags too long; a comment empty or longer than 4000 characters; an import without a file, of a file larger than 10 MiB or of more than 1 000 000 XML nodes, unreadable, or of other languages; the conflicts of an import past the same bounds — the page shows why |
 | 502 | The machine translator failed, or did not answer one target per source — the page says so, without what the service answered |
 
 ## The page
@@ -65,6 +67,22 @@ add one.
 | Still right | `confirm` | on a stale segment |
 | Clear | `clear` | when the segment has a target |
 | Dismiss “check” | `dismiss`: the flag `ignore-<check>` | on each issue of a quality check |
+
+"Review" and "Still right" approve what the person read. The form carries the fingerprints of the source and the target
+it showed, in `shown_source` and `shown_target`; when either is no longer the one stored, or when the field holds another
+text, nothing is approved. The page comes back with a `409`, a link to the segment, and both texts: the field keeps what
+was typed, the saved target beside it, or shows the target someone else saved, the one that was read beside it.
+
+## The conflicts of an import
+
+A target corrected on the site since the export stays when the file brings another text, and the memory learns nothing.
+Under the report, one form shows each of these segments with its source, the site's version and the file's, and their
+states; nothing is chosen in advance. The file's version is written, credited to the current user and learnt only once
+chosen, and as reviewed only when that user may review.
+
+A conflict left without a choice is asked again, and so is one whose target changed once more in the meantime. The form
+carries the conflicts itself, nothing is kept on the server: after the page is closed, importing the same file finds
+them again. A target the memory proposed after the export is a conflict too.
 
 Forms post plain HTML and work without JavaScript. A form from another site is refused by `SameOriginGuard`, which
 asks for two things:
@@ -90,5 +108,5 @@ The screen extends the template named by `layout`, which defines the blocks `tit
 `@PhilTranslation/layout.html.twig`, is a bare page with a few styles and no script; point `layout` at the
 application's base template, with its Stimulus application, to show the screen in its back office with the `csrf`
 controller. The page's markup sits in `<main class="phil-translation">`, with the classes `progress`, `variant`, `done`,
-`error`, `report`, `state state-<state>`, `machine`, `change`, `inherited`, `terms`, `issues`, `checks`, `flags`,
+`error`, `report`, `conflicts`, `conflict`, `kept`, `state state-<state>`, `machine`, `change`, `inherited`, `terms`, `issues`, `checks`, `flags`,
 `suggestions`, `comments` and `comment`.

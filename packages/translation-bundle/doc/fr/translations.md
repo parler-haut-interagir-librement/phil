@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3781797a96eda14e209b47d663d89f1ddfbd8504d4289b94145d419071aadfbf -->
+<!-- phil-dev source-sha256=51f4da16eac5d12486164431055bbfc4e77a3642a4f44d71e7bdae257513d59f -->
 # Traduire des documents
 
 `Phil\TranslationBundle\Application\Translations` traduit les documents de l'application segment par segment, dans les
@@ -43,6 +43,11 @@ lire. La page et l'exportation de l'écran sont de telles requêtes `GET`.
 | `confirm($document, $language, $key)` | `translated` de nouveau, pour un segment périmé dont la cible tient toujours |
 | `clear($document, $language, $key)` | `untranslated` |
 
+`review()` et `confirm()` prennent comme dernier argument ce que la personne a lu, un `ShownSegment` : fait par
+`ShownSegment::of($segment)`, ou à partir des deux empreintes qu'un formulaire portait. Quand la source ou la cible
+enregistrée est une autre, elles lancent `SegmentChanged`, et rien n'est écrit ni appris. Sans lui, elles approuvent ce
+qui est enregistré, quel qu'il soit.
+
 Chacune retourne le nouveau `Segment`, lance `NotFound` pour une clé que le document n'a pas, et laisse passer
 `InvalidSegment` pour un changement que le segment ne peut pas accepter. Une cible qui devient utilisable (traduite,
 révisée ou confirmée) est apprise par la mémoire, avec le document pour origine. Chacune écrit aussi qui a écrit et qui
@@ -85,13 +90,29 @@ $report = $translations->import('article:42', LanguageTag::of('fr'), $uploadedXm
 
 `export()` écrit les segments d'un document préparé en XLIFF 2.1. `import()` lit du XLIFF 2.x ou 1.2, vérifie que le
 fichier est dans les langues du document, le fusionne, écrit les segments qu'il a changés et apprend ceux qu'il a
-rendus utilisables. Le `MergeResult` liste les clés appliquées et les unités ignorées, avec leur raison. Les deux
+rendus utilisables. Le `MergeResult` liste les clés appliquées, les unités ignorées, avec leur raison, et les conflits. Les deux
 lancent `NotFound` pour un document non préparé dans la langue ; `import()` laisse passer `InvalidXliff` et
 `InvalidLanguage` de la bibliothèque.
 
 `import()` fusionne une unité marquée `final` ou `signed-off` comme révisée seulement quand `canReview` vaut `true` ;
 par défaut, et pour qui ne peut pas réviser, il la fusionne comme traduite, sa cible gardée, et le `MergeResult` le
 dit. L'écran passe `canReview()` de la politique.
+
+### Conflits
+
+Une cible changée depuis l'exportation du fichier reste, et n'est pas apprise : quand le fichier apporte un autre texte,
+l'unité est dans `$report->conflicts`, avec le segment gardé et la cible du fichier. La documentation XLIFF de
+`phil/translation-memory` dit comment un changement se voit, et ce que devient un fichier qui ne porte pas les empreintes
+d'une exportation.
+
+```php
+$pending = $translations->pending('article:42', LanguageTag::of('fr'), $report);   // the conflicts, as XLIFF
+$report = $translations->resolve('article:42', LanguageTag::of('fr'), $pending, [0 => ConflictChoice::File, 1 => ConflictChoice::Site], canReview: false);
+```
+
+`resolve()` prend les choix par position du conflit. `ConflictChoice::File` écrit la version du fichier et l'apprend,
+comme le fait `import()` ; `ConflictChoice::Site` ne change rien. Un conflit sans choix revient dans le nouveau rapport,
+tout comme celui dont la cible a encore changé depuis `pending()`. Elle lance ce que lance `import()`.
 
 ## Traduction automatique
 
