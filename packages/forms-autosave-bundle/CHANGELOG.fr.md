@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=244b222bd1d3d98fbeb94b67498b3ca3a1f71e8294e39492786511f40e3e9855 -->
+<!-- phil-dev source-sha256=69a266530dabab3fefa02dd968467f48a5e10e47cd91d9996be3e420d7cbd2b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.3-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+### Modifié
+
+- **Rupture.** Les erreurs des points de terminaison sont des problèmes de la RFC 9457, `application/problem+json`,
+  avec un `type` stable (`urn:phil:problem:draft:conflict`…) et un texte fixe, au lieu de `{"error": …}` avec le
+  message de l'exception. Les statuts sont les mêmes, et un `409` contient toujours `revision` ; le contrôleur de la
+  page ne lit rien d'autre.
+- Exige `phil/api-contract` 0.2 et `phil/api-contract-bundle` 0.3. La classe des réponses fonctionne sans enregistrer
+  le bundle.
 
 ### Corrigé
 

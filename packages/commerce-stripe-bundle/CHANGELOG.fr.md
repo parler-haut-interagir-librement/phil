@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9789972f8ac48545897a6a246d754407014f8c6e042ce5e098234e73451ba56 -->
+<!-- phil-dev source-sha256=cd5b94bb89ce00094d9ea97beb500b95d5d65cf827dc4a9f54fc762cd8a512d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ La prochaine version est la 0.4.1-alpha.
 - La documentation ne dit plus qu'un prélèvement sans l'acheteur se redemande sans risque après `StripeUnreachable` : un
   second appel de `Payments::chargeOffSession()` crée un autre paiement, sous une autre clé d'idempotence, et la carte
   peut être débitée deux fois. Elle dit quoi chercher d'abord dans Stripe. Un remboursement ou une capture garde sa clé.
+- Les dépendances de développement prennent `phil/commerce-pos-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ## 0.4.0-alpha - 2026-12-18
 

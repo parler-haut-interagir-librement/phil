@@ -31,6 +31,8 @@ final class HttpTest extends TestCase
 
     private const string KEY = 'abcdefghijklmnop';
 
+    private const array TOO_LARGE = [413, ['type' => 'urn:phil:problem:draft:too-large', 'status' => 413, 'title' => 'Draft too large', 'detail' => 'The draft is larger than the server keeps.']];
+
     private RequestStack $requests;
 
     private MockClock $clock;
@@ -58,8 +60,8 @@ final class HttpTest extends TestCase
         $this->clock->sleep(5);
         self::assertSame([200, ['revision' => 2]], $this->call('PUT', ['revision' => 1, 'version' => 'v1', 'fields' => ['title' => ['Hello!'], '0' => []]]));
         self::assertSame([200, ['revision' => 2, 'savedAt' => '2026-11-08T15:00:05+00:00', 'version' => 'v1', 'fields' => ['title' => ['Hello!'], '0' => []]]], $this->call('GET'));
-        self::assertSame([409, ['error' => 'The draft is at revision 2.', 'revision' => 2]], $this->call('PUT', ['revision' => 1, 'version' => 'v1', 'fields' => []]));
-        self::assertSame([409, ['error' => 'The draft is at revision 2.', 'revision' => 2]], $this->call('PUT', ['version' => 'v1', 'fields' => []]));
+        self::assertSame([409, ['type' => 'urn:phil:problem:draft:conflict', 'status' => 409, 'title' => 'Draft saved elsewhere', 'detail' => 'Another revision of the draft was saved meanwhile.', 'revision' => 2]], $this->call('PUT', ['revision' => 1, 'version' => 'v1', 'fields' => []]));
+        self::assertSame([409, ['type' => 'urn:phil:problem:draft:conflict', 'status' => 409, 'title' => 'Draft saved elsewhere', 'detail' => 'Another revision of the draft was saved meanwhile.', 'revision' => 2]], $this->call('PUT', ['version' => 'v1', 'fields' => []]));
         self::assertSame([204, ''], $this->call('DELETE'));
         self::assertSame([204, ''], $this->call('GET'));
     }
@@ -84,19 +86,22 @@ final class HttpTest extends TestCase
 
     public function testABodyThatIsNoDraftIsRefused(): void
     {
+        $refused = [400, ['type' => 'urn:phil:problem:draft:invalid', 'status' => 400, 'title' => 'Invalid draft', 'detail' => 'The key or the body is not one of a draft.']];
+
         foreach ([
-            ['{', 'The body is a JSON object.'],
-            ['"text"', 'The body is a JSON object.'],
-            ['{"version":"v","fields":{"a":[["b"]]}}', 'The body is a JSON object.'],
-            [['revision' => '1', 'version' => 'v', 'fields' => []], 'The revision read is a number or null.'],
-            ['{"revision":1.5,"version":"v","fields":{}}', 'The revision read is a number or null.'],
-            [['fields' => []], 'The version of a draft is 1 to 64 letters, digits, "-" or "_".'],
-            [['version' => 'v'], 'The fields of a draft are an object of at most 1000 names.'],
-        ] as [$body, $message]) {
-            self::assertSame([400, ['error' => $message]], $this->call('PUT', $body), $message);
+            '{',
+            '"text"',
+            '{"version":"v","fields":{"a":[["b"]]}}',
+            ['revision' => '1', 'version' => 'v', 'fields' => []],
+            '{"revision":1.5,"version":"v","fields":{}}',
+            ['fields' => []],
+            ['version' => 'v'],
+        ] as $body) {
+            self::assertSame($refused, $this->call('PUT', $body));
         }
 
-        self::assertSame([400, ['error' => 'A draft key is 16 to 64 letters, digits, "-" or "_".']], $this->call('GET', key: 'short'));
+        self::assertSame($refused, $this->call('GET', key: 'short'));
+        self::assertSame('application/problem+json', $this->response('GET', key: 'short')->headers->get('Content-Type'));
     }
 
     public function testABodyWithoutLengthIsReadToOneBytePastTwiceTheBoundAndNoFurther(): void
@@ -107,7 +112,7 @@ final class HttpTest extends TestCase
 
         $response = $this->controller->save($request, self::KEY);
 
-        self::assertSame([413, '{"error":"A draft is at most 200 bytes."}'], [$response->getStatusCode(), $response->getContent()]);
+        self::assertSame(self::TOO_LARGE, [$response->getStatusCode(), json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR)]);
         self::assertSame(2 * 200 + 1, ftell($stream));
         self::assertSame([204, ''], $this->call('GET'));
     }
@@ -163,14 +168,14 @@ final class HttpTest extends TestCase
         self::assertSame(200, \strlen(DraftContent::of('v', $fits['fields'])->toJson()));
         self::assertSame([200, ['revision' => 1]], $this->call('PUT', $fits));
 
-        self::assertSame([413, ['error' => 'A draft is at most 200 bytes.']], $this->call('PUT', ['revision' => 1, 'version' => 'v', 'fields' => ['a' => [str_repeat('x', 166)]]]));
-        self::assertSame([413, ['error' => 'A draft is at most 200 bytes.']], $this->call('PUT', '{"version":"v","fields":{}}'.str_repeat(' ', 400 - 27 + 1)), 'a body larger than twice the bound is not even read');
+        self::assertSame(self::TOO_LARGE, $this->call('PUT', ['revision' => 1, 'version' => 'v', 'fields' => ['a' => [str_repeat('x', 166)]]]));
+        self::assertSame(self::TOO_LARGE, $this->call('PUT', '{"version":"v","fields":{}}'.str_repeat(' ', 400 - 27 + 1)), 'a body larger than twice the bound is not even read');
         self::assertSame([200, ['revision' => 2]], $this->call('PUT', '{"revision":1,"version":"v","fields":{}}'.str_repeat(' ', 400 - 40)));
     }
 
     public function testOnlyTheControllerOfASignedInUserIsAnswered(): void
     {
-        $refused = [403, ['error' => 'This request is not allowed.']];
+        $refused = [403, ['type' => 'urn:phil:problem:draft:forbidden', 'status' => 403, 'title' => 'Request not allowed', 'detail' => 'Drafts are kept for a signed-in user, from a form of this site.']];
 
         self::assertSame($refused, $this->call('GET', trusted: false));
         self::assertSame($refused, $this->call('GET', site: 'cross-site'));

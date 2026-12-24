@@ -8,7 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.3-alpha.
+The next version is 0.5.0-alpha.
+
+### Changed
+
+- **Break.** The errors of the endpoints are RFC 9457 problems, `application/problem+json`, with a stable `type`
+  (`urn:phil:problem:draft:conflict`…) and fixed words, instead of `{"error": …}` with the message of the exception.
+  The statuses are the same, and a `409` still holds `revision`; the controller of the page reads nothing else.
+- Requires `phil/api-contract` 0.2 and `phil/api-contract-bundle` 0.3. The class of the answers works without
+  registering the bundle.
 
 ### Fixed
 

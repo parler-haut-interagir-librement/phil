@@ -67,6 +67,10 @@ not rolled over. `total`, `tip` and each payment's `amount` are 0 to 10^12 minor
 | `415` | The body was not sent as `application/json` |
 | `422` | The sale cannot be read, is out of bounds or overflows once re-priced, is paid by a method the register does not take, or sells what is no longer sold |
 
+Every error is an RFC 9457 problem, `application/problem+json`: a stable `type`, `urn:phil:problem:offline-sale:` then
+`forbidden`, `conflict`, `too-large`, `unsupported-type` or `invalid`, and words that never change. The reason — the
+session, the amount or the method refused — is a warning of the application's log, never in the answer.
+
 ## Who may send a sale
 
 The sale names its cashier, `by`, and its session, as the register sent them. Routing the controller behind the

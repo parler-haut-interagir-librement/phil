@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14b109d7de154079bbab0e9bc27a62ea2615f221edb626b54561a778993f6de3 -->
+<!-- phil-dev source-sha256=eee1f6a9276921a6ad17cc1d1cf8843ee81fd86da166094937a39680fa830424 -->
 # Ventes hors ligne
 
 La caisse principale — la tablette au comptoir — continue de vendre quand elle perd sa connexion ; une caisse mobile
@@ -71,6 +71,11 @@ caisse enregistre (`recorded_methods`).
 | `413` | Le corps dépasse `OfflineSaleController::MAX_BODY`, 1 Mio, le plafond par défaut de `phil/safe-http` : un `Content-Length` au-delà est refusé avant qu'un octet soit lu, et un corps sans lui est lu jusqu'à un octet au-delà, pas plus loin |
 | `415` | Le corps n'a pas été envoyé en `application/json` |
 | `422` | La vente ne peut pas être lue, sort des bornes ou déborde une fois les prix recalculés, est payée par une méthode que la caisse ne prend pas, ou vend ce qui n'est plus vendu |
+
+Chaque erreur est un problème de la RFC 9457, `application/problem+json` : un `type` stable,
+`urn:phil:problem:offline-sale:` suivi de `forbidden`, `conflict`, `too-large`, `unsupported-type` ou `invalid`, et un
+texte qui ne change jamais. La raison (la session, le montant ou la méthode refusée) est un avertissement du journal de
+l'application, jamais dans la réponse.
 
 ## Qui peut envoyer une vente
 

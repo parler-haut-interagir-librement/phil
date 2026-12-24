@@ -36,7 +36,7 @@
         "symfony/dependency-injection": "^8.2"
     },
     "require-dev": {
-        "phil/commerce-pos-bundle": "^0.4@dev",
+        "phil/commerce-pos-bundle": "^0.5@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/http-client": "^8.2.2"
