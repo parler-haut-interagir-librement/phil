@@ -149,6 +149,7 @@ final class MimeReaderTest extends TestCase
 
         $none = $reader->read("Content-Type: multipart/mixed\n\n--b\n\nx\n--b--");
         self::assertSame([], $none->parts);
+        self::assertTrue($none->incomplete);
         self::assertSame("--b\n\nx\n--b--", $none->content());
 
         self::assertSame([], $reader->read("Content-Type: multipart/mixed; boundary=\"\"\n\n--\n\nx")->parts);

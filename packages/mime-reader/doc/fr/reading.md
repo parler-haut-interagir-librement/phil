@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1134c417fb2253502cbd1ec7a852b5049433f0de8978959be071be68c2f06a7 -->
+<!-- phil-dev source-sha256=c7fd7fa011dc96350ec97cb41ca00c53fa9314b0fc9eeac33b6b3d5745ff1054 -->
 # Lire un message
 
 ## Le lecteur
@@ -29,7 +29,7 @@ Une `Part` contient :
 | `encoding` | Son encodage de transfert en minuscules, vide quand aucun n'est donné |
 | `parts` | Ses parties enfants, quand c'est une multipartie |
 | `message` | Le message qu'elle contient, quand c'est un `message/rfc822` ou un `message/global` |
-| `incomplete` | Si une limite l'a coupée |
+| `incomplete` | Si une limite l'a coupée, ou si sa structure peut se lire de [plusieurs façons](hostile-input.md#les-pièces-jointes-cachées) |
 
 Une multipartie de n'importe quel sous-type est découpée à sa frontière. Un délimiteur compte au début d'une ligne,
 suivi de rien d'autre que des espaces ; le saut de ligne qui le précède lui appartient ; le préambule et l'épilogue ne
@@ -60,7 +60,8 @@ est lu en entier. Le texte brut sur 8 bits dans un champ est conservé, son UTF-
 `HeaderValue::parse()` joint dans leur ordre les sections d'un paramètre (`filename*0`, `filename*1`), décode les
 pourcentages des sections étendues et les convertit depuis le jeu de caractères de la première
 (`filename*=UTF-8''r%C3%A9sum%C3%A9.pdf`). Un paramètre écrit sous forme de mots encodés, comme le font certains
-logiciels de courriel pour un nom de fichier, est aussi décodé.
+logiciels de courriel pour un nom de fichier, est aussi décodé, sauf `boundary`. Les commentaires sont retirés, sauf de
+`filename` et de `name`.
 
 `mailboxes()` lit les listes d'adresses : noms d'affichage entre guillemets ou non, commentaires ignorés, groupes
 aplatis. Une `Mailbox` contient l'adresse telle qu'écrite et son nom d'affichage décodé ; `domain()` donne son domaine

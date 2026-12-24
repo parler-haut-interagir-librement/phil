@@ -1,0 +1,7 @@
+Content-Type: multipart/mixed (never closed; boundary=A
+Content-Type: message/partial
+
+--A
+
+x
+--A--

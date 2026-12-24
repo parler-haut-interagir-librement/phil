@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d9e85cdb2fb3a2b5c6938b4a5a89df5008a01bb7f144d40e96738f58f39f9ef -->
+<!-- phil-dev source-sha256=aa66cd8e9814247e5f2746f491938c78e771824307a05945c26ca5449b079edf -->
 # phil/mime-reader
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mime-reader/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mime-reader)
@@ -18,7 +18,7 @@ répertoire ni caractère de contrôle.
 
 Le lecteur est fait pour des entrées hostiles. Il ne lance jamais d'exception sur un message : ce qu'il ne sait pas
 lire est gardé comme texte. Les octets lus, l'imbrication, le nombre de parties, les champs d'en-tête d'une partie et
-les paramètres d'un champ sont bornés par `Limits`, la partie qu'une limite coupe est marquée incomplète, et chaque
+les paramètres d'un champ sont bornés par `Limits`, la partie qu'une limite coupe, ou qu'un autre logiciel pourrait lire autrement, est marquée incomplète, et chaque
 recherche reste dans sa partie, de sorte que le temps passé croît avec les octets du message. Rien dans un message
 n'est exécuté, récupéré ni désérialisé.
 

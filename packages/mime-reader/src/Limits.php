@@ -8,7 +8,7 @@ use Phil\MimeReader\Exception\InvalidLimits;
 
 /**
  * The bounds of the work on one message, whatever it holds. What lies past them is not read, and the part they cut is
- * marked incomplete.
+ * marked incomplete, as is one whose structure can be read in several ways.
  */
 final readonly class Limits
 {

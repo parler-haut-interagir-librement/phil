@@ -26,7 +26,7 @@ A `Part` holds:
 | `encoding` | Its transfer encoding in lowercase, empty when none is given |
 | `parts` | Its child parts, when it is a multipart |
 | `message` | The message it holds, when it is a `message/rfc822` or `message/global` |
-| `incomplete` | Whether a limit cut it |
+| `incomplete` | Whether a limit cut it, or its structure can be read in [several ways](hostile-input.md#hidden-attachments) |
 
 A multipart of any subtype is split at its boundary. A delimiter counts at the start of a line, followed by nothing but
 spaces; the line break before it belongs to it; the preamble and the epilogue are not parts, and a multipart whose
@@ -55,7 +55,7 @@ field is kept, its invalid UTF-8 replaced.
 
 `HeaderValue::parse()` joins the sections of a parameter in their order (`filename*0`, `filename*1`), percent-decodes
 the extended ones and converts them from the character set of the first (`filename*=UTF-8''r%C3%A9sum%C3%A9.pdf`). A
-parameter written as encoded words, as some mailers do for a file name, is decoded too.
+parameter written as encoded words, as some mailers do for a file name, is decoded too, except `boundary`. Comments are removed, except from `filename` and `name`.
 
 `mailboxes()` reads address lists: display names quoted or not, comments skipped, groups flattened. A `Mailbox` holds
 the address as written and its decoded display name; `domain()` gives its domain in lowercase. The address is not

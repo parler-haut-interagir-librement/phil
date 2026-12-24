@@ -12,6 +12,16 @@ The next version is 0.1.1-alpha.
 
 ### Security
 
+- An attachment could be hidden from the analysis: a message written so that the program of its recipient showed a file,
+  while the reader found none and said nothing. A comment beside `boundary`, a type, a disposition or a transfer
+  encoding, quotes around one of them and white space before the colon of a field are now read as RFC 5322 has them, and
+  a `boundary` is no longer decoded as encoded words.
+- A part is now also marked `incomplete` when it can be read in several ways: a field that says how to read it, or a
+  parameter, given twice with different values; a section of a parameter missing; a comment never closed; fields past
+  `maxHeaders` or parameters past `maxParameters`, which were dropped without a word; a carriage return alone in the
+  header lines; a multipart whose type cannot be read, without a usable boundary or whose text holds no part; a part
+  opened after the closing line; an unknown transfer encoding; a `message/partial`. An application that holds or refuses
+  incomplete messages needs no change; one that ignores `incomplete` should check it before it trusts `attachments()`.
 - A line that repeats the boundary of its multipart without starting with it was read again to its end for each
   repetition: 200 KB of it took close to half a second, a time that grew with the square of the length. The reader now
   looks for delimiters at the starts of lines only (audit P-39).
@@ -20,6 +30,15 @@ The next version is 0.1.1-alpha.
   it, the header lines are not read, the field cut there is left out and the part is marked incomplete (audit P-76).
 - `Part::fieldGroups()` split the whole body before `$groups` applied: it now reads one group at a time and stops at the
   last one asked for.
+
+### Added
+
+- `HeaderValue::$incomplete` and `Headers::$incomplete`, which say the same of one field and of the header lines.
+
+### Changed
+
+- `HeaderValue::$value` no longer holds the quotes around it nor its comments. The values of `filename` and `name` keep
+  their parentheses, since mailers write `filename=report (1).pdf` without quotes.
 
 ## 0.1.0-alpha - 2026-11-20
 
