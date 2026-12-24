@@ -6,6 +6,31 @@ All notable changes to `phil/checkin-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+### Added
+
+- `DeskConfig::for()` gives the controller `batchLimit`, the value of `offline.batch_limit`.
+- The desk counts the offline scans the server answers `rejected` or `collision`, which leave the journal without being
+  recorded: shown in the optional target `unrecorded`, a live region, or in `state` without it, in English and French,
+  in `data-unrecorded`, and in the event `phil--checkin-bundle--checkin-desk:unrecorded`, which carries numbers only.
+  Before, the desk said `Online` and nobody knew an entry was missing.
+- The labels `pendingOne`, `unrecorded` and `unrecordedOne`.
+
+### Fixed
+
+- With `offline.batch_limit` under 500, a journal longer than the limit never left the device: the controller sent up
+  to 500 scans, the server refused them whole, and the same batch started again every minute until the scans were too
+  old. The controller now sends as many scans as the server takes.
+- On `localStorage` or in memory, a scan decided while another change of the journal was being written could be lost,
+  or a scan already synchronised could come back. A change is now read and written at once, under a lock the tabs share
+  on `localStorage`, and a read that fails no longer empties the journal.
+- The move from `localStorage` to IndexedDB no longer drops a journal the browser failed to read, nor a scan another
+  tab wrote during the move.
+- One scan waiting reads `1 scan to send`, no longer `1 scans to send`.
+
 ## 0.4.0-alpha - 2026-12-18
 
 ### Added

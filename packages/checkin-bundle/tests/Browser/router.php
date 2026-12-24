@@ -81,6 +81,7 @@ if ('/' === $path) {
                 <label>Code <input data-phil--checkin-bundle--checkin-desk-target="code" autocomplete="off" autofocus></label>
                 <output data-phil--checkin-bundle--checkin-desk-target="result" role="status"></output>
                 <p data-phil--checkin-bundle--checkin-desk-target="state"></p>
+                <p data-phil--checkin-bundle--checkin-desk-target="unrecorded" role="status"></p>
             </form>
         </body>
         </html>

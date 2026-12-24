@@ -161,7 +161,7 @@ test('the journal keeps the scans until the server names them', async () => {
     await journal.push({ id: 'b' });
     await journal.push({ id: 'c' });
     assert.deepEqual(await journal.all(), [{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
-    await journal.forget(['a', 'c', 'z']);
+    assert.deepEqual(await journal.forget(['a', 'c', 'z']), [{ id: 'a' }, { id: 'c' }], 'the scans that left it');
     assert.deepEqual(await journal.all(), [{ id: 'b' }]);
 });
 
@@ -183,8 +183,26 @@ test('a journal on a store that refuses loses its scans and throws nothing', asy
 
     assert.equal(await journal.push({ id: 'a' }), false);
     assert.deepEqual(await journal.all(), []);
-    assert.equal(await journal.forget(['a']), false);
+    assert.deepEqual(await journal.forget(['a']), []);
 });
+
+for (const [name, open] of [
+    ['memory', () => new MemoryStore()],
+    ['localStorage', () => new LocalStore(new MemoryStorage())],
+]) {
+    test(`two changes of the journal started together are both kept, in ${name}`, async () => {
+        const journal = new Journal(open(), 'hall');
+
+        await Promise.all([journal.push({ id: 'a' }), journal.push({ id: 'b' })]);
+        assert.deepEqual(await journal.all(), [{ id: 'a' }, { id: 'b' }]);
+
+        await Promise.all([journal.push({ id: 'c' }), journal.forget(['a'])]);
+        assert.deepEqual(await journal.all(), [{ id: 'b' }, { id: 'c' }]);
+
+        await Promise.all([journal.forget(['b']), journal.push({ id: 'd' })]);
+        assert.deepEqual(await journal.all(), [{ id: 'c' }, { id: 'd' }]);
+    });
+}
 
 test('the attendance answered online is remembered for a credential the manifest holds', async () => {
     const store = new MemoryStore();

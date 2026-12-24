@@ -30,6 +30,7 @@ final class DeskConfigTest extends TestCase
         self::assertSame([
             'checkpoint' => 'hall',
             'offline' => true,
+            'batchLimit' => 500,
             'profile' => 'scanner',
             'actions' => ['check_in', 'check_out', 'work_offline', 'show_holder'],
             'urls' => ['scan' => '/_checkin/scan', 'manifest' => '/_checkin/manifest', 'sync' => '/_checkin/sync'],
@@ -62,6 +63,13 @@ final class DeskConfigTest extends TestCase
     public function testWithoutRoutingNoEndpointIsNamed(): void
     {
         self::assertNull(new DeskConfig(new CheckinRequest(new FixedTokens()))->for(CheckpointId::of('hall'))['urls']);
+    }
+
+    public function testTheDeskIsGivenHowManyScansTheServerTakesAtOnce(): void
+    {
+        $config = new DeskConfig(new CheckinRequest(new FixedTokens()), $this->router(), true, batchLimit: 50);
+
+        self::assertSame(50, $config->for(CheckpointId::of('hall'))['batchLimit']);
     }
 
     private function router(): UrlGenerator

@@ -81,6 +81,8 @@ async function desk(config, { targets = {}, ...options } = {}) {
         resultTarget: result,
         hasStateTarget: false !== targets.state,
         stateTarget: state,
+        hasUnrecordedTarget: undefined !== targets.unrecorded,
+        unrecordedTarget: targets.unrecorded,
     });
     controller.connect();
     await controller.ready;
@@ -203,7 +205,7 @@ test('offline, a code is decided from the manifest kept in IndexedDB, journaled,
     await controller.check('CODE-1');
     assert.equal(result.textContent, 'Admitted — Élise — (decided offline)');
     assert.equal(element.dataset.pending, '1');
-    assert.equal(state.textContent, 'Offline · 1 scans to send');
+    assert.equal(state.textContent, 'Offline · 1 scan to send');
 
     await controller.check('CODE-1');
     assert.equal(element.dataset.outcome, 'already_admitted');
@@ -240,6 +242,118 @@ test('offline, a code is decided from the manifest kept in IndexedDB, journaled,
     assert.equal(again.element.dataset.pending, '0');
     assert.equal(again.state.textContent, 'Online');
     assert.equal(again.controller.manifest.entry(print('CODE-1')).entries, 1);
+});
+
+/** Answers the synchronisation as the server does: a batch over the limit is refused whole. */
+function synchronise(limit, status = () => 'recorded') {
+    const { fetch } = globalThis;
+    globalThis.fetch = async (url, init) => {
+        if ('/_checkin/sync' === url) {
+            const { scans } = JSON.parse(init.body);
+            answers[url] =
+                scans.length > limit
+                    ? { status: 400, body: { error: 'invalid' } }
+                    : { status: 200, body: { scans: scans.map((scan) => ({ id: scan.id, status: status(scan) })) } };
+        }
+
+        return fetch(url, init);
+    };
+}
+
+const batches = () => requests.filter(([, url]) => '/_checkin/sync' === url).map(([, , body]) => body.scans.length);
+
+/** Opens a desk whose journal already holds scans, the network still down. */
+async function deskWithJournal(ids, config = {}, options = {}) {
+    online = false;
+    answers['/_checkin/manifest'] = { status: 200, body: manifest() };
+    const opened = await desk({ ...offlineConfig, ...config }, options);
+    await opened.controller.store.set(
+        'phil-checkin:hall:journal',
+        ids.map((id) => ({ id, credential: 'T-1', direction: 'in', outcome: 'admitted', scannedAt: now() })),
+    );
+    online = true;
+
+    return opened;
+}
+
+const ids = (count) => Array.from({ length: count }, (_, index) => `scan-${index}`);
+
+test('a journal longer than the limit of the server leaves in several batches', async (t) => {
+    const { controller, element } = await deskWithJournal(ids(51), { batchLimit: 50 });
+    t.after(() => controller.disconnect());
+    synchronise(50);
+
+    await controller.refresh();
+    assert.equal(element.dataset.pending, '1');
+    await controller.refresh();
+
+    assert.equal(element.dataset.pending, '0');
+    assert.deepEqual(batches(), [50, 1]);
+});
+
+test('a batch holds 500 scans at most, whatever the configuration says', async (t) => {
+    for (const batchLimit of [undefined, null, 0, -1, 2.5, '50', 501]) {
+        requests = [];
+        const { controller } = await deskWithJournal(ids(501), { batchLimit });
+        t.after(() => controller.disconnect());
+
+        await controller.refresh();
+
+        assert.deepEqual(batches(), [500], String(batchLimit));
+    }
+});
+
+test('the scans the server did not record are counted, shown and dispatched without naming anyone', async (t) => {
+    const { controller, element, state } = await deskWithJournal(['a', 'b', 'c', 'd', 'e']);
+    t.after(() => controller.disconnect());
+    const statuses = { a: 'recorded', b: 'rejected', c: 'collision', d: 'conflict', e: 'duplicate' };
+    synchronise(500, (scan) => statuses[scan.id] ?? 'rejected');
+
+    // Two refreshes at once send the same batch: each scan is counted once.
+    await Promise.all([controller.refresh(), controller.refresh()]);
+
+    assert.equal(state.textContent, 'Online · 2 offline scans not recorded by the server');
+    assert.equal(element.dataset.unrecorded, '2');
+    assert.deepEqual(controller.dispatched, [['unrecorded', { rejected: 1, collision: 1, total: 2 }]]);
+
+    await controller.refresh();
+    assert.equal(state.textContent, 'Online · 2 offline scans not recorded by the server', 'the count stays');
+    await controller.journal.push({ id: 'f', credential: 'T-1' });
+    await controller.refresh();
+    assert.deepEqual(controller.dispatched.at(-1), ['unrecorded', { rejected: 1, collision: 0, total: 3 }]);
+});
+
+test('a journal recorded whole announces nothing', async (t) => {
+    const { controller, element, state } = await deskWithJournal(['a']);
+    t.after(() => controller.disconnect());
+    synchronise(500);
+
+    await controller.refresh();
+
+    assert.equal(state.textContent, 'Online');
+    assert.equal(element.dataset.unrecorded, '0');
+    assert.deepEqual(controller.dispatched, []);
+});
+
+test('the live region of the scans not recorded is written only when the count changes', async (t) => {
+    const written = [];
+    const unrecorded = {
+        get textContent() {
+            return written.at(-1) ?? '';
+        },
+        set textContent(text) {
+            written.push(text);
+        },
+    };
+    const { controller, state } = await deskWithJournal(['a'], {}, { lang: 'fr', targets: { unrecorded } });
+    t.after(() => controller.disconnect());
+    synchronise(500, () => 'rejected');
+
+    await controller.refresh();
+    await controller.refresh();
+
+    assert.deepEqual(written, ['1 scan hors ligne non enregistré par le serveur']);
+    assert.equal(state.textContent, 'En ligne');
 });
 
 test('a fresh manifest downloaded while the journal could not be sent keeps the holders admitted offline', async (t) => {

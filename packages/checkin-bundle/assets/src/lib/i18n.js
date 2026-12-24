@@ -1,5 +1,5 @@
 // The labels of the desk controller, in English and French; a locale such as `fr_CA` takes French, an unknown one
-// English. `{label}`, `{time}` and `{count}` are replaced.
+// English. `{label}`, `{time}` and `{count}` are replaced. A label counted has a `…One` form for a count of one.
 
 export const MESSAGES = {
     en: {
@@ -22,6 +22,9 @@ export const MESSAGES = {
         offlineNoManifest: 'Offline, and no list of credentials on this device',
         decidedOffline: 'decided offline',
         pending: '{count} scans to send',
+        pendingOne: '{count} scan to send',
+        unrecorded: '{count} offline scans not recorded by the server',
+        unrecordedOne: '{count} offline scan not recorded by the server',
         notKept: 'not kept on this device',
     },
     fr: {
@@ -44,6 +47,9 @@ export const MESSAGES = {
         offlineNoManifest: 'Hors ligne, et aucune liste de titres sur cet appareil',
         decidedOffline: 'décidé hors ligne',
         pending: '{count} scans à envoyer',
+        pendingOne: '{count} scan à envoyer',
+        unrecorded: '{count} scans hors ligne non enregistrés par le serveur',
+        unrecordedOne: '{count} scan hors ligne non enregistré par le serveur',
         notKept: 'non gardé sur cet appareil',
     },
 };
@@ -54,8 +60,14 @@ export function translator(locale, overrides = {}) {
         .split(/[-_]/)[0];
     const messages = { ...MESSAGES.en, ...(MESSAGES[language] ?? {}), ...overrides };
 
-    return (key, values = {}) =>
-        String(messages[key] ?? key).replace(/\{(\w+)\}/g, (whole, name) =>
+    return (key, values = {}) => {
+        const one = `${key}One`;
+        // An application that replaced only the plural keeps its own label for one too.
+        const replaced = Object.hasOwn(overrides, key) && !Object.hasOwn(overrides, one);
+        const label = 1 === values.count && !replaced ? (messages[one] ?? messages[key]) : messages[key];
+
+        return String(label ?? key).replace(/\{(\w+)\}/g, (whole, name) =>
             undefined === values[name] ? whole : String(values[name]),
         );
+    };
 }

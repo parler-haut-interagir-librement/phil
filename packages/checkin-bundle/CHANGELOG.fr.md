@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28492438ef8aaf78457cd8adcbd054daa483a269d65d1588e94dfda0d5539b39 -->
+<!-- phil-dev source-sha256=d8c5d4859541b5cc1cbb53da9468109218d6c94099733503d4f2727fb7ed8f8f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `phil/checkin-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+### Ajouté
+
+- `DeskConfig::for()` donne au contrôleur `batchLimit`, la valeur d'`offline.batch_limit`.
+- Le poste compte les lectures hors ligne auxquelles le serveur répond `rejected` ou `collision`, qui quittent le
+  journal sans être enregistrées : affichées dans la cible facultative `unrecorded`, une région dynamique, ou dans
+  `state` sans elle, en anglais et en français, dans `data-unrecorded`, et dans l'événement
+  `phil--checkin-bundle--checkin-desk:unrecorded`, qui ne porte que des nombres. Avant, le poste disait `En ligne` et
+  personne ne savait qu'une entrée manquait.
+- Les libellés `pendingOne`, `unrecorded` et `unrecordedOne`.
+
+### Corrigé
+
+- Avec `offline.batch_limit` sous 500, un journal plus long que la limite ne quittait jamais l'appareil : le contrôleur
+  envoyait jusqu'à 500 lectures, le serveur les refusait en entier, et le même envoi recommençait chaque minute jusqu'à
+  ce que les lectures soient trop vieilles. Le contrôleur envoie maintenant autant de lectures que le serveur en prend.
+- Dans `localStorage` ou en mémoire, une lecture décidée pendant l'écriture d'un autre changement du journal pouvait se
+  perdre, ou une lecture déjà synchronisée revenir. Un changement est maintenant lu et écrit d'un coup, sous un verrou
+  que les onglets partagent dans `localStorage`, et une valeur que le navigateur ne parvient pas à lire ne vide plus le
+  journal.
+- Le passage de `localStorage` à IndexedDB n'abandonne plus un journal que le navigateur n'a pas pu lire, ni une
+  lecture qu'un autre onglet a écrite pendant le déplacement.
+- Une seule lecture en attente donne `1 scan à envoyer`, et non plus `1 scans à envoyer`.
 
 ## 0.4.0-alpha - 2026-12-18
 
