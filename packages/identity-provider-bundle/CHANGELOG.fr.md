@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2518e75201bfa0a068dfcddd7b54992d4d536454344290ed39c472670721f95f -->
+<!-- phil-dev source-sha256=a0a52b8cf3e949476c4f0ef64b4c1042a8e10528ee01ae1b4dbb9911256adcb4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.9.0-alpha.
   signature qu'une version antérieure gardait en clair. À lancer une fois après la mise à jour.
 - `GET /account/identities/link/{provider}`, la page qui demande de confirmer la liaison d'une identité fédérée, où la
   personne revient après une preuve récente ; la page des identités liées y mène.
+- `SignInMethods`, qui retire ensemble les clés d'accès, les seconds facteurs, les identités liées, les autres adresses
+  et les consentements d'un compte, et l'événement `identity.account.unproven_methods_removed`.
 
 ### Modifié
 
@@ -25,11 +27,22 @@ La prochaine version est la 0.9.0-alpha.
 - **Rupture.** `secrets.allow_plaintext_secrets` et `PlainSecretCipher` disparaissent. `SecretCipher` n'est enregistré
   qu'avec `secrets.kms_key`, et `SigningKeys` qu'avec la source `database`. Avec la source `file` ou `service`, le
   module `oidc` démarre sans `secrets.kms_key`.
+- **Rupture.** Les liens qui confirment un changement d'adresse envoyés avant la mise à niveau cessent de fonctionner :
+  la personne redemande le changement.
+- **Rupture.** Une réinitialisation du mot de passe qui vérifie l'adresse pour la première fois retire les clés d'accès,
+  l'application d'authentification, les codes de récupération, les identités liées, le numéro de téléphone, les autres
+  adresses et les consentements ajoutés avant ; la page le dit. Un compte dont l'adresse était déjà vérifiée les garde.
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.3.3.
 
 ### Sécurité
 
+- Un nouveau mot de passe, changé, réinitialisé ou retiré, abandonne le changement d'adresse en attente et met fin à son
+  lien. Quelqu'un qui avait inscrit l'adresse d'une autre personne, ou volé le mot de passe, pouvait garder ce lien, le
+  suivre après que la personne avait réinitialisé le mot de passe, et reprendre le compte.
+- Une réinitialisation du mot de passe qui prouve l'adresse pour la première fois retire les autres moyens de connexion
+  que quelqu'un d'autre avait pu ajouter avant : sa clé d'accès ouvrait encore le compte, et la personne ne pouvait pas
+  la retirer.
 - Une identité fédérée n'est liée que par la réponse du départ que la personne a confirmé, reconnue à son `state` : quand
   elle avait laissé une liaison en plan chez le fournisseur, une page d'un autre site pouvait, dix minutes durant, la
   renvoyer avec une identité à lui, qui était liée à son compte et pouvait ensuite s'y connecter (audit P-2).

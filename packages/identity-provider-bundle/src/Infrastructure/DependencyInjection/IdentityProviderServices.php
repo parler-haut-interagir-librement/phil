@@ -48,6 +48,7 @@ use Phil\IdentityProviderBundle\Application\PhoneVerification;
 use Phil\IdentityProviderBundle\Application\SecondFactors;
 use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Application\SignedLinks;
+use Phil\IdentityProviderBundle\Application\SignInMethods;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountAddressRepository;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountRepository;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountSessionRepository;
@@ -525,8 +526,10 @@ final class IdentityProviderServices
         self::accountIdentity($container, $config['accounts']);
         self::loginLimiter($container, $config['login_limiter'], $config['secret'], class_exists(RateLimiterFactory::class));
         $container->register(Accounts::class, Accounts::class)
-            ->setArguments([new Reference(AccountRepository::class), new Reference('security.user_password_hasher'), new Reference(PasswordRules::class), new Reference(Journal::class), $clock, new Reference(LockoutPolicy::class), new Reference(Sessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(AccountIdGenerator::class), new Reference(AddressCanonicalizer::class), new Reference(AfterResponse::class)])
+            ->setArguments([new Reference(AccountRepository::class), new Reference('security.user_password_hasher'), new Reference(PasswordRules::class), new Reference(Journal::class), $clock, new Reference(LockoutPolicy::class), new Reference(Sessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(AccountIdGenerator::class), new Reference(AddressCanonicalizer::class), new Reference(AfterResponse::class), new Reference(SignInMethods::class)])
             ->setPublic(true);
+        $container->register(SignInMethods::class, SignInMethods::class)
+            ->setArguments([new Reference(AccountAddressRepository::class), ...array_map(static fn (string $store): Reference => new Reference($store, ContainerInterface::NULL_ON_INVALID_REFERENCE), [PasskeyRepository::class, SecondFactorRepository::class, LinkedIdentityRepository::class, ClientRepository::class])]);
         $container->register(AccountAddresses::class, AccountAddresses::class)
             ->setArguments([new Reference(AccountAddressRepository::class), new Reference(Journal::class), $clock, new Reference(AddressCanonicalizer::class)])
             ->setPublic(true);

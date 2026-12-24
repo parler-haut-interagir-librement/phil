@@ -283,10 +283,14 @@ final class Account
         return $this->passwordChangedAt;
     }
 
+    /**
+     * A change of address that waits is dropped: whoever asked for it may be the one the new password shuts out.
+     */
     public function changePassword(#[SensitiveParameter] ?string $hash, DateTimeImmutable $now): void
     {
         $this->passwordHash = $hash;
         $this->passwordChangedAt = $now;
+        $this->pendingEmail = null;
         $this->failedSignIns = 0;
         $this->lockedUntil = null;
     }

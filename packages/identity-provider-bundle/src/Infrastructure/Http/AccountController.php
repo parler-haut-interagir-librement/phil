@@ -198,6 +198,7 @@ final readonly class AccountController
 
         if ($request->isMethod('POST')) {
             $this->pages->checkCsrf($request);
+            $firstProof = !$account->isEmailVerified();
 
             try {
                 if (!$this->accounts->resetPassword($account, $request->request->getString('password'))) {
@@ -205,8 +206,9 @@ final readonly class AccountController
                 }
 
                 $this->links->revoke($account, SignedLinks::RESET);
+                $this->links->revoke($account, SignedLinks::CHANGE);
 
-                return $this->pages->render('account/reset_done');
+                return $this->pages->render('account/reset_done', ['first_proof' => $firstProof]);
             } catch (Refused $refused) {
                 $errors = $refused->reasons;
             }
@@ -268,6 +270,7 @@ final readonly class AccountController
 
         try {
             $this->accounts->changePassword($account, $request->request->getString('password'), keepSession: SessionListener::id($request));
+            $this->links->revoke($account, SignedLinks::CHANGE);
         } catch (Refused $refused) {
             return $this->pages->render('account/account', ['modules' => $this->modules->enabled(), 'sent' => false, 'saved' => false, 'errors' => $refused->reasons], Response::HTTP_UNPROCESSABLE_ENTITY);
         }

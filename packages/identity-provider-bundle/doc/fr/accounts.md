@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b83f977b6d45f23991ff86c4c4f01ec41fa2d84fda9c7f7d3248319575518d8 -->
+<!-- phil-dev source-sha256=01312f3d7faf8bc428e03deb2720ec131cfc4900916b539ad57c3e3aa5993a70 -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -142,19 +142,22 @@ Une nouvelle adresse de connexion attend. `Accounts::changeEmail()` refuse une a
 celle d'un autre compte, sous toute graphie de la même forme canonique (`email.taken`), garde la nouvelle dans la
 colonne `pending_email`, journalise `identity.account.email_change_requested` et renvoie vrai ; la page du compte envoie
 alors un lien à la nouvelle adresse, `AccountMailer::sendEmailChange()`, sous le même `resend_delay` qu'un courriel de
-vérification. Tant que le lien n'est pas suivi, le compte se connecte avec son ancienne adresse, qui continue de recevoir
-les liens de réinitialisation, et la page montre l'adresse en attente sous celle-ci. Demander l'adresse actuelle abandonne
-le changement ; en demander une autre le remplace, et le lien envoyé avant cesse de fonctionner.
+vérification. Tant que le lien n'est pas suivi, le compte se connecte avec son ancienne adresse, qui continue de
+recevoir les liens de réinitialisation, et la page montre l'adresse en attente sous celle-ci. Demander l'adresse
+actuelle abandonne le changement ; en demander une autre le remplace, et le lien envoyé avant cesse de fonctionner. Un
+nouveau mot de passe, changé, réinitialisé ou retiré, fait de même : il abandonne le changement en attente et met fin à
+son lien, puisque qui l'a demandé est peut-être la personne que le nouveau mot de passe écarte.
 
-Le lien de `/confirm-email` est signé comme un lien de vérification, sur l'adresse et celle qui attend, et dure
-`links.verify_lifetime` secondes. L'ouvrir affiche une page qui demande de confirmer ; le formulaire qu'elle envoie
-appelle `Accounts::confirmEmailChange()` : sous un verrou de la ligne du compte, l'adresse en attente devient l'adresse
-de connexion, vérifiée, et `identity.account.email_changed` est journalisé. Le lien est consommé dans la même
-transaction. Une adresse qu'un autre compte a prise entre-temps est refusée avec `409` et `email.taken`. L'ancienne
-adresse reçoit ensuite un avis, `AccountMailer::sendEmailChanged()`, et, quand le compte connecté dans ce navigateur est
-celui qui a changé et qu'il a une clé d'accès, la page envoie la nouvelle adresse au gestionnaire de clés d'accès du
-navigateur (voir [Clés d'accès](passkeys.md)). Une faute de frappe ne devient donc jamais l'adresse du compte, n'atteint
-jamais le gestionnaire de clés d'accès et n'enlève jamais les liens de réinitialisation à la personne.
+Le lien de `/confirm-email` est signé comme un lien de vérification, sur l'adresse, celle qui attend et la date du
+dernier changement du mot de passe, et dure `links.verify_lifetime` secondes. L'ouvrir affiche une page qui demande de
+confirmer ; le formulaire qu'elle envoie appelle `Accounts::confirmEmailChange()` : sous un verrou de la ligne du
+compte, l'adresse en attente devient l'adresse de connexion, vérifiée, et `identity.account.email_changed` est
+journalisé. Le lien est consommé dans la même transaction. Une adresse qu'un autre compte a prise entre-temps est
+refusée avec `409` et `email.taken`. L'ancienne adresse reçoit ensuite un avis, `AccountMailer::sendEmailChanged()`, et,
+quand le compte connecté dans ce navigateur est celui qui a changé et qu'il a une clé d'accès, la page envoie la
+nouvelle adresse au gestionnaire de clés d'accès du navigateur (voir [Clés d'accès](passkeys.md)). Une faute de frappe
+ne devient donc jamais l'adresse du compte, n'atteint jamais le gestionnaire de clés d'accès et n'enlève jamais les
+liens de réinitialisation à la personne.
 
 `Account::changeEmail()`, qui change l'adresse tout de suite et la laisse non vérifiée, reste pour une application qui a
 prouvé la nouvelle adresse autrement.
@@ -199,7 +202,8 @@ propriétés comme empreinte. Un lien est valide tant que sa ligne existe, nomme
 que le compte a encore les propriétés sur lesquelles il a été signé. Vérifier une adresse sert le jeton, une seule fois
 même quand deux requêtes l'envoient au même moment, et vérifie l'adresse dans la même transaction de
 `Application\Contract\Transactions` : quand l'écriture échoue, le lien fonctionne de nouveau. Une réinitialisation de mot
-de passe révoque chaque lien de réinitialisation du compte. Une copie de la table n'ouvre aucun compte.
+de passe révoque chaque lien de réinitialisation du compte, et un nouveau mot de passe chaque lien qui confirme un
+changement d'adresse. Une copie de la table n'ouvre aucun compte.
 
 `AccountLinks::revoke($account, $purpose)` révoque les liens d'un compte encore en circulation — d'un usage, ou de tous
 —, et journalise `identity.links.revoked` avec leur nombre, comme après un doute sur la boîte de courriel.
@@ -257,6 +261,12 @@ elle n'en a pas : l'adresse est cherchée, et le lien signé et envoyé, une foi
 de son dernier changement : il cesse de fonctionner dès que le mot de passe ou l'adresse change — un lien encore en
 circulation à une ancienne adresse ne réinitialise rien —, ou après `links.reset_lifetime` secondes. Le suivre et choisir un mot de
 passe vérifie aussi l'adresse, ce que le lien a prouvé, et ferme toutes les sessions du compte.
+
+Quand l'adresse n'était pas encore vérifiée, quelqu'un d'autre a pu l'inscrire et préparer son retour. La
+réinitialisation retire alors aussi, dans la même transaction, les clés d'accès, l'application d'authentification, les
+codes de récupération, les identités liées, le numéro de téléphone, les autres adresses et les consentements du compte ;
+la page le dit, et `identity.account.unproven_methods_removed` est journalisé avec le nombre de chacun. Un compte dont
+l'adresse était déjà vérifiée les garde tous : passez-les en revue après un doute.
 
 Le lien sert une fois même quand deux requêtes le présentent en même temps : `Accounts::resetPassword()` pose le mot de
 passe par `AccountRepository::apply()`, qui relit le compte sous un verrou de sa ligne, et seulement s'il a encore

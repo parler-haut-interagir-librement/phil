@@ -20,7 +20,8 @@ use Symfony\Component\Security\Core\Signature\SignatureHasher;
  * The signatures of the links sent by email, through the `SignatureHasher` of Symfony Security, the one its login
  * links use: an HMAC over the account, the expiry and properties of the account, under a secret of its own for each
  * purpose. A link that verifies an address is signed over the address and when it was verified; a link that confirms a
- * change of address over the address and the one that waits; a link that resets a password over the address it was
+ * change of address over the address, the one that waits and when the password was last changed — not its hash, which a
+ * sign-in may compute again —, so that a new password ends it; a link that resets a password over the address it was
  * sent to, the hash and when it was last changed — so that a link still out at a former address stops working once the
  * address changes. Each one stops working once used.
  *
@@ -40,7 +41,7 @@ final readonly class SignedLinks
 
     public const int TOKEN_BYTES = 32;
 
-    private const array PROPERTIES = [self::VERIFY => ['email', 'emailVerifiedAt'], self::RESET => ['email', 'password', 'passwordChangedAt'], self::CHANGE => ['email', 'pendingEmail']];
+    private const array PROPERTIES = [self::VERIFY => ['email', 'emailVerifiedAt'], self::RESET => ['email', 'password', 'passwordChangedAt'], self::CHANGE => ['email', 'pendingEmail', 'passwordChangedAt']];
 
     public function __construct(
         #[SensitiveParameter]

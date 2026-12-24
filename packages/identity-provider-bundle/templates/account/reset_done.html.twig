@@ -6,4 +6,7 @@
 {% block content %}
     <h1>{{ 'title.reset'|trans({}, d) }}</h1>
     <p>{{ 'reset.done'|trans({}, d) }}</p>
+    {% if first_proof|default(false) %}
+        <p>{{ 'reset.first_proof'|trans({}, d) }}</p>
+    {% endif %}
 {% endblock %}

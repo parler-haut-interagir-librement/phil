@@ -35,6 +35,10 @@ Argon2id (`sodium`). Generate the migration of the tables with `bin/console doct
 - `ExternalProvider::start()` returns an `ExternalStart`, the answer and its `state`, and `state()` reads the one the
   callback brings back: a provider of your own adds both. With a template of your own for `external/identities`, link to
   the route `phil_identity_provider_external_link_confirm`.
+- The links that confirm a change of address sent before the upgrade stop working: the person asks for the change again.
+- A reset that verifies the address for the first time removes the passkeys, second factors, linked identities, phone
+  number, other addresses and consents added before. With a template of your own for `account/reset_done`, show
+  `reset.first_proof` when `first_proof` is true. An `Accounts` you build yourself takes `SignInMethods` last to do so.
 
 ## Upgrading from 0.5
 

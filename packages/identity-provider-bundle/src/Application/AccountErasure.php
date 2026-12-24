@@ -162,32 +162,7 @@ final readonly class AccountErasure
             $this->forgetGrants($this->grants, $id, $now);
         }
 
-        if ($this->clients instanceof ClientRepository) {
-            foreach ($this->clients->consentsOf($id) as $consent) {
-                $this->clients->removeConsent($consent);
-            }
-        }
-
-        if ($this->passkeys instanceof PasskeyRepository) {
-            foreach ($this->passkeys->forAccount($id) as $passkey) {
-                $this->passkeys->remove($passkey);
-            }
-        }
-
-        if ($this->secondFactors instanceof SecondFactorRepository) {
-            $this->forgetSecondFactors($this->secondFactors, $id);
-        }
-
-        if ($this->identities instanceof LinkedIdentityRepository) {
-            foreach ($this->identities->forAccount($id) as $identity) {
-                $this->identities->remove($identity);
-            }
-        }
-
-        foreach ($this->addresses->forAccount($id) as $address) {
-            $this->addresses->remove($address);
-        }
-
+        new SignInMethods($this->addresses, $this->passkeys, $this->secondFactors, $this->identities, $this->clients)->removeAll($id);
         $this->links?->revoke($account);
         $this->sessionStore?->forget($id);
         $erased = !$account->isErased();
@@ -239,20 +214,6 @@ final readonly class AccountErasure
         }
 
         $grants->forget($accountId);
-    }
-
-    private function forgetSecondFactors(SecondFactorRepository $factors, string $accountId): void
-    {
-        $totp = $factors->totp($accountId);
-        $codes = $factors->recoveryCodes($accountId);
-
-        if ($totp instanceof TotpCredential) {
-            $factors->remove($totp);
-        }
-
-        if ($codes instanceof RecoveryCodeSet) {
-            $factors->remove($codes);
-        }
     }
 
     private static function date(?DateTimeImmutable $date): ?string

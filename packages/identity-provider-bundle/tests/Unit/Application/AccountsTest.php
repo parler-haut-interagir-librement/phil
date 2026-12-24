@@ -13,10 +13,16 @@ use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\Journal;
 use Phil\IdentityProviderBundle\Application\PasswordRules;
 use Phil\IdentityProviderBundle\Application\Sessions;
+use Phil\IdentityProviderBundle\Application\SignInMethods;
 use Phil\IdentityProviderBundle\Domain\Account\AccountState;
+use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
+use Phil\IdentityProviderBundle\Domain\Model\Passkey\Passkey;
 use Phil\IdentityProviderBundle\Domain\Security\LockoutPolicy;
+use Phil\IdentityProviderBundle\Domain\WebAuthn\RegisteredCredential;
 use Phil\IdentityProviderBundle\Infrastructure\Http\TerminateAfterResponse;
+use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryAccountAddressRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryAccountSessionRepository;
+use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryPasskeyRepository;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingAccounts;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingHasher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
@@ -359,6 +365,57 @@ final class AccountsTest extends TestCase
 
         $accounts->changePassword($account, Services::STRONG);
         self::assertTrue($store->get($current->id())->isClosed());
+    }
+
+    public function testANewPasswordDropsTheChangeOfAddressThatWaits(): void
+    {
+        $services = new Services();
+        $accounts = $services->accounts();
+        $account = $services->account();
+
+        foreach ([
+            static fn () => $accounts->changePassword($account, 'violet staple horse battery correct'),
+            static fn () => $accounts->removePassword($account),
+            static fn (): bool => $accounts->resetPassword($services->accounts->get($account->id()) ?? throw new LogicException(), Services::STRONG),
+        ] as $newPassword) {
+            self::assertTrue($accounts->changeEmail($account, 'intruder@example.com'));
+            $newPassword();
+            self::assertNull($services->accounts->get($account->id())?->pendingEmail());
+            self::assertNull($accounts->confirmEmailChange($services->accounts->get($account->id()) ?? throw new LogicException()));
+        }
+
+        self::assertSame('ada@example.com', $services->accounts->get($account->id())?->email());
+    }
+
+    public function testAResetThatProvesTheAddressRemovesWhatWasAddedBefore(): void
+    {
+        $services = new Services();
+        $passkeys = new InMemoryPasskeyRepository();
+        $methods = new SignInMethods(new InMemoryAccountAddressRepository(), $passkeys);
+        $accounts = new Accounts($services->accounts, $services->hasher, $services->rules, $services->journal, $services->clock, methods: $methods);
+        $id = $services->account()->id();
+        $now = $services->clock->now();
+        $stored = static fn (): Account => $services->accounts->get($id) ?? throw new LogicException();
+        $addMethods = static function () use ($services, $passkeys, $stored, $id, $now): void {
+            $account = $stored();
+            $account->verifyPhone('+15145550123', $now);
+
+            $services->accounts->save($account);
+            $passkeys->save(Passkey::register($id, new RegisteredCredential('key', 'cose', 0, str_repeat("\x01", 16), true, true, true), 'Phone', $now));
+        };
+
+        $addMethods();
+        self::assertTrue($accounts->resetPassword($stored(), 'violet staple horse battery correct'));
+        self::assertSame([], $passkeys->forAccount($id));
+        self::assertNull($stored()->phone());
+        self::assertSame([IdentityEventType::UnprovenMethodsRemoved->value, $id, ['passkeys' => 1, 'phone' => 1]], $services->audit->last());
+
+        // Once the address is proven, what the person adds is theirs.
+        $addMethods();
+        self::assertTrue($accounts->resetPassword($stored(), Services::STRONG));
+        self::assertCount(1, $passkeys->forAccount($id));
+        self::assertSame('+15145550123', $stored()->phone());
+        self::assertCount(1, array_keys($services->audit->actions(), IdentityEventType::UnprovenMethodsRemoved->value, true));
     }
 
     public function testAResetLinkSetsItsPasswordOnce(): void

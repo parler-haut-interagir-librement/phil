@@ -9,6 +9,7 @@ use Phil\IdentityProviderBundle\Application\AccountErasure;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Application\SignedLinks;
+use Phil\IdentityProviderBundle\Application\SignInMethods;
 use Phil\IdentityProviderBundle\Domain\Account\AccountState;
 use Phil\IdentityProviderBundle\Domain\Account\AddressPurpose;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(AccountErasure::class)]
+#[CoversClass(SignInMethods::class)]
 final class AccountErasureTest extends TestCase
 {
     private Services $services;
@@ -164,6 +166,19 @@ final class AccountErasureTest extends TestCase
         self::assertTrue($erasure->erase($id));
         self::assertCount($events, $this->services->audit->actions());
         self::assertFalse($erasure->erase('unknown'));
+    }
+
+    public function testTheSignInMethodsAreRemovedAndCounted(): void
+    {
+        [$ada, $bob] = $this->populate();
+        $methods = new SignInMethods($this->addresses, $this->passkeys, $this->factors, $this->identities, $this->clients);
+
+        self::assertSame(['passkeys' => 1, 'totp' => 1, 'recovery_codes' => 1, 'identities' => 1, 'addresses' => 1, 'consents' => 1], $methods->removeAll($ada->id()));
+        self::assertSame([], $methods->removeAll($ada->id()));
+        self::assertNull($this->factors->totp($ada->id()));
+        self::assertNull($this->factors->recoveryCodes($ada->id()));
+        self::assertCount(1, $this->passkeys->forAccount($bob->id()));
+        self::assertSame([], new SignInMethods($this->addresses)->removeAll($bob->id()));
     }
 
     public function testTheTablesErasedAreThoseOfTheStoresTurnedOn(): void

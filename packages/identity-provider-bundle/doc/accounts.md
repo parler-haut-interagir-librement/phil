@@ -139,17 +139,18 @@ journals `identity.account.email_change_requested` and returns true; the account
 address, `AccountMailer::sendEmailChange()`, under the same `resend_delay` as a verification email. Until the link is
 followed, the account signs in with its former address, which keeps receiving the reset links, and the page shows the
 address that waits under it. Asking for the current address drops the change; asking for another one replaces it, and
-the link sent before stops working.
+the link sent before stops working. So does a new password, changed, reset or removed: it drops the change that waits,
+and ends its link, since whoever asked for it may be the one the new password shuts out.
 
-The link of `/confirm-email` is signed like a verification link, over the address and the one that waits, and lasts
-`links.verify_lifetime` seconds. Opening it shows a page that asks to confirm; the form it posts runs
-`Accounts::confirmEmailChange()`: under a lock of the account's row, the address that waits becomes the sign-in
-address, verified, and `identity.account.email_changed` is journalled. The link is used up in the same transaction. An
-address another account took meanwhile is refused with `409` and `email.taken`. The former address then receives a
-notice, `AccountMailer::sendEmailChanged()`, and, when the account signed in on that browser is the one that changed and
-it has a passkey, the page sends the new address to the browser's passkey provider (see [Passkeys](passkeys.md)). A
-typo therefore never becomes the address of the account, never reaches the passkey provider, and never takes the reset
-links away from the owner.
+The link of `/confirm-email` is signed like a verification link, over the address, the one that waits and the date of
+the last change of the password, and lasts `links.verify_lifetime` seconds. Opening it shows a page that asks to
+confirm; the form it posts runs `Accounts::confirmEmailChange()`: under a lock of the account's row, the address that
+waits becomes the sign-in address, verified, and `identity.account.email_changed` is journalled. The link is used up in
+the same transaction. An address another account took meanwhile is refused with `409` and `email.taken`. The former
+address then receives a notice, `AccountMailer::sendEmailChanged()`, and, when the account signed in on that browser is
+the one that changed and it has a passkey, the page sends the new address to the browser's passkey provider (see
+[Passkeys](passkeys.md)). A typo therefore never becomes the address of the account, never reaches the passkey provider,
+and never takes the reset links away from the owner.
 
 `Account::changeEmail()`, which changes the address at once and leaves it unverified, stays for an application that
 proved the new address otherwise.
@@ -191,8 +192,9 @@ keyed hash — an HMAC under a key derived from `secret` —, the account, the p
 the properties as a fingerprint. A link is valid while its row exists, names the account and the purpose, has not
 expired, and the account still has the properties it was signed over. Verifying an address consumes the token, once
 even when two requests post it at the same time, and verifies the address in the same transaction of
-`Application\Contract\Transactions`: when the write fails, the link works again. A password reset revokes every reset link of the account. A copy of
-the table opens no account.
+`Application\Contract\Transactions`: when the write fails, the link works again. A password reset revokes every
+reset link of the account, and a new password every link that confirms a change of address. A copy of the table opens no
+account.
 
 `AccountLinks::revoke($account, $purpose)` revokes the links of an account still out — of one purpose, or all of them —
 and journals `identity.links.revoked` with the count, as after a doubt about the mailbox. `phil:identity-provider:purge`
@@ -245,6 +247,12 @@ does not: the address is looked up, and the link signed and sent, once the respo
 change: it stops working once the password or the address changes — a link still out at a former address resets
 nothing —, or after `links.reset_lifetime` seconds. Following it and choosing a password also verifies the
 address, which the link proved, and closes every session of the account.
+
+When the address was not verified yet, someone else may have registered it and prepared their return. The reset then
+also removes, in the same transaction, the passkeys, the authenticator application, the recovery codes, the linked
+identities, the phone number, the other addresses and the consents of the account; the page says so, and
+`identity.account.unproven_methods_removed` is journalled with how many of each. An account whose address was already
+verified keeps them all: review them after a doubt.
 
 The link is used once even when two requests present it at the same time: `Accounts::resetPassword()` sets the
 password through `AccountRepository::apply()`, which reads the account again under a lock of its row, and only while
