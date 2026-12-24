@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c51a0d3d53d6621196147b5db3532bf2c614904010696dc2b1e6e5f0b73c869 -->
+<!-- phil-dev source-sha256=f13177fa57f634129bd94519614ff221eb602b5a362d1a638700fd439432e831 -->
 # Installation
 
 ```sh
@@ -50,6 +50,11 @@ phil_scheduling_poll:
     prefix: /scheduling-poll
 ```
 La page des liens, `links.page`, est l'adresse de la route `phil_scheduling_poll_answer` sous ce préfixe.
+
+Les personnes qui se joignent à un sondage depuis un réseau sont limitées, et la limite compte dans `cache.app`. En
+production, le conteneur ne se construit pas quand cette réserve est propre à chaque serveur, comme elle l'est par
+défaut : nommez une réserve partagée, ou dites que l'application tourne sur un seul serveur
+([configuration](configuration.md#la-limite-de-la-page-publique)).
 
 ## Le planificateur et le *worker*
 

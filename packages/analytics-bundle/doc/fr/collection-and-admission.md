@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d2d0c2333292c8e07e5f103e33d44f62dfb85f3eb8674d48fa7892ab59850c7 -->
+<!-- phil-dev source-sha256=0980e38bc98ff1f24476eb05c191664a4103ee7961fa86218bf44c1ac1e47d91 -->
 # Collecte et admission
 
 Comment une page vue atteint les compteurs, ou ne les atteint pas : le script qui l'envoie, le point de collecte qui la
@@ -206,7 +206,7 @@ La route ne répond qu'à `POST`, est sans état (aucune session n'est ouverte),
 | `Counted` | 204 | Admise : les compteurs d'audience, ou le compteur des verdicts robot, ont avancé |
 | `NotCounted` | 204 | Acceptée et comptée nulle part : un signal de confidentialité, un robot d'indexation déclaré, un référent de pourriel, aucun verdict |
 | `Refused` | 403 | Aucun site ne déclare l'origine, le site ne collecte pas, ou l'adresse du client n'est pas une adresse |
-| `OverBudget` | 429 | Au-delà du budget du site pour ce client, ou le limiteur n'a pas pu répondre |
+| `OverBudget` | 429 | Au-delà du budget du site pour ce client, ou le limiteur ou le stockage du sel n'a pas pu répondre |
 | `TooLarge` | 413 | Un corps de plus de `Collector::MAX_BODY_BYTES` (4096 octets) |
 
 Une requête `NotCounted` reçoit la même réponse qu'une requête comptée, pour qu'un script ne puisse pas savoir si un

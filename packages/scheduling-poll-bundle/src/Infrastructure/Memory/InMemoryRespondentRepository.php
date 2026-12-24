@@ -27,9 +27,15 @@ final class InMemoryRespondentRepository implements RespondentRepository
     }
 
     #[Override]
-    public function add(Respondent $respondent): void
+    public function add(Respondent $respondent, int $max): bool
     {
+        if ($this->count($respondent->poll) >= $max) {
+            return false;
+        }
+
         $this->respondents[$respondent->id] = $respondent;
+
+        return true;
     }
 
     #[Override]

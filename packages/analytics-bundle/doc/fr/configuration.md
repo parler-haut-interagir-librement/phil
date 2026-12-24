@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a3d37126673d99e966891cbcff9318b0e47b9093e04c7ce32c81b11496fbe0e -->
+<!-- phil-dev source-sha256=96f467c697102b9b8ec28e59f722785f4e16d4b0c8698f062aac59019ff3a211 -->
 # Configuration
 
 Le bundle configure ses services du domaine à partir de `phil_analytics`, et un adaptateur par contrat. Chaque
@@ -141,8 +141,9 @@ réserve doit être **partagée par tous les serveurs** de collecte, sinon chacu
 limiteur est multiplié par le nombre de serveurs ; et elle ne doit **pas être persistée**, sinon les sels qu'elle devait
 oublier relient de nouveau deux jours d'empreintes. Une réserve Redis ou Memcached sans persistance convient aux deux ;
 la valeur par défaut `cache.app` convient à un seul serveur dont la cache sur disque n'est pas sauvegardée. Avec une
-fabrique de verrous partagée par les serveurs, la première réclamation d'un jour est atomique entre eux. Le service
-`phil_analytics.salt_provider` est le `SaltProvider` de `ClientDigester`.
+fabrique de verrous partagée par les serveurs, la première réclamation d'un jour est atomique entre eux. Quand la
+réserve ne garde pas le sel, son serveur étant en panne, rien n'est collecté et le point de collecte répond 429 : avec un
+sel neuf par requête, le limiteur laisserait tout passer. Le service `phil_analytics.salt_provider` est le `SaltProvider` de `ClientDigester`.
 
 ### Les compteurs
 

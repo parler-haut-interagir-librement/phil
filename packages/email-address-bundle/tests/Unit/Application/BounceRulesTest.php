@@ -7,6 +7,7 @@ namespace Phil\EmailAddressBundle\Tests\Unit\Application;
 use InvalidArgumentException;
 use Phil\EmailAddressBundle\Application\Bounces\BounceRules;
 use Phil\EmailAddressBundle\Domain\BounceDecision;
+use Phil\EmailAddressBundle\Domain\Contract\BounceHistoryRepository;
 use Phil\EmailAddressBundle\Domain\Event\BounceDecided;
 use Phil\EmailAddressBundle\Domain\NoticeKind;
 use Phil\EmailAddressBundle\Domain\NoticeSource;
@@ -17,6 +18,7 @@ use Phil\EmailAddressBundle\Tests\Unit\RecordingDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(BounceRules::class)]
@@ -168,6 +170,51 @@ final class BounceRulesTest extends TestCase
         self::assertSame(BounceDecision::Suspend, $rules->apply($this->notice(NoticeKind::Soft, 'r2')));
     }
 
+    public function testADecisionWhoseListenerFailedIsAnnouncedAgain(): void
+    {
+        $rules = $this->rules();
+        $notice = $this->notice(NoticeKind::Hard);
+        $this->failOnce($rules, $notice);
+
+        self::assertSame(BounceDecision::Suspend, $rules->apply($notice));
+        self::assertEquals([new BounceDecided($notice, BounceDecision::Suspend, 0)], $this->dispatcher->events);
+        self::assertSame(BounceDecision::Duplicate, $rules->apply($notice));
+    }
+
+    public function testTheSoftBounceThatReachesTheThresholdStillSuspendsAfterAFailure(): void
+    {
+        $rules = $this->rules(threshold: 3);
+        $rules->apply($this->notice(NoticeKind::Soft, 'r1'));
+        $rules->apply($this->notice(NoticeKind::Soft, 'r2'));
+
+        $notice = $this->notice(NoticeKind::Soft, 'r3');
+        $this->failOnce($rules, $notice);
+
+        self::assertSame(BounceDecision::Suspend, $rules->apply($notice));
+        self::assertEquals(new BounceDecided($notice, BounceDecision::Suspend, 3), $this->dispatcher->events[2]);
+        self::assertSame(BounceDecision::Count, $rules->apply($this->notice(NoticeKind::Soft, 'r4')));
+    }
+
+    public function testASoftBounceTakenAgainAfterAFailureCountsOnce(): void
+    {
+        $rules = $this->rules(threshold: 3);
+        $notice = $this->notice(NoticeKind::Soft, 'r1');
+        $this->failOnce($rules, $notice);
+
+        self::assertSame(BounceDecision::Count, $rules->apply($notice));
+        self::assertSame(BounceDecision::Count, $rules->apply($this->notice(NoticeKind::Soft, 'r2')));
+        self::assertSame(BounceDecision::Suspend, $rules->apply($this->notice(NoticeKind::Soft, 'r3')));
+    }
+
+    public function testTheFailureOfTheListenerIsToldWhenTheClaimCannotBeReleased(): void
+    {
+        $history = self::createStub(BounceHistoryRepository::class);
+        $history->method('claim')->willReturn(true);
+        $history->method('release')->willThrowException(new RuntimeException('The history is down.'));
+
+        $this->failOnce(new BounceRules($history, $this->dispatcher, $this->clock), $this->notice(NoticeKind::Hard));
+    }
+
     public function testAClaimLastsTheWindow(): void
     {
         $rules = $this->rules(window: 'P1D');
@@ -205,6 +252,18 @@ final class BounceRulesTest extends TestCase
         self::assertSame(BounceDecision::Count, $rules->apply($this->notice(NoticeKind::Soft, 'r1')));
         self::assertSame(BounceDecision::Count, $rules->apply($this->notice(NoticeKind::Soft, 'r2')));
         self::assertSame(BounceDecision::Suspend, $rules->apply($this->notice(NoticeKind::Soft, 'r3')));
+    }
+
+    private function failOnce(BounceRules $rules, BounceNotice $notice): void
+    {
+        $this->dispatcher->failure = new RuntimeException('The listener failed.');
+
+        try {
+            $rules->apply($notice);
+            self::fail('The failure of the listener reaches the caller.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The listener failed.', $runtimeException->getMessage());
+        }
     }
 
     private function rules(int $threshold = 3, string $window = 'P30D'): BounceRules

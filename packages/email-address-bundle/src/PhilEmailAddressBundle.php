@@ -48,6 +48,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\InlineServiceConfigurator;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ReferenceConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Form\AbstractType;
@@ -75,6 +76,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  */
 final class PhilEmailAddressBundle extends AbstractBundle
 {
+    private const string HISTORY_LOCK = 'lock.factory';
+
     private const array POLICY_OPTIONS = [
         'check_mail_server' => 'Looks up a mail server of the domain, through the configured resolver.',
         'allow_disposable' => 'Accepts the domains that give disposable mailboxes.',
@@ -185,6 +188,10 @@ final class PhilEmailAddressBundle extends AbstractBundle
                         ->info('The cache pool that keeps the notices decided and the soft bounces, shared by every server that receives bounces.')
                         ->defaultValue('cache.app')
                         ->cannotBeEmpty()
+                    ->end()
+                    ->scalarNode('lock_factory')
+                        ->info('The lock factory under which the history is read and written, shared by every server that receives bounces: lock.factory when it is defined, by default; null for none.')
+                        ->defaultValue(self::HISTORY_LOCK)
                     ->end()
                     ->arrayNode('authserv_ids')
                         ->info('The names your mail server writes its Authentication-Results under; with feedback_domains, they vouch for abuse reports.')
@@ -302,11 +309,23 @@ final class PhilEmailAddressBundle extends AbstractBundle
     }
 
     /**
+     * The default factory is optional, as an application may have no `symfony/lock`; another one, named, must be defined.
+     */
+    private function historyLock(?string $factory): ?ReferenceConfigurator
+    {
+        return match ($factory) {
+            null => null,
+            self::HISTORY_LOCK => service($factory)->nullOnInvalid(),
+            default => service($factory),
+        };
+    }
+
+    /**
      * @param array<string, mixed> $bounces
      */
     private function loadBounces(array $bounces, ServicesConfigurator $services): void
     {
-        /** @var array{soft_bounce_threshold: positive-int, soft_bounce_window: string, history: string, authserv_ids: list<string>, feedback_domains: list<string>, authenticator: string|null, verp: array{enabled: bool, local_part: string, domain: string|null, separator: string, key: string}, remote_event_consumers: list<string>, recipient_metadata: string|null, message_bus: string|null, mailbox: string|null, maildir: string|null} $bounces */
+        /** @var array{soft_bounce_threshold: positive-int, soft_bounce_window: string, history: string, lock_factory: string|null, authserv_ids: list<string>, feedback_domains: list<string>, authenticator: string|null, verp: array{enabled: bool, local_part: string, domain: string|null, separator: string, key: string}, remote_event_consumers: list<string>, recipient_metadata: string|null, message_bus: string|null, mailbox: string|null, maildir: string|null} $bounces */
         $authenticator = match (true) {
             null !== $bounces['authenticator'] => service($bounces['authenticator']),
             [] !== $bounces['authserv_ids'] && [] !== $bounces['feedback_domains'] => inline_service(AuthenticationResults::class)->args([$bounces['authserv_ids'], $bounces['feedback_domains']]),
@@ -317,7 +336,7 @@ final class PhilEmailAddressBundle extends AbstractBundle
 
         $services->set(Limits::class);
         $services->set(BounceParser::class)->args([inline_service(Rules::class), $verp, $authenticator, service(Limits::class)]);
-        $services->set(BounceHistoryRepository::class, CacheBounceHistoryRepository::class)->args([service($bounces['history'])]);
+        $services->set(BounceHistoryRepository::class, CacheBounceHistoryRepository::class)->args([service($bounces['history']), $this->historyLock($bounces['lock_factory'])]);
         $services->set(BounceNotices::class)->args([service(EmailAddresses::class), $verp, $bounces['verp']['enabled'] ? $bounces['verp']['key'] : '', $clock]);
         $services->set(BounceRules::class)->args([
             service(BounceHistoryRepository::class),

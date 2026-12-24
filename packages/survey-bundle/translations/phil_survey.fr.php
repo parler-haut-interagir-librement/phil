@@ -27,6 +27,7 @@ return [
     'survey.yes' => 'Oui',
     'survey.no' => 'Non',
     'survey.profile' => 'Votre profil : %profile%',
+    'survey.limited' => 'Trop de réponses ont été envoyées depuis votre réseau en peu de temps. Les vôtres n’ont pas été reçues : elles sont encore ci-dessous, renvoyez-les dans quelques minutes.',
     'survey.refused.closed' => 'Ce questionnaire n’est pas ouvert en ce moment.',
     'survey.refused.already_answered' => 'Vos réponses ont déjà été reçues : elles sont gardées telles que vous les avez envoyées, et rien n’a été ajouté.',
     'survey.refused.member_required' => 'Connectez-vous pour répondre à ce questionnaire.',

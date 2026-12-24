@@ -9,21 +9,30 @@ use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\AccessLinks\LinkFormat;
 use Phil\PollBundle\Domain\Status\ResultsVisibility;
 use Phil\SchedulingPollBundle\Application\ProposedSlot;
 use Phil\SchedulingPollBundle\Application\SchedulingPollDraft;
 use Phil\SchedulingPollBundle\Application\SchedulingPolls;
+use Phil\SchedulingPollBundle\Application\SchedulingPollViews;
 use Phil\SchedulingPollBundle\Domain\Availability;
 use Phil\SchedulingPollBundle\Domain\Model\SchedulingPoll;
 use Phil\SchedulingPollBundle\Domain\Model\Slot;
 use Phil\SchedulingPollBundle\Infrastructure\Http\AnswerController;
+use Phil\SchedulingPollBundle\Infrastructure\RateLimiter\JoinRateLimiter;
 use Phil\SchedulingPollBundle\Tests\Functional\App\TestKernel;
 use Phil\SchedulingPollBundle\Tests\Unit\Fixture\Fixtures;
+use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
 /**
@@ -51,6 +60,11 @@ final class PagesTest extends KernelTestCase
         $polls = self::getContainer()->get(SchedulingPolls::class);
         self::assertInstanceOf(SchedulingPolls::class, $polls);
         $this->polls = $polls;
+
+        // On files, which outlive a test.
+        $limits = self::getContainer()->get('cache.app');
+        self::assertInstanceOf(CacheItemPoolInterface::class, $limits);
+        $limits->clear();
     }
 
     public function testSomeoneJoinsByNameAndIsTakenToTheirOwnLink(): void
@@ -79,6 +93,54 @@ final class PagesTest extends KernelTestCase
         self::assertSame('nope', new Crawler((string) $refused->getContent())->filter('input[name="email"]')->attr('value'));
 
         self::assertSame(Response::HTTP_NOT_FOUND, $this->request('GET', '/scheduling-poll/0195a6c4-0000-7000-8000-000000000000/join')->getStatusCode());
+    }
+
+    public function testANetworkThatJoinsTooOftenIsRefusedAndKeepsWhatItTyped(): void
+    {
+        $poll = $this->poll();
+        $uri = '/scheduling-poll/'.$poll->id.'/join';
+
+        foreach (['Ann', 'Bob', 'Carol'] as $name) {
+            $this->request('GET', $uri);
+            self::assertSame(Response::HTTP_SEE_OTHER, $this->request('POST', $uri, ['name' => $name])->getStatusCode());
+        }
+
+        $refused = $this->request('POST', $uri, ['name' => 'Dan', 'email' => 'dan@example.org']);
+
+        self::assertSame(Response::HTTP_TOO_MANY_REQUESTS, $refused->getStatusCode());
+        $this->assertSecure($refused);
+        self::assertMatchesRegularExpression('/ GMT$/D', (string) $refused->headers->get('Retry-After'));
+        $html = new Crawler((string) $refused->getContent());
+        self::assertSame('Too many people joined from your network in a short time. Send the form again in a few minutes.', $html->filter('[data-slot="field-error"]')->text());
+        self::assertSame('Dan', $html->filter('input[name="name"]')->attr('value'));
+        self::assertSame('dan@example.org', $html->filter('input[name="email"]')->attr('value'));
+        self::assertCount(3, $this->polls->respondents($poll->id));
+
+        self::assertSame(Response::HTTP_OK, $this->request('GET', $uri)->getStatusCode());
+        self::assertSame(Response::HTTP_SEE_OTHER, $this->request('POST', '/scheduling-poll/'.$this->poll()->id.'/join', ['name' => 'Dan'])->getStatusCode());
+        self::assertSame(Response::HTTP_SEE_OTHER, $this->request('POST', $uri, ['name' => 'Dan'], '192.0.2.9')->getStatusCode());
+    }
+
+    public function testAnUntrustedFormCountsNothing(): void
+    {
+        $poll = $this->poll();
+        $limiter = self::getContainer()->get(JoinRateLimiter::class);
+        self::assertInstanceOf(JoinRateLimiter::class, $limiter);
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $translator = self::getContainer()->get('translator');
+        self::assertInstanceOf(TranslatorInterface::class, $translator);
+        $csrf = self::createStub(CsrfTokenManagerInterface::class);
+        $csrf->method('isTokenValid')->willReturn(false);
+        $csrf->method('getToken')->willReturn(new CsrfToken('phil_scheduling_poll_join', 'the right one'));
+        $controller = new AnswerController($this->polls, new SchedulingPollViews($this->polls), new LinkFormat(Url::fromString(Fixtures::PAGE)), $twig, $translator, new MockClock(Fixtures::NOW), $csrf, $limiter);
+        $request = Request::create('http://localhost/scheduling-poll/'.$poll->id.'/join', 'POST', ['name' => 'Bob', '_token' => 'forged']);
+
+        for ($post = 0; $post < 4; ++$post) {
+            self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $controller->join($request, $poll->id)->getStatusCode());
+        }
+
+        self::assertNull($limiter->retryAfter($request, $poll->id));
     }
 
     public function testTheAnswerPageIsATableOfRadioButtonsThatWorksWithoutJavaScript(): void
@@ -204,12 +266,12 @@ final class PagesTest extends KernelTestCase
     /**
      * @param array<string, mixed> $fields
      */
-    private function request(string $method, string $uri, array $fields = []): Response
+    private function request(string $method, string $uri, array $fields = [], string $address = '127.0.0.1'): Response
     {
         $kernel = self::$kernel;
         self::assertNotNull($kernel);
 
-        return $kernel->handle(Request::create('http://localhost'.$uri, $method, $fields));
+        return $kernel->handle(Request::create('http://localhost'.$uri, $method, $fields, server: ['REMOTE_ADDR' => $address]));
     }
 
     private function assertSecure(Response $response): void

@@ -8,6 +8,8 @@ use Phil\AccessLinks\Dbal\DbalInvitationStore;
 use Phil\AccessLinks\InMemoryInvitationStore;
 use Phil\AccessLinks\LinkFormat;
 use Phil\AccessLinks\TokenHasher;
+use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimit\StrictCacheStorage;
 use Phil\SchedulingPollBundle\Application\Contract\RespondentAddresses;
 use Phil\SchedulingPollBundle\Application\Message\AnnounceChosenDate;
 use Phil\SchedulingPollBundle\Application\Message\CloseDuePolls;
@@ -34,6 +36,7 @@ use Phil\SchedulingPollBundle\Infrastructure\Messenger\CloseDuePollsHandler;
 use Phil\SchedulingPollBundle\Infrastructure\Messenger\EraseRespondentsHandler;
 use Phil\SchedulingPollBundle\Infrastructure\Messenger\SendChosenDateHandler;
 use Phil\SchedulingPollBundle\Infrastructure\Privacy\SchedulingPollPrivacy;
+use Phil\SchedulingPollBundle\Infrastructure\RateLimiter\JoinRateLimiter;
 use Phil\SchedulingPollBundle\Infrastructure\Scheduler\SchedulingPollSchedule;
 use Phil\SchedulingPollBundle\Infrastructure\Twig\SchedulingPollTwig;
 use Phil\SchedulingPollBundle\PhilSchedulingPollBundle;
@@ -41,7 +44,9 @@ use Phil\SchedulingPollBundle\Tests\Unit\Fixture\Fixtures;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
@@ -141,6 +146,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         yield 'a lifetime of an empty time' => [self::LINKS + ['link_lifetime' => 'PT']];
         yield 'a lifetime that is no text' => [self::LINKS + ['link_lifetime' => 30]];
         yield 'no respondent' => [self::LINKS + ['max_respondents' => 0]];
+        yield 'a limit of nobody' => [self::LINKS + ['rate_limit' => ['limit' => 0]]];
         yield 'an unknown store' => [self::LINKS + ['store' => 'files']];
     }
 
@@ -234,6 +240,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         new PhilSchedulingPollBundle()->build($bundle);
         self::assertCount(1, array_filter($bundle->getCompilerPassConfig()->getPasses(), static fn (object $added): bool => $added instanceof KitSubdirectoryPass));
         self::assertCount(1, array_filter($bundle->getCompilerPassConfig()->getPasses(), static fn (object $added): bool => $added instanceof OptionalServicesPass));
+        self::assertCount(1, array_filter($bundle->getCompilerPassConfig()->getPasses(), static fn (object $added): bool => $added instanceof RateLimitGuard));
     }
 
     public function testTheHandlersAndThePagesAreLeftOutWithoutTheirCollaborators(): void
@@ -242,7 +249,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         $without = $this->load([self::LINKS]);
         $pass->process($without);
 
-        foreach ([AnnounceChosenDateHandler::class, CloseDuePollsHandler::class, EraseRespondentsHandler::class, SendChosenDateHandler::class, AnswerController::class] as $removed) {
+        foreach ([AnnounceChosenDateHandler::class, CloseDuePollsHandler::class, EraseRespondentsHandler::class, SendChosenDateHandler::class, AnswerController::class, JoinRateLimiter::class] as $removed) {
             self::assertFalse($without->hasDefinition($removed), $removed);
         }
 
@@ -271,6 +278,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
 
         $pass->process($all);
         self::assertTrue($all->hasDefinition(AnswerController::class));
+        self::assertTrue($all->hasDefinition(JoinRateLimiter::class));
         self::assertTrue($all->hasDefinition(CloseDuePollsHandler::class));
         self::assertTrue($all->hasDefinition(EraseRespondentsHandler::class));
     }
@@ -311,7 +319,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         self::assertEquals([new Reference(SchedulingPollViews::class), null], $container->getDefinition(SchedulingPollTwig::class)->getArguments());
         self::assertTrue($container->getDefinition(SchedulingPollTwig::class)->isAutoconfigured());
         self::assertEquals(
-            [new Reference(SchedulingPolls::class), new Reference(SchedulingPollViews::class), new Reference(LinkFormat::class), new Reference('twig'), new Reference('translator'), new Reference('clock'), new Reference('security.csrf.token_manager', $optional)],
+            [new Reference(SchedulingPolls::class), new Reference(SchedulingPollViews::class), new Reference(LinkFormat::class), new Reference('twig'), new Reference('translator'), new Reference('clock'), new Reference('security.csrf.token_manager', $optional), new Reference(JoinRateLimiter::class)],
             $container->getDefinition(AnswerController::class)->getArguments(),
         );
         self::assertTrue($container->getDefinition(AnswerController::class)->isPublic());
@@ -339,6 +347,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         yield 'more than ten thousand respondents' => [['max_respondents' => 10001], false];
         yield 'a batch of one' => [['closing' => ['batch' => 1]], true];
         yield 'a batch of a thousand' => [['closing' => ['batch' => 1000]], true];
+        yield 'a limit of one person' => [['rate_limit' => ['limit' => 1]], true];
         yield 'an empty batch' => [['closing' => ['batch' => 0]], false];
         yield 'a batch over a thousand' => [['closing' => ['batch' => 1001]], false];
         yield 'the Doctrine store, named' => [['store' => 'doctrine'], true];
@@ -357,6 +366,86 @@ final class PhilSchedulingPollBundleTest extends TestCase
         $container = $this->load([self::LINKS + $options]);
 
         self::assertTrue($container->hasDefinition(SchedulingPolls::class));
+    }
+
+    public function testThePeopleJoiningFromANetworkAreLimitedByDefault(): void
+    {
+        $container = $this->load([['links' => ['keys' => [Fixtures::KEY, 'an older key'], 'page' => Fixtures::PAGE]]]);
+        $limiter = $container->getDefinition(JoinRateLimiter::class);
+        $factory = $limiter->getArgument(0);
+
+        self::assertInstanceOf(Definition::class, $factory);
+        self::assertSame(['id' => 'phil_scheduling_poll.join', 'policy' => 'sliding_window', 'limit' => 30, 'interval' => '10 minutes'], $factory->getArgument(0));
+        self::assertEquals(new Definition(StrictCacheStorage::class, [new Reference('cache.app')]), $factory->getArgument(1));
+        self::assertEquals(new Reference('lock.factory', ContainerInterface::NULL_ON_INVALID_REFERENCE), $factory->getArgument(2));
+        self::assertSame(Fixtures::KEY, $limiter->getArgument(1));
+    }
+
+    public function testTheLimitIsConfiguredOrTurnedOff(): void
+    {
+        $container = $this->load([self::LINKS + ['rate_limit' => ['limit' => 5, 'interval' => '1 hour', 'cache_pool' => 'app.shared']]]);
+        $factory = $container->getDefinition(JoinRateLimiter::class)->getArgument(0);
+        self::assertInstanceOf(Definition::class, $factory);
+        self::assertSame(['id' => 'phil_scheduling_poll.join', 'policy' => 'sliding_window', 'limit' => 5, 'interval' => '1 hour'], $factory->getArgument(0));
+        self::assertEquals(new Definition(StrictCacheStorage::class, [new Reference('app.shared')]), $factory->getArgument(1));
+
+        $off = $this->load([self::LINKS + ['rate_limit' => false]]);
+        self::assertFalse($off->hasDefinition(JoinRateLimiter::class));
+        self::assertNull($off->getDefinition(AnswerController::class)->getArgument(7));
+    }
+
+    #[TestWith(['soon'])]
+    #[TestWith(['0 minutes'])]
+    #[TestWith(['tomorrow'])]
+    public function testTheIntervalOfTheLimitIsADuration(string $interval): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('"phil_scheduling_poll.rate_limit.interval" is a duration, such as "10 minutes", not "%s".', $interval));
+
+        $this->load([self::LINKS + ['rate_limit' => ['interval' => $interval]]]);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @param list<string>         $services
+     * @param array<string, mixed> $watched
+     */
+    #[TestWith([[], ['twig', 'translator'], ['phil_scheduling_poll.rate_limit.cache_pool' => ['store' => 'cache.app', 'switch' => 'enabled']]])]
+    #[TestWith([['rate_limit' => ['cache_pool' => 'app.shared']], ['twig', 'translator'], ['phil_scheduling_poll.rate_limit.cache_pool' => ['store' => 'app.shared', 'switch' => 'enabled']]])]
+    #[TestWith([['rate_limit' => ['single_server' => true]], ['twig', 'translator'], []])]
+    #[TestWith([['rate_limit' => false], ['twig', 'translator'], []])]
+    #[TestWith([[], ['translator'], []])]
+    public function testThePoolOfTheLimitIsCheckedOnlyWhenThePagesAreServed(array $options, array $services, array $watched): void
+    {
+        $container = $this->load([self::LINKS + $options]);
+
+        foreach ($services as $service) {
+            $container->register($service);
+        }
+
+        new OptionalServicesPass()->process($container);
+
+        self::assertSame($watched, RateLimitGuard::watched($container));
+    }
+
+    public function testACacheLocalToEachServerIsRefusedInProduction(): void
+    {
+        $bundle = new ContainerBuilder();
+        new PhilSchedulingPollBundle()->build($bundle);
+        $container = $this->load([self::LINKS]);
+        $container->setParameter('kernel.environment', 'prod');
+        $container->register('cache.app', FilesystemAdapter::class);
+        $container->register('twig');
+        $container->register('translator');
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_scheduling_poll.rate_limit.cache_pool: the store "cache.app" is local to each server');
+
+        foreach ($bundle->getCompilerPassConfig()->getBeforeOptimizationPasses() as $pass) {
+            if ($pass instanceof OptionalServicesPass || $pass instanceof RateLimitGuard) {
+                $pass->process($container);
+            }
+        }
     }
 
     public function testTheAnswerPageNeedsTwigAndTheTranslatorEach(): void

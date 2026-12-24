@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72015e87d64a527b2584b45b6871ddb04e5f653dcd41dfdd5bab9fe06fac472d -->
+<!-- phil-dev source-sha256=fb218d2f84e2075dbbfe9fe3eef89c1c971f63852135ab9f0576c007d6f33799 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.6-alpha.
 
 - La liste des liens écrit un simple tableau, marqué `data-slot="table"`, sans les classes `isTable…` que `phil/ux-css`
   0.9 n'a plus.
+
+### Sécurité
+
+- Refuse `phil/analytics-bundle` avant la 0.4.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.5-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6de124aca7aff335cf8bbc79f830738bdbea5ef2434fe796897439fcf6dea835 -->
+<!-- phil-dev source-sha256=b31b47e75c72c6b5b1feb109700db32adcdcdd9402a403ba77dd37d3b25e48e8 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -34,7 +34,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Model\Slot` | Une date d'un sondage, avec sa correspondance Doctrine. |
 | `Domain\Model\Respondent` | Un répondant et ses réponses, avec sa correspondance Doctrine. |
 | `Domain\Contract\SchedulingPollRepository` | Port : où sont conservés les sondages et leurs plages. |
-| `Domain\Contract\RespondentRepository` | Port : où sont conservés les répondants. |
+| `Domain\Contract\RespondentRepository` | Port : où sont conservés les répondants, jamais plus qu'un sondage n'en prend. |
 | `Domain\Tally\AvailabilityCount` | Le décompte sur `phil/poll`, et son bris d'égalité. |
 | `Domain\Tally\SlotTally` | Ce qu'une date a rassemblé, et sa place. |
 | `Domain\Exception\SchedulingPollException` | Chaque exception du bundle. |
@@ -48,4 +48,5 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Privacy\SchedulingPollPrivacy` | L'export et l'effacement par `phil/privacy-bundle`. |
 | `Infrastructure\Twig\SchedulingPollTwig` | Les fonctions des gabarits. |
 | `Infrastructure\Http\AnswerController` | Les pages d'un répondant. |
+| `Infrastructure\RateLimiter\JoinRateLimiter` | La limite de la page publique d'un sondage, par sondage et par réseau. |
 | `Infrastructure\DependencyInjection\SchedulingPollServices`, `KitSubdirectoryPass`, `OptionalServicesPass` | Les services, le nom des recettes du kit, les services omis sans leurs collaborateurs. |

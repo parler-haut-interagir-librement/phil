@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34bdbfaa03cee14f9e559aa63263f31135a6887157fb4dab04bc2c901668f14a -->
+<!-- phil-dev source-sha256=faaa3e1056166e0f9d003f95bbe674e0d2de5ac3cfe40fd3168f229304e3bd35 -->
 # Vie privée
 
 ## Ce qui est conservé
@@ -12,6 +12,9 @@
 
 L'adresse n'est demandée que pour envoyer la date choisie, et la page le dit. Aucune adresse, aucun nom ni aucun jeton ne
 traverse Messenger : les messages portent des identifiants, et le *worker* lit le reste.
+
+Aucune table ne garde d'adresse IP. La limite de la page publique garde un condensé à clé du réseau et du sondage, dans la
+cache, le temps de sa fenêtre.
 
 ## Les liens
 

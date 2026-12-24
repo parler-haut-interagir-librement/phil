@@ -3,7 +3,7 @@
  # the first. With JavaScript, phil/form-logic's controller shows and hides the questions as the respondent answers,
  # and the progress controller shows them a question or a section at a time, with the progress.
  #
- # Variables: questionnaire, subject, values, errors, refused, token.
+ # Variables: questionnaire, subject, values, errors, refused, limited, token.
  #}
 {%- set domain = 'phil_survey' -%}
 {%- set progress = 'phil--survey-bundle--progress' -%}
@@ -21,6 +21,9 @@
     {%- if refused is not null %}
     <p class="phil-survey__refused" role="alert">{{ ('survey.refused.' ~ refused)|trans({}, domain) }}</p>
     {%- else %}
+    {%- if limited %}
+    <p class="phil-survey__limited" role="alert">{{ 'survey.limited'|trans({}, domain) }}</p>
+    {%- endif %}
     {%- if errors is not empty %}
     <div class="phil-survey__errors" role="alert" tabindex="-1">
         <p>{{ 'survey.errors'|trans({count: errors|length}, domain) }}</p>

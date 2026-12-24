@@ -21,9 +21,9 @@ final readonly class ForgetfulRespondents implements RespondentRepository
     }
 
     #[Override]
-    public function add(Respondent $respondent): void
+    public function add(Respondent $respondent, int $max): bool
     {
-        $this->store->add($respondent);
+        return $this->store->add($respondent, $max);
     }
 
     #[Override]

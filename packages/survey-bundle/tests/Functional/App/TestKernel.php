@@ -92,7 +92,7 @@ final class TestKernel extends Kernel
         ]);
         $container->extension('doctrine', ['dbal' => ['driver' => 'pdo_sqlite', 'path' => $this->root().'/survey.sqlite'], 'orm' => []]);
         $container->extension('twig', ['strict_variables' => true]);
-        $container->extension('phil_survey', ['redirect_origins' => ['https://example.org'], 'respondent' => HeaderMember::class]);
+        $container->extension('phil_survey', ['redirect_origins' => ['https://example.org'], 'respondent' => HeaderMember::class, 'rate_limit' => ['limit' => 3]]);
 
         $services = $container->services()->defaults()->autowire();
         $services->set('logger', NullLogger::class);

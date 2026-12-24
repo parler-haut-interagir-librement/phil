@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SchedulingPollBundle;
 
 use Override;
+use Phil\RateLimit\RateLimitGuard;
 use Phil\SchedulingPollBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\SchedulingPollBundle\Infrastructure\DependencyInjection\OptionalServicesPass;
 use Phil\SchedulingPollBundle\Infrastructure\DependencyInjection\SchedulingPollServices;
@@ -97,6 +98,16 @@ final class PhilSchedulingPollBundle extends AbstractBundle
                     ->max(10000)
                     ->defaultValue(500)
                 ->end()
+                ->arrayNode('rate_limit')
+                    ->info('The people who may join one poll from one network in a while; "rate_limit: false" turns the limit off.')
+                    ->canBeDisabled()
+                    ->children()
+                        ->integerNode('limit')->info('A team or a school may share one address.')->min(1)->defaultValue(30)->end()
+                        ->scalarNode('interval')->cannotBeEmpty()->defaultValue('10 minutes')->end()
+                        ->scalarNode('cache_pool')->info('A pool on a shared store: one local to each server is refused in the prod environment.')->cannotBeEmpty()->defaultValue('cache.app')->end()
+                        ->booleanNode('single_server')->info('Accepts a pool local to the server in the prod environment, for an application on one server.')->defaultFalse()->end()
+                    ->end()
+                ->end()
                 ->arrayNode('closing')
                     ->info('The closing of the polls past their deadline, by the schedule "phil_scheduling_poll".')
                     ->addDefaultsIfNotSet()
@@ -144,6 +155,7 @@ final class PhilSchedulingPollBundle extends AbstractBundle
         $container->addCompilerPass(new KitSubdirectoryPass());
         // Priority 1: before the MessengerPass of symfony/messenger (priority 0, from a bundle registered before this one), which wires the handlers and middleware this pass may remove or add.
         $container->addCompilerPass(new OptionalServicesPass(), priority: 1);
+        $container->addCompilerPass(new RateLimitGuard());
     }
 
     #[Override]
@@ -171,7 +183,7 @@ final class PhilSchedulingPollBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, entity_manager: string, connection: string, links: array{keys: list<string>, page: string, parameter: string}, link_lifetime: string, max_respondents: int, closing: array{frequency: string, batch: int}, erasure: array{frequency: string}, mailer: array{from: ?string}, respondent_addresses: ?string, privacy: array{account_kind: string}, kit_subdirectory: ?string} $config */
+        /** @var array{store: string, entity_manager: string, connection: string, links: array{keys: non-empty-list<string>, page: string, parameter: string}, link_lifetime: string, max_respondents: int, rate_limit: array{enabled: bool, limit: int, interval: string, cache_pool: string, single_server: bool}, closing: array{frequency: string, batch: int}, erasure: array{frequency: string}, mailer: array{from: ?string}, respondent_addresses: ?string, privacy: array{account_kind: string}, kit_subdirectory: ?string} $config */
         SchedulingPollServices::register($builder, $config);
     }
 

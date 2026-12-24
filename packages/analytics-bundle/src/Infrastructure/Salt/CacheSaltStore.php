@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Phil\AnalyticsBundle\Infrastructure\Salt;
 
 use Override;
+use Phil\AnalyticsBundle\Domain\Exception\SaltUnavailable;
 use Phil\IpAnonymizer\Contract\ExpiringSaltStore;
+use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use SensitiveParameter;
 use Symfony\Component\Lock\LockFactory;
@@ -29,6 +31,9 @@ final readonly class CacheSaltStore implements ExpiringSaltStore
     ) {
     }
 
+    /**
+     * @throws SaltUnavailable when the pool kept no salt: a pool of `symfony/cache` whose server is down answers `false`
+     */
     #[Override]
     public function claim(string $saltId, #[SensitiveParameter] string $candidate, int $ttlSeconds): string
     {
@@ -39,17 +44,27 @@ final readonly class CacheSaltStore implements ExpiringSaltStore
 
         try {
             $item = $this->pool->getItem($key);
-            $stored = $item->get();
+            $stored = $this->saltOf($item);
 
-            if ($item->isHit() && \is_string($stored) && '' !== $stored) {
+            if (null !== $stored) {
                 return $stored;
             }
 
-            $this->pool->save($item->set($candidate)->expiresAfter($ttlSeconds));
+            if ($this->pool->save($item->set($candidate)->expiresAfter($ttlSeconds))) {
+                return $candidate;
+            }
 
-            return $candidate;
+            // Without a lock, another server may have kept its own salt meanwhile.
+            return $this->saltOf($this->pool->getItem($key)) ?? throw new SaltUnavailable();
         } finally {
             $lock?->release();
         }
+    }
+
+    private function saltOf(CacheItemInterface $item): ?string
+    {
+        $salt = $item->isHit() ? $item->get() : null;
+
+        return \is_string($salt) && '' !== $salt ? $salt : null;
     }
 }

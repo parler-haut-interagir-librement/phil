@@ -6,6 +6,17 @@ All notable changes to `phil/analytics-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Security
+
+- The limit of the collection endpoint no longer lets everything through when the cache of the salt is down.
+  `CacheSaltStore` ignored a refused save: each request then drew a salt of its own, no client digest came twice, and no
+  budget was ever spent. It now throws `SaltUnavailable`, and the endpoint answers 429 and counts nothing until the pool
+  keeps the salt.
+
 ## 0.4.0-alpha - 2026-12-18
 
 ### Changed

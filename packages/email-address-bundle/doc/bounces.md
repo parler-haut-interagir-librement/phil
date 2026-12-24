@@ -67,6 +67,12 @@ The event carries the notice: its kind, its source, the address as the report gi
 normalized form, the recipient identifier when the application signed one, and the soft bounces counted. It stays in
 the process.
 
+A decision is announced at least once. When a listener throws, the notice is no longer taken for decided: the same report
+received again — the provider retries its webhook, the next poll reads the message again — is decided and announced again,
+to every listener, those that had succeeded included. Make your listeners idempotent: `$event->notice->key()` names the
+notice. A process killed between the claim of a notice and its announcement still loses that notice, which the rules then
+take for a `Duplicate` until the window ends.
+
 ## The message
 
 With `bounces.message_bus`, each decision is also sent on as a `BounceDecidedMessage`, for a handler in a worker. The

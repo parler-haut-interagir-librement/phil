@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0da75fc92ad08efab50997be2e778742cfa3617284267b2f0ef155e6b3b3c7a3 -->
+<!-- phil-dev source-sha256=256829f9cd556fcb064acd7c4e887e630616c4defd33ef1fe33015b26b0f25f4 -->
 # Réponses
 
 `Submissions::submit($questionnaire, $input, $respondent, $subject)` reçoit une réponse. Le serveur la juge quoi que le
@@ -56,7 +56,8 @@ PostgreSQL et vérifient qu'il ne prend jamais plus que sa limite.
 
 La page dit si un questionnaire est anonyme avant sa première question. Une réponse anonyme ne conserve :
 
-- aucun répondant et aucune adresse IP — les tables n'ont aucune colonne pour en garder une ;
+- aucun répondant et aucune adresse IP — les tables n'ont aucune colonne pour en garder une, et la limite du formulaire
+  public ne garde qu'un condensé à clé du réseau, dans la cache, le temps de sa fenêtre ;
 - un identifiant aléatoire, un UUID v4, qui ne contient aucune heure ;
 - le jour de l'envoi, à minuit UTC, et non l'heure.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b58133bd7d52cf15c79445d404987675761fe619c93dfadbc9aaa099e4226bc -->
+<!-- phil-dev source-sha256=a23c7809d2df43a17bb2b656b73b102ec574245e083b32a0ae026b15a618f88a -->
 # Tests
 
 ## Les tests du paquet
@@ -17,6 +17,10 @@ par ligne. Dans le monodépôt, Infection tient le paquet à 100 % des mutants c
 La suite fonctionnelle, sous `tests/Functional`, démarre une petite application — FrameworkBundle, DoctrineBundle sur
 SQLite, TwigBundle, TwigComponentBundle avec les recettes du kit PHIL UX — et demande les pages : se joindre, répondre
 sans JavaScript, un lien qui n'ouvre rien, un sondage clôturé et le tableau de l'organisateur.
+
+La suite d'intégration, sous `tests/Integration`, tourne sur de vrais serveurs, lus dans l'environnement et sautés sans
+lui : `PHIL_TEST_MYSQL_URL` pour MySQL 8.4 et `PHIL_TEST_POSTGRESQL_URL` pour PostgreSQL 17. Des processus concurrents se
+joignent à un même sondage et n'y prennent jamais plus de places qu'il n'en a.
 
 Les tests des contrôleurs Stimulus, sous `tests/js`, s'exécutent avec l'exécuteur de tests de Node, Stimulus étant résolu
 vers une doublure.

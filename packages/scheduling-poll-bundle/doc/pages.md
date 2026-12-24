@@ -11,7 +11,9 @@
 
 Both answer with `Referrer-Policy: no-referrer`, so that a link out of the page never carries the token,
 `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`. A link that opens nothing answers 404 with one sentence
-for every reason; answers refused answer 422 with the message. When the application has `symfony/security-csrf`, both
+for every reason; answers refused answer 422 with the message. A network from which too many people join one poll gets
+429, a `Retry-After` header, and the form again with what it typed
+([configuration](configuration.md#the-limit-of-the-public-page)). When the application has `symfony/security-csrf`, both
 forms carry a CSRF token. A page for the organizer — creating a poll, inviting, closing — belongs to the application,
 which calls `SchedulingPolls` and draws `@PhilSchedulingPoll/results.html.twig`.
 

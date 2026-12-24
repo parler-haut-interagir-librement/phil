@@ -14,6 +14,7 @@ use Phil\AnalyticsBundle\Domain\Collection\Admission;
 use Phil\AnalyticsBundle\Domain\Collection\AdmissionRule;
 use Phil\AnalyticsBundle\Domain\Collection\ClientDigester;
 use Phil\AnalyticsBundle\Domain\Device\DeviceClass;
+use Phil\AnalyticsBundle\Domain\Exception\SaltUnavailable;
 use Phil\AnalyticsBundle\Domain\Measure\MeasureNames;
 use Phil\AnalyticsBundle\Domain\Source\ReferralKind;
 use Phil\AnalyticsBundle\Domain\Source\ReferrerClassifier;
@@ -78,6 +79,9 @@ final readonly class Collector
             $digest = $this->digester->digestOf($request->clientIp);
         } catch (InvalidValue) {
             return CollectionOutcome::Refused;
+        } catch (SaltUnavailable) {
+            // Closed as the limiter is when it cannot answer: a digest nobody else can draw again bounds nothing.
+            return CollectionOutcome::OverBudget;
         }
 
         if (!$this->limiter->consume($site->site, $digest)) {

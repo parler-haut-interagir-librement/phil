@@ -20,7 +20,7 @@ final class InMemoryBounceHistoryRepository implements BounceHistoryRepository, 
     /** @var array<string, int> the end of each claim, by key */
     private array $claims = [];
 
-    /** @var array<string, list<int>> the times of the soft bounces, by subject */
+    /** @var array<string, array<string, int>> the times of the soft bounces, by subject and key of the notice */
     private array $softBounces = [];
 
     public function __construct(
@@ -43,11 +43,17 @@ final class InMemoryBounceHistoryRepository implements BounceHistoryRepository, 
     }
 
     #[Override]
-    public function recordSoftBounce(string $subject, DateTimeImmutable $at, DateTimeImmutable $since): int
+    public function release(string $key): void
+    {
+        unset($this->claims[$key]);
+    }
+
+    #[Override]
+    public function recordSoftBounce(string $subject, string $key, DateTimeImmutable $at, DateTimeImmutable $since): int
     {
         $start = $since->getTimestamp();
-        // The spread numbers the times kept from 0 again.
-        $this->softBounces[$subject] = [...array_filter($this->softBounces[$subject] ?? [], static fn (int $time): bool => $time >= $start), $at->getTimestamp()];
+        $this->softBounces[$subject] = array_filter($this->softBounces[$subject] ?? [], static fn (int $time): bool => $time >= $start);
+        $this->softBounces[$subject][$key] = $at->getTimestamp();
 
         return \count($this->softBounces[$subject]);
     }

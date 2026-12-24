@@ -12,6 +12,7 @@ use Phil\SchedulingPollBundle\Application\SchedulingPolls;
 use Phil\SchedulingPollBundle\Application\SchedulingPollViews;
 use Phil\SchedulingPollBundle\Application\View\AnswerSheet;
 use Phil\SchedulingPollBundle\Domain\Exception\InvalidSchedulingPoll;
+use Phil\SchedulingPollBundle\Infrastructure\RateLimiter\JoinRateLimiter;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,7 +30,7 @@ use Twig\Environment;
  * Both pages are sent with `Referrer-Policy: no-referrer`, so that a link out of them never carries the token,
  * `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`. Opening a link changes nothing: only the form, posted,
  * writes. When the application has `symfony/security-csrf`, both forms carry a CSRF token and a post without the right
- * one is refused.
+ * one is refused. The people who join a poll from one network are limited, by `JoinRateLimiter`.
  */
 final readonly class AnswerController
 {
@@ -45,6 +46,7 @@ final readonly class AnswerController
         private TranslatorInterface $translator,
         private ClockInterface $clock,
         private ?CsrfTokenManagerInterface $csrf = null,
+        private ?JoinRateLimiter $limiter = null,
     ) {
     }
 
@@ -75,20 +77,27 @@ final readonly class AnswerController
         }
 
         $errors = [];
+        $retryAfter = null;
         $values = ['name' => $request->request->getString('name'), 'email' => $request->request->getString('email')];
 
         if ($request->isMethod('POST')) {
             try {
                 $this->checkCsrf($request, self::CSRF_JOIN);
-                $issued = $this->polls->join($found->id, $values['name'], $values['email'], locale: $request->getLocale());
+                $retryAfter = $this->limiter?->retryAfter($request, $found->id);
 
-                return $this->secure(new RedirectResponse($issued->url->toString(), Response::HTTP_SEE_OTHER));
+                if (null === $retryAfter) {
+                    $issued = $this->polls->join($found->id, $values['name'], $values['email'], locale: $request->getLocale());
+
+                    return $this->secure(new RedirectResponse($issued->url->toString(), Response::HTTP_SEE_OTHER));
+                }
+
+                $errors[] = $this->translator->trans('form.too_many', [], 'phil_scheduling_poll');
             } catch (InvalidSchedulingPoll|AnswerRefused $refused) {
                 $errors[] = $refused->getMessage();
             }
         }
 
-        return $this->page('@PhilSchedulingPoll/join.html.twig', [
+        $page = $this->page('@PhilSchedulingPoll/join.html.twig', [
             'poll' => $found,
             'slots' => $this->polls->slots($found->id),
             'open' => $found->isOpenAt($this->clock->now()),
@@ -97,6 +106,13 @@ final readonly class AnswerController
             'errors' => $errors,
             'values' => $values,
         ], [] === $errors ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        if (null !== $retryAfter) {
+            $page->setStatusCode(Response::HTTP_TOO_MANY_REQUESTS);
+            $page->headers->set('Retry-After', $retryAfter);
+        }
+
+        return $page;
     }
 
     private function post(Request $request): Response

@@ -17,7 +17,9 @@ phil_survey:
 | `phil_survey_submit` | `POST /{key}` | Takes the response: the ending, the redirect with `303`, or the form again with its errors, `422` |
 | `phil_survey_addendum` | `POST /{key}/addendum` | Adds an addendum with the receipt's token |
 
-A refused response answers `409`, an untrusted form `403`, an unknown key `404`. The forms are checked by Symfony's
+A refused response answers `409`, an untrusted form `403`, an unknown key `404`. A network that sends too many
+responses gets `429`, a `Retry-After` header, and the form again with what it typed
+([configuration](configuration.md#the-limit-of-the-public-form)). The forms are checked by Symfony's
 stateless CSRF protection, which needs no session: the container does not build while `framework.csrf_protection` is
 off.
 
@@ -25,7 +27,7 @@ off.
 
 | Template | Variables |
 |---|---|
-| `@PhilSurvey/questionnaire.html.twig` | `questionnaire`, `subject`, `values`, `errors`, `refused`, `token` |
+| `@PhilSurvey/questionnaire.html.twig` | `questionnaire`, `subject`, `values`, `errors`, `refused`, `limited`, `token` |
 | `@PhilSurvey/_question.html.twig` | One question, its value and its error |
 | `@PhilSurvey/ending.html.twig` | `questionnaire`, `receipt`, `results`, `token` |
 | `@PhilSurvey/results.html.twig`, `@PhilSurvey/_result.html.twig` | A `ResultsReport`, and one `QuestionResult` |

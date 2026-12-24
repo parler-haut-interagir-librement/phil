@@ -6,6 +6,8 @@ namespace Phil\SurveyBundle\Tests\Unit;
 
 use Phil\FormsBundle\Application\CurrentSubject;
 use Phil\FormsBundle\Infrastructure\Security\TokenCurrentSubject;
+use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimit\StrictCacheStorage;
 use Phil\SurveyBundle\Application\Addenda;
 use Phil\SurveyBundle\Application\BuiltInTemplates;
 use Phil\SurveyBundle\Application\Contract\FeedbackSessions;
@@ -35,14 +37,19 @@ use Phil\SurveyBundle\Infrastructure\Doctrine\SurveySchemaListener;
 use Phil\SurveyBundle\Infrastructure\Http\SurveyController;
 use Phil\SurveyBundle\Infrastructure\Http\SurveyGuard;
 use Phil\SurveyBundle\Infrastructure\Privacy\SurveyPrivacy;
+use Phil\SurveyBundle\Infrastructure\RateLimiter\SubmissionRateLimiter;
 use Phil\SurveyBundle\Infrastructure\Scheduler\SurveySchedule;
 use Phil\SurveyBundle\PhilSurveyBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Bundle\TwigBundle\TwigBundle;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -112,6 +119,69 @@ final class PhilSurveyBundleTest extends TestCase
         $respondent = $container->getDefinition(SurveyController::class)->getArgument(4);
         self::assertInstanceOf(Reference::class, $respondent);
         self::assertSame(RespondentPass::RESPONDENT, (string) $respondent);
+    }
+
+    public function testTheResponsesOfANetworkAreLimitedByDefault(): void
+    {
+        $container = $this->load([], ['TwigBundle' => TwigBundle::class]);
+        $limiter = $container->getDefinition(SubmissionRateLimiter::class);
+        $factory = $limiter->getArgument(0);
+        self::assertInstanceOf(Definition::class, $factory);
+        self::assertSame(['id' => 'phil_survey.submission', 'policy' => 'sliding_window', 'limit' => 60, 'interval' => '10 minutes'], $factory->getArgument(0));
+        self::assertEquals(new Definition(StrictCacheStorage::class, [new Reference('cache.app')]), $factory->getArgument(1));
+        self::assertEquals(new Reference('lock.factory', ContainerInterface::NULL_ON_INVALID_REFERENCE), $factory->getArgument(2));
+        self::assertSame('%kernel.secret%', $limiter->getArgument(1));
+        self::assertEquals(new Reference(SubmissionRateLimiter::class), $container->getDefinition(SurveyController::class)->getArgument(7));
+        self::assertSame(['phil_survey.rate_limit.cache_pool' => ['store' => 'cache.app', 'switch' => 'enabled']], RateLimitGuard::watched($container));
+    }
+
+    public function testTheLimitIsConfiguredOrTurnedOff(): void
+    {
+        $container = $this->load([['rate_limit' => ['limit' => 5, 'interval' => '1 hour', 'cache_pool' => 'app.shared', 'single_server' => true]]], ['TwigBundle' => TwigBundle::class]);
+        $factory = $container->getDefinition(SubmissionRateLimiter::class)->getArgument(0);
+        self::assertInstanceOf(Definition::class, $factory);
+        self::assertSame(['id' => 'phil_survey.submission', 'policy' => 'sliding_window', 'limit' => 5, 'interval' => '1 hour'], $factory->getArgument(0));
+        self::assertEquals(new Definition(StrictCacheStorage::class, [new Reference('app.shared')]), $factory->getArgument(1));
+        self::assertSame([], RateLimitGuard::watched($container));
+
+        $off = $this->load([['rate_limit' => false]], ['TwigBundle' => TwigBundle::class]);
+        self::assertFalse($off->hasDefinition(SubmissionRateLimiter::class));
+        self::assertNull($off->getDefinition(SurveyController::class)->getArgument(7));
+        self::assertSame([], RateLimitGuard::watched($off));
+
+        self::assertSame([], RateLimitGuard::watched($this->load([['pages' => false]], ['TwigBundle' => TwigBundle::class])));
+    }
+
+    public function testTheLimitTakesOneResponseAtLeast(): void
+    {
+        $one = $this->load([['rate_limit' => ['limit' => 1]]], ['TwigBundle' => TwigBundle::class]);
+        self::assertTrue($one->hasDefinition(SubmissionRateLimiter::class));
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->load([['rate_limit' => ['limit' => 0]]], ['TwigBundle' => TwigBundle::class]);
+    }
+
+    #[TestWith(['soon'])]
+    #[TestWith(['0 minutes'])]
+    #[TestWith(['tomorrow'])]
+    public function testTheIntervalOfTheLimitIsADuration(string $interval): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('"phil_survey.rate_limit.interval" is a duration, such as "10 minutes", not "%s".', $interval));
+
+        $this->load([['rate_limit' => ['interval' => $interval]]], ['TwigBundle' => TwigBundle::class]);
+    }
+
+    public function testACacheLocalToEachServerIsRefusedInProduction(): void
+    {
+        $container = $this->load([], ['TwigBundle' => TwigBundle::class]);
+        $container->setParameter('kernel.environment', 'prod');
+        $container->register('cache.app', FilesystemAdapter::class);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_survey.rate_limit.cache_pool: the store "cache.app" is local to each server');
+
+        new RateLimitGuard()->process($container);
     }
 
     public function testThePagesAndTheScheduleAreTurnedOff(): void
@@ -197,6 +267,7 @@ final class PhilSurveyBundleTest extends TestCase
 
         self::assertContains(CsrfProtectionPass::class, $passes);
         self::assertContains(RespondentPass::class, $passes);
+        self::assertContains(RateLimitGuard::class, $passes);
     }
 
     public function testEveryServiceIsGivenWhatItNeedsAndTheEntryPointsArePublic(): void
@@ -233,7 +304,7 @@ final class PhilSurveyBundleTest extends TestCase
         self::assertTrue($container->getDefinition(ImportQuestionsCommand::class)->hasTag('console.command'));
         self::assertSame([ResponseRepository::class, Participations::class], $this->ids($container->getDefinition(SurveyPrivacy::class)));
         self::assertSame(
-            [Questionnaires::class, Submissions::class, Results::class, Addenda::class, RespondentPass::RESPONDENT, SurveyGuard::class, 'twig'],
+            [Questionnaires::class, Submissions::class, Results::class, Addenda::class, RespondentPass::RESPONDENT, SurveyGuard::class, 'twig', SubmissionRateLimiter::class],
             $this->ids($container->getDefinition(SurveyController::class)),
         );
         self::assertSame([CsrfProtectionPass::TOKEN_MANAGER], $this->ids($container->getDefinition(SurveyGuard::class)));

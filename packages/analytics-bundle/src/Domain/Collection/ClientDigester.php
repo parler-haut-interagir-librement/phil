@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AnalyticsBundle\Domain\Collection;
 
+use Phil\AnalyticsBundle\Domain\Exception\SaltUnavailable;
 use Phil\AnalyticsBundle\Domain\ValueObject\ClientDigest;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\IpAnonymizer\Contract\SaltProvider;
@@ -34,7 +35,8 @@ final readonly class ClientDigester
     }
 
     /**
-     * @throws InvalidValue when the text is not an IPv4 or IPv6 address
+     * @throws InvalidValue    when the text is not an IPv4 or IPv6 address
+     * @throws SaltUnavailable when the salt provider could not keep the salt
      */
     public function digestOf(#[SensitiveParameter] string $ip): ClientDigest
     {

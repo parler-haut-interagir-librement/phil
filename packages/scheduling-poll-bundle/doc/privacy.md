@@ -12,6 +12,9 @@
 The address is asked only to send the date chosen, and the page says so. No address, name or token travels through
 Messenger: the messages carry identifiers, and the worker reads the rest.
 
+No table keeps an IP address. The limit of the public page keeps a keyed hash of the network and the poll, in the cache,
+for the time of its window.
+
 ## The links
 
 A token is 256 random bits, shown once and kept only as its HMAC-SHA-256 under the keys of `links.keys`: a copy of the

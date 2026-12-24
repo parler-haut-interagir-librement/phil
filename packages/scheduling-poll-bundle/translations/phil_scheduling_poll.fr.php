@@ -38,6 +38,7 @@ return [
     'join.email_help' => 'Seulement pour vous envoyer la date retenue, avec un fichier pour votre agenda. Elle est effacée quelque temps après la clôture.',
     'join.submit' => 'Répondre',
     'form.csrf' => 'Le formulaire a expiré. Rechargez la page et envoyez-le de nouveau.',
+    'form.too_many' => 'Trop de personnes se sont jointes depuis votre réseau en peu de temps. Renvoyez le formulaire dans quelques minutes.',
     'mail.subject' => 'Date retenue : %title%',
     'mail.body' => 'La date de « %title% » est retenue : %date% (%timezone%).',
     'mail.location' => 'Lieu : %location%',

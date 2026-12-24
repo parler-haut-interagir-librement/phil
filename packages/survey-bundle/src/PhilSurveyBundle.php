@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SurveyBundle;
 
 use Override;
+use Phil\RateLimit\RateLimitGuard;
 use Phil\SurveyBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\SurveyBundle\Infrastructure\DependencyInjection\RespondentPass;
 use Phil\SurveyBundle\Infrastructure\DependencyInjection\SurveyServices;
@@ -36,6 +37,7 @@ final class PhilSurveyBundle extends AbstractBundle
     {
         $container->addCompilerPass(new CsrfProtectionPass());
         $container->addCompilerPass(new RespondentPass());
+        $container->addCompilerPass(new RateLimitGuard());
     }
 
     #[Override]
@@ -50,6 +52,16 @@ final class PhilSurveyBundle extends AbstractBundle
                 ->scalarNode('respondent')->info('The service giving the signed-in member, a CurrentSubject of phil/forms-bundle; the member of Symfony Security when null.')->defaultNull()->end()
                 ->scalarNode('sessions')->info('The FeedbackSessions service that gives the start and end of each session; no session open when null.')->defaultNull()->end()
                 ->booleanNode('pages')->info('Whether the bundle registers its pages, with Twig.')->defaultTrue()->end()
+                ->arrayNode('rate_limit')
+                    ->info('The responses one network may send to one questionnaire in a while; "rate_limit: false" turns the limit off.')
+                    ->canBeDisabled()
+                    ->children()
+                        ->integerNode('limit')->info('A class or a conference may share one address.')->min(1)->defaultValue(60)->end()
+                        ->scalarNode('interval')->cannotBeEmpty()->defaultValue('10 minutes')->end()
+                        ->scalarNode('cache_pool')->info('A pool on a shared store: one local to each server is refused in the prod environment.')->cannotBeEmpty()->defaultValue('cache.app')->end()
+                        ->booleanNode('single_server')->info('Accepts a pool local to the server in the prod environment, for an application on one server.')->defaultFalse()->end()
+                    ->end()
+                ->end()
                 ->arrayNode('schedule')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -81,7 +93,7 @@ final class PhilSurveyBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{connection: string, secret: string, redirect_origins: list<string>, allow_localhost: bool, respondent: ?string, sessions: ?string, pages: bool, schedule: array{enabled: bool, at: string, timezone: string}} $config */
+        /** @var array{connection: string, secret: string, redirect_origins: list<string>, allow_localhost: bool, respondent: ?string, sessions: ?string, pages: bool, rate_limit: array{enabled: bool, limit: int, interval: string, cache_pool: string, single_server: bool}, schedule: array{enabled: bool, at: string, timezone: string}} $config */
         SurveyServices::register($builder, $config);
     }
 }

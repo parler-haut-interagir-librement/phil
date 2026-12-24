@@ -8,7 +8,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 /**
  * The bundle's declared dependencies, checked against the bundle installed on its own.
  *
- * The optional integrations — the Form component and what its field type uses, the Console, Messenger and Symfony's
+ * The optional integrations — the Form component and what its field type uses, the Console, Lock, Messenger and Symfony's
  * RemoteEvent — are used by the production code but only required in development and suggested: the bundle
  * registers each one only when its package is installed. `symfony/routing` reads `config/routes.php`, which is not
  * scanned. The functions of the container configurator are not seen as declared by `symfony/dependency-injection`
@@ -20,6 +20,7 @@ return new Configuration()
     ->ignoreErrorsOnPackages([
         'symfony/console',
         'symfony/form',
+        'symfony/lock',
         'symfony/messenger',
         'symfony/options-resolver',
         'symfony/remote-event',

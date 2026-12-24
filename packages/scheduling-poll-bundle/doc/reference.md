@@ -33,7 +33,7 @@ Every public type of the package, with its role.
 | `Domain\Model\Slot` | A date of a poll, mapped for Doctrine. |
 | `Domain\Model\Respondent` | A respondent and their answers, mapped for Doctrine. |
 | `Domain\Contract\SchedulingPollRepository` | Port: where the polls and their slots are kept. |
-| `Domain\Contract\RespondentRepository` | Port: where the respondents are kept. |
+| `Domain\Contract\RespondentRepository` | Port: where the respondents are kept, never more than a poll takes. |
 | `Domain\Tally\AvailabilityCount` | The count on `phil/poll`, and its tie-break. |
 | `Domain\Tally\SlotTally` | What one date gathered, and its place. |
 | `Domain\Exception\SchedulingPollException` | Every exception of the bundle. |
@@ -47,4 +47,5 @@ Every public type of the package, with its role.
 | `Infrastructure\Privacy\SchedulingPollPrivacy` | The export and the erasure through `phil/privacy-bundle`. |
 | `Infrastructure\Twig\SchedulingPollTwig` | The functions of the templates. |
 | `Infrastructure\Http\AnswerController` | The pages of a respondent. |
+| `Infrastructure\RateLimiter\JoinRateLimiter` | The limit of the public page of a poll, per poll and network. |
 | `Infrastructure\DependencyInjection\SchedulingPollServices`, `KitSubdirectoryPass`, `OptionalServicesPass` | The services, the name of the kit's recipes, the services left out without their collaborators. |

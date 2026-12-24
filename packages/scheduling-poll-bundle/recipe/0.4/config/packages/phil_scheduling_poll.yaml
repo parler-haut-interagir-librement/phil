@@ -1,0 +1,9 @@
+# The polls of availabilities. The personal links are hashed under the keys below and point to the answer page, the
+# route phil_scheduling_poll_answer. See the installation guide of phil/scheduling-poll-bundle.
+phil_scheduling_poll:
+    links:
+        keys: ['%env(SCHEDULING_POLL_LINK_KEY)%']
+        page: 'https://example.org/scheduling-poll/answer'
+    # The limit of the public page of a poll counts in cache.app, which the prod environment refuses when it is local to
+    # each server: name a pool on a store the servers share, or say that the application runs on one server.
+    # rate_limit: { cache_pool: cache.app, single_server: false }

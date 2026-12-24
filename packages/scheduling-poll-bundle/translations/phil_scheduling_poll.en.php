@@ -38,6 +38,7 @@ return [
     'join.email_help' => 'Only to send you the date chosen, with a file for your calendar. It is erased some time after the poll closes.',
     'join.submit' => 'Answer',
     'form.csrf' => 'The form expired. Load the page again and send it once more.',
+    'form.too_many' => 'Too many people joined from your network in a short time. Send the form again in a few minutes.',
     'mail.subject' => 'Date chosen: %title%',
     'mail.body' => 'The date of “%title%” is chosen: %date% (%timezone%).',
     'mail.location' => 'Place: %location%',

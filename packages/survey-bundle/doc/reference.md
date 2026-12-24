@@ -29,6 +29,7 @@
 | `Infrastructure\Doctrine\SurveyTables`, `SurveySchemaListener` | The tables, and the listener that adds them to the ORM's schema |
 | `Infrastructure\Doctrine\DbalQuestionnaireRepository`, `DbalResponseRepository`, `Sql`, `Column` | The store on Doctrine DBAL, its atomic counters |
 | `Infrastructure\Http\SurveyController`, `SurveyGuard` | The pages, and their stateless CSRF check |
+| `Infrastructure\RateLimiter\SubmissionRateLimiter` | The limit of the public form, per questionnaire and network |
 | `Infrastructure\Console\ExportQuestionnaireCommand`, `ImportQuestionnaireCommand`, `ImportQuestionsCommand` | `phil:survey:export`, `phil:survey:import`, `phil:survey:import-questions` |
 | `Infrastructure\Scheduler\SurveySchedule` | The schedule `phil_survey` |
 | `Infrastructure\Privacy\SurveyPrivacy` | The module `survey` of `phil/privacy-bundle` |

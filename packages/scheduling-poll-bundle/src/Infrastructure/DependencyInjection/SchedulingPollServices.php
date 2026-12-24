@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\SchedulingPollBundle\Infrastructure\DependencyInjection;
 
+use DateMalformedStringException;
+use DateTimeImmutable;
 use Phil\AccessLinks\AccessLinks;
 use Phil\AccessLinks\Dbal\DbalInvitationStore;
 use Phil\AccessLinks\InMemoryInvitationStore;
 use Phil\AccessLinks\LinkFormat;
 use Phil\AccessLinks\TokenHasher;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
+use Phil\RateLimit\StrictCacheStorage;
 use Phil\SchedulingPollBundle\Application\Contract\RespondentAddresses;
 use Phil\SchedulingPollBundle\Application\Message\AnnounceChosenDate;
 use Phil\SchedulingPollBundle\Application\Message\CloseDuePolls;
@@ -33,9 +36,11 @@ use Phil\SchedulingPollBundle\Infrastructure\Messenger\CloseDuePollsHandler;
 use Phil\SchedulingPollBundle\Infrastructure\Messenger\EraseRespondentsHandler;
 use Phil\SchedulingPollBundle\Infrastructure\Messenger\SendChosenDateHandler;
 use Phil\SchedulingPollBundle\Infrastructure\Privacy\SchedulingPollPrivacy;
+use Phil\SchedulingPollBundle\Infrastructure\RateLimiter\JoinRateLimiter;
 use Phil\SchedulingPollBundle\Infrastructure\Scheduler\SchedulingPollSchedule;
 use Phil\SchedulingPollBundle\Infrastructure\Twig\SchedulingPollTwig;
 use Phil\Url\Url;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -44,6 +49,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Scheduler\Schedule;
 use Twig\Attribute\AsTwigFunction;
 
@@ -53,10 +59,13 @@ use Twig\Attribute\AsTwigFunction;
  * Mailer is, the schedule when the Scheduler and the Lock are, the functions of the templates and the pages of a
  * respondent when Twig is, and the export and erasure when `phil/privacy-bundle` is.
  *
- * @phpstan-type Config array{store: string, entity_manager: string, connection: string, links: array{keys: list<string>, page: string, parameter: string}, link_lifetime: string, max_respondents: int, closing: array{frequency: string, batch: int}, erasure: array{frequency: string}, mailer: array{from: ?string}, respondent_addresses: ?string, privacy: array{account_kind: string}, kit_subdirectory: ?string}
+ * @phpstan-type Config array{store: string, entity_manager: string, connection: string, links: array{keys: non-empty-list<string>, page: string, parameter: string}, link_lifetime: string, max_respondents: int, rate_limit: array{enabled: bool, limit: int, interval: string, cache_pool: string, single_server: bool}, closing: array{frequency: string, batch: int}, erasure: array{frequency: string}, mailer: array{from: ?string}, respondent_addresses: ?string, privacy: array{account_kind: string}, kit_subdirectory: ?string}
  */
 final class SchedulingPollServices
 {
+    /** The hidden parameter of the cache pool of the limit, for OptionalServicesPass; unset on a single server. */
+    public const string LIMITED_POOL = '.phil_scheduling_poll.limited_pool';
+
     /**
      * @param Config $config
      */
@@ -200,9 +209,54 @@ final class SchedulingPollServices
                     new Reference('translator'),
                     new Reference('clock'),
                     new Reference('security.csrf.token_manager', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                    self::joinLimiter($container, $config),
                 ])
                 ->addTag('controller.service_arguments')
                 ->setPublic(true);
         }
+    }
+
+    /**
+     * The limit of the public page of a poll, in the pool of `rate_limit.cache_pool` and under `lock.factory` when it is
+     * defined; null when it is off.
+     *
+     * @param Config $config
+     *
+     * @throws InvalidConfigurationException when the interval is not a duration
+     */
+    private static function joinLimiter(ContainerBuilder $container, array $config): ?Reference
+    {
+        $limit = $config['rate_limit'];
+
+        if (!$limit['enabled']) {
+            return null;
+        }
+
+        $start = new DateTimeImmutable('@0');
+
+        try {
+            $end = $start->modify('+'.$limit['interval']);
+        } catch (DateMalformedStringException) {
+            $end = $start;
+        }
+
+        if ($end <= $start) {
+            throw new InvalidConfigurationException(\sprintf('"phil_scheduling_poll.rate_limit.interval" is a duration, such as "10 minutes", not "%s".', $limit['interval']));
+        }
+
+        if (!$limit['single_server']) {
+            $container->setParameter(self::LIMITED_POOL, $limit['cache_pool']);
+        }
+
+        $container->register(JoinRateLimiter::class, JoinRateLimiter::class)->setArguments([
+            new Definition(RateLimiterFactory::class, [
+                ['id' => 'phil_scheduling_poll.join', 'policy' => 'sliding_window', 'limit' => $limit['limit'], 'interval' => $limit['interval']],
+                new Definition(StrictCacheStorage::class, [new Reference($limit['cache_pool'])]),
+                new Reference('lock.factory', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            ]),
+            $config['links']['keys'][0],
+        ]);
+
+        return new Reference(JoinRateLimiter::class);
     }
 }

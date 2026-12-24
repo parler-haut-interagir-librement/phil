@@ -139,7 +139,8 @@ must be **shared by every server** of collection, or each draws its own salt and
 the number of servers; and it must **not be persisted**, or the salts it was meant to forget link two days of digests
 again. A Redis or Memcached pool without persistence fits both; the default `cache.app` fits a single server whose
 filesystem cache is not backed up. With a lock factory shared by the servers, the first claim of a day is atomic between
-them. The service `phil_analytics.salt_provider` is the `SaltProvider` of `ClientDigester`.
+them. When the pool does not keep the salt, its server being down, nothing is collected and the endpoint answers 429:
+with a new salt per request, the limiter would let everything through. The service `phil_analytics.salt_provider` is the `SaltProvider` of `ClientDigester`.
 
 ### The counters
 

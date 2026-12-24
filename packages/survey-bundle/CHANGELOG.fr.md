@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ba2145af42cbb976ecec31aa162b82b17a3a1bfecfd3bf645b238b35ad9b41c -->
+<!-- phil-dev source-sha256=c3491af0436e8e57180d6f5ba3798a2d134cc6e2fca8ff6498452b3e7950e370 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,16 +9,35 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.6-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `rate_limit`, la limite du formulaire public : 60 réponses par 10 minutes d'un même réseau à un même questionnaire,
+  active par défaut. Au-delà, la page répond 429 avec `Retry-After` et garde ce qui a été saisi.
+- La recette de la 0.4, dans `recipe/0.4`.
 
 ### Modifié
 
+- **Rupture.** Dans l'environnement `prod`, le conteneur ne se construit pas tant que la limite compte dans une réserve de
+  cache propre à chaque serveur, ce qu'est `cache.app` par défaut. Nommez une réserve sur un stockage partagé dans
+  `rate_limit.cache_pool`, ou mettez `rate_limit.single_server: true` quand l'application tourne sur un seul serveur.
+- `questionnaire.html.twig` reçoit `limited`, vrai quand la limite a refusé la réponse. Votre propre version du gabarit
+  s'en sert pour afficher `survey.limited`, sinon la page revient sans explication.
 - Accepte `phil/forms-bundle` 0.5, la version mineure qu'ouvre sa branche principale, ainsi que la 0.4 dès la 0.4.4.
 
 ### Corrigé
 
 - Un répondant qui envoie le formulaire deux fois apprend que ses réponses ont été reçues et gardées, et que rien n'a été
   ajouté : le deuxième clic montrait les erreurs de ses réponses, ou un questionnaire fermé quand il l'était depuis.
+
+### Sécurité
+
+- Le formulaire public d'un questionnaire est limité : n'importe qui pouvait l'envoyer sans fin, et remplir les tables,
+  les quotas et les résultats.
+- Les noms des colonnes que les dépôts écrivent dans leurs requêtes sont vérifiés : tout ce qui n'est pas un simple nom
+  est refusé avant qu'une requête parte. Le bundle ne donne que des constantes : aucune version publiée ne permettait
+  d'injection par là.
 
 ## 0.3.5-alpha - 2026-12-22
 

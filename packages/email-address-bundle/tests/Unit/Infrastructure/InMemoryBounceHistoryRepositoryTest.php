@@ -27,20 +27,43 @@ final class InMemoryBounceHistoryRepositoryTest extends TestCase
         self::assertTrue($history->claim('notice', $until));
     }
 
+    public function testAReleasedKeyIsClaimedAgain(): void
+    {
+        $history = new InMemoryBounceHistoryRepository();
+        $until = new DateTimeImmutable('+1 hour');
+        $history->claim('notice', $until);
+        $history->claim('other', $until);
+
+        $history->release('notice');
+
+        self::assertTrue($history->claim('notice', $until));
+        self::assertFalse($history->claim('other', $until));
+    }
+
+    public function testTheSameNoticeCountsOnce(): void
+    {
+        $history = new InMemoryBounceHistoryRepository();
+        $now = new DateTimeImmutable();
+
+        self::assertSame(1, $history->recordSoftBounce('ada', 'notice', $now, $now->modify('-30 days')));
+        self::assertSame(1, $history->recordSoftBounce('ada', 'notice', $now, $now->modify('-30 days')));
+        self::assertSame(2, $history->recordSoftBounce('ada', 'other', $now, $now->modify('-30 days')));
+    }
+
     public function testTheSoftBouncesWithinTheWindowAreCountedAndForgotten(): void
     {
         $clock = new MockClock('2026-11-20 10:00:00');
         $history = new InMemoryBounceHistoryRepository($clock);
         $now = $clock->now();
 
-        self::assertSame(1, $history->recordSoftBounce('ada', $now->modify('-3 days'), $now->modify('-30 days')));
-        self::assertSame(2, $history->recordSoftBounce('ada', $now, $now->modify('-3 days')));
-        self::assertSame(2, $history->recordSoftBounce('ada', $now, $now->modify('-2 days')));
-        self::assertSame(1, $history->recordSoftBounce('grace', $now, $now->modify('-2 days')));
+        self::assertSame(1, $history->recordSoftBounce('ada', 'n1', $now->modify('-3 days'), $now->modify('-30 days')));
+        self::assertSame(2, $history->recordSoftBounce('ada', 'n2', $now, $now->modify('-3 days')));
+        self::assertSame(2, $history->recordSoftBounce('ada', 'n3', $now, $now->modify('-2 days')));
+        self::assertSame(1, $history->recordSoftBounce('grace', 'n4', $now, $now->modify('-2 days')));
 
         $history->forgetSoftBounces('ada');
-        self::assertSame(1, $history->recordSoftBounce('ada', $now, $now->modify('-2 days')));
-        self::assertSame(2, $history->recordSoftBounce('grace', $now, $now->modify('-2 days')));
+        self::assertSame(1, $history->recordSoftBounce('ada', 'n5', $now, $now->modify('-2 days')));
+        self::assertSame(2, $history->recordSoftBounce('grace', 'n6', $now, $now->modify('-2 days')));
     }
 
     public function testAResetForgetsEverything(): void
@@ -48,11 +71,11 @@ final class InMemoryBounceHistoryRepositoryTest extends TestCase
         $history = new InMemoryBounceHistoryRepository();
         $until = new DateTimeImmutable('+1 hour');
         $history->claim('notice', $until);
-        $history->recordSoftBounce('ada', new DateTimeImmutable(), new DateTimeImmutable('-1 day'));
+        $history->recordSoftBounce('ada', 'n7', new DateTimeImmutable(), new DateTimeImmutable('-1 day'));
 
         $history->reset();
 
         self::assertTrue($history->claim('notice', $until));
-        self::assertSame(1, $history->recordSoftBounce('ada', new DateTimeImmutable(), new DateTimeImmutable('-1 day')));
+        self::assertSame(1, $history->recordSoftBounce('ada', 'n8', new DateTimeImmutable(), new DateTimeImmutable('-1 day')));
     }
 }

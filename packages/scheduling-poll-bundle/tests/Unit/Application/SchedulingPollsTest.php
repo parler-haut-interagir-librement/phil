@@ -7,6 +7,7 @@ namespace Phil\SchedulingPollBundle\Tests\Unit\Application;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\AccessLinks\CampaignCounts;
 use Phil\AccessLinks\InMemoryInvitationStore;
 use Phil\Resource\ResourceReference;
 use Phil\SchedulingPollBundle\Application\Event\ClosedWithoutDate;
@@ -23,6 +24,7 @@ use Phil\SchedulingPollBundle\Domain\Availability;
 use Phil\SchedulingPollBundle\Domain\ClosedBy;
 use Phil\SchedulingPollBundle\Domain\Exception\InvalidSchedulingPoll;
 use Phil\SchedulingPollBundle\Domain\Model\Respondent;
+use Phil\SchedulingPollBundle\Domain\Model\SchedulingPoll;
 use Phil\SchedulingPollBundle\Domain\Tally\AvailabilityCount;
 use Phil\SchedulingPollBundle\Infrastructure\Doctrine\DoctrineRespondentRepository;
 use Phil\SchedulingPollBundle\Infrastructure\Doctrine\DoctrineSchedulingPollRepository;
@@ -33,6 +35,7 @@ use Phil\SchedulingPollBundle\Tests\Unit\Fixture\FlakyInvitations;
 use Phil\SchedulingPollBundle\Tests\Unit\Fixture\ForgetfulRespondents;
 use Phil\SchedulingPollBundle\Tests\Unit\Fixture\GhostPolls;
 use Phil\SchedulingPollBundle\Tests\Unit\Fixture\RacingPolls;
+use Phil\SchedulingPollBundle\Tests\Unit\Fixture\RacingRespondents;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -317,8 +320,14 @@ final class SchedulingPollsTest extends TestCase
         $test->polls->join($poll->id, 'Bob');
         $test->polls->join($poll->id, 'Carol');
 
-        $this->expectExceptionObject(AnswerRefused::full(2));
-        $test->polls->join($poll->id, 'Dave');
+        try {
+            $test->polls->join($poll->id, 'Dave');
+            self::fail('The poll has no place left.');
+        } catch (AnswerRefused $answerRefused) {
+            self::assertEquals(AnswerRefused::full(2), $answerRefused);
+        }
+
+        self::assertEquals(new CampaignCounts(invited: 2, responded: 0, revoked: 0), $test->links->counts(SchedulingPolls::CAMPAIGN_PREFIX.$poll->id));
     }
 
     /**
@@ -501,6 +510,73 @@ final class SchedulingPollsTest extends TestCase
         self::assertSame(ClosedBy::Deadline, $test->polls->get($poll->id)->closedBy());
         self::assertEquals([new AnnounceChosenDate($poll->id)], $test->bus->messages);
         self::assertEquals([new DateChosen($poll->id, $second, ClosedBy::Deadline)], $test->events->events);
+    }
+
+    /**
+     * @param Closure(): Fixtures $fixtures
+     */
+    #[DataProvider('storesOfOnePlace')]
+    public function testTheLastPlaceIsTakenOnce(Closure $fixtures): void
+    {
+        $test = $fixtures();
+        $poll = $test->poll();
+        $meanwhile = static function () use ($test, $poll): void {
+            $test->polls->join($poll->id, 'Carol');
+        };
+
+        $this->assertTheLastPlaceIsTakenOnce($test, $poll, $meanwhile);
+    }
+
+    /**
+     * @return iterable<string, array{Closure(): Fixtures}>
+     */
+    public static function storesOfOnePlace(): iterable
+    {
+        yield 'memory' => [static fn (): Fixtures => Fixtures::memory(maxRespondents: 1)];
+        yield 'doctrine' => [static fn (): Fixtures => Fixtures::doctrine(maxRespondents: 1)];
+    }
+
+    public function testTwoProcessesOnOneDatabaseTakeTheLastPlaceOnce(): void
+    {
+        $directory = sys_get_temp_dir().'/phil-scheduling-poll-test';
+
+        if (!is_dir($directory)) {
+            mkdir($directory, recursive: true);
+        }
+
+        $path = tempnam($directory, 'place');
+        self::assertIsString($path);
+
+        try {
+            $test = Fixtures::doctrine(Fixtures::entityManager($path), maxRespondents: 1);
+            $other = Fixtures::doctrine(Fixtures::entityManager($path, schema: false), $test->clock, 1);
+            $poll = $test->poll();
+            $meanwhile = static function () use ($other, $poll): void {
+                $other->polls->join($poll->id, 'Carol');
+            };
+
+            $this->assertTheLastPlaceIsTakenOnce($test, $poll, $meanwhile);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    /**
+     * @param Closure(): void $meanwhile joins the poll as Carol, while Bob, who counted no respondent, is joining it
+     */
+    private function assertTheLastPlaceIsTakenOnce(Fixtures $test, SchedulingPoll $poll, Closure $meanwhile): void
+    {
+        $polls = new SchedulingPolls($test->pollStore, new RacingRespondents($test->respondentStore, $meanwhile), $test->links, $test->clock, new AvailabilityCount(), $test->bus, $test->events, maxRespondents: 1);
+
+        try {
+            $polls->join($poll->id, 'Bob');
+            self::fail('The poll has no place left.');
+        } catch (AnswerRefused $answerRefused) {
+            self::assertEquals(AnswerRefused::full(1), $answerRefused);
+        }
+
+        self::assertSame(['Carol'], array_map(static fn (Respondent $respondent): ?string => $respondent->name(), $test->polls->respondents($poll->id)));
+        self::assertEquals(new CampaignCounts(invited: 2, responded: 0, revoked: 1), $test->links->counts(SchedulingPolls::CAMPAIGN_PREFIX.$poll->id));
     }
 
     public function testTwoProcessesClosingOneDatabaseAnnounceTheDateOnce(): void

@@ -44,6 +44,7 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\NodeInterface;
 use Symfony\Component\Config\Definition\PrototypedArrayNode;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
@@ -204,6 +205,13 @@ final class PhilEmailAddressBundleTest extends TestCase
     public function testAWindowIsAnIsoDuration(string $window): void
     {
         self::assertSame($window, $this->load([['bounces' => ['soft_bounce_window' => $window]]])->getDefinition(BounceRules::class)->getArgument(4));
+    }
+
+    public function testTheHistoryLocksWithTheFactoryOfTheApplication(): void
+    {
+        self::assertEquals(new Reference('lock.factory', ContainerInterface::NULL_ON_INVALID_REFERENCE), $this->load([[]])->getDefinition(BounceHistoryRepository::class)->getArgument(1));
+        self::assertEquals(new Reference('app.locks'), $this->load([['bounces' => ['lock_factory' => 'app.locks']]])->getDefinition(BounceHistoryRepository::class)->getArgument(1));
+        self::assertNull($this->load([['bounces' => ['lock_factory' => null]]])->getDefinition(BounceHistoryRepository::class)->getArgument(1));
     }
 
     public function testEveryServiceIsBuilt(): void

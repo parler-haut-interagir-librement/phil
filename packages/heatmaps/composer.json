@@ -29,6 +29,9 @@
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2"
     },
+    "conflict": {
+        "phil/analytics-bundle": "<0.4.1"
+    },
     "suggest": {
         "phil/analytics-bundle": "To read the device class and the privacy signals of a page view, and to share its small-number threshold"
     },

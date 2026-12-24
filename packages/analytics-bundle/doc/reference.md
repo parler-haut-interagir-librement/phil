@@ -36,6 +36,7 @@ Every public type of the bundle, by layer, with its role and state. Namespaces a
 | `Domain\Collection\Admission` | What a page view does; `advancesAudience()`, `advancesRobotVerdictCounter()`, `isRefusal()` | Implemented and tested |
 | `Domain\Collection\AdmissionRule` | `decide(SiteStatus, PrivacySignals, bool $declaredCrawler, ReferralKind, Verdict): Admission`, in a fixed order | Implemented and tested, over the `Verdict` of `phil/bot-detection-bundle` |
 | `Domain\Collection\ClientDigester` | `digestOf(string $ip): ClientDigest`, a `Pipeline` of `phil/ip-anonymizer` under a `SaltProvider` | Implemented and tested ([rate-limiting.md](rate-limiting.md)) |
+| `Domain\Exception\SaltUnavailable` | The salt of the client digest could not be kept: nothing is collected ([rate-limiting.md](rate-limiting.md)) | Implemented and tested |
 | `Domain\Source\ReferralKind` | `Direct`, `Search`, `Social`, `Website`, `Internal`, `Spam`; `isVisit()` | Implemented and tested |
 | `Domain\Source\ReferrerClassifier` | `classify(?string $referer, iterable<Origin> $ownOrigins): ReferralKind` over three `HostList` | Implemented and tested |
 | `Domain\Device\DeviceClass` | `Desktop`, `Tablet`, `Mobile`; `fromUserAgent()` | Implemented and tested |

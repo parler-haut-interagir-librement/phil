@@ -359,7 +359,13 @@ final readonly class SchedulingPolls
         Respondent::checkName($name);
         Respondent::checkEmail($email);
         $issued = $this->links->invite(self::CAMPAIGN_PREFIX.$poll->id, $id, $poll->deadline(), $poll->deadline()->add($this->linkLifetime));
-        $this->respondents->add(new Respondent($id, $poll->id, $issued->invitation->id, $name, $now, $email, $account, $locale));
+
+        // Counted again with the write: someone else may have taken the last place since the count above.
+        if (!$this->respondents->add(new Respondent($id, $poll->id, $issued->invitation->id, $name, $now, $email, $account, $locale), $this->maxRespondents)) {
+            $this->links->revoke($issued->invitation->id);
+
+            throw AnswerRefused::full($this->maxRespondents);
+        }
 
         return $issued;
     }

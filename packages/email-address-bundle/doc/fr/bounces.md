@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e85275a9394954558673e6235fa417735f95e64ba9f65d4cb0193bda540c6d39 -->
+<!-- phil-dev source-sha256=051af8cbc2ae129c8d5ed2b6099ed88805050d0e70830df3a98b653b56d8c878 -->
 # Rebonds
 
 Les règles de rebond décident ce qu'un rebond ou une plainte fait à son adresse, quelle que soit son arrivée :
@@ -68,6 +68,12 @@ final readonly class ApplyBounceDecisions
 L'événement porte l'avis : son genre, sa source, l'adresse telle que le rapport la donne, l'empreinte de sa forme
 normalisée, l'identifiant du destinataire quand l'application l'a signé, et les rebonds temporaires comptés. Il reste
 dans le processus.
+
+Une décision est annoncée au moins une fois. Quand un écouteur lève une exception, l'avis n'est plus tenu pour décidé :
+le même rapport reçu de nouveau — le fournisseur réessaie son webhook, la relève suivante relit le message — est décidé
+et annoncé de nouveau, à tous les écouteurs, y compris ceux qui avaient réussi. Rendez vos écouteurs idempotents :
+`$event->notice->key()` désigne l'avis. Un processus tué entre la revendication d'un avis et son annonce perd encore cet
+avis, que les règles prennent alors pour un `Duplicate` jusqu'à la fin de la fenêtre.
 
 ## Le message
 

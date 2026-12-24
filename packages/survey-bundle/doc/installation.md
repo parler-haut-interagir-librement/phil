@@ -35,6 +35,10 @@ phil_survey:
     prefix: /survey
 ```
 
+The responses to the public form are limited, and the limit counts in `cache.app`. In production, the container does not
+build when that pool is local to each server, as it is by default: name a shared pool, or say that the application runs
+on one server ([configuration](configuration.md#the-limit-of-the-public-form)).
+
 The templates use the `html_attr` function of `twig/html-extra`: install `twig/extra-bundle` to register it. With
 AssetMapper and Symfony UX, the `progress` Stimulus controller of `assets/` is registered by Symfony Flex; the
 pages work without it.
