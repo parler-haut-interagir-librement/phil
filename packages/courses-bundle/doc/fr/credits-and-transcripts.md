@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a269463bd1014dd5371b7e74f64b163c98df8a5d9b0b20cbdc90c18f6834755 -->
+<!-- phil-dev source-sha256=f936b1292d15593d9be0a2f00d64c66ffc87c313c5ece9a97abcaeae66cb5f93 -->
 # Crédits et relevés
 
 Un cours peut accorder des crédits — des unités de formation continue ou des heures — à son achèvement. Chaque
