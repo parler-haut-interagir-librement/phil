@@ -29,6 +29,8 @@ The next version is 0.9.0-alpha.
 - `--phil-opacity-disabled` goes from `0.55` to `0.62`: the text of a disabled button reaches 3:1, where it had 2.6:1.
 - A checked `isToggle` takes the loud border of the brand: its fill alone stood too close to the surface to tell it from
   one that is off (WCAG 1.4.11).
+- A selected `isTableRow` or `isTreeItem` takes the loud border of the brand, at 3:1, for the same reason. Every
+  `isTreeRow` keeps the room of that border, one pixel on each side, so that nothing moves when it is selected.
 - The colour of the `data-color` of a badge keeps its hue but moves its lightness as far as its text needs to reach
   4.5:1: a dark purple could not be read in the dark scheme, nor a yellow in the light one.
 

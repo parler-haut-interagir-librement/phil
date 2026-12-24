@@ -224,6 +224,17 @@ final class StylesheetTest extends TestCase
         }
     }
 
+    /**
+     * The quiet fill of a selected row stands at 1.1:1 on the surface: its edge is what reaches 3:1 (WCAG 1.4.11).
+     */
+    public function testASelectedRowHasTheLoudEdgeOfTheBrand(): void
+    {
+        $css = $this->read('layers/components.css');
+
+        self::assertMatchesRegularExpression('/^\.isTableRow\[aria-selected="true"\][^{}]*\{[^}]*outline: [^;]*var\(--phil-color-brand-border-loud\);/m', $css);
+        self::assertMatchesRegularExpression('/^\.isTreeItem\[aria-selected="true"\] > \.isTreeRow \{[^}]*border-color: var\(--phil-color-brand-border-loud\);/m', $css);
+    }
+
     public function testThePrintFallbackOfUjoShowsOnlyOnPaper(): void
     {
         $css = $this->read('layers/components.css');

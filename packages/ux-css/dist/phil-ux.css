@@ -3930,6 +3930,15 @@
         background-color: var(--phil-color-brand-fill-quiet);
     }
 
+    /*
+     * The quiet fill stands too close to the surface to say a selection alone (WCAG 1.4.11). An outline, since a border
+     * would be merged with those of the cells; it gives way to the focus ring.
+     */
+    .isTableRow[aria-selected="true"]:where(:not(:focus-visible)) {
+        outline: var(--phil-border-md) solid var(--phil-color-brand-border-loud);
+        outline-offset: calc(var(--phil-border-md) * -1);
+    }
+
     .isTableHead {
         vertical-align: bottom;
     }
@@ -4326,6 +4335,7 @@
         gap: var(--phil-space-2xs);
         min-block-size: var(--phil-control-sm);
         padding-inline: var(--phil-space-2xs);
+        border: var(--phil-border-sm) solid transparent;
         border-radius: var(--phil-radius-sm);
         cursor: pointer;
     }
@@ -4342,6 +4352,12 @@
     .isTreeItem[aria-selected="true"] > .isTreeRow {
         color: var(--phil-color-brand-on-quiet);
         background-color: var(--phil-color-brand-fill-quiet);
+        border-color: var(--phil-color-brand-border-loud);
+    }
+
+    /* The ring and the edge have almost the same colour: a line of the fill keeps them apart. */
+    .isTreeItem[aria-selected="true"]:focus-visible > .isTreeRow {
+        outline-offset: calc((var(--phil-focus-width) + 2 * var(--phil-border-sm)) * -1);
     }
 
     .isTreeToggle {
@@ -5811,7 +5827,8 @@
         }
 
         .isTabs [role="tab"],
-        .isTab {
+        .isTab,
+        .isTreeRow {
             border-color: Canvas;
         }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04648e66bf06f659b51ea1507044b6c8ba0fa77905b355185af1574c08eafd0d -->
+<!-- phil-dev source-sha256=24431eda5bcba71cf29f28455ab5594225a15d21e12b05173701dd714ea38053 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,8 @@ La prochaine version est la 0.9.0-alpha.
   2,6:1.
 - Un `isToggle` coché prend la bordure forte de la marque : son remplissage seul était trop proche de la surface pour le
   distinguer d'un autre qui ne l'est pas (WCAG 1.4.11).
+- Un `isTableRow` ou un `isTreeItem` sélectionné prend la bordure forte de la marque, à 3:1, pour la même raison. Chaque
+  `isTreeRow` garde la place de cette bordure, un pixel de chaque côté, pour que rien ne bouge à la sélection.
 - La couleur du `data-color` d'une pastille garde sa teinte mais déplace sa clarté autant qu'il le faut pour que son
   texte atteigne 4,5:1 : un violet sombre ne se lisait pas dans le schéma sombre, ni un jaune dans le clair.
 

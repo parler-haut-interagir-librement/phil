@@ -639,6 +639,34 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * A selected row of a table or of a tree has an edge at 3:1, moves nothing when it takes it, and still shows the
+     * focus ring apart from that edge (WCAG 1.4.11).
+     */
+    #[DataProvider('modes')]
+    public function testASelectedRowHasTheLoudEdgeOfTheBrand(string $page): void
+    {
+        $this->open($page);
+        $this->perform('const probe = document.createElement("i"); probe.style.transition = "none"; document.body.append(probe); const colour = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; }; window.edge = colour("--phil-color-brand-border-loud"); window.ring = colour("--phil-color-focus"); window.row = document.querySelector("#rest .isTableBody .isTableRow"); window.report = document.querySelector("#report"); window.look = (element, property) => getComputedStyle(element)[property]; window.boxes = () => JSON.stringify([...document.querySelectorAll("#rest .isTableRow, #tree .isTreeRow")].map((row) => row.getBoundingClientRect())); window.before = window.boxes(); window.row.setAttribute("aria-selected", "true"); window.report.setAttribute("aria-selected", "true")');
+
+        self::assertTrue($this->read('look(row, "outlineStyle") === "solid" && look(row, "outlineColor") === edge'), 'the row of the table');
+        self::assertTrue($this->read('look(report.querySelector(".isTreeRow"), "borderTopStyle") === "solid" && look(report.querySelector(".isTreeRow"), "borderTopColor") === edge'), 'the row of the tree');
+        self::assertFalse($this->read('look(document.querySelector("#photos > .isTreeRow"), "borderTopColor") === edge'), 'another row of the tree');
+        self::assertTrue($this->read('boxes() === before'), 'nothing moves');
+
+        $this->focus('#docs');
+        $this->press(WebDriverKeys::ARROW_DOWN);
+        $this->waitForFocus('#report');
+        self::assertSame(['solid', '-4px'], $this->read('[look(report.querySelector(".isTreeRow"), "outlineStyle"), look(report.querySelector(".isTreeRow"), "outlineOffset")]'), 'the ring inside the edge');
+        $this->perform('window.report.setAttribute("aria-selected", "false"); window.row.tabIndex = 0; window.row.focus()');
+        self::assertSame('-2px', $this->read('(() => { report.focus(); const offset = look(report.querySelector(".isTreeRow"), "outlineOffset"); row.focus(); return offset; })()'), 'the ring of a row that is not selected');
+        self::assertTrue($this->read('row.matches(":focus-visible") && look(row, "outlineColor") === ring'), 'the ring of the row of the table');
+
+        $this->perform('window.row.blur(); window.row.setAttribute("aria-selected", "false")');
+        self::assertSame('none', $this->read('look(row, "outlineStyle")'));
+        self::assertFalse($this->read('look(report.querySelector(".isTreeRow"), "borderTopColor") === edge'));
+    }
+
+    /**
      * Where the system forces its colours, every fill is dropped and every border drawn: what is on, current, chosen or
      * selected still differs from what is not, a gauge has an edge and a value, a swatch its colour.
      */
@@ -662,6 +690,8 @@ final class InteractiveRecipesTest extends BrowserTestCase
                 self::assertTrue($this->read(\sprintf('look(%1$s, "backgroundColor") === system("Highlight") && look(%1$s, "color") === system("HighlightText")', json_encode($selector, \JSON_THROW_ON_ERROR))), $what);
             }
 
+            self::assertSame(['solid', true], $this->read('[look(".isChosen", "outlineStyle"), look(".isChosen", "outlineColor") === system("CanvasText")]'), 'the edge of a chosen row');
+            self::assertSame(['solid', true, true], $this->read('[look("#report > .isTreeRow", "borderTopStyle"), look("#report > .isTreeRow", "borderTopColor") === system("Highlight"), look("#photos > .isTreeRow", "borderTopColor") === system("Canvas")]'), 'the edge of an item of a tree, chosen or not');
             self::assertTrue($this->read('look(".isStepper > [aria-current=step]", "backgroundColor", "::before") === system("Highlight")'), 'the current step');
             self::assertTrue($this->read('look("#tabs [aria-selected=true]", "borderBlockEndColor") === system("Highlight") && look("#tabs [aria-selected=false]", "borderBlockEndColor") === system("Canvas")'), 'the tab shown');
             self::assertTrue($this->read('look("#native progress", "borderTopStyle") === "solid" && look("#native progress", "borderTopColor") === system("CanvasText")'), 'the edge of a gauge');
