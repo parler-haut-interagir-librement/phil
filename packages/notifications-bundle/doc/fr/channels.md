@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ec03cc140d795c6c46cbfdb43d530a8527eb09e183cb59c38a83ccd3456a99a -->
+<!-- phil-dev source-sha256=85402e7ae249ac0d35a764adb49aa13f8be4b5fc758c6799a6fe8f508897c39f -->
 # Canaux
 
 Un type nomme les canaux de chaque destinataire ; le destinataire peut désactiver n'importe lequel d'entre eux. Dans le
@@ -65,6 +65,28 @@ Les points de terminaison ne répondent qu'au destinataire courant, vérifié co
 |---|---|
 | `POST /push/subscribe` | `201`, l'abonnement gardé ; `422` quand ce n'est pas un abonnement ou que son service de poussée n'est pas autorisé ; `413` au-delà de 4096 octets |
 | `POST /push/unsubscribe` | `204`, le point de terminaison oublié ; `404` quand le destinataire ne l'avait pas abonné |
+| `POST /push/status` | `200` avec `{"subscribed": bool}` : si c'est bien le destinataire qui a abonné le point de terminaison |
+
+### Un navigateur partagé
+
+Un navigateur garde son abonnement quand un membre se déconnecte, et continue d'afficher ses notifications à qui
+l'utilise ensuite. Retirez-le à la déconnexion, avec le contrôleur du bundle sur le formulaire qui déconnecte :
+
+```twig
+<form method="post" action="{{ path('app_logout') }}"
+      data-controller="phil--notifications-bundle--web-push-logout"
+      data-phil--notifications-bundle--web-push-logout-worker-value="{{ asset('phil-notifications-worker/push-worker.js') }}">
+```
+
+Le formulaire est toujours envoyé, après deux secondes au plus quand le navigateur ne répond pas ; le service de poussée
+répond ensuite `404` ou `410` au prochain message, et l'abonnement est oublié. La valeur est l'URL du *service worker*,
+`web_push.worker` quand l'application le règle ; l'abonnement de ce *worker* est retiré, peu importe qui l'a créé.
+
+Une session qui expire n'envoie aucun formulaire. Le navigateur affiche alors les notifications du membre parti jusqu'à
+ce qu'une page montre `<twig:PhilNotifications:WebPush />` au suivant : le bouton demande au site si l'abonnement est le
+sien, et le retire sinon. Placez-le là où passe chaque membre quand les navigateurs sont partagés. Un refus ou une
+connexion perdue ne retire rien, et le bouton ne touche jamais, à son affichage, un abonnement créé avec une autre clé
+que celle de l'application.
 
 ### Ce qui est gardé
 

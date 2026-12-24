@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97ab4efab71968733e39fa0ff539987c5eb4c2607ca893992970790468f6a99d -->
+<!-- phil-dev source-sha256=3cef14667fe017d830cfeb03c62f4255d9b339e5a72d2870e19af24a2cc5c35d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -70,6 +70,11 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Sécurité
 
+- Un navigateur qu'un autre membre a utilisé ne continue plus d'afficher les notifications du précédent : le bouton Web
+  Push demande au site si l'abonnement est celui du membre, par la nouvelle route `phil_notifications_push_status`, et
+  le retire sinon. Une application qui déclare à la main les routes de poussée ajoute celle-ci, sans quoi le bouton ne
+  peut pas être affiché. Nouveau contrôleur `web-push-logout`, pour retirer l'abonnement à la déconnexion : posez-le sur
+  votre formulaire.
 - Le nom d'un membre ou un titre qu'il a choisi, comme `@everyone` ou `<!channel>`, n'appelle plus tout un salon Discord
   ou Slack quand une notification y est publiée.
 - Une livraison d'un réseau que ce site n'a pas réussi à recevoir n'est plus tenue pour traitée, ce qui la perdait à la

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=204971c02197ffa3fc355d48c509cf122edfcce82b6e3d770c52bbc0e0b90f71 -->
+<!-- phil-dev source-sha256=ca907a5c849c9a983e51a4e5eaa1e7f75c8e3309dca3314c6efcf460987a9662 -->
 # Installation
 
 ## Prérequis
@@ -180,8 +180,9 @@ phil_notifications:
         subject: 'mailto:ops@example.com'
 ```
 
-Le bouton va là où les membres choisissent leurs notifications : `<twig:PhilNotifications:WebPush />`. Voir
-[Canaux](channels.md#web-push).
+Le bouton va là où les membres choisissent leurs notifications : `<twig:PhilNotifications:WebPush />`. Le formulaire de
+déconnexion prend un contrôleur qui retire l'abonnement du navigateur, pour la personne qui l'utilisera ensuite. Voir
+[Canaux](channels.md#un-navigateur-partagé).
 
 ## Mercure
 
@@ -204,8 +205,8 @@ Avec AssetMapper, le bundle associe ses contrôleurs sous `@phil/notifications-b
 <link rel="stylesheet" href="{{ asset('phil-notifications/notifications.css') }}">
 ```
 
-Les contrôleurs — `notifications`, chargé d'emblée, et `web-push`, chargé quand son bouton est sur la page —
-s'enregistrent par `assets/controllers.json`, comme tout paquet de Symfony UX.
+Les contrôleurs — `notifications`, chargé d'emblée, `web-push` et `web-push-logout`, chargés quand leur bouton ou leur
+formulaire est sur la page — s'enregistrent par `assets/controllers.json`, comme tout paquet de Symfony UX.
 
 ## Protection CSRF
 

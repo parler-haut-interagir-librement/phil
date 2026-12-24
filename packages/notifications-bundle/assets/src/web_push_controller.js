@@ -1,12 +1,13 @@
 // Web Push for the current recipient: the button turns this browser's notifications on — the permission asked, the
-// browser subscribed with the application's key, the subscription sent to the site — and off again. It stays hidden
-// in a browser that cannot receive them, and without JavaScript.
+// browser subscribed with the application's key, the subscription sent to the site — and off again. A
+// subscription the browser kept from another member is dropped. It stays hidden in a browser that cannot receive
+// notifications, and without JavaScript.
 //
 //     <twig:PhilNotifications:WebPush />
 
 import { Controller } from '@hotwired/stimulus';
 
-import { contentEncoding, isSupported, keyBytes, subscriptionBody } from './lib/push.js';
+import { contentEncoding, hasKey, isSupported, keyBytes, subscriptionBody } from './lib/push.js';
 
 export default class extends Controller {
     static targets = ['button', 'status'];
@@ -25,10 +26,33 @@ export default class extends Controller {
         try {
             this.registration = await this.window.navigator.serviceWorker.register(this.config.worker);
             const subscription = await this.registration.pushManager.getSubscription();
-            this.pressed(null !== subscription);
+            this.pressed(null !== subscription && (await this.isKept(subscription)));
             this.element.hidden = false;
         } catch {
             this.registration = null;
+        }
+    }
+
+    /**
+     * Whether the notifications of this browser are the current member's. The browser keeps its subscription when another
+     * member signs in, and would go on showing them those of the one before: a subscription the site does not know as
+     * theirs is dropped. Without a clear answer, nothing is.
+     */
+    async isKept(subscription) {
+        if (!hasKey(subscription, this.config.key)) {
+            return true;
+        }
+
+        try {
+            const response = await this.post('status', JSON.stringify({ endpoint: subscription.endpoint }));
+
+            if (!response.ok || false !== (await response.json()).subscribed) {
+                return true;
+            }
+
+            return !(await subscription.unsubscribe());
+        } catch {
+            return true;
         }
     }
 
@@ -62,12 +86,12 @@ export default class extends Controller {
                 applicationServerKey: keyBytes(this.config.key),
             });
 
-            if (
-                !(await this.post(
-                    'subscribe',
-                    subscriptionBody(subscription, contentEncoding(this.window.PushManager)),
-                ))
-            ) {
+            const response = await this.post(
+                'subscribe',
+                subscriptionBody(subscription, contentEncoding(this.window.PushManager)),
+            );
+
+            if (!response.ok) {
                 await subscription.unsubscribe();
                 this.say('failed');
 
@@ -86,14 +110,13 @@ export default class extends Controller {
     async post(action, body) {
         const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
         headers[this.config.header ?? 'X-Phil-Notifications-Token'] = this.config.token ?? '';
-        const response = await globalThis.fetch(this.config.urls?.[action] ?? '', {
+
+        return globalThis.fetch(this.config.urls?.[action] ?? '', {
             method: 'POST',
             headers,
             body,
             credentials: 'same-origin',
         });
-
-        return response.ok;
     }
 
     pressed(on) {

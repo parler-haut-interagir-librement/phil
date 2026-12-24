@@ -48,6 +48,28 @@ final class PushSubscriptionControllerTest extends TestCase
         self::assertSame('{"error":"not_found"}', $response->getContent());
     }
 
+    /**
+     * The next member of a shared browser finds the subscription of the one before.
+     */
+    public function testABrowserAsksWhetherItsSubscriptionIsTheMembers(): void
+    {
+        $this->controller()->subscribe($this->request(Browser::json()));
+        $endpoint = '{"endpoint":"https://fcm.googleapis.com/fcm/send/abc:123"}';
+
+        $response = $this->controller()->status($this->request($endpoint));
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('{"subscribed":true}', $response->getContent());
+
+        $this->current->id = '43';
+        self::assertSame('{"subscribed":false}', $this->controller()->status($this->request($endpoint))->getContent());
+        self::assertSame(422, $this->controller()->status($this->request('[]'))->getStatusCode());
+        self::assertSame(413, $this->controller()->status($this->request(str_repeat(' ', PushSubscription::MAX_JSON + 1)))->getStatusCode());
+        self::assertSame(403, $this->controller()->status($this->request($endpoint, 'bad'))->getStatusCode());
+
+        $this->current->id = null;
+        self::assertSame(403, $this->controller()->status($this->request($endpoint))->getStatusCode());
+    }
+
     public function testAVisitorOrAnotherSiteIsRefused(): void
     {
         $this->current->id = null;

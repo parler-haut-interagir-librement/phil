@@ -56,3 +56,20 @@ export function subscriptionBody(subscription, encoding) {
         contentEncoding: encoding,
     });
 }
+
+/**
+ * Whether a subscription was made with the application's key, or does not say: with a service worker of the
+ * application's, it can be another tool's.
+ */
+export function hasKey(subscription, base64url) {
+    const key = subscription.options?.applicationServerKey;
+
+    if (!key) {
+        return true;
+    }
+
+    const actual = new Uint8Array(key);
+    const expected = keyBytes(base64url);
+
+    return actual.length === expected.length && actual.every((byte, i) => byte === expected[i]);
+}

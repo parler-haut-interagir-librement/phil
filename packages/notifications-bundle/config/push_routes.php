@@ -18,4 +18,6 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 return static function (RoutingConfigurator $routes): void {
     $routes->add(Routes::PUSH['subscribe'], '/push/subscribe')->controller([PushSubscriptionController::class, 'subscribe'])->methods(['POST']);
     $routes->add(Routes::PUSH['unsubscribe'], '/push/unsubscribe')->controller([PushSubscriptionController::class, 'unsubscribe'])->methods(['POST']);
+    // The endpoint is a secret of its browser: read from the body, never from the URL.
+    $routes->add(Routes::PUSH['status'], '/push/status')->controller([PushSubscriptionController::class, 'status'])->methods(['POST']);
 };

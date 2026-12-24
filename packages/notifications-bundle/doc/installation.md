@@ -172,8 +172,9 @@ phil_notifications:
         subject: 'mailto:ops@example.com'
 ```
 
-The button goes where members choose their notifications: `<twig:PhilNotifications:WebPush />`. See
-[Channels](channels.md#web-push).
+The button goes where members choose their notifications: `<twig:PhilNotifications:WebPush />`. The form that signs out
+takes a controller that drops the browser's subscription, for the next person to use it. See
+[Channels](channels.md#a-shared-browser).
 
 ## Mercure
 
@@ -196,8 +197,8 @@ With AssetMapper, the bundle maps its controllers under `@phil/notifications-bun
 <link rel="stylesheet" href="{{ asset('phil-notifications/notifications.css') }}">
 ```
 
-The controllers — `notifications`, loaded at once, and `web-push`, loaded when its button is on the page — register
-through `assets/controllers.json`, as any Symfony UX package.
+The controllers — `notifications`, loaded at once, `web-push` and `web-push-logout`, loaded when their button or their
+form is on the page — register through `assets/controllers.json`, as any Symfony UX package.
 
 ## CSRF protection
 

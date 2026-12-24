@@ -67,6 +67,10 @@ The next version is 0.8.0-alpha.
 
 ### Security
 
+- A browser that another member used no longer goes on showing them the notifications of the one before: the Web Push
+  button asks the site whether the subscription is the member's, with the new route `phil_notifications_push_status`,
+  and drops it otherwise. An application that declares the push routes by hand adds that one, or the button cannot be
+  shown. New controller `web-push-logout`, to drop the subscription at sign-out: put it on your form.
 - A member's name or a title they chose, such as `@everyone` or `<!channel>`, no longer calls a whole Discord or Slack
   channel when a notification is posted there.
 - A delivery of a network this site failed to take in is no longer held as processed, which lost it at the sender's next

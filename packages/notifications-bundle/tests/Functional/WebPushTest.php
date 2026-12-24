@@ -59,7 +59,7 @@ final class WebPushTest extends WebTestCase
 
         $config = json_decode((string) $button->attr('data-phil--notifications-bundle--web-push-config-value'), true, 8, \JSON_THROW_ON_ERROR);
         self::assertIsArray($config);
-        self::assertSame(['subscribe' => '/notifications/push/subscribe', 'unsubscribe' => '/notifications/push/unsubscribe'], $config['urls']);
+        self::assertSame(['subscribe' => '/notifications/push/subscribe', 'unsubscribe' => '/notifications/push/unsubscribe', 'status' => '/notifications/push/status'], $config['urls']);
         self::assertSame('BDpaYQAvNYnB8XOkYHuo8Lx4WGLWm5KzaN4ujfH356uc4dzZCkieV20Lj2mauyQZvOXvbl18TnC8wNls9UadiNs', $config['key']);
         self::assertSame('X-Phil-Notifications-Token', $config['header']);
         self::assertIsString($config['worker']);
@@ -76,6 +76,11 @@ final class WebPushTest extends WebTestCase
         self::assertInstanceOf(DbalPushSubscriptions::class, $subscriptions);
         self::assertCount(1, $subscriptions->of('42'));
         self::assertInstanceOf(MinishlinkWebPushSender::class, self::getContainer()->get(MinishlinkWebPushSender::class));
+
+        foreach (['42' => '{"subscribed":true}', '43' => '{"subscribed":false}'] as $member => $answer) {
+            $this->client->request('POST', '/notifications/push/status', server: ['HTTP_X_USER' => (string) $member] + $server, content: '{"endpoint":"https://fcm.googleapis.com/fcm/send/abc:123"}');
+            self::assertSame($answer, $this->client->getResponse()->getContent());
+        }
 
         $this->client->request('POST', '/notifications/push/unsubscribe', server: $server, content: '{"endpoint":"https://fcm.googleapis.com/fcm/send/abc:123"}');
         self::assertResponseStatusCodeSame(204);

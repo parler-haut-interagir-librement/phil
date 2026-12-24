@@ -65,6 +65,22 @@ final class PushSubscriberTest extends TestCase
         self::assertFalse($subscriber->unsubscribe('42', '{"endpoint":"https://fcm.googleapis.com/fcm/send/a%20b"}'));
     }
 
+    public function testABrowserIsSubscribedForWhoeverSubscribedItOnly(): void
+    {
+        $subscriber = new PushSubscriber(new InMemoryPushSubscriptions());
+        $subscriber->subscribe('42', Browser::json('https://fcm.googleapis.com/fcm/send/a'));
+        $subscriber->subscribe('42', Browser::json('https://fcm.googleapis.com/fcm/send/b'));
+        $subscriber->subscribe('43', Browser::json('https://fcm.googleapis.com/fcm/send/c'));
+
+        self::assertTrue($subscriber->isSubscribed('42', '{"endpoint":"https://FCM.googleapis.com:443/fcm/send/a"}'));
+        self::assertFalse($subscriber->isSubscribed('42', '{"endpoint":"https://fcm.googleapis.com/fcm/send/c"}'));
+        self::assertTrue($subscriber->isSubscribed('43', '{"endpoint":"https://fcm.googleapis.com/fcm/send/c"}'));
+        self::assertFalse($subscriber->isSubscribed('42', '{"endpoint":"https://127.0.0.1/x"}'));
+
+        $this->expectExceptionObject(InvalidPushSubscription::because('A browser is named by a JSON object with an "endpoint".'));
+        $subscriber->isSubscribed('42', '{}');
+    }
+
     public function testAnUnsubscriptionIsReadUpToItsLimits(): void
     {
         $subscriber = new PushSubscriber(new InMemoryPushSubscriptions());
@@ -75,13 +91,13 @@ final class PushSubscriberTest extends TestCase
         self::assertFalse($subscriber->unsubscribe('42', $exact));
         self::assertFalse($subscriber->unsubscribe('42', '{"endpoint":"https://fcm.googleapis.com/x","x":[[1]]}'));
 
-        $this->expectExceptionObject(InvalidPushSubscription::because('An unsubscription is a JSON object with an "endpoint".'));
+        $this->expectExceptionObject(InvalidPushSubscription::because('A browser is named by a JSON object with an "endpoint".'));
         $subscriber->unsubscribe('42', $exact.' ');
     }
 
     public function testAnUnsubscriptionThatIsTooDeepIsRefused(): void
     {
-        $this->expectExceptionObject(InvalidPushSubscription::because('An unsubscription is a JSON object with an "endpoint".'));
+        $this->expectExceptionObject(InvalidPushSubscription::because('A browser is named by a JSON object with an "endpoint".'));
 
         new PushSubscriber(new InMemoryPushSubscriptions())->unsubscribe('42', '{"endpoint":"https://fcm.googleapis.com/x","x":[[[1]]]}');
     }
@@ -95,7 +111,7 @@ final class PushSubscriberTest extends TestCase
                 $subscriber->unsubscribe('42', $json);
                 self::fail($json);
             } catch (InvalidPushSubscription $invalidPushSubscription) {
-                self::assertSame('An unsubscription is a JSON object with an "endpoint".', $invalidPushSubscription->getMessage());
+                self::assertSame('A browser is named by a JSON object with an "endpoint".', $invalidPushSubscription->getMessage());
             }
         }
     }

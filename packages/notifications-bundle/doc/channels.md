@@ -61,6 +61,27 @@ The endpoints answer only the current recipient, checked as the centre's changes
 |---|---|
 | `POST /push/subscribe` | `201`, the subscription kept; `422` when it is no subscription or its push service is not allowed; `413` above 4096 bytes |
 | `POST /push/unsubscribe` | `204`, the endpoint forgotten; `404` when the recipient did not subscribe it |
+| `POST /push/status` | `200` with `{"subscribed": bool}`: whether the recipient is the one who subscribed the endpoint |
+
+### A shared browser
+
+A browser keeps its subscription when a member signs out, and goes on showing their notifications to whoever uses it
+next. Drop it at sign-out, with the bundle's controller on the form that signs out:
+
+```twig
+<form method="post" action="{{ path('app_logout') }}"
+      data-controller="phil--notifications-bundle--web-push-logout"
+      data-phil--notifications-bundle--web-push-logout-worker-value="{{ asset('phil-notifications-worker/push-worker.js') }}">
+```
+
+The form is always sent, after two seconds at most when the browser does not answer; the push service then answers `404`
+or `410` to the next message, and the subscription is forgotten. The value is the URL of the service worker,
+`web_push.worker` when the application sets it; the subscription of that worker is dropped, whoever made it.
+
+A session that expires sends no form. The browser then shows the notifications of the member who left until a page shows
+`<twig:PhilNotifications:WebPush />` to the next one: the button asks the site whether the subscription is theirs, and
+drops it when it is not. Place it where every member passes when the browsers are shared. A refusal or a lost connection
+drops nothing, and the button never touches, when it shows, a subscription made with another key than the application's.
 
 ### What is kept
 
