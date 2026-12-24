@@ -1,36 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-
-/** Whether a file is of the types the attribute `accept` writes: a `.extension`, a `type/*` or a whole media type. */
-export function accepted(file, accept) {
-    if (accept === '') {
-        return true;
-    }
-
-    const name = file.name.toLowerCase();
-    const type = file.type.toLowerCase();
-
-    return accept
-        .toLowerCase()
-        .split(',')
-        .map((token) => token.trim())
-        .some((token) => {
-            if (token.startsWith('.')) {
-                return name.endsWith(token);
-            }
-
-            return token.endsWith('/*') ? type.startsWith(token.slice(0, -1)) : type === token;
-        });
-}
-
-/** A size in the unit that suits it, in the language of the page. */
-export function sizeText(bytes, locale) {
-    const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte'];
-    const power = Math.min(units.length - 1, Math.floor(Math.log(Math.max(bytes, 1)) / Math.log(1024)));
-
-    return new Intl.NumberFormat(locale, { style: 'unit', unit: units[power], maximumFractionDigits: 1 }).format(
-        bytes / 1024 ** power,
-    );
-}
+import { sifted, sizeText } from './file_input_core.js';
 
 /*
  * The list of what a file field holds, and the drop on its zone. Whatever comes in, by the dialog or by a drop, goes
@@ -73,10 +42,7 @@ export default class extends Controller {
     list() {
         const input = this.inputTarget;
         const given = [...input.files];
-        const fitting = given.filter(
-            (file) => accepted(file, input.accept) && (this.maxSizeValue === 0 || file.size <= this.maxSizeValue),
-        );
-        const kept = input.multiple ? fitting : fitting.slice(0, 1);
+        const kept = sifted(given, { accept: input.accept, maxSize: this.maxSizeValue, multiple: input.multiple });
 
         if (kept.length !== given.length) {
             input.files = this.#transfer(kept);

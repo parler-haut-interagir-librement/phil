@@ -1,7 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-
-/** How long the letters typed in a row add up, in milliseconds. */
-export const TYPEAHEAD = 500;
+import { action, found, moved, TYPEAHEAD } from './dropdown_menu_core.js';
 
 const isDisabled = (item) => item.dataset.disabled === 'true';
 
@@ -138,48 +136,33 @@ export default class extends Controller {
         const menu = item ? item.closest('[role="menu"]') : this.contentTarget;
         const items = this.#itemsOf(menu);
         const index = items.indexOf(item);
-        const count = items.length;
-        const rtl = getComputedStyle(menu).direction === 'rtl';
+        const asked = action(event, { rtl: getComputedStyle(menu).direction === 'rtl' });
 
-        switch (event.key) {
-            case 'ArrowDown':
-                this.#move(event, items[(index + 1) % count]);
+        switch (asked) {
+            case null:
                 break;
-            case 'ArrowUp':
-                this.#move(event, items[index <= 0 ? count - 1 : index - 1]);
+            case 'open':
+                this.#openSub(event, item);
                 break;
-            case 'Home':
-                this.#move(event, items[0]);
-                break;
-            case 'End':
-                this.#move(event, items[count - 1]);
-                break;
-            case 'ArrowRight':
-            case 'ArrowLeft':
-                if ((event.key === 'ArrowRight') !== rtl) {
-                    this.#openSub(event, item);
-                } else {
-                    this.#closeSub(event, menu);
-                }
-
-                break;
-            case 'Escape':
+            case 'close':
                 // The browser gives the focus back only when the outermost popover closes.
                 this.#closeSub(event, menu);
                 break;
-            case 'Enter':
-            case ' ':
+            case 'choose':
                 if (item && item.tagName !== 'BUTTON') {
                     event.preventDefault();
                     item.click();
                 }
 
                 break;
-            case 'Tab':
+            case 'leave':
                 this.close({ focus: false });
                 break;
+            case 'search':
+                this.#type(event.key, items);
+                break;
             default:
-                this.#type(event, items);
+                this.#move(event, items[moved(asked, index, items.length)]);
         }
     }
 
@@ -231,17 +214,18 @@ export default class extends Controller {
         menu.parentElement.querySelector('[aria-haspopup="menu"]')?.focus();
     }
 
-    #type(event, items) {
-        if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) {
-            return;
-        }
-
+    #type(key, items) {
         clearTimeout(this.#typedTimer);
-        this.#typed += event.key.toLocaleLowerCase();
+        this.#typed += key.toLocaleLowerCase();
         this.#typedTimer = setTimeout(() => {
             this.#typed = '';
         }, TYPEAHEAD);
-        items.find((item) => item.textContent.trim().toLocaleLowerCase().startsWith(this.#typed))?.focus();
+        items[
+            found(
+                items.map((item) => item.textContent),
+                this.#typed,
+            )
+        ]?.focus();
     }
 
     #apply() {

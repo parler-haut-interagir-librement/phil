@@ -1,0 +1,114 @@
+{
+    "name": "Illustration",
+    "summary": "A figure showing one picture chosen among candidates, on the server.",
+    "lot": "A",
+    "element": "figure",
+    "classes": [],
+    "pattern": {
+        "apg": null,
+        "html": "A figure around an img, in a picture with a WebP source."
+    },
+    "props": [
+        {
+            "name": "candidates",
+            "type": "list<string|array<string,mixed>>|string",
+            "required": true,
+            "description": "The images to choose from: each a URL, or {src, webp, alt, width, height}."
+        },
+        {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "description": "The text alternative of a candidate that has none; an empty string for a decorative image."
+        },
+        {
+            "name": "seed",
+            "type": "int|null",
+            "default": null,
+            "description": "The seed of the choice: the same seed shows the same candidate; null draws one at random."
+        },
+        {
+            "name": "caption",
+            "type": "string|null",
+            "default": null,
+            "description": "A caption under the image."
+        },
+        {
+            "name": "loading",
+            "type": "string",
+            "default": "lazy",
+            "values": ["lazy", "eager"],
+            "description": "How the image loads: \"lazy\" below the fold, \"eager\" above it."
+        },
+        {
+            "name": "sizes",
+            "type": "string|null",
+            "default": null,
+            "description": "The sizes of the image, when its sources list several widths."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "figure; img for the picture.",
+        "keyboard": "None.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.3.1"],
+        "notes": ["alt serves the candidates that have none; empty for a decorative picture."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "no candidate",
+            "behaviour": "Nothing is written."
+        },
+        {
+            "case": "no seed, in a page kept in cache",
+            "behaviour": "The same picture for everyone until the cache expires."
+        },
+        {
+            "case": "a negative seed",
+            "behaviour": "Its absolute value."
+        },
+        {
+            "case": "an address given by a visitor",
+            "behaviour": "Escaped, but not judged: this recipe does not go through Picture."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/IllustrationTest.php",
+                "covers": "The seed, every candidate drawn, one address, sizes, a caption, no candidate.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

@@ -1,0 +1,108 @@
+{
+    "name": "AutosaveStatus",
+    "summary": "The status of a draft saved on its own, and the notice of a restored or newer draft with its buttons, for the autosave controller of phil/forms-autosave-bundle.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isStack", "isMuted", "isCluster", "isGrow"],
+    "pattern": {
+        "apg": null,
+        "html": "A p with role status, then a hidden group with its message and its buttons, inside the form."
+    },
+    "props": [
+        {
+            "name": "discardLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The button that puts the shown values back and forgets the draft; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "dismissLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The button that hides the notice and keeps the values in the form; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "useServerLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The button that puts the newer draft of another device or tab in the form; that of the phil_ux_kit catalog when null."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["autosave_status.use_server", "autosave_status.discard", "autosave_status.dismiss"]
+    },
+    "a11y": {
+        "role": "status for the message; group for the notice.",
+        "keyboard": "The buttons of the notice, by the browser.",
+        "live": "A polite status region, empty until the controller of the bundle writes what it did.",
+        "wcag": ["1.3.1", "2.1.1", "4.1.2", "4.1.3"],
+        "notes": [
+            "The controller stands on the form, given by the option autosave of phil/forms-autosave-bundle: this recipe copies no script and names only its targets."
+        ]
+    },
+    "states": [
+        {
+            "name": "silent",
+            "description": "Nothing saved yet: the region empty, the notice hidden.",
+            "next": ["saved", "notice"]
+        },
+        {
+            "name": "saved",
+            "description": "The region says the draft was saved.",
+            "next": ["saved", "notice"]
+        },
+        {
+            "name": "notice",
+            "description": "A draft restored, or a newer one elsewhere: the message and its buttons.",
+            "next": ["saved", "silent"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without a script, or outside a form with the controller",
+            "behaviour": "Nothing shows: the region is empty and the notice stays hidden."
+        },
+        {
+            "case": "no newer draft",
+            "behaviour": "The button useServer stays hidden."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/AutosaveStatusTest.php",
+                "covers": "The live region, the hidden notice, its buttons with their targets and actions, the labels as props.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["It becomes part of SaveStatus at lot B of the grid."]
+    }
+}

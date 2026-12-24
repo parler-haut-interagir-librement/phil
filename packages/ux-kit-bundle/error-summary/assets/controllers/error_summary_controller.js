@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { caption, targetOf } from './error_summary_core.js';
 
 /*
  * Takes the focus once shown. A link focuses its control and scrolls the legend of its set, or else its label, into
@@ -15,7 +16,7 @@ export default class extends Controller {
     }
 
     follow(event) {
-        const control = document.getElementById(decodeURIComponent(event.currentTarget.hash.slice(1)));
+        const control = document.getElementById(targetOf(event.currentTarget.hash));
 
         if (control === null) {
             return;
@@ -25,9 +26,4 @@ export default class extends Controller {
         (caption(control) ?? control).scrollIntoView();
         control.focus({ preventScroll: true });
     }
-}
-
-/** What names a control on screen: the legend of its set, else its first label. */
-export function caption(control) {
-    return control.closest('fieldset')?.querySelector('legend') ?? control.labels?.[0] ?? null;
 }

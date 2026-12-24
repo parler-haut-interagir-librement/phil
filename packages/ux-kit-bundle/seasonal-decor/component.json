@@ -1,0 +1,243 @@
+{
+    "name": "SeasonalDecor",
+    "summary": "A decor for the holidays of the year, off by default, that a button closes.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isSeasonalDecor",
+        "isSeasonalDecorPoppy",
+        "isSeasonalDecorCanvas",
+        "isSeasonalEgg",
+        "isSeasonalDecorCounter",
+        "isSeasonalDecorClose"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div around templates, a status region and a button."
+    },
+    "props": [
+        {
+            "name": "decor",
+            "type": "'snow'|'hearts'|'clovers'|'eggs'|'bats'|'leaves'|'petals'|'lanterns'|'maple-leaves'|'fleurs-de-lis'|'poppy'",
+            "default": "",
+            "values": [
+                "",
+                "snow",
+                "hearts",
+                "clovers",
+                "eggs",
+                "bats",
+                "leaves",
+                "petals",
+                "lanterns",
+                "maple-leaves",
+                "fleurs-de-lis",
+                "poppy"
+            ],
+            "description": "What is drawn, `seasonal_decor().decor` as a rule; nothing for any other name."
+        },
+        {
+            "name": "holiday",
+            "type": "string",
+            "default": "",
+            "description": "What tells this holiday from the others, `seasonal_decor().id` as a rule: the closing is remembered under it; for the page alone without one."
+        },
+        {
+            "name": "sober",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it is a day of remembrance: a still picture, no hunt, no code; always for the poppy."
+        },
+        {
+            "name": "closeLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the button that closes it; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "eggs",
+            "type": "int",
+            "default": 0,
+            "description": "How many eggs hide in the elements marked `data-egg-nest`, for a hunt; none by default."
+        },
+        {
+            "name": "eggLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of each egg, for screen readers; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "counter",
+            "type": "string|null",
+            "default": null,
+            "description": "What the hunt says as each egg is found: `%found%` and `%total%` stand for the counts; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "hunted",
+            "type": "string|null",
+            "default": null,
+            "description": "What is said, and celebrated, when every egg is found; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "code",
+            "type": "string",
+            "default": "ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a",
+            "description": "The keys of the secret code, separated by spaces, as `KeyboardEvent.key` names them; none when empty."
+        },
+        {
+            "name": "codeMessage",
+            "type": "string|null",
+            "default": null,
+            "description": "What the `Celebration` of the page says when the code is typed; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "codeEffect",
+            "type": "string",
+            "default": "fireworks",
+            "description": "The effect the `Celebration` of the page plays when the code is typed, or when every egg is found."
+        },
+        {
+            "name": "duration",
+            "type": "int",
+            "default": 12000,
+            "description": "How long the decor moves, in milliseconds, kept by the controller between 2000 and 15000."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "seasonal-decor",
+        "core": "seasonal_decor_core.js",
+        "modules": ["seasonal_decor_shapes.js"],
+        "values": {
+            "decor": "A decor of DECORS, or the poppy.",
+            "holiday": "What the closing and the eggs found are remembered under; nothing is remembered without it.",
+            "sober": "Whether it is a day of remembrance: a still picture, no hunt, no code.",
+            "eggs": "How many eggs hide for the hunt.",
+            "eggLabel": "The name of each egg.",
+            "counter": "What the hunt says, %found% and %total% replaced by the counts.",
+            "hunted": "What is said and celebrated when the last egg is found.",
+            "code": "The keys of the secret code, separated by spaces.",
+            "codeMessage": "What the Celebration of the page says when the code is typed.",
+            "codeEffect": "The effect it plays.",
+            "duration": "How long the decor moves, kept between SHORTEST and LONGEST.",
+            "colors": "The custom properties whose colours it draws in, separated by spaces; those of the decor without."
+        },
+        "events": [
+            {
+                "name": "seasonal-decor:closed",
+                "description": "The reader closed it."
+            },
+            {
+                "name": "seasonal-decor:found",
+                "description": "An egg was found; detail holds the count and the total."
+            },
+            {
+                "name": "seasonal-decor:hunted",
+                "description": "The last egg was found."
+            },
+            {
+                "name": "seasonal-decor:code",
+                "description": "The secret code was typed."
+            }
+        ]
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": [
+            "seasonal_decor.egg",
+            "seasonal_decor.counter",
+            "seasonal_decor.hunted",
+            "seasonal_decor.code",
+            "seasonal_decor.close"
+        ]
+    },
+    "a11y": {
+        "role": "None: the decor is hidden; buttons for the eggs and for closing.",
+        "keyboard": "The eggs of a hunt and the button that closes it.",
+        "live": "A polite status region says the count of the hunt.",
+        "wcag": ["1.1.1", "2.1.1", "2.2.2", "2.3.1", "2.3.3", "4.1.2", "4.1.3"],
+        "notes": ["Where motion is reduced, a still picture.", "It lets every click through.", "It has no sound."]
+    },
+    "states": [
+        {
+            "name": "moving",
+            "description": "For a few seconds.",
+            "next": ["still", "closed"]
+        },
+        {
+            "name": "still",
+            "description": "Faded away, or a still picture.",
+            "next": ["closed"]
+        },
+        {
+            "name": "closed",
+            "description": "By its button, for the rest of the holiday.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an unknown decor, or none",
+            "behaviour": "Nothing is written."
+        },
+        {
+            "case": "sober, or the poppy",
+            "behaviour": "A still picture, no hunt and no code."
+        },
+        {
+            "case": "no holiday",
+            "behaviour": "The closing is not remembered."
+        },
+        {
+            "case": "without JavaScript",
+            "behaviour": "The poppy alone."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/SeasonalDecorTest.php",
+                "covers": "The decors, a sober day, the eggs, the code, the words.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/seasonal_decor.test.mjs",
+                "covers": "The controller: the drawing, the hunt, the code, the closing.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

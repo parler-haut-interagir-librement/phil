@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import TabsController, { moved as tabsMoved } from '../../tabs/assets/controllers/tabs_controller.js';
+import TabsController from '../../tabs/assets/controllers/tabs_controller.js';
+import { moved as tabsMoved } from '../../tabs/assets/controllers/tabs_core.js';
 import { browser, FakeElement, keydown, stimulate } from './fake.mjs';
 
 beforeEach(() => {

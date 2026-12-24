@@ -1,0 +1,114 @@
+{
+    "name": "Tooltip",
+    "summary": "A short description of a control, shown on hover and focus.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["hasTooltip", "isTooltipWrapper", "isBottom", "isStart", "isEnd", "isTooltip", "isTooltipArrow"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/",
+        "html": "A div around the trigger and a div with popover manual."
+    },
+    "props": [
+        {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Unique identifier for the tooltip."
+        },
+        {
+            "name": "delayDuration",
+            "type": "number",
+            "default": 0,
+            "description": "Delay in milliseconds before showing the tooltip."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "tooltip",
+        "core": "tooltip_core.js",
+        "values": {
+            "delayDuration": "Milliseconds before it shows.",
+            "wrapperSelector": "The selector of the bubble, where it stands out of the element."
+        },
+        "events": []
+    },
+    "translations": null,
+    "a11y": {
+        "role": "tooltip, which describes its trigger through aria-describedby.",
+        "keyboard": "The focus shows it, Escape dismisses it.",
+        "live": "None.",
+        "wcag": ["1.3.1", "1.4.13", "2.1.1", "4.1.2"],
+        "notes": [
+            "The trigger is described also while the tooltip is hidden.",
+            "It can be hovered and stays until left.",
+            "Its parts are Trigger and Content; side and sideOffset are props of Content."
+        ]
+    },
+    "states": [
+        {
+            "name": "hidden",
+            "description": "Out of sight, still the description of its trigger.",
+            "next": ["shown"]
+        },
+        {
+            "name": "shown",
+            "description": "By its trigger, on the other side when there is no room.",
+            "next": ["hidden"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a touch screen",
+            "behaviour": "No hover: nothing that matters goes in a tooltip alone."
+        },
+        {
+            "case": "without JavaScript",
+            "behaviour": "It never shows; the description is still read."
+        },
+        {
+            "case": "delayDuration",
+            "behaviour": "The wait before it shows, on the focus as on the hover."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OverlayRecipesTest.php",
+                "covers": "The trigger, the bubble, its side.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/dialog_tooltip.test.mjs",
+                "covers": "The controller: its delay, Escape, the hover of the bubble.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It shows on the focus, Escape dismisses it, its arrow stays on its trigger.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

@@ -1,0 +1,115 @@
+{
+    "name": "AlertDialog",
+    "summary": "A question that interrupts, in a modal window a click outside does not close.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["hasDialog"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",
+        "html": "A div around a button with command and commandfor, and a dialog with role alertdialog and closedby closerequest."
+    },
+    "props": [
+        {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Unique identifier used to generate internal AlertDialog IDs."
+        },
+        {
+            "name": "open",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the alert dialog is open on initial render."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "dialog",
+        "recipe": "dialog",
+        "core": "dialog_core.js",
+        "values": {
+            "open": "Whether it opens as soon as it connects."
+        },
+        "events": []
+    },
+    "translations": null,
+    "a11y": {
+        "role": "alertdialog, modal, named by its title and described by its description.",
+        "keyboard": "The focus starts on the cancel button; Tab stays inside; Escape closes it.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.1.1", "2.1.2", "2.4.3", "3.3.4", "4.1.2"],
+        "notes": [
+            "The cancel button has autofocus: a stray Enter gives the answer that does no harm.",
+            "Its parts are Trigger, Content, Header, Title, Description, Footer, Cancel and Action."
+        ]
+    },
+    "states": [
+        {
+            "name": "closed",
+            "description": "Out of the page, nothing of it read.",
+            "next": ["open"]
+        },
+        {
+            "name": "open",
+            "description": "Modal: the rest of the page is inert.",
+            "next": ["closed"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a click on the backdrop",
+            "behaviour": "Ignored: the question is answered."
+        },
+        {
+            "case": "a browser without the invokers or closedby",
+            "behaviour": "The controller opens and closes it in their place."
+        },
+        {
+            "case": "taken out of the page while open, then put back",
+            "behaviour": "It opens again, modal."
+        },
+        {
+            "case": "without JavaScript, in a browser without the invokers",
+            "behaviour": "It does not open: give another way to what matters."
+        },
+        {
+            "case": "no AlertDialog:Cancel",
+            "behaviour": "The browser puts the focus on the first control, which may be the action."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "The window, its role, its buttons and their invokers.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/dialog_tooltip.test.mjs",
+                "covers": "The controller of Dialog, which it uses.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. A click outside leaves it open, Escape dismisses it.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { blocked } from './number_input_core.js';
 
 /*
  * The two buttons of a number field: each steps it as its arrows would, tells the page, and stops at its limit.
@@ -22,12 +23,10 @@ export default class extends Controller {
 
     refresh() {
         const input = this.inputTarget;
-        const value = input.valueAsNumber;
-        const locked = input.disabled || input.readOnly;
-        const reached = (limit, beyond) => limit !== '' && Number.isFinite(value) && beyond(value, Number(limit));
+        const { down, up } = blocked(input.valueAsNumber, input);
 
-        this.decrementTarget.disabled = locked || reached(input.min, (a, b) => a <= b);
-        this.incrementTarget.disabled = locked || reached(input.max, (a, b) => a >= b);
+        this.decrementTarget.disabled = down;
+        this.incrementTarget.disabled = up;
     }
 
     #step(method) {

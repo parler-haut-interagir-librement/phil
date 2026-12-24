@@ -1,0 +1,95 @@
+{
+    "name": "AspectRatio",
+    "summary": "A box kept to a ratio, its picture or video covering it, without a style attribute.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "hasRatio16x9",
+        "hasRatio4x3",
+        "hasRatio3x2",
+        "hasRatio1x1",
+        "hasRatio21x9",
+        "hasRatio3x4",
+        "hasRatio2x3",
+        "hasRatio9x16",
+        "isAspectRatio"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div around an image or a video."
+    },
+    "props": [
+        {
+            "name": "ratio",
+            "type": "float|int|string",
+            "default": 1,
+            "description": "The ratio of the width to the height, a number or a quotient such as \"16 / 9\"."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "ratio",
+            "class": "hasRatio16x9 hasRatio4x3 hasRatio3x2 hasRatio1x1 hasRatio21x9 hasRatio3x4 hasRatio2x3 hasRatio9x16",
+            "description": "One class for a common ratio; any other is read by the stylesheet from data-ratio-width and data-ratio-height."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "None.",
+        "keyboard": "None.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.4.10"],
+        "notes": ["The picture inside keeps its own text alternative."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a ratio that is neither a number nor a quotient",
+            "behaviour": "A square."
+        },
+        {
+            "case": "a strict Content Security Policy",
+            "behaviour": "The ratio holds: nothing is written in style."
+        },
+        {
+            "case": "an uncommon ratio where attr() takes no type",
+            "behaviour": "The box keeps the height of its content."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "A number, a quotient, a common ratio as a class, anything else refused.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The computed ratio, common or not.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

@@ -1,0 +1,148 @@
+{
+    "name": "ScratchCard",
+    "summary": "A prize under a cover to scratch away, or revealed at once by a button.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isScratchCard",
+        "isScratchCardPrize",
+        "isScratchCardCover",
+        "isScratchCardButton",
+        "isScratchCardMessage"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div around the prize, a canvas in a template, a button and a status region."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "The words of the button that reveals the prize at once; those of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "message",
+            "type": "string",
+            "default": "",
+            "description": "What is said once the prize is revealed; the text of the prize when empty."
+        },
+        {
+            "name": "threshold",
+            "type": "int",
+            "default": 50,
+            "description": "The share of the cover, in percent, that reveals the whole prize once scratched away, kept between 10 and 90."
+        },
+        {
+            "name": "effect",
+            "type": "''|'confetti'|'fireworks'|'lasers'|'balloons'|'shooting-stars'|'streamers'|'coins'|'bubbles'|'aurora'|'spotlight'|'trophy'",
+            "default": "",
+            "description": "The effect the `Celebration` of the page plays once the prize is revealed; none when empty."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "scratch-card",
+        "core": "scratch_card_core.js",
+        "values": {
+            "message": "What is said once the prize is revealed; its text when empty.",
+            "threshold": "The share of the cover, in percent, that reveals the prize once scratched away.",
+            "effect": "The effect the Celebration of the page plays then; none when empty.",
+            "color": "The custom property the cover is painted in."
+        },
+        "events": [
+            {
+                "name": "scratch-card:revealed",
+                "description": "The prize is revealed."
+            }
+        ]
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["scratch_card.reveal"]
+    },
+    "a11y": {
+        "role": "button and status; the prize is hidden while covered.",
+        "keyboard": "Its button reveals the prize; scratching is never needed.",
+        "live": "A polite status region says the prize once revealed.",
+        "wcag": ["1.1.1", "2.1.1", "2.3.3", "2.4.3", "2.5.1", "2.5.7", "4.1.3"],
+        "notes": ["The focus goes to the prize when it was on the button, which leaves."]
+    },
+    "states": [
+        {
+            "name": "covered",
+            "description": "The prize inert and hidden from screen readers.",
+            "next": ["revealed"]
+        },
+        {
+            "name": "revealed",
+            "description": "The prize shown and said.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript, or without a canvas",
+            "behaviour": "The prize shows from the start."
+        },
+        {
+            "case": "the prize in the source of the page",
+            "behaviour": "Readable there: the server decides it, the cover is no secret."
+        },
+        {
+            "case": "no message",
+            "behaviour": "The text of the prize is said."
+        },
+        {
+            "case": "resized while covered",
+            "behaviour": "The cover stretches with the prize."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ScratchCardTest.php",
+                "covers": "The prize, the button, the canvas in its template.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/podium_scratch_card.test.mjs",
+                "covers": "The controller: scratched, revealed by the button, the focus.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

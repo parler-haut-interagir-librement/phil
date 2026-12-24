@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { beside } from './tag_core.js';
 
 /*
  * The button that takes a tag away. The event `tag:remove` can be cancelled, for a server to answer first. The focus
@@ -21,12 +22,12 @@ export default class extends Controller {
         }
 
         const parent = this.element.parentElement;
-        const beside = this.#button(this.element.nextElementSibling) ?? this.#button(this.element.previousElementSibling);
+        const button = beside(this.#button(this.element.nextElementSibling), this.#button(this.element.previousElementSibling));
 
         this.element.remove();
 
-        if (beside) {
-            beside.focus();
+        if (button) {
+            button.focus();
         } else if (parent) {
             parent.tabIndex = -1;
             parent.focus();

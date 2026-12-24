@@ -1,22 +1,13 @@
 import { Controller } from '@hotwired/stimulus';
+import { choice, stored, THEMES } from './theme_switcher_core.js';
 
 /*
  * The choice of the colour scheme: it checks the stored choice, shows the group, and writes each new choice in the
  * storage of the browser and on the root, `data-theme`, which phil-ux reads; the system's removes both. A choice made
  * in another tab follows here.
  */
-export const THEMES = ['light', 'dark'];
 
-/** The stored scheme, `light` or `dark`, else `system`; `system` too where the storage cannot be read. */
-export function stored(key) {
-    try {
-        const theme = globalThis.localStorage.getItem(key);
-
-        return THEMES.includes(theme) ? theme : 'system';
-    } catch {
-        return 'system';
-    }
-}
+const storage = () => globalThis.localStorage;
 
 /** Writes the scheme on the root, or takes it away for the system's. */
 export function apply(theme) {
@@ -36,12 +27,12 @@ export default class extends Controller {
 
     #follow = (event) => {
         if (event.key === this.keyValue) {
-            this.#show(stored(this.keyValue));
+            this.#show(stored(storage, this.keyValue));
         }
     };
 
     connect() {
-        this.#show(stored(this.keyValue));
+        this.#show(stored(storage, this.keyValue));
         this.element.hidden = false;
         window.addEventListener('storage', this.#follow);
     }
@@ -51,7 +42,7 @@ export default class extends Controller {
     }
 
     choose(event) {
-        const theme = THEMES.includes(event.target.value) ? event.target.value : 'system';
+        const theme = choice(event.target.value);
 
         try {
             if (theme === 'system') {

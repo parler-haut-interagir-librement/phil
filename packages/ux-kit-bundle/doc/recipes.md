@@ -1,7 +1,8 @@
 # Recipes
 
 Each recipe has its own README, with examples, in its directory; this page gathers their props. Every component takes
-other attributes too, written on its root element, a `class` added to its own.
+other attributes too, written on its root element, a `class` added to its own. The `component.json` beside each README
+gives the rest: variants, accessibility, states, edge cases, tests and known issues.
 
 ## Logo
 
@@ -467,7 +468,7 @@ A button, or a link that looks like one with `as="a"`.
 and `isNeutral`. `outline`, `ghost` and `link` are looks, kept in `variant` until they become props of their own.
 `destructive` is `danger` and `default` is `primary`, without an alias: an unknown value fails the rendering where Twig
 is strict. No `data-variant` nor `data-size`. `loading` writes `aria-busy="true"`, which phil-ux dresses with a
-spinner; the button stays enabled. Its manifest is `button/component.json`.
+spinner; the button stays enabled.
 
 | Prop | Default | |
 |---|---|---|
@@ -762,8 +763,7 @@ Components: `<twig:Pagination>`, `<twig:Pagination:Content>`, `<twig:Pagination:
 
 Its words come from the messages `pagination.*` of the `phil_ux_kit` domain, in the language of the page; a prop left to
 `null` takes its message. `Pagination:Previous` and `Pagination:Next` without an `href`, or with a null or empty one,
-keep their place with `role="link"` and `aria-disabled="true"`, out of the focus. Its manifest is
-`pagination/component.json`.
+keep their place with `role="link"` and `aria-disabled="true"`, out of the focus.
 
 `<twig:Pagination>`
 
@@ -898,7 +898,7 @@ Components: `<twig:Alert>`, `<twig:Alert:Action>`, `<twig:Alert:Description>`, `
 `neutral` and `secondary` write no class, `primary`, `success`, `warning` and `danger` a tone of phil-ux. `destructive`
 is `danger` and `default` is `neutral`, without an alias: an unknown value fails the rendering where Twig is strict. It
 takes **no role of its own**: a notice rendered with the page is read in its flow; give `role="status"` to one written
-later, and `role="alert"` only to an urgent one, which interrupts. Its manifest is `alert/component.json`.
+later, and `role="alert"` only to an urgent one, which interrupts.
 
 | Prop | Default | |
 |---|---|---|
@@ -1613,7 +1613,7 @@ and `clear`, the classes `item` and `dragging`. Its limits serve the reader; the
 
 `<twig:RelativeTime>`: a `time` without a class, the moment written whole by ICU, then as the time from now by the
 controller `relative-time`, on a single timer, set again when the page comes back. The date follows in hidden text, never
-in a `title`. The words come from the core `relative_time_core.js`. Its manifest is `relative-time/component.json`.
+in a `title`. The words come from the core `relative_time_core.js`.
 
 | Prop | Default | |
 |---|---|---|
@@ -1627,7 +1627,7 @@ in a `title`. The words come from the core `relative_time_core.js`. Its manifest
 
 ## Link
 
-`<twig:Link>`: an `a`, without a class in a sentence. Its manifest is `link/component.json`.
+`<twig:Link>`: an `a`, without a class in a sentence.
 
 | Prop | Default | |
 |---|---|---|
@@ -1639,8 +1639,7 @@ in a `title`. The words come from the core `relative_time_core.js`. Its manifest
 ## Highlight
 
 `<twig:Highlight>`: a text whose searched words are in `mark` elements, written by the filter `highlight_terms`. A
-script does the same with `highlight()` of `highlight_core.js`, which gives parts of text, never HTML. Its manifest is
-`highlight/component.json`.
+script does the same with `highlight()` of `highlight_core.js`, which gives parts of text, never HTML.
 
 | Prop | Default | |
 |---|---|---|
@@ -1667,8 +1666,7 @@ in that of the page; a missing value writes nothing.
 `<twig:Time>`: a `time` without a class, dressed by the base of `phil/ux-css`, its text written by `format_datetime` of `twig/intl-extra`, its `datetime`
 the instant with its offset, or the day for a date alone; nothing for a missing moment. With `isLocal`, controller
 `time`, which writes the moment again once in the zone of the browser, through its core `time_core.js`. The zone and
-the reader's time are said by the messages `time.zone` and `time.local` of the `phil_ux_kit` domain. Its manifest is
-`time/component.json`.
+the reader's time are said by the messages `time.zone` and `time.local` of the `phil_ux_kit` domain.
 
 | Prop | Default | |
 |---|---|---|

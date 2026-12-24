@@ -1,0 +1,96 @@
+{
+    "name": "Breadcrumb",
+    "summary": "Where the page sits in the site: a named navigation, an ordered list of links, the current page last.",
+    "lot": "A",
+    "element": "nav",
+    "classes": [
+        "isBreadcrumb",
+        "isBreadcrumbEllipsis",
+        "isVisuallyHidden",
+        "isBreadcrumbItem",
+        "isBreadcrumbLink",
+        "isBreadcrumbList",
+        "isBreadcrumbPage",
+        "isBreadcrumbSeparator"
+    ],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/",
+        "html": "A nav around an ol of a, the current page a span with aria-current=\"page\"."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the navigation for screen readers; that of the phil_ux_kit catalog when null."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["breadcrumb.label", "breadcrumb.more"]
+    },
+    "a11y": {
+        "role": "navigation, named by label.",
+        "keyboard": "The links, by the browser; the current page takes no focus.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.4.4", "2.4.8", "4.1.2"],
+        "notes": [
+            "Its parts are List, Item, Link, Page, Separator and Ellipsis.",
+            "The separators are hidden from screen readers; the ellipsis says in words that pages are left out."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "The trail as written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "two navigations in the page",
+            "behaviour": "label tells them apart."
+        },
+        {
+            "case": "a separator of the page",
+            "behaviour": "The block of Breadcrumb:Separator replaces the chevron."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ContentRecipesTest.php",
+                "covers": "The navigation, its list, its links, the separators, the ellipsis and the current page.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

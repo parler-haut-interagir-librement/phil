@@ -1,0 +1,160 @@
+{
+    "name": "Podium",
+    "summary": "The first three of a ranking on their steps, which rise one after the other.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isPodium",
+        "isPodiumPlaces",
+        "isPodiumPlace",
+        "isPodiumName",
+        "isPodiumScore",
+        "isPodiumStep",
+        "isPodiumMessage"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div around an ol and a status region."
+    },
+    "props": [
+        {
+            "name": "places",
+            "type": "list<array{name:string,score?:string|int|float}>",
+            "default": [],
+            "description": "The first three of the ranking, in their order; any more are left out."
+        },
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the podium, for screen readers; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "message",
+            "type": "string",
+            "default": "",
+            "description": "What is said once they stand on their steps: the winner, as a rule."
+        },
+        {
+            "name": "effect",
+            "type": "''|'confetti'|'fireworks'|'lasers'|'balloons'|'shooting-stars'|'streamers'|'coins'|'bubbles'|'aurora'|'spotlight'|'trophy'",
+            "default": "",
+            "description": "The effect the `Celebration` of the page plays once they stand on their steps; none when empty."
+        },
+        {
+            "name": "autoplay",
+            "type": "bool",
+            "default": true,
+            "description": "Whether they rise as soon as the podium comes into view; otherwise by the action `podium#rise`."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "podium",
+        "core": "podium_core.js",
+        "values": {
+            "message": "What is said once they stand on their steps.",
+            "effect": "The effect the Celebration of the page plays then; none when empty.",
+            "autoplay": "Whether they rise as soon as the podium comes into view."
+        },
+        "events": [
+            {
+                "name": "podium:risen",
+                "description": "They stand on their steps."
+            }
+        ]
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["podium.label"]
+    },
+    "a11y": {
+        "role": "list, named by label, in the order of the ranking.",
+        "keyboard": "None, but that of what the page adds.",
+        "live": "A polite status region says the message once they stand.",
+        "wcag": ["1.3.1", "1.3.2", "2.2.2", "2.3.3", "4.1.3"],
+        "notes": ["The number on a step is hidden: the list gives it.", "The rise lasts 1.2 seconds at most."]
+    },
+    "states": [
+        {
+            "name": "waiting",
+            "description": "Below their steps.",
+            "next": ["rising"]
+        },
+        {
+            "name": "rising",
+            "description": "The third first.",
+            "next": ["risen"]
+        },
+        {
+            "name": "risen",
+            "description": "On their steps, the message said.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript, or where motion is reduced",
+            "behaviour": "On their steps from the start."
+        },
+        {
+            "case": "more than three places",
+            "behaviour": "The first three."
+        },
+        {
+            "case": "autoplay at false",
+            "behaviour": "They wait for the action podium#rise."
+        },
+        {
+            "case": "two at the same place",
+            "behaviour": "Not known: one name by step."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/PodiumTest.php",
+                "covers": "The places, their order, the scores, the message.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/podium_scratch_card.test.mjs",
+                "covers": "The controller: the rise, reduced motion, the celebration.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

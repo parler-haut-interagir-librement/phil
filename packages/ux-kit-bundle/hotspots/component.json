@@ -1,0 +1,238 @@
+{
+    "name": "Hotspots",
+    "summary": "An image with points of interest, each a link at its place, without a script nor an inline style.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "hasHotspotX0",
+        "hasHotspotX5",
+        "hasHotspotX10",
+        "hasHotspotX15",
+        "hasHotspotX20",
+        "hasHotspotX25",
+        "hasHotspotX30",
+        "hasHotspotX35",
+        "hasHotspotX40",
+        "hasHotspotX45",
+        "hasHotspotX50",
+        "hasHotspotX55",
+        "hasHotspotX60",
+        "hasHotspotX65",
+        "hasHotspotX70",
+        "hasHotspotX75",
+        "hasHotspotX80",
+        "hasHotspotX85",
+        "hasHotspotX90",
+        "hasHotspotX95",
+        "hasHotspotX100",
+        "hasHotspotY0",
+        "hasHotspotY5",
+        "hasHotspotY10",
+        "hasHotspotY15",
+        "hasHotspotY20",
+        "hasHotspotY25",
+        "hasHotspotY30",
+        "hasHotspotY35",
+        "hasHotspotY40",
+        "hasHotspotY45",
+        "hasHotspotY50",
+        "hasHotspotY55",
+        "hasHotspotY60",
+        "hasHotspotY65",
+        "hasHotspotY70",
+        "hasHotspotY75",
+        "hasHotspotY80",
+        "hasHotspotY85",
+        "hasHotspotY90",
+        "hasHotspotY95",
+        "hasHotspotY100",
+        "isHotspots",
+        "isHotspotsList",
+        "isHotspot"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div around a Picture and a ul of links."
+    },
+    "props": [
+        {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "description": "The URL of the image."
+        },
+        {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "description": "What the image shows, for those who do not see it; the points are read after it, in their list."
+        },
+        {
+            "name": "width",
+            "type": "int",
+            "required": true,
+            "description": "The width of the image, so that its space is reserved at its ratio before it loads."
+        },
+        {
+            "name": "height",
+            "type": "int",
+            "required": true,
+            "description": "The height of the image, so that its space is reserved at its ratio before it loads."
+        },
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The name of the list of points, which screen readers read, such as \"Rooms of the venue\"."
+        },
+        {
+            "name": "spots",
+            "type": "list<array{x:int|float,y:int|float,label:string,href:string}>",
+            "default": [],
+            "description": "The points: where each stands, as percentages of the width from the left and of the height from the top of the image, its words and its address."
+        },
+        {
+            "name": "sources",
+            "type": "list<array{type?:string,srcset:string|array<int|string,string>,sizes?:string}>",
+            "default": [],
+            "description": "The sources of the image, as for Picture, of the same crop: the points stand on every one."
+        },
+        {
+            "name": "srcset",
+            "type": "string|array<int|string,string>|null",
+            "default": null,
+            "description": "The candidates of the image, as for Image."
+        },
+        {
+            "name": "sizes",
+            "type": "string|null",
+            "default": null,
+            "description": "The sizes of a srcset of widths, as for Image."
+        },
+        {
+            "name": "priority",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it is the main image above the fold, as for Image."
+        },
+        {
+            "name": "placeholder",
+            "type": "string|null",
+            "default": null,
+            "description": "The colour its box is painted while it loads, as for Image."
+        },
+        {
+            "name": "caption",
+            "type": "string|null",
+            "default": null,
+            "description": "A caption under the image, which a figure then holds with it."
+        },
+        {
+            "name": "credit",
+            "type": "string|null",
+            "default": null,
+            "description": "Who made the image, as the site writes it, under the caption."
+        },
+        {
+            "name": "license",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the license of the image, under the caption."
+        },
+        {
+            "name": "licenseHref",
+            "type": "string|null",
+            "default": null,
+            "description": "The address of the license, which its name then links to with rel=\"license\"."
+        },
+        {
+            "name": "frame",
+            "type": "string|null",
+            "default": null,
+            "description": "The frame of the image, as for Image: \"rounded\", \"framed\" or \"raised\", separated by spaces; never a token, whose crop would move the points."
+        },
+        {
+            "name": "pixelated",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the image is pixel art, a map or a board enlarged without blurring its pixels."
+        }
+    ],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "img, then a list named by label.",
+        "keyboard": "Each point is a link.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.3.2", "1.4.3", "1.4.10", "2.4.4", "2.5.8"],
+        "notes": [
+            "Under 36rem and without the stylesheet, the points read as a list under the image.",
+            "Each link says its words on a dark veil, never a mark alone."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an address image_origin() refuses, or javascript:",
+            "behaviour": "The image is left out."
+        },
+        {
+            "case": "a point without words, address or place, or with a refused address",
+            "behaviour": "Left out."
+        },
+        {
+            "case": "a place beyond 100",
+            "behaviour": "100."
+        },
+        {
+            "case": "a browser without a typed attr()",
+            "behaviour": "The point stands to the nearest five per cent."
+        },
+        {
+            "case": "two points at the same place",
+            "behaviour": "The second covers the first; both are reached by the keyboard."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/HotspotsTest.php",
+                "covers": "The points, their classes and attributes, those left out, the caption, a refused image.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ImageFramesTest.php",
+                "covers": "The frame, never a token.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. Each point stands at its place.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

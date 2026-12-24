@@ -1,0 +1,123 @@
+{
+    "name": "Popover",
+    "summary": "A panel opened by a button, on the HTML popover API.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["hasPopover", "isPopover", "isTop", "isStart", "isEnd", "isAlignedStart", "isAlignedEnd"],
+    "pattern": {
+        "apg": null,
+        "html": "A div around a button with popovertarget and a div with popover."
+    },
+    "props": [
+        {
+            "name": "name",
+            "type": "string|null",
+            "default": null,
+            "description": "Group name shared by mutually exclusive popovers, so only one is open at a time."
+        },
+        {
+            "name": "open",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the popover is open on initial render."
+        },
+        {
+            "name": "id",
+            "type": "string|null",
+            "default": null,
+            "description": "The identifier of the panel, generated when left out."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "popover",
+        "core": "popover_core.js",
+        "values": {
+            "open": "Whether it is open.",
+            "name": "The group it belongs to, where one at a time is open."
+        },
+        "events": []
+    },
+    "translations": null,
+    "a11y": {
+        "role": "dialog, not modal, named by the aria-label given to Popover:Content.",
+        "keyboard": "Enter or Space on the trigger opens it, the focus going to its first control; Escape closes it and gives the focus back.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.1.1", "2.4.3", "4.1.2"],
+        "notes": [
+            "The stylesheet places it against its button, on the other side when there is no room.",
+            "Its parts are Trigger and Content; side and align are props of Content."
+        ]
+    },
+    "states": [
+        {
+            "name": "closed",
+            "description": "Hidden by the browser.",
+            "next": ["open"]
+        },
+        {
+            "name": "open",
+            "description": "In the top layer, the page still usable.",
+            "next": ["closed"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The browser opens and closes it; the focus stays on the trigger."
+        },
+        {
+            "case": "the same name on several",
+            "behaviour": "Opening one closes the others."
+        },
+        {
+            "case": "no id",
+            "behaviour": "One is drawn at random, another at each rendering."
+        },
+        {
+            "case": "no control inside",
+            "behaviour": "The focus stays on the trigger."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OverlayRecipesTest.php",
+                "covers": "The trigger, the panel, its side and alignment, open from the start, an id drawn.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/popover.test.mjs",
+                "covers": "The controller: its state, its group, the focus.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It opens against its trigger, with and without its controller, and Escape closes it.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

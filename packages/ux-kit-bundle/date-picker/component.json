@@ -1,0 +1,275 @@
+{
+    "name": "DatePicker",
+    "summary": "The date field of the browser and a month on a grid, for a day or for a range.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isDatePickerDay",
+        "isDatePickerWeekday",
+        "isDatePicker",
+        "hasRange",
+        "isDatePickerPart",
+        "isDatePickerField",
+        "isDatePickerTrigger",
+        "isDatePickerPanel",
+        "isDatePickerHeader",
+        "isDatePickerMonth",
+        "isVisuallyHidden",
+        "isDatePickerMonths",
+        "isDatePickerCalendar",
+        "isDatePickerHeading",
+        "isDatePickerGrid"
+    ],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/",
+        "html": "A div around one or two inputs of type date, a button and a div with popover."
+    },
+    "props": [
+        {
+            "name": "id",
+            "type": "string|null",
+            "default": null,
+            "description": "The identifier of the field, from which those of the panel are made; the `for` of a `Field` around it when null."
+        },
+        {
+            "name": "name",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the field."
+        },
+        {
+            "name": "value",
+            "type": "string|null",
+            "default": null,
+            "description": "The date, as `YYYY-MM-DD`."
+        },
+        {
+            "name": "min",
+            "type": "string|null",
+            "default": null,
+            "description": "The first date that can be chosen."
+        },
+        {
+            "name": "max",
+            "type": "string|null",
+            "default": null,
+            "description": "The last date that can be chosen."
+        },
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers call the field, without a `label` beside it."
+        },
+        {
+            "name": "locale",
+            "type": "string|null",
+            "default": null,
+            "description": "The language of the month; that of the page when null."
+        },
+        {
+            "name": "firstDay",
+            "type": "int|null",
+            "default": null,
+            "description": "The first day of the week, 0 for Sunday; that of the language when null."
+        },
+        {
+            "name": "openLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the button that opens the month; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "previousLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the button that goes back a month; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "nextLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the button that goes forward a month; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "required",
+            "type": "bool",
+            "default": false,
+            "description": "Whether a date has to be given."
+        },
+        {
+            "name": "disabled",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the field cannot be changed for now."
+        },
+        {
+            "name": "range",
+            "type": "bool",
+            "default": false,
+            "description": "Whether two fields give the start and the end of a range, chosen on two months side by side."
+        },
+        {
+            "name": "endName",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the field of the end of the range."
+        },
+        {
+            "name": "endValue",
+            "type": "string|null",
+            "default": null,
+            "description": "The end of the range, as `YYYY-MM-DD`."
+        },
+        {
+            "name": "startLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The label of the field of the start of the range; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "endLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The label of the field of the end of the range; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "rangeStartLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "What the name of the first day of the range ends with; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "rangeEndLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "What the name of the last day of the range ends with; that of the phil_ux_kit catalog when null."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "range",
+            "class": "hasRange",
+            "description": "Two fields and two months side by side."
+        }
+    ],
+    "controller": {
+        "identifier": "date-picker",
+        "core": "date_picker_core.js",
+        "values": {
+            "locale": "The language of the dates; that of the page when empty.",
+            "firstDay": "The first day of the week, 0 for Sunday; that of the language at -1.",
+            "rangeStartLabel": "What names the first day of the range.",
+            "rangeEndLabel": "What names the last day of the range."
+        },
+        "events": []
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": [
+            "date_picker.range_start",
+            "date_picker.range_end",
+            "date_picker.start",
+            "date_picker.end",
+            "date_picker.open",
+            "date_picker.previous",
+            "date_picker.next"
+        ]
+    },
+    "a11y": {
+        "role": "The field; dialog named by its month, holding a grid. With range, a group and a grid by month.",
+        "keyboard": "In the grid, the arrows move by day and week, Home and End to the ends of the week, Page Up and Page Down by month, by year with Shift; Enter and Space choose; Escape closes and gives the focus back.",
+        "live": "The month shown is said politely, and the start of a range once chosen.",
+        "wcag": ["1.3.1", "2.1.1", "2.1.2", "2.4.3", "3.1.2", "4.1.2", "4.1.3"],
+        "notes": [
+            "Each day is read as a whole date in the language of the page.",
+            "The arrows are mirrored right to left."
+        ]
+    },
+    "states": [
+        {
+            "name": "closed",
+            "description": "The field and its button.",
+            "next": ["open"]
+        },
+        {
+            "name": "open",
+            "description": "The grid on the date of the field, or on today.",
+            "next": ["closed", "choosing"]
+        },
+        {
+            "name": "choosing",
+            "description": "With range: the start chosen, the end awaited.",
+            "next": ["closed"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The fields of the browser alone."
+        },
+        {
+            "case": "a day out of min and max",
+            "behaviour": "Disabled; the focus stops at the limit."
+        },
+        {
+            "case": "the end chosen before the start",
+            "behaviour": "The two are swapped."
+        },
+        {
+            "case": "a browser that does not know the first day of the week",
+            "behaviour": "Monday, unless firstDay says it."
+        },
+        {
+            "case": "closed with the end still awaited",
+            "behaviour": "The fields keep what they held."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The field, the panel, the first day, a range and its limits.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/own_recipes.test.mjs",
+                "covers": "The controller and the calendar: the keys, the bounds, the range.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. A date and a range are chosen at the keyboard.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

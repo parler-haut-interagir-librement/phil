@@ -1,0 +1,218 @@
+{
+    "name": "LoginForm",
+    "summary": "A sign-in form in a card, for the form login of Symfony Security: the last user name written back, the error of the last attempt, the CSRF token and the links around it.",
+    "lot": "A",
+    "element": "section",
+    "classes": ["isCard", "isLoginForm", "isStack", "isAlert", "isDanger", "isLoginFormForgot", "isPrimary"],
+    "pattern": {
+        "apg": null,
+        "html": "A section named by its h2, around a form sent by POST; no script."
+    },
+    "props": [
+        {
+            "name": "action",
+            "type": "string",
+            "required": true,
+            "description": "The address the form posts to, the `check_path` of the firewall."
+        },
+        {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "The title of the card."
+        },
+        {
+            "name": "usernameLabel",
+            "type": "string",
+            "required": true,
+            "description": "The label of the user name field."
+        },
+        {
+            "name": "passwordLabel",
+            "type": "string",
+            "required": true,
+            "description": "The label of the password field."
+        },
+        {
+            "name": "submitLabel",
+            "type": "string",
+            "required": true,
+            "description": "The label of the button that signs in."
+        },
+        {
+            "name": "description",
+            "type": "string|null",
+            "default": null,
+            "description": "A sentence under the title."
+        },
+        {
+            "name": "id",
+            "type": "string",
+            "default": "login",
+            "description": "The identifier of the form, from which the identifiers of its fields are made."
+        },
+        {
+            "name": "usernameField",
+            "type": "string",
+            "default": "_username",
+            "description": "The name of the user name field."
+        },
+        {
+            "name": "passwordField",
+            "type": "string",
+            "default": "_password",
+            "description": "The name of the password field."
+        },
+        {
+            "name": "lastUsername",
+            "type": "string",
+            "default": "",
+            "description": "The value of the user name field, the last one tried."
+        },
+        {
+            "name": "autofocus",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the focus starts in the form; false on a page of more than the form, where the skip link comes first."
+        },
+        {
+            "name": "usernameType",
+            "type": "'username'|'email'",
+            "default": "username",
+            "values": ["username", "email"],
+            "description": "The kind of user name, which sets the field type and its autocompletion."
+        },
+        {
+            "name": "error",
+            "type": "string|null",
+            "default": null,
+            "description": "The message of the last failed attempt, already translated; an empty one is none."
+        },
+        {
+            "name": "csrfToken",
+            "type": "string|null",
+            "default": null,
+            "description": "The CSRF token, written in a hidden field when given."
+        },
+        {
+            "name": "csrfField",
+            "type": "string",
+            "default": "_csrf_token",
+            "description": "The name of the CSRF field."
+        },
+        {
+            "name": "rememberLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The label of a \"remember me\" checkbox, left out when null."
+        },
+        {
+            "name": "rememberField",
+            "type": "string",
+            "default": "_remember_me",
+            "description": "The name of the \"remember me\" checkbox."
+        },
+        {
+            "name": "forgotHref",
+            "type": "string|null",
+            "default": null,
+            "description": "The address of the page for a forgotten password."
+        },
+        {
+            "name": "forgotLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The text of the link to a forgotten password."
+        },
+        {
+            "name": "signupHref",
+            "type": "string|null",
+            "default": null,
+            "description": "The address of the sign-up page."
+        },
+        {
+            "name": "signupLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The text of the link to the sign-up page."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "usernameType",
+            "class": null,
+            "description": "email gives the field the type and the autocompletion of an address."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "region, named by its title.",
+        "keyboard": "That of the fields and the button.",
+        "live": "None: the error is part of the page.",
+        "wcag": ["1.3.1", "1.3.5", "3.3.1", "3.3.2", "3.3.8", "4.1.2"],
+        "notes": [
+            "The autocompletion lets a password manager fill both fields: username or email, then current-password.",
+            "After a failure, both fields say aria-invalid and name the error, which does not say which of the two is wrong."
+        ]
+    },
+    "states": [
+        {
+            "name": "first",
+            "description": "No error.",
+            "next": ["refused"]
+        },
+        {
+            "name": "refused",
+            "description": "The page rendered again with the error and the last user name, never the password.",
+            "next": ["refused"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an error given as an empty string",
+            "behaviour": "Read as none."
+        },
+        {
+            "case": "autofocus with the last user name",
+            "behaviour": "The focus starts on the password; without it, on the user name."
+        },
+        {
+            "case": "a link without its text, or a text without its link",
+            "behaviour": "The link is left out."
+        },
+        {
+            "case": "two forms in one page",
+            "behaviour": "Each takes its own id, from which its identifiers derive."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/BlockRecipesTest.php",
+                "covers": "The form alone and after a refused attempt: names, autocompletion, error, CSRF field, focus, links.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

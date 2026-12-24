@@ -1,0 +1,74 @@
+{
+    "name": "Empty",
+    "summary": "What a list shows when it has nothing: a picture, a title, a sentence, and what to do.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isEmptyState",
+        "isEmptyContent",
+        "isEmptyDescription",
+        "isEmptyHeader",
+        "isEmptyMedia",
+        "isEmptyTitle"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div around a header, p elements and buttons."
+    },
+    "props": [],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "None.",
+        "keyboard": "That of the buttons inside.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.3.1"],
+        "notes": [
+            "Its parts are Media, Header, Title, Description and Content.",
+            "The title is a strong text, no heading: write one in the block when the page needs it."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "shown by a script after a search",
+            "behaviour": "Nothing announces it: the page writes the number of results in a status region."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ContentRecipesTest.php",
+                "covers": "The state and its parts.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

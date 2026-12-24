@@ -1,7 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-
-/** How long the letters of a search at the keyboard add up, in milliseconds. */
-export const TYPING = 500;
+import { action, found, moved, TYPING } from './tree_core.js';
 
 const ITEM = '[role="treeitem"]';
 
@@ -58,30 +56,27 @@ export default class extends Controller {
     }
 
     #handle(key, item) {
-        const rtl = getComputedStyle(this.element).direction === 'rtl';
-        const open = rtl ? 'ArrowLeft' : 'ArrowRight';
-        const close = rtl ? 'ArrowRight' : 'ArrowLeft';
+        const asked = action(key, { rtl: getComputedStyle(this.element).direction === 'rtl' });
         const visible = this.#visible();
         const index = visible.indexOf(item);
 
-        if (key === 'ArrowDown') {
-            this.#focus(visible[index + 1]);
-        } else if (key === 'ArrowUp') {
-            this.#focus(visible[index - 1]);
-        } else if (key === 'Home') {
-            this.#focus(visible[0]);
-        } else if (key === 'End') {
-            this.#focus(visible[visible.length - 1]);
-        } else if (key === open) {
-            this.#forward(item, visible[index + 1]);
-        } else if (key === close) {
-            this.#back(item);
-        } else if (key === 'Enter' || key === ' ') {
-            this.#enter(item);
-        } else if (key.length === 1) {
-            this.#search(key, visible, index);
-        } else {
-            return false;
+        switch (asked) {
+            case null:
+                return false;
+            case 'open':
+                this.#forward(item, visible[index + 1]);
+                break;
+            case 'close':
+                this.#back(item);
+                break;
+            case 'choose':
+                this.#enter(item);
+                break;
+            case 'search':
+                this.#search(key, visible, index);
+                break;
+            default:
+                this.#focus(visible[moved(asked, index, visible.length)]);
         }
 
         return true;
@@ -123,13 +118,15 @@ export default class extends Controller {
             this.#typed = '';
         }, TYPING);
 
-        const ordered = [...visible.slice(index + 1), ...visible.slice(0, index + 1)];
-        const found = ordered.find((item) => this.#name(item).startsWith(this.#typed));
-        this.#focus(found);
-    }
-
-    #name(item) {
-        return item.textContent.trim().toLowerCase();
+        this.#focus(
+            visible[
+                found(
+                    visible.map((item) => item.textContent),
+                    this.#typed,
+                    index,
+                )
+            ],
+        );
     }
 
     #visible() {

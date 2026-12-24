@@ -1,0 +1,222 @@
+{
+    "name": "Celebration",
+    "summary": "A celebration for a victory: a message said, and an effect drawn over the page for a few seconds.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isCelebration", "isCelebrationSound", "isCelebrationMessage", "isCelebrationCanvas"],
+    "pattern": {
+        "apg": null,
+        "html": "A div around its content, a status region and a canvas in a template."
+    },
+    "props": [
+        {
+            "name": "message",
+            "type": "string",
+            "default": "",
+            "description": "The words of the victory, said when it plays, and shown where motion is reduced."
+        },
+        {
+            "name": "messages",
+            "type": "list<string>",
+            "default": [],
+            "description": "Words said in turn when no message is given, one at random each time, another than the last."
+        },
+        {
+            "name": "effect",
+            "type": "'confetti'|'fireworks'|'lasers'|'balloons'|'shooting-stars'|'streamers'|'coins'|'bubbles'|'aurora'|'spotlight'|'trophy'|'wave'|'rocket'|'rainbow'|'drum-roll'|'applause'|'reactions'|'shapes'|'mascot'",
+            "default": "confetti",
+            "description": "What is drawn; `confetti` for any other name."
+        },
+        {
+            "name": "autoplay",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it plays as soon as the page shows it, for a page that arrives on a victory."
+        },
+        {
+            "name": "duration",
+            "type": "int",
+            "default": 2500,
+            "description": "How long the animation runs, in milliseconds, kept by the controller between 600 and 4000."
+        },
+        {
+            "name": "focus",
+            "type": "string",
+            "default": "",
+            "description": "The selector of what the spotlight lights, where the trophy lands, the rocket takes off and the drum rolls, and whose children the wave lifts; the middle of the screen, or the `main` element for the wave, without one."
+        },
+        {
+            "name": "reaction",
+            "type": "string",
+            "default": "",
+            "description": "What rains with `reactions`, an emoji or a short word, eight characters at most; 🎉 without one."
+        },
+        {
+            "name": "shapes",
+            "type": "list<string>",
+            "default": [],
+            "description": "The addresses of the images of the site that `shapes` falls in, a logo or a mascot, eight at most."
+        },
+        {
+            "name": "mascot",
+            "type": "string",
+            "default": "",
+            "description": "The address of the image of the mascot that crosses the screen with `mascot`; a little figure without one."
+        },
+        {
+            "name": "vibrate",
+            "type": "bool",
+            "default": false,
+            "description": "Whether a device that can vibrates briefly when something is drawn."
+        },
+        {
+            "name": "sounds",
+            "type": "bool",
+            "default": false,
+            "description": "Whether a button turns its sounds on and off; silent until the person turns them on."
+        },
+        {
+            "name": "soundLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The label of the button of the sounds; that of the phil_ux_kit catalog when null."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "celebration",
+        "core": "celebration_core.js",
+        "modules": ["celebration_effects.js", "celebration_sounds.js", "celebration_worker.js"],
+        "values": {
+            "message": "The words said when it plays.",
+            "messages": "Words said in turn when no message is given, one at random each time, another than the last.",
+            "effect": "An effect of EFFECTS.",
+            "autoplay": "Whether it plays as soon as it connects.",
+            "duration": "The run of the animation in milliseconds, kept between SHORTEST and LONGEST.",
+            "colors": "The custom properties whose colours it draws in, separated by spaces.",
+            "focus": "The selector of what the spotlight lights, where the trophy lands, the rocket takes off and the drum",
+            "reaction": "What rains with the effect reactions, an emoji or a short word.",
+            "shapes": "The addresses of the images of the site the effect shapes falls in.",
+            "mascot": "The address of the image of the mascot of the effect mascot.",
+            "vibrate": "Whether a device that can vibrates when something is drawn."
+        },
+        "events": [
+            {
+                "name": "celebration:end",
+                "description": "It is over."
+            },
+            {
+                "name": "celebration:start",
+                "description": "An effect starts; detail holds its name."
+            }
+        ]
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["celebration.sounds"]
+    },
+    "a11y": {
+        "role": "status for the message; the canvas is hidden.",
+        "keyboard": "That of what plays it, and of the button of the sounds.",
+        "live": "A polite status region says the message, each time it plays.",
+        "wcag": ["1.4.2", "2.2.2", "2.3.1", "2.3.3", "4.1.2", "4.1.3"],
+        "notes": [
+            "Nothing is drawn where motion is reduced, or under data-celebrations=\"none\".",
+            "Nothing flashes more than twice a second.",
+            "The sounds are silent until the reader turns them on."
+        ]
+    },
+    "states": [
+        {
+            "name": "waiting",
+            "description": "Nothing drawn.",
+            "next": ["playing"]
+        },
+        {
+            "name": "playing",
+            "description": "The effect over the page, clicks passing through.",
+            "next": ["waiting"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an unknown effect",
+            "behaviour": "confetti."
+        },
+        {
+            "case": "played again while it plays",
+            "behaviour": "One animation at a time."
+        },
+        {
+            "case": "the tab hidden",
+            "behaviour": "The animation holds."
+        },
+        {
+            "case": "taken out of the page",
+            "behaviour": "The canvas goes at once."
+        },
+        {
+            "case": "without JavaScript",
+            "behaviour": "With autoplay, the message shows; nothing is drawn."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CelebrationTest.php",
+                "covers": "The message, the effects, the button of the sounds, the canvas in its template.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/celebration.test.mjs",
+                "covers": "The controller: what plays it, what stops it, reduced motion.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/celebration_effects.test.mjs",
+                "covers": "The effects.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/celebration_sounds.test.mjs",
+                "covers": "The sounds.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It says its message, draws and goes; nothing is drawn under reduced motion.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["Its browser tests time the animation, and may fail on a loaded machine."]
+    }
+}

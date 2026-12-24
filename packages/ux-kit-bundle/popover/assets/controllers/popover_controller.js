@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { yields } from './popover_core.js';
 
 /*
  * A popover on the HTML popover API: the browser opens it from its invoker, closes it on Escape and on a click outside.
@@ -60,12 +61,7 @@ export default class extends Controller {
     }
 
     handleGroupOpen(event) {
-        if (
-            this.openValue &&
-            this.nameValue &&
-            event.detail.name === this.nameValue &&
-            event.detail.source !== this.element
-        ) {
+        if (yields({ open: this.openValue, name: this.nameValue, source: this.element }, event.detail)) {
             this.openValue = false;
         }
     }

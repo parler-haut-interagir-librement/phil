@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import BeforeAfterController from '../../before-after/assets/controllers/before_after_controller.js';
-import ColorPickerController, { normalize } from '../../color-picker/assets/controllers/color_picker_controller.js';
+import ColorPickerController from '../../color-picker/assets/controllers/color_picker_controller.js';
+import { normalize } from '../../color-picker/assets/controllers/color_picker_core.js';
 import CopyButtonController from '../../copy-button/assets/controllers/copy_button_controller.js';
-import DatePickerController, {
+import DatePickerController from '../../date-picker/assets/controllers/date_picker_controller.js';
+import {
     addMonths,
     iso,
     monthOf,
@@ -12,8 +14,9 @@ import DatePickerController, {
     parse,
     shownFrom,
     weeks,
-} from '../../date-picker/assets/controllers/date_picker_controller.js';
-import FileInputController, { accepted, sizeText } from '../../file-input/assets/controllers/file_input_controller.js';
+} from '../../date-picker/assets/controllers/date_picker_core.js';
+import FileInputController from '../../file-input/assets/controllers/file_input_controller.js';
+import { accepted, sizeText } from '../../file-input/assets/controllers/file_input_core.js';
 import NumberInputController from '../../number-input/assets/controllers/number_input_controller.js';
 import RelativeTimeController from '../../relative-time/assets/controllers/relative_time_controller.js';
 import { relative, relativeText } from '../../relative-time/assets/controllers/relative_time_core.js';

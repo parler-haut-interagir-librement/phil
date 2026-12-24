@@ -1,0 +1,123 @@
+{
+    "name": "Tabs",
+    "summary": "Tabs over panels, one shown at a time.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isTabs", "isVertical", "isTabPanel", "isCurrent", "isTabList", "isTab"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+        "html": "A div around buttons and panels."
+    },
+    "props": [
+        {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "",
+            "description": "Define the open Tabs at initial rendering; the first one when empty."
+        },
+        {
+            "name": "orientation",
+            "type": "'horizontal'|'vertical'",
+            "default": "horizontal",
+            "values": ["horizontal", "vertical"],
+            "description": "Define the visual orientation."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "orientation",
+            "class": "isVertical",
+            "description": "Written for vertical."
+        }
+    ],
+    "controller": {
+        "identifier": "tabs",
+        "core": "tabs_core.js",
+        "values": {
+            "activeTab": "The value of the tab shown."
+        },
+        "events": []
+    },
+    "translations": null,
+    "a11y": {
+        "role": "tablist, tab and tabpanel; name the list with aria-label.",
+        "keyboard": "Tab reaches the selected tab, then its panel; the arrows, Home and End move and select.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.1.1", "2.4.3", "4.1.2"],
+        "notes": [
+            "The arrows are mirrored right to left, and go up and down when vertical.",
+            "Its parts are List, Trigger and Content."
+        ]
+    },
+    "states": [
+        {
+            "name": "inactive",
+            "description": "A tab out of the Tab order, its panel hidden.",
+            "next": ["active"]
+        },
+        {
+            "name": "active",
+            "description": "The tab selected, its panel shown.",
+            "next": ["inactive"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "Every panel shows."
+        },
+        {
+            "case": "no defaultValue",
+            "behaviour": "The first tab, once the controller runs."
+        },
+        {
+            "case": "the same value in two groups of a page",
+            "behaviour": "Their identifiers repeat: give each its own values."
+        },
+        {
+            "case": "a defaultValue that names no tab",
+            "behaviour": "No panel shows once the controller runs."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/InteractiveRecipesTest.php",
+                "covers": "The list, the tabs and their panels, the one open.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/tabs.test.mjs",
+                "covers": "The controller: the keys, the panels.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The arrows move and one panel shows.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

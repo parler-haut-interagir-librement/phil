@@ -1,0 +1,136 @@
+{
+    "name": "ErrorSummary",
+    "summary": "The errors of a form gathered above it, each a link to its control.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isErrorSummary", "isErrorSummaryTitle"],
+    "pattern": {
+        "apg": null,
+        "html": "A div around a heading and a ul of links."
+    },
+    "props": [
+        {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "The title of the summary, such as \"There is a problem\"."
+        },
+        {
+            "name": "errors",
+            "type": "array<string,string|list<string>>",
+            "default": {},
+            "description": "The messages by identifier of the control each leads to; for a group of radios or checkboxes, the first of them."
+        },
+        {
+            "name": "id",
+            "type": "string",
+            "default": "error-summary",
+            "description": "The identifier of the summary, from which that of its title derives."
+        },
+        {
+            "name": "level",
+            "type": "2|3|4|5|6",
+            "default": 2,
+            "description": "The level of the heading of the title."
+        },
+        {
+            "name": "focus",
+            "type": "bool",
+            "default": true,
+            "description": "Whether the summary takes the focus once shown, as it should after a submission that failed."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "error-summary",
+        "core": "error_summary_core.js",
+        "values": {
+            "focus": "Whether it takes the focus once shown."
+        },
+        "events": []
+    },
+    "translations": null,
+    "a11y": {
+        "role": "alert inside a box that takes the focus, named by its title.",
+        "keyboard": "Tab goes from link to link; Enter leads to the control.",
+        "live": "An alert, said as it appears.",
+        "wcag": ["1.3.1", "2.4.3", "3.3.1", "4.1.3"],
+        "notes": [
+            "A link scrolls the legend or the label of its control into view.",
+            "focus at false for a summary shown while the person types."
+        ]
+    },
+    "states": [
+        {
+            "name": "absent",
+            "description": "No error: nothing is written.",
+            "next": ["shown"]
+        },
+        {
+            "name": "shown",
+            "description": "The errors, in the order given.",
+            "next": ["absent"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The links jump to the controls; the focus stays."
+        },
+        {
+            "case": "a control that is not in the page",
+            "behaviour": "The link does nothing."
+        },
+        {
+            "case": "two summaries in a page",
+            "behaviour": "Give each its id."
+        },
+        {
+            "case": "a level under 2 or beyond 6",
+            "behaviour": "2."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ErrorSummaryTest.php",
+                "covers": "The title, the links, no error, several by control.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/error_summary.test.mjs",
+                "covers": "The controller: the focus, the link, the legend.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The summary and its fields, without its controller.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": [
+            "The controller is not loaded in the page of the browser tests: its behaviour is covered by node --test alone."
+        ]
+    }
+}

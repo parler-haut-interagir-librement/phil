@@ -1,0 +1,141 @@
+{
+    "name": "AnimatedButton",
+    "summary": "A button, or a link when it has an address, that moves under the pointer and the focus.",
+    "lot": "A",
+    "element": "button or a",
+    "classes": [
+        "hasShine",
+        "hasLift",
+        "hasArrow",
+        "isAnimatedButton",
+        "isLoading",
+        "isButton",
+        "isAnimatedButtonLabel",
+        "isAnimatedButtonArrow"
+    ],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+        "html": "A button, of type button unless asked, or an a with its href."
+    },
+    "props": [
+        {
+            "name": "effect",
+            "type": "'shine'|'lift'|'arrow'",
+            "default": "shine",
+            "values": ["shine", "lift", "arrow"],
+            "description": "How it moves."
+        },
+        {
+            "name": "href",
+            "type": "string|null",
+            "default": null,
+            "description": "Where the link leads; a button when null."
+        },
+        {
+            "name": "type",
+            "type": "'button'|'submit'|'reset'",
+            "default": "button",
+            "values": ["button", "submit", "reset"],
+            "description": "The type of the button."
+        },
+        {
+            "name": "loading",
+            "type": "bool",
+            "default": false,
+            "description": "Whether what it started is still running."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "effect",
+            "class": "hasShine hasLift hasArrow",
+            "description": "One class each: a light across, a lift, or an arrow pushed forward."
+        },
+        {
+            "prop": "href",
+            "class": "isButton",
+            "description": "An a, dressed as a button by isButton."
+        },
+        {
+            "prop": "loading",
+            "class": "isLoading",
+            "description": "With aria-busy=\"true\"."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "button, or link with href.",
+        "keyboard": "Enter and the space bar press the button, Enter follows the link, by the browser.",
+        "live": "None.",
+        "wcag": ["2.3.3", "2.4.7", "2.5.8", "4.1.2"],
+        "notes": [
+            "Nothing moves under prefers-reduced-motion.",
+            "The arrow is hidden from screen readers and turns around right to left."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "Still.",
+            "next": ["pointed", "loading"]
+        },
+        {
+            "name": "pointed",
+            "description": "Under the pointer or the focus: the effect plays.",
+            "next": ["rest", "loading"]
+        },
+        {
+            "name": "loading",
+            "description": "aria-busy; it keeps its focus and its name.",
+            "next": ["rest"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an unknown effect",
+            "behaviour": "shine."
+        },
+        {
+            "case": "an unknown type",
+            "behaviour": "button: it never submits by mistake."
+        },
+        {
+            "case": "type with href",
+            "behaviour": "Left out: a link has none."
+        },
+        {
+            "case": "pressed again while loading",
+            "behaviour": "Not prevented: the page ignores the second one."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The button, the link with its arrow, an unknown effect, the waiting button.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

@@ -1,0 +1,94 @@
+{
+    "name": "Avatar",
+    "summary": "The picture of a person over the initials that show when it is missing or broken, without a script.",
+    "lot": "A",
+    "element": "span",
+    "classes": [
+        "isSmall",
+        "isLarge",
+        "isAvatar",
+        "isAvatarBadge",
+        "isAvatarFallback",
+        "isAvatarGroup",
+        "isAvatarGroupCount",
+        "isAvatarImage"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A span around an img and the initials."
+    },
+    "props": [
+        {
+            "name": "size",
+            "type": "'default'|'sm'|'lg'",
+            "default": "default",
+            "values": ["default", "sm", "lg"],
+            "description": "The avatar size."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "size",
+            "class": "isSmall isLarge",
+            "description": "sm and lg."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "None; img for the picture.",
+        "keyboard": "None.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.4.3"],
+        "notes": [
+            "The alt of Avatar:Image is empty by default, for a name written beside it; give the name when it stands alone.",
+            "Its parts are Image, Fallback, Badge, Group and GroupCount."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "The picture over the initials.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a picture missing or broken",
+            "behaviour": "The initials under it show."
+        },
+        {
+            "case": "Avatar:Badge as an icon alone",
+            "behaviour": "It says nothing: the page writes its words, hidden or not."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ContentRecipesTest.php",
+                "covers": "The picture, the initials, the sizes, the group and its count.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

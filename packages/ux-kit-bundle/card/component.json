@@ -1,0 +1,96 @@
+{
+    "name": "Card",
+    "summary": "A card: its picture, a header, its content and a footer, dressed by its data-slot.",
+    "lot": "A",
+    "element": "article",
+    "classes": ["isSmall"],
+    "pattern": {
+        "apg": null,
+        "html": "An article, or a section, an aside, a div or an li."
+    },
+    "props": [
+        {
+            "name": "size",
+            "type": "'default'|'sm'",
+            "default": "default",
+            "values": ["default", "sm"],
+            "description": "Size variant of the card."
+        },
+        {
+            "name": "as",
+            "type": "'article'|'section'|'aside'|'div'|'li'",
+            "default": "article",
+            "values": ["article", "section", "aside", "div", "li"],
+            "description": "The HTML tag to render."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "size",
+            "class": "isSmall",
+            "description": "Written for sm."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "article, or that of the element asked.",
+        "keyboard": "None.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.4.6"],
+        "notes": [
+            "Its parts are Header, Title, Description, Action, Content and Footer.",
+            "level gives Card:Title the heading level of the page, 3 by default."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an unknown element in as",
+            "behaviour": "article."
+        },
+        {
+            "case": "as=\"li\"",
+            "behaviour": "The page writes the list around it."
+        },
+        {
+            "case": "a level under 1 or beyond 6",
+            "behaviour": "Brought back to the nearest."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ContentRecipesTest.php",
+                "covers": "The card and its parts without a class, small, its element, the level of its title.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

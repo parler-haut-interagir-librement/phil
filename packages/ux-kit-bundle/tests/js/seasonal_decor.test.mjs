@@ -4,32 +4,34 @@ import { beforeEach, test } from 'node:test';
 
 import SeasonalDecorController, {
     advance,
-    bounded,
-    budget,
     CELEBRATE,
-    counted,
     DECORS,
     DRAWN,
     draw,
     FADE,
-    fallbacks,
     FLAP,
-    hiding,
     keep,
-    LONGEST,
     LONGEST_STEP,
-    normal,
     pieces,
-    progress,
     recall,
-    sequence,
-    SHORTEST,
     SPIN,
     STAGE,
     STORAGE_PREFIX,
     storageOf,
-    typing,
 } from '../../seasonal-decor/assets/controllers/seasonal_decor_controller.js';
+import {
+    bounded,
+    budget,
+    counted,
+    fallbacks,
+    hiding,
+    LONGEST,
+    normal,
+    progress,
+    sequence,
+    SHORTEST,
+    typing,
+} from '../../seasonal-decor/assets/controllers/seasonal_decor_core.js';
 import { browser, FakeElement, stimulate } from './fake.mjs';
 
 const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';

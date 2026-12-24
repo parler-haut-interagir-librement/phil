@@ -1,7 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-
-/** How long the tooltip stays once the pointer left, so that it can reach the tooltip (WCAG 1.4.13). */
-export const GRACE = 100;
+import { dismisses, GRACE } from './tooltip_core.js';
 
 /*
  * A tooltip on a manual popover, in the top layer so that no overflow cuts it. It shows on hover and focus, after the
@@ -18,7 +16,7 @@ export default class extends Controller {
     #showTimer = null;
     #hideTimer = null;
     #escape = (event) => {
-        if (event.key === 'Escape') {
+        if (dismisses(event.key)) {
             this.#conceal();
         }
     };

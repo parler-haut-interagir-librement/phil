@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import DialogController, { hasInvokers, hasLightDismiss, isOutside } from '../../dialog/assets/controllers/dialog_controller.js';
-import TooltipController, { GRACE } from '../../tooltip/assets/controllers/tooltip_controller.js';
+import DialogController from '../../dialog/assets/controllers/dialog_controller.js';
+import { hasInvokers, hasLightDismiss, isOutside } from '../../dialog/assets/controllers/dialog_core.js';
+import TooltipController from '../../tooltip/assets/controllers/tooltip_controller.js';
+import { GRACE } from '../../tooltip/assets/controllers/tooltip_core.js';
 import { browser, FakeElement, keydown, stimulate } from './fake.mjs';
 
 let listeners;

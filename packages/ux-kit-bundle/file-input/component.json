@@ -1,0 +1,201 @@
+{
+    "name": "FileInput",
+    "summary": "A file field that also takes a drop, listing what it holds with the size of each.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isFileInputItem",
+        "isDragging",
+        "isFileInput",
+        "isFileInputZone",
+        "isFileInputField",
+        "isFileInputLabel",
+        "isFileInputHint",
+        "isFileInputList",
+        "isFileInputError",
+        "isFileInputClear"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div around a label, an input of type file, a list and a button."
+    },
+    "props": [
+        {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "The name of the field."
+        },
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the zone says."
+        },
+        {
+            "name": "hint",
+            "type": "string|null",
+            "default": null,
+            "description": "A second line in the zone: the types and the size expected."
+        },
+        {
+            "name": "id",
+            "type": "string|null",
+            "default": null,
+            "description": "The identifier of the field."
+        },
+        {
+            "name": "accept",
+            "type": "string|null",
+            "default": null,
+            "description": "The types taken, as the attribute `accept` writes them."
+        },
+        {
+            "name": "multiple",
+            "type": "bool",
+            "default": false,
+            "description": "Whether several files can be given."
+        },
+        {
+            "name": "maxSize",
+            "type": "int",
+            "default": 0,
+            "description": "The largest file taken, in bytes; 0 for no limit."
+        },
+        {
+            "name": "rejectedLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "What is said of the files left out, `{count}` replaced; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "clearLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The button that empties the field; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "required",
+            "type": "bool",
+            "default": false,
+            "description": "Whether a file has to be given."
+        },
+        {
+            "name": "disabled",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the field cannot be changed for now."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "file-input",
+        "core": "file_input_core.js",
+        "values": {
+            "maxSize": "The size of a file at most, in bytes; 0 for no limit.",
+            "rejectedLabel": "What is said of the files left out, {count} replaced."
+        },
+        "events": []
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["file_input.rejected", "file_input.clear"]
+    },
+    "a11y": {
+        "role": "That of the file field, named by its label.",
+        "keyboard": "Tab reaches the field, Enter or Space opens the dialog of the browser.",
+        "live": "A polite status region says how many files were left out.",
+        "wcag": ["1.3.1", "2.1.1", "2.5.7", "3.3.1", "4.1.2", "4.1.3"],
+        "notes": [
+            "The limits spare the reader a useless upload; the server decides.",
+            "Inside a Field with for, the control takes its identifier, its description and its aria-invalid."
+        ]
+    },
+    "states": [
+        {
+            "name": "empty",
+            "description": "No file.",
+            "next": ["dragging", "filled"]
+        },
+        {
+            "name": "dragging",
+            "description": "A file held over the zone.",
+            "next": ["empty", "filled"]
+        },
+        {
+            "name": "filled",
+            "description": "The files and their sizes, with a button to take them away.",
+            "next": ["empty", "dragging"]
+        },
+        {
+            "name": "disabled",
+            "description": "A drop does nothing.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The field of the browser, without a list."
+        },
+        {
+            "case": "a file refused by accept or maxSize",
+            "behaviour": "Left out and said; the others stay."
+        },
+        {
+            "case": "several files dropped on a single field",
+            "behaviour": "The first one that fits is kept."
+        },
+        {
+            "case": "the name of a file",
+            "behaviour": "Written as text."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The field, the zone, the limits, the regions.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/own_recipes.test.mjs",
+                "covers": "The controller: the drop, what is left out, the list.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It sieves what it is given.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

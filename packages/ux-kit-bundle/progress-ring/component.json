@@ -1,0 +1,119 @@
+{
+    "name": "ProgressRing",
+    "summary": "Progress as a ring, with the percentage in its centre.",
+    "lot": "A",
+    "element": "div",
+    "classes": [
+        "isProgressRing",
+        "isIndeterminate",
+        "isProgressRingImage",
+        "isProgressRingTrack",
+        "isProgressRingValue",
+        "isProgressRingText"
+    ],
+    "pattern": {
+        "apg": null,
+        "html": "A div with role progressbar around an svg."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What is progressing."
+        },
+        {
+            "name": "value",
+            "type": "int|float|null",
+            "default": null,
+            "description": "How far it is; not known when null."
+        },
+        {
+            "name": "max",
+            "type": "int|float",
+            "default": 100,
+            "description": "The value at the end."
+        },
+        {
+            "name": "text",
+            "type": "string|null",
+            "default": null,
+            "description": "What the centre says instead of the percentage."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "value",
+            "class": "isIndeterminate",
+            "description": "Written when value is null."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "progressbar, named by label.",
+        "keyboard": "None.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.4.11", "2.2.2", "4.1.2"],
+        "notes": [
+            "The ring and its text are hidden from screen readers, which read the value.",
+            "The ring runs the other way right to left."
+        ]
+    },
+    "states": [
+        {
+            "name": "unknown",
+            "description": "Without a value: the ring turns, still under prefers-reduced-motion.",
+            "next": ["going"]
+        },
+        {
+            "name": "going",
+            "description": "A value under the maximum.",
+            "next": ["done", "unknown"]
+        },
+        {
+            "name": "done",
+            "description": "The value at the maximum.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a value under 0 or beyond max",
+            "behaviour": "Brought back to the nearest."
+        },
+        {
+            "case": "text given",
+            "behaviour": "Seen in place of the percentage, never read."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The ring, its ends, no value.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["No aria-valuetext: text is not read by screen readers (VB11), put off until after 1.0."]
+    }
+}

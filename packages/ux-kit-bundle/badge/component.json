@@ -1,0 +1,108 @@
+{
+    "name": "Badge",
+    "summary": "A short label: a tag, a status, a count.",
+    "lot": "A",
+    "element": "span or a",
+    "classes": ["isSecondary", "isDanger", "isOutline", "isGhost", "isLink", "isBadge"],
+    "pattern": {
+        "apg": null,
+        "html": "A span, or an a with as."
+    },
+    "props": [
+        {
+            "name": "variant",
+            "type": "'default'|'secondary'|'destructive'|'outline'|'ghost'|'link'",
+            "default": "default",
+            "values": ["default", "secondary", "destructive", "outline", "ghost", "link"],
+            "description": "The visual style variant."
+        },
+        {
+            "name": "as",
+            "type": "'span'|'a'",
+            "default": "span",
+            "values": ["span", "a"],
+            "description": "The HTML tag to render; use `a` when the badge navigates."
+        },
+        {
+            "name": "color",
+            "type": "string|null",
+            "default": null,
+            "description": "A CSS colour replacing the colour of the variant, in a data attribute the stylesheet reads where the browser types attr(); anything else than a colour is left out."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "variant",
+            "class": "isSecondary isDanger isOutline isGhost isLink",
+            "description": "isDanger for destructive; no class for default."
+        },
+        {
+            "prop": "color",
+            "class": null,
+            "description": "data-color, read by the stylesheet."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "None; link with as=\"a\" and an href.",
+        "keyboard": "None, or that of the link.",
+        "live": "None.",
+        "wcag": ["1.4.1", "1.4.3", "2.4.4"],
+        "notes": ["The colour says nothing alone: the words do."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an unknown variant",
+            "behaviour": "default."
+        },
+        {
+            "case": "a colour with other characters than those of a colour",
+            "behaviour": "Left out."
+        },
+        {
+            "case": "a colour too light or too dark for its text",
+            "behaviour": "Not checked: the caller chooses it."
+        },
+        {
+            "case": "as=\"a\" without href",
+            "behaviour": "A text that takes no focus."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/PrimitiveRecipesTest.php",
+                "covers": "Each variant, the link, a colour written or refused.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The colour of data-color.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["destructive has not taken the shared name danger yet."]
+    }
+}

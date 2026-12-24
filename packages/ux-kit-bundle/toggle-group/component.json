@@ -1,0 +1,139 @@
+{
+    "name": "ToggleGroup",
+    "summary": "Toggles that belong together: radio buttons for one choice, checkboxes for several.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isToggle", "isOutline", "isSmall", "isLarge", "isToggleGroup", "isToggleInput"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
+        "html": "A div with role group around labels, each with an input of type radio or checkbox."
+    },
+    "props": [
+        {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "The name of the form field the toggles share."
+        },
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the group is about, read by screen readers."
+        },
+        {
+            "name": "type",
+            "type": "'single'|'multiple'",
+            "default": "single",
+            "values": ["single", "multiple"],
+            "description": "Whether one toggle or several can be pressed."
+        },
+        {
+            "name": "value",
+            "type": "string|list<string>|null",
+            "default": null,
+            "description": "The value or the values pressed on initial render."
+        },
+        {
+            "name": "variant",
+            "type": "'default'|'outline'",
+            "default": "default",
+            "values": ["default", "outline"],
+            "description": "The visual style variant of the toggles."
+        },
+        {
+            "name": "size",
+            "type": "'default'|'sm'|'lg'",
+            "default": "default",
+            "values": ["default", "sm", "lg"],
+            "description": "The size of the toggles."
+        },
+        {
+            "name": "disabled",
+            "type": "bool",
+            "default": false,
+            "description": "Whether every toggle is disabled."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "type",
+            "class": null,
+            "description": "data-type; radio buttons for single, checkboxes for multiple."
+        },
+        {
+            "prop": "variant",
+            "class": "isOutline",
+            "description": "On each toggle, for outline."
+        },
+        {
+            "prop": "size",
+            "class": "isSmall isLarge",
+            "description": "On each toggle, for sm and lg."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "group, named by label.",
+        "keyboard": "single: one Tab, the arrows choose. multiple: Tab reaches each, the space bar presses it. By the browser.",
+        "live": "None.",
+        "wcag": ["1.3.1", "1.4.1", "2.1.1", "2.4.7", "4.1.2"],
+        "notes": ["Its part is ToggleGroup:Item; an icon alone needs hidden words."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "The toggles whose value is given are pressed.",
+            "next": ["disabled"]
+        },
+        {
+            "name": "disabled",
+            "description": "The whole group, or one toggle.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "multiple with a name without []",
+            "behaviour": "It is added, for PHP to read them all."
+        },
+        {
+            "case": "single",
+            "behaviour": "A choice made cannot be taken back."
+        },
+        {
+            "case": "several values with single",
+            "behaviour": "Each is written checked; the browser keeps the last."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "One choice, several, the name with [], disabled, the variants on each toggle.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The arrows move the choice.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

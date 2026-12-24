@@ -130,7 +130,7 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 |---|---|---|
 | Logo | `logo/templates/components/Logo.html.twig` | `templates/components/Logo.html.twig` |
 | AnimatedHeadline | `animated-headline/templates/components/AnimatedHeadline.html.twig` | `templates/components/AnimatedHeadline.html.twig` |
-| AnimatedHeadline | `animated-headline/assets/controllers/animated_headline_controller.js` | `assets/controllers/animated_headline_controller.js` |
+| AnimatedHeadline | `animated-headline/assets/controllers/` | `assets/controllers/` |
 | Illustration | `illustration/templates/components/Illustration.html.twig` | `templates/components/Illustration.html.twig` |
 | Image | `image/templates/components/` | `templates/components/` |
 | Image | `image/assets/controllers/` | `assets/controllers/` |

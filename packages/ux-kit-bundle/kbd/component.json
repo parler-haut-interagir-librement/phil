@@ -1,0 +1,64 @@
+{
+    "name": "Kbd",
+    "summary": "A key of the keyboard, or the keys of a shortcut.",
+    "lot": "A",
+    "element": "kbd",
+    "classes": ["isKbdGroup"],
+    "pattern": {
+        "apg": null,
+        "html": "A kbd; Kbd:Group, a kbd around several."
+    },
+    "props": [],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "None.",
+        "keyboard": "None: it names a key and listens to none.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.3.1"],
+        "notes": ["Screen readers read the text: write the name of the key, or give its symbol hidden words."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "a symbol alone",
+            "behaviour": "Read as the screen reader reads it, or not at all."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "The key and the group.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

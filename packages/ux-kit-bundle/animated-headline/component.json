@@ -1,0 +1,193 @@
+{
+    "name": "AnimatedHeadline",
+    "summary": "A headline whose words are revealed one after the other.",
+    "lot": "A",
+    "element": "h1 to h6",
+    "classes": ["isHeadline", "isVisuallyHidden", "isReveal", "isCurrent", "isRevealToggle"],
+    "pattern": {
+        "apg": null,
+        "html": "A heading of the level given, with its text hidden from sight and a button when it cycles."
+    },
+    "props": [
+        {
+            "name": "words",
+            "type": "list<string>|string",
+            "required": true,
+            "description": "The word, or the words to cycle through; one word is revealed once."
+        },
+        {
+            "name": "text",
+            "type": "string|null",
+            "default": null,
+            "description": "Static text before the words."
+        },
+        {
+            "name": "suffix",
+            "type": "string|null",
+            "default": null,
+            "description": "Static text after the words."
+        },
+        {
+            "name": "level",
+            "type": "int",
+            "default": 1,
+            "description": "The level of the heading, from 1 to 6."
+        },
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers read instead of the text, the words joined and the suffix."
+        },
+        {
+            "name": "separator",
+            "type": "string",
+            "default": ", ",
+            "description": "What joins the words in what screen readers read."
+        },
+        {
+            "name": "pause",
+            "type": "int",
+            "default": 2500,
+            "description": "Milliseconds a word rests before the next one."
+        },
+        {
+            "name": "duration",
+            "type": "int",
+            "default": 600,
+            "description": "Milliseconds the clip takes to close, and as many to open."
+        },
+        {
+            "name": "loop",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the words keep cycling, with a pause/play button, instead of playing through once."
+        },
+        {
+            "name": "pauseLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The button's text while the words cycle, with `loop`; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "playLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The button's text while they are paused, with `loop`; that of the phil_ux_kit catalog when null."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "animated-headline",
+        "core": "animated_headline_core.js",
+        "values": {
+            "pause": "Milliseconds a word rests before the clip closes on it.",
+            "duration": "Milliseconds the clip takes to close, and as many to open.",
+            "loop": "Whether the words keep cycling, with a pause/play button, instead of playing through once.",
+            "pauseLabel": "The button's text while the words cycle.",
+            "playLabel": "The button's text while the reader has paused them."
+        },
+        "events": []
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["animated_headline.pause", "animated_headline.play"]
+    },
+    "a11y": {
+        "role": "heading, read whole from its hidden copy.",
+        "keyboard": "With loop, the pause button; none otherwise.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.2.2", "2.3.3", "4.1.2"],
+        "notes": [
+            "The moving words are hidden from screen readers: nothing is announced.",
+            "The heading keeps its name apart from the text of its button."
+        ]
+    },
+    "states": [
+        {
+            "name": "still",
+            "description": "One word shown.",
+            "next": []
+        },
+        {
+            "name": "playing",
+            "description": "The words go by.",
+            "next": ["held", "paused", "still"]
+        },
+        {
+            "name": "held",
+            "description": "Under the pointer or the focus, or in a hidden tab.",
+            "next": ["playing"]
+        },
+        {
+            "name": "paused",
+            "description": "By its button.",
+            "next": ["playing"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript, or under prefers-reduced-motion",
+            "behaviour": "The first word stands still."
+        },
+        {
+            "case": "several words without loop",
+            "behaviour": "Played once, within five seconds, back to the first."
+        },
+        {
+            "case": "one word with loop",
+            "behaviour": "No cycle and no button."
+        },
+        {
+            "case": "a level under 1 or beyond 6",
+            "behaviour": "Brought back to the nearest."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/AnimatedHeadlineTest.php",
+                "covers": "The hidden copy, the words, the button, the level.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/animated_headline.test.mjs",
+                "covers": "The controller: the run, the pause, reduced motion.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It moves to the next word and pauses.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

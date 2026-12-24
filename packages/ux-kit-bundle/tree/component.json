@@ -1,0 +1,111 @@
+{
+    "name": "Tree",
+    "summary": "A tree of items to open, fold and choose.",
+    "lot": "A",
+    "element": "ul",
+    "classes": ["isTree", "isTreeItem", "isTreeRow", "isTreeToggle", "isTreeLabel", "isTreeGroup"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/treeview/",
+        "html": "A ul of li, their branches ul."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What screen readers call the tree."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "tree",
+        "core": "tree_core.js",
+        "values": {},
+        "events": [
+            {
+                "name": "tree:select",
+                "description": "An item was chosen; detail holds its value."
+            }
+        ]
+    },
+    "translations": null,
+    "a11y": {
+        "role": "tree, named by label; treeitem and group.",
+        "keyboard": "One stop of the Tab key; the up and down arrows, Home, End and the first letters move; the forward arrow opens or enters, the back arrow folds or leaves; Enter and Space choose.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.1.1", "2.4.3", "4.1.2"],
+        "notes": ["The arrows are mirrored right to left.", "Its part is Tree:Item."]
+    },
+    "states": [
+        {
+            "name": "folded",
+            "description": "A branch whose items are out of reach.",
+            "next": ["unfolded"]
+        },
+        {
+            "name": "unfolded",
+            "description": "A branch whose items show.",
+            "next": ["folded"]
+        },
+        {
+            "name": "chosen",
+            "description": "The item with aria-selected, one at a time.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "Everything shows, folded or not."
+        },
+        {
+            "case": "an item with href",
+            "behaviour": "Enter follows its link."
+        },
+        {
+            "case": "the keys with Control, Alt or Command",
+            "behaviour": "Left to the browser."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The items, the branches, a link.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/own_recipes.test.mjs",
+                "covers": "The controller: the keys, the folding, the choice.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. It moves at the keyboard and folds.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": ["The same letter typed again does not go to the next item that starts with it (VB8)."]
+    }
+}

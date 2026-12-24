@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
-import LightboxController, { hasInvokers, hasLightDismiss, isOutside } from '../../lightbox/assets/controllers/lightbox_controller.js';
+import LightboxController from '../../lightbox/assets/controllers/lightbox_controller.js';
+import { hasInvokers, hasLightDismiss, isOutside } from '../../lightbox/assets/controllers/lightbox_core.js';
 import { browser, FakeElement, stimulate } from './fake.mjs';
 
 beforeEach(() => {

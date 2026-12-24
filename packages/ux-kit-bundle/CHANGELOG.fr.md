@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=094c424092bcf485e618cb24b512a7c60cd32b0fd45d06db238d166c906139c3 -->
+<!-- phil-dev source-sha256=0692dcee6ccddb6b745ceacb734a3864573368bd4933dcc22fc60cd610035a3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,10 @@ La prochaine version est la 0.11.0-alpha.
 
 ### Modifié
 
+- **Rupture.** Les fonctions et les constantes qu'un contrôleur du kit exportait sont dans le noyau à côté de lui :
+  `moved` dans `tabs_core.js`, `iso`, `parse` et `weeks` dans `date_picker_core.js`, `hiddenAfter` dans
+  `sticky_header_core.js`, et ainsi de suite ; `stored()` de `ThemeSwitcher` prend une fonction qui donne le stockage,
+  puis la clé. La copie d'une recette prend ensemble son contrôleur et son noyau. Rien ne change dans la page.
 - **Rupture.** Les mots d'`Image`, de `Picture`, de `Lightbox`, de `Gallery`, de `Video`, de `Carousel`, de
   `ReactionPicker`, de `Podium`, de `ScratchCard`, d'`AnimatedHeadline`, de `Celebration` et de `SeasonalDecor` viennent
   aussi des catalogues `phil_ux_kit` : plus aucune recette n'écrit d'anglais dans une page en français. Leurs props,
@@ -57,6 +61,11 @@ La prochaine version est la 0.11.0-alpha.
 
 ### Ajouté
 
+- Un noyau en JavaScript pur pour chaque recette à comportement, sans Stimulus ni dépendance, qui reçoit en arguments ce
+  qu'il lui faut : ce que fait une touche, où va le focus, ce qui est gardé des fichiers donnés. Le contrôleur le branche
+  sur la page ; un autre framework ou un composant web peut prendre le noyau seul.
+- `assets/listbox_core.js` et `assets/toolbar_core.js` : les touches et les déplacements d'une liste à choix simple et
+  d'une barre d'outils, pour un éditeur, en attendant leurs recettes.
 - `phil_ux_kit()`, le nom d'un composant du kit pour les gabarits d'un bundle, dans le sous-dossier de la configuration
   `ux_toolkit` ou de `phil_ux_kit.components.subdirectory` ; une seule fonction à la place de la copie que tenait chaque
   bundle.
@@ -70,7 +79,8 @@ La prochaine version est la 0.11.0-alpha.
 - La recette `Highlight`, le filtre `highlight_terms` et le noyau `highlight_core.js` : les mots cherchés dans des
   éléments `mark`, quels que soient leur casse, leurs accents et leurs ligatures.
 - Les filtres `signed`, `value_change`, `number_compact`, `bytes` et `duration_long`, écrits par ICU.
-- Le `component.json` de `RelativeTime`, de `Link` et de `Highlight`.
+- Le `component.json` de chaque recette : ses props, ses variantes, son contrôleur, ses messages, son accessibilité, ses
+  états, ses cas limites, ses tests et ses défauts connus, vérifié contre ses gabarits.
 - La cible de navigateurs des recettes, Baseline « newly available », dans le guide d'installation.
 - axe-core audite chaque recette dans les tests navigateur, et de nouveau le contraste de chaque texte sous le pointeur,
   enfoncé et au focus ; la suite vérifie aussi les états en couleurs forcées. L'apparence suit `phil/ux-css` 0.9.

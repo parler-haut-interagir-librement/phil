@@ -1,0 +1,118 @@
+{
+    "name": "StickyHeader",
+    "summary": "The header of the page, kept at the top of the screen, which may slide away while the reader scrolls down.",
+    "lot": "A",
+    "element": "header",
+    "classes": ["isStickyHeader", "hasHideOnScroll"],
+    "pattern": {
+        "apg": null,
+        "html": "A header."
+    },
+    "props": [
+        {
+            "name": "hideOnScroll",
+            "type": "bool",
+            "default": false,
+            "description": "Whether it slides away while the reader scrolls down."
+        },
+        {
+            "name": "threshold",
+            "type": "int",
+            "default": 8,
+            "description": "How far the page scrolls, in CSS pixels, before the header slides away or back."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "hideOnScroll",
+            "class": "hasHideOnScroll",
+            "description": "It slides away."
+        }
+    ],
+    "controller": {
+        "identifier": "sticky-header",
+        "core": "sticky_header_core.js",
+        "values": {
+            "hideOnScroll": "Whether it slides away while the reader scrolls down.",
+            "threshold": "Pixels scrolled before it hides or shows."
+        },
+        "events": []
+    },
+    "translations": null,
+    "a11y": {
+        "role": "banner, outside of an article or a section.",
+        "keyboard": "That of its content; hidden, it is inert.",
+        "live": "None.",
+        "wcag": ["2.1.1", "2.3.3", "2.4.3", "2.4.11"],
+        "notes": ["The scroll padding of the page follows its height: anchors and the focus stop below it."]
+    },
+    "states": [
+        {
+            "name": "shown",
+            "description": "At the top of the screen.",
+            "next": ["hidden"]
+        },
+        {
+            "name": "hidden",
+            "description": "With hideOnScroll, inert and out of sight.",
+            "next": ["shown"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "It stays; the scroll padding does not follow its height."
+        },
+        {
+            "case": "the focus inside, or motion reduced",
+            "behaviour": "It never hides."
+        },
+        {
+            "case": "two of them in a page",
+            "behaviour": "The last measured gives the scroll padding: keep one."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "Shown and reachable, never rendered hidden.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/theme_sticky_header.test.mjs",
+                "covers": "The controller: its height, hidden, shown, inert.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. As written, without its controller.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": [
+            "The controller is not loaded in the page of the browser tests: its behaviour is covered by node --test alone."
+        ]
+    }
+}

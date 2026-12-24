@@ -1,0 +1,107 @@
+{
+    "name": "Switch",
+    "summary": "An on and off control: a checkbox with the role switch.",
+    "lot": "A",
+    "element": "input",
+    "classes": ["isSwitch", "isSmall"],
+    "pattern": {
+        "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
+        "html": "An input of type checkbox with role switch."
+    },
+    "props": [
+        {
+            "name": "size",
+            "type": "'default'|'sm'",
+            "default": "default",
+            "values": ["default", "sm"],
+            "description": "The switch size."
+        },
+        {
+            "name": "checked",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the switch is initially checked."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "size",
+            "class": "isSmall",
+            "description": "Written for sm."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "switch.",
+        "keyboard": "The space bar turns it, by the browser.",
+        "live": "None.",
+        "wcag": ["1.3.1", "1.4.11", "2.5.8", "3.3.2", "4.1.2"],
+        "notes": [
+            "Named by a Label; the name does not change with the state.",
+            "Inside a Field with for, it takes the identifier, aria-describedby and aria-invalid."
+        ]
+    },
+    "states": [
+        {
+            "name": "off",
+            "description": "Not submitted.",
+            "next": ["on", "disabled"]
+        },
+        {
+            "name": "on",
+            "description": "Submitted with its value.",
+            "next": ["off", "disabled"]
+        },
+        {
+            "name": "disabled",
+            "description": "The disabled attribute.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an attribute of the page",
+            "behaviour": "Every attribute reaches the element, and wins over what a field gives."
+        },
+        {
+            "case": "a page without a script",
+            "behaviour": "The control works whole: the browser alone runs it."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/FormRecipesTest.php",
+                "covers": "The checkbox, its role, its sizes, checked.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/NativeRecipesTest.php",
+                "covers": "Inside a Field, the links of the field.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. The space bar turns it.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

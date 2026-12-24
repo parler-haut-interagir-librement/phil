@@ -1,0 +1,85 @@
+{
+    "name": "ButtonGroup",
+    "summary": "Buttons that belong together, joined.",
+    "lot": "A",
+    "element": "div",
+    "classes": ["isButtonGroup", "isVertical", "isButtonGroupText"],
+    "pattern": {
+        "apg": null,
+        "html": "A div with role group around buttons."
+    },
+    "props": [
+        {
+            "name": "orientation",
+            "type": "'horizontal'|'vertical'",
+            "default": "horizontal",
+            "values": ["horizontal", "vertical"],
+            "description": "The layout direction of the button group."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "orientation",
+            "class": "isVertical",
+            "description": "Written for vertical, one above the other."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "group.",
+        "keyboard": "Each button is reached by Tab: it is no toolbar and the arrows do nothing.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.4.7", "2.5.8", "4.1.2"],
+        "notes": [
+            "Named by aria-label, which the page writes.",
+            "Its parts are Separator, through the recipe Separator, and Text."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "The buttons as written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without aria-label",
+            "behaviour": "A group without a name: a screen reader says it joins buttons, not why."
+        },
+        {
+            "case": "ButtonGroup:Text with another tag",
+            "behaviour": "A div, unless as is span."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/PrimitiveRecipesTest.php",
+                "covers": "The group, its orientation, its separator and its text.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

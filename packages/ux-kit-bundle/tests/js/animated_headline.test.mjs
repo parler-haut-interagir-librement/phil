@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import AnimatedHeadlineController, { BUDGET, next, timing } from '../../animated-headline/assets/controllers/animated_headline_controller.js';
+import AnimatedHeadlineController from '../../animated-headline/assets/controllers/animated_headline_controller.js';
+import { BUDGET, next, timing } from '../../animated-headline/assets/controllers/animated_headline_core.js';
 
 class ClassList {
     constructor(...names) { this.names = new Set(names); }

@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { textOf } from './copy_button_core.js';
 
 /*
  * Copies a text to the clipboard, says so on the button for a moment and in the live region. The button shows only
@@ -37,13 +38,7 @@ export default class extends Controller {
     }
 
     #text() {
-        if (this.sourceValue === '') {
-            return this.textValue;
-        }
-
-        const source = document.querySelector(this.sourceValue);
-
-        return source?.value ?? source?.textContent ?? '';
+        return this.sourceValue === '' ? this.textValue : textOf(document.querySelector(this.sourceValue));
     }
 
     #say(message) {

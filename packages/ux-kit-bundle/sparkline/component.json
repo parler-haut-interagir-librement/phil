@@ -1,0 +1,111 @@
+{
+    "name": "Sparkline",
+    "summary": "A small line of values, drawn by the server.",
+    "lot": "A",
+    "element": "svg",
+    "classes": ["isSparkline", "isSparklineArea", "isSparklineLine", "isSparklineDot"],
+    "pattern": {
+        "apg": null,
+        "html": "An svg with role img."
+    },
+    "props": [
+        {
+            "name": "values",
+            "type": "array",
+            "required": true,
+            "description": "The values, oldest first."
+        },
+        {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the line says, read by screen readers."
+        },
+        {
+            "name": "width",
+            "type": "int",
+            "default": 96,
+            "description": "The width of the drawing."
+        },
+        {
+            "name": "height",
+            "type": "int",
+            "default": 24,
+            "description": "The height of the drawing."
+        },
+        {
+            "name": "area",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the area under the line is filled."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "area",
+            "class": null,
+            "description": "A polygon under the line."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "img, named by label.",
+        "keyboard": "None.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.4.11"],
+        "notes": [
+            "label says the conclusion, \"up a third since May\": the shape says nothing to a screen reader."
+        ]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "no value",
+            "behaviour": "Nothing is written."
+        },
+        {
+            "case": "one value, or all equal",
+            "behaviour": "A dot, or a flat line, at mid height."
+        },
+        {
+            "case": "more than 365 values",
+            "behaviour": "The last 365."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The line, its area, flat, empty, the last values kept.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

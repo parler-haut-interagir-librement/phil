@@ -1,0 +1,162 @@
+{
+    "name": "ThemeSwitcher",
+    "summary": "The choice of the colour scheme: light, dark or that of the system.",
+    "lot": "A",
+    "element": "fieldset",
+    "classes": ["isThemeSwitcher", "isToggleGroup", "isVisuallyHidden", "isToggle", "isOutline", "isToggleInput"],
+    "pattern": {
+        "apg": null,
+        "html": "A fieldset of three inputs of type radio, and a script for the head."
+    },
+    "props": [
+        {
+            "name": "label",
+            "type": "string|null",
+            "default": null,
+            "description": "What screen readers call the group; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "lightLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the light scheme; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "darkLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the dark scheme; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "systemLabel",
+            "type": "string|null",
+            "default": null,
+            "description": "The name of the scheme of the system; that of the phil_ux_kit catalog when null."
+        },
+        {
+            "name": "name",
+            "type": "string",
+            "default": "theme",
+            "description": "The name of the radio buttons, unique in the page."
+        },
+        {
+            "name": "storageKey",
+            "type": "string",
+            "default": "theme",
+            "description": "The key of the choice in the storage of the browser, the same as that of the script."
+        }
+    ],
+    "variants": [],
+    "controller": {
+        "identifier": "theme-switcher",
+        "core": "theme_switcher_core.js",
+        "values": {
+            "key": "The key the choice is stored under."
+        },
+        "events": [
+            {
+                "name": "theme-switcher:change",
+                "description": "The scheme changed; detail holds it."
+            }
+        ]
+    },
+    "translations": {
+        "domain": "phil_ux_kit",
+        "keys": ["theme_switcher.label", "theme_switcher.light", "theme_switcher.dark", "theme_switcher.system"]
+    },
+    "a11y": {
+        "role": "group, named by its legend; three radio buttons.",
+        "keyboard": "That of radio buttons: Tab, then the arrows.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.1.1", "4.1.2"],
+        "notes": [
+            "Its part ThemeSwitcher:Script writes the choice before the first paint.",
+            "The text of that script never changes: a policy allows it by its hash or its nonce."
+        ]
+    },
+    "states": [
+        {
+            "name": "system",
+            "description": "No data-theme: the page follows the system.",
+            "next": ["light", "dark"]
+        },
+        {
+            "name": "light",
+            "description": "data-theme=\"light\" on the root.",
+            "next": ["dark", "system"]
+        },
+        {
+            "name": "dark",
+            "description": "data-theme=\"dark\" on the root.",
+            "next": ["light", "system"]
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "without JavaScript",
+            "behaviour": "The group stays hidden; the page follows the system."
+        },
+        {
+            "case": "a choice made in another tab",
+            "behaviour": "Followed here."
+        },
+        {
+            "case": "another storageKey",
+            "behaviour": "Give the same to ThemeSwitcher:Script."
+        },
+        {
+            "case": "the storage refused",
+            "behaviour": "The choice holds for the page alone."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/OwnRecipesTest.php",
+                "covers": "The three choices, their words, the script and its hash.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/theme_sticky_header.test.mjs",
+                "covers": "The controller: the choice, another tab, the storage refused.",
+                "result": "passed"
+            },
+            {
+                "suite": "node --test",
+                "file": "tests/js/cores.test.mjs",
+                "covers": "Its core stands without Stimulus.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/CatalogWordsTest.php",
+                "covers": "Its words in English and in French, then those of the page in their place, escaped.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left. As written, without its controller.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": [
+            "With the storage refused, the choice is lost when the element is taken out of the page and put back.",
+            "The controller is not loaded in the page of the browser tests: its behaviour is covered by node --test alone."
+        ]
+    }
+}

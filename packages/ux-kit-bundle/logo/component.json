@@ -1,0 +1,219 @@
+{
+    "name": "Logo",
+    "summary": "A logo with its formats, its densities and its variants, linked to the home page when it has an address.",
+    "lot": "A",
+    "element": "span or a",
+    "classes": ["isLogo"],
+    "pattern": {
+        "apg": null,
+        "html": "A span, or an a with its href, around a Picture."
+    },
+    "props": [
+        {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "description": "The image shown where neither AVIF nor WebP is read, PNG or SVG; \"{theme}\" and \"{locale}\" in it are replaced."
+        },
+        {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "description": "The text alternative, the name the logo writes; an empty string only when that name is written next to it."
+        },
+        {
+            "name": "webp",
+            "type": "string|array<int|string,string>|null",
+            "default": null,
+            "description": "A WebP source, offered after the AVIF one: a URL or a map of densities to URLs; \"{theme}\" and \"{locale}\" in it are replaced."
+        },
+        {
+            "name": "avif",
+            "type": "string|array<int|string,string>|null",
+            "default": null,
+            "description": "An AVIF source, offered first: a URL or a map of densities to URLs; \"{theme}\" and \"{locale}\" in it are replaced."
+        },
+        {
+            "name": "dark",
+            "type": "string|array<int|string,string>|null",
+            "default": null,
+            "description": "The logo drawn for a dark system, offered where prefers-color-scheme is dark: a URL or a map of densities to URLs; \"{theme}\" and \"{locale}\" in it are replaced."
+        },
+        {
+            "name": "still",
+            "type": "string|array<int|string,string>|null",
+            "default": null,
+            "description": "The still logo of an animated one, offered where prefers-reduced-motion is reduce: a URL or a map of densities to URLs; \"{theme}\" and \"{locale}\" in it are replaced."
+        },
+        {
+            "name": "forced",
+            "type": "string|array<int|string,string>|null",
+            "default": null,
+            "description": "The logo drawn for forced colours, offered first where forced-colors is active: a URL or a map of densities to URLs; \"{theme}\" and \"{locale}\" in it are replaced."
+        },
+        {
+            "name": "srcset",
+            "type": "string|array<int|string,string>|null",
+            "default": null,
+            "description": "The densities of the fallback image, as HTML writes them or a map of densities to URLs; \"{theme}\" and \"{locale}\" in them are replaced."
+        },
+        {
+            "name": "theme",
+            "type": "string|null",
+            "default": null,
+            "description": "The theme written in place of \"{theme}\", such as \"default\" or \"dark\"."
+        },
+        {
+            "name": "locale",
+            "type": "string|null",
+            "default": null,
+            "description": "The locale written in place of \"{locale}\", such as \"fr\"."
+        },
+        {
+            "name": "href",
+            "type": "string|null",
+            "default": null,
+            "description": "A link around the logo, usually to the home page."
+        },
+        {
+            "name": "width",
+            "type": "int|null",
+            "default": null,
+            "description": "The width of the image, to reserve its space before it loads."
+        },
+        {
+            "name": "height",
+            "type": "int|null",
+            "default": null,
+            "description": "The height of the image, to reserve its space before it loads."
+        },
+        {
+            "name": "loading",
+            "type": "string",
+            "default": "eager",
+            "values": ["eager", "lazy"],
+            "description": "How the image loads: \"eager\" above the fold, \"lazy\" below it."
+        },
+        {
+            "name": "priority",
+            "type": "bool",
+            "default": false,
+            "description": "Whether the logo is the main image of the page: fetched first and preloaded through Symfony WebLink, as for Picture."
+        },
+        {
+            "name": "layout",
+            "type": "string|null",
+            "default": null,
+            "description": "How the image fills its container, as for Image: \"fixed\", \"constrained\" or \"full-width\"."
+        },
+        {
+            "name": "aspect",
+            "type": "string|null",
+            "default": null,
+            "description": "The ratio of the image's box, as for Image."
+        },
+        {
+            "name": "fit",
+            "type": "string|null",
+            "default": null,
+            "description": "How the image fills its box, \"cover\" or \"contain\"."
+        },
+        {
+            "name": "position",
+            "type": "string|null",
+            "default": null,
+            "description": "Where the image is cropped in its box."
+        }
+    ],
+    "variants": [
+        {
+            "prop": "href",
+            "class": null,
+            "description": "An a in place of the span."
+        },
+        {
+            "prop": "dark",
+            "class": null,
+            "description": "A source for a dark system."
+        },
+        {
+            "prop": "forced",
+            "class": null,
+            "description": "A source for forced colours."
+        },
+        {
+            "prop": "still",
+            "class": null,
+            "description": "A source where motion is reduced."
+        }
+    ],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "img; link with href.",
+        "keyboard": "That of the link.",
+        "live": "None.",
+        "wcag": ["1.1.1", "1.4.11", "2.3.3", "2.4.4"],
+        "notes": ["alt is the name the logo writes; with href, it is the name of the link: never empty then."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "As written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "an address image_origin() refuses, or javascript:",
+            "behaviour": "The image is left out."
+        },
+        {
+            "case": "{theme} or {locale} without its prop",
+            "behaviour": "Left as it is in the address."
+        },
+        {
+            "case": "width and height missing",
+            "behaviour": "The logo keeps no place while it loads."
+        },
+        {
+            "case": "the theme chosen on the page",
+            "behaviour": "dark follows the system alone; {theme} follows the server."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/LogoTest.php",
+                "covers": "An image alone, the formats by density, the theme and the locale, the link, a refused address, alt required.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/ImageCheckTest.php",
+                "covers": "The warnings of image_check() through it.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}

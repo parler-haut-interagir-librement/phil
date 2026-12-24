@@ -12,6 +12,10 @@ The next version is 0.11.0-alpha.
 
 ### Changed
 
+- **Break.** The functions and constants a controller of the kit exported are in the core beside it: `moved` in
+  `tabs_core.js`, `iso`, `parse` and `weeks` in `date_picker_core.js`, `hiddenAfter` in `sticky_header_core.js`, and so
+  on for each; `stored()` of `ThemeSwitcher` takes a function that gives the storage, then the key. A copy of a recipe
+  takes its controller and its core together. Nothing changes in the page.
 - **Break.** The words of `Image`, `Picture`, `Lightbox`, `Gallery`, `Video`, `Carousel`, `ReactionPicker`, `Podium`,
   `ScratchCard`, `AnimatedHeadline`, `Celebration` and `SeasonalDecor` come from the `phil_ux_kit` catalogs too: no
   recipe writes English in a French page any more. Their props, `closeLabel`, `descriptionLabel`, `slideLabel`,
@@ -54,6 +58,11 @@ The next version is 0.11.0-alpha.
 
 ### Added
 
+- A core in plain JavaScript for every recipe with a behaviour, without Stimulus nor any dependency, which takes what it
+  needs as arguments: what a key does, where the focus goes, what is kept of the files given. The controller plugs it
+  into the page; another framework or a web component may take the core alone.
+- `assets/listbox_core.js` and `assets/toolbar_core.js`: the keys and the moves of a list box with a single choice and of
+  a toolbar, for an editor, until their recipes come.
 - `phil_ux_kit()`, the name of a component of the kit for the templates of a bundle, in the subdirectory of the
   `ux_toolkit` configuration or of `phil_ux_kit.components.subdirectory`; one function in place of the copy each bundle
   held.
@@ -67,7 +76,8 @@ The next version is 0.11.0-alpha.
 - The `Highlight` recipe, the filter `highlight_terms` and the core `highlight_core.js`: the words searched for in `mark`
   elements, whatever their case, their accents and their ligatures.
 - The filters `signed`, `value_change`, `number_compact`, `bytes` and `duration_long`, written by ICU.
-- The `component.json` of `RelativeTime`, `Link` and `Highlight`.
+- The `component.json` of every recipe: its props, variants, controller, messages, accessibility, states, edge cases,
+  tests and known issues, checked against its templates.
 - The target of browsers of the recipes, Baseline newly available, in the installation guide.
 - axe-core audits every recipe in the browser tests, and the contrast of every text again under the pointer, pressed and
   focused; the suite also checks the states under forced colours. The look follows `phil/ux-css` 0.9.

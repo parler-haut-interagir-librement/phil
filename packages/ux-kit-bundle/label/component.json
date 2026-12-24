@@ -1,0 +1,68 @@
+{
+    "name": "Label",
+    "summary": "The name of a form control.",
+    "lot": "A",
+    "element": "label",
+    "classes": [],
+    "pattern": {
+        "apg": null,
+        "html": "A label, its for the identifier of the control, or around the control."
+    },
+    "props": [],
+    "variants": [],
+    "controller": null,
+    "translations": null,
+    "a11y": {
+        "role": "None: it names its control.",
+        "keyboard": "None; a click focuses the control, by the browser.",
+        "live": "None.",
+        "wcag": ["1.3.1", "2.5.3", "3.3.2", "4.1.2"],
+        "notes": ["Inside a Field, Field:Label takes its for from the field."]
+    },
+    "states": [
+        {
+            "name": "rest",
+            "description": "The label as written.",
+            "next": []
+        }
+    ],
+    "edgeCases": [
+        {
+            "case": "neither for nor a control inside",
+            "behaviour": "The label names nothing: the caller writes one or the other."
+        },
+        {
+            "case": "data-slot given",
+            "behaviour": "It replaces label."
+        }
+    ],
+    "tests": {
+        "automated": [
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Functional/FormRecipesTest.php",
+                "covers": "The label and its for.",
+                "result": "passed"
+            },
+            {
+                "suite": "PHPUnit",
+                "file": "tests/Unit/ComponentManifestTest.php",
+                "covers": "This file against the recipe: its props, its classes, its controller and its messages.",
+                "result": "passed"
+            },
+            {
+                "suite": "Panther",
+                "file": "tests/Browser/InteractiveRecipesTest.php",
+                "covers": "axe-core, WCAG 2.2 A and AA, in clear, in dark and right to left.",
+                "result": "passed"
+            }
+        ],
+        "manual": [
+            {
+                "what": "NVDA with Firefox, VoiceOver with Safari, TalkBack with Chrome",
+                "result": "not done"
+            }
+        ],
+        "knownIssues": []
+    }
+}
