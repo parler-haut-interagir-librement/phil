@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mercure\Jwt\StaticTokenProvider;
 use Symfony\Component\Mercure\MockHub;
+use Symfony\Component\Mercure\ProtocolVersion;
 use Symfony\Component\Mercure\Update;
 
 #[CoversClass(MercureWhiteboardUpdates::class)]
@@ -53,14 +54,21 @@ final class MercureWhiteboardUpdatesTest extends TestCase
         $updates = new MercureWhiteboardUpdates($this->hub(), 'https://example.com/boards/{id}/live');
 
         self::assertSame('https://example.com/boards/a%20b/live', $updates->topic('a b'));
-        self::assertSame('https://public.test/mercure?topic='.rawurlencode('https://example.com/boards/a%20b/live'), $updates->subscribeUrl('a b'));
+        self::assertSame('https://public.test/mercure?match='.rawurlencode('https://example.com/boards/a%20b/live'), $updates->subscribeUrl('a b'));
     }
 
     public function testTheSubscriptionAddsItsTopicToAQuery(): void
     {
         $hub = new MockHub('https://hub.test/mercure', new StaticTokenProvider('t'), static fn (Update $update): string => 'id', publicUrl: 'https://public.test/mercure?a=1');
 
-        self::assertSame('https://public.test/mercure?a=1&topic=phil-collab-whiteboard%2Fboards%2Fb', new MercureWhiteboardUpdates($hub)->subscribeUrl('b'));
+        self::assertSame('https://public.test/mercure?a=1&match=phil-collab-whiteboard%2Fboards%2Fb', new MercureWhiteboardUpdates($hub)->subscribeUrl('b'));
+    }
+
+    public function testAHubOfTheFormerProtocolIsGivenTheTopicParameter(): void
+    {
+        $hub = new MockHub('https://hub.test/mercure', new StaticTokenProvider('t'), static fn (Update $update): string => 'id', protocolVersion: ProtocolVersion::Legacy);
+
+        self::assertSame('https://hub.test/mercure?topic=phil-collab-whiteboard%2Fboards%2Fb', new MercureWhiteboardUpdates($hub)->subscribeUrl('b'));
     }
 
     public function testTheTopicHoldsTheBoardId(): void

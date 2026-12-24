@@ -93,7 +93,8 @@ default, with the board id encoded:
 
 The updates are private: they carry the board's content, so the application authorizes each participant to subscribe
 to the topic of their board, through the authorization cookie or a token of the hub, and `subscribeUrl()` gives the
-address their browser subscribes to. The hub gives each update its own id.
+address their browser subscribes to, in the version of the protocol set for the hub: `match` for Mercure 1.0, `topic`
+for a 0.x hub. The hub gives each update its own id.
 
 Another transport implements `WhiteboardUpdates`.
 

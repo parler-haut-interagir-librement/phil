@@ -6,6 +6,16 @@ All notable changes to `phil/collab-whiteboard` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Fixed
+
+- `MercureWhiteboardUpdates::subscribeUrl()` subscribes with `match` on a Mercure 1.0 hub, the default of
+  symfony/mercure 0.10, and with `topic` on a 0.x hub only. It always wrote `topic`, which a 1.0 hub does not take:
+  no change, laser pointer or presenter's view reached the participants.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Changed
