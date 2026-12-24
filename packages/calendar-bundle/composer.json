@@ -57,7 +57,7 @@
         "phil/resource": "^0.1@dev",
         "phil/structured-data": "^0.2@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
-        "phil/ux-kit-bundle": "^0.10@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/asset-mapper": "^8.2",
         "symfony/browser-kit": "^8.2.2",

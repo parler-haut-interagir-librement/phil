@@ -20,6 +20,7 @@ The next version is 0.3.0-alpha.
 
 ### Changed
 
+- The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 - **Break.** The export of a member's data no longer has the key `reception.blocked`: the blocks are read and erased in
   phil/user-blocks. See [Privacy](doc/integrations.md#privacy).
 

@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Changed
+
+- The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
+
 ### Security
 
 - Showing a request no longer marks its conversation read: `RequesterController::show()` wrote the read state on a GET,
