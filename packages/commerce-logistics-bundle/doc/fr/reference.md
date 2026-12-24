@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54ef977043812b2adb59cceb1976a01c389e944674b121a1c93fbfcde4a18841 -->
+<!-- phil-dev source-sha256=b25bdb96a46208c421f7207c5673cd3d69a66b6b2bfec6ef2a7dca7be0dfe06e -->
 # Référence
 
 Chaque type public du module.
@@ -62,8 +62,8 @@ Chaque type public du module.
 | `Application\PaidShipmentAuthorization` | `final readonly class` | Laisse partir une commande dont les paiements couvrent ce qui est dû |
 | `Application\AnyShipmentAuthorization` | `final readonly class` | Laisse partir une commande quand une des autorisations étiquetées le fait |
 | `Application\DenyShipmentForcing` | `final readonly class` | Personne ne force une expédition : l'alias par défaut de `ShipmentForcing` |
-| `Application\DeliveryOptions` | `final readonly class` | Les modes qui desservent une commande qu'aucune ligne n'écarte, ceux qu'une ligne écarte et pourquoi, celui qui est choisi, son coût |
-| `Application\ShippingProcessor` | `final readonly class`, l'`OrderProcessor` du noyau | Les frais de livraison, après les promotions et avant les taxes |
+| `Application\DeliveryOptions` | `final readonly class` | Les modes qui desservent une commande qu'aucune ligne n'écarte, ceux qu'une ligne écarte et pourquoi, celui qui est choisi, celui qui est choisi et ne dessert plus la commande, son coût |
+| `Application\ShippingProcessor` | `final readonly class`, l'`OrderProcessor` du noyau | Les frais de livraison, après les promotions et avant les taxes ; le problème d'un mode qui ne dessert plus la commande |
 | `Application\ShippingTaxProcessor` | `final readonly class`, l'`OrderProcessor` du noyau | Les taxes des frais de livraison, partagées entre les catégories des lignes expédiées, après les taxes du noyau |
 | `Application\ShippingLabels` | `final readonly class` | Les tarifs des transporteurs, les étiquettes, le coût de chaque expédition, la marge d'une commande |
 | `Application\ConventionStock` | `final readonly class` | Les quantités par convention, ce qui reste à imprimer, le chemin d'une commande passée en ligne |

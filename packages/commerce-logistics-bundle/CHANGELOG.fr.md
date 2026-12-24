@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db318a40c267cb0bb60509daadc51d651b6369575ea66d37e4cac490079f419f -->
+<!-- phil-dev source-sha256=cabb804d2b55e46bf7b7d4a59b3bc7803ff989e6fd1dd46ad12a654598639811 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/commerce-logistics-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.2-alpha.
+
+### Corrigé
+
+- Une commande n'est plus passée avec un mode de livraison qui a cessé de la desservir : retiré depuis le choix, d'une
+  autre zone, ou écarté par une ligne. Elle perdait ses frais de livraison et gardait le mode. `ShippingProcessor`
+  laisse maintenant sur la commande le problème `DeliveryMethodWithdrawn` du noyau, jusqu'à ce que le mode la desserve
+  de nouveau ou qu'un autre soit choisi. Le noyau refuse de même une soumission et la modification d'une commande
+  passée : `OrderChanges::confirm()` lève alors `OrderLocked` après avoir rouvert la commande, donc l'application
+  n'enregistre rien. Un code que la boutique ne connaît pas reste à l'application.
+- `DeliveryOptions::withdrawn()` rend le mode de la boutique que la commande a choisi et qui ne la dessert plus, ou `null`.
 
 ## 0.6.1-alpha - 2026-12-22
 

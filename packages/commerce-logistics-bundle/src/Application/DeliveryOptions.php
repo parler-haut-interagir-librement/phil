@@ -72,6 +72,17 @@ final readonly class DeliveryOptions
     }
 
     /**
+     * The method of the store the order chose that no longer serves it: withdrawn, of another zone or currency, or ruled
+     * out by a line. A code the store does not know is the application's own, and is not judged here.
+     */
+    public function withdrawn(Order $order): ?DeliveryMethod
+    {
+        $code = $order->deliveryMethod();
+
+        return null === $code || $this->chosen($order) instanceof DeliveryMethod ? null : $this->methods->findMethod($code);
+    }
+
+    /**
      * What a method costs the order: free once its lines, after their promotions, reach the method's threshold.
      */
     public function costFor(DeliveryMethod $method, Order $order): Money
