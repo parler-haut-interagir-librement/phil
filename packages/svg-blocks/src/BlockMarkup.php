@@ -67,7 +67,7 @@ final readonly class BlockMarkup
     {
         $renderer = $this->renderers[$block->type] ?? throw RenderingFailed::because(\sprintf('Blocks of type "%s" are not drawn.', $block->type));
 
-        return $this->bounded($renderer->render($block));
+        return $this->draw($renderer, $block);
     }
 
     /**
@@ -91,7 +91,7 @@ final readonly class BlockMarkup
             $pending[] = $block->id;
         } else {
             try {
-                $markup = $this->bounded($renderer->render($block));
+                $markup = $this->draw($renderer, $block);
                 $data['rendered'] = ['markup' => $markup, 'key' => $this->signer->sign($block->type, Source::of($block), $markup)];
             } catch (RenderingFailed $failure) {
                 $failures[$block->id] = $failure->getMessage();
@@ -137,8 +137,14 @@ final readonly class BlockMarkup
             && $this->signer->trusts($block, $stored['markup'], $stored['key']);
     }
 
-    private function bounded(string $markup): string
+    private function draw(MarkupRenderer $renderer, Block $block): string
     {
+        if (str_contains(Source::of($block), "\0")) {
+            throw RenderingFailed::because('The source of a drawing has no NUL character.');
+        }
+
+        $markup = $renderer->render($block);
+
         if (mb_strlen($markup) > StoredMarkup::MAX_MARKUP) {
             throw RenderingFailed::because(\sprintf('The drawing is longer than the %d characters a block may keep.', StoredMarkup::MAX_MARKUP));
         }

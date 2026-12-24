@@ -42,6 +42,10 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1"
     },
+    "conflict": {
+        "phil/svg-blocks": "<0.1.5",
+        "phil/svg-blocks-bundle": "<0.1.5"
+    },
     "suggest": {
         "phil/paged-media": "For PdfQrCodes, the QR codes drawn in a PDF document",
         "phil/svg-blocks": "For QrCodeBlockRenderer, the renderer of the qrCode blocks of UJO documents",

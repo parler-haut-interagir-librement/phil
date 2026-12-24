@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=09b22db21d2a3883da040004ab74c73a13f6e88c6c4e6de9cc23be624ba51391 -->
+<!-- phil-dev source-sha256=7e06ff6097e51a66432431eb1cfb447205d52c47afbe74af901c8073393d18e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/svg-blocks-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- Exige `phil/svg-blocks` 0.1.5-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées. La clé d'un dessin ne vaut plus pour un balisage écrit par l'auteur d'un document. Les dessins conservés
+  auparavant sont affichés avec le rendu propre de leurs blocs jusqu'à ce que chaque document soit enregistré ou
+  dessiné de nouveau.
 
 ## 0.1.4-alpha - 2026-12-18
 

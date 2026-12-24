@@ -11,6 +11,7 @@ use Phil\OpenBadges\Rdf\NQuads;
  * One document turned into quads: the expansion and the RDF conversion of JSON-LD 1.1 in a single walk, each node
  * read in its active context — reverted in the nodes a type-scoped context does not propagate to, then given the
  * property-scoped, embedded and type-scoped contexts, in that order.
+ * A received document is held to `ReceivedKeys` besides.
  *
  * @internal
  */
@@ -32,6 +33,7 @@ final class Conversion
     public function __construct(
         private readonly ContextProcessor $contexts,
         private readonly int $max,
+        private readonly bool $received = false,
     ) {
     }
 
@@ -79,6 +81,10 @@ final class Conversion
         }
 
         if (\array_key_exists('@context', $element)) {
+            if ($this->received) {
+                ReceivedKeys::checkContexts($element['@context']);
+            }
+
             $context = $this->contexts->process($context, $element['@context']);
         }
 
@@ -96,11 +102,20 @@ final class Conversion
         $subject = $this->subject($element, $context);
 
         foreach ($types as $type) {
+            if ($this->received) {
+                ReceivedKeys::checkTerm($type, $typeScoped);
+            }
+
             $this->emit($subject, self::TYPE, $this->reference($typeScoped->expandIri($type, true), \sprintf('The type "%s"', $type)), $graph);
         }
 
         foreach ($element as $key => $value) {
             $key = (string) $key;
+
+            if ($this->received) {
+                ReceivedKeys::checkTerm($key, $context);
+            }
+
             $iri = $context->expandIri($key, true);
 
             if (\in_array($iri, ['@context', '@id', '@type'], true) || '@context' === $key) {
@@ -160,17 +175,23 @@ final class Conversion
      */
     private function subject(array $element, ActiveContext $context): string
     {
-        foreach ($element as $key => $value) {
-            if ('@id' === $context->expandIri((string) $key, true)) {
-                if (!\is_string($value)) {
-                    throw InvalidCredential::because('The identifier of a JSON-LD node is a string.');
-                }
+        $keys = array_filter(array_keys($element), static fn (int|string $key): bool => '@id' === $context->expandIri((string) $key, true));
 
-                return $this->reference($context->expandIri($value, false), \sprintf('The identifier "%s"', $value));
-            }
+        if ([] === $keys) {
+            return '_:b'.$this->blanks++;
         }
 
-        return '_:b'.$this->blanks++;
+        if (\count($keys) > 1) {
+            throw InvalidCredential::because('A JSON-LD node has one identifier: two of its keys give one.');
+        }
+
+        $value = $element[array_first($keys)];
+
+        if (!\is_string($value)) {
+            throw InvalidCredential::because('The identifier of a JSON-LD node is a string.');
+        }
+
+        return $this->reference($context->expandIri($value, false), \sprintf('The identifier "%s"', $value));
     }
 
     private function property(string $subject, string $predicate, mixed $value, ActiveContext $context, ?TermDefinition $definition, string $graph, int $depth): void
@@ -221,6 +242,10 @@ final class Conversion
         }
 
         if (\array_key_exists('@list', $value)) {
+            if (1 !== \count($value)) {
+                throw InvalidCredential::because('A JSON-LD list object has "@list" and nothing else.');
+            }
+
             $items = \is_array($value['@list']) && array_is_list($value['@list']) ? $value['@list'] : [$value['@list']];
 
             return $this->list($items, $context, $definition, $graph, $depth);

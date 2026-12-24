@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afccda2a5f9b0251476cff187b53022114be4d0562220c58c7984110a8362585 -->
+<!-- phil-dev source-sha256=5a79e6719cb52b953dcc6a138f56ee79b3bf9e1d3875143107fcc07686bf309b -->
 # Sécuriser
 
 Un titre est sécurisé de l'une des deux façons que reconnaît Open Badges 3.0. Les deux se vérifient hors ligne avec
@@ -63,6 +63,9 @@ La forme canonique est la RDF Dataset Canonicalization RDFC-1.0 du document lu c
 le JSON-LD en mode sûr : une propriété qu'aucun contexte ne définit, un type ou un identifiant qui n'est pas un IRI
 absolu, est refusé plutôt qu'exclu de ce qui est signé. `canonicalize()` retourne les N-Quads canoniques, pour voir ce
 que couvre une preuve.
+
+Un contexte écrit dans le document est accepté ici, mais `verify()` le refuse : nommez chaque contexte par son URL,
+Verifiable Credentials 2.0 en premier. Voyez [Vérification](verifying.md#ce-que-disent-les-clés).
 
 Un document est signé une seule fois : un document qui a déjà une preuve est refusé.
 

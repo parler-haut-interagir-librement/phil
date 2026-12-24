@@ -6,6 +6,20 @@ All notable changes to `phil/svg-blocks` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Security
+
+- `Signer` makes the HMAC of a drawing over the block's type, its source and the markup, each after its length, no
+  longer separated by NUL bytes, and its keys start with `v3.`: a source holding a NUL byte let the key of one drawing
+  stand for markup the author of the document wrote, a script included, which readers' pages then ran. A drawing kept
+  with a `v2.` key is not trusted: its block is shown with its own rendering until the document is saved again or drawn
+  anew. The [upgrade notes](UPGRADE.md) give the steps.
+- `BlockMarkup` draws no block whose source holds a NUL character: the block is listed in `failures`, and `preview()`
+  raises `RenderingFailed`.
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Changed

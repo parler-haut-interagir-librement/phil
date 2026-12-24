@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a793e3cf16b50d86ac51d1aeed35d6c3a3af946c0ea8f4a34ae7e7e2fc451d16 -->
+<!-- phil-dev source-sha256=5ba781381d9052ca8fe3df46199c0c814a3d92e03270ed35f5f49cc79c8bea73 -->
 # phil/svg-blocks
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/svg-blocks/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/svg-blocks)
@@ -41,6 +41,7 @@ moteur de rendu UJO, Messenger et un point de terminaison d'aperçu.
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [Dessiner les blocs](doc/fr/drawing.md) | `BlockMarkup`, la source de chaque type, les types différés, les échecs. |
 | [Signature](doc/fr/signing.md) | Pourquoi les dessins sont signés, la clé, le secret, et le rendu avec `phil/ujo`. |
+| [Mise à niveau](UPGRADE.fr.md) | Quoi faire en passant d'une version à la suivante. |
 | [Service Mermaid](doc/fr/mermaid.md) | Le port, l'adaptateur HTTP, le protocole du service et sa réponse assainie. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet, le test d'intégration contre le service, et son banc d'essai. |

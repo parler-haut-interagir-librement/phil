@@ -33,6 +33,11 @@ final readonly class ActiveContext
         return $this->terms[$term] ?? null;
     }
 
+    public function hasTermFor(?string $iri): bool
+    {
+        return null !== $iri && array_any($this->terms, static fn (?TermDefinition $definition): bool => $iri === $definition?->iri);
+    }
+
     /**
      * The IRI a value expands to: through the terms and the vocabulary mapping when `$vocab`, through a prefix when it
      * is a compact IRI; a keyword stays one, and a value that expands to nothing is null. What is returned may still

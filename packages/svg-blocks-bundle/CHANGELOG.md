@@ -6,6 +6,16 @@ All notable changes to `phil/svg-blocks-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Security
+
+- Requires `phil/svg-blocks` 0.1.5-alpha, its latest security release; earlier versions are no longer accepted. The key
+  of a drawing no longer stands for markup the author of a document wrote. The drawings kept before are shown with
+  their blocks' own rendering until each document is saved again or drawn anew.
+
 ## 0.1.4-alpha - 2026-12-18
 
 ### Security

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8de296bb07c8e46d7e42ed6c4a0d1446abc9630bd680b9b3aa31af18b7cade3b -->
+<!-- phil-dev source-sha256=7fb01d6ab991b532a948280e2a1e201ecb39243a5eef8bd5436438ed93d066c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/open-badges` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.0-alpha.
+
+### Sécurité
+
+- Un document sécurisé par `eddsa-rdfc-2022` ne se vérifie que si ses clés disent ce que couvre sa signature. La
+  signature porte sur le jeu de données RDF, alors que le document est lu par ses clés courtes : le titulaire d'un titre
+  authentique pouvait montrer un autre nom, un autre destinataire ou aucun état, et garder la signature :
+  - ses contextes sont des URL, Verifiable Credentials 2.0 en premier : un contexte écrit dans le document, dans un de
+    ses nœuds ou dans sa preuve est refusé, car il pouvait donner un autre sens à `name` ou à `identityHash` ;
+  - un nœud dont deux clés donnent l'identifiant, `@id` à côté d'`id`, est refusé, à la signature aussi, comme un
+    `@list` accompagné d'autres clés ;
+  - une propriété ou un type pour lequel les contextes ont un terme est écrit avec ce terme : un titre révoqué dont le
+    `credentialStatus` était écrit sous son IRI complet se vérifiait sans état à lire.
+
+  Un titre émis par la bibliothèque se vérifie comme avant ; les [notes de mise à niveau](doc/fr/upgrading.md) disent ce
+  que doit suivre le document d'un autre émetteur.
 
 ## 0.6.0-alpha - 2026-12-18
 

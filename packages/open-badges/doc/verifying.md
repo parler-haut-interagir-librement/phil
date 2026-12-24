@@ -29,10 +29,11 @@ $verified->status();     // its StatusListEntry, or null
    when present, `jti` is the credential's `id`, `sub` the `id` of its `credentialSubject`, `nbf` and `exp` the same
    second as its `validFrom` and `validUntil`; a claim without its field is refused too.
 2. A document: the proof is a `DataIntegrityProof` of `eddsa-rdfc-2022` for `assertionMethod`, its verification method
-   is found, and its signature is checked over the canonical forms. The period the signed dataset states of the
-   credential must be its `validFrom` and `validUntil` strings and nothing else: a moment written under the full IRI
-   of the property, under an alias of a local context or as a value object, which the check of the period would not
-   read, is refused.
+   is found, and its signature is checked over the canonical forms. The document is then read by its keys, so
+   they must say what was signed: see [what the keys say](#what-the-keys-say). The period the signed dataset states of
+   the credential must also be its `validFrom` and `validUntil` strings and nothing else: a moment written under an
+   alias of a context the application adds, as a value object, or in another node of the same identifier, which the
+   check of the period would not read, is refused.
 3. Either way, the key must be one of the credential's issuer: the verification method is the issuer's identifier, a
    fragment of it (`https://example.org/issuer#key-1` for the issuer `https://example.org/issuer`), or a method the
    verifier lists for that issuer. A token's `iss` claim must be the issuer too.
@@ -130,10 +131,25 @@ Recipient::identifies($verified->credential['credentialSubject'], $emailTheyGive
 A credential with a status entry can be revoked. `verify()` does not read the status, so a revoked credential still
 verifies: see [Revocation](revocation.md) to read its status list.
 
+## What the keys say
+
+A Data Integrity signature covers the RDF dataset of a document, not its JSON: the same dataset can be written with other
+keys. An application reads the keys, so `verify()` refuses a document whose keys could say something else than what
+the issuer signed:
+
+| Refused | Why |
+|---|---|
+| A context written in the document, a node or the proof, instead of named by its URL | It could make `name` mean something else, and the real name stay signed under its full IRI. |
+| A first context other than Verifiable Credentials 2.0 | Its protected terms are what the others are read after. |
+| A node where two keys give the identifier: `@id` and `id` | Only one is signed. |
+| A property or a type written under its full IRI, a compact IRI or a keyword, when the contexts have a term for it | `credentialStatus` would be signed, and not found. |
+
+An application with a vocabulary of its own names its context by URL and gives the document to `BundledContexts`.
+
 ## The JSON-LD subset
 
 The processor reads the JSON-LD 1.1 that verifiable credentials use: contexts by URL from the loader, embedded
-contexts, `@vocab`, `@propagate`, terms with `@id`, `@type`, `@container` (`@set`, `@list`, `@graph`), `@context` and
+contexts when signing, `@vocab`, `@propagate`, terms with `@id`, `@type`, `@container` (`@set`, `@list`, `@graph`), `@context` and
 `@prefix`, type-scoped and property-scoped contexts, keyword aliases and compact IRIs, value objects with a type or a
 language. It refuses rather than reads differently: `@import`, `@base`, a default `@language` or `@direction`,
 reverse properties, nesting, index and language maps, JSON literals, lists of lists.

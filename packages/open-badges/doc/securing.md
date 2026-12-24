@@ -62,6 +62,9 @@ JSON-LD in safe mode: a property that no context defines, a type or an identifie
 refused rather than left out of what is signed. `canonicalize()` returns the canonical N-Quads, to see what a proof
 covers.
 
+A context written in the document is accepted here, but `verify()` refuses it: name every context by its URL, Verifiable
+Credentials 2.0 first. See [Verifying](verifying.md#what-the-keys-say).
+
 A document is signed once: one with a proof already is refused.
 
 ## The profile document

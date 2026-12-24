@@ -6,6 +6,15 @@ All notable changes to `phil/certificates-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.8-alpha.
+
+### Security
+
+- Requires `phil/open-badges` 0.7.0-alpha and `phil/open-badges-bundle` 0.2.0-alpha, their latest security releases;
+  earlier versions are no longer accepted. The credentials issued before verify as they did.
+
 ## 0.3.7-alpha - 2026-12-22
 
 ### Changed

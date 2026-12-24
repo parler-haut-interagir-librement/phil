@@ -38,12 +38,14 @@ final readonly class ToRdf
     }
 
     /**
+     * A received document, whose keys must say what its quads say: see `ReceivedKeys`.
+     *
      * @param array<array-key, mixed> $document
      *
      * @return array{string, list<array{string, string, string, string}>} the subject of the document's node, and the quads
      */
-    public function rooted(array $document): array
+    public function received(array $document): array
     {
-        return new Conversion($this->contexts, self::MAX_QUADS)->rooted($document);
+        return new Conversion($this->contexts, self::MAX_QUADS, received: true)->rooted($document);
     }
 }

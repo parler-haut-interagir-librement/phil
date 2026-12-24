@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28497afcd3092ae23599e5491406fda522b690e204275ed1c27ed922cc8dfd23 -->
+<!-- phil-dev source-sha256=0e75228c3175fa7dc41b96e7de0d796b6e24ad9babef593b899b3dd116e3ae62 -->
 # phil/open-badges-bundle
 
 **Les Open Badges dans une application Symfony : l'émetteur configuré une fois, son profil et ses clés publiés, ses
@@ -46,6 +46,7 @@ configurés, et le côté public de l'émetteur.
 | [Points d'extension](doc/fr/extension-points.md) | `StatusLists`, la mise en page, les clés de confiance, les méthodes de vérification, les contextes, la limite sur les vérifications. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et le test d'une application qui émet des badges. |
 | [Référence](doc/fr/reference.md) | Chaque classe du bundle, avec son rôle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

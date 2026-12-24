@@ -14,7 +14,7 @@ use SensitiveParameter;
  * was not written by this server for this source — forged by a client, or left behind when the source changed — and
  * is never written in a page.
  *
- * The key is `v2.` and the 43 characters of the HMAC in URL-safe Base64; the prefix names the construction. Comparisons
+ * The key is `v3.` and the 43 characters of the HMAC in URL-safe Base64; the prefix names the construction. Comparisons
  * take constant time.
  */
 final readonly class Signer
@@ -25,7 +25,7 @@ final readonly class Signer
      */
     public const string KEY_USAGE = 'phil_svg_blocks.drawing_key';
 
-    private const string VERSION = 'v2.';
+    private const string VERSION = 'v3.';
 
     private string $key;
 
@@ -45,7 +45,9 @@ final readonly class Signer
 
     public function sign(string $type, string $source, string $markup): string
     {
-        $mac = hash_hmac('sha256', $type."\0".$source."\0".$markup, $this->key, true);
+        // Each part after its length: no separator a part could hold, so that no other parts give the same message.
+        $message = implode('', array_map(static fn (string $part): string => pack('J', \strlen($part)).$part, [$type, $source, $markup]));
+        $mac = hash_hmac('sha256', $message, $this->key, true);
 
         return self::VERSION.sodium_bin2base64($mac, \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
     }

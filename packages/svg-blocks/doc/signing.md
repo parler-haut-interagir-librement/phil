@@ -7,8 +7,9 @@ sanitized again. Nothing a client sends may become that markup: `Signer` makes t
 new Signer(#[SensitiveParameter] string $secret)    // at least 32 bytes
 ```
 
-`sign($type, $source, $markup)` returns `v2.` and the HMAC-SHA256 of the type, the source and the markup, separated
-by NUL bytes, in URL-safe Base64 without padding. The HMAC is made under a key that HKDF-SHA256 derives from the
+`sign($type, $source, $markup)` returns `v3.` and the HMAC-SHA256 of the type, the source and the markup, each after
+its length as a 64-bit big-endian number, in URL-safe Base64 without padding: whatever bytes a part holds, no other
+parts give the same message. `BlockMarkup` refuses besides to draw a source that holds a NUL character. The HMAC is made under a key that HKDF-SHA256 derives from the
 secret with the label `Signer::KEY_USAGE`, `phil_svg_blocks.drawing_key`: a digest made for another use of the same
 secret never passes for a drawing's key. `trusts(Block $block, $markup, $key)` compares, in
 constant time, the key with the one of the block's type and current source: a forged key, a markup changed in the

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=536955a727665edb3fd9ffbd20f8b2a1673071bdfd15d1145a5c8451da423702 -->
+<!-- phil-dev source-sha256=65bdf2b8420220e2efea6176d6ad54162f42697cef91a725ec3b185bbdc1b7a2 -->
 # Vérifier
 
 ## Un titre
@@ -32,10 +32,11 @@ $verified->status();     // its StatusListEntry, or null
    `credentialSubject`, `nbf` et `exp` la même seconde que son `validFrom` et son `validUntil` ; une revendication sans
    son champ est refusée aussi.
 2. Un document : la preuve est une `DataIntegrityProof` de `eddsa-rdfc-2022` pour `assertionMethod`. Sa méthode de
-   vérification est trouvée, et sa signature est vérifiée sur les formes canoniques. La période que le jeu de données
-   signé énonce du titre doit être ses chaînes `validFrom` et `validUntil`, et rien d'autre : un moment écrit sous
-   l'IRI complet de la propriété, sous un alias d'un contexte local ou en objet de valeur, que la vérification de la
-   période ne lirait pas, est refusé.
+   vérification est trouvée, et sa signature est vérifiée sur les formes canoniques. Le document est ensuite lu
+   par ses clés, qui doivent donc dire ce qui a été signé : voyez [ce que disent les clés](#ce-que-disent-les-clés). La
+   période que le jeu de données signé énonce du titre doit aussi être ses chaînes `validFrom` et `validUntil`, et rien
+   d'autre : un moment écrit sous un alias d'un contexte que l'application ajoute, en objet de valeur, ou dans un autre
+   nœud du même identifiant, que la vérification de la période ne lirait pas, est refusé.
 3. Dans les deux cas, la clé doit être une de celles de l'émetteur du titre : la méthode de vérification est
    l'identifiant de l'émetteur, un fragment de celui-ci (`https://example.org/issuer#key-1` pour l'émetteur
    `https://example.org/issuer`), ou une méthode que le vérificateur liste pour cet émetteur. La revendication `iss`
@@ -135,10 +136,25 @@ Recipient::identifies($verified->credential['credentialSubject'], $emailTheyGive
 Un titre qui a une entrée d'état peut être révoqué. `verify()` ne lit pas l'état, donc un titre révoqué se vérifie
 encore : voyez [Révocation](revocation.md) pour lire sa liste d'état.
 
+## Ce que disent les clés
+
+Une signature Data Integrity couvre le jeu de données RDF d'un document, pas son JSON : le même jeu de données peut
+s'écrire avec d'autres clés. Une application lit les clés, et `verify()` refuse donc un document dont les clés
+pourraient dire autre chose que ce que l'émetteur a signé :
+
+| Refusé | Pourquoi |
+|---|---|
+| Un contexte écrit dans le document, un nœud ou la preuve, au lieu d'être nommé par son URL | Il pourrait donner un autre sens à `name`, le vrai nom restant signé sous son IRI complet. |
+| Un premier contexte autre que Verifiable Credentials 2.0 | Les autres sont lus après ses termes protégés. |
+| Un nœud dont deux clés donnent l'identifiant : `@id` et `id` | Une seule est signée. |
+| Une propriété ou un type écrit sous son IRI complet, un IRI compact ou un mot-clé, quand les contextes ont un terme pour lui | `credentialStatus` serait signé, et introuvable. |
+
+Une application qui a son propre vocabulaire nomme son contexte par URL et donne le document à `BundledContexts`.
+
 ## Le sous-ensemble de JSON-LD
 
 Le processeur lit le JSON-LD 1.1 qu'utilisent les titres vérifiables : les contextes par URL fournis par le chargeur,
-les contextes intégrés, `@vocab`, `@propagate`, les termes avec `@id`, `@type`, `@container` (`@set`, `@list`,
+les contextes intégrés à la signature, `@vocab`, `@propagate`, les termes avec `@id`, `@type`, `@container` (`@set`, `@list`,
 `@graph`), `@context` et `@prefix`, les contextes limités à un type ou à une propriété, les alias de mots-clés et les
 IRI compacts, les objets-valeurs avec un type ou une langue. Il refuse plutôt que de lire autrement : `@import`,
 `@base`, un `@language` ou un `@direction` par défaut, les propriétés inverses, l'imbrication, les tables d'index et de

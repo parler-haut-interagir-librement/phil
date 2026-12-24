@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d971a450b2f49b9b53b2dfe5652dc8c5db5c5f7008bc289224fc070b3815016 -->
+<!-- phil-dev source-sha256=ca6874b86121896aa8b22905a4b24e409b90e63835b5d90d3d690b87a0d458c1 -->
 # Signature
 
 Un document est du JSON qu'envoie un client ; le dessin qu'il conserve est du balisage écrit dans les pages des
@@ -9,8 +9,10 @@ différence.
 new Signer(#[SensitiveParameter] string $secret)    // at least 32 bytes
 ```
 
-`sign($type, $source, $markup)` retourne `v2.` suivi du HMAC-SHA256 du type, de la source et du balisage, séparés par
-des octets NUL, en Base64 compatible URL sans remplissage. Le HMAC est fait sous une clé que HKDF-SHA256 dérive du
+`sign($type, $source, $markup)` retourne `v3.` suivi du HMAC-SHA256 du type, de la source et du balisage, chacun précédé
+de sa longueur en nombre de 64 bits gros-boutiste, en Base64 compatible URL sans remplissage : quels que soient les
+octets d'une partie, aucune autre suite de parties ne donne le même message. De plus, `BlockMarkup` refuse de dessiner
+une source qui contient un caractère NUL. Le HMAC est fait sous une clé que HKDF-SHA256 dérive du
 secret avec l'étiquette `Signer::KEY_USAGE`, `phil_svg_blocks.drawing_key` : un condensé fait pour un autre usage du
 même secret ne passe jamais pour la clé d'un dessin. `trusts(Block $block, $markup, $key)` compare, en temps constant,
 la clé avec celle du type et de la source actuelle du bloc : une clé forgée, un balisage modifié dans la base de
