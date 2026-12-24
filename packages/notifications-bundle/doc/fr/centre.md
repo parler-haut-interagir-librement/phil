@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7003383be902df62d35588c89fa24845bd46ec308316bf5329ad98fb9db91dbf -->
+<!-- phil-dev source-sha256=92f5c0ae66122b4f894ce08cb957efad590d10dd6bad8562a48d9c180c1e3e2f -->
 # Centre de notifications
 
 ## Les composants
@@ -79,11 +79,16 @@ phil_notifications:
 ## Le contrôleur Stimulus
 
 `phil--notifications-bundle--notifications`, posé par la cloche, avec sa configuration dans une valeur : les URL des
-points de terminaison, le jeton CSRF et son en-tête, l'URL d'abonnement au sujet du destinataire, le libellé du bouton
-de fermeture. Il ouvre et ferme le panneau et garde `aria-expanded` à jour, envoie les formulaires en arrière-plan et met
-le nombre à jour, et s'abonne au sujet pour ajouter des messages éphémères et mettre le nombre à jour à mesure que les
-notifications arrivent. Le texte d'un message éphémère est posé comme du texte, jamais comme du balisage, et son lien
-n'est suivi que vers un chemin du site ou une adresse `http(s)`.
+points de terminaison, le jeton CSRF et son en-tête, l'URL d'abonnement au sujet du destinataire, ses textes dans la
+langue de la page. Il ouvre et ferme le panneau et garde `aria-expanded` à jour, envoie les formulaires en arrière-plan
+et met le nombre à jour, et s'abonne au sujet pour ajouter des messages éphémères et mettre le nombre à jour à mesure
+que les notifications arrivent. Le texte d'un message éphémère est posé comme du texte, jamais comme du balisage, et son
+lien n'est suivi que vers un chemin du site ou une adresse `http(s)`.
+
+Quand le centre refuse un formulaire, est injoignable ou répond autre chose que son JSON — une page de connexion, une
+fois la session terminée —, la liste reste telle quelle et `centre.failed` est dit dans le panneau. Une application qui
+redéfinit `_list.html.twig` ou `Bell.html.twig` ajoute l'attribut `data-phil-notifications-unread` à sa mention « (non
+lue) », et la cible `status` à une région active ; sans eux, les formulaires fonctionnent encore.
 
 `phil--notifications-bundle--web-push`, posé par le bouton Web Push, enregistre le *service worker*, abonne le
 navigateur et envoie l'abonnement avec le jeton CSRF ; voir [Canaux](channels.md#web-push).
@@ -91,11 +96,14 @@ navigateur et envoie l'abonnement avec le jeton CSRF ; voir [Canaux](channels.md
 ## Accessibilité
 
 La région des messages éphémères est une région active polie. La cloche nomme son nombre en toutes lettres pour les
-lecteurs d'écran. Le bouton Web Push garde un seul libellé et dit son état par `aria-pressed` ; sa région d'état, polie,
-dit si les notifications sont activées, désactivées ou bloquées par le navigateur. Les messages éphémères glissent, à moins que le visiteur ne demande moins de mouvement : ils
-apparaissent alors sans bouger et restent plus longtemps, dix secondes au lieu de six. La feuille de style prend les
-jetons de PHIL UX (couleurs, rayon, ombre, anneau de focus, durées) quand cette feuille de style est chargée, sinon les
-couleurs propres à la page.
+lecteurs d'écran, au même rythme que le nombre affiché, et son panneau dit un échec dans une région à lui, polie. Quand
+le bouton qui a le focus disparaît avec son formulaire ou sa notification, le focus passe au bouton « Archiver » de la
+même notification, de sa voisine une fois celle-ci archivée, ou à la cloche quand il n'en reste aucune. Le bouton Web
+Push garde un seul libellé et dit son état par `aria-pressed` ; sa région d'état, polie, dit si les notifications sont
+activées, désactivées ou bloquées par le navigateur. Les messages éphémères glissent, à moins que le visiteur ne demande
+moins de mouvement : ils apparaissent alors sans bouger et restent plus longtemps, dix secondes au lieu de six. La
+feuille de style prend les jetons de PHIL UX (couleurs, rayon, ombre, anneau de focus, durées) quand cette feuille de
+style est chargée, sinon les couleurs propres à la page.
 
 ## Turbo
 

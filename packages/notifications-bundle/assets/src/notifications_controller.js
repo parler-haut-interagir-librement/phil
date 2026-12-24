@@ -1,5 +1,5 @@
 // The notification centre: the bell's button opens and closes the panel, its forms are sent in the background with the
-// centre's CSRF token, and the recipient's Mercure topic brings the new unread count and the toasts as they come.
+// centre's CSRF token, a failure is said in the panel, and the recipient's Mercure topic brings the new unread count and the toasts as they come.
 // Without JavaScript, the forms still post and come back to the page.
 //
 //     <twig:PhilNotifications:Bell />
@@ -10,7 +10,7 @@ import { Controller } from '@hotwired/stimulus';
 import { dismissDelay, parseUpdate, toastElement } from './lib/updates.js';
 
 export default class extends Controller {
-    static targets = ['button', 'panel', 'count', 'countLabel'];
+    static targets = ['button', 'panel', 'count', 'countLabel', 'status'];
 
     static values = { config: Object };
 
@@ -70,6 +70,34 @@ export default class extends Controller {
         }
 
         event.preventDefault();
+        // Emptied first: a second failure is announced again.
+        this.say('');
+        let unread;
+
+        try {
+            unread = await this.send(form);
+        } catch {
+            this.say(this.config.failed ?? '');
+
+            return;
+        }
+
+        this.count(unread);
+        const item = form.closest('[data-notification-id]');
+
+        if (!item) {
+            for (const each of this.element.querySelectorAll('.phil-notifications-item--unread')) {
+                this.markRead(each);
+            }
+        } else if (form.action.endsWith('/archive')) {
+            this.archive(item);
+        } else {
+            this.markRead(item);
+        }
+    }
+
+    /** The unread count the centre answers; throws when it refused, or answered something else, such as a login page. */
+    async send(form) {
         const headers = { Accept: 'application/json' };
         headers[this.config.header ?? 'X-Phil-Notifications-Token'] = this.config.token ?? '';
         const response = await globalThis.fetch(form.action, {
@@ -80,23 +108,44 @@ export default class extends Controller {
         });
 
         if (!response.ok) {
-            return;
+            throw new Error(`The centre answered ${response.status}.`);
         }
 
-        const body = await response.json();
-        this.count(body.unread);
-        const item = form.closest('[data-notification-id]');
+        return (await response.json()).unread;
+    }
 
-        if (form.action.endsWith('/archive')) {
-            item?.remove();
-        } else if (item) {
-            item.classList.remove('phil-notifications-item--unread');
-            form.remove();
-        } else {
-            for (const unread of this.element.querySelectorAll('.phil-notifications-item--unread')) {
-                unread.classList.remove('phil-notifications-item--unread');
-            }
+    markRead(item) {
+        const form = this.formOf(item, '/read');
+        item.classList.remove('phil-notifications-item--unread');
+        item.querySelector('[data-phil-notifications-unread]')?.remove();
+
+        if (this.hasFocus(form)) {
+            this.focus(item);
         }
+
+        form?.remove();
+    }
+
+    archive(item) {
+        if (this.hasFocus(item)) {
+            this.focus(item.nextElementSibling ?? item.previousElementSibling);
+        }
+
+        item.remove();
+    }
+
+    /** Before the focused button goes: the notification's archive button takes the focus, or the bell without one. */
+    focus(item) {
+        const button = this.formOf(item, '/archive')?.querySelector('button');
+        (button ?? (this.hasButtonTarget ? this.buttonTarget : null))?.focus();
+    }
+
+    hasFocus(element) {
+        return element?.contains(this.element.ownerDocument.activeElement) ?? false;
+    }
+
+    formOf(item, action) {
+        return Array.from(item?.querySelectorAll('form') ?? []).find((form) => form.action.endsWith(action)) ?? null;
     }
 
     dismiss(event) {
@@ -105,11 +154,26 @@ export default class extends Controller {
     }
 
     count(unread) {
-        if (!Number.isInteger(unread) || !this.hasCountTarget) {
+        if (!Number.isInteger(unread)) {
             return;
         }
 
-        this.countTarget.textContent = String(unread);
-        this.countTarget.hidden = 0 === unread;
+        if (this.hasCountTarget) {
+            this.countTarget.textContent = String(unread);
+            this.countTarget.hidden = 0 === unread;
+        }
+
+        // Written by the page in its own language, without the plural forms only ICU would choose.
+        const label = this.config.unread?.[0 === unread ? 'none' : 'some'];
+
+        if (this.hasCountLabelTarget && 'string' === typeof label) {
+            this.countLabelTarget.textContent = label.replace('%count%', String(unread));
+        }
+    }
+
+    say(message) {
+        if (this.hasStatusTarget) {
+            this.statusTarget.textContent = message;
+        }
     }
 }

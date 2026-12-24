@@ -69,6 +69,12 @@ final class NotificationsBundleTest extends WebTestCase
         self::assertSelectorExists('[data-controller="phil--notifications-bundle--notifications"]');
         self::assertCount(2, $crawler->filter('.phil-notifications-item--unread'), 'the bell and the list each show it, collapsed');
         self::assertSelectorTextContains('.phil-notifications-bell__count + .phil-notifications-visually-hidden', 'One unread notification');
+        self::assertCount(2, $crawler->filter('[data-phil-notifications-unread]'));
+        self::assertSelectorExists('.phil-notifications-bell__panel > [role="status"][data-phil--notifications-bundle--notifications-target="status"]');
+        $config = json_decode((string) $crawler->filter('.phil-notifications-bell')->attr('data-phil--notifications-bundle--notifications-config-value'), true, 8, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($config);
+        self::assertSame(['none' => 'No unread notification', 'some' => 'Unread: %count%'], $config['unread'] ?? null);
+        self::assertSame('This could not be done. Reload the page, then try again.', $config['failed'] ?? null);
 
         $form = $crawler->filter('main form[action$="/read"]')->form();
         $this->client->submit($form, [], ['HTTP_X_USER' => '42', 'HTTP_REFERER' => 'http://localhost/page', 'HTTP_ORIGIN' => 'http://localhost']);

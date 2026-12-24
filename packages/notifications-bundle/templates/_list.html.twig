@@ -19,7 +19,7 @@
                 <li class="phil-notifications-item{{ unread ? ' phil-notifications-item--unread' }}" data-notification-id="{{ item.notification.id }}">
                     <p class="phil-notifications-item__title">
                         {%- if item.url -%}<a href="{{ item.url }}">{{ item.title }}</a>{%- else -%}{{ item.title }}{%- endif -%}
-                        {%- if unread %} <span class="phil-notifications-visually-hidden">{{ 'centre.unread_mark'|trans({}, 'phil_notifications') }}</span>{% endif -%}
+                        {%- if unread %} <span class="phil-notifications-visually-hidden" data-phil-notifications-unread>{{ 'centre.unread_mark'|trans({}, 'phil_notifications') }}</span>{% endif -%}
                     </p>
                     {% if item.body %}<p class="phil-notifications-item__body">{{ item.body }}</p>{% endif %}
                     <p class="phil-notifications-item__meta">

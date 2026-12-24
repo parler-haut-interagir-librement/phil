@@ -189,6 +189,14 @@
     cursor: pointer;
 }
 
+.phil-notifications-bell__status {
+    margin: 0;
+}
+
+.phil-notifications-bell__status:not(:empty) {
+    padding: var(--pn-space);
+}
+
 .phil-notifications-visually-hidden {
     position: absolute;
     width: 1px;

@@ -9,6 +9,9 @@ return [
     'centre.read_all' => 'Mark all as read',
     'centre.mark_read' => 'Mark as read',
     'centre.archive' => 'Archive',
+    'centre.failed' => 'This could not be done. Reload the page, then try again.',
+    // The count changed in the page, where no plural form can be chosen.
+    'centre.unread_some' => 'Unread: %count%',
     'toast.dismiss' => 'Dismiss',
     'push.label' => 'Notifications in this browser',
     'push.on' => 'Notifications in this browser are on.',

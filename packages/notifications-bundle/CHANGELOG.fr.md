@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee2f97114322ead3815f6d340c4aff98e288869689c1b3fbe6cf6c694bee0841 -->
+<!-- phil-dev source-sha256=97ab4efab71968733e39fa0ff539987c5eb4c2607ca893992970790468f6a99d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -51,6 +51,11 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Corrigé
 
+- Le centre le dit quand une notification ne peut pas être marquée lue ou archivée : un refus, une connexion perdue ou
+  une session terminée ne changeaient rien, sans un mot.
+- Marquer une notification lue retire sa mention « (non lue) », les marquer toutes lues retire aussi leurs boutons, et
+  le nombre que la cloche donne aux lecteurs d'écran suit celui qui est affiché. Le focus n'est plus perdu avec le
+  bouton pressé.
 - Une notification `fan_out` qu'aucun canal n'a prise — pas d'adresse, pas d'expéditeur, une poussée refusée — n'est
   plus comptée comme envoyée, ni tenue pour livrée par la fenêtre des doublons ; Messenger retente un refus.
 - Un destinataire dont l'annuaire ne donne d'adresse que pour un canal y est servi : l'adresse qui manquait à l'autre,

@@ -9,6 +9,9 @@ return [
     'centre.read_all' => 'Tout marquer comme lu',
     'centre.mark_read' => 'Marquer comme lue',
     'centre.archive' => 'Archiver',
+    'centre.failed' => 'L’action n’a pas abouti. Rechargez la page, puis réessayez.',
+    // The count changed in the page, where no plural form can be chosen.
+    'centre.unread_some' => 'Non lues : %count%',
     'toast.dismiss' => 'Fermer',
     'push.label' => 'Notifications dans ce navigateur',
     'push.on' => 'Les notifications dans ce navigateur sont activées.',

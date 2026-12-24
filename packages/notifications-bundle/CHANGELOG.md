@@ -46,6 +46,10 @@ The next version is 0.8.0-alpha.
 
 ### Fixed
 
+- The centre says so when marking a notification read or archiving it fails: a refusal, a lost connection or an ended
+  session changed nothing, without a word.
+- Marking a notification read removes its “(unread)” mark, marking them all read removes their buttons as well, and the
+  count the bell gives screen readers follows the number shown. The focus is no longer lost with the button pressed.
 - A `fan_out` notification that no channel took — no address, no sender, a push refused — is no longer counted as sent,
   nor held as delivered by the window of duplicates; a refusal is tried again by Messenger.
 - A recipient the directory gives an address for one channel only is served on it: the missing address of the other,
