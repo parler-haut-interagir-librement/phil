@@ -6,6 +6,15 @@ All notable changes to `phil/structured-data-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Security
+
+- Refuses `phil/social-cards` before 0.1.4-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Security
