@@ -145,8 +145,16 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
     #[Override]
     public function replaceMember(string $member, string $replacement): int
     {
-        $rows = [...array_values($this->groups), ...array_merge(...array_map(array_values(...), array_values($this->memberships)))];
+        $changed = 0;
 
-        return \count(array_filter($rows, static fn (Group|Membership $row): bool => $row->replaceMember($member, $replacement)));
+        foreach ([$this->groups, ...$this->memberships] as $rows) {
+            foreach ($rows as $row) {
+                if ($row->replaceMember($member, $replacement)) {
+                    ++$changed;
+                }
+            }
+        }
+
+        return $changed;
     }
 }

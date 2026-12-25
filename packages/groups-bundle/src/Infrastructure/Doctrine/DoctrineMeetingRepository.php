@@ -136,7 +136,8 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
      */
     private function replace(string $class, string $property, string $member, string $replacement): int
     {
-        $changed = $this->entityManager->createQueryBuilder()
+        /** @var int */
+        return $this->entityManager->createQueryBuilder()
             ->update($class, 'r')
             ->set('r.'.$property, ':replacement')
             ->where(\sprintf('r.%s = :member', $property))
@@ -144,7 +145,5 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
             ->setParameter('member', $member)
             ->getQuery()
             ->execute();
-
-        return \is_int($changed) ? $changed : 0;
     }
 }

@@ -196,7 +196,8 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
      */
     private function replace(string $class, string $property, string $member, string $replacement): int
     {
-        $changed = $this->entityManager->createQueryBuilder()
+        /** @var int */
+        return $this->entityManager->createQueryBuilder()
             ->update($class, 'r')
             ->set('r.'.$property, ':replacement')
             ->where(\sprintf('r.%s = :member', $property))
@@ -204,7 +205,5 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
             ->setParameter('member', $member)
             ->getQuery()
             ->execute();
-
-        return \is_int($changed) ? $changed : 0;
     }
 }
