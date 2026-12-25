@@ -1,0 +1,22 @@
+{% set covers = classified_covers(page.ads) %}
+<!DOCTYPE html>
+<html lang="{{ classified_locale() }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Ads</title>
+        <style>img { max-width: 100%; height: auto } body { overflow-wrap: anywhere }</style>
+    </head>
+    <body>
+        <main>
+            <h1>Ads</h1>
+            {{ include('@PhilClassifieds/_notice.html.twig', {category: classified_category(category)}, with_context: false) }}
+            <ul>
+                {% for ad in page.ads %}
+                    <li>{{ include('@PhilClassifieds/_card.html.twig', {ad: ad, url: path('ad', {id: ad.id}), cover: covers[ad.id] ?? null}, with_context: false) }}</li>
+                {% endfor %}
+            </ul>
+            {{ include('@PhilClassifieds/_places.html.twig', {places: classified_places()}, with_context: false) }}
+        </main>
+    </body>
+</html>

@@ -1,0 +1,106 @@
+{
+    "name": "phil/classifieds-bundle",
+    "description": "Classified ads between members: sell, give or swap, with categories, photos, responses the author accepts, moderation, and no payment taken by the site.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "classified-ads",
+        "classifieds",
+        "listings",
+        "second-hand",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-fileinfo": "*",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/listings": "^0.2@dev",
+        "phil/media-bundle": "^0.8@dev",
+        "phil/money": "^0.2@dev",
+        "phil/structured-data": "^0.2@dev",
+        "phil/url": "^0.3.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/polyfill-php86": "^1.43",
+        "symfony/translation-contracts": "^3.8",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "ext-gd": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/persistence": "^4.2",
+        "phil/calendar-bundle": "^0.4@dev",
+        "phil/dev-tools": "^0.9@alpha",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
+        "phil/recurrence": "^0.1@dev",
+        "phil/recurrence-bundle": "^0.2@dev",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/panther": "^2.4",
+        "symfony/process": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2"
+    },
+    "conflict": {
+        "phil/calendar-bundle": "<0.4",
+        "phil/privacy-bundle": "<0.6.4"
+    },
+    "suggest": {
+        "phil/calendar-bundle": "To hand things over at the events of the calendar",
+        "phil/privacy-bundle": "For access and erasure requests that find a member's ads and responses",
+        "symfony/translation": "For the messages of the templates, in English and in French",
+        "symfony/twig-bundle": "For the templates of an ad, with the functions they use"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ClassifiedsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ClassifiedsBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

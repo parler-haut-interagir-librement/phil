@@ -1,0 +1,13 @@
+{#
+    The warning of a category whose products are often recalled or banned, on the page of an ad, on the form that writes
+    one and above the list of the category; nothing for another category:
+      category   the Category, from classified_category(), or null
+#}
+{% trans_default_domain 'phil_classifieds' %}
+{% if category and category.notice %}
+    <section aria-labelledby="classified-notice">
+        <h2 id="classified-notice">{{ 'notice.title'|trans }}</h2>
+        <p>{{ category.notice.text is null ? 'notice.text'|trans : category.notice.text|trans({}, 'messages') }}</p>
+        <p><a href="{{ category.notice.link(classified_locale()) }}">{{ 'notice.link'|trans }}</a></p>
+    </section>
+{% endif %}

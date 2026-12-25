@@ -1,0 +1,13 @@
+{#
+    The common frauds, to show or send to both members at their first contact: ResponseAccepted tells when.
+#}
+{% trans_default_domain 'phil_classifieds' %}
+<section aria-labelledby="classified-fraud">
+    <h2 id="classified-fraud">{{ 'fraud.title'|trans }}</h2>
+    <ul>
+        {% for tip in ['meet', 'see', 'advance', 'overpaid', 'codes', 'links', 'pressure'] %}
+            <li>{{ ('fraud.' ~ tip)|trans }}</li>
+        {% endfor %}
+    </ul>
+    <p>{{ 'fraud.report'|trans }}</p>
+</section>

@@ -1,0 +1,23 @@
+{#
+    The public places proposed for the handover: those of an ad, on its page, or all those of the site, on the form that
+    writes an ad and beside _fraud.html.twig; nothing when there are none:
+      places   the MeetingPlace list, from classified_places(ad) or classified_places()
+#}
+{% trans_default_domain 'phil_classifieds' %}
+{% if places is not empty %}
+    <section aria-labelledby="classified-places">
+        <h2 id="classified-places">{{ 'places.title'|trans }}</h2>
+        <ul>
+            {% for place in places %}
+                {% set label = place.label|trans({}, 'messages') %}
+                <li>
+                    <p><strong>{{ label }}</strong>{% if place.neutralZone %} – {{ 'places.neutral_zone'|trans }}{% endif %}</p>
+                    <p>{{ place.address }}</p>
+                    {% if place.note is not null %}<p>{{ place.note|trans({}, 'messages') }}</p>{% endif %}
+                    {% if place.link is not null %}<p><a href="{{ place.link }}">{{ 'places.link'|trans({place: label}) }}</a></p>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        <p>{{ 'places.agree'|trans }}</p>
+    </section>
+{% endif %}
