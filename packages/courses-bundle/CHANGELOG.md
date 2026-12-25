@@ -22,6 +22,7 @@ The next version is 0.9.0-alpha.
   one.
 - The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
   one.
+- Refuses `phil/certificates-bundle` before 0.4, its security release, by a `conflict`.
 
 - `NotificationsTrainingNotifier` and `TrainingController` take the site's time zone as their last argument.
 

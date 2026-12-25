@@ -8,6 +8,7 @@ use Override;
 use Phil\CertificatesBundle\Application\Awarding;
 use Phil\CertificatesBundle\Application\CertificateStatusLists;
 use Phil\CertificatesBundle\Application\Courses;
+use Phil\CertificatesBundle\Application\Listing;
 use Phil\CertificatesBundle\Application\Revocation;
 use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
 use Phil\CertificatesBundle\Domain\Contract\CourseCompletions;
@@ -85,7 +86,7 @@ final class TestKernel extends Kernel
         $services->set('clock', MockClock::class)->args(['2026-11-08 10:00:00 UTC']);
 
         // The services an application injects, kept public for the tests to reach.
-        foreach ([Awarding::class, Courses::class, Revocation::class, CertificateStatusLists::class, CertificateRepository::class, CourseRepository::class, CredentialVerifier::class] as $id) {
+        foreach ([Awarding::class, Courses::class, Listing::class, Revocation::class, CertificateStatusLists::class, CertificateRepository::class, CourseRepository::class, CredentialVerifier::class] as $id) {
             $services->alias('test.'.$id, $id)->public();
         }
 

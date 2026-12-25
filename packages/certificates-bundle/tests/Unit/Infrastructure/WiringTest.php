@@ -13,6 +13,7 @@ use Phil\CertificatesBundle\Application\ContinuingEducation;
 use Phil\CertificatesBundle\Application\Contract\CertificateUrls;
 use Phil\CertificatesBundle\Application\Courses;
 use Phil\CertificatesBundle\Application\ExpiryReminders;
+use Phil\CertificatesBundle\Application\Listing;
 use Phil\CertificatesBundle\Application\Revocation;
 use Phil\CertificatesBundle\Application\StatusListLayout;
 use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
@@ -24,6 +25,7 @@ use Phil\CertificatesBundle\Infrastructure\Console\CourseCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\CreditCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\CreditsCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\ExportCommand;
+use Phil\CertificatesBundle\Infrastructure\Console\ListingCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\RecertifyCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\RemindCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\RevokeCommand;
@@ -39,6 +41,7 @@ use Phil\CertificatesBundle\PhilCertificatesBundle;
 use Phil\OpenBadges\CredentialIssuer;
 use Phil\OpenBadges\Issuer;
 use Phil\OpenBadgesBundle\Application\Securing;
+use Phil\OpenBadgesBundle\Infrastructure\Routing\PublicOrigin;
 use Phil\OpenBadgesBundle\Infrastructure\Routing\StatusListUrls;
 use Phil\PagedMedia\Font\StandardFont;
 use Phil\PagedMedia\Font\TrueTypeFont;
@@ -85,7 +88,7 @@ final class WiringTest extends TestCase
 
         self::assertSame(['certificates', 131_072], $container->getDefinition(StatusListLayout::class)->getArguments());
         self::assertEquals([$certificates, $layout, null], $container->getDefinition(CertificateStatusLists::class)->getArguments());
-        self::assertEquals([new Reference('router'), new Reference(StatusListUrls::class)], $container->getDefinition(RoutedCertificateUrls::class)->getArguments());
+        self::assertEquals([new Reference('router'), new Reference(StatusListUrls::class), new Reference(PublicOrigin::class)], $container->getDefinition(RoutedCertificateUrls::class)->getArguments());
         self::assertSame(RoutedCertificateUrls::class, (string) $container->getAlias(CertificateUrls::class));
         self::assertEquals([$courses], $container->getDefinition(Courses::class)->getArguments());
         $events = new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE);
@@ -102,10 +105,12 @@ final class WiringTest extends TestCase
         self::assertEquals([new Reference(Courses::class), $urls], $container->getDefinition(CourseCommand::class)->getArguments());
         self::assertEquals([new Reference(Awarding::class), $urls], $container->getDefinition(AwardCommand::class)->getArguments());
         self::assertEquals([new Reference(Revocation::class)], $container->getDefinition(RevokeCommand::class)->getArguments());
+        self::assertEquals([$certificates], $container->getDefinition(Listing::class)->getArguments());
+        self::assertEquals([new Reference(Listing::class)], $container->getDefinition(ListingCommand::class)->getArguments());
         self::assertEquals([$certificates, $clock], $container->getDefinition(StatusCommand::class)->getArguments());
         self::assertEquals([$certificates], $container->getDefinition(ExportCommand::class)->getArguments());
 
-        foreach ([CourseCommand::class, AwardCommand::class, RevokeCommand::class, StatusCommand::class, ExportCommand::class, RecertifyCommand::class, RemindCommand::class, CreditCommand::class, CreditsCommand::class] as $command) {
+        foreach ([CourseCommand::class, AwardCommand::class, RevokeCommand::class, ListingCommand::class, StatusCommand::class, ExportCommand::class, RecertifyCommand::class, RemindCommand::class, CreditCommand::class, CreditsCommand::class] as $command) {
             self::assertTrue($container->getDefinition($command)->hasTag('console.command'));
         }
 

@@ -8,6 +8,7 @@ use Phil\CertificatesBundle\Application\CertificatePdf;
 use Phil\CertificatesBundle\Infrastructure\Http\RegisterController;
 use Phil\CertificatesBundle\Infrastructure\Routing\RoutedCertificateUrls;
 use Phil\CertificatesBundle\PhilCertificatesBundle;
+use Phil\OpenBadgesBundle\Infrastructure\Routing\PublicOrigin;
 use Phil\OpenBadgesBundle\Infrastructure\Routing\StatusListUrls;
 use Phil\PagedMedia\Pdf\PageSize;
 use Phil\PagedMediaBundle\Application\PagedMedia;
@@ -33,13 +34,13 @@ final class Register
     {
     }
 
-    public static function urlGenerator(): UrlGenerator
+    public static function urlGenerator(string $host = 'example.com'): UrlGenerator
     {
         $routes = new PhpFileLoader(new FileLocator(\dirname(__DIR__, 3).'/config'))->load('routes.php');
         $routes->addPrefix('/certificates');
         $routes->add(StatusListUrls::ROUTE, new Route('/open-badges/status/{list}', requirements: ['list' => StatusListUrls::LIST]));
 
-        return new UrlGenerator($routes, new RequestContext(host: 'example.com', scheme: 'https'));
+        return new UrlGenerator($routes, new RequestContext(host: $host, scheme: 'https'));
     }
 
     public static function urls(): RoutedCertificateUrls
@@ -47,6 +48,17 @@ final class Register
         $generator = self::urlGenerator();
 
         return new RoutedCertificateUrls($generator, new StatusListUrls($generator));
+    }
+
+    /**
+     * The URLs written while a request names another host, on a site whose canonical address is example.com.
+     */
+    public static function urlsUnder(string $host): RoutedCertificateUrls
+    {
+        $generator = self::urlGenerator($host);
+        $origin = new PublicOrigin($generator, Kit::ISSUER);
+
+        return new RoutedCertificateUrls($generator, new StatusListUrls($generator, origin: $origin), $origin);
     }
 
     public static function controller(InMemoryCourses $courses, InMemoryCertificates $certificates, ClockInterface $clock): RegisterController

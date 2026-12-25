@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CertificatesBundle\Infrastructure\Http;
 
 use Phil\CertificatesBundle\Application\CertificatePdf;
+use Phil\CertificatesBundle\Application\SignedCredential;
 use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
 use Phil\CertificatesBundle\Domain\Contract\CourseRepository;
 use Phil\CertificatesBundle\Domain\Exception\InvalidValue;
@@ -102,6 +103,7 @@ final readonly class RegisterController
         $response = $this->render('certificate', [
             'certificate' => $certificate,
             'code' => $certificate->code,
+            'courseName' => SignedCredential::courseName($certificate),
             'status' => $certificate->status($this->clock->now())->value,
             'renews' => true === $certificate->renews?->listed ? $certificate->renews : null,
             'renewal' => true === $renewal?->listed ? $renewal : null,

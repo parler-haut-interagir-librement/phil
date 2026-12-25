@@ -56,7 +56,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "phil/audit-bundle": "^0.4.2@dev",
-        "phil/certificates-bundle": "^0.3@dev",
+        "phil/certificates-bundle": "^0.4@dev",
         "phil/commerce-bundle": "^0.6@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/money": "^0.2@dev",
@@ -90,6 +90,7 @@
     },
     "conflict": {
         "phil/audit-bundle": "<0.4.2",
+        "phil/certificates-bundle": "<0.4",
         "phil/notifications-bundle": "<0.8",
         "symfony/security-core": "<8.2.2",
         "twig/twig": "<3.32.1"

@@ -8,10 +8,34 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.8-alpha.
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `Listing` and the command `phil:certificates:listing`: a certificate is taken off its course's public page at the
+  request of its holder, with those it renews and that renew it, or put back.
+- `phil:certificates:revoke` names the certificates that renew the revoked one and are still valid; `--with-renewals`,
+  or `Revocation::revokeWithRenewals()`, revokes them too.
+
+### Changed
+
+- The addresses signed in credentials and printed on certificates name the origin of `phil_open_badges.issuer.id`, or
+  `phil_open_badges.public_origin`. If the register is served on another address than the issuer's profile, set that
+  option.
+- `CertificateRepository::listed()` and `countListed()` leave out the revoked certificates; a repository of your own
+  does the same.
+
+### Fixed
+
+- A certificate's page and PDF keep the name the course had when it was awarded: a revision of the course rewrote it on
+  every certificate already given. A template that overrides `certificate.html.twig` shows `courseName` instead of
+  `certificate.course.name`.
+- The page of a course no longer lists nor counts the revoked certificates, which nothing there told apart.
 
 ### Security
 
+- The addresses of the course and of the status list signed in a credential, and the one printed with the QR code, no
+  longer come from the `Host` header of the request, which a visitor chooses when `framework.trusted_hosts` is not set.
 - Requires `phil/open-badges` 0.7.0-alpha and `phil/open-badges-bundle` 0.2.0-alpha, their latest security releases;
   earlier versions are no longer accepted. The credentials issued before verify as they did.
 

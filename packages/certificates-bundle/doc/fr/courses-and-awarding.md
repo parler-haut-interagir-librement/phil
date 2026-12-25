@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97da72fe6fd9df0bffa6a87e47e7f3dd9f4b0c8f77408c58f9a35c87a322ee16 -->
+<!-- phil-dev source-sha256=f638f700749f99a229f94b2aa27776c45468f804fe0271bbf2d0b5de9530fae7 -->
 # Formations et attribution
 
 ## Formations
@@ -93,10 +93,12 @@ Le certificat contient alors :
 
 La réalisation de l'attestation est la formation : son identifiant est l'URL de la page de la formation dans le
 registre, et son nom, sa description, ses critères et son image sont ceux de la formation. Les révisions ultérieures de
-la formation ne la changent pas.
+la formation ne la changent pas, ni le nom de la formation sur la page et le PDF du certificat, qui est lu dans
+l'attestation.
 
 L'affichage relève du choix de la personne apprenante : un certificat n'est pas affiché, à moins que l'application en
-décide autrement, et on le trouve seulement par son code.
+décide autrement, et on le trouve seulement par son code. `Listing` change ce choix par la suite
+([Le registre](register.md#ce-que-divulgue-le-registre)).
 
 ## Deux attributions à la fois
 

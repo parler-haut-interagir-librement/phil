@@ -36,6 +36,9 @@ interface LearningActivityRepository
 end first, then by identifier; `total()` sums in the storage, so that a member's credits are never loaded to be added
 up. Without a `LearningActivityRepository`, a recertification that asks for credits is refused.
 
+`listed()` gives the listed certificates of a course that are not revoked, the latest awarded first, and `countListed()`
+counts the same ones.
+
 `findByCompletion()` gives the certificate of a course awarded on that completion; the storage keeps a completion to one
 certificate of a course.
 

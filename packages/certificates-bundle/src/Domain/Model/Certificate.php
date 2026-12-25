@@ -19,8 +19,8 @@ use Phil\CertificatesBundle\Domain\ValueObject\VerificationCode;
  * awarded and until when it is valid, its index in the issuer's status lists, and the signed Open Badges credential it
  * carries. It keeps no e-mail address: the credential holds the recipient's identity as a salted hash only.
  *
- * A listed certificate appears on its course's page in the register; any certificate is found by its code. A revoked
- * certificate keeps its reason, and its index is set in the status list; an expired one is not revoked, and its index
+ * A listed certificate appears on its course's page in the register, until it is revoked or taken off the list; any
+ * certificate is found by its code. A revoked certificate keeps its reason, and its index is set in the status list; an expired one is not revoked, and its index
  * stays clear. It may name its holder by the stable identifier the application gives the member, by which credits of
  * continuing education are counted, and the certificate it renews, when it was awarded by a recertification. The
  * moment its holder was last reminded of its end is kept, so that each reminder is sent once. A certificate of a course
@@ -75,7 +75,7 @@ final class Certificate
         #[ORM\Column(name: 'credential', type: 'text')]
         public readonly string $credential,
         #[ORM\Column(name: 'listed')]
-        public readonly bool $listed,
+        public private(set) bool $listed,
         #[ORM\Column(name: 'holder', length: MemberId::MAX_LENGTH, nullable: true)]
         public readonly ?string $holder,
         #[ORM\OneToOne(targetEntity: self::class)]
@@ -152,6 +152,22 @@ final class Certificate
     public function remind(DateTimeImmutable $at): void
     {
         $this->remindedAt = $at;
+    }
+
+    /**
+     * Puts the certificate among those its course's page lists.
+     */
+    public function list(): void
+    {
+        $this->listed = true;
+    }
+
+    /**
+     * Takes the certificate off its course's page; its code still opens its own.
+     */
+    public function unlist(): void
+    {
+        $this->listed = false;
     }
 
     public function revoke(string $reason, DateTimeImmutable $at): void

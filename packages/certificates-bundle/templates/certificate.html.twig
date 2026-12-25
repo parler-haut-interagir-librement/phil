@@ -17,7 +17,7 @@
             <dt>{{ 'certificate.recipient'|trans }}</dt>
             <dd>{{ certificate.recipientName }}</dd>
             <dt>{{ 'certificate.course'|trans }}</dt>
-            <dd><a href="{{ path('phil_certificates_course', {slug: certificate.course.slug}) }}">{{ certificate.course.name }}</a></dd>
+            <dd><a href="{{ path('phil_certificates_course', {slug: certificate.course.slug}) }}">{{ courseName }}</a></dd>
             <dt>{{ 'certificate.awarded_at'|trans }}</dt>
             <dd><time datetime="{{ certificate.awardedAt|date('c') }}">{{ certificate.awardedAt|date('Y-m-d') }}</time></dd>
             {% if certificate.validUntil is not null %}

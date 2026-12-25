@@ -11,6 +11,7 @@ use Phil\CertificatesBundle\Application\ContinuingEducation;
 use Phil\CertificatesBundle\Application\Contract\CertificateUrls;
 use Phil\CertificatesBundle\Application\Courses;
 use Phil\CertificatesBundle\Application\ExpiryReminders;
+use Phil\CertificatesBundle\Application\Listing;
 use Phil\CertificatesBundle\Application\Revocation;
 use Phil\CertificatesBundle\Application\StatusListLayout;
 use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
@@ -22,6 +23,7 @@ use Phil\CertificatesBundle\Infrastructure\Console\CourseCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\CreditCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\CreditsCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\ExportCommand;
+use Phil\CertificatesBundle\Infrastructure\Console\ListingCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\RecertifyCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\RemindCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\RevokeCommand;
@@ -35,6 +37,7 @@ use Phil\CertificatesBundle\Infrastructure\Routing\RoutedCertificateUrls;
 use Phil\OpenBadges\CredentialIssuer;
 use Phil\OpenBadges\Issuer;
 use Phil\OpenBadgesBundle\Application\Securing;
+use Phil\OpenBadgesBundle\Infrastructure\Routing\PublicOrigin;
 use Phil\OpenBadgesBundle\Infrastructure\Routing\StatusListUrls;
 use Phil\PagedMedia\Font\StandardFont;
 use Phil\PagedMedia\Font\TrueTypeFont;
@@ -46,7 +49,8 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
- * The bundle's services: the courses, the awarding, the recertification and the revocation of certificates, the
+ * The bundle's services: the courses, the awarding, the recertification and the revocation of certificates, their
+ * place on the public list, the
  * reminders of their end, the credits of continuing education, their status lists, their PDF and their URLs; the
  * Doctrine repositories when DoctrineBundle is registered; the source of completions the application registers under
  * `CourseCompletions`, when it does; the register's controller when Twig is; the console
@@ -89,13 +93,14 @@ final class CertificatesServices
             ->setArguments([$certificates, new Reference(StatusListLayout::class), null === $config['status_lists']['others'] ? null : new Reference($config['status_lists']['others'])]);
 
         $container->register(RoutedCertificateUrls::class, RoutedCertificateUrls::class)
-            ->setArguments([new Reference('router'), new Reference(StatusListUrls::class)]);
+            ->setArguments([new Reference('router'), new Reference(StatusListUrls::class), new Reference(PublicOrigin::class)]);
         $container->setAlias(CertificateUrls::class, RoutedCertificateUrls::class);
 
         $container->register(Courses::class, Courses::class)->setArguments([$courses]);
         $container->register(Awarding::class, Awarding::class)
             ->setArguments([new Reference(Courses::class), $certificates, new Reference(CredentialIssuer::class), new Reference(Securing::class), $urls, $clock, new Reference(StatusListLayout::class), self::locks($config['lock_factory']), $events, $activities, new Reference(CourseCompletions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $container->register(Revocation::class, Revocation::class)->setArguments([$certificates, $clock, $events]);
+        $container->register(Listing::class, Listing::class)->setArguments([$certificates]);
         $container->register(ExpiryReminders::class, ExpiryReminders::class)->setArguments([$certificates, $clock, new Reference('event_dispatcher'), $config['reminders']['days']]);
         $container->register(ContinuingEducation::class, ContinuingEducation::class)
             ->setArguments([new Reference(LearningActivityRepository::class), new Reference(Courses::class), $certificates, $clock, $events]);
@@ -104,6 +109,7 @@ final class CertificatesServices
             $container->register(CourseCommand::class, CourseCommand::class)->setArguments([new Reference(Courses::class), $urls])->addTag('console.command');
             $container->register(AwardCommand::class, AwardCommand::class)->setArguments([new Reference(Awarding::class), $urls])->addTag('console.command');
             $container->register(RevokeCommand::class, RevokeCommand::class)->setArguments([new Reference(Revocation::class)])->addTag('console.command');
+            $container->register(ListingCommand::class, ListingCommand::class)->setArguments([new Reference(Listing::class)])->addTag('console.command');
             $container->register(StatusCommand::class, StatusCommand::class)->setArguments([$certificates, $clock])->addTag('console.command');
             $container->register(ExportCommand::class, ExportCommand::class)->setArguments([$certificates])->addTag('console.command');
             $container->register(RecertifyCommand::class, RecertifyCommand::class)->setArguments([new Reference(Awarding::class), $urls])->addTag('console.command');

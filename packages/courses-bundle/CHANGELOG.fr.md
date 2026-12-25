@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ada3983258c632505faf8f73c7d378214da54a253176b3ebce8f4ae5d2045a7f -->
+<!-- phil-dev source-sha256=a0b1453cdd9d322e3293fed4a5774ec7c808793d8a7db4df27edf021e53e4fe9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,7 @@ La prochaine version est la 0.9.0-alpha.
   aucune plus ancienne.
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+- Refuse `phil/certificates-bundle` avant la 0.4, sa version de sécurité, par un `conflict`.
 
 - `NotificationsTrainingNotifier` et `TrainingController` prennent le fuseau horaire du site comme dernier argument.
 

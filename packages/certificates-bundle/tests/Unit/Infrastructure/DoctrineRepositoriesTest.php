@@ -25,6 +25,7 @@ use Phil\CertificatesBundle\Domain\ValueObject\VerificationCode;
 use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineCertificateRepository;
 use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineCourseRepository;
 use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineLearningActivityRepository;
+use Phil\CertificatesBundle\Tests\Unit\Support\Chain;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -115,9 +116,14 @@ final class DoctrineRepositoriesTest extends TestCase
 
         $course = $this->courses->findBySlug('botany');
         self::assertInstanceOf(Course::class, $course);
+        self::assertSame(1, $this->certificates->countListed($course), 'The revoked certificates are not listed.');
+        self::assertSame(['AAAAAAAAAAA1'], Chain::codes($this->certificates->listed($course, 10)));
+
+        $this->certificate($course, 'AAAAAAAAAAA6', 13, '2026-06-01');
+        $this->certificate($course, 'AAAAAAAAAAA7', 14, '2026-05-01');
         self::assertSame(3, $this->certificates->countListed($course));
-        self::assertSame(['AAAAAAAAAAA2', 'AAAAAAAAAAA3', 'AAAAAAAAAAA1'], array_map(static fn (Certificate $certificate): string => $certificate->code->value, $this->certificates->listed($course, 10)));
-        self::assertSame(['AAAAAAAAAAA3'], array_map(static fn (Certificate $certificate): string => $certificate->code->value, $this->certificates->listed($course, 1, 1)));
+        self::assertSame(['AAAAAAAAAAA6', 'AAAAAAAAAAA7', 'AAAAAAAAAAA1'], Chain::codes($this->certificates->listed($course, 10)));
+        self::assertSame(['AAAAAAAAAAA7'], Chain::codes($this->certificates->listed($course, 1, 1)));
     }
 
     public function testCoursesKeepTheirEndAndTheCreditsOfTheirRecertification(): void

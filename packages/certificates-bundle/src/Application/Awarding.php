@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\CertificatesBundle\Application;
 
 use DateInterval;
-use JsonException;
 use Phil\CertificatesBundle\Application\Contract\CertificateUrls;
 use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
 use Phil\CertificatesBundle\Domain\Contract\CourseCompletions;
@@ -25,10 +24,7 @@ use Phil\CertificatesBundle\Domain\ValueObject\OpaqueId;
 use Phil\CertificatesBundle\Domain\ValueObject\Period;
 use Phil\CertificatesBundle\Domain\ValueObject\VerificationCode;
 use Phil\OpenBadges\Achievement;
-use Phil\OpenBadges\Baking\Baked;
 use Phil\OpenBadges\CredentialIssuer;
-use Phil\OpenBadges\Exception\InvalidCredential;
-use Phil\OpenBadges\Jwt\JwtVerifier;
 use Phil\OpenBadges\Recipient;
 use Phil\OpenBadgesBundle\Application\Securing;
 use Psr\Clock\ClockInterface;
@@ -237,20 +233,11 @@ final readonly class Awarding
     }
 
     /**
-     * Whether the identity is the one the certificate's credential was issued to. The credential is the one the
-     * bundle signed and stored: it is read without its proof being verified again.
+     * Whether the identity is the one the certificate's credential was issued to.
      */
     private function recipientOf(Certificate $certificate, #[SensitiveParameter] string $identity): bool
     {
-        try {
-            $credential = Baked::isJwt($certificate->credential) ? JwtVerifier::peek($certificate->credential)[1] : json_decode($certificate->credential, true, 64, \JSON_THROW_ON_ERROR);
-        } catch (InvalidCredential|JsonException) {
-            return false;
-        }
-
-        $subject = \is_array($credential) ? $credential['credentialSubject'] ?? null : null;
-
-        return \is_array($subject) && Recipient::identifies($subject, $identity);
+        return Recipient::identifies(SignedCredential::subject($certificate), $identity);
     }
 
     /**

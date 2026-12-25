@@ -35,7 +35,10 @@
 | `Application\Awarding` | Awards a certificate with its signed credential, again when its index was taken, on a completion when its course names a source; recertifies. |
 | `Application\ExpiryReminders` | Dispatches the reminders of the certificates about to end. |
 | `Application\ContinuingEducation` | Records, lists and sums the credits of continuing education; a holder's progress. |
-| `Application\Revocation` | Revokes a certificate. |
+| `Application\Revocation` | Revokes a certificate, and those that renew it when asked. |
+| `Application\Listing` | Takes a certificate off its course's page, or puts it back. |
+| `Application\Renewals` | The certificates that renew one another, both ways. |
+| `Application\SignedCredential` | What the credential of a certificate says of its subject, and the name its course had. |
 | `Application\CertificatePdf` | Renders a certificate's PDF, the credential attached, PDF/A-3b when asked. |
 | `Application\StatusListLayout` | How status indexes fill the lists. |
 | `Application\CertificateStatusLists` | The status lists of revocation, for `phil/open-badges-bundle`. |
@@ -47,12 +50,13 @@
 |---|---|
 | `Infrastructure\Doctrine\DoctrineCourseRepository`, `DoctrineCertificateRepository`, `DoctrineLearningActivityRepository` | The repositories through Doctrine. |
 | `Infrastructure\Doctrine\BinaryKeysListener` | The keys of the register in `utf8mb4_bin` on MySQL and MariaDB. |
-| `Infrastructure\Routing\RoutedCertificateUrls` | The URLs from the register's routes. |
+| `Infrastructure\Routing\RoutedCertificateUrls` | The URLs from the register's routes, on the canonical address of the site. |
 | `Infrastructure\Http\RegisterController` | The register's pages and downloads. |
 | `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds. |
 | `Infrastructure\Console\CourseCommand` | `phil:certificates:course`. |
 | `Infrastructure\Console\AwardCommand` | `phil:certificates:award`. |
 | `Infrastructure\Console\RevokeCommand` | `phil:certificates:revoke`. |
+| `Infrastructure\Console\ListingCommand` | `phil:certificates:listing`. |
 | `Infrastructure\Console\StatusCommand` | `phil:certificates:status`. |
 | `Infrastructure\Console\ExportCommand` | `phil:certificates:export`. |
 | `Infrastructure\Console\RecertifyCommand` | `phil:certificates:recertify`. |

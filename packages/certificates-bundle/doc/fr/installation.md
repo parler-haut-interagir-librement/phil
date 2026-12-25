@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b183b10d3af3c45037652642a233e21f5ccbbd685c447e70c4635beda0ae4a86 -->
+<!-- phil-dev source-sha256=0e0ad24be5279d4ce5fe2c49c8fa920abce42f421e7513280a1c322eea868820 -->
 # Installation
 
 ## Prérequis
@@ -107,6 +107,7 @@ phil_certificates:
 ```
 
 Importez aussi les routes de `phil/open-badges-bundle`, puisque les attestations pointent vers ses listes d'état.
-Chaque route du registre est publique : gardez-les hors d'un pare-feu qui demande une connexion. Réglez
-`framework.router.default_uri` à l'adresse du site, pour que les URL écrites dans les attestations et imprimées sur les
-certificats décernés depuis une commande ou un *worker* soient celles que sert le site.
+Chaque route du registre est publique : gardez-les hors d'un pare-feu qui demande une connexion. Les URL
+écrites dans les attestations et imprimées sur les certificats nomment l'origine de `phil_open_badges.issuer.id`, quel
+que soit l'hôte de la requête; réglez `phil_open_badges.public_origin` quand le registre est servi à une autre adresse.
+Un site sous un chemin règle aussi `framework.router.default_uri`, qui donne ce chemin aux commandes et aux *workers*.

@@ -88,10 +88,11 @@ The certificate then holds:
 | `completion` | The identifier of the completion it was awarded on, for a course that names a completion source |
 
 The credential's achievement is the course: its identifier is the URL of the course's page in the register, its name,
-description, criteria and image the course's. The course's later revisions do not change it.
+description, criteria and image the course's. The course's later revisions do not change it, nor
+the name of the course on the certificate's page and PDF, which is read from the credential.
 
 Listing is the learner's choice: a certificate is unlisted unless the application says otherwise, and is found only by
-its code.
+its code. `Listing` changes that choice afterwards ([The register](register.md#what-the-register-discloses)).
 
 ## Two awards at once
 

@@ -11,11 +11,12 @@ The register serves it at `/<code>/certificate.pdf` in the locale of the request
 
 ## What it shows
 
-One landscape page, Letter or A4: a title, the name printed on the certificate, the course's name on up to two lines,
-the date it was awarded and, when it ends, the end of its validity, the issuer's name and the certificate's code. A QR
-code in the bottom right corner opens the certificate's page in the register, whose address is written beside it, so
-that anyone holding the paper can check that it still holds. The code is drawn at the error correction level M, each
-run of dark modules one rectangle, inside its quiet zone of four modules.
+One landscape page, Letter or A4: a title, the name printed on the certificate, the name the course had when it was
+awarded, on up to two lines, the date it was awarded and, when it ends, the end of its validity, the issuer's name and
+the certificate's code. A QR code in the bottom right corner opens the certificate's page in the register, at
+`phil_open_badges.public_origin`, whose address is written beside it, so that anyone holding the paper can check that it
+still holds. The code is drawn at the error correction level M, each run of dark modules one rectangle, inside its quiet
+zone of four modules.
 
 The texts come from the translation domain `phil_certificates`, keys `pdf.*`, in the locale given, else the
 translator's; the dates are formatted by `intl` in that locale and in PHP's default time zone, as the register's pages
