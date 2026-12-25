@@ -26,6 +26,12 @@ Phil\IdentityProviderBundle\PhilIdentityProviderBundle::class => ['all' => true]
 The bundle maps the tables of the modules turned on for Doctrine and prepends the password hasher of its users:
 Argon2id (`sodium`). Generate the migration of the tables with `bin/console doctrine:migrations:diff`.
 
+## Upgrading from 0.9.0
+
+- `phil_identity_provider_oidc_end_session` stays open before the second step: remove it from `open_routes` if you listed
+  it. With `phil/terms-bundle`, take its 0.7.0 too, without which an account that owes both a second factor and the terms
+  is sent from one page to the other for ever.
+
 ## Upgrading from 0.8
 
 - With `phil/audit-bundle` registered and its `serializer` set, `audit: auto` now writes the events of the accounts to

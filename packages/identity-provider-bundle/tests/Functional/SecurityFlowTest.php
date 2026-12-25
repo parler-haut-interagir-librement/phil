@@ -94,6 +94,25 @@ final class SecurityFlowTest extends FunctionalTestCase
         self::assertSelectorTextContains('h1', 'Your account');
     }
 
+    public function testAClientSignsOutAPersonWhoNeverGaveTheirSecondFactor(): void
+    {
+        $account = $this->account();
+        $factors = $this->service(SecondFactors::class);
+        $factors->confirm($account, Totp::fromBase32($factors->enroll($account)['secret'])->at(time()));
+        $this->signIn();
+        $this->client->request('GET', '/account');
+        self::assertResponseRedirects('/two-factor');
+
+        $crawler = $this->client->request('GET', '/oidc/logout');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextNotContains('body', 'ada@example.com');
+        $this->client->submit($crawler->selectButton('Sign out')->form());
+
+        self::assertSelectorTextContains('h1', 'You are signed out');
+        $this->client->request('GET', '/account');
+        self::assertResponseRedirects('http://localhost/login');
+    }
+
     public function testFiveWrongCodesSignTheSessionOut(): void
     {
         $account = $this->account();

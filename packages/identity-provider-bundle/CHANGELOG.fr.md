@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3abf7a6f2c3dda9031f2115a419552551fd1d4089fcc3f7eb77aa190b9d8d82a -->
+<!-- phil-dev source-sha256=9267e9672f82798d6d0f1056c09b8577861d59fdaa15e3a26b9c3f13529db2e0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,12 @@ La prochaine version est la 0.9.1-alpha.
   et à la connexion, de même qu'une réponse avec un `topOrigin`, le signe d'un cadre d'une autre origine.
 - Une connexion est refusée quand la possibilité d'être sauvegardée de la clé d'accès n'est plus celle notée à son
   enregistrement. `RelyingParty::verifyAssertion()` la reçoit, en dernier et facultatif.
+
+### Corrigé
+
+- Une personne qui n'a pas donné son deuxième facteur se déconnecte par la déconnexion que demande un client OpenID
+  Connect : la deuxième étape l'envoyait plutôt au défi. `phil_identity_provider_oidc_end_session` rejoint les routes qui
+  restent ouvertes.
 
 ### Modifié
 

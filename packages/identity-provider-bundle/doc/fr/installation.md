@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59c09af95f9d085e42a110094d0c61fa416830a895ff6f5ff9c33ce5b9658235 -->
+<!-- phil-dev source-sha256=f91f886cc40077e4b749c9bd84f3bab8cc02ac70daaa8b4bff5d2ed11e6a68c9 -->
 # Installation
 
 ```sh
@@ -30,6 +30,12 @@ Phil\IdentityProviderBundle\PhilIdentityProviderBundle::class => ['all' => true]
 
 Le bundle associe à Doctrine les tables des modules activés et préconfigure le hacheur de mots de passe de ses
 utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/console doctrine:migrations:diff`.
+
+## Mise à niveau depuis 0.9.0
+
+- `phil_identity_provider_oidc_end_session` reste ouverte avant la deuxième étape : retirez-la de `open_routes` si vous
+  l'y aviez inscrite. Avec `phil/terms-bundle`, prenez aussi sa 0.7.0, sans laquelle un compte qui doit un deuxième
+  facteur et les conditions est renvoyé sans fin d'une page à l'autre.
 
 ## Mise à niveau depuis 0.8
 

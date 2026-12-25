@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8122da85f618d8ff78666a229931b5bb241919fdd12768fb7117256a4b20682 -->
+<!-- phil-dev source-sha256=f21d326221b7fc8d5950c1dd9ff534c71f129e61abffe94be6cdff60528d34d8 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_identity_provider`. Chaque option a une valeur par défaut, sauf les
@@ -60,7 +60,7 @@ phil_identity_provider:
 | `require_verified_email` | `false` | Si un compte ne se connecte qu'une fois son adresse vérifiée. |
 | `login_route` | `null` | La route du formulaire de connexion, proposée pour une réauthentification par mot de passe et après l'échec d'une connexion externe. |
 | `default_target` | `/` | Où mène une connexion par les authentificateurs du bundle quand rien n'a demandé de page. |
-| `open_routes` | `[]` | Les routes joignables avant la deuxième étape d'une connexion, par leur nom exact, comme la route de déconnexion ; en développement, `_wdt` et `_profiler` si la barre d'outils doit s'afficher. À côté d'elles, seuls le défi, le code qu'il envoie et la connexion par clé d'accès sont ouverts. |
+| `open_routes` | `[]` | Les routes joignables avant la deuxième étape d'une connexion, par leur nom exact, comme la route de déconnexion ; en développement, `_wdt` et `_profiler` si la barre d'outils doit s'afficher. À côté d'elles, seuls le défi, le code qu'il envoie, la connexion par clé d'accès et la déconnexion d'OpenID Connect sont ouverts. |
 | `mailer.from` | `null` | L'expéditeur des courriels ; sans lui, rien n'est envoyé et les événements le sont quand même. |
 | `audit` | `auto` | `auto` écrit dans `phil/audit-bundle` quand il est enregistré avec un `serializer`, `none` nulle part, ou l'identifiant d'un `AuditRecorder`. |
 | `activity.log` | `auto` | Où lit la page d'[activité récente](activity.md) : `auto` lit `phil/audit-bundle` quand les événements y sont écrits, `none` désactive la page, ou l'identifiant d'un `ActivityLog`. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68d684c706af7753fabf9b0bd9457be1b47b176f35d7027bc38332c2347e0632 -->
+<!-- phil-dev source-sha256=e9247b66e7d7c555d33d914fc5c3d88eaa8659dc06fdb12885ec3d228aed1be2 -->
 # Application d'authentification et codes de récupération
 
 ## L'application d'authentification
@@ -54,9 +54,15 @@ Quand un compte a une application d'authentification confirmée, `SecondFactorLi
 l'application, un code de récupération et une clé d'accès du compte. `OneTimeCodeAuthenticator` prend le code,
 authentifie de nouveau le même compte avec la preuve `otp`, que Symfony Security 8.2 ajoute aux preuves que le jeton
 détient déjà, et envoie la personne là où elle allait. Seules les routes nommées exactement restent joignables — le
-défi, le code qu'il envoie, la connexion par clé d'accès et celles de `open_routes` comme la route de déconnexion —, de
-sorte que la personne peut se déconnecter ; aucun préfixe n'ouvre une route, pas même le trait de soulignement de celles
-du profileur, qu'une application inscrit dans `open_routes` en développement si elle veut la barre d'outils.
+défi, le code qu'il envoie, la connexion par clé d'accès, la déconnexion que demande un client OpenID Connect et celles
+de `open_routes` comme la route de déconnexion —, de sorte que la personne peut se déconnecter ; aucun préfixe n'ouvre
+une route, pas même le trait de soulignement de celles du profileur, qu'une application inscrit dans `open_routes` en
+développement si elle veut la barre d'outils.
+
+L'écouteur passe à la priorité 6, avant les étapes que d'autres paquets exigent d'un membre : la page d'acceptation de
+`phil/terms-bundle`, à partir de la 0.7.0, vient après le deuxième facteur. Un écouteur de l'application qui envoie la
+personne vers une page à lui passe sous 6 et laisse tranquilles les `SecondFactorListener::OPEN_ROUTES` ; sinon, les deux
+se renvoient la personne sans fin.
 
 Une requête qui connecte d'elle-même, par un cookie « se souvenir de moi » ou par HTTP Basic, est envoyée au défi
 aussitôt, avant la page demandée. HTTP Basic sans session ne passe jamais la deuxième étape : gardez-le pour les comptes
