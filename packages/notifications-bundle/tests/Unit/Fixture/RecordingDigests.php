@@ -14,7 +14,7 @@ use Throwable;
 
 final class RecordingDigests implements DigestSender
 {
-    /** @var list<array{RecipientInterface, DigestFrequency, list<RenderedNotification>, ?string}> */
+    /** @var list<array{RecipientInterface, DigestFrequency, list<RenderedNotification>, ?string, int}> */
     public array $sent = [];
 
     /** Thrown by the next digest, then forgotten. */
@@ -29,7 +29,7 @@ final class RecordingDigests implements DigestSender
     }
 
     #[Override]
-    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale): void
+    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale, int $left): void
     {
         if ($this->failure instanceof Throwable) {
             $failure = $this->failure;
@@ -39,6 +39,6 @@ final class RecordingDigests implements DigestSender
         }
 
         $this->during?->__invoke();
-        $this->sent[] = [$contact, $frequency, $notifications, $locale];
+        $this->sent[] = [$contact, $frequency, $notifications, $locale, $left];
     }
 }

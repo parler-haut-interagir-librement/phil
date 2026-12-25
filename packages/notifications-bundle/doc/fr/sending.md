@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00869c5f21c16d5400816bcde1e30ac7a985d800ffb86baf39de131f90919d3f -->
+<!-- phil-dev source-sha256=d4719f11674a270831b88a1eaba7aa34afbd771787d16e335534805a690ca159 -->
 # Envoi
 
 ## Types
@@ -16,6 +16,17 @@ comment.replied.body: '{count, plural, one {Une réponse} other {# réponses}}'
 Chaque gabarit reçoit `%actor%` (le nom de l'acteur tiré de l'annuaire), `%subject%` (le libellé du sujet tiré de son
 résolveur), `%count%` (combien de notifications il représente après regroupement) et chaque entrée de données par sa
 clé. Avec un domaine ICU, les mêmes valeurs sont nommées sans les signes de pourcentage.
+
+`%actor%` est vide quand il n'y a pas d'acteur, quand l'annuaire ne donne aucun nom, ou une fois le membre effacé.
+`%actor_known%` le dit, `yes` ou `no`, pour qu'un message ICU s'en passe : `{actor_known, select, yes {{actor} a
+répondu} other {Une nouvelle réponse}}`.
+
+### Le regroupement
+
+Avec `collapse: true`, une notification rejoint celle du destinataire qui est non lue, du même type, au même sujet et
+venue du même site : une de plus dans son compte, avec l'acteur et les données de la dernière. Sans sujet, toutes les
+notifications non lues du type n'en font plus qu'une, qui ne garde que les dernières données : donnez un
+`SubjectReference` à ce qui doit rester distinct.
 
 ## Le point d'entrée
 
@@ -82,6 +93,10 @@ framework:
 
 Une livraison qui n'a joint aucun canal et pourrait réussir plus tard lance `DeliveryFailed`, et le *worker* retente le
 message ; voir [Livraison](delivery.md#le-résultat).
+
+Sans cet acheminement, le bus livre sur-le-champ le message de chaque destinataire, et `BatchDispatcher` s'arrête au
+premier qui lance une exception : ceux qui suivent ne reçoivent rien. Sans aucun bus, le gestionnaire sert chaque
+destinataire, puis lance la première erreur.
 
 N'acheminez que `SendNotification`. Les expéditeurs du bundle — les canaux courriel, SMS, push et chat du mode
 `first_success` et le résumé — envoient par les transports de Symfony Mailer (`mailer.transports`) et ceux du texter et

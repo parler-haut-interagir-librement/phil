@@ -95,7 +95,7 @@ abstract class RepositoryTestCase extends TestCase
         $repository = $this->repository();
         $since = new DateTimeImmutable('2026-11-08 00:00:00 UTC');
         $repository->record($this->notification('n1', '42', '2026-11-08 10:00:00'), true);
-        $repository->markDigested('42', ['n1'], new DateTimeImmutable('2026-11-08 10:30:00 UTC'));
+        $repository->markDigested('42', $this->read('n1'), new DateTimeImmutable('2026-11-08 10:30:00 UTC'));
         self::assertSame([], $repository->undigested('42', $since, 10));
 
         $repository->record($this->notification('n2', '42', '2026-11-08 11:00:00'), true);
@@ -112,10 +112,10 @@ abstract class RepositoryTestCase extends TestCase
         $repository->record($this->notification('n2', '42', '2026-11-08 10:05:00'), false);
         $repository->record($this->notification('n3', '43', '2026-11-08 10:05:00'), false);
 
-        self::assertSame(['n1'], $repository->markDigested('42', ['n1'], $at));
-        self::assertSame(['n2'], $repository->markDigested('42', ['n1', 'n2', 'n3', 'unknown'], $at));
+        self::assertSame(['n1'], $repository->markDigested('42', $this->read('n1'), $at));
+        self::assertSame(['n2'], $repository->markDigested('42', $this->read('n1', 'n2', 'n3', 'unknown'), $at));
         self::assertSame([], $repository->markDigested('42', [], $at));
-        self::assertSame(['n3'], $repository->markDigested('43', ['n3'], $at));
+        self::assertSame(['n3'], $repository->markDigested('43', $this->read('n3'), $at));
         self::assertSame([], $repository->undigested('42', $since, 10));
 
         $repository->unmarkDigested('42', ['n2', 'n3']);
@@ -123,11 +123,11 @@ abstract class RepositoryTestCase extends TestCase
 
         self::assertSame(['n2'], $this->ids($repository->undigested('42', $since, 10)));
         self::assertSame([], $repository->undigested('43', $since, 10));
-        self::assertSame(['n2'], $repository->markDigested('42', ['n2'], $at));
+        self::assertSame(['n2'], $repository->markDigested('42', $this->read('n2'), $at));
 
         $repository->unmarkDigested('42', ['n1', 'n2']);
 
-        self::assertSame(['n2', 'n1'], $repository->markDigested('42', ['n2', 'n1'], $at));
+        self::assertSame(['n2', 'n1'], $repository->markDigested('42', $this->read('n2', 'n1'), $at));
     }
 
     public function testTheCentreListsTheLatestChangeFirstWithoutTheArchived(): void
@@ -210,11 +210,15 @@ abstract class RepositoryTestCase extends TestCase
 
         self::assertSame(['a', 'b', 'c'], $this->ids($repository->undigested('42', $since, 10)));
         self::assertSame(['a'], $this->ids($repository->undigested('42', $since, 1)));
+        self::assertSame(3, $repository->undigestedCount('42', $since));
+        self::assertSame(3, $repository->undigestedCount('42', $since, ['comment.liked', 'comment.replied']));
+        self::assertSame(0, $repository->undigestedCount('42', $since, ['comment.liked']));
+        self::assertSame(1, $repository->undigestedCount('43', $since));
         self::assertSame([], $repository->undigested('42', $since, 10, []));
         self::assertSame([], $repository->undigested('42', $since, 10, ['comment.liked']));
         self::assertSame(['a', 'b', 'c'], $this->ids($repository->undigested('42', $since, 10, ['comment.liked', 'comment.replied'])));
 
-        $repository->markDigested('42', ['a', 'other', 'missing'], new DateTimeImmutable('2026-11-08 09:00:00 UTC'));
+        $repository->markDigested('42', $this->read('a', 'other', 'missing'), new DateTimeImmutable('2026-11-08 09:00:00 UTC'));
         $repository->markDigested('42', [], new DateTimeImmutable('2026-11-08 09:00:00 UTC'));
 
         self::assertSame(['b', 'c'], $this->ids($repository->undigested('42', $since, 10)));
@@ -232,7 +236,7 @@ abstract class RepositoryTestCase extends TestCase
         $repository->record($this->notification('f', '46', '2026-11-08 08:00:00'), false);
         $repository->markRead('46', 'f', new DateTimeImmutable('2026-11-08 09:00:00 UTC'));
         $repository->record($this->notification('g', '47', '2026-11-08 08:00:00'), false);
-        $repository->markDigested('47', ['g'], new DateTimeImmutable('2026-11-08 09:00:00 UTC'));
+        $repository->markDigested('47', $this->read('g'), new DateTimeImmutable('2026-11-08 09:00:00 UTC'));
 
         $since = new DateTimeImmutable('2026-11-07 12:00:00 UTC');
 
@@ -306,6 +310,51 @@ abstract class RepositoryTestCase extends TestCase
             self::assertNull($repository->find('43', 'caused')->actor, 'run '.$run);
             self::assertSame('17', $repository->find('43', 'same-number')?->actor, 'run '.$run);
         }
+    }
+
+    public function testTheNotificationsOfTwoSitesStayApart(): void
+    {
+        $repository = $this->repository();
+
+        foreach (['here' => null, 'forum' => 'forum', 'shop' => 'shop'] as $id => $origin) {
+            $repository->record($this->notification($id, '42', '2026-11-08 10:00:00', data: ['site' => $id], origin: $origin), true);
+        }
+
+        self::assertSame('forum', $repository->record($this->notification('n4', '42', '2026-11-08 11:00:00', origin: 'forum'), true)->id);
+        self::assertSame('here', $repository->record($this->notification('n5', '42', '2026-11-08 11:00:00'), true)->id);
+        self::assertSame(3, $repository->unreadCount('42'));
+        self::assertSame(['site' => 'shop'], $repository->find('42', 'shop')?->data->values);
+        self::assertSame([2, 2, 1], [$repository->find('42', 'here')?->count, $repository->find('42', 'forum')?->count, $repository->find('42', 'shop')->count]);
+    }
+
+    public function testADigestDoesNotMarkWhatChangedSinceItWasRead(): void
+    {
+        $repository = $this->repository();
+        $since = new DateTimeImmutable('2026-11-08 00:00:00 UTC');
+        $at = new DateTimeImmutable('2026-11-08 10:30:00 UTC');
+
+        foreach (['read', 'archived', 'collapsed', 'same'] as $id) {
+            $repository->record($this->notification($id, '42', '2026-11-08 10:00:00', subject: new SubjectReference('comment', $id)), true);
+        }
+
+        $repository->markRead('42', 'read', $at);
+        $repository->archive('42', 'archived');
+        $repository->record($this->notification('later', '42', '2026-11-08 10:10:00', subject: new SubjectReference('comment', 'collapsed')), true);
+
+        self::assertSame(['same'], $repository->markDigested('42', $this->read('read', 'archived', 'collapsed', 'same'), $at));
+
+        $left = $repository->undigested('42', $since, 10);
+        self::assertSame(['collapsed'], $this->ids($left));
+        self::assertSame(2, $left[0]->count);
+        self::assertSame(['collapsed'], $repository->markDigested('42', $left, $at));
+    }
+
+    /**
+     * @return list<Notification> notifications as a digest reads them just after they were first recorded
+     */
+    protected function read(string ...$ids): array
+    {
+        return array_map(fn (string $id): Notification => $this->notification($id, '42', '2026-11-08 10:00:00'), array_values($ids));
     }
 
     /**

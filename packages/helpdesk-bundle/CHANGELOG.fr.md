@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c08efa5233633c2e2438ba3f140375fb8d0a38a2282e72ddecbb2d7b91a79549 -->
+<!-- phil-dev source-sha256=62ef877adcd922fc14db8581e4fd80bddf24ca65deb251db705e050fb7e608ff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.3.1-alpha.
 
 ### Sécurité
 
+- Refuse `phil/notifications-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 - Afficher une demande ne marque plus sa conversation lue : `RequesterController::show()` écrivait l'état de lecture
   sur un GET, qu'un lien, un préchargement ou une page d'un autre site déclenche. La page le soumet avec le jeton CSRF à
   la nouvelle route `phil_helpdesk_read`, `/{id}/read`, jusqu'au dernier message qu'elle a montré. Le contrôleur de

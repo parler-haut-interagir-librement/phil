@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67d415c7c41ba3faab8a13ec50dae0fa927d1ebcbd05c828ca3b58831577072d -->
+<!-- phil-dev source-sha256=e75d218500520782970e07fc3e6cdf667c47b91c8b78f71ac47f4326e14f0c93 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -151,13 +151,16 @@ final readonly class MemberRecipient implements CurrentRecipient
 
 | Méthode | Contrat |
 |---|---|
-| `send(RecipientInterface $contact, DigestFrequency $frequency, non-empty-list<RenderedNotification> $notifications, ?string $locale): void` | Envoie un résumé |
+| `send(RecipientInterface $contact, DigestFrequency $frequency, non-empty-list<RenderedNotification> $notifications, ?string $locale, int $left): void` | Envoie un résumé ; `$left` autres attendent dans le centre, au-delà de sa limite |
 
 ### `DigestUnsubscriber`
 
-`Phil\NotificationsBundle\Application\Contract\DigestUnsubscriber` (`digest.unsubscriber`) : `DbalPreferences` avec les
-préférences `dbal` ; aucun avec les autres, et un résumé ne porte alors aucun lien de désinscription. Une application qui
-garde elle-même les réglages de ses membres l'implémente à côté de son `NotificationPreferences`.
+`Phil\NotificationsBundle\Application\Contract\DigestUnsubscriber` (`digest.unsubscriber`) :
+`KnownRecipientUnsubscriber`, autour de `DbalPreferences`, avec les préférences `dbal` ; aucun avec les autres, et un
+résumé ne porte alors aucun lien de désinscription. Une application qui garde elle-même les réglages de ses membres
+l'implémente à côté de son `NotificationPreferences`. Le lien dure un an : vérifiez que le membre existe encore avant
+d'écrire quoi que ce soit. `KnownRecipientUnsubscriber` se fie à `RecipientDirectory::contact()`, nul pour un compte
+effacé.
 
 | Méthode | Contrat |
 |---|---|
@@ -190,10 +193,12 @@ destinataire, les derniers ; l'application pointe l'alias vers son propre stocka
 
 `Phil\NotificationsBundle\Domain\Contract\NotificationRepository` (`store`) : `DbalNotificationRepository` ou
 `InMemoryNotificationRepository`. Chaque lecture et chaque modification d'un centre nomme son destinataire ; `record()`
-regroupe dans une notification semblable non lue quand on le lui demande, et les méthodes du résumé et de la purge
-travaillent une page à la fois. `markDigested()` ne marque que les notifications qu'aucun résumé ne tient encore et les
-renvoie, pour que deux résumés construits en même temps n'en partagent aucune ; `unmarkDigested()` rend celles d'un
-résumé qui n'est pas parti. `undigested()` ne garde que les types qu'on lui donne.
+regroupe dans une notification semblable non lue quand on le lui demande — même type et même sujet, venus du même site
+—, et les méthodes du résumé et de la purge travaillent une page à la fois. `markDigested()` prend les notifications
+qu'a données `undigested()`, ne marque que celles qu'aucun résumé ne tient encore et qui n'ont pas changé depuis, et
+renvoie leurs identifiants, pour que deux résumés construits en même temps n'en partagent aucune ; `unmarkDigested()`
+rend celles d'un résumé qui n'est pas parti. `undigested()` ne garde que les types qu'on lui donne, et
+`undigestedCount()` les compte sans limite.
 
 ### `DigestRuns`
 

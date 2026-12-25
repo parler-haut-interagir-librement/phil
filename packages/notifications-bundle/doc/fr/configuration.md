@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b8585d04d32044063e3ef4007b3dfcb2f358720efee34e38c2ae99aeaae2f3f -->
+<!-- phil-dev source-sha256=0761274eda7ba49a8fbe0c3979bd42a7c3b0aedfd7163200f9a5e11426b38b3a -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut.
@@ -14,6 +14,7 @@ phil_notifications:
     web_push_sender: ~               # a WebPushSender service; the bundle's with web_push enabled, none otherwise
     member_subject_type: member      # the type of a SubjectReference that names a member, for the erasure
     message_bus: messenger.default_bus   # null delivers at once
+    chat_services: {}                # the service of a chatter transport: {team: slack}; discord, slack or other
 
     delivery:                        # see doc/delivery.md
         single_server: false         # true accepts a pool or a limiter storage local to the server in prod
@@ -36,7 +37,7 @@ phil_notifications:
         comment.replied:
             channels: [site, email]  # each recipient's channels; [site] by default
             broadcast: []            # posted to once, such as [chat/discord]
-            collapse: false          # a later one about the same subject joins the unread one
+            collapse: false          # a later one about the same subject joins the unread one; see Sending
             digest: true             # email waits for the digest of those who chose one
             toast: true
             importance: medium       # urgent, high, medium or low

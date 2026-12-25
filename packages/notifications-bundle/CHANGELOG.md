@@ -12,6 +12,7 @@ The next version is 0.8.0-alpha.
 
 ### Added
 
+- A template reads `%actor_known%`, `yes` or `no`: whether the actor has a name to show.
 - `NotificationsPrivacy`: with `phil/privacy-bundle` 0.6.4 or later, a member's notifications, preferences and push
   subscriptions are part of their access and erasure requests, which left them out until the application wrote its own
   exporter and eraser. The erasure also deletes the notifications the others received about the member, and removes the
@@ -26,14 +27,60 @@ The next version is 0.8.0-alpha.
 
 ### Changed
 
+- **Break**: a chat message is plain text. On Slack, bold, a link or a mention written in a translation is shown as it
+  is written; on Discord, no mention calls anyone; elsewhere, mentions and tags are broken up by a zero-width space. New
+  option `chat_services` for the chatter transports not named `discord` or `slack`.
 - **Break.** With `store: dbal`, a migration creates the table `phil_notification_digest_run`; the digests fail without
   it. See [Upgrading from 0.7](doc/installation.md#upgrading-from-07).
 - **Break.** A digest leaves out the types without the `email` channel, and those the recipient turned email off for:
   it held them, so that who refused the emails of a type still got it by email. They take no place in `digest.limit`.
 - **Break.** `Digests` takes the `NotificationTypes`, and `NotificationRepository::undigested()` the types to keep.
+- **Break.** `NotificationRepository::markDigested()` takes the notifications, no longer their identifiers, and
+  `undigestedCount()` joins the interface.
+- **Break.** A `fan_out` notification that no channel took ends `failed`, where it ended `sent`: see Fixed.
+- **Break.** `DigestSender::send()` takes `int $left`: a digest past `digest.limit` says how many more notifications
+  wait in the centre, where the rest could enter no digest without a word.
+- The footer of a digest no longer says the recipient chose it, which is false of the digest a site sends by default.
+- `Digests::sweep()`, without a bus, counts the digests sent, no longer the recipients without a contact.
+- The notifications of two sites about the same subject no longer collapse into one, nor replace each other in the
+  browser: the one kept had the name of the first site and the data of the second.
 
 ### Fixed
 
+- The centre says so when marking a notification read or archiving it fails: a refusal, a lost connection or an ended
+  session changed nothing, without a word.
+- Marking a notification read removes its “(unread)” mark, marking them all read removes their buttons as well, and the
+  count the bell gives screen readers follows the number shown. The focus is no longer lost with the button pressed.
+- A `fan_out` notification that no channel took — no address, no sender, a push refused — is no longer counted as sent,
+  nor held as delivered by the window of duplicates; a refusal is tried again by Messenger.
+- A recipient the directory gives an address for one channel only is served on it: the missing address of the other,
+  email or SMS, made the whole delivery throw. It is skipped as `no_contact`.
+- A notification of a type with `digest: false` is emailed at once and no longer comes back in the digest.
+- A notification that arrives while the one it collapses into is read, or archived, stays unread instead of joining it
+  unseen. Two that collapse at once both count.
+- A notification read, archived or collapsed into while a digest is built is no longer sent as it was, nor held as sent.
+- Without Twig, the signed link of a digest shows the button that stops it, where it showed the question alone.
+- [Preferences](doc/preferences.md) says to read the settings again right before `save()`, which replaces them all.
+
+### Security
+
+- A browser that another member used no longer goes on showing them the notifications of the one before: the Web Push
+  button asks the site whether the subscription is the member's, with the new route `phil_notifications_push_status`,
+  and drops it otherwise. An application that declares the push routes by hand adds that one, or the button cannot be
+  shown. New controller `web-push-logout`, to drop the subscription at sign-out: put it on your form.
+- A member's name or a title they chose, such as `@everyone` or `<!channel>`, no longer calls a whole Discord or Slack
+  channel when a notification is posted there.
+- A delivery of a network this site failed to take in is no longer held as processed, which lost it at the sender's next
+  attempt: with the store of phil/standard-webhooks-bundle, its id and the notification are one transaction.
+- That store keeps the ids of each origin apart, so that one site cannot have the notification of another ignored by
+  sending its id first. A delivery processed before the upgrade may be delivered once more if it is sent again after.
+- A push subscription whose public key is no point of the P-256 curve is refused with a `422`, and one kept before is
+  left out. A member who sent such a key made every delivery to them throw, and, without a bus, stopped the notification
+  for the recipients after them.
+- A browser no message can be encrypted for no longer stops the member's other browsers, and, without a bus, an error on
+  one recipient no longer stops the others: the first one is thrown once each was served.
+- The signed link of a digest, followed after the member was erased, no longer writes a row with their identifier:
+  `KnownRecipientUnsubscriber` stands before the `dbal` preferences.
 - A digest Messenger tries again no longer loses the notifications that left its window meanwhile: the message carries
   how far back it looks. The schedule counts it from the planned run, so that a run handled late leaves no gap after the
   one before it. The messages already queued are still read. See
@@ -155,6 +202,10 @@ The next version is 0.8.0-alpha.
 
 ### Fixed
 
+- A `fan_out` notification that no channel took — no address, no sender, a push refused — is no longer counted as sent,
+  nor held as delivered by the window of duplicates; a refusal is tried again by Messenger.
+- A recipient the directory gives an address for one channel only is served on it: the missing address of the other,
+  email or SMS, made the whole delivery throw. It is skipped as `no_contact`.
 - `DbalPreferences::save()` no longer fails when two first saves of the same recipient meet, say a double submit of the
   settings form: the second insert hits the primary key, its transaction is rolled back, and the save is made once more,
   which finds the row the first one wrote and writes over it, instead of throwing `UniqueConstraintViolationException`.
@@ -170,6 +221,10 @@ The next version is 0.8.0-alpha.
 
 ### Fixed
 
+- A `fan_out` notification that no channel took — no address, no sender, a push refused — is no longer counted as sent,
+  nor held as delivered by the window of duplicates; a refusal is tried again by Messenger.
+- A recipient the directory gives an address for one channel only is served on it: the missing address of the other,
+  email or SMS, made the whole delivery throw. It is skipped as `no_contact`.
 - Each plural of the catalogue `phil_notifications+intl-icu` (`centre.unread`, `digest.subject.daily`,
   `digest.subject.weekly`) names the category `one` beside its exact `=1`, as the plural rules of English and French ask
   for whole numbers and as a translation tool looks for; the text of `=1` stays, and `one` takes the singular.
@@ -198,6 +253,10 @@ The next version is 0.8.0-alpha.
 
 ### Fixed
 
+- A `fan_out` notification that no channel took — no address, no sender, a push refused — is no longer counted as sent,
+  nor held as delivered by the window of duplicates; a refusal is tried again by Messenger.
+- A recipient the directory gives an address for one channel only is served on it: the missing address of the other,
+  email or SMS, made the whole delivery throw. It is skipped as `no_contact`.
 - The labels that follow a count (`centre.unread`, `digest.subject.daily`, `digest.subject.weekly`) are ICU messages of
   the catalogue `phil_notifications+intl-icu`, given `{count}`: a count of 0 no longer makes the translator throw an
   `InvalidArgumentException`, which answered 500, and French puts 0 and a fraction in the singular, as its plural rules
@@ -218,6 +277,10 @@ The next version is 0.8.0-alpha.
 
 ### Fixed
 
+- A `fan_out` notification that no channel took — no address, no sender, a push refused — is no longer counted as sent,
+  nor held as delivered by the window of duplicates; a refusal is tried again by Messenger.
+- A recipient the directory gives an address for one channel only is served on it: the missing address of the other,
+  email or SMS, made the whole delivery throw. It is skipped as `no_contact`.
 - The compiler pass that removes Messenger handlers runs before the one of
   `symfony/messenger`, which Symfony 8.2 registers in its own bundle at the default priority: the container no
   longer fails to build with a handler locator that names a removed service.

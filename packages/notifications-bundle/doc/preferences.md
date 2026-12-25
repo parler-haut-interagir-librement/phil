@@ -24,6 +24,17 @@ $preferences->save($member->id, new RecipientSettings(DigestFrequency::Weekly, o
 $preferences->forget($member->id);
 ```
 
+`save()` replaces every setting. Read `chosenBy()`, or `settingsFor()`, right before it and change only what the form
+shows: settings read when the form was displayed would turn back on a digest its link stopped meanwhile.
+
+```php
+$current = $preferences->settingsFor($member->id);
+$preferences->save($member->id, new RecipientSettings($current->digest, $current->quietHours, $optOuts, $current->locale));
+```
+
+`forget()` erases everything the recipient chose: their digest, but also the channels they turned off, their quiet hours
+and their locale. The defaults apply again.
+
 ## The port
 
 `NotificationPreferences::settingsFor(string $recipient): RecipientSettings` is read as each notification is

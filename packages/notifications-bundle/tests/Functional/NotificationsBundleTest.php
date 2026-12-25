@@ -69,6 +69,12 @@ final class NotificationsBundleTest extends WebTestCase
         self::assertSelectorExists('[data-controller="phil--notifications-bundle--notifications"]');
         self::assertCount(2, $crawler->filter('.phil-notifications-item--unread'), 'the bell and the list each show it, collapsed');
         self::assertSelectorTextContains('.phil-notifications-bell__count + .phil-notifications-visually-hidden', 'One unread notification');
+        self::assertCount(2, $crawler->filter('[data-phil-notifications-unread]'));
+        self::assertSelectorExists('.phil-notifications-bell__panel > [role="status"][data-phil--notifications-bundle--notifications-target="status"]');
+        $config = json_decode((string) $crawler->filter('.phil-notifications-bell')->attr('data-phil--notifications-bundle--notifications-config-value'), true, 8, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($config);
+        self::assertSame(['none' => 'No unread notification', 'some' => 'Unread: %count%'], $config['unread'] ?? null);
+        self::assertSame('This could not be done. Reload the page, then try again.', $config['failed'] ?? null);
 
         $form = $crawler->filter('main form[action$="/read"]')->form();
         $this->client->submit($form, [], ['HTTP_X_USER' => '42', 'HTTP_REFERER' => 'http://localhost/page', 'HTTP_ORIGIN' => 'http://localhost']);
@@ -145,7 +151,7 @@ final class NotificationsBundleTest extends WebTestCase
         ];
 
         self::assertSame(
-            "What happened today\n\n- Ada replied & more\n  Two replies\n  https://example.test/c/9\n\n- Bob replied\n\nYou get this digest because you chose it in your notification preferences.\nYour notification preferences: https://example.test/settings\nStop this digest: https://example.test/notifications/digest/unsubscribe/42?_expiration=1&_hash=h",
+            "What happened today\n\n- Ada replied & more\n  Two replies\n  https://example.test/c/9\n\n- Bob replied\n\nYou get this digest according to your notification preferences or the settings of this site.\nYour notification preferences: https://example.test/settings\nStop this digest: https://example.test/notifications/digest/unsubscribe/42?_expiration=1&_hash=h",
             trim($twig->render(MailerDigestSender::TEXT_TEMPLATE, $context)),
         );
         $html = $twig->render(MailerDigestSender::TEMPLATE, $context);
@@ -154,9 +160,13 @@ final class NotificationsBundleTest extends WebTestCase
         self::assertStringContainsString('Ada replied &amp; more', $html);
 
         $plain = trim($twig->render(MailerDigestSender::TEXT_TEMPLATE, ['preferences_url' => null, 'unsubscribe_url' => null] + $context));
-        self::assertStringEndsWith('You get this digest because you chose it in your notification preferences.', $plain);
+        self::assertStringEndsWith('You get this digest according to your notification preferences or the settings of this site.', $plain);
         $bare = $twig->render(MailerDigestSender::TEMPLATE, ['preferences_url' => null, 'unsubscribe_url' => null] + $context);
-        self::assertStringNotContainsString('settings', $bare);
+        self::assertStringNotContainsString('/settings', $bare);
+        self::assertStringNotContainsString('centre', $bare);
+
+        self::assertStringContainsString("- Bob replied\n\n2 more notifications wait in your notification centre.\n\nYou get", $twig->render(MailerDigestSender::TEXT_TEMPLATE, ['left' => 2] + $context));
+        self::assertStringContainsString('<p>One more notification waits in your notification centre.</p>', $twig->render(MailerDigestSender::TEMPLATE, ['left' => 1] + $context));
         self::assertStringNotContainsString('·', $bare);
         self::assertStringNotContainsString('·', $twig->render(MailerDigestSender::TEMPLATE, ['unsubscribe_url' => null] + $context));
     }

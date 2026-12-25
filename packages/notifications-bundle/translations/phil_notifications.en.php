@@ -9,6 +9,9 @@ return [
     'centre.read_all' => 'Mark all as read',
     'centre.mark_read' => 'Mark as read',
     'centre.archive' => 'Archive',
+    'centre.failed' => 'This could not be done. Reload the page, then try again.',
+    // The count changed in the page, where no plural form can be chosen.
+    'centre.unread_some' => 'Unread: %count%',
     'toast.dismiss' => 'Dismiss',
     'push.label' => 'Notifications in this browser',
     'push.on' => 'Notifications in this browser are on.',
@@ -17,7 +20,7 @@ return [
     'push.failed' => 'Notifications in this browser could not be changed. Try again later.',
     'digest.heading.daily' => 'What happened today',
     'digest.heading.weekly' => 'What happened this week',
-    'digest.footer' => 'You get this digest because you chose it in your notification preferences.',
+    'digest.footer' => 'You get this digest according to your notification preferences or the settings of this site.',
     'digest.preferences' => 'Your notification preferences',
     'digest.text.preferences' => 'Your notification preferences: %url%',
     'digest.text.unsubscribe' => 'Stop this digest: %url%',

@@ -11,6 +11,7 @@ use Phil\NotificationsBundle\Application\Message\SendNotification;
 use Phil\NotificationsBundle\Application\NotificationDispatcher;
 use Symfony\Component\Messenger\BatchDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Throwable;
 
 /**
  * Delivers a notification: to its one recipient at once; to several, or to an audience, through one message per
@@ -22,8 +23,8 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * recipient. A batch the transport refuses fails the handler, and its retry queues every recipient again: the window of
  * duplicates keeps those already served from getting the notification twice.
  *
- * Without a bus, a recipient no channel reached does not stop the others: the first `DeliveryFailed` is thrown once
- * every recipient was served, before the broadcast, which the retry posts once the recipients are reached.
+ * Without a bus, a recipient no channel reached, or whose transport throws, does not stop the others: the first error is
+ * thrown once every recipient was served, before the broadcast, which the retry posts once the recipients are reached.
  */
 final readonly class SendNotificationHandler
 {
@@ -43,6 +44,7 @@ final readonly class SendNotificationHandler
     /**
      * @throws UnknownAudience when no provider supports the audience
      * @throws DeliveryFailed  when no channel reached a recipient and a later attempt may
+     * @throws Throwable       what a transport threw for a recipient
      */
     public function __invoke(SendNotification $message): void
     {
@@ -59,7 +61,7 @@ final readonly class SendNotificationHandler
             }
         }
 
-        if ($failure instanceof DeliveryFailed) {
+        if ($failure instanceof Throwable) {
             throw $failure;
         }
 
@@ -85,12 +87,12 @@ final readonly class SendNotificationHandler
         $batches->dispatch($messages);
     }
 
-    private function deliver(SendNotification $message, string $recipient): ?DeliveryFailed
+    private function deliver(SendNotification $message, string $recipient): ?Throwable
     {
         try {
             $this->dispatcher->deliver($message, $recipient);
-        } catch (DeliveryFailed $deliveryFailed) {
-            return $deliveryFailed;
+        } catch (Throwable $throwable) {
+            return $throwable;
         }
 
         return null;

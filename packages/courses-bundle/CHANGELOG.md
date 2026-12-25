@@ -12,6 +12,9 @@ The next version is 0.9.0-alpha.
 
 ### Changed
 
+- **Break.** The learner is the actor of `courses.training.overdue_manager`, no longer the entry `learner` of its data:
+  a template of the application that wrote `%learner%`, an identifier, writes `%actor%`, their name in the directory.
+  Without a name, the title says “in your team”. It is an ICU message, which needs `ext-intl`.
 - **Breaking**: requires `phil/elearning-packages` 0.3, whose `PackageArchive::read()` takes a second argument,
   `?int $maxBytes = null`: the archive of a `PackageOpener` of your own adds it.
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
@@ -33,6 +36,10 @@ The next version is 0.9.0-alpha.
 
 ### Security
 
+- The identifier of an erased learner no longer stays in the overdue notices of who assigned them a course. Those kept
+  before the upgrade go with the purge of the notifications.
+- Refuses `phil/notifications-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions
+  are no longer accepted.
 - Requires `phil/elearning-packages` 0.3.0-alpha, its latest security release, at least; earlier versions are no longer
   accepted. A manifest too large is refused before it is uncompressed, `tincan.xml` included (audit P-41).
 - The files a SCORM manifest names are bounded by `import.limits.references`, 50 000 by default, and what resolving them

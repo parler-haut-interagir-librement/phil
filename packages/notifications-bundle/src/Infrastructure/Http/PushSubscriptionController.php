@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The endpoints of Web Push, for the recipient of the current request only, checked as the centre's changes are:
  * keeping the subscription the browser sent (`201`), and forgetting the endpoint it names (`204`, or `404` when the
- * recipient did not subscribe it). A visitor or a request from another site gets a `403`, a body that is no
+ * recipient did not subscribe it), and saying whether the recipient is the one who subscribed it (`200`). A visitor or a request from another site gets a `403`, a body that is no
  * subscription a `422`, a body longer than a subscription a `413`.
  */
 final readonly class PushSubscriptionController
@@ -42,6 +42,11 @@ final readonly class PushSubscriptionController
         return $this->handle($request, fn (string $recipient, string $body): Response => $this->subscriber->unsubscribe($recipient, $body)
                 ? new Response(null, Response::HTTP_NO_CONTENT)
                 : new JsonResponse(['error' => 'not_found'], Response::HTTP_NOT_FOUND));
+    }
+
+    public function status(Request $request): Response
+    {
+        return $this->handle($request, fn (string $recipient, string $body): Response => new JsonResponse(['subscribed' => $this->subscriber->isSubscribed($recipient, $body)]));
     }
 
     /**

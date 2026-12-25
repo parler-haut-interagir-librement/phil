@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae86f54a8c6e3f94bd3c8a622db20f7c1215fb20b12d6ad87bfba5c523a57c68 -->
+<!-- phil-dev source-sha256=f92e4b9889230ea81cff9cdcb4a2d4780b03b94fd41a3bdcb7231beb2d561621 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,12 +26,16 @@ La prochaine version est la 0.3.0-alpha.
 
 - Prend `phil/privacy-bundle` 0.6.4, son dernier correctif de sécurité, en développement, et refuse les versions
   antérieures quand il est installé.
-- Accepte `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, ainsi que 0.7.2.
 
 ### Corrigé
 
 - L'export des données d'un membre donne le niveau et les préférences par événement des demandes qu'il a envoyées et qui
   attendent encore : seuls les suivis déjà acceptés les avaient.
+
+### Sécurité
+
+- Exige `phil/notifications-bundle` 0.8.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.5-alpha - 2026-12-22
 

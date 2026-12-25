@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Tests\Unit\Fixture;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
 use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
@@ -19,6 +20,9 @@ final class CountingPurges implements NotificationRepository
 
     /** @var list<string> */
     public array $rivalMarks = [];
+
+    /** What happens between the reading of the notifications of a digest and their marking. */
+    public ?Closure $afterReading = null;
 
     public function __construct(
         private readonly NotificationRepository $inner,
@@ -71,15 +75,22 @@ final class CountingPurges implements NotificationRepository
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array
     {
         $undigested = $this->inner->undigested($recipient, $since, $limit, $types);
-        $this->inner->markDigested($recipient, $this->rivalMarks, $since);
+        $this->inner->markDigested($recipient, array_values(array_filter($undigested, fn (Notification $n): bool => \in_array($n->id, $this->rivalMarks, true))), $since);
+        $this->afterReading?->__invoke();
 
         return $undigested;
     }
 
     #[Override]
-    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): array
+    public function undigestedCount(string $recipient, DateTimeImmutable $since, ?array $types = null): int
     {
-        return $this->inner->markDigested($recipient, $ids, $at);
+        return $this->inner->undigestedCount($recipient, $since, $types);
+    }
+
+    #[Override]
+    public function markDigested(string $recipient, array $notifications, DateTimeImmutable $at): array
+    {
+        return $this->inner->markDigested($recipient, $notifications, $at);
     }
 
     #[Override]

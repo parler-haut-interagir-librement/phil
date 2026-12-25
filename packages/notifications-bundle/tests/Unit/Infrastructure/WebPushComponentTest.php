@@ -37,7 +37,7 @@ final class WebPushComponentTest extends TestCase
 
         self::assertTrue($component->isVisible());
         self::assertSame([
-            'urls' => ['subscribe' => '/notifications/push/subscribe', 'unsubscribe' => '/notifications/push/unsubscribe'],
+            'urls' => ['subscribe' => '/notifications/push/subscribe', 'unsubscribe' => '/notifications/push/unsubscribe', 'status' => '/notifications/push/status'],
             'token' => 'good',
             'header' => 'X-Phil-Notifications-Token',
             'key' => 'KEY',
@@ -55,7 +55,7 @@ final class WebPushComponentTest extends TestCase
         $view = $this->view(new Current('42'));
 
         self::assertFalse(new WebPushComponent($view, 'KEY', packages: new Packages(new Package(new StaticVersionStrategy('v1'))))->isVisible());
-        self::assertSame(['subscribe' => '', 'unsubscribe' => ''], new WebPushComponent($view, 'KEY')->getConfig()['urls']);
+        self::assertSame(['subscribe' => '', 'unsubscribe' => '', 'status' => ''], new WebPushComponent($view, 'KEY')->getConfig()['urls']);
         self::assertFalse(new WebPushComponent($view, 'KEY', $this->router())->isVisible());
         self::assertNull(new WebPushComponent($view, 'KEY', $this->router())->getConfig()['worker']);
         self::assertTrue(new WebPushComponent($view, 'KEY', $this->router(), worker: '/sw.js')->isVisible());

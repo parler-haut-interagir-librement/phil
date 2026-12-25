@@ -61,14 +61,23 @@ interface NotificationRepository
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array;
 
     /**
-     * Marks as sent by a digest the notifications no digest holds yet, and returns them in the order given: of two
-     * digests built at once from the same notifications, each notification goes to the one whose mark lands first.
+     * How many notifications `undigested()` would give without a limit.
      *
-     * @param list<string> $ids
+     * @param ?list<string> $types the keys of the types to count; every type when null
+     */
+    public function undigestedCount(string $recipient, DateTimeImmutable $since, ?array $types = null): int;
+
+    /**
+     * Marks as sent by a digest the notifications no digest holds yet, and returns them in the order given: of two
+     * digests built at once from the same notifications, each notification goes to the one whose mark lands first. One
+     * read, archived or collapsed into since `undigested()` gave it is not marked: the digest would write out a state
+     * it no longer has.
+     *
+     * @param list<Notification> $notifications as `undigested()` gave them
      *
      * @return list<string> the identifiers marked by this call
      */
-    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): array;
+    public function markDigested(string $recipient, array $notifications, DateTimeImmutable $at): array;
 
     /**
      * Gives back to the next digest notifications marked for one that was not sent.

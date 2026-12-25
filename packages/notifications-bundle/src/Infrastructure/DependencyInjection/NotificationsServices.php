@@ -9,6 +9,7 @@ use Minishlink\WebPush\WebPush;
 use Phil\CircuitBreaker\CircuitBreakers;
 use Phil\Idempotency\IdempotencyGuard;
 use Phil\Idempotency\Store\CacheIdempotencyStore;
+use Phil\NotificationsBundle\Application\ChatMessages;
 use Phil\NotificationsBundle\Application\CheckedCurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\AudienceProvider;
 use Phil\NotificationsBundle\Application\Contract\ChannelSender;
@@ -53,6 +54,7 @@ use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalDigestRuns;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalNotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPreferences;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPushSubscriptions;
+use Phil\NotificationsBundle\Infrastructure\Doctrine\KnownRecipientUnsubscriber;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\NotificationSchemaListener;
 use Phil\NotificationsBundle\Infrastructure\Http\CentreController;
 use Phil\NotificationsBundle\Infrastructure\Http\CentreRequest;
@@ -124,7 +126,7 @@ final class NotificationsServices
     public const string DEDUPE_POOL_PARAMETER = '.phil_notifications.dedupe_pool';
 
     /**
-     * @param array{store: string, connection: string, member_subject_type: string, preferences: string, recipient_directory: ?string, current_recipient: ?string, web_push_sender: ?string, message_bus: ?string, defaults: array{digest: string, quiet_hours?: array{start: string, end: string, timezone: string}, opt_outs: list<string>, locale: ?string}, delivery: array{single_server: bool, from: ?string, dedupe: array{enabled: bool, ttl: int, store: ?string, cache_pool: ?string, lock_factory: string}, rate_limiter: ?string}, types: array<string, array{channels: list<string>, broadcast: list<string>, collapse: bool, digest: bool, toast: bool, importance: string, title: ?string, body: ?string, delivery: string, dedupe_ttl: ?int}>, toasts: array{transport: string, hub: string, topic_prefix: string, private: bool}, digest: array{enabled: bool, sender: ?string, from: ?string, template: string, text_template: string, preferences_route: ?string, unsubscribe: bool, unsubscriber: ?string, tracking_consent: ?string, at: string, weekday: string, limit: int}, retention: array{read_days: int, unread_days: int, purge_at: string}, schedule: array{enabled: bool, timezone: string}, remote: array{enabled: bool, receiver: ?string, origins: array<string, list<string>>}, web_push: array{enabled: bool, subject: ?string, public_key: string, private_key: string, ttl: int, push_services: list<string>, max_subscriptions: positive-int, worker: ?string, http_client: ?string, timeout: float}} $config
+     * @param array{store: string, connection: string, member_subject_type: string, preferences: string, recipient_directory: ?string, current_recipient: ?string, web_push_sender: ?string, message_bus: ?string, chat_services: array<array-key, string>, defaults: array{digest: string, quiet_hours?: array{start: string, end: string, timezone: string}, opt_outs: list<string>, locale: ?string}, delivery: array{single_server: bool, from: ?string, dedupe: array{enabled: bool, ttl: int, store: ?string, cache_pool: ?string, lock_factory: string}, rate_limiter: ?string}, types: array<string, array{channels: list<string>, broadcast: list<string>, collapse: bool, digest: bool, toast: bool, importance: string, title: ?string, body: ?string, delivery: string, dedupe_ttl: ?int}>, toasts: array{transport: string, hub: string, topic_prefix: string, private: bool}, digest: array{enabled: bool, sender: ?string, from: ?string, template: string, text_template: string, preferences_route: ?string, unsubscribe: bool, unsubscriber: ?string, tracking_consent: ?string, at: string, weekday: string, limit: int}, retention: array{read_days: int, unread_days: int, purge_at: string}, schedule: array{enabled: bool, timezone: string}, remote: array{enabled: bool, receiver: ?string, origins: array<string, list<string>>}, web_push: array{enabled: bool, subject: ?string, public_key: string, private_key: string, ttl: int, push_services: list<string>, max_subscriptions: positive-int, worker: ?string, http_client: ?string, timeout: float}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -158,6 +160,7 @@ final class NotificationsServices
             $logger,
             self::delivery($container, $config),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(ChatMessages::class),
         ]);
         $container->register(SendNotificationHandler::class, SendNotificationHandler::class)
             ->setArguments([new Reference(NotificationDispatcher::class), new TaggedIteratorArgument(self::AUDIENCE_PROVIDER_TAG), $bus])
@@ -201,16 +204,18 @@ final class NotificationsServices
      * duplicates on phil/idempotency, the rate limit on a limiter of symfony/rate-limiter, and the circuit breakers of
      * phil/circuit-breaker when the application declares them.
      *
-     * @param array{delivery: array{single_server: bool, from: ?string, dedupe: array{enabled: bool, ttl: int, store: ?string, cache_pool: ?string, lock_factory: string}, rate_limiter: ?string}, ...} $config
+     * @param array{chat_services: array<array-key, string>, delivery: array{single_server: bool, from: ?string, dedupe: array{enabled: bool, ttl: int, store: ?string, cache_pool: ?string, lock_factory: string}, rate_limiter: ?string}, ...} $config
      *
      * @throws InvalidConfigurationException when the window or the limit is configured without its package
      */
     private static function delivery(ContainerBuilder $container, array $config): Reference
     {
         $delivery = $config['delivery'];
+        $container->register(ChatMessages::class, ChatMessages::class)->setArguments([$config['chat_services']]);
         $container->register(NotifierChannelSender::class, NotifierChannelSender::class)->setArguments([
             new Reference(NotificationsPass::TEXTER_TRANSPORTS, ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference(NotificationsPass::CHATTER_TRANSPORTS, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(ChatMessages::class),
         ]);
 
         if (interface_exists(MailerTransport::class)) {
@@ -392,7 +397,7 @@ final class NotificationsServices
             return;
         }
 
-        $unsubscriber = $digest['unsubscribe'] ? $digest['unsubscriber'] ?? ('dbal' === $config['preferences'] ? DbalPreferences::class : null) : null;
+        $unsubscriber = $digest['unsubscribe'] ? $digest['unsubscriber'] ?? ('dbal' === $config['preferences'] ? KnownRecipientUnsubscriber::class : null) : null;
 
         if ($digest['unsubscribe'] && null === $unsubscriber && 'config' === $config['preferences'] && DigestFrequency::Never->value !== $config['defaults']['digest']) {
             throw new LogicException('Every recipient gets a digest by default, and the "config" preferences cannot record that one stops it: use the "dbal" preferences, name a DigestUnsubscriber in "digest.unsubscriber", or set "digest.unsubscribe" to false.');
@@ -413,6 +418,11 @@ final class NotificationsServices
         }
 
         if (null !== $unsubscriber) {
+            if (KnownRecipientUnsubscriber::class === $unsubscriber) {
+                $container->register(KnownRecipientUnsubscriber::class, KnownRecipientUnsubscriber::class)
+                    ->setArguments([new Reference(DbalPreferences::class), new Reference(RecipientDirectory::class)]);
+            }
+
             $container->setAlias(DigestUnsubscriber::class, $unsubscriber)->setPublic(true);
             $container->register(DigestUnsubscribeController::class, DigestUnsubscribeController::class)
                 ->setArguments([

@@ -153,7 +153,9 @@ php bin/console ux:install button badge input select progress textarea --kit=git
 ```
 
 The prices of the catalogues are written as the locale of the request writes them with `ext-intl`, with the decimals
-`symfony/intl` gives each currency.
+`symfony/intl` gives each currency. The title of the overdue notice to who assigned a course is an ICU message, which
+the translator formats with `ext-intl`: without it, that notice fails, unless the application writes its own
+`courses.training.overdue_manager.title` in the `phil_notifications` domain.
 
 The administration pages need Symfony Security: its authorization checker grants the role of `phil_courses.admin.role`
 for the second chances and of `phil_courses.training.manager_role` for the training of the learners, and without one

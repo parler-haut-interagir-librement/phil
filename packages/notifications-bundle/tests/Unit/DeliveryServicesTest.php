@@ -7,6 +7,7 @@ namespace Phil\NotificationsBundle\Tests\Unit;
 use Phil\CircuitBreaker\CircuitBreakers;
 use Phil\Idempotency\IdempotencyGuard;
 use Phil\Idempotency\Store\CacheIdempotencyStore;
+use Phil\NotificationsBundle\Application\ChatMessages;
 use Phil\NotificationsBundle\Application\Contract\ChannelSender;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryMode;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryPolicy;
@@ -18,9 +19,13 @@ use Phil\NotificationsBundle\Infrastructure\DependencyInjection\NotificationsSer
 use Phil\NotificationsBundle\Infrastructure\Idempotency\NotificationDedupe;
 use Phil\NotificationsBundle\Infrastructure\Mailer\MailerChannelSender;
 use Phil\NotificationsBundle\Infrastructure\Notifier\NotifierChannelSender;
+use Phil\NotificationsBundle\Infrastructure\Remote\RemoteNotificationController;
 use Phil\NotificationsBundle\PhilNotificationsBundle;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\Processed;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\ScriptedChannels;
 use Phil\RateLimit\RateLimitGuard;
+use Phil\StandardWebhooks\ProcessedWebhookRepository;
+use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\DbalProcessedWebhooks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -55,7 +60,7 @@ final class DeliveryServicesTest extends TestCase
         self::assertFalse($container->hasDefinition(RecipientRateLimit::class));
         self::assertFalse($container->hasParameter(NotificationsServices::DEDUPE_POOL_PARAMETER));
         self::assertSame([], RateLimitGuard::watched($container));
-        self::assertEquals([new Reference('texter.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('chatter.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(NotifierChannelSender::class)->getArguments());
+        self::assertEquals([new Reference('texter.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('chatter.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(ChatMessages::class)], $container->getDefinition(NotifierChannelSender::class)->getArguments());
         self::assertEquals([new Reference('mailer.transports', ContainerInterface::NULL_ON_INVALID_REFERENCE), null], $container->getDefinition(MailerChannelSender::class)->getArguments());
     }
 
@@ -211,8 +216,29 @@ final class DeliveryServicesTest extends TestCase
 
             new NotificationsPass()->process($container);
 
-            self::assertEquals($arguments, $container->getDefinition(NotifierChannelSender::class)->getArguments(), $configured);
+            self::assertEquals([...$arguments, new Reference(ChatMessages::class)], $container->getDefinition(NotifierChannelSender::class)->getArguments(), $configured);
         }
+    }
+
+    public function testTheEndpointOfANetworkGetsTheConnectionOfTheBundlesProcessedIdentifiers(): void
+    {
+        $connection = new Reference('doctrine.dbal.default_connection');
+
+        foreach ([[DbalProcessedWebhooks::class, [$connection, 'default'], $connection], [DbalProcessedWebhooks::class, [], null], [Processed::class, [$connection], 'none']] as [$class, $arguments, $expected]) {
+            $container = $this->load([['store' => 'memory', 'remote' => ['origins' => ['events' => ['whpk_events']]]]]);
+            $container->register('security.csrf.token_manager', stdClass::class);
+            $container->register($class, $class)->setArguments($arguments);
+            $container->setAlias(ProcessedWebhookRepository::class, $class);
+            new NotificationsPass()->process($container);
+
+            $given = $container->getDefinition(RemoteNotificationController::class)->getArguments();
+            self::assertEquals($expected, \array_key_exists(4, $given) ? $given[4] : 'none');
+        }
+
+        $without = $this->load([['store' => 'memory', 'remote' => ['origins' => ['events' => ['whpk_events']]]]]);
+        $without->register('security.csrf.token_manager', stdClass::class);
+        new NotificationsPass()->process($without);
+        self::assertCount(4, $without->getDefinition(RemoteNotificationController::class)->getArguments());
     }
 
     public function testAWindowLocalToEachServerIsRefusedInProduction(): void

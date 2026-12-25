@@ -12,6 +12,7 @@ use Phil\NotificationsBundle\Application\Handler\DigestHandler;
 use Phil\NotificationsBundle\Application\Handler\PurgeNotificationsHandler;
 use Phil\NotificationsBundle\Application\Message\SendDigest;
 use Phil\NotificationsBundle\Application\Message\SendDigests;
+use Phil\NotificationsBundle\Application\Message\SendNotification;
 use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
 use Phil\NotificationsBundle\Application\Preferences\RecipientSettings;
@@ -50,6 +51,7 @@ final class DigestsTest extends TestCase
             new NotificationType('comment.replied', [Channels::SITE, Channels::EMAIL]),
             new NotificationType('comment.liked', [Channels::SITE, Channels::EMAIL]),
             new NotificationType('site.only'),
+            new NotificationType('order.shipped', [Channels::SITE, Channels::EMAIL], digest: false),
         );
         $this->sender = new RecordingDigests();
     }
@@ -83,7 +85,9 @@ final class DigestsTest extends TestCase
 
         self::assertTrue($this->digests(2)->send('42', DigestFrequency::Weekly));
         self::assertCount(2, $this->sender->sent[0][2]);
+        self::assertSame(1, $this->sender->sent[0][4]);
         self::assertTrue($this->digests(2)->send('42', DigestFrequency::Weekly));
+        self::assertSame(0, $this->sender->sent[1][4]);
         self::assertSame('c', $this->sender->sent[1][2][0]->notification->id);
     }
 
@@ -119,8 +123,8 @@ final class DigestsTest extends TestCase
         $this->keep('c', '44', '-1 hour');
         $this->keep('d', '45', '-1 hour');
 
-        self::assertSame(2, $this->digests()->sweep(DigestFrequency::Daily), '42 and 45 chose a daily digest');
-        self::assertCount(1, $this->sender->sent, 'the directory has no address for 45');
+        self::assertSame(1, $this->digests()->sweep(DigestFrequency::Daily), '42 and 45 chose a daily digest, and the directory has no address for 45');
+        self::assertCount(1, $this->sender->sent);
         self::assertSame('a', $this->sender->sent[0][2][0]->notification->id);
         self::assertSame(0, $this->digests()->sweep(DigestFrequency::Never));
     }
@@ -223,6 +227,18 @@ final class DigestsTest extends TestCase
         self::assertCount(1, $this->sender->sent);
     }
 
+    public function testANotificationReadWhileItsDigestIsBuiltIsLeftOut(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-2 hours');
+        $this->keep('b', '42', '-1 hour');
+        $repository = new CountingPurges($this->kit->repository);
+        $repository->afterReading = fn (): bool => $this->kit->repository->markRead('42', 'a', $this->kit->clock->now());
+
+        self::assertTrue($this->digests(repository: $repository)->send('42', DigestFrequency::Daily));
+        self::assertSame(['b'], $this->held(0));
+    }
+
     public function testADigestThatFailsGivesItsNotificationsBack(): void
     {
         $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
@@ -305,7 +321,22 @@ final class DigestsTest extends TestCase
 
         self::assertTrue($this->digests(1)->send('42', DigestFrequency::Daily));
         self::assertSame(['emailed'], $this->held(0), 'What is left out takes no place in the limit.');
+        self::assertSame(0, $this->sender->sent[0][4], 'What is left out is not said to wait either.');
         self::assertFalse($this->digests()->send('42', DigestFrequency::Daily));
+    }
+
+    public function testATypeEmailedAtOnceIsNotEmailedAgainByTheDigest(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->kit->dispatcher()->deliver(new SendNotification('order.shipped', ['42']), '42');
+        self::assertCount(1, $this->kit->notifier->sent);
+
+        self::assertFalse($this->digests()->send('42', DigestFrequency::Daily));
+
+        $this->keep('held', '42', '-1 hour');
+
+        self::assertTrue($this->digests(1)->send('42', DigestFrequency::Daily));
+        self::assertSame(['held'], $this->held(0));
     }
 
     public function testADigestHoldsEveryTypeTheRecipientGetsByEmail(): void

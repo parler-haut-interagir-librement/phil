@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Tests\Unit\Application;
 
+use Override;
+use Phil\NotificationsBundle\Application\Contract\NotificationPreferences;
 use Phil\NotificationsBundle\Application\Delivery\ChannelOutcome;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryMode;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryPolicy;
@@ -17,6 +19,7 @@ use Phil\NotificationsBundle\Application\NotificationDispatcher;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\NotificationTypes;
+use Phil\NotificationsBundle\Application\Preferences\RecipientSettings;
 use Phil\NotificationsBundle\Application\RemoteNotification;
 use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Audience;
@@ -27,6 +30,7 @@ use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingToasts;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\ScriptedChannels;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 #[CoversClass(SendNotificationHandler::class)]
 #[CoversClass(Notifications::class)]
@@ -52,6 +56,39 @@ final class SendingTest extends TestCase
 
         self::assertSame(1, $kit->repository->unreadCount('42'));
         self::assertSame([], $kit->notifier->sent);
+    }
+
+    public function testATransportThatThrowsForOneRecipientDoesNotStopTheOthers(): void
+    {
+        $kit = new Kit(new NotificationType('comment.replied', broadcast: ['chat/slack']));
+        $throwing = new class($kit->preferences) implements NotificationPreferences {
+            /** @var list<string> */
+            public array $asked = [];
+
+            public function __construct(private readonly NotificationPreferences $inner)
+            {
+            }
+
+            #[Override]
+            public function settingsFor(string $recipient): RecipientSettings
+            {
+                $this->asked[] = $recipient;
+
+                return '43' === $recipient ? $this->inner->settingsFor($recipient) : throw new RuntimeException('Down for '.$recipient.'.');
+            }
+        };
+        $dispatcher = new NotificationDispatcher($kit->types, $kit->repository, $throwing, $kit->renderer(), new Directory(), new RecordingToasts(), $kit->clock, $kit->notifier);
+
+        try {
+            new SendNotificationHandler($dispatcher)(new SendNotification('comment.replied', ['42', '43', '44']));
+            self::fail('The first error goes up.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('Down for 42.', $runtimeException->getMessage());
+        }
+
+        self::assertSame(['42', '43', '44'], $throwing->asked);
+        self::assertSame(1, $kit->repository->unreadCount('43'));
+        self::assertSame([], $kit->notifier->sent, 'The retry posts the broadcast.');
     }
 
     public function testSeveralRecipientsAreSplitOnTheBus(): void

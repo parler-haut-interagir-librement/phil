@@ -54,14 +54,32 @@ final readonly class PushSubscriber
      */
     public function unsubscribe(string $recipient, string $json): bool
     {
+        $endpoint = $this->endpoint($json);
+
+        return null !== $endpoint && $this->subscriptions->unsubscribe($recipient, $endpoint);
+    }
+
+    /**
+     * Whether the recipient is the one who subscribed the endpoint the browser names, `{"endpoint": …}`: a browser keeps
+     * its subscription from one member to the next.
+     *
+     * @throws InvalidPushSubscription when the JSON names no endpoint
+     */
+    public function isSubscribed(string $recipient, string $json): bool
+    {
+        $endpoint = $this->endpoint($json);
+
+        return array_any($this->subscriptions->of($recipient), static fn (PushSubscription $subscription): bool => $subscription->endpoint === $endpoint);
+    }
+
+    private function endpoint(string $json): ?string
+    {
         $data = \strlen($json) > PushSubscription::MAX_JSON ? null : json_decode($json, true, 4);
 
         if (!\is_array($data) || !\is_string($data['endpoint'] ?? null)) {
-            throw InvalidPushSubscription::because('An unsubscription is a JSON object with an "endpoint".');
+            throw InvalidPushSubscription::because('A browser is named by a JSON object with an "endpoint".');
         }
 
-        $endpoint = PushSubscription::canonical($data['endpoint']);
-
-        return null !== $endpoint && $this->subscriptions->unsubscribe($recipient, $endpoint);
+        return PushSubscription::canonical($data['endpoint']);
     }
 }

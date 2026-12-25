@@ -7,6 +7,7 @@ namespace Phil\CoursesBundle\Tests\Unit\Training;
 use DateTimeImmutable;
 use DateTimeZone;
 use LogicException;
+use Override;
 use Phil\CoursesBundle\Application\Handler\RunTrainingHandler;
 use Phil\CoursesBundle\Application\Message\RunTraining;
 use Phil\CoursesBundle\Application\Training\TrainingReport;
@@ -25,11 +26,18 @@ use Phil\CoursesBundle\Infrastructure\Privacy\TrainingPrivacy;
 use Phil\CoursesBundle\Infrastructure\Scheduler\TrainingSchedule;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Json;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
+use Phil\NotificationsBundle\Application\Contract\RecipientDirectory;
 use Phil\NotificationsBundle\Application\Handler\SendNotificationHandler;
 use Phil\NotificationsBundle\Application\Message\SendNotification;
+use Phil\NotificationsBundle\Application\NotificationDispatcher;
+use Phil\NotificationsBundle\Application\NotificationRenderer;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\NotificationTypes;
+use Phil\NotificationsBundle\Application\Preferences\ConfiguredPreferences;
+use Phil\NotificationsBundle\Infrastructure\Http\NullToasts;
+use Phil\NotificationsBundle\Infrastructure\Memory\InMemoryNotificationRepository;
+use Phil\NotificationsBundle\Infrastructure\Privacy\NotificationsPrivacy;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -37,10 +45,13 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Scheduler\Generator\MessageContext;
 use Symfony\Component\Scheduler\Trigger\PeriodicalTrigger;
+use Symfony\Component\Translation\Loader\PhpFileLoader;
+use Symfony\Component\Translation\Translator;
 
 /**
  * The adapters of the mandatory training: its notifications through phil/notifications-bundle, identifiers only, its
@@ -81,11 +92,72 @@ final class TrainingInfrastructureTest extends TestCase
         $obligation = new Obligation(AssignmentId::of('a1'), CourseId::of('c1'), LearnerId::of('ada'), new DateTimeImmutable($lastDay.' +1 day', new DateTimeZone($zone)), new DateTimeImmutable('2026-11-01 00:00:00 UTC'), 3);
 
         $notifier->notify(TrainingNotice::OverdueManager, 'grace', $obligation);
+        $notifier->notify(TrainingNotice::Overdue, 'ada', $obligation);
 
-        self::assertCount(1, $bus->messages);
+        self::assertCount(2, $bus->messages);
         $message = $bus->messages[0];
         self::assertInstanceOf(SendNotification::class, $message);
-        self::assertSame(['courses.training.overdue_manager', ['grace'], 'course', 'c1', ['assignment' => 'a1', 'cycle' => '3', 'due' => $lastDay, 'learner' => 'ada']], [$message->type, $message->recipients, $message->subjectType, $message->subjectId, $message->data]);
+        self::assertSame(['courses.training.overdue_manager', ['grace'], 'course', 'c1', ['assignment' => 'a1', 'cycle' => '3', 'due' => $lastDay], 'ada'], [$message->type, $message->recipients, $message->subjectType, $message->subjectId, $message->data, $message->actor]);
+        $own = $bus->messages[1];
+        self::assertInstanceOf(SendNotification::class, $own);
+        self::assertSame([['ada'], ['assignment' => 'a1', 'cycle' => '3', 'due' => $lastDay, 'learner' => 'ada'], null], [$own->recipients, $own->data, $own->actor]);
+    }
+
+    public function testAnErasedLearnerLeavesTheNoticeOfWhoAssignedTheCourse(): void
+    {
+        $repository = new InMemoryNotificationRepository();
+        $types = new NotificationTypes(new NotificationType('courses.training.overdue_manager'));
+        $directory = new class implements RecipientDirectory {
+            #[Override]
+            public function contact(string $recipient): null
+            {
+                return null;
+            }
+
+            #[Override]
+            public function displayName(string $id): ?string
+            {
+                return ['ada' => 'Ada Lovelace'][$id] ?? null;
+            }
+        };
+        $translator = new Translator('en');
+        $translator->addLoader('php', new PhpFileLoader());
+
+        foreach (['', '+intl-icu'] as $format) {
+            foreach (['en', 'fr'] as $locale) {
+                $translator->addResource('php', __DIR__.'/../../../translations/phil_notifications'.$format.'.'.$locale.'.php', $locale, 'phil_notifications'.$format);
+            }
+        }
+
+        $renderer = new NotificationRenderer($translator, $types, $directory);
+        $dispatcher = new NotificationDispatcher($types, $repository, new ConfiguredPreferences(), $renderer, $directory, new NullToasts(), new MockClock('2026-12-02 12:00:00 UTC'));
+        $notifier = new NotificationsTrainingNotifier(new Notifications($types, new SendNotificationHandler($dispatcher)), new DateTimeZone('UTC'));
+        $privacy = new NotificationsPrivacy($repository);
+
+        foreach (['ada' => 'c1', 'bob' => 'c2'] as $learner => $course) {
+            $notifier->notify(TrainingNotice::OverdueManager, 'grace', new Obligation(AssignmentId::of('a1'), CourseId::of($course), LearnerId::of($learner), new DateTimeImmutable('2026-12-01 04:59:59 UTC'), new DateTimeImmutable('2026-11-01 00:00:00 UTC'), 3));
+        }
+
+        $titles = static function () use ($repository, $renderer): array {
+            $titles = [];
+
+            foreach ($repository->everyNotificationOf('grace') as $notification) {
+                $titles[(string) $notification->subject?->id] = [$renderer->render($notification, 'en')->title, $renderer->render($notification, 'fr')->title];
+            }
+
+            ksort($titles);
+
+            return $titles;
+        };
+        $nameless = ['Overdue in your team: ', 'En retard dans votre équipe : '];
+
+        self::assertSame(['c1' => ['Overdue for Ada Lovelace: ', 'En retard pour Ada Lovelace : '], 'c2' => $nameless], $titles());
+        self::assertStringContainsString('"ada"', json_encode($privacy->export(DataSubject::fromString('grace')), \JSON_THROW_ON_ERROR));
+
+        $privacy->erase(DataSubject::fromString('ada'));
+
+        self::assertStringNotContainsString('ada', json_encode($privacy->export(DataSubject::fromString('grace')), \JSON_THROW_ON_ERROR));
+        self::assertSame(['c1' => $nameless, 'c2' => $nameless], $titles());
     }
 
     public function testTheTypesAreDeclaredOnTheSiteAndByEmail(): void

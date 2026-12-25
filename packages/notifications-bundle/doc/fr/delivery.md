@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5302c543b34262e5acf01ba36fe24be3a4adbfa242def1741600266da8902975 -->
+<!-- phil-dev source-sha256=cfbb9fcbc73036e0100a40465e2e428f9fe2cb01e1fa256a5e7708d13ffa1e22 -->
 # Livraison
 
 Ce qui arrive à une notification pour un destinataire une fois son message traité : la fenêtre des doublons, la limite
@@ -215,10 +215,10 @@ requêtes HTTP de phil/rate-limit-bundle.
 
 | Statut | Quand |
 |---|---|
-| `sent` | Le centre a gardé la notification ou un canal l'a acceptée, et il ne restait rien à essayer |
+| `sent` | Le centre a gardé la notification ou un canal l'a prise, ou les choix du destinataire ne laissaient rien à essayer |
 | `duplicate` | La même notification a été livrée au destinataire dans sa fenêtre ; rien n'a été fait |
 | `rate_limited` | Le destinataire est au-delà de sa limite ; le centre l'a gardée |
-| `failed` | Dans le mode `first_success`, aucun canal hors du centre ne l'a acceptée |
+| `failed` | Aucun canal ne l'a prise ; dans le mode `first_success`, aucun hors du centre, même si celui-ci la garde |
 
 Chaque résultat est distribué comme un événement `NotificationDelivered`, qui porte l'identifiant du destinataire, et
 journalisé — `info`, ou `warning` pour un échec — avec le type, le mode, le statut, les canaux et les raisons, jamais le

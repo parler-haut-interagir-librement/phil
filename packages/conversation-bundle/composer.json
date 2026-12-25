@@ -66,6 +66,7 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/notifications-bundle": "<0.8",
         "symfony/routing": "<8.2.2",
         "symfony/security-core": "<8.2.2",
         "twig/twig": "<3.32.1"

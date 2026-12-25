@@ -15,12 +15,15 @@ use Phil\NotificationsBundle\Application\Preferences\QuietHours;
 use Phil\NotificationsBundle\Application\Preferences\RecipientSettings;
 use Phil\NotificationsBundle\Domain\Exception\InvalidNotification;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPreferences;
+use Phil\NotificationsBundle\Infrastructure\Doctrine\KnownRecipientUnsubscriber;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\NotificationSchemaListener;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\NotificationTables;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\Directory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DbalPreferences::class)]
+#[CoversClass(KnownRecipientUnsubscriber::class)]
 #[CoversClass(NotificationTables::class)]
 #[CoversClass(NotificationSchemaListener::class)]
 final class DbalPreferencesTest extends TestCase
@@ -57,6 +60,23 @@ final class DbalPreferencesTest extends TestCase
 
         new DbalPreferences($connection)->unsubscribe('44');
         self::assertFalse($connection->fetchOne('SELECT settings FROM phil_notification_preferences WHERE recipient = ?', ['44']), 'no row for a recipient who never had a digest');
+    }
+
+    public function testTheLinkOfAnErasedMemberWritesNothing(): void
+    {
+        $connection = $this->connection();
+        $preferences = new DbalPreferences($connection, new RecipientSettings(DigestFrequency::Daily));
+        $preferences->save('43', new RecipientSettings(DigestFrequency::Weekly));
+
+        $unsubscriber = new KnownRecipientUnsubscriber($preferences, new Directory(['42' => 'ada@example.test']));
+
+        foreach (['42', '43', '44', '44'] as $recipient) {
+            $unsubscriber->unsubscribe($recipient);
+        }
+
+        self::assertSame(DigestFrequency::Never, $preferences->chosenBy('42')?->digest, 'reached by the directory');
+        self::assertSame(DigestFrequency::Never, $preferences->chosenBy('43')?->digest, 'who chose, without an address for now');
+        self::assertNull($preferences->chosenBy('44'), 'erased');
     }
 
     public function testSettingsAreSavedReplacedAndForgotten(): void

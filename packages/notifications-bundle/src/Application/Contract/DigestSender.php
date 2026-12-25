@@ -15,6 +15,8 @@ interface DigestSender
 {
     /**
      * @param non-empty-list<RenderedNotification> $notifications
+     * @param int                                  $left          how many more the digest could not hold, which only the
+     *                                                            centre shows
      */
-    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale): void;
+    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale, int $left): void;
 }

@@ -45,6 +45,9 @@
         "symfony/http-kernel": "^8.2.2",
         "symfony/messenger": "^8.2"
     },
+    "conflict": {
+        "phil/notifications-bundle": "<0.8"
+    },
     "suggest": {
         "phil/notifications-bundle": "To tell each participant that a place is offered to them, or that their offer lapsed"
     },

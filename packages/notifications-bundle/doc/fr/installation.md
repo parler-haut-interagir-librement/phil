@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c39e29cc6d123b255f029dac597c7e71e0389a68093a1756c4117438fac2d3a -->
+<!-- phil-dev source-sha256=ca907a5c849c9a983e51a4e5eaa1e7f75c8e3309dca3314c6efcf460987a9662 -->
 # Installation
 
 ## Prérequis
@@ -80,6 +80,14 @@ brise une clé. Les lignes qu'une collation insensible à la casse avait déjà 
 - `Digests` prend les `NotificationTypes` en troisième argument, et un `DigestRuns` facultatif en dernier.
 - `NotificationRepository::undigested()` prend `?array $types`, les clés des types à garder, tous les types quand il est
   null : un magasin propre à l'application ajoute le paramètre et le respecte.
+- `NotificationRepository::markDigested()` prend les notifications qu'a données `undigested()`, et non plus leurs
+  identifiants : un magasin propre à l'application ne marque que celles encore non lues et de même compte.
+- `NotificationRepository::undigestedCount()` compte ce que donnerait `undigested()` sans limite, et
+  `DigestSender::send()` prend `int $left`, combien d'autres attendent dans le centre : un magasin ou un expéditeur
+  propre à l'application les ajoute. Un gabarit propre à l'application lit `left`.
+- Une notification `fan_out` qu'aucun canal n'a prise, pas même le centre, finit en `failed`, et non plus en `sent` : sa
+  fenêtre des doublons se rouvre, et une poussée refusée, seul canal, lance `DeliveryFailed`, pour que Messenger la
+  retente. Chaque essai compte dans la limite de débit du destinataire, et la diffusion l'attend.
 
 ## Mise à niveau depuis 0.3
 
@@ -103,8 +111,8 @@ brise une clé. Les lignes qu'une collation insensible à la casse avait déjà 
   service de poussée a pris le message, `Unreachable` quand le destinataire n'avait aucun abonnement, ou seulement des
   abonnements expirés, et `Refused` autrement.
 - `NotificationDispatcher::deliver()` retourne un `DeliveryResult`, et lance `DeliveryFailed` quand un type
-  `first_success` n'a joint aucun canal et pourra le faire plus tard ; un type `fan_out` ne le fait jamais. Le code qui
-  se contentait de l'appeler ne change pas.
+  `first_success` n'a joint aucun canal et pourra le faire plus tard ; un type `fan_out` ne le faisait jamais avant la
+  0.8.0. Le code qui se contentait de l'appeler ne change pas.
 - `MailerDigestSender` prend un `TransportInterface` de Mailer — le service `mailer.transports` — au lieu de
   `MailerInterface`, et un `BodyRendererInterface` comme dernier argument. Le résumé ne passe plus par un
   `SendEmailMessage` acheminé ; une application qui construit elle-même l'expéditeur lui passe les transports.
@@ -172,8 +180,9 @@ phil_notifications:
         subject: 'mailto:ops@example.com'
 ```
 
-Le bouton va là où les membres choisissent leurs notifications : `<twig:PhilNotifications:WebPush />`. Voir
-[Canaux](channels.md#web-push).
+Le bouton va là où les membres choisissent leurs notifications : `<twig:PhilNotifications:WebPush />`. Le formulaire de
+déconnexion prend un contrôleur qui retire l'abonnement du navigateur, pour la personne qui l'utilisera ensuite. Voir
+[Canaux](channels.md#un-navigateur-partagé).
 
 ## Mercure
 
@@ -196,8 +205,8 @@ Avec AssetMapper, le bundle associe ses contrôleurs sous `@phil/notifications-b
 <link rel="stylesheet" href="{{ asset('phil-notifications/notifications.css') }}">
 ```
 
-Les contrôleurs — `notifications`, chargé d'emblée, et `web-push`, chargé quand son bouton est sur la page —
-s'enregistrent par `assets/controllers.json`, comme tout paquet de Symfony UX.
+Les contrôleurs — `notifications`, chargé d'emblée, `web-push` et `web-push-logout`, chargés quand leur bouton ou leur
+formulaire est sur la page — s'enregistrent par `assets/controllers.json`, comme tout paquet de Symfony UX.
 
 ## Protection CSRF
 

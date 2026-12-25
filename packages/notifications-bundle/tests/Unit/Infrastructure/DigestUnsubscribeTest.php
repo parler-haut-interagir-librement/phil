@@ -124,6 +124,27 @@ final class DigestUnsubscribeTest extends TestCase
         self::assertSame('Refused.', $controller($this->request('https://example.test/x', 'POST'), '42')->getContent());
     }
 
+    public function testWithoutTwigAGetStillShowsTheButton(): void
+    {
+        $translator = new Translator('fr');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', ['digest.unsubscribe.title' => 'Résumé', 'digest.unsubscribe.confirm' => "L'arrêter <ici> ?", 'digest.unsubscribe.button' => 'Arrêter'], 'fr', 'phil_notifications');
+
+        $url = $this->signedUrl();
+        $request = $this->request($url, 'GET');
+        $request->setLocale('fr_CA');
+
+        $response = new DigestUnsubscribeController($this->signer, $this->unsubscriber, $translator)($request, '42');
+
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        self::assertSame('text/html; charset=UTF-8', $response->headers->get('Content-Type'));
+        self::assertSame(
+            '<!DOCTYPE html><html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Résumé</title></head><body><main><h1>Résumé</h1><p>L&#039;arrêter &lt;ici&gt; ?</p><form method="post" action="'.str_replace('&', '&amp;', $url).'"><button type="submit">Arrêter</button></form></main></body></html>',
+            $response->getContent(),
+        );
+        self::assertSame([], $this->unsubscriber->unsubscribed);
+    }
+
     private function signedUrl(): string
     {
         return (string) new DigestLinks($this->router(), $this->signer)->unsubscribe('42');

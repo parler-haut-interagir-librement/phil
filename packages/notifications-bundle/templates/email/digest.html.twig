@@ -8,6 +8,7 @@
         </li>
     {% endfor %}
 </ul>
+{% if left|default(0) > 0 %}<p>{{ 'digest.left'|trans({count: left}, 'phil_notifications') }}</p>{% endif %}
 <p>{{ 'digest.footer'|trans({}, 'phil_notifications') }}</p>
 {% if preferences_url|default(null) or unsubscribe_url|default(null) %}
     <p>

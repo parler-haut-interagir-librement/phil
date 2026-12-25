@@ -6,6 +6,7 @@ namespace Phil\NotificationsBundle\Infrastructure\Notifier;
 
 use Override;
 use Phil\NotificationsBundle\Application\Channels;
+use Phil\NotificationsBundle\Application\ChatMessages;
 use Phil\NotificationsBundle\Application\Contract\ChannelSender;
 use Phil\NotificationsBundle\Application\Delivery\ChannelOutcome;
 use Phil\NotificationsBundle\Application\NotificationType;
@@ -33,6 +34,7 @@ final readonly class NotifierChannelSender implements ChannelSender
     public function __construct(
         private ?TransportInterface $texter = null,
         private ?TransportInterface $chatter = null,
+        private ChatMessages $chats = new ChatMessages(),
     ) {
     }
 
@@ -50,7 +52,7 @@ final readonly class NotifierChannelSender implements ChannelSender
     public function send(string $channel, RenderedNotification $notification, NotificationType $type, ?RecipientInterface $contact): ChannelOutcome
     {
         [$base, $transport] = explode('/', $channel, 2) + [1 => null];
-        $outgoing = new OutgoingNotification($notification->title, [$channel])->content($notification->body)->importance($type->importance);
+        $outgoing = new OutgoingNotification($notification->title, [$channel], $this->chats)->content($notification->body)->importance($type->importance);
 
         $message = match ($base) {
             Channels::SMS => $contact instanceof SmsRecipientInterface ? SmsMessage::fromNotification($outgoing, $contact) : null,

@@ -76,22 +76,29 @@ phil_notifications:
 ## The Stimulus controller
 
 `phil--notifications-bundle--notifications`, set by the bell, with its configuration in a value: the endpoints' URLs,
-the CSRF token and its header, the subscription URL of the recipient's topic, the label of the close button. It opens
-and closes the panel and keeps `aria-expanded` in step, sends the forms in the background and updates the count, and
-subscribes to the topic to add toasts and update the count as notifications come. A toast's text is set as text, never
-as markup, and its link is followed only to a path of the site or an `http(s)` address.
+the CSRF token and its header, the subscription URL of the recipient's topic, its texts in the language of the page. It
+opens and closes the panel and keeps `aria-expanded` in step, sends the forms in the background and updates the count,
+and subscribes to the topic to add toasts and update the count as notifications come. A toast's text is set as text,
+never as markup, and its link is followed only to a path of the site or an `http(s)` address.
+
+When the centre refuses a form, cannot be reached or answers something other than its JSON — a login page, once the
+session has ended —, the list stays as it is and `centre.failed` is said in the panel. An application that overrides
+`_list.html.twig` or `Bell.html.twig` adds the attribute `data-phil-notifications-unread` to its “(unread)” mark, and
+the target `status` to a live region; without them, the forms still work.
 
 `phil--notifications-bundle--web-push`, set by the Web Push button, registers the service worker, subscribes the
 browser and sends the subscription with the CSRF token; see [Channels](channels.md#web-push).
 
 ## Accessibility
 
-The toasts region is a polite live region. The bell names its count in words for screen readers. The Web Push button
-keeps one label and says its state with `aria-pressed`; its status region, polite, says whether notifications are on,
-off, or blocked by the browser. Toasts slide in
-unless the visitor asks for less motion: then they appear without moving and stay longer, ten seconds instead of six.
-The stylesheet takes PHIL UX's tokens — colours, radius, shadow, focus ring, durations — when that stylesheet is
-loaded, the page's own colours otherwise.
+The toasts region is a polite live region. The bell names its count in words for screen readers, kept in step with the
+number shown, and its panel says a failure in a region of its own, polite. When the button that has the focus goes with
+its form or its notification, the focus moves to the archive button of the same notification, of its neighbour once
+archived, or to the bell when none is left. The Web Push button keeps one label and says its state with `aria-pressed`;
+its status region, polite, says whether notifications are on, off, or blocked by the browser. Toasts slide in unless the
+visitor asks for less motion: then they appear without moving and stay longer, ten seconds instead of six. The
+stylesheet takes PHIL UX's tokens — colours, radius, shadow, focus ring, durations — when that stylesheet is loaded, the
+page's own colours otherwise.
 
 ## Turbo
 

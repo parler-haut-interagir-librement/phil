@@ -92,6 +92,7 @@ final class PushSubscriptionTest extends TestCase
         yield 'a key that is no Base64' => ['https://fcm.googleapis.com/x', 'a+b/', $auth, 'aes128gcm', 'The public key of a push subscription is written in URL-safe Base64.'];
         yield 'a short key' => ['https://fcm.googleapis.com/x', substr($key, 0, 84), $auth, 'aes128gcm', 'The public key of a push subscription is an uncompressed P-256 point of 65 bytes.'];
         yield 'a compressed key' => ['https://fcm.googleapis.com/x', 'A'.substr($key, 1), $auth, 'aes128gcm', 'The public key of a push subscription is an uncompressed P-256 point of 65 bytes.'];
+        yield 'a key that is no point of the curve' => ['https://fcm.googleapis.com/x', Browser::falseKey(), $auth, 'aes128gcm', 'The public key of a push subscription is a point of the P-256 curve.'];
         yield 'a secret that is no Base64' => ['https://fcm.googleapis.com/x', $key, '!!', 'aes128gcm', 'The authentication secret of a push subscription is written in URL-safe Base64.'];
         yield 'a long secret' => ['https://fcm.googleapis.com/x', $key, $auth.'AA', 'aes128gcm', 'The authentication secret of a push subscription is 16 bytes.'];
         yield 'a short secret' => ['https://fcm.googleapis.com/x', $key, substr($auth, 0, 20), 'aes128gcm', 'The authentication secret of a push subscription is 16 bytes.'];

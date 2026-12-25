@@ -17,6 +17,11 @@ The next version is 0.1.2-alpha.
 - The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
   one.
 
+### Security
+
+- Refuses `phil/notifications-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions
+  are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-11
 
 ### Changed

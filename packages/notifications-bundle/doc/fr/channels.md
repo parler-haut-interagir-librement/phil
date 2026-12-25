@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b237025e50437dbad97b2144c8a0497c64bd945224d7a1b2aa617b7611de1b24 -->
+<!-- phil-dev source-sha256=85402e7ae249ac0d35a764adb49aa13f8be4b5fc758c6799a6fe8f508897c39f -->
 # Canaux
 
 Un type nomme les canaux de chaque destinataire ; le destinataire peut désactiver n'importe lequel d'entre eux. Dans le
@@ -17,8 +17,22 @@ qui sont hors du centre tour à tour jusqu'à ce qu'un accepte la notification, 
 `broadcast` nomme les canaux où une notification est publiée une fois, quels que soient ses destinataires : un canal
 Slack ou Discord par `chat/slack` ou `chat/discord`, avec les ponts de Symfony Notifier. Son texte est rédigé dans la
 locale par défaut : le titre, une ligne vide et le corps, puisque la plupart des ponts publient le texte seul d'un
-message — le webhook de Discord laisserait tomber le corps. Le pont de Slack rend aussi le titre et le corps comme deux
-blocs, avec ce texte en repli.
+message — le webhook de Discord laisserait tomber le corps. Slack reçoit aussi le titre et le corps comme deux blocs,
+avec ce texte en repli.
+
+Un canal de clavardage affiche du texte, quoi que contienne le nom d'un membre ou un titre qu'il a choisi : `@everyone`
+ou `<!channel>` n'appelle personne. Discord reçoit l'ordre de n'accepter aucune mention, Slack des blocs de texte brut,
+et pour tout autre service une espace sans chasse coupe ce qui serait une mention ou une balise. Du gras, un lien ou une
+mention écrits dans une traduction s'affichent donc tels quels chez Slack ; Discord rend encore son Markdown, liens
+compris.
+
+Un transport nommé `discord` ou `slack` mène à ce service. Nommez le service de tout autre transport, et de celui qui
+porte ce nom mais mène ailleurs — ou à plusieurs services, avec un secours —, sous [`chat_services`](configuration.md) :
+
+```yaml
+phil_notifications:
+    chat_services: { team: slack, slack: other }
+```
 
 ## Heures de silence
 
@@ -51,24 +65,49 @@ Les points de terminaison ne répondent qu'au destinataire courant, vérifié co
 |---|---|
 | `POST /push/subscribe` | `201`, l'abonnement gardé ; `422` quand ce n'est pas un abonnement ou que son service de poussée n'est pas autorisé ; `413` au-delà de 4096 octets |
 | `POST /push/unsubscribe` | `204`, le point de terminaison oublié ; `404` quand le destinataire ne l'avait pas abonné |
+| `POST /push/status` | `200` avec `{"subscribed": bool}` : si c'est bien le destinataire qui a abonné le point de terminaison |
+
+### Un navigateur partagé
+
+Un navigateur garde son abonnement quand un membre se déconnecte, et continue d'afficher ses notifications à qui
+l'utilise ensuite. Retirez-le à la déconnexion, avec le contrôleur du bundle sur le formulaire qui déconnecte :
+
+```twig
+<form method="post" action="{{ path('app_logout') }}"
+      data-controller="phil--notifications-bundle--web-push-logout"
+      data-phil--notifications-bundle--web-push-logout-worker-value="{{ asset('phil-notifications-worker/push-worker.js') }}">
+```
+
+Le formulaire est toujours envoyé, après deux secondes au plus quand le navigateur ne répond pas ; le service de poussée
+répond ensuite `404` ou `410` au prochain message, et l'abonnement est oublié. La valeur est l'URL du *service worker*,
+`web_push.worker` quand l'application le règle ; l'abonnement de ce *worker* est retiré, peu importe qui l'a créé.
+
+Une session qui expire n'envoie aucun formulaire. Le navigateur affiche alors les notifications du membre parti jusqu'à
+ce qu'une page montre `<twig:PhilNotifications:WebPush />` au suivant : le bouton demande au site si l'abonnement est le
+sien, et le retire sinon. Placez-le là où passe chaque membre quand les navigateurs sont partagés. Un refus ou une
+connexion perdue ne retire rien, et le bouton ne touche jamais, à son affichage, un abonnement créé avec une autre clé
+que celle de l'application.
 
 ### Ce qui est gardé
 
 Un abonnement est le point de terminaison du navigateur et deux clés, lus par `PushSubscription`. Le point de
 terminaison est une adresse HTTPS d'un hôte public — une adresse IP, `localhost`, des identifiants de connexion ou le
 port 0 sont refusés — sur l'un des `push_services`, les services de poussée de Chrome, Edge, Firefox et Safari par
-défaut : le site ne poste à aucune autre adresse qu'un membre pourrait nommer. Chaque destinataire garde ses dix derniers
-navigateurs ; un point de terminaison abonné de nouveau passe au destinataire qui l'a fait, comme quand quelqu'un d'autre
-ouvre une session dans le même navigateur. `PushSubscriptions::forgetRecipient()` les oublie tous quand un membre part.
+défaut : le site ne poste à aucune autre adresse qu'un membre pourrait nommer. La clé publique est un point de la courbe
+P-256, sinon l'abonnement est refusé : aucun message ne pourrait être chiffré pour elle. Chaque destinataire garde ses
+dix derniers navigateurs ; un point de terminaison abonné de nouveau passe au destinataire qui l'a fait, comme quand
+quelqu'un d'autre ouvre une session dans le même navigateur. `PushSubscriptions::forgetRecipient()` les oublie tous
+quand un membre part.
 
 ### L'envoi
 
 `MinishlinkWebPushSender` envoie une notification à chaque navigateur de son destinataire avec minishlink/web-push :
 chiffrée pour ce navigateur (RFC 8291), signée avec les clés VAPID (RFC 8292), postée avec Symfony HttpClient — réseaux
 privés refusés, redirections non suivies, dix secondes pour répondre. Un service de poussée qui répond `404` ou `410` ne
-connaît plus l'abonnement, qui est oublié ; toute autre réponse est journalisée avec l'hôte du service de poussée, jamais
-le point de terminaison, qui est un secret de son navigateur. Les heures de silence et les refus (`*:web_push`)
-s'appliquent comme à n'importe quel canal.
+connaît plus l'abonnement, qui est oublié ; toute autre réponse est journalisée avec l'hôte du service de poussée,
+jamais le point de terminaison, qui est un secret de son navigateur. Un navigateur pour lequel aucun message ne peut
+être chiffré est journalisé de la même façon, et les autres reçoivent le leur. Les heures de silence et les refus
+(`*:web_push`) s'appliquent comme à n'importe quel canal.
 
 `send()` dit comment les services de poussée ont répondu : `Accepted` quand l'un d'eux a pris le message, `Unreachable`
 quand le destinataire n'a aucun abonnement ou seulement des abonnements tout juste oubliés, `Refused` autrement — un
@@ -81,7 +120,7 @@ refus, une redirection ou l'absence de réponse. Le mode `first_success` passe a
 |---|---|
 | `payload` | Le JSON que le *service worker* affiche : `id`, `type`, `title`, `body`, `url`, `count` ; au plus 3993 octets, ce que contient un enregistrement chiffré de 4096 octets, le corps étant d'abord raccourci par une ellipse, puis le titre, puis l'URL omise |
 | `urgency` | L'en-tête `Urgency` : `high` pour un type `urgent` ou `high`, `normal` pour `medium`, `low` pour `low` |
-| `topic` | L'en-tête `Topic` d'un type qui se regroupe — 32 caractères sûrs pour une URL, tirés d'une empreinte de son groupe —, afin qu'un service de poussée remplace un message plus ancien du même groupe qu'il détient encore ; `null` sinon |
+| `topic` | L'en-tête `Topic` d'un type qui se regroupe — 32 caractères sûrs pour une URL, tirés d'une empreinte de son groupe et de son site —, afin qu'un service de poussée remplace un message plus ancien du même groupe qu'il détient encore ; `null` sinon |
 | `ttl` | L'en-tête `TTL` : `web_push.ttl`, un jour par défaut, quatre semaines au plus |
 
 ### Le *service worker*

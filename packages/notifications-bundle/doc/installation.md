@@ -77,6 +77,14 @@ stay merged; values written from the migration on are kept apart. On PostgreSQL 
 - `Digests` takes the `NotificationTypes` as its third argument, and an optional `DigestRuns` as its last.
 - `NotificationRepository::undigested()` takes `?array $types`, the keys of the types to keep, every type when null: a
   store of the application's adds the parameter and follows it.
+- `NotificationRepository::markDigested()` takes the notifications `undigested()` gave, no longer their identifiers: a
+  store of the application's marks only those still unread and with the same count.
+- `NotificationRepository::undigestedCount()` counts what `undigested()` would give without a limit, and
+  `DigestSender::send()` takes `int $left`, how many more wait in the centre: a store or a sender of the application's
+  adds them. A template of the application's reads `left`.
+- A `fan_out` notification no channel took, not even the centre, ends `failed`, no longer `sent`: its window of
+  duplicates opens again, and a push refused alone throws `DeliveryFailed`, for Messenger to try again. Each try spends
+  one of the recipient's rate limit, and the broadcast waits for it.
 
 ## Upgrading from 0.3
 
@@ -98,7 +106,7 @@ stay merged; values written from the migration on are kept apart. On PostgreSQL 
   service took the message, `Unreachable` when the recipient had no subscription, or only expired ones, and `Refused`
   otherwise.
 - `NotificationDispatcher::deliver()` returns a `DeliveryResult`, and throws `DeliveryFailed` when a `first_success`
-  type reached no channel and may later; a `fan_out` type never does. Code that only called it is unchanged.
+  type reached no channel and may later; a `fan_out` type never did before 0.8.0. Code that only called it is unchanged.
 - `MailerDigestSender` takes a Mailer `TransportInterface` — the service `mailer.transports` — instead of
   `MailerInterface`, and a `BodyRendererInterface` as its last argument. The digest no longer goes through a routed
   `SendEmailMessage`; an application that constructs the sender itself passes the transports.
@@ -164,8 +172,9 @@ phil_notifications:
         subject: 'mailto:ops@example.com'
 ```
 
-The button goes where members choose their notifications: `<twig:PhilNotifications:WebPush />`. See
-[Channels](channels.md#web-push).
+The button goes where members choose their notifications: `<twig:PhilNotifications:WebPush />`. The form that signs out
+takes a controller that drops the browser's subscription, for the next person to use it. See
+[Channels](channels.md#a-shared-browser).
 
 ## Mercure
 
@@ -188,8 +197,8 @@ With AssetMapper, the bundle maps its controllers under `@phil/notifications-bun
 <link rel="stylesheet" href="{{ asset('phil-notifications/notifications.css') }}">
 ```
 
-The controllers — `notifications`, loaded at once, and `web-push`, loaded when its button is on the page — register
-through `assets/controllers.json`, as any Symfony UX package.
+The controllers — `notifications`, loaded at once, `web-push` and `web-push-logout`, loaded when their button or their
+form is on the page — register through `assets/controllers.json`, as any Symfony UX package.
 
 ## CSRF protection
 

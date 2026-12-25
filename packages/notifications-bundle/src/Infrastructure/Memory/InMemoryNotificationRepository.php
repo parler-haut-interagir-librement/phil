@@ -30,7 +30,7 @@ final class InMemoryNotificationRepository implements NotificationRepository, Me
     {
         if ($collapse) {
             foreach ($this->notifications as $kept) {
-                if ($kept->recipient === $notification->recipient && NotificationState::Unread === $kept->state && $kept->groupKey() === $notification->groupKey()) {
+                if ($kept->recipient === $notification->recipient && NotificationState::Unread === $kept->state && $kept->groupKey() === $notification->groupKey() && $kept->origin === $notification->origin) {
                     $kept->collapse($notification);
                     $this->digested = array_diff($this->digested, [$kept->id]);
 
@@ -96,21 +96,29 @@ final class InMemoryNotificationRepository implements NotificationRepository, Me
     #[Override]
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit, ?array $types = null): array
     {
-        $pending = $this->select(fn (Notification $n): bool => $n->recipient === $recipient && $this->awaits($n, $since) && (null === $types || \in_array($n->type, $types, true)));
+        $pending = $this->awaitingOf($recipient, $since, $types);
         usort($pending, static fn (Notification $a, Notification $b): int => [$a->updatedAt, $a->id] <=> [$b->updatedAt, $b->id]);
 
         return \array_slice($pending, 0, $limit);
     }
 
     #[Override]
-    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): array
+    public function undigestedCount(string $recipient, DateTimeImmutable $since, ?array $types = null): int
+    {
+        return \count($this->awaitingOf($recipient, $since, $types));
+    }
+
+    #[Override]
+    public function markDigested(string $recipient, array $notifications, DateTimeImmutable $at): array
     {
         $marked = [];
 
-        foreach ($ids as $id) {
-            if ($this->find($recipient, $id) instanceof Notification && !\in_array($id, $this->digested, true)) {
-                $this->digested[] = $id;
-                $marked[] = $id;
+        foreach ($notifications as $notification) {
+            $kept = $this->find($recipient, $notification->id);
+
+            if (NotificationState::Unread === $kept?->state && $kept->count === $notification->count && !\in_array($kept->id, $this->digested, true)) {
+                $this->digested[] = $kept->id;
+                $marked[] = $kept->id;
             }
         }
 
@@ -178,6 +186,16 @@ final class InMemoryNotificationRepository implements NotificationRepository, Me
     {
         $this->notifications = [];
         $this->digested = [];
+    }
+
+    /**
+     * @param ?list<string> $types
+     *
+     * @return array<string, Notification>
+     */
+    private function awaitingOf(string $recipient, DateTimeImmutable $since, ?array $types): array
+    {
+        return $this->select(fn (Notification $n): bool => $n->recipient === $recipient && $this->awaits($n, $since) && (null === $types || \in_array($n->type, $types, true)));
     }
 
     private function awaits(Notification $notification, DateTimeImmutable $since): bool

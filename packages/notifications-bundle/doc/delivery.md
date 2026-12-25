@@ -206,10 +206,10 @@ of phil/rate-limit-bundle.
 
 | Status | When |
 |---|---|
-| `sent` | The centre kept the notification or a channel accepted it, and nothing was left to try |
+| `sent` | The centre kept the notification or a channel took it, or the recipient's own choices left nothing to try |
 | `duplicate` | The same notification was delivered to the recipient within its window; nothing was done |
 | `rate_limited` | The recipient is past their limit; the centre kept it |
-| `failed` | In the `first_success` mode, no channel outside the centre accepted it |
+| `failed` | No channel took it; in the `first_success` mode, none outside the centre, even kept there |
 
 Each result is dispatched as a `NotificationDelivered` event, which carries the recipient's identifier, and logged —
 `info`, or `warning` for a failure — with the type, the mode, the status, the channels and the reasons, never the

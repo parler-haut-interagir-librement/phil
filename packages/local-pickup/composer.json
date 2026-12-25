@@ -29,6 +29,9 @@
     "require-dev": {
         "phpunit/phpunit": "^13.4"
     },
+    "conflict": {
+        "phil/notifications-bundle": "<0.8"
+    },
     "suggest": {
         "phil/commerce-logistics-bundle": "To put the goods of an expired pickup back in stock, at the stock location of its pickup point",
         "phil/commerce-pos-bundle": "To hand an order over at a convention booth's register, through the PickupDesk port",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=42f7c167b10826e53c8f21c6844ab5e3d7fc54a4d9fa07f68fee573050bece84 -->
+<!-- phil-dev source-sha256=819d68ade455c55c7a44137d4d596dafe995a2d460e3cecce7a895786d98d435 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.1.2-alpha.
   principale, et aucune plus ancienne.
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `phil/notifications-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-11
 

@@ -6,7 +6,6 @@ namespace Phil\NotificationsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Schema;
@@ -19,6 +18,7 @@ use Phil\NotificationsBundle\Domain\Model\Notification;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalNotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\NotificationTables;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\StoredRow;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\RacingConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(StoredRow::class)]
 final class DbalRepositoryTest extends RepositoryTestCase
 {
-    private ?Connection $connection = null;
+    private ?RacingConnection $connection = null;
 
     public function testTheRowsAreWrittenInUtc(): void
     {
@@ -116,16 +116,57 @@ final class DbalRepositoryTest extends RepositoryTestCase
         self::assertSame(7, new StoredRow(['n' => '7'], 'thing')->int('n'));
     }
 
+    public function testANotificationReadWhileAnotherCollapsesIntoItLeavesTheNewOneUnread(): void
+    {
+        foreach (['read', 'archived'] as $change) {
+            $connection = $this->connection(fresh: true);
+            $repository = $this->repository();
+            $repository->record($this->notification('n1', '42', '2026-11-08 10:00:00', data: ['n' => 1]), true);
+            $connection->beforeUpdate = static fn (): bool => 'read' === $change
+                ? $repository->markRead('42', 'n1', new DateTimeImmutable('2026-11-08 10:59:00 UTC'))
+                : $repository->archive('42', 'n1');
+
+            $kept = $repository->record($this->notification('n2', '42', '2026-11-08 11:00:00', data: ['n' => 2]), true);
+
+            self::assertSame('n2', $kept->id, $change);
+            self::assertSame(1, $repository->unreadCount('42'), $change);
+            self::assertSame(1, $repository->find('42', 'n1')?->count, $change);
+            self::assertSame(['n' => 2], $repository->find('42', 'n2')?->data->values, $change);
+        }
+    }
+
+    public function testTwoNotificationsCollapsedAtOnceBothCount(): void
+    {
+        $repository = $this->repository();
+        $repository->record($this->notification('n1', '42', '2026-11-08 10:00:00'), true);
+        $this->connection()->beforeUpdate = fn (): Notification => $repository->record($this->notification('n2', '42', '2026-11-08 11:00:00'), true);
+
+        self::assertSame(3, $repository->record($this->notification('n3', '42', '2026-11-08 11:00:00'), true)->count);
+        self::assertSame(3, $repository->find('42', 'n1')?->count);
+    }
+
+    public function testANotificationErasedJustAfterAnotherCollapsedIntoItIsReturnedAsItWasFound(): void
+    {
+        $repository = $this->repository();
+        $repository->record($this->notification('n1', '42', '2026-11-08 10:00:00'), true);
+        $this->connection()->afterUpdate = static fn (): int => $repository->purge(new DateTimeImmutable('2027-01-01'), new DateTimeImmutable('2027-01-01'), 10);
+
+        self::assertSame('n1', $repository->record($this->notification('n2', '42', '2026-11-08 11:00:00'), true)->id);
+        self::assertNull($repository->find('42', 'n1'));
+    }
+
     #[Override]
     protected function repository(): MemberNotifications&NotificationRepository
     {
         return new DbalNotificationRepository($this->connection());
     }
 
-    private function connection(bool $fresh = false): Connection
+    private function connection(bool $fresh = false): RacingConnection
     {
-        if ($fresh || !$this->connection instanceof Connection) {
-            $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        if ($fresh || !$this->connection instanceof RacingConnection) {
+            $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true, 'wrapperClass' => RacingConnection::class]);
+            self::assertInstanceOf(RacingConnection::class, $connection);
+            $this->connection = $connection;
 
             foreach ($this->connection->getDatabasePlatform()->getCreateTablesSQL(NotificationTables::configure(Schema::editor()->create())->getTables()) as $sql) {
                 $this->connection->executeStatement($sql);

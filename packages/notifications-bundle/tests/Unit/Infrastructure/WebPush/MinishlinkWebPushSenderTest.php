@@ -153,6 +153,30 @@ final class MinishlinkWebPushSenderTest extends TestCase
         self::assertSame(ChannelOutcome::Accepted, $this->sender([new MockResponse('', ['http_code' => 503]), new MockResponse('', ['http_code' => 201])])->send('42', $this->rendered()));
     }
 
+    public function testABrowserNothingCanBeEncryptedForLeavesTheOthersTheirMessage(): void
+    {
+        $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/fcm/send/good'));
+        $this->subscriptions->subscribe('42', Browser::unusable('https://web.push.apple.com/secret-token'));
+
+        $logs = new Logs();
+
+        self::assertSame(ChannelOutcome::Accepted, $this->sender([new MockResponse('', ['http_code' => 201])], $logs)->send('42', $this->rendered()));
+        self::assertCount(1, $this->requests);
+        self::assertCount(2, $this->subscriptions->of('42'));
+        $errors = array_values(array_filter($logs->records, static fn (string $record): bool => str_starts_with($record, 'error')));
+        self::assertCount(1, $errors);
+        self::assertMatchesRegularExpression('/^error: A notification of type comment\.replied could not be written for a browser of the push service web\.push\.apple\.com: [\\\\\w]+\.$/D', $errors[0]);
+    }
+
+    public function testABrowserNothingCanBeEncryptedForIsARefusalUnlessAnotherTookTheMessage(): void
+    {
+        $this->subscriptions->subscribe('42', Browser::unusable('https://web.push.apple.com/a'));
+        self::assertSame(ChannelOutcome::Refused, $this->sender([])->send('42', $this->rendered()));
+
+        $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/fcm/send/good'));
+        self::assertSame(ChannelOutcome::Accepted, $this->sender([new MockResponse('', ['http_code' => 201])])->send('42', $this->rendered()));
+    }
+
     public function testTheSignatureIsReusedForTheBrowsersOfOnePushService(): void
     {
         $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/fcm/send/a'));

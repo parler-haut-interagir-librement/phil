@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01b0ed3a0622a523aab04a2e477bfb2a981197a799c756f731e6248a0ce1b405 -->
+<!-- phil-dev source-sha256=01d98a99b7e82f5f9ecaacd9026d95f157e70063aab483080c38fafd33c99968 -->
 # Installation
 
 ```sh
@@ -158,7 +158,9 @@ php bin/console ux:install button badge input select progress textarea --kit=git
 ```
 
 Les prix des catalogues sont écrits comme la locale de la requête les écrit avec `ext-intl`, avec les décimales que
-`symfony/intl` donne à chaque devise.
+`symfony/intl` donne à chaque devise. Le titre de l'avis de retard à la personne qui a assigné un cours est un message
+ICU, que le traducteur met en forme avec `ext-intl` : sans elle, cet avis échoue, à moins que l'application n'écrive son
+propre `courses.training.overdue_manager.title` dans le domaine `phil_notifications`.
 
 Les pages d'administration demandent Symfony Security : son vérificateur d'autorisation accorde le rôle de
 `phil_courses.admin.role` pour les secondes chances et de `phil_courses.training.manager_role` pour la formation des

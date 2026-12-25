@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e7871b66d473e7f85efeb6a0800c55250776cd31dade888e3a4b792c725ef05 -->
+<!-- phil-dev source-sha256=ada3983258c632505faf8f73c7d378214da54a253176b3ebce8f4ae5d2045a7f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ La prochaine version est la 0.9.0-alpha.
 
 ### Modifié
 
+- **Rupture.** L'apprenant est l'acteur de `courses.training.overdue_manager`, et non plus l'entrée `learner` de ses
+  données : un gabarit de l'application qui écrivait `%learner%`, un identifiant, écrit `%actor%`, son nom dans
+  l'annuaire. Sans nom, le titre dit « dans votre équipe ». C'est un message ICU, qui demande `ext-intl`.
 - **Rupture** : exige `phil/elearning-packages` 0.3, dont `PackageArchive::read()` prend un second argument,
   `?int $maxBytes = null` : l'archive d'un `PackageOpener` de votre cru l'ajoute.
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
@@ -37,6 +40,10 @@ La prochaine version est la 0.9.0-alpha.
 
 ### Sécurité
 
+- L'identifiant d'un apprenant effacé ne reste plus dans les avis de retard de la personne qui lui a assigné un cours.
+  Ceux qui étaient déjà gardés partent avec la purge des notifications.
+- Refuse `phil/notifications-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 - Exige au moins `phil/elearning-packages` 0.3.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
   plus acceptées. Un manifeste trop gros est refusé avant d'être décompressé, `tincan.xml` compris (audit P-41).
 - Les fichiers qu'un manifeste SCORM nomme sont bornés par `import.limits.references`, 50 000 par défaut, et ce que leur

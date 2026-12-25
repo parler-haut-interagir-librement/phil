@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Tests\Unit;
 
 use InvalidArgumentException;
+use Phil\NotificationsBundle\Application\ChatMessages;
 use Phil\NotificationsBundle\Application\CheckedCurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\AudienceProvider;
 use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
@@ -45,6 +46,7 @@ use Phil\NotificationsBundle\Infrastructure\DependencyInjection\NotificationsSer
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalDigestRuns;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalNotificationRepository;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPreferences;
+use Phil\NotificationsBundle\Infrastructure\Doctrine\KnownRecipientUnsubscriber;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\NotificationSchemaListener;
 use Phil\NotificationsBundle\Infrastructure\Http\CentreController;
 use Phil\NotificationsBundle\Infrastructure\Http\CentreRequest;
@@ -163,7 +165,9 @@ final class PhilNotificationsBundleTest extends TestCase
             $logger,
             new Reference(DeliveryPolicy::class),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(ChatMessages::class),
         ], $container->getDefinition(NotificationDispatcher::class)->getArguments());
+        self::assertSame([[]], $container->getDefinition(ChatMessages::class)->getArguments());
 
         $handler = $container->getDefinition(SendNotificationHandler::class);
         self::assertEquals([new Reference(NotificationDispatcher::class), new TaggedIteratorArgument(NotificationsServices::AUDIENCE_PROVIDER_TAG), $bus], $handler->getArguments());
@@ -265,7 +269,8 @@ final class PhilNotificationsBundleTest extends TestCase
         $container = $this->load([['preferences' => 'dbal', 'digest' => ['text_template' => 'mine.txt.twig', 'preferences_route' => 'app_settings']]]);
         $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
-        self::assertSame(DbalPreferences::class, (string) $container->getAlias(DigestUnsubscriber::class));
+        self::assertSame(KnownRecipientUnsubscriber::class, (string) $container->getAlias(DigestUnsubscriber::class));
+        self::assertEquals([new Reference(DbalPreferences::class), new Reference(RecipientDirectory::class)], $container->getDefinition(KnownRecipientUnsubscriber::class)->getArguments());
         self::assertTrue($container->getAlias(DigestUnsubscriber::class)->isPublic());
         $links = $container->getDefinition(DigestLinks::class);
         self::assertTrue($links->isPublic());
@@ -398,6 +403,15 @@ final class PhilNotificationsBundleTest extends TestCase
             self::assertEquals([new Reference(CentreView::class)], $container->getDefinition($component)->getArguments());
             self::assertTrue($container->getDefinition($component)->isAutoconfigured());
         }
+    }
+
+    public function testTheServicesOfTheChatterTransports(): void
+    {
+        $container = $this->load([['chat_services' => ['the-team' => 'slack', 'slack' => 'other', 'news' => 'discord']]]);
+        self::assertSame([['the-team' => 'slack', 'slack' => 'other', 'news' => 'discord']], $container->getDefinition(ChatMessages::class)->getArguments());
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->load([['chat_services' => ['team' => 'teams']]]);
     }
 
     public function testTheRemoteReceiving(): void

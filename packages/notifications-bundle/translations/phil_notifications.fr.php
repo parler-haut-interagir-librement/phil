@@ -9,6 +9,9 @@ return [
     'centre.read_all' => 'Tout marquer comme lu',
     'centre.mark_read' => 'Marquer comme lue',
     'centre.archive' => 'Archiver',
+    'centre.failed' => 'L’action n’a pas abouti. Rechargez la page, puis réessayez.',
+    // The count changed in the page, where no plural form can be chosen.
+    'centre.unread_some' => 'Non lues : %count%',
     'toast.dismiss' => 'Fermer',
     'push.label' => 'Notifications dans ce navigateur',
     'push.on' => 'Les notifications dans ce navigateur sont activées.',
@@ -17,7 +20,7 @@ return [
     'push.failed' => 'Les notifications dans ce navigateur n’ont pas pu être changées. Réessayez plus tard.',
     'digest.heading.daily' => 'Ce qui s’est passé aujourd’hui',
     'digest.heading.weekly' => 'Ce qui s’est passé cette semaine',
-    'digest.footer' => 'Vous recevez ce résumé parce que vous l’avez choisi dans vos préférences de notification.',
+    'digest.footer' => 'Vous recevez ce résumé selon vos préférences de notification ou les réglages de ce site.',
     'digest.preferences' => 'Vos préférences de notification',
     'digest.text.preferences' => 'Vos préférences de notification : %url%',
     'digest.text.unsubscribe' => 'Arrêter ce résumé : %url%',

@@ -122,6 +122,18 @@ final class FallbackTest extends TestCase
         self::assertCount(1, $this->toasts->published);
     }
 
+    public function testAFanOutThatReachedNoOneLeavesTheWindowOpen(): void
+    {
+        $type = new NotificationType('comment.replied', ['email']);
+        $this->directory = new Directory([]);
+        $failed = $this->dispatcher($type, dedupe: true, cache: $cache = new ArrayAdapter(clock: $this->clock))->deliver($this->message(), '42');
+        $this->directory = new Directory();
+        $sent = $this->dispatcher($type, dedupe: true, cache: $cache)->deliver($this->message(), '42');
+
+        self::assertSame([DeliveryStatus::Failed, DeliveryStatus::Sent], [$failed->status, $sent->status]);
+        self::assertSame(1, $this->posts());
+    }
+
     public function testARefusalMakesWayForTheNextChannel(): void
     {
         $this->channels->answers['sms'] = ChannelOutcome::Refused;
@@ -605,10 +617,10 @@ final class FallbackTest extends TestCase
         return new CircuitBreakers(array_map(fn (string $key): CircuitBreaker => new CircuitBreaker(CircuitKey::of($key), CircuitPolicy::of(50, 2, 60, 30), $this->circuits, new CircuitOverrides(), $this->clock), array_values($keys)));
     }
 
-    private function dispatcher(NotificationType $type, bool $webPush = true, ?CircuitBreakers $breakers = null, bool $dedupe = false, ?int $limit = null): NotificationDispatcher
+    private function dispatcher(NotificationType $type, bool $webPush = true, ?CircuitBreakers $breakers = null, bool $dedupe = false, ?int $limit = null, ?ArrayAdapter $cache = null): NotificationDispatcher
     {
         $types = new NotificationTypes($type);
-        $window = $dedupe ? new NotificationDedupe(new IdempotencyGuard(new CacheIdempotencyStore(new ArrayAdapter(clock: $this->clock), new LockFactory(new InMemoryStore()), $this->clock), $this->clock)) : null;
+        $window = $dedupe ? new NotificationDedupe(new IdempotencyGuard(new CacheIdempotencyStore($cache ?? new ArrayAdapter(clock: $this->clock), new LockFactory(new InMemoryStore()), $this->clock), $this->clock)) : null;
         $limiter = null === $limit ? null : new RecipientRateLimit(new RateLimiterFactory(['id' => 'notifications', 'policy' => 'sliding_window', 'limit' => $limit, 'interval' => '1 hour'], new InMemoryStorage()));
 
         return new NotificationDispatcher(

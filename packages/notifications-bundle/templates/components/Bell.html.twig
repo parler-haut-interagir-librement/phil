@@ -4,7 +4,14 @@
     <div{{ attributes.defaults({
         class: 'phil-notifications-bell',
         'data-controller': 'phil--notifications-bundle--notifications',
-        'data-phil--notifications-bundle--notifications-config-value': this.config|merge({dismiss: 'toast.dismiss'|trans({}, 'phil_notifications')})|json_encode,
+        'data-phil--notifications-bundle--notifications-config-value': this.config|merge({
+            dismiss: 'toast.dismiss'|trans({}, 'phil_notifications'),
+            failed: 'centre.failed'|trans({}, 'phil_notifications'),
+            unread: {
+                none: 'centre.unread'|trans({count: 0}, 'phil_notifications'),
+                some: 'centre.unread_some'|trans({}, 'phil_notifications'),
+            },
+        })|json_encode,
     }) }}>
         <button type="button" class="phil-notifications-bell__button" aria-expanded="false" aria-controls="{{ panel }}"
                 data-phil--notifications-bundle--notifications-target="button"
@@ -19,6 +26,7 @@
         </button>
         <div id="{{ panel }}" class="phil-notifications-bell__panel" hidden
              data-phil--notifications-bundle--notifications-target="panel">
+            <p class="phil-notifications-bell__status" role="status" data-phil--notifications-bundle--notifications-target="status"></p>
             {{ include('@PhilNotifications/_list.html.twig', {notifications: this.notifications, token: this.token}) }}
         </div>
     </div>

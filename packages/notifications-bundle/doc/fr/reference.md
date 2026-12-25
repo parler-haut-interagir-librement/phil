@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f2f3239e8bdea6c9a165040b9ca51411f541c6cc68966801ebbb4679e864439 -->
+<!-- phil-dev source-sha256=e7537607dffaf9a0dbd5dad5ae0e7f336b17f70f8af96f5147a741bc06afd1ec -->
 # Référence
 
 ## Domaine
@@ -47,7 +47,7 @@
 | Classe | Rôle |
 |---|---|
 | `Privacy\NotificationsPrivacy` | L'export et l'effacement d'un membre, avec phil/privacy-bundle |
-| `Doctrine\DbalNotificationRepository`, `DbalDigestRuns`, `DbalPreferences`, `DbalPushSubscriptions`, `NotificationTables`, `NotificationSchemaListener`, `StoredRow` | Le stockage DBAL |
+| `Doctrine\DbalNotificationRepository`, `DbalDigestRuns`, `DbalPreferences`, `KnownRecipientUnsubscriber`, `DbalPushSubscriptions`, `NotificationTables`, `NotificationSchemaListener`, `StoredRow` | Le stockage DBAL |
 | `Memory\InMemoryNotificationRepository`, `InMemoryPushSubscriptions` | Le stockage en mémoire, réinitialisé entre les requêtes |
 | `Mercure\MercureToasts`, `Http\FlashToasts`, `Http\NullToasts` | Les messages éphémères |
 | `Http\CentreController`, `Http\CentreRequest`, `Http\Routes` | Les points de terminaison du centre et leur vérification CSRF |

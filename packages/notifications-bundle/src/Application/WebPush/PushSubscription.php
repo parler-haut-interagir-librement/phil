@@ -34,6 +34,9 @@ final readonly class PushSubscription
     /** What a browser's subscription takes once written as JSON, an endpoint of 2048 characters at most included. */
     public const int MAX_JSON = 4096;
 
+    /** What precedes the point in a P-256 public key written in DER (RFC 5480), in hexadecimal. */
+    private const string DER_HEADER = '3059301306072a8648ce3d020106082a8648ce3d030107034200';
+
     private function __construct(
         public string $endpoint,
         public string $host,
@@ -66,6 +69,11 @@ final readonly class PushSubscription
 
         if (self::PUBLIC_KEY_BYTES !== \strlen($key) || "\x04" !== $key[0]) {
             throw InvalidPushSubscription::because(\sprintf('The public key of a push subscription is an uncompressed P-256 point of %d bytes.', self::PUBLIC_KEY_BYTES));
+        }
+
+        // Without the extension, no message is encrypted for a browser here: the sender needs it as well.
+        if (\extension_loaded('openssl') && !self::isOnCurve($key)) {
+            throw InvalidPushSubscription::because('The public key of a push subscription is a point of the P-256 curve.');
         }
 
         if (self::AUTH_BYTES !== \strlen(self::decoded($authToken, 'authentication secret'))) {
@@ -144,6 +152,11 @@ final readonly class PushSubscription
     public static function idOf(string $endpoint): string
     {
         return hash('sha256', $endpoint);
+    }
+
+    private static function isOnCurve(string $point): bool
+    {
+        return false !== openssl_pkey_get_public("-----BEGIN PUBLIC KEY-----\n".sodium_bin2base64(sodium_hex2bin(self::DER_HEADER).$point, \SODIUM_BASE64_VARIANT_ORIGINAL)."\n-----END PUBLIC KEY-----");
     }
 
     private static function decoded(string $value, string $what): string

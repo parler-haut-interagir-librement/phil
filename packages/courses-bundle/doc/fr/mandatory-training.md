@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa781dbcc83b658448e6d91ad5be0798f637f6ee7e3228464065434a9c546a3e -->
+<!-- phil-dev source-sha256=df532268501f203b6e7f7a9cfa3fbbde5846069a6cc02309d42c70834d06c282 -->
 # Formation obligatoire
 
 Un cours peut être assigné : à un apprenant, aux membres d'un groupe ou aux membres d'une unité d'une organisation,
@@ -97,8 +97,11 @@ Avec phil/notifications-bundle enregistré, le bundle déclare les types `course
 une application qui déclare un type de même clé le modifie — et les envoie par son service `Notifications`, au sujet du
 cours, avec des identifiants seulement : l'assignation, l'apprenant, le cycle et, dans `due`, le dernier jour pour
 terminer le cours, `YYYY-MM-DD` dans le fuseau horaire du site. Leurs gabarits anglais et français sont dans le domaine
-`phil_notifications` du bundle. Une application qui avertit ses gens autrement nomme son propre `TrainingNotifier` dans
-`phil_courses.training.notifier`.
+`phil_notifications` du bundle.
+
+L'apprenant est l'acteur de `overdue_manager` : son titre le nomme comme le fait le `RecipientDirectory` de
+l'application, et dit « dans votre équipe » sans nom. Son identifiant quitte l'avis à son effacement. Une application
+qui avertit ses gens autrement nomme son propre `TrainingNotifier` dans `phil_courses.training.notifier`.
 
 ## L'exécution
 

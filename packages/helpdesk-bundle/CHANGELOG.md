@@ -20,6 +20,8 @@ The next version is 0.3.1-alpha.
 
 ### Security
 
+- Refuses `phil/notifications-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions
+  are no longer accepted.
 - Showing a request no longer marks its conversation read: `RequesterController::show()` wrote the read state on a GET,
   which a link, a prefetch or a page of another site triggers. The page posts it with the CSRF token to the new route
   `phil_helpdesk_read`, `/{id}/read`, up to the last message it showed. The controller of `phil/conversation-bundle`

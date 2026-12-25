@@ -23,5 +23,6 @@ final class Routes
     public const array PUSH = [
         'subscribe' => 'phil_notifications_push_subscribe',
         'unsubscribe' => 'phil_notifications_push_unsubscribe',
+        'status' => 'phil_notifications_push_status',
     ];
 }
