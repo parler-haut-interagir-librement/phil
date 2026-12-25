@@ -322,7 +322,7 @@ final class TermsServices
                     $gate['problem_type'],
                     new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 ])
-                ->addTag('kernel.event_listener', ['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => 7]);
+                ->addTag('kernel.event_listener', ['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => AcceptanceGate::PRIORITY]);
         }
 
         $admin = $config['admin'];

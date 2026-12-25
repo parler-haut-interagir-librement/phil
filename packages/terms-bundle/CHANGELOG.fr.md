@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75b9cf14bd58c6bb9c13ed123098a21b661666eb12c4552ef01abe34a0d2e44a -->
+<!-- phil-dev source-sha256=dd22707368cdd22d656cbe0bc2394a87ddcebc68e24ac74b923b004954458324 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,14 @@ PostgreSQL, il n'y a rien à exécuter.
 
 ### Corrigé
 
+- Un membre qui doit accepter les conditions et donner un deuxième facteur de `phil/identity-provider-bundle` se connecte
+  de nouveau : la porte et le deuxième facteur se le renvoyaient sans fin. La porte passe maintenant après le deuxième
+  facteur, à la priorité 5 plutôt que 7, et laisse passer le défi, son code et la connexion par clé d'accès : le
+  deuxième facteur d'abord, les conditions ensuite, puis la page demandée. Voir la
+  [mise à niveau](doc/fr/installation.md#mise-à-niveau-depuis-06).
+- Un membre qui refuse les conditions se déconnecte aussi par la déconnexion que demande un client OpenID Connect.
+- Un formulaire envoyé alors qu'une version est à accepter ne donne plus son adresse comme page de retour, qui répondait
+  `405` après l'acceptation : le membre retourne à `/`.
 - La réponse de la porte, un problème en JSON ou une redirection vers la page d'acceptation, porte `Vary: Accept`, pour
   qu'un cache garde les deux formes à part.
 

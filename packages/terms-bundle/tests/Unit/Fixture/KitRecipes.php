@@ -24,8 +24,10 @@ final class KitRecipes
 
     /**
      * Copies the recipes under `$root/templates/components` and gives the directory of templates that holds them.
+     *
+     * @param list<string> $more the recipes another bundle of the application draws
      */
-    public static function install(string $kit, string $subdirectory, string $root): string
+    public static function install(string $kit, string $subdirectory, string $root, array $more = []): string
     {
         $target = rtrim($root.'/templates/components/'.$subdirectory, '/');
         // The kit beside this package in the monorepo, else among the development requirements of the monorepo's root,
@@ -35,7 +37,7 @@ final class KitRecipes
             static fn (string $candidate): bool => is_file($candidate.'/manifest.json'),
         ) ?? __DIR__.'/../../../vendor/phil/'.$kit;
 
-        foreach (PhilTermsBundle::RECIPES as $recipe) {
+        foreach ([...PhilTermsBundle::RECIPES, ...$more] as $recipe) {
             $source = $directory.'/'.$recipe.'/templates/components';
 
             foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS)) as $file) {

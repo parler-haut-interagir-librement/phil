@@ -173,7 +173,7 @@ final class PhilTermsBundleTest extends TestCase
             'about:blank',
             new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $gate->getArguments());
-        self::assertSame(['kernel.event_listener' => [['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => 7]]], $gate->getTags());
+        self::assertSame(['kernel.event_listener' => [['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => 5]]], $gate->getTags());
 
         $extension = $container->getDefinition(TermsAcceptanceTypeExtension::class);
         self::assertEquals([new Reference(Policies::class), new Reference(VersionCatalog::class), $clock, new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $extension->getArguments());

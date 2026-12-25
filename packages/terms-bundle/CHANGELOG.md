@@ -28,6 +28,13 @@ own. See [Upgrading from 0.6](doc/installation.md#upgrading-from-06). On Postgre
 
 ### Fixed
 
+- A member who owes the terms and a second factor of `phil/identity-provider-bundle` signs in again: the gate and the
+  second factor sent them to each other for ever. The gate now runs after the second factor, at the priority 5 in place
+  of 7, and lets through the challenge, its code and the sign-in with a passkey: the second factor first, the terms
+  next, then the page asked for. See [upgrading](doc/installation.md#upgrading-from-06).
+- A member who refuses the terms signs out by the logout a client of OpenID Connect asks for, too.
+- A form sent while a version is to accept no longer gives its address as the page to come back to, which answered `405`
+  after the acceptance: the member goes back to `/`.
 - The answer of the gate, a problem in JSON or a redirect to the acceptance page, carries `Vary: Accept`, so that a
   cache keeps the two forms apart.
 

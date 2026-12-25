@@ -10,7 +10,8 @@ acceptance is older than its days. `AcceptanceChecker::pending()` gives those ve
 
 `AcceptanceGate` listens to `kernel.request` after the firewall. For a signed-in member with a version to accept:
 
-- a page is answered `303 See Other` to the acceptance page, `?target=` the address they asked for;
+- a page is answered `303 See Other` to the acceptance page, `?target=` the address they asked for, except for a form
+  sent, which no redirection can send again;
 - an API is answered `403` with an RFC 9457 problem as `application/problem+json`:
 
 ```json
@@ -26,11 +27,33 @@ acceptance is older than its days. `AcceptanceChecker::pending()` gives those ve
 
 A request is an API's when its path is under one of `gate.api_paths`, its format is JSON, or its first acceptable type
 is JSON. The answer carries `Vary: Accept`, so that a cache keeps the two forms apart. A visitor, a sub-request, the
-bundle's own routes (`phil_terms_*`), `gate.exempt_routes` and the paths under `gate.exempt_paths` pass: a logout route,
-the assets of the page and a health check belong there.
+bundle's own routes (`phil_terms_*`), `gate.exempt_routes` and the paths under `gate.exempt_paths` pass: the assets of
+the page and a health check belong there. The logout of the firewall passes without a setting, since the firewall
+answers before the gate.
 
 Each request reads the versions of each policy once, then asks the store one question per required policy, on the
 index of the member, the policy and the version.
+
+### With a second factor
+
+The gate runs at the priority 5, after the firewall and after the second factor of `phil/identity-provider-bundle`. A
+member who owes both gives the second factor first, accepts the terms next, then reaches the page they asked for —
+the authorization a client of OpenID Connect waits for included. Until both are done, nothing else of the site opens. The
+gate lets through, by their exact names (`AcceptanceGate::SIGN_IN_ROUTES`), the challenge, its code, the sign-in with a
+passkey and the logout a client of OpenID Connect asks for.
+
+The page where a member adds a second factor stays behind the terms. When a listener of the application makes every
+member add one, or go through another step — an age, a consent, a new password —, the two must not send the member to
+each other. Give that listener a priority above 5 and list the routes of its step in `gate.exempt_routes`:
+
+```yaml
+# config/packages/phil_terms.yaml
+phil_terms:
+    gate:
+        exempt_routes: [phil_identity_provider_totp, phil_identity_provider_totp_confirm]
+```
+
+The same goes for another package of second factor, whose challenge and code are listed there.
 
 ## The acceptance page
 

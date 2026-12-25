@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45d980da3246f8c9d73246cef71ebb6de9c4fd98a17468d680e5975c84e8a853 -->
+<!-- phil-dev source-sha256=105c60d26e3adcb72c75221d6260a93a9594d5c031cfc9a6943bf46f4b17c590 -->
 # Configuration
 
 Chaque option de `phil_terms`, avec sa valeur par défaut :
@@ -49,7 +49,7 @@ phil_terms:
     # Sends a signed-in member who has a version to accept to the acceptance page.
     gate:
         enabled: true
-        exempt_routes: []            # on top of the bundle's own, whose names start with phil_terms_
+        exempt_routes: []            # on top of phil_terms_* and the sign-in of phil/identity-provider-bundle
         exempt_paths: ['/_wdt', '/_profiler', '/_error']
         api_paths: []                # answered 403 with a problem in JSON, such as /api/
         problem_type: about:blank    # the "type" URI of that problem

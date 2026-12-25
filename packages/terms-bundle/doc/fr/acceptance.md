@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d93df46676b20778833a02ada932b318e83f7f85337adf140b893ffa999ffe91 -->
+<!-- phil-dev source-sha256=79e57f4052a58a73ac289bd7ba0105074a2de205e72dc7de85a445776bf3bdcc -->
 # Acceptation
 
 ## Ce qu'un membre doit accepter
@@ -12,7 +12,8 @@ versions.
 
 `AcceptanceGate` écoute `kernel.request` après le pare-feu. Pour un membre connecté qui a une version à accepter :
 
-- une page reçoit une réponse `303 See Other` vers la page d'acceptation, avec `?target=` l'adresse qu'il a demandée ;
+- une page reçoit une réponse `303 See Other` vers la page d'acceptation, avec `?target=` l'adresse qu'il a demandée,
+  sauf pour un formulaire envoyé, qu'aucune redirection ne peut renvoyer ;
 - une API reçoit une réponse `403` avec un problème RFC 9457 en `application/problem+json` :
 
 ```json
@@ -29,11 +30,33 @@ versions.
 Une requête est celle d'une API quand son chemin se trouve sous l'un des `gate.api_paths`, que son format est JSON, ou
 que son premier type acceptable est JSON. La réponse porte `Vary: Accept`, pour qu'un cache garde les deux formes à
 part. Un visiteur, une sous-requête, les routes du bundle lui-même (`phil_terms_*`), les `gate.exempt_routes` et les
-chemins sous `gate.exempt_paths` passent : une route de déconnexion, les ressources statiques de la page et une
-vérification de santé y ont leur place.
+chemins sous `gate.exempt_paths` passent : les ressources statiques de la page et une vérification de santé y ont leur
+place. La déconnexion du pare-feu passe sans réglage, car le pare-feu répond avant la porte.
 
 Chaque requête lit une fois les versions de chaque politique, puis pose au stockage une question par politique requise,
 sur l'index du membre, de la politique et de la version.
+
+### Avec un deuxième facteur
+
+La porte passe à la priorité 5, après le pare-feu et après le deuxième facteur de `phil/identity-provider-bundle`. Un
+membre qui doit les deux donne d'abord le deuxième facteur, accepte ensuite les conditions, puis atteint la page qu'il a
+demandée, y compris l'autorisation qu'attend un client OpenID Connect. Tant que les deux ne sont pas faits, rien d'autre
+du site ne s'ouvre. La porte laisse passer, par leur nom exact (`AcceptanceGate::SIGN_IN_ROUTES`), le défi, son code, la
+connexion par clé d'accès et la déconnexion que demande un client OpenID Connect.
+
+La page où un membre ajoute un deuxième facteur reste derrière les conditions. Quand un écouteur de l'application oblige
+chaque membre à en ajouter un, ou à passer par une autre étape — un âge, un consentement, un nouveau mot de passe —, les
+deux ne doivent pas se renvoyer le membre. Donnez à cet écouteur une priorité au-dessus de 5 et inscrivez les routes de
+son étape dans `gate.exempt_routes` :
+
+```yaml
+# config/packages/phil_terms.yaml
+phil_terms:
+    gate:
+        exempt_routes: [phil_identity_provider_totp, phil_identity_provider_totp_confirm]
+```
+
+Il en va de même pour un autre paquet de deuxième facteur, dont le défi et le code s'inscrivent au même endroit.
 
 ## La page d'acceptation
 

@@ -116,6 +116,11 @@ is asked for it. A reminder sent to one was counted for the other on the same da
 an erasure made for `Ann` before the migration also held or erased the rows of `ann`: an acceptance erased that way is
 asked for again.
 
+**The gate comes after the second factor.** The gate listens at the priority 5 in place of 7, after the second factor of
+`phil/identity-provider-bundle` ([Acceptance](acceptance.md#with-a-second-factor)). Remove from `gate.exempt_routes` the
+routes of that bundle listed to get out of the endless redirection. A listener of the application that must run after
+the gate takes a priority below 5.
+
 #### Upgrading from 0.1
 
 The tables of a 0.1 install on MySQL or MariaDB kept the connection's collation, and no version before 0.7 wrote the

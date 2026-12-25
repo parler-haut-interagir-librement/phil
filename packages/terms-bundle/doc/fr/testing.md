@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f04f3ebfdcb1ec13f47c04495151aaf10c6e0fb9e4375ef4d01c4b3c7e16c0aa -->
+<!-- phil-dev source-sha256=303ecedb14725a1a45ae5dc13daa001f5356f990c38b61f9cc05c80aef3e18c0 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -8,7 +8,7 @@
 | `Terms` | La numérotation, les premières versions importantes, les moments passés, les formats, les événements et les avis ; l'acceptation de versions à venir et remplacées |
 | `Outstanding` et les rappels | Les lots de 500, la dernière version importante, les membres qui ne seront pas en règle ; une exécution livrée deux fois rappelle un membre une fois par jour du fuseau du site, UTC par défaut, un lot échoué part à la nouvelle tentative, les jours précédents sont oubliés |
 | Les stockages | SQLite en mémoire : les colonnes et les index, l'ordre, le refus d'un numéro déjà pris, les pages de membres, un rappel réservé une fois par politique, version, membre et jour, puis libéré, l'effacement, relu aussi dans les lignes brutes par `AssertsRawErasure` de phil/privacy-bundle, les lignes devenues illisibles, les moments écrits et relus en UTC sur un serveur d'un autre fuseau horaire |
-| La porte | Les pages, les API, les routes et chemins exemptés, les visiteurs et les sous-requêtes, le problème en deux langues |
+| La porte | Les pages, les API, les routes et chemins exemptés, les visiteurs et les sous-requêtes, le problème en deux langues ; un noyau avec phil/identity-provider-bundle : le deuxième facteur, puis les conditions, par un code, une clé d'accès et OpenID Connect, et les sorties |
 | Les pages | La page d'acceptation et son formulaire, les cibles, les pages publiques, les changements, les en-têtes de cache |
 | L'administration | La liste et ses moments dans le fuseau horaire de l'administration, le formulaire, chaque refus, le rôle et le jeton |
 | L'interface d'administration EasyAdmin | Un noyau avec EasyAdmin et un tableau de bord, sans les routes du bundle : les routes greffées, le lien du menu, les pages dans la mise en page du tableau de bord, une version publiée et la redirection sur le tableau de bord, le rôle ; l'élément de menu et les routes d'une requête |

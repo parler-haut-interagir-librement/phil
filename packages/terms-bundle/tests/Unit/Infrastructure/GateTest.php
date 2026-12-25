@@ -31,6 +31,11 @@ final class GateTest extends TestCase
         self::assertSame('/accept?target=/forum/topic?page%3D2', $response->headers->get('Location'));
     }
 
+    public function testAFormSentIsNotThePageToComeBackTo(): void
+    {
+        self::assertSame('/accept', $this->handle($this->kit(), Request::create('/forum/post', 'POST'))?->headers->get('Location'));
+    }
+
     public function testAMemberInOrderAVisitorAndASubRequestPass(): void
     {
         $kit = $this->kit();
@@ -49,7 +54,13 @@ final class GateTest extends TestCase
     public static function exempt(): iterable
     {
         yield 'a route of the bundle' => ['/accept', 'phil_terms_accept'];
+        yield 'the challenge of the second factor' => ['/two-factor', 'phil_identity_provider_challenge'];
+        yield 'the code of the second factor' => ['/two-factor/check', 'phil_identity_provider_code_check'];
+        yield 'the options of a passkey' => ['/passkey/options', 'phil_identity_provider_passkey_login_options'];
+        yield 'the sign-in with a passkey' => ['/passkey/login', 'phil_identity_provider_passkey_login'];
+        yield 'the logout of OpenID Connect' => ['/oidc/logout', 'phil_identity_provider_oidc_end_session'];
         yield 'an exempt route' => ['/logout', 'logout'];
+        yield 'another exempt route' => ['/health', 'health'];
         yield 'an exempt path' => ['/_profiler/abc', null];
         yield 'another exempt path' => ['/media/x.png', 'media'];
     }
@@ -68,6 +79,9 @@ final class GateTest extends TestCase
         $request = Request::create('/terms-of-sale');
         $request->attributes->set('_route', 'shop_terms');
 
+        self::assertNotNull($this->handle($this->kit(), $request));
+
+        $request->attributes->set('_route', 'phil_identity_provider_challenge_admin');
         self::assertNotNull($this->handle($this->kit(), $request));
 
         $request = Request::create('/my/_profiler');
@@ -165,7 +179,7 @@ final class GateTest extends TestCase
 
     private function handle(Kit $kit, Request $request, ?FixedMember $member = null, int $type = HttpKernelInterface::MAIN_REQUEST): ?Response
     {
-        $gate = new AcceptanceGate($kit->checker, $member ?? new FixedMember('42'), $kit->clock, $kit->urls, ['logout'], ['/_profiler', '/media/'], ['/api/'], 'https://example.org/problems/terms');
+        $gate = new AcceptanceGate($kit->checker, $member ?? new FixedMember('42'), $kit->clock, $kit->urls, ['logout', 'health'], ['/_profiler', '/media/'], ['/api/'], 'https://example.org/problems/terms');
         $event = new RequestEvent(self::createStub(HttpKernelInterface::class), $request, $type);
         $gate->onKernelRequest($event);
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=220b6398a0c1f5e44454c14608ec5e41fec94f1c127f0cbc6038b71b7d4ea3dd -->
+<!-- phil-dev source-sha256=3bbb8ff34d5ca9d9ebedd2cf6752f765f5e76e7b2dbf20c04e7c4ad5c28aaa83 -->
 # Installation
 
 ## Prérequis
@@ -116,6 +116,11 @@ la leur. Chaque acceptation a gardé sa ligne, sous le membre qui l'a donnée : 
 demandée à qui n'en a pas. Un rappel envoyé à l'un comptait pour l'autre le même jour ; la prochaine exécution l'envoie.
 Un export ou un effacement fait pour `Ann` avant la migration contenait ou effaçait aussi les lignes d'`ann` : une
 acceptation effacée ainsi est demandée de nouveau.
+
+**La porte passe après le deuxième facteur.** La porte écoute à la priorité 5 plutôt que 7, après le deuxième facteur de
+`phil/identity-provider-bundle` ([Acceptation](acceptance.md#avec-un-deuxième-facteur)). Retirez de `gate.exempt_routes`
+les routes de ce bundle inscrites pour sortir de la redirection sans fin. Un écouteur de l'application qui doit passer
+après la porte prend une priorité sous 5.
 
 #### Mise à niveau depuis 0.1
 
