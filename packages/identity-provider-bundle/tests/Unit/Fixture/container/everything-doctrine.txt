@@ -101,6 +101,7 @@ Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserChecker => phil_i
 Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserProvider => phil_identity_provider.user_provider
 Phil\IdentityProviderBundle\Infrastructure\Security\ReAuthenticationEntryPoint => phil_identity_provider.re_authentication_entry_point
 Phil\IdentityProviderBundle\Infrastructure\Security\RegistrationRateLimiter => phil_identity_provider.registration_limiter
+%kernel.bundles = [PhilAuditBundle => 'Phil\\AuditBundle\\PhilAuditBundle']
 %kernel.environment = 'test'
 %phil_identity_provider.enabled = true
 %phil_identity_provider.public_origin = 'https://accounts.example.com'

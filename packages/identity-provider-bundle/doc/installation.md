@@ -28,6 +28,11 @@ Argon2id (`sodium`). Generate the migration of the tables with `bin/console doct
 
 ## Upgrading from 0.8
 
+- With `phil/audit-bundle` registered and its `serializer` set, `audit: auto` now writes the events of the accounts to
+  its trail, in the segment `identity`, and the page `/account/activity` turns on: neither did before. Create the table
+  of the trail before the upgrade: without it, a sign-in fails when its event is written. The events that happened
+  earlier are not in the trail. To keep things as they were, set `audit: none`; to keep the trail without the page,
+  `activity.log: none`.
 - `secrets.allow_plaintext_secrets` is gone: remove it — the recipes before 0.9 wrote it under `when@test` in
   `config/packages/phil_identity_provider.yaml`, and the test environment does not start with it —, and set `secrets.kms_key` (see [the key](totp.md)), in the test
   environment too when it turns on `totp` or `oidc`. Then run `bin/console phil:identity-provider:seal-signing-keys` once,

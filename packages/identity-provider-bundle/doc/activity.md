@@ -42,8 +42,8 @@ alone.
 ## Where it reads
 
 With `activity.log: auto`, the default, the page is on when the events are written to `phil/audit-bundle`: `audit` on
-`auto` and the bundle's `AuditTrail` and `AuditLog` registered before this bundle loads. `AuditBundleActivityLog`
-then reads the rows of the segment `identity` whose actor is the account, through `AuditLog`, which holds every read
+`auto`, and that bundle registered, before or after this one, with its `serializer` set: without a serializer it has no
+trail, nothing is recorded and the page stays off, which the log of the container's compiler says. `AuditBundleActivityLog` then reads the rows of the segment `identity` whose actor is the account, through `AuditLog`, which holds every read
 to the current tenant.
 
 ```yaml

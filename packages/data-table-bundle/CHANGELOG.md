@@ -21,6 +21,9 @@ The next version is 0.3.0-alpha.
 
 ### Fixed
 
+- With `phil_data_table.access` left to `null`, the voters of Symfony Security are asked, whatever the order the bundles
+  are registered in: every attribute was refused, even with SecurityBundle. After the upgrade, the actions and the
+  editable columns that name an attribute appear for those the voters grant it to; no option is to change.
 - A selected row has an edge at 3:1, as in `phil/ux-css`, which stays where the system forces its colours: its fill
   alone stood too close to the page to say the selection (WCAG 1.4.11).
 - The stylesheet read six tokens `phil/ux-css` does not declare, and so kept their light fallback in a dark page, where a

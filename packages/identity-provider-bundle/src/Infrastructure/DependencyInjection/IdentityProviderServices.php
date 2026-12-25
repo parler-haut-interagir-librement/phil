@@ -301,6 +301,8 @@ final class IdentityProviderServices
         self::STORED_LINKS => 'Link',
     ];
 
+    private const string AUDIT_BUNDLE = 'PhilAuditBundle';
+
     private function __construct()
     {
     }
@@ -344,8 +346,8 @@ final class IdentityProviderServices
 
     /**
      * The log the recent activity page reads, `null` when there is none: with "auto", phil/audit-bundle's when the
-     * events are written there — "audit" on "auto" and the trail registered —, since a recorder of the application
-     * writes where the bundle cannot know.
+     * events are written there — "audit" on "auto" and that bundle registered —, since a recorder of the application
+     * writes where the bundle cannot know. `AuditTrailPass` takes the page back when that bundle has no trail.
      *
      * @param Config $config
      */
@@ -361,7 +363,7 @@ final class IdentityProviderServices
             return $log;
         }
 
-        if ('auto' !== $config['audit'] || !self::hasAuditTrail($container) || !$container->hasDefinition(AuditLog::class)) {
+        if ('auto' !== $config['audit'] || !self::hasAuditBundle($container)) {
             return null;
         }
 
@@ -371,9 +373,14 @@ final class IdentityProviderServices
         return AuditBundleActivityLog::class;
     }
 
-    private static function hasAuditTrail(ContainerBuilder $container): bool
+    /**
+     * Read from `kernel.bundles`: an extension loads in a container of its own, without the services of the others.
+     */
+    private static function hasAuditBundle(ContainerBuilder $container): bool
     {
-        return class_exists(AuditTrail::class) && $container->hasDefinition(AuditTrail::class);
+        $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+
+        return \is_array($bundles) && \array_key_exists(self::AUDIT_BUNDLE, $bundles);
     }
 
     /**
@@ -472,7 +479,7 @@ final class IdentityProviderServices
         if ('none' === $config['audit']) {
             $container->register(AuditRecorder::class, NullAuditRecorder::class);
         } elseif ('auto' === $config['audit']) {
-            $trail = self::hasAuditTrail($container);
+            $trail = self::hasAuditBundle($container);
             $container->register(AuditRecorder::class, $trail ? AuditBundleRecorder::class : NullAuditRecorder::class)
                 ->setArguments($trail ? [new Reference(AuditTrail::class)] : []);
         } else {

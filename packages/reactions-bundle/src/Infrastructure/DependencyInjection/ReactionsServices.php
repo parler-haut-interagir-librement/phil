@@ -179,7 +179,7 @@ final class ReactionsServices
      */
     private static function ports(ContainerBuilder $container, array $config): void
     {
-        $hasSecurity = $container->hasExtension('security');
+        $hasSecurity = self::hasSecurityBundle($container);
 
         if (null === $config['access']) {
             $class = $hasSecurity ? AuthorizationCheckerAccess::class : DenyingReactionAccess::class;
@@ -280,5 +280,15 @@ final class ReactionsServices
             ->setArguments([new TaggedIteratorArgument(self::SOURCE_TAG), new Reference(EmojiImages::class), $config['order']])
             ->addTag('kernel.reset', ['method' => 'reset'])
             ->setPublic(true);
+    }
+
+    /**
+     * Read from `kernel.bundles`: an extension loads in a container of its own, without the extensions of the others.
+     */
+    private static function hasSecurityBundle(ContainerBuilder $container): bool
+    {
+        $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+
+        return \is_array($bundles) && \array_key_exists('SecurityBundle', $bundles);
     }
 }

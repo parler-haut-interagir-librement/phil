@@ -162,7 +162,7 @@ final class PhilDataTableBundle extends AbstractBundle
 
     private function defaultAccess(ContainerBuilder $builder): string
     {
-        if (!$builder->hasExtension('security')) {
+        if (!$this->hasSecurityBundle($builder)) {
             return DenyingTableAccess::class;
         }
 
@@ -180,5 +180,15 @@ final class PhilDataTableBundle extends AbstractBundle
         $builder->register(SettingsTablePreferences::class)->setArguments([new Reference(Settings::class), new Reference(CurrentUser::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
 
         return SettingsTablePreferences::class;
+    }
+
+    /**
+     * Read from `kernel.bundles`: an extension loads in a container of its own, without the extensions of the others.
+     */
+    private function hasSecurityBundle(ContainerBuilder $builder): bool
+    {
+        $bundles = $builder->hasParameter('kernel.bundles') ? $builder->getParameter('kernel.bundles') : [];
+
+        return \is_array($bundles) && \array_key_exists('SecurityBundle', $bundles);
     }
 }

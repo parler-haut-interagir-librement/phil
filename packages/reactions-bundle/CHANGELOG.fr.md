@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=360efc9c8fad67d15d875ea3cbfe4062c099c12370639c3226c22d1745946538 -->
+<!-- phil-dev source-sha256=8ba1a9d6c7c9b0c44cc98000d4365f50b6221ef6935657596e90d51c90850a24 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,14 @@ La prochaine version est la 0.3.0-alpha.
   `phil_ux_kit()` à la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
 - Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
   l'application n'a pas installées, avec les commandes qui les installent.
+
+### Corrigé
+
+- SecurityBundle est trouvé quand il est enregistré, quel que soit l'ordre des bundles. Avec `phil_reactions.access`
+  laissé à `null`, ses *voters* sont consultés : réagir était refusé à tout le monde. `TokenCurrentMember` nommé dans
+  `current_member` est inscrit : le conteneur s'arrêtait sur un service qui n'existait pas. Après la mise à niveau, une
+  application avec SecurityBundle qui n'a pas défini `current_member` le nomme, comme le dit
+  [Le membre](doc/installation.md#le-membre) : le conteneur n'est pas construit sans lui.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5de3744ee94a3a8926beda14caa8dfebdf51f23c1183b3b4ef3b8e59259f1c1e -->
+<!-- phil-dev source-sha256=b90b00cad76f5bb269285b0733809cae0a4969d8ebe88d59fd33ca9fd36d2f43 -->
 # Mise à niveau
 
 ## De la 0.4 à la 0.5
@@ -6,6 +6,19 @@
 Un stockage de l'application qui implémente `UnitStore` ajoute `activeChildNamed()`, que `Units::findOrCreate()` appelle
 une fois l'organisation verrouillée : la première unité active, par chemin, qui porte exactement le nom directement sous
 le parent.
+
+Avec `phil/access-bundle` enregistré et `access.enabled` laissé à `null`, les organisations, les équipes et les unités
+rejoignent maintenant son modèle, et leurs adhésions et rôles s'écrivent comme tuples : avant, seul
+`access.enabled: true` le faisait. Donc, sauf si l'option était déjà réglée :
+
+- **Les tuples de ce qui est déjà là.** Ils s'écrivent au fil des changements ; les adhésions d'avant la mise à niveau
+  n'en ont aucun. Un script ponctuel écrit, par le `RelationWriter` de `phil/access-bundle`, ceux que liste
+  [Intégrations](integrations.md#philaccess-bundle) pour chaque organisation, équipe et unité. Tant qu'il n'a pas tourné,
+  les propriétaires et les administrateurs de ces organisations n'ont aucune relation sur elles.
+- **Les genres.** Une application qui déclarait `organization`, `team` ou `unit` dans son propre contributeur de modèle
+  les retire, ou nomme autrement ceux du bundle avec `access.organization_kind`, `access.team_kind` et
+  `access.unit_kind` ; sinon, le conteneur s'arrête.
+- **Pour ne rien changer**, réglez `access.enabled: false`.
 
 ## De la 0.2 à la 0.3
 

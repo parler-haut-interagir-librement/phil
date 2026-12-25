@@ -25,6 +25,13 @@ The next version is 0.5.0-alpha.
 - **Break.** `UnitStore` gains `activeChildNamed()`, which a store of the application implements.
 - The development requirements take `phil/access-bundle` 0.4, the minor version released with it, and no earlier one.
 
+### Fixed
+
+- With `access.enabled` left to `null`, the memberships and roles are published to `phil/access-bundle` whatever the
+  order the two bundles are registered in: nothing was, and the owner and the administrators of an organization held no
+  relation on it. The organizations already there need a script: see [Upgrading](doc/upgrading.md#from-04-to-05).
+- `access.enabled: true` without `phil/access-bundle` stops the container with a message that names the option.
+
 ## 0.4.0-alpha - 2026-12-22
 
 ### Changed

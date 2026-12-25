@@ -363,12 +363,12 @@ final class PhilOrganizationsBundleTest extends TestCase
     public function testTheTuplesFollowTheAccessBundleByDefault(): void
     {
         $container = new ContainerBuilder();
-        $container->registerExtension($this->accessExtension());
+        $container->setParameter('kernel.bundles', ['PhilAccessBundle' => PhilAccessBundle::class]);
         $this->extension()->load([['invitations' => ['hash_key' => self::KEY]]], $container);
         self::assertTrue($container->hasDefinition(OrganizationRelations::class));
 
         $off = new ContainerBuilder();
-        $off->registerExtension($this->accessExtension());
+        $off->setParameter('kernel.bundles', ['PhilAccessBundle' => PhilAccessBundle::class]);
         $this->extension()->load([['invitations' => ['hash_key' => self::KEY], 'access' => ['enabled' => false]]], $off);
         self::assertFalse($off->hasDefinition(OrganizationRelations::class));
         self::assertFalse($off->hasDefinition(MembershipTuples::class));
@@ -488,14 +488,6 @@ final class PhilOrganizationsBundleTest extends TestCase
         $this->extension()->load([['invitations' => ['hash_key' => self::KEY]], ...$configs], $container);
 
         return $container;
-    }
-
-    private function accessExtension(): ExtensionInterface
-    {
-        $extension = new PhilAccessBundle()->getContainerExtension();
-        self::assertInstanceOf(ExtensionInterface::class, $extension);
-
-        return $extension;
     }
 
     private function extension(): ExtensionInterface

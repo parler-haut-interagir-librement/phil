@@ -19,6 +19,14 @@ The next version is 0.3.0-alpha.
 - The recipes the templates call are declared in `composer.json`: the kit logs those the application has not installed,
   with the commands that install them.
 
+### Fixed
+
+- SecurityBundle is found when it is registered, whatever the order of the bundles. With `phil_reactions.access` left to
+  `null`, its voters are asked: reacting was refused to everyone. `TokenCurrentMember` named in `current_member` is
+  registered: the container stopped on a service that did not exist. After the upgrade, an application with
+  SecurityBundle that left `current_member` unset names it, as [The member](doc/installation.md#the-member) says: the
+  container is not built without it.
+
 ### Security
 
 - Refuses `phil/media-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions are no

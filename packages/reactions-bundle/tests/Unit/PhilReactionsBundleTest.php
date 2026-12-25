@@ -47,6 +47,7 @@ use Phil\ReactionsBundle\PhilReactionsBundle;
 use Phil\SettingsBundle\Application\Settings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Component\Config\Definition\ArrayNode;
 use Symfony\Component\Config\Definition\BaseNode;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -408,6 +409,7 @@ final class PhilReactionsBundleTest extends TestCase
     private function load(array $config, array $extensions = []): ContainerBuilder
     {
         $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', \in_array('security', $extensions, true) ? ['SecurityBundle' => SecurityBundle::class] : []);
 
         foreach ($extensions as $alias) {
             $container->registerExtension($this->stub($alias));

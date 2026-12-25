@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c32ab7e7cf58043a5456e34c7b7879124a94bf4d6c853d3497b431c735e99d9 -->
+<!-- phil-dev source-sha256=ca231fbbaae4cd94ef80aa4ac557cd1e52a2670fc00c85984d872f3c7e87fe89 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,14 @@ La prochaine version est la 0.5.0-alpha.
 - **Rupture.** `UnitStore` gagne `activeChildNamed()`, qu'un stockage de l'application implémente.
 - Les dépendances de développement prennent `phil/access-bundle` 0.4, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+
+### Corrigé
+
+- Avec `access.enabled` laissé à `null`, les adhésions et les rôles sont publiés dans `phil/access-bundle` quel que soit
+  l'ordre d'enregistrement des deux bundles : rien ne l'était, et le propriétaire et les administrateurs d'une
+  organisation n'avaient aucune relation sur elle. Les organisations déjà là demandent un script : voir
+  [Mise à niveau](doc/upgrading.md#de-la-04-à-la-05).
+- `access.enabled: true` sans `phil/access-bundle` arrête le conteneur avec un message qui nomme l'option.
 
 ## 0.4.0-alpha - 2026-12-22
 
