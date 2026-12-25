@@ -45,6 +45,20 @@ final class EmbedTokenCodecTest extends TestCase
         self::assertEquals($this->claims(), $this->codec()->decode($old->encode($this->claims())));
     }
 
+    public function testAKeyNamedByDigitsAloneSignsAndVerifies(): void
+    {
+        $first = new EmbedTokenCodec([SigningKey::of('1', Keys::PREVIOUS)], new MockClock('@2000'));
+        $rotated = new EmbedTokenCodec([SigningKey::of('2027', Keys::CURRENT), SigningKey::of('1', Keys::PREVIOUS)], new MockClock('@2000'));
+
+        self::assertStringStartsWith('pe1.hs256.1.', $first->encode($this->claims()));
+        self::assertStringStartsWith('pe1.hs256.2027.', $rotated->encode($this->claims()));
+        self::assertEquals($this->claims(), $rotated->decode($first->encode($this->claims())));
+        self::assertEquals($this->claims(), $rotated->decode($rotated->encode($this->claims())));
+
+        $this->expectExceptionObject(InvalidEmbed::because('Two keys are named "1".'));
+        new EmbedTokenCodec([SigningKey::of('1', Keys::PREVIOUS), SigningKey::of('1', Keys::CURRENT)], new MockClock('@2000'));
+    }
+
     public function testARemovedKeyNoLongerVerifies(): void
     {
         $removed = new EmbedTokenCodec([SigningKey::of('2025-11', str_repeat('o', 32))], new MockClock('@2000'));

@@ -17,6 +17,7 @@ use Phil\EmbedBundle\Infrastructure\Twig\EmbedExtension;
 use Phil\EmbedBundle\PhilEmbedBundle;
 use Phil\EmbedBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -118,6 +119,47 @@ final class EmbedBundleTest extends KernelTestCase
 
         $script = $this->handle($kernel, '/_embed/phil-embed.js');
         self::assertSame('cross-origin', $script->headers->get('Cross-Origin-Resource-Policy'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function pagesWithoutAnEnforcedPolicy(): iterable
+    {
+        yield 'the policy only reported' => ['report_only', '/embed/calendar/7'];
+        yield 'no policy at all' => ['unenforced', '/embed/calendar/7'];
+        yield 'a route that disables it' => ['security', '/embed/disabled'];
+        yield 'a route that only reports it' => ['security', '/embed/observed'];
+        yield 'a controller that writes its own' => ['security', '/embed/own-policy'];
+    }
+
+    #[DataProvider('pagesWithoutAnEnforcedPolicy')]
+    public function testThroughBrowserSecurityTheFrameIsBoundWhateverPolicyIsEnforced(string $environment, string $path): void
+    {
+        $token = $this->issue('calendar', 'https://partner.example');
+        $kernel = self::bootKernel(['environment' => $environment]);
+
+        $allowed = $kernel->handle(Request::create($path.'?embed_token='.$token));
+        self::assertSame(200, $allowed->getStatusCode());
+        self::assertContains('frame-ancestors https://partner.example', $allowed->headers->all('content-security-policy'));
+        self::assertFalse($allowed->headers->has('X-Frame-Options'));
+
+        $refused = $this->handle($kernel, $path.'?embed_token=pe1.hs256.2026-11.e30.AAAA');
+        self::assertContains("frame-ancestors 'none'", $refused->headers->all('content-security-policy'));
+        self::assertSame('SAMEORIGIN', $refused->headers->get('X-Frame-Options'));
+    }
+
+    public function testTheKeyOfTheRecipeSignsAndLeavesTheOtherPagesAnswering(): void
+    {
+        $kernel = self::bootKernel(['environment' => 'recipe']);
+        self::assertSame(200, $kernel->handle(Request::create('/plain'))->getStatusCode());
+
+        $tokens = self::getContainer()->get(EmbedTokens::class);
+        self::assertInstanceOf(EmbedTokens::class, $tokens);
+        $token = $tokens->issue('calendar', Origin::fromString('https://partner.example'));
+
+        self::assertStringStartsWith('pe1.hs256.1.', $token);
+        self::assertSame(['frame-ancestors https://partner.example'], $this->handle($kernel, '/embed/calendar/7?embed_token='.$token)->headers->all('content-security-policy'));
     }
 
     public function testTheScriptUnderItsStableAddress(): void

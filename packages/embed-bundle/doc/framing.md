@@ -13,15 +13,17 @@ Who may put a page in a frame is the response's `frame-ancestors` directive, in 
 
 When `phil/browser-security-bundle` is enabled, the framing goes through its `BrowserSecurityContext`: an override of
 the response's protections replaces the sources of `frame-ancestors` in the site's policy, and removes
-`X-Frame-Options` when the origin is allowed. The rest of the policy stays the site's. The script's route allows itself
-to be loaded by other sites the same way, with `Cross-Origin-Resource-Policy: cross-origin`.
+`X-Frame-Options` when the origin is allowed. The rest of the policy stays the site's. `HeaderFraming`, described below,
+also sends the decision in a header of its own: the frame stays bound to the token's origin while the site's policy is
+only reported, on a route that disables it, and beside one a controller writes. The script's route allows
+itself to be loaded by other sites the same way, with `Cross-Origin-Resource-Policy: cross-origin`.
 
 ## Without it
 
 `HeaderFraming` keeps the decision on the request, and writes a `Content-Security-Policy` header of its own with
 `frame-ancestors` alone, beside any other the application sends: a browser enforces every policy it receives, so an
-application policy that says `frame-ancestors 'self'` still forbids the frame. Without a policy of its own, or with
-`phil/browser-security-bundle`, there is nothing to reconcile.
+application policy that says `frame-ancestors 'self'` still forbids the frame. Without a policy of its own, there is
+nothing to reconcile; `phil/browser-security-bundle` reconciles the policy it sends, not one a controller writes itself.
 
 `framing: header` keeps the bundle's header even when `phil/browser-security-bundle` is enabled; `framing:
 browser_security` requires it.

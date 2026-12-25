@@ -8,11 +8,12 @@ use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 
 /*
- * The environment "security" adds phil/browser-security-bundle, through which the framing then goes.
+ * The environments "security", "report_only" and "unenforced" add phil/browser-security-bundle, through which the
+ * framing then goes.
  */
 return [
     FrameworkBundle::class => ['all' => true],
     TwigBundle::class => ['all' => true],
-    PhilBrowserSecurityBundle::class => ['security' => true],
+    PhilBrowserSecurityBundle::class => ['security' => true, 'report_only' => true, 'unenforced' => true],
     PhilEmbedBundle::class => ['all' => true],
 ];

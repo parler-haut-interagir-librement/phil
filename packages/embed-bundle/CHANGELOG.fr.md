@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=125d2a8c26b984f02dde6f59064789ea98990c78147d2b71ee5890c364e3feae -->
+<!-- phil-dev source-sha256=f483e1f53dd820bf6b0f395957d5a8427470aacc5232cfea921efa37328a3a02 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/embed-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.7-alpha.
+
+### Corrigé
+
+- Une première clé dont l'identifiant n'a que des chiffres, comme le `1` de la recette et du README, signe les jetons :
+  chaque page du site répondait 500. Les configurations existantes n'ont rien à changer.
+
+### Sécurité
+
+- Avec `phil/browser-security-bundle`, un jeton valide laissait n'importe quel site encadrer la page lorsqu'aucune
+  politique de sécurité du contenu n'était appliquée : une politique seulement observée, aucune politique, une route qui
+  la désactive, ou une politique qu'un contrôleur écrit sans `frame-ancestors`. La réponse porte maintenant aussi un
+  en-tête `Content-Security-Policy` qui lui est propre, avec `frame-ancestors` seulement : l'origine du jeton, ou
+  `'none'` pour un jeton refusé. Une réponse peut donc envoyer deux de ces en-têtes, que le navigateur applique tous les
+  deux.
 
 ## 0.1.6-alpha - 2026-12-22
 
