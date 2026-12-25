@@ -54,6 +54,7 @@ final class GalleryPrivacyTest extends TestCase
                 'added_at' => '2026-12-10T12:00:00+00:00',
             ]],
         ], $privacy->export($ana));
+        self::assertNull(new GalleryMaintenance($world->desk)->export('bob')['photos'][0]['taken_at'], 'a photo without a date');
 
         $report = $privacy->erase($ana);
 
