@@ -132,6 +132,8 @@ final class AccessNeedsVaultTest extends TestCase
             return null;
         }];
         yield 'of' => [static fn (AccessNeedsVault $vault, InfoKey $key, string $participant): mixed => $vault->of($key, $participant)];
+        yield 'everythingOf' => [static fn (AccessNeedsVault $vault, InfoKey $key, string $participant): mixed => $vault->everythingOf($participant)];
+        yield 'forget' => [static fn (AccessNeedsVault $vault, InfoKey $key, string $participant): mixed => $vault->forget($participant)];
         yield 'withdraw' => [static function (AccessNeedsVault $vault, InfoKey $key, string $participant): mixed {
             $vault->withdraw($key, $participant);
 

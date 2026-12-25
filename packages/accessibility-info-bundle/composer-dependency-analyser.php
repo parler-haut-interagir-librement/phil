@@ -12,6 +12,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * bundle registers each only when its package is installed or its option chosen — Doctrine for the "doctrine" store,
  * Symfony KeyManagement for the sealed access needs, Symfony Security for the organiser page. The routes the
  * application imports are read from config/.
+ *
+ * phil/privacy-bundle is only suggested: the export and the erasure are registered when it is installed.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -20,6 +22,7 @@ return new Configuration()
     ->ignoreErrorsOnPackages([
         'doctrine/dbal',
         'doctrine/orm',
+        'phil/privacy-bundle',
         'symfony/key-management',
         'symfony/security-core',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

@@ -18,7 +18,6 @@ use Phil\AccessibilityInfoBundle\Infrastructure\KeyManagement\KeyManagementSeale
 use Phil\AccessibilityInfoBundle\Infrastructure\Memory\InMemoryAccessNeedsStore;
 use Phil\AccessibilityInfoBundle\Infrastructure\Memory\InMemoryInfoStore;
 use Phil\AccessibilityInfoBundle\Infrastructure\Privacy\AccessNeedsPrivacy;
-use Phil\AccessibilityInfoBundle\PhilAccessibilityInfoBundle;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -42,6 +41,11 @@ use Symfony\Component\KeyManagement\DataKeyGeneratorInterface;
  */
 final class AccessibilityInfoServices
 {
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string ERASER_TAG = 'phil_privacy.eraser';
+
     private function __construct()
     {
     }
@@ -135,8 +139,8 @@ final class AccessibilityInfoServices
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(AccessNeedsPrivacy::class, AccessNeedsPrivacy::class)
                 ->setArguments([new Reference(AccessNeedsVault::class)])
-                ->addTag(PhilAccessibilityInfoBundle::EXPORTER_TAG)
-                ->addTag(PhilAccessibilityInfoBundle::ERASER_TAG);
+                ->addTag(self::EXPORTER_TAG)
+                ->addTag(self::ERASER_TAG);
         }
 
         return new Reference(AccessNeedsVault::class);

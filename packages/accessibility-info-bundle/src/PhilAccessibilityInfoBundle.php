@@ -29,11 +29,6 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  */
 final class PhilAccessibilityInfoBundle extends AbstractBundle
 {
-    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
-    public const string EXPORTER_TAG = 'phil_privacy.exporter';
-
-    public const string ERASER_TAG = 'phil_privacy.eraser';
-
     public const string LAYOUT = '@PhilAccessibilityInfo/layout.html.twig';
 
     #[Override]

@@ -91,6 +91,18 @@ final class MentoringPrivacyTest extends TestCase
         self::assertEquals($report, $privacy->erase($ada));
     }
 
+    public function testAProposalIsExportedWithoutAStart(): void
+    {
+        $program = $this->mentoring->createProgram('Welcome');
+        $this->mentoring->declare($program->id, 'ada', Role::Mentor, [], [], 2);
+        $this->mentoring->declare($program->id, 'grace', Role::Mentee, [], []);
+        $this->mentoring->propose($program->id, 'ada', 'grace', 'ada');
+
+        $mentorship = $this->mentoring->export('ada')['mentorships'][0];
+
+        self::assertSame(['proposed', null, null], [$mentorship['status'], $mentorship['started_at'], $mentorship['ended_at']]);
+    }
+
     public function testEveryNoteIsExported(): void
     {
         $mentorship = $this->active();
