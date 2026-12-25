@@ -228,6 +228,39 @@ abstract class ServerTestCase extends TestCase
     }
 
     /**
+     * The second buyer loaded the level before the first one reserved; under the lock, it sees what is left.
+     */
+    public function testALockedLevelIsReadAgainAndAnOrderReservedBeforeItsFlushIsNotReservedTwice(): void
+    {
+        $at = new DateTimeImmutable('2026-12-25 10:00:00 UTC');
+        $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
+        $stock = new Stock($this->repository, $this->repository);
+        $stock->receive('DICE', 'warehouse', 3, $at);
+        $stock->receive('MAP', 'warehouse', 1, $at);
+
+        $this->entityManager->flush();
+        self::assertCount(1, $this->repository->levelsOf('DICE'));
+
+        $other = $this->newEntityManager();
+        $otherRepository = new DoctrineLogisticsRepository($other);
+        $otherStock = new Stock($otherRepository, $otherRepository);
+        self::assertSame(3, $otherStock->available('DICE'));
+
+        $order = $this->order('2026-0001', ['DICE' => 2]);
+        $stock->reserve($order, $at);
+        $stock->reserve($order, $at);
+
+        $this->entityManager->flush();
+        self::assertSame(1, $stock->available('DICE'));
+
+        $other->wrapInTransaction(static function () use ($otherRepository, $otherStock): void {
+            $otherRepository->lock(['DICE']);
+            self::assertSame(1, $otherStock->available('DICE'));
+        });
+        $other->getConnection()->close();
+    }
+
+    /**
      * Two returns of one order taken back at once, each to its own location: the levels differ, so their versions say
      * nothing, and both would count the same units. The reservation's version refuses the second flush; retried, the
      * return finds what is left to come back.

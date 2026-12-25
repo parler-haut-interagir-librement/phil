@@ -6,8 +6,11 @@ namespace Phil\CommerceLogisticsBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Override;
+use Phil\CommerceLogisticsBundle\Application\Contract\StockLocks;
 use Phil\CommerceLogisticsBundle\Domain\Contract\CostRepository;
 use Phil\CommerceLogisticsBundle\Domain\Contract\LineCancellationRepository;
 use Phil\CommerceLogisticsBundle\Domain\Cost\CostEntryKind;
@@ -55,7 +58,7 @@ use SortDirection;
  * Cost layers and entries given to it and not flushed yet are found as if they were stored, and a layer removed and not
  * flushed yet is no longer found: the costing reads, within one unit of work, what it wrote earlier in it.
  */
-final readonly class DoctrineLogisticsRepository implements CostRepository, LocationRepository, StockRepository, StockPolicyRepository, DeliveryMethodRepository, ShipmentRepository, LineCancellationRepository, ShippingCostRepository, ConventionRepository, PurchaseOrderRepository, SerialNumberRepository, ShippingDocumentRepository, ShippingWaveRepository
+final readonly class DoctrineLogisticsRepository implements CostRepository, LocationRepository, StockRepository, StockPolicyRepository, DeliveryMethodRepository, ShipmentRepository, LineCancellationRepository, ShippingCostRepository, ConventionRepository, PurchaseOrderRepository, SerialNumberRepository, ShippingDocumentRepository, ShippingWaveRepository, StockLocks
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -99,6 +102,23 @@ final readonly class DoctrineLogisticsRepository implements CostRepository, Loca
     }
 
     #[Override]
+    public function lock(array $skus): void
+    {
+        // Always in the same order, or two orders that share two products could each wait for the other.
+        $this->entityManager->createQueryBuilder()
+            ->select('level')
+            ->from(StockLevel::class, 'level')
+            ->where('level.sku IN (:skus)')
+            ->orderBy('level.sku')
+            ->addOrderBy('level.location')
+            ->setParameter('skus', $skus)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult();
+    }
+
+    #[Override]
     public function addLevel(StockLevel $level): void
     {
         $this->entityManager->persist($level);
@@ -119,7 +139,9 @@ final readonly class DoctrineLogisticsRepository implements CostRepository, Loca
     #[Override]
     public function reservationsOf(string $orderNumber): array
     {
-        return $this->entityManager->getRepository(Reservation::class)->findBy(['orderNumber' => $orderNumber], ['id' => 'ASC']);
+        $stored = $this->entityManager->getRepository(Reservation::class)->findBy(['orderNumber' => $orderNumber], ['id' => 'ASC']);
+
+        return $this->withPending(Reservation::class, $stored, static fn (Reservation $reservation): bool => $reservation->orderNumber === $orderNumber);
     }
 
     #[Override]

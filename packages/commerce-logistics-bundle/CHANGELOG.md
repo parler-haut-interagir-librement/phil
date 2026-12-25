@@ -20,10 +20,25 @@ The next version is 0.7.0-alpha.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 
+### Added
+
+- `OrderReservations` reserves the stock of an order as it is placed, for a module that sells to several buyers at once:
+  `lock()` makes the other orders for the same products wait and reads their levels again, `reserve()` is that of
+  `Stock`. From 0.4, `phil/commerce-storefront-bundle` calls it without a setting.
+- The contract `StockLocks`, which the Doctrine adapter implements. An application that stores the stock with its own
+  adapters, without DoctrineBundle, declares one.
+
 ### Changed
 
 - Requires `doctrine/dbal` 4.6 by its name, which came with the ORM until now.
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- An order that is cancelled, that expires unpaid or that is forced to `cancelled` gives back the units it still holds:
+  `CancelledOrderStock` listens to the core's `OrderCancelled`. An application that already called `Stock::release()`
+  may stop; calling it as well changes nothing.
+
+### Fixed
+
+- `Stock::reserve()` called twice before one flush no longer reserves the order twice.
 
 ## 0.6.2-alpha - 2026-12-26
 

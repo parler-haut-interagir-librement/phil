@@ -77,6 +77,9 @@ Every public type of the module.
 | `Application\ShippingWaves` | `final readonly class` | Shipping waves: planned, assigned, rescheduled, released |
 | `Application\DeferredStock` | `final readonly class`, the core's `StockCommitments` | The stock of a sale paid later, reserved and released |
 | `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The order numbers, the references of the stock, the owners and the actors in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
+| `Application\OrderReservations` | `final readonly class` | The stock of an order locked, then reserved, as it is placed |
+| `Application\CancelledOrderStock` | `final readonly class`, listener of `OrderCancelled` | The units of a cancelled order given back |
+| `Application\Contract\StockLocks` | interface | Levels locked and read again until the transaction ends |
 | `Infrastructure\Doctrine\DoctrineLogisticsRepository` | `final readonly class` | The thirteen repositories on the entity manager |
 | `Infrastructure\CanadaPost\CanadaPostCarrier` | `final class`, `CarrierGateway`, `ResetInterface` | Canada Post's REST API in JSON |
 | `Infrastructure\CanadaPost\CanadaPostCredentials` | `final readonly class` | The shop's key, secret, customer number, contract and addresses |

@@ -7,8 +7,10 @@ namespace Phil\CommerceLogisticsBundle;
 use LogicException;
 use Override;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
+use Phil\CommerceBundle\Domain\Event\OrderCancelled;
 use Phil\CommerceLogisticsBundle\Application\AnyDeliveryEligibility;
 use Phil\CommerceLogisticsBundle\Application\AnyShipmentAuthorization;
+use Phil\CommerceLogisticsBundle\Application\CancelledOrderStock;
 use Phil\CommerceLogisticsBundle\Application\Contract\DeliveryEligibility;
 use Phil\CommerceLogisticsBundle\Application\Contract\InventoryValuation;
 use Phil\CommerceLogisticsBundle\Application\Contract\LineShipping;
@@ -23,6 +25,7 @@ use Phil\CommerceLogisticsBundle\Application\DenyShipmentForcing;
 use Phil\CommerceLogisticsBundle\Application\EveryLineShipping;
 use Phil\CommerceLogisticsBundle\Application\InventoryValue;
 use Phil\CommerceLogisticsBundle\Application\LogisticsDocumentTypes;
+use Phil\CommerceLogisticsBundle\Application\OrderReservations;
 use Phil\CommerceLogisticsBundle\Application\PaidShipmentAuthorization;
 use Phil\CommerceLogisticsBundle\Application\Port\CarrierGateway;
 use Phil\CommerceLogisticsBundle\Application\Port\PrintOnDemand;
@@ -254,6 +257,9 @@ final class PhilCommerceLogisticsBundle extends AbstractBundle
         $services->set(SerialNumbers::class)->autowire()->public();
         $services->set(ShippingWaves::class)->autowire()->public();
         $services->set(ShippingDocuments::class)->autowire()->public();
+        // For a module that places orders, such as phil/commerce-storefront-bundle.
+        $services->set(OrderReservations::class)->autowire()->public();
+        $services->set(CancelledOrderStock::class)->autowire()->tag('kernel.event_listener', ['event' => OrderCancelled::class]);
         // The stock of a sale paid later, held and freed by the core's deferred sales.
         $services->set(DeferredStock::class)->autowire()->tag(self::STOCK_COMMITMENTS_TAG);
         $services->set(ShippingLabels::class)->autowire()->arg('$carriers', tagged_iterator(self::CARRIER_TAG))->public();

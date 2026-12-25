@@ -78,6 +78,9 @@ Chaque type public du module.
 | `Application\ShippingWaves` | `final readonly class` | Les vagues d'expédition : planifiées, assignées, reportées, libérées |
 | `Application\DeferredStock` | `final readonly class`, les `StockCommitments` du noyau | Le stock d'une vente payée plus tard, réservé et libéré |
 | `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les numéros de commande, les références du stock, les propriétaires et les acteurs en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
+| `Application\OrderReservations` | `final readonly class` | Le stock d'une commande verrouillé, puis réservé, au moment où elle est passée |
+| `Application\CancelledOrderStock` | `final readonly class`, écoute `OrderCancelled` | Les unités d'une commande annulée, rendues |
+| `Application\Contract\StockLocks` | interface | Des niveaux verrouillés et relus jusqu'à la fin de la transaction |
 | `Infrastructure\Doctrine\DoctrineLogisticsRepository` | `final readonly class` | Les treize dépôts sur le gestionnaire d'entités |
 | `Infrastructure\CanadaPost\CanadaPostCarrier` | `final class`, `CarrierGateway`, `ResetInterface` | L'API REST de Postes Canada en JSON |
 | `Infrastructure\CanadaPost\CanadaPostCredentials` | `final readonly class` | La clé, le secret, le numéro de client, le contrat et les adresses de la boutique |
