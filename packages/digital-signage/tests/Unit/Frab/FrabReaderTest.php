@@ -227,6 +227,7 @@ final class FrabReaderTest extends TestCase
         yield 'not XML' => ['schedule', 'it is not an XML document whose root is <schedule>.'];
         yield 'another root' => ['<programme/>', 'it is not an XML document whose root is <schedule>.'];
         yield 'a document type' => ['<!DOCTYPE schedule><schedule/>', 'a document type or an entity is never read.'];
+        yield 'a document type in UTF-16' => ["\xFF\xFE".implode("\0", str_split('<!DOCTYPE schedule [<!ENTITY x "y">]><schedule/>'))."\0", 'a document type or an entity is never read.'];
         yield 'an entity' => ['<schedule><!entity x "y"></schedule>', 'a document type or an entity is never read.'];
         yield 'an event without room' => [
             '<schedule><day><room><event id="1"><date>2026-07-04T10:00:00Z</date><duration>00:10</duration><title>T</title></event></room></day></schedule>',

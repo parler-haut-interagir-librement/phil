@@ -122,6 +122,7 @@ final class SafetyTest extends TestCase
     {
         yield 'too large' => ['<a>'.str_repeat('a', 100).'</a>', 'The test is larger than 100 bytes.'];
         yield 'document type' => ['<?xml version="1.0"?><!DOCTYPE a [<!ENTITY x "y">]><a>&x;</a>', 'declares a document type or an entity'];
+        yield 'document type in UTF-16' => ["\xFF\xFE".implode("\0", str_split('<!DOCTYPE a [<!ENTITY x "y">]><a/>'))."\0", 'declares a document type or an entity'];
         yield 'external entity' => ['<?xml version="1.0"?><!doctype a SYSTEM "file:///etc/passwd"><a/>', 'declares a document type or an entity'];
         yield 'entity alone' => ['<a><!ENTITY x "y"></a>', 'declares a document type or an entity'];
         yield 'malformed' => ['<a><b></a>', 'The test is not well-formed XML.'];

@@ -23,6 +23,8 @@ The next version is 0.3.0-alpha.
 - The files and dependencies of a SCORM manifest were not counted, and its `xml:base` was read again for each file: a
   manifest of 108 KB took over four seconds. `PackageLimits` gains `references`, 50 000 by default, and `referenceBytes`,
   16 MiB by default, counted before each reference is resolved (audit P-87).
+- The document type of a manifest written in UTF-16 or UTF-32 is refused too: it escaped the check, which looks for
+  `<!DOCTYPE` in the bytes, and an entity of 100 KB named 5,000 times gave 500 MB of text.
 
 ## 0.2.3-alpha - 2026-12-22
 

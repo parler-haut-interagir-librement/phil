@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7329f09b18bb47b2d1d6dbd900ef98235378505ab8a84f5ac813439a147a5985 -->
+<!-- phil-dev source-sha256=f7b4a7d62776546d97cf6ad65e5ec81bb360af2f488b8d08189b2c4958a8bc4c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.1.3-alpha.
   symfony/mercure 0.10, et par `topic` à un hub 0.x seulement. Elle écrivait toujours `topic`, qu'un hub 1.0 ne prend
   pas : les écrans n'apprenaient un changement qu'à leur prochain
   rechargement.
+
+### Sécurité
+
+- Le type de document d'un horaire Frab écrit en UTF-16 ou en UTF-32 est refusé aussi : il échappait au contrôle, qui
+  cherche `<!DOCTYPE` dans les octets, et une entité de 100 ko nommée 5 000 fois donnait 500 Mo de texte.
 
 ## 0.1.2-alpha - 2026-12-22
 

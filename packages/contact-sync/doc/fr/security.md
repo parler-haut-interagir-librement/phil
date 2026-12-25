@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21fb0960587c3261f762cdf4bac041e5dd39b04aeede6bb69b2cd1fb06abf7f3 -->
+<!-- phil-dev source-sha256=75a9682ae58709560ce1cb0893a2f2edad573ced7504ee9c42419e12ead87e16 -->
 # Sécurité
 
 ## Où vont les requêtes
@@ -21,7 +21,7 @@ le schéma. Aucun message du paquet ne contient un identifiant, une adresse ni u
 ## Le XML des réponses
 
 Les réponses sont lues avec `Dom\XMLDocument`, sans accès au réseau. Une réponse qui déclare une DTD ou une entité est
-refusée avant d'être analysée : aucune entité n'est jamais définie, développée ni chargée.
+refusée avant que son texte soit lu, quel que soit son encodage : aucune entité n'est jamais développée ni chargée.
 
 ## Limites
 

@@ -15,6 +15,8 @@ The next version is 0.1.8-alpha.
 - The 10,000 busy periods a calendar gives at most were counted for each `calendar-data` of a CalDAV answer, so an answer
   of many of them filled the memory before the whole was refused. They now share one budget, as the repeated events do
   (audit P-50).
+- The document type of a CalDAV answer written in UTF-16 or UTF-32 is refused too: it escaped the check, which looks
+  for `<!DOCTYPE` in the bytes, and an entity of 100 KB named 5,000 times gave 500 MB of text.
 
 ### Fixed
 

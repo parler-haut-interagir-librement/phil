@@ -8,6 +8,7 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use DOMDocument;
+use DOMDocumentType;
 use DOMElement;
 use Exception;
 use JsonException;
@@ -84,6 +85,11 @@ final class FrabReader
 
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
+
+        // Checked again on the tree: a document in UTF-16 or UTF-32 hides its declaration from the search above.
+        if ($document->doctype instanceof DOMDocumentType) {
+            throw InvalidProgramme::because('a document type or an entity is never read.');
+        }
 
         $schedule = $document->documentElement;
 

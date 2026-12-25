@@ -147,6 +147,7 @@ final class OpmlTest extends TestCase
         yield 'not XML' => ['<opml><body>', 'The mind map is invalid: it is not well-formed XML (Premature end of data in tag body line 1).'];
         yield 'a document type' => ['<!DOCTYPE opml [<!ENTITY a "aaaa">]><opml><body><outline text="&a;"/></body></opml>', 'The mind map is invalid: a document type declaration is refused.'];
         yield 'a document type in lower case' => ['<!doctype opml><opml/>', 'The mind map is invalid: a document type declaration is refused.'];
+        yield 'a document type in UTF-16' => ["\xFF\xFE".implode("\0", str_split('<!DOCTYPE opml [<!ENTITY a "aaaa">]><opml><body><outline text="&a;"/></body></opml>'))."\0", 'The mind map is invalid: a document type declaration is refused.'];
         yield 'another root' => ['<html><body/></html>', 'The mind map is invalid: its root element is not <opml>.'];
         yield 'no body' => ['<opml><head/></opml>', 'The mind map is invalid: an OPML file has a <body>.'];
         yield 'no outline' => ['<opml><body/></opml>', 'The mind map is invalid: an outline holds a topic at least.'];

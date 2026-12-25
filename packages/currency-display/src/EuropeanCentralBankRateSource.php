@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CurrencyDisplay;
 
 use DateTimeImmutable;
+use Dom\DocumentType;
 use Dom\Element;
 use Dom\XMLDocument;
 use DOMException;
@@ -83,13 +84,20 @@ final readonly class EuropeanCentralBankRateSource implements ReferenceRateSourc
         $errors = libxml_use_internal_errors(true);
 
         try {
-            return XMLDocument::createFromString($xml, \LIBXML_NONET);
+            $document = XMLDocument::createFromString($xml, \LIBXML_NONET);
         } catch (DOMException|ValueError $exception) {
             throw RateUnavailable::sourceFailed(self::SOURCE, 'the answer is not well-formed XML.', $exception);
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($errors);
         }
+
+        // Checked again on the tree: a document in UTF-16 or UTF-32 hides its declaration from the search above.
+        if ($document->doctype instanceof DocumentType) {
+            throw RateUnavailable::sourceFailed(self::SOURCE, 'the answer declares a DTD.');
+        }
+
+        return $document;
     }
 
     private function read(Element $day, DateTimeImmutable $observedOn): ReferenceQuotes

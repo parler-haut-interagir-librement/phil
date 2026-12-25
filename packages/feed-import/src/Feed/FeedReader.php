@@ -121,6 +121,11 @@ final readonly class FeedReader
             throw UnreadableFeed::malformed(false === $error ? '' : trim($error->message).'.');
         }
 
+        // Checked again on the tree: a feed in UTF-16 or UTF-32 hides its declarations from the search of `read()`.
+        if ('' !== (string) $document->doctype?->internalSubset) {
+            throw UnreadableFeed::entities();
+        }
+
         return $document;
     }
 

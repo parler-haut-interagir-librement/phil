@@ -340,6 +340,7 @@ final class FeedReaderTest extends TestCase
         yield 'an entity' => ['<?xml version="1.0"?><!DOCTYPE rss [<!ENTITY a "aaaa">]><rss><channel><title>&a;</title></channel></rss>', 'The feed declares entities or an internal document type, which the reader never expands.'];
         yield 'an entity in lowercase' => ['<!doctype rss [<!entity a "x">]><rss/>', 'The feed declares entities or an internal document type, which the reader never expands.'];
         yield 'an internal subset' => ['<!DOCTYPE rss [ <!ELEMENT rss ANY> ]><rss/>', 'The feed declares entities or an internal document type, which the reader never expands.'];
+        yield 'an entity in UTF-16' => ["\xFF\xFE".implode("\0", str_split('<!DOCTYPE rss [<!ENTITY a "aaaa">]><rss><channel><title>&a;</title></channel></rss>'))."\0", 'The feed declares entities or an internal document type, which the reader never expands.'];
         yield 'an empty text' => ["  \n", 'The feed is not well-formed XML: the text is empty.'];
         yield 'broken XML' => ['<rss><channel>', 'The feed is not well-formed XML: '];
         yield 'an HTML page' => ['<html><body>Hi</body></html>', 'The document is not an RSS or Atom feed: its root element is "html".'];

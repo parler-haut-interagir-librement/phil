@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\MindMap\Format;
 
+use Dom\DocumentType;
 use Dom\Element;
 use Dom\XMLDocument;
 use DOMException;
@@ -42,6 +43,11 @@ final class Xml
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
+        }
+
+        // Checked again on the tree: a document in UTF-16 or UTF-32 hides its declaration from the search above.
+        if ($document->doctype instanceof DocumentType) {
+            throw InvalidMindMap::because('a document type declaration is refused');
         }
 
         $element = $document->documentElement;

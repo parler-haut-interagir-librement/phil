@@ -220,6 +220,7 @@ final class CardDavClientTest extends TestCase
         yield 'an entity tag without a status' => [self::document('<d:response><d:href>/books/ada/a.vcf</d:href><d:propstat><d:prop><d:getetag>"1"</d:getetag></d:prop></d:propstat></d:response>', '<d:sync-token>t</d:sync-token>'), 'a status cannot be read.'];
         yield 'a DTD' => ['<!DOCTYPE d [<!ENTITY x "y">]><d:multistatus xmlns:d="DAV:"/>', 'the answer declares a DTD.'];
         yield 'a DTD in lowercase' => ['<!doctype d><d:multistatus xmlns:d="DAV:"/>', 'the answer declares a DTD.'];
+        yield 'a DTD in UTF-16' => ["\xFF\xFE".implode("\0", str_split('<!DOCTYPE d [<!ENTITY x "y">]><d:multistatus xmlns:d="DAV:"/>'))."\0", 'the answer declares a DTD.'];
         yield 'an entity' => ['<d:multistatus xmlns:d="DAV:"><!ENTITY x "y"></d:multistatus>', 'the answer declares a DTD.'];
         yield 'not XML' => ['<d:multistatus xmlns:d="DAV:">', 'the answer is not well-formed XML.'];
         yield 'empty' => ['', 'the answer is not well-formed XML.'];
