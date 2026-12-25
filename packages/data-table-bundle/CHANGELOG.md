@@ -32,6 +32,8 @@ The next version is 0.3.0-alpha.
   `--phil-color-danger-on-quiet`, `--phil-space-sm` and `--phil-space-md`. An application that gave a value to
   `--phil-color-accent-soft`, `--phil-color-border-strong`, `--phil-color-surface-muted`, `--phil-color-danger`,
   `--phil-space-s` or `--phil-space-m` for this table gives it to these.
+- The browser test measures the selected row in one script: the covers of its page, still loading between two, moved the
+  cells and made it fail at times.
 
 ### Security
 
