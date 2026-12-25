@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc6bf691e48647ecffe7e5e5ae623075d06cdffe8359c4322c0eec552c273d10 -->
+<!-- phil-dev source-sha256=e5d3235bfaccce8dc4ac09981c9d3fbfdf7341796b0ef653ef93b451d76a6f7e -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -20,11 +20,11 @@
 | `Phil\Listings\Listing` | `final readonly class` | Une annonce et ses transitions pures : `draft()`, `restore()`, `submit()`, `approve()`, `reject()`, `remove()`, `report()`, `edit()`, `editByAuthor()`, `isEditableByAuthorAt()`, `extend()`, `relaunch()`, `close()`, `at()`, `markReminded()`, `isVisibleAt()`, `needsReminderAt()`, `admitsAge()`, `locationFor()` |
 | `Phil\Listings\ResponseStatus` | enum | `pending`, `accepted`, `declined`, `withdrawn` |
 | `Phil\Listings\Response` | `final readonly class` | Une réponse et ses transitions pures : `pending()`, `restore()`, `accept()`, `decline()`, `withdraw()`, `isOpen()`, `permitsContact()` |
-| `Phil\Listings\Refusal` | enum | Pourquoi une réponse est refusée : `not_open`, `responses_closed`, `own_listing`, `blocked`, `age_unknown`, `too_young`, `already_responded`, `full`, `other_listing` |
+| `Phil\Listings\Refusal` | enum | Pourquoi une réponse est refusée : `not_open`, `responses_closed`, `own_listing`, `blocked`, `age_unknown`, `too_young`, `already_responded`, `full`, `identifier_taken`, `other_listing` |
 | `Phil\Listings\Responder` | `final readonly class` | Les règles qui touchent une annonce et ses réponses : `refusal()`, `respond()`, `accept()`, `decline()`, `withdraw()` |
 | `Phil\Listings\Contract\BlockList` | interface | Si l'un de deux membres a bloqué l'autre : `isBlocked()` |
 | `Phil\Listings\Contract\MemberAges` | interface | L'âge d'un membre à un instant donné : `ageOf()` |
-| `Phil\Listings\Contract\ResponseStore` | interface | L'endroit où vivent les réponses : `countOpen()`, `hasOpen()`, `save()` |
+| `Phil\Listings\Contract\ResponseStore` | interface | L'endroit où vivent les réponses : `countOpen()`, `hasOpen()`, `add()`, `save()` |
 | `Phil\Listings\Exception\ListingsException` | interface | Toutes les exceptions de la bibliothèque |
 | `Phil\Listings\Exception\InvalidListing` | `final class` | Une valeur que la bibliothèque ne peut pas utiliser |
 | `Phil\Listings\Exception\ForbiddenTransition` | `final class` | Un changement que le statut ne permet pas |

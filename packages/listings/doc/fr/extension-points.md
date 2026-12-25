@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3cb9c47bd748ca8f7beb1827a8e771b6a685720eba5f8f73fc483e1b65387a44 -->
+<!-- phil-dev source-sha256=38ba8b66e71fa922e914116289472059a1f4d208abb0ac64f9ca7085d3355771 -->
 # Points d'extension
 
 La bibliothèque a trois ports, tous des interfaces de `Phil\Listings\Contract`, que lit le `Responder`. Leurs
@@ -67,6 +67,8 @@ interface ResponseStore
 
     public function hasOpen(ListingId $listing, MemberId $respondent): bool;
 
+    public function add(Response $response): bool;
+
     public function save(Response $response): void;
 }
 ```
@@ -74,7 +76,10 @@ interface ResponseStore
 - `countOpen()` compte les réponses en attente et acceptées à une annonce (`Response::isOpen()`), pour la borne de
   réponses ouvertes du genre ; un index sur l'annonce et le statut la rend peu coûteuse.
 - `hasOpen()` indique si un membre a une réponse ouverte à une annonce, pour que chaque membre en ait au plus une.
-- `save()` écrit une réponse, nouvelle ou modifiée ; `Response::restore()` la reconstruit à partir de ses champs.
+- `add()` écrit une nouvelle réponse et répond true, ou ne change rien et répond false quand une réponse a déjà son
+  identifiant. Faites de la vérification et de l'écriture une seule étape (un `INSERT` sous une clé unique, jamais un
+  `SELECT` puis une écriture, ni un upsert), sinon deux requêtes au même instant remplacent la réponse l'une de l'autre.
+- `save()` écrit le changement d'une réponse déjà ajoutée ; `Response::restore()` la reconstruit à partir de ses champs.
 
 C'est l'adaptateur qui décide si un décompte et l'écriture qui le suit sont rendus atomiques. Sans verrou ni contrainte
 d'unicité sur l'annonce, le répondant et les statuts ouverts, deux réponses envoyées au même instant peuvent toutes deux

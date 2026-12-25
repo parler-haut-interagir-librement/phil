@@ -66,6 +66,8 @@ interface ResponseStore
 
     public function hasOpen(ListingId $listing, MemberId $respondent): bool;
 
+    public function add(Response $response): bool;
+
     public function save(Response $response): void;
 }
 ```
@@ -73,7 +75,10 @@ interface ResponseStore
 - `countOpen()` counts the pending and accepted responses to a listing — `Response::isOpen()` —, for the kind's bound
   of open responses; an index on the listing and the status keeps it cheap.
 - `hasOpen()` tells whether a member has an open response to a listing, so that each member has at most one.
-- `save()` writes a response, new or changed; `Response::restore()` rebuilds it from its fields.
+- `add()` writes a new response and answers true, or changes nothing and answers false when a response already has its
+  identifier. Make the check and the write one step — an `INSERT` under a unique key, never a `SELECT` then a write nor
+  an upsert —, or two requests at the same instant replace each other's response.
+- `save()` writes the change of a response already added; `Response::restore()` rebuilds it from its fields.
 
 Whether a count and the write that follows it are made atomic is the adapter's decision. Without a lock or a unique
 constraint on the listing, the respondent and the open statuses, two responses sent at the same instant may both pass

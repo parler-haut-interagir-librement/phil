@@ -33,6 +33,9 @@ enum Refusal: string
     /** The listing has as many open responses as its kind allows. */
     case Full = 'full';
 
+    /** Another response already has the identifier. */
+    case IdentifierTaken = 'identifier_taken';
+
     /** The response is not one of this listing's. */
     case OtherListing = 'other_listing';
 }

@@ -1,10 +1,12 @@
-<!-- phil-dev source-sha256=4482703e3c8400842644432136158b3968d626f3f81e27cfe104fa6c45ee0e06 -->
+<!-- phil-dev source-sha256=bb8566a36a90173bb6e634ec5a340d9aec6bcbceff7c061bb5e2eb3ebe6008ef -->
 # Annonces
 
 Un `Listing` est immuable. Chaque transition prend le `KindPolicy` du genre de l'annonce (la politique d'un autre genre
 lance `InvalidListing`) et, quand le temps compte, un instant. Elle retourne une nouvelle annonce, ou lance
 `ForbiddenTransition` quand le statut de l'annonce ne le permet pas. Aucune transition ne lit d'horloge ni ne stocke
-quoi que ce soit : l'application charge une annonce, appelle une transition et enregistre le résultat.
+quoi que ce soit : l'application charge une annonce, appelle une transition et enregistre le résultat. Celle que
+retourne `draft()`, elle l'insère, et la refuse quand une annonce a déjà l'identifiant : un upsert remplacerait
+l'annonce d'un autre membre.
 
 Qui peut appeler une transition relève de l'autorisation de l'application : la bibliothèque ne sait pas qui est
 l'auteur, un modérateur ou le planificateur. Seule `report()` prend le membre qui signale, pour compter les signaleurs

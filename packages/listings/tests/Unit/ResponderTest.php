@@ -26,6 +26,7 @@ use Phil\Listings\Tests\Unit\Fixture\Blocks;
 use Phil\Listings\Tests\Unit\Fixture\InMemoryResponseStore;
 use Phil\Listings\Title;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
@@ -285,6 +286,71 @@ final class ResponderTest extends TestCase
         $this->expectException(ForbiddenTransition::class);
 
         $responder->accept($listing, $declined);
+    }
+
+    public function testAnIdentifierAnotherMemberTookIsRefusedAndTheirResponseStays(): void
+    {
+        $policy = KindPolicy::of(ListingKind::of('partner'));
+        $listing = $this->listing($policy);
+        $responder = $this->responder($policy);
+        $first = $responder->respond($listing, ResponseId::of('r1'), MemberId::of('m1'));
+
+        $this->expectRefusal(Refusal::IdentifierTaken, static fn (): Response => $responder->respond($listing, ResponseId::of('r1'), MemberId::of('m2')));
+
+        self::assertSame(['r1' => $first], $this->store->responses);
+    }
+
+    public function testAMemberDoesNotReplaceTheirOwnClosedResponse(): void
+    {
+        $policy = KindPolicy::of(ListingKind::of('partner'));
+        $listing = $this->listing($policy);
+        $responder = $this->responder($policy);
+        $withdrawn = $responder->withdraw($responder->respond($listing, ResponseId::of('r1'), MemberId::of('m1')));
+
+        $this->expectRefusal(Refusal::IdentifierTaken, static fn (): Response => $responder->respond($listing, ResponseId::of('r1'), MemberId::of('m1')));
+
+        self::assertSame(['r1' => $withdrawn], $this->store->responses);
+        self::assertSame(ResponseStatus::Pending, $responder->respond($listing, ResponseId::of('r2'), MemberId::of('m1'))->status);
+    }
+
+    public function testTheSameResponseSentTwiceIsAlreadyResponded(): void
+    {
+        $policy = KindPolicy::of(ListingKind::of('partner'));
+        $listing = $this->listing($policy);
+        $responder = $this->responder($policy);
+        $first = $responder->respond($listing, ResponseId::of('r1'), MemberId::of('m1'));
+
+        $this->expectRefusal(Refusal::AlreadyResponded, static fn (): Response => $responder->respond($listing, ResponseId::of('r1'), MemberId::of('m1')));
+
+        self::assertSame(['r1' => $first], $this->store->responses);
+    }
+
+    #[TestWith(['m1', Refusal::AlreadyResponded])]
+    #[TestWith(['m2', Refusal::IdentifierTaken])]
+    public function testAResponseSavedBetweenTheRulesAndTheWriteIsNotReplaced(string $winner, Refusal $expected): void
+    {
+        $policy = KindPolicy::of(ListingKind::of('partner'));
+        $listing = $this->listing($policy);
+        $responder = $this->responder($policy);
+        $first = Response::pending(ResponseId::of('r1'), $listing->id, MemberId::of($winner), $this->clock->now());
+        $this->store->concurrent = $first;
+
+        $this->expectRefusal($expected, static fn (): Response => $responder->respond($listing, ResponseId::of('r1'), MemberId::of('m1')));
+
+        self::assertSame(['r1' => $first], $this->store->responses);
+    }
+
+    /**
+     * @param callable(): Response $respond
+     */
+    private function expectRefusal(Refusal $refusal, callable $respond): void
+    {
+        try {
+            $respond();
+            self::fail('The response was taken.');
+        } catch (ResponseRefused $responseRefused) {
+            self::assertSame($refusal, $responseRefused->refusal);
+        }
     }
 
     private function responder(KindPolicy $policy): Responder

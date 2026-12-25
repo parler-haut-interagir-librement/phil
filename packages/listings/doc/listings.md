@@ -3,7 +3,8 @@
 A `Listing` is immutable. Each transition takes the `KindPolicy` of the listing's kind — another kind's policy throws
 `InvalidListing` — and, when time matters, an instant; it returns a new listing, or throws `ForbiddenTransition` when
 the listing's status does not allow it. No transition reads a clock or stores anything: the application loads a
-listing, calls a transition and saves the result.
+listing, calls a transition and saves the result. The one `draft()` returns it inserts, and refuses when a listing
+already has the identifier: an upsert would replace another member's listing.
 
 Who may call a transition is the application's authorization: the library does not know who is the author, a
 moderator or the scheduler. `report()` alone takes the reporting member, to count them and to refuse the author.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=988195f988eca5601be3629c4961c61197435febef6e08429c053187a1587a52 -->
+<!-- phil-dev source-sha256=8ed2b63467eb9233e0c6e7b54e3e2493e1ccd48a9d24e2700b68de6289c45e60 -->
 # Réponses
 
 Un `Response` est la réponse d'un membre à une annonce. Elle ne porte aucun message : l'envoyer est le consentement du
@@ -35,12 +35,15 @@ la moins coûteuse à la plus coûteuse, et la première qui refuse donne la ré
 | `too_young` | Le membre est plus jeune que l'âge minimal de l'annonce. |
 | `already_responded` | Le membre y a une réponse ouverte. |
 | `full` | Elle a autant de réponses ouvertes que son genre le permet. |
+| `identifier_taken` | Une autre réponse a déjà l'identifiant ; seul `respond()` le répond. |
 
 L'âge n'est demandé que pour une annonce avec un âge minimal. Une application montre le refus avant qu'un membre essaie
 (un bouton désactivé avec sa raison), et `respond()` le vérifie de nouveau.
 
 - `respond($listing, $id, $respondent)` : lance `ResponseRefused`, avec son `refusal`, ou enregistre et retourne une
-  réponse en attente.
+  réponse en attente. Il ne remplace jamais une réponse : un identifiant déjà pris, par un autre membre ou par une
+  réponse close du même, est refusé avec `identifier_taken`. La même réponse envoyée deux fois par son membre est
+  `already_responded` tant que la première est ouverte, au même instant aussi.
 - `accept($listing, $response)` : l'auteur accepte une réponse en attente à son annonce ; refusée avec
   `other_listing` quand la réponse n'appartient pas à cette annonce, avec `not_open` quand l'annonce n'est plus
   visible (masquée, retirée, fermée, de retour en modération, rejetée ou expirée), avec `blocked` quand l'un des deux a
