@@ -15,13 +15,15 @@ use Phil\ErrorTracking\ExceptionRecord;
 use Phil\ErrorTracking\Severity;
 use Phil\ErrorTracking\Source;
 use Phil\ErrorTrackingBundle\Application\SafeCapture;
+use Phil\ErrorTrackingBundle\Infrastructure\Http\ClientErrors;
 use Throwable;
 
 /**
  * A Monolog handler that captures the records of a level and above, `error` by default: the exception of the record's
  * `exception` key when there is one, else the record itself, its message read before the placeholders are replaced so
  * that `Order {id} failed` groups as one. The record's channel is a tag; its other context is left out, being the
- * application's free data. `critical` and above are fatal.
+ * application's free data. `critical` and above are fatal. The kernel logs the exceptions of client errors at the level `error`: they are
+ * left out here as they are by the request listener, unless the configuration asks for them.
  *
  * A processor that runs before the handlers may have replaced the exception by an array — its `class`, `message`,
  * `file`, `line` and `previous` exception the same way —, as the redaction of phil/privacy-bundle does. That array is
@@ -40,6 +42,7 @@ final class ErrorTrackingHandler extends AbstractProcessingHandler
         private readonly SafeCapture $capture,
         private readonly EventFactory $factory,
         int|string|Level $level = Level::Error,
+        private readonly bool $clientErrors = false,
     ) {
         parent::__construct($level);
     }
@@ -51,7 +54,9 @@ final class ErrorTrackingHandler extends AbstractProcessingHandler
         $exception = $record->context['exception'] ?? null;
 
         if ($exception instanceof Throwable) {
-            $this->capture->throwable($exception, $context);
+            if ($this->clientErrors || !ClientErrors::contains($exception)) {
+                $this->capture->throwable($exception, $context);
+            }
 
             return;
         }

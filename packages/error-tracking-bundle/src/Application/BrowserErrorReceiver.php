@@ -12,6 +12,8 @@ use Phil\ErrorTracking\Severity;
 use Phil\ErrorTracking\Source;
 use Phil\ErrorTrackingBundle\Application\Exception\InvalidBrowserError;
 use Phil\IpAnonymizer\Contract\IpAnonymizer;
+use Phil\IpAnonymizer\IpAddress;
+use Phil\IpAnonymizer\Truncation;
 use SensitiveParameter;
 
 /**
@@ -22,7 +24,8 @@ use SensitiveParameter;
  *
  * The origin is the defence against a page of another site posting in the visitor's name: the `Origin` header must be
  * one of the configured origins, or the endpoint's own when none is configured. A token, when one is configured, is
- * compared in constant time. The throttle counts a keyed digest of the client's address, never the address.
+ * compared in constant time. The throttle counts a keyed digest of the client's address, never the address; of an IPv6
+ * address, the network of 64 bits only, within which one machine takes as many addresses as it likes.
  */
 final readonly class BrowserErrorReceiver
 {
@@ -49,6 +52,7 @@ final readonly class BrowserErrorReceiver
         #[SensitiveParameter]
         private ?string $token = null,
         private ?CaptureThrottle $throttle = null,
+        private ?BrowserAlerts $alerts = null,
     ) {
         $this->key = hash_hkdf('sha256', $secret, 32, self::USAGE);
     }
@@ -89,7 +93,7 @@ final readonly class BrowserErrorReceiver
             return Receipt::Forbidden;
         }
 
-        if ($this->throttle instanceof CaptureThrottle && !$this->throttle->allow(hash_hmac('sha256', $clientAddress ?? '', $this->key))) {
+        if ($this->throttle instanceof CaptureThrottle && !$this->throttle->allow(hash_hmac('sha256', $this->client($clientAddress), $this->key))) {
             return Receipt::TooManyRequests;
         }
 
@@ -100,8 +104,23 @@ final readonly class BrowserErrorReceiver
         }
 
         $request = RequestSummary::anonymized('GET', $error->url, null, null === $userAgent ? [] : ['user-agent' => $userAgent], $clientAddress, $this->anonymizer);
-        $this->capture->event($this->factory->fromMessage($error->type, $error->message, $error->frames, new CaptureContext(Source::Browser, Severity::Error, $request)));
+        $event = $this->factory->fromMessage($error->type, $error->message, $error->frames, new CaptureContext(Source::Browser, Severity::Error, $request));
+
+        if ($this->alerts instanceof BrowserAlerts) {
+            $this->alerts->bounded(function () use ($event): void {
+                $this->capture->event($event);
+            });
+        } else {
+            $this->capture->event($event);
+        }
 
         return Receipt::Accepted;
+    }
+
+    private function client(#[SensitiveParameter] ?string $clientAddress): string
+    {
+        $address = IpAddress::tryParse($clientAddress ?? '');
+
+        return $address instanceof IpAddress ? new Truncation(32, 64)->anonymize($address) : ($clientAddress ?? '');
     }
 }

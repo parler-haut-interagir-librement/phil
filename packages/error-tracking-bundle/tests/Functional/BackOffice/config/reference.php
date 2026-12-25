@@ -1784,6 +1784,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     max_chain?: int|Param, // Default: 10
  *     scrub_fields?: list<scalar|Param|null>,
  *     token_path_prefixes?: list<scalar|Param|null>,
+ *     request_headers?: list<scalar|Param|null>,
  *     ignored_exceptions?: list<scalar|Param|null>,
  *     client_address?: array{ // The client's address truncated by phil/ip-anonymizer; never kept raw.
  *         ipv4_prefix?: int|Param, // Default: 24
@@ -1799,7 +1800,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     capture?: array{
  *         http?: bool|array{
  *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *             client_errors?: bool|Param, // Captures the HTTP exceptions of a status below 500 too. // Default: false
+ *             client_errors?: bool|Param, // Captures the exceptions that answer with a status below 500 too. // Default: false
  *         },
  *         messenger?: bool|array{
  *             enabled?: bool|Param, // Resolved at compile time // Default: true
@@ -1841,6 +1842,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         rate_limit?: bool|array{ // Reports a client may post, counted on a keyed digest of its address by the limiter "phil_error_tracking.browser" of phil/rate-limit-bundle, or by symfony/rate-limiter without that bundle.
  *             enabled?: bool|Param, // Resolved at compile time // Default: true
  *             limit?: int|Param, // Default: 10
+ *             alerts?: int|Param, // Alerts for new groups the reports may send in the same interval, all clients together; the groups past it are kept without an alert. // Default: 10
  *             interval?: scalar|Param|null, // Default: "1 minute"
  *             cache_pool?: scalar|Param|null, // A pool on a shared store: one local to each server is refused in the prod environment. // Default: "cache.app"
  *             single_server?: bool|Param, // Accepts a pool local to the server in the prod environment, for an application on one server. // Default: false

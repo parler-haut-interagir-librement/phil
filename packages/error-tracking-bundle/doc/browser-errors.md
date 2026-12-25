@@ -40,15 +40,24 @@ secret from the visitor: it keeps out the scripts that do not load the page.
 - `stack`: read up to 16 KiB, line by line, in the formats of Chromium (`at fn (url:line:column)`) and of Firefox and
   Safari (`fn@url:line:column`), up to `browser.max_frames` frames; other lines are ignored. A frame's file is its
   script address without query nor fragment, and it is the application's when `phil/url` reads it and it comes from
-  the page's origin, compared on the normalised scheme, host and port.
+  the page's origin, compared on the normalised scheme, host and port. The file of a script written in the page is the
+  address of the page: its path is filtered by `token_path_prefixes`, like the page's.
 
 The event is of the `browser` source, with the page as the request's address, the `User-Agent` as its only header, and
 the client's address truncated. The tracker scrubs it like any other. The
-throttle counts a keyed digest of the client's address, never the address, under a key derived from the secret by
+throttle counts a keyed digest of the client's address, never the address — of an IPv6 address, its network of 64 bits,
+within which one machine changes address at will —, under a key derived from the secret by
 HKDF-SHA256 under `phil_error_tracking.browser_throttle`. When phil/rate-limit-bundle is registered, it
 goes through a limiter of that bundle named `phil_error_tracking.browser`, over the same window, which decorating the
 service `phil_error_tracking.browser_throttle.limit` replaces; without that bundle it counts on `symfony/rate-limiter`
 directly. See [the configuration](configuration.md#what-fails-the-build) for what a rate limit needs.
+
+## The alerts
+
+Reports from many addresses, each with another message, open as many groups. Past `browser.rate_limit.alerts` new groups
+in the interval (10 by default), all clients together, the groups are still kept and shown but no alert leaves: refusing
+the reports instead would let one client silence the errors of the others. A regression, and the errors of the server,
+always alert. The count uses the interval and the pool of `browser.rate_limit`; without that limit there is no bound.
 
 ## The Stimulus controller
 

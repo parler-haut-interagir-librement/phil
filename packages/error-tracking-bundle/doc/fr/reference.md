@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f90b678c54c4296d686c2cf3ee58569f0782cb2556c932d491372f39ddfdc5b2 -->
+<!-- phil-dev source-sha256=eee7dd46f7ecd89baf78fdec8afec87f15bf8de3f95e608682cd8afd96ac2c36 -->
 # Référence
 
 ## Classes
@@ -12,11 +12,14 @@
 | `Phil\ErrorTrackingBundle\Application\BrowserErrorParser` | Lit le rapport d'un navigateur |
 | `Phil\ErrorTrackingBundle\Application\BrowserError` | Le rapport d'un navigateur, lu et borné |
 | `Phil\ErrorTrackingBundle\Application\BrowserErrorReceiver` | Les vérifications du point de terminaison, puis la capture |
+| `Phil\ErrorTrackingBundle\Application\BrowserAlerts` | La borne des nouveaux groupes qu'annoncent les rapports du navigateur |
 | `Phil\ErrorTrackingBundle\Application\Receipt` | L'issue d'un rapport, avec son code HTTP |
 | `Phil\ErrorTrackingBundle\Application\Contract\ErrorGroupReader` | Les lectures des pages et la purge |
+| `Phil\ErrorTrackingBundle\Application\Contract\OpenTransaction` | Si une annulation par l'application emporterait ce que le magasin écrit |
 | `Phil\ErrorTrackingBundle\Application\Message\AlertErrorGroup` | Une alerte en file d'attente : une empreinte et une occurrence |
 | `Phil\ErrorTrackingBundle\Application\Exception\InvalidBrowserError` | Un rapport que l'analyseur ne peut pas lire |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\ExceptionListener` | L'exception d'une requête |
+| `Phil\ErrorTrackingBundle\Infrastructure\Http\ClientErrors` | Reconnaît les exceptions qui répondent par un code sous 500 |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\RequestSummaries` | La requête réduite |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\BrowserErrorController` | Le point de terminaison des navigateurs |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\AdminController` | Les pages d'administration |
@@ -35,6 +38,7 @@
 | `Phil\ErrorTrackingBundle\Infrastructure\Console\StatusCommand` | `phil:error-tracking:status` |
 | `Phil\ErrorTrackingBundle\Infrastructure\Monolog\ErrorTrackingHandler` | Le gestionnaire Monolog |
 | `Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalErrorStore` | Les groupes et les événements par DBAL |
+| `Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalOpenTransaction` | La transaction de la connexion du magasin |
 | `Phil\ErrorTrackingBundle\Infrastructure\Doctrine\ErrorTables` | Les deux tables |
 | `Phil\ErrorTrackingBundle\Infrastructure\Doctrine\SchemaListener` | Les tables dans le schéma de l'ORM |
 | `Phil\ErrorTrackingBundle\Infrastructure\RateLimiter\RateLimiterThrottle` | Un limiteur sur `symfony/rate-limiter` |
@@ -51,7 +55,7 @@
 | `phil_error_tracking.monolog_handler` | oui | Le gestionnaire Monolog |
 | `Phil\ErrorTrackingBundle\Application\AlertDestination` | oui | La destination des alertes, telle que le conteneur a été construit |
 | `phil_error_tracking.ip_anonymizer` | non | La troncature de l'adresse du client |
-| `phil_error_tracking.group_throttle`, `phil_error_tracking.browser_throttle` | non | Les limiteurs |
+| `phil_error_tracking.group_throttle`, `phil_error_tracking.browser_throttle`, `phil_error_tracking.browser_alerts_throttle` | non | Les limiteurs |
 | `phil_error_tracking.browser_throttle.limit` | non | Le limiteur `phil_error_tracking.browser` de phil/rate-limit-bundle, avec ce bundle |
 
 ## Commandes

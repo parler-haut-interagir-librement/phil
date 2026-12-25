@@ -16,9 +16,11 @@ use Phil\ErrorTracking\Fingerprinter;
 use Phil\ErrorTracking\Sampler;
 use Phil\ErrorTracking\Scrubber;
 use Phil\ErrorTrackingBundle\Application\AlertDestination;
+use Phil\ErrorTrackingBundle\Application\BrowserAlerts;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorParser;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorReceiver;
 use Phil\ErrorTrackingBundle\Application\Contract\ErrorGroupReader;
+use Phil\ErrorTrackingBundle\Application\Contract\OpenTransaction;
 use Phil\ErrorTrackingBundle\Application\Message\AlertErrorGroup;
 use Phil\ErrorTrackingBundle\Application\NewGroupsThreshold;
 use Phil\ErrorTrackingBundle\Application\SafeCapture;
@@ -27,6 +29,7 @@ use Phil\ErrorTrackingBundle\Infrastructure\Console\PurgeCommand;
 use Phil\ErrorTrackingBundle\Infrastructure\Console\StatusCommand;
 use Phil\ErrorTrackingBundle\Infrastructure\DependencyInjection\AlertsPass;
 use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalErrorStore;
+use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalOpenTransaction;
 use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\SchemaListener;
 use Phil\ErrorTrackingBundle\Infrastructure\Http\AdminController;
 use Phil\ErrorTrackingBundle\Infrastructure\Http\BrowserErrorController;
@@ -145,6 +148,10 @@ final class PhilErrorTrackingBundle extends AbstractBundle
                     ->info('Path prefixes, such as "/reset-password/reset/", whose next segment is a token, filtered in the address, the Referer and the Origin.')
                     ->scalarPrototype()->end()
                 ->end()
+                ->arrayNode('request_headers')
+                    ->info("Headers of the request kept beside the default ones, such as X-Request-Id; those that carry the client's raw address never are.")
+                    ->scalarPrototype()->end()
+                ->end()
                 ->arrayNode('ignored_exceptions')
                     ->info('Exception classes never captured, with their subclasses.')
                     ->scalarPrototype()->end()
@@ -173,7 +180,7 @@ final class PhilErrorTrackingBundle extends AbstractBundle
                         ->arrayNode('http')
                             ->canBeDisabled()
                             ->children()
-                                ->booleanNode('client_errors')->info('Captures the HTTP exceptions of a status below 500 too.')->defaultFalse()->end()
+                                ->booleanNode('client_errors')->info('Captures the exceptions that answer with a status below 500 too.')->defaultFalse()->end()
                             ->end()
                         ->end()
                         ->arrayNode('messenger')
@@ -241,6 +248,7 @@ final class PhilErrorTrackingBundle extends AbstractBundle
                             ->canBeDisabled()
                             ->children()
                                 ->integerNode('limit')->min(1)->defaultValue(10)->end()
+                                ->integerNode('alerts')->info('Alerts for new groups the reports may send in the same interval, all clients together; the groups past it are kept without an alert.')->min(1)->defaultValue(10)->end()
                                 ->scalarNode('interval')->defaultValue('1 minute')->end()
                                 ->scalarNode('cache_pool')->info('A pool on a shared store: one local to each server is refused in the prod environment.')->defaultValue('cache.app')->end()
                                 ->booleanNode('single_server')->info('Accepts a pool local to the server in the prod environment, for an application on one server.')->defaultFalse()->end()
@@ -298,6 +306,13 @@ final class PhilErrorTrackingBundle extends AbstractBundle
             $services->set(SchemaListener::class)->args([$dbal])->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $connection]);
         }
 
+        $services->set(DbalOpenTransaction::class)->args([$dbal]);
+        $services->alias(OpenTransaction::class, DbalOpenTransaction::class);
+
+        $alerter = $this->bool($alerts, 'enabled') ? $this->alerter($services, $builder, $alerts, $config['environment'], $this->bool($this->section($config, 'admin'), 'enabled')) : null;
+        $browser = $this->section($config, 'browser');
+        $browserAlerts = $alerter instanceof ReferenceConfigurator && $this->bool($browser, 'enabled') ? $this->browserAlerts($services, $builder, $alerter, $this->section($browser, 'rate_limit')) : null;
+
         $services->set(ErrorTracker::class)->args([
             service(EventFactory::class),
             service(ErrorStore::class),
@@ -305,23 +320,23 @@ final class PhilErrorTrackingBundle extends AbstractBundle
             service(Fingerprinter::class),
             service(Sampler::class),
             $this->throttle($services, $builder, 'group', $this->section($config, 'rate_limit'), 'phil_error_tracking.rate_limit'),
-            $this->bool($alerts, 'enabled') ? $this->alerter($services, $builder, $alerts, $config['environment'], $this->bool($this->section($config, 'admin'), 'enabled')) : null,
+            $browserAlerts ?? $alerter,
         ])->public();
         $services->set(SafeCapture::class)
-            ->args([service(ErrorTracker::class), $this->exceptions($config), service('logger')->nullOnInvalid()])
+            ->args([service(ErrorTracker::class), $this->exceptions($config), service('logger')->nullOnInvalid(), service(OpenTransaction::class)])
             ->tag('kernel.reset', ['method' => 'reset'])
             ->public();
         $services->set(AlertDestination::class, AlertDestination::class)
             ->factory(AlertDestination::from(...))
             ->args([$this->destination($alerts)->value])
             ->public();
-        $services->set(RequestSummaries::class)->args([service('phil_error_tracking.ip_anonymizer')]);
+        $services->set(RequestSummaries::class)->args([service('phil_error_tracking.ip_anonymizer'), $this->strings($config, 'request_headers')]);
 
         $this->loadCapture($services, $capture);
 
         if (class_exists(Command::class)) {
             $services->set(PurgeCommand::class)->args([service(ErrorGroupReader::class), $clock, $storage['retention']])->tag('console.command');
-            $services->set(StatusCommand::class)->args([service(ErrorGroupReader::class), service(AlertDestination::class), $this->capturePoints($capture, $this->section($config, 'browser'))])->tag('console.command');
+            $services->set(StatusCommand::class)->args([service(ErrorGroupReader::class), service(AlertDestination::class), $this->capturePoints($capture, $browser)])->tag('console.command');
         }
 
         $admin = $this->section($config, 'admin');
@@ -347,10 +362,8 @@ final class PhilErrorTrackingBundle extends AbstractBundle
             }
         }
 
-        $browser = $this->section($config, 'browser');
-
         if ($this->bool($browser, 'enabled')) {
-            $this->loadBrowser($services, $builder, $browser);
+            $this->loadBrowser($services, $builder, $browser, $browserAlerts);
         }
 
         $health = $this->section($config, 'health_check');
@@ -392,7 +405,7 @@ final class PhilErrorTrackingBundle extends AbstractBundle
 
         if (class_exists(AbstractProcessingHandler::class)) {
             $services->set(self::MONOLOG_HANDLER, ErrorTrackingHandler::class)
-                ->args([service(SafeCapture::class), service(EventFactory::class), $this->string($capture, 'monolog_level')])
+                ->args([service(SafeCapture::class), service(EventFactory::class), $this->string($capture, 'monolog_level'), $this->bool($http, 'client_errors')])
                 ->public();
         }
     }
@@ -488,7 +501,7 @@ final class PhilErrorTrackingBundle extends AbstractBundle
     /**
      * @param array<array-key, mixed> $browser
      */
-    private function loadBrowser(ServicesConfigurator $services, ContainerBuilder $builder, array $browser): void
+    private function loadBrowser(ServicesConfigurator $services, ContainerBuilder $builder, array $browser, ?ReferenceConfigurator $alerts): void
     {
         $origins = [];
 
@@ -507,8 +520,28 @@ final class PhilErrorTrackingBundle extends AbstractBundle
             $origins,
             $browser['token'],
             $this->throttle($services, $builder, 'browser', $this->section($browser, 'rate_limit'), 'phil_error_tracking.browser.rate_limit', self::BROWSER_LIMITER),
+            $alerts,
         ]);
         $services->set(BrowserErrorController::class)->args([service(BrowserErrorReceiver::class)])->public()->tag('controller.service_arguments');
+    }
+
+    /**
+     * The alerter with the bound on what the browsers' reports announce, counted as the reports are; none without a rate
+     * limit.
+     *
+     * @param array<array-key, mixed> $rate
+     */
+    private function browserAlerts(ServicesConfigurator $services, ContainerBuilder $builder, ReferenceConfigurator $alerter, array $rate): ?ReferenceConfigurator
+    {
+        $throttle = $this->throttle($services, $builder, 'browser_alerts', ['limit' => $rate['alerts']] + $rate, 'phil_error_tracking.browser.rate_limit');
+
+        if (!$throttle instanceof ReferenceConfigurator) {
+            return null;
+        }
+
+        $services->set(BrowserAlerts::class)->args([$alerter, $throttle]);
+
+        return service(BrowserAlerts::class);
     }
 
     /**

@@ -22,6 +22,10 @@ use Phil\ErrorTrackingBundle\Application\Contract\ErrorGroupReader;
  * when it has no row — the race of two first events ends in the update. An event is appended, then the events of its
  * group past the cap are deleted, the oldest first, in one statement. The instants are written and read in UTC
  * (`datetime_utc_immutable`), so that two servers in different time zones read the same moment.
+ *
+ * An event and its group are written together or not at all. Inside a transaction of the application, every statement
+ * runs under a savepoint: PostgreSQL refuses whatever follows a failed statement of a transaction, and a failed capture
+ * must not take the writes of the application with it.
  */
 final readonly class DbalErrorStore implements ErrorStore, ErrorGroupReader
 {
@@ -45,7 +49,8 @@ final readonly class DbalErrorStore implements ErrorStore, ErrorGroupReader
     #[Override]
     public function find(string $fingerprint): ?ErrorGroup
     {
-        $row = $this->connection->fetchAssociative('SELECT '.self::COLUMNS.' FROM '.ErrorTables::GROUP.' WHERE fingerprint = ?', [$fingerprint]);
+        $read = fn (): array|false => $this->connection->fetchAssociative('SELECT '.self::COLUMNS.' FROM '.ErrorTables::GROUP.' WHERE fingerprint = ?', [$fingerprint]);
+        $row = $this->connection->isTransactionActive() ? $this->connection->transactional($read) : $read();
 
         return false === $row ? null : $this->hydrate($row);
     }
@@ -53,30 +58,44 @@ final readonly class DbalErrorStore implements ErrorStore, ErrorGroupReader
     #[Override]
     public function save(ErrorGroup $group, ?ErrorEvent $event = null): void
     {
-        $values = [
-            'title' => $group->title,
-            'culprit' => $group->culprit,
-            'status' => $group->status->value,
-            'times_seen' => $group->timesSeen,
-            'first_seen_at' => $group->firstSeen,
-            'last_seen_at' => $group->lastSeen,
-            'last_release' => $group->lastRelease,
-            'resolved_release' => $group->resolvedRelease,
-        ];
+        $payload = $event instanceof ErrorEvent ? $this->encode($event) : '';
 
-        if (!$this->exists($group->fingerprint)) {
-            try {
-                $this->connection->insert(ErrorTables::GROUP, ['fingerprint' => $group->fingerprint] + $values, self::TYPES);
-            } catch (UniqueConstraintViolationException) {
-                $this->connection->update(ErrorTables::GROUP, $values, ['fingerprint' => $group->fingerprint], self::TYPES);
+        $this->connection->transactional(function () use ($group, $event, $payload): void {
+            $this->write($group);
+
+            if ($event instanceof ErrorEvent) {
+                $this->append($group->fingerprint, $event, $payload);
             }
-        } else {
-            $this->connection->update(ErrorTables::GROUP, $values, ['fingerprint' => $group->fingerprint], self::TYPES);
-        }
+        });
+    }
 
-        if ($event instanceof ErrorEvent) {
-            $this->append($group->fingerprint, $event);
-        }
+    #[Override]
+    public function addEvent(ErrorGroup $group, ErrorEvent $event): bool
+    {
+        $payload = $this->encode($event);
+
+        return $this->connection->transactional(function () use ($group, $event, $payload): bool {
+            $counted = $this->connection->executeStatement(
+                'UPDATE '.ErrorTables::GROUP.' SET times_seen = times_seen + 1, last_seen_at = CASE WHEN last_seen_at < ? THEN ? ELSE last_seen_at END, last_release = COALESCE(?, last_release) WHERE fingerprint = ?',
+                [$event->occurredAt, $event->occurredAt, $event->release, $group->fingerprint],
+                [Types::DATETIME_UTC_IMMUTABLE, Types::DATETIME_UTC_IMMUTABLE],
+            );
+
+            // The purge may have removed the group since it was read.
+            if (0 === $counted) {
+                $this->write($group->seen($event));
+            }
+
+            $this->append($group->fingerprint, $event, $payload);
+
+            return $group->regressesOn($event) && $this->regress($group->fingerprint);
+        });
+    }
+
+    #[Override]
+    public function saveStatus(ErrorGroup $group): void
+    {
+        $this->connection->update(ErrorTables::GROUP, ['status' => $group->status->value, 'resolved_release' => $group->resolvedRelease], ['fingerprint' => $group->fingerprint]);
     }
 
     #[Override]
@@ -126,13 +145,53 @@ final readonly class DbalErrorStore implements ErrorStore, ErrorGroupReader
         return false !== $this->connection->fetchOne('SELECT 1 FROM '.ErrorTables::GROUP.' WHERE fingerprint = ?', [$fingerprint]);
     }
 
-    private function append(string $fingerprint, ErrorEvent $event): void
+    private function write(ErrorGroup $group): void
+    {
+        $values = [
+            'title' => $group->title,
+            'culprit' => $group->culprit,
+            'status' => $group->status->value,
+            'times_seen' => $group->timesSeen,
+            'first_seen_at' => $group->firstSeen,
+            'last_seen_at' => $group->lastSeen,
+            'last_release' => $group->lastRelease,
+            'resolved_release' => $group->resolvedRelease,
+        ];
+
+        $update = fn (): int|string => $this->connection->update(ErrorTables::GROUP, $values, ['fingerprint' => $group->fingerprint], self::TYPES);
+
+        if ($this->exists($group->fingerprint)) {
+            $update();
+        } else {
+            try {
+                // Its own savepoint, so that the update can follow the violation.
+                $this->connection->transactional(fn (): int|string => $this->connection->insert(ErrorTables::GROUP, ['fingerprint' => $group->fingerprint] + $values, self::TYPES));
+            } catch (UniqueConstraintViolationException) {
+                $update();
+            }
+        }
+    }
+
+    /**
+     * @return bool whether the group was still resolved, and this call moved it
+     */
+    private function regress(string $fingerprint): bool
+    {
+        return 1 === $this->connection->update(ErrorTables::GROUP, ['status' => GroupStatus::Regressed->value, 'resolved_release' => null], ['fingerprint' => $fingerprint, 'status' => GroupStatus::Resolved->value]);
+    }
+
+    private function encode(ErrorEvent $event): string
+    {
+        return json_encode($event->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION);
+    }
+
+    private function append(string $fingerprint, ErrorEvent $event, string $payload): void
     {
         $this->connection->insert(ErrorTables::EVENT, [
             'event_id' => $event->id,
             'fingerprint' => $fingerprint,
             'occurred_at' => $event->occurredAt,
-            'payload' => json_encode($event->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION),
+            'payload' => $payload,
         ], ['occurred_at' => Types::DATETIME_UTC_IMMUTABLE]);
 
         $cut = $this->connection->fetchOne(

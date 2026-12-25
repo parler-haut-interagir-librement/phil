@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4fefeda17ee2d6da53179d5dd3d3ed52a9c0b1798258b9a08a29314ebfa93e1 -->
+<!-- phil-dev source-sha256=39b24cf49713000642e191c560335257a26a78b3eb5b6828d2799de959c8e6ca -->
 # Stockage
 
 ## Les tables
@@ -48,10 +48,40 @@ ou non.
 
 ## Concurrence
 
-Un groupe est mis à jour quand il a une ligne, et inséré sinon ; quand deux premiers événements arrivent en même temps,
-la seconde insertion rencontre la clé unique et fait plutôt une mise à jour. Deux processus qui lisent un groupe en
-même temps et l'enregistrent l'un après l'autre perdent un compte : le compte est un ordre de grandeur, pas un grand
-livre.
+Le premier événement d'un groupe l'insère ; quand deux premiers événements arrivent en même temps, la seconde insertion
+rencontre la clé unique et met à jour à la place, ce qui perd un compte. Chaque événement suivant ajoute un au compte
+que contient la ligne et ne touche pas au statut, et une décision de l'administration n'écrit que le statut : un groupe
+résolu pendant la capture d'un événement reste résolu. Une régression ne change la ligne que si elle est encore résolue,
+pour qu'une seule alerte parte.
+
+Un événement et son groupe sont écrits dans une même transaction, les deux ou aucun.
+
+## Dans une transaction de l'application
+
+Le magasin partage la connexion `default`, sauf si `storage.connection` en nomme une autre. Une erreur capturée pendant
+que l'application y a une transaction ouverte est écrite sous un point de sauvegarde : une capture qui échoue ne gâche
+jamais la transaction, même sur PostgreSQL, qui refuse autrement chaque instruction qui suit un échec.
+
+Si l'application annule ensuite, l'événement part avec le reste. Une exception journalisée puis relancée est capturée
+une seconde fois, par l'écouteur de la requête, du *worker* ou de la commande. Un enregistrement de journal sans
+exception, ou une exception journalisée puis avalée, ne revient à personne et est perdu. Une connexion à part les garde
+:
+
+```yaml
+# config/packages/doctrine.yaml
+doctrine:
+    dbal:
+        default_connection: default
+        connections:
+            default: { url: '%env(resolve:DATABASE_URL)%' }
+            errors: { url: '%env(resolve:DATABASE_URL)%' }
+
+# config/packages/phil_error_tracking.yaml
+phil_error_tracking:
+    storage: { connection: errors }
+```
+
+Ce n'est pas le choix par défaut : avec SQLite, la seconde connexion attendrait le verrou que tient la première.
 
 ## La purge
 

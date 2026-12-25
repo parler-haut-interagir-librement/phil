@@ -7,6 +7,7 @@ namespace Phil\ErrorTrackingBundle\Infrastructure\DependencyInjection;
 use Override;
 use Phil\ErrorTracking\ErrorTracker;
 use Phil\ErrorTrackingBundle\Application\AlertDestination;
+use Phil\ErrorTrackingBundle\Application\BrowserAlerts;
 use Phil\ErrorTrackingBundle\Application\Message\AlertErrorGroup;
 use Phil\ErrorTrackingBundle\Application\UndeliveredAlerter;
 use Phil\ErrorTrackingBundle\Infrastructure\Messenger\AlertErrorGroupHandler;
@@ -34,12 +35,10 @@ final class AlertsPass implements CompilerPassInterface
             return;
         }
 
-        $tracker = $container->getDefinition(ErrorTracker::class);
-
         if (!$container->has('chatter')) {
             $container->register(UndeliveredAlerter::class, UndeliveredAlerter::class)
                 ->setArguments([new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
-            $tracker->replaceArgument(self::ALERTER_ARGUMENT, new Reference(UndeliveredAlerter::class));
+            $this->alertWith($container, UndeliveredAlerter::class);
             $container->removeDefinition(ChatterAlerter::class);
             $this->removeQueue($container);
 
@@ -47,11 +46,22 @@ final class AlertsPass implements CompilerPassInterface
                 $container->getDefinition(AlertDestination::class)->setArguments([AlertDestination::None->value]);
             }
         } elseif ($container->hasDefinition(MessengerAlerter::class) && !$container->has('messenger.default_bus')) {
-            $tracker->replaceArgument(self::ALERTER_ARGUMENT, new Reference(ChatterAlerter::class));
+            $this->alertWith($container, ChatterAlerter::class);
             $this->removeQueue($container);
         } elseif ($container->hasDefinition(AlertErrorGroupHandler::class)) {
             $this->tieToTheDefaultBus($container);
         }
+    }
+
+    private function alertWith(ContainerBuilder $container, string $alerter): void
+    {
+        if ($container->hasDefinition(BrowserAlerts::class)) {
+            $container->getDefinition(BrowserAlerts::class)->replaceArgument(0, new Reference($alerter));
+
+            return;
+        }
+
+        $container->getDefinition(ErrorTracker::class)->replaceArgument(self::ALERTER_ARGUMENT, new Reference($alerter));
     }
 
     private function tieToTheDefaultBus(ContainerBuilder $container): void

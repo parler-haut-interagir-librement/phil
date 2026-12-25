@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07d507ddb82d90f659d022c40864bcc74bc5524b98e79ab0767c4c905b4756d9 -->
+<!-- phil-dev source-sha256=9d33e048c77ffe52b4b89236b3d25a64d7e110fbe4fbec17a736212a77a1d7af -->
 # phil/error-tracking-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/error-tracking-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/error-tracking-bundle)
@@ -63,6 +63,7 @@ limitations de débit.
 | [Points d'extension](doc/fr/extension-points.md) | Le magasin, l'alerteur et les exceptions ignorées. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, la cible de fuzzing, et comment tester une application qui capture des erreurs. |
 | [Référence](doc/fr/reference.md) | Chaque classe, service, route, commande et gabarit du bundle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

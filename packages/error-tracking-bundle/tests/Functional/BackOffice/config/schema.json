@@ -6814,6 +6814,23 @@
                         ],
                         "description": "Path prefixes, such as \"/reset-password/reset/\", whose next segment is a token, filtered in the address, the Referer and the Origin."
                     },
+                    "request_headers": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/array_null_or_true",
+                                "items": {
+                                    "$ref": "#/$defs/types/scalar"
+                                }
+                            },
+                            {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/scalar"
+                                }
+                            }
+                        ],
+                        "description": "Headers of the request kept beside the default ones, such as X-Request-Id; those that carry the client's raw address never are."
+                    },
                     "ignored_exceptions": {
                         "anyOf": [
                             {
@@ -6915,7 +6932,7 @@
                                             "client_errors": {
                                                 "$ref": "#/$defs/types/boolean",
                                                 "default": false,
-                                                "description": "Captures the HTTP exceptions of a status below 500 too."
+                                                "description": "Captures the exceptions that answer with a status below 500 too."
                                             }
                                         },
                                         "additionalProperties": false
@@ -7212,6 +7229,12 @@
                                                         "minimum": 1,
                                                         "default": 10
                                                     },
+                                                    "alerts": {
+                                                        "$ref": "#/$defs/types/integer",
+                                                        "minimum": 1,
+                                                        "default": 10,
+                                                        "description": "Alerts for new groups the reports may send in the same interval, all clients together; the groups past it are kept without an alert."
+                                                    },
                                                     "interval": {
                                                         "$ref": "#/$defs/types/scalar",
                                                         "default": "1 minute"
@@ -7238,6 +7261,7 @@
                                         "default": {
                                             "enabled": true,
                                             "limit": 10,
+                                            "alerts": 10,
                                             "interval": "1 minute",
                                             "cache_pool": "cache.app",
                                             "single_server": false
@@ -7262,6 +7286,7 @@
                             "rate_limit": {
                                 "enabled": true,
                                 "limit": 10,
+                                "alerts": 10,
                                 "interval": "1 minute",
                                 "cache_pool": "cache.app",
                                 "single_server": false

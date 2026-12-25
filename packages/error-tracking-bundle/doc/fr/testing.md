@@ -1,16 +1,17 @@
-<!-- phil-dev source-sha256=114fb756ecda4009b02113c8eab55e6caa258c40719f10092aa5ddced5651d24 -->
+<!-- phil-dev source-sha256=80f058584d7d5929a36cdc37ca9fadf155c49eea455240087f40e5df4533932f -->
 # Tests
 
 ## Les tests du bundle
 
 La suite `tests/Unit` teste la garde (une fois par throwable, les classes ignorées, une capture ratée journalisée une
 fois et sans jamais boucler) ; l'analyseur des rapports des navigateurs sur les deux formats de pile, ses bornes et ce
-qu'il refuse ; le récepteur et chacune de ses vérifications ; le résumé d'une requête, derrière un mandataire aussi, et l'écouteur des requêtes ; les
-écouteurs des *workers* et des commandes, l'alerte en file d'attente et son *handler* ; le message de clavardage ; le
-gestionnaire Monolog, ses niveaux et le tableau qu'un processeur de caviardage laisse à la place d'une exception ; le magasin DBAL sur SQLite, avec la course de deux premiers événements, le
-plafond et la purge ; les pages d'administration rendues avec leurs vrais gabarits ; le limiteur ; la vérification de
-santé, l'alerte notifiée et son sujet, le limiteur nommé ; la garde des limites de débit et la passe des alertes ; et
-chaque définition que câble la configuration.
+qu'il refuse ; le récepteur et chacune de ses vérifications ; le résumé d'une requête, derrière un mandataire aussi, et
+l'écouteur des requêtes ; les écouteurs des *workers* et des commandes, l'alerte en file d'attente et son *handler* ; le
+message de clavardage ; le gestionnaire Monolog, ses niveaux et le tableau qu'un processeur de caviardage laisse à la
+place d'une exception ; le magasin DBAL sur SQLite, avec la course de deux premiers événements, le plafond et la purge ;
+les pages d'administration rendues avec leurs vrais gabarits ; le limiteur ; la vérification de santé, l'alerte notifiée
+et son sujet, le limiteur nommé ; la garde des limites de débit et la passe des alertes ; et chaque définition que câble
+la configuration.
 
 La suite `tests/Functional` démarre un noyau avec FrameworkBundle et DoctrineBundle sur SQLite et sert des requêtes
 comme le ferait un *worker* : une page en échec groupée, assainie et notifiée, le jeton de son chemin et les adresses
@@ -20,6 +21,9 @@ santé et le limiteur nommé. Un second noyau est une installation simple — Fr
 avec un bus de commandes et un bus de requêtes — : démarré dans un processus à part où les classes de
 phil/monitoring-bundle ne peuvent pas être chargées, il se compile sans la vérification de santé, et les alertes en
 file d'attente sont traitées sur le seul bus par défaut.
+
+La suite `tests/Integration` exécute le magasin sur PostgreSQL, dans une transaction qu'une capture ratée ne doit pas
+gâcher. Elle est ignorée sans serveur ; `vendor/bin/phil-dev services` en démarre un.
 
 Les tests du contrôleur Stimulus et de ses fonctions d'aide, dans `tests/js`, s'exécutent avec l'exécuteur de tests
 propre à Node, Stimulus étant résolu en doublure par `register.mjs`. `tests/Functional/JavaScriptTest.php` les exécute

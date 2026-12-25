@@ -14,6 +14,7 @@ use Phil\ErrorTracking\Occurrence;
 use Phil\ErrorTracking\Source;
 use Phil\ErrorTrackingBundle\Application\SafeCapture;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\RecordingLogger;
+use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\SwitchedTransaction;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\Tracking;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +48,44 @@ final class SafeCaptureTest extends TestCase
         self::assertNull($tracking->capture->throwable(new DomainException('d'), new CaptureContext()));
         self::assertSame([], $tracking->store->groups);
         self::assertFalse(new Tracking()->capture->isIgnored(new LogicException()));
+    }
+
+    public function testWhatARollbackMayTakeAwayIsCapturedAgainAfterIt(): void
+    {
+        $tracking = new Tracking();
+        $transaction = new SwitchedTransaction();
+        $capture = new SafeCapture($tracking->tracker, transaction: $transaction);
+
+        foreach ([Source::Log, Source::Manual] as $source) {
+            $exception = new RuntimeException('Failed under '.$source->value);
+            $transaction->open = true;
+            $during = $this->taken($capture, $exception, $source, $source);
+            $transaction->open = false;
+
+            self::assertSame([true, false], $during, 'once while the transaction lasts');
+            self::assertSame([true, false], $this->taken($capture, $exception, $source, $source));
+        }
+    }
+
+    public function testAListenerTakesAnExceptionForGoodWhateverTheTransaction(): void
+    {
+        $capture = new SafeCapture(new Tracking()->tracker, transaction: $transaction = new SwitchedTransaction());
+        $transaction->open = true;
+        $exception = new RuntimeException('Failed');
+
+        self::assertSame([true, true, false, false], $this->taken($capture, $exception, Source::Log, Source::Http, Source::Log, Source::Http));
+        self::assertNotInstanceOf(Capture::class, $capture->exception($exception::class, $exception->getFile(), $exception->getLine(), static fn (): never => throw new RuntimeException('Asked for')));
+    }
+
+    public function testThePlaceOfAnExceptionIsRememberedOnceItIsKeptForGood(): void
+    {
+        $tracking = new Tracking();
+        $capture = new SafeCapture($tracking->tracker, transaction: $transaction = new SwitchedTransaction());
+        $transaction->open = true;
+        $exception = new RuntimeException('Failed');
+        $capture->throwable($exception, new CaptureContext(Source::Log));
+
+        self::assertInstanceOf(Capture::class, $capture->exception($exception::class, $exception->getFile(), $exception->getLine(), static fn (): ErrorEvent => $tracking->factory->fromMessage('E', 'm', [], new CaptureContext())));
     }
 
     public function testAnEventIsCaptured(): void
@@ -162,5 +201,13 @@ final class SafeCaptureTest extends TestCase
         new ReflectionProperty(Exception::class, 'line')->setValue($throwable, $line);
 
         return $throwable;
+    }
+
+    /**
+     * @return list<bool> whether each source, in turn, had the exception captured
+     */
+    private function taken(SafeCapture $capture, RuntimeException $exception, Source ...$sources): array
+    {
+        return array_map(static fn (Source $source): bool => $capture->throwable($exception, new CaptureContext($source)) instanceof Capture, array_values($sources));
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2bb2b0edafb7972b84e29078d7c820f86ba7f2a5f78caa8880aa1ffff43ec23b -->
+<!-- phil-dev source-sha256=de4b40a36cf24d236868d0396e33d542205492f0e43aeef1fee5d13df18cf21f -->
 # Alertes
 
 Les alertes sont activées par défaut : `alerts: false` les désactive. Le premier événement d'un groupe et une
@@ -60,6 +60,14 @@ Seen 1 time(s) on 1.4.0 — group 3f2c1a9e0b1d
 Un événement répété n'alerte jamais, pas plus qu'un événement d'un groupe ignoré. Le message nomme le groupe par son
 titre, son coupable, son compte, sa dernière version et le début de son empreinte ; les événements eux-mêmes restent
 dans le magasin. Il est coupé à 1 800 caractères.
+
+Ce que dit une erreur peut venir de n'importe qui : une saisie d'un visiteur, ou le rapport d'un navigateur. Le titre, le
+coupable et la version reçoivent une espace sans chasse après `<`, après le `@` d'une mention et entre `]` et `(`, pour
+qu'aucun message n'appelle tout le salon ni ne cache une adresse derrière un autre libellé, sur Discord, Slack ou tout
+autre service. Une adresse écrite en entier reste cliquable là où le service la rend telle : lisez-la avant de la suivre.
+
+Les nouveaux groupes des rapports du navigateur alertent jusqu'à `browser.rate_limit.alerts` par intervalle, voir
+[Erreurs du navigateur](browser-errors.md#les-alertes).
 
 ## En file d'attente ou tout de suite
 

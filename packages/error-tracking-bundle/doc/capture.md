@@ -18,7 +18,11 @@ SDK replaces it with them, as [Migrating from sentry-symfony](migrating-from-sen
 The request listener runs before the kernel logs the exception, so that the event carries the request; the log
 record of the same exception that follows is not captured again.
 
-An HTTP exception below 500 — a 404, a 403 — is left out unless `capture.http.client_errors` is true. A failed message
+An exception that answers with a status below 500 — a 404, a 403 — is left out unless `capture.http.client_errors` is
+true: an HTTP exception, or one whose class, parent or interface carries `#[WithHttpStatus]`, as the refused access and
+the missing login of Symfony's Security do. The statuses `framework.exceptions` gives are not read: name those classes in
+`ignored_exceptions`. The kernel logs these exceptions at the level `error`; the Monolog handler leaves them out by the
+same rule, except when a log processor has already turned them into an array. A failed message
 is captured once it will not be retried, unless `capture.messenger.retries` is true; the exception each handler threw
 is captured, one event for each handler that failed, rather than Messenger's `HandlerFailedException`, so that it groups
 as it would in a request. Messenger's `HandlerFailureEvent` names the handler of each exception, as
@@ -67,6 +71,9 @@ its value.
 - a throwable already captured is not captured again until the services are reset, at the end of each request of a
   worker (`kernel.reset`); nor is the first exception a log processor turned into an array with its class, file and
   line;
+- an exception logged, or captured by the application's own call, while a transaction is open on the connection of the
+  store is taken again by the listener that meets it afterwards: a rollback may have removed the first event. When the
+  transaction was committed all the same, the group holds two events;
 - the classes of `ignored_exceptions` and their subclasses are never captured.
 
 ## Your own captures

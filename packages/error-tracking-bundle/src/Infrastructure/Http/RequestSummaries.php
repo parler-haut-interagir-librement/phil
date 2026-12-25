@@ -10,13 +10,17 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * The summary of a Symfony request: its method, its address, its route, its headers each joined on one line, and the
- * client's address through the anonymizer. The body is never read; the headers that carry the client's raw address
- * through proxies, `X-Forwarded-For`, `Forwarded`, `X-Real-IP` and the others, are dropped by the summary.
+ * client's address through the anonymizer. The body is never read; the summary keeps a few headers only, with those
+ * the application names.
  */
 final readonly class RequestSummaries
 {
+    /**
+     * @param list<string> $extraHeaders the names of the headers kept beside the default ones
+     */
     public function __construct(
         private IpAnonymizer $anonymizer,
+        private array $extraHeaders = [],
     ) {
     }
 
@@ -30,6 +34,6 @@ final readonly class RequestSummaries
 
         $route = $request->attributes->get('_route');
 
-        return RequestSummary::anonymized($request->getMethod(), $request->getUri(), \is_string($route) ? $route : null, $headers, $request->getClientIp(), $this->anonymizer);
+        return RequestSummary::anonymized($request->getMethod(), $request->getUri(), \is_string($route) ? $route : null, $headers, $request->getClientIp(), $this->anonymizer, $this->extraHeaders);
     }
 }

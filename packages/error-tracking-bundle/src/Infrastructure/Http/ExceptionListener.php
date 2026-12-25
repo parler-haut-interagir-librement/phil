@@ -9,12 +9,11 @@ use Phil\ErrorTracking\Severity;
 use Phil\ErrorTracking\Source;
 use Phil\ErrorTrackingBundle\Application\SafeCapture;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
-use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
- * Captures the exception a request ended in, with the summary of the request, before the kernel logs it. An HTTP
- * exception of a client error — a 404, a 403 — is left out unless the configuration asks for it: it is the visitor's
- * mistake, not the application's.
+ * Captures the exception a request ended in, with the summary of the request, before the kernel logs it. An
+ * exception of a client error — a 404, a 403, see {@see ClientErrors} — is left out unless the configuration asks for
+ * it.
  */
 final readonly class ExceptionListener
 {
@@ -29,7 +28,7 @@ final readonly class ExceptionListener
     {
         $throwable = $event->getThrowable();
 
-        if (!$this->clientErrors && $throwable instanceof HttpExceptionInterface && $throwable->getStatusCode() < 500) {
+        if (!$this->clientErrors && ClientErrors::contains($throwable)) {
             return;
         }
 

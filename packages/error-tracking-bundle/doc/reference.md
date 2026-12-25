@@ -11,11 +11,14 @@
 | `Phil\ErrorTrackingBundle\Application\BrowserErrorParser` | Reads a browser's report |
 | `Phil\ErrorTrackingBundle\Application\BrowserError` | A browser's report, read and bounded |
 | `Phil\ErrorTrackingBundle\Application\BrowserErrorReceiver` | The checks of the endpoint, then the capture |
+| `Phil\ErrorTrackingBundle\Application\BrowserAlerts` | The bound on the new groups the browsers' reports announce |
 | `Phil\ErrorTrackingBundle\Application\Receipt` | The outcome of a report, with its HTTP status |
 | `Phil\ErrorTrackingBundle\Application\Contract\ErrorGroupReader` | The reads of the pages and the purge |
+| `Phil\ErrorTrackingBundle\Application\Contract\OpenTransaction` | Whether a rollback of the application would take away what the store writes |
 | `Phil\ErrorTrackingBundle\Application\Message\AlertErrorGroup` | A queued alert: a fingerprint and an occurrence |
 | `Phil\ErrorTrackingBundle\Application\Exception\InvalidBrowserError` | A report the parser cannot read |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\ExceptionListener` | The exception of a request |
+| `Phil\ErrorTrackingBundle\Infrastructure\Http\ClientErrors` | Tells the exceptions that answer with a status below 500 |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\RequestSummaries` | The reduced request |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\BrowserErrorController` | The endpoint of the browsers |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\AdminController` | The administration pages |
@@ -34,6 +37,7 @@
 | `Phil\ErrorTrackingBundle\Infrastructure\Console\StatusCommand` | `phil:error-tracking:status` |
 | `Phil\ErrorTrackingBundle\Infrastructure\Monolog\ErrorTrackingHandler` | The Monolog handler |
 | `Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalErrorStore` | The groups and events through DBAL |
+| `Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalOpenTransaction` | The transaction of the connection of the store |
 | `Phil\ErrorTrackingBundle\Infrastructure\Doctrine\ErrorTables` | The two tables |
 | `Phil\ErrorTrackingBundle\Infrastructure\Doctrine\SchemaListener` | The tables in the ORM's schema |
 | `Phil\ErrorTrackingBundle\Infrastructure\RateLimiter\RateLimiterThrottle` | A throttle over `symfony/rate-limiter` |
@@ -50,7 +54,7 @@
 | `phil_error_tracking.monolog_handler` | yes | The Monolog handler |
 | `Phil\ErrorTrackingBundle\Application\AlertDestination` | yes | The destination of the alerts, as the container was built |
 | `phil_error_tracking.ip_anonymizer` | no | The truncation of the client's address |
-| `phil_error_tracking.group_throttle`, `phil_error_tracking.browser_throttle` | no | The throttles |
+| `phil_error_tracking.group_throttle`, `phil_error_tracking.browser_throttle`, `phil_error_tracking.browser_alerts_throttle` | no | The throttles |
 | `phil_error_tracking.browser_throttle.limit` | no | The limiter `phil_error_tracking.browser` of phil/rate-limit-bundle, with that bundle |
 
 ## Commands

@@ -8,8 +8,8 @@ use Doctrine\DBAL\Connection;
 use Override;
 
 /**
- * A connection on which another worker inserts the same group, with a title of its own, just before the first insert;
- * it counts the inserts asked of it.
+ * A connection on which another worker inserts the same group, with a title of its own, right after the store looked for
+ * it; it counts the inserts and the savepoints asked of it.
  */
 final class RacingConnection extends Connection
 {
@@ -17,15 +17,32 @@ final class RacingConnection extends Connection
 
     public int $inserts = 0;
 
+    public int $savepoints = 0;
+
+    #[Override]
+    public function createSavepoint(string $savepoint): void
+    {
+        ++$this->savepoints;
+        parent::createSavepoint($savepoint);
+    }
+
+    #[Override]
+    public function fetchOne(string $query, array $params = [], array $types = []): mixed
+    {
+        $found = parent::fetchOne($query, $params, $types);
+
+        if ($this->racing && str_starts_with($query, 'SELECT 1 ')) {
+            $this->racing = false;
+            parent::insert('phil_error_group', ['fingerprint' => $params[0], 'title' => 'Raced', 'status' => 'open', 'times_seen' => 99, 'first_seen_at' => '2026-11-01 08:00:00', 'last_seen_at' => '2026-11-01 08:00:00']);
+        }
+
+        return $found;
+    }
+
     #[Override]
     public function insert(string $table, array $data, array $types = []): int|string
     {
         ++$this->inserts;
-
-        if ($this->racing) {
-            $this->racing = false;
-            parent::insert($table, ['title' => 'Raced', 'times_seen' => 99] + $data, $types);
-        }
 
         return parent::insert($table, $data, $types);
     }

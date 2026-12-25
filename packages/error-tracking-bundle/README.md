@@ -57,6 +57,7 @@ and CSRF for the pages, Notifier for the alerts, RateLimiter for the throttles.
 | [Extension points](doc/extension-points.md) | The store, the alerter and the ignored exceptions. |
 | [Testing](doc/testing.md) | The bundle's tests, the fuzz target, and how to test an application that captures errors. |
 | [Reference](doc/reference.md) | Every class, service, route, command and template of the bundle. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

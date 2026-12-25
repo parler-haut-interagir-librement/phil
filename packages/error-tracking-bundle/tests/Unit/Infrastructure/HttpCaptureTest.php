@@ -9,8 +9,11 @@ use Phil\ErrorTracking\Source;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorParser;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorReceiver;
 use Phil\ErrorTrackingBundle\Infrastructure\Http\BrowserErrorController;
+use Phil\ErrorTrackingBundle\Infrastructure\Http\ClientErrors;
 use Phil\ErrorTrackingBundle\Infrastructure\Http\ExceptionListener;
 use Phil\ErrorTrackingBundle\Infrastructure\Http\RequestSummaries;
+use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\Exception\ConflictingEdit;
+use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\Exception\ServiceDown;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\Tracking;
 use Phil\IpAnonymizer\Truncation;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,10 +26,14 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\InsufficientAuthenticationException;
 use Throwable;
 
 #[CoversClass(RequestSummaries::class)]
 #[CoversClass(ExceptionListener::class)]
+#[CoversClass(ClientErrors::class)]
 #[CoversClass(BrowserErrorController::class)]
 final class HttpCaptureTest extends TestCase
 {
@@ -43,7 +50,7 @@ final class HttpCaptureTest extends TestCase
         self::assertSame('192.0.2.0', $summary->clientAddress);
         self::assertSame('text/html', $summary->headers['accept']);
         self::assertSame('example.com', $summary->headers['host']);
-        self::assertSame('PHPSESSID=x', $summary->headers['cookie']);
+        self::assertArrayNotHasKey('cookie', $summary->headers);
         self::assertNotContains('secret body', $summary->headers);
 
         $request->attributes->set('_route', ['not', 'a', 'name']);
@@ -56,7 +63,7 @@ final class HttpCaptureTest extends TestCase
         $request->headers->set('Accept-Language', ['fr-CA', 'en']);
         $request->headers->add(['X-Partial' => ['a', null]]);
 
-        $headers = new RequestSummaries(new Truncation())->summarize($request)->headers;
+        $headers = new RequestSummaries(new Truncation(), ['X-Partial'])->summarize($request)->headers;
 
         self::assertSame('fr-CA, en', $headers['accept-language']);
         self::assertSame('a', $headers['x-partial']);
@@ -75,10 +82,16 @@ final class HttpCaptureTest extends TestCase
                 'HTTP_CF_CONNECTING_IP' => '203.0.113.9',
                 'HTTP_TRUE_CLIENT_IP' => '203.0.113.9',
                 'HTTP_X_CLIENT_IP' => '203.0.113.9',
+                'HTTP_FLY_CLIENT_IP' => '203.0.113.9',
+                'HTTP_X_AZURE_CLIENTIP' => '203.0.113.9',
+                'HTTP_X_AZURE_SOCKETIP' => '203.0.113.9',
+                'HTTP_DO_CONNECTING_IP' => '203.0.113.9',
+                'HTTP_X_VERCEL_FORWARDED_FOR' => '203.0.113.9',
+                'HTTP_X_HOST_OF_TOMORROW' => '203.0.113.9',
                 'HTTP_ACCEPT' => 'text/html',
             ]);
 
-            $summary = new RequestSummaries(new Truncation())->summarize($request);
+            $summary = new RequestSummaries(new Truncation(), ['Fly-Client-IP', 'X-Forwarded-For'])->summarize($request);
         } finally {
             Request::setTrustedProxies([], Request::HEADER_X_FORWARDED_FOR);
         }
@@ -135,6 +148,35 @@ final class HttpCaptureTest extends TestCase
         new ExceptionListener($tracking->capture, new RequestSummaries(new Truncation()))->onKernelException($this->event(new HttpException($status), Request::create('/a')));
 
         self::assertSame([], $tracking->store->groups);
+    }
+
+    public function testARefusedAccessIsLeftOut(): void
+    {
+        $refused = [
+            new AccessDeniedException(),
+            new class extends AccessDeniedException {},
+            new AuthenticationException(),
+            new InsufficientAuthenticationException(),
+            new ConflictingEdit(),
+        ];
+
+        foreach ($refused as $exception) {
+            $tracking = new Tracking();
+            new ExceptionListener($tracking->capture, new RequestSummaries(new Truncation()))->onKernelException($this->event($exception, Request::create('/admin')));
+            self::assertSame([], $tracking->store->groups, $exception::class);
+
+            $asked = new Tracking();
+            new ExceptionListener($asked->capture, new RequestSummaries(new Truncation()), true)->onKernelException($this->event($exception, Request::create('/admin')));
+            self::assertCount(1, $asked->store->groups, $exception::class);
+        }
+    }
+
+    public function testAnUnavailableServiceIsCaptured(): void
+    {
+        $tracking = new Tracking();
+        new ExceptionListener($tracking->capture, new RequestSummaries(new Truncation()))->onKernelException($this->event(new ServiceDown(), Request::create('/a')));
+
+        self::assertCount(1, $tracking->store->groups);
     }
 
     public function testServerErrorsAndAskedClientErrorsAreCaptured(): void
