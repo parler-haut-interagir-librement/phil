@@ -10,6 +10,7 @@ use Phil\OrganizationsBundle\Application\Permission;
 use Phil\OrganizationsBundle\Application\RoleCatalog;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\ValueObject\Roles;
+use Phil\OrganizationsBundle\Infrastructure\DependencyInjection\AccessBundlePass;
 use Phil\OrganizationsBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\OrganizationsBundle\Infrastructure\DependencyInjection\OrganizationsServices;
 use Phil\OrganizationsBundle\Infrastructure\DependencyInjection\UnitServicesPass;
@@ -82,6 +83,7 @@ final class PhilOrganizationsBundle extends AbstractBundle
     #[Override]
     public function build(ContainerBuilder $container): void
     {
+        $container->addCompilerPass(new AccessBundlePass());
         $container->addCompilerPass(new UnitServicesPass());
         $container->addCompilerPass(new KitSubdirectoryPass());
     }

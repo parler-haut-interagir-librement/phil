@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\OrganizationsBundle\Infrastructure\DependencyInjection;
 
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
-use Phil\AccessBundle\Application\Contract\ModelContributor;
 use Phil\AccessLinks\TokenHasher;
 use Phil\OrganizationsBundle\Application\ActiveOrganization;
 use Phil\OrganizationsBundle\Application\Contract\ActiveChoiceStore;
@@ -96,6 +95,8 @@ final readonly class OrganizationsServices
     public const string SLUGGER = 'phil_organizations.slugger';
 
     public const string CONTRIBUTOR_TAG = 'phil_access.model_contributor';
+
+    private const string ACCESS_BUNDLE = 'PhilAccessBundle';
 
     private const array TUPLE_EVENTS = [
         MemberJoined::class => 'onMemberJoined',
@@ -329,9 +330,7 @@ final readonly class OrganizationsServices
      */
     private static function access(ContainerBuilder $container, array $config): void
     {
-        $installed = interface_exists(ModelContributor::class) && class_exists(RelationWriter::class);
-
-        if (!($config['access']['enabled'] ?? ($installed && $container->hasExtension('phil_access')))) {
+        if (!($config['access']['enabled'] ?? self::hasAccessBundle($container))) {
             return;
         }
 
@@ -351,5 +350,15 @@ final readonly class OrganizationsServices
         foreach (self::TUPLE_EVENTS as $event => $method) {
             $tuples->addTag('kernel.event_listener', ['event' => $event, 'method' => $method]);
         }
+    }
+
+    /**
+     * Read from `kernel.bundles`: an extension loads in a container of its own, without the extensions of the others.
+     */
+    private static function hasAccessBundle(ContainerBuilder $container): bool
+    {
+        $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+
+        return \is_array($bundles) && \array_key_exists(self::ACCESS_BUNDLE, $bundles);
     }
 }

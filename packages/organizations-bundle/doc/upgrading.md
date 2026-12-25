@@ -5,6 +5,19 @@
 A store of the application that implements `UnitStore` adds `activeChildNamed()`, which `Units::findOrCreate()` calls once
 the organization is locked: the first active unit by path that bears exactly the name directly under the parent.
 
+With `phil/access-bundle` registered and `access.enabled` left to `null`, the organizations, teams and units now join its
+model, and their memberships and roles are written as tuples: before, only `access.enabled: true` did it. So, unless the
+option was already set:
+
+- **The tuples of what is already there.** They are written as things change; the memberships from before the upgrade
+  have none. A one-off script writes, through the `RelationWriter` of `phil/access-bundle`, those that
+  [Integrations](integrations.md#philaccess-bundle) lists for each organization, team and unit. Until it has run, the
+  owners and administrators of those organizations hold no relation on them.
+- **The kinds.** An application that declared `organization`, `team` or `unit` in its own model contributor removes them,
+  or names those of the bundle otherwise with `access.organization_kind`, `access.team_kind` and `access.unit_kind`;
+  otherwise the container stops.
+- **To change nothing**, set `access.enabled: false`.
+
 ## From 0.2 to 0.3
 
 0.3 publishes the units in the access model of `phil/access-bundle`, as the organizations and teams are. Nothing

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d57afd86998f7e23e74e1af8b17f98a3d0388b43764840f931a35edaf577bbc -->
+<!-- phil-dev source-sha256=f02d585568f762bbb8d16fabd7d3a5eb1e28060cf099ee98bfa6bae6ead92d38 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_organizations`. Seule `invitations.hash_key` est obligatoire.
@@ -62,7 +62,7 @@ phil_organizations:
 | `invitations.purge_retention` | `30` | Les jours pendant lesquels une invitation expirée ou révoquée est conservée avant que `phil:organizations:purge-invitations` la supprime. |
 | `domain_join.enabled` | `false` | Si un membre dont l'adresse vérifiée se trouve dans le domaine vérifié d'une organisation peut la rejoindre. |
 | `domain_join.roles` | `[member]` | Les rôles avec lesquels un membre adhère par le domaine ; jamais `owner`. |
-| `access.enabled` | `null` | Si les adhésions et les rôles sont publiés comme relations et tuples de `phil/access-bundle` : `null` les publie dès que ce bundle est enregistré. |
+| `access.enabled` | `null` | Si les adhésions et les rôles sont publiés comme relations et tuples de `phil/access-bundle` : `null` les publie dès que ce bundle est enregistré ; `true` arrête le conteneur quand il ne l'est pas. |
 | `access.organization_kind` | `organization` | Le genre des organisations dans le modèle d'accès. |
 | `access.team_kind` | `team` | Le genre des équipes dans le modèle d'accès. |
 | `access.unit_kind` | `unit` | Le genre des unités dans le modèle d'accès ; `null` les en exclut, comme le fait un magasin qui ne garde aucune unité. |
