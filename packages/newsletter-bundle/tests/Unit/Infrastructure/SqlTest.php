@@ -13,6 +13,7 @@ use Doctrine\DBAL\Platforms\SQLitePlatform;
 use LogicException;
 use Phil\NewsletterBundle\Infrastructure\Dbal\Sql;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +38,34 @@ final class SqlTest extends TestCase
         $connection->method('getDatabasePlatform')->willReturn(new OraclePlatform());
 
         Sql::insertUnlessPresent($connection, 't', ['a' => 1], ['a']);
+    }
+
+    #[TestWith(['quota) VALUES (1); --'])]
+    #[TestWith([''])]
+    #[TestWith(["quota\n"])]
+    #[TestWith(['1quota'])]
+    #[TestWith(['Quota'])]
+    public function testANameThatIsNoColumnIsRefusedBeforeAnyQuery(string $column): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection->expects(self::never())->method('executeStatement');
+        $connection->expects(self::never())->method('update');
+        $connection->method('getDatabasePlatform')->willReturn(new SQLitePlatform());
+
+        foreach ([
+            static fn (): bool => Sql::insertUnlessPresent($connection, 't', ['id' => 'a', $column => 1], ['id']),
+            static fn (): bool => Sql::insertUnlessPresent($connection, 't', ['id' => 'a'], ['id', $column]),
+            static function () use ($connection, $column): void {
+                Sql::upsert($connection, 't', ['id' => 'a', $column => 1], ['id']);
+            },
+        ] as $write) {
+            try {
+                $write();
+                self::fail('Expected a refusal.');
+            } catch (LogicException $refused) {
+                self::assertSame(\sprintf('"%s" is not a column of the newsletter.', $column), $refused->getMessage());
+            }
+        }
     }
 
     public function testARowInsertedIsNotUpdated(): void

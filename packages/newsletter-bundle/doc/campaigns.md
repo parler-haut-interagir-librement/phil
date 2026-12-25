@@ -3,6 +3,8 @@
 A `Campaign` is one message to a list, or to a segment of it: a subject, a preheader — the line mail clients show
 after the subject —, a body in Markdown, the template that lays it out, the sender profile it goes out with, how its
 clicks are counted, and its author. It is edited while it is a draft, approved, scheduled or sent now, and sent once.
+Its body holds 262,144 bytes at most (`Campaign::MAX_BODY_BYTES`), since it is laid out again for each recipient; a longer
+one is refused with `InvalidNewsletterValue`.
 
 ```php
 use Phil\NewsletterBundle\Application\Campaigns;

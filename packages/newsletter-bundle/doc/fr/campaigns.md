@@ -1,10 +1,12 @@
-<!-- phil-dev source-sha256=a66a98302ef6cb07c34f1d9158905cb28785109855327210d264c8126d9d31d9 -->
+<!-- phil-dev source-sha256=f2224c941e5bca3843744e2f402b2848b9196e7cbed2279f8b959ae30192e7f9 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
 clients de courriel montrent après le sujet —, un corps en Markdown, le gabarit qui le met en page, le profil
 d'expéditeur avec lequel il part, la façon dont ses clics sont comptés, et son auteur. Elle se modifie tant qu'elle est
-un brouillon, est approuvée, planifiée ou envoyée tout de suite, et est envoyée une seule fois.
+un brouillon, est approuvée, planifiée ou envoyée tout de suite, et est envoyée une seule fois. Son corps tient en
+262 144 octets au plus (`Campaign::MAX_BODY_BYTES`), puisqu'il est mis en page de nouveau pour chaque destinataire ; un
+corps plus long est refusé avec `InvalidNewsletterValue`.
 
 ```php
 use Phil\NewsletterBundle\Application\Campaigns;

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86f1ac9592d19c59151e1267caf7ab3a8872a95a43c638ac74ce3e446f041d1e -->
+<!-- phil-dev source-sha256=91e35ba0c2d87ec7431a2edd25ed25a25544851d26f804d5b1319c149b3e1f06 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -145,6 +145,11 @@ qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
   [Les gabarits des administrateurs et des membres](doc/fr/campaigns.md#les-gabarits-des-administrateurs-et-des-membres).
 - L'adresse d'un abonné n'atteint plus les journaux de Messenger quand un serveur de courriel la refuse : `MailNotSent`
   nomme le message, la classe de l'échec et son code.
+- **Rupture.** Le corps d'une campagne tient en 262 144 octets au plus, `Campaign::MAX_BODY_BYTES`, la borne que son aperçu
+  avait déjà : il est mis en page de nouveau pour chaque destinataire. Un corps plus long est refusé avec
+  `InvalidNewsletterValue`, et celui qui est déjà gardé ne peut plus être lu : raccourcissez-le avant la mise à niveau.
+- Les noms des colonnes que les dépôts DBAL insèrent sont vérifiés avant toute requête. Aucun ne venait d'une requête
+  HTTP.
 - Taper l'adresse d'un abonné actif dans le formulaire d'une liste à double confirmation l'y abonnait tout de suite, même
   à une liste qu'il avait quittée, et la preuve disait qu'il avait consenti : la confirmation lui est maintenant envoyée
   d'abord. Voir [Les listes et les abonnés](doc/fr/subscriptions.md#les-listes-et-les-abonnés).

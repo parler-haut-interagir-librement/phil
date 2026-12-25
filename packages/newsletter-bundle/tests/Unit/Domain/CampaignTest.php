@@ -66,6 +66,32 @@ final class CampaignTest extends TestCase
         self::assertSame([CampaignStatus::Sent, $at, $at], [$restored->status, $restored->scheduledAt, $restored->sentAt]);
     }
 
+    public function testABodyIsBoundedInBytes(): void
+    {
+        // Two bytes a character: the bound is one of bytes.
+        $longest = str_repeat('é', Campaign::MAX_BODY_BYTES / 2);
+        $at = new DateTimeImmutable('@1800000000');
+        $campaign = new Campaign('c', Site::default(), 'l', 'S', $longest);
+        $campaign->edit('S', $longest, '', null, null, null, ClickTracking::Off);
+        $campaign->approve('bob', $at, false);
+
+        foreach ([
+            static fn (): Campaign => new Campaign('d', Site::default(), 'l', 'S', $longest.'a'),
+            static function () use ($campaign, $longest): void {
+                $campaign->edit('Other', $longest.'a', '', null, null, null, ClickTracking::Off);
+            },
+        ] as $change) {
+            try {
+                $change();
+                self::fail('Expected a refusal.');
+            } catch (InvalidNewsletterValue $refused) {
+                self::assertSame('The body of a campaign holds at most 262144 bytes.', $refused->getMessage());
+            }
+        }
+
+        self::assertSame(['S', $longest, true], [$campaign->subject, $campaign->body, $campaign->isApproved()]);
+    }
+
     public function testASubjectIsShortAndPlain(): void
     {
         foreach (['', '  ', str_repeat('é', 201), "a\rb"] as $subject) {

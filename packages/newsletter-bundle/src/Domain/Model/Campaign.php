@@ -22,6 +22,11 @@ use Phil\NewsletterBundle\Domain\ValueObject\Site;
  */
 final class Campaign
 {
+    /**
+     * The most a body holds, in bytes: it is laid out again for each recipient.
+     */
+    public const int MAX_BODY_BYTES = 262_144;
+
     public private(set) CampaignStatus $status = CampaignStatus::Draft;
 
     public private(set) ?DateTimeImmutable $scheduledAt = null;
@@ -50,6 +55,7 @@ final class Campaign
         public readonly ?string $author = null,
     ) {
         $this->checkSubject($subject);
+        $this->checkBody($body);
 
         $this->checkWriter('author', $author);
     }
@@ -84,6 +90,7 @@ final class Campaign
 
         $this->checkSubject($subject);
         $this->checkWriter('editor', $editor);
+        $this->checkBody($body);
         $this->subject = $subject;
         $this->body = $body;
         $this->preheader = $preheader;
@@ -202,6 +209,13 @@ final class Campaign
     {
         if (null !== $user && ('' === trim($user) || mb_strlen($user) > 191)) {
             throw InvalidNewsletterValue::because(\sprintf('The %s of a campaign is not blank and holds at most 191 characters.', $who));
+        }
+    }
+
+    private function checkBody(string $body): void
+    {
+        if (\strlen($body) > self::MAX_BODY_BYTES) {
+            throw InvalidNewsletterValue::because(\sprintf('The body of a campaign holds at most %d bytes.', self::MAX_BODY_BYTES));
         }
     }
 

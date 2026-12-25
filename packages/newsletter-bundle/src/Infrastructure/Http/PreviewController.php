@@ -8,6 +8,7 @@ use Phil\NewsletterBundle\Application\Content\ContentRenderer;
 use Phil\NewsletterBundle\Application\Contract\CurrentSite;
 use Phil\NewsletterBundle\Domain\Contract\TemplateRepository;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
+use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -19,7 +20,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  */
 final readonly class PreviewController
 {
-    public const int MAX_BYTES = 262_144;
+    public const int MAX_BYTES = Campaign::MAX_BODY_BYTES;
 
     public function __construct(
         private ContentRenderer $renderer,
