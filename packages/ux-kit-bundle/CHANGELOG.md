@@ -113,6 +113,7 @@ The next version is 0.11.0-alpha.
 
 ### Fixed
 
+- `DatePicker` takes a day the calendar does not have, such as `2026-02-30`, for no date, instead of March 2.
 - `BrowserTestCase::open()` shows a page that moves, whatever the machine or Panther says of `prefers-reduced-motion`:
   run without `PANTHER_NO_REDUCED_MOTION`, a suite failed on everything it meant to watch moving. A test that wants
   reduced motion asks for it with `emulate()`, new in the class as `command()` is, which a suite no longer writes

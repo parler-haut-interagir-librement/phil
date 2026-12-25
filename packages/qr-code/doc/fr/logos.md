@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=505886fd58b4f77f72918025d8898bca0d5c7624783ab6c9d8fe0510aa7e3737 -->
+<!-- phil-dev source-sha256=a5aa47cd9be9a0eeedce57de22d8f1f9967d0f587aac195834b023a0fcb58c35 -->
 # Logos
 
 Un logo se place dans la zone qu'un code garde en son centre, et la correction d'erreurs compense les modules qu'il
@@ -30,3 +30,10 @@ premiers octets, jamais par un nom de fichier ou un type de média fourni par qu
 | `PngWriter` | PNG, JPEG, WebP | dessiné avec GD, ajusté et centré, la transparence fondue sur la couleur claire |
 
 Gardez une marge claire dans le logo lui-même et un fort contraste autour : les modules propres à la zone sont clairs.
+
+## Un logo SVG
+
+Un SVG est gardé tel quel : `Logo` vérifie sa taille et qu'il s'agit d'un SVG, jamais ce qu'il contient, et `dataUri()` ne
+le purifie pas. Dans l'`<image>` de `SvgWriter`, il n'exécute aucun script et ne charge rien ; la même URI `data:` ouverte
+comme page, ou les octets écrits dans la page, le feraient. Prenez le logo dans la configuration de l'application, jamais
+d'un visiteur, ou purifiez-le d'abord, avec `phil/svg-sanitizer` par exemple.

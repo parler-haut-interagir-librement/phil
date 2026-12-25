@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69af843b673f24b7c526fea7181d2bbf7b8799093d06b206edbaf8acb25bf463 -->
+<!-- phil-dev source-sha256=a927b28258c2a0070b4fa42cccbb9caeb72a41be646012abbfde1cc6796ba655 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -117,6 +117,7 @@ La prochaine version est la 0.11.0-alpha.
 
 ### Corrigé
 
+- `DatePicker` prend un jour que le calendrier n'a pas, comme `2026-02-30`, pour aucune date, au lieu du 2 mars.
 - `BrowserTestCase::open()` montre une page qui bouge, quoi que la machine ou Panther dise de `prefers-reduced-motion` :
   lancée sans `PANTHER_NO_REDUCED_MOTION`, une suite échouait sur tout ce qu'elle voulait voir bouger. Un test qui veut
   le mouvement réduit le demande par `emulate()`, nouvelle dans la classe comme `command()`, qu'une suite n'écrit plus

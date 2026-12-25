@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0837881b086089c1a3de23607aa285921f50888bc7cefcff87515cdf1f43dc28 -->
+<!-- phil-dev source-sha256=130cb636157f9cde7186dc2f8b4f9309acc40b85c03fe61aed5988df5b76235f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,7 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Sécurité
 
+- La marque d'un composant se reconnaît par une comparaison de son nonce en temps constant.
 - Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 - Exige `phil/markup` 0.6.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
