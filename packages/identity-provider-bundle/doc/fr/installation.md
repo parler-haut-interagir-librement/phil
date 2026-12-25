@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f474fe0ac62036a0a29fa3a2910fbdb1e923ced6f24909564f3d90f481ee205 -->
+<!-- phil-dev source-sha256=31bdb797e7c96f0df14735407294bd0223a66cbc6b71b30c954910a7d3969ac7 -->
 # Installation
 
 ```sh
@@ -33,7 +33,8 @@ utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/
 
 ## Mise à niveau depuis 0.8
 
-- `secrets.allow_plaintext_secrets` disparaît : retirez-le, et réglez `secrets.kms_key` (voir [la clé](totp.md)), dans
+- `secrets.allow_plaintext_secrets` disparaît : retirez-le — les recettes d'avant la 0.9 l'écrivaient sous `when@test`
+  dans `config/packages/phil_identity_provider.yaml`, et l'environnement de test ne démarre pas avec lui —, et réglez `secrets.kms_key` (voir [la clé](totp.md)), dans
   l'environnement de test aussi quand il active `totp` ou `oidc`. Lancez ensuite une fois
   `bin/console phil:identity-provider:seal-signing-keys`, juste après la mise à jour : une clé de signature gardée en
   clair ne signe rien d'ici là. Une clé qui était en clair l'est aussi dans les sauvegardes de la base : renouvelez-la,

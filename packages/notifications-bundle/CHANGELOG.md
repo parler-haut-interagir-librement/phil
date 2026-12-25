@@ -16,7 +16,8 @@ The next version is 0.8.0-alpha.
 - `NotificationsPrivacy`: with `phil/privacy-bundle` 0.6.4 or later, a member's notifications, preferences and push
   subscriptions are part of their access and erasure requests, which left them out until the application wrote its own
   exporter and eraser. The erasure also deletes the notifications the others received about the member, and removes the
-  member from those they caused. See [Privacy](doc/privacy.md).
+  member from those they caused. Remove your own exporter and eraser: see
+  [Upgrading from 0.7](doc/installation.md#upgrading-from-07) and [Privacy](doc/privacy.md).
 - `phil_notifications.member_subject_type`: the type of a subject that names a member, `member` by default.
 - `MemberNotifications`, which both stores of the bundle implement, and `DbalPreferences::chosenBy()`, null for a
   recipient who never chose.

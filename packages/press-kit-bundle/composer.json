@@ -49,8 +49,11 @@
         "symfony/yaml": "^8.2"
     },
     "suggest": {
+        "doctrine/doctrine-bundle": "To give the doctrine store its connection",
         "doctrine/orm": "To add the press-kit table to the schema the ORM generates, so that a migration creates it",
-        "phil/share-links": "To let journalists read a press release before its embargo, through a link of the application"
+        "phil/share-links": "To let journalists read a press release before its embargo, through a link of the application",
+        "symfony/translation": "To write the texts of the pages in the language of the visitor",
+        "symfony/twig-bundle": "To draw the pages of the kits"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

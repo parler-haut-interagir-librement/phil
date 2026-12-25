@@ -16,6 +16,7 @@ use Phil\ConversationBundle\Domain\Reception\WhoCanWrite;
 use Phil\ConversationBundle\Domain\ValueObject\InboxEntry;
 use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
 use Phil\ConversationBundle\Infrastructure\Doctrine\KeyRotation;
+use Phil\ConversationBundle\Tests\Unit\Fixture\CopiesTheBlocks;
 use Phil\ConversationBundle\Tests\Unit\Fixture\RacingClock;
 use Phil\ConversationBundle\Tests\Unit\Fixture\SealerStandIn;
 use Phil\ConversationBundle\Tests\Unit\Fixture\Store;
@@ -24,10 +25,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * The bundle's tables and queries on a real server, read from the environment: the tables created from
  * `ConversationTables`, the conversations, inboxes and pages kept and read back, the moments in UTC, the unique direct
- * conversation, the erasure, and a rotation of the master key.
+ * conversation, the erasure, a rotation of the master key, and the blocks of 0.2 copied before their table goes.
  */
 abstract class ServerTestCase extends TestCase
 {
+    use CopiesTheBlocks;
+
     private Connection $connection;
 
     /**
@@ -174,6 +177,11 @@ abstract class ServerTestCase extends TestCase
         self::assertSame(['subjects' => 1, 'bodies' => 2], $rotation->rotate());
         self::assertSame(['subjects' => 0, 'bodies' => 0], $rotation->pending());
         self::assertSame(['One', 'Two'], $this->bodies($after->repository->messages($group->id, 5)));
+    }
+
+    private function upgraded(): Connection
+    {
+        return $this->connection;
     }
 
     /**

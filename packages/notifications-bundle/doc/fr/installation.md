@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca907a5c849c9a983e51a4e5eaa1e7f75c8e3309dca3314c6efcf460987a9662 -->
+<!-- phil-dev source-sha256=6f8e476fcbbd6f1fd7aac5601299938fcc5d4737bc8e8aa772beba0285e9f3a4 -->
 # Installation
 
 ## Prérequis
@@ -73,6 +73,9 @@ brise une clé. Les lignes qu'une collation insensible à la casse avait déjà 
 
 ## Mise à niveau depuis 0.7
 
+- Avec `phil/privacy-bundle`, retirez votre propre exportateur et votre propre effaceur de notifications, que
+  `NotificationsPrivacy` remplace : un module nommé lui aussi `notifications` arrête toutes les demandes d'accès et
+  d'effacement avec `MisconfiguredPrivacy`.
 - **Une migration est obligatoire** avec `store: dbal` : `doctrine:migrations:diff` écrit celle qui crée
   `phil_notification_digest_run`. Exécutez-la avant le prochain résumé, qui échoue sans la table.
 - Un résumé ne contient plus les types sans le canal `email`, ni ceux dont le destinataire a refusé le courriel. Un type

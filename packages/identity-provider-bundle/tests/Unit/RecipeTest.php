@@ -15,8 +15,9 @@ use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterf
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * The Flex recipes: they register the bundle, copy a configuration the bundle accepts as is and import the routes of
- * the modules; from 0.3, the links of the emails point to the origin of APP_PUBLIC_ORIGIN, null while it is unset.
+ * The Flex recipes: they register the bundle and import the routes of the modules. The one of this version copies a
+ * configuration the bundle accepts as is, whose links in the emails point to the origin of APP_PUBLIC_ORIGIN, null while
+ * it is unset; the earlier ones stay as published, for the versions that still know their options.
  */
 #[CoversNothing]
 final class RecipeTest extends TestCase
@@ -30,6 +31,7 @@ final class RecipeTest extends TestCase
     {
         yield '0.1' => ['0.1'];
         yield '0.3' => ['0.3'];
+        yield '0.9' => ['0.9'];
     }
 
     #[DataProvider('versions')]
@@ -41,11 +43,10 @@ final class RecipeTest extends TestCase
         self::assertSame(['phil_identity_provider' => ['resource' => '.', 'type' => 'phil_identity_provider']], Yaml::parseFile(self::RECIPES.'/'.$version.'/config/routes/phil_identity_provider.yaml'));
     }
 
-    #[DataProvider('versions')]
-    public function testTheBundleAcceptsTheCopiedConfigurationInEveryEnvironment(string $version): void
+    public function testTheBundleAcceptsTheCopiedConfigurationInEveryEnvironment(): void
     {
         /** @var array{phil_identity_provider: array<string, mixed>, 'when@test': array{phil_identity_provider: array<string, mixed>}} $config */
-        $config = Yaml::parseFile(self::RECIPES.'/'.$version.'/config/packages/phil_identity_provider.yaml');
+        $config = Yaml::parseFile(self::RECIPES.'/0.9/config/packages/phil_identity_provider.yaml');
         $configuration = $this->configuration();
 
         $processed = new Processor()->processConfiguration($configuration, [$config['phil_identity_provider']]);
@@ -55,10 +56,10 @@ final class RecipeTest extends TestCase
         self::assertSame('memory', $test['store']);
     }
 
-    public function testTheRecipeOfTheVersionThatRefusesToBootWithoutAnOriginReadsItFromTheEnvironment(): void
+    public function testTheRecipeReadsTheOriginTheBundleRefusesToBootWithoutFromTheEnvironment(): void
     {
         /** @var array{phil_identity_provider: array<string, mixed>} $config */
-        $config = Yaml::parseFile(self::RECIPES.'/0.3/config/packages/phil_identity_provider.yaml');
+        $config = Yaml::parseFile(self::RECIPES.'/0.9/config/packages/phil_identity_provider.yaml');
 
         $processed = new Processor()->processConfiguration($this->configuration(), [$config['phil_identity_provider']]);
 

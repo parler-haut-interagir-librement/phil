@@ -23,6 +23,10 @@ address, question and answer unreadable.
 php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'   # then SECRET_SANTA_SECRET=... in your secrets
 ```
 
+The Flex recipe reads the secret from `SECRET_SANTA_SECRET` and adds that variable to `.env`, empty: set it in
+`.env.local` or the secrets vault with the deployment. Until then, the exchanges stop, and so do all the access and
+erasure requests of `phil/privacy-bundle`, which calls every module.
+
 ## The tables
 
 With `doctrine/orm` installed, the three tables join the schema the ORM generates for their connection, and

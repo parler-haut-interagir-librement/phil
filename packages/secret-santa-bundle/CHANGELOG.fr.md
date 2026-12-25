@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=42845f9e243d82489d99b712b300a1186788bf8d092fc9ae937b5c699e6ec322 -->
+<!-- phil-dev source-sha256=3b4cd18755801753056b97bf363d4814bfe4f50406136843df717096e15d3ffa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,7 @@ La prochaine version est la 0.1.0-alpha.
 - `withdrawAddress()`, et l'export et l'effacement de phil/privacy-bundle : l'adresse, les questions et les réponses d'une
   personne. Son identifiant reste dans l'échange et son tirage scellé jusqu'à la fermeture.
 - `close()`, qui oublie un échange avec tout ce qui est gardé avec lui.
-- La recette Flex, avec un secret de scellement lu dans `SECRET_SANTA_SECRET`.
+- La recette Flex, avec un secret de scellement lu dans `SECRET_SANTA_SECRET`, qu'elle ajoute à `.env`, vide : chaque
+  site règle le sien.
 - Le squelette du paquet, sa documentation dans `doc/`, et `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`,
   chacun avec son jumeau français à côté.

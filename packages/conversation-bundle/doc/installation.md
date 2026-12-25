@@ -97,6 +97,80 @@ The blocks between members are required. Install phil/user-blocks-bundle, or ali
 your own blocks; the container stops and says so until then. `Reception` takes the `ParticipantInteractions` as its
 second argument, without a default, and the contacts after it.
 
+#### Copying the blocks before their table goes
+
+**The migration drops `phil_conversation_block`, and the blocks between members with it: nothing brings them back but a
+backup.** Whoever was blocked could then write again to the member who blocked them. Back up the database, then keep
+this order:
+
+1. Install phil/user-blocks-bundle, upgrade this bundle and run `doctrine:migrations:diff`. Do not run the migration
+   yet: it creates `phil_user_blocks_restriction` and drops `phil_conversation_block` with nothing in between.
+2. In its `up()`, put the two queries of your database after `CREATE TABLE phil_user_blocks_restriction` and right
+   before `DROP TABLE phil_conversation_block`, each in its own `$this->addSql()`. If an earlier migration created the
+   first table, only the second line counts.
+3. Run `doctrine:migrations:migrate`.
+
+The first query turns a mute, an ignore or a block with an end that a member already holds on the same person into a
+block for good, as the old one was; the second copies the others. The table did not keep when a block was taken: they
+are dated from the copy.
+
+```sql
+-- MySQL and MariaDB
+UPDATE phil_user_blocks_restriction SET level = 'block', ends_at = NULL
+WHERE EXISTS (
+    SELECT 1 FROM phil_conversation_block b
+    WHERE b.participant = phil_user_blocks_restriction.owner
+        AND CONCAT('member:', b.blocked) = phil_user_blocks_restriction.target
+);
+INSERT INTO phil_user_blocks_restriction (owner, target, level, since, ends_at)
+SELECT b.participant, CONCAT('member:', b.blocked), 'block', UTC_TIMESTAMP(), NULL
+FROM phil_conversation_block b
+WHERE NOT EXISTS (
+    SELECT 1 FROM phil_user_blocks_restriction r
+    WHERE r.owner = b.participant AND r.target = CONCAT('member:', b.blocked)
+);
+```
+
+```sql
+-- PostgreSQL
+UPDATE phil_user_blocks_restriction SET level = 'block', ends_at = NULL
+WHERE EXISTS (
+    SELECT 1 FROM phil_conversation_block b
+    WHERE b.participant = phil_user_blocks_restriction.owner
+        AND 'member:' || b.blocked = phil_user_blocks_restriction.target
+);
+INSERT INTO phil_user_blocks_restriction (owner, target, level, since, ends_at)
+SELECT b.participant, 'member:' || b.blocked, 'block', CURRENT_TIMESTAMP AT TIME ZONE 'UTC', NULL
+FROM phil_conversation_block b
+WHERE NOT EXISTS (
+    SELECT 1 FROM phil_user_blocks_restriction r
+    WHERE r.owner = b.participant AND r.target = 'member:' || b.blocked
+);
+```
+
+```sql
+-- SQLite
+UPDATE phil_user_blocks_restriction SET level = 'block', ends_at = NULL
+WHERE EXISTS (
+    SELECT 1 FROM phil_conversation_block b
+    WHERE b.participant = phil_user_blocks_restriction.owner
+        AND 'member:' || b.blocked = phil_user_blocks_restriction.target
+);
+INSERT INTO phil_user_blocks_restriction (owner, target, level, since, ends_at)
+SELECT b.participant, 'member:' || b.blocked, 'block', CURRENT_TIMESTAMP, NULL
+FROM phil_conversation_block b
+WHERE NOT EXISTS (
+    SELECT 1 FROM phil_user_blocks_restriction r
+    WHERE r.owner = b.participant AND r.target = 'member:' || b.blocked
+);
+```
+
+The queries name the default tables, on one connection: change `phil_user_blocks_` if you set `table_prefix`. With the
+two bundles on two connections, or your own blocks behind `ParticipantInteractions`, copy each pair `participant`,
+`blocked` with your code, and drop the table only in a later migration.
+
+#### The collation of the participants
+
 On MySQL and MariaDB, run `doctrine:migrations:diff`, or change the three columns yourself:
 
 ```sql
