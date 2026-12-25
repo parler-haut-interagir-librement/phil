@@ -155,6 +155,30 @@ final class InMemoryElectionRepository implements ElectionRepository
     }
 
     #[Override]
+    public function createdBy(string $member, int $limit, ?string $after = null): array
+    {
+        $elections = array_filter($this->elections, static fn (Election $election): bool => $election->createdBy() === $member);
+
+        return array_map(static fn (Election $election): Election => clone $election, $this->after($elections, $limit, $after));
+    }
+
+    #[Override]
+    public function candidaciesOf(string $member, int $limit, ?string $after = null): array
+    {
+        $candidacies = array_filter($this->candidacies, static fn (Candidacy $candidacy): bool => $candidacy->member() === $member);
+
+        return array_map(static fn (Candidacy $candidacy): Candidacy => clone $candidacy, $this->after($candidacies, $limit, $after));
+    }
+
+    #[Override]
+    public function decidedBy(string $member, int $limit, ?string $after = null): array
+    {
+        $decided = array_filter($this->decisions, static fn (array $decisions): bool => array_any($decisions, static fn (Decision $decision): bool => $decision->actor === $member));
+
+        return $this->after(array_combine(array_keys($decided), array_keys($decided)), $limit, $after);
+    }
+
+    #[Override]
     public function forget(string $member, string $standIn, string $standInName): int
     {
         $changed = 0;
@@ -196,6 +220,21 @@ final class InMemoryElectionRepository implements ElectionRepository
         $this->elections = [];
         $this->candidacies = [];
         $this->decisions = [];
+    }
+
+    /**
+     * @template T
+     *
+     * @param array<string, T> $rows
+     *
+     * @return list<T>
+     */
+    private function after(array $rows, int $limit, ?string $after): array
+    {
+        $rows = array_filter($rows, static fn (string $id): bool => $id > ($after ?? ''), \ARRAY_FILTER_USE_KEY);
+        ksort($rows, \SORT_STRING);
+
+        return \array_slice(array_values($rows), 0, $limit);
     }
 
     private function journal(Election $election): void

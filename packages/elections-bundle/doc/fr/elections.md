@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=028a2e4b0366ba2b8bc00d663a4d431d7ae1c63b720a3d9d990cbebd327038e7 -->
+<!-- phil-dev source-sha256=aec9522ebe868d43a5c15086c2aca9d222476eae30edff246c6caeb3335f6b98 -->
 # Mener une élection
 
 ## Les phases
@@ -159,7 +159,11 @@ a perdu est supprimé, et les candidatures qu'il a éliminées restent en lice.
 Chaque changement diffuse un événement qui ne porte que des identifiants ; voir
 [Points d'extension](extension-points.md#les-événements).
 
-## L'effacement
+## L'export et l'effacement
+
+`ElectionMaintenance::export()` donne ce que les élections gardent d'un membre : les élections qu'il a créées, ses
+candidatures avec leurs déclarations et leurs réponses, et les décisions qu'il a prises, sans nommer le candidat visé
+par une décision.
 
 `ElectionMaintenance::forget()` oublie un membre effacé : les élections qu'il a créées passent au remplaçant ; ses
 candidatures lui passent aussi, sous son nom, sans leurs déclarations ni leurs réponses, en gardant leur état, pour
@@ -168,3 +172,6 @@ par le remplaçant suivi de l'identifiant de la candidature, `deleted-member-01J
 qu'il a prises nomment le remplaçant dans les journaux. Les bulletins restent dans phil/poll-bundle : un bulletin
 anonyme ne nomme pas d'électeur, et l'application efface un bulletin nominatif par le bundle de sondages. Le nom sous
 lequel un candidat s'est présenté reste l'étiquette de l'option du sondage.
+
+Quand phil/privacy-bundle est installé, `ElectionsPrivacy` fait les deux dans les demandes d'accès et d'effacement d'une
+personne, comme module `elections`, sans rien configurer.

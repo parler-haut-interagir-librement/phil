@@ -8,7 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later installed, `ElectionsPrivacy` joins the requests of a person: the export of
+  the elections they created, their candidacies and their decisions, and their erasure. `ElectionMaintenance::export()`
+  gives the same data to an application without it.
+
+### Changed
+
+- **Break**: `ElectionRepository` lists what a member did, by `createdBy()`, `candidaciesOf()` and `decidedBy()`: a
+  store of your own implements the three.
 
 ### Fixed
 

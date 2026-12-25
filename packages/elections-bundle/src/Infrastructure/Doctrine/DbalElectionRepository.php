@@ -199,6 +199,27 @@ final readonly class DbalElectionRepository implements ElectionRepository
     }
 
     #[Override]
+    public function createdBy(string $member, int $limit, ?string $after = null): array
+    {
+        return array_map($this->election(...), $this->ofMember('SELECT * FROM '.ElectionTables::ELECTIONS.' WHERE created_by = ? AND id > ? ORDER BY id', $member, $limit, $after));
+    }
+
+    #[Override]
+    public function candidaciesOf(string $member, int $limit, ?string $after = null): array
+    {
+        return array_map($this->candidacyOfRow(...), $this->ofMember('SELECT * FROM '.ElectionTables::CANDIDACIES.' WHERE member = ? AND id > ? ORDER BY id', $member, $limit, $after));
+    }
+
+    #[Override]
+    public function decidedBy(string $member, int $limit, ?string $after = null): array
+    {
+        return array_map(
+            fn (array $row): string => $this->string($row['election_id']),
+            $this->ofMember('SELECT DISTINCT election_id FROM '.ElectionTables::DECISIONS.' WHERE actor = ? AND election_id > ? ORDER BY election_id', $member, $limit, $after),
+        );
+    }
+
+    #[Override]
     public function forget(string $member, string $standIn, string $standInName): int
     {
         return $this->connection->transactional(function (Connection $connection) use ($member, $standIn, $standInName): int {
@@ -224,6 +245,14 @@ final readonly class DbalElectionRepository implements ElectionRepository
 
             return (int) $elections + \count($candidacies);
         });
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function ofMember(string $sql, string $member, int $limit, ?string $after): array
+    {
+        return $this->connection->fetchAllAssociative($this->connection->getDatabasePlatform()->modifyLimitQuery($sql, $limit), [$member, $after ?? '']);
     }
 
     /**

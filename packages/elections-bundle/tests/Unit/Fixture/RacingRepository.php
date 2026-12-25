@@ -100,6 +100,24 @@ final class RacingRepository implements ElectionRepository
     }
 
     #[Override]
+    public function createdBy(string $member, int $limit, ?string $after = null): array
+    {
+        return $this->inner->createdBy($member, $limit, $after);
+    }
+
+    #[Override]
+    public function candidaciesOf(string $member, int $limit, ?string $after = null): array
+    {
+        return $this->inner->candidaciesOf($member, $limit, $after);
+    }
+
+    #[Override]
+    public function decidedBy(string $member, int $limit, ?string $after = null): array
+    {
+        return $this->inner->decidedBy($member, $limit, $after);
+    }
+
+    #[Override]
     public function forget(string $member, string $standIn, string $standInName): int
     {
         return $this->inner->forget($member, $standIn, $standInName);

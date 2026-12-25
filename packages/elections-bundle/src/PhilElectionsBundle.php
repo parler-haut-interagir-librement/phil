@@ -22,8 +22,10 @@ use Phil\ElectionsBundle\Infrastructure\Doctrine\ElectionSchemaListener;
 use Phil\ElectionsBundle\Infrastructure\Memory\InMemoryElectionRepository;
 use Phil\ElectionsBundle\Infrastructure\Policy\ConfiguredElectionPolicy;
 use Phil\ElectionsBundle\Infrastructure\Poll\ElectionPollPolicy;
+use Phil\ElectionsBundle\Infrastructure\Privacy\ElectionsPrivacy;
 use Phil\PollBundle\Application\Contract\PollPolicy;
 use Phil\PollBundle\Application\Polls;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Random\Randomizer;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -47,6 +49,11 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilElectionsBundle extends AbstractBundle
 {
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string ERASER_TAG = 'phil_privacy.eraser';
+
     #[Override]
     protected string $extensionAlias = 'phil_elections';
 
@@ -170,6 +177,10 @@ final class PhilElectionsBundle extends AbstractBundle
         $services->set(AdvanceCommand::class)
             ->args([new Reference(ElectionCycle::class)])
             ->tag('console.command', ['command' => AdvanceCommand::NAME, 'description' => AdvanceCommand::DESCRIPTION]);
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(ElectionsPrivacy::class)->args([new Reference(ElectionMaintenance::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);
+        }
 
         if ($config['decorate_poll_policy']) {
             $services->set(ElectionPollPolicy::class)

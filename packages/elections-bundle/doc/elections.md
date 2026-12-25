@@ -153,7 +153,11 @@ the candidacies it eliminated stay standing.
 
 Every change dispatches an event carrying identifiers only; see [Extension points](extension-points.md#the-events).
 
-## Erasure
+## Export and erasure
+
+`ElectionMaintenance::export()` gives what the elections hold about a member: the elections they created, their
+candidacies with their statements and answers, and the decisions they made, without naming the candidate a decision was
+about.
 
 `ElectionMaintenance::forget()` forgets an erased member: the elections they created pass to the stand-in; their
 candidacies pass to it too, under its name, without their statements or their answers, keeping their state, so that a
@@ -162,3 +166,6 @@ stand-in followed by the identifier of the candidacy, `deleted-member-01JDRZ0000
 made name the stand-in in the journals. The ballots stay in phil/poll-bundle: an anonymous ballot names no voter, and a
 named one is erased by the application through the poll bundle. The name a candidate stood under stays as the label of
 the poll's option.
+
+With phil/privacy-bundle installed, `ElectionsPrivacy` does both in a person's access and erasure requests, as the
+module `elections`, with nothing to configure.

@@ -77,6 +77,28 @@ interface ElectionRepository
     public function decisions(string $electionId): array;
 
     /**
+     * The elections a member created, by identifier, from the one after `$after`.
+     *
+     * @return list<Election>
+     */
+    public function createdBy(string $member, int $limit, ?string $after = null): array;
+
+    /**
+     * The candidacies of a member, standing or not, by identifier, from the one after `$after`.
+     *
+     * @return list<Candidacy>
+     */
+    public function candidaciesOf(string $member, int $limit, ?string $after = null): array;
+
+    /**
+     * The identifiers of the elections whose journal holds a decision of a member, in order, from the one after
+     * `$after`.
+     *
+     * @return list<string>
+     */
+    public function decidedBy(string $member, int $limit, ?string $after = null): array;
+
+    /**
      * Gives the elections an erased member created to the stand-in, forgets the member in the candidacies, each
      * given to a stand-in of its own by `Identifier::candidateStandIn()` under the stand-in's name, and in the journals; returns how many elections and candidacies changed.
      */

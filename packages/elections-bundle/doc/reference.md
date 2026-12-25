@@ -10,7 +10,7 @@ Every public type of the package, with its role.
 | `Application\Candidacies` | Stand, revise, answer the questionnaire, withdraw; disqualify. |
 | `Application\Ballots` | Vote, change, withdraw a ballot of the primary or of the ballot; `hasVoted()`, `turnout()`. |
 | `Application\ElectionPages` | What the pages read: the elections of a scope, an election, its candidacies, its primary or its ballot, the count of its primary, its count, its result, its journal. |
-| `Application\ElectionMaintenance` | Forgets an erased member. |
+| `Application\ElectionMaintenance` | Exports what a member did, and forgets an erased member. |
 | `Application\ElectionPolls` | How an election names itself to phil/poll-bundle: `phil_election:<identifier>`. |
 | `Application\ElectionDesk` | Internal: the store, the policy and the checks the services share. |
 | `Application\Contract\ElectionPolicyInterface` | Who manages, stands, votes and scrutinizes. |
@@ -34,6 +34,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Doctrine\ElectionTables` | The three tables. |
 | `Infrastructure\Console\AdvanceCommand` | `phil:elections:advance`: runs the schedule. |
 | `Infrastructure\Doctrine\ElectionSchemaListener` | Adds the tables to the schema the ORM generates. |
+| `Infrastructure\Privacy\ElectionsPrivacy` | With `phil/privacy-bundle`: the export and the erasure of a member, module `elections`. |
 | `Infrastructure\Memory\InMemoryElectionRepository` | The store in memory, for tests. |
 | `Infrastructure\Policy\ConfiguredElectionPolicy` | The policy of the configured managers and scrutineers. |
 | `Infrastructure\Poll\ElectionPollPolicy` | The decorator of the policy of phil/poll-bundle. |

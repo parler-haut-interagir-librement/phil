@@ -19,6 +19,7 @@ use Phil\ElectionsBundle\Infrastructure\Doctrine\ElectionSchemaListener;
 use Phil\ElectionsBundle\Infrastructure\Memory\InMemoryElectionRepository;
 use Phil\ElectionsBundle\Infrastructure\Policy\ConfiguredElectionPolicy;
 use Phil\ElectionsBundle\Infrastructure\Poll\ElectionPollPolicy;
+use Phil\ElectionsBundle\Infrastructure\Privacy\ElectionsPrivacy;
 use Phil\ElectionsBundle\PhilElectionsBundle;
 use Phil\PollBundle\Application\Contract\PollPolicy;
 use Phil\PollBundle\Application\Polls;
@@ -112,6 +113,14 @@ final class PhilElectionsBundleTest extends TestCase
         $decorator = $container->getDefinition(ElectionPollPolicy::class);
         self::assertSame([PollPolicy::class, null, 0, ContainerInterface::IGNORE_ON_INVALID_REFERENCE], $decorator->getDecoratedService());
         self::assertSame(['.inner', ElectionDesk::class], array_map($this->reference(...), $decorator->getArguments()));
+    }
+
+    public function testThePrivacyPartIsRegisteredWithItsTags(): void
+    {
+        $privacy = $this->load([])->getDefinition(ElectionsPrivacy::class);
+
+        self::assertEquals([new Reference(ElectionMaintenance::class)], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
     }
 
     public function testTheMemoryStoreAndAnotherConnection(): void
