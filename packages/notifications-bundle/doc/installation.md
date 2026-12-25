@@ -87,6 +87,12 @@ stay merged; values written from the migration on are kept apart. On PostgreSQL 
 - A `fan_out` notification no channel took, not even the centre, ends `failed`, no longer `sent`: its window of
   duplicates opens again, and a push refused alone throws `DeliveryFailed`, for Messenger to try again. Each try spends
   one of the recipient's rate limit, and the broadcast waits for it.
+- Push routes declared by hand: add `phil_notifications_push_status`, `POST /push/status`, or the Web Push button cannot
+  be shown. An application that imports `push_routes.php` has nothing to do.
+- On a shared browser, put the `web-push-logout` controller on the sign-out form, to drop the subscription of the member
+  who leaves: see [Channels](channels.md).
+- A chat message is plain text, and no longer calls a whole channel. Name under `chat_services` the service of each
+  chatter transport not called `discord` or `slack`.
 
 ## Upgrading from 0.3
 

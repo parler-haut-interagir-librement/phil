@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f8e476fcbbd6f1fd7aac5601299938fcc5d4737bc8e8aa772beba0285e9f3a4 -->
+<!-- phil-dev source-sha256=2fe017f094b35b07cb4d3cda6b354b32d5790032265720d62d65b2ab8faf94f3 -->
 # Installation
 
 ## Prérequis
@@ -91,6 +91,12 @@ brise une clé. Les lignes qu'une collation insensible à la casse avait déjà 
 - Une notification `fan_out` qu'aucun canal n'a prise, pas même le centre, finit en `failed`, et non plus en `sent` : sa
   fenêtre des doublons se rouvre, et une poussée refusée, seul canal, lance `DeliveryFailed`, pour que Messenger la
   retente. Chaque essai compte dans la limite de débit du destinataire, et la diffusion l'attend.
+- Routes push déclarées à la main : ajoutez `phil_notifications_push_status`, `POST /push/status`, sans quoi le bouton
+  Web Push ne peut pas s'afficher. Une application qui importe `push_routes.php` n'a rien à faire.
+- Sur un navigateur partagé, mettez le contrôleur `web-push-logout` sur le formulaire de déconnexion, pour retirer
+  l'abonnement du membre qui part : voir [Canaux](channels.md).
+- Un message de clavardage est du texte brut, et n'appelle plus tout un salon. Nommez sous `chat_services` le service de
+  chaque transport qui ne s'appelle pas `discord` ou `slack`.
 
 ## Mise à niveau depuis 0.3
 
