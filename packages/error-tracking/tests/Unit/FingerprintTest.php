@@ -23,6 +23,7 @@ final class FingerprintTest extends TestCase
     #[TestWith(['User 42 not found', 'User <n> not found'])]
     #[TestWith(['Order 3f2c1a9e-0b1d-4c2e-9f3a-1b2c3d4e5f60 is gone', 'Order <uuid> is gone'])]
     #[TestWith(['No account for jane.doe+test@example.co.uk', 'No account for <email>'])]
+    #[TestWith(['Not found: jane%40example.com', 'Not found: <email>'])]
     #[TestWith(['Could not reach https://api.example.com/v2/items?page=3 now', 'Could not reach <url> now'])]
     #[TestWith(['Key "user.42" missing', 'Key <string> missing'])]
     #[TestWith(["Column 'email' unknown", 'Column <string> unknown'])]

@@ -11,18 +11,22 @@
 | The request's address | the fragment | dropped |
 | The request's address, `Referer`, `Origin` | the segment after a declared token path prefix | `[Filtered]` |
 | `Referer`, `Origin` | every value of the query, and the fragment | as for the request's address |
-| Every text | an e-mail address | `[email]` |
+| Any other header whose value is an address or a path | as for the request's address | as for the request's address |
+| The file of a frame that is an `http` or `https` address | as for the request's address | as for the request's address |
+| Every text | an e-mail address, written with `@` or `%40` | `[email]` |
 | Every text | the credentials of an address, with or without a password, up to the last `@` of its authority: `scheme://user:password@`, `scheme://token@` | `scheme://[Filtered]@` |
 | Every text | a `Bearer`, `Basic` or `Token` credential | `Bearer [Filtered]` |
-| Every text | a `name=value` or `name: value` pair with a sensitive name | `name=[Filtered]` |
+| Every text | the value of a pair with a sensitive name: `name=value`, `name: value`, `'name' => 'value'`, JSON, escaped or not; a quoted value whole | `name=[Filtered]` |
 
-The texts are the messages, the values of the other headers and tags, and the path of the address. The frames are
-left as they are: they hold paths and function names, never arguments.
+The texts are the messages, the values of the other headers and tags, and the path of the address. The frames of
+files are left as they are: they hold paths and function names, never arguments. A script written in a page has that
+page for its file, so the frame of a browser's error may hold the address of the page: it is filtered as one, before
+the fingerprint, and two visitors with two tokens fall in one group.
 
-A name is sensitive when it contains, case-insensitively, one of `pass`, `secret`, `token`, `api-key`, `api_key`,
-`apikey`, `auth`, `credential`, `session`, `cookie`, `csrf`, `xsrf`, `private-key`, `private_key`, `signature`, `card`,
-`cvv`, `iban`, `ssn`. `Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `X-Csrf-Token` and `user_password` are
-filtered; so is a name such as `author`, on the safe side.
+A name is sensitive when it contains, case-insensitively, one of `pass`, `secret`, `token`, `jwt`, `api-key`, `api_key`,
+`apikey`, `access-key`, `access_key`, `auth`, `oidc`, `assertion`, `credential`, `session`, `cookie`, `csrf`, `xsrf`,
+`private-key`, `private_key`, `signature`, `card`, `cvv`, `iban`, `ssn`. `Authorization`, `Cookie`, `Set-Cookie`,
+`X-Api-Key`, `X-Csrf-Token` and `user_password` are filtered; so is a name such as `author`, on the safe side.
 
 ## Fields of the application
 
@@ -54,14 +58,29 @@ $scrubber->url('https://example.com/reset-password/reset/a1b2c3?lang=fr');
   `/shop/reset-password/reset/x` is not under `/reset-password/reset/`.
 - Where one declared prefix starts another (`/p/` and `/p/x/`), the segment after each is filtered: `/p/x/abc`
   becomes `/p/[Filtered]/[Filtered]`.
-- The request's address, `Referer` and `Origin` are filtered this way; a message is not, being free text.
+- The request's address, `Referer`, `Origin`, any other header that holds an address or a path, and the file of a
+  frame that is an address are filtered this way; a message is not, being free text.
+
+## The headers
+
+`RequestSummary` keeps the headers of `RequestSummary::DEFAULT_HEADERS` only: `Accept`, `Accept-Language`,
+`Content-Length`, `Content-Type`, `Host`, `Origin`, `Referer`, `User-Agent` and `X-Requested-With`. Every other one is
+dropped, a proxy, an access service or a script being free to add tokens and addresses under any name. The caller names
+the others it wants, which the scrubber then filters:
+
+```php
+use Phil\ErrorTracking\RequestSummary;
+
+$summary = RequestSummary::anonymized($method, $url, $route, $headers, $clientAddress, $anonymizer, ['X-Request-Id']);
+```
 
 ## The client's address
 
 The scrubber never sees a raw address: `RequestSummary::anonymized()` has already turned it into what a strategy of
 `phil/ip-anonymizer` keeps — a truncated address, a keyed digest, a network. The headers through which proxies pass on
 the raw address — `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP`, `True-Client-IP`, `X-Client-IP`
-and the others of `RequestSummary::CLIENT_ADDRESS_HEADERS` — never reach it either: `RequestSummary` drops them.
+and the others of `RequestSummary::CLIENT_ADDRESS_HEADERS` — never reach it either: `RequestSummary` drops them, even
+when the caller names them.
 
 The texts are not searched for addresses: a message that quotes the address of a server, such as a database that does
 not answer, keeps it.

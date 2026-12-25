@@ -16,12 +16,15 @@ use Phil\ErrorTracking\Exception\InvalidOption;
  * - the path segment that follows a declared token path prefix — `/reset-password/reset/` for
  *   `/reset-password/reset/{token}` — is filtered in the request's address, in `Referer` and in `Origin`: a token in the
  *   path survives the filtering of the query, so the routes that carry one are declared rather than guessed;
- * - in every text — messages, other headers, other tags, the path of the address — e-mail addresses, credentials of an
- *   address, `Bearer` and `Basic` tokens and `name=value` pairs with a sensitive name are filtered.
+ * - in every text — messages, other headers, other tags, the path of the address — e-mail addresses, written with `@` or
+ *   `%40`, credentials of an address, `Bearer` and `Basic` tokens and the value of a pair with a sensitive name —
+ *   `name=value`, `name: value`, PHP's `'name' => 'value'`, JSON, escaped or not — are filtered, a quoted value whole;
+ * - a header whose value is an address or a path is filtered as an address, and so is the file of a frame that is one:
+ *   the frame of a script written in a page holds the address of that page.
  *
  * Names are matched case-insensitively on a part of the name, so that `X-Csrf-Token` and `user_password` are
- * filtered; a name such as `author` is filtered too, on the safe side. The frames are left as they are: they hold
- * paths and function names, never arguments.
+ * filtered; a name such as `author` is filtered too, on the safe side. The frames of files are left as they are: they
+ * hold paths and function names, never arguments.
  */
 final readonly class Scrubber
 {
@@ -33,16 +36,20 @@ final readonly class Scrubber
      * The parts of a name that make it sensitive.
      */
     public const array DEFAULT_FIELDS = [
-        'pass', 'secret', 'token', 'api-key', 'api_key', 'apikey', 'auth', 'credential', 'session', 'cookie', 'csrf',
-        'xsrf', 'private-key', 'private_key', 'signature', 'card', 'cvv', 'iban', 'ssn',
+        'pass', 'secret', 'token', 'jwt', 'api-key', 'api_key', 'apikey', 'access-key', 'access_key', 'auth', 'oidc',
+        'assertion', 'credential', 'session', 'cookie', 'csrf', 'xsrf', 'private-key', 'private_key',
+        'signature', 'card', 'cvv', 'iban', 'ssn',
     ];
 
     /**
-     * The headers, by lower-case name, that hold an address.
+     * The headers, by lower-case name, that hold an address, whatever its scheme.
      */
     public const array ADDRESS_HEADERS = ['referer', 'origin'];
 
     private string $pattern;
+
+    /** A pair whose name is sensitive: the name and its separator, the quote that opens the value if any, the value. */
+    private string $pair;
 
     /**
      * @param list<string> $fields            parts of a name that make it sensitive, beside the defaults
@@ -60,12 +67,16 @@ final readonly class Scrubber
             }
         }
 
-        $this->pattern = '/'.implode('|', array_map(static fn (string $field): string => preg_quote($field, '/'), [...self::DEFAULT_FIELDS, ...$fields])).'/i';
+        $sensitive = implode('|', array_map(static fn (string $field): string => preg_quote($field, '/'), [...self::DEFAULT_FIELDS, ...$fields]));
+        $this->pattern = '/'.$sensitive.'/i';
+        // A quoted value ends at the quote that opened it, escaped as that one was, or with the text: a message is cut.
+        $this->pair = '/((?<![\w.-])(?=[\w.-]*(?:'.$sensitive.'))[\w.-]+\\\\*["\']?\]?\s*(?:=>|[=:])\s*)'
+            .'(?|(\\\\*["\'])(?:(?!(?<!\\\\)\2).)*+|()[^\s&,;"\']+)/is';
     }
 
     public function scrub(ErrorEvent $event): ErrorEvent
     {
-        $exceptions = array_map(fn (ExceptionRecord $exception): ExceptionRecord => new ExceptionRecord($exception->type, $this->text($exception->message), $exception->frames), $event->exceptions);
+        $exceptions = array_map(fn (ExceptionRecord $exception): ExceptionRecord => new ExceptionRecord($exception->type, $this->text($exception->message), array_map($this->frame(...), $exception->frames)), $event->exceptions);
         $request = $event->request;
         $context = [];
         $headers = [];
@@ -77,12 +88,12 @@ final readonly class Scrubber
         foreach ($request->headers ?? [] as $name => $value) {
             $headers[$name] = match (true) {
                 $this->isSensitive($name) => self::FILTERED,
-                \in_array($name, self::ADDRESS_HEADERS, true) => $this->url($value),
+                \in_array($name, self::ADDRESS_HEADERS, true) || 1 === preg_match('~^(?:https?:/)?/~i', $value) => $this->url($value),
                 default => $this->text($value),
             };
         }
 
-        return $event->with($exceptions, $request instanceof RequestSummary ? new RequestSummary($request->method, $this->url($request->url), $request->route, $headers, $request->clientAddress) : null, $context);
+        return $event->with($exceptions, $request instanceof RequestSummary ? new RequestSummary($request->method, $this->url($request->url), $request->route, $headers, $request->clientAddress, $request->extraHeaders) : null, $context);
     }
 
     public function isSensitive(string $name): bool
@@ -100,15 +111,11 @@ final readonly class Scrubber
         // e-mail pattern.
         $text = (string) preg_replace([
             '~(://)[^/\s?#]*@~',
-            '/[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/i',
-            '/\b(bearer|basic|token)(\s+)[a-z0-9._~+\/=-]+/i',
+            '/[a-z0-9._%+-]+(?:@|%40)[a-z0-9-]+(?:\.[a-z0-9-]+)+/i',
+            '/\b(bearer|basic|token)(\s+)(?!=)[a-z0-9._~+\/=-]+/i',
         ], ['$1'.self::FILTERED.'@', self::EMAIL, '$1$2'.self::FILTERED], $text);
 
-        return (string) preg_replace_callback(
-            '/([\w.-]+)(["\']?\s*[=:]\s*["\']?)[^\s&,;"\']+/',
-            fn (array $pair): string => $this->isSensitive($pair[1]) ? $pair[1].$pair[2].self::FILTERED : $pair[0],
-            $text,
-        );
+        return (string) preg_replace($this->pair, '$1$2'.self::FILTERED, $text);
     }
 
     /**
@@ -155,5 +162,10 @@ final readonly class Scrubber
         }
 
         return substr($address, 0, $start).implode('/', $segments);
+    }
+
+    private function frame(Frame $frame): Frame
+    {
+        return 1 === preg_match('~^https?://~i', $frame->file) ? new Frame($this->url($frame->file), $frame->line, $frame->function, $frame->inApp) : $frame;
     }
 }

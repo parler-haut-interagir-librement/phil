@@ -34,9 +34,17 @@ final readonly class ErrorGroup
         return new self($fingerprint, $event->title(), $event->culprit()?->label(), GroupStatus::Open, 1, $event->occurredAt, $event->occurredAt, $event->release);
     }
 
+    /**
+     * Whether an event brings this resolved group back.
+     */
+    public function regressesOn(ErrorEvent $event): bool
+    {
+        return GroupStatus::Resolved === $this->status && (null === $event->release || $event->release !== $this->resolvedRelease);
+    }
+
     public function seen(ErrorEvent $event): self
     {
-        $regressed = GroupStatus::Resolved === $this->status && (null === $event->release || $event->release !== $this->resolvedRelease);
+        $regressed = $this->regressesOn($event);
 
         return new self(
             $this->fingerprint,

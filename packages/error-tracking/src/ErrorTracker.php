@@ -58,14 +58,15 @@ final readonly class ErrorTracker
         }
 
         $group = $this->store->find($fingerprint);
-        $next = $group?->seen($event) ?? ErrorGroup::first($fingerprint, $event);
-        $occurrence = match (true) {
-            !$group instanceof ErrorGroup => Occurrence::First,
-            GroupStatus::Regressed === $next->status && GroupStatus::Resolved === $group->status => Occurrence::Regression,
-            default => Occurrence::Repeat,
-        };
 
-        $this->store->save($next, $event);
+        if ($group instanceof ErrorGroup) {
+            $next = $group->seen($event);
+            $occurrence = $this->store->addEvent($group, $event) ? Occurrence::Regression : Occurrence::Repeat;
+        } else {
+            $next = ErrorGroup::first($fingerprint, $event);
+            $occurrence = Occurrence::First;
+            $this->store->save($next, $event);
+        }
 
         if ($occurrence->alerts()) {
             $this->alerter?->alert($next, $occurrence);

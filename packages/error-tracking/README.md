@@ -49,6 +49,7 @@ and the alerts to a Symfony application.
 | [Extension points](doc/extension-points.md) | The store, the throttle and the alerter of the application. |
 | [Testing](doc/testing.md) | The library's tests, mutation bar and benchmarks. |
 | [Reference](doc/reference.md) | Every type of the library, with its role. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

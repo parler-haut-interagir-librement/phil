@@ -20,7 +20,7 @@ final class RequestSummaryTest extends TestCase
             $headers['X-Header-'.$index] = str_repeat('v', 2000);
         }
 
-        $summary = new RequestSummary(str_repeat('get', 10), str_repeat('u', 3000), str_repeat('r', 300), $headers, str_repeat('1', 100));
+        $summary = new RequestSummary(str_repeat('get', 10), str_repeat('u', 3000), str_repeat('r', 300), $headers, str_repeat('1', 100), array_keys($headers));
 
         self::assertSame('GETGETGETGETGETG', $summary->method);
         self::assertSame(str_repeat('u', RequestSummary::MAX_URL_LENGTH), $summary->url);
@@ -30,7 +30,6 @@ final class RequestSummaryTest extends TestCase
         self::assertSame(str_repeat('v', RequestSummary::MAX_HEADER_LENGTH), $summary->headers['x-header-49']);
         self::assertArrayNotHasKey('x-header-50', $summary->headers);
         self::assertSame([2048, 50, 1024], [RequestSummary::MAX_URL_LENGTH, RequestSummary::MAX_HEADERS, RequestSummary::MAX_HEADER_LENGTH]);
-        self::assertSame(['x-'.str_repeat('n', 62) => 'v'], new RequestSummary('GET', '/', null, ['X-'.str_repeat('N', 80) => 'v'])->headers);
     }
 
     public function testTheDefaults(): void
@@ -42,6 +41,28 @@ final class RequestSummaryTest extends TestCase
         self::assertNull($summary->route);
         self::assertSame([], $summary->headers);
         self::assertNull($summary->clientAddress);
+        self::assertSame([], $summary->extraHeaders);
+    }
+
+    public function testOnlyTheDefaultAndTheNamedHeadersAreKept(): void
+    {
+        $headers = ['User-Agent' => 'Firefox/140', 'X-Request-Id' => 'r1', 'Cf-Access-Jwt-Assertion' => 'eyJ.a.b', 'X-Access-Key' => 'k', 'HX-Current-URL' => 'https://example.com/invitation/SECRET'];
+
+        self::assertSame(['user-agent' => 'Firefox/140'], new RequestSummary('GET', '/', headers: $headers)->headers);
+
+        $named = RequestSummary::anonymized('GET', '/', null, $headers, null, new Truncation(), ['X-Request-ID', 'X-Absent', 'user-agent']);
+        self::assertSame(['user-agent' => 'Firefox/140', 'x-request-id' => 'r1'], $named->headers);
+        self::assertSame(['x-request-id'], $named->extraHeaders);
+
+        $defaults = array_fill_keys(['accept', 'accept-language', 'content-length', 'content-type', 'host', 'origin', 'referer', 'user-agent', 'x-requested-with'], 'v');
+        self::assertSame($defaults, new RequestSummary('GET', '/', headers: $defaults)->headers);
+    }
+
+    public function testAHeaderIsKeptWhateverComesBeforeIt(): void
+    {
+        $headers = array_fill_keys(array_map(static fn (int $index): string => 'x-junk-'.$index, range(1, 60)), 'v');
+
+        self::assertSame(['accept' => 'text/html'], new RequestSummary('GET', '/', headers: $headers + ['Accept' => 'text/html'])->headers);
     }
 
     public function testTheClientAddressIsAnonymized(): void
@@ -65,15 +86,14 @@ final class RequestSummaryTest extends TestCase
             $headers[strtoupper($name)] = '203.0.113.9';
         }
 
-        $summary = RequestSummary::anonymized('GET', '/a', null, $headers + ['X-Forwarded-Proto' => 'https'], '203.0.113.9', new Truncation());
+        $headers['X-Forwarded-Proto'] = 'https';
+        $summary = RequestSummary::anonymized('GET', '/a', null, $headers, '203.0.113.9', new Truncation(), array_keys($headers));
 
         self::assertSame(['accept' => 'text/html', 'x-forwarded-proto' => 'https'], $summary->headers);
         self::assertSame('203.0.113.0', $summary->clientAddress);
-        self::assertContains('x-forwarded-for', RequestSummary::CLIENT_ADDRESS_HEADERS);
-        self::assertContains('forwarded', RequestSummary::CLIENT_ADDRESS_HEADERS);
-        self::assertContains('x-real-ip', RequestSummary::CLIENT_ADDRESS_HEADERS);
-        self::assertContains('cf-connecting-ip', RequestSummary::CLIENT_ADDRESS_HEADERS);
-        self::assertContains('true-client-ip', RequestSummary::CLIENT_ADDRESS_HEADERS);
-        self::assertContains('x-client-ip', RequestSummary::CLIENT_ADDRESS_HEADERS);
+
+        foreach (['x-forwarded-for', 'forwarded', 'x-real-ip', 'cf-connecting-ip', 'true-client-ip', 'x-client-ip', 'fly-client-ip', 'x-azure-clientip', 'x-azure-socketip', 'do-connecting-ip', 'x-vercel-forwarded-for'] as $name) {
+            self::assertContains($name, RequestSummary::CLIENT_ADDRESS_HEADERS);
+        }
     }
 }

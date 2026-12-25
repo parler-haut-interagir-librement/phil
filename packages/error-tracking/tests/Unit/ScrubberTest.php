@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\ErrorTracking\Tests\Unit;
 
+use Phil\ErrorTracking\ErrorEvent;
 use Phil\ErrorTracking\Exception\InvalidOption;
+use Phil\ErrorTracking\ExceptionRecord;
+use Phil\ErrorTracking\Fingerprinter;
+use Phil\ErrorTracking\Frame;
 use Phil\ErrorTracking\RequestSummary;
 use Phil\ErrorTracking\Scrubber;
 use Phil\ErrorTracking\Tests\Unit\Fixture\Events;
@@ -36,6 +40,11 @@ final class ScrubberTest extends TestCase
     #[TestWith(['ssn'])]
     #[TestWith(['api-key'])]
     #[TestWith(['private-key'])]
+    #[TestWith(['Cf-Access-Jwt'])]
+    #[TestWith(['client_assertion'])]
+    #[TestWith(['X-Amzn-Oidc-Data'])]
+    #[TestWith(['X-Access-Key'])]
+    #[TestWith(['aws_access_key_id'])]
     public function testASensitiveName(string $name): void
     {
         self::assertTrue(new Scrubber()->isSensitive($name));
@@ -57,6 +66,7 @@ final class ScrubberTest extends TestCase
         self::assertTrue($scrubber->isSensitive('user_birth.date'));
         self::assertFalse($scrubber->isSensitive('birthxdate'));
         self::assertTrue($scrubber->isSensitive('token'));
+        self::assertSame('birth.date=[Filtered] birthxdate=1', $scrubber->text('birth.date=1 birthxdate=1'));
     }
 
     #[TestWith(['Mail to jane.doe@example.com failed', 'Mail to [email] failed'])]
@@ -72,6 +82,20 @@ final class ScrubberTest extends TestCase
     #[TestWith(['user.token: abc def', 'user.token: [Filtered] def'])]
     #[TestWith(["secret='x'", "secret='[Filtered]'"])]
     #[TestWith(['Nothing to hide', 'Nothing to hide'])]
+    #[TestWith(['No route for "/u/alice%40example.com"', 'No route for "/u/[email]"'])]
+    #[TestWith(['50%40 of /u/%40alice', '50%40 of /u/%40alice'])]
+    #[TestWith(["['password' => 'abc123', 'name' => 'abc']", "['password' => '[Filtered]', 'name' => 'abc']"])]
+    #[TestWith(["[Password] => abc\nnext", "[Password] => [Filtered]\nnext"])]
+    #[TestWith(['token => abc', 'token => [Filtered]'])]
+    #[TestWith(['token = abc', 'token = [Filtered]'])]
+    #[TestWith(['{\"password\":\"abc123\",\"id\":1}', '{\"password\":\"[Filtered]\",\"id\":1}'])]
+    #[TestWith(['{\"password\":\"a\\\"b c\",\"id\":1}', '{\"password\":\"[Filtered]\",\"id\":1}'])]
+    #[TestWith(['{"password": "a\"b c", "id": 1}', '{"password": "[Filtered]", "id": 1}'])]
+    #[TestWith(['password="two words" id=1', 'password="[Filtered]" id=1'])]
+    #[TestWith(["password=\"two\nlines\" id=1", 'password="[Filtered]" id=1'])]
+    #[TestWith(['password="cut before its', 'password="[Filtered]'])]
+    #[TestWith(['password=dir\file id=1', 'password=[Filtered] id=1'])]
+    #[TestWith(['reason="login with password=hunter2"', 'reason="login with password=[Filtered]"'])]
     public function testATextIsScrubbed(string $text, string $scrubbed): void
     {
         self::assertSame($scrubbed, new Scrubber()->text($text));
@@ -81,6 +105,7 @@ final class ScrubberTest extends TestCase
     #[TestWith(['/search?q=jane&&flag', '/search?q=[Filtered]&flag=[Filtered]'])]
     #[TestWith(['/users/jane@example.com/edit#x', '/users/[email]/edit'])]
     #[TestWith(['/plain', '/plain'])]
+    #[TestWith(['/users/jane%40example.com/edit', '/users/[email]/edit'])]
     #[TestWith(['/empty?', '/empty?'])]
     #[TestWith(['/a?=x&b', '/a?b=[Filtered]'])]
     #[TestWith(['https://t0ken@localhost/hook?x=1#top', 'https://[Filtered]@localhost/hook?x=[Filtered]'])]
@@ -98,7 +123,7 @@ final class ScrubberTest extends TestCase
             'Referer' => 'https://example.com/reset/abc?from=jane@example.com#top',
             'Origin' => 'https://example.com',
             'Accept' => 'text/html',
-        ], '192.0.2.0');
+        ], '192.0.2.0', ['authorization', 'cookie']);
         $event = Events::one('No user jane@example.com', request: $request, context: ['password' => 'hunter2', 'note' => 'from jane@example.com', 'retries' => 2]);
         $scrubbed = new Scrubber()->scrub($event);
 
@@ -119,6 +144,44 @@ final class ScrubberTest extends TestCase
         self::assertSame('https://example.com/reset/[Filtered]?from=[Filtered]', new Scrubber([], ['/reset/'])->scrub($event)->request?->headers['referer']);
         self::assertNull(new Scrubber()->scrub(Events::one())->request);
         self::assertSame(['[Filtered]', '[email]'], [Scrubber::FILTERED, Scrubber::EMAIL]);
+    }
+
+    /**
+     * The file of a script written in a page is the address of that page.
+     */
+    public function testTheAddressOfAPageInAFrameIsFiltered(): void
+    {
+        $scrubber = new Scrubber([], ['/invitation/']);
+        $event = static fn (string $file): ErrorEvent => Events::one()->with([new ExceptionRecord('TypeError', 'x', [new Frame($file, 12, 'f', true)])], null, []);
+        $scrubbed = $scrubber->scrub($event('HTTPS://a.ca/invitation/SECRET?next=SECRET'));
+
+        self::assertEquals(new Frame('HTTPS://a.ca/invitation/[Filtered]?next=[Filtered]', 12, 'f', true), $scrubbed->culprit());
+        self::assertStringNotContainsString('SECRET', (string) json_encode($scrubbed->toArray()));
+        self::assertSame(new Fingerprinter()->fingerprint($scrubber->scrub($event('https://a.ca/invitation/one'))), new Fingerprinter()->fingerprint($scrubber->scrub($event('https://a.ca/invitation/two'))));
+
+        $file = $event('/invitation/https://x');
+        self::assertSame($file->culprit(), $scrubber->scrub($file)->culprit(), 'a file is no address');
+    }
+
+    /**
+     * @param string $value the value of a header the application named
+     */
+    #[TestWith(['https://a.ca/invitation/SECRET?q=SECRET', 'https://a.ca/invitation/[Filtered]?q=[Filtered]'])]
+    #[TestWith(['HTTP://a.ca/invitation/SECRET', 'HTTP://a.ca/invitation/[Filtered]'])]
+    #[TestWith(['/invitation/SECRET', '/invitation/[Filtered]'])]
+    #[TestWith(['see /invitation/x?q=1 of jane@example.com', 'see /invitation/x?q=1 of [email]'])]
+    public function testAnAddressInANamedHeaderIsFiltered(string $value, string $scrubbed): void
+    {
+        $request = new RequestSummary('GET', '/', headers: ['X-Original-URL' => $value], extraHeaders: ['x-original-url']);
+
+        self::assertSame(['x-original-url' => $scrubbed], new Scrubber([], ['/invitation/'])->scrub(Events::one(request: $request))->request?->headers);
+    }
+
+    public function testARefererOfAnotherSchemeIsAnAddress(): void
+    {
+        $request = new RequestSummary('GET', '/', headers: ['Referer' => 'android-app://com.example/a?q=jane']);
+
+        self::assertSame(['referer' => 'android-app://com.example/a?q=[Filtered]'], new Scrubber()->scrub(Events::one(request: $request))->request?->headers);
     }
 
     #[TestWith(['https://example.com/reset-password/reset/abc123', 'https://example.com/reset-password/reset/[Filtered]'])]

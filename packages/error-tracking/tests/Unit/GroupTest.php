@@ -81,6 +81,16 @@ final class GroupTest extends TestCase
         self::assertSame(GroupStatus::Regressed, $resolved->seen(Events::one(release: '1.0.0'))->status);
     }
 
+    public function testWhatBringsAGroupBack(): void
+    {
+        $group = ErrorGroup::first(str_repeat('a', 64), Events::one(release: '1.0.0'));
+
+        self::assertFalse($group->regressesOn(Events::one(release: '1.1.0')));
+        self::assertFalse($group->resolve()->regressesOn(Events::one(release: '1.0.0')));
+        self::assertTrue($group->resolve()->regressesOn(Events::one(release: '1.1.0')));
+        self::assertTrue($group->resolve()->regressesOn(Events::one(release: null)));
+    }
+
     public function testAnIgnoredGroupStaysIgnored(): void
     {
         $ignored = ErrorGroup::first('f', Events::one())->resolve()->ignore();

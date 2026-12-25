@@ -64,6 +64,20 @@ final class ErrorEventTest extends TestCase
         self::assertSame([], $event->context);
     }
 
+    public function testATagThatIsNotAFiniteNumberIsKeptAsItsText(): void
+    {
+        $event = Events::one(context: ['nan' => \NAN, 'inf' => \INF, 'less' => -\INF, 'ratio' => 0.5]);
+
+        self::assertSame(['nan' => 'NAN', 'inf' => 'INF', 'less' => '-INF', 'ratio' => 0.5], $event->context);
+    }
+
+    public function testTheNamedHeadersOfAnEventAreReadBack(): void
+    {
+        $event = Events::one(request: new RequestSummary('GET', '/', headers: ['Accept' => '*/*', 'X-Request-Id' => 'r1', '12' => 'v'], extraHeaders: ['X-Request-Id', '12']));
+
+        self::assertEquals($event, ErrorEvent::fromArray($event->toArray()));
+    }
+
     public function testTheTextsAreBounded(): void
     {
         $context = [];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ErrorTracking\Tests\Unit\Fixture;
 
+use Closure;
 use Override;
 use Phil\ErrorTracking\Contract\ErrorStore;
 use Phil\ErrorTracking\ErrorEvent;
@@ -21,10 +22,21 @@ final class MemoryStore implements ErrorStore
      */
     public array $events = [];
 
+    /** What another process does once, right after a group is read. */
+    public ?Closure $meanwhile = null;
+
     #[Override]
     public function find(string $fingerprint): ?ErrorGroup
     {
-        return $this->groups[$fingerprint] ?? null;
+        $group = $this->groups[$fingerprint] ?? null;
+        $meanwhile = $this->meanwhile;
+        $this->meanwhile = null;
+
+        if ($meanwhile instanceof Closure) {
+            $meanwhile();
+        }
+
+        return $group;
     }
 
     #[Override]
@@ -35,5 +47,21 @@ final class MemoryStore implements ErrorStore
         if ($event instanceof ErrorEvent) {
             $this->events[$group->fingerprint][] = $event;
         }
+    }
+
+    #[Override]
+    public function addEvent(ErrorGroup $group, ErrorEvent $event): bool
+    {
+        $kept = $this->groups[$group->fingerprint];
+        $next = $kept->seen($event);
+        $this->save($next, $event);
+
+        return $next->status !== $kept->status;
+    }
+
+    #[Override]
+    public function saveStatus(ErrorGroup $group): void
+    {
+        $this->groups[$group->fingerprint] = $group;
     }
 }
