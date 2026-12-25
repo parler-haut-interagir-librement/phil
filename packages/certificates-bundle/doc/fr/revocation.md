@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50c6c2dfd23a0ee88002a79ff9e7da19b4e4e82f261921d432cb76056b150093 -->
+<!-- phil-dev source-sha256=332328e13be979427fd632c1ca4077d335b06620fe11f36afd4ad0bbc0440432 -->
 # Révocation
 
 ```php
@@ -14,6 +14,21 @@ Une fois révoqué, la page du certificat l'indique avec le motif, son PDF et so
 son bit est activé dans la liste d'état que publie l'émetteur. Un certificat expiré n'est pas révoqué : son bit reste
 inactif, et sa page et ses fichiers sont toujours servis ([Expiration et recertification](recertification.md)). Un
 certificat révoqué n'est pas renouvelé.
+
+## Les certificats qui le renouvellent
+
+Un certificat qui en renouvelle un révoqué reste valide : une erreur dans l'un ne touche pas forcément l'autre.
+`standingRenewals()` donne ceux qui ne sont ni révoqués ni expirés, tout au long de la chaîne, et
+`phil:certificates:revoke` les nomme. `revokeWithRenewals()`, ou l'option `--with-renewals`, les révoque aussi, avec le
+même motif et un événement pour chacun :
+
+```php
+$revocation->revokeWithRenewals('7KQ2-M9XA-04TZ', 'The assessment was taken by someone else.');
+```
+
+Le dernier renouvellement est révoqué en premier, pour que le même appel puisse être refait si le stockage échoue en
+chemin. Une fois le certificat lui-même révoqué, `revokeWithRenewals()` le refuse : révoquez un par un les
+renouvellements que la commande a nommés.
 
 ## Les listes d'état
 

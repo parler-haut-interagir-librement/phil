@@ -23,8 +23,9 @@
         "php": ">=8.5",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/digital-downloads": "^0.2@dev",
+        "phil/digital-downloads": "^0.4@dev",
         "phil/pdf-watermark": "^0.2@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/log": "^3.0",
         "symfony/cache-contracts": "^3.8",
         "symfony/config": "^8.2",
@@ -37,6 +38,7 @@
         "symfony/mime": "^8.2.2",
         "symfony/routing": "^8.2.2",
         "symfony/security-csrf": "^8.2",
+        "symfony/service-contracts": "^3.8",
         "symfony/translation-contracts": "^3.8",
         "twig/twig": "^3.32.1"
     },
@@ -74,7 +76,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

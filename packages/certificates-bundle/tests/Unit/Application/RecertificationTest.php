@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\CertificatesBundle\Application\Awarding;
 use Phil\CertificatesBundle\Application\Courses;
+use Phil\CertificatesBundle\Application\SignedCredential;
 use Phil\CertificatesBundle\Application\StatusListLayout;
 use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
 use Phil\CertificatesBundle\Domain\Event\CertificateAwarded;
@@ -38,6 +39,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 
+#[CoversClass(SignedCredential::class)]
 #[CoversClass(Awarding::class)]
 #[CoversClass(CertificateRenewed::class)]
 final class RecertificationTest extends TestCase

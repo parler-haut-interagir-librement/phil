@@ -30,7 +30,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The PDF of a certificate, drawn with the native writer of `phil/paged-media` on a landscape page: the name printed
- * on it, the course, when it was awarded and until when it is valid, the issuer, and a QR code that opens the
+ * on it, the course under the name it had when the certificate was awarded, when it was awarded and until when it is valid, the issuer, and a QR code that opens the
  * certificate's page in the register, with its address and code written beside it.
  *
  * When `$bake` is true, the signed credential is embedded in the PDF through Gotenberg's `attach` step, as a PDF/A-3
@@ -94,8 +94,9 @@ final readonly class CertificatePdf
         $page = $this->pageSize->landscape();
         $locale ??= $this->translator->getLocale();
         $url = $this->urls->certificate($certificate->code);
+        $course = SignedCredential::courseName($certificate);
         $document = new Document($page, new Metadata(
-            title: $this->trans('pdf.title', [], $locale).' — '.$certificate->course->name,
+            title: $this->trans('pdf.title', [], $locale).' — '.$course,
             author: $this->issuer->name,
             subject: $certificate->recipientName,
             createdAt: $certificate->awardedAt,
@@ -114,7 +115,7 @@ final readonly class CertificatePdf
         $this->centered($document, $width, $y -= 40, $certificate->recipientName, 26, $this->boldFont);
         $this->centered($document, $width, $y -= 40, $this->trans('pdf.completed', [], $locale), 14, $this->font);
 
-        foreach (\array_slice(Document::wrap($certificate->course->name, $width - 2 * self::MARGIN - 2 * self::QR_SIDE, 20, $this->boldFont), 0, 2) as $line) {
+        foreach (\array_slice(Document::wrap($course, $width - 2 * self::MARGIN - 2 * self::QR_SIDE, 20, $this->boldFont), 0, 2) as $line) {
             $this->centered($document, $width, $y -= 30, $line, 20, $this->boldFont);
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DigitalDownloadsBundle\Infrastructure\Http;
 
+use Phil\DigitalDownloadsBundle\Infrastructure\Routing\PublicOrigin;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -23,6 +24,7 @@ final readonly class Pages
         private UrlGeneratorInterface $urls,
         private DownloadsGuard $guard,
         private string $layout = '@PhilDigitalDownloads/layout.html.twig',
+        private ?PublicOrigin $origin = null,
     ) {
     }
 
@@ -46,6 +48,16 @@ final readonly class Pages
     public function redirect(string $route, array $parameters = []): RedirectResponse
     {
         return self::private(new RedirectResponse($this->urls->generate($route, $parameters), Response::HTTP_SEE_OTHER));
+    }
+
+    /**
+     * The absolute URL of a link an email carries, on the canonical address of the site.
+     *
+     * @param array<string, string> $parameters
+     */
+    public function emailedUrl(string $route, array $parameters): string
+    {
+        return ($this->origin ?? new PublicOrigin($this->urls))->url($route, $parameters);
     }
 
     /**

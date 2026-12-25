@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36c7c001404a2b42c207bb18bbabdc98b1d7ce6d5e35c1c844fd18fb6d9b9599 -->
+<!-- phil-dev source-sha256=5dd62984fd1c7db50ae6568de81f5428ffb5a8a5b13781e4454506cd66d9ce71 -->
 # Installation
 
 ```sh
@@ -21,6 +21,9 @@ commerce demande `phil/commerce-bundle` :
 ```sh
 composer require phil/commerce-bundle
 ```
+
+En production, les pages demandent aussi l'adresse canonique du site dans `pages.public_origin`, ou
+`framework.trusted_hosts` : voir [Configuration](configuration.md).
 
 Avec le magasin `doctrine`, `doctrine:migrations:diff` écrit la migration des trois tables. Purgez les demandes de
 produits gratuits jamais confirmées une fois par jour, par une tâche cron ou Symfony Scheduler :

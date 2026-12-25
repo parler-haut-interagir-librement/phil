@@ -87,5 +87,6 @@ with JSON Web Tokens reads no context.
 The issuer's identifier is the absolute URL of its profile: with the prefix `/open-badges`, it is
 `https://<site>/open-badges/issuer`. The routes are public: keep them outside a firewall that asks for a login.
 
-Set `framework.router.default_uri` to the site's address, so that the URLs of the status lists written in credentials
-issued from a command or a worker are the ones the site serves.
+The URLs of the status lists written in credentials name the same address, from a page, a command or a worker alike; set
+`public_origin` when the lists are served on another one. A site under a path, such as `https://example.org/app`, also
+sets `framework.router.default_uri`, which gives commands and workers that path.

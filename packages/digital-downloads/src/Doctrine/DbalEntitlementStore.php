@@ -81,6 +81,12 @@ final readonly class DbalEntitlementStore implements EntitlementStore
     }
 
     #[Override]
+    public function restore(string $id): void
+    {
+        $this->connection->executeStatement('UPDATE '.DownloadTables::ENTITLEMENTS.' SET revoked_at = NULL WHERE id = ?', [$id]);
+    }
+
+    #[Override]
     public function savePage(string $email, string $hash, DateTimeImmutable $at): void
     {
         $this->connection->transactional(function (Connection $connection) use ($email, $hash, $at): void {

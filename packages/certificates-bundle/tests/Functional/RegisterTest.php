@@ -11,6 +11,7 @@ use Override;
 use Phil\CertificatesBundle\Application\Awarding;
 use Phil\CertificatesBundle\Application\CertificateStatusLists;
 use Phil\CertificatesBundle\Application\Courses;
+use Phil\CertificatesBundle\Application\Listing;
 use Phil\CertificatesBundle\Application\Revocation;
 use Phil\CertificatesBundle\Domain\Model\Certificate;
 use Phil\CertificatesBundle\Domain\ValueObject\Attainment;
@@ -26,6 +27,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
  * The register served by a small application: certificates awarded, found, downloaded and revoked through the
@@ -176,6 +178,38 @@ final class RegisterTest extends WebTestCase
         self::assertIsArray($subject['achievement']);
         self::assertSame('https://example.com/certificates/courses/first-aid', $subject['achievement']['id']);
         self::assertSame('https://example.com/open-badges/status/certificates-0', $verified->status()?->statusListCredential);
+    }
+
+    public function testACredentialSignedUnderAForgedHostNamesTheCanonicalAddress(): void
+    {
+        $router = self::getContainer()->get('router');
+        self::assertInstanceOf(RouterInterface::class, $router);
+        $router->getContext()->setHost('attacker.example')->setScheme('http');
+
+        $certificate = $this->award();
+
+        $verified = $this->service(CredentialVerifier::class)->verify($certificate->credential);
+        self::assertStringNotContainsString('attacker.example', json_encode($verified->credential, \JSON_THROW_ON_ERROR));
+        self::assertSame('https://example.com/open-badges/status/certificates-0', $verified->status()?->statusListCredential);
+    }
+
+    public function testACertificateTakenOffTheListOrRevokedLeavesTheCoursePage(): void
+    {
+        $withdrawn = $this->award(name: 'Grace Hopper');
+        $revoked = $this->award(name: 'Alan Turing');
+        $this->award();
+
+        $this->service(Listing::class)->withdraw($withdrawn->code->value);
+        $this->service(Revocation::class)->revoke($revoked->code->value, 'Fraud.');
+
+        $this->client->request('GET', '/certificates/courses/first-aid');
+        self::assertSelectorCount(1, 'ul li');
+        self::assertSelectorTextContains('ul', 'Ada Lovelace');
+        self::assertSelectorTextContains('body', 'One certificate is listed.');
+
+        $this->client->request('GET', '/certificates/'.$withdrawn->code->value);
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('X-Robots-Tag', 'noindex');
     }
 
     public function testARevokedCertificateIsShownRevokedAndItsFilesAreGone(): void

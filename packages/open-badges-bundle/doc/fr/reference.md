@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=372a12b4e8dcd438fd4969846dec9cbf1611eb46cb5c050239357c7e6beb235b -->
+<!-- phil-dev source-sha256=99877ab48ff0780b64a70d5080d6665aaa3f582fd04ce5b1ff3db999e8fbde93 -->
 # Référence
 
 | Classe | Rôle |
@@ -9,6 +9,7 @@
 | `Application\Contract\StatusLists` | Le port des listes d'état de l'application. |
 | `Application\StatusListContent` | Les index activés et l'objet d'une liste. |
 | `Infrastructure\Routing\StatusListUrls` | L'URL d'une liste, l'entrée d'une attestation révocable, la liste d'une entrée, lues par `phil/url`. |
+| `Infrastructure\Routing\PublicOrigin` | L'URL d'une route à l'adresse canonique du site, quel que soit l'hôte de la requête. |
 | `Infrastructure\Http\IssuerController` | Le profil et le JSON Web Key Set. |
 | `Infrastructure\Http\StatusListController` | Une liste d'état sous forme d'attestation sécurisée. |
 | `Infrastructure\Http\VerificationController` | La page de vérification. |

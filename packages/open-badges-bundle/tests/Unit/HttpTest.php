@@ -137,6 +137,7 @@ final class HttpTest extends TestCase
         self::assertSame('Record', $this->check()->check(new JwtSigner(Kit::signer(), Kit::METHOD)->sign(['name' => 'Record', 'issuer' => ['id' => Kit::ISSUER, 'name' => 3]]))->achievement('name'));
         self::assertSame(Kit::ISSUER, $this->check()->check(new JwtSigner(Kit::signer(), Kit::METHOD)->sign(['issuer' => ['id' => Kit::ISSUER, 'name' => 3]]))->issuerName());
 
+        self::assertSame(['no', null, []], [CheckResult::refused('no')->reason, CheckResult::refused('no')->message, CheckResult::refused('no')->parameters]);
         $refused = CheckResult::refused('no');
         self::assertNull($refused->achievement('name'));
         self::assertNull($refused->issuerName());
@@ -164,7 +165,7 @@ final class HttpTest extends TestCase
         self::assertSame(422, $empty->getStatusCode());
         self::assertSame('Paste a credential or give a baked image.', $empty->getContent());
 
-        self::assertSame('A credential is at most 2048 bytes.', $page->page(Request::create('/verify', 'POST', ['credential' => str_repeat('a', 2049)]))->getContent());
+        self::assertSame('A credential is at most 2048 bytes.2048', $page->page(Request::create('/verify', 'POST', ['credential' => str_repeat('a', 2049)]))->getContent());
         self::assertSame('A credential is a compact JSON Web Token or the JSON of a document with its proof.', $page->page(Request::create('/verify', 'POST', ['credential' => str_repeat('a', 2048)]))->getContent());
     }
 
@@ -177,10 +178,10 @@ final class HttpTest extends TestCase
         self::assertSame('holds layout', $page->page($this->upload(SvgBaker::bake('<svg xmlns="http://www.w3.org/2000/svg"/>', Kit::token()), ['credential' => 'ignored']))->getContent());
         self::assertSame('The image holds no baked credential.', $page->page($this->upload(base64_decode(self::PNG, true)))->getContent());
         self::assertSame('The image is not well-formed XML.', $page->page($this->upload('GIF89a'))->getContent());
-        self::assertSame('An image is at most 65536 bytes.', $page->page($this->upload(str_repeat('a', 65_537)))->getContent());
+        self::assertSame('An image is at most 65536 bytes.65536', $page->page($this->upload(str_repeat('a', 65_537)))->getContent());
         self::assertSame('The image is not well-formed XML.', $page->page($this->upload(str_repeat('a', 65_536)))->getContent());
         self::assertSame('Paste a credential or give a baked image.', $page->page($this->upload('', [], \UPLOAD_ERR_NO_FILE))->getContent());
-        self::assertSame('An image is at most 65536 bytes.', $page->page($this->upload('x', [], \UPLOAD_ERR_PARTIAL))->getContent());
+        self::assertSame('An image is at most 65536 bytes.65536', $page->page($this->upload('x', [], \UPLOAD_ERR_PARTIAL))->getContent());
     }
 
     private function statusLists(string $format): StatusListController
@@ -195,7 +196,7 @@ final class HttpTest extends TestCase
 
     private function page(int $maxUpload = 2048): VerificationController
     {
-        $twig = new Environment(new ArrayLoader(['@PhilOpenBadges/verify.html.twig' => '{% if result is null %}form{% elseif result.credential is null %}{{ result.reason }}{% elseif result.holds %}holds {{ layout }}{% else %}fails{% endif %}']));
+        $twig = new Environment(new ArrayLoader(['@PhilOpenBadges/verify.html.twig' => '{% if result is null %}form{% elseif result.credential is null %}{{ result.reason }}{{ result.parameters|join }}{% elseif result.holds %}holds {{ layout }}{% else %}fails{% endif %}']));
 
         return new VerificationController($this->check(), $twig, 'layout', $maxUpload);
     }

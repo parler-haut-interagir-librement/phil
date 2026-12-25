@@ -28,7 +28,7 @@ A product the catalogue returns with `free: true` has a form at `/free/{product}
 bundle emails it a link to `/confirm/{secret}`, valid for `confirmation_lifetime`. The page of the link shows the files
 and a button, with an optional name to stamp on the PDF in place of the address: the files are granted only by the
 button, since mail scanners open links before people do. The button grants the files, gives the address a new download
-page, emails it, and redirects there.
+page, redirects there, and emails it. The name holds 160 characters at most, so that it fits the mark beside the order.
 
 - **The form says the same thing whatever happens**: "check your email", whether a link was sent, the same address
   asked less than a minute ago, or the address already holds the files. Nothing tells a visitor which addresses asked.
@@ -43,8 +43,10 @@ page, emails it, and redirects there.
 
 After a purchase, with `commerce`, and after a confirmed giveaway, the bundle issues a new page for the address and
 emails it: `@PhilDigitalDownloads/email/page.txt.twig`, in the locale of the `Recipient`, or of the request. A new page
-ends the previous one. Whoever lost the email asks again at `/page`: the bundle sends a new page only to an address that
-holds a purchase not revoked, and answers the same either way.
+ends the previous one, once the mail server has accepted its email: a refusal leaves the link the buyer already has
+working. After a confirmed giveaway alone, the new page opens at once, since the visitor is redirected to it. Whoever
+lost the email asks again at `/page`: the bundle sends a new page only to an address that holds a purchase not revoked,
+and answers the same either way.
 
 The links on the page are signed when it is shown, for `link_lifetime`: a page left open longer is reloaded.
 
@@ -60,8 +62,9 @@ and `X-Content-Type-Options: nosniff`.
 
 ## Limiting the forms
 
-The two forms send an email. Beyond the minute between two requests of the same address and product, limit them with
-`phil/rate-limit-bundle`, by the route default `_rate_limit` on the import, or by the application's own limiter.
+The two forms send an email. The form of a free product keeps a minute between two requests of the same address and
+product; the form that sends the page again has no delay of its own. Limit both with `phil/rate-limit-bundle`, by the
+route default `_rate_limit` on the import, or by the application's own limiter.
 
 ## Templates and emails
 
@@ -72,5 +75,14 @@ Every template lives under `@PhilDigitalDownloads/` and can be overridden in
 and in French.
 
 The emails go out in plain text through Mailer's transports, from `pages.from`, never through `MailerInterface`: with
-`SendEmailMessage` routed to a Messenger transport, a secret link would wait in a queue. A transport that refuses a
-form's email answers 500; after a purchase, the refusal is logged and the payment goes on.
+`SendEmailMessage` routed to a Messenger transport, a secret link would wait in a queue. An address
+no email can be written to is refused with the form.
+
+The emails of the forms leave after the response, at `kernel.terminate`, so that the time of the answer tells nobody
+whether one was sent. A refusal is logged by the class and the code of its exception, never its message, which often
+repeats the address; the form has already answered "check your email", and invites to ask again. A confirmation link
+refused is forgotten, so that the address asks again without waiting a minute. After a purchase, the refusal is logged
+the same way and the payment goes on.
+
+Under PHP-FPM, FrankenPHP and LiteSpeed, the response is closed before `kernel.terminate`. Another server, such as
+`mod_php`, keeps the connection open until the work ends: its answer takes longer when an email is sent.

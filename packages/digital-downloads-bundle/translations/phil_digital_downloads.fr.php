@@ -8,7 +8,7 @@ return [
     'downloads.form.name' => 'Votre nom (facultatif)',
     'downloads.form.name_help' => 'Imprimé au pied de chaque page du PDF, à la place de votre adresse.',
     'downloads.sent.title' => 'Consultez vos courriels',
-    'downloads.sent.body' => 'Si tout est en ordre, un message est en route vers %email%. Il peut prendre quelques minutes ; regardez aussi dans vos indésirables.',
+    'downloads.sent.body' => 'Si tout est en ordre, un message est en route vers %email%. Il peut prendre quelques minutes ; regardez aussi dans vos indésirables. Si rien n’arrive, refaites la demande.',
     'downloads.page.title' => 'Vos téléchargements',
     'downloads.page.for' => 'Achats et fichiers gratuits de %email%.',
     'downloads.page.version' => 'Version %version%',
@@ -33,7 +33,7 @@ return [
     'downloads.refused.title' => 'Ça n’a pas fonctionné',
     'downloads.refused.stale' => 'La page n’était plus à jour. Rechargez-la et réessayez.',
     'downloads.refused.email' => 'Donnez une adresse courriel de la forme nom@domaine.',
-    'downloads.refused.name' => 'Donnez un nom de 1 à 200 caractères, sans caractère de contrôle.',
+    'downloads.refused.name' => 'Donnez un nom de 160 caractères au plus, sans caractère de contrôle.',
     'downloads.refused.link' => 'Ce lien de téléchargement ne fonctionne plus. Rouvrez votre page de téléchargement depuis votre courriel pour en obtenir un nouveau.',
     'downloads.refused.confirmation' => 'Ce lien de confirmation ne fonctionne plus : il a déjà servi, ou il a expiré. Demandez les fichiers de nouveau.',
 ];

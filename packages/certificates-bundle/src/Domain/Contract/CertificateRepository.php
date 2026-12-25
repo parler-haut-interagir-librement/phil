@@ -31,12 +31,15 @@ interface CertificateRepository
     public function revokedIndexes(int $from, int $to): array;
 
     /**
-     * The listed certificates of a course, the latest awarded first.
+     * The listed certificates of a course, the latest awarded first; a revoked one is not among them.
      *
      * @return list<Certificate>
      */
     public function listed(Course $course, int $limit, int $offset = 0): array;
 
+    /**
+     * How many certificates `listed()` gives in all: the revoked ones are not counted.
+     */
     public function countListed(Course $course): int;
 
     /**

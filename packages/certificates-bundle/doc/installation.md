@@ -105,6 +105,7 @@ phil_certificates:
 ```
 
 The routes of `phil/open-badges-bundle` are imported too, since the credentials point to its status lists. Every route
-of the register is public: keep them outside a firewall that asks for a login. Set `framework.router.default_uri` to
-the site's address, so that the URLs written in credentials and printed on certificates awarded from a command or a
-worker are the ones the site serves.
+of the register is public: keep them outside a firewall that asks for a login. The
+URLs written in credentials and printed on certificates name the origin of `phil_open_badges.issuer.id`, whatever the
+host of the request; set `phil_open_badges.public_origin` when the register is served on another address. A site under a
+path also sets `framework.router.default_uri`, which gives commands and workers that path.

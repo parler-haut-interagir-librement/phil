@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=09f206a7c1443e72c7200de144c92c3cc0ee182a5b0b9b78980aa29844296eb9 -->
+<!-- phil-dev source-sha256=78c005094b5a2106d30c9877f939ec7893cf27618055b17dd995a58fee736e08 -->
 # Publication
 
 Les routes de `config/routes.php` servent ce dont tout le monde a besoin pour vérifier les attestations de l'émetteur.
@@ -40,7 +40,14 @@ révocation dans ce délai. La liste est sécurisée comme les attestations de l
 ou un document avec sa preuve (`application/vc`).
 
 `StatusListUrls::listOf()` répond à laquelle des listes de l'application pointe une entrée d'état : il lit l'URL de
-l'entrée avec `phil/url`, comme la lit un navigateur, prend le dernier segment de son chemin comme nom de la liste, et ne
-garde ce nom que si la route donne exactement cette URL. Un autre hôte, une autre graphie du chemin, une chaîne de
-requête ou un fragment ne sont pas une liste de l'application. `allow_localhost` permet à ces URL de nommer `localhost`,
-comme il le permet aux adresses de l'émetteur.
+l'entrée avec `phil/url`, comme la lit un navigateur, prend le dernier segment de son chemin comme nom de la liste, et
+ne garde ce nom que si la route donne exactement cette URL, à l'adresse canonique ou à celle de la requête. Un autre
+hôte, une autre graphie du chemin, une chaîne de requête ou un fragment ne sont pas une liste de l'application.
+`allow_localhost` permet à ces URL de nommer `localhost`, comme il le permet aux adresses de l'émetteur.
+
+### L'adresse des listes
+
+L'URL écrite dans une attestation, et l'`id` de la liste servie, nomment l'adresse canonique du site : `public_origin`
+ou, sans elle, l'origine d'`issuer.id`. L'hôte de la requête n'y entre jamais. Un vérificateur peut exiger que l'`id` de
+la liste soit l'URL écrite dans l'attestation : si des attestations ont été signées à une autre adresse du site avant la
+0.2.0, réglez `public_origin` sur cette adresse.

@@ -74,13 +74,13 @@ final readonly class DoctrineCertificateRepository implements CertificateReposit
     #[Override]
     public function listed(Course $course, int $limit, int $offset = 0): array
     {
-        return $this->entityManager->getRepository(Certificate::class)->findBy(['course' => $course, 'listed' => true], ['awardedAt' => 'DESC', 'id' => 'DESC'], $limit, $offset);
+        return $this->entityManager->getRepository(Certificate::class)->findBy(['course' => $course, 'listed' => true, 'revokedAt' => null], ['awardedAt' => 'DESC', 'id' => 'DESC'], $limit, $offset);
     }
 
     #[Override]
     public function countListed(Course $course): int
     {
-        return $this->entityManager->getRepository(Certificate::class)->count(['course' => $course, 'listed' => true]);
+        return $this->entityManager->getRepository(Certificate::class)->count(['course' => $course, 'listed' => true, 'revokedAt' => null]);
     }
 
     #[Override]

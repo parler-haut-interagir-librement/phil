@@ -37,11 +37,14 @@ use Phil\DigitalDownloadsBundle\Tests\Unit\Fixture\Web;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mime\Exception\RfcComplianceException;
 
 #[CoversClass(CommercePurchases::class)]
 #[UsesClass(Recipient::class)]
@@ -115,19 +118,54 @@ final class CommercePurchasesTest extends TestCase
         self::assertSame([], $web->transport->sent);
     }
 
-    public function testAPageTheTransportRefusesIsLogged(): void
+    public function testAPageTheTransportRefusesIsLoggedWithoutTheAddress(): void
     {
         $web = new Web();
         $web->transport->refuses = true;
+        $web->transport->refusal = '550 5.1.1 <Ada@example.org>: user unknown';
         $this->order(['download:guide' => 1]);
+        $old = $this->downloads->issuePage('Ada@example.org');
 
         $granted = $this->bridge(pages: new DownloadPages($this->downloads, $web->urls, $web->mail))->purchased($this->purchase());
 
         self::assertCount(1, $granted);
+        self::assertSame([['error', '{what} was not sent: {error}, code {code}.', ['order' => self::ORDER, 'what' => 'The download page of the order '.self::ORDER, 'error' => TransportException::class, 'code' => 550]]], $this->logger->records);
+        self::assertNotNull($this->downloads->shelf($old), 'The link the buyer already has still works.');
+    }
+
+    #[TestWith(['jean..doux@example.org'])]
+    #[TestWith(['a,b@example.org'])]
+    public function testAnAddressNoEmailCanBeWrittenToIsGrantedItsFilesAndLogged(string $email): void
+    {
+        $web = new Web();
+        $this->recipients = new FixedRecipients([self::ORDER => new Recipient($email)]);
+        $this->order(['download:guide' => 1]);
+
+        self::assertCount(1, $this->bridge(pages: new DownloadPages($this->downloads, $web->urls, $web->mail))->purchased($this->purchase()));
         self::assertCount(1, $this->logger->records);
-        [$level, $message, $context] = $this->logger->records[0];
-        self::assertSame(['error', 'The download page of the order {order} was not sent: {reason}', self::ORDER, 'The server refused the message.'], [$level, $message, $context['order'] ?? null, $context['reason'] ?? null]);
-        self::assertInstanceOf(TransportException::class, $context['exception'] ?? null);
+        self::assertSame(['order' => self::ORDER, 'what' => 'The download page of the order '.self::ORDER, 'error' => RfcComplianceException::class, 'code' => 0], $this->logger->records[0][2]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function names(): iterable
+    {
+        yield 'nothing' => [''];
+        yield 'an invisible character' => ["Ada\u{200C}Lovelace"];
+        yield 'too long beside the order' => [str_repeat('a', 192)];
+    }
+
+    #[DataProvider('names')]
+    public function testANameThatCannotBeStampedIsLeftOut(string $name): void
+    {
+        $this->recipients = new FixedRecipients([self::ORDER => new Recipient('ada@example.org', $name)]);
+        $this->order(['download:guide' => 1, 'download:album' => 1]);
+
+        $granted = $this->bridge()->purchased($this->purchase());
+
+        self::assertSame([['guide', 'ada@example.org', null, self::ORDER], ['album', 'ada@example.org', null, self::ORDER]], $this->rights($granted));
+        self::assertSame([['warning', 'The name of the buyer of the order {order} cannot be stamped: the PDF carry the address instead.', ['order' => self::ORDER]]], $this->logger->records);
     }
 
     public function testAProductSoldUnderTwoTypesIsGrantedOnce(): void

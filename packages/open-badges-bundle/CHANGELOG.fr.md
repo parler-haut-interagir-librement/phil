@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1740013fe2dc55330bc8a4d2d12c7e98bbb39b9d22cc39e10e6224b6dbc40c8 -->
+<!-- phil-dev source-sha256=5de41d9a08f3eaee3d5bf45c12ccb35839fd315534544c19c4f5687acb45c741 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,13 +11,31 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.0-alpha.
 
+### Ajouté
+
+- L'option `public_origin`, l'adresse canonique du site dans les URL que signent les attestations ; par défaut,
+  l'origine d'`issuer.id`. `Infrastructure\Routing\PublicOrigin` les génère.
+- `CheckResult::$message` et `$parameters`, la clé de traduction d'un refus de la page de vérification et ses
+  paramètres. Un gabarit qui remplace la page et affiche `result.reason` garde le texte anglais.
+
 ### Modifié
 
+- `StatusListUrls` et l'`id` des listes d'état servies nomment l'adresse canonique du site au lieu de l'hôte de la
+  requête. Si des attestations ont été signées à une autre adresse du site, réglez `public_origin` sur elle : un
+  vérificateur peut exiger que l'`id` de la liste soit l'URL écrite dans l'attestation.
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.3.3.
 
+### Corrigé
+
+- La page de vérification dit en français, sur une page française, que rien n'a été donné, que l'image ne contient
+  aucune attestation, ou qu'un fichier ou un texte est trop grand : ces quatre refus étaient toujours en anglais.
+
 ### Sécurité
 
+- L'adresse de la liste d'état signée dans une attestation ne vient plus de l'en-tête `Host` de la requête. Sur un site
+  qui ne règle pas `framework.trusted_hosts`, un hôte falsifié était signé dans l'attestation, dont la révocation était
+  ensuite lue à cette adresse.
 - Exige `phil/open-badges` 0.7.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées. La page de vérification et le vérificateur refusent un document sécurisé par une preuve Data Integrity dont
   les clés pourraient dire autre chose que ce que son émetteur a signé : un contexte écrit dans le document, `@id` à

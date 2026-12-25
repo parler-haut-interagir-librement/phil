@@ -5,6 +5,10 @@ declare(strict_types=1);
 return [
     'verify.title' => 'Vérifier un badge',
     'verify.refused' => 'Cette attestation ne se vérifie pas.',
+    'verify.refused.empty' => 'Collez une attestation ou donnez une image de badge qui en contient une.',
+    'verify.refused.not_baked' => 'L’image ne contient aucune attestation.',
+    'verify.refused.image_size' => 'Une image a au plus %limit% octets.',
+    'verify.refused.credential_size' => 'Une attestation a au plus %limit% octets.',
     'verify.holds' => 'Cette attestation est valide.',
     'verify.does_not_hold' => 'Cette attestation n’est pas valide.',
     'verify.achievement' => 'Accomplissement',

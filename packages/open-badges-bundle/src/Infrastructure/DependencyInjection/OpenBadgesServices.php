@@ -21,6 +21,7 @@ use Phil\OpenBadgesBundle\Infrastructure\Http\IssuerController;
 use Phil\OpenBadgesBundle\Infrastructure\Http\StatusListController;
 use Phil\OpenBadgesBundle\Infrastructure\Http\VerificationController;
 use Phil\OpenBadgesBundle\Infrastructure\Http\VerificationRateLimit;
+use Phil\OpenBadgesBundle\Infrastructure\Routing\PublicOrigin;
 use Phil\OpenBadgesBundle\Infrastructure\Routing\StatusListUrls;
 use Phil\OpenBadgesBundle\Infrastructure\Verification\RemoteVerificationMethods;
 use Phil\SafeHttp\Limits;
@@ -52,7 +53,7 @@ final class OpenBadgesServices
     }
 
     /**
-     * @param array{issuer: array{id: string, name: string, url: ?string, email: ?string, image: ?string}, key: array{algorithm: string, secret: string, passphrase: ?string}, securing: string, allow_localhost: bool, clock: string, max_age: int, contexts: array<string, string>, trusted_keys: array<string, string>, status_lists: array{service: ?string, size: int, max_age: int}, verification: array{enabled: bool, layout: string, max_upload: int, rate_limit: ?string}, remote_issuers: array{enabled: bool, trusted: list<string>, cache: string, ttl: int, failure_ttl: int, timeout: float, max_duration: float, max_bytes: int, user_agent: string}} $config
+     * @param array{issuer: array{id: string, name: string, url: ?string, email: ?string, image: ?string}, key: array{algorithm: string, secret: string, passphrase: ?string}, securing: string, allow_localhost: bool, public_origin: ?string, clock: string, max_age: int, contexts: array<string, string>, trusted_keys: array<string, string>, status_lists: array{service: ?string, size: int, max_age: int}, verification: array{enabled: bool, layout: string, max_upload: int, rate_limit: ?string}, remote_issuers: array{enabled: bool, trusted: list<string>, cache: string, ttl: int, failure_ttl: int, timeout: float, max_duration: float, max_bytes: int, user_agent: string}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -85,7 +86,10 @@ final class OpenBadgesServices
         $container->register(CredentialVerifier::class, CredentialVerifier::class)
             ->setArguments([new Reference(VerificationMethods::class), $method, new Reference(EddsaRdfc2022::class)]);
 
-        $container->register(StatusListUrls::class, StatusListUrls::class)->setArguments([new Reference('router'), $config['allow_localhost']]);
+        $container->register(PublicOrigin::class, PublicOrigin::class)
+            ->setArguments([new Reference('router'), $config['issuer']['id'], $config['public_origin'], $config['allow_localhost']]);
+        $container->register(StatusListUrls::class, StatusListUrls::class)
+            ->setArguments([new Reference('router'), $config['allow_localhost'], new Reference(PublicOrigin::class)]);
 
         $container->register(self::PROFILE, 'array')->setFactory([Keys::class, 'profile'])->setArguments([$issuer, $signer, $method]);
         $container->register(self::KEYS, 'array')->setFactory([Keys::class, 'jwks'])->setArguments([$signer, $method]);

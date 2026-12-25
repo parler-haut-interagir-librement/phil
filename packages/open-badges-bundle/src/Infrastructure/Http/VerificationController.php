@@ -49,7 +49,7 @@ final readonly class VerificationController
 
         if ($image instanceof UploadedFile && \UPLOAD_ERR_NO_FILE !== $image->getError()) {
             if (!$image->isValid() || $image->getSize() > $this->maxUpload) {
-                return CheckResult::refused(\sprintf('An image is at most %d bytes.', $this->maxUpload));
+                return CheckResult::refused(\sprintf('An image is at most %d bytes.', $this->maxUpload), 'verify.refused.image_size', ['%limit%' => $this->maxUpload]);
             }
 
             try {
@@ -59,17 +59,17 @@ final readonly class VerificationController
                 return CheckResult::refused($invalidImage->getMessage());
             }
 
-            return null === $credential ? CheckResult::refused('The image holds no baked credential.') : $this->check->check($credential, $identity);
+            return null === $credential ? CheckResult::refused('The image holds no baked credential.', 'verify.refused.not_baked') : $this->check->check($credential, $identity);
         }
 
         $pasted = trim($request->request->getString('credential'));
 
         if ('' === $pasted) {
-            return CheckResult::refused('Paste a credential or give a baked image.');
+            return CheckResult::refused('Paste a credential or give a baked image.', 'verify.refused.empty');
         }
 
         if (\strlen($pasted) > $this->maxUpload) {
-            return CheckResult::refused(\sprintf('A credential is at most %d bytes.', $this->maxUpload));
+            return CheckResult::refused(\sprintf('A credential is at most %d bytes.', $this->maxUpload), 'verify.refused.credential_size', ['%limit%' => $this->maxUpload]);
         }
 
         return $this->check->check($pasted, $identity);

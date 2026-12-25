@@ -9,8 +9,10 @@ use Phil\DigitalDownloads\Contract\Catalog;
 use Phil\DigitalDownloads\Contract\EntitlementStore;
 use Phil\DigitalDownloads\Exception\DownloadRefused;
 use Phil\DigitalDownloads\Exception\InvalidDownload;
+use Phil\PdfWatermark\Exception\InvalidMark;
 use Phil\PdfWatermark\Mark;
 use Psr\Clock\ClockInterface;
+use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Exception\ExpiredSignedUriException;
 use Symfony\Component\HttpFoundation\Exception\SignedUriException;
 use Symfony\Component\HttpFoundation\Request;
@@ -50,7 +52,8 @@ final readonly class Downloads
      *
      * @param string|null $buyer the name stamped on the product's PDF; the address when `null`
      *
-     * @throws InvalidDownload when the catalogue has no such product, or a value is malformed
+     * @throws InvalidDownload when the catalogue has no such product, or a value is malformed: a name `stampedName()`
+     *                         refuses is one
      */
     public function grant(string $order, string $email, string $product, ?string $buyer = null): Entitlement
     {
@@ -63,10 +66,28 @@ final readonly class Downloads
         }
 
         if (null !== $buyer) {
-            $buyer = Mark::of($buyer)->text;
+            $buyer = self::stampedName($buyer, $order);
         }
 
         return $this->store->add(new Entitlement(sodium_bin2hex(random_bytes(16)), $email, $order, $product, $sold->onSale(), $buyer, $this->clock->now()));
+    }
+
+    /**
+     * The name of the buyer as the PDF of the order shows it, its spaces made one: with the order beside it, the
+     * line holds 200 characters.
+     *
+     * @throws InvalidDownload when the name is empty, too long for that line, or holds a control character
+     */
+    public static function stampedName(string $buyer, string $order): string
+    {
+        try {
+            $name = Mark::of($buyer)->text;
+            Mark::forBuyer($name, $order);
+        } catch (InvalidMark $invalidMark) {
+            throw InvalidDownload::because('The name of the buyer cannot be stamped: '.$invalidMark->getMessage());
+        }
+
+        return $name;
     }
 
     /**
@@ -77,28 +98,67 @@ final readonly class Downloads
      */
     public function revokeOrder(string $order): array
     {
+        $now = $this->clock->now();
         $revoked = [];
 
         foreach ($this->store->forOrder($order) as $entitlement) {
             if (!$entitlement->isRevoked()) {
-                $this->store->revoke($entitlement->id, $this->clock->now());
-                $revoked[] = $entitlement;
+                $this->store->revoke($entitlement->id, $now);
+                $revoked[] = $entitlement->id;
             }
         }
 
-        return $revoked;
+        return $this->rightsOf($order, $revoked);
+    }
+
+    /**
+     * Gives back every right of the order that was revoked: called when the refund that revoked them did not go
+     * through, or when the order is paid again.
+     *
+     * @return list<Entitlement> the rights given back now
+     */
+    public function restoreOrder(string $order): array
+    {
+        $restored = [];
+
+        foreach ($this->store->forOrder($order) as $entitlement) {
+            if ($entitlement->isRevoked()) {
+                $this->store->restore($entitlement->id);
+                $restored[] = $entitlement->id;
+            }
+        }
+
+        return $this->rightsOf($order, $restored);
     }
 
     /**
      * Gives the address a new download page, and returns its secret: 256 bits, which the application puts in the
-     * address of the page it sends by email. Only its SHA-256 is kept, and the previous secret stops working.
+     * address of the page it sends by email. Only its SHA-256 is kept, and the previous secret stops working at once:
+     * an application that sends the new one by email draws it, sends it, then opens the page, so that an email refused
+     * leaves the previous address working.
      */
     public function issuePage(string $email): string
     {
-        $secret = sodium_bin2base64(random_bytes(32), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
-        $this->store->savePage(Email::normalize($email), hash('sha256', $secret), $this->clock->now());
+        $secret = self::drawSecret();
+        $this->openPage($email, $secret);
 
         return $secret;
+    }
+
+    /**
+     * The secret of a page not opened yet: 256 bits, in 43 characters of base64url.
+     */
+    public static function drawSecret(): string
+    {
+        return sodium_bin2base64(random_bytes(32), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
+    }
+
+    /**
+     * Opens the download page of the address at a secret of `drawSecret()`; the previous one stops working.
+     */
+    public function openPage(string $email, #[SensitiveParameter] string $secret): void
+    {
+        $this->store->savePage(Email::normalize($email), hash('sha256', $secret), $this->clock->now());
     }
 
     /**
@@ -170,7 +230,7 @@ final readonly class Downloads
         }
 
         [$file, $format, $product] = $this->resolve($right, $request->query->getString('file'), $request->query->getString('format'));
-        $mark = $product->watermark && $format->isPdf() ? Mark::forBuyer($right->buyer ?? $right->email, $right->order) : null;
+        $mark = $product->watermark && $format->isPdf() ? $this->markOf($right) : null;
 
         return new Delivery($right, $file, $format, $mark);
     }
@@ -183,6 +243,31 @@ final readonly class Downloads
     public function owners(string $product): array
     {
         return $this->store->owners($product);
+    }
+
+    /**
+     * The rights of the order among those identifiers, as the store keeps them now.
+     *
+     * @param list<string> $ids
+     *
+     * @return list<Entitlement>
+     */
+    private function rightsOf(string $order, array $ids): array
+    {
+        return array_values(array_filter($this->store->forOrder($order), static fn (Entitlement $entitlement): bool => \in_array($entitlement->id, $ids, true)));
+    }
+
+    /**
+     * The buyer's name, or their address, and the order; the order alone when that line does not hold them, as with a
+     * long address: a purchase paid for is delivered.
+     */
+    private function markOf(Entitlement $right): Mark
+    {
+        try {
+            return Mark::forBuyer($right->buyer ?? $right->email, $right->order);
+        } catch (InvalidMark) {
+            return Mark::of($right->order);
+        }
     }
 
     /**

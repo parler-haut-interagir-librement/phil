@@ -72,7 +72,7 @@ final class InMemoryCertificates implements CertificateRepository
             throw new LogicException('A page starts at 0 and holds at least one certificate.');
         }
 
-        $listed = array_values(array_filter($this->certificates, static fn (Certificate $certificate): bool => $certificate->listed && $certificate->course === $course));
+        $listed = array_values(array_filter($this->certificates, static fn (Certificate $certificate): bool => $certificate->listed && !$certificate->revokedAt instanceof DateTimeImmutable && $certificate->course === $course));
 
         return \array_slice($listed, $offset, $limit);
     }

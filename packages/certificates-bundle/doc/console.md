@@ -8,6 +8,7 @@ the application's own code, so a certificate awarded from the console is signed,
 | `phil:certificates:course <slug> <name> <narrative>` | Defines a course, or revises it with `--revise`, as `Courses` does | `0` saved, `1` refused, `2` unreadable |
 | `phil:certificates:award <course> <name> <identity>` | Awards the certificate of a course, as `Awarding` does | `0` awarded, `1` refused, `2` unreadable |
 | `phil:certificates:revoke <code> <reason>` | Revokes a certificate with its reason, as `Revocation` does | `0` revoked, `1` refused, `2` unreadable |
+| `phil:certificates:listing <code>` | Takes a certificate off its course's page, or puts it back with `--restore`, as `Listing` does | `0` done, `1` refused, `2` unreadable |
 | `phil:certificates:status <code>` | Shows where a certificate stands now, as text or JSON | `0` found, `1` unknown, `2` unreadable |
 | `phil:certificates:export <code>` | Writes the signed credential alone | `0` written, `1` unknown, `2` unreadable |
 | `phil:certificates:recertify <code> <identity>` | Renews a certificate with a new one linked to it, as `Awarding::recertify()` does | `0` renewed, `1` refused, `2` unreadable |
@@ -80,7 +81,18 @@ awarded prints the certificate that holds it and succeeds, rather than failing; 
 bin/console phil:certificates:revoke 7kq2-m9xa-04tz "The assessment was taken by someone else."
 ```
 
-The code is read as the register reads it: lower case, dashes and spaces are forgiven.
+The code is read as the register reads it: lower case, dashes and spaces are forgiven. The certificates that renew
+it and are still valid are named below; with `--with-renewals`, they are revoked too, with the same reason.
+
+## Leaving the public list
+
+```sh
+bin/console phil:certificates:listing 7KQ2-M9XA-04TZ
+bin/console phil:certificates:listing 7KQ2-M9XA-04TZ --restore
+```
+
+The first takes the certificate off its course's page, with those it renews and that renew it, and names each. The
+second puts that certificate back, alone, when its holder asks for it.
 
 ## Status
 

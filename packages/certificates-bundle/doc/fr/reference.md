@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db77601e10d0cf0809a5edcdbc5f814ccd25bc11059832e878b8ce4fa9c98553 -->
+<!-- phil-dev source-sha256=b835d37e71cd4a63f656fd96d671dfdb4e756c19e6f38b072fb6579a750ef8d6 -->
 # Référence
 
 ## Domain
@@ -36,7 +36,10 @@
 | `Application\Awarding` | Décerne un certificat avec son attestation signée, de nouveau quand son indice était pris, sur un achèvement quand sa formation nomme une source; recertifie. |
 | `Application\ExpiryReminders` | Envoie les rappels des certificats sur le point de prendre fin. |
 | `Application\ContinuingEducation` | Consigne, liste et additionne les crédits de formation continue; l'avancement d'un titulaire. |
-| `Application\Revocation` | Révoque un certificat. |
+| `Application\Revocation` | Révoque un certificat, et ceux qui le renouvellent sur demande. |
+| `Application\Listing` | Retire un certificat de la page de sa formation, ou l'y remet. |
+| `Application\Renewals` | Les certificats qui se renouvellent l'un l'autre, dans les deux sens. |
+| `Application\SignedCredential` | Ce que l'attestation d'un certificat dit de son sujet, et le nom qu'avait sa formation. |
 | `Application\CertificatePdf` | Produit le rendu du PDF d'un certificat, l'attestation jointe, PDF/A-3b sur demande. |
 | `Application\StatusListLayout` | La façon dont les indices d'état remplissent les listes. |
 | `Application\CertificateStatusLists` | Les listes d'état de la révocation, pour `phil/open-badges-bundle`. |
@@ -48,12 +51,13 @@
 |---|---|
 | `Infrastructure\Doctrine\DoctrineCourseRepository`, `DoctrineCertificateRepository`, `DoctrineLearningActivityRepository` | Les dépôts par Doctrine. |
 | `Infrastructure\Doctrine\BinaryKeysListener` | Les clés du registre en `utf8mb4_bin` sur MySQL et MariaDB. |
-| `Infrastructure\Routing\RoutedCertificateUrls` | Les URL tirées des routes du registre. |
+| `Infrastructure\Routing\RoutedCertificateUrls` | Les URL tirées des routes du registre, à l'adresse canonique du site. |
 | `Infrastructure\Http\RegisterController` | Les pages et les téléchargements du registre. |
 | `Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes. |
 | `Infrastructure\Console\CourseCommand` | `phil:certificates:course`. |
 | `Infrastructure\Console\AwardCommand` | `phil:certificates:award`. |
 | `Infrastructure\Console\RevokeCommand` | `phil:certificates:revoke`. |
+| `Infrastructure\Console\ListingCommand` | `phil:certificates:listing`. |
 | `Infrastructure\Console\StatusCommand` | `phil:certificates:status`. |
 | `Infrastructure\Console\ExportCommand` | `phil:certificates:export`. |
 | `Infrastructure\Console\RecertifyCommand` | `phil:certificates:recertify`. |

@@ -14,8 +14,11 @@ Every public type of the package, with its role.
 | `Infrastructure\Http\GiveawayController` | The form of a free product and the page of its confirmation link. |
 | `Infrastructure\Http\Pages` | Renders the templates, private and never cached, with the CSRF token and the layout. |
 | `Infrastructure\Http\DownloadsGuard` | The stateless CSRF check of the forms, token `phil_digital_downloads`. |
+| `Infrastructure\Http\AfterResponse` | The work of the forms kept until the response is sent: `defer()`, run at `kernel.terminate`. |
 | `Infrastructure\Mailer\DownloadMail` | The confirmation and page emails, in plain text, through Mailer's transports. |
-| `Infrastructure\Mailer\DownloadPages` | Issues a new download page for an address and emails it there. |
+| `Infrastructure\Mailer\DownloadPages` | Emails an address its new download page, then opens it. |
+| `Infrastructure\Mailer\MailAttempt` | Sends an email whose refusal is logged, without any address, rather than thrown. |
+| `Infrastructure\Routing\PublicOrigin` | The links of the emails on `pages.public_origin`, and the refusal to boot in `prod` when nothing bounds their host. |
 | `Infrastructure\Storage\DirectoryFiles` | The files under one directory, by storage key; a key that leaves the directory names nothing. |
 | `Infrastructure\Console\PurgeCommand` | `phil:digital-downloads:purge`: removes the requests for free products never confirmed. |
 | `Infrastructure\Console\MigrateKeysCommand` | `phil:digital-downloads:migrate-keys`: moves the rights of `phil/digital-downloads` 0.1 to the address of their order, with `commerce` and the `doctrine` store. |

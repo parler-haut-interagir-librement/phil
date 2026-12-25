@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e3559ac9440dfa78ad3131270d876649f7bb2920c24748d60776fd862f753c8 -->
+<!-- phil-dev source-sha256=43866bcd47ddedc210e4816ab7f810a1005b4e6f772e51c25d09b006da793c3c -->
 # Commandes de console
 
 Avec le composant Console installé, le bundle enregistre neuf commandes. Chacune passe par les mêmes services que le
@@ -9,6 +9,7 @@ code de l'application : un certificat décerné depuis la console est donc sign�
 | `phil:certificates:course <slug> <name> <narrative>` | Définit une formation, ou la révise avec `--revise`, comme le fait `Courses` | `0` enregistrée, `1` refusée, `2` illisible |
 | `phil:certificates:award <course> <name> <identity>` | Décerne le certificat d'une formation, comme le fait `Awarding` | `0` décerné, `1` refusé, `2` illisible |
 | `phil:certificates:revoke <code> <reason>` | Révoque un certificat avec sa raison, comme le fait `Revocation` | `0` révoqué, `1` refusé, `2` illisible |
+| `phil:certificates:listing <code>` | Retire un certificat de la page de sa formation, ou l'y remet avec `--restore`, comme le fait `Listing` | `0` fait, `1` refusé, `2` illisible |
 | `phil:certificates:status <code>` | Montre où en est un certificat maintenant, en texte ou en JSON | `0` trouvé, `1` inconnu, `2` illisible |
 | `phil:certificates:export <code>` | Écrit l'attestation signée seule | `0` écrite, `1` inconnu, `2` illisible |
 | `phil:certificates:recertify <code> <identity>` | Renouvelle un certificat par un nouveau, qui y est lié, comme le fait `Awarding::recertify()` | `0` renouvelé, `1` refusé, `2` illisible |
@@ -81,7 +82,19 @@ décerné imprime le certificat qui le porte et réussit, au lieu d'échouer; la
 bin/console phil:certificates:revoke 7kq2-m9xa-04tz "The assessment was taken by someone else."
 ```
 
-Le code est lu comme le lit le registre : les minuscules, les tirets et les espaces sont tolérés.
+Le code est lu comme le lit le registre : les minuscules, les tirets et les espaces sont tolérés. Les certificats
+qui le renouvellent et sont encore valides sont nommés dessous; avec `--with-renewals`, ils sont révoqués aussi, avec le
+même motif.
+
+## Quitter la liste publique
+
+```sh
+bin/console phil:certificates:listing 7KQ2-M9XA-04TZ
+bin/console phil:certificates:listing 7KQ2-M9XA-04TZ --restore
+```
+
+La première commande retire le certificat de la page de sa formation, avec ceux qu'il renouvelle et ceux qui le
+renouvellent, et nomme chacun. La seconde y remet ce certificat, seul, quand sa personne titulaire le demande.
 
 ## État
 

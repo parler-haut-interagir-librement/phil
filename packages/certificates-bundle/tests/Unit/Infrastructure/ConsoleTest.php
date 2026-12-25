@@ -17,6 +17,7 @@ use Phil\CertificatesBundle\Infrastructure\Console\ExportCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\Numbers;
 use Phil\CertificatesBundle\Infrastructure\Console\RevokeCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\StatusCommand;
+use Phil\CertificatesBundle\Tests\Unit\Support\Chain;
 use Phil\CertificatesBundle\Tests\Unit\Support\FixedCompletions;
 use Phil\CertificatesBundle\Tests\Unit\Support\FixedUrls;
 use Phil\CertificatesBundle\Tests\Unit\Support\InMemoryCertificates;
@@ -174,6 +175,19 @@ final class ConsoleTest extends TestCase
         $tester->execute(['code' => 'nope', 'reason' => 'Fraud.']);
         self::assertSame(Command::INVALID, $tester->getStatusCode());
         self::assertSame("\"nope\" is not a verification code: twelve letters and digits.\n", $tester->getDisplay());
+    }
+
+    public function testARevocationNamesTheRenewalsThatStillStandOrRevokesThemToo(): void
+    {
+        Chain::of(3, $this->certificates);
+        $tester = new CommandTester(new RevokeCommand(new Revocation($this->certificates, $this->clock)));
+
+        $tester->execute(['code' => 'AAAAAAAAAAA1', 'reason' => 'Fraud.']);
+        self::assertSame("Revoked the certificate AAAA-AAAA-AAA1.\nThe certificate AAAA-AAAA-AAA2, which renews it, is still valid: revoke it too if the reason holds for it.\nThe certificate AAAA-AAAA-AAA3, which renews it, is still valid: revoke it too if the reason holds for it.\n", $tester->getDisplay());
+
+        $tester->execute(['code' => 'AAAAAAAAAAA2', 'reason' => 'Fraud.', '--with-renewals' => true]);
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode());
+        self::assertSame("Revoked the certificate AAAA-AAAA-AAA3.\nRevoked the certificate AAAA-AAAA-AAA2.\n", $tester->getDisplay());
     }
 
     public function testTheStatusOfAValidCertificate(): void

@@ -64,6 +64,15 @@ final class RegisterControllerTest extends TestCase
         self::assertSame(9, $urls->statusEntry('certificates-2', 9)->index);
     }
 
+    public function testTheUrlsNameTheCanonicalAddressWhateverTheHostOfTheRequest(): void
+    {
+        $urls = Register::urlsUnder('attacker.example');
+
+        self::assertSame('https://example.com/certificates/courses/first-aid', $urls->course('first-aid'));
+        self::assertSame('https://example.com/certificates/7KQ2M9XA04TZ', $urls->certificate(Kit::awarded()->code));
+        self::assertSame('https://example.com/open-badges/status/certificates-2', $urls->statusEntry('certificates-2', 9)->statusListCredential);
+    }
+
     public function testTheRegisterListsTheOpenCourses(): void
     {
         $response = $this->controller->index(new Request());

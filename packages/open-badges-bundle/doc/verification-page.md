@@ -50,8 +50,10 @@ already holds in its `_rate_limit` default is kept as it is, and the configurati
 ## Layout and translations
 
 The page extends `verification.layout`, which defines the blocks `title` and `content`; the default is a minimal page
-of its own. Its texts are in the translation domain `phil_open_badges`, in English and French; the reasons a
-credential is refused come from the library, in English.
+of its own. Its texts are in the translation domain `phil_open_badges`, in English and French, with the refusals
+of the page itself: nothing given, an image without a credential, a file or a text too large. The other reasons a
+credential is refused come from `phil/open-badges`, in English.
 
-To change the page itself, override `@PhilOpenBadges/verify.html.twig` in `templates/bundles/PhilOpenBadgesBundle/`;
-it receives `layout` and `result`, a `CheckResult` or null before a check.
+To change the page itself, override `@PhilOpenBadges/verify.html.twig` in `templates/bundles/PhilOpenBadgesBundle/`; it
+receives `layout` and `result`, a `CheckResult` or null before a check. A refusal of the page has its translation key in
+`result.message` and its parameters in `result.parameters`; `result.reason` is always the English text.

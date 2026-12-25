@@ -8,6 +8,7 @@
 | `Application\Contract\StatusLists` | The port of the application's status lists. |
 | `Application\StatusListContent` | The set indexes and the purpose of a list. |
 | `Infrastructure\Routing\StatusListUrls` | The URL of a list, the entry of a revocable credential, the list of an entry, read by `phil/url`. |
+| `Infrastructure\Routing\PublicOrigin` | The URL of a route on the canonical address of the site, whatever the host of the request. |
 | `Infrastructure\Http\IssuerController` | The profile and the JSON Web Key Set. |
 | `Infrastructure\Http\StatusListController` | A status list as a secured credential. |
 | `Infrastructure\Http\VerificationController` | The verification page. |

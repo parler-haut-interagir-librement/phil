@@ -117,6 +117,93 @@ final class DownloadsTest extends TestCase
         self::assertFalse($this->store->find($other->id)?->isRevoked());
     }
 
+    public function testTheRightsRevokedAreGivenAsTheStoreKeepsThem(): void
+    {
+        $album = $this->downloads->grant('o1', 'zoe@example.org', 'album');
+        $guide = $this->downloads->grant('o1', 'zoe@example.org', 'guide');
+        $this->store->revoke($album->id, new DateTimeImmutable('2026-01-01 UTC'));
+
+        $revoked = $this->downloads->revokeOrder('o1');
+
+        self::assertEquals([$this->store->find($guide->id)], $revoked);
+        self::assertEquals($this->clock->now(), $revoked[0]->revokedAt);
+        self::assertSame([], $this->downloads->revokeOrder('o1'));
+    }
+
+    public function testTheRightsOfAnOrderAreGivenBackWhenItsRefundFails(): void
+    {
+        $right = $this->downloads->grant('o1', 'zoe@example.org', 'guide');
+        $other = $this->downloads->grant('o2', 'zoe@example.org', 'guide');
+        self::assertSame([], $this->downloads->restoreOrder('o1'), 'Nothing was revoked.');
+
+        $this->downloads->revokeOrder('o1');
+        $this->downloads->revokeOrder('o2');
+
+        self::assertEquals([$right], $this->downloads->restoreOrder('o1'));
+        self::assertEquals([$right], array_column($this->downloads->shelf($this->pageOf('zoe@example.org'))->holdings ?? [], 'entitlement'));
+        self::assertTrue($this->store->find($other->id)?->isRevoked());
+        self::assertSame([], $this->downloads->restoreOrder('o9'));
+        self::assertCount(1, $this->downloads->revokeOrder('o1'), 'A right given back is revoked again.');
+    }
+
+    /**
+     * @return iterable<string, array{string, string|null}>
+     */
+    public static function buyers(): iterable
+    {
+        yield 'spaces' => ["  Zoé \n Côté ", 'Zoé Côté'];
+        yield 'the longest beside o1' => [str_repeat('é', 195), str_repeat('é', 195)];
+        yield 'one more' => [str_repeat('é', 196), null];
+        yield 'nothing' => ['  ', null];
+        yield 'an invisible character' => ["Zoé\u{200C}Côté", null];
+        yield 'no UTF-8' => ["Zo\xE9", null];
+    }
+
+    #[DataProvider('buyers')]
+    public function testTheNameOfTheBuyerFitsTheMarkBesideTheOrder(string $name, ?string $stamped): void
+    {
+        if (null === $stamped) {
+            $this->expectException(InvalidDownload::class);
+            $this->expectExceptionMessageIsOrContains('The name of the buyer cannot be stamped: The text of a mark ');
+        }
+
+        self::assertSame($stamped, Downloads::stampedName($name, 'o1'));
+        self::assertSame($stamped, $this->downloads->grant('o1', 'zoe@example.org', 'guide', $name)->buyer);
+    }
+
+    public function testANameThatCannotBeStampedIsAnInvalidDownload(): void
+    {
+        $this->expectException(InvalidDownload::class);
+
+        $this->downloads->grant('o1', 'zoe@example.org', 'guide', '');
+    }
+
+    public function testAPurchaseWhoseMarkDoesNotHoldIsStampedWithItsOrderAlone(): void
+    {
+        $this->catalog->put(Books::guide(watermark: true));
+        $email = str_repeat('a', 60).'@'.implode('.', array_fill(0, 3, str_repeat('b', 45))).'.org';
+        $long = $this->downloads->grant('o1', $email, 'guide');
+        $old = $this->store->add(new Entitlement('old', 'zoe@example.org', 'o2', 'guide', ['book'], "Zoé\u{200C}", $this->clock->now()));
+
+        self::assertSame('o1', $this->deliver($this->downloads->link($this->pageOf($email), $long->id, 'book', 'pdf', self::URL))->mark?->text);
+        self::assertSame('o2', $this->deliver($this->downloads->link($this->pageOf('zoe@example.org'), $old->id, 'book', 'pdf', self::URL))->mark?->text);
+    }
+
+    public function testASecretDrawnOpensNoPageUntilItIsGivenToTheAddress(): void
+    {
+        $previous = $this->pageOf('zoe@example.org');
+        $secret = Downloads::drawSecret();
+
+        self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{43}$/D', $secret);
+        self::assertNotSame($secret, Downloads::drawSecret());
+        self::assertNull($this->downloads->shelf($secret));
+        self::assertNotNull($this->downloads->shelf($previous));
+
+        $this->downloads->openPage(' zoe@EXAMPLE.org', $secret);
+        self::assertSame('zoe@example.org', $this->downloads->shelf($secret)?->email);
+        self::assertNull($this->downloads->shelf($previous));
+    }
+
     public function testTheDownloadPageListsThePurchasesOfItsAddress(): void
     {
         $guide = $this->downloads->grant('o1', 'zoe@example.org', 'guide');

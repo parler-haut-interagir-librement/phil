@@ -109,6 +109,19 @@ final class GiveawaysTest extends TestCase
         self::assertNull($this->downloads->deliver(Request::create($link))->mark);
     }
 
+    public function testARequestWhoseLinkWasNotSentIsForgotten(): void
+    {
+        $secret = (string) $this->giveaways->request('zoe@example.org', 'sample');
+        $other = (string) $this->giveaways->request('ada@example.org', 'sample');
+
+        $this->giveaways->withdraw($secret);
+        $this->giveaways->withdraw('unknown');
+
+        self::assertNull($this->giveaways->claim($secret));
+        self::assertNotNull($this->giveaways->claim($other));
+        self::assertIsString($this->giveaways->request('zoe@example.org', 'sample'), 'The address asks again without waiting a minute.');
+    }
+
     public function testTheSameRequestWithinAMinuteSendsNothing(): void
     {
         $first = $this->giveaways->request('zoe@example.org', 'sample');

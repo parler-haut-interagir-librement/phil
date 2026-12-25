@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b790d51d33a0e0ca058c9f996ca638ced72e8745d74505998f3094928824c64f -->
+<!-- phil-dev source-sha256=25ad666ef26e9a2886792856b19a02b205dc26b8f46bc40f16c4673f17437d98 -->
 # Pages
 
 Avec `pages`, le bundle sert cinq routes, importées sous le préfixe que choisit l'application :
@@ -29,7 +29,8 @@ Un produit que le catalogue rend avec `free: true` a un formulaire à `/free/{pr
 le bundle lui envoie un lien vers `/confirm/{secret}`, valide pendant `confirmation_lifetime`. La page du lien montre
 les fichiers et un bouton, avec un nom facultatif à marquer sur le PDF à la place de l'adresse : les fichiers ne sont
 accordés que par le bouton, puisque les filtres de courriel ouvrent les liens avant les gens. Le bouton accorde les
-fichiers, donne à l'adresse une nouvelle page de téléchargement, la lui envoie par courriel et y redirige.
+fichiers, donne à l'adresse une nouvelle page de téléchargement, y redirige, et la lui envoie par courriel. Le nom
+compte 160 caractères au plus, pour tenir dans la marque à côté de la commande.
 
 - **Le formulaire dit la même chose quoi qu'il arrive** : « consultez vos courriels », qu'un lien soit parti, que la
   même adresse l'ait demandé il y a moins d'une minute, ou que l'adresse ait déjà les fichiers. Rien ne dit à un
@@ -46,7 +47,9 @@ fichiers, donne à l'adresse une nouvelle page de téléchargement, la lui envoi
 
 Après un achat, avec `commerce`, et après un don confirmé, le bundle émet une nouvelle page pour l'adresse et la lui
 envoie : `@PhilDigitalDownloads/email/page.txt.twig`, dans la langue du `Recipient`, ou de la requête. Une nouvelle page
-met fin à la précédente. Qui a perdu le courriel le redemande à `/page` : le bundle n'envoie une nouvelle page qu'à une
+met fin à la précédente, une fois son courriel accepté par le serveur : un refus laisse fonctionner le lien que
+l'acheteur a déjà. Après un don confirmé seulement, la nouvelle page s'ouvre sur-le-champ, puisque le visiteur y est
+redirigé. Qui a perdu le courriel le redemande à `/page` : le bundle n'envoie une nouvelle page qu'à une
 adresse qui a un achat non révoqué, et répond de même dans les deux cas.
 
 Les liens de la page sont signés quand elle s'affiche, pour `link_lifetime` : une page laissée ouverte plus longtemps
@@ -65,9 +68,9 @@ navigateurs, son type de média, et `X-Content-Type-Options: nosniff`.
 
 ## Limiter les formulaires
 
-Les deux formulaires envoient un courriel. Au-delà de la minute entre deux demandes de la même adresse et du même
-produit, limitez-les avec `phil/rate-limit-bundle`, par la valeur de route `_rate_limit` à l'import, ou par le
-limiteur de l'application.
+Les deux formulaires envoient un courriel. Celui d'un produit gratuit garde une minute entre deux demandes de la même
+adresse et du même produit; celui qui renvoie la page n'a aucun délai à lui. Limitez les deux avec
+`phil/rate-limit-bundle`, par la valeur de route `_rate_limit` à l'import, ou par le limiteur de l'application.
 
 ## Gabarits et courriels
 
@@ -77,5 +80,15 @@ Chaque gabarit vit sous `@PhilDigitalDownloads/` et se remplace dans `templates/
 `email/page.txt.twig`. Leurs mots sont dans le domaine `phil_digital_downloads`, en anglais et en français.
 
 Les courriels partent en texte brut par les transports de Mailer, depuis `pages.from`, jamais par `MailerInterface` :
-avec `SendEmailMessage` routé vers un transport Messenger, un lien secret attendrait dans une file. Un transport qui
-refuse le courriel d'un formulaire répond 500 ; après un achat, le refus est journalisé et le paiement suit son cours.
+avec `SendEmailMessage` routé vers un transport Messenger, un lien secret attendrait dans une file. Une
+adresse à laquelle aucun courriel ne peut être écrit est refusée avec le formulaire.
+
+Les courriels des formulaires partent après la réponse, à `kernel.terminate`, pour que le temps de réponse ne dise à
+personne si un courriel est parti. Un refus est journalisé par la classe et le code de son exception, jamais par son
+message, qui répète souvent l'adresse ; le formulaire a déjà répondu « regardez vos courriels », et invite à refaire la
+demande. Un lien de confirmation refusé est oublié : l'adresse redemande sans attendre une minute. Après un achat, le
+refus est journalisé de même et le paiement suit son cours.
+
+Avec PHP-FPM, FrankenPHP et LiteSpeed, la réponse est close avant `kernel.terminate`. Un autre serveur, comme
+`mod_php`, garde la connexion ouverte jusqu'à la fin du travail : sa réponse prend plus de temps quand un courriel
+part.

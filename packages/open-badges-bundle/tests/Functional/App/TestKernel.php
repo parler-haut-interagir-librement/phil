@@ -71,12 +71,15 @@ final class TestKernel extends Kernel
             'handle_all_throwables' => true,
             'php_errors' => ['log' => true],
             'router' => ['default_uri' => 'https://example.com'],
+            'set_locale_from_accept_language' => true,
+            'enabled_locales' => ['en', 'fr'],
             'translator' => ['default_path' => '%kernel.project_dir%/translations', 'fallbacks' => ['en']],
         ]);
         $container->extension('twig', ['default_path' => '%kernel.project_dir%/templates']);
         $container->extension('phil_open_badges', [
             'issuer' => ['id' => 'https://example.com/open-badges/issuer', 'name' => 'Example', 'url' => 'https://example.com'],
             'key' => ['secret' => self::SEED],
+            'public_origin' => 'jwt' === $this->environment ? '%env(default::BADGES_PUBLIC_ORIGIN)%' : null,
             'securing' => 'jwt' === $this->environment ? 'jwt' : 'data_integrity',
             'trusted_keys' => ['did:web:partner.example#key-1' => 'z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2'],
             'verification' => ['rate_limit' => 'limited' === $this->environment ? 'badge_checks' : null],

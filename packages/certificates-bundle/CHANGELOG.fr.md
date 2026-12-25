@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30f636c8b0072f88bad8c113f46a0268d63e9cb9d060feabf27503e57f6f15a0 -->
+<!-- phil-dev source-sha256=ab2a7f4e7a1db5ac5c642cc47c6303fb225531070c5dba708133b34e26310a0d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,35 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.8-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `Listing` et la commande `phil:certificates:listing` : un certificat est retiré de la page publique de sa formation à
+  la demande de sa personne titulaire, avec ceux qu'il renouvelle et ceux qui le renouvellent, ou y est remis.
+- `phil:certificates:revoke` nomme les certificats qui renouvellent celui qui est révoqué et sont encore valides ;
+  `--with-renewals`, ou `Revocation::revokeWithRenewals()`, les révoque aussi.
+
+### Modifié
+
+- Les adresses signées dans les attestations et imprimées sur les certificats nomment l'origine de
+  `phil_open_badges.issuer.id`, ou `phil_open_badges.public_origin`. Si le registre est servi à une autre adresse que le
+  profil de l'émetteur, réglez cette option.
+- `CertificateRepository::listed()` et `countListed()` laissent de côté les certificats révoqués ; un dépôt de votre cru
+  fait de même.
+
+### Corrigé
+
+- La page et le PDF d'un certificat gardent le nom que la formation avait à l'attribution : une révision de la formation
+  le réécrivait sur tous les certificats déjà donnés. Un gabarit qui remplace `certificate.html.twig` affiche
+  `courseName` au lieu de `certificate.course.name`.
+- La page d'une formation n'affiche ni ne compte plus les certificats révoqués, que rien n'y distinguait.
 
 ### Sécurité
 
+- Les adresses de la formation et de la liste d'état signées dans une attestation, et celle qu'on imprime avec le code
+  QR, ne viennent plus de l'en-tête `Host` de la requête, qu'un visiteur choisit quand `framework.trusted_hosts` n'est
+  pas réglé.
 - Exige `phil/open-badges` 0.7.0-alpha et `phil/open-badges-bundle` 0.2.0-alpha, leurs dernières versions de sécurité ;
   les versions antérieures ne sont plus acceptées. Les titres déjà émis se vérifient comme avant.
 

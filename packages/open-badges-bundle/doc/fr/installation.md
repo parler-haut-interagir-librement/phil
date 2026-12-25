@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed2a0aed3aa9f40ad87cc5ceede153cd71dbd1652a3e3cca713a821d901e33c4 -->
+<!-- phil-dev source-sha256=62ea5ef098114b094ade43399985911d55b72ef576a1118033ea8d6ea7ac2acc -->
 # Installation
 
 ## Prérequis
@@ -91,5 +91,7 @@ L'identifiant de l'émetteur est l'URL absolue de son profil : avec le préfixe 
 `https://<site>/open-badges/issuer`. Les routes sont publiques : gardez-les hors de tout pare-feu qui exige une
 connexion.
 
-Réglez `framework.router.default_uri` sur l'adresse du site, pour que les URL des listes d'état écrites dans les
-attestations émises par une commande ou un *worker* soient celles que sert le site.
+Les URL des listes d'état écrites dans les attestations nomment la même adresse, depuis une page, une commande ou un
+*worker*; réglez `public_origin` quand les listes sont servies à une autre. Un site sous un chemin, comme
+`https://example.org/app`, règle aussi `framework.router.default_uri`, qui donne ce chemin aux commandes et aux
+*workers*.

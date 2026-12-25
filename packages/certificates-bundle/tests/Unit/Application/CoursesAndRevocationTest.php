@@ -9,7 +9,9 @@ use Phil\CertificatesBundle\Application\Courses;
 use Phil\CertificatesBundle\Application\Revocation;
 use Phil\CertificatesBundle\Domain\Event\CertificateRevoked;
 use Phil\CertificatesBundle\Domain\Exception\CertificateRefused;
+use Phil\CertificatesBundle\Domain\Model\Certificate;
 use Phil\CertificatesBundle\Domain\ValueObject\PassCriteria;
+use Phil\CertificatesBundle\Tests\Unit\Support\Chain;
 use Phil\CertificatesBundle\Tests\Unit\Support\InMemoryCertificates;
 use Phil\CertificatesBundle\Tests\Unit\Support\InMemoryCourses;
 use Phil\CertificatesBundle\Tests\Unit\Support\Kit;
@@ -61,6 +63,53 @@ final class CoursesAndRevocationTest extends TestCase
         $certificate = new Revocation($certificates, new MockClock(new DateTimeImmutable('2026-12-01 12:00 UTC')))->revoke('7KQ2-M9XA-04TZ', 'Fraud.');
 
         self::assertSame('Fraud.', $certificate->revocationReason);
+    }
+
+    public function testTheRenewalsThatStillStandAreNamedAcrossARevokedOne(): void
+    {
+        $certificates = new InMemoryCertificates();
+        [$first, $second, $third] = Chain::of(3, $certificates);
+        $clock = new MockClock(new DateTimeImmutable('2026-12-01 12:00 UTC'));
+        $revocation = new Revocation($certificates, $clock);
+
+        self::assertSame([$second, $third], $revocation->standingRenewals($first));
+        $revocation->revoke('AAAAAAAAAAA2', 'Fraud.');
+        self::assertSame([$third], $revocation->standingRenewals($first));
+        self::assertSame([], $revocation->standingRenewals($third));
+
+        $clock->modify('2035-01-01 UTC');
+        self::assertSame([], $revocation->standingRenewals($first), 'An expired renewal no longer stands.');
+    }
+
+    public function testARevocationWithTheRenewalsGoesFromTheLastToTheFirst(): void
+    {
+        $certificates = new InMemoryCertificates();
+        $chain = Chain::of(4, $certificates);
+        $events = new RecordedEvents();
+        $revocation = new Revocation($certificates, new MockClock(new DateTimeImmutable('2026-12-01 12:00 UTC')), $events);
+        $revocation->revoke('AAAAAAAAAAA3', 'Error.');
+
+        $events->events = [];
+
+        self::assertSame(['AAAAAAAAAAA4', 'AAAAAAAAAAA2', 'AAAAAAAAAAA1'], Chain::codes($revocation->revokeWithRenewals('aaaa-aaaa-aaa1', 'Fraud.')));
+        self::assertSame(['Fraud.', 'Fraud.', 'Error.', 'Fraud.'], array_map(static fn (Certificate $certificate): ?string => $certificate->revocationReason, $chain));
+        self::assertEquals([new CertificateRevoked('id-4', 'AAAAAAAAAAA4', 'first-aid'), new CertificateRevoked('id-2', 'AAAAAAAAAAA2', 'first-aid'), new CertificateRevoked('id-1', 'AAAAAAAAAAA1', 'first-aid')], $events->events);
+    }
+
+    public function testARevocationWithTheRenewalsLeavesThemWhenTheFirstIsAlreadyRevoked(): void
+    {
+        $certificates = new InMemoryCertificates();
+        [, $second] = Chain::of(2, $certificates);
+        $revocation = new Revocation($certificates, new MockClock(new DateTimeImmutable('2026-12-01 12:00 UTC')));
+        $revocation->revoke('AAAAAAAAAAA1', 'Fraud.');
+
+        try {
+            $revocation->revokeWithRenewals('AAAAAAAAAAA1', 'Fraud.');
+            self::fail('The first certificate is already revoked.');
+        } catch (CertificateRefused $certificateRefused) {
+            self::assertSame('The certificate AAAA-AAAA-AAA1 is already revoked.', $certificateRefused->getMessage());
+            self::assertNull($second->revokedAt);
+        }
     }
 
     public function testACertificateIsRevokedByItsCodeAsPrinted(): void

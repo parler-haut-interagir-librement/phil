@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=203265100744388bcff0f17696cad2018e8c9594d3b957bede4a211f93c34699 -->
+<!-- phil-dev source-sha256=e499e1b331d5c0d5cea62432741c2aeed3948226db401992768c2bbc844098ae -->
 # Le PDF
 
 `Phil\CertificatesBundle\Application\CertificatePdf` produit le rendu d'un certificat :
@@ -12,12 +12,12 @@ Le registre le sert à `/<code>/certificate.pdf`, dans la locale de la requête.
 
 ## Ce qu'il montre
 
-Une page à l'italienne, Letter ou A4 : un titre, le nom imprimé sur le certificat, le nom de la formation sur deux
-lignes au plus, la date d'attribution et, quand elle existe, la fin de sa validité, le nom de l'émetteur et le code du
-certificat. Un code QR dans le coin inférieur droit ouvre la page du certificat dans le registre, dont l'adresse est
-écrite à côté : quiconque tient le papier peut ainsi vérifier qu'il est toujours valide. Le code est dessiné au niveau
-de correction d'erreur M, chaque suite de modules sombres formant un rectangle, dans sa zone de silence de quatre
-modules.
+Une page à l'italienne, Letter ou A4 : un titre, le nom imprimé sur le certificat, le nom que la formation avait à
+l'attribution, sur deux lignes au plus, la date d'attribution et, quand elle existe, la fin de sa validité, le nom de
+l'émetteur et le code du certificat. Un code QR dans le coin inférieur droit ouvre la page du certificat dans le
+registre, à `phil_open_badges.public_origin`, dont l'adresse est écrite à côté : quiconque tient le papier peut ainsi
+vérifier qu'il est toujours valide. Le code est dessiné au niveau de correction d'erreur M, chaque suite de modules
+sombres formant un rectangle, dans sa zone de silence de quatre modules.
 
 Les textes viennent du domaine de traduction `phil_certificates`, clés `pdf.*`, dans la locale donnée, sinon dans celle
 du traducteur. Les dates sont mises en forme par `intl` dans cette locale et dans le fuseau horaire par défaut de PHP,

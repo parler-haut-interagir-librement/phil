@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
 /**
  * The download a signed link of the page asks for. A file without a mark is served from the storage directory by
@@ -26,12 +27,16 @@ final readonly class FileController
 {
     public const string DOWNLOAD = 'phil_digital_downloads_file';
 
+    /** How long a stamped PDF stays in the cache, in seconds: it names its buyer. */
+    public const int STAMP_TTL = 86_400;
+
     public function __construct(
         private Downloads $downloads,
         private FileContents $contents,
         private Pages $pages,
         private ?DirectoryFiles $directory = null,
         private ?CacheInterface $stamps = null,
+        private int $stampTtl = self::STAMP_TTL,
     ) {
     }
 
@@ -62,7 +67,12 @@ final readonly class FileController
             return $this->contents->of($delivery);
         }
 
-        return $this->stamps->get('phil_digital_downloads.'.$delivery->cacheKey(), fn (): string => $this->contents->of($delivery));
+        // Another prefix than 0.1, whose copies never expire.
+        return $this->stamps->get('phil_digital_downloads.stamp.'.$delivery->cacheKey(), function (ItemInterface $item) use ($delivery): string {
+            $item->expiresAfter($this->stampTtl);
+
+            return $this->contents->of($delivery);
+        });
     }
 
     /**

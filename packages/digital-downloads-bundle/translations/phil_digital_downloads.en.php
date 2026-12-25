@@ -8,7 +8,7 @@ return [
     'downloads.form.name' => 'Your name (optional)',
     'downloads.form.name_help' => 'Printed at the foot of each page of the PDF, in place of your address.',
     'downloads.sent.title' => 'Check your email',
-    'downloads.sent.body' => 'If everything is in order, a message is on its way to %email%. It may take a few minutes; look in your spam folder too.',
+    'downloads.sent.body' => 'If everything is in order, a message is on its way to %email%. It may take a few minutes; look in your spam folder too. If nothing comes, ask again.',
     'downloads.page.title' => 'Your downloads',
     'downloads.page.for' => 'Purchases and free files of %email%.',
     'downloads.page.version' => 'Version %version%',
@@ -33,7 +33,7 @@ return [
     'downloads.refused.title' => 'This did not go through',
     'downloads.refused.stale' => 'The page was out of date. Reload it and try again.',
     'downloads.refused.email' => 'Give an email address of the form name@domain.',
-    'downloads.refused.name' => 'Give a name of 1 to 200 characters, without control characters.',
+    'downloads.refused.name' => 'Give a name of 160 characters at most, without control characters.',
     'downloads.refused.link' => 'This download link no longer works. Open your download page again from your email for a new one.',
     'downloads.refused.confirmation' => 'This confirmation link no longer works: it was used already, or it expired. Ask for the files again.',
 ];

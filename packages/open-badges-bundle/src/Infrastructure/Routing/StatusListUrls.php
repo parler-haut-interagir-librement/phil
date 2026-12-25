@@ -13,6 +13,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * The URLs of the application's status lists, from the route the bundle serves them at: the entry a revocable
  * credential carries, and the list a status entry points to when it is one of the application's: the last segment of
  * its path, when the URL of that list is exactly the entry's.
+ *
+ * With a `PublicOrigin`, the URLs written name the canonical origin of the site; a list is then recognised at that
+ * address and at the one of the current request, which a credential signed on another host of the site may carry.
  */
 final readonly class StatusListUrls
 {
@@ -21,12 +24,14 @@ final readonly class StatusListUrls
     public const string LIST = '[A-Za-z0-9][A-Za-z0-9_-]{0,63}';
 
     /**
-     * @param bool $allowLocalhost whether a list's URL may name `localhost` or a host under `.localhost`, as the issuer's
-     *                             addresses may in development and tests
+     * @param bool              $allowLocalhost whether a list's URL may name `localhost` or a host under `.localhost`, as the issuer's
+     *                                          addresses may in development and tests
+     * @param PublicOrigin|null $origin         the canonical origin of the URLs; without it, they take the router's
      */
     public function __construct(
         private UrlGeneratorInterface $urls,
         private bool $allowLocalhost = false,
+        private ?PublicOrigin $origin = null,
     ) {
     }
 
@@ -43,13 +48,13 @@ final readonly class StatusListUrls
      */
     public function url(string $list): string
     {
-        return $this->urls->generate(self::ROUTE, ['list' => $list], UrlGeneratorInterface::ABSOLUTE_URL);
+        return $this->origin?->url(self::ROUTE, ['list' => $list]) ?? $this->routed($list);
     }
 
     /**
      * The name of the application's list at this URL, or null when the URL is not one of its lists. The URL is read by
      * `phil/url`, as a browser reads it, and the list is the last segment of its path; the URL is then compared, byte
-     * for byte, with the one the route gives that name, so that no spelling of another address passes for a list's.
+     * for byte, with those the route gives that name, so that no spelling of another address passes for a list's.
      */
     public function listOf(string $url): ?string
     {
@@ -61,6 +66,11 @@ final readonly class StatusListUrls
 
         $list = end($segments);
 
-        return \is_string($list) && 1 === preg_match('/^'.self::LIST.'$/D', $list) && $this->url($list) === $url ? $list : null;
+        return \is_string($list) && 1 === preg_match('/^'.self::LIST.'$/D', $list) && \in_array($url, [$this->url($list), $this->routed($list)], true) ? $list : null;
+    }
+
+    private function routed(string $list): string
+    {
+        return $this->urls->generate(self::ROUTE, ['list' => $list], UrlGeneratorInterface::ABSOLUTE_URL);
     }
 }

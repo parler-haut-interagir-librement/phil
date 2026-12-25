@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c457beb28507751a5b6e4e8cebacf7501b98a75ad64364b22335cdeeddd60e03 -->
+<!-- phil-dev source-sha256=85d8b464de3abf319a5d3422113a59bd8bba79f2f9ffbf74ce5532937b926d70 -->
 # Page de vérification
 
 La route `phil_open_badges_verify` de `config/verification_routes.php`, à `/verify` sous son préfixe, est une page où
@@ -53,8 +53,10 @@ est alors laissée de côté.
 
 La page étend `verification.layout`, qui définit les blocs `title` et `content` ; la valeur par défaut est une page
 minimale propre au bundle. Ses textes sont dans le domaine de traduction `phil_open_badges`, en anglais et en
-français ; les raisons du refus d'une attestation viennent de la bibliothèque, en anglais.
+français, avec les refus de la page elle-même : rien de donné, une image sans attestation, un fichier ou un texte trop
+grand. Les autres raisons du refus d'une attestation viennent de `phil/open-badges`, en anglais.
 
 Pour modifier la page elle-même, remplacez `@PhilOpenBadges/verify.html.twig` dans
 `templates/bundles/PhilOpenBadgesBundle/` ; elle reçoit `layout` et `result`, un `CheckResult`, ou null avant une
-vérification.
+vérification. Un refus de la page a sa clé de traduction dans `result.message` et ses paramètres dans
+`result.parameters`; `result.reason` est toujours le texte anglais.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=924a326dff2e03478c39e7955a929087c2a0031a60af9506712be75aed138430 -->
+<!-- phil-dev source-sha256=887b51a956f42c001d202e65c9f3295e31f2e04d06ad36b7cb7e54a391f7b3a2 -->
 # Points d'extension
 
 ## Les dépôts
@@ -37,6 +37,9 @@ interface LearningActivityRepository
 celui qui finit le premier en tête, puis par identifiant; `total()` additionne dans le stockage, de sorte que les crédits
 d'un membre ne sont jamais chargés pour être additionnés. Sans `LearningActivityRepository`, une recertification qui
 exige des crédits est refusée.
+
+`listed()` donne les certificats affichés d'une formation qui ne sont pas révoqués, les derniers décernés en tête, et
+`countListed()` compte les mêmes.
 
 `findByCompletion()` donne le certificat d'une formation décerné sur cet achèvement; le stockage garde un achèvement
 pour un seul certificat d'une formation.

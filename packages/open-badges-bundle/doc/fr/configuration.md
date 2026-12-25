@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=adf989806bc4eac48012957c524ef47375e4b83cb1a5c5a18633057434daae5b -->
+<!-- phil-dev source-sha256=afe1c7763a3bff7935ff542fed941b17e3c855253abb011290698fb68696b00d -->
 # Configuration
 
 ```yaml
@@ -15,6 +15,7 @@ phil_open_badges:
         passphrase: null
     securing: jwt                                      # jwt or data_integrity
     allow_localhost: false                             # whether the issuer's and the lists' addresses may name localhost
+    public_origin: null                                # the site's address, as https://example.org; the origin of issuer.id when null
     clock: clock                                       # the PSR-20 clock
     max_age: 3600                                      # seconds the profile and the keys may be cached
     contexts:                                          # JSON-LD context documents the application provides, by URL
@@ -46,6 +47,7 @@ phil_open_badges:
 |---|---|
 | `issuer`, `key` | `issuer.id`, `issuer.name` et `key.secret` sont réglés; sans eux, la construction s'arrête et nomme ceux qui manquent. |
 | `issuer` | L'identifiant, le site Web et l'image sont lus par `phil/url` comme les lit un navigateur : `http` ou `https`, sans nom d'utilisateur ni mot de passe, sans adresse IP, sans port 0, et sans `localhost` à moins que `allow_localhost` soit vrai; le nom n'est pas vide, l'adresse de courriel en est une. |
+| `public_origin` | Un schéma, un hôte et un port, lus par `phil/url`, sans chemin, chaîne de requête ni fragment; `localhost` seulement quand `allow_localhost` est vrai. Celle que donne une variable d'environnement est lue à la première adresse écrite; vide, elle vaut null. |
 | `verification.rate_limit` | Un nom de 1 à 64 lettres, chiffres, `_`, `.` et `-`; PhilRateLimitBundle est enregistré; ce bundle déclare le limiteur. |
 | `securing: data_integrity` | La clé est une clé Ed25519. |
 | `status_lists.size`, `max_age`, `verification.max_upload` | Leurs minimums. |
@@ -54,6 +56,11 @@ phil_open_badges:
 
 La méthode de vérification de l'émetteur est `<issuer id>#key-1` : le `kid` de ses jetons, la `verificationMethod` de
 ses preuves, le Multikey de son profil, la clé de son JSON Web Key Set.
+
+`public_origin` est l'adresse que nomment les URL signées dans les attestations — celles des listes d'état, et des
+formations de `phil/certificates-bundle` —, quel que soit le `Host` de la requête qui les émet. Sans elle, ces URL
+nomment le schéma, l'hôte et le port d'`issuer.id`. Réglez-la quand le site sert ses listes à une autre adresse que son
+profil.
 
 `contexts` associe l'URL d'un contexte au fichier qui contient son document, un objet JSON avec un `@context`, d'au plus
 1 Mio. Les fichiers sont lus à la première utilisation de la suite Data Integrity, et un fichier absent ou qui n'est pas

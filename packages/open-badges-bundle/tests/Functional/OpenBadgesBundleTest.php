@@ -99,6 +99,15 @@ final class OpenBadgesBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testAStatusListNamesTheCanonicalAddressWhateverTheHostOfTheRequest(): void
+    {
+        $client = self::createClient();
+        $client->request('GET', '/open-badges/status/main', server: ['HTTP_HOST' => 'attacker.example']);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('https://example.com/open-badges/status/main', $this->verifier()->verify((string) $client->getResponse()->getContent(), new DateTimeImmutable())->credential['id'] ?? null);
+    }
+
     public function testAStatusListIsATokenWhenTheIssuerUsesTokens(): void
     {
         $client = self::createClient(['environment' => 'jwt'], self::SERVER);
@@ -108,6 +117,7 @@ final class OpenBadgesBundleTest extends WebTestCase
         self::assertResponseHeaderSame('Content-Type', 'application/vc+jwt');
         $verified = $this->verifier()->verify((string) $client->getResponse()->getContent());
         self::assertSame('jwt', $verified->securedAs);
+        self::assertSame('https://example.com/open-badges/status/paused', $verified->credential['id'] ?? null, 'The variable of the public origin is not set.');
         $subject = $verified->credential['credentialSubject'] ?? null;
         self::assertIsArray($subject);
         self::assertSame('suspension', $subject['statusPurpose'] ?? null);
@@ -249,8 +259,23 @@ final class OpenBadgesBundleTest extends WebTestCase
     public function testTheVerificationPageSpeaksFrench(): void
     {
         $client = self::createClient(server: self::SERVER);
-        $client->request('GET', '/open-badges/verify', server: ['HTTP_ACCEPT_LANGUAGE' => 'fr']);
+        $french = ['HTTP_ACCEPT_LANGUAGE' => 'fr'];
+        $client->request('GET', '/open-badges/verify', server: $french);
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Vérifier un badge');
+
+        $client->request('POST', '/open-badges/verify', ['credential' => ''], server: $french);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextSame('section p', 'Collez une attestation ou donnez une image de badge qui en contient une.');
+
+        $client->request('POST', '/open-badges/verify', ['credential' => str_repeat('a', 2_097_153)], server: $french);
+        self::assertSelectorTextSame('section p', 'Une attestation a au plus 2097152 octets.');
+
+        $client->request('POST', '/open-badges/verify', files: ['image' => $this->file('plain.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')], server: $french);
+        self::assertSelectorTextSame('section p', 'L’image ne contient aucune attestation.');
+
+        $client->request('POST', '/open-badges/verify', files: ['image' => $this->file('large.png', str_repeat('a', 2_097_153))], server: $french);
+        self::assertSelectorTextSame('section p', 'Une image a au plus 2097152 octets.');
     }
 
     public function testTheVerifierTrustsTheConfiguredKeys(): void

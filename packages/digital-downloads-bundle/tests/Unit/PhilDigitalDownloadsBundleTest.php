@@ -27,6 +27,7 @@ use Phil\DigitalDownloadsBundle\Infrastructure\Commerce\CommercePurchases;
 use Phil\DigitalDownloadsBundle\Infrastructure\Console\MigrateKeysCommand;
 use Phil\DigitalDownloadsBundle\Infrastructure\Console\PurgeCommand;
 use Phil\DigitalDownloadsBundle\Infrastructure\Doctrine\DownloadsSchemaListener;
+use Phil\DigitalDownloadsBundle\Infrastructure\Http\AfterResponse;
 use Phil\DigitalDownloadsBundle\Infrastructure\Http\DownloadsGuard;
 use Phil\DigitalDownloadsBundle\Infrastructure\Http\FileController;
 use Phil\DigitalDownloadsBundle\Infrastructure\Http\GiveawayController;
@@ -34,18 +35,24 @@ use Phil\DigitalDownloadsBundle\Infrastructure\Http\PageController;
 use Phil\DigitalDownloadsBundle\Infrastructure\Http\Pages;
 use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\DownloadMail;
 use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\DownloadPages;
+use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\MailAttempt;
+use Phil\DigitalDownloadsBundle\Infrastructure\Routing\PublicOrigin;
 use Phil\DigitalDownloadsBundle\Infrastructure\Storage\DirectoryFiles;
 use Phil\DigitalDownloadsBundle\PhilDigitalDownloadsBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\FrameworkBundle\DependencyInjection\FrameworkExtension;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpFoundation\Request;
 
 #[CoversClass(PhilDigitalDownloadsBundle::class)]
 final class PhilDigitalDownloadsBundleTest extends TestCase
@@ -85,12 +92,18 @@ final class PhilDigitalDownloadsBundleTest extends TestCase
         self::assertSame(DirectoryFiles::class, (string) $container->getAlias(FileReader::class));
         self::assertEquals([new Reference(FileReader::class)], $container->getDefinition(FileContents::class)->getArguments());
         self::assertEquals([new Reference('security.csrf.token_manager')], $container->getDefinition(DownloadsGuard::class)->getArguments());
-        self::assertEquals([new Reference('twig'), new Reference('router'), new Reference(DownloadsGuard::class), '@PhilDigitalDownloads/layout.html.twig'], $container->getDefinition(Pages::class)->getArguments());
+        self::assertEquals([new Reference('twig'), new Reference('router'), new Reference(DownloadsGuard::class), '@PhilDigitalDownloads/layout.html.twig', new Reference(PublicOrigin::class)], $container->getDefinition(Pages::class)->getArguments());
         self::assertEquals([new Reference('mailer.transports'), new Reference('twig'), new Reference('translator'), 'shop@example.org'], $container->getDefinition(DownloadMail::class)->getArguments());
-        self::assertEquals([new Reference(Downloads::class), new Reference('router'), new Reference(DownloadMail::class)], $container->getDefinition(DownloadPages::class)->getArguments());
-        self::assertEquals([new Reference(Downloads::class), new Reference(EntitlementStore::class), new Reference(DownloadPages::class), new Reference(Pages::class), new Reference(DownloadsGuard::class)], $container->getDefinition(PageController::class)->getArguments());
-        self::assertEquals([new Reference(Downloads::class), new Reference(FileContents::class), new Reference(Pages::class), new Reference(DirectoryFiles::class), null], $container->getDefinition(FileController::class)->getArguments());
-        self::assertEquals([new Reference(Giveaways::class), new Reference(DownloadMail::class), new Reference(DownloadPages::class), new Reference(Pages::class), new Reference(DownloadsGuard::class)], $container->getDefinition(GiveawayController::class)->getArguments());
+        self::assertEquals([new Reference(Downloads::class), new Reference('router'), new Reference(DownloadMail::class), new Reference(PublicOrigin::class)], $container->getDefinition(DownloadPages::class)->getArguments());
+        self::assertEquals([new Reference(Downloads::class), new Reference(EntitlementStore::class), new Reference(DownloadPages::class), new Reference(Pages::class), new Reference(DownloadsGuard::class), new Reference(AfterResponse::class), new Reference(MailAttempt::class)], $container->getDefinition(PageController::class)->getArguments());
+        self::assertEquals([new Reference(Downloads::class), new Reference(FileContents::class), new Reference(Pages::class), new Reference(DirectoryFiles::class), null, 86_400], $container->getDefinition(FileController::class)->getArguments());
+        self::assertEquals([new Reference(Giveaways::class), new Reference(Downloads::class), new Reference(DownloadMail::class), new Reference(DownloadPages::class), new Reference(Pages::class), new Reference(DownloadsGuard::class), new Reference(AfterResponse::class), new Reference(MailAttempt::class)], $container->getDefinition(GiveawayController::class)->getArguments());
+
+        self::assertEquals([new Reference('router'), '%phil_digital_downloads.public_origin%', '%kernel.debug%'], $container->getDefinition(PublicOrigin::class)->getArguments());
+        self::assertNull($container->getParameter('phil_digital_downloads.public_origin'));
+        self::assertEquals([new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MailAttempt::class)->getArguments());
+        self::assertSame([['event' => 'kernel.terminate', 'method' => 'run']], $container->getDefinition(AfterResponse::class)->getTag('kernel.event_listener'));
+        self::assertSame([['method' => 'reset']], $container->getDefinition(AfterResponse::class)->getTag('kernel.reset'));
 
         foreach ([PageController::class, FileController::class, GiveawayController::class] as $controller) {
             self::assertTrue($container->getDefinition($controller)->isPublic());
@@ -100,12 +113,76 @@ final class PhilDigitalDownloadsBundleTest extends TestCase
 
     public function testThePagesReadTheirFilesFromAServiceAndCacheTheStamps(): void
     {
-        $container = $this->load([self::CATALOG + ['pages' => ['from' => 'shop@example.org', 'reader' => 'app.files', 'stamp_cache' => 'cache.stamps', 'layout' => 'shop/layout.html.twig']]]);
+        $container = $this->load([self::CATALOG + ['pages' => ['from' => 'shop@example.org', 'reader' => 'app.files', 'stamp_cache' => 'cache.stamps', 'stamp_ttl' => 60, 'public_origin' => 'https://shop.example.org', 'layout' => 'shop/layout.html.twig']]]);
 
         self::assertFalse($container->hasDefinition(DirectoryFiles::class));
         self::assertSame('app.files', (string) $container->getAlias(FileReader::class));
-        self::assertEquals([new Reference(Downloads::class), new Reference(FileContents::class), new Reference(Pages::class), null, new Reference('cache.stamps')], $container->getDefinition(FileController::class)->getArguments());
+        self::assertEquals([new Reference(Downloads::class), new Reference(FileContents::class), new Reference(Pages::class), null, new Reference('cache.stamps'), 60], $container->getDefinition(FileController::class)->getArguments());
+        self::assertSame('https://shop.example.org', $container->getParameter('phil_digital_downloads.public_origin'));
         self::assertSame('shop/layout.html.twig', $container->getDefinition(Pages::class)->getArgument(3));
+    }
+
+    public function testAStampIsKeptAtLeastAMinute(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load([self::CATALOG + ['pages' => ['from' => 'shop@example.org', 'directory' => '/srv', 'stamp_ttl' => 59]]]);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string|null>, string, bool, list<string>, string|null}>
+     */
+    public static function boots(): iterable
+    {
+        $origin = PublicOrigin::PARAMETER;
+        $unbound = 'The secret links sent by email would take the host of the request: set "phil_digital_downloads.pages.public_origin"';
+
+        yield 'nothing bounds the links' => [[$origin => null], 'prod', false, [], $unbound];
+        yield 'an environment variable left empty' => [[$origin => ''], 'prod', false, [], $unbound];
+        yield 'an origin' => [[$origin => 'https://shop.example.org'], 'prod', false, [], null];
+        yield 'the trusted hosts' => [[$origin => null], 'prod', false, ['^shop\.example\.org$'], null];
+        yield 'no pages' => [[], 'prod', false, [], null];
+        yield 'development' => [[$origin => null], 'dev', true, [], null];
+        yield 'localhost in development' => [[$origin => 'http://localhost:8000'], 'dev', true, [], null];
+        yield 'localhost in production' => [[$origin => 'http://localhost:8000'], 'prod', false, [], 'phil_digital_downloads.pages.public_origin: '];
+        yield 'an origin with a path' => [[$origin => 'https://shop.example.org/shop'], 'dev', true, [], 'an origin is a scheme, a host and a port'];
+    }
+
+    /**
+     * @param array<string, string|null> $parameters
+     * @param list<string>               $trusted
+     */
+    #[DataProvider('boots')]
+    public function testTheSecretLinksOfProductionAreBoundToAHost(array $parameters, string $environment, bool $debug, array $trusted, ?string $refusal): void
+    {
+        $bundle = new PhilDigitalDownloadsBundle();
+        $bundle->setContainer(new Container(new ParameterBag($parameters + ['kernel.environment' => $environment, 'kernel.debug' => $debug])));
+        Request::setTrustedHosts($trusted);
+
+        if (null !== $refusal) {
+            $this->expectException(InvalidConfigurationException::class);
+            $this->expectExceptionMessageIsOrContains($refusal);
+        } else {
+            $this->expectNotToPerformAssertions();
+        }
+
+        try {
+            $bundle->boot();
+        } finally {
+            Request::setTrustedHosts([]);
+        }
+    }
+
+    public function testABundleWithoutItsContainerBootsAlone(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        new PhilDigitalDownloadsBundle()->boot();
+    }
+
+    public function testThePagesDisabledAskForNoOrigin(): void
+    {
+        self::assertFalse($this->load([self::CATALOG])->hasParameter(PublicOrigin::PARAMETER));
     }
 
     public function testThePagesNeedTheAddressOfTheirEmails(): void

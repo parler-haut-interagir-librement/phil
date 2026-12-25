@@ -14,6 +14,7 @@ change them, and its CHANGELOG says how.
 | Give a product for free, or sell it | Set `free` on the `Product` your catalogue returns |
 | Stamp a product's PDF, or not, against the default | Set `watermark` on the `Product`: free products are stamped by default, sold ones are not |
 | Grant, revoke, issue a page, sign a link or deliver | Call the public service `Phil\DigitalDownloads\Downloads` |
+| Give the files back after a refund that failed | Call `Downloads::restoreOrder()` |
 | Revoke on a partial refund | Listen to `OrderRefunded` yourself and call `Downloads::revokeOrder()` |
 
 ## The bridge with the commerce
@@ -27,11 +28,15 @@ change them, and its CHANGELOG says how.
 | `OrderCancelled` | Revokes every right of the order; an order cancelled unpaid holds none. |
 
 A refund is announced once executed, sometimes before the processor's notification raises the refunded amount of the
-payment: the bridge counts the executed refunds of a payment, or its refunded amount when that is larger.
+payment: the bridge counts the executed refunds of a payment, or its refunded amount when that is larger. The files are
+therefore taken back before the processor confirms the refund. When it fails, or is reversed, call
+`Downloads::restoreOrder($orderNumber)`: the rights come back, and the page the buyer has shows them again.
 
 The bridge runs while the payment is applied. A line whose product the catalogue lacks, or an address that is not
 one, is logged as an error through the `logger` service and the other lines are granted: an exception would undo the
-payment. An order without an address grants nothing, and is logged too.
+payment. A name that cannot be stamped, empty, too long beside the order or holding an invisible character, is left out
+and logged: the PDF carry the address. An order without an address grants nothing, and is logged too. No log line holds
+the buyer's name or address.
 
 ```php
 use Phil\DigitalDownloadsBundle\Application\Port\Recipients;

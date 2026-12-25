@@ -20,6 +20,9 @@ stateless and opens no session). The bridge with the commerce needs `phil/commer
 composer require phil/commerce-bundle
 ```
 
+In production, the pages also need the canonical address of the site in `pages.public_origin`, or
+`framework.trusted_hosts`: see [Configuration](configuration.md).
+
 With the `doctrine` store, `doctrine:migrations:diff` writes the migration of the three tables. Purge the requests for
 free products never confirmed once a day, from a cron job or Symfony Scheduler:
 

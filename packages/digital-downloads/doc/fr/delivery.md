@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8824f415ceba91f0d05fef062c238c5a7f9646b08708e7ba9db62f49948cf19 -->
+<!-- phil-dev source-sha256=fe29351ab8a8891c64e2781b136666ee4341c0686f8731a1defff91369f80931 -->
 # Livraison
 
 ## Le catalogue
@@ -36,6 +36,15 @@ $downloads->grant($order->number, $order->email, 'field-guide', $order->buyerNam
 $downloads->revokeOrder($order->number);
 ```
 
+`grant()` refuse un nom qui ne peut pas être imprimé à côté de la commande : vide, plus long que les 200 caractères de
+la ligne une fois la commande dessus, ou avec un caractère de contrôle ou invisible. `Downloads::stampedName()` en
+vérifie un avant : accordez sans nom quand elle lève, pour qu'un paiement ne s'arrête jamais sur un nom.
+
+`revokeOrder()` agit sur-le-champ. Une application qui l'appelle à la demande du remboursement, avant que le processeur
+le confirme, reprend les fichiers avant que l'argent soit parti; si le remboursement échoue ensuite, `restoreOrder()`
+redonne les droits. Elle sert aussi à une commande remboursée, puis payée de nouveau : `grant()` de la même commande et
+du même produit rend le droit déjà gardé, révoqué ou non.
+
 Le droit garde les fichiers que le produit vend à ce moment. Plus tard :
 
 | Le catalogue | Les acheteurs qui ont déjà le produit |
@@ -72,6 +81,7 @@ $right = $giveaways->confirm($secret, $name);
 - `request()` garde le SHA-256 d'un secret de 256 bits, et rend le secret pour le lien ; elle rend `null` quand la
   même adresse a demandé le même produit il y a moins d'une minute (`RESEND_AFTER`), pour qu'un formulaire renvoyé
   n'inonde pas une boîte de courriel. Une nouvelle demande met fin au lien de la précédente.
+- `withdraw()` oublie une demande dont le lien n'a pas pu être envoyé : l'adresse redemande sans attendre une minute.
 - `confirm()` fonctionne une fois, tant que le lien fonctionne : un jour par défaut, de 10 minutes à 7 jours. Elle
   accorde le produit sous la commande `orderOf($email)` — `free:` et 32 caractères hexadécimaux du SHA-256 de
   l'adresse —, pour qu'une nouvelle demande n'accorde qu'une fois, et que `revokeOrder(Giveaways::orderOf($email))`
@@ -88,6 +98,10 @@ dans le formulaire, case non cochée.
 l'adresse de la page qu'elle envoie par courriel — `/downloads/{secret}` — et ne le stocke jamais : le paquet ne garde
 que son SHA-256. Une nouvelle page met fin à la précédente : un acheteur qui a perdu le courriel en demande un nouveau
 par son adresse, et l'application l'envoie à cette adresse seulement.
+
+Une application qui envoie l'adresse par courriel tire le secret avec `Downloads::drawSecret()`, l'envoie, et seulement
+ensuite ouvre la page avec `openPage()` : si le serveur de courriel refuse le message, l'adresse que l'acheteur a déjà
+fonctionne encore.
 
 Une adresse est la même quelle que soit la casse de son domaine, mais sa partie locale est gardée telle que la boutique
 l'a reçue : `Zoe@example.org` et `zoe@example.org` peuvent être deux boîtes, et chacune a sa page.
@@ -115,6 +129,8 @@ Qu'un produit soit marqué dépend de la façon dont il est remis : un produit g
 copie partagée plus loin nomme encore qui l'a demandée ; un produit vendu ne l'est pas, pour que l'acheteur reçoive le
 fichier propre qu'il a payé. `watermark: true` ou `false` sur le produit remplace le défaut. La marque est le nom du
 détenteur, ou son adresse, et la commande : `Zoé Côté · A-1042` pour une vente, `zoe@example.org · free:…` pour un don.
+Quand cette ligne ne les contient pas, comme avec une très longue adresse, la commande est imprimée seule et le fichier
+est livré.
 
 Sans marque, servez le fichier stocké sans le lire en PHP. Avec FrankenPHP, ou tout serveur qui honore `X-Sendfile`, une
 `BinaryFileResponse` confie le fichier au serveur une fois que l'application fait confiance à l'en-tête :
