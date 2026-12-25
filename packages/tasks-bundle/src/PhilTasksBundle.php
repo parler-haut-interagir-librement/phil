@@ -6,6 +6,7 @@ namespace Phil\TasksBundle;
 
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Override;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\TasksBundle\Application\Boards;
 use Phil\TasksBundle\Application\Contract\TeamPolicyInterface;
 use Phil\TasksBundle\Application\TaskDetails;
@@ -17,6 +18,7 @@ use Phil\TasksBundle\Infrastructure\Doctrine\DbalTaskRepository;
 use Phil\TasksBundle\Infrastructure\Doctrine\TaskSchemaListener;
 use Phil\TasksBundle\Infrastructure\Memory\InMemoryTaskRepository;
 use Phil\TasksBundle\Infrastructure\Policy\OpenTeamPolicy;
+use Phil\TasksBundle\Infrastructure\Privacy\TasksPrivacy;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -41,6 +43,11 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilTasksBundle extends AbstractBundle
 {
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string ERASER_TAG = 'phil_privacy.eraser';
+
     #[Override]
     protected string $extensionAlias = 'phil_tasks';
 
@@ -138,6 +145,10 @@ final class PhilTasksBundle extends AbstractBundle
         $services->set(Tasks::class)->args([$repository, $policy, $clock, $events, $config['max_tasks_per_board']])->public();
         $services->set(TaskDetails::class)->args([$repository, $policy, $clock, $config['target_types']])->public();
         $services->set(TaskViews::class)->args([$repository, $policy])->public();
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(TasksPrivacy::class)->args([new Reference(TaskMaintenance::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);
+        }
+
         $services->set(TaskMaintenance::class)->args([$repository, $clock])->public();
     }
 }

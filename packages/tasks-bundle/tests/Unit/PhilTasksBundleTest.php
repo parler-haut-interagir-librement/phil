@@ -15,6 +15,7 @@ use Phil\TasksBundle\Infrastructure\Doctrine\DbalTaskRepository;
 use Phil\TasksBundle\Infrastructure\Doctrine\TaskSchemaListener;
 use Phil\TasksBundle\Infrastructure\Memory\InMemoryTaskRepository;
 use Phil\TasksBundle\Infrastructure\Policy\OpenTeamPolicy;
+use Phil\TasksBundle\Infrastructure\Privacy\TasksPrivacy;
 use Phil\TasksBundle\PhilTasksBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -91,6 +92,14 @@ final class PhilTasksBundleTest extends TestCase
 
         self::assertSame(Clock::class, $container->getDefinition('phil_tasks.clock')->getClass());
         self::assertSame([Clock::class, 'get'], $container->getDefinition('phil_tasks.clock')->getFactory());
+    }
+
+    public function testThePrivacyPartIsRegisteredWithItsTags(): void
+    {
+        $privacy = $this->load([])->getDefinition(TasksPrivacy::class);
+
+        self::assertEquals([new Reference(TaskMaintenance::class)], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
     }
 
     public function testTheMemoryStoreAndAnotherConnection(): void

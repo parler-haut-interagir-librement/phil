@@ -33,7 +33,7 @@ other, and dispatches events that carry identifiers only.
 | `Tasks`: create, edit, schedule, repeat, move under the limits, assign, finish a share, complete, reopen, remove | Implemented and tested |
 | `TaskDetails`: links to targets of the application, checklist | Implemented and tested |
 | `TaskViews`: board, calendar, a member's tasks, the tasks of a target | Implemented and tested |
-| `TaskMaintenance`: targets removed or renamed, export and erasure of a member | Implemented and tested |
+| `TaskMaintenance`: targets removed or renamed, export and erasure of a member, joined to the requests of `phil/privacy-bundle` by `TasksPrivacy` | Implemented and tested |
 | `DbalTaskRepository`, `InMemoryTaskRepository`, the tables added to the schema of the ORM | Implemented and tested, on SQLite |
 | Twig templates of the UX kit, drag and drop, example controllers | Not part of the bundle yet: the application writes its pages |
 | iCalendar export of the due dates, time tracking, Gantt charts | Not part of the bundle yet |

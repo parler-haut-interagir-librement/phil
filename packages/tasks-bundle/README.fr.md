@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7f323f87b9e0771ca8e829f76722632377c2a2be249e036978427a44fad5f25 -->
+<!-- phil-dev source-sha256=647a438b04200239b4aaf53a52bc8609fac2c2c4b4513c01f389433a554f7e33 -->
 # phil/tasks-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/tasks-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/tasks-bundle)
@@ -35,7 +35,7 @@ portent que des identifiants.
 | `Tasks` : créer, modifier, planifier, répéter, déplacer sous les limites, confier, finir une part, terminer, rouvrir, retirer | Implémenté et testé |
 | `TaskDetails` : liens vers des cibles de l'application, liste de vérification | Implémenté et testé |
 | `TaskViews` : tableau, calendrier, tâches d'un membre, tâches d'une cible | Implémenté et testé |
-| `TaskMaintenance` : cibles retirées ou renommées, export et effacement d'un membre | Implémenté et testé |
+| `TaskMaintenance` : cibles retirées ou renommées, export et effacement d'un membre, joints aux demandes de `phil/privacy-bundle` par `TasksPrivacy` | Implémenté et testé |
 | `DbalTaskRepository`, `InMemoryTaskRepository`, les tables ajoutées au schéma de l'ORM | Implémenté et testé, sur SQLite |
 | Gabarits Twig de la trousse UX, glisser-déposer, contrôleurs d'exemple | Pas encore dans le bundle : l'application écrit ses pages |
 | Export iCalendar des échéances, suivi du temps, diagrammes de Gantt | Pas encore dans le bundle |

@@ -6,6 +6,15 @@ All notable changes to `phil/tasks-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later installed, `TasksPrivacy` joins the requests of a person: the export of the
+  boards they created and of the tasks they created or are assigned to, without the other assignees, and their erasure.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added
