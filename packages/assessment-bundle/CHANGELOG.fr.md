@@ -19,6 +19,11 @@ La prochaine version est la 0.1.2-alpha.
 - Les avis des pages sont marqués `data-slot="alert"`, sans la classe `isAlert`, que `phil/ux-css` 0.9 n'a plus. Il leur
   faut `phil/ux-css` 0.8 ou plus : avec une version antérieure, ils perdent leur allure.
 
+### Corrigé
+
+- Le test navigateur habille les pages avec la feuille de style de `phil/ux-css`. Il chargeait celle de la page d'essai du
+  kit, qui n'habille rien, et trouvait les liens d'un tableau trop petits pour le doigt.
+
 ### Sécurité
 
 - Exige `phil/import-wizard` 0.3.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
