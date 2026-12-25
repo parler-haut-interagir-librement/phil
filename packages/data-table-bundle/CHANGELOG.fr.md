@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f91fb578b183a887838d7a9c2eca6c76e646a0cf9e93235d0e99be77c73e422 -->
+<!-- phil-dev source-sha256=f8625de59cc78446fd8b8435ba409a0218270fde604e1180e6a41d47c8fd02b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,10 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Corrigé
 
+- Avec `phil_data_table.access` laissé à `null`, les *voters* de Symfony Security sont consultés, quel que soit l'ordre
+  d'enregistrement des bundles : chaque attribut était refusé, même avec SecurityBundle. Après la mise à niveau, les
+  actions et les colonnes modifiables qui nomment un attribut apparaissent à ceux à qui les *voters* l'accordent ;
+  aucune option n'est à changer.
 - Une ligne sélectionnée a un bord à 3:1, comme dans `phil/ux-css`, qui reste là où le système force ses couleurs : son
   fond seul était trop proche de la page pour dire la sélection (WCAG 1.4.11).
 - La feuille de style lisait six jetons que `phil/ux-css` ne déclare pas, et gardait donc leur repli clair dans une page

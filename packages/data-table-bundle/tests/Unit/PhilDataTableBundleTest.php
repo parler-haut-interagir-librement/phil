@@ -34,6 +34,7 @@ use Phil\SettingsBundle\Application\Settings;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Component\DependencyInjection\Argument\AbstractArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -159,7 +160,7 @@ final class PhilDataTableBundleTest extends TestCase
      */
     private function load(array $config, array $extensions = [], bool $prepended = false): ContainerBuilder
     {
-        $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.build_dir' => sys_get_temp_dir(), 'kernel.debug' => false, 'kernel.bundles' => [], 'kernel.bundles_metadata' => [], 'kernel.project_dir' => sys_get_temp_dir()]));
+        $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.build_dir' => sys_get_temp_dir(), 'kernel.debug' => false, 'kernel.bundles' => \in_array('security', $extensions, true) ? ['SecurityBundle' => SecurityBundle::class] : [], 'kernel.bundles_metadata' => [], 'kernel.project_dir' => sys_get_temp_dir()]));
 
         foreach ($extensions as $alias) {
             $container->registerExtension(new class($alias) extends Extension {
