@@ -17,6 +17,9 @@ use Phil\AccessibilityInfoBundle\Infrastructure\Http\PageController;
 use Phil\AccessibilityInfoBundle\Infrastructure\KeyManagement\KeyManagementSealer;
 use Phil\AccessibilityInfoBundle\Infrastructure\Memory\InMemoryAccessNeedsStore;
 use Phil\AccessibilityInfoBundle\Infrastructure\Memory\InMemoryInfoStore;
+use Phil\AccessibilityInfoBundle\Infrastructure\Privacy\AccessNeedsPrivacy;
+use Phil\AccessibilityInfoBundle\PhilAccessibilityInfoBundle;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -128,6 +131,13 @@ final class AccessibilityInfoServices
         $container->register(AccessNeedsVault::class, AccessNeedsVault::class)
             ->setArguments([new Reference(AccessNeedsStore::class), new Reference(AccessNeedsSealer::class)])
             ->setPublic(true);
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $container->register(AccessNeedsPrivacy::class, AccessNeedsPrivacy::class)
+                ->setArguments([new Reference(AccessNeedsVault::class)])
+                ->addTag(PhilAccessibilityInfoBundle::EXPORTER_TAG)
+                ->addTag(PhilAccessibilityInfoBundle::ERASER_TAG);
+        }
 
         return new Reference(AccessNeedsVault::class);
     }

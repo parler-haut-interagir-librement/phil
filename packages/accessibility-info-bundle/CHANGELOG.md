@@ -6,6 +6,20 @@ All notable changes to `phil/accessibility-info-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later installed, `AccessNeedsPrivacy` joins the requests of a person: the export
+  of the access needs they declared, for every venue and event, and their erasure. `AccessNeedsVault::everythingOf()`
+  and `forget()` do the same in an application without it.
+
+### Changed
+
+- **Break**: `AccessNeedsStore` gains `ofParticipant()`: a store of your own implements it.
+
 ## 0.1.0-alpha - 2026-12-22
 
 ### Added

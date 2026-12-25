@@ -42,4 +42,20 @@ final class InMemoryAccessNeedsStore implements AccessNeedsStore
 
         return $sealed;
     }
+
+    #[Override]
+    public function ofParticipant(string $participant): array
+    {
+        $sealed = [];
+
+        foreach ($this->sealed as $key => $needs) {
+            if (isset($needs[$participant])) {
+                $sealed[$key] = $needs[$participant];
+            }
+        }
+
+        ksort($sealed, \SORT_STRING);
+
+        return $sealed;
+    }
 }

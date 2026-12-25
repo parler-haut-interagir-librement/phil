@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53d9bbcdb5270c3c5ddac213352ba4ce27c7a24b39b940cb24d7bcb4ece57763 -->
+<!-- phil-dev source-sha256=4830974297aa85eb720751562ebd8d879e2dc4e6b2c5fe149494ea536220d847 -->
 # Utilisation
 
 ## Publier les renseignements
@@ -50,3 +50,9 @@ l'application l'appelle pour le participant lui-même, et seule la page des orga
 
 La note peut contenir des détails de santé : l'application ne garde les besoins que le temps que l'événement l'exige et
 les retire ensuite, comme le dit sa politique de confidentialité.
+
+Quand phil/privacy-bundle est installé, `AccessNeedsPrivacy` se joint aux demandes d'accès et d'effacement d'une
+personne, sans rien configurer : il donne chaque besoin que le participant a déclaré, et les supprime tous, comme module
+`accessibility_info`. La personne est l'identifiant de participant avec lequel l'application déclare. Les besoins qui ne
+s'ouvrent plus sont nommés par leur clé dans l'export, et supprimés comme les autres. Sans ce bundle, appelez
+`$vault->everythingOf()` et `$vault->forget()`.

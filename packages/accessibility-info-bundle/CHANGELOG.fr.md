@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0dc224cb19e197ef1b164eec7e6b52c4cd9e02182db7ca39d91fa86a68d236b5 -->
+<!-- phil-dev source-sha256=29dc4437481687ff5c34056a429361714a3042fbdf25ff4150aa01a79ba5581f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/accessibility-info-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Quand `phil/privacy-bundle` 0.6.4 ou plus récent est installé, `AccessNeedsPrivacy` se joint aux demandes d'une
+  personne : l'export des besoins d'accès qu'elle a déclarés, pour chaque lieu et chaque événement, et leur effacement.
+  `AccessNeedsVault::everythingOf()` et `forget()` font de même dans une application qui ne l'a pas.
+
+### Modifié
+
+- **Rupture** : `AccessNeedsStore` gagne `ofParticipant()` : votre propre stockage la réalise.
 
 ## 0.1.0-alpha - 2026-12-22
 

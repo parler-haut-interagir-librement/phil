@@ -47,3 +47,8 @@ application calls it for the participant themselves, and only the organiser page
 
 The note may hold health details: the application keeps the needs only as long as the event requires and withdraws
 them afterwards, as the privacy policy says.
+
+With phil/privacy-bundle installed, `AccessNeedsPrivacy` joins a person's access and erasure requests, with nothing to
+configure: it gives every need the participant declared, and deletes them all, as the module `accessibility_info`. The
+person is the participant identifier the application declares with. Needs that no longer open are named by their key in
+the export, and deleted like the others. Without that bundle, call `$vault->everythingOf()` and `$vault->forget()`.
