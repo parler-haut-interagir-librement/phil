@@ -30,8 +30,8 @@ The next version is 0.5.0-alpha.
 ### Fixed
 
 - The form's CSRF token is stateless, under its own identifier `phil_forms_entry`: it fell back to the session, whatever
-  the application's configuration, so the page started a session and could not be cached. The documentation lists the
-  traps of that protection.
+  the application's configuration, so the page started a session. The documentation lists the traps of that protection, and
+  why the page stays out of HTTP caches.
 
 ## 0.4.4-alpha - 2026-12-22
 

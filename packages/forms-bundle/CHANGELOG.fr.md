@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d2bbf382275ee67e1145ba07f0f72f497866a41608baf32273a9bba9c724ab9 -->
+<!-- phil-dev source-sha256=afcdc81aabbd3ba9a86087adda8bfe807544a8825375811c3eab6f2b92a01f8b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,8 +33,8 @@ entrée et `phil:forms:purge`.
 ### Corrigé
 
 - Le jeton CSRF du formulaire est sans état, sous son propre identifiant `phil_forms_entry` : il retombait sur la
-  session, quelle que soit la configuration de l'application, si bien que la page ouvrait une session et ne pouvait être
-  mise en cache. La documentation énumère les pièges de cette protection.
+  session, quelle que soit la configuration de l'application, si bien que la page ouvrait une session. La
+  documentation énumère les pièges de cette protection, et dit pourquoi la page reste hors des caches HTTP.
 
 ## 0.4.4-alpha - 2026-12-22
 

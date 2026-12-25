@@ -168,8 +168,12 @@ the columns of a unique key need no check.
 
 When the application protects its forms from CSRF, this one's token is **stateless**: the bundle gives it an identifier
 of its own, `phil_forms_entry`, and adds it to `framework.csrf_protection.stateless_token_ids`. The page starts no
-session, sets no cookie, and an HTTP cache may keep it. The `token_id` the application sets for its forms does not reach
-the form types of a bundle, which is why the bundle names its own.
+session and sets no cookie. The `token_id` the application sets for its forms does not reach the form types of a bundle,
+which is why the bundle names its own.
+
+Keep the page out of any HTTP cache all the same: it carries the token of `phil/spam-protection-bundle`, which is
+accepted once. Served from a cache, it gives everyone the same token, and only the first person to send the form gets
+through. Symfony answers with `Cache-Control: no-cache, private` as long as the application sets nothing else.
 
 Symfony then accepts a submission by where it comes from: `Sec-Fetch-Site: same-origin`, else an `Origin` or `Referer`
 of the site; the `csrf-protection` Stimulus controller of its recipe adds a random token sent twice, for browsers that
