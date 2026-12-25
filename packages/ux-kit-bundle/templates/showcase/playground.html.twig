@@ -1,0 +1,11 @@
+{% extends '@PhilUxKit/layout.html.twig' %}
+
+{% block title %}{{ recipe.name }} — {{ 'showcase.playground'|trans({}, 'phil_ux_kit') }}{% endblock %}
+
+{% block content %}
+<div class="isStack">
+{{ include('@PhilUxKit/showcase/_breadcrumb.html.twig', {isInside: true}) }}
+<h1 translate="no">{{ recipe.name }}</h1>
+{{ include('@PhilUxKit/showcase/_playground.html.twig') }}
+</div>
+{% endblock %}

@@ -117,6 +117,21 @@ final class RequiredRecipesPassTest extends TestCase
         self::assertSame([], $this->gathered('odd'));
     }
 
+    public function testTheRecipesOfTheKitItselfAreKept(): void
+    {
+        $this->package('polls', '{"name": "acme/polls", "extra": {"phil-ux-kit": {"recipes": ["button"]}}}');
+        $this->package('kit', '{"name": "phil/ux-kit-bundle", "extra": {"phil-ux-kit": {"recipes": ["preview"]}}}');
+        $container = $this->container(['Polls' => ['path' => $this->directory.'/polls'], 'Kit' => ['path' => $this->directory.'/kit']]);
+        $container->getDefinition(RequiredRecipes::class)->setArguments([['button' => ['phil/ux-kit-bundle'], 'preview' => ['phil/ux-kit-bundle']]]);
+
+        new RequiredRecipesPass()->process($container);
+
+        self::assertSame(
+            ['button' => ['phil/ux-kit-bundle', 'acme/polls'], 'preview' => ['phil/ux-kit-bundle']],
+            $container->getDefinition(RequiredRecipes::class)->getArgument(0),
+        );
+    }
+
     private function package(string $name, string $composer): void
     {
         mkdir($this->directory.'/'.$name);

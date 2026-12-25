@@ -94,6 +94,9 @@
             "behaviour": "A figure inside the figure: give the captions to one or the other."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

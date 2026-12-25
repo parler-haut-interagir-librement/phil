@@ -37,6 +37,7 @@ final class PlaygroundTest extends KitTestCase
         self::assertStringContainsString('<h2 id="p-example-title" data-slot="preview-title">T</h2>', $html);
         self::assertMatchesRegularExpression('/<div id="p-example-stage" data-slot="preview-stage" data-theme="dark"><button [^>]*>Save<\/button><\/div>/', $html);
         self::assertStringContainsString('<code id="p-example-code">&lt;b&gt;</code>', $html);
+        self::assertMatchesRegularExpression('/<div id="p-example-stage" [^>]*lang="en">/', $this->render('<twig:Playground id="p" title="T" action="/try" lang="en">x</twig:Playground>'));
         self::assertStringNotContainsString('<form', $html);
         self::assertStringNotContainsString('role="status" data-playground', $html);
     }

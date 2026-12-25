@@ -12,7 +12,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
  * Gathers the recipes the registered bundles declare under `extra.phil-ux-kit.recipes` of their `composer.json`. That
- * file is read rather than `installed.json`, which also lists the packages installed but not registered.
+ * file is read rather than `installed.json`, which also lists the packages installed but not registered. The recipes the
+ * kit calls itself, for its showcase, are those the definition already holds.
  */
 final readonly class RequiredRecipesPass implements CompilerPassInterface
 {
@@ -23,8 +24,11 @@ final readonly class RequiredRecipesPass implements CompilerPassInterface
             return;
         }
 
+        $definition = $container->getDefinition(RequiredRecipes::class);
         $bundles = $container->hasParameter('kernel.bundles_metadata') ? $container->getParameter('kernel.bundles_metadata') : [];
-        $packages = [];
+        /** @var array<string, list<string>> $own */
+        $own = $definition->getArgument(0);
+        $packages = array_map(static fn (array $names): array => array_combine($names, $names), $own);
 
         foreach (\is_array($bundles) ? $bundles : [] as $bundle => $metadata) {
             $path = \is_array($metadata) ? $metadata['path'] ?? null : null;
@@ -42,7 +46,7 @@ final readonly class RequiredRecipesPass implements CompilerPassInterface
         }
 
         ksort($packages);
-        $container->getDefinition(RequiredRecipes::class)->setArgument(0, array_map(array_values(...), $packages));
+        $definition->setArgument(0, array_map(array_values(...), $packages));
     }
 
     /**

@@ -14,7 +14,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * them when they are there; phil/almanac,
  * which seasonal_decor() needs once the seasonal decor is turned on; and the Console component, for the command that
  * proposes the image recipes. TwigComponent comes with the recipes, which require it: without it, no recipe is installed
- * and there is nothing to check.
+ * and there is nothing to check. The Yaml component serves the showcase alone, off by default: the
+ * translations of the props.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/tests', isDev: true)
@@ -31,4 +32,5 @@ return new Configuration()
         'symfony/panther',
         'symfony/ux-image',
         'symfony/ux-twig-component',
+        'symfony/yaml',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

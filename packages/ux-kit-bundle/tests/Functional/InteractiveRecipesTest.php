@@ -12,6 +12,15 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 #[CoversNothing]
 final class InteractiveRecipesTest extends KitTestCase
 {
+    public function testTwoGroupsOfTheSameTabsAreToldApartByTheirIdentifier(): void
+    {
+        $html = $this->render('<twig:Tabs id="view" defaultValue="a"><twig:Tabs:List aria-label="V"><twig:Tabs:Trigger value="a">A</twig:Tabs:Trigger></twig:Tabs:List><twig:Tabs:Content value="a">1</twig:Tabs:Content></twig:Tabs>');
+
+        self::assertMatchesRegularExpression('/<button type="button" id="view-tab-a" [^>]*aria-controls="view-tab-a-description"/', $html);
+        self::assertMatchesRegularExpression('/<div id="view-tab-a-description" [^>]*aria-labelledby="view-tab-a"/', $html);
+        self::assertStringContainsString('id="view"', $html);
+    }
+
     public function testTabs(): void
     {
         self::assertSame(

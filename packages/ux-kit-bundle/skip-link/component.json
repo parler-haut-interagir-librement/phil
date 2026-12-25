@@ -60,6 +60,9 @@
             "behaviour": "Encoded in the address."
         }
     ],
+    "showcase": {
+        "isFramed": true
+    },
     "tests": {
         "automated": [
             {

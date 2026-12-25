@@ -1,0 +1,34 @@
+{#- The way back to the list, and to the page of the recipe when `isInside` it. -#}
+{% component (phil_ux_kit('Breadcrumb')) %}
+    {% block content %}
+        {% component (phil_ux_kit('Breadcrumb:List')) %}
+            {% block content %}
+                {% component (phil_ux_kit('Breadcrumb:Item')) %}
+                    {% block content %}
+                        {% component (phil_ux_kit('Breadcrumb:Link')) with {href: path('phil_ux_kit_showcase')} %}
+                            {% block content %}{{ 'showcase.title'|trans({kit: kit}, 'phil_ux_kit') }}{% endblock %}
+                        {% endcomponent %}
+                    {% endblock %}
+                {% endcomponent %}
+                {{ component(phil_ux_kit('Breadcrumb:Separator')) }}
+                {% if isInside %}
+                    {% component (phil_ux_kit('Breadcrumb:Item')) %}
+                        {% block content %}
+                            {% component (phil_ux_kit('Breadcrumb:Link')) with {href: path('phil_ux_kit_showcase_recipe', {recipe: recipe.slug}), translate: 'no'} %}
+                                {% block content %}{{ recipe.name }}{% endblock %}
+                            {% endcomponent %}
+                        {% endblock %}
+                    {% endcomponent %}
+                    {{ component(phil_ux_kit('Breadcrumb:Separator')) }}
+                {% endif %}
+                {% component (phil_ux_kit('Breadcrumb:Item')) %}
+                    {% block content %}
+                        {% component (phil_ux_kit('Breadcrumb:Page')) %}
+                            {% block content %}{% if isInside %}{{ 'showcase.playground'|trans({}, 'phil_ux_kit') }}{% else %}<span translate="no">{{ recipe.name }}</span>{% endif %}{% endblock %}
+                        {% endcomponent %}
+                    {% endblock %}
+                {% endcomponent %}
+            {% endblock %}
+        {% endcomponent %}
+    {% endblock %}
+{% endcomponent %}

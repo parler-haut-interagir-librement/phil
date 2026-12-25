@@ -171,6 +171,9 @@
             "behaviour": "Not warned about: the page has to give them."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

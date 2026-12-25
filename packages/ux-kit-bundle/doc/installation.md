@@ -119,8 +119,9 @@ holds. A bundle that extends it declares the recipe `skip-link`.
 {% block content %}<h1>Votes</h1>{% endblock %}
 ```
 
-Its other blocks are `head`, empty, `stylesheets` and `javascripts`, empty. The language is that of the request. The
-application replaces the page for every bundle in `templates/bundles/PhilUxKitBundle/layout.html.twig`.
+Its other blocks are `body`, all that `body` holds, `head`, empty, `stylesheets` and `javascripts`, empty. The language
+is that of the request. The application replaces the page for every bundle in
+`templates/bundles/PhilUxKitBundle/layout.html.twig`.
 
 ## Until the repository is published
 

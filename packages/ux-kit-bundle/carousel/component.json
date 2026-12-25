@@ -165,6 +165,9 @@
             "behaviour": "The arrows and the buttons follow the direction of the page."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

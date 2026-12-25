@@ -1,0 +1,11 @@
+{#-
+ # The example alone, for the frame whose width the reader changes: its media queries answer to that width. A recipe that
+ # takes the whole page brings its own landmarks.
+ #}
+{% extends '@PhilUxKit/layout.html.twig' %}
+
+{% block title %}{{ recipe.name }}{% endblock %}
+
+{% block body %}
+<{{ recipe.isFramed ? 'div' : 'main' }} lang="{{ recipe.locale|replace({_: '-'}) }}">{{ include('@PhilUxKit/showcase/_scene.html.twig') }}</{{ recipe.isFramed ? 'div' : 'main' }}>
+{% endblock %}

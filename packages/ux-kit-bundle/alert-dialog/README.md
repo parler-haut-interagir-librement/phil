@@ -5,7 +5,7 @@ A question that interrupts, asked in a modal window on the native `dialog` eleme
 ```twig {"preview":true}
 <twig:AlertDialog id="delete">
     <twig:AlertDialog:Trigger>
-        <twig:Button variant="destructive" {{ ...alert_dialog_trigger_attrs }}>Delete</twig:Button>
+        <twig:Button variant="danger" {{ ...alert_dialog_trigger_attrs }}>Delete</twig:Button>
     </twig:AlertDialog:Trigger>
     <twig:AlertDialog:Content>
         <twig:AlertDialog:Header>
@@ -14,7 +14,7 @@ A question that interrupts, asked in a modal window on the native `dialog` eleme
         </twig:AlertDialog:Header>
         <twig:AlertDialog:Footer>
             <twig:AlertDialog:Cancel>Keep it</twig:AlertDialog:Cancel>
-            <twig:AlertDialog:Action variant="destructive" type="submit" form="delete-project">Delete</twig:AlertDialog:Action>
+            <twig:AlertDialog:Action variant="danger" type="submit" form="delete-project">Delete</twig:AlertDialog:Action>
         </twig:AlertDialog:Footer>
     </twig:AlertDialog:Content>
 </twig:AlertDialog>
@@ -29,7 +29,7 @@ A question that interrupts, asked in a modal window on the native `dialog` eleme
 ```twig
 <twig:AlertDialog id="delete">
     <twig:AlertDialog:Trigger>
-        <twig:Button variant="destructive" {{ ...alert_dialog_trigger_attrs }}>Delete</twig:Button>
+        <twig:Button variant="danger" {{ ...alert_dialog_trigger_attrs }}>Delete</twig:Button>
     </twig:AlertDialog:Trigger>
     <twig:AlertDialog:Content>
         <twig:AlertDialog:Header>
@@ -38,7 +38,7 @@ A question that interrupts, asked in a modal window on the native `dialog` eleme
         </twig:AlertDialog:Header>
         <twig:AlertDialog:Footer>
             <twig:AlertDialog:Cancel>Keep it</twig:AlertDialog:Cancel>
-            <twig:AlertDialog:Action variant="destructive" type="submit" form="delete-project">Delete</twig:AlertDialog:Action>
+            <twig:AlertDialog:Action variant="danger" type="submit" form="delete-project">Delete</twig:AlertDialog:Action>
         </twig:AlertDialog:Footer>
     </twig:AlertDialog:Content>
 </twig:AlertDialog>

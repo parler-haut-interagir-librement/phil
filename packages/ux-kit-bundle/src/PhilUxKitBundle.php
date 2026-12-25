@@ -21,12 +21,15 @@ use Phil\UxKitBundle\Application\ImageTextCheck;
 use Phil\UxKitBundle\Application\PictureProps;
 use Phil\UxKitBundle\Application\Quantities;
 use Phil\UxKitBundle\Application\RecipeNames;
+use Phil\UxKitBundle\Application\Showcase\RecipeCatalog;
 use Phil\UxKitBundle\Application\TermHighlighter;
 use Phil\UxKitBundle\Infrastructure\Console\MigrateImagesCommand;
 use Phil\UxKitBundle\Infrastructure\DependencyInjection\ImageFiltersPass;
 use Phil\UxKitBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\UxKitBundle\Infrastructure\DependencyInjection\RequiredRecipesPass;
 use Phil\UxKitBundle\Infrastructure\LiipImagine\ImageFilters;
+use Phil\UxKitBundle\Infrastructure\Showcase\ExampleRenderer;
+use Phil\UxKitBundle\Infrastructure\Showcase\ShowcaseController;
 use Phil\UxKitBundle\Infrastructure\StructuredData\ImageJsonLd;
 use Phil\UxKitBundle\Infrastructure\Twig\CelebrationExtension;
 use Phil\UxKitBundle\Infrastructure\Twig\ImageExtension;
@@ -43,6 +46,7 @@ use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ReferenceConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
+use Symfony\Component\Yaml\Yaml;
 use Symfony\UX\Image\Renderer\ImageRendererInterface;
 
 /**
@@ -58,6 +62,7 @@ use Symfony\UX\Image\Renderer\ImageRendererInterface;
  * `number_compact`, `bytes`, `duration_long` and `highlight_terms`; and `phil_ux_kit()`, the name of a component in the
  * application, with a warning for the recipes the bundles declare and the application has not installed. With the
  * Console component, `phil:ux-kit:migrate-images` proposes the image recipes in place of the images written by hand.
+ * The showcase, the pages of the recipes with their examples, is off until the configuration turns it on.
  */
 final class PhilUxKitBundle extends AbstractBundle
 {
@@ -66,6 +71,9 @@ final class PhilUxKitBundle extends AbstractBundle
 
     /** The tag of the services that give the props of a picture for an object. */
     public const string PICTURE_PROPS_TAG = 'phil_ux_kit.picture_props';
+
+    /** The recipes the pages of the showcase call, with those they depend on. */
+    private const array SHOWCASE_RECIPES = ['badge', 'breadcrumb', 'collapsible', 'copy-button', 'playground', 'preview', 'scroll-area', 'skip-link'];
 
     #[Override]
     public function build(ContainerBuilder $container): void
@@ -142,6 +150,36 @@ final class PhilUxKitBundle extends AbstractBundle
                                 ->end()
                             ->end()
                             ->defaultValue(Festivities::DEFAULTS)
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('showcase')
+                    ->info('The showcase, the pages of the recipes with their examples rendered; off by default. Its routes are in @PhilUxKitBundle/config/routes.php.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('enabled')
+                            ->info('Whether the pages exist: no service is registered while this is false.')
+                            ->defaultFalse()
+                        ->end()
+                        ->scalarNode('directory')
+                            ->info('The directory of the kit shown, one directory per recipe, all of them installed; this kit when null.')
+                            ->defaultNull()
+                        ->end()
+                        ->scalarNode('translations_directory')
+                            ->info('The directory of the translations of the recipes the kit does not have: "button.fr.md", a README, and "button.fr.yaml", the descriptions of its props by name. Needs symfony/yaml.')
+                            ->defaultNull()
+                        ->end()
+                        ->scalarNode('translation_domain')
+                            ->info('The domain the texts of the examples are translated in, where they call the filter "trans" alone; the default domain when null.')
+                            ->defaultNull()
+                        ->end()
+                        ->arrayNode('left_out_lines')
+                            ->info('The lines of the examples not to render, by recipe, for a file the site does not have; the code shown keeps them.')
+                            ->useAttributeAsKey('recipe')
+                            ->normalizeKeys(false)
+                            ->arrayPrototype()
+                                ->scalarPrototype()->end()
+                            ->end()
                         ->end()
                     ->end()
                 ->end()
@@ -236,6 +274,7 @@ final class PhilUxKitBundle extends AbstractBundle
             ->tag('twig.runtime');
 
         $this->loadSeasonal(\is_array($config['seasonal'] ?? null) ? $config['seasonal'] : [], $container);
+        $this->loadShowcase(\is_array($config['showcase'] ?? null) ? $config['showcase'] : [], $services);
     }
 
     /**
@@ -247,6 +286,7 @@ final class PhilUxKitBundle extends AbstractBundle
     {
         $components = \is_array($config['components'] ?? null) ? $config['components'] : [];
         $recipes = \is_array($config['recipes'] ?? null) ? $config['recipes'] : [];
+        $showcase = \is_array($config['showcase'] ?? null) ? $config['showcase'] : [];
 
         $services->set(RecipeNames::class)
             ->args([$components['subdirectory'] ?? null]);
@@ -258,7 +298,7 @@ final class PhilUxKitBundle extends AbstractBundle
         if (true === ($recipes['check'] ?? true)) {
             $services->set(RequiredRecipes::class)
                 ->args([
-                    [],
+                    true === ($showcase['enabled'] ?? false) ? array_fill_keys(self::SHOWCASE_RECIPES, ['phil/ux-kit-bundle']) : [],
                     \dirname(__DIR__),
                     new ReferenceConfigurator(RecipeNames::class),
                     new ReferenceConfigurator('ux.twig_component.component_template_finder')->nullOnInvalid(),
@@ -294,5 +334,38 @@ final class PhilUxKitBundle extends AbstractBundle
             ->args([$enabled ? new ReferenceConfigurator(Festivities::class) : null, new ReferenceConfigurator('phil_ux_kit.seasonal.time_zone')])
             ->tag('twig.attribute_extension')
             ->tag('twig.runtime');
+    }
+
+    /**
+     * The pages of the recipes; no service while the showcase is off.
+     *
+     * @param array<array-key, mixed> $showcase
+     */
+    private function loadShowcase(array $showcase, ServicesConfigurator $services): void
+    {
+        if (true !== ($showcase['enabled'] ?? false)) {
+            return;
+        }
+
+        $translations = $showcase['translations_directory'] ?? null;
+
+        if (null !== $translations && !class_exists(Yaml::class)) {
+            throw new LogicException('The showcase reads the translations of the props with symfony/yaml: composer require symfony/yaml.');
+        }
+
+        $services->set(RecipeCatalog::class)
+            ->args([$showcase['directory'] ?? \dirname(__DIR__), $translations, $showcase['left_out_lines'] ?? []]);
+        $services->set(ExampleRenderer::class)
+            ->args([
+                new ReferenceConfigurator('twig'),
+                new ReferenceConfigurator(RecipeNames::class),
+                $showcase['translation_domain'] ?? null,
+                new ReferenceConfigurator('logger')->nullOnInvalid(),
+            ])
+            ->tag('monolog.logger', ['channel' => 'phil_ux_kit']);
+        $services->set(ShowcaseController::class)
+            ->args([new ReferenceConfigurator(RecipeCatalog::class), new ReferenceConfigurator(ExampleRenderer::class), new ReferenceConfigurator('twig')])
+            ->tag('controller.service_arguments')
+            ->public();
     }
 }

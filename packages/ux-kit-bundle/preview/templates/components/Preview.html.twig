@@ -19,7 +19,9 @@
     ## int The level of the title, from 1 to 6.
     level = 3,
     ## string|null The URL of a page of the site to show in a frame the reader resizes, in place of the content.
-    src = null
+    src = null,
+    ## string|null The language of the scene, where it is not that of the page.
+    lang = null
 -%}
 {%- set _level = max(1, min(6, level)) -%}
 {%- set _theme = {light: 'light', dark: 'dark'}[theme] -%}
@@ -38,7 +40,7 @@
         {%- endif -%}
         <twig:ThemeSwitcher :isScoped="true" scope="{{ id }}-stage" name="{{ id }}-theme" theme="{{ _theme }}" label="{{ 'preview.theme'|trans({}, 'phil_ux_kit') }}" />
     </div>
-    <div id="{{ id }}-stage" data-slot="preview-stage" data-theme="{{ _theme }}"{% if src is not null %} data-preview-target="stage"{% endif %}>
+    <div id="{{ id }}-stage" data-slot="preview-stage" data-theme="{{ _theme }}"{% if lang is not null %} lang="{{ lang }}"{% endif %}{% if src is not null %} data-preview-target="stage"{% endif %}>
         {%- if src is null -%}
             {##- The scene: the example rendered. -#}
             {%- block content %}{% endblock -%}

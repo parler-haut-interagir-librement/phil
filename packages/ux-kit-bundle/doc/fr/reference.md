@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=301af865e8014e71365c1f51650096116220c1e3738a7a7b39cff22bbd0371af -->
+<!-- phil-dev source-sha256=ceeb3557ca3009d7e5f45140bb286a213537f468c34ae120d82cefcbf58c8a5e -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -8,6 +8,11 @@
 | `.gitattributes` | Laisse les fichiers propres au paquet hors de l'archive que télécharge `ux:install`, sauf `src/` et `tests/`, que nomme l'autoload-dev de `composer.json` |
 | `src/PhilUxKitBundle.php` | `Phil\UxKitBundle\PhilUxKitBundle` : le bundle, `phil_ux_kit.image.hosts`, `allow_localhost` et `check`, `phil_ux_kit.components.subdirectory`, `phil_ux_kit.recipes.check`, la balise `phil_ux_kit.picture_props`, et les fonctions Twig des recettes d'images |
 | `templates/layout.html.twig` | `@PhilUxKit/layout.html.twig` : la page qu'étendent les gabarits des bundles |
+| `config/routes.php`, `templates/showcase/` | Les routes et les pages de la [vitrine](showcase.md), chargées seulement par une application qui les importe |
+| `src/Application/Showcase/RecipeCatalog.php` | `Phil\UxKitBundle\Application\Showcase\RecipeCatalog` : les recettes d'un kit, lues dans leur README, leur `manifest.json` et leur `component.json`, dans la langue demandée |
+| `src/Application/Showcase/ShowcaseRecipe.php`, `ShowcaseProp.php`, `ShowcaseControl.php`, `RecipeFile.php` | Une recette de la vitrine, une prop avec ses choix, une valeur choisie pour elle, un fichier qu'elle copie |
+| `src/Application/Showcase/RecipeReadme.php`, `ExampleCode.php` | Les exemples et les notes d'un README ; les attributs lus et écrits dans le code d'un exemple |
+| `src/Infrastructure/Showcase/ExampleRenderer.php`, `ShowcaseController.php` | Rend un exemple, ou journalise pourquoi il ne l'est pas ; les pages |
 | `src/Application/RecipeNames.php`, `src/Infrastructure/Twig/KitExtension.php` | `phil_ux_kit()` : le nom d'un composant du kit dans l'application, son sous-dossier d'abord |
 | `src/Infrastructure/DependencyInjection/KitSubdirectoryPass.php` | Lit le sous-dossier dans la configuration de l'UX Toolkit, à moins que `phil_ux_kit.components.subdirectory` ne le dise |
 | `src/Infrastructure/DependencyInjection/RequiredRecipesPass.php` | Rassemble les `extra.phil-ux-kit.recipes` des `composer.json` des bundles enregistrés |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7eb010e8f806fbd0bce8f5e051310f11fe0f003803820ddc92f80a46c7e0dd24 -->
+<!-- phil-dev source-sha256=732049c8ab69c65cea683a4ef6cd3fd72ad821766107330d9503caf8a608cef6 -->
 # Points d'extension
 
 | Point | Comment |
@@ -15,6 +15,7 @@
 | Les noms des copies | La configuration `ux_toolkit` de l'application : dossiers et sous-dossier |
 | Les noms par lesquels un bundle appelle les recettes | `phil_ux_kit.components.subdirectory`, celui d'`ux_toolkit` quand il est nul : voir [Installation](installation.md#les-recettes-quappelle-un-bundle) |
 | La page des bundles | Les blocs de `@PhilUxKit/layout.html.twig`, ou `templates/bundles/PhilUxKitBundle/layout.html.twig` à sa place |
+| La vitrine des recettes | `phil_ux_kit.showcase`, éteinte par défaut, et la section `showcase` d'un `component.json` : voir [La vitrine](showcase.md) |
 | Les textes d'une recette | Ses props et ses blocs : `closeLabel`, `label`, `text`, `pauseLabel`, `placeholder`… ; pour toutes les pages, les messages du domaine `phil_ux_kit` dans le catalogue de l'application |
 | Une recette du kit Common | Installée depuis le kit Common, avec `--kit=common` |
 | Ce que le navigateur fait nativement | `dialog`, `sheet` et `AlertDialog` portent `closedby="closerequest"`, les deux premiers `closedby="any"` avec `isLightDismiss`, tous trois `command` et `commandfor` ; le contrôleur `dialog` ne fait que ce que le navigateur ne fait pas, comme le détectent `hasInvokers()` et `hasLightDismiss()` |

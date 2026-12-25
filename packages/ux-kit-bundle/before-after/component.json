@@ -61,6 +61,9 @@
             "behaviour": "Not matched: give them the same ratio."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

@@ -154,6 +154,9 @@
             "behaviour": "The second covers the first; both are reached by the keyboard."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

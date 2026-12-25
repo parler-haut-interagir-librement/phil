@@ -1,0 +1,4 @@
+{#- The preview whose props the reader changes: the same identifier in the page of the recipe and in its own. -#}
+{% component (phil_ux_kit('Playground')) with {id: 'playground', title: 'showcase.playground'|trans({}, 'phil_ux_kit'), action: path('phil_ux_kit_showcase_playground', {recipe: recipe.slug}), controls: controls, code: chosen_code, level: 2, lang: recipe.locale|replace({_: '-'})} %}
+    {% block content %}{{ include('@PhilUxKit/showcase/_scene.html.twig', {scene: chosen_scene}) }}{% endblock %}
+{% endcomponent %}

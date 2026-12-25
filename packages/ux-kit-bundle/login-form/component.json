@@ -186,6 +186,12 @@
             "behaviour": "Each takes its own id, from which its identifiers derive."
         }
     ],
+    "showcase": {
+        "isWide": true,
+        "closed": [
+            "autofocus"
+        ]
+    },
     "tests": {
         "automated": [
             {

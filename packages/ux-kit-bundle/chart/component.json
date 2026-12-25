@@ -102,6 +102,9 @@
             "behaviour": "The scale goes under zero, its axis drawn there."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

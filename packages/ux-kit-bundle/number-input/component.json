@@ -129,6 +129,9 @@
             "behaviour": "label wins, as aria-label: give one or the other."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

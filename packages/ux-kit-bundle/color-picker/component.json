@@ -110,6 +110,9 @@
             "behaviour": "The text is its colour and its name: give a label in words."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

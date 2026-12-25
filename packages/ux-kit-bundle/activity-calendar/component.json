@@ -79,6 +79,9 @@
             "behaviour": "An empty list, still named."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

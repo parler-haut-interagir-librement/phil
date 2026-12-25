@@ -176,6 +176,18 @@
             "behaviour": "Its figure takes the size of the stylesheet until it is drawn."
         }
     ],
+    "showcase": {
+        "isWide": true,
+        "values": {
+            "layout": [
+                "carousel"
+            ],
+            "captionPosition": [
+                "below",
+                "overlay"
+            ]
+        }
+    },
     "tests": {
         "automated": [
             {

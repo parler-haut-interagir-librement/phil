@@ -3,7 +3,8 @@
     value
 -%}
 {%- set _open = inject('tabs.defaultValue', '') is same as(value) -%}
-<button type="button" id="tab-{{ value }}" data-slot="tabs-trigger" data-tabs-target="trigger" data-tab-id="{{ value }}" role="tab" aria-controls="tab-{{ value }}-description" aria-selected="{{ _open ? 'true' : 'false' }}" tabindex="{{ _open ? '0' : '-1' }}" data-active="{{ _open ? 'true' : 'false' }}"{{ attributes.defaults({'data-action': 'click->tabs#open keydown->tabs#move'}) }}>
+{%- set _id = inject('tabs.prefix', 'tab') ~ '-' ~ value -%}
+<button type="button" id="{{ _id }}" data-slot="tabs-trigger" data-tabs-target="trigger" data-tab-id="{{ value }}" role="tab" aria-controls="{{ _id }}-description" aria-selected="{{ _open ? 'true' : 'false' }}" tabindex="{{ _open ? '0' : '-1' }}" data-active="{{ _open ? 'true' : 'false' }}"{{ attributes.defaults({'data-action': 'click->tabs#open keydown->tabs#move'}) }}>
 {##- The default block. -#}
 {%- block content %}{% endblock -%}
 </button>

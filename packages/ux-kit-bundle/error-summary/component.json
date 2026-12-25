@@ -90,6 +90,11 @@
             "behaviour": "2."
         }
     ],
+    "showcase": {
+        "closed": [
+            "focus"
+        ]
+    },
     "tests": {
         "automated": [
             {

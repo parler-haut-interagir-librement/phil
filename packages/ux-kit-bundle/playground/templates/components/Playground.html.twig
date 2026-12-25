@@ -17,7 +17,9 @@
     ## 'light'|'dark' The scheme of the scene at first.
     theme = 'light',
     ## int The level of the title, from 1 to 6.
-    level = 3
+    level = 3,
+    ## string|null The language of the scene, where it is not that of the page.
+    lang = null
 -%}
 {%- set _scene %}{##- The scene: the example rendered with the choices. -#}{% block content %}{% endblock %}{% endset -%}
 <div id="{{ id }}" data-slot="playground" data-playground-updated-value="{{ 'playground.updated'|trans({}, 'phil_ux_kit') }}" data-playground-failed-value="{{ 'playground.failed'|trans({}, 'phil_ux_kit') }}"{{ attributes.defaults({'data-controller': 'playground'}) }}>
@@ -48,5 +50,5 @@
     </form>
     <p data-slot="playground-status" role="status" data-playground-target="status"></p>
     {%- endif -%}
-    <twig:Preview id="{{ id }}-example" title="{{ title }}" :code="code" theme="{{ theme }}" :level="level" :isOpen="true">{{ _scene }}</twig:Preview>
+    <twig:Preview id="{{ id }}-example" title="{{ title }}" :code="code" theme="{{ theme }}" :level="level" :isOpen="true" :lang="lang">{{ _scene }}</twig:Preview>
 </div>

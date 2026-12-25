@@ -1785,6 +1785,7 @@ the example was updated, or that it could not be. Controller `playground`: the a
 | `code` | `null` | The code of the example as chosen; none when null |
 | `theme` | `light` | The scheme of the scene at first, `light` or `dark` |
 | `level` | `3` | The level of the title, from 1 to 6 |
+| `lang` | `null` | The language of the scene, where it is not that of the page |
 
 A choice is a text of the reader: the page must keep the values it offers and ignore any other.
 
@@ -1808,6 +1809,7 @@ End, or by dragging. Controller `preview`, with `src` alone: the actions `size`,
 | `isOpen` | `false` | Whether the code is unfolded at first |
 | `level` | `3` | The level of the title, from 1 to 6 |
 | `src` | `null` | The URL of a page of the site to show in a frame the reader resizes, in place of the content |
+| `lang` | `null` | The language of the scene, where it is not that of the page |
 
 The page of the frame must let the site frame it: `frame-ancestors 'self'`, or `X-Frame-Options: SAMEORIGIN`. The scheme
 of the scene is written on its root when it comes from the same origin; a page from elsewhere keeps its own.

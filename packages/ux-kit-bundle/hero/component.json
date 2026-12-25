@@ -143,6 +143,9 @@
             "behaviour": "The height of the content."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

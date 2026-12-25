@@ -79,6 +79,9 @@
             "behaviour": "Gone: the same markup is now Select, Select:Option and Select:OptGroup, under the data-slot select, select-option and select-optgroup."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {

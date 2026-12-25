@@ -23,7 +23,7 @@ script runs.
 </twig:Playground>
 ```
 
-Let the server accept the values it offers and no other: a choice is a text of the reader.
+`lang` is the language of the scene, where the example is not written in that of the page. Let the server accept the values it offers and no other: a choice is a text of the reader.
 
 ## Accessibility
 

@@ -1,0 +1,16 @@
+{% extends '@PhilUxKit/layout.html.twig' %}
+
+{% block title %}{{ 'showcase.title'|trans({kit: kit}, 'phil_ux_kit') }}{% endblock %}
+
+{% block content %}
+<h1>{{ 'showcase.title'|trans({kit: kit}, 'phil_ux_kit') }}</h1>
+<p>{{ 'showcase.count'|trans({count: recipes|length}, 'phil_ux_kit') }}</p>
+<ul class="isGrid" role="list">
+    {% for recipe in recipes %}
+        <li class="isCard">
+            <a href="{{ path('phil_ux_kit_showcase_recipe', {recipe: recipe.slug}) }}"><strong translate="no">{{ recipe.name }}</strong></a>
+            <div lang="{{ recipe.descriptionLocale|replace({_: '-'}) }}">{{ include('@PhilUxKit/showcase/_markdown.html.twig', {markdown: recipe.description}, with_context: false) }}</div>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}

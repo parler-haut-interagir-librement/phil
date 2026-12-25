@@ -23,6 +23,8 @@ An example of a component: its scene, light or dark apart from the page, and its
 </twig:Preview>
 ```
 
+`lang` is the language of the scene, where the example is not written in that of the page.
+
 ### A page the reader resizes
 
 With `src`, the scene is a page of the site in a frame. Its media queries answer to the width of the frame, which three

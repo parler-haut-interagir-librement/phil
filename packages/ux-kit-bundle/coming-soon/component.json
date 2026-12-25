@@ -192,6 +192,9 @@
             "behaviour": "The same for everyone until the cache expires; seed chooses it."
         }
     ],
+    "showcase": {
+        "isFramed": true
+    },
     "tests": {
         "automated": [
             {

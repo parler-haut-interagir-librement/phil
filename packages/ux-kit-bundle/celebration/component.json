@@ -160,6 +160,9 @@
             "behaviour": "With autoplay, the message shows; nothing is drawn."
         }
     ],
+    "showcase": {
+        "isWide": true
+    },
     "tests": {
         "automated": [
             {
