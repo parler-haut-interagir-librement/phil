@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31bdb797e7c96f0df14735407294bd0223a66cbc6b71b30c954910a7d3969ac7 -->
+<!-- phil-dev source-sha256=be936cd7d7edf7de72922b203e5dcb1181d5df9a8b5fb15366b51ec6c870b875 -->
 # Installation
 
 ```sh
@@ -33,6 +33,11 @@ utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/
 
 ## Mise à niveau depuis 0.8
 
+- Avec `phil/audit-bundle` enregistré et son `serializer` réglé, `audit: auto` écrit maintenant les événements des
+  comptes dans sa piste, dans le segment `identity`, et la page `/account/activity` s'allume : ni l'un ni l'autre ne se
+  faisait avant. Créez la table de la piste avant la mise à niveau : sans elle, une connexion échoue quand son événement
+  s'écrit. Les événements d'avant ne sont pas dans la piste. Pour garder les choses comme elles étaient, réglez
+  `audit: none` ; pour garder la piste sans la page, `activity.log: none`.
 - `secrets.allow_plaintext_secrets` disparaît : retirez-le — les recettes d'avant la 0.9 l'écrivaient sous `when@test`
   dans `config/packages/phil_identity_provider.yaml`, et l'environnement de test ne démarre pas avec lui —, et réglez `secrets.kms_key` (voir [la clé](totp.md)), dans
   l'environnement de test aussi quand il active `totp` ou `oidc`. Lancez ensuite une fois

@@ -13,6 +13,7 @@ use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Phil\IdentityProviderBundle\Domain\Oidc\ClientAuthMethod;
 use Phil\IdentityProviderBundle\Domain\Oidc\SubjectType;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationPolicy;
+use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\AuditTrailPass;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\IdentityProviderServices;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\LoginLinkPostOnlyPass;
@@ -323,7 +324,7 @@ final class PhilIdentityProviderBundle extends AbstractBundle
                     ->scalarNode('decrypter')->info('Service id of the decrypter of the KeyManagement component.')->defaultValue('key_management.decrypter')->cannotBeEmpty()->end()
                 ->end()
             ->end()
-            ->scalarNode('audit')->info('"auto" writes to phil/audit-bundle when it is installed, "none" nowhere, or the id of an AuditRecorder.')->defaultValue('auto')->cannotBeEmpty()->end()
+            ->scalarNode('audit')->info('"auto" writes to phil/audit-bundle when it is registered with a serializer, "none" nowhere, or the id of an AuditRecorder.')->defaultValue('auto')->cannotBeEmpty()->end()
             ->arrayNode('activity')
                 ->info('The recent activity page of an account: sign-ins, devices and sensitive changes, read back from the audit trail.')
                 ->addDefaultsIfNotSet()
@@ -361,6 +362,8 @@ final class PhilIdentityProviderBundle extends AbstractBundle
     #[Override]
     public function build(ContainerBuilder $container): void
     {
+        // Before the passes of FrameworkBundle that collect the controllers.
+        $container->addCompilerPass(new AuditTrailPass(), priority: 32);
         $container->addCompilerPass(new KitSubdirectoryPass());
         $container->addCompilerPass(new LoginLinkPostOnlyPass());
         $container->addCompilerPass(new RateLimitGuard());

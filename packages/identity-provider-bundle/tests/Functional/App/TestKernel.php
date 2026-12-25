@@ -6,11 +6,13 @@ namespace Phil\IdentityProviderBundle\Tests\Functional\App;
 
 use FilesystemIterator;
 use Override;
+use Phil\AuditBundle\PhilAuditBundle;
 use Phil\IdentityProviderBundle\Application\AccountUser;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\IdentityProviderServices;
 use Phil\IdentityProviderBundle\Infrastructure\Security\ExternalAuthenticator;
 use Phil\IdentityProviderBundle\Infrastructure\Security\OneTimeCodeAuthenticator;
 use Phil\IdentityProviderBundle\Infrastructure\Security\PasskeyAuthenticator;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\JsonFields;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\MemoryActivity;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingSms;
 use Phil\RateLimitBundle\Application\AbuseReporter;
@@ -48,16 +50,32 @@ final class TestKernel extends Kernel
     public const array RECIPES = ['alert', 'button', 'card', 'field', 'input'];
 
     /**
-     * @param array<string, mixed> $identity  more of the bundle's configuration
-     * @param array<string, mixed> $framework more of FrameworkBundle's configuration
+     * @param array<string, mixed>      $identity   more of the bundle's configuration
+     * @param array<string, mixed>      $framework  more of FrameworkBundle's configuration
+     * @param array<string, mixed>|null $audit      the configuration of phil/audit-bundle; `null`, it is not registered
+     * @param bool                      $auditFirst whether phil/audit-bundle is registered before every other bundle, or after them all
      */
     public function __construct(
         string $environment = 'test',
         bool $debug = true,
         private readonly array $identity = [],
         private readonly array $framework = [],
+        private readonly ?array $audit = null,
+        private readonly bool $auditFirst = false,
     ) {
         parent::__construct($environment, $debug);
+    }
+
+    /**
+     * @return array<class-string, array<string, bool>>
+     */
+    private function getBundlesDefinition(): array
+    {
+        /** @var array<class-string, array<string, bool>> $bundles */
+        $bundles = require __DIR__.'/config/bundles.php';
+        $audit = null === $this->audit ? [] : [PhilAuditBundle::class => ['all' => true]];
+
+        return $this->auditFirst ? $audit + $bundles : $bundles + $audit;
     }
 
     #[Override]
@@ -97,7 +115,7 @@ final class TestKernel extends Kernel
 
     private function root(): string
     {
-        return sys_get_temp_dir().'/phil-identity-provider-bundle-test/'.hash('xxh128', __DIR__.serialize($this->identity).serialize($this->framework));
+        return sys_get_temp_dir().'/phil-identity-provider-bundle-test/'.hash('xxh128', __DIR__.serialize($this->identity).serialize($this->framework).serialize([$this->audit, $this->auditFirst]));
     }
 
     private function installRecipes(): string
@@ -176,6 +194,11 @@ final class TestKernel extends Kernel
                 'logout' => ['path' => 'app_logout'],
             ]],
         ]);
+
+        if (null !== $this->audit) {
+            $container->services()->set('test.audit_serializer', JsonFields::class);
+            $container->extension('phil_audit', $this->audit);
+        }
 
         $container->extension('phil_identity_provider', array_replace_recursive([
             'site_name' => 'Example',

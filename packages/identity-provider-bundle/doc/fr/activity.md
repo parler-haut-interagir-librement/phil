@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6e659e596583c761bbb170823ba74fcf9b65710921affbd49af0fc136a252a6 -->
+<!-- phil-dev source-sha256=d8af9697a28732e628634705f8055310e7ef42d4f0c28b6588ee3d56935bde19 -->
 # Activité récente
 
 La page `/account/activity` montre à un compte ce qu'il a traversé ces derniers temps, pour que son titulaire repère
@@ -44,8 +44,9 @@ peut lire la charge s'affiche avec sa nature et sa date seulement.
 ## Où elle lit
 
 Avec `activity.log: auto`, la valeur par défaut, la page est active quand les événements sont écrits dans
-`phil/audit-bundle` : `audit` à `auto`, et `AuditTrail` et `AuditLog` de ce paquet inscrits avant le chargement de
-celui-ci. `AuditBundleActivityLog` lit alors les lignes du segment `identity` dont l'acteur est le compte, par
+`phil/audit-bundle` : `audit` à `auto`, et ce bundle enregistré, avant ou après celui-ci, avec son `serializer` réglé :
+sans sérialiseur, il n'a pas de piste, rien n'est enregistré et la page reste éteinte, ce que dit le journal du
+compilateur du conteneur. `AuditBundleActivityLog` lit alors les lignes du segment `identity` dont l'acteur est le compte, par
 `AuditLog`, qui tient chaque lecture au locataire courant.
 
 ```yaml

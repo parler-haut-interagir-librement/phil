@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f1a71c4aab017605c8af6eb755c7e17ccee26ef3d37a70bd5d0c854de3466b97 -->
+<!-- phil-dev source-sha256=bea606a231307bcca22a9a9d593ae7962fdee867a707f3edbd85d5adbf58b9df -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_identity_provider`. Chaque option a une valeur par défaut, sauf les
@@ -62,7 +62,7 @@ phil_identity_provider:
 | `default_target` | `/` | Où mène une connexion par les authentificateurs du bundle quand rien n'a demandé de page. |
 | `open_routes` | `[]` | Les routes joignables avant la deuxième étape d'une connexion, par leur nom exact, comme la route de déconnexion ; en développement, `_wdt` et `_profiler` si la barre d'outils doit s'afficher. À côté d'elles, seuls le défi, le code qu'il envoie et la connexion par clé d'accès sont ouverts. |
 | `mailer.from` | `null` | L'expéditeur des courriels ; sans lui, rien n'est envoyé et les événements le sont quand même. |
-| `audit` | `auto` | `auto` écrit dans `phil/audit-bundle` quand il est installé, `none` nulle part, ou l'identifiant d'un `AuditRecorder`. |
+| `audit` | `auto` | `auto` écrit dans `phil/audit-bundle` quand il est enregistré avec un `serializer`, `none` nulle part, ou l'identifiant d'un `AuditRecorder`. |
 | `activity.log` | `auto` | Où lit la page d'[activité récente](activity.md) : `auto` lit `phil/audit-bundle` quand les événements y sont écrits, `none` désactive la page, ou l'identifiant d'un `ActivityLog`. |
 | `activity.days`, `activity.limit` | `90`, `50` | Jusqu'où la page remonte, de 1 à 3660 jours, et le plus d'événements qu'elle montre, de 1 à 500. |
 | `secrets.kms_key` | `null` | La clé du composant KeyManagement qui chiffre les secrets TOTP et les clés privées de signature. Avec le module `totp`, nulle, elle est refusée ; avec `oidc` aussi, sauf si les clés de signature viennent de fichiers ou d'un service (`oidc.signing_keys.source`). Une clé sans `symfony/key-management` est refusée. |

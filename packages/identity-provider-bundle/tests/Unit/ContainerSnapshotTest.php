@@ -6,6 +6,8 @@ namespace Phil\IdentityProviderBundle\Tests\Unit;
 
 use Phil\AuditBundle\Application\AuditLog;
 use Phil\AuditBundle\Application\AuditTrail;
+use Phil\AuditBundle\PhilAuditBundle;
+use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\AuditTrailPass;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\IdentityProviderServices;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\KeyAndAttestationServices;
 use Phil\IdentityProviderBundle\PhilIdentityProviderBundle;
@@ -27,7 +29,7 @@ use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 #[CoversClass(PhilIdentityProviderBundle::class)]
 final class ContainerSnapshotTest extends TestCase
 {
-    /** What phil/audit-bundle registered before the bundle loads: nothing, its trail alone, or its trail and its log. */
+    /** What phil/audit-bundle registers: nothing, its trail alone, or its trail and its log. */
     private const string NO_AUDIT = 'none';
 
     private const string TRAIL = 'trail';
@@ -44,6 +46,7 @@ final class ContainerSnapshotTest extends TestCase
         $container->setParameter('kernel.environment', 'test');
 
         if (self::NO_AUDIT !== $audit) {
+            $container->setParameter('kernel.bundles', ['PhilAuditBundle' => PhilAuditBundle::class]);
             $container->setDefinition(AuditTrail::class, new Definition(AuditTrail::class));
         }
 
@@ -54,6 +57,7 @@ final class ContainerSnapshotTest extends TestCase
         $extension = new PhilIdentityProviderBundle()->getContainerExtension();
         self::assertInstanceOf(ExtensionInterface::class, $extension);
         $extension->load([$config], $container);
+        new AuditTrailPass()->process($container);
 
         $file = __DIR__.'/Fixture/container/'.$name.'.txt';
         $dump = ContainerDump::of($container);

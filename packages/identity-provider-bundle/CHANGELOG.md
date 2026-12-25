@@ -37,6 +37,13 @@ The next version is 0.9.0-alpha.
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.3.3.
 
+### Fixed
+
+- `audit: auto` and `activity.log: auto` find `phil/audit-bundle` whatever the order the two bundles are registered in:
+  no event of the accounts reached its trail, and the page `/account/activity` stayed off. Both turn on with the upgrade
+  where that bundle has a `serializer`: see
+  [Upgrading from 0.8](doc/installation.md#upgrading-from-08).
+
 ### Security
 
 - Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have

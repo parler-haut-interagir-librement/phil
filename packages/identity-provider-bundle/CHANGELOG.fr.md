@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=815adc699e770f427f13f51383bedb8fb20b5551df33ce5c06c5eae211048de3 -->
+<!-- phil-dev source-sha256=91be2b8c415b7f00993712f5fbf66bd83d0d10e62364e6dccdcc910f00d33e1a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,6 +37,13 @@ La prochaine version est la 0.9.0-alpha.
   adresses et les consentements ajoutés avant ; la page le dit. Un compte dont l'adresse était déjà vérifiée les garde.
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.3.3.
+
+### Corrigé
+
+- `audit: auto` et `activity.log: auto` trouvent `phil/audit-bundle` quel que soit l'ordre d'enregistrement des deux
+  bundles : aucun événement des comptes n'atteignait sa piste, et la page `/account/activity` restait éteinte. Les deux
+  s'allument avec la mise à niveau là où ce bundle a un `serializer` : voir
+  [Mise à niveau depuis 0.8](doc/installation.md#mise-à-niveau-depuis-08).
 
 ### Sécurité
 

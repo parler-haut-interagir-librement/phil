@@ -74,6 +74,7 @@ service_container = Symfony\Component\DependencyInjection\ContainerInterface pub
 Phil\IdentityProviderBundle\Application\Contract\SigningKeySource => Phil\IdentityProviderBundle\Application\Oidc\SigningKeys public
 Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserChecker => phil_identity_provider.user_checker
 Phil\IdentityProviderBundle\Infrastructure\Security\AccountUserProvider => phil_identity_provider.user_provider
+%kernel.bundles = [PhilAuditBundle => 'Phil\\AuditBundle\\PhilAuditBundle']
 %kernel.environment = 'test'
 %phil_identity_provider.enabled = true
 %phil_identity_provider.public_origin = NULL
