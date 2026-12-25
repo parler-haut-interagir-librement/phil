@@ -51,7 +51,8 @@ final readonly class Responder
     }
 
     /**
-     * Sends the member's response, pending until the author decides.
+     * Sends the member's response, pending until the author decides. It never replaces a response, not even a closed one
+     * of the same member.
      *
      * @throws ResponseRefused
      * @throws UnknownKind
@@ -65,7 +66,11 @@ final readonly class Responder
         }
 
         $response = Response::pending($id, $listing->id, $respondent, $this->clock->now());
-        $this->responses->save($response);
+
+        if (!$this->responses->add($response)) {
+            // The member's own request, sent twice at the same instant, is refused as when the second comes later.
+            throw ResponseRefused::for($this->responses->hasOpen($listing->id, $respondent) ? Refusal::AlreadyResponded : Refusal::IdentifierTaken);
+        }
 
         return $response;
     }

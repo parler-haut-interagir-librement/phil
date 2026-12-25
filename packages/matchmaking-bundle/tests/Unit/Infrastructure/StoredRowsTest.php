@@ -48,6 +48,15 @@ final class StoredRowsTest extends TestCase
         self::assertSame([['id' => 'R-1', 'status' => 'declined']], $connection->fetchAllAssociative('SELECT id, status FROM '.self::TABLE));
     }
 
+    public function testAnInsertAnswersWhetherItWroteTheRow(): void
+    {
+        $connection = MatchmakingDatabase::connect();
+
+        self::assertTrue(StoredRows::insert($connection, self::TABLE, ['id' => 'R-1'] + $this->values('pending')));
+        self::assertFalse(StoredRows::insert($connection, self::TABLE, ['id' => 'R-1'] + $this->values('accepted')));
+        self::assertSame([['id' => 'R-1', 'status' => 'pending']], $connection->fetchAllAssociative('SELECT id, status FROM '.self::TABLE));
+    }
+
     public function testAnInstantIsWrittenInUtcToTheSecondAndReadBack(): void
     {
         $instant = new DateTimeImmutable('2026-12-09 07:00:00.75', new DateTimeZone('America/Toronto'));

@@ -32,6 +32,18 @@ final class InMemoryResponses implements ResponseStore
     }
 
     #[Override]
+    public function add(Response $response): bool
+    {
+        if (isset($this->responses[$response->id->value])) {
+            return false;
+        }
+
+        $this->responses[$response->id->value] = $response;
+
+        return true;
+    }
+
+    #[Override]
     public function save(Response $response): void
     {
         $this->responses[$response->id->value] = $response;

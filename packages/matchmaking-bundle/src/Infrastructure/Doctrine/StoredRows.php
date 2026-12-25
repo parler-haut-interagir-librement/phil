@@ -23,8 +23,7 @@ final class StoredRows
 
     /**
      * An `UPDATE`; when no row exists yet, an `INSERT`, and when a concurrent request inserted it first — the key
-     * refuses the second —, the `UPDATE` again. The `INSERT` runs in a transaction of its own, a savepoint when the
-     * application's is open, so that the refusal does not abort the application's transaction on PostgreSQL.
+     * refuses the second —, the `UPDATE` again.
      *
      * @param non-empty-string     $table
      * @param array<string, mixed> $key
@@ -36,12 +35,29 @@ final class StoredRows
             return;
         }
 
-        try {
-            $connection->transactional(static fn (Connection $transaction): int|string => $transaction->insert($table, $key + $values));
-        } catch (UniqueConstraintViolationException) {
+        if (!self::insert($connection, $table, $key + $values)) {
             // A concurrent save inserted the row first, or MySQL counted no change for a row that held these values.
             $connection->update($table, $values, $key);
         }
+    }
+
+    /**
+     * An `INSERT`, or false when a unique key of the table refuses the row. It runs in a transaction of its own, a
+     * savepoint when the application's is open, so that the refusal does not abort the application's transaction on
+     * PostgreSQL.
+     *
+     * @param non-empty-string     $table
+     * @param array<string, mixed> $row
+     */
+    public static function insert(Connection $connection, string $table, array $row): bool
+    {
+        try {
+            $connection->transactional(static fn (Connection $transaction): int|string => $transaction->insert($table, $row));
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

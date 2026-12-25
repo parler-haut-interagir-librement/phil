@@ -19,6 +19,18 @@ final class InMemoryContactExchanges implements ContactExchanges
     private array $exchanges = [];
 
     #[Override]
+    public function add(ContactExchange $exchange): bool
+    {
+        if (isset($this->exchanges[$exchange->id->value]) || $this->between($exchange->offerer, $exchange->scanner) instanceof ContactExchange) {
+            return false;
+        }
+
+        $this->exchanges[$exchange->id->value] = $exchange;
+
+        return true;
+    }
+
+    #[Override]
     public function save(ContactExchange $exchange): void
     {
         $this->exchanges[$exchange->id->value] = $exchange;

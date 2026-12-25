@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d023505dbf92e635e3dde22a33d5997d265c2e81bf0dc46cb40f287b51087425 -->
+<!-- phil-dev source-sha256=2402e0accadce8a7a2f838a18b2e65fbd479cc423758a4c8b86463d22535b6e3 -->
 # Mises en relation
 
 `Phil\MatchmakingBundle\Application\Matchmaking` est le service principal ; `ContactCards` échange les contacts par
@@ -24,7 +24,8 @@ L'âge minimal d'une annonce, et celui de la configuration, s'appliquent en plus
 `moderation` vaut `before_publication`. `draft()` et `edit()` prennent tous deux un `AcceptanceMode` facultatif ; sans
 lui, une recherche garde le mode qu'elle avait, ou le `default_acceptance` du site. `edit()`, `extend()` et `close()`
 suivent les règles de `phil/listings` : sous `before_publication`, une recherche publiée ou expirée retourne aux
-modérateurs une fois modifiée. Une annonce d'une autre sorte, ou aucune, est une `UnknownListing`.
+modérateurs une fois modifiée. Une annonce d'une autre sorte, ou aucune, est une `UnknownListing`. `draft()` ne
+remplace jamais une annonce : un identifiant déjà pris, même par une annonce du même auteur, est un `IdentifierTaken`.
 
 ## Chercher
 
@@ -74,6 +75,9 @@ l'`AcceptanceMode` de la recherche :
 - `Application`, par défaut : la réponse est une candidature, en attente jusqu'à la décision de l'auteur ou jusqu'à
   son délai, `answer_days` après son envoi.
 
+Un identifiant qu'a déjà une autre réponse est un `ResponseRefused` avec `identifier_taken`, et cette réponse reste
+telle quelle.
+
 `accept()` met les deux membres en contact, rend une `Introduction` et lance `PartnersIntroduced` ; dès lors
 l'application peut ouvrir une conversation entre eux et montrer au partenaire le lieu exact. `decline()` refuse une
 candidature, avec un `DeclineReason` de `DeclineReason::choosable()` — complet, horaire, ne convient pas, autre — ou
@@ -109,7 +113,8 @@ avec le temps qu'elle a attendu jusqu'à son délai.
 3. `mayShowContact($viewer, $other)` dit si l'un peut voir le contact de l'autre : ils ont échangé, et aucun n'a
    bloqué l'autre depuis. Les coordonnées montrées relèvent de l'application.
 
-Lire de nouveau le code du même membre rend l'échange qu'ils partagent. `annotate()` garde une note d'au plus
+Lire de nouveau le code du même membre rend l'échange qu'ils partagent ; un identifiant qu'a déjà l'échange d'autres
+membres est un `IdentifierTaken`. `annotate()` garde une note d'au plus
 500 caractères que seul son auteur lit ; `forget()` retire l'échange pour les deux ; `exchangesOf()` liste ceux d'un
 membre, les plus récents d'abord.
 

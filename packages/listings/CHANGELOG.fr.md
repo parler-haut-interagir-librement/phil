@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e58314650dd4cc2447a51a73a04acfc49f8fa4f6ce0c8035eaf54ceaaea7aa4 -->
+<!-- phil-dev source-sha256=469d5ac8f08cf5aa067865f3f2219cb6035de241241c7bc2bf9de70044475a43 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.2.0-alpha.
   annonce publiée. Elle restait expirée, et `extend()` montrait ensuite le nouveau texte à tous sans qu'un modérateur
   l'ait lu. Une annonce modifiée pendant qu'elle était expirée, sous une version antérieure, est encore stockée comme
   `expired` : un modérateur devrait lire celles-là avant qu'elles soient prolongées.
+- `Responder::respond()` refuse un identifiant déjà pris, avec le nouveau `Refusal::IdentifierTaken`. Il écrivait la
+  nouvelle réponse par-dessus l'ancienne, même celle d'un autre membre, deux requêtes au même instant comprises. La même
+  réponse envoyée deux fois par son membre reste `already_responded` tant que la première est ouverte.
 
 ### Ajouté
 
@@ -28,6 +31,9 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
+- **Rupture :** `ResponseStore` gagne `add()`, qui écrit une nouvelle réponse sauf si son identifiant est pris, en une
+  seule étape, et dit s'il l'a fait ; `respond()` l'appelle au lieu de `save()`. Ajoutez-le à votre magasin : un
+  `INSERT` qui répond false quand la clé unique le refuse.
 - Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine.
   `InvalidListing`, `ResponseRefused` et `ForbiddenTransition` implémentent `Phil\Ddd\Exception\DomainError` : une
   application les attrape avec les autres erreurs du domaine d'un seul `catch`. `UnknownKind`, un genre pour lequel la

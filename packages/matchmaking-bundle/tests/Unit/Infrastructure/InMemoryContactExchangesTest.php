@@ -46,6 +46,18 @@ final class InMemoryContactExchangesTest extends TestCase
         self::assertNull($store->get(ExchangeId::of('X-2')));
     }
 
+    public function testAnAddedExchangeReplacesNeitherAnIdentifierNorAPair(): void
+    {
+        $store = new InMemoryContactExchanges();
+        $first = $this->exchange('X-1', 'ann', 'bob', '12:00');
+
+        self::assertTrue($store->add($first));
+        self::assertFalse($store->add($this->exchange('X-1', 'cat', 'dan', '12:00')));
+        self::assertFalse($store->add($this->exchange('X-2', 'bob', 'ann', '12:00')));
+        self::assertSame($first, $store->get(ExchangeId::of('X-1')));
+        self::assertNull($store->get(ExchangeId::of('X-2')));
+    }
+
     private function exchange(string $id, string $offerer, string $scanner, string $time): ContactExchange
     {
         return ContactExchange::between(ExchangeId::of($id), MemberId::of($offerer), MemberId::of($scanner), new DateTimeImmutable('2026-12-09T'.$time.':00Z'));

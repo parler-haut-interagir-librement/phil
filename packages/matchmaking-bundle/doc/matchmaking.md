@@ -23,7 +23,8 @@ A listing's minimum age, and the one of the configuration, still apply on top: a
 `moderation` is `before_publication`. Both `draft()` and `edit()` take an optional `AcceptanceMode`; without one, a
 search keeps the mode it had, or the site's `default_acceptance`. `edit()`, `extend()` and `close()` follow the rules
 of `phil/listings`: under `before_publication`, a published or expired search goes back to the
-moderators once edited. A listing of another kind, or none, is an `UnknownListing`.
+moderators once edited. A listing of another kind, or none, is an `UnknownListing`. `draft()` never replaces a listing:
+an identifier already taken, by the author's own listing too, is an `IdentifierTaken`.
 
 ## Searching
 
@@ -72,6 +73,8 @@ The application keeps `$waitingSince`; the bundle keeps no state between two cal
 - `Application`, the default: the response is an application, pending until the author decides or its deadline,
   `answer_days` after it was sent, passes.
 
+An identifier another response has is a `ResponseRefused` with `identifier_taken`, and that response stays as it was.
+
 `accept()` introduces the two members, returns an `Introduction` and dispatches `PartnersIntroduced`; from then on the
 application may open a conversation between them and show the partner the exact place. `decline()` refuses an
 application, with a `DeclineReason` from `DeclineReason::choosable()` — full, schedule, not a fit, other — or none, and
@@ -106,7 +109,8 @@ answers within N hours". An application left to lapse counts with the time it wa
 3. `mayShowContact($viewer, $other)` says whether the viewer may see the other's contact: they exchanged, and neither
    blocked the other since. Which details it shows is the application's.
 
-Scanning the same member again gives back the exchange they share. `annotate()` keeps a note of up to 500 characters
+Scanning the same member again gives back the exchange they share; an identifier the exchange of other members has is an
+`IdentifierTaken`. `annotate()` keeps a note of up to 500 characters
 that only its author reads; `forget()` removes the exchange for both; `exchangesOf()` lists a member's, newest first.
 
 A code is the address of the page `contact_url`, signed by Symfony's `UriSigner`:

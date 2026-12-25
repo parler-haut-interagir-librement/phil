@@ -19,11 +19,11 @@
 | `Phil\Listings\Listing` | `final readonly class` | A listing and its pure transitions: `draft()`, `restore()`, `submit()`, `approve()`, `reject()`, `remove()`, `report()`, `edit()`, `editByAuthor()`, `isEditableByAuthorAt()`, `extend()`, `relaunch()`, `close()`, `at()`, `markReminded()`, `isVisibleAt()`, `needsReminderAt()`, `admitsAge()`, `locationFor()` |
 | `Phil\Listings\ResponseStatus` | enum | `pending`, `accepted`, `declined`, `withdrawn` |
 | `Phil\Listings\Response` | `final readonly class` | A response and its pure transitions: `pending()`, `restore()`, `accept()`, `decline()`, `withdraw()`, `isOpen()`, `permitsContact()` |
-| `Phil\Listings\Refusal` | enum | Why a response is refused: `not_open`, `responses_closed`, `own_listing`, `blocked`, `age_unknown`, `too_young`, `already_responded`, `full`, `other_listing` |
+| `Phil\Listings\Refusal` | enum | Why a response is refused: `not_open`, `responses_closed`, `own_listing`, `blocked`, `age_unknown`, `too_young`, `already_responded`, `full`, `identifier_taken`, `other_listing` |
 | `Phil\Listings\Responder` | `final readonly class` | The rules across a listing and its responses: `refusal()`, `respond()`, `accept()`, `decline()`, `withdraw()` |
 | `Phil\Listings\Contract\BlockList` | interface | Whether one of two members blocked the other: `isBlocked()` |
 | `Phil\Listings\Contract\MemberAges` | interface | A member's age at an instant: `ageOf()` |
-| `Phil\Listings\Contract\ResponseStore` | interface | Where the responses live: `countOpen()`, `hasOpen()`, `save()` |
+| `Phil\Listings\Contract\ResponseStore` | interface | Where the responses live: `countOpen()`, `hasOpen()`, `add()`, `save()` |
 | `Phil\Listings\Exception\ListingsException` | interface | Every exception of the library |
 | `Phil\Listings\Exception\InvalidListing` | `final class` | A value the library cannot work with |
 | `Phil\Listings\Exception\ForbiddenTransition` | `final class` | A change the status does not allow |

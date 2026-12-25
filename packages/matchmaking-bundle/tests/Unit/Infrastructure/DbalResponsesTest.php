@@ -87,6 +87,20 @@ final class DbalResponsesTest extends TestCase
         self::assertSame(0, $this->store->countOpen(ListingId::of('L-1')));
     }
 
+    public function testAnAddedResponseNeverReplacesAnotherEvenInATransactionOfTheApplication(): void
+    {
+        self::assertTrue($this->store->add($this->pending('R-1', 'L-1', 'bob')));
+
+        $this->connection->beginTransaction();
+        self::assertFalse($this->store->add($this->pending('R-1', 'L-2', 'cat')));
+        self::assertTrue($this->store->add($this->pending('R-2', 'L-2', 'cat')));
+        $this->connection->commit();
+
+        self::assertSame('bob', $this->store->get(ResponseId::of('R-1'))?->respondent->value);
+        self::assertSame('L-1', $this->store->get(ResponseId::of('R-1'))->listing->value);
+        self::assertSame('cat', $this->store->get(ResponseId::of('R-2'))?->respondent->value);
+    }
+
     public function testTheDefaultPrefix(): void
     {
         $store = new DbalResponses(MatchmakingDatabase::connect());

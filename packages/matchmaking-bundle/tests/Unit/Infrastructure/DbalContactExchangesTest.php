@@ -102,6 +102,17 @@ final class DbalContactExchangesTest extends TestCase
         self::assertSame('X-1', $this->store->between(MemberId::of('ann'), MemberId::of('bob'))?->id->value);
     }
 
+    public function testAnAddedExchangeReplacesNeitherAnIdentifierNorAPair(): void
+    {
+        self::assertTrue($this->store->add($this->exchange('X-1', 'ann', 'bob')));
+        self::assertFalse($this->store->add($this->exchange('X-1', 'cat', 'dan')));
+        self::assertFalse($this->store->add($this->exchange('X-2', 'bob', 'ann')));
+
+        self::assertSame('ann', $this->store->get(ExchangeId::of('X-1'))?->offerer->value);
+        self::assertNull($this->store->between(MemberId::of('cat'), MemberId::of('dan')));
+        self::assertNull($this->store->get(ExchangeId::of('X-2')));
+    }
+
     public function testTheExchangesOfAMemberComeNewestFirstUpToTheLimit(): void
     {
         $this->store->save($this->exchange('X-1', 'ann', 'bob'));

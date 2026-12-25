@@ -53,6 +53,15 @@ final class InMemoryPartnerListingsTest extends TestCase
         self::assertNull($this->store->get(ListingId::of('L-1')));
     }
 
+    public function testAnAddedListingNeverReplacesAnother(): void
+    {
+        $listing = $this->published('L-1', $this->at);
+
+        self::assertTrue($this->store->add($listing));
+        self::assertFalse($this->store->add($this->published('L-1', $this->at)));
+        self::assertSame($listing, $this->store->get(ListingId::of('L-1')));
+    }
+
     public function testVisibleListingsOfTheKindAndPlaceComeNewestFirst(): void
     {
         $this->store->save($this->published('L-1', $this->at));

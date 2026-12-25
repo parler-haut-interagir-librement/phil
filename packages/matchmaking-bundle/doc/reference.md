@@ -41,6 +41,7 @@ Every public type of the package, with its role.
 | `Phil\MatchmakingBundle\Domain\Exception\UnknownResponse` | No record of a response has this identifier. |
 | `Phil\MatchmakingBundle\Domain\Exception\UnknownExchange` | No exchange of contacts has this identifier. |
 | `Phil\MatchmakingBundle\Domain\Exception\ExchangeRefused` | An exchange, or a change to one, the rules refuse. |
+| `Phil\MatchmakingBundle\Domain\Exception\IdentifierTaken` | A new search or exchange of contacts was given the identifier of another. |
 | `Phil\MatchmakingBundle\Domain\Exception\InvalidContactCode` | A scanned code that is malformed, forged or expired. |
 | `Phil\MatchmakingBundle\Domain\Exception\InvalidQuery` | A number of results, a limit, a wait, a deadline, an identifier or a contact address out of bounds. |
 | `Phil\MatchmakingBundle\Domain\Exception\StoredRowUnreadable` | A row of a matchmaking table holds a value the bundle never writes. |

@@ -141,6 +141,14 @@ final class DbalPartnerListingsTest extends TestCase
         self::assertEquals(1, $this->connection->fetchOne('SELECT COUNT(*) FROM '.self::TABLE));
     }
 
+    public function testAnAddedListingNeverReplacesAnother(): void
+    {
+        self::assertTrue($this->store->add($this->draft('L-1')));
+        self::assertFalse($this->store->add($this->published('L-1', $this->at)));
+
+        self::assertSame(ListingStatus::Draft, $this->store->get(ListingId::of('L-1'))?->status);
+    }
+
     public function testAnAcceptanceIsNoneUntilChosenAndThenTheLastChosen(): void
     {
         $this->store->save($this->draft('L-1'));

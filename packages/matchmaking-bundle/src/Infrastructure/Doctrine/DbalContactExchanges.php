@@ -33,16 +33,15 @@ final readonly class DbalContactExchanges implements ContactExchanges
     }
 
     #[Override]
+    public function add(ContactExchange $exchange): bool
+    {
+        return StoredRows::insert($this->connection, $this->table, ['id' => $exchange->id->value] + $this->values($exchange));
+    }
+
+    #[Override]
     public function save(ContactExchange $exchange): void
     {
-        StoredRows::upsert($this->connection, $this->table, ['id' => $exchange->id->value], [
-            'offerer' => $exchange->offerer->value,
-            'scanner' => $exchange->scanner->value,
-            'pair' => $this->pair($exchange->offerer, $exchange->scanner),
-            'exchanged_at' => StoredRows::write($exchange->at),
-            'offerer_note' => $exchange->noteOf($exchange->offerer),
-            'scanner_note' => $exchange->noteOf($exchange->scanner),
-        ]);
+        StoredRows::upsert($this->connection, $this->table, ['id' => $exchange->id->value], $this->values($exchange));
     }
 
     #[Override]
@@ -111,5 +110,20 @@ final readonly class DbalContactExchanges implements ContactExchanges
         } catch (InvalidListing|InvalidQuery $invalid) {
             throw StoredRowUnreadable::row($t, $invalid);
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function values(ContactExchange $exchange): array
+    {
+        return [
+            'offerer' => $exchange->offerer->value,
+            'scanner' => $exchange->scanner->value,
+            'pair' => $this->pair($exchange->offerer, $exchange->scanner),
+            'exchanged_at' => StoredRows::write($exchange->at),
+            'offerer_note' => $exchange->noteOf($exchange->offerer),
+            'scanner_note' => $exchange->noteOf($exchange->scanner),
+        ];
     }
 }

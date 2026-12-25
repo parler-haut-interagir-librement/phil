@@ -18,6 +18,12 @@ use Phil\MatchmakingBundle\Domain\PlacePreference;
  */
 interface PartnerListings
 {
+    /**
+     * Writes a new listing, unless one already has its identifier: then it changes nothing and answers false. The check
+     * and the write are one step, so that of two requests at the same instant only one is answered true.
+     */
+    public function add(Listing $listing): bool;
+
     public function save(Listing $listing): void;
 
     public function get(ListingId $id): ?Listing;

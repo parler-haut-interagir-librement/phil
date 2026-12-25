@@ -16,6 +16,9 @@ The next version is 0.2.0-alpha.
   published one does. It stayed expired, and `extend()` then showed the new text to everyone without a moderator reading
   it. A listing edited while expired under an earlier version is still stored as `expired`: have a moderator read those
   before they are extended.
+- `Responder::respond()` refuses an identifier already taken, with the new `Refusal::IdentifierTaken`. It wrote the new
+  response over the old one, even another member's, two requests at the same instant included. The same response sent
+  twice by its member stays `already_responded` while the first is open.
 
 ### Added
 
@@ -27,6 +30,9 @@ The next version is 0.2.0-alpha.
 
 ### Changed
 
+- **Breaking:** `ResponseStore` gains `add()`, which writes a new response unless its identifier is taken, in one step,
+  and answers whether it did; `respond()` calls it instead of `save()`. Add it to your store: an `INSERT` that answers
+  false when the unique key refuses it.
 - Requires `phil/ddd` 0.1, the vocabulary shared by the libraries and bundles that model a domain. `InvalidListing`,
   `ResponseRefused` and `ForbiddenTransition` implement `Phil\Ddd\Exception\DomainError`: an application catches them
   with the other errors of the domain in a single `catch`. `UnknownKind`, a kind the configuration declares no policy
