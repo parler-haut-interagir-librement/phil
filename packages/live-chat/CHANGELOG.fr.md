@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f37a2e8f240a82c2767ec7dc0be2d8799df25b1ab04d3237e5de8a218a24a5c -->
+<!-- phil-dev source-sha256=e0a66f68cda0177031448fe18522c51461cbcbabb825ea81f40323a34dba12aa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,9 +17,15 @@ La prochaine version est la 0.1.2-alpha.
   propre service. Voir
   [sa configuration](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/fr/configuration.md#user_blocks).
 
+### Corrigé
+
+- Un message dans un clavardage dont la demande avait été fermée du côté du service d'assistance était gardé, sans que
+  personne le lise. `visitorSay()` et `agentSay()` lèvent `ChatNotOpen` quand la conversation ne prend plus de messages,
+  et la réponse du visiteur ramène une demande ouverte à ses agents.
+
 ### Sécurité
 
-- Refuse `phil/helpdesk-bundle` avant la 0.3.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+- Refuse `phil/helpdesk-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 - Exige `phil/conversation-bundle` 0.3.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.

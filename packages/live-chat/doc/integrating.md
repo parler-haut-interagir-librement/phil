@@ -54,9 +54,11 @@ $chat = new LiveChat($conversations, $store, $clock, $openingHours, new Helpdesk
 ```
 
 The chat stays in the queue whatever the hand-off does: an agent who comes before the help desk answers takes it as
-usual. The chat and the request are two views of one conversation, each closed on its own side. Without the help desk,
-implement `Contract\OfflineHandoffInterface` to tell the staff — a notification, a message to a shared inbox — with the
-chat's identifier.
+usual. The chat and the request are two views of one conversation. What the visitor answers in the chat brings the
+request back to the agents of the help desk; once the request is closed, the chat takes no more messages either and
+throws `ChatNotOpen`, while a chat closed leaves the request open. Without the help desk, implement
+`Contract\OfflineHandoffInterface` to tell the staff — a notification, a message to a shared inbox — with the chat's
+identifier.
 
 ## The transcript mail
 

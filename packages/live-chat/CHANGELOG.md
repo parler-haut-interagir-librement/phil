@@ -15,9 +15,15 @@ The next version is 0.1.2-alpha.
 - `phil/conversation-bundle` 0.3 asks for the blocks between members: install `phil/user-blocks-bundle`, or name your own
   service. See [its configuration](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/configuration.md#user_blocks).
 
+### Fixed
+
+- A message in a chat whose request was closed on the help desk's side was kept, for no one to read.
+  `visitorSay()` and `agentSay()` throw `ChatNotOpen` when the conversation takes no more messages, and the visitor's
+  answer brings an open request back to its agents.
+
 ### Security
 
-- Refuses `phil/helpdesk-bundle` before 0.3.1-alpha, its latest security release, when installed; earlier versions are
+- Refuses `phil/helpdesk-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier versions are
   no longer accepted.
 - Requires `phil/conversation-bundle` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
 
