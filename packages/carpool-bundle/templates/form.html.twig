@@ -1,0 +1,94 @@
+{#
+ # The form that offers a ride, or changes one.
+ #
+ #   event       the CarpoolEvent
+ #   ride        the identifier of the ride changed, null for a new one
+ #   values      the values of the fields
+ #   features    the RideFeature to choose from
+ #   max_seats   the most seats of a car
+ #   rate        what a kilometre costs, Money, or null when rides are free
+ #   csrf_token  the CSRF token, posted as `_token`
+ #   refusal     the key and the parameters of a refusal, or null
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_carpool' %}
+
+{% block title %}{{ (ride is null ? 'form.offer_title' : 'form.edit_title')|trans({'%event%': event.name}) }}{% endblock %}
+
+{% block content %}
+    {% set way = values.way|default('both') %}
+    <h1>{{ (ride is null ? 'form.offer_title' : 'form.edit_title')|trans({'%event%': event.name}) }}</h1>
+    {{ include('@PhilCarpool/_nav.html.twig', {event: event, team: team, current: ride is null ? 'phil_carpool_offer' : ''}, with_context: false) }}
+    {{ include('@PhilCarpool/_messages.html.twig', {refusal: refusal}, with_context: false) }}
+    <p>{{ 'form.carpooling'|trans }}</p>
+    <p id="timezone">{{ 'form.timezone'|trans({'%timezone%': event.timezone.name|replace({_: ' '})}) }}</p>
+    <form method="post"{% if refusal is not null %} aria-describedby="refusal"{% endif %}>
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+        {% if ride is null %}
+            <fieldset>
+                <legend>{{ 'form.way'|trans }}</legend>
+                {% for value in ['both', 'to_event', 'from_event'] %}
+                    <p>
+                        <input type="radio" id="way-{{ value }}" name="way" value="{{ value }}" required{% if way is same as(value) %} checked{% endif %}>
+                        <label for="way-{{ value }}">{{ ('form.way_' ~ value)|trans }}</label>
+                    </p>
+                {% endfor %}
+            </fieldset>
+        {% endif %}
+        <p>
+            <label for="area">{{ 'form.area'|trans }}</label>
+            <input type="text" id="area" name="area" required maxlength="120" aria-describedby="area-help" value="{{ values.area|default('') }}">
+            <small id="area-help">{{ 'form.area_help'|trans }}</small>
+        </p>
+        <p>
+            <label for="departs_at">{{ 'ride.departs_at'|trans }}</label>
+            <input type="datetime-local" id="departs_at" name="departs_at" required aria-describedby="timezone" value="{{ values.departs_at|default('') }}">
+        </p>
+        <p>
+            <label for="meeting_point">{{ 'form.meeting_point'|trans }}</label>
+            <textarea id="meeting_point" name="meeting_point" rows="3" required maxlength="500" aria-describedby="meeting-help">{{ values.meeting_point|default('') }}</textarea>
+            <small id="meeting-help">{{ 'form.meeting_point_help'|trans }}</small>
+        </p>
+        {% if ride is null %}
+            <fieldset>
+                <legend>{{ 'form.return'|trans }}</legend>
+                <p id="return-help">{{ 'form.return_help'|trans }}</p>
+                <p>
+                    <label for="return_departs_at">{{ 'form.return_departs_at'|trans }}</label>
+                    <input type="datetime-local" id="return_departs_at" name="return_departs_at" aria-describedby="timezone return-help" value="{{ values.return_departs_at|default('') }}">
+                </p>
+                <p>
+                    <label for="return_meeting_point">{{ 'form.return_meeting_point'|trans }}</label>
+                    <textarea id="return_meeting_point" name="return_meeting_point" rows="3" maxlength="500" aria-describedby="meeting-help return-help">{{ values.return_meeting_point|default('') }}</textarea>
+                </p>
+            </fieldset>
+        {% endif %}
+        <p>
+            <label for="seats">{{ 'form.seats'|trans }}</label>
+            <input type="number" id="seats" name="seats" min="1" max="{{ max_seats }}" required value="{{ values.seats|default('') }}">
+        </p>
+        <p>
+            <label for="kilometers">{{ 'form.kilometers'|trans }}</label>
+            <input type="number" id="kilometers" name="kilometers" min="1" max="10000" required value="{{ values.kilometers|default('') }}">
+        </p>
+        {% if rate is not null %}
+            <p>
+                <label for="contribution">{{ 'form.contribution'|trans({'%currency%': rate.currency.code}) }}</label>
+                <input type="text" id="contribution" name="contribution" inputmode="decimal" maxlength="12" aria-describedby="contribution-help" value="{{ values.contribution|default('') }}">
+                <small id="contribution-help">{{ 'form.contribution_help'|trans({'%rate%': rate.toDecimal|format_currency(rate.currency.code)}) }}</small>
+            </p>
+        {% endif %}
+        <fieldset>
+            <legend>{{ 'form.features'|trans }}</legend>
+            {% for feature in features %}
+                <p>
+                    <input type="checkbox" id="feature-{{ feature.value }}" name="features[]" value="{{ feature.value }}"{% if feature.value in values.features|default([]) %} checked{% endif %}>
+                    <label for="feature-{{ feature.value }}">{{ feature.translationKey|trans }}</label>
+                </p>
+            {% endfor %}
+        </fieldset>
+        <button type="submit">{{ (ride is null ? 'form.offer' : 'form.save')|trans }}</button>
+    </form>
+{% endblock %}

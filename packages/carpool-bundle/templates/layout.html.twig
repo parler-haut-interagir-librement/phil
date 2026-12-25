@@ -1,0 +1,21 @@
+{#
+ # The page every page of the bundle extends unless `phil_carpool.layout` names the application's own, which then
+ # defines the blocks `title` and `content`. It loads nothing from a third party.
+ #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en')|replace({_: '-'}) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    {% block stylesheets %}
+        {# Room around the links of the menus, for a finger: WCAG 2.2 asks for 24 pixels. #}
+        <style>nav li { margin-block: .5rem }</style>
+    {% endblock %}
+</head>
+<body>
+<main>
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

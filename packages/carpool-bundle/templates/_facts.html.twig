@@ -1,0 +1,35 @@
+{# What everyone reads of a ride, `card`, a RideCard; `event` gives the time zone. #}
+{% trans_default_domain 'phil_carpool' %}
+<dl>
+    <dt>{{ 'ride.direction'|trans }}</dt>
+    <dd>{{ card.direction.translationKey|trans }}</dd>
+    <dt>{{ 'ride.departs_at'|trans }}</dt>
+    <dd><time datetime="{{ card.departsAt|date('c', false) }}">{{ card.departsAt|format_datetime('full', 'short', timezone: event.timezone.name) }}</time></dd>
+    <dt>{{ 'ride.driver'|trans }}</dt>
+    <dd>{{ card.driver ?? 'member.unnamed'|trans }}</dd>
+    <dt>{{ 'ride.kilometers'|trans }}</dt>
+    <dd>{{ 'ride.kilometers_value'|trans({'%kilometers%': card.kilometers}) }}</dd>
+    <dt>{{ 'ride.seats_left'|trans }}</dt>
+    <dd>{{ card.seatsLeft }}</dd>
+    <dt>{{ 'ride.contribution'|trans }}</dt>
+    <dd>{{ card.contribution.isZero ? 'ride.free'|trans : 'ride.per_seat'|trans({'%amount%': card.contribution.toDecimal|format_currency(card.contribution.currency.code)}) }}</dd>
+    {% if card.features is not empty %}
+        <dt>{{ 'ride.features'|trans }}</dt>
+        <dd>
+            <ul>
+                {% for feature in card.features %}<li>{{ feature.translationKey|trans }}</li>{% endfor %}
+            </ul>
+        </dd>
+    {% endif %}
+    {% if card.kilometersAway is not null %}
+        <dt>{{ 'ride.away'|trans }}</dt>
+        <dd>{{ 'ride.away_value'|trans({'%kilometers%': card.kilometersAway}) }}</dd>
+    {% endif %}
+    {% if card.mine %}
+        <dt>{{ 'ride.status'|trans }}</dt>
+        <dd>{{ 'ride.mine'|trans }}</dd>
+    {% elseif card.status is not null %}
+        <dt>{{ 'ride.status'|trans }}</dt>
+        <dd>{{ card.status.translationKey|trans }}</dd>
+    {% endif %}
+</dl>

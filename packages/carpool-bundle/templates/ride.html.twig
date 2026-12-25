@@ -1,0 +1,106 @@
+{#
+ # A ride: a passenger asks for seats, the driver answers.
+ #
+ #   event         the CarpoolEvent
+ #   view          the RideView, which holds the meeting point and the requests only for who may read them
+ #   posted_seats  the seats typed, to fill the form again, or null
+ #   csrf_token    the CSRF token, posted as `_token`
+ #   refusal       the key and the parameters of a refusal, or null
+ #   saved         what was just done, or null
+ #   layout        the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_carpool' %}
+
+{% block title %}{{ ('ride.title_' ~ view.card.direction.value)|trans({'%area%': view.card.area}) }} — {{ event.name }}{% endblock %}
+
+{% block content %}
+    {% set card = view.card %}
+    {% set status = card.status is null ? null : card.status.value %}
+    {% set token %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endset %}
+    <h1>{{ ('ride.title_' ~ card.direction.value)|trans({'%area%': card.area}) }}</h1>
+    {{ include('@PhilCarpool/_nav.html.twig', {event: event, team: team, current: ''}, with_context: false) }}
+    {{ include('@PhilCarpool/_messages.html.twig', {refusal: refusal, saved: saved}, with_context: false) }}
+    {{ include('@PhilCarpool/_facts.html.twig', {card: card, event: event}, with_context: false) }}
+    <p>{{ 'ride.seats_taken'|trans({'%count%': view.seatsTaken}) }}</p>
+    {% if view.meetingPoint is not null %}
+        <section aria-labelledby="meeting">
+            <h2 id="meeting">{{ 'ride.meeting_point'|trans }}</h2>
+            <p>{{ view.meetingPoint|nl2br }}</p>
+        </section>
+    {% else %}
+        <p>{{ 'ride.meeting_point_hidden'|trans }}</p>
+    {% endif %}
+    {% if view.other is not null %}<p><a href="{{ path('phil_carpool_ride', {event: event.id, ride: view.other}) }}">{{ ('ride.other_' ~ card.direction.value)|trans }}</a></p>{% endif %}
+    {% if view.messages is not null %}<p><a href="{{ view.messages }}">{{ 'ride.write_driver'|trans }}</a></p>{% endif %}
+
+    {% if card.mine %}
+        <section aria-labelledby="requests">
+            <h2 id="requests">{{ 'requests.heading'|trans }}</h2>
+            {% if view.open %}<p>{{ ('requests.waiting_' ~ card.direction.value)|trans({'%count%': view.waiting}) }}</p>{% endif %}
+            {% for request in view.requests %}
+                {% set name = request.passenger ?? 'member.unnamed'|trans %}
+                <article aria-labelledby="request-{{ request.id }}">
+                    <h3 id="request-{{ request.id }}">{{ name }}</h3>
+                    <p>{{ 'requests.seats'|trans({'%count%': request.seats}) }} — {{ request.status.translationKey|trans }}</p>
+                    {% if request.messages is not null %}<p><a href="{{ request.messages }}">{{ 'requests.write'|trans({'%name%': name}) }}</a></p>{% endif %}
+                    {% if request.status.value is not same as('declined') or view.open %}
+                    <form method="post">
+                        {{ token }}
+                        <input type="hidden" name="request" value="{{ request.id }}">
+                        {% if request.status.value is same as('pending') and view.open %}
+                            <button type="submit" name="action" value="accept" aria-describedby="request-{{ request.id }}">{{ 'requests.accept'|trans }}</button>
+                        {% endif %}
+                        {% if request.status.value is same as('declined') %}
+                            <button type="submit" name="action" value="reconsider" aria-describedby="request-{{ request.id }}">{{ 'requests.reconsider'|trans }}</button>
+                        {% else %}
+                            <button type="submit" name="action" value="decline" aria-describedby="request-{{ request.id }}">{{ (request.status.value is same as('accepted') ? 'requests.take_back' : 'requests.decline')|trans }}</button>
+                        {% endif %}
+                    </form>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p>{{ 'requests.none'|trans }}</p>
+            {% endfor %}
+        </section>
+        {% if view.open %}<p><a href="{{ path('phil_carpool_edit', {event: event.id, ride: card.id}) }}">{{ 'ride.edit'|trans }}</a></p>{% endif %}
+        <details>
+            <summary>{{ 'ride.cancel'|trans }}</summary>
+            <p id="cancel-help">{{ 'ride.cancel_help'|trans }}</p>
+            <form method="post">
+                {{ token }}
+                <button type="submit" name="action" value="cancel" aria-describedby="cancel-help">{{ 'ride.cancel_confirm'|trans }}</button>
+            </form>
+        </details>
+    {% else %}
+        {% if status in [null, 'proposed'] and view.open and card.seatsLeft > 0 %}
+            <section aria-labelledby="ask">
+                <h2 id="ask">{{ (status is null ? 'ask.heading' : 'ask.proposed_heading')|trans }}</h2>
+                <p id="ask-help">{{ 'ask.help'|trans }}</p>
+                <form method="post" aria-describedby="ask-help{% if refusal is not null %} refusal{% endif %}">
+                    {{ token }}
+                    <p>
+                        <label for="seats">{{ 'form.seats_needed'|trans }}</label>
+                        <input type="number" id="seats" name="seats" min="1" max="{{ card.seatsLeft }}" required value="{{ posted_seats ?? view.seatsAsked ?? 1 }}">
+                    </p>
+                    {% if view.other is not null %}
+                        <p>
+                            <input type="checkbox" id="both_ways" name="both_ways" value="1">
+                            <label for="both_ways">{{ 'ask.both_ways'|trans }}</label>
+                        </p>
+                    {% endif %}
+                    <button type="submit" name="action" value="ask">{{ (status is null ? 'ask.submit' : 'ask.confirm')|trans }}</button>
+                </form>
+            </section>
+        {% endif %}
+        {% if status in ['proposed', 'pending', 'accepted'] %}
+            <p>{{ 'requests.seats'|trans({'%count%': view.seatsAsked}) }}</p>
+            <form method="post">
+                {{ token }}
+                <input type="hidden" name="request" value="{{ view.request }}">
+                <button type="submit" name="action" value="withdraw">{{ ('ask.withdraw_' ~ status)|trans }}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+{% endblock %}

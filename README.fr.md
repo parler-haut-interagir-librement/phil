@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1595aadc1903e76ec227536d03abd25e34ba9c467bc90d6a64a96da6449d083 -->
+<!-- phil-dev source-sha256=55f38bb46b4c0830b6ca806e55d6b30b001c65df406fac3c3fd304145ff198c8 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -218,6 +218,7 @@ règles que suit un changement.
 | [`phil/poll`](https://github.com/parler-haut-interagir-librement/poll) | Un moteur de vote : des bulletins vérifiés selon les règles de leur scrutin, puis dépouillés en classement. |
 | [`phil/reservation`](https://github.com/parler-haut-interagir-librement/reservation) | Le cœur des réservations : une ressource, ses créneaux, ses règles, ses conflits et ses rappels. |
 | [`phil/calendar-bundle`](https://github.com/parler-haut-interagir-librement/calendar-bundle) | Des événements avec récurrence, lieux et hôtes dans Symfony : occurrences développées dans un budget, vues du mois à l'affiche dans un composant Live, iCalendar, flux privés. |
+| [`phil/carpool-bundle`](https://github.com/parler-haut-interagir-librement/carpool-bundle) | Les participants vont ensemble à un événement : trajets aller et retour au partage des frais plafonné, places données par la personne au volant, liste d'attente, aucune adresse affichée. |
 | [`phil/convention-bundle`](https://github.com/parler-haut-interagir-librement/convention-bundle) | La programmation d'une convention sur le bundle de calendrier : salles et tables, séances avec places par table, inscriptions et listes d'attente, places payantes, imports, export frab. |
 | [`phil/reservation-bundle`](https://github.com/parler-haut-interagir-librement/reservation-bundle) | Des ressources réservables dans Symfony : réservations retenues, confirmées, déplacées et annulées sans double réservation, plages libres, retenues qui expirent et rappels par Messenger. |
 | [`phil/lodging-bundle`](https://github.com/parler-haut-interagir-librement/lodging-bundle) | L'hébergement d'un événement dans Symfony : chambres et lits comme ressources de réservation, colocataires mutuels, blocs de chambres libérés à leur date, une liste d'hébergement réduite, séjours purgés après. |

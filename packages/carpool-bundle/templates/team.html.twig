@@ -1,0 +1,72 @@
+{#
+ # Who waits for a ride, and the rides, for the team of the event.
+ #
+ #   event       the CarpoolEvent
+ #   view        the TeamView
+ #   csrf_token  the CSRF token, posted as `_token`
+ #   refusal     the key and the parameters of a refusal, or null
+ #   saved       what was just done, or null
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_carpool' %}
+
+{% block title %}{{ 'team.title'|trans({'%event%': event.name}) }}{% endblock %}
+
+{% block content %}
+    {% set token %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endset %}
+    <h1>{{ 'team.title'|trans({'%event%': event.name}) }}</h1>
+    {{ include('@PhilCarpool/_nav.html.twig', {event: event, team: team, current: 'phil_carpool_team'}, with_context: false) }}
+    {{ include('@PhilCarpool/_messages.html.twig', {refusal: refusal, saved: saved}, with_context: false) }}
+    <section aria-labelledby="waiting">
+        <h2 id="waiting">{{ 'team.waiting'|trans({'%count%': view.total}) }}</h2>
+        <p>{{ 'team.waiting_help'|trans }}</p>
+        {% for line in view.waiting %}
+            {% set name = line.member ?? 'member.unnamed'|trans %}
+            <article aria-labelledby="waiting-{{ line.id }}">
+                <h3 id="waiting-{{ line.id }}">{{ name }}</h3>
+                <p>
+                    {{ line.direction.translationKey|trans }} — {{ line.area }} — {{ 'requests.seats'|trans({'%count%': line.seats}) }} —
+                    <time datetime="{{ line.since|date('c', false) }}">{{ line.since|format_datetime('medium', 'short', timezone: event.timezone.name) }}</time>
+                </p>
+                {% if line.messages is not null %}<p><a href="{{ line.messages }}">{{ 'requests.write'|trans({'%name%': name}) }}</a></p>{% endif %}
+                {% if line.rides is empty %}
+                    <p>{{ 'team.no_ride_fits'|trans }}</p>
+                {% else %}
+                    <form method="post">
+                        {{ token }}
+                        <input type="hidden" name="waiting" value="{{ line.id }}">
+                        <label for="ride-for-{{ line.id }}">{{ 'team.ride_for'|trans({'%name%': name}) }}</label>
+                        <select id="ride-for-{{ line.id }}" name="ride" required>
+                            {% for card in line.rides %}
+                                <option value="{{ card.id }}">{{ 'team.option'|trans({'%area%': card.area, '%time%': card.departsAt|format_datetime('medium', 'short', timezone: event.timezone.name), '%seats%': card.seatsLeft}) }}{% if card.kilometersAway is not null %} — {{ 'ride.away_value'|trans({'%kilometers%': card.kilometersAway}) }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" name="action" value="propose">{{ 'team.propose'|trans }}</button>
+                    </form>
+                {% endif %}
+            </article>
+        {% else %}
+            <p>{{ 'team.nobody'|trans }}</p>
+        {% endfor %}
+        {{ include('@PhilCarpool/_pages.html.twig', {page: view.page, pages: view.pages, route: 'phil_carpool_team', parameters: {event: event.id}}, with_context: false) }}
+    </section>
+    <section aria-labelledby="rides">
+        <h2 id="rides">{{ 'team.rides'|trans({'%count%': view.rides|length}) }}</h2>
+        {% for card in view.rides %}
+            {{ include('@PhilCarpool/_card.html.twig', {card: card, event: event, level: 3}, with_context: false) }}
+            <details>
+                <summary>{{ 'team.remove'|trans }}</summary>
+                <p>{{ 'ride.cancel_help'|trans }}</p>
+                <form method="post">
+                    {{ token }}
+                    <input type="hidden" name="ride" value="{{ card.id }}">
+                    <button type="submit" name="action" value="remove" aria-describedby="ride-{{ card.id }}">{{ 'team.remove_confirm'|trans }}</button>
+                </form>
+            </details>
+        {% else %}
+            <p>{{ 'team.no_ride'|trans }}</p>
+        {% endfor %}
+    </section>
+{% endblock %}
