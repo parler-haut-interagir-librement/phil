@@ -18,6 +18,39 @@ overrides and drafts then work alike, whatever the protocol.
 A store keeps the `Snapshot` as `toArray()` writes it — plain arrays, small, without the texts of the feed — beside
 the validators, the times and the failure of the source. It keeps no state in memory between two requests.
 
+### Keeping the state of a source
+
+A store also keeps `SourceState::$version`, and `save()` writes a state only when the version kept is the one before it,
+in one operation: two workers may refresh one source at the same moment, and the slower one would replace the snapshot
+of the faster one with an older read. In SQL, with a table unique by source:
+
+```php
+public function save(SourceState $state): bool
+{
+    $row = [/* the snapshot, the validators, the times, the failure */ 'version' => $state->version];
+
+    if (0 < $this->connection->update('calendar_source', $row, ['id' => $state->sourceId, 'version' => $state->version - 1])) {
+        return true;
+    }
+
+    if (1 !== $state->version) {
+        return false;
+    }
+
+    try {
+        $this->connection->insert('calendar_source', ['id' => $state->sourceId, ...$row]);
+
+        return true;
+    } catch (UniqueConstraintViolationException) {
+        return false;
+    }
+}
+```
+
+`load()` gives the version back to the `SourceState` it builds. A table made before versions were gets the column with 0
+as its default. A source erased while it was read stays erased, except when its state was at 0: a store cannot tell it
+from a new source.
+
 ## Writing to a calendar
 
 The library gives `ImportedDraft`s and depends on no calendar library. An adapter of the application, or of a bundle

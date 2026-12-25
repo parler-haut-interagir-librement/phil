@@ -243,19 +243,23 @@ final class StateTest extends TestCase
 
         self::assertFalse($state->isFailing());
         self::assertTrue($state->validators->isEmpty());
+        self::assertSame(0, $state->version);
 
         $state = $state->succeeded($snapshot, $validators, $at);
+        self::assertSame(1, $state->version);
         self::assertSame([$snapshot, $validators, $at, $at, null, 0], [$state->snapshot, $state->validators, $state->checkedAt, $state->succeededAt, $state->failure, $state->failures]);
 
         $later = $at->modify('+1 hour');
         $failure = new SourceFailure(FailureKind::Status, 'down', $later, 503);
         $failed = $state->failed($failure)->failed($failure);
         self::assertTrue($failed->isFailing());
+        self::assertSame(3, $failed->version);
         self::assertSame([$snapshot, $validators, $later, $at, $failure, 2, 'club'], [$failed->snapshot, $failed->validators, $failed->checkedAt, $failed->succeededAt, $failed->failure, $failed->failures, $failed->sourceId]);
         self::assertSame([FailureKind::Status, 'down', 503], [$failure->kind, $failure->message, $failure->status]);
 
         $other = new FetchValidators('"v2"');
         $back = $failed->notModified($other, $later);
+        self::assertSame(4, $back->version);
         self::assertSame([$snapshot, $other, $later, $later, null, 0, 'club'], [$back->snapshot, $back->validators, $back->checkedAt, $back->succeededAt, $back->failure, $back->failures, $back->sourceId]);
     }
 

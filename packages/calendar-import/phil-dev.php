@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['dépublie', 'déséchappé', 'déséchappée']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['dépublie', 'déséchappé', 'déséchappée', 'déséchappés']],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],

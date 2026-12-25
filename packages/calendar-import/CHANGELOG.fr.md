@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9414af6a9a8606b6f878c84e0445418075fe7da36a56be3d58dcdffcc0e74ce0 -->
+<!-- phil-dev source-sha256=cdbd9b207b0665f8be6a22e0c76e8fdcd3b9ecf6fc8d983595f109e5485d74ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.4-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+**À faire en mettant à niveau** : faites garder `SourceState::$version` à votre `SourceStateStore` et faites-lui dire
+s'il a enregistré, comme le montrent les [Points d'extension](doc/fr/extension-points.md#garder-létat-dune-source) ; les
+états déjà gardés sont à 0.
 
 ### Sécurité
 
+- **Rupture.** De deux rafraîchissements d'une source au même moment, le plus lent remplaçait l'instantané du plus rapide
+  par une lecture plus ancienne, et les deux annonçaient les mêmes changements, qu'une application écrivait deux fois.
+  `SourceState` a une `version`, et `SourceStateStore::save()` rend un `bool` : il n'écrit que par-dessus la version dont
+  l'état est issu. Le rafraîchissement qui en trouve un autre enregistré avant lui donne un `ImportOutcome` qui est
+  `superseded`, sans changement ni brouillon, avec l'état gardé.
 - Chaque ligne d'un texte était lue avant qu'une borne sur son contenu s'applique : 1 Mo de lignes courtes prenait 75 Mo
   de mémoire. Les lignes sont maintenant lues une à la fois, et `ReaderLimits` gagne `lines`, 200 000 par défaut et
   5 000 000 au plus, nommée par `Limit::Lines`. Une application qui a relevé `events` relève `lines` aussi. La première

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CalendarImport\Tests\Unit;
 
+use Closure;
 use DateTimeImmutable;
 use Phil\CalendarImport\CalendarImporter;
 use Phil\CalendarImport\Change;
@@ -29,6 +30,7 @@ use Phil\CalendarImport\Tests\Double\InMemoryOverrideStore;
 use Phil\CalendarImport\Tests\Double\InMemorySourceStateStore;
 use Phil\CalendarImport\Tests\Double\QueuedEventSource;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
@@ -278,13 +280,81 @@ final class CalendarImporterTest extends TestCase
     {
         $source = new QueuedEventSource([$this->read('"v1"'), $this->read('"v2"'), $this->read('"v3"')]);
         $importer = $this->importer($source, new RefreshPolicy(interval: 3_600));
-        $this->states->save(new SourceState('fresh', checkedAt: new DateTimeImmutable('2026-11-21T09:30:00Z')));
-        $this->states->save(new SourceState('stale', checkedAt: new DateTimeImmutable('2026-11-21T09:00:00Z')));
+        $this->states->states['fresh'] = new SourceState('fresh', checkedAt: new DateTimeImmutable('2026-11-21T09:30:00Z'));
+        $this->states->states['stale'] = new SourceState('stale', checkedAt: new DateTimeImmutable('2026-11-21T09:00:00Z'));
 
         $outcomes = $importer->refreshDue([$this->source('fresh'), $this->source('stale'), $this->source('never')]);
 
         self::assertSame(['stale', 'never'], array_map(static fn (ImportOutcome $outcome): string => $outcome->state->sourceId, $outcomes));
         self::assertCount(2, $source->asked);
         self::assertSame([], $importer->refreshDue([]));
+    }
+
+    /**
+     * @param Closure(self): (Fetched|SourceUnavailable) $answer of the slower refresh
+     */
+    #[DataProvider('slowerAnswers')]
+    public function testOfTwoRefreshesAtOnceTheFirstToFinishKeepsItsStateAndTheOtherGivesNoChange(bool $known, Closure $answer): void
+    {
+        if ($known) {
+            $this->importer([$this->read('"v0"', "UID:old\r\nDTSTART:20261212T100000Z")])->refresh($this->source());
+        }
+
+        $faster = $this->importer([$this->read('"v2"', "UID:new\r\nDTSTART:20261212T100000Z")]);
+        $first = null;
+        $slower = new QueuedEventSource([$answer($this)]);
+        $slower->meanwhile = function () use ($faster, &$first): void {
+            $first = $faster->refresh($this->source());
+        };
+
+        $second = $this->importer($slower)->refresh($this->source());
+
+        self::assertInstanceOf(ImportOutcome::class, $first);
+        self::assertFalse($first->superseded);
+        self::assertSame($known ? ['added new', 'removed old'] : ['added new'], $this->keys($first->changes));
+        self::assertTrue($second->superseded);
+        self::assertFalse($second->read);
+        self::assertSame([[], [], []], [$second->changes, $second->drafts, $second->rejected]);
+        self::assertSame($first->state, $second->state);
+        self::assertSame($first->state, $this->states->states['club']);
+        self::assertSame('"v2"', $this->states->states['club']->validators->etag);
+    }
+
+    /**
+     * @return iterable<string, array{bool, Closure(self): (Fetched|SourceUnavailable)}>
+     */
+    public static function slowerAnswers(): iterable
+    {
+        yield 'two first reads' => [false, static fn (self $test): Fetched => $test->read('"v1"', "UID:old\r\nDTSTART:20261212T100000Z", 'UID:broken')];
+        yield 'an older calendar' => [true, static fn (self $test): Fetched => $test->read('"v1"', "UID:old\r\nDTSTART:20261212T110000Z")];
+        yield 'nothing new' => [true, static fn (): Fetched => Fetched::notModified(new FetchValidators('"v0"'))];
+        yield 'a failure' => [true, static fn (): SourceUnavailable => SourceUnavailable::status('https://example.org/club.ics', 503)];
+    }
+
+    public function testASourceErasedDuringItsRefreshStaysErased(): void
+    {
+        $this->importer([$this->read('"v0"', "UID:a\r\nDTSTART:20261212T100000Z")])->refresh($this->source());
+        $source = new QueuedEventSource([$this->read('"v1"', "UID:b\r\nDTSTART:20261212T100000Z")]);
+        $source->meanwhile = function (): void {
+            $this->states->states = [];
+        };
+
+        $outcome = $this->importer($source)->refresh($this->source());
+
+        self::assertTrue($outcome->superseded);
+        self::assertEquals(new SourceState('club'), $outcome->state);
+        self::assertSame([], $this->states->states);
+    }
+
+    public function testADueSourceRefreshedMeanwhileIsReportedSuperseded(): void
+    {
+        $source = new QueuedEventSource([$this->read('"v1"')]);
+        $source->meanwhile = function (): void {
+            $this->importer([$this->read('"v2"')])->refresh($this->source());
+        };
+
+        $outcomes = $this->importer($source)->refreshDue([$this->source()]);
+
+        self::assertSame([true], array_map(static fn (ImportOutcome $outcome): bool => $outcome->superseded, $outcomes));
     }
 }

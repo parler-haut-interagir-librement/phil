@@ -25,9 +25,15 @@ final class InMemorySourceStateStore implements SourceStateStore
     }
 
     #[Override]
-    public function save(SourceState $state): void
+    public function save(SourceState $state): bool
     {
+        if (($this->states[$state->sourceId]->version ?? 0) !== $state->version - 1) {
+            return false;
+        }
+
         $this->states[$state->sourceId] = $state;
         ++$this->saves;
+
+        return true;
     }
 }
