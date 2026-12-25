@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=701f82fd89b8d062535527e5a5ae779983b460c57003d0d6fcc2684240b268a2 -->
+<!-- phil-dev source-sha256=356ea1fbc3dcc5ede019c708ba3f08c8ce2ad4f83abfeafadc58b7270da85a68 -->
 # Installation
 
 ```sh
@@ -23,6 +23,10 @@ illisibles chaque tirage, adresse, question et réponse gardés.
 ```sh
 php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'   # then SECRET_SANTA_SECRET=... in your secrets
 ```
+
+La recette Flex lit le secret dans `SECRET_SANTA_SECRET` et ajoute cette variable à `.env`, vide : réglez-la dans
+`.env.local` ou le coffre de secrets avec le déploiement. D'ici là, les échanges s'arrêtent, tout comme les demandes
+d'accès et d'effacement de `phil/privacy-bundle`, qui appelle chaque module.
 
 ## Les tables
 

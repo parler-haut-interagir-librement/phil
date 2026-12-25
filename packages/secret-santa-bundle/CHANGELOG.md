@@ -26,6 +26,7 @@ The next version is 0.1.0-alpha.
 - `withdrawAddress()`, and the export and erasure of phil/privacy-bundle: a person's address, questions and answers. Their
   identifier stays in the exchange and its sealed draw until it is closed.
 - `close()`, which forgets an exchange with everything kept with it.
-- The Flex recipe, with a sealing secret read from `SECRET_SANTA_SECRET`.
+- The Flex recipe, with a sealing secret read from `SECRET_SANTA_SECRET`, which it adds to `.env`, empty: each site sets
+  its own.
 - The package skeleton, its documentation in `doc/`, and `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`,
   each with its French twin beside it.
