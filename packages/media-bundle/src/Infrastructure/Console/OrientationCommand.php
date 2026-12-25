@@ -21,7 +21,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  *     bin/console phil:media:orientation [--dry-run].
  *
- * Corrects the photos kept on their side before 0.7.2 (`MediaLibrary::straighten()`), reading the file of every image,
+ * Corrects the photos kept on their side before 0.8.0 (`MediaLibrary::straighten()`), reading the file of every image,
  * collection by collection, a page at a time. The media whose focal point is to be looked at are named; a file that is
  * missing is counted. With `--dry-run`, it only counts them. To be run once: run again, it changes no width, height or
  * focal point, and renders the same photos anew.

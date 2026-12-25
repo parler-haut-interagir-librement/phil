@@ -147,6 +147,25 @@ final class MediaLibraryTest extends TestCase
         self::assertSame(21, $this->library->upload(Images::file(str_repeat('a', 21)), 'b.txt')->file()->size, 'Without a bound, any file is taken in.');
     }
 
+    public function testAFileOverTheBoundIsRefusedBeforeItIsRead(): void
+    {
+        $library = $this->bounded(16_777_216);
+        $file = Images::file('a');
+        $stream = fopen($file, 'r+');
+        self::assertIsResource($stream);
+        ftruncate($stream, 16_777_217);
+        fclose($stream);
+        memory_reset_peak_usage();
+        $before = memory_get_peak_usage();
+
+        try {
+            $library->upload($file, 'b.txt');
+            self::fail('The file is a byte too large.');
+        } catch (InvalidMedia) {
+            self::assertLessThan(8_388_608, memory_get_peak_usage() - $before);
+        }
+    }
+
     #[RunInSeparateProcess]
     public function testAFileThatGrewSinceItsSizeWasReadIsRefused(): void
     {

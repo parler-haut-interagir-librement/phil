@@ -116,6 +116,8 @@ return [
                     // `GdImageProcessor::turn()`: a rotation by right angles uncovers nothing, so its background never shows,
                     // and one by 360 degrees gives the same image.
                     '\\$turned = 0 === \\$orientation->degrees\\(\\) \\? \\$image : imagerotate\\(\\$image, 360 - \\$orientation->degrees\\(\\), 0\\);',
+                    // `MediaLibrary::read()`: one byte past the bound or two tell a file that grew alike.
+                    '\\$contents = \\(string\\) file_get_contents\\(\\$path, length: .*',
                     '\\$directory = sys_get_temp_dir\\(\\)\\.\'/phil-media-vips-\'\\.sodium_bin2hex\\(random_bytes\\(8\\)\\);',
                     // `AvifXmp::write()` measures the new `iloc` box before it knows where the data lies: only the length of
                     // the box matters there, and the length of a field does not depend on its value.
@@ -153,7 +155,7 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     // A file the library has just checked and measured: `file_get_contents()` gives `false` only if it
                     // vanished in between, and the empty string the cast makes of it is refused like a missing file.
-                    '.*\\$contents = \\(string\\) file_get_contents\\(\\$path\\);.*',
+                    '.*\\$contents = \\(string\\) file_get_contents\\(\\$path, length: .*',
                     '\\$file = \\$this->run\\(\\$directory, \'(extract_area|embed)\', .*',
                 ],
             ],
