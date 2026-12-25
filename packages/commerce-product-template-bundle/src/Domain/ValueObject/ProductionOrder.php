@@ -89,7 +89,8 @@ final readonly class ProductionOrder
 
     private static function cell(string $cell): string
     {
-        if (1 === preg_match('/^[=+\-@\t\r]/', $cell)) {
+        // The bytes are those of the full-width signs, which some spreadsheets read as the ASCII ones.
+        if (1 === preg_match('/^(?:[=+\-@\t\r\n]|\xEF\xBC[\x9D\x8B\x8D\xA0])/', $cell)) {
             $cell = "'".$cell;
         }
 

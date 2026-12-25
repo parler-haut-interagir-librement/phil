@@ -29,6 +29,8 @@ The next version is 0.4.0-alpha.
   `UniqueConstraintViolationException` for the first payout to that consignor; try again with a new entity manager.
 - A receipt sent twice no longer opens its layers again nor adds its units to stock a second time, even from two
   requests at once.
+- A CSV cell that starts with one of the signs `=`, `+`, `-` and `@` in full width, which some spreadsheets read as
+  the ASCII ones, is written after an apostrophe too: it could run as a formula.
 
 ## 0.3.1-alpha - 2026-12-22
 

@@ -62,8 +62,8 @@ The JSON holds the learner, the entries and the totals:
 ```
 
 The CSV follows RFC 4180, with the columns `course`, `title`, `completed_at`, `credits`, `unit`, `assignment` and
-`cycle`. A cell a spreadsheet would read as a formula — starting with `=`, `+`, `-`, `@`, a tab or a carriage return —
-is prefixed with a quote. Every answer is `no-store`; the CSV is sent as `text/csv` with `nosniff`.
+`cycle`. A cell a spreadsheet would read as a formula — starting with `=`, `+`, `-`, `@`, one of these signs in
+full width, a tab or a line break — is prefixed with a quote. Every answer is `no-store`; the CSV is sent as `text/csv` with `nosniff`.
 
 ## Privacy
 

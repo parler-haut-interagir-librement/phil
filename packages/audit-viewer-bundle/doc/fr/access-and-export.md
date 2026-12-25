@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d740450e47c64c4e035b4f73fa57921d338846241905bd13bde4794000ab06c1 -->
+<!-- phil-dev source-sha256=4ad85d53a59415d9c93b1a91c581ac18c9a700177f314537ba378fad6e8053d3 -->
 # Accès et export
 
 ## Trois attributs
@@ -49,8 +49,8 @@ export peut contenir moins de lignes qu'il n'en a lu. Ses colonnes :
 `intact` vaut `yes` ou `no` selon que la ligne correspond ou non à son empreinte. La réponse est une pièce jointe
 nommée d'après l'instant (`audit-20261108-110200.csv`), `text/csv` en UTF-8, `nosniff`, privée et non conservée.
 
-Une cellule qui commence par `=`, `+`, `-`, `@`, une tabulation, un retour chariot ou un saut de ligne est écrite
-après un `'` : un tableur la lirait comme une formule, et une charge utile écrite par n'importe qui ne doit pas
+Une cellule qui commence par `=`, `+`, `-`, `@`, l'un de ces signes en pleine largeur, une tabulation, un retour
+chariot ou un saut de ligne est écrite après un `'` : un tableur la lirait comme une formule, et une charge utile écrite par n'importe qui ne doit pas
 s'exécuter à l'ouverture du fichier.
 
 ## Lectures consignées

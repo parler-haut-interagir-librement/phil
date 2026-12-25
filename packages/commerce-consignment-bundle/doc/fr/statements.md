@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f323cc64859c7a6d757a2aff785ac1f94d356ce392f6be25093548f3d4b19187 -->
+<!-- phil-dev source-sha256=9c93c99c374017a81c1787856fb334f7ba3600ac6b73d155107bc6bba71e9840 -->
 # Relevés
 
 Un **relevé** dit à un consignataire ce qui est arrivé à ses unités pendant une période : ce qui s'est vendu, ce que les
@@ -82,7 +82,7 @@ avec un nouveau numéro ; le premier reste. `ConsignorRepository::statement()` e
 
 `StatementCsv::write()` donne un relevé en CSV : un en-tête, une rangée par ligne, puis une rangée de totaux, les
 montants en décimal. Une cellule de texte qu'un tableur lirait comme une formule — qui commence par `=`, `+`, `-` ou
-`@` — commence par une apostrophe.
+`@`, en ASCII ou en pleine largeur — commence par une apostrophe.
 
 ```php
 return new Response($statementCsv->write($statement), headers: [

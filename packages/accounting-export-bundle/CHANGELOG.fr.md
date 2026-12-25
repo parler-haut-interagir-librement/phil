@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39a822077be1705eb32e16a696f4a4d76d0a8a9ee6547705550c5e94d1a828c7 -->
+<!-- phil-dev source-sha256=8a9165a9ad8283769650c1622033a2330024cf201880e901a45a164783c16ecf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/accounting-export-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- Une cellule CSV qui commence par un saut de ligne, ou par l'un des signes `=`, `+`, `-` et `@` en pleine largeur,
+  que certains tableurs lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi : elle pouvait
+  s'exécuter comme une formule.
 
 ## 0.1.2-alpha - 2026-12-18
 

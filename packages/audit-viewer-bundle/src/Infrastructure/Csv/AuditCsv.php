@@ -68,11 +68,11 @@ final class AuditCsv
     }
 
     /**
-     * A cell as it is written: after a `'` when a spreadsheet would read it as a formula.
+     * A cell as it is written: after a `'` when a spreadsheet would read it as a formula, in ASCII or full-width signs.
      */
     public static function cell(string $value): string
     {
-        return '' !== $value && str_contains("=+-@\t\r\n", $value[0]) ? "'".$value : $value;
+        return 1 === preg_match('/^(?:[=+\-@\t\r\n]|\xEF\xBC[\x9D\x8B\x8D\xA0])/', $value) ? "'".$value : $value;
     }
 
     /**

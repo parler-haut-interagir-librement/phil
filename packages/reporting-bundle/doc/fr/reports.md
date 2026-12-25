@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=415c44ee25ca3dde43fbbc7149ef4b42f9dbdb8a0eec6df947e5257723a29123 -->
+<!-- phil-dev source-sha256=aaa6e0d9b12208a7df97f0cbcbb9e4e5fe2204fdf6f899e6df31f58eb7ada46d -->
 # Rapports
 
 ## Une définition
@@ -54,8 +54,8 @@ points, tirets ou traits de soulignement, chaque texte comptant au plus 200 cara
 | `tsv` | `text/tab-separated-values`, `.tsv` | Tabulations, avec les guillemets du CSV. |
 | `json` | `application/json`, `.json` | Un tableau d'objets indexés par les titres, une ligne du rapport par ligne du fichier. |
 
-En CSV et en TSV, une cellule de texte qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour de chariot est
-précédée d'une apostrophe : une valeur qu'un utilisateur a tapée ne s'exécute ainsi jamais comme une formule quand un
+En CSV et en TSV, une cellule de texte qui commence par `=`, `+`, `-`, `@`, l'un de ces signes en pleine largeur, une
+tabulation ou un retour à la ligne est précédée d'une apostrophe : une valeur qu'un utilisateur a tapée ne s'exécute ainsi jamais comme une formule quand un
 tableur ouvre le fichier. Le JSON garde les valeurs telles quelles, avec les booléens et les nombres typés, et remet ses
 lignes au flux par morceaux de 8 Kio : un fichier, la sortie ou le corps d'une réponse est écrit quelques fois plutôt
 qu'une fois par ligne, et la mémoire reste bornée par un morceau et une ligne.

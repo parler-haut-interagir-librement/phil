@@ -50,7 +50,7 @@ final class StatementExportTest extends TestCase
 
     public function testFormulasAreMadePlainText(): void
     {
-        foreach (['=a' => "'=a", '+a' => "'+a", '-a' => "'-a", '@a' => "'@a", 'a=b' => 'a=b'] as $consignor => $cell) {
+        foreach (['=a' => "'=a", '+a' => "'+a", '-a' => "'-a", '@a' => "'@a", "\u{FF1D}a" => "'\u{FF1D}a", "\u{FF0B}a" => "'\u{FF0B}a", "\u{FF0D}a" => "'\u{FF0D}a", "\u{FF20}a" => "'\u{FF20}a", "\u{FF1C}a" => "\u{FF1C}a", 'a=b' => 'a=b'] as $consignor => $cell) {
             $csv = new StatementCsv()->write(ConsignorStatement::issue('ST-1', Owner::consignor($consignor), Currency::of('CAD'), $this->period(), [], [], Fixtures::at(23)));
 
             self::assertSame(['ST-1', $cell, 'CAD'], \array_slice(str_getcsv(explode("\n", $csv)[1], escape: ''), 0, 3), $consignor);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a269463bd1014dd5371b7e74f64b163c98df8a5d9b0b20cbdc90c18f6834755 -->
+<!-- phil-dev source-sha256=bc42563f2783b1d716707d61ad5ae33ea18076de0dec67ab0ec789c9089f9929 -->
 # Crédits et relevés
 
 Un cours peut accorder des crédits — des unités de formation continue ou des heures — à son achèvement. Chaque
@@ -64,8 +64,8 @@ Le JSON contient l'apprenant, les entrées et les totaux :
 ```
 
 Le CSV suit la RFC 4180, avec les colonnes `course`, `title`, `completed_at`, `credits`, `unit`, `assignment` et `cycle`.
-Une cellule qu'un tableur lirait comme une formule — qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour
-chariot — est précédée d'une apostrophe. Chaque réponse est `no-store` ; le CSV est envoyé comme `text/csv` avec
+Une cellule qu'un tableur lirait comme une formule — qui commence par `=`, `+`, `-`, `@`, l'un de ces signes en pleine
+largeur, une tabulation ou un retour à la ligne — est précédée d'une apostrophe. Chaque réponse est `no-store` ; le CSV est envoyé comme `text/csv` avec
 `nosniff`.
 
 ## Vie privée

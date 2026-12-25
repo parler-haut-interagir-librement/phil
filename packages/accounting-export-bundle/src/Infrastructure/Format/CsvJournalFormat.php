@@ -16,8 +16,8 @@ use Phil\AccountingExportBundle\Application\Contract\JournalFormat;
  * 2026-12-01,po_1,Assets:Processor,114.98,,CAD,Payout po_1
  * ```
  *
- * A cell a spreadsheet would run as a formula — one that starts with `=`, `+`, `-`, `@`, a tab or a carriage return —
- * is written behind a `'`, as OWASP advises against CSV injection.
+ * A cell a spreadsheet would run as a formula — one that starts with `=`, `+`, `-`, `@`, one of these signs in full
+ * width, a tab, a carriage return or a line feed — is written behind a `'`, as OWASP advises against CSV injection.
  */
 final readonly class CsvJournalFormat implements JournalFormat
 {
@@ -57,7 +57,7 @@ final readonly class CsvJournalFormat implements JournalFormat
      */
     public static function cell(string $value): string
     {
-        return 1 === preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
+        return 1 === preg_match('/^(?:[=+\-@\t\r\n]|\xEF\xBC[\x9D\x8B\x8D\xA0])/', $value) ? "'".$value : $value;
     }
 
     /**

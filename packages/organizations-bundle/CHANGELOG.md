@@ -32,6 +32,11 @@ The next version is 0.5.0-alpha.
   relation on it. The organizations already there need a script: see [Upgrading](doc/upgrading.md#from-04-to-05).
 - `access.enabled: true` without `phil/access-bundle` stops the container with a message that names the option.
 
+### Security
+
+- Refuses `phil/reporting-bundle` before 0.4.5-alpha, its latest security release, when installed; earlier versions
+  are no longer accepted.
+
 ## 0.4.0-alpha - 2026-12-22
 
 ### Changed

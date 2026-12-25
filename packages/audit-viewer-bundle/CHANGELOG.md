@@ -17,6 +17,8 @@ The next version is 0.2.3-alpha.
   receives a `status` whose state is `unverified` in that case only. The reason, which names a file of the server, is
   left to `phil:audit:verify`.
 - Requires `phil/audit-bundle` 0.4.2-alpha, its latest security release; earlier versions are no longer accepted.
+- A CSV cell that starts with one of the signs `=`, `+`, `-` and `@` in full width, which some spreadsheets read as
+  the ASCII ones, is written after an apostrophe too: it could run as a formula.
 
 ## 0.2.2-alpha - 2026-12-22
 

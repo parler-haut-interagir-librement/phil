@@ -73,7 +73,7 @@ final class ProductionOrderTest extends TestCase
 
     public function testACellAFormulaWouldReadStartsWithAnApostrophe(): void
     {
-        foreach (['=1', '+1', '-1', '@A1', "\t1", "\r1"] as $text) {
+        foreach (['=1', '+1', '-1', '@A1', "\t1", "\r1", "\n1", "\u{FF1D}1", "\u{FF0B}1", "\u{FF0D}1", "\u{FF20}A1"] as $text) {
             $csv = new ProductionOrder($text, [])->csv();
 
             self::assertSame("order,sku,quantity,language,dice,options,files\r\n", $csv);

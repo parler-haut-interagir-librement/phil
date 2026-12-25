@@ -141,11 +141,11 @@ final class FiltersAndCsvTest extends TestCase
             stream_wrapper_unregister('two-lines');
         }
 
-        foreach (['=1+1', '+1', '-1', '@SUM(A1)', "\tx", "\rx", "\nx"] as $formula) {
+        foreach (['=1+1', '+1', '-1', '@SUM(A1)', "\tx", "\rx", "\nx", "\u{FF1D}1", "\u{FF0B}1", "\u{FF0D}1", "\u{FF20}A1"] as $formula) {
             self::assertSame("'".$formula, AuditCsv::cell($formula));
         }
 
-        foreach (['', 'acct-7', 'a=b', '1-2', ' =1'] as $plain) {
+        foreach (['', 'acct-7', 'a=b', '1-2', ' =1', "\u{FF1C}1", "a\u{FF1D}1"] as $plain) {
             self::assertSame($plain, AuditCsv::cell($plain));
         }
     }

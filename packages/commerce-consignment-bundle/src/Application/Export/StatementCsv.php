@@ -69,11 +69,11 @@ final readonly class StatementCsv
     }
 
     /**
-     * A text a spreadsheet would read as a formula, made plain text. The identifiers of the ledger hold no control
+     * A text a spreadsheet would read as a formula, in ASCII or full-width signs, made plain text. The identifiers of the ledger hold no control
      * character: a tab or a carriage return never starts one.
      */
     private function text(string $value): string
     {
-        return 1 === preg_match('/^[=+\-@]/', $value) ? "'".$value : $value;
+        return 1 === preg_match('/^(?:[=+\-@]|\xEF\xBC[\x9D\x8B\x8D\xA0])/', $value) ? "'".$value : $value;
     }
 }

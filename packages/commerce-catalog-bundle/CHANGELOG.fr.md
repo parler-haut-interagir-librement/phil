@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40a3e8452171b8e9f010fa34009a71e40a3fc57f6a7c33e200d29774919f7105 -->
+<!-- phil-dev source-sha256=acc5568083f71d1d52b3edc689e6366ed5ce91c4e3582a14fa4e83dfe6dc9c58 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-catalog-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/redirects-bundle` avant la 0.2.4-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.3.1-alpha - 2026-12-22
 

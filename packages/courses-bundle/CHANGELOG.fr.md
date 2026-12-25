@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0b1453cdd9d322e3293fed4a5774ec7c808793d8a7db4df27edf021e53e4fe9 -->
+<!-- phil-dev source-sha256=9162197bc974210e116f490a328df7385d657616eaddcf94d939210f0ab8f28f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -50,6 +50,11 @@ La prochaine version est la 0.9.0-alpha.
 - Les fichiers qu'un manifeste SCORM nomme sont bornés par `import.limits.references`, 50 000 par défaut, et ce que leur
   résolution lit par `import.limits.reference_bytes`, 16 Mio par défaut (audit P-87).
 - Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
+- Une cellule CSV qui commence par un saut de ligne, ou par l'un des signes `=`, `+`, `-` et `@` en pleine largeur,
+  que certains tableurs lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi : elle pouvait
+  s'exécuter comme une formule.
+- Refuse `phil/reporting-bundle` avant la 0.4.5-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 
 ## 0.8.0-alpha - 2026-12-22
