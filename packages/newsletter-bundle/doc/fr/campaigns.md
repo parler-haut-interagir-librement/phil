@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=443bdeb6a3e0768733fa8ed2bccb5c8c0fd18731a2fb2f833c5774919a63dad7 -->
+<!-- phil-dev source-sha256=a66a98302ef6cb07c34f1d9158905cb28785109855327210d264c8126d9d31d9 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -29,16 +29,30 @@ attend, planifiée, d'être approuvée, puis démarre à la minute suivante de l
 `Campaigns::approve()` enregistre qui a approuvé la campagne et quand, sous la forme d'un `CampaignApproval` :
 l'identifiant d'utilisateur de l'utilisateur connecté, tel que la sécurité de Symfony le donne, et l'instant de
 l'horloge. Elle lève `ApprovalRefused` quand l'utilisateur n'a pas le rôle de `approval.role`, `ROLE_NEWSLETTER_APPROVER`
-par défaut, ou n'est pas connecté. Avec `approval.four_eyes`, l'approbateur doit être quelqu'un d'autre que l'auteur de
-la campagne : une campagne sans auteur n'est alors jamais approuvée. `CampaignApproved` est distribué une fois
-l'approbation sauvegardée.
+par défaut, ou n'est pas connecté. `CampaignApproved` est distribué une fois l'approbation sauvegardée.
 
-L'approbation vaut pour la campagne telle qu'elle est. `Campaign::edit()` la retire, pour que ce qui part soit ce qui a
-été approuvé ; `Campaigns::withdrawApproval()` la retire volontairement. Un brouillon ou une campagne planifiée est
-approuvé ; une campagne en cours d'envoi, envoyée ou annulée ne l'est pas.
+Avec `approval.four_eyes`, l'approbateur doit être quelqu'un qui n'a ni écrit ni modifié la campagne : une campagne sans
+auteur n'est alors jamais approuvée. Le bundle ne connaît les personnes qui l'ont modifiée que si l'application les
+nomme ; donnez donc à `edit()` l'utilisateur connecté, chaque fois :
 
-L'auteur et l'approbateur sont des identifiants d'utilisateur de l'application, d'au plus 191 caractères, gardés dans la
-table de la campagne ; ils nomment des membres de l'équipe, jamais des abonnés.
+```php
+$campaign->edit($subject, $markdown, $preheader, null, null, null, ClickTracking::Aggregate, editor: $user->getUserIdentifier());
+$campaignRepository->save($campaign);
+```
+
+Une modification sans `editor` n'est pas refusée, et la règle laisse alors la personne qui l'a faite l'approuver. Sans
+la règle, une personne peut approuver ce qu'elle a écrit.
+
+L'approbation vaut pour la campagne telle qu'elle est, dans sa mise en page telle qu'elle est. `Campaign::edit()` la
+retire, pour que ce qui part soit ce qui a été approuvé ; `Campaigns::withdrawApproval()` la retire volontairement.
+Quand le gabarit que nomme la campagne a été modifié, ajouté ou retiré depuis, `sendNow()` lève
+`InvalidNewsletterValue`, et une campagne planifiée attend, avec une erreur dans le journal : approuvez-la de nouveau.
+Un brouillon ou une campagne planifiée est approuvé ; une campagne en cours d'envoi, envoyée ou annulée ne l'est pas.
+
+L'auteur, les personnes qui ont modifié la campagne et l'approbateur sont des identifiants d'utilisateur de
+l'application, d'au plus 191 caractères, gardés dans les tables de la campagne ; ils nomment des membres de l'équipe,
+jamais des abonnés. Une personne qui demande l'effacement de ses données dans l'application peut y être nommée : le
+bundle ne l'efface pas.
 
 ## Le corps et sa mise en page
 
@@ -87,9 +101,10 @@ soit mesurée, pour qu'un gabarit n'épuise ni la mémoire ni le temps d'un *wor
 | Éléments que parcourent les boucles, toutes ensemble | 10 000 | `render_budget.max_loop_items` |
 | La sortie | 1 Mio | — |
 
-`replace` et `join` mesurent leur résultat avant de le construire. Un gabarit qui dépasse son budget, ou qui enfreint la
-politique, lève `InvalidNewsletterValue` ; `check()` avertit un éditeur avant la sauvegarde du gabarit. Les gabarits
-compilés sont gardés pour le message suivant, jusqu'à 64, et oubliés à `reset()`.
+`replace` et `join` mesurent leur résultat avant de le construire, et `number_format` écrit au plus 100 décimales. Un
+gabarit qui dépasse son budget, ou qui enfreint la politique, lève `InvalidNewsletterValue` ; `check()` avertit un
+éditeur avant la sauvegarde du gabarit. Les gabarits compilés sont gardés pour le message suivant, jusqu'à 64, et
+oubliés à `reset()`.
 
 Le bundle exige Twig 3.32.1 ou plus récent : avant la 3.31.1, `join`, `first` et `last` pouvaient lire les propriétés
 publiques d'un objet du contexte qui n'est pas itérable, et une affectation, un test ou un argument étalé pouvait
@@ -122,12 +137,21 @@ la fois — Doctrine, Redis, AMQP, Amazon SQS — fait une requête par lot plut
 qu'ils sont tous en file, l'exécution garde leur nombre. La planification `newsletter` démarre les campagnes planifiées
 chaque minute.
 
+Chaque message d'une exécution prend le gabarit tel qu'il était à son démarrage : modifié ou retiré pendant que les
+messages partent, il ne change que ceux de la campagne suivante.
+
+Quand la file refuse ou perd le message `SendCampaign` lui-même, la campagne resterait `sending` sans personne pour
+l'envoyer. La planification la redemande après un quart d'heure, puis chaque quart d'heure, tant que ses messages ne
+sont pas tous en file et que son exécution a démarré il y a moins de 24 heures. Une plus ancienne est laissée en paix,
+car ses nouvelles ont pu vieillir : mettez son exécution en pause et reprenez-la pour l'envoyer, ou annulez-la.
+
 Quand le transport refuse un lot, le *handler* échoue et Messenger réessaie `SendCampaign`. La nouvelle tentative
 trouve l'exécution encore en cours de mise en file et remet d'abord en file, par `SendRuns::queuePending()`, chaque
 envoi de l'exécution qui reste à faire — ceux du lot refusé, dont les messages ne sont jamais partis —, puis crée et
 met en file le reste. Un envoi mis en file deux fois part une seule fois : le *worker* qui le réclame le premier
-l'envoie. Une fois que Messenger abandonne, l'exécution n'est jamais terminée : mettez-la en pause, puis reprenez-la, et
-`SendRuns::resume()` remet en file chaque envoi qu'elle retient et qui reste à faire.
+l'envoie. Une fois que Messenger abandonne, la planification redemande la campagne, comme ci-dessus. Un envoi dont le
+message à lui s'est perdu reste `queued`, et son exécution n'est jamais terminée : mettez-la en pause, puis reprenez-la,
+et `SendRuns::resume()` remet en file chaque envoi qu'elle retient et qui reste à faire.
 
 Chaque `SendDelivery` vérifie de nouveau l'abonné : celui qui a quitté la liste, s'est mis en pause, a rebondi ou s'est
 plaint entre-temps est ignoré, tout comme tout le monde quand la campagne a été annulée. Hors de la fenêtre d'envoi du
@@ -135,8 +159,10 @@ profil, le message est renvoyé avec un délai jusqu'à la prochaine ouverture ;
 domaine du destinataire, ou de son plafond quotidien, après l'attente que donne le limiteur de débit. Un transport qui a
 dépassé la limite de son propre limiteur de débit — voir
 [Le plafond du fournisseur](configuration.md#le-plafond-du-fournisseur) — renvoie le message dès que ce limiteur le
-permet, sans échec compté et sans que l'envoi change. Un échec de transport laisse l'envoi à réessayer et est levé, pour
-les nouvelles tentatives de Messenger. Un abonné en pause dont la pause est terminée reçoit de nouveau.
+permet, sans échec compté et sans que l'envoi change. Un échec de transport laisse l'envoi à réessayer, et
+`MailNotSent` est levée pour les nouvelles tentatives de Messenger : elle nomme le message, la classe de l'échec et son
+code, jamais les mots du serveur, qui citent souvent l'adresse et iraient au journal. Un abonné en pause dont la pause
+est terminée reçoit de nouveau.
 
 Avant toutes ces vérifications, le *worker* réserve l'envoi : il passe à `sending` seulement s'il est encore en file ou
 en échec, et seul le *worker* dont la réservation aboutit continue. Quand deux *workers* reçoivent le même
@@ -181,7 +207,8 @@ messages ont été tentés depuis son démarrage ou sa dernière reprise, elle e
 envoyés signalés comme pourriel dépasse `complaint_rate`, que la part de ceux qui ont rebondi dépasse `bounce_rate`, ou
 que la part des tentatives que le transport a refusées dépasse `transport_failure_rate` — lus dans cet ordre, en
 pourcentage ; un transport qui a dépassé la limite de son limiteur de débit n'a rien refusé et ne compte dans aucune.
-`SendRunPaused` est distribué avec le `PauseReason`, pour que l'application avertisse un opérateur. Les
+`SendRunPaused` est distribué avec le `PauseReason` et les comptes qui l'ont décidée, `sent`, `failed`, `bounced` et
+`complained`, pour que l'application avertisse un opérateur. Les
 rebonds et les plaintes d'un envoi viennent de la boîte des rebonds ou du webhook du fournisseur, et chacun est compté
 une seule fois.
 
@@ -194,6 +221,11 @@ construit sur ces services. `SendRuns::pause()` retient pour un opérateur une e
 
 `circuit_breaker: false` désactive le disjoncteur ; les exécutions comptent, se terminent et répondent toujours à un
 opérateur.
+
+Une exécution en pause retient ses messages alors que la file paraît vide et en santé. Avec `phil/monitoring-bundle`
+installé, le contrôle de santé `newsletter` est `degraded` tant qu'une exécution est mise en pause par le disjoncteur ou
+par le contrôle avant envoi, jusqu'à ce qu'un opérateur la reprenne ou l'annule ; une exécution qu'un opérateur a mise
+en pause n'est pas signalée.
 
 ## Le contrôle avant envoi
 
@@ -306,6 +338,24 @@ L'aperçu de l'éditeur ne refuse rien.
 
 ## Mise à niveau vers 0.9
 
+- **La table `phil_newsletter_campaign_editor` et quatre colonnes s'ajoutent aussi** : `pending_external_id` de
+  `phil_newsletter_membership`, `approved_layout` de `phil_newsletter_campaign`, `layout` et `asked_at` de
+  `phil_newsletter_send_run`. Exécutez la migration avant le déploiement : les abonnements et les campagnes les lisent
+  et y écrivent.
+- **Une campagne approuvée avant la mise à niveau et qui nomme un gabarit s'approuve de nouveau** : son approbation ne
+  dit rien du gabarit. Celle qui prend la mise en page de la maison reste approuvée.
+- **`Subscriptions::subscribe()` ne lie `$externalId` qu'une fois l'adresse confirmée.** Une application qui sait que
+  l'adresse est celle de la personne passe `addressVerified: true` ; une liste sans double confirmation ignore sinon
+  l'identifiant. Voir [L'identifiant de l'application](subscriptions.md#lidentifiant-de-lapplication).
+- **Sous `approval.four_eyes`, passez à `Campaign::edit()` la personne qui modifie**, son dernier argument : le bundle
+  ignore sinon qui a changé la campagne. Voir [Approbation](#approbation).
+- **Le code qui attrape `TransportExceptionInterface` autour des *handlers* attrape `MailNotSent`.**
+- Un dépôt propre à l'application implémente les nouvelles méthodes de `SubscriberRepository`, de `SendRunRepository` et
+  de `SuppressionRepository` ; `DeliveryRepository::save()` change un envoi que `create()` a gardé et n'en insère
+  jamais, et `Subscriber::delivered()` disparaît, remplacée par `messageAccepted()`. `suppress()` prend une
+  `SuppressionReason`.
+- `SendRuns::current()` retourne `null` plutôt que de démarrer une exécution ; `Campaign::start()` et `approve()`
+  prennent le `Layout`.
 - **Chaque profil d'expéditeur dit qui envoie.** Donnez à chacun une `identity`, avec son `name`, son `mailing_address`
   et son `contact`, avant de déployer : sans elle, aucune campagne, aucune confirmation ni aucun gabarit ne part, et la
   page d'abonnement échoue. Aucune option ne désactive cette règle.

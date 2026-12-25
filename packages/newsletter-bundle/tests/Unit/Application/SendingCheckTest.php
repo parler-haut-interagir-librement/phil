@@ -204,7 +204,7 @@ final class SendingCheckTest extends TestCase
 
         $this->newsletter->list('news', false, profile: 'promo');
         $check = $this->check(SenderDns::records());
-        $next = $runs->current($this->campaign('c2'));
+        $next = $runs->start($this->campaign('c2'));
 
         self::assertSame([PauseReason::Complaints, 100, 50], [$check->profile('default')->blockedBy, $check->profile('default')->sent, $check->profile('default')->complained]);
         self::assertSame(['promo', null, 0], [$check->run($next)->profile, $check->run($next)->blockedBy, $check->run($next)->sent]);

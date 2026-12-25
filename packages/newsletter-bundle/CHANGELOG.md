@@ -11,11 +11,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.9.0-alpha.
 
 **To do when upgrading**: give each sender profile an `identity`, without which nothing is sent; run the migration that
-adds the tables `phil_newsletter_consent` and `phil_newsletter_soft_bounce` and the column `sender_profile` of
-`phil_newsletter_send_run`, and schedule `phil:newsletter:purge-consents` each day; name the DKIM selectors
-of each profile, or turn the new check off, or the send run of every campaign is paused before its first message; set
-`sites.<key>.base_url` for every site that has a list: without it, its lists and campaigns are refused. See
-[Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
+adds the tables `phil_newsletter_consent`, `phil_newsletter_soft_bounce` and `phil_newsletter_campaign_editor`, the
+columns `sender_profile`, `layout` and `asked_at` of `phil_newsletter_send_run`, `approved_layout` of
+`phil_newsletter_campaign` and `pending_external_id` of `phil_newsletter_membership`, and schedule
+`phil:newsletter:purge-consents` each day; approve again the campaigns that name a template; pass
+`addressVerified: true` to `Subscriptions::subscribe()` with an `externalId` whose address the application confirmed,
+and the editor to `Campaign::edit()` under `approval.four_eyes`; with `bounces.imap.delete`, give the bounces a folder
+of their own; name the DKIM selectors of each profile, or turn the new check off, or the send run of every campaign is
+paused before its first message; set `sites.<key>.base_url` for every site that has a list: without it, its lists and
+campaigns are refused. See [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
 
 ### Added
 
@@ -40,6 +44,14 @@ of each profile, or turn the new check off, or the send run of every campaign is
 - `SendingCheck` and its `SendingVerdict`, for a page of the application that shows what a profile lacks; the exception
   `SendingBlocked`; `ComplaintLimit`; `PauseReason::Authentication`.
 - The Flex recipe 0.9 names a DKIM selector, and turns the check off in the environments `dev` and `test`.
+- The health check `newsletter`, with `phil/monitoring-bundle`: `degraded` as long as a send run is paused by the
+  circuit breaker or the check before sending. The queue is empty meanwhile, and looks well. See [Send runs and the
+  circuit breaker](doc/campaigns.md#send-runs-and-the-circuit-breaker).
+- `SendRunPaused` carries the messages sent, failed, bounced and complained that the pause was decided on.
+- `SuppressionReason` tells an address that bounced from one the provider keeps on its own list, one that reached the
+  limit of soft bounces, and a complaint; `SuppressionRepository::reason()` reads it. The first three were kept as
+  `bounced`. See [Bounces](doc/bounces.md).
+- `Subscriptions::undoLeave()`, which gives back a list an automation took away.
 
 ### Changed
 
@@ -57,7 +69,21 @@ of each profile, or turn the new check off, or the send run of every campaign is
   application that already has their consent calls `join()`.
 - **Break.** `SubscriberRepository` declares `countSoftBounce()`, and `Subscriber::softBounce()` is removed: the count is
   the store's.
-- `BounceHandler::handleEvent()` takes the provider's identifier of the message as an optional last argument.
+- **Break.** `Subscriptions::subscribe()` ties `$externalId` to the subscriber once the address is confirmed, or at once
+  with the new argument `addressVerified: true`; a list without a double opt-in ignores it otherwise.
+- **Break.** The approval holds for the template of the campaign too: a campaign that names one is approved again when
+  it changed, and once after the upgrade. `Campaign::approve()` and `start()`, `CampaignApproval` and
+  `SendRuns::start()` take the new `Layout`; `SendRuns::current()` returns `null` when no run is queuing, rather than
+  start one.
+- **Break.** The handlers throw `MailNotSent` in place of the exception of the transport.
+- **Break.** `SubscriberRepository` declares `linkExternalId()`, `forgetPendingExternalId()`, `messageAccepted()`,
+  `saveSuppressed()` and `saveRefused()`; `SendRunRepository`, `layout()`, `stalled()`, `askAgain()` and
+  `countPausedAutomatically()`, and its `create()` takes the layout; `SuppressionRepository`, `reason()`, and its
+  `suppress()` takes a `SuppressionReason`. `DeliveryRepository::save()` changes a delivery that is there and never
+  inserts one. `Subscriber::delivered()` is removed.
+- `BounceHandler::handleEvent()` takes the provider's identifier of the message, then whether the provider kept the
+  message for an earlier failure, as optional last arguments.
+- `SendRuns::resume()` also asks a worker to queue the rest of a campaign whose messages were not all queued.
 - Requires `phil/bounce-parser` 0.2, which reads the type of a provider's bounce.
 - The erasure of a subscriber keeps the proof of their consents, under a keyed hash, for the time of the prescription.
 - Requires `phil/mail-auth-check` and `symfony/translation-contracts`.
@@ -66,6 +92,19 @@ of each profile, or turn the new check off, or the send run of every campaign is
 
 ### Fixed
 
+- A campaign whose `SendCampaign` message the queue refused or lost stayed `sending` for ever, with nobody to send it:
+  the schedule asks for it again after a quarter of an hour, during the day it started. An automation step tried again
+  after such a refusal queues its message too. See [Sending](doc/campaigns.md#sending).
+- Changing or removing a template while a campaign leaves no longer changes the messages still to send: the run keeps
+  the layout it started with.
+- `delete: true` erased every message marked deleted in the folder of the bounces, those another mail client marked
+  included: `UID EXPUNGE` now erases the messages handled only, where the server knows it. See
+  [The bounce mailbox](doc/bounces.md#the-bounce-mailbox).
+- A subscriber who left, paused, was erased or bounced while a worker waited for the mail server or the DNS had their
+  former state written back: each write now changes only what it is about.
+- Undoing an automation that removed a subscriber from a list no longer puts back someone who left by themselves since,
+  and no longer invents a consent for someone who was not on the list.
+- The documentation says that a message *accepted by the transport*, not delivered, resets the count of soft bounces.
 - A list that takes another sender profile no longer takes along the messages it sent and their complaints: a send run
   keeps its profile, in the new column `sender_profile`, and sends, is checked and is resumed under it. A profile was
   blocked for the complaints of another, or freed of its own. See
@@ -83,6 +122,18 @@ of each profile, or turn the new check off, or the send run of every campaign is
 
 ### Security
 
+- Whoever subscribed someone else's address with their own `externalId` tied it to their account: they then read its
+  subscriptions, clicks and consents through an access request, and erased them. The identifier now awaits the
+  confirmation. See [The identifier of the application](doc/subscriptions.md#the-identifier-of-the-application).
+- The four-eyes rule let whoever rewrote the draft of someone else approve their own words: it now refuses everyone who
+  wrote or edited the campaign. See [Approval](doc/campaigns.md#approval).
+- The template of an approved campaign could be changed before it left, and the new text was sent without approval. See
+  [Approval](doc/campaigns.md#approval).
+- `number_format` took any number of decimals: one short template exhausted the memory of a worker, or ended the
+  preview, outside `RenderBudget`. It writes at most 100. See [Templates of administrators and
+  members](doc/campaigns.md#templates-of-administrators-and-members).
+- The address of a subscriber no longer reaches the logs of Messenger when a mail server refuses it: `MailNotSent` names
+  the message, the class of the failure and its code.
 - Whoever typed the address of an active subscriber on the form of a list with a double opt-in subscribed them at once,
   even to a list they had left, and the proof said that they had consented: the confirmation is now sent to them first.
   See [Lists and subscribers](doc/subscriptions.md#lists-and-subscribers).

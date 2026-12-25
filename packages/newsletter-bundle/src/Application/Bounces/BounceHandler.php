@@ -19,6 +19,8 @@ use Phil\NewsletterBundle\Domain\Contract\SuppressionRepository;
 use Phil\NewsletterBundle\Domain\Enum\AudienceEventType;
 use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
+use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
+use Phil\NewsletterBundle\Domain\Enum\SuppressionReason;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Psr\Clock\ClockInterface;
@@ -91,21 +93,23 @@ final readonly class BounceHandler
             return [$this->applyOwnResult($report, $subscriber, $delivery)];
         }
 
-        return [$this->apply($kind, $subscriber, $delivery)];
+        return [$this->apply($kind, $subscriber, $delivery, null, false)];
     }
 
     /**
      * A provider's event: `Hard`, `Soft`, `Complaint`, or `Feedback` for a request to leave.
      *
-     * @param ?string $eventId the provider's identifier of the message, else of the event: it tells a notice received again
-     *                         when the delivery is unknown
+     * @param ?string $eventId    the provider's identifier of the message, else of the event: it tells a notice received again
+     *                            when the delivery is unknown
+     * @param bool    $suppressed whether the provider did not send, the address being on its own suppression list: a hard
+     *                            bounce whose reason is told apart
      */
-    public function handleEvent(BounceKind $kind, string $email, ?string $deliveryId, ?string $eventId = null): BounceOutcome
+    public function handleEvent(BounceKind $kind, string $email, ?string $deliveryId, ?string $eventId = null, bool $suppressed = false): BounceOutcome
     {
         $delivery = null === $deliveryId ? null : $this->deliveries->get($deliveryId);
         $subscriber = $delivery instanceof Delivery ? $this->subscribers->get($delivery->subscriberId) : $this->subscribers->byEmail($this->site->site(), Subscriber::keyOf($email));
 
-        return $this->apply($kind, $subscriber, $delivery, $eventId);
+        return $this->apply($kind, $subscriber, $delivery, $eventId, $suppressed);
     }
 
     /**
@@ -146,7 +150,7 @@ final readonly class BounceHandler
             return BounceOutcome::Review;
         }
 
-        return $this->apply($own[0], $subscriber, $delivery);
+        return $this->apply($own[0], $subscriber, $delivery, null, false);
     }
 
     /**
@@ -165,7 +169,7 @@ final readonly class BounceHandler
         return array_values($kinds);
     }
 
-    private function apply(BounceKind $kind, ?Subscriber $subscriber, ?Delivery $delivery, ?string $eventId = null): BounceOutcome
+    private function apply(BounceKind $kind, ?Subscriber $subscriber, ?Delivery $delivery, ?string $eventId, bool $suppressed): BounceOutcome
     {
         if (BounceKind::Soft === $kind && $subscriber instanceof Subscriber) {
             $outcome = $this->countSoft($subscriber, $delivery, $eventId);
@@ -204,7 +208,7 @@ final readonly class BounceHandler
             $subscriber->bounced();
         }
 
-        $this->subscribers->save($subscriber);
+        $this->subscribers->saveSuppressed($subscriber);
 
         if ($delivery instanceof Delivery && DeliveryStatus::Bounced !== $delivery->status) {
             $delivery->bounced();
@@ -212,7 +216,12 @@ final readonly class BounceHandler
             $this->runs?->record($delivery->runId, BounceOutcome::Complained === $outcome ? SendRunCounter::Complained : SendRunCounter::Bounced);
         }
 
-        $this->suppressions->suppress($subscriber->site, $subscriber->emailKey(), $subscriber->status->value);
+        $this->suppressions->suppress($subscriber->site, $subscriber->emailKey(), match (true) {
+            SubscriberStatus::Complained === $subscriber->status => SuppressionReason::Complained,
+            BounceKind::Soft === $kind => SuppressionReason::SoftBounces,
+            $suppressed => SuppressionReason::SuppressedByProvider,
+            default => SuppressionReason::Bounced,
+        });
         $this->subscriptions->announce(BounceOutcome::Complained === $outcome ? AudienceEventType::Complained : AudienceEventType::Bounced, $subscriber, null, $now);
 
         return $outcome;

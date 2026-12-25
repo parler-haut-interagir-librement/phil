@@ -18,11 +18,39 @@ interface SendRunRepository
     /**
      * Keeps a new send run unless one of the same id is there.
      *
+     * @param string|null $layout the source of the layout its messages take, empty for the house layout; `null` when its
+     *                            campaign names no template
+     *
      * @return bool `false` when it was already there
      */
-    public function create(SendRun $run): bool;
+    public function create(SendRun $run, ?string $layout = null): bool;
 
     public function get(string $id): ?SendRun;
+
+    /**
+     * The source of the layout the run keeps, apart from the run since it may be long; `null` when it keeps none.
+     */
+    public function layout(string $id): ?string;
+
+    /**
+     * The running send runs whose messages are not all queued yet, started since a moment and last asked for before
+     * another, of campaigns still being sent.
+     *
+     * @return list<SendRun>
+     */
+    public function stalled(DateTimeImmutable $startedSince, DateTimeImmutable $askedBefore): array;
+
+    /**
+     * Marks a send run as asked for again, if it was not since `$askedBefore`.
+     *
+     * @return bool `false` when another worker asked for it first
+     */
+    public function askAgain(string $id, DateTimeImmutable $askedBefore, DateTimeImmutable $now): bool;
+
+    /**
+     * How many send runs the bundle paused itself and nobody resumed nor cancelled.
+     */
+    public function countPausedAutomatically(): int;
 
     /**
      * The send runs of a campaign, by number.

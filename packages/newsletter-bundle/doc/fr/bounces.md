@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5201d70314e36786fb06ba2eb4c2acd8efa86624996321f40eea2181d99f479 -->
+<!-- phil-dev source-sha256=bbcffe52c343c2280aa018e26c741a2ca68897345a6f713c6b2e0900c35e4eb7 -->
 # Rebonds
 
 Un rebond change l'abonné dont il s'agit :
@@ -6,7 +6,7 @@ Un rebond change l'abonné dont il s'agit :
 | Rebond | Effet |
 |---|---|
 | Dur : boîte inexistante, domaine disparu | L'adresse est supprimée : `bounced`, plus jamais écrite |
-| Souple : boîte pleine, serveur occupé, message refusé pour son contenu ou la réputation de l'expéditeur | Compté, une fois par message ; à `bounces.soft_threshold`, trois par défaut, l'adresse est supprimée ; un message livré remet le compte à zéro |
+| Souple : boîte pleine, serveur occupé, message refusé pour son contenu ou la réputation de l'expéditeur | Compté, une fois par message ; à `bounces.soft_threshold`, trois par défaut, l'adresse est supprimée ; un message que le transport accepte remet le compte à zéro |
 | Plainte : un rapport d'abus | L'adresse est supprimée : `complained` |
 | Une demande de départ | L'abonné est désinscrit |
 | Une réponse automatique, tout le reste | Rien |
@@ -20,9 +20,23 @@ d'un même message comptent une fois, comme un rapport de la boîte lu deux fois
 nomme aucun envoi, l'identifiant que le fournisseur donne au message les distingue. Les avis comptés sont gardés dans
 `phil_newsletter_soft_bounce` jusqu'à l'oubli de l'abonné.
 
+Le bundle sait que le transport a accepté un message, pas qu'il a été livré : la plupart des fournisseurs l'acceptent,
+puis rapportent son échec des minutes ou des heures plus tard. Une boîte pleine pendant des mois peut donc ne jamais
+atteindre le seuil.
+
 Une adresse supprimée est gardée dans `phil_newsletter_suppression` comme un HMAC du site et de l'adresse sous la clé du
 bundle : elle survit à l'effacement de l'abonné sans garder l'adresse. Chaque changement est annoncé par un événement
 `AudienceChanged`, `bounced` ou `complained`.
+
+Elle est gardée avec sa première cause, une `SuppressionReason` que lit `SuppressionRepository::reason()`, pour répondre
+à la personne qui ne reçoit plus rien :
+
+| `SuppressionReason` | Cause |
+|---|---|
+| `bounced` | L'adresse a refusé un message pour de bon |
+| `provider_bounced` | Le fournisseur a gardé le message : l'adresse est sur sa propre liste de suppression, depuis un échec antérieur. Retirez-la là aussi avant de lui écrire de nouveau |
+| `soft_bounces` | L'adresse a atteint `bounces.soft_threshold` |
+| `complained` | La personne a signalé un message comme pourriel |
 
 ## La boîte des rebonds
 
@@ -32,6 +46,12 @@ certificat vérifié, lit chaque message non lu sans le marquer, le remet à `ph
 livraison, rapports d'abus, rebonds écrits en texte, réponses automatiques —, puis le marque comme lu, ou supprimé avec
 `delete: true`. Un message laissé à la revue est marqué lu et `\Flagged`, jamais supprimé, pour qu'un opérateur le
 trouve dans le dossier. Chaque ligne et chaque message lu est borné.
+
+Avec `delete: true`, seuls les messages traités par cette lecture sont effacés, par `UID EXPUNGE`, sur un serveur qui
+annonce `UIDPLUS` ou `IMAP4rev2`, comme presque tous. Un autre serveur ne sait qu'effacer tous les messages marqués
+supprimés dans le dossier, y compris ceux qu'un autre client de courriel a marqués : **donnez aux rebonds un dossier à
+eux**. Une lecture interrompue laisse les messages qu'elle a traités marqués `\Deleted` ; ils sont lus, donc aucune
+lecture suivante ne les traite de nouveau, ni ne les efface.
 
 Le client ne parle que le TLS implicite, sur le port 993 par défaut, comme le recommande la RFC 8314 : la connexion est
 chiffrée dès son premier octet, et rien n'est jamais envoyé en clair. Il ne parle pas STARTTLS sur le port 143, qu'un

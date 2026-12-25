@@ -12,18 +12,22 @@ use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * The bounce mailbox on an IMAP server: the unread messages of a folder, each read without being marked, then marked
- * read — and deleted, when `$delete` is set — once handled; a message left for review is flagged and never deleted.
+ * read — and deleted, when `$delete` is set — once handled; a message left for review is flagged and never deleted, and
+ * neither is a message of the folder that this reading did not handle.
  * The connection lasts one reading; `reset()` closes one a worker left open.
  */
-final readonly class ImapBounceMailbox implements BounceMailbox, ResetInterface
+final class ImapBounceMailbox implements BounceMailbox, ResetInterface
 {
+    /** @var list<int> the messages of the reading marked deleted */
+    private array $deleted = [];
+
     public function __construct(
-        private ImapClient $client,
-        private string $user,
+        private readonly ImapClient $client,
+        private readonly string $user,
         #[SensitiveParameter]
-        private string $password,
-        private string $folder = 'INBOX',
-        private bool $delete = false,
+        private readonly string $password,
+        private readonly string $folder = 'INBOX',
+        private readonly bool $delete = false,
     ) {
     }
 
@@ -59,6 +63,7 @@ final readonly class ImapBounceMailbox implements BounceMailbox, ResetInterface
     #[Override]
     public function unread(int $limit): iterable
     {
+        $this->deleted = [];
         $this->client->open();
 
         try {
@@ -69,9 +74,7 @@ final readonly class ImapBounceMailbox implements BounceMailbox, ResetInterface
                 yield (string) $uid => $this->client->fetch($uid);
             }
 
-            if ($this->delete) {
-                $this->client->expunge();
-            }
+            $this->client->expunge(...$this->deleted);
         } finally {
             $this->client->close();
         }
@@ -80,7 +83,9 @@ final readonly class ImapBounceMailbox implements BounceMailbox, ResetInterface
     #[Override]
     public function acknowledge(string $id): void
     {
-        $this->flag($id, ...($this->delete ? ['\\Seen', '\\Deleted'] : ['\\Seen']));
+        if ($this->flag($id, ...($this->delete ? ['\\Seen', '\\Deleted'] : ['\\Seen'])) && $this->delete) {
+            $this->deleted[] = (int) $id;
+        }
     }
 
     /**
@@ -100,13 +105,17 @@ final readonly class ImapBounceMailbox implements BounceMailbox, ResetInterface
 
     /**
      * Flags a message of the reading still open, by the UID `unread()` gave it.
+     *
+     * @return bool `false` when the reading is over or the id is not a UID
      */
-    private function flag(string $id, string ...$flags): void
+    private function flag(string $id, string ...$flags): bool
     {
         if (!$this->client->isOpen() || 1 !== preg_match('/^[1-9][0-9]{0,9}$/D', $id)) {
-            return;
+            return false;
         }
 
         $this->client->flag((int) $id, ...$flags);
+
+        return true;
     }
 }

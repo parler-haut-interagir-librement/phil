@@ -30,9 +30,9 @@ final class PrivacyTest extends TestCase
         $privacy = new NewsletterPrivacy($newsletter->subscribers, $newsletter->lists, $newsletter->deliveries, $newsletter->engagement, $newsletter->subscriptions, new Consents($newsletter->consents, $newsletter->clock));
         $news = $newsletter->list('news', false);
         $shop = $newsletter->list('news', false, 'shop');
-        $newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent(), 'u1');
-        $newsletter->subscriptions->subscribe($shop, 'ada@example.com', Newsletter::consent(), 'u1');
-        $newsletter->subscriptions->subscribe($news, 'bob@example.com', Newsletter::consent(), 'u2');
+        $newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent(), 'u1', true);
+        $newsletter->subscriptions->subscribe($shop, 'ada@example.com', Newsletter::consent(), 'u1', true);
+        $newsletter->subscriptions->subscribe($news, 'bob@example.com', Newsletter::consent(), 'u2', true);
 
         $ada = $newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertNotNull($ada);
@@ -85,9 +85,9 @@ final class PrivacyTest extends TestCase
     {
         $newsletter = new Newsletter();
         $privacy = new NewsletterPrivacy($newsletter->subscribers, $newsletter->lists, $newsletter->deliveries, $newsletter->engagement, $newsletter->subscriptions, new Consents($newsletter->consents, $newsletter->clock));
-        $newsletter->subscriptions->subscribe($newsletter->list('news', false), 'ada@example.com', Newsletter::consent(), 'u1');
-        $newsletter->subscriptions->subscribe($newsletter->list('news', false, 'shop'), 'ada@example.com', Newsletter::consent(), 'u1');
-        $newsletter->subscriptions->subscribe($newsletter->list('news', false), 'bob@example.com', Newsletter::consent(), 'u2');
+        $newsletter->subscriptions->subscribe($newsletter->list('news', false), 'ada@example.com', Newsletter::consent(), 'u1', true);
+        $newsletter->subscriptions->subscribe($newsletter->list('news', false, 'shop'), 'ada@example.com', Newsletter::consent(), 'u1', true);
+        $newsletter->subscriptions->subscribe($newsletter->list('news', false), 'bob@example.com', Newsletter::consent(), 'u2', true);
 
         $stores = [PersonalColumns::named('subscribers', NewsletterSchema::SUBSCRIBERS, ['id', 'email', 'email_key', 'external_id'], ['external_id' => 'u1'])];
 
@@ -105,11 +105,28 @@ final class PrivacyTest extends TestCase
         self::assertSame(['bob@example.com'], $newsletter->connection->fetchFirstColumn('SELECT email FROM '.NewsletterSchema::SUBSCRIBERS));
     }
 
+    /**
+     * A member asked for a list with the address of someone else, who has not answered.
+     */
+    public function testTheErasureForgetsTheExternalIdThatAwaitsAConfirmation(): void
+    {
+        $newsletter = new Newsletter();
+        $privacy = new NewsletterPrivacy($newsletter->subscribers, $newsletter->lists, $newsletter->deliveries, $newsletter->engagement, $newsletter->subscriptions, new Consents($newsletter->consents, $newsletter->clock));
+        $newsletter->subscriptions->subscribe($newsletter->list('news'), 'ada@example.com', Newsletter::consent(), 'u1');
+        $newsletter->subscriptions->subscribe($newsletter->list('weekly'), 'ada@example.com', Newsletter::consent(), 'u2');
+
+        self::assertSame([], $privacy->export(DataSubject::fromString('u1')));
+        $privacy->erase(DataSubject::fromString('u1'));
+
+        self::assertSame([null, 'u2'], $newsletter->connection->fetchFirstColumn(\sprintf('SELECT pending_external_id FROM %s ORDER BY list_id', NewsletterSchema::MEMBERSHIPS)));
+        self::assertNotNull($newsletter->subscribers->byEmail(Site::default(), 'ada@example.com'));
+    }
+
     public function testWhatIsNotYetConfirmedNorSentIsExportedAsNothing(): void
     {
         $newsletter = new Newsletter();
         $privacy = new NewsletterPrivacy($newsletter->subscribers, $newsletter->lists, $newsletter->deliveries, $newsletter->engagement, $newsletter->subscriptions, new Consents($newsletter->consents, $newsletter->clock));
-        $newsletter->subscriptions->subscribe($newsletter->list('news', true), 'ada@example.com', Newsletter::consent(), 'u1');
+        $newsletter->subscriptions->subscribe($newsletter->list('news', true), 'ada@example.com', Newsletter::consent(), 'u1', true);
         $ada = $newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertNotNull($ada);
         $newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $newsletter->clock->now()));

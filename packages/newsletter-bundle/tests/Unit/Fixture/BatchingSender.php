@@ -6,6 +6,7 @@ namespace Phil\NewsletterBundle\Tests\Unit\Fixture;
 
 use LogicException;
 use Override;
+use Phil\NewsletterBundle\Application\Message\SendCampaign;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\TransportException;
@@ -23,11 +24,22 @@ final class BatchingSender implements BatchSenderInterface
     /** @var list<list<Envelope>> */
     public array $batches = [];
 
+    /** @var list<SendCampaign> */
+    public array $campaigns = [];
+
     public bool $down = false;
 
     #[Override]
     public function send(Envelope $envelope): Envelope
     {
+        $message = $envelope->getMessage();
+
+        if ($message instanceof SendCampaign) {
+            $this->campaigns[] = $message;
+
+            return $envelope;
+        }
+
         throw new LogicException('A batch is sent at once, never message by message.');
     }
 

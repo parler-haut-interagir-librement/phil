@@ -24,6 +24,7 @@ use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
 use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
+use Phil\NewsletterBundle\Domain\Enum\SuppressionReason;
 use Phil\NewsletterBundle\Domain\Enum\UnsubscribeReason;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
@@ -43,6 +44,9 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * An address is validated by `phil/email-address` before anything is kept. An address that bounced or complained is
  * never subscribed again and is sent nothing. A list with a double opt-in keeps the subscription pending until the
  * link of the confirmation is followed; the confirmation goes out through Messenger.
+ *
+ * An external id names who may read and erase what is kept of an address: an address typed by a member proves nothing of
+ * it, so the subscriber takes the id once the application verified the address, or the person confirmed it.
  *
  * What the person agreed to is kept as proof before the subscription changes, so that no list ever receives an address
  * whose consent was not recorded.
@@ -66,45 +70,45 @@ final readonly class Subscriptions
     }
 
     /**
-     * @param ConsentEvidence $consent where the person asked for the list, with the text they agreed to or the reason
-     *                                 their consent is implied
+     * @param ConsentEvidence $consent         where the person asked for the list, with the text they agreed to or the reason
+     *                                         their consent is implied
+     * @param string|null     $externalId      the application's id of the person, for their personal data
+     * @param bool            $addressVerified whether the application knows the address to be that person's; otherwise the
+     *                                         id awaits the confirmation of a double opt-in, and a single opt-in ignores it
      *
-     * @throws InvalidNewsletterValue when the evidence holds neither a text nor a reason
+     * @throws InvalidNewsletterValue when the evidence holds neither a text nor a reason, or the external id is refused
      * @throws SubscriptionRefused    when the address is refused
      * @throws SiteWithoutBaseUrl     when the site of the list has no base address
      */
-    public function subscribe(MailingList $list, string $email, ConsentEvidence $consent, ?string $externalId = null): SubscribeOutcome
+    public function subscribe(MailingList $list, string $email, ConsentEvidence $consent, ?string $externalId = null, bool $addressVerified = false): SubscribeOutcome
     {
         $this->requireProof($consent);
+        Subscriber::checkedExternalId($externalId);
         $this->urls?->baseUrl($list->site);
         $address = $this->validated($email);
         $now = $this->clock->now();
         $key = Subscriber::keyOf($address);
 
-        if ($this->suppressions->isSuppressed($list->site, $key)) {
-            return SubscribeOutcome::Suppressed;
-        }
-
         $subscriber = $this->subscribers->byEmail($list->site, $key);
 
-        if ($subscriber instanceof Subscriber && $subscriber->isSuppressed()) {
+        if ($addressVerified && null !== $externalId && $subscriber instanceof Subscriber && null === $subscriber->externalId) {
+            // Whatever comes of the subscription, what is kept of the address is that person's to read and erase.
+            $this->subscribers->linkExternalId($subscriber->id, $externalId);
+            $subscriber = $this->subscribers->get($subscriber->id);
+        }
+
+        if ($this->suppressions->isSuppressed($list->site, $key) || true === $subscriber?->isSuppressed()) {
             return SubscribeOutcome::Suppressed;
         }
 
         $created = !$subscriber instanceof Subscriber;
-        $subscriber ??= new Subscriber(Uuid::v7()->toRfc4122(), $list->site, $address, $externalId, SubscriberStatus::Pending, $now);
-
-        if (null !== $externalId && null === $subscriber->externalId) {
-            $subscriber->linkExternalId($externalId);
-        }
+        $subscriber ??= new Subscriber(Uuid::v7()->toRfc4122(), $list->site, $address, $addressVerified ? $externalId : null, SubscriberStatus::Pending, $now);
 
         $membership = $this->subscribers->membership($subscriber->id, $list->id);
 
         if ($membership instanceof Membership && $membership->isActive() && SubscriberStatus::Unsubscribed !== $subscriber->status) {
             return SubscribeOutcome::AlreadySubscribed;
         }
-
-        $membership ??= new Membership($subscriber->id, $list->id, MembershipStatus::Pending, $now);
 
         // Whoever types an address on the form may not be its owner: an active subscriber confirms each list too, and
         // meanwhile keeps their other lists, or their pause.
@@ -115,7 +119,7 @@ final readonly class Subscriptions
 
             $this->prove($subscriber, $list->id, ConsentAct::Requested, $consent, $now);
             $this->subscribers->save($subscriber);
-            $this->subscribers->saveMembership(new Membership($subscriber->id, $list->id, MembershipStatus::Pending, $now));
+            $this->subscribers->saveMembership(new Membership($subscriber->id, $list->id, MembershipStatus::Pending, $now, pendingExternalId: $this->awaiting($externalId, $subscriber, $membership)));
 
             if ($this->confirmations instanceof ConfirmationThrottle && !$this->confirmations->allowsConfirmation($subscriber->id)) {
                 return SubscribeOutcome::ConfirmationDelayed;
@@ -131,6 +135,7 @@ final readonly class Subscriptions
             $subscriber->activate($now);
         }
 
+        $membership ??= new Membership($subscriber->id, $list->id, MembershipStatus::Pending, $now);
         $membership->activate($now);
         $this->prove($subscriber, $list->id, ConsentAct::Given, $consent, $now);
         $this->subscribers->save($subscriber);
@@ -163,6 +168,10 @@ final readonly class Subscriptions
 
         if (SubscriberStatus::Paused !== $subscriber->status) {
             $subscriber->activate($now);
+        }
+
+        if (null === $subscriber->externalId) {
+            $subscriber->linkExternalId($membership->pendingExternalId);
         }
 
         $membership->activate($now);
@@ -211,6 +220,17 @@ final readonly class Subscriptions
     }
 
     /**
+     * Adds a subscriber back to a list an automation removed them from, unless they asked to leave it since.
+     *
+     * @return bool `false` when an automation is not what removed them last, or as for `join()`
+     */
+    public function undoLeave(string $subscriberId, MailingList $list): bool
+    {
+        return $this->removedByAutomation($this->subscriber($subscriberId), $list->id)
+            && $this->join($subscriberId, $list, new ConsentEvidence(ConsentSource::Automation));
+    }
+
+    /**
      * Leaves one list, or every list with `null`. A subscriber left with no list is unsubscribed. The reason, when one
      * is given, is counted for the site without anything that names who gave it.
      *
@@ -223,12 +243,20 @@ final readonly class Subscriptions
         $left = false;
 
         foreach ($this->subscribers->memberships($subscriberId) as $membership) {
-            if (MembershipStatus::Unsubscribed !== $membership->status && (null === $listId || $membership->listId === $listId)) {
+            if (null !== $listId && $membership->listId !== $listId) {
+                continue;
+            }
+
+            if (MembershipStatus::Unsubscribed !== $membership->status) {
                 $membership->leave($now);
                 $this->subscribers->saveMembership($membership);
-                $this->prove($subscriber, $membership->listId, ConsentAct::Withdrawn, new ConsentEvidence($source), $now);
                 $left = true;
+            } elseif (ConsentSource::Automation === $source || !$this->removedByAutomation($subscriber, $membership->listId)) {
+                continue;
             }
+
+            // Kept too for a list an automation removed them from: `undoLeave()` no longer adds them back.
+            $this->prove($subscriber, $membership->listId, ConsentAct::Withdrawn, new ConsentEvidence($source), $now);
         }
 
         // A list that anyone may have asked for with the address does not keep subscribed someone who left the others.
@@ -295,7 +323,7 @@ final readonly class Subscriptions
         }
 
         if ($subscriber->isSuppressed()) {
-            $this->suppressions->suppress($subscriber->site, $subscriber->emailKey(), $subscriber->status->value);
+            $this->suppressions->suppress($subscriber->site, $subscriber->emailKey(), SubscriberStatus::Complained === $subscriber->status ? SuppressionReason::Complained : SuppressionReason::Bounced);
         }
 
         $this->engagement->forgetRecipientClicks($subscriber->id);
@@ -320,6 +348,24 @@ final readonly class Subscriptions
     public function announce(AudienceEventType $type, Subscriber $subscriber, ?string $listId, DateTimeImmutable $now): void
     {
         $this->events->dispatch(new AudienceChanged($type, $subscriber->id, $subscriber->site->key, $listId, $subscriber->externalId, $now));
+    }
+
+    /**
+     * The external id a subscription keeps until its confirmation. Every confirmation of one list opens the same link:
+     * after a request that gave another id, or none, whoever follows it may answer that one, and no id is kept.
+     */
+    private function awaiting(?string $externalId, Subscriber $subscriber, ?Membership $membership): ?string
+    {
+        $asked = $membership instanceof Membership && MembershipStatus::Pending === $membership->status;
+
+        return null !== $subscriber->externalId || ($asked && $externalId !== $membership->pendingExternalId) ? null : $externalId;
+    }
+
+    private function removedByAutomation(Subscriber $subscriber, string $listId): bool
+    {
+        $last = array_last(array_filter($this->consents->history($subscriber->site, $subscriber->emailKey()), static fn (ConsentRecord $record): bool => $record->listId === $listId));
+
+        return ConsentAct::Withdrawn === $last?->act && ConsentSource::Automation === $last->evidence->source;
     }
 
     private function requireProof(ConsentEvidence $consent): void

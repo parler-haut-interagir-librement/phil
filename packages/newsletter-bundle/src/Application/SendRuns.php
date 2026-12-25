@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\NewsletterBundle\Application\Event\SendRunCompleted;
 use Phil\NewsletterBundle\Application\Event\SendRunPaused;
 use Phil\NewsletterBundle\Application\Event\SendRunResumed;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
 use Phil\NewsletterBundle\Application\Exception\SendingBlocked;
+use Phil\NewsletterBundle\Application\Message\SendCampaign;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
 use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
 use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
 use Phil\NewsletterBundle\Domain\Contract\SendRunRepository;
+use Phil\NewsletterBundle\Domain\Contract\TemplateRepository;
 use Phil\NewsletterBundle\Domain\Enum\PauseReason;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
@@ -23,6 +26,7 @@ use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
+use Phil\NewsletterBundle\Domain\ValueObject\Layout;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\BatchDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -42,8 +46,9 @@ final readonly class SendRuns
     public const int PAGE = 500;
 
     /**
-     * @param BreakerPolicy|null $breaker `null` for no circuit breaker
-     * @param SendingCheck|null  $check   `null` for no check before sending
+     * @param BreakerPolicy|null      $breaker   `null` for no circuit breaker
+     * @param SendingCheck|null       $check     `null` for no check before sending
+     * @param TemplateRepository|null $templates `null` to keep no layout: each message then takes the template as it stands
      */
     public function __construct(
         private SendRunRepository $runs,
@@ -55,6 +60,7 @@ final readonly class SendRuns
         private ?SendingCheck $check = null,
         private ?MailingListRepository $lists = null,
         private ?SenderProfiles $profiles = null,
+        private ?TemplateRepository $templates = null,
     ) {
     }
 
@@ -80,26 +86,69 @@ final readonly class SendRuns
     }
 
     /**
-     * Starts the next send run of a campaign.
+     * The layout a campaign goes out with if it starts now, `null` when it names no template. Read once, then given to
+     * the campaign to compare with its approval and to the run to keep: read again, it could be another.
      */
-    public function start(Campaign $campaign): SendRun
+    public function layoutOf(Campaign $campaign): ?Layout
     {
-        return $this->next($campaign, \count($this->runs->ofCampaign($campaign->id)) + 1);
+        return null === $campaign->template || !$this->templates instanceof TemplateRepository ? null : Layout::of($this->templates->find($campaign->site, $campaign->template));
     }
 
     /**
-     * The send run that queues the messages of a campaign: its last one while it is still queuing them, else a new one.
+     * Starts the next send run of a campaign, whose messages all take the layout given, whatever becomes of the template.
+     *
+     * @param Layout|null $layout what `layoutOf()` gave
      */
-    public function current(Campaign $campaign): SendRun
+    public function start(Campaign $campaign, ?Layout $layout = null): SendRun
     {
-        $runs = $this->runs->ofCampaign($campaign->id);
-        $last = array_last($runs);
+        $number = \count($this->runs->ofCampaign($campaign->id)) + 1;
+        $run = new SendRun(SendRun::idFor($campaign->id, $number), $campaign->id, $number, $this->clock->now(), $this->profileOf($campaign));
+        $this->runs->create($run, $layout?->source);
 
-        if ($last instanceof SendRun && !$last->queuedAt instanceof DateTimeImmutable && !$last->status->hasEnded()) {
-            return $last;
+        return $run;
+    }
+
+    /**
+     * The send run that is still queuing the messages of a campaign; `null` when there is none, and one is to be started.
+     */
+    public function current(Campaign $campaign): ?SendRun
+    {
+        $last = array_last($this->runs->ofCampaign($campaign->id));
+
+        return $last instanceof SendRun && !$last->queuedAt instanceof DateTimeImmutable && !$last->status->hasEnded() ? $last : null;
+    }
+
+    /**
+     * The source of the layout the messages of a run take, empty for the house layout; `null` for a run that keeps none,
+     * started before version 0.9.
+     */
+    public function layoutSource(string $runId): ?string
+    {
+        return $this->runs->layout($runId);
+    }
+
+    /**
+     * Asks a worker again to queue the messages of the runs nobody seems to: the queue refused or lost the message that
+     * asked for it. A run is asked for again every quarter of an hour at most, during the day it started: an older one is
+     * left alone, since what it says may no longer be worth sending. A worker still at it is asked twice, and each
+     * message still goes out once.
+     *
+     * @return int how many runs were asked for again
+     */
+    public function askForStalled(): int
+    {
+        $now = $this->clock->now();
+        $before = $now->sub(new DateInterval('PT15M'));
+        $asked = 0;
+
+        foreach ($this->runs->stalled($now->sub(new DateInterval('PT24H')), $before) as $run) {
+            if ($this->runs->askAgain($run->id, $before, $now)) {
+                $this->bus->dispatch(new SendCampaign($run->campaignId, $run->id));
+                ++$asked;
+            }
         }
 
-        return $this->next($campaign, \count($runs) + 1);
+        return $asked;
     }
 
     /**
@@ -197,6 +246,12 @@ final readonly class SendRuns
 
         $this->events->dispatch(new SendRunResumed($run->id, $run->campaignId, $this->clock->now()));
         $this->queuePending($run->id);
+
+        if (!$run->queuedAt instanceof DateTimeImmutable) {
+            // Nobody may be queuing the rest any more: too old, the run is not asked for by the schedule.
+            $this->bus->dispatch(new SendCampaign($run->campaignId, $run->id));
+        }
+
         $this->settle($run);
     }
 
@@ -231,14 +286,6 @@ final readonly class SendRuns
         if ($this->runs->transition($run, $from)) {
             $this->runs->add($run->id, SendRunCounter::Skipped, $this->deliveries->skipPendingOfRun($run->id));
         }
-    }
-
-    private function next(Campaign $campaign, int $number): SendRun
-    {
-        $run = new SendRun(SendRun::idFor($campaign->id, $number), $campaign->id, $number, $this->clock->now(), $this->profileOf($campaign));
-        $this->runs->create($run);
-
-        return $run;
     }
 
     /**
@@ -282,7 +329,16 @@ final readonly class SendRuns
         $run->pause($reason, $this->clock->now());
 
         if ($this->runs->transition($run, SendRunStatus::Running)) {
-            $this->events->dispatch(new SendRunPaused($run->id, $run->campaignId, $reason, $this->clock->now()));
+            $this->events->dispatch(new SendRunPaused(
+                $run->id,
+                $run->campaignId,
+                $reason,
+                $this->clock->now(),
+                $run->sinceResume(SendRunCounter::Sent),
+                $run->sinceResume(SendRunCounter::Failed),
+                $run->sinceResume(SendRunCounter::Bounced),
+                $run->sinceResume(SendRunCounter::Complained),
+            ));
         }
     }
 }

@@ -12,7 +12,7 @@ return [
     'deptrac' => [
         // The application layer reads the published libraries it requires — bounce reports, addresses, mail authentication, Markdown,
         // webhook ids, URLs — and Symfony; the infrastructure integrates the optional phil/automations,
-        // phil/privacy-bundle and phil/standard-webhooks-bundle, required in development and suggested.
+        // phil/monitoring-bundle, phil/privacy-bundle and phil/standard-webhooks-bundle, required in development and suggested.
         'ruleset' => [
             'PhilNewsletterBundleApplication' => ['PhilNewsletterBundleDomain', 'DefaultAllowed', 'Forbidden', 'PhilBounceParser', 'PhilEmailAddress', 'PhilMailAuthCheck', 'PhilMarkup', 'PhilMarkupAdapter', 'PhilStandardWebhooks', 'PhilUrl'],
         ],
@@ -122,6 +122,7 @@ return [
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
                     'return 1 === \\(int\\) \\$this->connection->update\\(NewsletterSchema::SEND_RUNS, \\[',
+                    'return 1 === \\(int\\) \\$this->connection->executeStatement\\(',
                     '\\$minutes = \\(int\\) \\$local->format\\(.G.\\) \\* 60.*',
                     'return \\(int\\) \\$parts\\[1\\] \\* 60 \\+ \\(int\\) \\$parts\\[2\\];',
                 ],
@@ -147,6 +148,7 @@ return [
             'UnwrapArrayMap' => [
                 'ignoreSourceCodeByRegex' => [
                     'return array_map\\(Sql::string\\(\\.\\.\\.\\), \\$query->executeQuery\\(\\)->fetchFirstColumn\\(\\)\\);',
+                    'return array_map\\(Sql::string\\(\\.\\.\\.\\), \\$this->connection->fetchFirstColumn\\(.*CAMPAIGN_EDITORS.*',
                 ],
             ],
             // A Symfony lock releases itself when it is destroyed, at the return of the handler or on an exception: the

@@ -95,7 +95,7 @@ final class Newsletter
 
         if ($migrate) {
             $manager = $this->connection->createSchemaManager();
-            $manager->migrateSchema(NewsletterSchema::configure($manager->introspectSchema()));
+            $manager->migrateSchema(NewsletterSchema::configure($manager->introspectSchema(), $this->connection->getDatabasePlatform()));
         }
 
         $this->clock = new MockClock('2026-11-13 10:00:00 UTC');
@@ -137,7 +137,7 @@ final class Newsletter
      */
     public function sendRuns(?BreakerPolicy $breaker = null, ?SendingCheck $check = null, ?SenderProfiles $profiles = null): SendRuns
     {
-        return new SendRuns($this->runs, $this->deliveries, $this->bus, $this->events, $this->clock, $breaker, $check, $this->lists, $profiles);
+        return new SendRuns($this->runs, $this->deliveries, $this->bus, $this->events, $this->clock, $breaker, $check, $this->lists, $profiles, $this->templates);
     }
 
     public function twig(): Environment

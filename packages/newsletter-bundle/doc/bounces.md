@@ -5,7 +5,7 @@ A bounce changes the subscriber it is about:
 | Bounce | Effect |
 |---|---|
 | Hard: no such mailbox, domain gone | The address is suppressed: `bounced`, never mailed again |
-| Soft: mailbox full, server busy, message refused for its content or its sender's reputation | Counted, once for each message; at `bounces.soft_threshold`, three by default, the address is suppressed; a message delivered resets the count |
+| Soft: mailbox full, server busy, message refused for its content or its sender's reputation | Counted, once for each message; at `bounces.soft_threshold`, three by default, the address is suppressed; a message the transport accepts resets the count |
 | Complaint: an abuse report | The address is suppressed: `complained` |
 | A request to leave | The subscriber is unsubscribed |
 | An automatic reply, anything else | Nothing |
@@ -18,9 +18,22 @@ count once, and so does a report of the mailbox read twice. When a provider's ev
 own identifier of the message tells them apart. The notices counted are kept in `phil_newsletter_soft_bounce` until the
 subscriber is forgotten.
 
+The bundle knows that the transport accepted a message, not that it was delivered: most providers accept it, then report
+its failure minutes or hours later. A mailbox that is full for months may therefore never reach the threshold.
+
 A suppressed address is kept in `phil_newsletter_suppression` as an HMAC of the site and the address under the
 bundle's key: it survives the erasure of the subscriber without keeping the address. Each change is announced by an
 `AudienceChanged` event, `bounced` or `complained`.
+
+It is kept with its first cause, a `SuppressionReason` that `SuppressionRepository::reason()` reads, to answer the
+person who no longer gets anything:
+
+| `SuppressionReason` | Cause |
+|---|---|
+| `bounced` | The address refused a message for good |
+| `provider_bounced` | The provider kept the message: the address is on its own suppression list, from an earlier failure. Remove it there too before you write to it again |
+| `soft_bounces` | The address reached `bounces.soft_threshold` |
+| `complained` | The person reported a message as spam |
 
 ## The bounce mailbox
 
@@ -30,6 +43,12 @@ checked, reads each unread message without marking it, hands it to `phil/bounce-
 notifications, abuse reports, bounces written as text, automatic replies —, then marks it read, or deleted with
 `delete: true`. A message left for review is marked read and `\Flagged`, never deleted, for an operator to find in the
 folder. Every line and every message read is bounded.
+
+With `delete: true`, only the messages this reading handled are erased, by `UID EXPUNGE`, on a server that announces
+`UIDPLUS` or `IMAP4rev2`, as nearly all do. Another server only knows how to erase every message marked deleted in the
+folder, those another mail client marked included: **give the bounces a folder of their own**. A reading cut short
+leaves the messages it handled marked `\Deleted`; they are read, so no later reading handles them again, nor erases
+them.
 
 The client speaks implicit TLS only, on port 993 by default, as RFC 8314 recommends: the connection is encrypted from
 its first byte, and nothing is ever sent in clear. It does not speak STARTTLS on port 143, which an attacker on the path

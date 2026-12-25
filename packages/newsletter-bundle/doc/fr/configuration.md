@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74f27c996ed310a39c1e23e237241e78c572df236cd126b602204dbd9e300225 -->
+<!-- phil-dev source-sha256=524f8bc31c1f480e1be36b4a4bafa64a91260331932d73db516a6703984cdf29 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -94,7 +94,7 @@ phil_newsletter:
 | `preview_role` | `ROLE_ADMIN` | Le rôle auquel répond l'aperçu de l'éditeur. |
 | `approval.required` | `true` | Si une campagne n'est envoyée, ou démarrée à son heure, qu'une fois approuvée. Voir [Approbation](campaigns.md#approbation). |
 | `approval.role` | `ROLE_NEWSLETTER_APPROVER` | Le rôle qui approuve les campagnes. |
-| `approval.four_eyes` | `false` | Si l'approbateur doit être quelqu'un d'autre que l'auteur de la campagne. |
+| `approval.four_eyes` | `false` | Si l'approbateur doit être quelqu'un qui n'a ni écrit ni modifié la campagne. |
 | `circuit_breaker.enabled` | `true` | Met en pause une exécution d'envoi dont les échecs de transport, les rebonds ou les plaintes montent ; `circuit_breaker: false` le désactive. Voir [Les exécutions d'envoi et le disjoncteur](campaigns.md#les-exécutions-denvoi-et-le-disjoncteur). |
 | `circuit_breaker.minimum` | `100` | Les messages tentés, depuis le démarrage ou la reprise de l'exécution, avant que les parts soient lues. |
 | `circuit_breaker.transport_failure_rate` | `10` | La part des tentatives que le transport de courriel a refusées, en pourcentage, au-delà de laquelle l'exécution se met en pause. |

@@ -39,7 +39,7 @@ final class Subscriber
         public private(set) SubscriberStatus $status,
         public readonly DateTimeImmutable $createdAt,
     ) {
-        $this->externalId = $this->externalId($externalId);
+        $this->externalId = self::checkedExternalId($externalId);
     }
 
     /**
@@ -133,17 +133,9 @@ final class Subscriber
         $this->status = SubscriberStatus::Complained;
     }
 
-    /**
-     * A message delivered resets the count of soft bounces.
-     */
-    public function delivered(): void
-    {
-        $this->softBounces = 0;
-    }
-
     public function linkExternalId(?string $externalId): void
     {
-        $this->externalId = $this->externalId($externalId);
+        $this->externalId = self::checkedExternalId($externalId);
     }
 
     /**
@@ -167,7 +159,10 @@ final class Subscriber
         }
     }
 
-    private function externalId(?string $externalId): ?string
+    /**
+     * @throws InvalidNewsletterValue when it is empty, too long or holds a control character
+     */
+    public static function checkedExternalId(?string $externalId): ?string
     {
         if (null !== $externalId && ('' === $externalId || \strlen($externalId) > self::MAX_EXTERNAL_ID_LENGTH || 1 === preg_match('/[\x00-\x1F\x7F]/', $externalId))) {
             throw InvalidNewsletterValue::because(\sprintf('An external id is 1 to %d bytes, without control characters.', self::MAX_EXTERNAL_ID_LENGTH));

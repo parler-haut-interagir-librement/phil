@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5eb82883555392d4553bf1634cc1fa61b9d3e5ef2612b5e7b3ad7661b3367d28 -->
+<!-- phil-dev source-sha256=15f430837741627a878cc66065d2e862b6393c01b740498fe2edb6345dae9392 -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -10,6 +10,7 @@ Les instants sont des horodatages Unix.
 | `phil_newsletter_subscriber` | Les abonnés : adresse, identifiant externe, état, dates, rebonds souples |
 | `phil_newsletter_membership` | La place de chaque abonné sur chaque liste |
 | `phil_newsletter_campaign` | Les campagnes, avec leur auteur et leur approbation |
+| `phil_newsletter_campaign_editor` | Qui a modifié chaque campagne : une ligne par campagne et identifiant d'utilisateur |
 | `phil_newsletter_link` | Les liens que suit chaque campagne, par indice |
 | `phil_newsletter_delivery` | Une ligne par message à un abonné, avec l'exécution d'envoi qui l'a mis en file |
 | `phil_newsletter_template` | Les gabarits des administrateurs et des membres ; un gabarit partagé a un site vide |
@@ -17,7 +18,7 @@ Les instants sont des horodatages Unix.
 | `phil_newsletter_recipient_click` | Les clics par destinataire, pour les campagnes qui l'ont choisi |
 | `phil_newsletter_unsubscribe_reason` | Les raisons de partir, un total par site, liste, raison et jour |
 | `phil_newsletter_suppression` | Les adresses supprimées, sous forme d'empreintes à clé |
-| `phil_newsletter_send_run` | Une ligne par tentative d'envoi d'une campagne : son profil d'expéditeur, son état, ses comptes et ses dates |
+| `phil_newsletter_send_run` | Une ligne par tentative d'envoi d'une campagne : son profil d'expéditeur, sa mise en page, son état, ses comptes et ses dates |
 | `phil_newsletter_soft_bounce` | Les rebonds souples déjà comptés : l'abonné, et une empreinte du message dont chacun parle |
 | `phil_newsletter_consent` | La preuve des consentements : une ligne par changement, l'adresse sous forme d'empreinte à clé |
 
@@ -52,8 +53,9 @@ sites, les clés et les identifiants sont comparés tels qu'ils sont écrits : l
 |---|---|
 | `phil_newsletter_list` | `id`, `site`, `list_key` |
 | `phil_newsletter_subscriber` | `id`, `site`, `email_key`, `external_id` |
-| `phil_newsletter_membership` | `subscriber_id`, `list_id` |
+| `phil_newsletter_membership` | `subscriber_id`, `list_id`, `pending_external_id` |
 | `phil_newsletter_campaign` | `id`, `site`, `list_id` |
+| `phil_newsletter_campaign_editor` | `campaign_id`, `editor` |
 | `phil_newsletter_link` | `campaign_id`, `url_hash` |
 | `phil_newsletter_delivery` | `id`, `subscriber_id`, `campaign_id`, `run_id` |
 | `phil_newsletter_template` | `site`, `template_key` |
@@ -72,8 +74,10 @@ les octets : leurs colonnes gardent la valeur par défaut.
 
 ### Mise à niveau depuis 0.8
 
-La version 0.9 ajoute les tables `phil_newsletter_consent` et `phil_newsletter_soft_bounce`, vides, et la colonne
-`sender_profile` de `phil_newsletter_send_run`, qui accepte un null. Avec l'ORM, `doctrine:migrations:diff` écrit la
+La version 0.9 ajoute les tables `phil_newsletter_consent`, `phil_newsletter_soft_bounce` et
+`phil_newsletter_campaign_editor`, vides, et les colonnes `sender_profile`, `layout` et `asked_at` de
+`phil_newsletter_send_run`, `approved_layout` de `phil_newsletter_campaign` et `pending_external_id` de
+`phil_newsletter_membership`, qui acceptent un null. Avec l'ORM, `doctrine:migrations:diff` écrit la
 migration ; sans lui, `migrateSchema()` ci-dessus le fait.
 
 Les exécutions déjà là ne gardent aucun profil : elles comptent sous celui que nomme aujourd'hui leur campagne ou leur
@@ -118,4 +122,5 @@ Un compte de clics ou de raisons est l'insertion d'une ligne à zéro si elle n'
 seul `UPDATE` qui en ajoute un, pour qu'aucun clic ne soit perdu au profit d'un autre au même instant.
 
 Les tables ne contiennent ni adresse IP ni agent utilisateur ; les raisons de partir et les clics dans un total ne
-nomment personne. L'auteur et l'approbateur d'une campagne sont des identifiants d'utilisateur de l'équipe, non d'abonnés.
+nomment personne. L'auteur, les personnes qui ont modifié une campagne et son approbateur sont des identifiants
+d'utilisateur de l'équipe, non d'abonnés.

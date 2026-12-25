@@ -9,7 +9,7 @@ use Phil\NewsletterBundle\Application\Message\DispatchDueCampaigns;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * Starts the scheduled campaigns whose time has come.
+ * Asks again for the campaigns whose messages nobody queues, then starts the scheduled ones whose time has come.
  */
 #[AsMessageHandler]
 final readonly class DispatchDueCampaignsHandler
@@ -21,6 +21,7 @@ final readonly class DispatchDueCampaignsHandler
 
     public function __invoke(DispatchDueCampaigns $message): void
     {
+        $this->campaigns->askForStalled();
         $this->campaigns->startDue();
     }
 }

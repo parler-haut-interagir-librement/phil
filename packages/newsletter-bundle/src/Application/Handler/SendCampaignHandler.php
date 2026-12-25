@@ -14,7 +14,9 @@ use Phil\NewsletterBundle\Domain\Enum\CampaignStatus;
 use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
+use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\BatchDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -42,6 +44,7 @@ final readonly class SendCampaignHandler
         private ClockInterface $clock,
         private SendRuns $runs,
         private bool $approvalRequired = true,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -53,21 +56,12 @@ final readonly class SendCampaignHandler
             return;
         }
 
-        if (CampaignStatus::Draft === $campaign->status || CampaignStatus::Scheduled === $campaign->status) {
-            if ($this->approvalRequired && !$campaign->isApproved()) {
-                return;
-            }
+        $run = $this->runOf($campaign, $message->runId);
 
-            $campaign->start($this->approvalRequired);
-            $this->campaigns->save($campaign);
-        }
-
-        if (CampaignStatus::Sending !== $campaign->status) {
+        if (!$run instanceof SendRun) {
             return;
         }
 
-        $run = null === $message->runId ? null : $this->runs->find($message->runId);
-        $run ??= $this->runs->current($campaign);
         $now = $this->clock->now();
 
         if (SendRunStatus::Cancelled !== $run->status) {
@@ -99,5 +93,39 @@ final readonly class SendCampaignHandler
 
         $campaign->finish($this->clock->now());
         $this->campaigns->save($campaign);
+    }
+
+    /**
+     * The run that queues the messages of the campaign, started when there is none; `null` when the campaign is not to
+     * be sent. A run already started keeps the layout that was approved: only a new one compares it.
+     */
+    private function runOf(Campaign $campaign, ?string $runId): ?SendRun
+    {
+        if (CampaignStatus::Sending === $campaign->status) {
+            $run = (null === $runId ? null : $this->runs->find($runId)) ?? $this->runs->current($campaign);
+
+            if ($run instanceof SendRun) {
+                return $run;
+            }
+        } elseif (!\in_array($campaign->status, [CampaignStatus::Draft, CampaignStatus::Scheduled], true)) {
+            return null;
+        }
+
+        $layout = $this->runs->layoutOf($campaign);
+
+        if ($this->approvalRequired && !$campaign->isApprovedWith($layout)) {
+            $this->logger?->error('The campaign {campaign} is not sent: it awaits its approval, or its template changed since.', ['campaign' => $campaign->id]);
+
+            return null;
+        }
+
+        $run = $this->runs->start($campaign, $layout);
+
+        if (CampaignStatus::Sending !== $campaign->status) {
+            $campaign->start($this->approvalRequired, $layout);
+            $this->campaigns->save($campaign);
+        }
+
+        return $run;
     }
 }

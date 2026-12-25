@@ -69,12 +69,43 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
     }
 
     #[Override]
+    public function linkExternalId(string $id, string $externalId): void
+    {
+        $this->connection->executeStatement(\sprintf('UPDATE %s SET external_id = ? WHERE id = ? AND external_id IS NULL', NewsletterSchema::SUBSCRIBERS), [$externalId, $id]);
+    }
+
+    #[Override]
+    public function forgetPendingExternalId(string $externalId): void
+    {
+        $this->connection->update(NewsletterSchema::MEMBERSHIPS, ['pending_external_id' => null], ['pending_external_id' => $externalId]);
+    }
+
+    #[Override]
     public function remove(string $id): void
     {
         $this->connection->delete(NewsletterSchema::MEMBERSHIPS, ['subscriber_id' => $id]);
         $this->connection->delete(NewsletterSchema::SUBSCRIBERS, ['id' => $id]);
         // After the subscriber, whose row a count in progress holds: it keeps no notice of someone forgotten.
         $this->connection->delete(NewsletterSchema::SOFT_BOUNCES, ['subscriber_id' => $id]);
+    }
+
+    #[Override]
+    public function messageAccepted(string $id, DateTimeImmutable $now): void
+    {
+        $this->connection->update(NewsletterSchema::SUBSCRIBERS, ['soft_bounces' => 0], ['id' => $id]);
+        $this->connection->executeStatement(
+            \sprintf('UPDATE %s SET status = ?, paused_until = NULL WHERE id = ? AND status = ? AND paused_until <= ?', NewsletterSchema::SUBSCRIBERS),
+            [SubscriberStatus::Active->value, $id, SubscriberStatus::Paused->value, $now->getTimestamp()],
+        );
+    }
+
+    #[Override]
+    public function saveSuppressed(Subscriber $subscriber): void
+    {
+        $this->connection->executeStatement(
+            \sprintf('UPDATE %s SET status = ? WHERE id = ? AND status <> ?', NewsletterSchema::SUBSCRIBERS),
+            [$subscriber->status->value, $subscriber->id, SubscriberStatus::Complained->value],
+        );
     }
 
     #[Override]
@@ -109,7 +140,18 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
             'status' => $membership->status->value,
             'changed_at' => $membership->changedAt->getTimestamp(),
             'confirmation_sent_at' => $membership->confirmationSentAt?->getTimestamp(),
+            'pending_external_id' => $membership->pendingExternalId,
         ], ['subscriber_id', 'list_id']);
+    }
+
+    #[Override]
+    public function saveRefused(Membership $membership): void
+    {
+        $this->connection->update(
+            NewsletterSchema::MEMBERSHIPS,
+            ['status' => $membership->status->value, 'changed_at' => $membership->changedAt->getTimestamp(), 'pending_external_id' => null],
+            ['subscriber_id' => $membership->subscriberId, 'list_id' => $membership->listId, 'status' => MembershipStatus::Pending->value],
+        );
     }
 
     #[Override]
@@ -121,7 +163,7 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
     #[Override]
     public function membership(string $subscriberId, string $listId): ?Membership
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT subscriber_id, list_id, status, changed_at, confirmation_sent_at FROM %s WHERE subscriber_id = ? AND list_id = ?', NewsletterSchema::MEMBERSHIPS), [$subscriberId, $listId]);
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT subscriber_id, list_id, status, changed_at, confirmation_sent_at, pending_external_id FROM %s WHERE subscriber_id = ? AND list_id = ?', NewsletterSchema::MEMBERSHIPS), [$subscriberId, $listId]);
 
         return false === $row ? null : $this->membershipOf($row);
     }
@@ -129,7 +171,7 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
     #[Override]
     public function memberships(string $subscriberId): array
     {
-        return array_map($this->membershipOf(...), $this->connection->fetchAllAssociative(\sprintf('SELECT subscriber_id, list_id, status, changed_at, confirmation_sent_at FROM %s WHERE subscriber_id = ? ORDER BY list_id', NewsletterSchema::MEMBERSHIPS), [$subscriberId]));
+        return array_map($this->membershipOf(...), $this->connection->fetchAllAssociative(\sprintf('SELECT subscriber_id, list_id, status, changed_at, confirmation_sent_at, pending_external_id FROM %s WHERE subscriber_id = ? ORDER BY list_id', NewsletterSchema::MEMBERSHIPS), [$subscriberId]));
     }
 
     #[Override]
@@ -189,6 +231,6 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
      */
     private function membershipOf(array $row): Membership
     {
-        return new Membership(Sql::string($row['subscriber_id']), Sql::string($row['list_id']), MembershipStatus::from(Sql::string($row['status'])), Sql::instant($row['changed_at']), Sql::nullableInstant($row['confirmation_sent_at']));
+        return new Membership(Sql::string($row['subscriber_id']), Sql::string($row['list_id']), MembershipStatus::from(Sql::string($row['status'])), Sql::instant($row['changed_at']), Sql::nullableInstant($row['confirmation_sent_at']), Sql::nullableString($row['pending_external_id']));
     }
 }

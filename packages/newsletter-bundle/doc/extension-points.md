@@ -21,18 +21,20 @@ change them, and its CHANGELOG says how.
 
 The repositories are services too, by their interfaces under `Phil\NewsletterBundle\Domain\Contract`:
 `MailingListRepository`, `SubscriberRepository`, `CampaignRepository`, `DeliveryRepository`, `TemplateRepository`,
-`EngagementRepository`, `SuppressionRepository`, `SendRunRepository` and `ConsentRepository`. A `SendRunRepository` adds to a count in the
-store, never writes it over, and changes a run's state only from the state it was read in, so that the workers of one
-run lose nothing to each other.
+`EngagementRepository`, `SuppressionRepository`, `SendRunRepository` and `ConsentRepository`. A `SendRunRepository` adds
+to a count in the store, never writes it over, and changes a run's state only from the state it was read in, so that the
+workers of one run lose nothing to each other. In the same way, `SubscriberRepository::messageAccepted()`,
+`saveSuppressed()` and `saveRefused()`, and `DeliveryRepository::save()`, write only what they are about, and never
+insert a row: the person may have left, or been forgotten, while the mail server was waited for.
 
 ## Events
 
 | Event | Dispatched |
 |---|---|
-| `Phil\NewsletterBundle\Application\Event\AudienceChanged` | After each change of a subscriber is saved: its type, the subscriber's id, the site, the list and the external id |
+| `Phil\NewsletterBundle\Application\Event\AudienceChanged` | After each change of a subscriber is saved: its type, the subscriber's id, the site, the list and the external id, once tied to the subscriber |
 | `Phil\NewsletterBundle\Application\Event\LinkClicked` | After a click is counted per recipient |
 | `Phil\NewsletterBundle\Application\Event\CampaignApproved` | After an approval is saved: the campaign's id and the instant |
-| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | After a send run is paused, by the check before sending, its circuit breaker or an operator: the run's and the campaign's ids, the `PauseReason` and the instant |
+| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | After a send run is paused, by the check before sending, its circuit breaker or an operator: the run's and the campaign's ids, the `PauseReason`, the instant, and how many messages were sent, failed, bounced and complained since the run started or was last resumed |
 | `Phil\NewsletterBundle\Application\Event\SendRunResumed` | After an operator resumed a send run: the run's and the campaign's ids and the instant |
 | `Phil\NewsletterBundle\Application\Event\SendRunCompleted` | After every message of a send run was sent or skipped: the run's and the campaign's ids and the instant |
 

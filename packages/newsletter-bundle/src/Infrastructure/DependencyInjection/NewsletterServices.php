@@ -25,6 +25,8 @@ use Phil\MailAuthCheck\MailAuthCheck;
 use Phil\Markup\Adapter\DefaultCompiler;
 use Phil\Markup\Adapter\SanitizerPurifier;
 use Phil\Markup\Markup;
+use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
+use Phil\MonitoringBundle\PhilMonitoringBundle;
 use Phil\NewsletterBundle\Application\ApprovalPolicy;
 use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
 use Phil\NewsletterBundle\Application\Campaigns;
@@ -92,6 +94,7 @@ use Phil\NewsletterBundle\Infrastructure\Http\ClickController;
 use Phil\NewsletterBundle\Infrastructure\Http\PreviewController;
 use Phil\NewsletterBundle\Infrastructure\Http\SubscriptionController;
 use Phil\NewsletterBundle\Infrastructure\Imap\ImapBounceMailbox;
+use Phil\NewsletterBundle\Infrastructure\Monitoring\SendRunsHealthCheck;
 use Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy;
 use Phil\NewsletterBundle\Infrastructure\RateLimiter\RateLimiterSendThrottle;
 use Phil\NewsletterBundle\Infrastructure\RateLimiter\SubscriptionRateLimiter;
@@ -117,7 +120,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
 
 /**
  * The services of the bundle, from its processed configuration. The optional integrations — `phil/automations`,
- * `phil/privacy-bundle`, Symfony's RemoteEvent, `phil/standard-webhooks-bundle`, the ORM's schema listener — are
+ * `phil/privacy-bundle`, `phil/monitoring-bundle`, Symfony's RemoteEvent, `phil/standard-webhooks-bundle`, the ORM's schema listener — are
  * registered only when their packages are installed and, for the webhooks and the mailbox, configured.
  */
 final class NewsletterServices
@@ -193,7 +196,7 @@ final class NewsletterServices
             service(SendRunRepository::class), service(DeliveryRepository::class), service('messenger.default_bus'), service('event_dispatcher'), $clock,
             true === $breaker['enabled'] ? inline_service(BreakerPolicy::class)->args([self::integer($breaker['minimum']), $breaker['transport_failure_rate'], $breaker['bounce_rate'], $breaker['complaint_rate']]) : null,
             self::beforeSending($services, $builder, self::array($config['before_sending']), $clock, self::string($config['rate_limiter_storage'])),
-            service(MailingListRepository::class), service(SenderProfiles::class),
+            service(MailingListRepository::class), service(SenderProfiles::class), service(TemplateRepository::class),
         ]);
         $services->set(Campaigns::class)->args([
             service(CampaignRepository::class), service(DeliveryRepository::class), service(EngagementRepository::class), service('messenger.default_bus'), $clock,
@@ -332,7 +335,7 @@ final class NewsletterServices
     {
         $bus = service('messenger.default_bus');
         $services->set(SendCampaignHandler::class)
-            ->args([service(CampaignRepository::class), service(DeliveryRepository::class), service(SegmentResolver::class), $bus, $clock, service(SendRuns::class), $approvalRequired])
+            ->args([service(CampaignRepository::class), service(DeliveryRepository::class), service(SegmentResolver::class), $bus, $clock, service(SendRuns::class), $approvalRequired, service('logger')->nullOnInvalid()])
             ->tag('messenger.message_handler');
         $services->set(SendDeliveryHandler::class)
             ->args([
@@ -390,6 +393,10 @@ final class NewsletterServices
             $services->set(NewsletterPrivacy::class)
                 ->args([service(SubscriberRepository::class), service(MailingListRepository::class), service(DeliveryRepository::class), service(EngagementRepository::class), service(Subscriptions::class), service(Consents::class)])
                 ->autoconfigure();
+        }
+
+        if (interface_exists(HealthCheck::class)) {
+            $services->set(SendRunsHealthCheck::class)->args([service(SendRunRepository::class)])->tag(PhilMonitoringBundle::HEALTH_CHECK_TAG);
         }
 
         $consumers = self::array(self::array($config['bounces'])['remote_event_consumers']);

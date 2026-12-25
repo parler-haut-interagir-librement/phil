@@ -204,6 +204,7 @@ Phil\NewsletterBundle\Application\Handler\SendCampaignHandler
   argument 4: @clock
   argument 5: @Phil\NewsletterBundle\Application\SendRuns
   argument 6: false
+  argument 7: @logger (null on invalid)
 Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler
   class: (none)
   public: no
@@ -275,6 +276,7 @@ Phil\NewsletterBundle\Application\SendRuns
   argument 6: @Phil\NewsletterBundle\Application\Sending\SendingCheck
   argument 7: @Phil\NewsletterBundle\Domain\Contract\MailingListRepository
   argument 8: @Phil\NewsletterBundle\Application\Sending\SenderProfiles
+  argument 9: @Phil\NewsletterBundle\Domain\Contract\TemplateRepository
 Phil\NewsletterBundle\Application\Sending\MessageComposer
   class: (none)
   public: no
@@ -492,6 +494,13 @@ Phil\NewsletterBundle\Infrastructure\Http\SubscriptionController
   argument 9: @translator
   argument 10: '1'
   argument 11: @phil_newsletter.subscription_limiter
+Phil\NewsletterBundle\Infrastructure\Monitoring\SendRunsHealthCheck
+  class: (none)
+  public: no
+  tag phil_monitoring.health_check: [
+      0 => []
+    ]
+  argument 0: @Phil\NewsletterBundle\Domain\Contract\SendRunRepository
 Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy
   class: (none)
   public: no

@@ -160,7 +160,7 @@ of the bundle stands it:
 | `DeliverAudienceWebhook` | Every attempt of an event carries the same `webhook-id`, by which the receiver drops a duplicate |
 | `FetchBounces` | Read under the lock `phil_newsletter.bounce_mailbox`: a second reader handles nothing, rather than counting each soft bounce twice |
 | `SendConfirmation` | Sent under a lock of its subscription: of two workers at once, one sends nothing; the subscription keeps when the email left, and a message delivered again afterwards sends nothing until the person subscribes again |
-| `DispatchDueCampaigns` | A started campaign is no longer due; of two workers at once, the second cannot create the same send run, fails, and finds the campaign started when it retries |
+| `DispatchDueCampaigns` | A campaign nobody queues is asked for again once a quarter of an hour, whoever asks. A started campaign is no longer due; of two workers at once, the second cannot create the same send run, fails, and finds the campaign started when it retries |
 
 The two locks are taken from `lock.factory` when the application defines it, without waiting: install `symfony/lock`,
 and give it a store every worker shares, such as Redis or the database, when the workers run on several hosts. Set the

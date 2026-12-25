@@ -9,6 +9,7 @@ use Phil\BounceParser\Webhook\ProviderVerdict;
 use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
+use Phil\NewsletterBundle\Domain\Enum\SuppressionReason;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
@@ -19,12 +20,14 @@ use Phil\NewsletterBundle\Tests\Unit\Fixture\ProviderEvents;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Mailer\Bridge\Mailgun\RemoteEvent\MailgunPayloadConverter;
 use Symfony\Component\Mailer\Bridge\Mailomat\RemoteEvent\MailomatPayloadConverter;
 use Symfony\Component\RemoteEvent\Event\Mailer\MailerDeliveryEvent;
 use Symfony\Component\RemoteEvent\Event\Mailer\MailerEngagementEvent;
 use Symfony\Component\RemoteEvent\RemoteEvent;
 
 #[CoversClass(MailerEventConsumer::class)]
+#[CoversClass(BounceHandler::class)]
 final class RemoteEventTest extends TestCase
 {
     public function testAProvidersEventsBounceComplainOrUnsubscribe(): void
@@ -78,6 +81,31 @@ final class RemoteEventTest extends TestCase
             ProviderVerdict::Complaint => [SubscriberStatus::Complained, 0, true],
             ProviderVerdict::Unsubscribe => [SubscriberStatus::Unsubscribed, 0, false],
         }, [$subscriber?->status, $subscriber?->softBounces, $newsletter->suppressions->isSuppressed(Site::default(), ProviderEvents::EMAIL)]);
+    }
+
+    /**
+     * Four causes, four reasons: whoever answers the person can say why they get nothing.
+     */
+    public function testTheReasonOfASuppressionTellsItsCause(): void
+    {
+        $mailgun = static fn (int $code, string $reason, string $severity = 'permanent', string $id = 'm'): RemoteEvent => new MailgunPayloadConverter()->convert(['event' => 'failed', 'id' => $id, 'severity' => $severity, 'timestamp' => 1793896434.5, 'recipient' => ProviderEvents::EMAIL, 'reason' => $reason, 'delivery-status' => ['code' => $code, 'message' => '']]);
+
+        foreach ([
+            [SuppressionReason::Bounced, [$mailgun(550, 'bounce')]],
+            [SuppressionReason::SuppressedByProvider, [$mailgun(605, 'suppress-bounce')]],
+            [SuppressionReason::Complained, [$mailgun(607, 'suppress-complaint')]],
+            [SuppressionReason::SoftBounces, [$mailgun(452, 'generic', 'temporary', 'm1'), $mailgun(452, 'generic', 'temporary', 'm2')]],
+            [null, [$mailgun(606, 'suppress-unsubscribe')]],
+        ] as [$reason, $events]) {
+            $newsletter = new Newsletter();
+            $newsletter->subscriptions->subscribe($newsletter->list('news', false), ProviderEvents::EMAIL, Newsletter::consent());
+
+            foreach ($events as $event) {
+                $this->consumer($newsletter, 2)->consume($event);
+            }
+
+            self::assertSame($reason, $newsletter->suppressions->reason(Site::default(), ProviderEvents::EMAIL));
+        }
     }
 
     public function testADelayReportedAgainCountsOnceWhenTheEventNamesNoDelivery(): void

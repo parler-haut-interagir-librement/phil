@@ -7,6 +7,7 @@ namespace Phil\NewsletterBundle\Infrastructure\Dbal;
 use Doctrine\DBAL\Connection;
 use Override;
 use Phil\NewsletterBundle\Domain\Contract\SuppressionRepository;
+use Phil\NewsletterBundle\Domain\Enum\SuppressionReason;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
@@ -27,12 +28,12 @@ final readonly class DbalSuppressionRepository implements SuppressionRepository
     }
 
     #[Override]
-    public function suppress(Site $site, string $emailKey, string $reason): void
+    public function suppress(Site $site, string $emailKey, SuppressionReason $reason): void
     {
         Sql::insertUnlessPresent($this->connection, NewsletterSchema::SUPPRESSIONS, [
             'site' => $site->key,
             'email_hash' => $this->hash($site, $emailKey),
-            'reason' => substr($reason, 0, 16),
+            'reason' => $reason->value,
             'created_at' => $this->clock->now()->getTimestamp(),
         ], ['site', 'email_hash']);
     }
@@ -40,7 +41,20 @@ final readonly class DbalSuppressionRepository implements SuppressionRepository
     #[Override]
     public function isSuppressed(Site $site, string $emailKey): bool
     {
-        return false !== $this->connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE site = ? AND email_hash = ?', NewsletterSchema::SUPPRESSIONS), [$site->key, $this->hash($site, $emailKey)]);
+        return null !== $this->stored($site, $emailKey);
+    }
+
+    #[Override]
+    public function reason(Site $site, string $emailKey): ?SuppressionReason
+    {
+        return SuppressionReason::tryFrom($this->stored($site, $emailKey) ?? '');
+    }
+
+    private function stored(Site $site, string $emailKey): ?string
+    {
+        $reason = $this->connection->fetchOne(\sprintf('SELECT reason FROM %s WHERE site = ? AND email_hash = ?', NewsletterSchema::SUPPRESSIONS), [$site->key, $this->hash($site, $emailKey)]);
+
+        return false === $reason ? null : Sql::string($reason);
     }
 
     private function hash(Site $site, string $emailKey): string

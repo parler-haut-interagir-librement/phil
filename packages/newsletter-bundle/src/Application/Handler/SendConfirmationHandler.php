@@ -10,6 +10,7 @@ use Phil\EmailAddress\EmailAddress;
 use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\EmailAddress\MailDomain;
 use Phil\NewsletterBundle\Application\Content\ContentRenderer;
+use Phil\NewsletterBundle\Application\Exception\MailNotSent;
 use Phil\NewsletterBundle\Application\Message\SendConfirmation;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
 use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
@@ -30,9 +31,11 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\LockInterface;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Twig\Environment;
 
@@ -51,7 +54,7 @@ use Twig\Environment;
  *
  * The email goes through Symfony Mailer's transports, never `MailerInterface`: with `SendEmailMessage` routed to a
  * Messenger transport, the address and the signed link would wait in a second queue. A refusal of the transport is
- * thrown, and Messenger retries the `SendConfirmation` message, which carries identifiers only. A transport past the
+ * thrown as `MailNotSent`, which does not name the address, and Messenger retries the `SendConfirmation` message, which carries identifiers only. A transport past the
  * limit of its own rate limiter throws a `RecoverableMessageHandlingException` instead, whose delay is the limiter's:
  * Messenger tries the message again once the limiter allows it, whatever its retry strategy.
  *
@@ -127,7 +130,7 @@ final readonly class SendConfirmationHandler
 
         if (false === $mailDomain?->acceptsMail()) {
             $membership->refuse($this->clock->now());
-            $this->subscribers->saveMembership($membership);
+            $this->subscribers->saveRefused($membership);
             $this->logger->notice('The confirmation of subscriber {subscriber} to list {list} was not sent: the domain of the address receives no mail ({mail_domain}).', [
                 'subscriber' => $subscriber->id,
                 'list' => $list->id,
@@ -154,12 +157,16 @@ final readonly class SendConfirmationHandler
 
         $this->authentication?->warn($profile);
 
+        $id = 'confirm-'.substr(hash('sha256', $subscriber->id.$list->id), 0, 24);
+
         try {
-            $this->transport->send($this->composer->compose('confirm-'.substr(hash('sha256', $subscriber->id.$list->id), 0, 24), $subscriber, $profile, $rendered, '', $list, false));
+            $this->transport->send($this->composer->compose($id, $subscriber, $profile, $rendered, '', $list, false));
         } catch (RateLimitExceededException $rateLimitExceededException) {
             $delay = (int) ceil(((float) $rateLimitExceededException->getRetryAfter()->format('U.u') - (float) $this->clock->now()->format('U.u')) * 1000);
 
             throw new RecoverableMessageHandlingException('The rate limit of the mail transport is exceeded.', 0, $rateLimitExceededException, max(0, $delay));
+        } catch (TransportExceptionInterface|MimeException $failure) {
+            throw MailNotSent::because($id, $failure);
         }
 
         $this->subscribers->markConfirmationSent($subscriber->id, $list->id, $this->clock->now());

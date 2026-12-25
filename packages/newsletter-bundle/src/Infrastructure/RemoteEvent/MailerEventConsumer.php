@@ -20,7 +20,7 @@ use Symfony\Component\RemoteEvent\RemoteEvent;
  * The events a mail provider's webhook sends, as Symfony's Webhook component and the provider's Mailer bridge parse
  * them: a deferral is a soft bounce, a spam report a complaint, an unsubscription a request to leave. The type of a
  * bounced or dropped message is read in the provider's payload: only a permanent failure, or one of an unknown type, is a
- * hard bounce. The delivery is found by the metadata the bundle set on the message.
+ * hard bounce, and an address the provider already held as bad is told apart. The delivery is found by the metadata the bundle set on the message.
  *
  * The bundle registers it as the consumer of each webhook route that `bounces.remote_event_consumers` names, one
  * `remote_event.consumer` tag per route.
@@ -53,7 +53,7 @@ final readonly class MailerEventConsumer implements ConsumerInterface
         $delivery = $event->getMetadata()[MessageComposer::METADATA] ?? null;
         // Mailomat names the event where the others name the message, which it puts in the payload.
         $message = $event->getPayload()['messageUuid'] ?? null;
-        $this->bounces->handleEvent($kind, $event->getRecipientEmail(), \is_string($delivery) ? $delivery : null, \is_string($message) ? $message : $event->getId());
+        $this->bounces->handleEvent($kind, $event->getRecipientEmail(), \is_string($delivery) ? $delivery : null, \is_string($message) ? $message : $event->getId(), ProviderBounce::wasSuppressed($event->getPayload()));
     }
 
     private function delivery(MailerDeliveryEvent $event): ?BounceKind
