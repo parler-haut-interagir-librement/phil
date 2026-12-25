@@ -11,9 +11,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
 /**
- * The framing written by the bundle itself, without phil/browser-security-bundle: the decision is kept on the request,
- * and the response gets a `Content-Security-Policy` header of its own with `frame-ancestors` — beside any other policy
- * the application sends, which the browser enforces too —, and loses `X-Frame-Options` when it is allowed.
+ * The framing written by the bundle itself, with or without phil/browser-security-bundle: the decision is kept on
+ * the request, and the response gets a `Content-Security-Policy` header of its own with `frame-ancestors` — beside any
+ * other policy the application sends, which the browser enforces too —, and loses `X-Frame-Options` when it is allowed.
  */
 final readonly class HeaderFraming implements FramingPolicy
 {

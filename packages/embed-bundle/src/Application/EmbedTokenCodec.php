@@ -30,7 +30,7 @@ final readonly class EmbedTokenCodec
 
     public const int MAX_LENGTH = 2048;
 
-    /** @var non-empty-array<string, SigningKey> */
+    /** @var non-empty-array<array-key, SigningKey> an identifier of digits alone, as "1", is an integer key in PHP */
     private array $keys;
 
     private string $signer;
@@ -45,6 +45,10 @@ final readonly class EmbedTokenCodec
         private ClockInterface $clock,
         private bool $allowLocalhost = false,
     ) {
+        if ([] === $keys) {
+            throw InvalidEmbed::because('Embed tokens need one key at least.');
+        }
+
         $byId = [];
 
         foreach ($keys as $key) {
@@ -55,12 +59,8 @@ final readonly class EmbedTokenCodec
             $byId[$key->id] = $key;
         }
 
-        if ([] === $byId) {
-            throw InvalidEmbed::because('Embed tokens need one key at least.');
-        }
-
         $this->keys = $byId;
-        $this->signer = array_key_first($byId);
+        $this->signer = $keys[0]->id;
     }
 
     public function encode(EmbedClaims $claims): string

@@ -6,6 +6,23 @@ All notable changes to `phil/embed-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.7-alpha.
+
+### Fixed
+
+- A first key whose identifier is made of digits alone, as the `1` of the recipe and the README, signs the tokens: every
+  page of the site answered 500. Existing configurations need no change.
+
+### Security
+
+- With `phil/browser-security-bundle`, a valid token let any site frame the page when no content security policy was
+  enforced: a policy only reported, none at all, a route that disables it, or a policy a controller writes without
+  `frame-ancestors`. The response now also carries a `Content-Security-Policy` header of its own, with `frame-ancestors`
+  alone: the token's origin, or `'none'` for a token that is refused. A response may thus send two such headers, which
+  the browser enforces both.
+
 ## 0.1.6-alpha - 2026-12-22
 
 ### Security
