@@ -24,28 +24,43 @@ final readonly class TarReader
      */
     private const int RECORD = 10240;
 
+    /** @var resource */
+    private mixed $stream;
+
+    /**
+     * Opens the archive once, for every read: a file put in its place later is not the one read.
+     */
     public function __construct(
         private string $file,
     ) {
+        $stream = @fopen($file, 'r');
+
+        if (false === $stream) {
+            throw BackupFailed::because(\sprintf('The archive %s cannot be read.', $file));
+        }
+
+        $this->stream = $stream;
     }
 
     /**
      * Calls the visitor with each entry, in order, with a function that copies a file's content to a path or into a
      * stream, and with one that gives the SHA-256 of that content in hexadecimal; each entry's content is read at most
-     * once, and the content the visitor does not read is skipped.
+     * once, and the content the visitor does not read is skipped. A content announced longer than what is left of the
+     * archive is refused before the visitor sees its entry, and a copy or a digest that falls short is a failure.
      *
      * @param callable(TarEntry, Closure(string|resource): void, Closure(): string): void $visitor
      */
     public function read(callable $visitor): void
     {
-        $stream = @fopen($this->file, 'r');
+        $stream = $this->stream;
+        rewind($stream);
+        $length = fstat($stream)['size'] ?? 0;
 
-        if (false === $stream) {
-            throw BackupFailed::because(\sprintf('The archive %s cannot be read.', $this->file));
-        }
-
-        // On a failure, the stream closes as the method exits: PHP frees a local resource with its last reference.
         while (($entry = $this->entry($stream)) instanceof TarEntry) {
+            if ($entry->size > $length - (int) ftell($stream)) {
+                throw $this->cutShort();
+            }
+
             $read = false;
             $visitor(
                 $entry,
@@ -53,10 +68,13 @@ final readonly class TarReader
                     $read = true;
                     $this->copy($stream, $entry->size, $target);
                 },
-                static function () use ($stream, $entry, &$read): string {
+                function () use ($stream, $entry, &$read): string {
                     $read = true;
                     $digest = hash_init('sha256');
-                    hash_update_stream($digest, $stream, $entry->size);
+
+                    if (hash_update_stream($digest, $stream, $entry->size) !== $entry->size) {
+                        throw $this->cutShort();
+                    }
 
                     return hash_final($digest);
                 },
@@ -68,8 +86,6 @@ final readonly class TarReader
 
             $this->skip($stream, (512 - $entry->size % 512) % 512);
         }
-
-        fclose($stream);
     }
 
     /**
@@ -132,7 +148,7 @@ final readonly class TarReader
         $block = stream_get_contents($stream, 512);
 
         if (false === $block || 512 !== \strlen($block)) {
-            throw BackupFailed::because(\sprintf('The archive %s is cut short.', $this->file));
+            throw $this->cutShort();
         }
 
         return $block;
@@ -153,8 +169,7 @@ final readonly class TarReader
     }
 
     /**
-     * Copies the content to the file at the target, or into the target stream; content cut short shows at the next
-     * header, which cannot be read.
+     * Copies the content to the file at the target, or into the target stream.
      *
      * @param resource        $stream
      * @param string|resource $target
@@ -162,7 +177,7 @@ final readonly class TarReader
     private function copy($stream, int $size, $target): void
     {
         if (!\is_string($target)) {
-            stream_copy_to_stream($stream, $target, $size);
+            $this->transfer($stream, $size, $target);
 
             return;
         }
@@ -173,18 +188,34 @@ final readonly class TarReader
             throw BackupFailed::because(\sprintf('The media file %s cannot be written.', $target));
         }
 
-        stream_copy_to_stream($stream, $out, $size);
+        $this->transfer($stream, $size, $out);
         fclose($out);
     }
 
     /**
-     * Moves past content left unread; content cut short shows at the next header, which cannot be read.
+     * @param resource $stream
+     * @param resource $out
+     */
+    private function transfer($stream, int $size, $out): void
+    {
+        if (@stream_copy_to_stream($stream, $out, $size) !== $size) {
+            throw BackupFailed::because(\sprintf('A content of the archive %s was not copied whole: the archive is cut short, or the disk is full.', $this->file));
+        }
+    }
+
+    /**
+     * Moves past content left unread.
      *
      * @param resource $stream
      */
     private function skip($stream, int $size): void
     {
         fseek($stream, $size, \SEEK_CUR);
+    }
+
+    private function cutShort(): BackupFailed
+    {
+        return BackupFailed::because(\sprintf('The archive %s is cut short.', $this->file));
     }
 
     private function damaged(): BackupFailed

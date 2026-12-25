@@ -68,7 +68,7 @@ final class PhilBackupBundleTest extends TestCase
         self::assertSame([['channel' => 'backup']], $container->getDefinition(ProcessCommandRunner::class)->getTag('monolog.logger'));
         self::assertEquals([new Reference('database_connection'), new Reference(ProcessCommandRunner::class)], $container->getDefinition(PhilBackupBundle::DATABASE_CLIENT)->getArguments());
         self::assertSame(['%kernel.project_dir%/var/backup'], $container->getDefinition(BackupDirectory::class)->getArguments());
-        self::assertSame([[], false], $container->getDefinition(MediaArchive::class)->getArguments(), 'An archive without a manifest is still read.');
+        self::assertSame([[], false, 1_000_000], $container->getDefinition(MediaArchive::class)->getArguments(), 'An archive without a manifest is still read.');
         self::assertSame(['%kernel.environment%', ['prod']], $container->getDefinition(RestoreGuard::class)->getArguments());
         self::assertFalse($container->hasDefinition(BackupCipher::class));
         self::assertFalse($container->hasDefinition(RotationPolicy::class));
@@ -128,6 +128,7 @@ final class PhilBackupBundleTest extends TestCase
             'key' => '%env(PHIL_BACKUP_KEY)%',
             'media' => ['my-uploads' => '/srv/uploads', 'Documents_2' => '/srv/documents'],
             'require_media_manifest' => true,
+            'max_media_entries' => 5_000,
             'require_set_manifest' => false,
             'rotation' => ['last' => 3, 'daily' => 0, 'weekly' => 0, 'monthly' => 12],
             'restore' => ['production_environments' => ['prod', 'live'], 'keep_before_restore' => 1],
@@ -137,7 +138,7 @@ final class PhilBackupBundleTest extends TestCase
         self::assertSame([['pg_dump' => '/opt/pg/bin/pg_dump', 'mariadb-dump' => '/opt/mariadb/bin/mariadb-dump'], 600, 0.0, 30], \array_slice($container->getDefinition(ProcessCommandRunner::class)->getArguments(), 0, 4));
         self::assertEquals(new Reference('doctrine.dbal.legacy_connection'), $container->getDefinition(PhilBackupBundle::DATABASE_CLIENT)->getArgument(0));
         self::assertSame(['/backups'], $container->getDefinition(BackupDirectory::class)->getArguments());
-        self::assertSame([['my-uploads' => '/srv/uploads', 'Documents_2' => '/srv/documents'], true], $container->getDefinition(MediaArchive::class)->getArguments());
+        self::assertSame([['my-uploads' => '/srv/uploads', 'Documents_2' => '/srv/documents'], true, 5_000], $container->getDefinition(MediaArchive::class)->getArguments());
         self::assertSame(['%kernel.environment%', ['prod', 'live']], $container->getDefinition(RestoreGuard::class)->getArguments());
         self::assertSame([3, 0, 0, 12], $container->getDefinition(RotationPolicy::class)->getArguments());
         self::assertSame([BackupKey::class, 'fromBase64'], $container->getDefinition(BackupKey::class)->getFactory());
@@ -153,6 +154,7 @@ final class PhilBackupBundleTest extends TestCase
 
     public function testZeroIsAcceptedForEachDuration(): void
     {
+        self::assertSame(1, $this->load(['max_media_entries' => 1])->getDefinition(MediaArchive::class)->getArgument(2));
         self::assertSame([[], 0, 0, 0], \array_slice($this->load(['timeout' => 0, 'warn_after' => 0, 'grace_period' => 0])->getDefinition(ProcessCommandRunner::class)->getArguments(), 0, 4));
     }
 
@@ -169,6 +171,7 @@ final class PhilBackupBundleTest extends TestCase
         foreach ([
             ['media' => ['up loads' => '/srv/uploads']],
             ['media' => ['uploads' => '']],
+            ['max_media_entries' => 0],
             ['rotation' => ['last' => -1]],
             ['rotation' => ['daily' => -1]],
             ['rotation' => ['weekly' => -1]],

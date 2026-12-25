@@ -62,6 +62,7 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     '\$state = \\\\is_string\(\$pushed\[0\] \?\? null\) \? \$pushed\[0\] : \'\';',
                     '\$size = fstat\(\$in\)\[\'size\'\] \?\? 0;',
+                    '\$length = fstat\(\$stream\)\[\'size\'\] \?\? 0;',
                 ],
             ],
             // See `IncrementInteger`. And count_chars() in mode 0 also gives the byte values that do not occur, with a
@@ -71,12 +72,15 @@ return [
                     'foreach \(count_chars\(substr_replace\(\$header, \'        \', 148, 8\), 1\) as \$byte => \$count\) \{',
                     '\$header = \\\\is_string\(\$pushed\[1\] \?\? null\) \? \$pushed\[1\] : \'\';',
                     '\$size = fstat\(\$in\)\[\'size\'\] \?\? 0;',
+                    '\$length = fstat\(\$stream\)\[\'size\'\] \?\? 0;',
                 ],
             ],
             // Four bytes read as hexadecimal never exceed PHP_INT_MAX: hexdec() gives an integer, and the cast only
             // tells its type to static analysis.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
+                    // ftell() of a file just read gives its position: the cast only tells its type too.
+                    'if \(\$entry->size > \$length - \(int\) ftell\(\$stream\)\) \{',
                     '\$size = \(int\) hexdec\(sodium_bin2hex\(\$this->read\(\$in, 4\)\)\);',
                 ],
             ],

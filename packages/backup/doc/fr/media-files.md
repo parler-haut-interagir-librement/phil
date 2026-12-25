@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21c7625afb7070fe070eaa2bd354bde57e60ea7b322e98fb47520399f2d706c5 -->
+<!-- phil-dev source-sha256=079dba1bf2f00eb2d94ee12d2b374d3a5b4cd4f16a18401eb907f9c6bdeec89c -->
 # Fichiers médias
 
 ## Répertoires nommés
@@ -101,6 +101,16 @@ Chaque chemin lu est gardé sous forme d'une empreinte de 16 octets jusqu'à la 
 mémoire qu'une vérification prend croît avec le nombre d'entrées — environ cent octets chacune, quelque 100 Mo pour un
 million de fichiers —, jamais avec la longueur de leurs noms ; le SHA-256 de chaque fichier est gardé avec elle, pour
 le manifeste.
+
+Une archive contient au plus `maxEntries` fichiers et répertoires, 1 000 000 par défaut, le dernier argument du
+constructeur : au-delà, `verify()`, `extract()` et `prune()` la refusent, et `write()` ne l'écrit pas, puisqu'elle ne
+pourrait pas être restaurée. Le manifeste ne compte pas. Relevez-le, et la limite de mémoire de PHP avec lui, pour plus
+de fichiers.
+
+`extract()` ouvre l'archive une seule fois, pour la vérifier puis pour l'extraire : un autre fichier mis à sa place
+entre-temps n'est pas lu. Une archive réécrite sur place, par un processus qui l'a ouverte, n'est pas couverte : gardez
+les sauvegardes là où seule l'application écrit. Un contenu qui n'est pas copié en entier fait échouer la restauration,
+et le fichier de médias en place reste.
 
 ## Le manifeste
 

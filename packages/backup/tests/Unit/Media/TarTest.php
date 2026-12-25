@@ -9,11 +9,14 @@ use Phil\Backup\Exception\BackupFailed;
 use Phil\Backup\Media\TarEntry;
 use Phil\Backup\Media\TarReader;
 use Phil\Backup\Media\TarWriter;
+use Phil\Backup\Tests\Unit\Fixture\ChangingArchive;
 use Phil\Backup\Tests\Unit\Fixture\Closings;
 use Phil\Backup\Tests\Unit\Fixture\Files;
+use Phil\Backup\Tests\Unit\Fixture\FullDisk;
 use Phil\Backup\Tests\Unit\Fixture\LyingFile;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/../Fixture/fclose.php';
@@ -445,6 +448,95 @@ final class TarTest extends TestCase
         new TarReader($this->directory.'/archive.tar')->read(function (TarEntry $entry, Closure $copy): void {
             $copy($this->directory.'/no/a');
         });
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testACopyTheDiskDoesNotTakeWholeFails(bool $opened): void
+    {
+        $archive = $this->archiveOf(700);
+        $copied = 0;
+        $copyTo = static function (int $room) use ($archive, $opened, &$copied): void {
+            new TarReader($archive)->read(static function (TarEntry $entry, Closure $copy) use ($room, $opened, &$copied): void {
+                $target = $opened ? fopen(FullDisk::with($room), 'w') : FullDisk::with($room);
+                self::assertNotFalse($target);
+                $copy($target);
+                ++$copied;
+            });
+        };
+
+        $copyTo(700);
+        self::assertSame(1, $copied);
+
+        try {
+            $copyTo(699);
+            self::fail('A byte is missing.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('A content of the archive %s was not copied whole: the archive is cut short, or the disk is full.', $archive), $backupFailed->getMessage());
+        }
+
+        self::assertSame(1, $copied);
+    }
+
+    public function testAContentAnnouncedLongerThanTheArchiveIsRefusedBeforeItIsGiven(): void
+    {
+        $content = (string) file_get_contents($this->archiveOf(700));
+        file_put_contents($this->directory.'/altered.tar', $this->resum(substr_replace($content, \sprintf('%011o', \strlen($content) - 511), 124, 11)));
+
+        try {
+            new TarReader($this->directory.'/altered.tar')->read(static function (): never {
+                self::fail('The entry was given.');
+            });
+            self::fail('The content is longer than the archive.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The archive %s/altered.tar is cut short.', $this->directory), $backupFailed->getMessage());
+        }
+
+        // To the last byte of the archive, the entry is given; what is missing is the next header.
+        file_put_contents($this->directory.'/altered.tar', $this->resum(substr_replace($content, \sprintf('%011o', \strlen($content) - 512), 124, 11)));
+
+        $sizes = [];
+
+        try {
+            new TarReader($this->directory.'/altered.tar')->read(static function (TarEntry $entry) use (&$sizes): void {
+                $sizes[] = $entry->size;
+            });
+            self::fail('The archive has no end.');
+        } catch (BackupFailed) {
+            self::assertSame([\strlen($content) - 512], $sizes);
+        }
+    }
+
+    public function testADigestOfAContentCutShortMeanwhileFails(): void
+    {
+        $content = (string) file_get_contents($this->archiveOf(700));
+        $archive = ChangingArchive::of($content);
+        $reader = new TarReader($archive);
+        $digests = [];
+        $visitor = static function (TarEntry $entry, Closure $copy, Closure $digest) use (&$digests): void {
+            $digests[] = $digest();
+        };
+        $reader->read($visitor);
+        ChangingArchive::$rewound = substr($content, 0, 512 + 699);
+
+        try {
+            $reader->read($visitor);
+            self::fail('A byte is missing.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The archive %s is cut short.', $archive), $backupFailed->getMessage());
+        }
+
+        self::assertSame([hash('sha256', str_repeat('y', 700))], $digests);
+    }
+
+    private function archiveOf(int $size): string
+    {
+        file_put_contents($this->directory.'/a', str_repeat('y', $size));
+        $writer = TarWriter::create($this->directory.'/archive.tar');
+        $writer->addFile('uploads/a', $this->directory.'/a', 0o644, 0);
+        $writer->close();
+
+        return $this->directory.'/archive.tar';
     }
 
     /**

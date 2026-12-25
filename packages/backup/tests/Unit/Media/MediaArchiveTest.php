@@ -15,6 +15,7 @@ use Phil\Backup\Media\MediaTree;
 use Phil\Backup\Media\TarEntry;
 use Phil\Backup\Media\TarReader;
 use Phil\Backup\Media\TarWriter;
+use Phil\Backup\Tests\Unit\Fixture\ChangingArchive;
 use Phil\Backup\Tests\Unit\Fixture\Chmods;
 use Phil\Backup\Tests\Unit\Fixture\Files;
 use Phil\Backup\Tests\Unit\Fixture\Vanishing;
@@ -875,6 +876,92 @@ final class MediaArchiveTest extends TestCase
                 self::assertSame(\sprintf('The media archive %s/media.tar holds %s after its manifest.', $this->directory, $after), $backupFailed->getMessage(), $case);
             }
         }
+    }
+
+    public function testTheArchiveVerifiedIsTheOneExtracted(): void
+    {
+        [$media, $archive] = $this->archiveOf('verified');
+        [, $other] = $this->archiveOf('replaced');
+        unlink($this->directory.'/uploads/a');
+
+        self::assertSame(1, $media->extract(ChangingArchive::of($archive, $other)));
+
+        self::assertSame('verified', file_get_contents($this->directory.'/uploads/a'));
+    }
+
+    public function testAFileCutShortDuringTheRestoreLeavesTheOneInPlace(): void
+    {
+        [$media, $archive] = $this->archiveOf(str_repeat('y', 700));
+        file_put_contents($this->directory.'/uploads/a', 'in place');
+        $changing = ChangingArchive::of($archive);
+        // The header of the directory, then the one of the file and its content but for a byte.
+        ChangingArchive::$rewound = substr($archive, 0, 1024 + 699);
+
+        try {
+            $media->extract($changing);
+            self::fail('A byte is missing.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertStringContainsString('was not copied whole', $backupFailed->getMessage());
+        }
+
+        self::assertSame(['a'], Files::entries($this->directory.'/uploads'));
+        self::assertSame('in place', file_get_contents($this->directory.'/uploads/a'));
+    }
+
+    public function testAnArchiveOfMoreEntriesThanAllowedIsNeitherWrittenNorRead(): void
+    {
+        $this->archiveOf('a');
+        mkdir($this->directory.'/uploads/empty');
+        // The media directory, a file and a directory.
+        $enough = new MediaArchive(['uploads' => $this->directory.'/uploads'], maxEntries: 3);
+        $enough->write($this->directory.'/media.tar');
+        self::assertSame(1, $enough->verify($this->directory.'/media.tar')->files);
+        self::assertSame(0, $enough->prune($this->directory.'/media.tar'));
+
+        $small = new MediaArchive(['uploads' => $this->directory.'/uploads'], maxEntries: 2);
+
+        foreach ([
+            'write' => fn (): mixed => $small->write($this->directory.'/small.tar'),
+            'verify' => fn (): mixed => $small->verify($this->directory.'/media.tar'),
+            'extract' => fn (): mixed => $small->extract($this->directory.'/media.tar'),
+            'prune' => fn (): mixed => $small->prune($this->directory.'/media.tar'),
+        ] as $case => $call) {
+            try {
+                $call();
+                self::fail($case);
+            } catch (BackupFailed $backupFailed) {
+                self::assertSame('The media archive holds more than 2 files and directories, the most the configuration allows.', $backupFailed->getMessage(), $case);
+            }
+        }
+
+        self::assertFileDoesNotExist($this->directory.'/small.tar');
+    }
+
+    public function testTheMostEntriesIsAtLeastOne(): void
+    {
+        self::assertTrue(new MediaArchive([], maxEntries: 1)->isEmpty());
+
+        $this->expectException(InvalidBackupValue::class);
+        $this->expectExceptionMessageIsOrContains('The most entries a media archive holds is at least 1.');
+        new MediaArchive([], maxEntries: 0);
+    }
+
+    /**
+     * The archive of `uploads`, which holds the content as its one file `a`.
+     *
+     * @return array{MediaArchive, string}
+     */
+    private function archiveOf(string $content): array
+    {
+        if (!is_dir($this->directory.'/uploads')) {
+            mkdir($this->directory.'/uploads');
+        }
+
+        file_put_contents($this->directory.'/uploads/a', $content);
+        $media = new MediaArchive(['uploads' => $this->directory.'/uploads']);
+        $media->write($this->directory.'/media.tar');
+
+        return [$media, (string) file_get_contents($this->directory.'/media.tar')];
     }
 
     /**

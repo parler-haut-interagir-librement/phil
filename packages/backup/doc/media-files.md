@@ -93,6 +93,14 @@ message names the path: `The media archive holds uploads/2026/11/poster.jpg twic
 hundred bytes each, some 100 MB for a million files —, never with the length of their names; the SHA-256 of each
 file is kept with it, for the manifest.
 
+An archive holds `maxEntries` files and directories at most, 1,000,000 by default, the last argument of the
+constructor: over it, `verify()`, `extract()` and `prune()` refuse it, and `write()` does not write it, since it could
+not be restored. The manifest is not counted. Raise it, and the memory limit of PHP with it, for more media files.
+
+`extract()` opens the archive once, to verify it then to extract it: another file put in its place meanwhile is not
+read. An archive written over in place, by a process that has it open, is not covered: keep the backups where only the
+application writes. A content that is not copied whole fails the restore, and the media file in place stays.
+
 ## The manifest
 
 The last entry of an archive, `.phil-manifest`, lists what `write()` found: a header line, `phil-media-manifest 1`,
