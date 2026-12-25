@@ -81,6 +81,22 @@ final class CsvWriterTest extends TestCase
         yield ['@SUM(A1)'];
         yield ["\tx"];
         yield ["\rx"];
+        yield ["\nx"];
+        yield ["\u{FF1D}1+1"];
+        yield ["\u{FF0B}1"];
+        yield ["\u{FF0D}1"];
+        yield ["\u{FF20}SUM(A1)"];
+        yield ['='];
+    }
+
+    public function testATextThatOnlyLooksLikeAFormulaGetsNoApostrophe(): void
+    {
+        foreach (['', "'=1", ' =1', "\u{FF11}1", 'a=1'] as $text) {
+            self::assertSame($text, CsvWriter::text(Cell::text($text)));
+        }
+
+        self::assertTrue(FormulaGuard::isRisky("\u{FF1D}\xFF"));
+        self::assertFalse(FormulaGuard::isRisky("\xEF\xBC"));
     }
 
     #[DataProvider('formulas')]

@@ -37,7 +37,7 @@ final class CsvWriter
 
     private static function cell(string $cell, CsvDialect $dialect): string
     {
-        if ($dialect->guardFormulas && 1 === preg_match('/^[=+\-@\t\r]/', $cell) && 1 !== preg_match('/^[+-]?\d+(?:[.,]\d+)?$/D', $cell)) {
+        if ($dialect->guardFormulas && FormulaStart::in($cell) && 1 !== preg_match('/^[+-]?\d+(?:[.,]\d+)?$/D', $cell)) {
             $cell = "'".$cell;
         }
 

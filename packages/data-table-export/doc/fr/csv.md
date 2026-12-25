@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4902a4deef05b7c77af789d8297e6e203d96f6142c523e246feebc249a23bd5 -->
+<!-- phil-dev source-sha256=3aa7f24ee98b0ec9d4012dabf9d688a5bd6157c8a323d9d8f9794a1a6c901fe2 -->
 # CSV
 
 `CsvWriter` écrit la RFC 4180 : UTF-8, chaque champ entre guillemets quand il contient le séparateur, un guillemet ou une
@@ -17,7 +17,8 @@ Un séparateur d'une autre longueur, un guillemet ou une fin de ligne est refus�
 ## L'injection de formules
 
 Un tableur qui ouvre un fichier CSV exécute comme une formule un champ qui commence par `=`, `+`, `-` ou `@`, et certains
-exécutent un champ qui commence par une tabulation ou un retour chariot ; une formule peut lire d'autres cellules, ouvrir
+exécutent un champ qui commence par l'un de ces signes en pleine largeur (`＝`), une tabulation, un retour chariot ou un
+saut de ligne ; une formule peut lire d'autres cellules, ouvrir
 des liens ou lancer des programmes. Un champ saisi par quelqu'un d'autre — un titre, un nom, un commentaire — ne doit pas
 s'exécuter.
 

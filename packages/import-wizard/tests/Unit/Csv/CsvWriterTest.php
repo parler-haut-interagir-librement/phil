@@ -40,6 +40,13 @@ final class CsvWriterTest extends TestCase
         yield 'minus' => ['-x', "'-x"];
         yield 'at' => ['@x', "'@x"];
         yield 'tab' => ["\tx", "'\tx"];
+        yield 'line feed first' => ["\nx", "\"'\nx\""];
+        yield 'full-width equals' => ["\u{FF1D}1", "'\u{FF1D}1"];
+        yield 'full-width plus' => ["\u{FF0B}1", "'\u{FF0B}1"];
+        yield 'full-width minus' => ["\u{FF0D}1", "'\u{FF0D}1"];
+        yield 'full-width at' => ["\u{FF20}x", "'\u{FF20}x"];
+        yield 'another full-width character' => ["\u{FF11}1", "\u{FF11}1"];
+        yield 'a sign alone' => ['=', "'="];
         yield 'carriage return first' => ["\rx", "\"'\rx\""];
         yield 'negative number' => ['-12', '-12'];
         yield 'signed decimal' => ['+1.5', '+1.5'];

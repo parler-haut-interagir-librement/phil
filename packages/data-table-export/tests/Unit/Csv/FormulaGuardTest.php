@@ -23,6 +23,13 @@ final class FormulaGuardTest extends TestCase
         yield 'an at sign' => ['@SUM(1)', "'@SUM(1)"];
         yield 'a tab' => ["\t=1", "'\t=1"];
         yield 'a carriage return' => ["\r=1", "'\r=1"];
+        yield 'a line feed' => ["\n=1", "'\n=1"];
+        yield 'a full-width equals sign' => ["\u{FF1D}1+1", "'\u{FF1D}1+1"];
+        yield 'a full-width plus' => ["\u{FF0B}1", "'\u{FF0B}1"];
+        yield 'a full-width minus' => ["\u{FF0D}1", "'\u{FF0D}1"];
+        yield 'a full-width at sign, after a space' => [" \u{FF20}SUM(1)", "' \u{FF20}SUM(1)"];
+        yield 'a full-width sign before invalid UTF-8' => ["\u{FF1D}\xFF", "'\u{FF1D}\xFF"];
+        yield 'another full-width character' => ["\u{FF11}1", "\u{FF11}1"];
         yield 'after spaces' => ['  =1', "'  =1"];
         yield 'plain text' => ['Dune', 'Dune'];
         yield 'empty' => ['', ''];

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6aec74be888aed7217ded84c17f6166854b61ba2f4319d5b510a7e0fa79709c -->
+<!-- phil-dev source-sha256=fa39b48d7acd6983dd62f48a588bb47e076eb17112a3b1aaecc443d45db420bd -->
 # phil/spreadsheet
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/spreadsheet/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/spreadsheet)
@@ -14,8 +14,8 @@ réponses s'exécute dans une tâche d'arrière-plan sans que la mémoire grandi
 
 Chaque cellule a un type que le code énonce, jamais deviné d'après son texte : un texte, un nombre, un booléen, une
 date, une date et heure, une heure du jour, ou rien. Un code postal ou un code de produit écrit comme texte garde ses
-zéros de tête et est relu comme texte. Un texte qu'un tableur exécuterait comme une formule — `=`, `+`, `-`, `@`, une
-tabulation ou un retour chariot au début — reste un texte par défaut (OWASP, injection CSV).
+zéros de tête et est relu comme texte. Un texte qu'un tableur exécuterait comme une formule — `=`, `+`, `-`, `@`, aussi en
+pleine largeur, une tabulation, un retour chariot ou un saut de ligne au début — reste un texte par défaut (OWASP, injection CSV).
 
 Les lecteurs reçoivent des fichiers que personne n'a vérifiés : la taille du fichier, les entrées d'une archive, les
 octets de chaque partie à mesure qu'ils sont décompressés, les lignes, les colonnes et les cellules sont bornés ; une

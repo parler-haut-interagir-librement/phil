@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=f69004688be90c43b2a07a77ab2a9303c2ceeabeb9c4a526fb34f11f1cf32b16 -->
+<!-- phil-dev source-sha256=7d8c8d29fb53d8d7278e4531d60fa93455548e1e9bdbb8e73ce1f4e3f58b6891 -->
 # Sécurité
 
 ## La protection des formules
 
 Un tableur exécute comme une formule une cellule dont le texte commence par `=`, `+`, `-` ou `@`, et certains aussi
-une cellule qui commence par une tabulation ou un retour chariot : un texte qu'un membre a saisi dans un sondage peut
+une cellule qui commence par l'un de ces signes en pleine largeur (`＝`), une tabulation, un retour chariot ou un saut de
+ligne : un texte qu'un membre a saisi dans un sondage peut
 alors calculer, aller chercher une adresse ou exécuter une commande à l'ouverture de l'exportation (OWASP, injection
 CSV). Les écrivains gardent ces textes comme textes, sauf si `WriteOptions::$guardFormulas` est désactivé :
 

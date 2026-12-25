@@ -32,7 +32,7 @@ $config->setTarget(static function (string $input): void {
     foreach ([FormulaGuard::protect($input), $document->textContent] as $protected) {
         $start = ltrim($protected, ' ');
 
-        if ('' !== $start && str_contains("=@\t\r", $start[0])) {
+        if (1 === preg_match('/^(?:[=@\t\r\n]|\xEF\xBC[\x9D\x8B\x8D\xA0])/', $start)) {
             throw new LogicException('A protected text still starts as a formula.');
         }
 

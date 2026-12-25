@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3f529c8f35b40b7398c573c40c517109acb86ed7c75137a472142b409c78914 -->
+<!-- phil-dev source-sha256=8a88c21b41af77c52ed056fbe04a55e43baf5be334ca9b64b26489546718b3a6 -->
 # XLSX
 
 `XlsxWriter` écrit un classeur Office Open XML d'une feuille de calcul, lisible par LibreOffice, Excel, Numbers et
@@ -18,7 +18,8 @@ new XlsxWriter(
 - Un texte est une chaîne en ligne : jamais une formule, donc rien de ce qu'une personne a saisi ne s'exécute à
   l'ouverture du fichier. Il est limité à de l'UTF-8 valide et aux caractères qu'autorise XML 1.0, et coupé aux
   32 767 caractères que contient une cellule.
-- Un texte qui commence comme une formule — par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot, après des
+- Un texte qui commence comme une formule — par `=`, `+`, `-`, `@`, aussi en pleine largeur, une tabulation, un
+  retour chariot ou un saut de ligne, après des
   espaces ou non — reçoit une apostrophe en tête par `FormulaGuard`, comme en [CSV](csv.md), et un nombre signé écrit en
   texte reste tel quel. La chaîne en ligne seule ne s'exécute pas, mais une cellule copiée dans une autre feuille, ou le
   classeur enregistré de nouveau en CSV, est lue telle que saisie (OWASP, injection CSV). `guardFormulas: false` écrit

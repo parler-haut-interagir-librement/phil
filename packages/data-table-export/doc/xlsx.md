@@ -16,7 +16,8 @@ new XlsxWriter(
 - The headings are the first row, bold, frozen above the rows that scroll.
 - A text is an inline string: never a formula, so nothing a person typed runs when the file opens. It is kept to valid
   UTF-8 and to the characters XML 1.0 allows, and cut at the 32,767 characters a cell holds.
-- A text that starts as a formula — with `=`, `+`, `-`, `@`, a tab or a carriage return, after spaces or not — gets a
+- A text that starts as a formula — with `=`, `+`, `-`, `@`, also in full width, a tab, a carriage return or a
+  line feed, after spaces or not — gets a
   leading apostrophe through `FormulaGuard`, as in [CSV](csv.md), and a signed number written as text stays as it is.
   The inline string alone does not run, but a cell copied into another sheet, or the workbook saved again as CSV, is
   read as typed (OWASP, CSV injection). `guardFormulas: false` writes every text as it is, when every cell comes from
