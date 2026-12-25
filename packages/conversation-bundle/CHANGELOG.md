@@ -17,6 +17,10 @@ The next version is 0.3.0-alpha.
   filter silences the notification. The page of a conversation and the reception settings block and unblock there. See
   [who may write to whom](doc/conversations.md#who-may-write-to-whom).
 - The ports `ParticipantInteractions` and `BlockList`, for an application that keeps its blocks elsewhere.
+- `WritingGuard`, asked before each message kept in a conversation that exists: a package built on the bundle closes its
+  conversations by it, on the bundle's pages too. `Conversations` takes the guards as its sixth argument. See
+  [Closing a conversation](doc/building-on.md#closing-a-conversation).
+- `startOpen()` takes the identifier of the conversation as an optional fourth argument.
 
 ### Changed
 
@@ -33,9 +37,19 @@ The next version is 0.3.0-alpha.
   application that calls it gives it. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
 - The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
   one.
+- **Break.** `ConversationRepository` has one method for each action: `start()`, `append()`, `join()`, `rejoin()`,
+  `read()`, `mute()` and `leave()` replace `save()`, `saveParticipation()` and `add()`. `ConversationStarted` is
+  dispatched once the first message is kept, right before its `MessageSent`. See
+  [the stores](doc/extension-points.md#conversationrepository-and-receptionrepository).
 
 ### Fixed
 
+- A subject or a body with bytes that are not UTF-8 was kept as it came, and made the export of the member's data and
+  the deletion of their account fail. The bytes are replaced on writing, and in the export of the texts already kept.
+- Two writes at once undid each other: a page that marked a conversation read, or muted it, brought back a participant
+  who was leaving it. Each write changes its own part of the participation.
+- The notification of a new message showed the keys `phil_conversation.message.title` and `.body` until the application
+  translated them. The bundle gives them in English and French.
 - An open conversation loads the latest messages each time its connection to the Mercure hub opens: those sent during a
   cut were missing until the next one when the hub no longer had them to replay. A hub that answered with an error left
   the page without real time; the connection is opened again. See [Real time](doc/integrations.md#real-time).
@@ -103,6 +117,11 @@ The next version is 0.3.0-alpha.
 
 ### Security
 
+- The erasure of a member left the subject of the conversations they had opened, readable by the others. It is wiped
+  with their messages; a group loses its subject with the person who opened it. For the people already erased, add
+  [this query](doc/installation.md#the-subjects-of-the-people-already-erased) to the migration.
+- A message, a reading or a mute at the moment of the erasure of its author wrote the erased participant again. The
+  erasure waits for the message and wipes it, or the message is refused.
 - Refuses `phil/notifications-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions
   are no longer accepted.
 - On MySQL and MariaDB, two participants whose identifiers differ by case or accents were one in the tables. A blocked

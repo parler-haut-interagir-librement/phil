@@ -1,7 +1,7 @@
 # Building on the bundle
 
 A package built on the conversations — a help desk whose requests are conversations, `phil/live-chat` with visitors —
-uses three things the bundle gives it, and decides access itself.
+uses four things the bundle gives it, and decides access itself.
 
 ## Open conversations
 
@@ -11,6 +11,9 @@ reception setting applies, since nobody else is in it yet.
 ```php
 $request = $conversations->startOpen(ParticipantId::fromString('visitor-31'), 'Where is my order?', 'Ordered on Monday.');
 ```
+
+A package that must note the conversation before it exists draws the identifier with `ConversationId::generate()` and
+gives it as the fourth argument.
 
 ## Joining
 
@@ -44,3 +47,29 @@ $participants = $reader->participants($id);
 
 `MessageSent` and `ConversationStarted` tell a package what happened, by identifiers: a help desk moves a request back
 to its agents when the requester answers, a live chat tells the staff that a visitor wrote.
+
+## Closing a conversation
+
+A participant also writes from the pages of the bundle, which know nothing of a request that is closed. A `WritingGuard`
+is asked before each message kept in a conversation that exists, whoever calls `Conversations`, and refuses it with
+`WritingRefused::closed()`: nothing is written, and the page says so with the status 422.
+
+```php
+use Phil\ConversationBundle\Application\Contract\WritingGuard;
+use Phil\ConversationBundle\Domain\Exception\WritingRefused;
+
+final readonly class ClosedOrders implements WritingGuard
+{
+    public function __construct(private Orders $orders) {}
+
+    public function check(ConversationId $id, ParticipantId $author): void
+    {
+        if ($this->orders->isClosed($id->value)) {
+            throw WritingRefused::closed();
+        }
+    }
+}
+```
+
+An autoconfigured service that implements it is asked; a bundle tags its own `phil_conversation.writing_guard`. A guard
+that needs `Conversations` itself would close a loop between the two: it reads its own store.

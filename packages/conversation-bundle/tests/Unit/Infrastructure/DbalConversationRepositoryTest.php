@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Tests\Unit\Infrastructure;
 
+use Closure;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Phil\ConversationBundle\Domain\Conversation\Kind;
 use Phil\ConversationBundle\Domain\Exception\DirectConversationExists;
+use Phil\ConversationBundle\Domain\Exception\NotAParticipant;
 use Phil\ConversationBundle\Domain\Exception\UnreadableMessage;
 use Phil\ConversationBundle\Domain\Model\Conversation;
 use Phil\ConversationBundle\Domain\Model\Message;
@@ -23,7 +28,7 @@ use Phil\ConversationBundle\Domain\ValueObject\MessageId;
 use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
 use Phil\ConversationBundle\Infrastructure\Doctrine\DbalConversationRepository;
 use Phil\ConversationBundle\Infrastructure\Doctrine\SchemaListener;
-use Phil\ConversationBundle\Tests\Unit\Fixture\ChangedRowsConnection;
+use Phil\ConversationBundle\Tests\Unit\Fixture\SealerStandIn;
 use Phil\ConversationBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -72,9 +77,14 @@ final class DbalConversationRepositoryTest extends TestCase
         try {
             date_default_timezone_set('America/Toronto');
             $id = ConversationId::generate();
-            $store->repository->save(new Conversation($id, Kind::Group, null, new DateTimeImmutable('2026-11-13T10:00:00-05:00')));
-            $store->repository->saveParticipation(new Participation($id, Store::id('ada'), new DateTimeImmutable('2026-11-13T10:00:00-05:00'), 0, false, new DateTimeImmutable('2026-11-13T11:00:00-05:00')));
-            $store->repository->add(new Message(MessageId::generate(), $id, Store::id('ada'), 'Hi', new DateTimeImmutable('2026-11-13T10:30:00-05:00')));
+            $store->repository->start(
+                new Conversation($id, Kind::Group, null, new DateTimeImmutable('2026-11-13T10:00:00-05:00')),
+                [new Participation($id, Store::id('ada'), new DateTimeImmutable('2026-11-13T10:00:00-05:00'))],
+                new Message(MessageId::generate(), $id, Store::id('ada'), 'Hi', new DateTimeImmutable('2026-11-13T10:30:00-05:00')),
+            );
+            $store->repository->join(new Participation($id, Store::id('bob'), new DateTimeImmutable('2026-11-13T10:00:00-05:00'), 0, false, new DateTimeImmutable('2026-11-13T10:45:00-05:00')));
+            $store->repository->leave($id, Store::id('ada'), new DateTimeImmutable('2026-11-13T11:00:00-05:00'));
+            $store->repository->leave($id, Store::id('ada'), new DateTimeImmutable('2026-11-13T12:00:00-05:00'));
             date_default_timezone_set('Asia/Tokyo');
             $conversation = $store->repository->find($id);
             $participation = $store->repository->participation($id, Store::id('ada'));
@@ -85,7 +95,8 @@ final class DbalConversationRepositoryTest extends TestCase
 
         self::assertSame('2026-11-13 15:00:00', $store->connection->fetchOne('SELECT started_at FROM phil_conversation'));
         self::assertSame('2026-11-13 15:30:00', $store->connection->fetchOne('SELECT sent_at FROM phil_conversation_message'));
-        self::assertSame('2026-11-13 16:00:00', $store->connection->fetchOne('SELECT left_at FROM phil_conversation_participant'));
+        self::assertSame('2026-11-13 15:30:00', $store->connection->fetchOne('SELECT last_message_at FROM phil_conversation'));
+        self::assertSame(['2026-11-13 16:00:00', '2026-11-13 15:45:00'], $store->connection->fetchFirstColumn('SELECT left_at FROM phil_conversation_participant ORDER BY participant'), 'the first departure is the one kept');
         self::assertSame('2026-11-13T15:00:00+00:00', $conversation?->startedAt->format(\DATE_ATOM));
         self::assertSame('UTC', $conversation->lastMessageAt()->getTimezone()->getName());
         self::assertSame('2026-11-13T15:00:00+00:00', $participation?->joinedAt->format(\DATE_ATOM));
@@ -94,24 +105,62 @@ final class DbalConversationRepositoryTest extends TestCase
         self::assertSame(1, $message->sequence());
     }
 
-    public function testTheLastSequenceNeverMovesBack(): void
+    public function testTheMarksNeverMoveBack(): void
     {
         $store = new Store();
-        $id = ConversationId::generate();
-        $conversation = new Conversation($id, Kind::Group, null, new DateTimeImmutable('2026-11-13 10:00:00 UTC'));
-        $store->repository->save($conversation);
+        $group = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'Club', 'Hi');
+        $store->connection->executeStatement("UPDATE phil_conversation SET last_sequence = 9, last_message_at = '2026-11-13 10:05:00'");
+        $store->connection->executeStatement('UPDATE phil_conversation_participant SET read_up_to = 9');
 
-        $late = new Conversation($id, Kind::Group, 'Renamed', new DateTimeImmutable('2026-11-13 10:00:00 UTC'), new DateTimeImmutable('2026-11-13 10:05:00 UTC'), 9);
-        $early = new Conversation($id, Kind::Group, 'Renamed', new DateTimeImmutable('2026-11-13 10:00:00 UTC'), new DateTimeImmutable('2026-11-13 10:04:00 UTC'), 8);
-        $store->repository->save($late);
-        $store->repository->save($early);
+        $store->repository->append(new Message(MessageId::generate(), $group->id, Store::id('ada'), 'Again', new DateTimeImmutable('2026-11-13 10:04:00 UTC')));
+        $store->repository->read($group->id, Store::id('bob'), 8);
 
-        $read = $store->repository->find($id);
-        self::assertSame([9, '2026-11-13T10:05:00+00:00', 'Renamed'], [$read?->lastSequence(), $read?->lastMessageAt()->format(\DATE_ATOM), $read?->subject()]);
+        $read = $store->repository->find($group->id);
+        self::assertSame([9, '2026-11-13T10:05:00+00:00', 'Club'], [$read?->lastSequence(), $read?->lastMessageAt()->format(\DATE_ATOM), $read?->subject()]);
+        self::assertSame([9, 9], $store->connection->fetchFirstColumn('SELECT read_up_to FROM phil_conversation_participant'));
+    }
 
-        $store->repository->save(new Conversation($id, Kind::Group, null, new DateTimeImmutable('2026-11-13 10:00:00 UTC'), null, 9));
-        self::assertNull($store->repository->find($id)?->subject());
-        self::assertNull($store->connection->fetchOne('SELECT subject_key FROM phil_conversation'));
+    public function testOnlyAnActiveParticipantAppends(): void
+    {
+        $store = new Store();
+        $group = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], null, 'Hi');
+        $store->conversations->leave($group->id, Store::id('bob'));
+
+        foreach ([Store::id('bob'), Store::id('cy'), null] as $author) {
+            try {
+                $store->repository->append(new Message(MessageId::generate(), $group->id, $author, 'Let me in', new DateTimeImmutable()));
+                self::fail(($author->value ?? 'Nobody').' wrote.');
+            } catch (NotAParticipant) {
+            }
+        }
+
+        self::assertSame(['Hi'], array_map(static fn (Message $message): ?string => $message->body, $store->repository->messages($group->id, 10)));
+    }
+
+    public function testTheAuthorsParticipationIsLockedWhereTheDatabaseKnowsHow(): void
+    {
+        foreach ([[new PostgreSQLPlatform(), true], [new SQLitePlatform(), false]] as [$platform, $locks]) {
+            $queries = [];
+            $connection = self::createStub(Connection::class);
+            $connection->method('getDatabasePlatform')->willReturn($platform);
+            $connection->method('transactional')->willReturnCallback(static fn (Closure $work): mixed => $work($connection));
+            $connection->method('fetchOne')->willReturnCallback(static function (string $sql) use (&$queries): string {
+                $queries[] = $sql;
+
+                return 'ada';
+            });
+            $connection->method('fetchFirstColumn')->willReturnCallback(static function (string $sql) use (&$queries): array {
+                $queries[] = $sql;
+
+                return [];
+            });
+            $repository = new DbalConversationRepository($connection, new SealerStandIn());
+
+            $repository->append(new Message(MessageId::generate(), ConversationId::generate(), Store::id('ada'), 'Hi', new DateTimeImmutable()));
+            $repository->forget(Store::id('ada'));
+
+            self::assertSame([$locks, $locks], [str_ends_with($queries[0], ' FOR UPDATE'), str_ends_with($queries[1], ' FOR UPDATE')]);
+        }
     }
 
     public function testTwoParticipantsShareOneDirectConversation(): void
@@ -129,36 +178,85 @@ final class DbalConversationRepositoryTest extends TestCase
         self::assertNull($store->connection->fetchOne('SELECT direct_key FROM phil_conversation WHERE id = ?', [$group->id->value]));
 
         $copy = ConversationId::generate();
-        $store->repository->save(new Conversation($copy, Kind::Direct, null, new DateTimeImmutable()));
-        $store->repository->saveParticipation(new Participation($copy, Store::id('ada'), new DateTimeImmutable()));
+        $now = new DateTimeImmutable();
 
         try {
-            $store->repository->saveParticipation(new Participation($copy, Store::id('bob'), new DateTimeImmutable()));
+            $store->repository->start(new Conversation($copy, Kind::Direct, null, $now), [new Participation($copy, Store::id('ada'), $now), new Participation($copy, Store::id('bob'), $now)], new Message(MessageId::generate(), $copy, Store::id('ada'), 'Hi again', $now));
             self::fail('A second direct conversation joined the same two participants.');
         } catch (DirectConversationExists) {
-            self::assertNull($store->repository->find($copy), 'the second one is removed');
+            self::assertNull($store->repository->find($copy), 'nothing is kept of the second one');
             self::assertSame([], $store->repository->participations($copy));
             self::assertSame($direct->id->value, $store->repository->directBetween(Store::id('ada'), Store::id('bob'))?->id->value);
         }
     }
 
-    public function testAParticipationIsInsertedOnceThenUpdated(): void
+    public function testNothingIsKeptOfAConversationWhoseMessageFails(): void
+    {
+        $store = new Store();
+        $group = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], null, 'Hi');
+        $taken = $store->repository->messages($group->id, 1)[0]->id;
+        $copy = ConversationId::generate();
+        $now = new DateTimeImmutable();
+
+        try {
+            $store->repository->start(new Conversation($copy, Kind::Group, null, $now), [new Participation($copy, Store::id('ada'), $now)], new Message($taken, $copy, Store::id('ada'), 'Hi', $now));
+            self::fail('Two messages share an identifier.');
+        } catch (UniqueConstraintViolationException) {
+            self::assertNull($store->repository->find($copy));
+            self::assertSame([], $store->repository->participations($copy));
+        }
+    }
+
+    public function testEachWriteChangesItsOwnPartOfOneParticipation(): void
     {
         $store = new Store();
         $direct = $store->conversations->startDirect(Store::id('ada'), Store::id('bob'), 'Hi');
-        $participation = $store->repository->participation($direct->id, Store::id('bob'));
-        self::assertInstanceOf(Participation::class, $participation);
+        $other = $store->conversations->startDirect(Store::id('bob'), Store::id('cy'), 'Hi');
+        $state = static fn (ConversationId $id, string $who): array => [
+            $store->repository->participation($id, Store::id($who))?->readUpTo(),
+            $store->repository->participation($id, Store::id($who))?->isMuted(),
+            $store->repository->participation($id, Store::id($who))?->isActive(),
+        ];
 
-        $store->repository->saveParticipation($participation);
-        $participation->mute(true);
-        $participation->read(1);
+        $store->repository->mute($direct->id, Store::id('bob'), true);
+        self::assertSame([0, true, true], $state($direct->id, 'bob'));
+        $store->repository->read($direct->id, Store::id('bob'), 1);
+        self::assertSame([1, true, true], $state($direct->id, 'bob'));
+        $store->repository->leave($direct->id, Store::id('bob'), new DateTimeImmutable());
+        self::assertSame([1, true, false], $state($direct->id, 'bob'));
+        self::assertSame([1, false, true], $state($direct->id, 'ada'));
+        self::assertSame([2, false, true], $state($other->id, 'bob'));
 
-        $store->repository->saveParticipation($participation);
-
-        $read = $store->repository->participation($direct->id, Store::id('bob'));
-        self::assertSame([true, 1], [$read?->isMuted(), $read?->readUpTo()]);
-        self::assertCount(2, $store->repository->participations($direct->id));
+        $store->repository->leave($other->id, Store::id('bob'), new DateTimeImmutable());
+        $store->repository->rejoin($direct->id, Store::id('bob'));
+        self::assertSame([1, true, true], $state($direct->id, 'bob'));
+        self::assertSame([2, false, false], $state($other->id, 'bob'));
         self::assertNull($store->repository->participation($direct->id, Store::id('cy')));
+    }
+
+    public function testTheSubjectGoesWithThePersonWhoWroteIt(): void
+    {
+        $store = new Store();
+        $opened = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'By ada', 'Hi');
+        $store->conversations->reply($opened->id, Store::id('bob'), 'Hello');
+        $left = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'By ada too', 'Hi');
+        $store->conversations->leave($left->id, Store::id('ada'));
+        $answered = $store->conversations->startGroup(Store::id('bob'), [Store::id('ada')], 'By bob', 'Hi');
+        $store->conversations->reply($answered->id, Store::id('ada'), 'Hello');
+        $silent = $store->conversations->startGroup(Store::id('cy'), [Store::id('ada')], 'Silent', 'Hi');
+        $foreign = $store->conversations->startGroup(Store::id('cy'), [Store::id('bob')], 'Not hers', 'Hi');
+        $store->connection->executeStatement('DELETE FROM phil_conversation_message WHERE conversation_id IN (?, ?)', [$silent->id->value, $foreign->id->value]);
+
+        $store->repository->forget(Store::id('ada'));
+
+        $kept = [];
+
+        foreach (['opened' => $opened, 'left' => $left, 'answered' => $answered, 'silent' => $silent, 'foreign' => $foreign] as $name => $conversation) {
+            $row = $store->connection->fetchNumeric('SELECT subject, subject_key FROM phil_conversation WHERE id = ?', [$conversation->id->value]);
+            $kept[$name] = [null !== ($row[0] ?? null), $row[1] ?? null];
+        }
+
+        self::assertSame(['opened' => [false, null], 'left' => [false, null], 'answered' => [true, 'k2026'], 'silent' => [false, null], 'foreign' => [true, 'k2026']], $kept);
     }
 
     public function testAParticipantIsForgotten(): void
@@ -223,22 +321,6 @@ final class DbalConversationRepositoryTest extends TestCase
         self::assertSame('utf8mb4_bin', $event->getSchema()->getTable(ConversationTables::PARTICIPANT)->getColumn('participant')->getCollation());
     }
 
-    public function testAParticipationTheStoreCountsNoChangeOfIsNotInsertedTwice(): void
-    {
-        $store = new Store(ChangedRowsConnection::sqlite());
-        $id = ConversationId::generate();
-        $participation = new Participation($id, Store::id('ada'), new DateTimeImmutable('2026-11-13 10:00:00 UTC'));
-
-        $store->repository->saveParticipation($participation);
-        $store->repository->saveParticipation($participation);
-
-        $participation->mute(true);
-        $store->repository->saveParticipation($participation);
-
-        self::assertCount(1, $store->repository->participations($id));
-        self::assertTrue($store->repository->participation($id, Store::id('ada'))?->isMuted());
-    }
-
     public function testAReadMarkThatIsNoNumberLeavesEverythingUnread(): void
     {
         $store = new Store();
@@ -260,7 +342,7 @@ final class DbalConversationRepositoryTest extends TestCase
         self::assertSame(0, $store->connection->fetchOne('SELECT muted FROM phil_conversation_participant WHERE participant = ?', ['bob']));
     }
 
-    public function testSavingAConversationLeavesTheOthersAlone(): void
+    public function testAReplyLeavesTheOtherConversationsAlone(): void
     {
         $store = new Store();
         $first = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'First', 'Hi');
@@ -286,12 +368,12 @@ final class DbalConversationRepositoryTest extends TestCase
     {
         $store = new Store();
         $id = ConversationId::generate();
-        $store->repository->save(new Conversation($id, Kind::Group, null, new DateTimeImmutable('2026-11-13 10:00:00 UTC')));
+        $now = new DateTimeImmutable('2026-11-13 10:00:00 UTC');
 
-        $store->repository->add(new Message(MessageId::generate(), $id, null, null, new DateTimeImmutable('2026-11-13 10:00:00 UTC')));
+        $store->repository->start(new Conversation($id, Kind::Group, null, $now), [], new Message(MessageId::generate(), $id, null, null, $now));
 
         self::assertTrue($store->repository->messages($id, 5)[0]->isErased());
-        self::assertNull($store->connection->fetchOne('SELECT author FROM phil_conversation_message'));
+        self::assertSame(['author' => null, 'body' => null, 'body_key' => null], $store->connection->fetchAssociative('SELECT author, body, body_key FROM phil_conversation_message'));
     }
 
     public function testTheInboxHasTheLatestConversationFirstWhateverTheOrderTheyStarted(): void

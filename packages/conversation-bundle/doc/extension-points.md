@@ -101,6 +101,19 @@ interface MessageSealer
 }
 ```
 
+## `WritingGuard`
+
+A say before each message kept in a conversation that exists, through the tag `phil_conversation.writing_guard`; see
+[Closing a conversation](building-on.md#closing-a-conversation).
+
+```php
+interface WritingGuard
+{
+    /** @throws WritingRefused */
+    public function check(ConversationId $id, ParticipantId $author): void;
+}
+```
+
 ## `ConversationReader`
 
 The conversations read without the participant check, for the packages built on the bundle; see
@@ -110,8 +123,13 @@ The conversations read without the participant check, for the packages built on 
 
 The stores, in `Phil\ConversationBundle\Domain\Repository`, with their DBAL implementations. Another store implements
 both interfaces and is aliased to them; it seals the texts at rest, keeps the moments in UTC and gives each message a
-sequence that orders the conversations. When `saveParticipation()` completes a new direct conversation whose two
-participants already share one, it removes the new conversation and throws `DirectConversationExists`.
+sequence that orders the conversations.
+
+Each method of `ConversationRepository` writes one action: `start()` a conversation, its participants and its first
+message together, `append()` a later message, `join()`, `rejoin()`, `read()`, `mute()` and `leave()` one part of a
+participation. `start()` keeps nothing and throws `DirectConversationExists` when the two participants of a direct
+conversation already share one. `append()` checks that the author is still active in the transaction that keeps the
+message, and throws `NotAParticipant` otherwise; `join()` alone adds a participant.
 
 ## Events
 
@@ -127,3 +145,6 @@ and the layout `phil_conversation.layout` names. Their labels are in the transla
 The labels that follow a count — `inbox.unread`, `inbox.new` — are in the catalogue `phil_conversation+intl-icu`, in ICU
 MessageFormat: an application overrides them in its own `translations/phil_conversation+intl-icu.<locale>.*`, where
 `{count}` chooses the plural form and `#` prints it.
+
+The title and the body of the notification are in the domain `phil_notifications` of phil/notifications-bundle, the body
+in its ICU catalogue `phil_notifications+intl-icu`; an application overrides them under the same names.

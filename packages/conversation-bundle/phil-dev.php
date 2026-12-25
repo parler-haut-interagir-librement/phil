@@ -38,7 +38,7 @@ return [
                     '.*->recipientsToNotify\\(\\$content, array_map\\(.*',
                     // The conversion only narrows what a driver returns to the string the type says: the columns read are
                     // text columns, which every driver of the bundle returns as strings already.
-                    '.*array_map\\(self::text\\(\\.\\.\\.\\), .*fetchFirstColumn.*',
+                    '.*array_map\\(\\$this->text\\(\\.\\.\\.\\), .*fetchFirstColumn.*',
                     // The names of the registered bundles are strings, except those a PHP array turns into integers, which
                     // `in_array()` of a name never matches.
                     '.*array_map\\(strval\\(\\.\\.\\.\\), array_keys\\(\\$bundles\\)\\).*',

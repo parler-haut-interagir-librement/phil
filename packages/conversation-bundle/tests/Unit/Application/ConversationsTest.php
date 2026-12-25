@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Tests\Unit\Application;
 
+use Closure;
 use Phil\ConversationBundle\Application\ConversationLimits;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Application\Event\ConversationStarted;
@@ -17,12 +18,13 @@ use Phil\ConversationBundle\Domain\Model\Conversation;
 use Phil\ConversationBundle\Domain\Model\Message;
 use Phil\ConversationBundle\Domain\Model\Participation;
 use Phil\ConversationBundle\Domain\Reception\WhoCanWrite;
-use Phil\ConversationBundle\Domain\Repository\ConversationRepository;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
 use Phil\ConversationBundle\Domain\ValueObject\InboxEntry;
 use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
 use Phil\ConversationBundle\Infrastructure\Doctrine\DbalConversationRepository;
 use Phil\ConversationBundle\Infrastructure\Doctrine\DbalReceptionRepository;
+use Phil\ConversationBundle\Tests\Unit\Fixture\ActingSealer;
+use Phil\ConversationBundle\Tests\Unit\Fixture\ClosingGuard;
 use Phil\ConversationBundle\Tests\Unit\Fixture\ForgettingConnection;
 use Phil\ConversationBundle\Tests\Unit\Fixture\RacingClock;
 use Phil\ConversationBundle\Tests\Unit\Fixture\SavingRepository;
@@ -86,7 +88,8 @@ final class ConversationsTest extends TestCase
         $again = $conversations->startDirect(Store::id('bob'), Store::id('ada'), 'Back');
 
         self::assertTrue($again->id->equals($conversation->id));
-        self::assertSame([$conversation->id->value], array_values(array_unique($repository->saved)), 'no other conversation is even tried');
+        self::assertSame([1, 2], [$conversation->lastSequence(), $again->lastSequence()], 'each is given with its message');
+        self::assertSame([], $repository->started, 'no other conversation is even tried');
     }
 
     #[DataProvider('transactions')]
@@ -455,6 +458,12 @@ final class ConversationsTest extends TestCase
         $this->conversations->startDirect(Store::id('ada'), Store::id('bob'), 'Are you there?');
 
         self::assertSame(['ada', 'bob'], $this->participants($direct->id, true), 'kept in the store, not only in memory');
+
+        $this->conversations->leave($direct->id, Store::id('bob'));
+        $this->conversations->reply($direct->id, Store::id('ada'), 'And now?');
+
+        self::assertSame(['ada', 'bob'], $this->participants($direct->id, true));
+        self::assertSame([['bob'], ['bob'], ['bob']], array_map(static fn (MessageSent $sent): array => $sent->recipients, $this->store->events->of(MessageSent::class)));
     }
 
     public function testAnAuthorFirstInTheListStillLeavesTheOthersTheirMessage(): void
@@ -525,18 +534,137 @@ final class ConversationsTest extends TestCase
         self::assertCount(2, $conversations->thread($direct->id, Store::id('ada')));
     }
 
-    public function testAParticipationThatVanishesBetweenTwoReadsIsNotAParticipation(): void
+    public function testAReadingOrAMuteAtTheSameMomentDoesNotUndoADeparture(): void
+    {
+        $group = $this->conversations->startGroup(Store::id('ada'), [Store::id('bob')], null, 'Hi');
+
+        foreach ([
+            static fn (Conversations $late) => $late->markRead($group->id, Store::id('bob')),
+            static fn (Conversations $late) => $late->mute($group->id, Store::id('bob')),
+        ] as $call) {
+            $this->conversations->join($group->id, Store::id('bob'));
+            $call($this->overtaken(fn () => $this->conversations->leave($group->id, Store::id('bob'))));
+
+            self::assertSame(['ada'], $this->participants($group->id, true));
+        }
+
+        $bob = $this->participation($this->conversations, $group->id, 'bob');
+        self::assertSame([1, true], [$bob->readUpTo(), $bob->isMuted()]);
+    }
+
+    public function testAWriteAtTheSameMomentDoesNotBringAnErasedParticipantBack(): void
+    {
+        foreach ([
+            static fn (Conversations $late, ConversationId $id) => $late->markRead($id, Store::id('bob')),
+            static fn (Conversations $late, ConversationId $id) => $late->mute($id, Store::id('bob')),
+            static fn (Conversations $late, ConversationId $id) => $late->leave($id, Store::id('bob')),
+        ] as $call) {
+            $group = $this->conversations->startGroup(Store::id('ada'), [Store::id('bob')], null, 'Hi');
+            $call($this->overtaken(fn (): array => $this->store->repository->forget(Store::id('bob'))), $group->id);
+
+            self::assertSame(['ada'], $this->participants($group->id, false));
+        }
+    }
+
+    public function testAnAuthorErasedWhileTheirMessageIsSealedWritesNothing(): void
+    {
+        $sealer = new ActingSealer();
+        $store = new Store(sealer: $sealer);
+        $group = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'Club', 'Hi');
+        $sealer->other = static fn (): array => $store->repository->forget(Store::id('ada'));
+
+        try {
+            $store->conversations->reply($group->id, Store::id('ada'), 'Still me');
+            self::fail('An erased author wrote.');
+        } catch (NotAParticipant $notaParticipant) {
+            self::assertStringContainsString($group->id->value, $notaParticipant->getMessage());
+        }
+
+        self::assertSame([null], $store->connection->fetchFirstColumn('SELECT author FROM '.ConversationTables::MESSAGE));
+        self::assertSame(['bob'], $store->connection->fetchFirstColumn('SELECT participant FROM '.ConversationTables::PARTICIPANT));
+        self::assertNull($store->repository->find($group->id)?->subject(), 'the reply does not write the subject again');
+        self::assertCount(1, $store->events->of(MessageSent::class));
+    }
+
+    public function testTheBytesThatAreNotUtf8AreReplaced(): void
+    {
+        $open = $this->conversations->startOpen(Store::id('ada'), "S\xFFb", "a\xFFb");
+        self::assertSame('S?b', $this->store->repository->find($open->id)?->subject());
+        $this->conversations->reply($open->id, Store::id('ada'), "\xFF");
+        self::assertSame(['a?b', '?'], $this->bodies($open->id, 'ada'));
+    }
+
+    public function testTheLengthIsMeasuredOnceTheBytesAreReplaced(): void
+    {
+        // A lone lead byte counts for one character once replaced, and swallows the next one when it is not.
+        $conversations = new Store(limits: new ConversationLimits(3, 3))->conversations;
+        self::assertSame('a?b', $conversations->startOpen(Store::id('ada'), "a\xF0b", 'Hi')->subject());
+
+        $this->expectException(InvalidConversation::class);
+        $this->expectExceptionMessageIs('A message holds 3 characters at most.');
+
+        $conversations->startOpen(Store::id('ada'), null, "a\xF0bcd");
+    }
+
+    public function testABodyOfNothingButRemovedBytesIsEmpty(): void
+    {
+        $substitute = mb_substitute_character();
+        mb_substitute_character('none');
+
+        $this->expectException(InvalidConversation::class);
+        $this->expectExceptionMessageIs('A message says something: its body is empty.');
+
+        try {
+            $this->conversations->startOpen(Store::id('ada'), null, " \xFF ");
+        } finally {
+            mb_substitute_character($substitute);
+        }
+    }
+
+    public function testAGuardRefusesTheMessagesOfAConversationBeforeAnythingIsWritten(): void
+    {
+        $direct = $this->conversations->startDirect(Store::id('ada'), Store::id('bob'), 'Hi');
+        $this->conversations->leave($direct->id, Store::id('bob'));
+        $open = new ClosingGuard(false);
+        $closed = new ClosingGuard(true);
+        $guarded = new Conversations($this->store->repository, $this->store->reception, $this->store->clock, $this->store->events, guards: [$open, $closed]);
+
+        foreach ([
+            static fn (): Message => $guarded->reply($direct->id, Store::id('ada'), 'Hello?'),
+            static fn (): Conversation => $guarded->startDirect(Store::id('ada'), Store::id('bob'), 'Hello?'),
+        ] as $call) {
+            try {
+                $call();
+                self::fail('A closed conversation took a message.');
+            } catch (WritingRefused $writingRefused) {
+                self::assertSame('This conversation takes no more messages.', $writingRefused->getMessage());
+            }
+        }
+
+        self::assertSame(['Hi'], $this->bodies($direct->id, 'ada'));
+        self::assertSame(['ada'], $this->participants($direct->id, true), 'nobody is brought back');
+        self::assertCount(1, $this->store->events->of(MessageSent::class));
+        $asked = [[$direct->id->value, 'ada'], [$direct->id->value, 'ada']];
+        self::assertSame([$asked, $asked], [$open->asked, $closed->asked]);
+
+        $guarded->startOpen(Store::id('ada'), null, 'New');
+        self::assertCount(2, $closed->asked, "a conversation that starts is nobody's to close");
+    }
+
+    public function testAnOpenConversationTakesTheIdentifierItsCallerNoted(): void
     {
         $id = ConversationId::generate();
-        $participation = new Participation($id, Store::id('ada'), $this->store->clock->now());
-        $repository = self::createStub(ConversationRepository::class);
-        $repository->method('find')->willReturn(new Conversation($id, Kind::Group, null, $this->store->clock->now()));
-        $repository->method('participation')->willReturnOnConsecutiveCalls($participation, null);
-        $conversations = new Conversations($repository, $this->store->reception, $this->store->clock, null, new ConversationLimits());
 
-        $this->expectException(NotAParticipant::class);
+        self::assertSame($id->value, $this->conversations->startOpen(Store::id('ada'), null, 'Hi', $id)->id->value);
+        self::assertSame(['Hi'], $this->bodies($id, 'ada'));
+    }
 
-        $conversations->mute($id, Store::id('ada'));
+    /**
+     * The entry point of a request another one overtakes right before its first write.
+     */
+    private function overtaken(Closure $other): Conversations
+    {
+        return new Conversations(new SavingRepository($this->store->repository, $other), $this->store->reception, $this->store->clock, $this->store->events);
     }
 
     private function participation(Conversations $conversations, ConversationId $id, string $participant): Participation

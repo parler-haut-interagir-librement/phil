@@ -13,6 +13,7 @@ use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Contract\MessageSealer;
 use Phil\ConversationBundle\Application\Contract\ParticipantDirectory;
 use Phil\ConversationBundle\Application\Contract\ParticipantInteractions;
+use Phil\ConversationBundle\Application\Contract\WritingGuard;
 use Phil\ConversationBundle\Application\ConversationLimits;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Application\Event\MessageSent;
@@ -40,6 +41,7 @@ use Phil\ConversationBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -61,6 +63,8 @@ final class ConversationServices
     public const string EXPORTER_TAG = 'phil_privacy.exporter';
 
     public const string ERASER_TAG = 'phil_privacy.eraser';
+
+    public const string WRITING_GUARD_TAG = 'phil_conversation.writing_guard';
 
     /**
      * @param Config        $config
@@ -87,6 +91,7 @@ final class ConversationServices
             ->setPublic(true);
         $container->register(ConversationLimits::class, ConversationLimits::class)
             ->setArguments([$config['limits']['body_length'], $config['limits']['subject_length'], $config['limits']['group_size'], $config['limits']['page_size']]);
+        $container->registerForAutoconfiguration(WritingGuard::class)->addTag(self::WRITING_GUARD_TAG);
         $container->register(Conversations::class, Conversations::class)
             ->setArguments([
                 new Reference(ConversationRepository::class),
@@ -94,6 +99,7 @@ final class ConversationServices
                 new Reference('clock'),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference(ConversationLimits::class),
+                new TaggedIteratorArgument(self::WRITING_GUARD_TAG),
             ])
             ->setPublic(true);
         $container->setAlias(ConversationReader::class, Conversations::class)->setPublic(true);

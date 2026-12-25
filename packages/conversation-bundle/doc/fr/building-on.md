@@ -1,8 +1,8 @@
-<!-- phil-dev source-sha256=78c81622b5a00bac3cc029926cc8c28c96900a0b17b3ded395bf397a18affaa1 -->
+<!-- phil-dev source-sha256=4ec4091fca652a40eb98ba1a2c768d32662423744a66b1907ddb465e230d6f74 -->
 # Bâtir sur le bundle
 
 Un paquet bâti sur les conversations — un service d'assistance dont les demandes sont des conversations,
-`phil/live-chat` avec des visiteurs — emploie trois choses que le bundle lui donne, et décide lui-même de l'accès.
+`phil/live-chat` avec des visiteurs — emploie quatre choses que le bundle lui donne, et décide lui-même de l'accès.
 
 ## Conversations ouvertes
 
@@ -12,6 +12,9 @@ clavardage avec un visiteur. Aucun réglage de réception ne s'applique, puisque
 ```php
 $request = $conversations->startOpen(ParticipantId::fromString('visitor-31'), 'Where is my order?', 'Ordered on Monday.');
 ```
+
+Un paquet qui doit noter la conversation avant qu'elle existe tire l'identifiant par `ConversationId::generate()` et le
+donne en quatrième argument.
 
 ## Rejoindre
 
@@ -47,3 +50,29 @@ $participants = $reader->participants($id);
 `MessageSent` et `ConversationStarted` informent un paquet de ce qui s'est passé, par des identifiants : un service
 d'assistance remet une demande à ses agents quand le demandeur répond, un clavardage en direct avertit le personnel
 qu'un visiteur a écrit.
+
+## Fermer une conversation
+
+Un participant écrit aussi depuis les pages du bundle, qui ne savent rien d'une demande fermée. Un `WritingGuard` est
+consulté avant chaque message conservé dans une conversation qui existe, quel que soit l'appelant de `Conversations`, et
+le refuse par `WritingRefused::closed()` : rien n'est écrit, et la page le dit avec le statut 422.
+
+```php
+use Phil\ConversationBundle\Application\Contract\WritingGuard;
+use Phil\ConversationBundle\Domain\Exception\WritingRefused;
+
+final readonly class ClosedOrders implements WritingGuard
+{
+    public function __construct(private Orders $orders) {}
+
+    public function check(ConversationId $id, ParticipantId $author): void
+    {
+        if ($this->orders->isClosed($id->value)) {
+            throw WritingRefused::closed();
+        }
+    }
+}
+```
+
+Un service autoconfiguré qui l'implémente est consulté ; un bundle étiquette le sien `phil_conversation.writing_guard`.
+Une garde qui a besoin de `Conversations` elle-même fermerait une boucle entre les deux : elle lit son propre dépôt.

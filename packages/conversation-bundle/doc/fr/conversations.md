@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d62f6d63cb5875ad831bbef673188111f6b3d1fae3890a5fc80a8d211328a430 -->
+<!-- phil-dev source-sha256=9320c89b39828c857126d95ed44c16fff3c5689cbb2b1a3a36613c4b3e4db99a -->
 # Conversations
 
 ## Participants
@@ -27,13 +27,15 @@ $group = $conversations->startGroup($ada, [$bob, ParticipantId::fromString('memb
 ```
 
 Une conversation directe entre deux participants est unique : la personne qui écrit en premier la démarre, et un
-`startDirect()` ultérieur, dans un sens ou dans l'autre, y écrit et ramène un participant qui l'avait quittée. Quand les deux
-écrivent leur premier message au même instant, le dépôt refuse la seconde conversation, la supprime et `startDirect()`
-écrit dans celle que l'autre a démarrée ; un seul `ConversationStarted` est émis. Une conversation de groupe contient de 2 à `limits.group_size` participants, son auteur compris ; les autres sont donnés une
-seule fois chacun, l'auteur omis.
+`startDirect()` ultérieur, dans un sens ou dans l'autre, y écrit et ramène un participant qui l'avait quittée. Quand les
+deux écrivent leur premier message au même instant, le dépôt refuse la seconde conversation, n'en garde rien et
+`startDirect()` écrit dans celle que l'autre a démarrée ; un seul `ConversationStarted` est émis. Une conversation de
+groupe contient de 2 à `limits.group_size` participants, son auteur compris ; les autres sont donnés une seule fois
+chacun, l'auteur omis.
 
 Un corps est rogné, ne peut pas être vide ni plus long que `limits.body_length` caractères ; un sujet est rogné, vide
-signifie aucun, et il ne peut pas être plus long que `limits.subject_length`. Chaque refus lève `InvalidConversation`.
+signifie aucun, et il ne peut pas être plus long que `limits.subject_length`. Les octets qui ne sont pas de l'UTF-8 sont
+remplacés avant tout, comme le fait `mb_scrub()`. Chaque refus lève `InvalidConversation`.
 
 ## Qui peut écrire à qui
 
@@ -79,9 +81,13 @@ $conversations->markRead($direct->id, $ada, end($page)->sequence()); // read up 
 Seuls les participants actifs d'une conversation la lisent et y écrivent ; toute autre personne, comme une conversation
 qui n'existe pas, rencontre `NotAParticipant`, la même pour les deux. Chaque message a une séquence, donnée quand il est
 conservé, qui ordonne la conversation et sert de curseur aux pages. Un message dont les données de l'auteur ont été
-effacées garde sa place, avec un auteur et un corps nuls. `markRead()` marque la conversation comme lue jusqu'à la
-séquence donnée, jamais au-delà du dernier message, ou jusqu'au dernier message sans séquence : un message arrivé après
-la page montrée reste non lu.
+effacées garde sa place, avec un auteur et un corps nuls, et la conversation qu'il a ouverte perd son sujet.
+`markRead()` marque la conversation comme lue jusqu'à la séquence donnée, jamais au-delà du dernier message, ou jusqu'au
+dernier message sans séquence : un message arrivé après la page montrée reste non lu.
+
+Lire, mettre en sourdine, quitter et écrire ne changent chacun que leur part d'une participation : une page qui marque
+une conversation comme lue au moment où son lecteur la quitte ne l'y ramène pas. Un message et l'effacement de son
+auteur passent l'un après l'autre : l'effacement vide le message, ou le message est refusé par `NotAParticipant`.
 
 ## La boîte de réception
 

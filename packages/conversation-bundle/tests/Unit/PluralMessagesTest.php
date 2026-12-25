@@ -22,6 +22,7 @@ final class PluralMessagesTest extends TestCase
     /** The keys of each ICU catalogue, by domain. */
     private const array KEYS = [
         'phil_conversation' => ['inbox.unread', 'inbox.new'],
+        'phil_notifications' => ['phil_conversation.message.body'],
     ];
 
     /**
@@ -31,6 +32,8 @@ final class PluralMessagesTest extends TestCase
     {
         yield 'en, inbox.unread' => ['en', 'phil_conversation', 'inbox.unread', [], ['No unread conversation', 'One unread conversation', '2 unread conversations', '1.5 unread conversations', '1,000,000 unread conversations']];
         yield 'en, inbox.new' => ['en', 'phil_conversation', 'inbox.new', [], ['0 new', 'One new', '2 new', '1.5 new', '1,000,000 new']];
+        yield 'en, message.body' => ['en', 'phil_notifications', 'phil_conversation.message.body', [], ['You have 0 new messages.', 'You have a new message.', 'You have 2 new messages.', 'You have 1.5 new messages.', 'You have 1,000,000 new messages.']];
+        yield 'fr, message.body' => ['fr', 'phil_notifications', 'phil_conversation.message.body', [], ['Vous avez 0 nouveau message.', 'Vous avez un nouveau message.', 'Vous avez 2 nouveaux messages.', 'Vous avez 1,5 nouveau message.', "Vous avez 1\u{202F}000\u{202F}000 nouveaux messages."]];
         yield 'fr, inbox.unread' => ['fr', 'phil_conversation', 'inbox.unread', [], ['Aucune conversation non lue', 'Une conversation non lue', '2 conversations non lues', '1,5 conversation non lue', "1\u{202F}000\u{202F}000 conversations non lues"]];
         yield 'fr, inbox.new' => ['fr', 'phil_conversation', 'inbox.new', [], ['0 nouveau', 'Un nouveau', '2 nouveaux', '1,5 nouveau', "1\u{202F}000\u{202F}000 nouveaux"]];
     }

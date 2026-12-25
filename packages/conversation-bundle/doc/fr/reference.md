@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d39480c020796c2e011608cd519efbcb31e2beecfe72095dd3f27dbb0a3837e3 -->
+<!-- phil-dev source-sha256=b68a924881fa513a3ba441c1f728bd203a5f6f3ac44ccc70131373fde51550f9 -->
 # Référence
 
 ## Bundle
@@ -26,7 +26,7 @@
 | `Domain\Exception\ConversationException` | Ce qu'est chaque échec du domaine |
 | `Domain\Exception\InvalidParticipant`, `InvalidConversation` | Un identifiant, un texte ou un groupe refusé |
 | `Domain\Exception\NotAParticipant` | Une conversation lue ou écrite par une personne qui n'en fait pas partie, ou qui n'existe pas |
-| `Domain\Exception\WritingRefused` | Un message que les réglages de réception ou un blocage refusent |
+| `Domain\Exception\WritingRefused` | Un message que les réglages de réception, un blocage ou un `WritingGuard` refusent |
 | `Domain\Exception\DirectConversationExists` | Une conversation directe démarrée alors que ses deux participants en partagent déjà une ; `Conversations` l'attrape et écrit dans celle-là |
 | `Domain\Exception\UnreadableMessage` | Un texte scellé qui ne s'ouvre pas |
 
@@ -44,6 +44,7 @@
 | `Application\Contract\BlockList` | Les personnes qu'un participant bloque, pour les pages |
 | `Application\Contract\MessageSealer` | Scelle et ouvre les textes au repos |
 | `Application\Contract\ConversationReader` | Les conversations lues sans la vérification du participant |
+| `Application\Contract\WritingGuard` | Refuse les messages d'une conversation qui n'en prend plus |
 | `Application\IdentifierDirectory`, `NoContacts` | Les valeurs par défaut de l'annuaire et des contacts |
 | `Application\Event\ConversationStarted`, `MessageSent` | Les événements, par identifiants |
 
@@ -81,4 +82,5 @@
 | `templates/_realtime.html.twig` | Les attributs du contrôleur du temps réel |
 | `translations/phil_conversation.en.php`, `phil_conversation.fr.php` | Les libellés |
 | `translations/phil_conversation+intl-icu.en.php`, `phil_conversation+intl-icu.fr.php` | Les libellés qui suivent un nombre, en ICU MessageFormat |
+| `translations/phil_notifications.*.php`, `phil_notifications+intl-icu.*.php` | Le titre et le corps de la notification, en anglais et en français |
 | `assets/src/thread_controller.js` | Le contrôleur Stimulus qui marque une conversation comme lue, charge les nouveaux messages, et ceux qui ont manqué quand la connexion au hub s'ouvre |
