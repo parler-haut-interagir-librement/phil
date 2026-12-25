@@ -6,9 +6,13 @@ namespace Phil\ElectionsBundle\Tests\Unit\Infrastructure\Privacy;
 
 use DateTimeImmutable;
 use Phil\ElectionsBundle\Application\ElectionMaintenance;
+use Phil\ElectionsBundle\Domain\Enum\DecisionKind;
 use Phil\ElectionsBundle\Domain\Exception\InvalidElection;
 use Phil\ElectionsBundle\Domain\Identifier;
+use Phil\ElectionsBundle\Domain\Model\Candidacy;
 use Phil\ElectionsBundle\Domain\Model\Election;
+use Phil\ElectionsBundle\Domain\Repository\ElectionRepository;
+use Phil\ElectionsBundle\Domain\ValueObject\Decision;
 use Phil\ElectionsBundle\Infrastructure\Privacy\ElectionsPrivacy;
 use Phil\ElectionsBundle\Tests\Unit\Fixture\World;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
@@ -99,6 +103,26 @@ final class ElectionsPrivacyTest extends TestCase
             array_map(static fn (int $i): string => 'Moderators '.$i, range(0, Identifier::MAX_PAGE)),
             array_column($world->maintenance->export('ann')['elections'], 'title'),
         );
+    }
+
+    public function testAnElectionDeletedMeanwhileIsNotNamed(): void
+    {
+        $at = new DateTimeImmutable('2026-12-05 10:00:00 UTC');
+        $candidacy = new Candidacy('01JDRZ0000000000000000001A', '01JDRZ0000000000000000000A', 'ann', 'Ann', null, $at);
+        $candidacy->answer(['Why?'], 1, $at);
+
+        $store = self::createStub(ElectionRepository::class);
+        $store->method('find')->willReturn(null);
+        $store->method('createdBy')->willReturn([]);
+        $store->method('candidaciesOf')->willReturnCallback(static fn (string $member, int $limit, ?string $after): array => null === $after ? [$candidacy] : []);
+        $store->method('decidedBy')->willReturnCallback(static fn (string $member, int $limit, ?string $after): array => null === $after ? ['01JDRZ0000000000000000000A'] : []);
+        $store->method('decisions')->willReturn([Decision::byManager(DecisionKind::Created, 'ann', $at)]);
+
+        $export = new World($store)->maintenance->export('ann');
+
+        self::assertNull($export['candidacies'][0]['election']);
+        self::assertSame([['question' => null, 'answer' => 'Why?']], $export['candidacies'][0]['answers']);
+        self::assertNull($export['decisions'][0]['election']);
     }
 
     public function testASubjectThatCannotBeAMemberHasNothingHere(): void

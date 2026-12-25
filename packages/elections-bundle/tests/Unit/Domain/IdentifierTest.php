@@ -35,6 +35,7 @@ final class IdentifierTest extends TestCase
 
         self::assertSame('ghost-'.$id, Identifier::candidateStandIn('ghost', $id));
         self::assertSame(str_repeat('g', 164).'-'.$id, Identifier::candidateStandIn(str_repeat('g', 165), $id));
+        self::assertSame(str_repeat('€', 54).'-'.$id, Identifier::candidateStandIn(str_repeat('€', 63), $id));
         self::assertSame(191, \strlen(Identifier::candidateStandIn(str_repeat('g', 191), $id)));
         self::assertThrown(InvalidElection::class, null, static fn (): string => Identifier::candidateStandIn(str_repeat('g', 192), $id));
     }
