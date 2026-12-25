@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55f38bb46b4c0830b6ca806e55d6b30b001c65df406fac3c3fd304145ff198c8 -->
+<!-- phil-dev source-sha256=9add14ca05633ac26ecc8fb28b9dca6fef00eff10f22f5a8166a364a2c5184a5 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -401,6 +401,7 @@ règles que suit un changement.
 | [`phil/accessibility-statement`](https://github.com/parler-haut-interagir-librement/accessibility-statement) | Une déclaration d'accessibilité écrite à partir du rapport d'une vérification, en anglais et en français. |
 | [`phil/accessibility-info`](https://github.com/parler-haut-interagir-librement/accessibility-info) | Publiez ce qu'un lieu ou un événement offre en accessibilité : entrées mesurées, toilettes, soutiens, sorties d'urgence, contacts et interruptions, selon CAN-ASC-5.2.1. |
 | [`phil/creation-disclosure`](https://github.com/parler-haut-interagir-librement/creation-disclosure) | Dire comment une œuvre a été faite, IA générative comprise, dans le vocabulaire Digital Source Type de l'IPTC. |
+| [`phil/credits`](https://github.com/parler-haut-interagir-librement/credits) | La page des crédits d'une œuvre : contributeurs, rôles MARC, ordre, œuvres utilisées et droits, en HTML accessible et dans les métadonnées d'un EPUB, d'un PDF et de schema.org. |
 | [`phil/indexing-consent`](https://github.com/parler-haut-interagir-librement/indexing-consent) | Si la page d'un membre peut être indexée : listée, non listée ou privée, lu par le plan du site et les données structurées. |
 | [`phil/ip-anonymizer`](https://github.com/parler-haut-interagir-librement/ip-anonymizer) | Des adresses IP tronquées, hachées sous une clé ou oubliées avec leur sel, avant que rien ne les garde. |
 | [`phil/analytics-bundle`](https://github.com/parler-haut-interagir-librement/analytics-bundle) | Une analytique sans identifiant de visiteur : des compteurs par jour, les petits nombres masqués, des rapports et des alertes. |
