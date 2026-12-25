@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Phil\TenancyDatabaseBundle\Infrastructure\Credentials\CredentialSeal;
+use Phil\TenancyDatabaseBundle\Infrastructure\Move\MoveLocks;
 
 /*
  * What the shared development tooling reads of this package: its paths and its exceptions to the shared
@@ -12,8 +13,8 @@ return [
     'paths' => ['src', 'tests'],
     'docs' => [
         'public' => true,
-        // The name of the cryptographic library.
-        'words' => ['libsodium'],
+        // The name of the cryptographic library, of a cluster of MySQL, and the French for a connection pooler.
+        'words' => ['libsodium', 'Galera', 'regroupeur'],
     ],
     'infection' => [
         'mutators' => [
@@ -87,6 +88,10 @@ return [
                     '.*\\$referenced\\[\\$target\\] = true;.*',
                     '.*self::\\$guarded = true;.*',
                 ],
+            ],
+            // The unit suite has no server: TenantDatabasesTests, outside it, takes the lock of MySQL and of PostgreSQL.
+            'MatchArmRemoval' => [
+                'ignore' => [MoveLocks::class.'::serverStore'],
             ],
             // Whether the console and the process components are installed: the development environment has both, so
             // that only one of them missing cannot be told from none.

@@ -30,8 +30,8 @@ in its new database, in every process.
 ## Transactions
 
 A transaction belongs to the database it started on. Entering a tenant of another database while a transaction is open
-throws `TenantSwitchInTransaction`, and the connection stays where it is: commit or roll back first. A tenant of the
-same database is entered inside the transaction.
+throws `TenantSwitchInTransaction` before anything changes: the tenant before stays active, on its connection and in its
+transaction. Commit or roll back first. A tenant of the same database is entered inside the transaction.
 
 A transaction still open when a request, a command or a message ends is rolled back by `RollBackOpenTransactions`,
 before the tenant is left (see [Workers](#workers)).
@@ -47,6 +47,10 @@ identity map before the database: without the clear, an entity loaded for one te
 that asks for the same key, from whatever database. An entity manager on another connection is left alone.
 
 Changes not flushed before a change of tenant are discarded with the identity map: flush within the tenant.
+
+Doctrine's second-level cache does not name the database in its keys: an entity every tenant shares, cached from one
+database, would be returned in another where its row may differ. Keep it off the entities of this connection, unless their
+rows are the same in every database.
 
 ## Workers
 

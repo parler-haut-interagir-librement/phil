@@ -32,6 +32,7 @@
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/http-kernel": "^8.2.2",
+        "symfony/lock": "^8.2",
         "symfony/service-contracts": "^3.8"
     },
     "require-dev": {
@@ -49,7 +50,7 @@
         "symfony/routing": "^8.2.2"
     },
     "suggest": {
-        "ext-pcntl": "To stop the running migrations when the migration command receives SIGINT or SIGTERM",
+        "ext-pcntl": "To stop the running migrations, or roll back the move of a tenant, when their command receives SIGINT or SIGTERM",
         "symfony/console": "For the commands that migrate every database, create a tenant's and move a tenant",
         "symfony/framework-bundle": "For the default pool of the suspended databases and tenants",
         "symfony/messenger": "To retry the messages of a suspended tenant later",
@@ -76,7 +77,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

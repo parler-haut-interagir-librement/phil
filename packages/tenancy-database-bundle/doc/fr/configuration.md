@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98d7d38556a471e2d5185731985ab7a8d2705c8990374fd10a95e46c981264a9 -->
+<!-- phil-dev source-sha256=1243973c2a299c19af2cb746d2a16a48e848a61ff26c9395dc73637ff731642f -->
 # Configuration
 
 ```yaml
@@ -14,6 +14,8 @@ phil_tenancy_database:
     availability: dbal                  # dbal for the table, cache for the pool, or a TenantDatabaseAvailability service
     store_connection: null              # a connection on the shared database for the dbal stores
     retry_after: 120                    # the Retry-After of a 503, in seconds
+    move:
+        drain: 30                       # seconds a move waits, once the tenant is suspended
     migrations:
         console: '%kernel.project_dir%/bin/console'
         command: ['doctrine:migrations:migrate', '--no-interaction', '--allow-no-migration']
@@ -32,6 +34,7 @@ phil_tenancy_database:
 | `availability` | `dbal` | Où les suspensions sont gardées. `dbal` : `DbalTenantDatabaseAvailability`, dans la table `phil_tenancy_suspension` de la base partagée. `cache` : `CacheTenantDatabaseAvailability`, dans le pool `phil_tenancy_database.availability`, qu'une éviction ou un cache vidé efface. Toute autre valeur est l'identifiant d'un service `TenantDatabaseAvailability`. |
 | `store_connection` | `null` | La connexion Doctrine sur la base partagée que les stockages `dbal` utilisent ; elle ne doit pas suivre le locataire, donc `connection` est refusée. Sans elle, les stockages partagent `phil_tenancy_database.store_connection`, une connexion à eux fixée sur la base partagée de `connection`. |
 | `retry_after` | `120` | Les secondes de l'en-tête `Retry-After` du `503` que reçoit un locataire suspendu ; au moins 1. |
+| `move.drain` | `30` | Les secondes qu'un déplacement attend, une fois le locataire suspendu, que les requêtes et les messages déjà commencés se terminent : la durée du plus long qui écrit. `0` pour ne pas attendre. Voir [Avant un déplacement](moving-tenants.md#avant-un-déplacement). |
 | `migrations.console` | `%kernel.project_dir%/bin/console` | La console que chaque migration exécute. |
 | `migrations.command` | `doctrine:migrations:migrate --no-interaction --allow-no-migration` | La commande, et ses arguments, qui migre la base où se trouve la connexion ; `--tenant=` est ajouté pour une base dédiée. Toute commande convient : `doctrine:schema:update --force` pour un prototype. |
 | `migrations.concurrency` | `4` | Les migrations qui s'exécutent à la fois, de 1 à 32 ; `--concurrency` la remplace pour une exécution. |

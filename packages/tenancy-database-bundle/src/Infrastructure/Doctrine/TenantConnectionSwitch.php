@@ -8,7 +8,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Override;
-use Phil\TenancyBundle\Application\Contract\TenantActivation;
+use Phil\TenancyBundle\Application\Contract\GuardedActivation;
 use Phil\TenancyBundle\Application\Contract\TenantPlacement;
 use Phil\TenancyBundle\Domain\Placement\Placement;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
@@ -23,7 +23,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * - **Placement read on each entry.** A tenant moved to another database is found there by the next request, message
  *   or command, in every process.
  * - **No switch inside a transaction.** A transaction belongs to the database it started on: entering a tenant of
- *   another database while one is open throws {@see TenantSwitchInTransaction}, and the connection stays where it is.
+ *   another database while one is open throws {@see TenantSwitchInTransaction} before anything changes: the tenant, the
+ *   connection and its transaction stay as they are.
  * - **A clean identity map.** Each change of tenant clears the entity managers of the connection, so that an entity
  *   loaded for one tenant is never handed to another by `find()`, which reads the identity map before the database.
  * - **Fail closed in a worker.** Leaving the tenant, and `kernel.reset`, return the connection to the shared database,
@@ -32,7 +33,7 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * The log lines name the tenant and the database, never a host, a user or a password.
  */
-final class TenantConnectionSwitch implements TenantActivation, ResetInterface
+final class TenantConnectionSwitch implements GuardedActivation, ResetInterface
 {
     private ?TenantId $tenant = null;
 
@@ -49,17 +50,25 @@ final class TenantConnectionSwitch implements TenantActivation, ResetInterface
      * @throws TenantSwitchInTransaction when a transaction is open and the tenant lives in another database
      */
     #[Override]
+    public function assertCanActivate(TenantId $tenant): void
+    {
+        // Without a transaction nothing is refused, and the placement is read once, by activate().
+        if ($this->connection->isTransactionActive()) {
+            $this->assertCanMove($this->placement->placementOf($tenant), $tenant);
+        }
+    }
+
+    /**
+     * @throws TenantSwitchInTransaction when a transaction is open and the tenant lives in another database
+     */
+    #[Override]
     public function activate(TenantId $tenant): void
     {
         $placement = $this->placement->placementOf($tenant);
-        $current = $this->router->current();
-        $moved = !$current->equals($placement);
+        $moved = !$this->router->current()->equals($placement);
 
         if ($moved) {
-            if ($this->connection->isTransactionActive()) {
-                throw TenantSwitchInTransaction::between($current, $placement, $tenant);
-            }
-
+            $this->assertCanMove($placement, $tenant);
             $this->move($placement);
             $this->logger?->debug('The connection follows the tenant "{tenant}" to the database "{database}".', ['tenant' => $tenant->value, 'database' => $placement->toString()]);
         }
@@ -96,6 +105,15 @@ final class TenantConnectionSwitch implements TenantActivation, ResetInterface
     public function reset(): void
     {
         $this->deactivate();
+    }
+
+    private function assertCanMove(Placement $placement, TenantId $tenant): void
+    {
+        $current = $this->router->current();
+
+        if (!$current->equals($placement) && $this->connection->isTransactionActive()) {
+            throw TenantSwitchInTransaction::between($current, $placement, $tenant);
+        }
     }
 
     private function move(Placement $placement): void

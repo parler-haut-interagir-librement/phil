@@ -7,6 +7,7 @@ namespace Phil\TenancyDatabaseBundle\Tests\Unit\Infrastructure\Move;
 use Phil\TenancyDatabaseBundle\Domain\Exception\TenantNotCopyable;
 use Phil\TenancyDatabaseBundle\Infrastructure\Move\CopyPlan;
 use Phil\TenancyDatabaseBundle\Infrastructure\Move\CopyTable;
+use Phil\TenancyDatabaseBundle\Tests\Unit\Fixture\Dependencies\Gamma;
 use Phil\TenancyDatabaseBundle\Tests\Unit\Fixture\Sqlite;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -58,7 +59,47 @@ final class CopyPlanTest extends TestCase
         $table = new CopyTable('kiosk', 'id IN (SELECT id FROM shop WHERE tenant_ref = ?)', ['id', 'position']);
 
         self::assertSame('SELECT * FROM kiosk WHERE id IN (SELECT id FROM shop WHERE tenant_ref = ?) ORDER BY id, position', $table->select());
+        self::assertSame('SELECT * FROM kiosk WHERE id IN (SELECT id FROM shop WHERE tenant_ref = ?) ORDER BY id, position FOR UPDATE', $table->selectForUpdate());
+        self::assertSame('SELECT id, position FROM kiosk WHERE id IN (SELECT id FROM shop WHERE tenant_ref = ?)', $table->selectKeys());
+        self::assertSame('SELECT COUNT(*) FROM kiosk WHERE id IN (SELECT id FROM shop WHERE tenant_ref = ?)', $table->count());
         self::assertSame('DELETE FROM kiosk WHERE id IN (SELECT id FROM shop WHERE tenant_ref = ?)', $table->delete());
+    }
+
+    public function testTheTablesOutsideTheTenantWhoseRowsReferenceItsOwn(): void
+    {
+        $entityManager = Sqlite::entityManager(\dirname(__DIR__, 2).'/Fixture/Unreached');
+        $plan = CopyPlan::of($entityManager);
+
+        self::assertSame(['order', 'Online_Sale'], array_map(static fn (CopyTable $table): string => $table->name, $plan));
+        self::assertSame(['campaign_sale', 'parcel', 'Receipt', 'signed_receipt'], CopyPlan::unreached($entityManager, $plan, $entityManager->getConnection()), 'Without a table in the database, those of the mapping.');
+    }
+
+    public function testATableOutsideTheMappingWithAForeignKeyToTheTenant(): void
+    {
+        $entityManager = Sqlite::entityManager(\dirname(__DIR__, 2).'/Fixture/Unreached');
+        $connection = $entityManager->getConnection();
+        $connection->executeStatement('CREATE TABLE "region" (code VARCHAR(255) PRIMARY KEY)');
+        $connection->executeStatement('CREATE TABLE "order" (id INTEGER PRIMARY KEY, region_id VARCHAR(255) REFERENCES region (code))');
+        $connection->executeStatement('CREATE TABLE "ONLINE_SALE" (id INTEGER PRIMARY KEY REFERENCES "order" (id))');
+        $connection->executeStatement('CREATE TABLE legacy_note (id INTEGER PRIMARY KEY, sale_id INTEGER REFERENCES "ORDER" (id) ON DELETE CASCADE)');
+        $connection->executeStatement('CREATE TABLE legacy_region (id INTEGER PRIMARY KEY, region_id VARCHAR(255) REFERENCES region (code))');
+
+        self::assertSame(['campaign_sale', 'legacy_note', 'parcel', 'Receipt', 'signed_receipt'], CopyPlan::unreached($entityManager, CopyPlan::of($entityManager), $connection));
+    }
+
+    public function testNoTableIsOutsideAPlanThatHoldsEveryReferenceToTheTenant(): void
+    {
+        $entityManager = Sqlite::entityManager(\dirname(__DIR__, 2).'/Fixture/Plan');
+
+        self::assertSame([], CopyPlan::unreached($entityManager, CopyPlan::of($entityManager), $entityManager->getConnection()));
+    }
+
+    public function testTheNameOfATableAfterItsSchema(): void
+    {
+        $entityManager = Sqlite::entityManager(\dirname(__DIR__, 2).'/Fixture/Dependencies');
+        $entityManager->getMetadataFactory()->getMetadataFor(Gamma::class)->setPrimaryTable(['name' => 'gamma', 'schema' => 'sales']);
+
+        self::assertContains('sales.gamma', array_map(static fn (CopyTable $table): string => $table->name, CopyPlan::of($entityManager)));
     }
 
     public function testTablesThatReferenceEachOtherCannotBeOrdered(): void

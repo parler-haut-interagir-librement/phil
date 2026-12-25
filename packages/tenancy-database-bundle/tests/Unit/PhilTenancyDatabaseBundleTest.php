@@ -33,6 +33,7 @@ use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseTenantConnectionTr
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseUnavailableTenantMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RollBackOpenTransactionsMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationRunner;
+use Phil\TenancyDatabaseBundle\Infrastructure\Move\MoveLocks;
 use Phil\TenancyDatabaseBundle\Infrastructure\Move\TenantMover;
 use Phil\TenancyDatabaseBundle\Infrastructure\Placement\ConfiguredPlacements;
 use Phil\TenancyDatabaseBundle\Infrastructure\Placement\DbalPlacementStore;
@@ -130,6 +131,8 @@ final class PhilTenancyDatabaseBundleTest extends TestCase
         self::assertSame([MigrationTargets::class, MigrationRunner::class], $this->arguments($container, MigrateTenantDatabasesCommand::class));
         self::assertSame([$placement, TenantDatabaseCreator::class, MigrationRunner::class], $this->arguments($container, CreateTenantDatabaseCommand::class));
         self::assertSame([TenantMover::class], $this->arguments($container, MoveTenantCommand::class));
+        self::assertSame(['doctrine.dbal.default_connection', TenantDatabaseRouter::class], $this->arguments($container, MoveLocks::class));
+        self::assertSame(['doctrine.dbal.default_connection', TenantDatabaseRouter::class, 'doctrine.orm.default_entity_manager', $placement, $availability, TenantContext::class, MoveLocks::class, 30, 'logger'], $this->arguments($container, TenantMover::class));
         self::assertSame(['doctrine.dbal.default_connection', TenantDatabaseRouter::class, $placement, 'doctrine', 'logger'], $this->arguments($container, TenantConnectionSwitch::class));
         self::assertSame([TenantContext::class, TenantAvailabilityGuard::class, 120], $this->arguments($container, RefuseUnavailableTenant::class));
         self::assertSame([['%kernel.project_dir%/bin/console', 'doctrine:migrations:migrate', '--no-interaction', '--allow-no-migration'], $availability, 4, 3600.0, null, 10.0], $this->arguments($container, MigrationRunner::class));
@@ -174,6 +177,8 @@ final class PhilTenancyDatabaseBundleTest extends TestCase
     {
         yield 'a Retry-After of one second' => [['retry_after' => 1], true];
         yield 'no Retry-After' => [['retry_after' => 0], false];
+        yield 'a move that waits for nothing' => [['move' => ['drain' => 0]], true];
+        yield 'a negative wait' => [['move' => ['drain' => -1]], false];
         yield 'one migration at a time' => [['migrations' => ['concurrency' => 1]], true];
         yield 'no migration at a time' => [['migrations' => ['concurrency' => 0]], false];
         yield 'the most migrations at a time' => [['migrations' => ['concurrency' => MigrationRunner::MAX_CONCURRENCY]], true];
@@ -208,6 +213,7 @@ final class PhilTenancyDatabaseBundleTest extends TestCase
             'credentials' => 'app.credentials',
             'availability' => 'app.availability',
             'retry_after' => 30,
+            'move' => ['drain' => 90],
             'migrations' => ['console' => 'bin/console', 'command' => ['app:migrate'], 'concurrency' => 8, 'timeout' => 0, 'grace_period' => 30],
         ]]);
 
@@ -222,6 +228,7 @@ final class PhilTenancyDatabaseBundleTest extends TestCase
         self::assertSame([['connection' => 'tenants']], $container->getDefinition(TenantDatabaseMiddleware::class)->getTag('doctrine.middleware'));
         self::assertSame('doctrine.dbal.tenants_connection', $this->id($container->getDefinition(TenantConnectionSwitch::class)->getArgument(0)));
         self::assertSame('doctrine.orm.tenants_entity_manager', $this->id($container->getDefinition(TenantMover::class)->getArgument(2)));
+        self::assertSame(90, $container->getDefinition(TenantMover::class)->getArgument(7));
         self::assertSame(30, $container->getDefinition(RefuseUnavailableTenant::class)->getArgument(2));
         self::assertSame('tenants', $container->getDefinition(RefuseTenantConnectionTransport::class)->getArgument(1));
 

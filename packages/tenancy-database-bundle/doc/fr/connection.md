@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5860c660f879706c6972675660530dc172ea436cb2bf22140263f9359821842 -->
+<!-- phil-dev source-sha256=c25502712462220866d5b2742d8d475324057ae46dbbf460b33473de76457ea3 -->
 # La connexion de chaque locataire
 
 ## Une connexion, réécrite à son ouverture
@@ -31,8 +31,8 @@ commande suivante le trouve dans sa nouvelle base, dans chaque processus.
 ## Transactions
 
 Une transaction appartient à la base où elle a commencé. Entrer dans un locataire d'une autre base pendant qu'une
-transaction est ouverte lance `TenantSwitchInTransaction`, et la connexion reste où elle est : validez ou annulez
-d'abord. Un locataire de la même base est entré dans la transaction.
+transaction est ouverte lance `TenantSwitchInTransaction` avant que rien ne change : le locataire d'avant reste actif, sur
+sa connexion et dans sa transaction. Validez ou annulez d'abord. Un locataire de la même base est entré dans la transaction.
 
 Une transaction encore ouverte quand une requête, une commande ou un message se termine est annulée par
 `RollBackOpenTransactions`, avant que le locataire soit quitté (voir [Les *workers*](#les-workers)).
@@ -50,6 +50,10 @@ connexion est laissé tranquille.
 
 Les changements non synchronisés avant un changement de locataire sont écartés avec la table d'identité : synchronisez
 dans le locataire.
+
+Le cache de second niveau de Doctrine ne nomme pas la base dans ses clés : une entité que tous les locataires partagent,
+mise en cache depuis une base, serait retournée dans une autre où sa ligne peut différer. Tenez-en éloignées les entités
+de cette connexion, à moins que leurs lignes ne soient les mêmes dans chaque base.
 
 ## Les *workers*
 

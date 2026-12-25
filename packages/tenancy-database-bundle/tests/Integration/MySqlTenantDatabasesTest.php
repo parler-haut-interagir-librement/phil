@@ -18,6 +18,7 @@ use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseRouter;
 use Phil\TenancyDatabaseBundle\Infrastructure\Http\RefuseUnavailableTenant;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationRunner;
 use Phil\TenancyDatabaseBundle\Infrastructure\Move\CopyPlan;
+use Phil\TenancyDatabaseBundle\Infrastructure\Move\MoveLocks;
 use Phil\TenancyDatabaseBundle\Infrastructure\Move\TenantMover;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\Attributes\Group;
 #[CoversClass(TenantDatabaseCreator::class)]
 #[CoversClass(TenantMover::class)]
 #[CoversClass(CopyPlan::class)]
+#[CoversClass(MoveLocks::class)]
 #[CoversClass(MigrationRunner::class)]
 #[CoversClass(MigrationTargets::class)]
 #[CoversClass(MigrateTenantDatabasesCommand::class)]

@@ -19,6 +19,7 @@ final readonly class CopyTable
      * @param list<string> $orderBy  the columns that order the rows, so that both databases compare them in one order
      * @param ?string      $keyTable the table, unquoted, whose single key column may draw on a sequence
      * @param ?string      $key      that column, unquoted
+     * @param string       $name     the table, unquoted, after its schema and a dot when the mapping names one
      */
     public function __construct(
         public string $table,
@@ -26,12 +27,31 @@ final readonly class CopyTable
         public array $orderBy,
         public ?string $keyTable = null,
         public ?string $key = null,
+        public string $name = '',
     ) {
     }
 
     public function select(): string
     {
         return \sprintf('SELECT * FROM %s WHERE %s ORDER BY %s', $this->table, $this->where, implode(', ', $this->orderBy));
+    }
+
+    /**
+     * Locks the rows as it reads them, until the end of the transaction.
+     */
+    public function selectForUpdate(): string
+    {
+        return $this->select().' FOR UPDATE';
+    }
+
+    public function selectKeys(): string
+    {
+        return \sprintf('SELECT %s FROM %s WHERE %s', implode(', ', $this->orderBy), $this->table, $this->where);
+    }
+
+    public function count(): string
+    {
+        return \sprintf('SELECT COUNT(*) FROM %s WHERE %s', $this->table, $this->where);
     }
 
     public function delete(): string
