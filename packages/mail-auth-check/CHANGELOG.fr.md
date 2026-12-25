@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47e348f7edefaaa4bb0077069114e7dc760465615d796385c429294cf2a380b5 -->
+<!-- phil-dev source-sha256=47b66764f0d42cafdf40773574e7daeed1936a56f12c42888878a5d997ffacc5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/mail-auth-check` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.1-alpha.
 
 ### Ajouté
 

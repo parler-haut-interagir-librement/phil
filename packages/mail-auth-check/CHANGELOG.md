@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.1-alpha.
+
 ### Added
 
 - `SenderProfile` takes `bulk`, `false` by default: a sender that mails in bulk, a newsletter for one, fails
