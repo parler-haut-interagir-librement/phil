@@ -86,6 +86,7 @@ final class BatchQueueingTest extends TestCase
 
         self::assertSame([3], $this->transport->sizes());
         self::assertSame(SendRunStatus::Running, $this->runs->get($run->id)->status);
+        self::assertEquals([new SendCampaign('c1', $run->id)], $this->transport->campaigns, 'A worker queues the recipients the refusal stopped before.');
     }
 
     public function testANewAttemptQueuesAgainWhatARefusedBatchLeftUnqueued(): void

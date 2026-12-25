@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\NewsletterBundle\Application\Content\ContentRenderer;
 use Phil\NewsletterBundle\Application\Content\RenderedMessage;
 use Phil\NewsletterBundle\Application\Contract\SendThrottle;
+use Phil\NewsletterBundle\Application\Exception\MailNotSent;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
 use Phil\NewsletterBundle\Application\NewsletterUrls;
 use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
@@ -27,7 +28,6 @@ use Phil\NewsletterBundle\Domain\Enum\ClickTracking;
 use Phil\NewsletterBundle\Domain\Enum\LinkPurpose;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
-use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
@@ -42,6 +42,7 @@ use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Throwable;
 
@@ -53,7 +54,11 @@ use Throwable;
  * transport past the limit of its own rate limiter — the provider account's ceiling, `rate_limiter` of a Mailer
  * transport — sends the message again once the limiter allows it, with neither a failure counted nor the delivery
  * changed: the circuit breaker of the send run never reads it as a refusal. A transport failure leaves the delivery to
- * retry and is thrown for Messenger's retries. What became of the message is counted in its send run.
+ * retry and is thrown as `MailNotSent`, which does not name the address, for Messenger's retries. What became of the message is counted in its send run.
+ *
+ * Every message of a send run takes the layout the run keeps, whatever became of the template of its campaign. While the
+ * transport is asked, the subscriber may leave, pause, be forgotten, or their bounce arrive: only what the message
+ * changes is written afterwards.
  *
  * A sender profile that does not say who sends stops the message with `SenderNotIdentified`, its delivery left queued.
  *
@@ -168,19 +173,16 @@ final readonly class SendDeliveryHandler
             $delivery->failed();
             $this->runs?->record($delivery->runId, SendRunCounter::Failed);
 
-            throw $transportException;
+            throw MailNotSent::because($delivery->id, $transportException);
+        } catch (MimeException $mimeException) {
+            throw MailNotSent::because($delivery->id, $mimeException);
         }
 
-        $delivery->sent($this->clock->now());
+        $sentAt = $this->clock->now();
+        $delivery->sent($sentAt);
         $this->deliveries->save($delivery);
         $this->runs?->record($delivery->runId, SendRunCounter::Sent);
-
-        if (SubscriberStatus::Paused === $subscriber->status) {
-            $subscriber->resume();
-        }
-
-        $subscriber->delivered();
-        $this->subscribers->save($subscriber);
+        $this->subscribers->messageAccepted($subscriber->id, $sentAt);
     }
 
     private function mayReceive(Subscriber $subscriber, ?Campaign $campaign, ?MailingList $list, DateTimeImmutable $now): bool
@@ -208,15 +210,32 @@ final readonly class SendDeliveryHandler
         ];
 
         if ($campaign instanceof Campaign) {
-            $layout = null === $campaign->template ? null : $this->templates->find($campaign->site, $campaign->template);
             $track = ClickTracking::Off === $campaign->clickTracking ? null : fn (string $url): string => $this->urls->to(NewsletterUrls::CLICK, $this->clicks->token($campaign, $url, $delivery), $subscriber->site);
 
-            return $this->renderer->campaign($campaign->subject, $campaign->preheader, $campaign->body, $layout, $context, $track, $sender);
+            return $this->renderer->campaign($campaign->subject, $campaign->preheader, $campaign->body, $this->layout($campaign, $delivery->runId), $context, $track, $sender);
         }
 
         $template = null === $delivery->template ? null : $this->templates->find($subscriber->site, $delivery->template);
 
         return $template instanceof Template ? $this->renderer->template($template, $context, $sender) : null;
+    }
+
+    /**
+     * The template as the send run keeps it, else as it stands; `null` for the house layout.
+     */
+    private function layout(Campaign $campaign, ?string $runId): ?Template
+    {
+        if (null === $campaign->template) {
+            return null;
+        }
+
+        $kept = null === $runId ? null : $this->runs?->layoutSource($runId);
+
+        return match ($kept) {
+            null => $this->templates->find($campaign->site, $campaign->template),
+            '' => null,
+            default => new Template($campaign->template, $campaign->site, '', $kept, $this->clock->now()),
+        };
     }
 
     private function skip(Delivery $delivery): void

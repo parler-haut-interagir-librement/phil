@@ -23,7 +23,7 @@ use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 
 $consent = new ConsentEvidence(ConsentSource::Application, $textShown);
 
-$outcome = $subscriptions->subscribe($list, 'ada@example.com', $consent, externalId: $user->getId());
+$outcome = $subscriptions->subscribe($list, 'ada@example.com', $consent, externalId: $user->getId(), addressVerified: true);
 $subscriptions->confirm($subscriberId, $list->id);
 $subscriptions->join($subscriberId, $otherList, $consent);
 $subscriptions->leave($subscriberId, $list->id, UnsubscribeReason::TooFrequent);
@@ -42,6 +42,23 @@ leaves the others. `join()` sends no confirmation: call it for a subscriber the 
 has, as the preference center does. The subscription keeps when the confirmation left: a message Messenger delivers
 again sends nothing more, and subscribing again starts a new confirmation. Each change is saved, then announced by an
 `AudienceChanged` event.
+
+## The identifier of the application
+
+`externalId` ties a subscriber to a person of the application: their access and erasure requests, the triggers of the
+automations and the webhooks go by it. Anyone can type someone else's address, so it is tied only once the address is
+known to be that person's:
+
+- with `addressVerified: true`, at once, even when the subscriber is already there without an identifier: pass it only
+  for an address the application confirmed itself, such as the one of the account signed in;
+- without it, on a list with a double opt-in, when the link of the confirmation is used; until then, the events carry no
+  external id. When two requests wait for the same list with different identifiers, or one
+  without any, nothing tells which one the person answers: none is tied. Leaving forgets the one that waits;
+- without it, on a list without a double opt-in, never.
+
+An identifier already tied is never replaced. One limit remains: a person who confirms a request they did not make, for
+a list they do want, ties their address to whoever made it. An application that has verified addresses avoids it by
+subscribing with those only.
 
 ## The limits of the form
 
@@ -91,7 +108,11 @@ address's domain receives mail before it sends the confirmation:
 The notice names the subscriber and the list by their identifiers and the answer of the DNS (`no_record` or
 `null_mx`), never the address, as every message and log line of the bundle does. A refused subscription is not
 announced. Subscribing again starts a new confirmation, and a new check: a domain whose mail servers were missing for a
-while is accepted once they answer. An address at an IP literal is not checked.
+while is accepted once they answer. An address at an IP literal is not checked. Someone who confirms, or leaves, while
+the DNS is asked keeps what they chose.
+
+A transport that refuses the confirmation throws `MailNotSent`, for Messenger to retry: it names neither the address nor
+what the server answered.
 
 The message itself carries the identifiers of the subscriber and the list only; what the worker needs is read from the
 store when it handles it.

@@ -32,7 +32,10 @@ final readonly class DbalDeliveryRepository implements DeliveryRepository
     #[Override]
     public function save(Delivery $delivery): void
     {
-        Sql::upsert($this->connection, NewsletterSchema::DELIVERIES, $this->row($delivery), ['id']);
+        $this->connection->executeStatement(
+            \sprintf('UPDATE %s SET status = ?, attempts = ?, sent_at = ? WHERE id = ? AND status <> ?', NewsletterSchema::DELIVERIES),
+            [$delivery->status->value, $delivery->attempts, $delivery->sentAt?->getTimestamp(), $delivery->id, DeliveryStatus::Bounced->value],
+        );
     }
 
     #[Override]

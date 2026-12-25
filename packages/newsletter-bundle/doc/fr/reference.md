@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=b64287c3befc58bfa7962bf644c5f4258083af4e9336972a745b160e3b75ecb0 -->
+<!-- phil-dev source-sha256=ac4052886321d6a217d633279c2f88aba44d0ee6f363d38b41e26549fc170ffb -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
 
 | Type | Sorte | Rôle |
 |---|---|---|
-| `Phil\NewsletterBundle\Application\ApprovalPolicy` | `final readonly class` | Si une campagne n'est envoyée qu'une fois approuvée, le rôle qui l'approuve, et si son approbateur doit être quelqu'un d'autre que son auteur |
+| `Phil\NewsletterBundle\Application\ApprovalPolicy` | `final readonly class` | Si une campagne n'est envoyée qu'une fois approuvée, le rôle qui l'approuve, et si son approbateur doit être quelqu'un qui ne l'a ni écrite ni modifiée |
 | `Phil\NewsletterBundle\Application\Bounces\BounceHandler` | `final readonly class` | Ce qu'un rebond fait à l'abonné dont il s'agit, qu'il soit revenu dans la boîte des rebonds — lue par `phil/bounce-parser` |
 | `Phil\NewsletterBundle\Application\Bounces\BounceOutcome` | enum | Ce qu'un rebond a fait à un abonné |
 | `Phil\NewsletterBundle\Application\Campaigns` | `final readonly class` | Approuver une campagne, l'envoyer maintenant ou plus tard sous une exécution d'envoi, l'annuler, et ce qu'elle a donné |
@@ -33,6 +33,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Event\SendRunResumed` | `final readonly class` | Un opérateur a repris une exécution d'envoi en pause, une fois sauvegardée |
 | `Phil\NewsletterBundle\Application\Exception\ApprovalRefused` | `final class` | Une approbation de campagne que l'utilisateur courant n'a pas le droit de donner |
 | `Phil\NewsletterBundle\Application\Exception\LinkRefused` | `final class` | Un lien de l'infolettre qu'elle n'a pas signé, qui est pour autre chose, ou qui a expiré |
+| `Phil\NewsletterBundle\Application\Exception\MailNotSent` | `final class` | Un message que le transport a refusé, que Messenger réessaie, sans les mots du serveur, qui peuvent citer l'adresse |
 | `Phil\NewsletterBundle\Application\Exception\NotFound` | `final class` | Une liste, un abonné, une campagne ou un gabarit qui n'existe pas |
 | `Phil\NewsletterBundle\Application\Exception\SenderNotIdentified` | `final class` | Un message qui n'est pas envoyé, parce que son profil d'expéditeur ne dit pas qui l'envoie |
 | `Phil\NewsletterBundle\Application\Exception\SendingBlocked` | `final class` | Une exécution d'envoi qui n'est pas reprise, parce que les destinataires ne se fieraient pas aux courriels de son profil d'expéditeur |
@@ -89,6 +90,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Domain\Enum\SendRunCounter` | enum | Ce qu'une exécution d'envoi compte à mesure que ses messages partent |
 | `Phil\NewsletterBundle\Domain\Enum\SendRunStatus` | enum | Où en est une exécution d'envoi |
 | `Phil\NewsletterBundle\Domain\Enum\SubscriberStatus` | enum | Ce qu'est un abonné pour l'infolettre du site dans son ensemble |
+| `Phil\NewsletterBundle\Domain\Enum\SuppressionReason` | enum | Pourquoi une adresse n'est plus jamais écrite |
 | `Phil\NewsletterBundle\Domain\Enum\UnsubscribeReason` | enum | Pourquoi quelqu'un est parti, comme il l'a choisi, gardé sans rien qui le nomme |
 | `Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue` | `final class` | Une valeur que l'infolettre refuse |
 | `Phil\NewsletterBundle\Domain\Exception\NewsletterException` | interface | Toute exception du bundle |
@@ -104,6 +106,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit` | `final readonly class` | La part de ses messages récents qu'un profil d'expéditeur peut voir signalée comme pourriel et démarrer quand même une campagne |
 | `Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence` | `final readonly class` | La provenance d'un consentement, le texte accepté ou le motif du consentement tacite, et la version de son formulaire |
 | `Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord` | `final readonly class` | Un changement du consentement d'une adresse à recevoir une liste |
+| `Phil\NewsletterBundle\Domain\ValueObject\Layout` | `final readonly class` | La mise en page avec laquelle part une campagne, telle qu'elle est quand elle est lue |
 | `Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity` | `final readonly class` | Qui envoie : le nom, l'adresse postale et un moyen de le joindre |
 | `Phil\NewsletterBundle\Domain\ValueObject\SendWindow` | `final readonly class` | Les heures d'envoi d'un profil d'expéditeur |
 | `Phil\NewsletterBundle\Domain\ValueObject\Site` | `final readonly class` | Le site auquel appartient une liste, un abonné, une campagne ou un gabarit |
@@ -132,8 +135,9 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Infrastructure\Http\PreviewController` | `final readonly class` | L'aperçu de l'éditeur Markdown |
 | `Phil\NewsletterBundle\Infrastructure\Http\SubscriptionController` | `final readonly class` | Les pages publiques de l'infolettre |
 | `Phil\NewsletterBundle\Infrastructure\Imap\Exception\ImapFailed` | `final class` | Le serveur IMAP n'a pas pu être joint, a refusé une commande, ou a répondu hors du protocole ou des limites |
-| `Phil\NewsletterBundle\Infrastructure\Imap\ImapBounceMailbox` | `final readonly class` | La boîte des rebonds sur un serveur IMAP |
+| `Phil\NewsletterBundle\Infrastructure\Imap\ImapBounceMailbox` | `final class` | La boîte des rebonds sur un serveur IMAP |
 | `Phil\NewsletterBundle\Infrastructure\Imap\ImapClient` | `final class` | Les quelques commandes IMAP4rev1 qu'exige une boîte de rebonds, sur un flux que l'appelant ouvre |
+| `Phil\NewsletterBundle\Infrastructure\Monitoring\SendRunsHealthCheck` | `final readonly class` | Le contrôle de santé `newsletter` de `phil/monitoring-bundle` : les exécutions d'envoi mises en pause automatiquement |
 | `Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy` | `final readonly class` | La part de l'infolettre dans une demande d'accès ou d'effacement de `phil/privacy-bundle`, la personne concernée étant l'identifiant externe que l'application a donné à ses abonnés, sur chaque site |
 | `Phil\NewsletterBundle\Infrastructure\RateLimiter\RateLimiterSendThrottle` | `final readonly class` | Le rythme d'envoi sur le limiteur de débit de Symfony |
 | `Phil\NewsletterBundle\Infrastructure\RateLimiter\SubscriptionRateLimiter` | `final readonly class` | Les limites du formulaire d'abonnement, par client et par adresse saisie, et le délai entre deux confirmations, sur le limiteur de débit de Symfony |

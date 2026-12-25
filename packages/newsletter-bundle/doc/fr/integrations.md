@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b41533bcbe82bba8bb1a432d219c787e0768296090c35224f6328f96a6210e0 -->
+<!-- phil-dev source-sha256=bdf2a43d552ddd18cd572ee2d1b1b7e22e334093e34c64198e394f4c30562499 -->
 # Intégrations
 
 ## Les automatisations
@@ -15,16 +15,17 @@ Avec `phil/automations` installé, le bundle enregistre, avec les étiquettes `p
 | `newsletter.link_clicked` | Un clic sur une campagne qui compte les clics par destinataire | `campaign` |
 
 L'exécution porte sur l'abonné ; sa charge utile contient l'identifiant de l'abonné, la clé de la liste, le site et
-l'identifiant externe.
+l'identifiant externe, une fois [lié à l'abonné](subscriptions.md#lidentifiant-de-lapplication).
 
 | Action | Fait | Défaite par |
 |---|---|---|
 | `newsletter.send` | Met en file un gabarit, par sa clé, pour l'abonné ; une fois par étape d'une exécution | — un message ne peut pas être retiré |
 | `newsletter.subscribe` | Ajoute l'abonné, déjà confirmé, à une liste de son site | Son retrait, quand l'étape l'a ajouté |
-| `newsletter.unsubscribe` | Retire l'abonné d'une liste | Son rajout, quand l'étape l'a retiré |
+| `newsletter.unsubscribe` | Retire l'abonné d'une liste | Son rajout, quand l'étape l'a retiré et qu'il n'est pas parti de lui-même depuis |
 
 Un message mis en file par une automatisation est vérifié à son envoi : un abonné qui a quitté ou s'est mis en pause
-entre-temps ne reçoit rien. Voir les séquences de courriel de `phil/automations`.
+entre-temps ne reçoit rien. Voir les séquences de courriel de `phil/automations`. Une étape réessayée après que la file
+a refusé son message remet en file le même envoi, et le message part une seule fois.
 
 ## Les demandes de vie privée
 
@@ -35,6 +36,15 @@ par destinataire ; l'effacement les supprime tous, et laisse une adresse supprim
 
 L'export contient aussi l'historique des consentements. L'effacement y ajoute un retrait et le garde comme preuve,
 l'adresse réduite à son empreinte à clé, jusqu'à [sa suppression](subscriptions.md#la-preuve-du-consentement).
+
+L'effacement oublie aussi un identifiant externe qui attend une confirmation : utilisé plus tard, le lien de cette
+confirmation ne lie l'adresse à personne.
+
+## La surveillance
+
+Avec `phil/monitoring-bundle` installé, le contrôle de santé `newsletter` dit combien d'exécutions d'envoi sont mises en
+pause par le disjoncteur ou par le contrôle avant envoi. Voir
+[Les exécutions d'envoi et le disjoncteur](campaigns.md#les-exécutions-denvoi-et-le-disjoncteur).
 
 ## Les webhooks d'audience
 

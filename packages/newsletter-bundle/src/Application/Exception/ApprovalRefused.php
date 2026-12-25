@@ -24,6 +24,6 @@ final class ApprovalRefused extends RuntimeException implements NewsletterExcept
 
     public static function fourEyes(): self
     {
-        return new self('Under the four-eyes rule, a campaign is approved by someone other than its author.');
+        return new self('Under the four-eyes rule, a campaign is approved by someone who neither wrote nor edited it.');
     }
 }

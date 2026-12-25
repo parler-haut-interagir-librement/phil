@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Tests\Unit\Application;
 
+use Closure;
 use LogicException;
+use Override;
+use Phil\BounceParser\BounceKind;
+use Phil\BounceParser\BounceParser;
 use Phil\BounceParser\Verp;
+use Phil\EmailAddress\Contract\MailDomainResolver;
 use Phil\EmailAddress\Dns\StaticResolver;
 use Phil\EmailAddress\MailDomain;
 use Phil\MailAuthCheck\Contract\TxtResolver;
 use Phil\MailAuthCheck\MailAuthCheck;
 use Phil\NewsletterBundle\Application\ApprovalPolicy;
+use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
 use Phil\NewsletterBundle\Application\Campaigns;
+use Phil\NewsletterBundle\Application\Exception\MailNotSent;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
 use Phil\NewsletterBundle\Application\Exception\SenderNotIdentified;
 use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
@@ -38,6 +45,7 @@ use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
 use Phil\NewsletterBundle\Domain\Enum\LinkPurpose;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
+use Phil\NewsletterBundle\Domain\Enum\SuppressionReason;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
@@ -48,6 +56,7 @@ use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\Model\Template;
 use Phil\NewsletterBundle\Domain\ValueObject\SendWindow;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
+use Phil\NewsletterBundle\Infrastructure\Site\ConfiguredSite;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\CountingTxtResolver;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\RecordingLockStore;
@@ -56,6 +65,7 @@ use Phil\NewsletterBundle\Tests\Unit\Fixture\RivalClaims;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\ScriptedThrottle;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\SenderDns;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -63,16 +73,18 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Stringable;
 use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mailer\Header\TrackingHeader;
 use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
 use Symfony\Component\Messenger\Exception\UnrecoverableExceptionInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Exception\RfcComplianceException;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
+use Throwable;
 
 #[CoversClass(SendCampaignHandler::class)]
 #[CoversClass(AuthenticationWarning::class)]
@@ -205,7 +217,7 @@ final class SendingTest extends TestCase
         $this->campaignHandler()(new SendCampaign('c1'));
         $this->newsletter->subscriptions->leave($ada->id, $list->id);
         $this->newsletter->subscriptions->pause($bob->id, $this->newsletter->clock->now()->modify('+1 week'));
-        $this->newsletter->suppressions->suppress(Site::default(), 'carl@example.com', 'bounced');
+        $this->newsletter->suppressions->suppress(Site::default(), 'carl@example.com', SuppressionReason::Bounced);
         $this->newsletter->deliveries->create(new Delivery('gone', 'nobody', null, 'x', $this->newsletter->clock->now()));
         $this->newsletter->deliveries->create(new Delivery('no-template', $carl->id, null, null, $this->newsletter->clock->now()));
 
@@ -275,7 +287,7 @@ final class SendingTest extends TestCase
         try {
             $this->deliveryHandler()(new SendDelivery('d1'));
             self::fail('Expected a transport failure.');
-        } catch (TransportExceptionInterface) {
+        } catch (MailNotSent) {
             self::assertSame([DeliveryStatus::Failed, 1], [$this->newsletter->deliveries->get('d1')?->status, $this->newsletter->deliveries->get('d1')?->attempts]);
         }
 
@@ -283,6 +295,123 @@ final class SendingTest extends TestCase
         self::assertSame([DeliveryStatus::Sent, 2], [$this->newsletter->deliveries->get('d1')?->status, $this->newsletter->deliveries->get('d1')?->attempts]);
         $this->deliveryHandler()(new SendDelivery('d1'));
         self::assertCount(1, $this->newsletter->mailer->sent);
+    }
+
+    /**
+     * Messenger logs the exception of each attempt, and those before it.
+     */
+    #[DataProvider('refusals')]
+    public function testARefusalThatQuotesTheAddressIsThrownWithoutIt(Throwable $failure, int $code): void
+    {
+        $list = $this->newsletter->list();
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
+        $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
+        self::assertInstanceOf(Subscriber::class, $ada);
+        $thrown = [];
+        $this->newsletter->mailer->failure = $failure;
+
+        try {
+            $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
+        } catch (MailNotSent $mailNotSent) {
+            $thrown[] = $mailNotSent;
+        }
+
+        $this->newsletter->subscriptions->confirm($ada->id, $list->id);
+        $this->newsletter->templates->save(new Template('welcome', null, 'Hi', 'Hi', $this->newsletter->clock->now()));
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, null, 'welcome', $this->newsletter->clock->now()));
+        $this->newsletter->mailer->failure = $failure;
+
+        try {
+            $this->deliveryHandler()(new SendDelivery('d1'));
+        } catch (MailNotSent $mailNotSent) {
+            $thrown[] = $mailNotSent;
+            self::assertSame(\sprintf('The message "d1" was not sent: %s, code %d.', $failure::class, $code), $mailNotSent->getMessage());
+        }
+
+        self::assertCount(2, $thrown);
+
+        foreach ($thrown as $mailNotSent) {
+            self::assertSame($code, $mailNotSent->getCode());
+            self::assertStringNotContainsString('ada@example.com', (string) $mailNotSent);
+            self::assertNull($mailNotSent->getPrevious());
+        }
+
+        self::assertTrue($this->newsletter->deliveries->get('d1')?->isPending());
+        $this->deliveryHandler()(new SendDelivery('d1'));
+        self::assertSame(1, $this->sentCount());
+    }
+
+    /**
+     * @return iterable<string, array{Throwable, int}>
+     */
+    public static function refusals(): iterable
+    {
+        yield 'the reply of a server' => [new TransportException('Expected response code "250" but got code "550", with message "550 <ada@example.com> unknown".', 550), 550];
+        yield 'an address Symfony refuses' => [new RfcComplianceException('Email "ada@example.com" does not comply with addr-spec of RFC 2822.'), 0];
+    }
+
+    /**
+     * A worker waits for the mail server while the person clicks, or asks to be forgotten.
+     */
+    #[TestWith(['forget'])]
+    #[TestWith(['leave'])]
+    #[TestWith(['pause'])]
+    #[TestWith(['bounce'])]
+    public function testWhatChangesWhileTheTransportIsAskedStays(string $change): void
+    {
+        $n = $this->newsletter;
+        $ada = $this->subscribe($n->list('news', false), 'ada@example.com');
+        $n->templates->save(new Template('welcome', null, 'Hi', 'Hi', $n->clock->now()));
+        $n->deliveries->create(new Delivery('d1', $ada->id, null, 'welcome', $n->clock->now()));
+
+        $until = $n->clock->now()->modify('+1 week');
+        $n->mailer->meanwhile = static fn (): mixed => match ($change) {
+            'forget' => $n->subscriptions->forget($ada),
+            'leave' => $n->subscriptions->leave($ada->id),
+            'pause' => $n->subscriptions->pause($ada->id, $until),
+            default => new BounceHandler(new BounceParser(), $n->subscribers, $n->deliveries, $n->suppressions, $n->subscriptions, new ConfiguredSite(), $n->clock)->handleEvent(BounceKind::Hard, 'ada@example.com', 'd1'),
+        };
+
+        $this->deliveryHandler()(new SendDelivery('d1'));
+
+        self::assertSame(1, $this->sentCount());
+        $stored = $n->subscribers->get($ada->id);
+        self::assertSame(match ($change) {
+            'forget' => [null, null, null],
+            'leave' => [SubscriberStatus::Unsubscribed, null, DeliveryStatus::Sent],
+            'pause' => [SubscriberStatus::Paused, $until->getTimestamp(), DeliveryStatus::Sent],
+            default => [SubscriberStatus::Bounced, null, DeliveryStatus::Bounced],
+        }, [$stored?->status, $stored?->pausedUntil?->getTimestamp(), $n->deliveries->get('d1')?->status]);
+    }
+
+    /**
+     * The DNS may answer long after it was asked.
+     */
+    public function testASubscriptionConfirmedWhileItsDomainIsLookedUpStays(): void
+    {
+        $n = $this->newsletter;
+        $list = $n->list();
+        $n->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
+        $ada = $n->subscribers->byEmail(Site::default(), 'ada@example.com');
+        self::assertInstanceOf(Subscriber::class, $ada);
+        $resolver = new readonly class(static fn (): bool => $n->subscriptions->confirm($ada->id, $list->id)) implements MailDomainResolver {
+            public function __construct(
+                private Closure $meanwhile,
+            ) {
+            }
+
+            #[Override]
+            public function resolve(string $domain): MailDomain
+            {
+                ($this->meanwhile)();
+
+                return MailDomain::NoRecord;
+            }
+        };
+
+        $this->confirmationHandler($resolver)(new SendConfirmation($ada->id, $list->id));
+
+        self::assertSame(MembershipStatus::Active, $n->subscribers->membership($ada->id, $list->id)?->status);
     }
 
     public function testAMessageAnotherWorkerClaimedIsNotSentTwice(): void
@@ -448,8 +577,8 @@ final class SendingTest extends TestCase
         try {
             $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
             self::fail('Expected a transport failure.');
-        } catch (TransportExceptionInterface $transportException) {
-            self::assertSame('The transport is down.', $transportException->getMessage());
+        } catch (MailNotSent $mailNotSent) {
+            self::assertSame(\sprintf('The message "confirm-%s" was not sent: %s, code 0.', substr(hash('sha256', $ada->id.$list->id), 0, 24), TransportException::class), $mailNotSent->getMessage());
         }
 
         self::assertCount(0, $this->newsletter->mailer->sent);
@@ -492,7 +621,7 @@ final class SendingTest extends TestCase
         try {
             $this->confirmationHandler(locks: $locks)(new SendConfirmation($ada->id, $list->id));
             self::fail('Expected a transport failure.');
-        } catch (TransportExceptionInterface) {
+        } catch (MailNotSent) {
         }
 
         self::assertTrue($locks->createLock(SendConfirmationHandler::LOCK.hash('sha256', $ada->id.'|'.$list->id))->acquire());
@@ -973,7 +1102,7 @@ final class SendingTest extends TestCase
         return $recipients;
     }
 
-    private function confirmationHandler(?StaticResolver $resolver = null, ?AbstractLogger $logger = null, ?LockFactory $locks = null, ?AuthenticationWarning $authentication = null): SendConfirmationHandler
+    private function confirmationHandler(?MailDomainResolver $resolver = null, ?AbstractLogger $logger = null, ?LockFactory $locks = null, ?AuthenticationWarning $authentication = null): SendConfirmationHandler
     {
         return new SendConfirmationHandler(
             $this->newsletter->subscribers,

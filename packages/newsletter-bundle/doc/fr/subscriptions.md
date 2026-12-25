@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=242e084aaa5353dd2a33ae5fbb3e7e4b81088731456cf5e639f1036d93ec7982 -->
+<!-- phil-dev source-sha256=50cb41121e4bd2e4988f0045d09b5bed245919cfb56bee8e64f4a716197eb6b1 -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -24,7 +24,7 @@ use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 
 $consent = new ConsentEvidence(ConsentSource::Application, $textShown);
 
-$outcome = $subscriptions->subscribe($list, 'ada@example.com', $consent, externalId: $user->getId());
+$outcome = $subscriptions->subscribe($list, 'ada@example.com', $consent, externalId: $user->getId(), addressVerified: true);
 $subscriptions->confirm($subscriberId, $list->id);
 $subscriptions->join($subscriberId, $otherList, $consent);
 $subscriptions->leave($subscriberId, $list->id, UnsubscribeReason::TooFrequent);
@@ -44,6 +44,24 @@ pour un abonné que l'application connaît et dont elle a le consentement, comme
 L'abonnement garde le moment du départ de la confirmation : un message que Messenger livre de nouveau n'envoie rien de
 plus, et s'abonner de nouveau lance une nouvelle confirmation. Chaque changement est sauvegardé, puis annoncé par un
 événement `AudienceChanged`.
+
+## L'identifiant de l'application
+
+`externalId` lie un abonné à une personne de l'application : ses demandes d'accès et d'effacement, les déclencheurs des
+automatisations et les webhooks passent par lui. N'importe qui peut taper l'adresse d'une autre personne ; il n'est donc
+lié qu'une fois l'adresse reconnue comme celle de la personne :
+
+- avec `addressVerified: true`, tout de suite, même quand l'abonné est déjà là sans identifiant : ne le passez que pour
+  une adresse que l'application a confirmée elle-même, comme celle du compte connecté ;
+- sans lui, sur une liste à double confirmation, quand le lien de la confirmation est utilisé ; d'ici là, les événements
+  ne portent aucun identifiant externe. Quand deux demandes attendent pour la même liste avec des
+  identifiants différents, ou l'une sans aucun, rien ne dit à laquelle la personne répond : aucun n'est lié. Un départ
+  oublie celui qui attend ;
+- sans lui, sur une liste sans double confirmation, jamais.
+
+Un identifiant déjà lié n'est jamais remplacé. Une limite demeure : une personne qui confirme une demande qu'elle n'a
+pas faite, pour une liste qu'elle veut bien, lie son adresse à qui l'a faite. Une application qui a des adresses
+vérifiées l'évite en n'abonnant qu'avec celles-ci.
 
 ## Les limites du formulaire
 
@@ -96,7 +114,11 @@ de l'adresse reçoit du courriel avant d'envoyer la confirmation :
 L'avis nomme l'abonné et la liste par leurs identifiants et la réponse du DNS (`no_record` ou `null_mx`), jamais
 l'adresse, comme chaque message et chaque ligne de journal du bundle. Un abonnement refusé n'est pas annoncé. S'abonner
 de nouveau commence une nouvelle confirmation, et une nouvelle vérification : un domaine dont les serveurs de courriel
-manquaient pendant un temps est accepté dès qu'ils répondent. Une adresse à littéral IP n'est pas vérifiée.
+manquaient pendant un temps est accepté dès qu'ils répondent. Une adresse à littéral IP n'est pas vérifiée. Une personne
+qui confirme, ou qui part, pendant que le DNS est interrogé garde ce qu'elle a choisi.
+
+Un transport qui refuse la confirmation lève `MailNotSent`, que Messenger réessaie : elle ne nomme ni l'adresse ni ce
+que le serveur a répondu.
 
 Le message lui-même ne porte que les identifiants de l'abonné et de la liste ; ce dont le worker a besoin est lu dans le
 stockage quand il le gère.

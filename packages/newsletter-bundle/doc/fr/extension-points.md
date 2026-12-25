@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a301305c6503eb14c3db279dca8aebc916e5dcd600dcaf7a760dc47fd3c15db -->
+<!-- phil-dev source-sha256=6e5575c9c64df5aed0c8ca99ad77d77ed506b49c0e6cb8a490e214ded9be9cf9 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -24,16 +24,19 @@ Les dépôts sont aussi des services, par leurs interfaces sous `Phil\Newsletter
 `MailingListRepository`, `SubscriberRepository`, `CampaignRepository`, `DeliveryRepository`, `TemplateRepository`,
 `EngagementRepository`, `SuppressionRepository`, `SendRunRepository` et `ConsentRepository`. Un `SendRunRepository` ajoute à un compte dans le
 stockage, ne l'écrase jamais, et ne change l'état d'une exécution qu'à partir de l'état dans lequel il a été lu, pour que
-les *workers* d'une même exécution ne se fassent rien perdre les uns aux autres.
+les *workers* d'une même exécution ne se fassent rien perdre les uns aux autres. De même, `messageAccepted()`,
+`saveSuppressed()` et `saveRefused()` de `SubscriberRepository`, et `DeliveryRepository::save()`, n'écrivent que ce dont
+il s'agit, et n'insèrent jamais une ligne : la personne a pu partir, ou être oubliée, pendant l'attente du serveur de
+courriel.
 
 ## Les événements
 
 | Événement | Distribué |
 |---|---|
-| `Phil\NewsletterBundle\Application\Event\AudienceChanged` | Après la sauvegarde de chaque changement d'un abonné : son type, l'identifiant de l'abonné, le site, la liste et l'identifiant externe |
+| `Phil\NewsletterBundle\Application\Event\AudienceChanged` | Après la sauvegarde de chaque changement d'un abonné : son type, l'identifiant de l'abonné, le site, la liste et l'identifiant externe, une fois lié à l'abonné |
 | `Phil\NewsletterBundle\Application\Event\LinkClicked` | Après le comptage d'un clic par destinataire |
 | `Phil\NewsletterBundle\Application\Event\CampaignApproved` | Après la sauvegarde d'une approbation : l'identifiant de la campagne et l'instant |
-| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | Après la mise en pause d'une exécution d'envoi, par le contrôle avant envoi, son disjoncteur ou un opérateur : les identifiants de l'exécution et de la campagne, le `PauseReason` et l'instant |
+| `Phil\NewsletterBundle\Application\Event\SendRunPaused` | Après la mise en pause d'une exécution d'envoi, par le contrôle avant envoi, son disjoncteur ou un opérateur : les identifiants de l'exécution et de la campagne, le `PauseReason`, l'instant, et combien de messages ont été envoyés, ont échoué, ont rebondi et ont fait l'objet d'une plainte depuis le démarrage de l'exécution ou sa dernière reprise |
 | `Phil\NewsletterBundle\Application\Event\SendRunResumed` | Après la reprise d'une exécution d'envoi par un opérateur : les identifiants de l'exécution et de la campagne et l'instant |
 | `Phil\NewsletterBundle\Application\Event\SendRunCompleted` | Après que chaque message d'une exécution d'envoi a été envoyé ou ignoré : les identifiants de l'exécution et de la campagne et l'instant |
 

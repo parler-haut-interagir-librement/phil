@@ -33,9 +33,30 @@ interface SubscriberRepository
     public function withExternalId(string $externalId): array;
 
     /**
+     * Gives an external id to a subscriber who has none; one they have stays.
+     */
+    public function linkExternalId(string $id, string $externalId): void;
+
+    /**
+     * Forgets an external id that awaits a confirmation, whoever the subscriptions are of.
+     */
+    public function forgetPendingExternalId(string $externalId): void;
+
+    /**
      * Forgets a subscriber, their memberships and the soft bounces counted.
      */
     public function remove(string $id): void;
+
+    /**
+     * The transport accepted a message to the subscriber: starts the count of their soft bounces again, and ends their
+     * pause if it is over. Nothing else of what is kept changes: they may have left, or been forgotten, meanwhile.
+     */
+    public function messageAccepted(string $id, DateTimeImmutable $now): void;
+
+    /**
+     * Keeps that an address bounced or complained, and nothing else of the subscriber; one who complained stays so.
+     */
+    public function saveSuppressed(Subscriber $subscriber): void;
 
     /**
      * Counts a soft bounce, once for a notice however often it is received, even by two processes at once. The count is
@@ -43,12 +64,17 @@ interface SubscriberRepository
      *
      * @param ?string $notice what the bounce is about, the same when it is received again; `null` when nothing says it
      *
-     * @return ?int the soft bounces of the subscriber since the last message delivered; `null` when this one was counted
+     * @return ?int the soft bounces of the subscriber since the last message the transport accepted; `null` when this one was counted
      *              already, or the subscriber is gone
      */
     public function countSoftBounce(string $subscriberId, ?string $notice): ?int;
 
     public function saveMembership(Membership $membership): void;
+
+    /**
+     * Keeps that a subscription is refused, unless the subscriber confirmed it or left meanwhile.
+     */
+    public function saveRefused(Membership $membership): void;
 
     /**
      * Marks the confirmation of a membership as sent, without touching its status: a subscriber may confirm meanwhile.

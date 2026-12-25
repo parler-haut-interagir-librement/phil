@@ -11,6 +11,7 @@ use Doctrine\DBAL\Schema\TableEditor;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
 use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
+use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
@@ -60,7 +61,11 @@ abstract class ServerRepositoriesTestCase extends RepositoriesTestCase
         $before = NewsletterSchema::configure($manager->introspectSchema(), $connection->getDatabasePlatform())->edit()
             ->dropTableByUnquotedName(NewsletterSchema::SEND_RUNS)
             ->modifyTableByUnquotedName(NewsletterSchema::CAMPAIGNS, static function (TableEditor $table): void {
-                $table->dropColumnByUnquotedName('author')->dropColumnByUnquotedName('approved_by')->dropColumnByUnquotedName('approved_at');
+                $table->dropColumnByUnquotedName('author')->dropColumnByUnquotedName('approved_by')->dropColumnByUnquotedName('approved_at')->dropColumnByUnquotedName('approved_layout');
+            })
+            ->dropTableByUnquotedName(NewsletterSchema::CAMPAIGN_EDITORS)
+            ->modifyTableByUnquotedName(NewsletterSchema::MEMBERSHIPS, static function (TableEditor $table): void {
+                $table->dropColumnByUnquotedName('pending_external_id');
             })
             ->modifyTableByUnquotedName(NewsletterSchema::DELIVERIES, static function (TableEditor $table): void {
                 $table->dropIndexByUnquotedName(NewsletterSchema::DELIVERIES.'_i2')->dropColumnByUnquotedName('run_id');
@@ -69,11 +74,13 @@ abstract class ServerRepositoriesTestCase extends RepositoriesTestCase
         $manager->migrateSchema($before);
         $connection->insert(NewsletterSchema::CAMPAIGNS, ['id' => 'c1', 'site' => 'default', 'list_id' => 'l1', 'subject' => 'S', 'body' => 'B', 'preheader' => '', 'click_tracking' => 'aggregate', 'status' => 'sent']);
         $connection->insert(NewsletterSchema::DELIVERIES, ['id' => 'd1', 'subscriber_id' => 's1', 'campaign_id' => 'c1', 'status' => 'sent', 'attempts' => 1, 'created_at' => 1]);
+        $connection->insert(NewsletterSchema::MEMBERSHIPS, ['subscriber_id' => 's1', 'list_id' => 'l1', 'status' => 'pending', 'changed_at' => 1]);
 
         $manager->migrateSchema(NewsletterSchema::configure($manager->introspectSchema(), $connection->getDatabasePlatform()));
 
         $migrated = new Newsletter($connection, false);
         self::assertSame([null, null], [$migrated->campaigns->get('c1')?->author, $migrated->campaigns->get('c1')?->approval]);
+        self::assertSame([MembershipStatus::Pending, null], [$migrated->subscribers->membership('s1', 'l1')?->status, $migrated->subscribers->membership('s1', 'l1')?->pendingExternalId]);
         $delivery = $migrated->deliveries->get('d1');
         self::assertInstanceOf(Delivery::class, $delivery);
         self::assertSame([DeliveryStatus::Sent, null], [$delivery->status, $delivery->runId]);
@@ -84,13 +91,16 @@ abstract class ServerRepositoriesTestCase extends RepositoriesTestCase
     }
 
     /**
-     * The runs of version 0.9 before it kept their profile: the column is added, and the rows keep none.
+     * The runs of version 0.8 kept neither their profile nor their layout: the columns are added, and the rows keep none.
      */
-    public function testTheRunsThatKeptNoProfileAreMigrated(): void
+    public function testTheRunsOfTheVersionBeforeAreMigrated(): void
     {
         $connection = $this->newsletter->connection;
         $connection->executeStatement('DROP TABLE '.NewsletterSchema::SOFT_BOUNCES);
-        $connection->executeStatement(\sprintf('ALTER TABLE %s DROP COLUMN sender_profile', NewsletterSchema::SEND_RUNS));
+
+        foreach (['sender_profile', 'layout', 'asked_at'] as $column) {
+            $connection->executeStatement(\sprintf('ALTER TABLE %s DROP COLUMN %s', NewsletterSchema::SEND_RUNS, $column));
+        }
 
         $row = ['id' => 'r1', 'campaign_id' => 'c1', 'run_number' => 1, 'status' => 'completed', 'started_at' => 1800000000];
 
@@ -106,6 +116,7 @@ abstract class ServerRepositoriesTestCase extends RepositoriesTestCase
         $run = $this->newsletter->runs->get('r1');
         self::assertInstanceOf(SendRun::class, $run);
         self::assertNull($run->senderProfile);
+        self::assertNull($this->newsletter->runs->layout('r1'));
         self::assertSame(3, $run->count(SendRunCounter::Sent));
 
         $this->newsletter->list(profile: 'promo');

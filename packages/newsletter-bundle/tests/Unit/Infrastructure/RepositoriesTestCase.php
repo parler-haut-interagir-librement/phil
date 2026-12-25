@@ -16,6 +16,7 @@ use Phil\NewsletterBundle\Domain\Enum\PauseReason;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
+use Phil\NewsletterBundle\Domain\Enum\SuppressionReason;
 use Phil\NewsletterBundle\Domain\Enum\UnsubscribeReason;
 use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
@@ -26,6 +27,7 @@ use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\Model\Template;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
+use Phil\NewsletterBundle\Domain\ValueObject\Layout;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
 use Phil\NewsletterBundle\Infrastructure\Dbal\Sql;
@@ -78,6 +80,19 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertSame('s2', $this->newsletter->subscribers->byExternalId(Site::of('shop'), 'u1')?->id);
         self::assertNull($this->newsletter->subscribers->byExternalId(Site::of('shop'), 'u2'));
         self::assertSame(['s1', 's2'], array_map(static fn (Subscriber $subscriber): string => $subscriber->id, $this->newsletter->subscribers->withExternalId('u1')));
+
+        $this->newsletter->subscribers->save(new Subscriber('s3', Site::default(), 'bob@example.com', null, SubscriberStatus::Active, $at));
+        $this->newsletter->subscribers->linkExternalId('s3', 'u3');
+        $this->newsletter->subscribers->linkExternalId('s3', 'u4');
+        $this->newsletter->subscribers->linkExternalId('s1', 'u4');
+        self::assertSame(['u1', 'u3'], [$this->newsletter->subscribers->get('s1')?->externalId, $this->newsletter->subscribers->get('s3')?->externalId]);
+
+        $this->newsletter->subscribers->saveMembership(new Membership('s3', 'l1', MembershipStatus::Pending, $at, pendingExternalId: 'U5'));
+        $this->newsletter->subscribers->forgetPendingExternalId('u5');
+        self::assertSame('U5', $this->newsletter->subscribers->membership('s3', 'l1')?->pendingExternalId);
+        self::assertSame('U5', $this->newsletter->subscribers->memberships('s3')[0]->pendingExternalId);
+        $this->newsletter->subscribers->forgetPendingExternalId('U5');
+        self::assertNull($this->newsletter->subscribers->membership('s3', 'l1')?->pendingExternalId);
 
         $membership = new Membership('s1', 'l1', MembershipStatus::Pending, $at);
         $this->newsletter->subscribers->saveMembership($membership);
@@ -216,7 +231,7 @@ abstract class RepositoriesTestCase extends TestCase
         $this->newsletter->campaigns->save($campaign);
         self::assertEquals($campaign, $this->newsletter->campaigns->get('c1'));
 
-        $campaign->approve('bob@example.com', $at, true);
+        $campaign->approve('bob@example.com', $at, true, Layout::of(null));
         $this->newsletter->campaigns->save($campaign);
         $stored = $this->newsletter->campaigns->get('c1');
         self::assertEquals($campaign, $stored);
@@ -225,6 +240,188 @@ abstract class RepositoriesTestCase extends TestCase
         $campaign->edit('Subject', 'Another body', '', null, null, null, ClickTracking::Aggregate);
         $this->newsletter->campaigns->save($campaign);
         self::assertNull($this->newsletter->campaigns->get('c1')?->approval);
+    }
+
+    /**
+     * Kept for as long as the campaign may be approved, the case of each identifier told apart.
+     */
+    public function testTheEditorsOfACampaign(): void
+    {
+        $campaign = new Campaign('c1', Site::default(), 'l1', 'Subject', 'Body', author: 'ann');
+
+        foreach (['bob', 'Bob', 'ann'] as $editor) {
+            $campaign->edit('Subject', 'Body', '', null, null, null, ClickTracking::Aggregate, $editor);
+            $this->newsletter->campaigns->save($campaign);
+        }
+
+        self::assertEqualsCanonicalizing(['Bob', 'ann', 'bob'], $this->newsletter->campaigns->get('c1')?->editors);
+
+        $this->newsletter->campaigns->save(new Campaign('c2', Site::default(), 'l1', 'Subject', 'Body'));
+        self::assertSame([], $this->newsletter->campaigns->get('c2')?->editors);
+
+        $campaign->schedule(new DateTimeImmutable('@1800000000'));
+        $this->newsletter->campaigns->save($campaign);
+        self::assertCount(3, $this->newsletter->campaigns->due(new DateTimeImmutable('@1800000000'))[0]->editors);
+        $campaign->start(false);
+        $this->newsletter->campaigns->save($campaign);
+        self::assertSame([], $this->newsletter->campaigns->get('c1')?->editors);
+    }
+
+    public function testTheLayoutOfASendRun(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+
+        foreach (['r1' => '<p>{{ content }}</p>', 'r2' => '', 'r3' => null] as $id => $layout) {
+            $this->newsletter->runs->create(new SendRun($id, $id, 1, $at), $layout);
+            self::assertSame($layout, $this->newsletter->runs->layout($id));
+        }
+
+        self::assertNull($this->newsletter->runs->layout('none'));
+    }
+
+    public function testTheStalledSendRuns(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $runs = $this->newsletter->runs;
+
+        foreach (['sending' => CampaignStatus::Sending, 'sent' => CampaignStatus::Sent] as $id => $status) {
+            $this->newsletter->campaigns->save(Campaign::restore(new Campaign($id, Site::default(), 'l1', 'Subject', 'Body'), $status, null, null));
+        }
+
+        $queued = new SendRun('queued', 'sending', 1, $at);
+        $queued->queuedAll(1, $at);
+
+        $paused = new SendRun('paused', 'sending', 2, $at);
+        $paused->pause(PauseReason::Operator, $at);
+
+        foreach ([$queued, $paused, new SendRun('b', 'sending', 3, $at), new SendRun('a', 'sending', 4, $at), new SendRun('old', 'sending', 5, $at->modify('-1 second')), new SendRun('recent', 'sending', 6, $at->modify('+1 second')), new SendRun('done', 'sent', 1, $at)] as $run) {
+            $runs->create($run);
+        }
+
+        $ids = static fn (int $after): array => array_map(static fn (SendRun $run): string => $run->id, $runs->stalled($at, $at->modify('+'.$after.' seconds')));
+        self::assertSame(['a', 'b'], $ids(0));
+        self::assertSame(['a', 'b', 'recent'], $ids(1));
+
+        self::assertFalse($runs->askAgain('b', $at->modify('-1 second'), $at));
+        self::assertTrue($runs->askAgain('b', $at, $at->modify('+900 seconds')));
+        self::assertFalse($runs->askAgain('b', $at->modify('+899 seconds'), $at->modify('+900 seconds')));
+        self::assertSame(['a', 'recent'], $ids(899));
+        self::assertSame(['a', 'b', 'recent'], $ids(900));
+        self::assertTrue($runs->askAgain('b', $at->modify('+900 seconds'), $at->modify('+1800 seconds')));
+    }
+
+    public function testTheSendRunsPausedAutomaticallyAreCounted(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        self::assertSame(0, $this->newsletter->runs->countPausedAutomatically());
+
+        foreach (PauseReason::cases() as $number => $reason) {
+            $run = new SendRun('r'.$number, 'c1', $number + 1, $at);
+            $run->pause($reason, $at);
+            $this->newsletter->runs->create($run);
+        }
+
+        $cancelled = new SendRun('cancelled', 'c2', 1, $at);
+        $cancelled->pause(PauseReason::Bounces, $at);
+        $cancelled->cancel($at);
+
+        $this->newsletter->runs->create($cancelled);
+
+        self::assertSame(\count(PauseReason::cases()) - 1, $this->newsletter->runs->countPausedAutomatically());
+    }
+
+    /**
+     * Each write that follows a wait changes only what it is about, and brings nobody back.
+     */
+    public function testTheWritesOfASubscriberChangeNothingElse(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $subscribers = $this->newsletter->subscribers;
+
+        foreach (['over' => [SubscriberStatus::Paused, $at], 'paused' => [SubscriberStatus::Paused, $at->modify('+1 second')], 'left' => [SubscriberStatus::Unsubscribed, null], 'complained' => [SubscriberStatus::Complained, null]] as $id => [$status, $until]) {
+            $subscribers->save(Subscriber::restore($id, Site::default(), $id.'@example.com', null, $status, $at, null, $until, 2));
+        }
+
+        $subscribers->save(Subscriber::restore('other', Site::default(), 'other@example.com', null, SubscriberStatus::Paused, $at, null, $at, 2));
+
+        foreach (['over', 'paused', 'left', 'complained', 'forgotten'] as $id) {
+            $subscribers->messageAccepted($id, $at);
+        }
+
+        self::assertSame([[SubscriberStatus::Active, null, 0], [SubscriberStatus::Paused, 1_800_000_001, 0], [SubscriberStatus::Unsubscribed, null, 0], [SubscriberStatus::Complained, null, 0], [null, null, null]], $this->states());
+
+        self::assertSame([SubscriberStatus::Paused, 2], [$subscribers->get('other')?->status, $subscribers->get('other')?->softBounces]);
+        self::assertSame(1, $subscribers->countSoftBounce('over', null));
+
+        foreach (['over', 'left', 'complained', 'forgotten'] as $id) {
+            $read = new Subscriber($id, Site::default(), 'old@example.com', 'u1', SubscriberStatus::Active, $at);
+            $read->bounced();
+            $subscribers->saveSuppressed($read);
+        }
+
+        self::assertSame([SubscriberStatus::Bounced, SubscriberStatus::Paused, SubscriberStatus::Bounced, SubscriberStatus::Complained, null], array_column($this->states(), 0));
+        self::assertSame(['over@example.com', null], [$subscribers->get('over')?->email, $subscribers->get('over')?->externalId]);
+    }
+
+    /**
+     * @return list<array{?SubscriberStatus, ?int, ?int}>
+     *
+     * @phpstan-impure
+     */
+    private function states(): array
+    {
+        return array_map(function (string $id): array {
+            $subscriber = $this->newsletter->subscribers->get($id);
+
+            return [$subscriber?->status, $subscriber?->pausedUntil?->getTimestamp(), $subscriber?->softBounces];
+        }, ['over', 'paused', 'left', 'complained', 'forgotten']);
+    }
+
+    public function testARefusalChangesOnlyASubscriptionStillPending(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $later = $at->modify('+1 minute');
+
+        foreach ([MembershipStatus::Pending, MembershipStatus::Active, MembershipStatus::Unsubscribed] as $status) {
+            $this->newsletter->subscribers->saveMembership(new Membership('s1', $status->value, $status, $at, $at, 'u1'));
+        }
+
+        $this->newsletter->subscribers->saveMembership(new Membership('s2', 'pending', MembershipStatus::Pending, $at));
+        $statuses = [];
+
+        foreach (['pending', 'active', 'unsubscribed', 'none'] as $list) {
+            $membership = new Membership('s1', $list, MembershipStatus::Pending, $at);
+            $membership->refuse($later);
+            $this->newsletter->subscribers->saveRefused($membership);
+            $statuses[] = $this->newsletter->subscribers->membership('s1', $list)?->status;
+        }
+
+        self::assertSame([MembershipStatus::Refused, MembershipStatus::Active, MembershipStatus::Unsubscribed, null], $statuses);
+        self::assertSame(MembershipStatus::Pending, $this->newsletter->subscribers->membership('s2', 'pending')?->status);
+        $refused = $this->newsletter->subscribers->membership('s1', 'pending');
+        self::assertSame([$later->getTimestamp(), null, $at->getTimestamp()], [$refused?->changedAt->getTimestamp(), $refused?->pendingExternalId, $refused?->confirmationSentAt?->getTimestamp()]);
+    }
+
+    public function testADeliverySavedIsNeitherBroughtBackNorTakenOutOfItsBounce(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $deliveries = $this->newsletter->deliveries;
+        $deliveries->create(new Delivery('d1', 's1', 'c1', null, $at));
+
+        $read = $deliveries->get('d1');
+        $bounced = $deliveries->get('d1');
+        self::assertInstanceOf(Delivery::class, $read);
+        self::assertInstanceOf(Delivery::class, $bounced);
+
+        $bounced->bounced();
+        $deliveries->save($bounced);
+        $read->sent($at);
+        $deliveries->save($read);
+        self::assertSame(DeliveryStatus::Bounced, $deliveries->get('d1')?->status);
+
+        $deliveries->removeOfSubscriber('s1');
+        $deliveries->save($read);
+        self::assertNull($deliveries->get('d1'));
     }
 
     public function testSendRuns(): void
@@ -415,8 +612,8 @@ abstract class RepositoriesTestCase extends TestCase
 
     public function testSuppressionsAreKeptAsKeyedHashes(): void
     {
-        $this->newsletter->suppressions->suppress(Site::default(), 'ada@example.com', 'bounced');
-        $this->newsletter->suppressions->suppress(Site::default(), 'ada@example.com', 'complained');
+        $this->newsletter->suppressions->suppress(Site::default(), 'ada@example.com', SuppressionReason::Bounced);
+        $this->newsletter->suppressions->suppress(Site::default(), 'ada@example.com', SuppressionReason::Complained);
 
         self::assertTrue($this->newsletter->suppressions->isSuppressed(Site::default(), 'ada@example.com'));
         self::assertFalse($this->newsletter->suppressions->isSuppressed(Site::of('shop'), 'ada@example.com'));
@@ -526,11 +723,20 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertEquals(3, $this->newsletter->connection->fetchOne('SELECT COUNT(*) FROM phil_newsletter_link WHERE campaign_id = ?', ['c1']));
     }
 
-    public function testAReasonOfASuppressionIsKeptToSixteenCharacters(): void
+    public function testTheReasonOfASuppressionIsTheFirstOne(): void
     {
-        $this->newsletter->suppressions->suppress(Site::default(), 'ada@example.com', 'abcdefghijklmnopqrstuvwxyz');
+        $suppressions = $this->newsletter->suppressions;
 
-        self::assertSame('abcdefghijklmnop', $this->newsletter->connection->fetchOne('SELECT reason FROM phil_newsletter_suppression'));
+        foreach (SuppressionReason::cases() as $reason) {
+            $suppressions->suppress(Site::default(), $reason->value.'@example.com', $reason);
+            $suppressions->suppress(Site::default(), $reason->value.'@example.com', SuppressionReason::Bounced);
+            self::assertSame($reason, $suppressions->reason(Site::default(), $reason->value.'@example.com'));
+        }
+
+        self::assertNull($suppressions->reason(Site::default(), 'ada@example.com'));
+        $this->newsletter->connection->executeStatement("UPDATE phil_newsletter_suppression SET reason = 'by the desk'");
+        self::assertNull($suppressions->reason(Site::default(), 'bounced@example.com'));
+        self::assertTrue($suppressions->isSuppressed(Site::default(), 'bounced@example.com'));
     }
 
     /**

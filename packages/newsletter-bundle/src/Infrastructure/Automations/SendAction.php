@@ -22,7 +22,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * The action `newsletter.send`: queues a template, by its key, to the run's subscriber. The delivery's id is drawn
- * from the step's idempotency key, so that a retried step queues it once; whether the subscriber may still receive is
+ * from the step's idempotency key, so that a retried step sends it once; whether the subscriber may still receive is
  * checked when the message is sent. A message cannot be unsent: the action has no compensation.
  */
 final readonly class SendAction implements Action
@@ -54,7 +54,9 @@ final readonly class SendAction implements Action
 
         $delivery = new Delivery(Delivery::idForKey($context->idempotencyKey), $subscriber->id, null, $context->options->string('template'), $this->clock->now());
 
-        if ($this->deliveries->create($delivery)) {
+        // A step tried again finds the delivery kept, and the queue may have refused its message: queued twice, it is still
+        // sent once.
+        if ($this->deliveries->create($delivery) || true === $this->deliveries->get($delivery->id)?->isPending()) {
             $this->bus->dispatch(new SendDelivery($delivery->id));
         }
 

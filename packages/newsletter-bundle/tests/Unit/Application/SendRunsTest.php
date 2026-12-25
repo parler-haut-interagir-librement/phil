@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Override;
 use Phil\BounceParser\BounceKind;
 use Phil\BounceParser\BounceParser;
@@ -16,6 +17,7 @@ use Phil\NewsletterBundle\Application\Event\SendRunCompleted;
 use Phil\NewsletterBundle\Application\Event\SendRunPaused;
 use Phil\NewsletterBundle\Application\Event\SendRunResumed;
 use Phil\NewsletterBundle\Application\Exception\ApprovalRefused;
+use Phil\NewsletterBundle\Application\Exception\MailNotSent;
 use Phil\NewsletterBundle\Application\Exception\NotFound;
 use Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler;
 use Phil\NewsletterBundle\Application\Handler\SendCampaignHandler;
@@ -41,15 +43,19 @@ use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
+use Phil\NewsletterBundle\Domain\Model\Template;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
+use Phil\NewsletterBundle\Domain\ValueObject\Layout;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Site\ConfiguredSite;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
+use Phil\NewsletterBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\ScriptedThrottle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Messenger\Exception\TransportException;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -58,6 +64,8 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 
 #[CoversClass(SendRuns::class)]
 #[CoversClass(Campaigns::class)]
+#[CoversClass(DispatchDueCampaignsHandler::class)]
+#[CoversClass(Campaign::class)]
 #[CoversClass(ApprovalPolicy::class)]
 #[CoversClass(ApprovalRefused::class)]
 #[CoversClass(SendCampaignHandler::class)]
@@ -118,8 +126,8 @@ final class SendRunsTest extends TestCase
         $this->refused('A campaign is approved by a signed-in user.', fn () => $this->campaigns()->approve($campaign));
 
         $this->signIn('ann', 'ROLE_NEWSLETTER_APPROVER');
-        $this->refused('Under the four-eyes rule, a campaign is approved by someone other than its author.', fn () => $this->campaigns(new ApprovalPolicy(fourEyes: true))->approve($campaign));
-        $this->refused('Under the four-eyes rule, a campaign is approved by someone other than its author.', fn () => $this->campaigns(new ApprovalPolicy(fourEyes: true))->approve($this->campaign('c2')));
+        $this->refused('Under the four-eyes rule, a campaign is approved by someone who neither wrote nor edited it.', fn () => $this->campaigns(new ApprovalPolicy(fourEyes: true))->approve($campaign));
+        $this->refused('Under the four-eyes rule, a campaign is approved by someone who neither wrote nor edited it.', fn () => $this->campaigns(new ApprovalPolicy(fourEyes: true))->approve($this->campaign('c2')));
         self::assertNull($this->newsletter->campaigns->get('c1')?->approval);
         self::assertSame([], $this->events(CampaignApproved::class));
 
@@ -183,6 +191,16 @@ final class SendRunsTest extends TestCase
         self::assertSame(0, $this->campaigns()->startDue());
         self::assertSame(1, $this->campaigns(new ApprovalPolicy(required: false))->startDue());
         self::assertSame(CampaignStatus::Sending, $this->newsletter->campaigns->get('c2')?->status);
+
+        $this->campaigns()->schedule($this->approved('c4'), $this->newsletter->clock->now());
+        self::assertSame(1, $this->campaigns(new ApprovalPolicy(required: false))->startDue(), 'An approval nobody asks for holds nothing back.');
+    }
+
+    public function testAPauseWithoutCountsSaysNone(): void
+    {
+        $paused = new SendRunPaused('r1', 'c1', PauseReason::Operator, $this->newsletter->clock->now());
+
+        self::assertSame([0, 0, 0, 0], [$paused->sent, $paused->failed, $paused->bounced, $paused->complained]);
     }
 
     public function testASendRunQueuesEachRecipientOnceCountsWhatBecameOfThemAndCompletes(): void
@@ -216,6 +234,182 @@ final class SendRunsTest extends TestCase
         self::assertCount(2, $this->newsletter->mailer->sent);
     }
 
+    /**
+     * What goes out is what was approved, the template that lays the campaign out included.
+     */
+    public function testACampaignWhoseTemplateChangedSinceItsApprovalWaitsForAnother(): void
+    {
+        $this->signIn('bob', 'ROLE_NEWSLETTER_APPROVER');
+        $this->template('<p>{{ content }}</p>');
+
+        foreach (['c1', 'c2'] as $id) {
+            $campaign = new Campaign($id, Site::default(), $this->list->id, 'Hello', 'Hi', template: 'house', author: 'ann');
+            $this->campaigns()->approve($campaign);
+            $this->campaigns()->schedule($campaign, $this->newsletter->clock->now());
+        }
+
+        $this->campaigns()->schedule($this->approved('c3'), $this->newsletter->clock->now());
+        $this->template('<p>{{ content }} Buy now</p>');
+
+        self::assertSame(1, $this->campaigns()->startDue(), 'The campaigns due after them are not held back.');
+        self::assertSame([CampaignStatus::Scheduled, CampaignStatus::Scheduled, CampaignStatus::Sending], array_map(fn (string $id): ?CampaignStatus => $this->newsletter->campaigns->get($id)?->status, ['c1', 'c2', 'c3']));
+        self::assertSame([], $this->newsletter->runs->ofCampaign('c1'));
+        $this->refused('The template of the campaign changed since its approval: it is sent once it is approved again.', fn () => $this->campaigns()->sendNow($this->campaigns()->get('c1')));
+
+        $logger = new RecordingLogger();
+        $this->campaignHandler(logger: $logger)(new SendCampaign('c1'));
+        self::assertSame(CampaignStatus::Scheduled, $this->newsletter->campaigns->get('c1')?->status);
+        self::assertSame([['error', 'The campaign {campaign} is not sent: it awaits its approval, or its template changed since.', ['campaign' => 'c1']]], $logger->records);
+
+        $this->campaigns()->approve($this->campaigns()->get('c1'));
+        $this->campaigns()->sendNow($this->campaigns()->get('c1'));
+        self::assertSame(CampaignStatus::Sending, $this->newsletter->campaigns->get('c1')?->status);
+    }
+
+    /**
+     * Some readers would get what nobody approved, others not.
+     */
+    public function testEveryMessageOfARunTakesTheLayoutItStartedWith(): void
+    {
+        $this->subscribe('ada@example.com');
+        $this->subscribe('bob@example.com');
+        $this->subscribe('cy@example.com');
+        $this->template('<p>First {{ content }}</p>');
+        $campaign = new Campaign('c1', Site::default(), $this->list->id, 'Hello', 'Hi', template: 'house');
+        $this->campaigns(new ApprovalPolicy(required: false))->sendNow($campaign);
+        $this->template('<p>Second {{ content }}</p>');
+        $this->campaignHandler()(new SendCampaign('c1', SendRun::idFor('c1', 1)));
+        [$first, $second, $third] = $this->newsletter->bus->messages(SendDelivery::class);
+
+        $this->deliveryHandler()($first);
+        $this->newsletter->templates->remove(null, 'house');
+        $this->deliveryHandler()($second);
+        $this->newsletter->connection->executeStatement('UPDATE phil_newsletter_send_run SET layout = NULL');
+        $this->template('<p>Third {{ content }}</p>');
+        $this->deliveryHandler()($third);
+
+        self::assertSame(['First', 'First', 'Third'], $this->layouts(), 'A run started before it kept its layout takes the template as it stands.');
+    }
+
+    public function testATemplateWrittenDuringTheRunDoesNotReplaceTheHouseLayout(): void
+    {
+        $this->subscribe('ada@example.com');
+        $campaign = new Campaign('c1', Site::default(), $this->list->id, 'Hello', 'Hi', template: 'house');
+        $this->campaigns(new ApprovalPolicy(required: false))->sendNow($campaign);
+        $this->template('<p>Second {{ content }}</p>');
+        $this->campaignHandler()(new SendCampaign('c1', SendRun::idFor('c1', 1)));
+
+        $this->deliverAll();
+
+        self::assertSame([''], $this->layouts());
+        self::assertStringContainsString('Hi', (string) $this->newsletter->mailer->sent[0]->getHtmlBody());
+    }
+
+    /**
+     * A campaign kept as being sent whose run was lost takes a new one only as it was approved.
+     */
+    public function testACampaignBeingSentWithoutARunStartsOneOnlyAsApproved(): void
+    {
+        $this->subscribe('ada@example.com');
+        $this->template('<p>First</p>');
+        $layout = $this->runs()->layoutOf($campaign = new Campaign('c1', Site::default(), $this->list->id, 'Hello', 'Hi', template: 'house', author: 'ann'));
+        $this->assertInstanceOf(Layout::class, $layout);
+        $campaign->approve('bob', $this->newsletter->clock->now(), true, $layout);
+        $campaign->start(true, $layout);
+
+        $this->newsletter->campaigns->save($campaign);
+        $this->template('<p>Second</p>');
+
+        $this->campaignHandler()(new SendCampaign('c1', 'lost'));
+        self::assertSame([[], CampaignStatus::Sending], [$this->newsletter->runs->ofCampaign('c1'), $this->newsletter->campaigns->get('c1')?->status]);
+
+        $this->template('<p>First</p>');
+        $this->campaignHandler()(new SendCampaign('c1', 'lost'));
+        self::assertSame([1, CampaignStatus::Sent], [\count($this->newsletter->runs->ofCampaign('c1')), $this->newsletter->campaigns->get('c1')?->status]);
+    }
+
+    /**
+     * The queue refused, or lost, the message that has a worker queue the messages of the campaign.
+     */
+    public function testACampaignNobodyQueuesIsAskedForAgainAfterAQuarterOfAnHour(): void
+    {
+        $this->subscribe('ada@example.com');
+        $this->newsletter->bus->failures = 1;
+
+        try {
+            $this->campaigns()->sendNow($this->approved('c1'));
+            self::fail('Expected the queue to refuse.');
+        } catch (TransportException) {
+        }
+
+        $id = SendRun::idFor('c1', 1);
+        $tick = fn () => new DispatchDueCampaignsHandler($this->campaigns())(new DispatchDueCampaigns());
+        $asked = fn (): int => \count($this->newsletter->bus->messages(SendCampaign::class));
+        $this->newsletter->clock->modify('+899 seconds');
+        $tick();
+        self::assertSame(0, $asked());
+
+        $this->newsletter->clock->modify('+1 second');
+        $tick();
+        $tick();
+        self::assertEquals([new SendCampaign('c1', $id)], $this->newsletter->bus->messages(SendCampaign::class), 'Once for each quarter of an hour.');
+
+        $this->newsletter->clock->modify('+899 seconds');
+        self::assertSame(0, $this->campaigns()->askForStalled());
+        $this->newsletter->clock->modify('+1 second');
+        self::assertSame(1, $this->campaigns()->askForStalled());
+        self::assertSame(2, $asked());
+
+        $this->campaignHandler()(new SendCampaign('c1', $id));
+        $this->newsletter->clock->modify('+1 hour');
+        self::assertSame(0, $this->campaigns()->askForStalled());
+        $this->deliverAll();
+        self::assertSame(SendRunStatus::Completed, $this->runs()->get($id)->status);
+    }
+
+    public function testACampaignLostForMoreThanADayIsLeftToAnOperator(): void
+    {
+        $this->subscribe('ada@example.com');
+        $this->campaigns()->sendNow($this->approved('c1'));
+        $this->newsletter->clock->modify('+86400 seconds');
+        self::assertSame(1, $this->campaigns()->askForStalled());
+
+        $this->newsletter->clock->modify('+1 hour');
+        self::assertSame(0, $this->campaigns()->askForStalled());
+
+        $id = SendRun::idFor('c1', 1);
+        $this->runs()->pause($id);
+        $this->runs()->resume($id);
+        self::assertCount(3, $this->newsletter->bus->messages(SendCampaign::class));
+        $this->campaignHandler()(new SendCampaign('c1', $id));
+        $this->deliverAll();
+        self::assertSame(SendRunStatus::Completed, $this->runs()->get($id)->status);
+
+        $this->campaigns()->sendNow($this->approved('c2'));
+        $other = SendRun::idFor('c2', 1);
+        $this->campaignHandler()(new SendCampaign('c2', $other));
+        $this->runs()->pause($other);
+        $this->runs()->resume($other);
+        self::assertCount(4, $this->newsletter->bus->messages(SendCampaign::class), 'Its messages are all queued.');
+    }
+
+    public function testACampaignWhoseRunCannotStartIsNotKeptAsBeingSent(): void
+    {
+        $campaign = new Campaign('c1', Site::default(), $this->list->id, 'Hello', 'Hi', author: 'ann');
+        $campaign->approve('bob', $this->newsletter->clock->now(), true);
+
+        $this->newsletter->campaigns->save($campaign);
+        $this->newsletter->connection->executeStatement('DROP TABLE phil_newsletter_send_run');
+
+        try {
+            $this->campaigns()->sendNow($campaign);
+            self::fail('Expected the store to refuse.');
+        } catch (TableNotFoundException) {
+        }
+
+        self::assertSame(CampaignStatus::Draft, $this->newsletter->campaigns->get('c1')?->status);
+    }
+
     public function testACampaignWithoutRecipientsCompletesItsRunOnceQueued(): void
     {
         $this->newsletter->campaigns->save($this->approved('c1'));
@@ -226,19 +420,22 @@ final class SendRunsTest extends TestCase
         self::assertSame(CampaignStatus::Sent, $this->newsletter->campaigns->get('c1')?->status);
     }
 
-    public function testTheRunOfAMessageWithoutOneIsTheRunStillQueuingElseANewOne(): void
+    public function testTheCurrentRunIsTheLastOneWhileItIsStillQueuing(): void
     {
         $campaign = $this->approved('c1');
         $runs = $this->runs();
 
-        $first = $runs->current($campaign);
+        self::assertNull($runs->current($campaign));
+        $first = $runs->start($campaign);
         self::assertSame(1, $first->number);
-        self::assertEquals($first, $runs->current($campaign), 'The run still queuing is the current one.');
+        self::assertEquals($first, $runs->current($campaign));
 
         $runs->queuedAll($first->id);
-        self::assertSame(2, $runs->current($campaign)->number);
+        self::assertNull($runs->current($campaign), 'Its messages are all queued.');
+        self::assertSame(2, $runs->start($campaign)->number);
         $runs->cancel(SendRun::idFor('c1', 2));
-        self::assertSame(3, $runs->current($campaign)->number);
+        self::assertNull($runs->current($campaign), 'It is cancelled.');
+        self::assertSame(3, $runs->start($campaign)->number);
         self::assertSame(4, $runs->start($campaign)->number);
         self::assertSame([1, 2, 3, 4], array_map(static fn (SendRun $run): int => $run->number, $runs->ofCampaign('c1')));
         self::assertNull($runs->find('none'));
@@ -300,13 +497,13 @@ final class SendRunsTest extends TestCase
             try {
                 $handler($message);
                 self::fail('Expected a transport failure.');
-            } catch (TransportExceptionInterface) {
+            } catch (MailNotSent) {
             }
         }
 
         $run = $this->runs()->get($id);
         self::assertSame([SendRunStatus::Paused, PauseReason::TransportFailures, 2], [$run->status, $run->pauseReason, $run->count(SendRunCounter::Failed)]);
-        self::assertEquals([new SendRunPaused($id, 'c1', PauseReason::TransportFailures, $this->newsletter->clock->now())], $this->events(SendRunPaused::class));
+        self::assertEquals([new SendRunPaused($id, 'c1', PauseReason::TransportFailures, $this->newsletter->clock->now(), 0, 2)], $this->events(SendRunPaused::class));
 
         $handler($messages[2]);
         $handler($messages[0]);
@@ -363,7 +560,7 @@ final class SendRunsTest extends TestCase
 
         $run = $this->runs()->get('r1');
         self::assertSame([SendRunStatus::Paused, PauseReason::Complaints, 1, 0], [$run->status, $run->pauseReason, $run->count(SendRunCounter::Complained), $run->count(SendRunCounter::Bounced)]);
-        self::assertEquals([new SendRunPaused('r1', 'c2', PauseReason::Complaints, $this->newsletter->clock->now())], $this->events(SendRunPaused::class));
+        self::assertEquals([new SendRunPaused('r1', 'c2', PauseReason::Complaints, $this->newsletter->clock->now(), 2, 0, 0, 1)], $this->events(SendRunPaused::class), 'What the pause was decided on.');
     }
 
     public function testARunSendsUnderOneProfileEvenWhenItsListOrCampaignChangesMeanwhile(): void
@@ -394,7 +591,7 @@ final class SendRunsTest extends TestCase
 
         $this->runs()->pause($id);
         self::assertSame(PauseReason::Operator, $this->runs()->get($id)->pauseReason);
-        self::assertEquals([new SendRunPaused($id, 'c1', PauseReason::Operator, $this->newsletter->clock->now())], $this->events(SendRunPaused::class));
+        self::assertEquals([new SendRunPaused($id, 'c1', PauseReason::Operator, $this->newsletter->clock->now(), 1)], $this->events(SendRunPaused::class));
         $this->refused('A send run that is paused cannot be paused.', fn () => $this->runs()->pause($id));
 
         $this->runs()->cancel($id);
@@ -508,9 +705,9 @@ final class SendRunsTest extends TestCase
             }
 
             #[Override]
-            public function create(SendRun $run): bool
+            public function create(SendRun $run, ?string $layout = null): bool
             {
-                return $this->inner->create($run);
+                return $this->inner->create($run, $layout);
             }
 
             #[Override]
@@ -544,11 +741,48 @@ final class SendRunsTest extends TestCase
             }
 
             #[Override]
+            public function layout(string $id): ?string
+            {
+                return $this->inner->layout($id);
+            }
+
+            #[Override]
+            public function stalled(DateTimeImmutable $startedSince, DateTimeImmutable $askedBefore): array
+            {
+                return $this->inner->stalled($startedSince, $askedBefore);
+            }
+
+            #[Override]
+            public function askAgain(string $id, DateTimeImmutable $askedBefore, DateTimeImmutable $now): bool
+            {
+                return false;
+            }
+
+            #[Override]
+            public function countPausedAutomatically(): int
+            {
+                return $this->inner->countPausedAutomatically();
+            }
+
+            #[Override]
             public function transition(SendRun $run, SendRunStatus $from): bool
             {
                 return false;
             }
         };
+    }
+
+    private function template(string $source): void
+    {
+        $this->newsletter->templates->save(new Template('house', null, '', $source, $this->newsletter->clock->now()));
+    }
+
+    /**
+     * @return list<string> the word the layout of each message starts with, empty for the house layout
+     */
+    private function layouts(): array
+    {
+        return array_map(static fn (Email $email): string => 1 === preg_match('#^<p>(\w+) #', (string) $email->getHtmlBody(), $match) ? $match[1] : '', $this->newsletter->mailer->sent);
     }
 
     private function campaign(string $id, ?string $author = null): Campaign
@@ -610,9 +844,9 @@ final class SendRunsTest extends TestCase
         return $this->newsletter->sendRuns($breaker);
     }
 
-    private function campaignHandler(?SendRuns $runs = null): SendCampaignHandler
+    private function campaignHandler(?SendRuns $runs = null, ?LoggerInterface $logger = null): SendCampaignHandler
     {
-        return new SendCampaignHandler($this->newsletter->campaigns, $this->newsletter->deliveries, new ListRecipients($this->newsletter->subscribers), $this->newsletter->bus, $this->newsletter->clock, $runs ?? $this->runs());
+        return new SendCampaignHandler($this->newsletter->campaigns, $this->newsletter->deliveries, new ListRecipients($this->newsletter->subscribers), $this->newsletter->bus, $this->newsletter->clock, $runs ?? $this->runs(), logger: $logger);
     }
 
     private function deliveryHandler(?BreakerPolicy $breaker = null): SendDeliveryHandler

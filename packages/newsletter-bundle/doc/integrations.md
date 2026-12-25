@@ -13,16 +13,18 @@ With `phil/automations` installed, the bundle registers, with the tags `phil.aut
 | `newsletter.paused`, `newsletter.resumed` | A pause, its end | — |
 | `newsletter.link_clicked` | A click on a campaign that counts clicks per recipient | `campaign` |
 
-The run is about the subscriber; its payload holds the subscriber's id, the list's key, the site and the external id.
+The run is about the subscriber; its payload holds the subscriber's id, the list's key, the site and the external id,
+once [tied to the subscriber](subscriptions.md#the-identifier-of-the-application).
 
 | Action | Does | Undone by |
 |---|---|---|
 | `newsletter.send` | Queues a template, by its key, to the subscriber; once per step of a run | — a message cannot be unsent |
 | `newsletter.subscribe` | Adds the subscriber, already confirmed, to a list of their site | Removing them, when the step added them |
-| `newsletter.unsubscribe` | Removes the subscriber from a list | Adding them back, when the step removed them |
+| `newsletter.unsubscribe` | Removes the subscriber from a list | Adding them back, when the step removed them and they did not leave by themselves since |
 
 A message queued by an automation is checked when it is sent: a subscriber who left or paused in between gets nothing.
-See the email sequences of `phil/automations`.
+See the email sequences of `phil/automations`. A step tried again after the queue refused its message queues the same
+delivery again, and the message is sent once.
 
 ## Privacy requests
 
@@ -33,6 +35,15 @@ erasure deletes them all, and leaves a suppressed address as its keyed hash.
 
 The export holds the history of the consents too. The erasure adds a withdrawal to it and keeps it as proof, the address
 reduced to its keyed hash, until [its deletion](subscriptions.md#the-proof-of-consent).
+
+The erasure also forgets an external id that waits for a confirmation: used later, the link of that confirmation ties
+the address to nobody.
+
+## Monitoring
+
+With `phil/monitoring-bundle` installed, the health check `newsletter` says how many send runs are paused by the circuit
+breaker or the check before sending. See
+[Send runs and the circuit breaker](campaigns.md#send-runs-and-the-circuit-breaker).
 
 ## Audience webhooks
 

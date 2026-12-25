@@ -52,6 +52,26 @@ final readonly class ProviderBounce
     }
 
     /**
+     * Whether the provider did not send the message because the address is on its own suppression list, after an earlier
+     * failure: `of()` says as for a first bounce that it is permanent. `false` when the provider does not tell it apart.
+     *
+     * @param array<array-key, mixed> $payload
+     */
+    public static function wasSuppressed(array $payload): bool
+    {
+        return match (true) {
+            isset($payload['RecordType']) => 'ManuallyDeactivated' === self::text($payload, 'Type'),
+            isset($payload['delivery-status']) => '605' === self::text($payload, 'delivery-status', 'code') || 'suppress-bounce' === self::text($payload, 'reason'),
+            isset($payload['sg_message_id']) || isset($payload['sg_event_id']) => 'Bounced Address' === self::text($payload, 'reason'),
+            isset($payload['MessageID']) => \in_array(self::text($payload, 'error'), ['preblocked', 'blacklisted'], true),
+            isset($payload['message_id']) => str_contains(self::text($payload, 'reason'), 'suppression list'),
+            isset($payload['deliveryAttemptTimeStamp']) => 'Suppressed' === self::text($payload, 'status'),
+            default => \in_array(self::text($payload, 'type'), ['email.suppressed', 'message.suppressed', 'email_blocklisted'], true)
+                || 'Suppressed' === self::text($payload, 'data', 'bounce', 'subType'),
+        };
+    }
+
+    /**
      * @param array<array-key, mixed> $payload
      *
      * @return array{ProviderVerdict, list<string>} what the provider states, and where a status code may be

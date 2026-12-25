@@ -20,7 +20,7 @@ use Phil\NewsletterBundle\Domain\ValueObject\Site;
  */
 final readonly class DbalCampaignRepository implements CampaignRepository
 {
-    private const string COLUMNS = 'id, site, list_id, subject, body, preheader, segment, template, sender_profile, click_tracking, status, scheduled_at, sent_at, author, approved_by, approved_at';
+    private const string COLUMNS = 'id, site, list_id, subject, body, preheader, segment, template, sender_profile, click_tracking, status, scheduled_at, sent_at, author, approved_by, approved_at, approved_layout';
 
     public function __construct(
         private Connection $connection,
@@ -47,7 +47,12 @@ final readonly class DbalCampaignRepository implements CampaignRepository
             'author' => $campaign->author,
             'approved_by' => $campaign->approval?->approver,
             'approved_at' => $campaign->approval?->approvedAt->getTimestamp(),
+            'approved_layout' => $campaign->approval?->layout,
         ], ['id']);
+
+        foreach ($campaign->editors as $editor) {
+            Sql::insertUnlessPresent($this->connection, NewsletterSchema::CAMPAIGN_EDITORS, ['campaign_id' => $campaign->id, 'editor' => $editor], ['campaign_id', 'editor']);
+        }
     }
 
     #[Override]
@@ -98,6 +103,7 @@ final readonly class DbalCampaignRepository implements CampaignRepository
     private function campaign(array $row): Campaign
     {
         $approver = Sql::nullableString($row['approved_by']);
+        $status = CampaignStatus::from(Sql::string($row['status']));
 
         return Campaign::restore(
             new Campaign(
@@ -113,10 +119,20 @@ final readonly class DbalCampaignRepository implements CampaignRepository
                 ClickTracking::from(Sql::string($row['click_tracking'])),
                 Sql::nullableString($row['author']),
             ),
-            CampaignStatus::from(Sql::string($row['status'])),
+            $status,
             Sql::nullableInstant($row['scheduled_at']),
             Sql::nullableInstant($row['sent_at']),
-            null === $approver ? null : new CampaignApproval($approver, Sql::instant($row['approved_at'])),
+            null === $approver ? null : new CampaignApproval($approver, Sql::instant($row['approved_at']), Sql::nullableString($row['approved_layout'])),
+            // Only an approval reads the editors, and the campaign of each message sent is read here.
+            \in_array($status, [CampaignStatus::Draft, CampaignStatus::Scheduled], true) ? $this->editors(Sql::string($row['id'])) : [],
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function editors(string $campaignId): array
+    {
+        return array_map(Sql::string(...), $this->connection->fetchFirstColumn(\sprintf('SELECT editor FROM %s WHERE campaign_id = ? ORDER BY editor', NewsletterSchema::CAMPAIGN_EDITORS), [$campaignId]));
     }
 }

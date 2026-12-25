@@ -25,6 +25,7 @@ use Phil\NewsletterBundle\Application\Message\FetchBounces;
 use Phil\NewsletterBundle\Domain\Enum\AudienceEventType;
 use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
 use Phil\NewsletterBundle\Domain\Enum\SubscriberStatus;
+use Phil\NewsletterBundle\Domain\Enum\SuppressionReason;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
@@ -66,7 +67,7 @@ final class BouncesTest extends TestCase
 
         self::assertSame(SubscriberStatus::Bounced, $this->newsletter->subscribers->get($ada->id)?->status);
         self::assertSame(DeliveryStatus::Bounced, $this->newsletter->deliveries->get('d1')?->status);
-        self::assertTrue($this->newsletter->suppressions->isSuppressed(Site::default(), 'ada@example.org'));
+        self::assertSame(SuppressionReason::Bounced, $this->newsletter->suppressions->reason(Site::default(), 'ada@example.org'));
         $event = end($this->newsletter->events->events);
         self::assertInstanceOf(AudienceChanged::class, $event);
         self::assertSame(AudienceEventType::Bounced, $event->type);
@@ -113,6 +114,7 @@ final class BouncesTest extends TestCase
         self::assertSame($status, $this->newsletter->subscribers->get($ada->id)?->status);
         self::assertSame($bounced ? DeliveryStatus::Bounced : DeliveryStatus::Queued, $this->newsletter->deliveries->get('d1')?->status);
         self::assertSame($bounced, $this->newsletter->suppressions->isSuppressed(Site::default(), 'ada@example.org'));
+        self::assertSame(BounceOutcome::Bounced === $outcome ? SuppressionReason::Bounced : null, $this->newsletter->suppressions->reason(Site::default(), 'ada@example.org'));
     }
 
     /**
@@ -202,11 +204,9 @@ final class BouncesTest extends TestCase
         self::assertSame([BounceOutcome::Counted, BounceOutcome::Ignored], [$handler->handleEvent(BounceKind::Soft, 'ada@example.org', null, 'd1'), $handler->handleEvent(BounceKind::Soft, 'ada@example.org', null, 'd1')], 'An event is not a delivery of the same name.');
         self::assertEqualsCanonicalizing([hash('sha256', 'delivery:d1'), hash('sha256', 'event:d1')], $this->newsletter->connection->fetchFirstColumn('SELECT notice_hash FROM '.NewsletterSchema::SOFT_BOUNCES));
 
-        $stored = $this->newsletter->subscribers->get($ada->id);
-        self::assertInstanceOf(Subscriber::class, $stored);
-        $stored->delivered();
-        $this->newsletter->subscribers->save($stored);
-        self::assertSame([BounceOutcome::Ignored], $handler->handleMessage($soft), 'A message delivered since does not count the notice again.');
+        $this->newsletter->subscribers->messageAccepted($ada->id, $this->newsletter->clock->now());
+        self::assertSame(0, $this->newsletter->subscribers->get($ada->id)?->softBounces);
+        self::assertSame([BounceOutcome::Ignored], $handler->handleMessage($soft), 'A message accepted since does not count the notice again.');
 
         self::assertSame([BounceOutcome::Bounced], $handler->handleMessage($this->dsn('ada@example.org', '5.1.1', $this->verp->encodeSigned('d1', self::KEY))), 'What failed for good after a delay is a hard bounce.');
     }
@@ -228,6 +228,14 @@ final class BouncesTest extends TestCase
     public function testASoftBounceOfNobodyIsIgnored(): void
     {
         self::assertSame(BounceOutcome::Ignored, $this->handler()->handleEvent(BounceKind::Soft, 'nobody@example.org', null, 'e'));
+    }
+
+    public function testAProviderEventIsABounceUnlessItSaysTheProviderKeptTheMessage(): void
+    {
+        $this->subscriber('ada@example.org');
+        $this->handler()->handleEvent(BounceKind::Hard, 'ada@example.org', null);
+
+        self::assertSame(SuppressionReason::Bounced, $this->newsletter->suppressions->reason(Site::default(), 'ada@example.org'));
     }
 
     public function testAnAutomaticReplyChangesNothing(): void

@@ -19,6 +19,10 @@ interface DeliveryRepository
      */
     public function create(Delivery $delivery): bool;
 
+    /**
+     * Keeps what became of a delivery `create()` kept. One forgotten meanwhile is not brought back, and one whose bounce
+     * came meanwhile stays bounced.
+     */
     public function save(Delivery $delivery): void;
 
     /**

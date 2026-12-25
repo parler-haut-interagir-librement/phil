@@ -9,6 +9,7 @@ are Unix timestamps.
 | `phil_newsletter_subscriber` | The subscribers: address, external id, state, dates, soft bounces |
 | `phil_newsletter_membership` | Each subscriber's place on each list |
 | `phil_newsletter_campaign` | The campaigns, with their author and approval |
+| `phil_newsletter_campaign_editor` | Who edited each campaign: one row per campaign and user identifier |
 | `phil_newsletter_link` | The links each campaign tracks, by index |
 | `phil_newsletter_delivery` | One row per message to one subscriber, with the send run that queued it |
 | `phil_newsletter_template` | The templates of administrators and members; a shared one has an empty site |
@@ -16,7 +17,7 @@ are Unix timestamps.
 | `phil_newsletter_recipient_click` | The clicks per recipient, for the campaigns that chose them |
 | `phil_newsletter_unsubscribe_reason` | The reasons to leave, a total per site, list, reason and day |
 | `phil_newsletter_suppression` | The suppressed addresses, as keyed hashes |
-| `phil_newsletter_send_run` | One row per attempt at sending a campaign: its sender profile, its state, its counts and its dates |
+| `phil_newsletter_send_run` | One row per attempt at sending a campaign: its sender profile, its layout, its state, its counts and its dates |
 | `phil_newsletter_soft_bounce` | The soft bounces already counted: the subscriber, and a hash of the message each is about |
 | `phil_newsletter_consent` | The proof of the consents: one row per change, the address as a keyed hash |
 
@@ -50,8 +51,9 @@ the site `Acme` is not `acme`.
 |---|---|
 | `phil_newsletter_list` | `id`, `site`, `list_key` |
 | `phil_newsletter_subscriber` | `id`, `site`, `email_key`, `external_id` |
-| `phil_newsletter_membership` | `subscriber_id`, `list_id` |
+| `phil_newsletter_membership` | `subscriber_id`, `list_id`, `pending_external_id` |
 | `phil_newsletter_campaign` | `id`, `site`, `list_id` |
+| `phil_newsletter_campaign_editor` | `campaign_id`, `editor` |
 | `phil_newsletter_link` | `campaign_id`, `url_hash` |
 | `phil_newsletter_delivery` | `id`, `subscriber_id`, `campaign_id`, `run_id` |
 | `phil_newsletter_template` | `site`, `template_key` |
@@ -70,8 +72,10 @@ default.
 
 ### Upgrading from 0.8
 
-Version 0.9 adds the tables `phil_newsletter_consent` and `phil_newsletter_soft_bounce`, empty, and the column
-`sender_profile` of `phil_newsletter_send_run`, which accepts a null. With the ORM, `doctrine:migrations:diff` writes
+Version 0.9 adds the tables `phil_newsletter_consent`, `phil_newsletter_soft_bounce` and
+`phil_newsletter_campaign_editor`, empty, and the columns `sender_profile`, `layout` and `asked_at` of
+`phil_newsletter_send_run`, `approved_layout` of `phil_newsletter_campaign` and `pending_external_id` of
+`phil_newsletter_membership`, which accept a null. With the ORM, `doctrine:migrations:diff` writes
 the migration; without it, `migrateSchema()` above does.
 
 The runs already there keep no profile: they count under the one their campaign or their list names today, as before.
@@ -112,4 +116,4 @@ an insert of a zero row unless it is there, then one `UPDATE` that adds one, so 
 same moment.
 
 The tables hold no IP address and no user agent; the reasons to leave and the clicks in a total name nobody. The
-author and the approver of a campaign are user identifiers of the team, not of subscribers.
+author, the editors and the approver of a campaign are user identifiers of the team, not of subscribers.

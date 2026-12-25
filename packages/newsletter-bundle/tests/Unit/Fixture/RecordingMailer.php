@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Tests\Unit\Fixture;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
 use Symfony\Component\Mailer\Envelope;
@@ -14,6 +15,7 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\RateLimiter\RateLimit;
+use Throwable;
 
 /**
  * A Mailer transport that keeps the messages, and fails as many times as it is told first; with `limitedUntil`, it is
@@ -27,6 +29,12 @@ final class RecordingMailer implements TransportInterface
     public int $failures = 0;
 
     public ?DateTimeImmutable $limitedUntil = null;
+
+    /** What the transport throws at the next message, in place of sending it. */
+    public ?Throwable $failure = null;
+
+    /** What happens elsewhere while the transport is asked. */
+    public ?Closure $meanwhile = null;
 
     #[Override]
     public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
@@ -42,6 +50,16 @@ final class RecordingMailer implements TransportInterface
             --$this->failures;
 
             throw new TransportException('The transport is down.');
+        }
+
+        if ($this->failure instanceof Throwable) {
+            [$failure, $this->failure] = [$this->failure, null];
+
+            throw $failure;
+        }
+
+        if ($this->meanwhile instanceof Closure) {
+            ($this->meanwhile)();
         }
 
         \assert($message instanceof Email);

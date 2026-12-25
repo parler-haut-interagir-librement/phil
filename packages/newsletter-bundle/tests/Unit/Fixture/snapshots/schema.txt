@@ -15,8 +15,13 @@ phil_newsletter_campaign
   author string(191) null
   approved_by string(191) null
   approved_at bigint(-) null
+  approved_layout string(64) null
   primary id
   index phil_newsletter_campaign_i0 (status,scheduled_at)
+phil_newsletter_campaign_editor
+  campaign_id string(36) not null
+  editor string(191) not null
+  primary campaign_id,editor
 phil_newsletter_click
   campaign_id string(36) not null
   link_index integer(-) not null
@@ -73,6 +78,7 @@ phil_newsletter_membership
   status string(16) not null
   changed_at bigint(-) not null
   confirmation_sent_at bigint(-) null
+  pending_external_id string(191) null
   primary subscriber_id,list_id
   index phil_newsletter_membership_i0 (list_id,status,subscriber_id)
 phil_newsletter_recipient_click
@@ -102,6 +108,8 @@ phil_newsletter_send_run
   paused_at bigint(-) null
   ended_at bigint(-) null
   sender_profile string(64) null
+  layout text(-) null
+  asked_at bigint(-) null
   primary id
   unique phil_newsletter_send_run_u0 (campaign_id,run_number)
 phil_newsletter_soft_bounce

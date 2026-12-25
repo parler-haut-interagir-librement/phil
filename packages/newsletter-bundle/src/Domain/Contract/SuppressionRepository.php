@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Domain\Contract;
 
+use Phil\NewsletterBundle\Domain\Enum\SuppressionReason;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 
 /**
@@ -12,7 +13,15 @@ use Phil\NewsletterBundle\Domain\ValueObject\Site;
  */
 interface SuppressionRepository
 {
-    public function suppress(Site $site, string $emailKey, string $reason): void;
+    /**
+     * Suppresses an address; one already suppressed keeps its first reason.
+     */
+    public function suppress(Site $site, string $emailKey, SuppressionReason $reason): void;
+
+    /**
+     * Why an address is suppressed; `null` when it is not, or for a reason this version does not know.
+     */
+    public function reason(Site $site, string $emailKey): ?SuppressionReason;
 
     public function isSuppressed(Site $site, string $emailKey): bool;
 }

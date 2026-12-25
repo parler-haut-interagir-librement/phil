@@ -26,6 +26,12 @@ Call it for a bounced or dropped message only: a deferral, a complaint or an uns
 | `Complaint` | Not sent: the recipient reported an earlier message as unwanted |
 | `Unsubscribe` | Not sent: the recipient unsubscribed; the address itself works |
 
+A permanent failure may also be one of the past: some providers keep their own list of addresses that bounced, and no
+longer write to them. `ProviderBounce::wasSuppressed($event->getPayload())` is then true: the message never left, so
+the address is to be removed from the list of the provider, not only from yours, before it is written to again.
+Postmark (`ManuallyDeactivated`), Mailgun (605), SendGrid (`Bounced Address`), Mailjet (`preblocked`, `blacklisted`),
+Mailtrap, Azure, Resend, AhaSend and Scaleway (`email_blocklisted`) say so; for the others it is false.
+
 ## What each provider says
 
 | Bridge | May pass | Permanent | Other |

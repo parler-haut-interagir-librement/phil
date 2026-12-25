@@ -16,7 +16,11 @@ use Phil\Automations\Run\RunId;
 use Phil\NewsletterBundle\Application\Event\AudienceChanged;
 use Phil\NewsletterBundle\Application\Event\LinkClicked;
 use Phil\NewsletterBundle\Application\Message\SendDelivery;
+use Phil\NewsletterBundle\Application\Subscriptions;
+use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
 use Phil\NewsletterBundle\Domain\Enum\AudienceEventType;
+use Phil\NewsletterBundle\Domain\Enum\ConsentAct;
+use Phil\NewsletterBundle\Domain\Enum\ConsentSource;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\MailingList;
@@ -30,8 +34,11 @@ use Phil\NewsletterBundle\Infrastructure\Automations\SubscribeAction;
 use Phil\NewsletterBundle\Infrastructure\Automations\UnsubscribeAction;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use Symfony\Component\Messenger\Exception\TransportException;
+use Throwable;
 
 #[CoversClass(AudienceTrigger::class)]
 #[CoversClass(LinkClickedTrigger::class)]
@@ -39,6 +46,7 @@ use stdClass;
 #[CoversClass(UnsubscribeAction::class)]
 #[CoversClass(SendAction::class)]
 #[CoversClass(Lists::class)]
+#[CoversClass(Subscriptions::class)]
 final class AutomationsTest extends TestCase
 {
     private Newsletter $newsletter;
@@ -133,6 +141,102 @@ final class AutomationsTest extends TestCase
         self::assertSame(['given application', 'given application', 'withdrawn automation', 'given automation'], $this->consents());
     }
 
+    /**
+     * Someone an automation removed, who then asks to leave, is not added back when the automation is undone.
+     */
+    #[DataProvider('departures')]
+    public function testADepartureAfterTheAutomationIsNotUndone(bool $everyList): void
+    {
+        $news = $this->newsletter->list('news', false);
+        $events = $this->newsletter->list('events', false);
+        $id = $this->subscriber($news, 'ada@example.com');
+        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com', Newsletter::consent());
+        $action = new UnsubscribeAction($this->newsletter->subscriptions, $this->newsletter->subscribers, $this->newsletter->lists);
+        $context = $this->context($id, ['list' => 'events']);
+        $result = $action->execute($context);
+
+        $this->newsletter->subscriptions->leave($id, $news->id);
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+        self::assertSame($everyList, $this->newsletter->subscriptions->leave($id, $everyList ? null : $events->id));
+        self::assertFalse($this->newsletter->subscriptions->leave($id, $events->id));
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+
+        $action->compensate($context, $result);
+
+        self::assertSame(MembershipStatus::Unsubscribed, $this->membershipStatus($id, $events->id));
+        self::assertSame(['withdrawn automation', 'withdrawn unsubscribe'], $this->consents($events->id, ConsentAct::Withdrawn), 'Asked twice, kept once.');
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function departures(): iterable
+    {
+        yield 'from that list' => [false];
+        yield 'from every list' => [true];
+    }
+
+    /**
+     * The proof says who took the list away: an automation that finds it taken away already adds nothing to it, and what
+     * happened to another list says nothing of this one.
+     */
+    public function testOnlyTheLastDepartureFromThatListTellsWhetherToUndoIt(): void
+    {
+        $news = $this->newsletter->list('news', false);
+        $events = $this->newsletter->list('events', false);
+        $id = $this->subscriber($news, 'ada@example.com');
+        $subscriptions = $this->newsletter->subscriptions;
+        self::assertFalse($subscriptions->undoLeave($id, $events), 'Nothing was ever said of that list.');
+        self::assertFalse($subscriptions->undoLeave($id, $news), 'They are on it.');
+
+        $subscriptions->subscribe($events, 'ada@example.com', Newsletter::consent());
+        $subscriptions->leave($id, $events->id, source: ConsentSource::Automation);
+        $subscriptions->leave($id, $events->id, source: ConsentSource::Automation);
+        self::assertSame(['withdrawn automation'], $this->consents($events->id, ConsentAct::Withdrawn));
+
+        $subscriptions->leave($id, $news->id);
+        self::assertFalse($subscriptions->undoLeave($id, $news));
+        self::assertSame(['withdrawn unsubscribe'], $this->consents($news->id, ConsentAct::Withdrawn));
+
+        $subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent());
+        self::assertTrue($subscriptions->undoLeave($id, $events));
+        self::assertSame(MembershipStatus::Active, $this->membershipStatus($id, $events->id));
+        self::assertFalse($subscriptions->undoLeave($id, $events), 'It is undone already.');
+    }
+
+    public function testADepartureFromEveryListSkipsTheOnesAlreadyLeft(): void
+    {
+        $lists = [$this->newsletter->list('a', false), $this->newsletter->list('b', false), $this->newsletter->list('c', false)];
+        $id = $this->subscriber($lists[0], 'ada@example.com');
+
+        foreach ($lists as $list) {
+            $this->newsletter->subscriptions->subscribe($list, 'ada@example.com', Newsletter::consent());
+        }
+
+        $this->newsletter->subscriptions->leave($id, $lists[0]->id);
+        $this->newsletter->subscriptions->leave($id);
+
+        foreach ($lists as $list) {
+            self::assertSame(MembershipStatus::Unsubscribed, $this->membershipStatus($id, $list->id));
+            self::assertCount(1, $this->consents($list->id, ConsentAct::Withdrawn));
+        }
+    }
+
+    /**
+     * The subscriber was forgotten between the two statements: there is nothing left to send.
+     */
+    public function testADeliveryForgottenMeanwhileIsNotQueued(): void
+    {
+        $id = $this->subscriber($this->newsletter->list('news', false), 'ada@example.com');
+        $deliveries = self::createStub(DeliveryRepository::class);
+        $deliveries->method('create')->willReturn(false);
+        $deliveries->method('get')->willReturn(null);
+
+        new SendAction($this->newsletter->subscribers, $deliveries, $this->newsletter->bus, $this->newsletter->clock)->execute($this->context($id, ['template' => 'welcome']));
+
+        self::assertSame([], $this->newsletter->bus->messages(SendDelivery::class));
+    }
+
     public function testAnActionNeedsASubscriberAndAList(): void
     {
         $news = $this->newsletter->list('news', false);
@@ -160,6 +264,7 @@ final class AutomationsTest extends TestCase
         self::assertSame('newsletter.send', $action->describe()->type);
         self::assertFalse($action->describe()->compensable);
         $first = $action->execute($context);
+        $this->newsletter->connection->executeStatement("UPDATE phil_newsletter_delivery SET status = 'sending'");
         $second = $action->execute($context);
 
         self::assertSame(['delivery' => Delivery::idForKey('run/step')], $first->values);
@@ -206,25 +311,44 @@ final class AutomationsTest extends TestCase
         self::assertEquals([new OptionSpec('template', OptionType::Identifier, true, 'Template key')], new SendAction($subscribers, $this->newsletter->deliveries, $this->newsletter->bus, $this->newsletter->clock)->describe()->options);
     }
 
-    public function testSendQueuesTheTemplateOnlyTheFirstTime(): void
+    /**
+     * The queue refused the message of a delivery already kept: the step tried again queues it, until it is sent.
+     */
+    public function testAStepTriedAgainQueuesAMessageStillToSend(): void
     {
         $news = $this->newsletter->list('news', false);
         $id = $this->subscriber($news, 'ada@example.com');
         $action = new SendAction($this->newsletter->subscribers, $this->newsletter->deliveries, $this->newsletter->bus, $this->newsletter->clock);
         $context = $this->context($id, ['template' => 'welcome']);
 
-        $action->execute($context);
-        self::assertCount(1, $this->newsletter->bus->messages(SendDelivery::class));
+        $this->newsletter->bus->failures = 1;
 
+        try {
+            $action->execute($context);
+            self::fail('Expected the queue to refuse.');
+        } catch (Throwable $throwable) {
+            self::assertInstanceOf(TransportException::class, $throwable);
+            self::assertSame([], $this->newsletter->bus->messages(SendDelivery::class));
+        }
+
+        $action->execute($context);
+        self::assertEquals([new SendDelivery(Delivery::idForKey('run/step'))], $this->newsletter->bus->messages(SendDelivery::class));
+
+        $delivery = $this->newsletter->deliveries->get(Delivery::idForKey('run/step'));
+        self::assertInstanceOf(Delivery::class, $delivery);
+        $delivery->sent($this->newsletter->clock->now());
+        $this->newsletter->deliveries->save($delivery);
         $action->execute($context);
         self::assertCount(1, $this->newsletter->bus->messages(SendDelivery::class));
     }
 
     /**
-     * @return list<string> the act and the source of each record of Ada
+     * @return list<string> the act and the source of each record of Ada, or of those of a list and an act
      */
-    private function consents(): array
+    private function consents(?string $list = null, ?ConsentAct $act = null): array
     {
-        return array_map(static fn (ConsentRecord $record): string => $record->act->value.' '.$record->evidence->source->value, $this->newsletter->consents->history(Site::default(), 'ada@example.com'));
+        $records = array_filter($this->newsletter->consents->history(Site::default(), 'ada@example.com'), static fn (ConsentRecord $record): bool => \in_array($list, [null, $record->listId], true) && \in_array($act, [null, $record->act], true));
+
+        return array_values(array_map(static fn (ConsentRecord $record): string => $record->act->value.' '.$record->evidence->source->value, $records));
     }
 }

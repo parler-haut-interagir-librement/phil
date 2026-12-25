@@ -9,6 +9,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Override;
 use Phil\NewsletterBundle\Domain\Contract\SendRunRepository;
+use Phil\NewsletterBundle\Domain\Enum\CampaignStatus;
 use Phil\NewsletterBundle\Domain\Enum\PauseReason;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
@@ -29,7 +30,7 @@ final readonly class DbalSendRunRepository implements SendRunRepository
     }
 
     #[Override]
-    public function create(SendRun $run): bool
+    public function create(SendRun $run, ?string $layout = null): bool
     {
         $row = [
             'id' => $run->id,
@@ -43,6 +44,7 @@ final readonly class DbalSendRunRepository implements SendRunRepository
             'paused_at' => $run->pausedAt?->getTimestamp(),
             'ended_at' => $run->endedAt?->getTimestamp(),
             'sender_profile' => $run->senderProfile,
+            'layout' => $layout,
         ];
 
         foreach (SendRunCounter::cases() as $counter) {
@@ -62,6 +64,46 @@ final readonly class DbalSendRunRepository implements SendRunRepository
         $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE id = ?', self::COLUMNS, NewsletterSchema::SEND_RUNS), [$id]);
 
         return false === $row ? null : $this->run($row);
+    }
+
+    #[Override]
+    public function layout(string $id): ?string
+    {
+        $layout = $this->connection->fetchOne(\sprintf('SELECT layout FROM %s WHERE id = ?', NewsletterSchema::SEND_RUNS), [$id]);
+
+        return false === $layout ? null : Sql::nullableString($layout);
+    }
+
+    #[Override]
+    public function stalled(DateTimeImmutable $startedSince, DateTimeImmutable $askedBefore): array
+    {
+        $columns = 'r.'.str_replace(', ', ', r.', self::COLUMNS);
+
+        return array_map($this->run(...), $this->connection->fetchAllAssociative(
+            \sprintf('SELECT %s FROM %s r INNER JOIN %s c ON c.id = r.campaign_id WHERE c.status = ? AND r.status = ? AND r.queued_at IS NULL AND r.started_at >= ? AND COALESCE(r.asked_at, r.started_at) <= ? ORDER BY r.started_at, r.id', $columns, NewsletterSchema::SEND_RUNS, NewsletterSchema::CAMPAIGNS),
+            [CampaignStatus::Sending->value, SendRunStatus::Running->value, $startedSince->getTimestamp(), $askedBefore->getTimestamp()],
+            // SQLite compares the result of COALESCE() with a text by its type, not as a number.
+            [3 => ParameterType::INTEGER],
+        ));
+    }
+
+    #[Override]
+    public function askAgain(string $id, DateTimeImmutable $askedBefore, DateTimeImmutable $now): bool
+    {
+        return 1 === (int) $this->connection->executeStatement(
+            \sprintf('UPDATE %s SET asked_at = ? WHERE id = ? AND COALESCE(asked_at, started_at) <= ?', NewsletterSchema::SEND_RUNS),
+            [$now->getTimestamp(), $id, $askedBefore->getTimestamp()],
+            [2 => ParameterType::INTEGER],
+        );
+    }
+
+    #[Override]
+    public function countPausedAutomatically(): int
+    {
+        return Sql::integer($this->connection->fetchOne(
+            \sprintf('SELECT COUNT(*) FROM %s WHERE status = ? AND pause_reason <> ?', NewsletterSchema::SEND_RUNS),
+            [SendRunStatus::Paused->value, PauseReason::Operator->value],
+        ));
     }
 
     #[Override]

@@ -6,6 +6,7 @@ namespace Phil\NewsletterBundle\Tests\Unit\Application;
 
 use ArrayIterator;
 use ArrayObject;
+use ErrorException;
 use Generator;
 use InvalidArgumentException;
 use Phil\NewsletterBundle\Application\Content\BudgetedExpression;
@@ -15,8 +16,11 @@ use Phil\NewsletterBundle\Application\Content\SandboxedTemplates;
 use Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Twig\Environment;
 use Twig\Error\RuntimeError;
+use Twig\Loader\ArrayLoader;
 use Twig\Markup;
 
 /**
@@ -62,6 +66,13 @@ final class RenderBudgetTest extends TestCase
         yield 'a list joined by a long glue' => ['{% set a = ["a", "b", "c"]|join(half) %}', ['half' => $half], $value];
         yield 'a list joined with a long last glue' => ['{% set a = ["a", "b", "c"]|join(",", half) %}', ['half' => $half], $value];
         yield 'a markup joined' => ['{% set a = [markup, markup]|join %}', ['markup' => new Markup($half, 'UTF-8')], $value];
+        $decimals = 'The "number_format" filter writes at most 100 decimals.';
+        yield 'too many decimals' => ['{% set a = 1|number_format(2000000) %}', [], $decimals];
+        yield 'too many decimals, as text' => ['{% set a = 1|number_format("2000000") %}', [], $decimals];
+        yield 'more decimals than an integer holds' => ['{% set a = 1|number_format(1e300) %}', [], $decimals];
+        yield 'one decimal too many' => ['{% set a = 1|number_format(101) %}', [], $decimals];
+        yield 'a number with a long thousands separator' => ['{% set a = 1234567|number_format(0, ".", half) %}', ['half' => $half], $value];
+        yield 'a number with a long decimal point' => ['{% set a = 1|number_format(1, half ~ half) %}', ['half' => $half], $value];
         yield 'many values, each short' => ['{% for i in thirty %}{% set a = half ~ "" %}{% endfor %}', ['half' => $half, 'thirty' => $thirty], $spent];
         yield 'a block captured, never written' => ['{% set a %}{% for i in thirty %}{{ half }}{% endfor %}{% endset %}', ['half' => $half, 'thirty' => $thirty], $spent];
         yield 'a constant written in a loop' => ['{% for i in many %}{{ "'.str_repeat('t', 65_536).'" }}{% endfor %}', ['many' => array_fill(0, 300, 1)], $spent];
@@ -95,6 +106,70 @@ final class RenderBudgetTest extends TestCase
         for ($i = 0; $i < 20; ++$i) {
             self::assertSame(600_000, \strlen($sandbox->render('{{ half }}', ['half' => $half])), 'Each render opens its own budget.');
         }
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    #[DataProvider('numbers')]
+    public function testNumberFormatWritesWhatTwigWrites(string $expected, string $source, array $context = []): void
+    {
+        self::assertSame($expected, new SandboxedTemplates()->render($source, $context));
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string, 2?: array<string, mixed>}>
+     */
+    public static function numbers(): iterable
+    {
+        yield 'the defaults of Twig' => ['1,235', '{{ 1234.6|number_format }}'];
+        yield 'nothing' => ['0', '{{ nothing|number_format }}', ['nothing' => null]];
+        yield 'named arguments' => ['1 234,60', '{{ 1234.6|number_format(decimal: 2, decimalPoint: ",", thousandSep: " ") }}'];
+        yield 'null arguments' => ['1,235', '{{ 1234.6|number_format(null, null, null) }}'];
+        yield 'negative decimals' => ['1,200', '{{ 1234|number_format(-2) }}'];
+        yield 'the lowest decimals' => ['0', '{{ 1234|number_format(-1e300) }}'];
+        yield 'decimals as text' => ['1.50', '{{ "1.5"|number_format("2") }}'];
+        yield 'decimals that are not a number' => ['1', '{{ 1|number_format("two") }}'];
+        yield 'a negative number' => ['-1.234.567', '{{ (-1234567)|number_format(0, ",", ".") }}'];
+        yield 'as many decimals as allowed' => ['1.'.str_repeat('0', 100), '{{ 1|number_format(100) }}'];
+    }
+
+    /**
+     * PHP deprecates a float with a fraction where it wants an integer.
+     */
+    public function testDecimalsThatAreNotWholeAreCutWithoutADeprecation(): void
+    {
+        set_error_handler(static fn (int $level, string $message): never => throw new ErrorException($message));
+
+        try {
+            self::assertSame('1.0', new SandboxedTemplates()->render('{{ 1|number_format("1.5") }}', []));
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    public function testASeparatorCountsAsOftenAsItIsWritten(): void
+    {
+        $sandbox = new SandboxedTemplates(new RenderBudget(maxValueBytes: 100));
+
+        self::assertSame('999'.str_repeat('s', 60).'999', $sandbox->render('{{ 999999|number_format(0, "", long) }}', ['long' => str_repeat('s', 60)]));
+        self::assertSame('1'.str_repeat('s', 40).'234'.str_repeat('s', 40).'567', $sandbox->render('{{ 1234567|number_format(0, "", long) }}', ['long' => str_repeat('s', 40)]));
+
+        $this->expectException(InvalidNewsletterValue::class);
+        $this->expectExceptionMessageIsOrContains('A value of a template holds at most 100 bytes.');
+        $sandbox->render('{{ 1234567|number_format(0, "", long) }}', ['long' => str_repeat('s', 51)]);
+    }
+
+    /**
+     * Refused before it is written, whatever is counted afterwards.
+     */
+    #[TestWith([1_234_567.0, '', 51])]
+    #[TestWith([1_234.0, 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 41])]
+    public function testALongNumberIsRefusedBeforeItIsWritten(float $number, string $point, int $separator): void
+    {
+        $this->expectException(RuntimeError::class);
+        $this->expectExceptionMessageIsOrContains('A value of a template holds at most 100 bytes.');
+        new RenderBudget(maxValueBytes: 100)->formatNumber(new Environment(new ArrayLoader()), $number, 0, $point, str_repeat('s', $separator));
     }
 
     /**

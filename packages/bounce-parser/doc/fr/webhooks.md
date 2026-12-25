@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8fb37b8bcd472f8622c53ae8ff0ebfd1683fae7f3e64f4da68b378bab1c65c1 -->
+<!-- phil-dev source-sha256=87bf0796509d78e731b2c7ff3e0aa084d2ec283d0e5a2616828029d3faa45d79 -->
 # Webhooks
 
 Un fournisseur de courriel envoie ses échecs à un webhook. L'événement qu'en font les ponts Mailer de Symfony dit que
@@ -27,6 +27,13 @@ Appelez-le seulement pour un message rebondi ou abandonné : un report, une plai
 | `Automatic` | Aucun échec : une réponse automatique, une demande d'abonnement, un essai |
 | `Complaint` | Non envoyé : le destinataire a signalé un message précédent comme indésirable |
 | `Unsubscribe` | Non envoyé : le destinataire s'est désabonné ; l'adresse elle-même fonctionne |
+
+Un échec définitif peut aussi dater du passé : certains fournisseurs tiennent leur propre liste d'adresses qui ont
+rebondi, et ne leur écrivent plus. `ProviderBounce::wasSuppressed($event->getPayload())` est alors vrai : le message
+n'est jamais parti ; il faut donc retirer l'adresse de la liste du fournisseur, pas seulement de la vôtre, avant de lui
+écrire de nouveau. Postmark (`ManuallyDeactivated`), Mailgun (605), SendGrid (`Bounced Address`), Mailjet
+(`preblocked`, `blacklisted`), Mailtrap, Azure, Resend, AhaSend et Scaleway (`email_blocklisted`) le disent ; pour les
+autres, c'est faux.
 
 ## Ce que dit chaque fournisseur
 

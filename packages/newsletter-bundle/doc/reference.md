@@ -4,7 +4,7 @@ Every class of the bundle, with its role.
 
 | Type | Kind | Role |
 |---|---|---|
-| `Phil\NewsletterBundle\Application\ApprovalPolicy` | `final readonly class` | Whether a campaign is sent only once approved, the role that approves it, and whether its approver must be someone other than its author |
+| `Phil\NewsletterBundle\Application\ApprovalPolicy` | `final readonly class` | Whether a campaign is sent only once approved, the role that approves it, and whether its approver must be someone who neither wrote nor edited it |
 | `Phil\NewsletterBundle\Application\Bounces\BounceHandler` | `final readonly class` | What a bounce does to the subscriber it is about, whether it came back to the bounce mailbox — read by `phil/bounce-parser` |
 | `Phil\NewsletterBundle\Application\Bounces\BounceOutcome` | enum | What a bounce did to a subscriber |
 | `Phil\NewsletterBundle\Application\Campaigns` | `final readonly class` | Approving a campaign, sending it now or later under a send run, cancelling it, and what it gave |
@@ -32,6 +32,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Event\SendRunResumed` | `final readonly class` | An operator resumed a paused send run, once saved |
 | `Phil\NewsletterBundle\Application\Exception\ApprovalRefused` | `final class` | An approval of a campaign the current user may not give |
 | `Phil\NewsletterBundle\Application\Exception\LinkRefused` | `final class` | A link of the newsletter that is not signed by it, is for something else, or expired |
+| `Phil\NewsletterBundle\Application\Exception\MailNotSent` | `final class` | A message the transport refused, for Messenger to retry, without the words of the server, which may quote the address |
 | `Phil\NewsletterBundle\Application\Exception\NotFound` | `final class` | A list, a subscriber, a campaign or a template that is not there |
 | `Phil\NewsletterBundle\Application\Exception\SenderNotIdentified` | `final class` | A message that is not sent, because its sender profile does not say who sends it |
 | `Phil\NewsletterBundle\Application\Exception\SendingBlocked` | `final class` | A send run that is not resumed, because receivers would not trust the mail of its sender profile |
@@ -88,6 +89,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Domain\Enum\SendRunCounter` | enum | What a send run counts as its messages go out |
 | `Phil\NewsletterBundle\Domain\Enum\SendRunStatus` | enum | Where a send run stands |
 | `Phil\NewsletterBundle\Domain\Enum\SubscriberStatus` | enum | What a subscriber is to the site's newsletter as a whole |
+| `Phil\NewsletterBundle\Domain\Enum\SuppressionReason` | enum | Why an address is never mailed again |
 | `Phil\NewsletterBundle\Domain\Enum\UnsubscribeReason` | enum | Why someone left, as they chose it, kept without anything that names them |
 | `Phil\NewsletterBundle\Domain\Exception\InvalidNewsletterValue` | `final class` | A value the newsletter refuses |
 | `Phil\NewsletterBundle\Domain\Exception\NewsletterException` | interface | Every exception of the bundle |
@@ -103,6 +105,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Domain\ValueObject\ComplaintLimit` | `final readonly class` | The share of its recent messages a sender profile may see reported as spam and still start a campaign |
 | `Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence` | `final readonly class` | The provenance of a consent, the text agreed to or the reason it is implied, and the version of its form |
 | `Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord` | `final readonly class` | One change of the consent of an address to receive a list |
+| `Phil\NewsletterBundle\Domain\ValueObject\Layout` | `final readonly class` | The layout a campaign goes out with, as it stands when it is read |
 | `Phil\NewsletterBundle\Domain\ValueObject\SenderIdentity` | `final readonly class` | Who sends: the name, the mailing address and a way to reach them |
 | `Phil\NewsletterBundle\Domain\ValueObject\SendWindow` | `final readonly class` | The hours a sender profile sends in |
 | `Phil\NewsletterBundle\Domain\ValueObject\Site` | `final readonly class` | The site a list, a subscriber, a campaign or a template belongs to |
@@ -131,8 +134,9 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Infrastructure\Http\PreviewController` | `final readonly class` | The preview of the Markdown editor |
 | `Phil\NewsletterBundle\Infrastructure\Http\SubscriptionController` | `final readonly class` | The public pages of the newsletter |
 | `Phil\NewsletterBundle\Infrastructure\Imap\Exception\ImapFailed` | `final class` | The IMAP server could not be reached, refused a command, or answered outside the protocol or the limits |
-| `Phil\NewsletterBundle\Infrastructure\Imap\ImapBounceMailbox` | `final readonly class` | The bounce mailbox on an IMAP server |
+| `Phil\NewsletterBundle\Infrastructure\Imap\ImapBounceMailbox` | `final class` | The bounce mailbox on an IMAP server |
 | `Phil\NewsletterBundle\Infrastructure\Imap\ImapClient` | `final class` | The few IMAP4rev1 commands a bounce mailbox needs, over a stream the caller opens |
+| `Phil\NewsletterBundle\Infrastructure\Monitoring\SendRunsHealthCheck` | `final readonly class` | The health check `newsletter` of `phil/monitoring-bundle`: the send runs paused automatically |
 | `Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy` | `final readonly class` | The newsletter's part of an access or erasure request of `phil/privacy-bundle`, the data subject being the external id the application gave its subscribers, on every site |
 | `Phil\NewsletterBundle\Infrastructure\RateLimiter\RateLimiterSendThrottle` | `final readonly class` | The pace of sending on Symfony's rate limiter |
 | `Phil\NewsletterBundle\Infrastructure\RateLimiter\SubscriptionRateLimiter` | `final readonly class` | The limits of the subscription form, per client and per address typed, and the delay between two confirmations, on Symfony's rate limiter |

@@ -25,8 +25,9 @@ final class NewsletterSchemaCollationTest extends TestCase
         $expected = [
             NewsletterSchema::LISTS => ['id', 'list_key', 'site'],
             NewsletterSchema::SUBSCRIBERS => ['email_key', 'external_id', 'id', 'site'],
-            NewsletterSchema::MEMBERSHIPS => ['list_id', 'subscriber_id'],
+            NewsletterSchema::MEMBERSHIPS => ['list_id', 'pending_external_id', 'subscriber_id'],
             NewsletterSchema::CAMPAIGNS => ['id', 'list_id', 'site'],
+            NewsletterSchema::CAMPAIGN_EDITORS => ['campaign_id', 'editor'],
             NewsletterSchema::LINKS => ['campaign_id', 'url_hash'],
             NewsletterSchema::DELIVERIES => ['campaign_id', 'id', 'run_id', 'subscriber_id'],
             NewsletterSchema::TEMPLATES => ['site', 'template_key'],

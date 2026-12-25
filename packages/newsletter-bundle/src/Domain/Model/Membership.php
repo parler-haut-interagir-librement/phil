@@ -15,6 +15,8 @@ final class Membership
     /**
      * @param DateTimeImmutable|null $confirmationSentAt when the confirmation of a double opt-in left; subscribing again
      *                                                   starts a new membership without it
+     * @param string|null            $pendingExternalId  the external id asked with an address nobody verified: the subscriber takes
+     *                                                   it once the confirmation shows that the address is theirs
      */
     public function __construct(
         public readonly string $subscriberId,
@@ -22,6 +24,7 @@ final class Membership
         public private(set) MembershipStatus $status,
         public private(set) DateTimeImmutable $changedAt,
         public readonly ?DateTimeImmutable $confirmationSentAt = null,
+        public private(set) ?string $pendingExternalId = null,
     ) {
     }
 
@@ -29,12 +32,14 @@ final class Membership
     {
         $this->status = MembershipStatus::Active;
         $this->changedAt = $now;
+        $this->pendingExternalId = null;
     }
 
     public function leave(DateTimeImmutable $now): void
     {
         $this->status = MembershipStatus::Unsubscribed;
         $this->changedAt = $now;
+        $this->pendingExternalId = null;
     }
 
     /**
@@ -45,6 +50,7 @@ final class Membership
     {
         $this->status = MembershipStatus::Refused;
         $this->changedAt = $now;
+        $this->pendingExternalId = null;
     }
 
     public function isActive(): bool

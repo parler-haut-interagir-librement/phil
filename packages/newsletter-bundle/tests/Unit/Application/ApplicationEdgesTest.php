@@ -487,13 +487,13 @@ final class ApplicationEdgesTest extends TestCase
         $news = $this->newsletter->list('news', false);
         $events = $this->newsletter->list('events', false);
 
-        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent(), 'old');
-        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com', Newsletter::consent(), 'new');
+        $this->newsletter->subscriptions->subscribe($news, 'ada@example.com', Newsletter::consent(), 'old', true);
+        $this->newsletter->subscriptions->subscribe($events, 'ada@example.com', Newsletter::consent(), 'new', true);
 
         self::assertSame('old', $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com')?->externalId);
 
         $this->newsletter->subscriptions->subscribe($this->newsletter->list('third', false), 'bob@example.com', Newsletter::consent());
-        $this->newsletter->subscriptions->subscribe($news, 'bob@example.com', Newsletter::consent(), 'late');
+        $this->newsletter->subscriptions->subscribe($news, 'bob@example.com', Newsletter::consent(), 'late', true);
         self::assertSame('late', $this->newsletter->subscribers->byEmail(Site::default(), 'bob@example.com')?->externalId);
     }
 

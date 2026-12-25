@@ -67,6 +67,8 @@ final readonly class NewsletterPrivacy implements PersonalDataExporter, Personal
             $this->subscriptions->forget($subscriber);
         }
 
+        $this->subscribers->forgetPendingExternalId($subject->value);
+
         return ErasureReport::of(self::MODULE, [
             'subscribers' => ErasureEffect::Deleted,
             'memberships' => ErasureEffect::Deleted,
