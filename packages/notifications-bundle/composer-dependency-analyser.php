@@ -12,10 +12,10 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * bundle registers each only when it is installed — Messenger for the bus, Mercure for live toasts, Routing for the
  * endpoints' URLs, Scheduler, Console, Mailer and the Twig bridge for the schedule, the purge command and the digest,
  * the Twig components and Twig for the page of the digest's signed link, the ORM for the schema listener,
- * minishlink/web-push with Symfony HttpClient and Asset for Web Push, and phil/idempotency, phil/circuit-breaker and
+ * minishlink/web-push with Symfony HttpClient and Asset for Web Push, phil/idempotency, phil/circuit-breaker and
  * symfony/rate-limiter for the window of duplicates, the circuits and the rate limit of a delivery,
- * phil/standard-webhooks-bundle for the endpoint of a network, and the bridges of Slack and Discord for the options that
- * keep a chat message from calling anyone.
+ * phil/standard-webhooks-bundle for the endpoint of a network, the bridges of Slack and Discord for the options that
+ * keep a chat message from calling anyone, and phil/privacy-bundle for the export and the erasure.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -25,6 +25,7 @@ return new Configuration()
         'minishlink/web-push',
         'phil/circuit-breaker',
         'phil/idempotency',
+        'phil/privacy-bundle',
         'phil/standard-webhooks-bundle',
         'symfony/asset',
         'symfony/console',

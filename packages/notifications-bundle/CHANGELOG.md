@@ -45,6 +45,7 @@ The next version is 0.8.0-alpha.
 - `Digests::sweep()`, without a bus, counts the digests sent, no longer the recipients without a contact.
 - The notifications of two sites about the same subject no longer collapse into one, nor replace each other in the
   browser: the one kept had the name of the first site and the data of the second.
+- The development requirements name `symfony/dom-crawler`, which the functional tests use.
 
 ### Fixed
 
