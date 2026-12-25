@@ -16,6 +16,8 @@ use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineMentorshipRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineNoteRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineProfileRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineProgramRepository;
+use Phil\MentoringBundle\Infrastructure\Privacy\MentoringPrivacy;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -35,6 +37,11 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilMentoringBundle extends AbstractBundle
 {
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string ERASER_TAG = 'phil_privacy.eraser';
+
     /** Each Doctrine adapter, by the port it is the default of. */
     public const array REPOSITORIES = [
         ProgramRepositoryInterface::class => DoctrineProgramRepository::class,
@@ -94,6 +101,10 @@ final class PhilMentoringBundle extends AbstractBundle
         foreach (self::REPOSITORIES as $port => $adapter) {
             $services->set($adapter)->args([new Reference('doctrine.orm.entity_manager')]);
             $services->alias($port, $adapter)->public();
+        }
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(MentoringPrivacy::class)->args([new Reference(Mentoring::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);
         }
 
         $services->set(Mentoring::class)

@@ -6,6 +6,21 @@ All notable changes to `phil/mentoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later installed, `MentoringPrivacy` joins the requests of a person: the export of
+  their profiles, of their mentorships without the other person's name and of the notes they wrote, and their erasure,
+  which reports that the closed mentorships survive. `Mentoring::export()` gives the same data to an application without
+  it.
+
+### Changed
+
+- **Break**: `NoteRepositoryInterface` gains `writtenBy()`: a store of your own implements it.
+
 ## 0.1.0-alpha - 2026-11-29
 
 ### Added

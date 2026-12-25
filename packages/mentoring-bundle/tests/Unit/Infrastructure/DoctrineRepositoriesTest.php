@@ -352,6 +352,12 @@ final class DoctrineRepositoriesTest extends TestCase
         $read = $this->notes->readBy($mentorship, 'ada', 10)[1];
         self::assertSame(['ada', Visibility::Private, 'Private to ada', '2026-11-04T14:00:00+00:00'], [$read->author(), $read->visibility(), $read->body(), $read->createdAt()->format(\DATE_ATOM)]);
 
+        $written = [$shared->id, $mine->id];
+        sort($written, \SORT_STRING);
+        self::assertSame($written, $this->ids($this->notes->writtenBy('ada', 10)));
+        self::assertSame([$written[0]], $this->ids($this->notes->writtenBy('ada', 1)));
+        self::assertSame([$written[1]], $this->ids($this->notes->writtenBy('ada', 10, $written[0])));
+
         self::assertSame(2, $this->notes->removeByAuthor('ada'));
         self::assertSame(0, $this->notes->removeByAuthor('nobody'));
         self::assertSame([$answer->id, $theirs->id], $this->ids($this->notes->readBy($mentorship, 'grace', 10)));

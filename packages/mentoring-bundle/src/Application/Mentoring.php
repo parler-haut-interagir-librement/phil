@@ -48,6 +48,9 @@ final readonly class Mentoring
     /** The most open mentors read for one suggestion. */
     public const int CANDIDATES = 1_000;
 
+    /** The notes of an export read at a time. */
+    public const int EXPORT_PAGE = 200;
+
     /** The most rows one listing returns. */
     public const int MAX_LIST = 100;
 
@@ -406,6 +409,51 @@ final readonly class Mentoring
     public function mentorshipsOf(string $participant, int $limit = 20): array
     {
         return $this->mentorships->ofParticipant($participant, $this->bounded($limit));
+    }
+
+    /**
+     * What the mentoring holds about a participant, for an access request: their profiles, their mentorships without
+     * the other person's name, at most {@see CANDIDATES}, and the notes they wrote — never those of the other person.
+     *
+     * @return array{profiles: list<array<string, mixed>>, mentorships: list<array<string, mixed>>, notes: list<array<string, mixed>>}
+     */
+    public function export(string $participant): array
+    {
+        $notes = [];
+        $after = null;
+
+        while ([] !== $page = $this->notes->writtenBy($participant, self::EXPORT_PAGE, $after)) {
+            foreach ($page as $note) {
+                $after = $note->id;
+                $notes[] = [
+                    'body' => $note->body(),
+                    'visibility' => $note->visibility()->value,
+                    'created_at' => $note->createdAt()->format(\DATE_ATOM),
+                ];
+            }
+        }
+
+        return [
+            'profiles' => array_map(static fn (Profile $profile): array => [
+                'program' => $profile->program()->title(),
+                'role' => $profile->role()->value,
+                'topics' => $profile->topics(),
+                'languages' => $profile->languages(),
+                'capacity' => $profile->capacity(),
+                'open' => $profile->isOpen(),
+                'created_at' => $profile->createdAt()->format(\DATE_ATOM),
+            ], $this->profiles->ofParticipant($participant)),
+            'mentorships' => array_map(static fn (Mentorship $mentorship): array => [
+                'program' => $mentorship->program()->title(),
+                'role' => ($participant === $mentorship->mentor() ? Role::Mentor : Role::Mentee)->value,
+                'status' => $mentorship->status()->value,
+                'goals' => $mentorship->goals(),
+                'proposed_at' => $mentorship->proposedAt()->format(\DATE_ATOM),
+                'started_at' => $mentorship->startedAt()?->format(\DATE_ATOM),
+                'ended_at' => $mentorship->endedAt()?->format(\DATE_ATOM),
+            ], $this->mentorships->ofParticipant($participant, self::CANDIDATES)),
+            'notes' => $notes,
+        ];
     }
 
     /**

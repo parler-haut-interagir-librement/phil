@@ -50,6 +50,23 @@ final readonly class DoctrineNoteRepository implements NoteRepositoryInterface
     }
 
     #[Override]
+    public function writtenBy(string $author, int $limit, ?string $after = null): array
+    {
+        /** @var list<Note> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('n')
+            ->from(Note::class, 'n')
+            ->where('n.author = :author')
+            ->andWhere('n.id > :after')
+            ->setParameter('author', $author)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('n.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
     public function removeByAuthor(string $author): int
     {
         $removed = $this->entityManager->createQueryBuilder()

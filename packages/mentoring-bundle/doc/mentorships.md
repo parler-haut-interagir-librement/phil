@@ -122,6 +122,13 @@ Two changes to one mentorship at the same moment are caught by its version: the 
 `forget($participant)` withdraws the person's proposed and active mentorships, removes the notes they wrote and their
 profiles. Their closed mentorships stay, under the identifier the application gave, for its records.
 
+`export($participant)` gives their profiles, their mentorships — the role, the status, the goals and the dates, without
+the other person's name — and the notes they wrote, never those of the other person.
+
+With phil/privacy-bundle installed, `MentoringPrivacy` does both in a person's access and erasure requests, as the
+module `mentoring`, with nothing to configure. The report says that the mentorships survive: the privacy policy of the
+site says so too.
+
 ## Events
 
 | Event | When | Carries |

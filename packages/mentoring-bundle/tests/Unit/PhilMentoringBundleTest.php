@@ -15,6 +15,7 @@ use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineMentorshipRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineNoteRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineProfileRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineProgramRepository;
+use Phil\MentoringBundle\Infrastructure\Privacy\MentoringPrivacy;
 use Phil\MentoringBundle\PhilMentoringBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,7 +35,7 @@ final class PhilMentoringBundleTest extends TestCase
         $container = $this->load([['max_mentees' => 3, 'max_suggestions' => 7]]);
 
         self::assertSame('phil_mentoring', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineProgramRepository::class, DoctrineProfileRepository::class, DoctrineMentorshipRepository::class, DoctrineMeetingRepository::class, DoctrineNoteRepository::class, Mentoring::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineProgramRepository::class, DoctrineProfileRepository::class, DoctrineMentorshipRepository::class, DoctrineMeetingRepository::class, DoctrineNoteRepository::class, MentoringPrivacy::class, Mentoring::class], array_keys($container->getDefinitions()));
         self::assertSame([
             ProgramRepositoryInterface::class => DoctrineProgramRepository::class,
             ProfileRepositoryInterface::class => DoctrineProfileRepository::class,
@@ -61,6 +62,14 @@ final class PhilMentoringBundleTest extends TestCase
             7,
         ], $container->getDefinition(Mentoring::class)->getArguments());
         self::assertTrue($container->getDefinition(Mentoring::class)->isPublic());
+    }
+
+    public function testThePrivacyPartIsRegisteredWithItsTags(): void
+    {
+        $privacy = $this->load([])->getDefinition(MentoringPrivacy::class);
+
+        self::assertEquals([new Reference(Mentoring::class)], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
     }
 
     public function testTheDefaultsAndTheBounds(): void
