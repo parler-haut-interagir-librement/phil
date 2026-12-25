@@ -14,7 +14,8 @@ use Phil\ErrorTracking\Internal\Text;
  * exceptions — the one thrown first, then each previous one —, the release and environment that ran it, the reduced
  * request and the tags of the code that caught it.
  *
- * Every text is bounded when the event is built; `toArray()` and `fromArray()` give and read the plain values a store
+ * Every text is bounded when the event is built, and a tag that is not a finite number, which JSON cannot write, becomes
+ * its text; `toArray()` and `fromArray()` give and read the plain values a store
  * keeps.
  *
  * @phpstan-type FrameArray array{file: string, line: int, function: ?string, in_app: bool}
@@ -75,7 +76,13 @@ final readonly class ErrorEvent
         $kept = [];
 
         foreach (\array_slice($context, 0, self::MAX_CONTEXT, true) as $key => $value) {
-            $kept[Text::clip((string) $key, 64)] = \is_string($value) ? Text::clip($value, self::MAX_CONTEXT_LENGTH) : $value;
+            $kept[Text::clip((string) $key, 64)] = match (true) {
+                \is_string($value) => Text::clip($value, self::MAX_CONTEXT_LENGTH),
+                \is_float($value) && is_nan($value) => 'NAN',
+                \INF === $value => 'INF',
+                -\INF === $value => '-INF',
+                default => $value,
+            };
         }
 
         $this->context = $kept;
@@ -198,6 +205,7 @@ final readonly class ErrorEvent
                 self::optional($request, 'route'),
                 array_filter(self::array($request, 'headers'), \is_string(...)),
                 self::optional($request, 'client_address'),
+                array_keys(self::array($request, 'headers')),
             ) : null,
             array_filter(self::array($data, 'context'), static fn (mixed $value): bool => null === $value || \is_scalar($value)),
         );

@@ -49,6 +49,21 @@ final class MemoryStore implements ErrorStore, ErrorGroupReader
         }
     }
 
+    #[Override]
+    public function addEvent(ErrorGroup $group, ErrorEvent $event): bool
+    {
+        $kept = $this->groups[$group->fingerprint];
+        $this->save($kept->seen($event), $event);
+
+        return $kept->regressesOn($event);
+    }
+
+    #[Override]
+    public function saveStatus(ErrorGroup $group): void
+    {
+        $this->groups[$group->fingerprint] = $group;
+    }
+
     /**
      * The only event kept, for the tests that capture one.
      */

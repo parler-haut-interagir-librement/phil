@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f42ba34c591289f5c1abc07eed33853e08e164e173f33cc32385fc3630bcf9d -->
+<!-- phil-dev source-sha256=ae460a96c4af82fa9e2158d6497cad2aba8eaf7ca393209f41aa6399a49e26b4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,45 @@
 Tous les changements notables de `phil/error-tracking` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha. Voir [Mise à niveau](UPGRADE.fr.md).
+
+### Ajouté
+
+- `RequestSummary` prend les noms des en-têtes à garder en plus de `RequestSummary::DEFAULT_HEADERS`.
+- `ErrorGroup::regressesOn()` dit si un événement ramène un groupe résolu.
+
+### Modifié
+
+- **Rupture** : `ErrorStore` a deux méthodes de plus. `addEvent()` compte un événement d'un groupe connu à partir de ce
+  que tient le magasin, et `saveStatus()` écrit la seule décision d'une page d'administration.
+- **Rupture** : `RequestSummary` ne garde que les en-têtes de `RequestSummary::DEFAULT_HEADERS` et ceux que nomme
+  l'appelant. Les autres en-têtes n'apparaissent plus dans les événements.
+- Les groupes des erreurs du navigateur dont les cadres contenaient l'adresse d'une page changent d'empreinte une fois.
+
+### Corrigé
+
+- Un groupe résolu ou ignoré pendant la capture d'un de ses événements revenait à son ancien statut. Deux événements
+  simultanés ne perdent plus un compte et n'alertent plus deux fois de la même régression.
+- Une étiquette qui vaut `NAN` ou l'infini est gardée comme son texte : aucun magasin ne pouvait l'écrire en JSON.
+
+### Sécurité
+
+- `Scrubber` filtre le fichier d'un cadre qui est une adresse, comme il filtre l'adresse de la requête. Le jeton d'un
+  préfixe de chemin déclaré restait dans les cadres, le coupable et l'alerte d'une erreur levée par un script écrit
+  dans la page. Les groupes déjà gardés contiennent ces jetons jusqu'à leur purge.
+- Les en-têtes qu'ajoute un mandataire, un service d'accès ou un script ne sont plus gardés : `Fly-Client-IP`,
+  `X-Azure-ClientIP`, `DO-Connecting-IP` et `X-Vercel-Forwarded-For` contenaient l'adresse brute du client,
+  `Cf-Access-Jwt-Assertion`, `X-Goog-IAP-JWT-Assertion` et `X-Amzn-Oidc-Data` un jeton, `HX-Current-URL` et
+  `X-Original-URL` l'adresse de la page. Le correctif de la 0.1.1-alpha ne couvrait que certains noms. Les événements
+  déjà gardés les contiennent jusqu'à leur purge.
+- `Scrubber` filtre comme une adresse un en-tête nommé qui contient une adresse ou un chemin, et filtre les noms qui
+  contiennent `jwt`, `assertion`, `oidc`, `access-key` ou `access_key`.
+- `Scrubber` filtre une adresse courriel dont le `@` est écrit `%40`.
+- `Scrubber` filtre un secret écrit comme PHP écrit un tableau (`'password' => 'abc'`) ou en JSON échappé, et une valeur
+  entre guillemets en entier : ce qui suivait sa première espace était gardé.
 
 ## 0.1.3-alpha - 2026-12-15
 

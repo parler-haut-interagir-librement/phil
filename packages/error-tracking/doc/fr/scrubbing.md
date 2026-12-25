@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f15645e276267bdf89deeb4a76cbf3ee4081f85c9718f66a7b2243067f25a8e5 -->
+<!-- phil-dev source-sha256=f8bdfdd22281fa6bb5b87dd65c2f08704736a5453499514fe0624e162e3ac8f4 -->
 # Assainissement
 
 `ErrorTracker` remet chaque événement au `Scrubber` avant que l'empreinte, le magasin ou l'alerteur ne le voient.
@@ -12,18 +12,24 @@
 | L'adresse de la requête | le fragment | retiré |
 | L'adresse de la requête, `Referer`, `Origin` | le segment qui suit un préfixe de chemin à jeton déclaré | `[Filtered]` |
 | `Referer`, `Origin` | chaque valeur de la chaîne de requête, et le fragment | comme pour l'adresse de la requête |
-| Chaque texte | une adresse courriel | `[email]` |
+| Tout autre en-tête dont la valeur est une adresse ou un chemin | comme pour l'adresse de la requête | comme pour l'adresse de la requête |
+| Le fichier d'un cadre qui est une adresse `http` ou `https` | comme pour l'adresse de la requête | comme pour l'adresse de la requête |
+| Chaque texte | une adresse courriel, écrite avec `@` ou `%40` | `[email]` |
 | Chaque texte | les identifiants de connexion d'une adresse, avec ou sans mot de passe, jusqu'au dernier `@` de son autorité : `scheme://user:password@`, `scheme://token@` | `scheme://[Filtered]@` |
 | Chaque texte | un identifiant de connexion `Bearer`, `Basic` ou `Token` | `Bearer [Filtered]` |
-| Chaque texte | une paire `name=value` ou `name: value` au nom sensible | `name=[Filtered]` |
+| Chaque texte | la valeur d'une paire au nom sensible : `name=value`, `name: value`, `'name' => 'value'`, JSON, échappé ou non ; une valeur entre guillemets en entier | `name=[Filtered]` |
 
 Les textes sont les messages, les valeurs des autres en-têtes et étiquettes, et le chemin de l'adresse. Les cadres
-sont laissés tels quels : ils contiennent des chemins et des noms de fonctions, jamais d'arguments.
+des fichiers sont laissés tels quels : ils contiennent des chemins et des noms de fonctions, jamais d'arguments. Un
+script écrit dans une page a cette page pour fichier : le cadre d'une erreur du navigateur peut donc contenir l'adresse
+de la page. Il est filtré comme une adresse, avant l'empreinte, et deux visiteurs aux jetons différents tombent dans le
+même groupe.
 
-Un nom est sensible quand il contient, sans égard à la casse, l'un de `pass`, `secret`, `token`, `api-key`, `api_key`,
-`apikey`, `auth`, `credential`, `session`, `cookie`, `csrf`, `xsrf`, `private-key`, `private_key`, `signature`,
-`card`, `cvv`, `iban`, `ssn`. `Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `X-Csrf-Token` et `user_password`
-sont filtrés ; un nom comme `author` l'est aussi, par prudence.
+Un nom est sensible quand il contient, sans égard à la casse, l'un de `pass`, `secret`, `token`, `jwt`, `api-key`,
+`api_key`, `apikey`, `access-key`, `access_key`, `auth`, `oidc`, `assertion`, `credential`, `session`, `cookie`, `csrf`,
+`xsrf`, `private-key`, `private_key`, `signature`, `card`, `cvv`, `iban`, `ssn`. `Authorization`, `Cookie`,
+`Set-Cookie`, `X-Api-Key`, `X-Csrf-Token` et `user_password` sont filtrés ; un nom comme `author` l'est aussi, par
+prudence.
 
 ## Champs de l'application
 
@@ -55,7 +61,21 @@ $scrubber->url('https://example.com/reset-password/reset/a1b2c3?lang=fr');
   `/shop/reset-password/reset/x` n'est pas sous `/reset-password/reset/`.
 - Quand un préfixe déclaré en commence un autre (`/p/` et `/p/x/`), le segment qui suit chacun est filtré :
   `/p/x/abc` devient `/p/[Filtered]/[Filtered]`.
-- L'adresse de la requête, `Referer` et `Origin` sont filtrés ainsi ; un message ne l'est pas, étant du texte libre.
+- L'adresse de la requête, `Referer`, `Origin`, tout autre en-tête qui contient une adresse ou un chemin et le fichier
+  d'un cadre qui est une adresse sont filtrés ainsi ; un message ne l'est pas, étant du texte libre.
+
+## Les en-têtes
+
+`RequestSummary` ne garde que les en-têtes de `RequestSummary::DEFAULT_HEADERS` : `Accept`, `Accept-Language`,
+`Content-Length`, `Content-Type`, `Host`, `Origin`, `Referer`, `User-Agent` et `X-Requested-With`. Tous les autres sont
+retirés : un mandataire, un service d'accès ou un script peut ajouter des jetons et des adresses sous n'importe quel
+nom. L'appelant nomme les autres qu'il veut garder, que l'assainisseur filtre ensuite :
+
+```php
+use Phil\ErrorTracking\RequestSummary;
+
+$summary = RequestSummary::anonymized($method, $url, $route, $headers, $clientAddress, $anonymizer, ['X-Request-Id']);
+```
 
 ## L'adresse du client
 
@@ -63,7 +83,7 @@ L'assainisseur ne voit jamais d'adresse brute : `RequestSummary::anonymized()` l
 une stratégie de `phil/ip-anonymizer`, soit une adresse tronquée, une empreinte à clé ou un réseau. Les en-têtes par
 lesquels les mandataires transmettent l'adresse brute, soit `Forwarded`, `X-Forwarded-For`, `X-Real-IP`,
 `CF-Connecting-IP`, `True-Client-IP`, `X-Client-IP` et les autres de `RequestSummary::CLIENT_ADDRESS_HEADERS`, ne lui
-parviennent pas non plus : `RequestSummary` les retire.
+parviennent pas non plus : `RequestSummary` les retire, même quand l'appelant les nomme.
 
 Les textes ne sont pas fouillés à la recherche d'adresses : un message qui cite l'adresse d'un serveur, comme une base
 de données qui ne répond pas, la garde.

@@ -4,20 +4,34 @@ declare(strict_types=1);
 
 namespace Phil\ErrorTrackingBundle\Tests\Unit\Application;
 
+use Phil\ErrorTracking\CaptureContext;
 use Phil\ErrorTracking\Contract\CaptureThrottle;
+use Phil\ErrorTracking\ErrorGroup;
+use Phil\ErrorTracking\ErrorTracker;
+use Phil\ErrorTracking\Occurrence;
+use Phil\ErrorTracking\Scrubber;
 use Phil\ErrorTracking\Severity;
 use Phil\ErrorTracking\Source;
+use Phil\ErrorTrackingBundle\Application\BrowserAlerts;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorParser;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorReceiver;
 use Phil\ErrorTrackingBundle\Application\Receipt;
+use Phil\ErrorTrackingBundle\Application\SafeCapture;
+use Phil\ErrorTrackingBundle\Infrastructure\Notifier\ChatterAlerter;
+use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\CountingThrottle;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\ListedThrottle;
+use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\MemoryStore;
+use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\RecordingAlerter;
+use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\RecordingChatter;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\Tracking;
 use Phil\IpAnonymizer\Truncation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 #[CoversClass(BrowserErrorReceiver::class)]
+#[CoversClass(BrowserAlerts::class)]
 #[CoversClass(Receipt::class)]
 final class BrowserErrorReceiverTest extends TestCase
 {
@@ -104,6 +118,85 @@ final class BrowserErrorReceiverTest extends TestCase
         self::assertSame(Receipt::Accepted, $receiver->receive('application/json', self::BODY, 'https://example.com', 'https://example.com', null, '192.0.2.10', null));
     }
 
+    #[TestWith(['2001:db8:0:1:2:3:4:5', '2001:db8:0:1:ffff::9', true])]
+    #[TestWith(['2001:db8:0:2::1', '2001:db8:0:3::1', false])]
+    #[TestWith(['192.0.2.9', '192.0.2.10', false])]
+    #[TestWith(['unix:a', 'unix:b', false])]
+    public function testTheAddressesOfOneMachineShareACount(string $first, string $second, bool $shared): void
+    {
+        $throttle = new CountingThrottle();
+        $receiver = $this->receiver(throttle: $throttle);
+
+        foreach ([$first, $second] as $address) {
+            self::assertSame(Receipt::Accepted, $receiver->receive('application/json', self::BODY, 'https://example.com', 'https://example.com', null, $address, null));
+        }
+
+        self::assertCount($shared ? 1 : 2, $throttle->asked);
+    }
+
+    public function testTheNewGroupsOfTheBrowsersAlertUpToABound(): void
+    {
+        $alerter = new RecordingAlerter();
+        $throttle = new CountingThrottle(2);
+        $alerts = new BrowserAlerts($alerter, $throttle);
+        $this->tracking = new Tracking(alerter: $alerts);
+        $receiver = $this->receiver(alerts: $alerts);
+
+        foreach (['one', 'two', 'three'] as $message) {
+            self::assertSame(Receipt::Accepted, $receiver->receive('application/json', (string) json_encode(['message' => $message, 'url' => 'https://example.com/']), 'https://example.com', 'https://example.com', null, null, null));
+        }
+
+        self::assertCount(3, $this->tracking->store->groups, 'every report is kept');
+        self::assertSame([Occurrence::First, Occurrence::First], array_column($alerter->alerts, 1));
+        self::assertSame(['new_groups' => 3], $throttle->asked);
+    }
+
+    public function testTheOtherAlertsAreNotBounded(): void
+    {
+        $alerter = new RecordingAlerter();
+        $alerts = new BrowserAlerts($alerter, new CountingThrottle(0));
+        $group = ErrorGroup::first(str_repeat('a', 64), $this->tracking->factory->fromMessage('E', 'm', [], new CaptureContext()));
+
+        $alerts->alert($group, Occurrence::First);
+        $alerts->bounded(static fn () => $alerts->alert($group, Occurrence::Regression));
+        $alerts->bounded(static fn () => $alerts->alert($group, Occurrence::First));
+
+        self::assertSame([[$group, Occurrence::First], [$group, Occurrence::Regression]], $alerter->alerts);
+    }
+
+    public function testTheBoundIsLiftedAfterAFailedCapture(): void
+    {
+        $alerter = new RecordingAlerter();
+        $alerts = new BrowserAlerts($alerter, new CountingThrottle(0));
+
+        try {
+            $alerts->bounded(static fn (): never => throw new RuntimeException('Down'));
+            self::fail('The failure was swallowed.');
+        } catch (RuntimeException) {
+            $alerts->alert(ErrorGroup::first(str_repeat('a', 64), $this->tracking->factory->fromMessage('E', 'm', [], new CaptureContext())), Occurrence::First);
+        }
+
+        self::assertCount(1, $alerter->alerts);
+    }
+
+    public function testATokenOfThePageNeverReachesTheChat(): void
+    {
+        $chatter = new RecordingChatter();
+        $store = new MemoryStore();
+        $factory = $this->tracking->factory;
+        $capture = new SafeCapture(new ErrorTracker($factory, $store, new Scrubber([], ['/invitation/']), alerter: new ChatterAlerter($chatter)));
+        $receiver = new BrowserErrorReceiver(new BrowserErrorParser(), $factory, $capture, new Truncation(), 'secret');
+
+        foreach (['SECRET1', 'SECRET2'] as $token) {
+            $page = 'https://example.com/invitation/'.$token;
+            $receiver->receive('application/json', (string) json_encode(['message' => 'x', 'url' => $page, 'stack' => \sprintf('    at f (%s:12:3)', $page)]), 'https://example.com', 'https://example.com', null, null, null);
+        }
+
+        self::assertCount(1, $store->groups);
+        self::assertCount(1, $chatter->messages);
+        self::assertStringContainsString('In f (https://example.com/invitation/[Filtered]:12)', $chatter->messages[0]->getSubject());
+    }
+
     public function testAMalformedReportIsRefused(): void
     {
         self::assertSame(Receipt::Malformed, $this->receiver()->receive('application/json', '{"message":"m"}', 'https://example.com', 'https://example.com', null, null, null));
@@ -118,8 +211,8 @@ final class BrowserErrorReceiverTest extends TestCase
     /**
      * @param list<string> $origins
      */
-    private function receiver(int $maxBytes = BrowserErrorReceiver::DEFAULT_MAX_BYTES, array $origins = [], ?string $token = null, ?CaptureThrottle $throttle = null): BrowserErrorReceiver
+    private function receiver(int $maxBytes = BrowserErrorReceiver::DEFAULT_MAX_BYTES, array $origins = [], ?string $token = null, ?CaptureThrottle $throttle = null, ?BrowserAlerts $alerts = null): BrowserErrorReceiver
     {
-        return new BrowserErrorReceiver(new BrowserErrorParser(), $this->tracking->factory, $this->tracking->capture, new Truncation(), 'secret', $maxBytes, $origins, $token, $throttle);
+        return new BrowserErrorReceiver(new BrowserErrorParser(), $this->tracking->factory, $this->tracking->capture, new Truncation(), 'secret', $maxBytes, $origins, $token, $throttle, $alerts);
     }
 }

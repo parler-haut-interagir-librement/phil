@@ -104,7 +104,7 @@ final readonly class AdminController
         }
 
         $group = $this->group($fingerprint);
-        $this->store->save(match ($action) {
+        $this->store->saveStatus(match ($action) {
             'resolve' => $group->resolve(),
             'ignore' => $group->ignore(),
             'reopen' => $group->reopen(),

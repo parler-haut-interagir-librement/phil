@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfdb203fe8e3a617b0b5565d60047929b20bdd9927fbe25bb6f67b37e5cd736e -->
+<!-- phil-dev source-sha256=0b7d622d152ce313d9a16b4b6464159f907446a3d46b1a2e343ee870955dce85 -->
 # Points d'extension
 
 ## Le magasin
@@ -25,6 +25,10 @@ interface ErrorGroupReader
 `groups()` donne les groupes, les derniers vus d'abord ; `events()` les derniers d'abord ; `purge()` retire les
 événements plus anciens que l'instant donné et les groupes qui n'ont pas été vus depuis, et retourne le nombre de
 lignes retirées.
+
+`SafeCapture` demande à `OpenTransaction`, un alias de `DbalOpenTransaction`, si une annulation par l'application
+emporterait ce que le magasin écrit. Une application dont le magasin écrit ailleurs remplace aussi cet alias, par un
+service qui répond toujours `false`.
 
 ## L'alerteur
 
@@ -65,9 +69,19 @@ phil_error_tracking:
     token_path_prefixes: ['/reset-password/reset/', '/invitation/']
 ```
 
-Les en-têtes par lesquels les mandataires transmettent l'adresse brute du client, soit `X-Forwarded-For`,
-`Forwarded`, `X-Real-IP`, `CF-Connecting-IP`, `True-Client-IP`, `X-Client-IP` et les autres, ne sont jamais gardés ;
-l'adresse du client est gardée telle que `client_address` la tronque.
+## Les en-têtes
+
+Un événement garde `Accept`, `Accept-Language`, `Content-Length`, `Content-Type`, `Host`, `Origin`, `Referer`,
+`User-Agent` et `X-Requested-With`. `request_headers` nomme les autres que veut l'application, assainis comme le reste :
+
+```yaml
+phil_error_tracking:
+    request_headers: ['X-Request-Id']
+```
+
+Les en-têtes connus pour porter l'adresse brute du client, soit `X-Forwarded-For`, `Forwarded`, `X-Real-IP`,
+`CF-Connecting-IP`, `Fly-Client-IP`, `X-Azure-ClientIP` et les autres de `RequestSummary::CLIENT_ADDRESS_HEADERS`, ne
+sont jamais gardés, même nommés ; l'adresse du client est gardée telle que `client_address` la tronque.
 
 ## La mise en page et les gabarits
 

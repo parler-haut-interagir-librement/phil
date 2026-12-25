@@ -24,6 +24,10 @@ interface ErrorGroupReader
 `groups()` gives the groups seen last first; `events()` the latest first; `purge()` removes the events older than the
 instant and the groups not seen since, and returns how many rows went.
 
+`SafeCapture` asks `OpenTransaction`, an alias of `DbalOpenTransaction`, whether a rollback of the application would
+take away what the store writes. An application whose store writes elsewhere replaces that alias too, with a service that
+always answers `false`.
+
 ## The alerter
 
 The tracker's alerter is a `GroupAlerter` of `phil/error-tracking`: `NotificationAlerter`, `MessengerAlerter` or
@@ -62,9 +66,19 @@ phil_error_tracking:
     token_path_prefixes: ['/reset-password/reset/', '/invitation/']
 ```
 
-The headers through which proxies pass on the client's raw address — `X-Forwarded-For`, `Forwarded`, `X-Real-IP`,
-`CF-Connecting-IP`, `True-Client-IP`, `X-Client-IP` and the others — are never kept; the client's address is kept as
-`client_address` truncates it.
+## The headers
+
+An event keeps `Accept`, `Accept-Language`, `Content-Length`, `Content-Type`, `Host`, `Origin`, `Referer`, `User-Agent`
+and `X-Requested-With`. `request_headers` names the others the application wants, which are scrubbed like the rest:
+
+```yaml
+phil_error_tracking:
+    request_headers: ['X-Request-Id']
+```
+
+The headers known to carry the client's raw address — `X-Forwarded-For`, `Forwarded`, `X-Real-IP`, `CF-Connecting-IP`,
+`Fly-Client-IP`, `X-Azure-ClientIP` and the others of `RequestSummary::CLIENT_ADDRESS_HEADERS` — are never kept, even
+when named; the client's address is kept as `client_address` truncates it.
 
 ## The layout and templates
 

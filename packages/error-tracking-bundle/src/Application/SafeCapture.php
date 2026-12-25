@@ -9,6 +9,8 @@ use Phil\ErrorTracking\Capture;
 use Phil\ErrorTracking\CaptureContext;
 use Phil\ErrorTracking\ErrorEvent;
 use Phil\ErrorTracking\ErrorTracker;
+use Phil\ErrorTracking\Source;
+use Phil\ErrorTrackingBundle\Application\Contract\OpenTransaction;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 use Throwable;
@@ -26,6 +28,11 @@ use WeakMap;
  * array — its class, its file and its line — before the handler reads it; the class, file and line of each throwable
  * captured are remembered too, up to {@see self::MAX_SIGNATURES}, and the first such array that matches one is
  * taken for it and left out.
+ *
+ * What is written while the application has a transaction open on the connection of the store goes away if it rolls
+ * back, which an exception logged and thrown again often ends in. A log record or a call of the application's own then
+ * takes the exception for as long as the transaction lasts only: the listener that meets it afterwards takes it again.
+ * A transaction committed all the same leaves two events in the group.
  */
 final class SafeCapture implements ResetInterface
 {
@@ -40,7 +47,9 @@ final class SafeCapture implements ResetInterface
     private array $signatures = [];
 
     /**
-     * @var WeakMap<Throwable, true>
+     * The throwables captured; `false` when a rollback may still take the event away.
+     *
+     * @var WeakMap<Throwable, bool>
      */
     private WeakMap $seen;
 
@@ -51,18 +60,25 @@ final class SafeCapture implements ResetInterface
         private readonly ErrorTracker $tracker,
         private readonly array $ignored = [],
         private readonly ?LoggerInterface $logger = null,
+        private readonly ?OpenTransaction $transaction = null,
     ) {
         $this->seen = new WeakMap();
     }
 
     public function throwable(Throwable $throwable, CaptureContext $context): ?Capture
     {
-        if ($this->capturing || true === ($this->seen[$throwable] ?? false) || $this->isIgnored($throwable)) {
+        $lasting = !\in_array($context->source, [Source::Log, Source::Manual], true) || true !== $this->transaction?->isOpen();
+        $seen = $this->seen[$throwable] ?? null;
+
+        if ($this->capturing || true === $seen || (false === $seen && !$lasting) || $this->isIgnored($throwable)) {
             return null;
         }
 
-        $this->seen[$throwable] = true;
-        $this->remember($throwable::class, $throwable->getFile(), $throwable->getLine());
+        $this->seen[$throwable] = $lasting;
+
+        if ($lasting) {
+            $this->remember($throwable::class, $throwable->getFile(), $throwable->getLine());
+        }
 
         return $this->guarded(fn (): ?Capture => $this->tracker->captureThrowable($throwable, $context));
     }

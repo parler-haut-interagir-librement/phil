@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 #[CoversClass(ChatterAlerter::class)]
 #[CoversClass(ErrorTrackingHandler::class)]
@@ -51,6 +52,42 @@ final class AlertsAndLogsTest extends TestCase
 
         new ChatterAlerter($chatter)->alert(new ErrorGroup(str_repeat('a', 64), 'E: m', null, GroupStatus::Regressed, 4, new DateTimeImmutable(), new DateTimeImmutable()), Occurrence::Regression);
         self::assertSame("Regression: E: m\nSeen 4 time(s) — group aaaaaaaaaaaa", $chatter->messages[1]->getSubject());
+    }
+
+    /**
+     * Anyone may post a browser's report, whose message an alert repeats.
+     */
+    public function testAnErrorCallsNoOneAndHidesNoAddress(): void
+    {
+        $chatter = new RecordingChatter();
+        $title = 'E: @everyone <!channel> <https://faux.example|Sign in> [Sign in](https://faux.example) x@all @jane';
+        new ChatterAlerter($chatter)->alert(new ErrorGroup(str_repeat('a', 64), $title, 'f@here (<@U123>)', GroupStatus::Open, 1, new DateTimeImmutable(), new DateTimeImmutable(), 'a@b.ca <!here>'), Occurrence::First);
+
+        $subject = $chatter->messages[0]->getSubject();
+
+        foreach (['@everyone', '<!', '<h', '<@', '](', '@all', '@here', '@jane'] as $markup) {
+            self::assertStringNotContainsString($markup, $subject);
+        }
+
+        self::assertStringContainsString(' on a@b.ca ', $subject);
+        self::assertSame("New error: {$title}\nIn f@here (<@U123>)\nSeen 1 time(s) on a@b.ca <!here> — group aaaaaaaaaaaa", str_replace("\u{200B}", '', $subject));
+
+        new ChatterAlerter($chatter)->alert(new ErrorGroup(str_repeat('a', 64), "\xFF @here <!here> [a](b)", null, GroupStatus::Open, 1, new DateTimeImmutable(), new DateTimeImmutable()), Occurrence::First);
+        self::assertStringContainsString("@\u{200B}here <\u{200B}!here> [a]\u{200B}(b)", $chatter->messages[1]->getSubject());
+    }
+
+    /**
+     * The kernel logs a 404 and a refused access at the level `error`.
+     */
+    public function testTheRecordOfAClientErrorIsLeftOut(): void
+    {
+        $tracking = new Tracking();
+        $record = $this->record(Level::Error, 'Uncaught PHP Exception', ['exception' => new NotFoundHttpException('gone')]);
+        new ErrorTrackingHandler($tracking->capture, $tracking->factory)->handle($record);
+        self::assertSame([], $tracking->store->groups);
+
+        new ErrorTrackingHandler($tracking->capture, $tracking->factory, clientErrors: true)->handle($record);
+        self::assertSame(Source::Log, $tracking->store->onlyEvent()->source);
     }
 
     public function testARecordWithAnExceptionIsCapturedOnce(): void

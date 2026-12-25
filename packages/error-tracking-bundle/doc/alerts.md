@@ -56,6 +56,14 @@ A repeated event never alerts, nor does an event of an ignored group. The messag
 culprit, its count, its last release and the start of its fingerprint; the events themselves stay in the store. It is
 cut to 1,800 characters.
 
+What an error says may come from anyone: a visitor's input, or a browser's report. The title, the culprit and the release
+get a zero-width space after `<`, after the `@` of a mention and between `]` and `(`, so that no message calls the whole
+channel nor hides an address behind another label, on Discord, Slack or any other service. An address written in full
+stays clickable where the service makes it so: read it before following it.
+
+The new groups of the browsers' reports alert up to `browser.rate_limit.alerts` per interval, see
+[Browser errors](browser-errors.md#the-alerts).
+
 ## Queued or at once
 
 With `alerts.async` (the default) and a Messenger bus, the tracker dispatches an `AlertErrorGroup` message — the

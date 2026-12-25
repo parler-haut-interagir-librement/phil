@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28929677ec3e8cec5cc0bf3a0402785168a8a6ae5e8bd5ec819c38510b5baf68 -->
+<!-- phil-dev source-sha256=d6bb7cee66d3a0cfdedc86ed3fb2b5ba420af779319d9830a7be93b13d579e34 -->
 # Capture
 
 Les points de capture ci-dessous sont l'interface du bundle : une application y déclare ses erreurs, et par
@@ -19,14 +19,19 @@ quitte un SDK de Sentry le remplace par eux, comme le montre [Migrer depuis sent
 L'écouteur des requêtes s'exécute avant que le noyau journalise l'exception, pour que l'événement porte la requête ;
 l'enregistrement de journal de la même exception qui suit n'est pas capturé de nouveau.
 
-Une exception HTTP sous 500 (une 404, une 403) est laissée de côté, sauf si `capture.http.client_errors` vaut true. Un
-message en échec est capturé une fois qu'il ne sera plus retenté, sauf si `capture.messenger.retries` vaut true ;
-l'exception de chaque *handler* est capturée, un événement pour chaque *handler* qui a échoué, plutôt que la
-`HandlerFailedException` de Messenger, pour qu'elle se groupe comme elle le ferait dans une requête. Le
-`HandlerFailureEvent` de Messenger nomme le *handler* de chaque exception, comme `App\Handler\ExportHandler::__invoke`,
-que l'événement porte sous `handler` ; l'écouteur garde ces noms faiblement, pour le seul message en cours de
-traitement, et les oublie à `kernel.reset`. Un *handler* qui échoue dans une requête, sur un bus réparti de façon
-synchrone, passe plutôt par la capture de la requête. Les arguments d'une commande ne sont jamais gardés.
+Une exception qui répond par un code sous 500 (une 404, une 403) est laissée de côté, sauf si
+`capture.http.client_errors` vaut true : une exception HTTP, ou une exception dont la classe, un parent ou une interface
+porte `#[WithHttpStatus]`, comme l'accès refusé et la connexion manquante de la sécurité de Symfony. Les codes que donne
+`framework.exceptions` ne sont pas lus : nommez ces classes dans `ignored_exceptions`. Le noyau journalise ces
+exceptions au niveau `error` ; le gestionnaire Monolog les laisse de côté par la même règle, sauf quand un processeur de
+journal en a déjà fait un tableau. Un message en échec est capturé une fois qu'il ne sera plus retenté, sauf si
+`capture.messenger.retries` vaut true ; l'exception de chaque *handler* est capturée, un événement pour chaque *handler*
+qui a échoué, plutôt que la `HandlerFailedException` de Messenger, pour qu'elle se groupe comme elle le ferait dans une
+requête. Le `HandlerFailureEvent` de Messenger nomme le *handler* de chaque exception, comme
+`App\Handler\ExportHandler::__invoke`, que l'événement porte sous `handler` ; l'écouteur garde ces noms faiblement, pour
+le seul message en cours de traitement, et les oublie à `kernel.reset`. Un *handler* qui échoue dans une requête, sur un
+bus réparti de façon synchrone, passe plutôt par la capture de la requête. Les arguments d'une commande ne sont jamais
+gardés.
 
 Le gestionnaire Monolog capture l'exception de la clé `exception` de l'enregistrement, ou sinon l'enregistrement
 lui-même, comme un événement de type `Log record` dont le message est celui de l'enregistrement, avec ses espaces
@@ -71,6 +76,9 @@ l'assainisseur lui barrent la route. Gardez `error_include_args` désactivé en 
 - un throwable déjà capturé n'est pas capturé de nouveau avant la réinitialisation des services, à la fin de chaque
   requête d'un *worker* (`kernel.reset`), ni la première exception qu'un processeur de journal a transformée en
   tableau avec sa classe, son fichier et sa ligne ;
+- une exception journalisée, ou capturée par un appel de l'application, pendant qu'une transaction est ouverte sur la
+  connexion du magasin est reprise par l'écouteur qui la reçoit ensuite : une annulation a pu retirer le premier
+  événement. Si la transaction a été validée malgré tout, le groupe contient deux événements ;
 - les classes de `ignored_exceptions` et leurs sous-classes ne sont jamais capturées.
 
 ## Vos propres captures

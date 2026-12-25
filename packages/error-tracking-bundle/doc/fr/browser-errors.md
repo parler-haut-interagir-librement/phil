@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35f7a260bc91a2964d90d97225ecefbf0e752d5f91524137b0fae767e647e0ba -->
+<!-- phil-dev source-sha256=640ffe9269cf82750ac49258128c5e5cb5c4f47540ac08bfd59a9638c60ef13c -->
 # Erreurs du navigateur
 
 ## Le point de terminaison
@@ -33,8 +33,8 @@ la page.
 {"type": "TypeError", "message": "x is undefined", "url": "https://example.com/cart", "stack": "TypeError: …\n    at …"}
 ```
 
-- `url`, requis : une adresse `http` ou `https` que lit `phil/url`, de 2 048 octets au plus, sans espace ni caractère
-  de contrôle ; `localhost` est accepté, une adresse IP, des identifiants de connexion ou le port 0 sont refusés. La page
+- `url`, requis : une adresse `http` ou `https` que lit `phil/url`, de 2 048 octets au plus, sans espace ni caractère de
+  contrôle ; `localhost` est accepté, une adresse IP, des identifiants de connexion ou le port 0 sont refusés. La page
   est gardée normalisée — hôte en minuscules et sous sa forme ASCII, port par défaut retiré, `.` et `..` résolus — et
   sans sa chaîne de requête ni son fragment ;
 - `message`, requis : coupé à 2 048 caractères, ses caractères de contrôle changés en espaces ;
@@ -43,15 +43,25 @@ la page.
   Firefox et Safari (`fn@url:line:column`), jusqu'à `browser.max_frames` cadres ; les autres lignes sont ignorées. Le
   fichier d'un cadre est l'adresse de son script, sans chaîne de requête ni fragment, et il appartient à l'application
   quand `phil/url` la lit et qu'elle vient de l'origine de la page, comparée sur le schéma, l'hôte et le port
-  normalisés.
+  normalisés. Le fichier d'un script écrit dans la page est l'adresse de la page : son chemin est filtré par
+  `token_path_prefixes`, comme celui de la page.
 
 L'événement est de source `browser`, avec la page comme adresse de la requête, le `User-Agent` comme seul en-tête, et
-l'adresse du client tronquée. Le traqueur l'assainit comme n'importe quel autre. Le limiteur compte une empreinte à clé de l'adresse du client, jamais l'adresse, sous une clé dérivée du secret par
-HKDF-SHA256 sous `phil_error_tracking.browser_throttle`. Quand
-phil/rate-limit-bundle est enregistré, il passe par un limiteur de ce bundle nommé `phil_error_tracking.browser`, sur
-la même fenêtre, que remplace la décoration du service `phil_error_tracking.browser_throttle.limit` ; sans ce bundle,
-il compte directement sur `symfony/rate-limiter`. Voir [la configuration](configuration.md#ce-qui-fait-échouer-la-construction)
-pour ce dont a besoin une limite de débit.
+l'adresse du client tronquée. Le traqueur l'assainit comme n'importe quel autre. Le limiteur compte une empreinte à clé
+de l'adresse du client, jamais l'adresse — d'une adresse IPv6, son réseau de 64 bits, dans lequel une machine change
+d'adresse à volonté —, sous une clé dérivée du secret par HKDF-SHA256 sous `phil_error_tracking.browser_throttle`. Quand
+phil/rate-limit-bundle est enregistré, il passe par un limiteur de ce bundle nommé `phil_error_tracking.browser`, sur la
+même fenêtre, que remplace la décoration du service `phil_error_tracking.browser_throttle.limit` ; sans ce bundle, il
+compte directement sur `symfony/rate-limiter`. Voir [la
+configuration](configuration.md#ce-qui-fait-échouer-la-construction) pour ce dont a besoin une limite de débit.
+
+## Les alertes
+
+Des rapports venus de nombreuses adresses, chacun avec un autre message, ouvrent autant de groupes. Au-delà de
+`browser.rate_limit.alerts` nouveaux groupes dans l'intervalle (10 par défaut), tous clients réunis, les groupes sont
+encore gardés et affichés, mais aucune alerte ne part : refuser les rapports laisserait un client faire taire les
+erreurs des autres. Une régression et les erreurs du serveur alertent toujours. Le compte emploie l'intervalle et la
+réserve de `browser.rate_limit` ; sans cette limite, il n'y a pas de borne.
 
 ## Le contrôleur Stimulus
 

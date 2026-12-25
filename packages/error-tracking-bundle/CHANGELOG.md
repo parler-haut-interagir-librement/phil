@@ -8,10 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.4-alpha.
+The next version is 0.3.0-alpha. See [Upgrade](UPGRADE.md).
+
+### Added
+
+- `request_headers` names the headers of the request to keep beside the default ones.
+- `browser.rate_limit.alerts` bounds the new groups the browsers' reports announce, 10 per minute by default, all clients
+  together.
 
 ### Changed
 
+- **Break**: requires `phil/error-tracking` 0.2, whose `ErrorStore` has two more methods, and whose events keep a few
+  headers only. An application with a store of its own implements them.
+- An exception whose class carries `#[WithHttpStatus]` below 500, a refused access or a missing login among them, is no
+  longer captured unless `capture.http.client_errors` is true. The Monolog handler leaves out the exceptions of client
+  errors by the same rule: the kernel logs a 404 at the level `error`, and it came in that way.
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.3.3.
 - The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
@@ -22,8 +33,25 @@ The next version is 0.2.4-alpha.
 - The development requirements accept `phil/monitoring-bundle` 0.6, the minor version its main branch opens, as well as
   0.5.
 
+### Fixed
+
+- An error logged in a transaction that is then rolled back is no longer lost: the listener that receives the same
+  exception afterwards captures it again.
+- A capture that fails inside a transaction of the application no longer spoils it: on PostgreSQL, the race of two first
+  events or a missing table made every later write of the application fail.
+- An event and its group are written together or not at all: a group written without its event never alerted.
+- A group resolved or ignored while an event of it was being captured went back to its former status.
+
 ### Security
 
+- The token of a path declared in `token_path_prefixes` no longer stays in the frames, the culprit and the alert of an
+  error raised by a script written in the page, nor in the headers `HX-Current-URL` and `X-Original-URL`. The raw address
+  of the client and the tokens other headers carried are no longer kept. What is already in the store stays there until
+  the purge: see [Upgrade](UPGRADE.md).
+- An alert sent to a chat no longer calls its members nor hides an address behind another label: anyone could write such
+  a text in a browser's report.
+- The limit of the browsers' reports counts an IPv6 client by its network of 64 bits: one machine went past it by
+  changing address. The counts start again once.
 - Refuses `phil/notifications-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions
   are no longer accepted.
 

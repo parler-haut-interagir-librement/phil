@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6f30f26831f191824f2fb049dee0c4d21033f0ddfff3216e6ddc41c95c52cc6 -->
+<!-- phil-dev source-sha256=03d2848389288bd2eb8bd4c5f95ec28023c7840254297439fb64b9b9074cad82 -->
 # Points d'extension
 
 La bibliothèque a trois ports, tous des interfaces de `Phil\ErrorTracking\Contract`. Leurs adaptateurs appartiennent à
@@ -14,17 +14,27 @@ interface ErrorStore
     public function find(string $fingerprint): ?ErrorGroup;
 
     public function save(ErrorGroup $group, ?ErrorEvent $event = null): void;
+
+    public function addEvent(ErrorGroup $group, ErrorEvent $event): bool;
+
+    public function saveStatus(ErrorGroup $group): void;
 }
 ```
 
 - `find()` répond `null` pour une empreinte jamais vue.
-- `save()` écrit le groupe, créé ou mis à jour, et garde l'événement avec lui quand il en reçoit un. Un magasin peut
-  garder un nombre borné d'événements par groupe, en retirant les plus anciens. Une page d'administration enregistre un
-  groupe sans événement quand elle le résout, l'ignore ou le rouvre.
+- `save()` écrit le groupe en entier, créé ou remplacé, et garde l'événement avec lui quand il en reçoit un. Le traqueur
+  l'appelle pour le premier événement d'un groupe. Un magasin peut garder un nombre borné d'événements par groupe, en
+  retirant les plus anciens.
+- `addEvent()` compte un événement de plus d'un groupe connu et le garde. Elle ajoute un au compte que tient le magasin,
+  avance le dernier instant et la dernière version vus, et ne touche pas au statut, sauf si l'événement ramène le
+  groupe, ce que dit `ErrorGroup::regressesOn()`, et que le groupe est encore résolu dans le magasin : il régresse
+  alors, et la méthode répond `true`. De deux événements simultanés, un seul reçoit `true`, et une seule alerte part.
+- `saveStatus()` écrit le statut et la version sur laquelle le groupe a été résolu, et rien d'autre. Une page
+  d'administration l'appelle quand elle résout, ignore ou rouvre un groupe.
 - Tout ce que reçoit un magasin est passé par l'assainisseur. `ErrorEvent::toArray()` donne les valeurs simples à
   écrire et `ErrorEvent::fromArray()` les relit.
-- Deux processus peuvent lire le même groupe et l'enregistrer l'un après l'autre, et un compte est alors perdu ; un
-  magasin qui veut des comptes exacts les incrémente dans sa propre instruction.
+- Une capture et une page d'administration peuvent lire le même groupe en même temps. Chacune écrit ses propres
+  colonnes, dans une instruction qui part de ce que tient le magasin : un groupe résolu pendant une capture reste résolu.
 
 ## `CaptureThrottle`
 

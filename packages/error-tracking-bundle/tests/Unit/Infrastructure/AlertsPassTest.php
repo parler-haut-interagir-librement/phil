@@ -6,6 +6,7 @@ namespace Phil\ErrorTrackingBundle\Tests\Unit\Infrastructure;
 
 use Phil\ErrorTracking\ErrorTracker;
 use Phil\ErrorTrackingBundle\Application\AlertDestination;
+use Phil\ErrorTrackingBundle\Application\BrowserAlerts;
 use Phil\ErrorTrackingBundle\Application\Message\AlertErrorGroup;
 use Phil\ErrorTrackingBundle\Application\UndeliveredAlerter;
 use Phil\ErrorTrackingBundle\Infrastructure\DependencyInjection\AlertsPass;
@@ -36,6 +37,20 @@ final class AlertsPassTest extends TestCase
         self::assertFalse($container->hasDefinition(ChatterAlerter::class));
         self::assertFalse($container->hasDefinition(MessengerAlerter::class));
         self::assertFalse($container->hasDefinition(AlertErrorGroupHandler::class));
+    }
+
+    public function testTheBoundOfTheBrowsersAlertsStaysInFrontOfTheAlerter(): void
+    {
+        foreach ([UndeliveredAlerter::class => [], ChatterAlerter::class => ['chatter']] as $alerter => $services) {
+            $container = $this->container(queued: true, services: $services);
+            $container->getDefinition(ErrorTracker::class)->replaceArgument(6, new Reference(BrowserAlerts::class));
+            $container->register(BrowserAlerts::class)->setArguments([new Reference(MessengerAlerter::class), 'throttle']);
+
+            new AlertsPass()->process($container);
+
+            self::assertEquals([new Reference($alerter), 'throttle'], $container->getDefinition(BrowserAlerts::class)->getArguments());
+            self::assertEquals(new Reference(BrowserAlerts::class), $container->getDefinition(ErrorTracker::class)->getArgument(6));
+        }
     }
 
     public function testWithoutAChatterOrADestinationServiceTheAlertsAreStillLogged(): void

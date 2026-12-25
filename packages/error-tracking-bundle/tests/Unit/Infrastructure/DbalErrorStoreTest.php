@@ -7,26 +7,43 @@ namespace Phil\ErrorTrackingBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use Monolog\Level;
+use Monolog\LogRecord;
 use Phil\ErrorTracking\ErrorEvent;
 use Phil\ErrorTracking\ErrorGroup;
+use Phil\ErrorTracking\ErrorTracker;
+use Phil\ErrorTracking\EventFactory;
 use Phil\ErrorTracking\ExceptionRecord;
 use Phil\ErrorTracking\Frame;
 use Phil\ErrorTracking\GroupStatus;
 use Phil\ErrorTracking\RequestSummary;
 use Phil\ErrorTracking\Severity;
 use Phil\ErrorTracking\Source;
+use Phil\ErrorTrackingBundle\Application\SafeCapture;
 use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalErrorStore;
+use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalOpenTransaction;
 use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\ErrorTables;
 use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\SchemaListener;
+use Phil\ErrorTrackingBundle\Infrastructure\Http\ExceptionListener;
+use Phil\ErrorTrackingBundle\Infrastructure\Http\RequestSummaries;
+use Phil\ErrorTrackingBundle\Infrastructure\Monolog\ErrorTrackingHandler;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\RacingConnection;
+use Phil\IpAnonymizer\Truncation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 #[CoversClass(DbalErrorStore::class)]
+#[CoversClass(DbalOpenTransaction::class)]
 #[CoversClass(ErrorTables::class)]
 #[CoversClass(SchemaListener::class)]
 final class DbalErrorStoreTest extends TestCase
@@ -108,6 +125,152 @@ final class DbalErrorStoreTest extends TestCase
         $store->save($this->group('a', '2026-11-09 10:00:00'));
 
         self::assertSame(2, $connection->inserts);
+    }
+
+    public function testAnEventIsAddedToWhatTheStoreHolds(): void
+    {
+        $store = new DbalErrorStore($this->connection);
+        $store->save($this->group('a', '2026-11-08 10:00:00', release: '1.0.0'));
+
+        $read = $this->kept($store, 'a');
+        $other = new DbalErrorStore($this->connection);
+        $other->addEvent($read, $this->event('2026-11-08 12:00:00', '1.2.0'));
+        $other->saveStatus($read->resolve());
+
+        self::assertFalse($store->addEvent($read, $this->event('2026-11-08 11:00:00', '1.1.0')));
+
+        $kept = $this->kept($store, 'a');
+        self::assertSame(GroupStatus::Resolved, $kept->status, 'the decision of the administration stands');
+        self::assertSame('1.0.0', $kept->resolvedRelease);
+        self::assertSame(4, $kept->timesSeen);
+        self::assertEquals(new DateTimeImmutable('2026-11-08 12:00:00'), $kept->lastSeen);
+        self::assertSame('1.1.0', $kept->lastRelease);
+        self::assertSame($read->title, $kept->title);
+        self::assertCount(2, $store->events(str_repeat('a', 64), 10));
+
+        $store->addEvent($read, $this->event('2026-11-08 13:00:00'));
+        $kept = $this->kept($store, 'a');
+        self::assertEquals(new DateTimeImmutable('2026-11-08 13:00:00'), $kept->lastSeen);
+        self::assertSame('1.1.0', $kept->lastRelease);
+    }
+
+    public function testOneOfTwoEventsMakesTheGroupRegress(): void
+    {
+        $store = new DbalErrorStore($this->connection);
+        $store->save($this->group('b', '2026-11-08 10:00:00', GroupStatus::Resolved));
+        $store->save($this->group('a', '2026-11-08 10:00:00', release: '1.0.0')->resolve());
+
+        $read = $this->kept($store, 'a');
+
+        self::assertFalse($store->addEvent($read, $this->event('2026-11-08 11:00:00', '1.0.0')), 'the release it was resolved on');
+        self::assertTrue($store->addEvent($read, $this->event('2026-11-08 11:00:00', '1.1.0')));
+        self::assertFalse($store->addEvent($read, $this->event('2026-11-08 11:00:00', '1.1.0')));
+
+        $kept = $this->kept($store, 'a');
+        self::assertSame(GroupStatus::Regressed, $kept->status);
+        self::assertNull($kept->resolvedRelease);
+        self::assertSame(GroupStatus::Resolved, $store->find(str_repeat('b', 64))?->status);
+        self::assertSame(2, $store->find(str_repeat('b', 64))->timesSeen);
+    }
+
+    public function testAStatusIsWrittenWithoutTheRest(): void
+    {
+        $store = new DbalErrorStore($this->connection);
+        $store->save($this->group('a', '2026-11-08 10:00:00', release: '1.0.0'));
+        $store->save($this->group('b', '2026-11-08 10:00:00'));
+
+        $read = $this->kept($store, 'a');
+        $store->addEvent($read, $this->event('2026-11-08 11:00:00', '1.1.0'));
+        $store->saveStatus($read->ignore());
+
+        $kept = $this->kept($store, 'a');
+        self::assertSame([GroupStatus::Ignored, 3, '1.1.0'], [$kept->status, $kept->timesSeen, $kept->lastRelease]);
+        self::assertSame(GroupStatus::Open, $store->find(str_repeat('b', 64))?->status);
+
+        $store->saveStatus($this->group('c', '2026-11-08 10:00:00'));
+        self::assertNull($store->find(str_repeat('c', 64)));
+    }
+
+    public function testAnEventOfAGroupPurgedSinceItWasReadOpensItAgain(): void
+    {
+        $store = new DbalErrorStore($this->connection);
+        $group = $this->group('a', '2026-11-08 10:00:00');
+
+        self::assertFalse($store->addEvent($group, $this->event('2026-11-08 11:00:00')));
+        self::assertSame(3, $store->find(str_repeat('a', 64))?->timesSeen);
+        self::assertCount(1, $store->events(str_repeat('a', 64), 10));
+    }
+
+    public function testAnEventAndItsGroupAreWrittenTogetherOrNotAtAll(): void
+    {
+        $store = new DbalErrorStore($this->connection);
+        $store->save($this->group('b', '2026-11-08 10:00:00'));
+
+        $this->connection->executeStatement('DROP TABLE phil_error_event');
+
+        foreach ([
+            fn () => $store->save($this->group('a', '2026-11-08 10:00:00'), $this->event('2026-11-08 10:00:00')),
+            fn (): bool => $store->addEvent($this->group('b', '2026-11-08 10:00:00'), $this->event('2026-11-08 10:00:00')),
+        ] as $write) {
+            try {
+                $write();
+                self::fail('A missing table was not noticed.');
+            } catch (TableNotFoundException) {
+                self::assertFalse($this->connection->isTransactionActive());
+            }
+        }
+
+        self::assertNull($store->find(str_repeat('a', 64)));
+        self::assertSame(2, $store->find(str_repeat('b', 64))?->timesSeen);
+    }
+
+    /**
+     * What keeps a failed capture from spoiling the transaction of the application on PostgreSQL, where
+     * `PostgreSqlErrorStoreTest` shows the effect.
+     */
+    public function testInsideATransactionEveryStatementIsUnderASavepoint(): void
+    {
+        $connection = $this->connection(RacingConnection::class);
+        self::assertInstanceOf(RacingConnection::class, $connection);
+        $connection->racing = false;
+        $store = new DbalErrorStore($connection);
+        $store->find(str_repeat('a', 64));
+        self::assertSame(0, $connection->savepoints, 'a read on its own opens no transaction');
+
+        $connection->beginTransaction();
+        $counts = [];
+
+        foreach ([
+            static fn (): ?ErrorGroup => $store->find(str_repeat('a', 64)),
+            fn () => $store->save($this->group('a', '2026-11-08 10:00:00')),
+            fn (): bool => $store->addEvent($this->group('a', '2026-11-08 10:00:00'), $this->event('2026-11-08 11:00:00')),
+        ] as $call) {
+            $before = $connection->savepoints;
+            $call();
+            $counts[] = $connection->savepoints - $before;
+        }
+
+        self::assertSame([1, 2, 1], $counts, 'the insert of a group has a savepoint of its own');
+    }
+
+    /**
+     * A log record in a transaction, then the exception thrown again to the listener of the request.
+     */
+    public function testAnErrorLoggedInATransactionRolledBackIsKept(): void
+    {
+        $store = new DbalErrorStore($this->connection);
+        $factory = new EventFactory('/app', new MockClock('2026-11-08T10:00:00+00:00'));
+        $capture = new SafeCapture(new ErrorTracker($factory, $store), transaction: new DbalOpenTransaction($this->connection));
+        $exception = new RuntimeException('Payment failed');
+
+        $this->connection->beginTransaction();
+        new ErrorTrackingHandler($capture, $factory)->handle(new LogRecord(new DateTimeImmutable(), 'app', Level::Error, 'Failed', ['exception' => $exception]));
+        self::assertSame(1, $store->countGroups(null));
+        $this->connection->rollBack();
+        self::assertSame(0, $store->countGroups(null));
+
+        new ExceptionListener($capture, new RequestSummaries(new Truncation()))->onKernelException(new ExceptionEvent(self::createStub(HttpKernelInterface::class), Request::create('/pay'), HttpKernelInterface::MAIN_REQUEST, $exception));
+        self::assertSame(1, $store->countGroups(null));
     }
 
     public function testEventsAreCappedPerGroup(): void
@@ -297,6 +460,11 @@ final class DbalErrorStoreTest extends TestCase
     private function event(string $at, ?string $release = null, string $message = 'm'): ErrorEvent
     {
         return new ErrorEvent(str_repeat('e', 32), new DateTimeImmutable($at), Source::Http, Severity::Error, [new ExceptionRecord('E', $message)], $release);
+    }
+
+    private function kept(DbalErrorStore $store, string $letter): ErrorGroup
+    {
+        return $store->find(str_repeat($letter, 64)) ?? throw new RuntimeException('No such group.');
     }
 
     /**

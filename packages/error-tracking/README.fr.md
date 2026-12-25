@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8acbf15d4dec1e6bd733cafc4bf9bfbd3716179b4f0ab657f69d0a6952f6a320 -->
+<!-- phil-dev source-sha256=104ab128c8346145662a5a25522b0760c101baab1e951393fb639fd614bfb4c6 -->
 # phil/error-tracking
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/error-tracking/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/error-tracking)
@@ -51,6 +51,7 @@ les pages d'administration et les alertes à une application Symfony.
 | [Points d'extension](doc/fr/extension-points.md) | Le magasin, le limiteur et l'alerteur de l'application. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque, son seuil de mutation et ses bancs d'essai. |
 | [Référence](doc/fr/reference.md) | Chaque type de la bibliothèque, avec son rôle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

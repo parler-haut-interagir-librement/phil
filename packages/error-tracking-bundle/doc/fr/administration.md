@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b52ccb3a471ab07cb6d8236b4cfa2097106348b55921a2c8feeeee8bebde355 -->
+<!-- phil-dev source-sha256=a184c23a9bef06f38159fc540cd59fe065f3c7e4e460b86564734cf0e09fb6ba -->
 # Administration
 
 Les pages sont désactivées, sauf si `admin` est activé, avec `admin: true` ou l'une de ses clés et `enabled: true`.
@@ -11,12 +11,12 @@ Les pages sont désactivées, sauf si `admin` est activé, avec `admin: true` ou
 | `phil_error_tracking_group` | `/{fingerprint}` | Un groupe, son état et ses versions, et ses derniers événements avec leurs chaînes, leurs cadres, leur requête et leurs étiquettes |
 | `phil_error_tracking_group_status` | `/{fingerprint}/{action}`, `POST` | Résout, ignore ou rouvre le groupe, puis l'affiche de nouveau |
 
-Chaque page répond avec `Cache-Control: no-store`. Chaque valeur qui y figure est passée par l'assainisseur. Une chaîne se lit
-de haut en bas : l'exception levée, puis chaque exception précédente marquée « Caused by », la cause première en dernier,
-« Root cause ». Les cadres de chaque exception commencent par le plus récent ; chaque suite de cadres sous `vendor/` est
-repliée dans un élément `<details>` qui dit combien elle en contient et s'ouvre sans script. Quand les alertes sont activées mais sans destination — l'état dégradé des
-[Alertes](alerts.md) —, les deux pages le disent en haut, dans un paragraphe `role="status"` de
-`@PhilErrorTracking/_alerts.html.twig`.
+Chaque page répond avec `Cache-Control: no-store`. Chaque valeur qui y figure est passée par l'assainisseur. Une chaîne
+se lit de haut en bas : l'exception levée, puis chaque exception précédente marquée « Caused by », la cause première en
+dernier, « Root cause ». Les cadres de chaque exception commencent par le plus récent ; chaque suite de cadres sous
+`vendor/` est repliée dans un élément `<details>` qui dit combien elle en contient et s'ouvre sans script. Quand les
+alertes sont activées mais sans destination — l'état dégradé des [Alertes](alerts.md) —, les deux pages le disent en
+haut, dans un paragraphe `role="status"` de `@PhilErrorTracking/_alerts.html.twig`.
 
 ## Le rôle
 
@@ -33,8 +33,8 @@ régresser le groupe. Ignorer continue de compter, sans alertes. Rouvrir efface 
 ## La mise en page
 
 Les pages étendent `admin.layout`, `@PhilErrorTracking/layout.html.twig` par défaut, une page simple sans ressources.
-Une application donne sa propre mise en page, qui définit les blocs `title` et `main` — les noms que la page de contenu d'EasyAdmin emploie, pour que les mêmes pages
-remplissent une interface d'administration :
+Une application donne sa propre mise en page, qui définit les blocs `title` et `main` — les noms que la page de contenu
+d'EasyAdmin emploie, pour que les mêmes pages remplissent une interface d'administration :
 
 ```yaml
 phil_error_tracking:

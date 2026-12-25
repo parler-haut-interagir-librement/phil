@@ -15,9 +15,11 @@ use Phil\ErrorTracking\Fingerprinter;
 use Phil\ErrorTracking\Sampler;
 use Phil\ErrorTracking\Scrubber;
 use Phil\ErrorTrackingBundle\Application\AlertDestination;
+use Phil\ErrorTrackingBundle\Application\BrowserAlerts;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorParser;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorReceiver;
 use Phil\ErrorTrackingBundle\Application\Contract\ErrorGroupReader;
+use Phil\ErrorTrackingBundle\Application\Contract\OpenTransaction;
 use Phil\ErrorTrackingBundle\Application\Message\AlertErrorGroup;
 use Phil\ErrorTrackingBundle\Application\NewGroupsThreshold;
 use Phil\ErrorTrackingBundle\Application\SafeCapture;
@@ -26,6 +28,7 @@ use Phil\ErrorTrackingBundle\Infrastructure\Console\PurgeCommand;
 use Phil\ErrorTrackingBundle\Infrastructure\Console\StatusCommand;
 use Phil\ErrorTrackingBundle\Infrastructure\DependencyInjection\AlertsPass;
 use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalErrorStore;
+use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\DbalOpenTransaction;
 use Phil\ErrorTrackingBundle\Infrastructure\Doctrine\SchemaListener;
 use Phil\ErrorTrackingBundle\Infrastructure\Http\AdminController;
 use Phil\ErrorTrackingBundle\Infrastructure\Http\BrowserErrorController;
@@ -123,10 +126,10 @@ final class PhilErrorTrackingBundleTest extends TestCase
         self::assertEquals([new Reference('cache.app')], $container->getDefinition('phil_error_tracking.group_throttle.storage')->getArguments());
 
         $capture = $container->getDefinition(SafeCapture::class);
-        self::assertEquals([new Reference(ErrorTracker::class), [], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $capture->getArguments());
+        self::assertEquals([new Reference(ErrorTracker::class), [], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(OpenTransaction::class)], $capture->getArguments());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $capture->getTags());
         self::assertTrue($capture->isPublic());
-        self::assertEquals([new Reference('phil_error_tracking.ip_anonymizer')], $container->getDefinition(RequestSummaries::class)->getArguments());
+        self::assertEquals([new Reference('phil_error_tracking.ip_anonymizer'), []], $container->getDefinition(RequestSummaries::class)->getArguments());
 
         $listener = $container->getDefinition(ExceptionListener::class);
         self::assertEquals([new Reference(SafeCapture::class), new Reference(RequestSummaries::class), false], $listener->getArguments());
@@ -145,7 +148,7 @@ final class PhilErrorTrackingBundleTest extends TestCase
         self::assertSame(['kernel.event_listener' => [['event' => 'console.error', 'method' => 'onConsoleError']]], $console->getTags());
         $handler = $container->getDefinition(PhilErrorTrackingBundle::MONOLOG_HANDLER);
         self::assertSame(ErrorTrackingHandler::class, $handler->getClass());
-        self::assertEquals([new Reference(SafeCapture::class), new Reference(EventFactory::class), 'error'], $handler->getArguments());
+        self::assertEquals([new Reference(SafeCapture::class), new Reference(EventFactory::class), 'error', false], $handler->getArguments());
         self::assertTrue($handler->isPublic());
 
         $purge = $container->getDefinition(PurgeCommand::class);
@@ -408,8 +411,8 @@ final class PhilErrorTrackingBundleTest extends TestCase
 
         self::assertSame(RateLimiterThrottle::class, $container->getDefinition('phil_error_tracking.browser_throttle')->getClass());
         self::assertSame([
-            'phil_error_tracking.rate_limit.cache_pool' => ['store' => 'cache.app', 'switch' => 'enabled'],
             'phil_error_tracking.browser.rate_limit.cache_pool' => ['store' => 'cache.app', 'switch' => 'enabled'],
+            'phil_error_tracking.rate_limit.cache_pool' => ['store' => 'cache.app', 'switch' => 'enabled'],
         ], RateLimitGuard::watched($container), 'each configuration is checked, even on one pool');
     }
 
@@ -470,6 +473,7 @@ final class PhilErrorTrackingBundleTest extends TestCase
             ['https://example.com', 'http://localhost:8000'],
             's3cret',
             new Reference('phil_error_tracking.browser_throttle'),
+            new Reference(BrowserAlerts::class),
         ], $container->getDefinition(BrowserErrorReceiver::class)->getArguments());
         self::assertEquals([
             ['id' => 'phil_error_tracking_browser', 'policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
@@ -482,12 +486,53 @@ final class PhilErrorTrackingBundleTest extends TestCase
         self::assertSame(['controller.service_arguments' => [[]]], $controller->getTags());
     }
 
+    public function testTheAlertsOfTheBrowsersReportsAreBounded(): void
+    {
+        $container = $this->load(['browser' => ['rate_limit' => ['alerts' => 4, 'interval' => '1 hour', 'cache_pool' => 'cache.browser']], 'alerts' => ['async' => false]]);
+
+        self::assertEquals(new Reference(BrowserAlerts::class), $container->getDefinition(ErrorTracker::class)->getArgument(6));
+        self::assertEquals([new Reference(ChatterAlerter::class), new Reference('phil_error_tracking.browser_alerts_throttle')], $container->getDefinition(BrowserAlerts::class)->getArguments());
+        self::assertEquals([
+            ['id' => 'phil_error_tracking_browser_alerts', 'policy' => 'sliding_window', 'limit' => 4, 'interval' => '1 hour'],
+            new Reference('phil_error_tracking.browser_alerts_throttle.storage'),
+        ], $container->getDefinition('phil_error_tracking.browser_alerts_throttle.limiter')->getArguments());
+        self::assertEquals([new Reference('cache.browser')], $container->getDefinition('phil_error_tracking.browser_alerts_throttle.storage')->getArguments());
+        $limiter = $this->load(['browser' => true])->getDefinition('phil_error_tracking.browser_alerts_throttle.limiter')->getArgument(0);
+        self::assertIsArray($limiter);
+        self::assertSame(10, $limiter['limit']);
+
+        foreach ([['browser' => ['rate_limit' => false]], ['browser' => true, 'alerts' => false], ['browser' => ['rate_limit' => ['alerts' => 4]], 'alerts' => false], []] as $config) {
+            $container = $this->load($config);
+            self::assertFalse($container->hasDefinition(BrowserAlerts::class));
+            self::assertFalse($container->hasDefinition('phil_error_tracking.browser_alerts_throttle'));
+        }
+    }
+
+    public function testTheNamedHeadersAndTheClientErrors(): void
+    {
+        $container = $this->load(['request_headers' => ['X-Request-Id', 3]]);
+        self::assertSame(['X-Request-Id'], $container->getDefinition(RequestSummaries::class)->getArgument(1));
+        self::assertFalse($container->getDefinition(PhilErrorTrackingBundle::MONOLOG_HANDLER)->getArgument(3));
+
+        $container = $this->load(['capture' => ['http' => ['client_errors' => true]]]);
+        self::assertSame([], $container->getDefinition(RequestSummaries::class)->getArgument(1));
+        self::assertTrue($container->getDefinition(PhilErrorTrackingBundle::MONOLOG_HANDLER)->getArgument(3));
+    }
+
+    public function testTheTransactionWatchedIsTheOneOfTheStore(): void
+    {
+        $container = $this->load(['storage' => ['connection' => 'errors']]);
+
+        self::assertSame(DbalOpenTransaction::class, (string) $container->getAlias(OpenTransaction::class));
+        self::assertEquals([new Reference('doctrine.dbal.errors_connection')], $container->getDefinition(DbalOpenTransaction::class)->getArguments());
+    }
+
     public function testTheBrowserEndpointByDefault(): void
     {
         $container = $this->load(['browser' => ['rate_limit' => false]]);
 
         self::assertSame([50], $container->getDefinition(BrowserErrorParser::class)->getArguments());
-        self::assertSame([16_384, [], null, null], \array_slice($container->getDefinition(BrowserErrorReceiver::class)->getArguments(), 5));
+        self::assertSame([16_384, [], null, null, null], \array_slice($container->getDefinition(BrowserErrorReceiver::class)->getArguments(), 5));
         self::assertEquals([
             ['id' => 'phil_error_tracking_browser', 'policy' => 'sliding_window', 'limit' => 10, 'interval' => '1 minute'],
             new Reference('phil_error_tracking.browser_throttle.storage'),
@@ -545,6 +590,7 @@ final class PhilErrorTrackingBundleTest extends TestCase
             'browser max_bytes' => [['browser'], 'max_bytes', 512, 262_144, 511, 262_145],
             'browser max_frames' => [['browser'], 'max_frames', 1, 200, 0, 201],
             'browser rate limit' => [['browser', 'rate_limit'], 'limit', 1, null, 0, null],
+            'browser alerts' => [['browser', 'rate_limit'], 'alerts', 1, null, 0, null],
         ];
 
         foreach ($bounds as $name => [$path, $key, $low, $high, $below, $above]) {

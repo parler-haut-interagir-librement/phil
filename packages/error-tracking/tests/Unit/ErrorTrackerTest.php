@@ -83,6 +83,32 @@ final class ErrorTrackerTest extends TestCase
         self::assertCount(2, $this->alerter->alerts);
     }
 
+    /**
+     * The administration resolves the group between the moment a capture reads it and the moment it writes.
+     */
+    public function testAGroupResolvedDuringACaptureStaysResolved(): void
+    {
+        $tracker = $this->tracker();
+        $fingerprint = $tracker->capture(Events::one())->fingerprint ?? '';
+        $this->store->meanwhile = fn () => $this->store->saveStatus($this->store->groups[$fingerprint]->resolve());
+
+        self::assertSame(Occurrence::Repeat, $tracker->capture(Events::one())?->occurrence);
+        self::assertSame(GroupStatus::Resolved, $this->store->groups[$fingerprint]->status);
+        self::assertSame(2, $this->store->groups[$fingerprint]->timesSeen);
+    }
+
+    public function testOfTwoEventsThatRaceOneRegressionAlerts(): void
+    {
+        $tracker = $this->tracker();
+        $fingerprint = $tracker->capture(Events::one())->fingerprint ?? '';
+        $this->store->saveStatus($this->store->groups[$fingerprint]->resolve());
+        $this->store->meanwhile = static fn (): ?Capture => $tracker->capture(Events::one(release: '1.1.0'));
+
+        self::assertSame(Occurrence::Repeat, $tracker->capture(Events::one(release: '1.1.0'))?->occurrence);
+        self::assertSame(3, $this->store->groups[$fingerprint]->timesSeen);
+        self::assertCount(2, $this->alerter->alerts);
+    }
+
     public function testAnIgnoredGroupNeverAlerts(): void
     {
         $tracker = $this->tracker();

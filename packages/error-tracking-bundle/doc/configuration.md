@@ -12,6 +12,7 @@ phil_error_tracking:
     max_chain: 10                      # exceptions per chain, 1 to 50
     scrub_fields: []                   # parts of a name that make a header or a tag sensitive
     token_path_prefixes: []            # /reset-password/reset/: the next segment is a token, filtered
+    request_headers: []                # X-Request-Id: headers kept beside the default ones
     ignored_exceptions: []             # classes never captured, with their subclasses
     client_address:
         ipv4_prefix: 24
@@ -23,7 +24,7 @@ phil_error_tracking:
         single_server: false           # accepts a pool local to the server in prod
     capture:
         http:                          # false turns it off
-            client_errors: false       # the HTTP exceptions below 500 too
+            client_errors: false       # the exceptions that answer below 500 too
         messenger:                     # false turns it off
             retries: false             # each failed attempt, not only the last one
         console: true
@@ -54,6 +55,7 @@ phil_error_tracking:
         token: ~                       # checked in X-Error-Tracking-Token when set
         rate_limit:                    # reports per client; false turns it off
             limit: 10
+            alerts: 10                 # new groups announced per interval, all clients together
             interval: '1 minute'
             cache_pool: cache.app      # a shared pool in prod
             single_server: false       # accepts a pool local to the server in prod
