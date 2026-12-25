@@ -76,4 +76,18 @@ final class InMemoryMeetingRepository implements MeetingRepositoryInterface
             }
         }
     }
+
+    #[Override]
+    public function replaceMember(string $member, string $replacement): int
+    {
+        $rows = array_values($this->meetings);
+
+        foreach ($this->attendance as $occurrences) {
+            foreach ($occurrences as $attendance) {
+                array_push($rows, ...array_values($attendance));
+            }
+        }
+
+        return \count(array_filter($rows, static fn (Attendance|Meeting $row): bool => $row->replaceMember($member, $replacement)));
+    }
 }

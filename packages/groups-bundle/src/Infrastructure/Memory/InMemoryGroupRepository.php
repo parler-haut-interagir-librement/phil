@@ -139,4 +139,12 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
             GroupRole::Member => 2,
         };
     }
+
+    #[Override]
+    public function replaceMember(string $member, string $replacement): int
+    {
+        $rows = [...array_values($this->groups), ...array_merge(...array_map(array_values(...), array_values($this->memberships)))];
+
+        return \count(array_filter($rows, static fn (Group|Membership $row): bool => $row->replaceMember($member, $replacement)));
+    }
 }

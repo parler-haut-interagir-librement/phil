@@ -177,4 +177,32 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
 
         return (int) $query->getQuery()->getSingleScalarResult();
     }
+
+    #[Override]
+    public function replaceMember(string $member, string $replacement): int
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($member, $replacement): int {
+            $changed = $this->replace(Group::class, 'createdBy', $member, $replacement) + $this->replace(Membership::class, 'invitedBy', $member, $replacement);
+            $this->entityManager->clear();
+
+            return $changed;
+        });
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function replace(string $class, string $property, string $member, string $replacement): int
+    {
+        $changed = $this->entityManager->createQueryBuilder()
+            ->update($class, 'r')
+            ->set('r.'.$property, ':replacement')
+            ->where(\sprintf('r.%s = :member', $property))
+            ->setParameter('replacement', $replacement)
+            ->setParameter('member', $member)
+            ->getQuery()
+            ->execute();
+
+        return \is_int($changed) ? $changed : 0;
+    }
 }

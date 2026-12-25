@@ -39,4 +39,10 @@ interface MeetingRepositoryInterface
 
     /** Removes everything recorded about a person's attendance, in every meeting. */
     public function forgetMember(string $member): void;
+
+    /**
+     * Names someone else wherever a person created a meeting or recorded an attendance; returns how many rows changed.
+     * The objects read before may be detached: read them again.
+     */
+    public function replaceMember(string $member, string $replacement): int;
 }

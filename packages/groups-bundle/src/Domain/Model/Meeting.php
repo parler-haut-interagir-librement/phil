@@ -178,4 +178,18 @@ final class Meeting
     {
         return $this->createdBy;
     }
+
+    /**
+     * Names someone else as the creator, when this member created the meeting.
+     */
+    public function replaceMember(string $member, string $replacement): bool
+    {
+        if ($member !== $this->createdBy) {
+            return false;
+        }
+
+        $this->createdBy = Identifier::member($replacement);
+
+        return true;
+    }
 }

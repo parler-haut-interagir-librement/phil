@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24953674ba87be85d4aca2ecc929e795cf603610e47f1c2d4758f7e74b73e7fc -->
+<!-- phil-dev source-sha256=5a92482adf4af0e6769036799e4225200e0dada9b0cdd10221715d49973f2344 -->
 # Groupes
 
 `Phil\GroupsBundle\Application\Groups` crée, révise et supprime des groupes et change leurs adhésions.
@@ -69,9 +69,10 @@ membre actif n'en détient aucune.
 
 ## Oublier une personne
 
-`forgetMember($member)` retire chaque adhésion de la personne — jusqu'à 1 000 — et chaque ligne de présence, et
-retourne les identifiants des groupes restés sans organisateur. Chacun de ceux-ci diffuse aussi `GroupOrphaned`, pour
-que l'administration nomme un nouvel organisateur.
+`forgetMember($member)` retire chaque adhésion de la personne et chaque ligne de présence, et retourne les identifiants
+des groupes restés sans organisateur. Chacun de ceux-ci diffuse aussi `GroupOrphaned`, pour que l'administration nomme
+un nouvel organisateur. Les groupes et les rencontres que la personne a créés, les invitations qu'elle a envoyées et les
+présences qu'elle a notées restent, et nomment `deleted-member` à sa place.
 
 ## La page et le répertoire
 

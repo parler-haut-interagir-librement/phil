@@ -469,6 +469,34 @@ final class GroupsTest extends TestCase
         ], $this->world->events->all());
     }
 
+    public function testForgettingAPersonNamesThemNowhereElse(): void
+    {
+        $chess = $this->group();
+        $this->world->groups->invite($chess->id(), 'ana', 'bo');
+        $this->world->groups->join($chess->id(), 'bo');
+
+        $meeting = $this->world->meetings->schedule($chess->id(), 'ana', 'Game', new DateTimeImmutable('2026-12-01 19:00', new DateTimeZone('America/Toronto')));
+        $this->world->meetings->record($meeting->id(), 'ana', $meeting->start(), 'bo', true);
+
+        $this->world->groups->forgetMember('ana');
+
+        self::assertSame('deleted-member', $this->world->groupRepository->find($chess->id())?->createdBy());
+        self::assertSame('deleted-member', $this->world->groupRepository->membership($chess->id(), 'bo')?->invitedBy());
+        self::assertSame('deleted-member', $this->world->meetingRepository->find($meeting->id())?->createdBy());
+        self::assertSame('deleted-member', $this->world->meetingRepository->attendanceOf($meeting->id(), '2026-12-02T00:00:00Z', 'bo')?->recordedBy());
+    }
+
+    public function testForgettingAPersonOfMoreGroupsThanOneReadGives(): void
+    {
+        for ($i = 0; $i <= Groups::MAX_MEMBERSHIPS; ++$i) {
+            $this->world->groupRepository->saveMembership(new Membership(\sprintf('01JKGRP%019d', $i), 'bo', GroupRole::Member, MembershipStatus::Active, new DateTimeImmutable('2026-12-01 10:00 UTC')));
+        }
+
+        $this->world->groups->forgetMember('bo');
+
+        self::assertSame([], $this->world->groupRepository->membershipsOf('bo', 1));
+    }
+
     public function testForgettingAMemberOrphansNothing(): void
     {
         $group = $this->group();

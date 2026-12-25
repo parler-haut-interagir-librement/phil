@@ -59,4 +59,10 @@ interface GroupRepositoryInterface
      * @return list<Membership>
      */
     public function membershipsOf(string $member, int $limit): array;
+
+    /**
+     * Names someone else wherever a person created a group or invited a member; returns how many rows changed. The
+     * objects read before may be detached: read them again.
+     */
+    public function replaceMember(string $member, string $replacement): int;
 }

@@ -99,4 +99,18 @@ final class Group
     {
         return $this->createdAt;
     }
+
+    /**
+     * Names someone else as the creator, when this member created the group.
+     */
+    public function replaceMember(string $member, string $replacement): bool
+    {
+        if ($member !== $this->createdBy) {
+            return false;
+        }
+
+        $this->createdBy = Identifier::member($replacement);
+
+        return true;
+    }
 }

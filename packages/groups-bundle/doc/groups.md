@@ -67,9 +67,10 @@ member holds none.
 
 ## Forgetting a person
 
-`forgetMember($member)` removes every membership of the person — up to 1,000 — and every attendance row, and returns
-the identifiers of the groups left without an organizer. Each of those also dispatches `GroupOrphaned`, for the
-administration to name a new organizer.
+`forgetMember($member)` removes every membership of the person and every attendance row, and returns the identifiers of
+the groups left without an organizer. Each of those also dispatches `GroupOrphaned`, for the administration to name a
+new organizer. The groups and the meetings the person created, the invitations they sent and the attendance they
+recorded stay, and name `deleted-member` instead.
 
 ## The page and the directory
 

@@ -41,8 +41,11 @@ use Symfony\Component\Uid\Ulid;
  */
 final readonly class Groups
 {
-    /** The most memberships of one person `forgetMember()` reads. */
+    /** The most memberships of one person read at once. */
     public const int MAX_MEMBERSHIPS = 1000;
+
+    /** Who created, invited or recorded, once that person is forgotten. */
+    public const string DELETED_MEMBER = 'deleted-member';
 
     /**
      * @param list<string> $defaultModules the modules of the space registry each new group enables, in that order
@@ -269,7 +272,8 @@ final readonly class Groups
 
     /**
      * Removes every membership of a person and everything recorded about the person's attendance, as when the account
-     * is deleted. Gives the groups left without an organizer, for the administration to take over.
+     * is deleted, and names {@see DELETED_MEMBER} where the person created a group or a meeting, invited someone or
+     * recorded an attendance. Gives the groups left without an organizer, for the administration to take over.
      *
      * @return list<string> the identifiers of the groups orphaned
      */
@@ -278,17 +282,22 @@ final readonly class Groups
         $member = Identifier::member($member);
         $orphaned = [];
 
-        foreach ($this->groups->membershipsOf($member, self::MAX_MEMBERSHIPS) as $membership) {
-            $this->groups->removeMembership($membership);
-            $this->events?->dispatch(new MembershipChanged($membership->groupId(), $member, MembershipChange::Forgotten));
+        while ([] !== $memberships = $this->groups->membershipsOf($member, self::MAX_MEMBERSHIPS)) {
+            foreach ($memberships as $membership) {
+                $this->groups->removeMembership($membership);
+                $this->events?->dispatch(new MembershipChanged($membership->groupId(), $member, MembershipChange::Forgotten));
 
-            if ($membership->isOrganizer() && 0 === $this->groups->countOrganizers($membership->groupId())) {
-                $orphaned[] = $membership->groupId();
-                $this->events?->dispatch(new GroupOrphaned($membership->groupId()));
+                if ($membership->isOrganizer() && 0 === $this->groups->countOrganizers($membership->groupId())) {
+                    $orphaned[] = $membership->groupId();
+                    $this->events?->dispatch(new GroupOrphaned($membership->groupId()));
+                }
             }
         }
 
         $this->meetings->forgetMember($member);
+        $this->meetings->replaceMember($member, self::DELETED_MEMBER);
+
+        $this->groups->replaceMember($member, self::DELETED_MEMBER);
 
         return $orphaned;
     }

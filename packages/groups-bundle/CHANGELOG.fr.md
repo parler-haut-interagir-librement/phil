@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b310209c64eedf7af6fbd03968acd85d92a4c7180ee3054bd390791582aaf5c -->
+<!-- phil-dev source-sha256=c2dd7b587c2b16f875001809847e630f0b581233bcd4396d2dba43241c8f08d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,18 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- **Rupture** : `GroupRepositoryInterface` et `MeetingRepositoryInterface` gagnent `replaceMember()` : votre propre
+  stockage la réalise.
+
+### Corrigé
+
+- `Groups::forgetMember()` ne laisse la personne nulle part : les groupes et les rencontres qu'elle a créés, les
+  invitations qu'elle a envoyées et les présences qu'elle a notées gardaient son identifiant ; chacun nomme maintenant
+  `deleted-member`. Les adhésions au-delà des 1 000 premières sont retirées aussi.
 
 ### Sécurité
 
