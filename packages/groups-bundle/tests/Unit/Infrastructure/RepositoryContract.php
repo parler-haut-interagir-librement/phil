@@ -111,6 +111,7 @@ abstract class RepositoryContract extends TestCase
         self::assertSame(0, $this->groupStore()->countMembers('01JKGRP0000000000000000009'));
         self::assertSame([self::CHESS, self::GO], array_map(static fn (Membership $row): string => $row->groupId(), $this->groupStore()->membershipsOf('bo', 10)));
         self::assertCount(1, $this->groupStore()->membershipsOf('bo', 1));
+        self::assertSame([self::GO], array_map(static fn (Membership $row): string => $row->groupId(), $this->groupStore()->membershipsOf('bo', 10, self::CHESS)));
 
         $found = $this->groupStore()->membership(self::CHESS, 'dee');
         self::assertNotNull($found);
@@ -165,6 +166,10 @@ abstract class RepositoryContract extends TestCase
         $members = static fn (array $rows): array => array_map(static fn (Attendance $row): string => $row->member(), $rows);
         self::assertSame(['bo', 'cy'], $members($this->meetingStore()->attendance(self::MEETING, '2026-11-04T00:00:00Z', 10, 0)));
         self::assertSame(['cy'], $members($this->meetingStore()->attendance(self::MEETING, '2026-11-04T00:00:00Z', 1, 1)));
+        $kept = static fn (array $rows): array => array_map(static fn (Attendance $row): string => $row->meetingId().' '.$row->occurrence(), $rows);
+        $this->meetingStore()->saveAttendance(new Attendance('01JKMEET000000000000000000', '2026-11-20T00:00:00Z', 'bo', true, 'ana', $this->at('2026-11-20 01:00')));
+        self::assertSame(['01JKMEET000000000000000000 2026-11-20T00:00:00Z', self::MEETING.' 2026-11-04T00:00:00Z', self::MEETING.' 2026-11-11T00:00:00Z'], $kept($this->meetingStore()->attendanceOfMember('bo', 10, 0)));
+        self::assertSame([self::MEETING.' 2026-11-04T00:00:00Z'], $kept($this->meetingStore()->attendanceOfMember('bo', 1, 1)));
         $row = $this->meetingStore()->attendanceOf(self::MEETING, '2026-11-04T00:00:00Z', 'cy');
         self::assertNotNull($row);
         self::assertFalse($row->isPresent());

@@ -147,14 +147,16 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
     }
 
     #[Override]
-    public function membershipsOf(string $member, int $limit): array
+    public function membershipsOf(string $member, int $limit, ?string $after = null): array
     {
         /** @var list<Membership> */
         return $this->entityManager->createQueryBuilder()
             ->select('m')
             ->from(Membership::class, 'm')
             ->where('m.member = :member')
+            ->andWhere('m.groupId > :after')
             ->setParameter('member', $member)
+            ->setParameter('after', $after ?? '')
             ->orderBy('m.groupId')
             ->setMaxResults($limit)
             ->getQuery()

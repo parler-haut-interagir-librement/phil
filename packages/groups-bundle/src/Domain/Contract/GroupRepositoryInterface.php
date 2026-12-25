@@ -54,11 +54,11 @@ interface GroupRepositoryInterface
     public function countOrganizers(string $groupId): int;
 
     /**
-     * Every membership of a person, in any state, at most so many.
+     * Every membership of a person, in any state, at most so many, by group, from the one after `$after`.
      *
      * @return list<Membership>
      */
-    public function membershipsOf(string $member, int $limit): array;
+    public function membershipsOf(string $member, int $limit, ?string $after = null): array;
 
     /**
      * Names someone else wherever a person created a group or invited a member; returns how many rows changed. The

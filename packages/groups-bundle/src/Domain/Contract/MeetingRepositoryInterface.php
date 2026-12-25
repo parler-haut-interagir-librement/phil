@@ -37,6 +37,13 @@ interface MeetingRepositoryInterface
 
     public function saveAttendance(Attendance $attendance): void;
 
+    /**
+     * The attendance recorded for a person, in every meeting, by meeting then occurrence.
+     *
+     * @return list<Attendance>
+     */
+    public function attendanceOfMember(string $member, int $limit, int $offset): array;
+
     /** Removes everything recorded about a person's attendance, in every meeting. */
     public function forgetMember(string $member): void;
 

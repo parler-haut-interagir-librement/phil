@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a92482adf4af0e6769036799e4225200e0dada9b0cdd10221715d49973f2344 -->
+<!-- phil-dev source-sha256=0f4f183fc966319a61859d03a3e82e660b00cee8d23b9a5984292bcba9ca374a -->
 # Groupes
 
 `Phil\GroupsBundle\Application\Groups` crée, révise et supprime des groupes et change leurs adhésions.
@@ -73,6 +73,10 @@ membre actif n'en détient aucune.
 des groupes restés sans organisateur. Chacun de ceux-ci diffuse aussi `GroupOrphaned`, pour que l'administration nomme
 un nouvel organisateur. Les groupes et les rencontres que la personne a créés, les invitations qu'elle a envoyées et les
 présences qu'elle a notées restent, et nomment `deleted-member` à sa place.
+
+`export($member)` donne les adhésions d'une personne — groupe, rôle, statut, date — et les présences notées pour elle,
+sans dire qui l'a invitée ni qui les a notées. Quand phil/privacy-bundle est installé, `GroupsPrivacy` fait les deux
+dans les demandes d'accès et d'effacement d'une personne, comme module `groups`, sans rien configurer.
 
 ## La page et le répertoire
 

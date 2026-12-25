@@ -93,6 +93,23 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
     }
 
     #[Override]
+    public function attendanceOfMember(string $member, int $limit, int $offset): array
+    {
+        /** @var list<Attendance> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('a')
+            ->from(Attendance::class, 'a')
+            ->where('a.member = :member')
+            ->setParameter('member', $member)
+            ->orderBy('a.meetingId')
+            ->addOrderBy('a.occurrence')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
     public function forgetMember(string $member): void
     {
         $this->entityManager->createQueryBuilder()

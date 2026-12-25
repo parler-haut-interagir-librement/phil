@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2dd7b587c2b16f875001809847e630f0b581233bcd4396d2dba43241c8f08d5 -->
+<!-- phil-dev source-sha256=d459270d2d7e2628c19beb89eb5395b30c4ca35cad72ec28f97fd7d36f41a4cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,16 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.4.0-alpha.
 
+### Ajouté
+
+- Quand `phil/privacy-bundle` 0.6.4 ou plus récent est installé, `GroupsPrivacy` se joint aux demandes d'une personne :
+  l'export de ses adhésions et de ses présences, et leur effacement. `Groups::export()` donne les mêmes données à une
+  application qui ne l'a pas.
+
 ### Modifié
 
+- **Rupture** : `MeetingRepositoryInterface` gagne `attendanceOfMember()`, et `GroupRepositoryInterface::membershipsOf()`
+  prend le groupe après lequel commencer et liste par groupe.
 - **Rupture** : `GroupRepositoryInterface` et `MeetingRepositoryInterface` gagnent `replaceMember()` : votre propre
   stockage la réalise.
 

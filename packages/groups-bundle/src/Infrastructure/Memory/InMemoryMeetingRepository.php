@@ -68,6 +68,24 @@ final class InMemoryMeetingRepository implements MeetingRepositoryInterface
     }
 
     #[Override]
+    public function attendanceOfMember(string $member, int $limit, int $offset): array
+    {
+        $rows = [];
+
+        foreach ($this->attendance as $occurrences) {
+            foreach ($occurrences as $attendance) {
+                if (isset($attendance[$member])) {
+                    $rows[] = $attendance[$member];
+                }
+            }
+        }
+
+        usort($rows, static fn (Attendance $one, Attendance $other): int => [$one->meetingId(), $one->occurrence()] <=> [$other->meetingId(), $other->occurrence()]);
+
+        return \array_slice($rows, $offset, $limit);
+    }
+
+    #[Override]
     public function forgetMember(string $member): void
     {
         foreach ($this->attendance as $meetingId => $occurrences) {

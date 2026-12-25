@@ -10,8 +10,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later installed, `GroupsPrivacy` joins the requests of a person: the export of
+  their memberships and their attendance, and their erasure. `Groups::export()` gives the same data to an application
+  without it.
+
 ### Changed
 
+- **Break**: `MeetingRepositoryInterface` gains `attendanceOfMember()`, and `GroupRepositoryInterface::membershipsOf()`
+  takes the group to start after and lists by group.
 - **Break**: `GroupRepositoryInterface` and `MeetingRepositoryInterface` gain `replaceMember()`: a store of your own
   implements it.
 

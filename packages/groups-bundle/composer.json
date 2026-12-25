@@ -36,6 +36,7 @@
     "require-dev": {
         "doctrine/dbal": "^4.6",
         "phil/bench": "^0.1@dev",
+        "phil/privacy-bundle": "^0.6.4@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
         "symfony/http-foundation": "^8.2.2",
@@ -48,11 +49,13 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "symfony/routing": "<8.2.2",
         "symfony/security-core": "<8.2.2",
         "twig/twig": "<3.32.1"
     },
     "suggest": {
+        "phil/privacy-bundle": "For a person's memberships and attendance in the export and the erasure of their data",
         "symfony/security-bundle": "With symfony/security-csrf and symfony/twig-bundle, for the pages of the groups and their forms",
         "symfony/security-csrf": "For the CSRF tokens of the forms of the pages",
         "symfony/twig-bundle": "For the templates of the page and the directory of the groups, and the pages the bundle serves"

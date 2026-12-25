@@ -44,6 +44,9 @@ final readonly class Groups
     /** The most memberships of one person read at once. */
     public const int MAX_MEMBERSHIPS = 1000;
 
+    /** The most attendance rows of one person read at once. */
+    public const int MAX_ATTENDANCE = 1000;
+
     /** Who created, invited or recorded, once that person is forgotten. */
     public const string DELETED_MEMBER = 'deleted-member';
 
@@ -268,6 +271,45 @@ final readonly class Groups
         $this->events?->dispatch(new MembershipChanged($group->id(), $membership->member(), MembershipChange::RoleChanged, $by));
 
         return $membership;
+    }
+
+    /**
+     * What the groups hold about a person, for an access request: their memberships and the attendance recorded for
+     * them, without who invited them or who recorded it.
+     *
+     * @return array{memberships: list<array<string, mixed>>, attendance: list<array<string, mixed>>}
+     */
+    public function export(string $member): array
+    {
+        $member = Identifier::member($member);
+        $memberships = [];
+        $attendance = [];
+        $after = null;
+
+        while ([] !== $rows = $this->groups->membershipsOf($member, self::MAX_MEMBERSHIPS, $after)) {
+            foreach ($rows as $membership) {
+                $after = $membership->groupId();
+                $memberships[] = [
+                    'group' => $this->groups->find($after)?->name(),
+                    'role' => $membership->role()->value,
+                    'status' => $membership->status()->value,
+                    'changed_at' => $membership->changedAt()->format(\DATE_ATOM),
+                ];
+            }
+        }
+
+        while ([] !== $rows = $this->meetings->attendanceOfMember($member, self::MAX_ATTENDANCE, \count($attendance))) {
+            foreach ($rows as $row) {
+                $attendance[] = [
+                    'meeting' => $this->meetings->find($row->meetingId())?->title(),
+                    'occurrence' => $row->occurrence(),
+                    'present' => $row->isPresent(),
+                    'recorded_at' => $row->recordedAt()->format(\DATE_ATOM),
+                ];
+            }
+        }
+
+        return ['memberships' => $memberships, 'attendance' => $attendance];
     }
 
     /**

@@ -20,6 +20,7 @@ use Phil\GroupsBundle\Infrastructure\Memory\InMemoryGroupRepository;
 use Phil\GroupsBundle\Infrastructure\Memory\InMemoryMeetingRepository;
 use Phil\GroupsBundle\Infrastructure\Policy\OpenCreationPolicy;
 use Phil\GroupsBundle\Infrastructure\Policy\TrustLevelCreationPolicy;
+use Phil\GroupsBundle\Infrastructure\Privacy\GroupsPrivacy;
 use Phil\GroupsBundle\PhilGroupsBundle;
 use Phil\GroupsBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\GroupsBundle\Tests\Unit\Fixture\RecordingDispatcher;
@@ -84,6 +85,14 @@ final class PhilGroupsBundleTest extends TestCase
         $container = $this->load([['store' => 'doctrine']]);
 
         self::assertSame(DoctrineGroupRepository::class, (string) $container->getAlias(GroupRepositoryInterface::class));
+    }
+
+    public function testThePrivacyPartIsRegisteredWithItsTags(): void
+    {
+        $privacy = $this->load([])->getDefinition(GroupsPrivacy::class);
+
+        self::assertEquals([new Reference(Groups::class)], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
     }
 
     public function testAnotherEntityManager(): void

@@ -72,6 +72,10 @@ the groups left without an organizer. Each of those also dispatches `GroupOrphan
 new organizer. The groups and the meetings the person created, the invitations they sent and the attendance they
 recorded stay, and name `deleted-member` instead.
 
+`export($member)` gives the memberships of a person — group, role, status, date — and the attendance recorded for them,
+without who invited them or who recorded it. With phil/privacy-bundle installed, `GroupsPrivacy` does both in a person's
+access and erasure requests, as the module `groups`, with nothing to configure.
+
 ## The page and the directory
 
 ```php
