@@ -13,6 +13,7 @@ use Phil\MatchmakingBundle\Domain\Contract\ContactExchanges;
 use Phil\MatchmakingBundle\Domain\Contract\Participation;
 use Phil\MatchmakingBundle\Domain\Event\ContactsExchanged;
 use Phil\MatchmakingBundle\Domain\Exception\ExchangeRefused;
+use Phil\MatchmakingBundle\Domain\Exception\IdentifierTaken;
 use Phil\MatchmakingBundle\Domain\Exception\InvalidContactCode;
 use Phil\MatchmakingBundle\Domain\Exception\InvalidQuery;
 use Phil\MatchmakingBundle\Domain\Exception\ParticipationRefused;
@@ -72,6 +73,7 @@ final readonly class ContactCards
      * @throws InvalidContactCode
      * @throws ParticipationRefused
      * @throws ExchangeRefused      when the code is the scanner's own, or one of them blocked the other
+     * @throws IdentifierTaken      when an exchange between other members already has the identifier
      */
     public function exchange(string $code, ExchangeId $id, MemberId $scanner): ContactExchange
     {
@@ -96,7 +98,12 @@ final readonly class ContactCards
         }
 
         $exchange = ContactExchange::between($id, $offerer, $scanner, $this->clock->now());
-        $this->exchanges->save($exchange);
+
+        if (!$this->exchanges->add($exchange)) {
+            // Two scans of the same pair at the same instant share the exchange kept first.
+            return $this->exchanges->between($offerer, $scanner) ?? throw IdentifierTaken::for($id->value);
+        }
+
         $this->events->dispatch(new ContactsExchanged($id->value, $offerer->value, $scanner->value));
 
         return $exchange;

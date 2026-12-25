@@ -16,6 +16,10 @@ change them, and its CHANGELOG says how.
 | `Phil\Listings\Contract\MemberAges` | The application's members' ages. |
 | `Phil\MatchmakingBundle\Domain\Contract\Participation` | Who may take part; alias it to your own service to replace both participations the bundle ships. |
 
+`add()` of `PartnerListings`, `ContactExchanges` and `ResponseStore` writes a new entry, or changes nothing and answers
+false when its identifier is taken — for an exchange, when its pair of members has one too. Make it one step, such as an
+`INSERT` under a unique key: a `SELECT` then a write lets two requests at the same instant replace each other's entry.
+
 ## Events
 
 Each event carries identifiers only, so that it may travel through a message bus.

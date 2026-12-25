@@ -6,6 +6,7 @@ namespace Phil\MatchmakingBundle\Tests\Unit\Application;
 
 use Override;
 use Phil\Listings\Criteria;
+use Phil\Listings\Exception\ResponseRefused;
 use Phil\Listings\KindPolicies;
 use Phil\Listings\KindPolicy;
 use Phil\Listings\ListingId;
@@ -13,6 +14,7 @@ use Phil\Listings\ListingKind;
 use Phil\Listings\ListingStatus;
 use Phil\Listings\Location;
 use Phil\Listings\MemberId;
+use Phil\Listings\Refusal;
 use Phil\Listings\Responder;
 use Phil\Listings\ResponseId;
 use Phil\Listings\ResponseStatus;
@@ -50,6 +52,7 @@ use Phil\MatchmakingBundle\Tests\Unit\Fixture\MatchmakingDatabase;
 use Phil\MatchmakingBundle\Tests\Unit\Fixture\Members;
 use Phil\MatchmakingBundle\Tests\Unit\Fixture\RecordingEvents;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -147,6 +150,29 @@ final class MatchmakingOnDoctrineTest extends TestCase
         self::assertSame(Attendance::Came, $this->matchmaking->attendance(ResponseId::of('R-1'), MemberId::of('ann')));
         self::assertNull($this->matchmaking->attendance(ResponseId::of('R-1'), MemberId::of('zoe')));
         self::assertCount(1, $this->events->dispatched);
+    }
+
+    #[TestWith([AcceptanceMode::Application, ResponseStatus::Pending])]
+    #[TestWith([AcceptanceMode::Instant, ResponseStatus::Accepted])]
+    public function testAnIdentifierAnotherMemberTookLeavesTheirResponseAndRecord(AcceptanceMode $mode, ResponseStatus $status): void
+    {
+        $this->matchmaking->draft(ListingId::of('L-1'), MemberId::of('ann'), Title::of('Players wanted'), Criteria::of(), Location::online(), null, $mode);
+        $this->matchmaking->submit(ListingId::of('L-1'));
+        $this->matchmaking->respond(ListingId::of('L-1'), ResponseId::of('R-1'), MemberId::of('zoe'));
+
+        $events = $this->events->dispatched;
+
+        try {
+            $this->matchmaking->respond(ListingId::of('L-1'), ResponseId::of('R-1'), MemberId::of('bob'));
+            self::fail('A response took the identifier of another.');
+        } catch (ResponseRefused $responseRefused) {
+            self::assertSame(Refusal::IdentifierTaken, $responseRefused->refusal);
+        }
+
+        self::assertSame('zoe', $this->responses->get(ResponseId::of('R-1'))?->respondent->value);
+        self::assertSame($status, $this->responses->get(ResponseId::of('R-1'))->status);
+        self::assertSame('zoe', $this->records->record(ResponseId::of('R-1'))?->respondent->value);
+        self::assertSame($events, $this->events->dispatched);
     }
 
     public function testAnApplicationLeftUnansweredLapsesAtTheSweep(): void

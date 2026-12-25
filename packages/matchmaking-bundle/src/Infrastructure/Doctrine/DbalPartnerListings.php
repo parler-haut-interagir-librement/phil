@@ -51,26 +51,15 @@ final readonly class DbalPartnerListings implements PartnerListings
     }
 
     #[Override]
+    public function add(Listing $listing): bool
+    {
+        return StoredRows::insert($this->connection, $this->table, ['id' => $listing->id->value] + $this->values($listing));
+    }
+
+    #[Override]
     public function save(Listing $listing): void
     {
-        StoredRows::upsert($this->connection, $this->table, ['id' => $listing->id->value], [
-            'kind' => $listing->kind->value,
-            'author' => $listing->author->value,
-            'title' => $listing->title->value,
-            'criteria' => $this->json(array_map($this->criterion(...), $listing->criteria->all())),
-            'area' => $listing->location->area,
-            'area_key' => null === $listing->location->area ? null : PlacePreference::key($listing->location->area),
-            'exact' => $listing->location->exact,
-            'minimum_age' => $listing->minimumAge,
-            'status' => $listing->status->value,
-            'created_at' => StoredRows::write($listing->createdAt),
-            'published_at' => StoredRows::writeOrNull($listing->publishedAt),
-            'expires_at' => StoredRows::writeOrNull($listing->expiresAt),
-            'extensions' => $listing->extensions,
-            'reminded_at' => StoredRows::writeOrNull($listing->remindedAt),
-            'reporters' => $this->json(array_map(static fn (MemberId $reporter): string => $reporter->value, $listing->reporters)),
-            'moderation_reason' => $listing->moderationReason?->value,
-        ]);
+        StoredRows::upsert($this->connection, $this->table, ['id' => $listing->id->value], $this->values($listing));
     }
 
     #[Override]
@@ -248,5 +237,30 @@ final readonly class DbalPartnerListings implements PartnerListings
     private function json(mixed $value): string
     {
         return json_encode($value, \JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function values(Listing $listing): array
+    {
+        return [
+            'kind' => $listing->kind->value,
+            'author' => $listing->author->value,
+            'title' => $listing->title->value,
+            'criteria' => $this->json(array_map($this->criterion(...), $listing->criteria->all())),
+            'area' => $listing->location->area,
+            'area_key' => null === $listing->location->area ? null : PlacePreference::key($listing->location->area),
+            'exact' => $listing->location->exact,
+            'minimum_age' => $listing->minimumAge,
+            'status' => $listing->status->value,
+            'created_at' => StoredRows::write($listing->createdAt),
+            'published_at' => StoredRows::writeOrNull($listing->publishedAt),
+            'expires_at' => StoredRows::writeOrNull($listing->expiresAt),
+            'extensions' => $listing->extensions,
+            'reminded_at' => StoredRows::writeOrNull($listing->remindedAt),
+            'reporters' => $this->json(array_map(static fn (MemberId $reporter): string => $reporter->value, $listing->reporters)),
+            'moderation_reason' => $listing->moderationReason?->value,
+        ];
     }
 }

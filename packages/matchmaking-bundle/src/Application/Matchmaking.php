@@ -33,6 +33,7 @@ use Phil\MatchmakingBundle\Domain\Event\IntroductionEnded;
 use Phil\MatchmakingBundle\Domain\Event\ListingExpiresSoon;
 use Phil\MatchmakingBundle\Domain\Event\PartnersIntroduced;
 use Phil\MatchmakingBundle\Domain\Event\ResponseDeclined;
+use Phil\MatchmakingBundle\Domain\Exception\IdentifierTaken;
 use Phil\MatchmakingBundle\Domain\Exception\InvalidQuery;
 use Phil\MatchmakingBundle\Domain\Exception\ParticipationRefused;
 use Phil\MatchmakingBundle\Domain\Exception\UnknownListing;
@@ -99,12 +100,17 @@ final readonly class Matchmaking
      *
      * @throws ParticipationRefused
      * @throws InvalidListing
+     * @throws IdentifierTaken      when a listing already has the identifier, the author's own included
      */
     public function draft(ListingId $id, MemberId $author, Title $title, Criteria $criteria, Location $location, ?int $minimumAge = null, ?AcceptanceMode $acceptance = null): Listing
     {
         $this->expectParticipant($author);
         $listing = Listing::draft($id, $this->policy, $author, $title, $criteria, $location, $minimumAge, $this->clock->now());
-        $this->listings->save($listing);
+
+        if (!$this->listings->add($listing)) {
+            throw IdentifierTaken::for($id->value);
+        }
+
         $this->saveAcceptance($listing->id, $acceptance);
 
         return $listing;

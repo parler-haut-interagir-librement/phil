@@ -13,6 +13,7 @@ use Phil\MatchmakingBundle\Domain\ContactExchange;
 use Phil\MatchmakingBundle\Domain\Contract\ContactExchanges;
 use Phil\MatchmakingBundle\Domain\Event\ContactsExchanged;
 use Phil\MatchmakingBundle\Domain\Exception\ExchangeRefused;
+use Phil\MatchmakingBundle\Domain\Exception\IdentifierTaken;
 use Phil\MatchmakingBundle\Domain\Exception\InvalidContactCode;
 use Phil\MatchmakingBundle\Domain\Exception\InvalidQuery;
 use Phil\MatchmakingBundle\Domain\Exception\ParticipationRefused;
@@ -30,6 +31,7 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(ContactCards::class)]
 #[CoversClass(ContactsExchanged::class)]
 #[CoversClass(UnknownExchange::class)]
+#[CoversClass(IdentifierTaken::class)]
 #[UsesClass(ContactCode::class)]
 #[UsesClass(ContactCodeSigner::class)]
 #[UsesClass(ContactExchange::class)]
@@ -121,6 +123,45 @@ final class ContactCardsTest extends TestCase
 
         self::assertSame($first, $again);
         self::assertNull($this->exchanges->get(ExchangeId::of('X-2')));
+        self::assertCount(1, $this->events->dispatched);
+    }
+
+    public function testAnExchangeNeverReplacesTheOneOfOtherMembers(): void
+    {
+        $first = $this->cards->exchange($this->cards->offer(MemberId::of('ann')), ExchangeId::of('X-1'), MemberId::of('zoe'));
+
+        try {
+            $this->cards->exchange($this->cards->offer(MemberId::of('bob')), ExchangeId::of('X-1'), MemberId::of('cid'));
+            self::fail('An exchange took the identifier of another.');
+        } catch (IdentifierTaken $identifierTaken) {
+            self::assertSame('The identifier "X-1" is already taken.', $identifierTaken->getMessage());
+        }
+
+        self::assertSame($first, $this->exchanges->get(ExchangeId::of('X-1')));
+        self::assertFalse($this->cards->mayShowContact(MemberId::of('bob'), MemberId::of('cid')));
+        self::assertCount(1, $this->events->dispatched);
+    }
+
+    public function testAnExchangeAlreadySharedIsNotWrittenAgain(): void
+    {
+        $first = $this->cards->exchange($this->cards->offer(MemberId::of('ann')), ExchangeId::of('X-1'), MemberId::of('zoe'));
+        $exchanges = $this->createMock(ContactExchanges::class);
+        $exchanges->method('between')->willReturn($first);
+        $exchanges->expects(self::never())->method('add');
+        $cards = new ContactCards($exchanges, $this->members, $this->members, $this->events, $this->clock, $this->signer());
+
+        self::assertSame($first, $cards->exchange($cards->offer(MemberId::of('ann')), ExchangeId::of('X-2'), MemberId::of('zoe')));
+    }
+
+    public function testTwoScansOfAPairAtTheSameInstantShareTheFirstExchange(): void
+    {
+        $first = $this->cards->exchange($this->cards->offer(MemberId::of('ann')), ExchangeId::of('X-1'), MemberId::of('zoe'));
+        $racing = self::createStub(ContactExchanges::class);
+        $racing->method('between')->willReturn(null, $first);
+        $racing->method('add')->willReturnCallback($this->exchanges->add(...));
+        $cards = new ContactCards($racing, $this->members, $this->members, $this->events, $this->clock, $this->signer());
+
+        self::assertSame($first, $cards->exchange($cards->offer(MemberId::of('zoe')), ExchangeId::of('X-2'), MemberId::of('ann')));
         self::assertCount(1, $this->events->dispatched);
     }
 
@@ -259,6 +300,12 @@ final class ContactCardsTest extends TestCase
         $loose = new readonly class($this->exchanges) implements ContactExchanges {
             public function __construct(private InMemoryContactExchanges $inner)
             {
+            }
+
+            #[Override]
+            public function add(ContactExchange $exchange): bool
+            {
+                return false;
             }
 
             #[Override]

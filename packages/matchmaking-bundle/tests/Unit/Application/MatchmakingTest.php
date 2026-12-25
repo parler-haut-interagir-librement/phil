@@ -27,10 +27,12 @@ use Phil\Listings\Title;
 use Phil\MatchmakingBundle\Application\LazyAge;
 use Phil\MatchmakingBundle\Application\Matchmaking;
 use Phil\MatchmakingBundle\Application\SweepResult;
+use Phil\MatchmakingBundle\Domain\AcceptanceMode;
 use Phil\MatchmakingBundle\Domain\Contract\PartnerListings;
 use Phil\MatchmakingBundle\Domain\Event\IntroductionEnded;
 use Phil\MatchmakingBundle\Domain\Event\ListingExpiresSoon;
 use Phil\MatchmakingBundle\Domain\Event\PartnersIntroduced;
+use Phil\MatchmakingBundle\Domain\Exception\IdentifierTaken;
 use Phil\MatchmakingBundle\Domain\Exception\InvalidQuery;
 use Phil\MatchmakingBundle\Domain\Exception\ParticipationRefused;
 use Phil\MatchmakingBundle\Domain\Exception\UnknownListing;
@@ -44,6 +46,7 @@ use Phil\MatchmakingBundle\Tests\Unit\Fixture\LooseListings;
 use Phil\MatchmakingBundle\Tests\Unit\Fixture\Members;
 use Phil\MatchmakingBundle\Tests\Unit\Fixture\RecordingEvents;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -57,6 +60,7 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(ListingExpiresSoon::class)]
 #[CoversClass(ParticipationRefused::class)]
 #[CoversClass(UnknownListing::class)]
+#[CoversClass(IdentifierTaken::class)]
 #[UsesClass(PartnerMatch::class)]
 #[UsesClass(PartnerQuery::class)]
 #[UsesClass(PlacePreference::class)]
@@ -98,6 +102,23 @@ final class MatchmakingTest extends TestCase
         self::assertSame(16, $listing->minimumAge);
         self::assertSame($this->clock->now()->getTimestamp(), $listing->createdAt->getTimestamp());
         self::assertSame($listing, $this->listings->get(ListingId::of('L-1')));
+    }
+
+    #[TestWith(['ann'])]
+    #[TestWith(['bob'])]
+    public function testADraftNeverReplacesAListingNorItsAcceptance(string $author): void
+    {
+        $first = $this->matchmaking->draft(ListingId::of('L-1'), MemberId::of('ann'), Title::of('Players wanted'), Criteria::of(), Location::online(), null, AcceptanceMode::Application);
+
+        try {
+            $this->matchmaking->draft(ListingId::of('L-1'), MemberId::of($author), Title::of('Mine now'), Criteria::of(), Location::online(), null, AcceptanceMode::Instant);
+            self::fail('A draft took the identifier of another.');
+        } catch (IdentifierTaken $identifierTaken) {
+            self::assertSame('The identifier "L-1" is already taken.', $identifierTaken->getMessage());
+        }
+
+        self::assertSame($first, $this->listings->get(ListingId::of('L-1')));
+        self::assertSame(AcceptanceMode::Application, $this->matchmaking->acceptanceOf(ListingId::of('L-1')));
     }
 
     public function testAMemberRefusedTakesNoPartInDrafting(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ac24bfddfec9e1e6be91450bd9150c2dc60bbc4d08fb7dd165471a8da11fe85 -->
+<!-- phil-dev source-sha256=6edea81f1dcc54f6b0d234462818705fe7241012075829058fc27e7c8c209d61 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -42,6 +42,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\MatchmakingBundle\Domain\Exception\UnknownResponse` | Aucune trace de réponse n'a cet identifiant. |
 | `Phil\MatchmakingBundle\Domain\Exception\UnknownExchange` | Aucun échange de contacts n'a cet identifiant. |
 | `Phil\MatchmakingBundle\Domain\Exception\ExchangeRefused` | Un échange, ou un changement à un échange, que les règles refusent. |
+| `Phil\MatchmakingBundle\Domain\Exception\IdentifierTaken` | Une nouvelle recherche ou un nouvel échange de contacts a reçu l'identifiant d'un autre. |
 | `Phil\MatchmakingBundle\Domain\Exception\InvalidContactCode` | Un code lu mal formé, contrefait ou expiré. |
 | `Phil\MatchmakingBundle\Domain\Exception\InvalidQuery` | Un nombre de résultats, une limite, une attente, un délai, un identifiant ou une adresse de contact hors limites. |
 | `Phil\MatchmakingBundle\Domain\Exception\StoredRowUnreadable` | Une ligne d'une table du jumelage porte une valeur que le bundle n'écrit jamais. |

@@ -30,6 +30,18 @@ final class LooseListings implements PartnerListings, ResponseRecords
     public array $records = [];
 
     #[Override]
+    public function add(Listing $listing): bool
+    {
+        if (isset($this->listings[$listing->id->value])) {
+            return false;
+        }
+
+        $this->listings[$listing->id->value] = $listing;
+
+        return true;
+    }
+
+    #[Override]
     public function save(Listing $listing): void
     {
         $this->listings[$listing->id->value] = $listing;

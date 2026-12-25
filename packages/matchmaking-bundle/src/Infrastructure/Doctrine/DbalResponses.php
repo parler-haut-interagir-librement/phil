@@ -56,15 +56,15 @@ final readonly class DbalResponses implements ResponseStore
     }
 
     #[Override]
+    public function add(Response $response): bool
+    {
+        return StoredRows::insert($this->connection, $this->table, ['id' => $response->id->value] + $this->values($response));
+    }
+
+    #[Override]
     public function save(Response $response): void
     {
-        StoredRows::upsert($this->connection, $this->table, ['id' => $response->id->value], [
-            'listing' => $response->listing->value,
-            'respondent' => $response->respondent->value,
-            'status' => $response->status->value,
-            'sent_at' => StoredRows::write($response->sentAt),
-            'decided_at' => StoredRows::writeOrNull($response->decidedAt),
-        ]);
+        StoredRows::upsert($this->connection, $this->table, ['id' => $response->id->value], $this->values($response));
     }
 
     public function get(ResponseId $id): ?Response
@@ -90,5 +90,19 @@ final readonly class DbalResponses implements ResponseStore
         } catch (InvalidListing $invalidListing) {
             throw StoredRowUnreadable::row($t, $invalidListing);
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function values(Response $response): array
+    {
+        return [
+            'listing' => $response->listing->value,
+            'respondent' => $response->respondent->value,
+            'status' => $response->status->value,
+            'sent_at' => StoredRows::write($response->sentAt),
+            'decided_at' => StoredRows::writeOrNull($response->decidedAt),
+        ];
     }
 }

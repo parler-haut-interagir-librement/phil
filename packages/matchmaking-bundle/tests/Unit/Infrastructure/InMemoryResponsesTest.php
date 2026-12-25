@@ -38,4 +38,15 @@ final class InMemoryResponsesTest extends TestCase
         self::assertNull($store->get(ResponseId::of('R-2')));
         self::assertSame(0, $store->countOpen(ListingId::of('L-1')));
     }
+
+    public function testAnAddedResponseNeverReplacesAnother(): void
+    {
+        $at = new DateTimeImmutable('2026-12-09T12:00:00Z');
+        $store = new InMemoryResponses();
+        $first = Response::pending(ResponseId::of('R-1'), ListingId::of('L-1'), MemberId::of('ann'), $at);
+
+        self::assertTrue($store->add($first));
+        self::assertFalse($store->add(Response::pending(ResponseId::of('R-1'), ListingId::of('L-1'), MemberId::of('bob'), $at)));
+        self::assertSame($first, $store->get(ResponseId::of('R-1')));
+    }
 }
