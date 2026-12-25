@@ -34,19 +34,23 @@ final class NeighbourhoodContext
      */
     private array $scores = [];
 
+    private int $proposed = 0;
+
     public function __construct(
         private readonly ItemSource $source,
         private readonly Item $item,
+        private readonly RelevanceRules $rules,
     ) {
         $this->taken = [$item->id => true];
     }
 
     /**
-     * Proposes a neighbour a person chose, once, when it is published in the item's language.
+     * Proposes a neighbour a person chose, once, when it is published in the item's language. Nothing is read once the
+     * list is full, nor past `maxCandidates` proposals, however many of them are not published.
      */
     public function propose(string $id, Reason $reason): void
     {
-        if (isset($this->taken[$id]) || !$this->find($id) instanceof Item) {
+        if (isset($this->taken[$id]) || \count($this->manual) >= $this->rules->limit || ++$this->proposed > $this->rules->maxCandidates || !$this->find($id) instanceof Item) {
             return;
         }
 

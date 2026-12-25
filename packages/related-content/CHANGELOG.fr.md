@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=501a8432bdfed7978bcbfbe6c41f8e4889023cef464cc2084a6c39fde9d9128c -->
+<!-- phil-dev source-sha256=81a11422d6c4377536c2174835eabf0f3bd53f38f8849c1fd3fa4766f4abef34 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Un calcul ne lit plus aucune épingle ni relation typée une fois la liste pleine, ni au-delà de `maxCandidates` d'entre
+  elles : chacune était lue de la source avant que la liste soit coupée à `limit`, si bien qu'un élément aux milliers de
+  relations coûtait autant de lectures. Ce que `SimilarItems` et `PairCounts` donnent au-delà de la limite demandée est
+  omis aussi.
+- `KeywordIndex` refuse un `broaderFactor` qui n'est pas un nombre : chaque score de l'index n'en était plus un.
 
 ### Modifié
 

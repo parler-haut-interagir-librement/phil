@@ -7,6 +7,7 @@ namespace Phil\RelatedContent\Tests\Unit;
 use DateTimeImmutable;
 use Phil\RelatedContent\Contract\ItemSource;
 use Phil\RelatedContent\Contract\PairCounts;
+use Phil\RelatedContent\Contract\SimilarItems;
 use Phil\RelatedContent\Index\DateProximity;
 use Phil\RelatedContent\Index\KeywordIndex;
 use Phil\RelatedContent\Item;
@@ -339,6 +340,57 @@ final class NeighbourhoodTest extends TestCase
 
         self::assertCount(3, $set->recommendations);
         self::assertSame(4, $pulled);
+    }
+
+    public function testThePinsPastTheLimitAreNotRead(): void
+    {
+        $source = new MemorySource(new Item('p2'), new Item('p3'), new Item('p4'), new Item('p5'));
+        $pins = array_map(static fn (int $n): string => 'p'.$n, range(1, 10_000));
+
+        $set = new Neighbourhood($source, $this->rules(limit: 3), new MemoryPins(['a' => ['p2', ...$pins]]))->compute($this->topics('a', 'x'));
+
+        self::assertSame(['p2', 'p3', 'p4'], array_map(static fn (Recommendation $one): string => $one->id, $set->recommendations));
+        self::assertSame(['p2', 'p1', 'p3', 'p4'], $source->asked);
+    }
+
+    public function testThePinsNotPublishedAreReadUpToTheBoundOfTheCandidates(): void
+    {
+        $source = new MemorySource(new Item('p5'), new Item('p6'));
+        $pins = array_map(static fn (int $n): string => 'p'.$n, range(1, 10_000));
+
+        $set = new Neighbourhood($source, $this->rules(maxCandidates: 5), new MemoryPins(['a' => $pins]))->compute($this->topics('a', 'x'));
+
+        self::assertSame(['p5'], array_map(static fn (Recommendation $one): string => $one->id, $set->recommendations));
+        self::assertSame(['p1', 'p2', 'p3', 'p4', 'p5'], $source->asked);
+    }
+
+    public function testASourceThatGivesMoreThanItIsAskedIsCut(): void
+    {
+        $source = new MemorySource();
+        $similar = new class implements SimilarItems {
+            public function similar(Item $item, int $limit): array
+            {
+                return array_map(static fn (int $n): Similarity => new Similarity('s'.$n, 0.9), range(1, 50));
+            }
+        };
+        $pairs = new class implements PairCounts {
+            public function add(Signal $signal, string $from, string $to, int $count = 1): void
+            {
+            }
+
+            public function top(Signal $signal, string $id, int $limit): array
+            {
+                return array_map(static fn (int $n): PairCount => new PairCount($signal->value.$n, 9), range(1, 50));
+            }
+
+            public function forget(string $id): void
+            {
+            }
+        };
+
+        new Neighbourhood($source, $this->rules(limit: 2), similar: $similar, pairs: $pairs)->compute($this->topics('a', 'x'));
+
+        self::assertSame(['s1', 's2', Signal::BoughtTogether->value.'1', Signal::BoughtTogether->value.'2', Signal::ViewedNext->value.'1', Signal::ViewedNext->value.'2'], $source->asked);
     }
 
     public function testAPairUnderTheMinimumDoesNotStopTheOnesAfterIt(): void

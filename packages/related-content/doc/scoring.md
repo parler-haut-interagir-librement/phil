@@ -80,5 +80,6 @@ only. A candidate or an item without a date is never left out for it.
 | `minimumPairCount` | 3 | 1 to 1,000,000 |
 | `maxRecomputes`: the items computed again at once | 100 | 1 to 10,000 |
 
-A computation reads at most `maxCandidates` candidates, `limit` similar items and `limit` pairs of each signal: its cost
+A computation reads at most `maxCandidates` candidates, `limit` similar items and `limit` pairs of each signal, and no
+more pins and typed relations once `limit` of them are kept, or `maxCandidates` were looked at: its cost
 does not grow with the size of the site, and the benchmark of [Testing](testing.md) measures it.

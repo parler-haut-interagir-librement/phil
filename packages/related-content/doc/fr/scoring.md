@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fca591d6dfee2e5d8652ee21e8ab9a940e2402b009484f8daae4858de4d77d06 -->
+<!-- phil-dev source-sha256=4026dfe7e3bc32b57da70c55e000376b2766d4287a9b9980b74b1aa55c94ae5c -->
 # Pointage
 
 `Neighbourhood::compute()` construit la liste d'un élément en trois parties, dans cet ordre :
@@ -82,5 +82,7 @@ passé. Un candidat ou un élément sans date n'est jamais omis pour cette raiso
 | `minimumPairCount` | 3 | 1 à 1 000 000 |
 | `maxRecomputes` : les éléments recalculés à la fois | 100 | 1 à 10 000 |
 
-Un calcul lit au plus `maxCandidates` candidats, `limit` éléments semblables et `limit` paires de chaque signal : son
+Un calcul lit au plus `maxCandidates` candidats, `limit` éléments semblables et `limit` paires de chaque signal, et
+plus aucune épingle ni relation typée une fois que `limit` d'entre elles sont gardées, ou que `maxCandidates` ont été
+regardées : son
 coût ne croît pas avec la taille du site, et le banc d'essai de [Tests](testing.md) le mesure.
