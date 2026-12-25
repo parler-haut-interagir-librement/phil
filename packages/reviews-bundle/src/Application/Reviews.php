@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReviewsBundle\Application;
 
+use Closure;
 use DateTimeImmutable;
 use Phil\ReviewsBundle\Application\Contract\Participations;
 use Phil\ReviewsBundle\Application\Contract\ResponderPolicy;
@@ -15,6 +16,7 @@ use Phil\ReviewsBundle\Domain\Contract\ReviewRepository;
 use Phil\ReviewsBundle\Domain\Exception\DuplicateReview;
 use Phil\ReviewsBundle\Domain\Exception\InvalidReview;
 use Phil\ReviewsBundle\Domain\Exception\ReviewRefused;
+use Phil\ReviewsBundle\Domain\Exception\StaleReview;
 use Phil\ReviewsBundle\Domain\Model\Review;
 use Phil\ReviewsBundle\Domain\Status\ContestOutcome;
 use Phil\ReviewsBundle\Domain\Status\ReviewOrder;
@@ -34,9 +36,14 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * the others, the merchant or the organiser responds publicly, the moderation withdraws a review under a published
  * criterion and publishes it again, the author contests a withdrawal, and the reviews of a subject are suspended and
  * resumed. Every change that touches the ratings computes them again.
+ *
+ * A review changed by another request between its reading and its saving is read again, and the rules checked again on
+ * what it became, a few times before the change is refused.
  */
 final readonly class Reviews
 {
+    private const int ATTEMPTS = 3;
+
     public function __construct(
         private ReviewRepository $reviews,
         private Ratings $ratings,
@@ -100,15 +107,21 @@ final readonly class Reviews
     public function edit(ReviewId $id, MemberId $author, ReviewContent $content, ?Compensation $compensation = null): Review
     {
         $compensation ??= Compensation::none();
-        $review = $this->mine($id, $author);
-        $this->types->get($review->subject->type)->check($content);
+        $review = $this->change($id, function (Review $review) use ($author, $content, $compensation): bool {
+            if (!$review->isBy($author)) {
+                throw ReviewRefused::because('Only the author changes a review.');
+            }
 
-        if ($this->ratings->summary($review->subject)->suspended) {
-            throw $this->suspended();
-        }
+            $this->types->get($review->subject->type)->check($content);
 
-        $review->edit($content, $compensation, $this->clock->now());
-        $this->reviews->save($review);
+            if ($this->ratings->summary($review->subject)->suspended) {
+                throw $this->suspended();
+            }
+
+            $review->edit($content, $compensation, $this->clock->now());
+
+            return true;
+        });
         $this->ratings->recompute($review->subject);
         $this->events?->dispatch(new ReviewWritten($review->id->value, $review->subject->type, $review->subject->id));
 
@@ -150,16 +163,13 @@ final readonly class Reviews
      */
     public function respond(ReviewId $id, MemberId $responder, string $text): Review
     {
-        $review = $this->published($id);
+        return $this->change($id, function (Review $review) use ($responder, $text): bool {
+            $this->checkPublished($review);
+            $this->checkResponder($review, $responder);
+            $review->respond(new Response($text, $responder, $this->clock->now()));
 
-        if (!$this->responders->mayRespond($review->subject, $responder)) {
-            throw ReviewRefused::because('You do not answer the reviews of this subject.');
-        }
-
-        $review->respond(new Response($text, $responder, $this->clock->now()));
-        $this->reviews->save($review);
-
-        return $review;
+            return true;
+        });
     }
 
     /**
@@ -167,16 +177,12 @@ final readonly class Reviews
      */
     public function removeResponse(ReviewId $id, MemberId $responder): Review
     {
-        $review = $this->find($id);
+        return $this->change($id, function (Review $review) use ($responder): bool {
+            $this->checkResponder($review, $responder);
+            $review->removeResponse();
 
-        if (!$this->responders->mayRespond($review->subject, $responder)) {
-            throw ReviewRefused::because('You do not answer the reviews of this subject.');
-        }
-
-        $review->removeResponse();
-        $this->reviews->save($review);
-
-        return $review;
+            return true;
+        });
     }
 
     /**
@@ -190,7 +196,7 @@ final readonly class Reviews
             throw ReviewRefused::because(\sprintf('"%s" is not a published criterion: no review is withdrawn outside them.', $criterion));
         }
 
-        return $this->withdrawn($this->find($id), $criterion);
+        return $this->withdrawn($id, $criterion);
     }
 
     /**
@@ -200,7 +206,7 @@ final readonly class Reviews
      */
     public function hold(ReviewId $id): Review
     {
-        return $this->withdrawn($this->find($id), null);
+        return $this->withdrawn($id, null);
     }
 
     /**
@@ -210,18 +216,22 @@ final readonly class Reviews
      */
     public function publish(ReviewId $id): Review
     {
-        $review = $this->find($id);
+        return $this->change(
+            $id,
+            static function (Review $review): bool {
+                if ($review->isPublished()) {
+                    return false;
+                }
 
-        if ($review->isPublished()) {
-            return $review;
-        }
+                $review->publish();
 
-        $review->publish();
-        $this->reviews->save($review);
-        $this->ratings->recompute($review->subject);
-        $this->events?->dispatch(new ReviewPublished($review->id->value, $review->subject->type, $review->subject->id));
-
-        return $review;
+                return true;
+            },
+            function (Review $review): void {
+                $this->ratings->recompute($review->subject);
+                $this->events?->dispatch(new ReviewPublished($review->id->value, $review->subject->type, $review->subject->id));
+            },
+        );
     }
 
     /**
@@ -232,14 +242,15 @@ final readonly class Reviews
      */
     public function contest(ReviewId $id, MemberId $author, string $evidence): Review
     {
-        $review = $this->find($id);
+        $review = $this->change($id, function (Review $review) use ($author, $evidence): bool {
+            if (!$review->isBy($author)) {
+                throw ReviewRefused::because('Only the author contests the withdrawal of a review.');
+            }
 
-        if (!$review->isBy($author)) {
-            throw ReviewRefused::because('Only the author contests the withdrawal of a review.');
-        }
+            $review->contestWithdrawal(new Contest($evidence, $this->clock->now()));
 
-        $review->contestWithdrawal(new Contest($evidence, $this->clock->now()));
-        $this->reviews->save($review);
+            return true;
+        });
         $this->events?->dispatch(new ContestFiled($review->id->value, $review->subject->type, $review->subject->id));
 
         return $review;
@@ -252,10 +263,11 @@ final readonly class Reviews
      */
     public function settleContest(ReviewId $id, bool $upheld): Review
     {
-        $review = $this->find($id);
-        $review->settleContest($upheld ? ContestOutcome::Upheld : ContestOutcome::Rejected, $this->clock->now());
+        $review = $this->change($id, function (Review $review) use ($upheld): bool {
+            $review->settleContest($upheld ? ContestOutcome::Upheld : ContestOutcome::Rejected, $this->clock->now());
 
-        $this->reviews->save($review);
+            return true;
+        });
 
         if ($upheld) {
             $this->ratings->recompute($review->subject);
@@ -285,6 +297,8 @@ final readonly class Reviews
      * @param int<0, max>  $offset
      *
      * @return list<Review>
+     *
+     * @throws InvalidReview when the limit is under 1 or the offset under 0
      */
     public function of(SubjectRef $subject, ReviewOrder $order, int $limit, int $offset = 0): array
     {
@@ -354,14 +368,54 @@ final readonly class Reviews
         }
     }
 
-    private function withdrawn(Review $review, ?string $criterion): Review
+    private function withdrawn(ReviewId $id, ?string $criterion): Review
     {
-        $review->withdraw($criterion, $this->clock->now());
-        $this->reviews->save($review);
+        $review = $this->change($id, function (Review $review) use ($criterion): bool {
+            $review->withdraw($criterion, $this->clock->now());
+
+            return true;
+        });
         $this->ratings->recompute($review->subject);
         $this->events?->dispatch(new ReviewWithdrawn($review->id->value, $review->subject->type, $review->subject->id));
 
         return $review;
+    }
+
+    /**
+     * Reads the review, applies the change and saves it; when another request changed the review meanwhile, starts again
+     * from what it became.
+     *
+     * @param Closure(Review): bool  $change checks the rules and changes the review; false leaves it unsaved
+     * @param ?Closure(Review): void $saved  runs once the review is saved
+     *
+     * @throws InvalidReview when the change does not fit the review
+     * @throws ReviewRefused when the review does not exist, or changed at each attempt
+     */
+    private function change(ReviewId $id, Closure $change, ?Closure $saved = null): Review
+    {
+        for ($attempt = 1;; ++$attempt) {
+            $review = $this->find($id);
+
+            if (!$change($review)) {
+                return $review;
+            }
+
+            try {
+                $this->reviews->save($review);
+            } catch (StaleReview $staleReview) {
+                if (self::ATTEMPTS === $attempt) {
+                    throw new ReviewRefused('This review was changed at the same moment: reload the page and try again.', 0, $staleReview);
+                }
+
+                continue;
+            }
+
+            if ($saved instanceof Closure) {
+                $saved($review);
+            }
+
+            return $review;
+        }
     }
 
     /**
@@ -378,26 +432,29 @@ final readonly class Reviews
     private function published(ReviewId $id): Review
     {
         $review = $this->find($id);
-
-        if (!$review->isPublished()) {
-            throw ReviewRefused::because('This review is not published.');
-        }
+        $this->checkPublished($review);
 
         return $review;
     }
 
     /**
-     * @throws ReviewRefused when the review is not the author's
+     * @throws ReviewRefused when the review is not published
      */
-    private function mine(ReviewId $id, MemberId $author): Review
+    private function checkPublished(Review $review): void
     {
-        $review = $this->find($id);
-
-        if (!$review->isBy($author)) {
-            throw ReviewRefused::because('Only the author changes a review.');
+        if (!$review->isPublished()) {
+            throw ReviewRefused::because('This review is not published.');
         }
+    }
 
-        return $review;
+    /**
+     * @throws ReviewRefused when the member does not answer the reviews of the subject
+     */
+    private function checkResponder(Review $review, MemberId $responder): void
+    {
+        if (!$this->responders->mayRespond($review->subject, $responder)) {
+            throw ReviewRefused::because('You do not answer the reviews of this subject.');
+        }
     }
 
     private function suspended(): ReviewRefused

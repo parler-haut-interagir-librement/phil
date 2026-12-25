@@ -12,6 +12,8 @@ use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\ReviewsBundle\Domain\Contract\ReviewRepository;
 use Phil\ReviewsBundle\Domain\Exception\DuplicateReview;
+use Phil\ReviewsBundle\Domain\Exception\InvalidReview;
+use Phil\ReviewsBundle\Domain\Exception\StaleReview;
 use Phil\ReviewsBundle\Domain\Model\Review;
 use Phil\ReviewsBundle\Domain\Status\ContestOutcome;
 use Phil\ReviewsBundle\Domain\Status\Origin;
@@ -29,7 +31,8 @@ use Phil\ReviewsBundle\Domain\ValueObject\SubjectRef;
 /**
  * The reviews kept through DBAL. A second review of one subject by one author, and a second vote of one member on one
  * review, are refused by the unique constraints of the tables, so that two requests at the same moment cannot both
- * write one; the counts of the votes are written again from the votes by one statement.
+ * write one; the counts of the votes are written again from the votes by one statement. A review is saved only over the
+ * version it was read at, so that a change made meanwhile, such as a withdrawal, is not undone.
  */
 final readonly class DbalReviewRepository implements ReviewRepository
 {
@@ -80,6 +83,7 @@ final readonly class DbalReviewRepository implements ReviewRepository
                     'written_at' => $review->writtenAt,
                     'helpful_count' => 0,
                     'unhelpful_count' => 0,
+                    'version' => $review->version,
                     ...$this->state($review),
                 ], self::TYPES);
                 $this->writeScores($connection, $review);
@@ -93,7 +97,17 @@ final readonly class DbalReviewRepository implements ReviewRepository
     public function save(Review $review): void
     {
         $this->connection->transactional(function (Connection $connection) use ($review): void {
-            $connection->update(ReviewTables::REVIEW, $this->state($review), ['id' => $review->id->value], self::TYPES);
+            $updated = $connection->update(
+                ReviewTables::REVIEW,
+                [...$this->state($review), 'version' => $review->version + 1],
+                ['id' => $review->id->value, 'version' => $review->version],
+                self::TYPES,
+            );
+
+            if (0 === Columns::int($updated)) {
+                throw StaleReview::of($review->id->value);
+            }
+
             $connection->delete(ReviewTables::SCORE, ['review_id' => $review->id->value]);
             $connection->delete(ReviewTables::SUPERLATIVE, ['review_id' => $review->id->value]);
             $this->writeScores($connection, $review);
@@ -103,6 +117,10 @@ final readonly class DbalReviewRepository implements ReviewRepository
     #[Override]
     public function published(SubjectRef $subject, ReviewOrder $order, int $limit, int $offset = 0): array
     {
+        if ($limit < 1 || $offset < 0) {
+            throw InvalidReview::because('A page of reviews takes a limit of at least 1 and an offset of at least 0.');
+        }
+
         $sort = match ($order) {
             ReviewOrder::Helpful => 'helpful_count DESC, ',
             ReviewOrder::Newest => '',
@@ -215,7 +233,10 @@ final readonly class DbalReviewRepository implements ReviewRepository
             $subjects[] = SubjectRef::of(Columns::string($row['subject_type']), Columns::string($row['subject_id']));
         }
 
-        $this->connection->update(ReviewTables::REVIEW, ['response' => null, 'response_by' => null, 'response_at' => null], ['response_by' => $responder->value]);
+        $this->connection->executeStatement(
+            'UPDATE '.ReviewTables::REVIEW.' SET response = NULL, response_by = NULL, response_at = NULL, version = version + 1 WHERE response_by = ?',
+            [$responder->value],
+        );
 
         return $subjects;
     }
@@ -354,6 +375,7 @@ final readonly class DbalReviewRepository implements ReviewRepository
             ),
             Columns::int($row['helpful_count']),
             Columns::int($row['unhelpful_count']),
+            Columns::int($row['version']),
         );
     }
 }

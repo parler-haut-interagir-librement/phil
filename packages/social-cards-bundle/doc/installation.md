@@ -22,7 +22,7 @@ composer require phil/social-cards-bundle
 | `symfony/security-core` | ^8.2, optional | The access attribute of the pasted links; without it, their endpoint is refused to everyone |
 | `symfony/stimulus-bundle` | ^3.7, optional | The `link-preview` controller, from `assets/` |
 | `ext-imagick` | optional | `cards.renderer: imagick`, the text of Arabic, Hebrew and the scripts of India shaped when ImageMagick is built with libraqm |
-| `phil/media-bundle` | ^0.1 or ^0.2, optional | A medium as a page's image |
+| `phil/media-bundle` | ^0.8, optional | A medium as a page's image |
 | `phil/http-cache-tags-bundle` | ^0.1, optional | The tags of the served cards |
 
 ## Registering

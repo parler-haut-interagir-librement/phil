@@ -14,6 +14,10 @@ The next version is 0.1.9-alpha.
 
 - Accepts `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as 0.3.3.
 
+### Security
+
+- Requires `phil/upload-scan-bundle` 0.2.4-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.8-alpha - 2026-12-22
 
 ### Security

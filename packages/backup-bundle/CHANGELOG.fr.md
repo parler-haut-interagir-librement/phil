@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7efd229944e6b5feec308ffb9bd2d00fcf932af5dcd8176dfefd010c538a21ae -->
+<!-- phil-dev source-sha256=a8b7471dc93441060562a739742d0ac9fa9c2fd1b9da1b2978121d62391b03b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ La prochaine version est la 0.3.0-alpha.
 ### Sécurité
 
 - Exige `phil/backup` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- `max_media_entries`, 1 000 000 par défaut, est le plus grand nombre de fichiers et de répertoires d'une archive de
+  médias : celle qui le dépasse n'est ni écrite, ni vérifiée, ni restaurée. Relevez-le pour plus de fichiers que cela.
 - **Rupture.** `require_set_manifest`, vrai par défaut : `phil:backup:restore` et `phil:backup:verify` refusent une
   sauvegarde chiffrée sans le manifeste de son jeu, écrite avant phil/backup 0.3. Mettez-le à faux tant que la rotation
   garde de telles sauvegardes.

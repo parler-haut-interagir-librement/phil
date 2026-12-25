@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d10f99f92b506a5a8cecdaf5327e07b3d2ed4a0fca8322cb2d9f07e65b6ce647 -->
+<!-- phil-dev source-sha256=9b21150b197ad8a4275c29ae7fe92b6941724643238ea5a61645b27a717551ef -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -53,7 +53,7 @@
 | `Infrastructure\Validator\MediaFile`, `MediaFileValidator` | contrainte | Existence, collections et types de médias |
 | `Infrastructure\Twig\Component\Img`, `Picture` | composants Twig | `PhilMedia:Img`, `PhilMedia:Picture` |
 | `Infrastructure\Twig\ResponsiveImages`, `ImageCandidates` | service, valeur | L'URL, le `srcset` et la taille de chaque type de fichier ; l'aperçu et sa position ; le préchargement d'une image prioritaire |
-| `Infrastructure\Console\OrientationCommand` | commande de console | `phil:media:orientation` : corrige les photos gardées couchées avant 0.7.2 |
+| `Infrastructure\Console\OrientationCommand` | commande de console | `phil:media:orientation` : corrige les photos gardées couchées avant 0.8.0 |
 | `Domain\Media\Orientation` | `enum` | Les huit orientations d'une photo, telles que l'EXIF les numérote |
 | `Infrastructure\Console\PlaceholdersCommand` | commande de console | `phil:media:placeholders` : un aperçu minuscule pour les images gardées sans aperçu |
 | `Infrastructure\Admin\MediaAdminController` | contrôleur | L'explorateur de fichiers et son sélecteur, greffés sur les tableaux de bord d'EasyAdmin par `#[AdminRoute]` ; ses routes (`INDEX_ROUTE` à `DELETE_ROUTE`), `ID`, `VIEWS`, `OUTCOMES` |

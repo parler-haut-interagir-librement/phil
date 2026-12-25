@@ -40,7 +40,7 @@ final readonly class Neighbourhood
 
     public function compute(Item $item): RelatedSet
     {
-        $context = new NeighbourhoodContext($this->source, $item);
+        $context = new NeighbourhoodContext($this->source, $item, $this->rules);
 
         foreach ($this->pins?->pinned($item->id) ?? [] as $id) {
             $context->propose($id, Reason::Pinned);
@@ -93,7 +93,7 @@ final readonly class Neighbourhood
             $context->add($candidate, Reason::Indices, $score);
         }
 
-        foreach ($this->similar?->similar($item, $this->rules->limit) ?? [] as $similarity) {
+        foreach (\array_slice($this->similar?->similar($item, $this->rules->limit) ?? [], 0, $this->rules->limit) as $similarity) {
             $context->addById($similarity->id, Reason::Similar, $this->rules->similarWeight * min(1.0, $similarity->score));
         }
 
@@ -113,7 +113,7 @@ final readonly class Neighbourhood
         $weight = Signal::BoughtTogether === $signal ? $this->rules->boughtTogetherWeight : $this->rules->viewedNextWeight;
         $highest = null;
 
-        foreach ($this->pairs->top($signal, $item->id, $this->rules->limit) as $pair) {
+        foreach (\array_slice($this->pairs->top($signal, $item->id, $this->rules->limit), 0, $this->rules->limit) as $pair) {
             if ($pair->count < $this->rules->minimumPairCount) {
                 continue;
             }

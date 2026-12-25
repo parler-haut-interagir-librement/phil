@@ -116,7 +116,7 @@ its crop and the focal point all count from that picture, never from the pixels 
 | JPEG, PNG, WebP | the `Orientation` tag of its EXIF, 1 to 8; any other value is upright |
 | AVIF | the `irot` and `imir` properties of its main image; its EXIF orientation is not applied, as the format asks |
 
-The photos kept by a version before 0.7.2 are corrected by a command: see [Photos kept on their
+The photos kept by a version before 0.8.0 are corrected by a command: see [Photos kept on their
 side](library.md#photos-kept-on-their-side).
 
 ## Metadata of the renderings

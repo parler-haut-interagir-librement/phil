@@ -2,8 +2,8 @@
 
 ## The formula guard
 
-A spreadsheet runs as a formula a cell whose text starts with `=`, `+`, `-` or `@`, and some also one starting with a
-tab or a carriage return: a text a member typed into a survey can then compute, fetch an address or run a command when
+A spreadsheet runs as a formula a cell whose text starts with `=`, `+`, `-` or `@`, and some also one starting with one
+of these signs in full width (`＝`), a tab, a carriage return or a line feed: a text a member typed into a survey can then compute, fetch an address or run a command when
 the export is opened (OWASP, CSV injection). The writers keep such texts as texts unless
 `WriteOptions::$guardFormulas` is turned off:
 

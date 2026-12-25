@@ -20,6 +20,16 @@ The next version is 0.4.0-alpha.
 
 ### Security
 
+- A restored media file is whole, or the one in place stays. A copy that the disk did not take whole, or from an archive
+  cut short meanwhile, took the path of the file before the failure showed at the next header.
+- `MediaArchive::extract()` extracts the archive it verified, opened once: it opened the file a second time, so an archive
+  put in its place meanwhile was written without being checked. `TarReader` opens its archive when it is built, and
+  refuses there one that cannot be read. A file written over in place is not covered: keep the backups where only the
+  application writes.
+- An entry announced longer than what is left of the archive is refused before anything of it is copied.
+- A media archive holds `maxEntries` files and directories, 1,000,000 by default, the last argument of `MediaArchive`:
+  verifying one costs memory for each, so an archive of tiny entries could exhaust it. One over it is neither read nor
+  written: raise it for more media files than that.
 - **Break.** `Backups` takes `requireSetManifest`, true by default: `restore()` and `verify()` refuse an encrypted file
   without the manifest of its set, written before 0.3. Two such files renamed from two sets were restored together, which
   nothing could tell. Pass `requireSetManifest: false` while the rotation still keeps such sets.

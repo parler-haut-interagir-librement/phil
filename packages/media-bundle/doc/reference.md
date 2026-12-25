@@ -52,7 +52,7 @@
 | `Infrastructure\Validator\MediaFile`, `MediaFileValidator` | constraint | Existence, collections and media types |
 | `Infrastructure\Twig\Component\Img`, `Picture` | Twig components | `PhilMedia:Img`, `PhilMedia:Picture` |
 | `Infrastructure\Twig\ResponsiveImages`, `ImageCandidates` | service, value | Each file type's URL, `srcset` and size; the placeholder and its position; the preload of a priority image |
-| `Infrastructure\Console\OrientationCommand` | console command | `phil:media:orientation`: corrects the photos kept on their side before 0.7.2 |
+| `Infrastructure\Console\OrientationCommand` | console command | `phil:media:orientation`: corrects the photos kept on their side before 0.8.0 |
 | `Domain\Media\Orientation` | `enum` | The eight orientations of a photo, as EXIF numbers them |
 | `Infrastructure\Console\PlaceholdersCommand` | console command | `phil:media:placeholders`: a tiny preview for the images kept without one |
 | `Infrastructure\Admin\MediaAdminController` | controller | The file explorer and its picker, grafted on EasyAdmin's dashboards by `#[AdminRoute]`; its routes (`INDEX_ROUTE` to `DELETE_ROUTE`), `ID`, `VIEWS`, `OUTCOMES` |

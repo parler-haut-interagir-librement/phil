@@ -89,7 +89,7 @@ final class ProfileTest extends KernelTestCase
         self::assertSame(['phil/rate-limit-bundle', 'phil/safe-http', 'phil/spam-protection-bundle', 'phil/upload-scan-bundle', 'phil/url-bundle'], $members);
         // The fix the application relies on: the page of the quarantine checks its token without a session.
         self::assertSame('^0.4', $this->constraints()['phil/url-bundle']);
-        self::assertSame('^0.2.3', $this->constraints()['phil/upload-scan-bundle']);
+        self::assertSame('^0.2.4', $this->constraints()['phil/upload-scan-bundle']);
         self::assertSame('^0.3.3 || ^0.4', $this->constraints()['phil/rate-limit-bundle']);
 
         foreach ($this->constraints() as $package => $constraint) {

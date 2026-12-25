@@ -17,6 +17,7 @@ use Phil\ReviewsBundle\Application\ErasureMode;
 use Phil\ReviewsBundle\Application\Ratings;
 use Phil\ReviewsBundle\Domain\Contract\ReviewRepository;
 use Phil\ReviewsBundle\Domain\Exception\InvalidReview;
+use Phil\ReviewsBundle\Domain\Exception\StaleReview;
 use Phil\ReviewsBundle\Domain\Model\Review;
 use Phil\ReviewsBundle\Domain\ValueObject\Contest;
 use Phil\ReviewsBundle\Domain\ValueObject\MemberId;
@@ -32,6 +33,8 @@ use Phil\ReviewsBundle\Infrastructure\Doctrine\ReviewTables;
 final readonly class ReviewPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
     public const string MODULE = 'reviews';
+
+    private const int ATTEMPTS = 3;
 
     public function __construct(
         private ReviewRepository $reviews,
@@ -88,8 +91,7 @@ final readonly class ReviewPrivacy implements PersonalDataExporter, PersonalData
                 if (ErasureMode::Remove === $this->mode) {
                     $this->reviews->remove($review->id);
                 } else {
-                    $review->anonymise();
-                    $this->reviews->save($review);
+                    $this->anonymise($review);
                 }
             }
 
@@ -112,6 +114,31 @@ final readonly class ReviewPrivacy implements PersonalDataExporter, PersonalData
             ReviewTables::SUPERLATIVE => $reviews,
             ReviewTables::VOTE => ErasureEffect::Deleted,
         ]);
+    }
+
+    /**
+     * Anonymises the review as it is now when it changed meanwhile. A review that keeps changing fails the erasure:
+     * its report never says an author is gone who is not.
+     *
+     * @throws StaleReview when the review changed at each attempt
+     */
+    private function anonymise(Review $review): void
+    {
+        for ($attempt = 1; $review instanceof Review; ++$attempt) {
+            $review->anonymise();
+
+            try {
+                $this->reviews->save($review);
+
+                return;
+            } catch (StaleReview $staleReview) {
+                if (self::ATTEMPTS === $attempt) {
+                    throw $staleReview;
+                }
+            }
+
+            $review = $this->reviews->get($review->id);
+        }
     }
 
     private function recompute(SubjectRef $subject): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=523cd3dbeb7c2639dd62269888222b452a9f84226a664e6ab39a749fba6e8d44 -->
+<!-- phil-dev source-sha256=ac471ad775a540364008faeaa515feb4a6a68c9f0ae3a84ae19befe936c62938 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,6 +7,14 @@ Tous les changements notables de `phil/qr-code` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/), et les versions suivent le
 [versionnage sémantique](https://semver.org/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- La documentation dit qu'un logo SVG est gardé tel quel, sans être purifié : voir [Logos](doc/fr/logos.md#un-logo-svg).
 
 ## 0.1.3-alpha - 2026-12-16
 

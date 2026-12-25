@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11bdb43eb6fba8a2bc68aa3c6c408c43191d40d2762cfd34ecfb40d9a7ebb118 -->
+<!-- phil-dev source-sha256=f26fa420e480188e38b5a34aa407e6116abd50824fbee954778897d328edf2f2 -->
 # Lots
 
 ## Créer un lot
@@ -9,10 +9,13 @@ $created->batch->id;     // 32 hexadecimal digits, what the application unlocks 
 $created->batch->name;   // "Album cards, autumn fair"
 ```
 
-`create()` prend un nom de 1 à 120 caractères, sans espaces aux extrémités, une taille de 1 à 1 000 000 et une
+`create()` prend un nom de 1 à 120 caractères, sans espaces aux extrémités, une taille de 1 à 100 000 et une
 expiration facultative postérieure à maintenant. Elle tire des codes distincts, calcule l'empreinte de chacun avec la
 clé active et remet le lot et les empreintes au magasin en une seule transaction. Un lot de 100 000 codes prend environ
 une demi-seconde ; voir [Tests](testing.md).
+
+Les codes d'un lot sont tous gardés en mémoire pendant sa création : `new AccessCodes(…, maxBatchSize: 1_000_000)` relève
+la borne, à un million au plus (`Batch::MAX_SIZE`), pour un processus qui a la mémoire voulue.
 
 Le `Batch` garde son identifiant, son nom, sa taille, sa création, son expiration et sa révocation. Ce qu'un code
 débloque — un fichier, un album, un billet — appartient à l'application : elle garde l'identifiant du lot à côté du

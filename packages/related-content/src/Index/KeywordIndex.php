@@ -35,7 +35,7 @@ final readonly class KeywordIndex implements Index
             throw InvalidRule::outOfRange($name.' weight', $weight, 0, \PHP_FLOAT_MAX);
         }
 
-        if ($broaderFactor < 0.0 || $broaderFactor > 1.0) {
+        if (!is_finite($broaderFactor) || $broaderFactor < 0.0 || $broaderFactor > 1.0) {
             throw InvalidRule::outOfRange($name.' broaderFactor', $broaderFactor, 0, 1);
         }
     }

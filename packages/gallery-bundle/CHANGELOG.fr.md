@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1561144c5c473fed67ef6e2c294e7972a105c60b0eb8b6335bcd85ce2cf913d -->
+<!-- phil-dev source-sha256=06f28ebe37008e1f8610de279331d08a4878dd74883b2fc3c49df681b0133cb1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/gallery-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- Exige `phil/media-bundle` 0.8.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.2-alpha - 2026-12-22
 

@@ -25,9 +25,11 @@ use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Growing;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Oriented;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
@@ -119,6 +121,69 @@ final class MediaLibraryTest extends TestCase
         self::assertDirectoryDoesNotExist($this->directory.'/originals/'.$media->id);
         self::assertDirectoryDoesNotExist($this->directory.'/formats/'.$media->id);
         self::assertSame(['thumb'], $this->library->formats());
+    }
+
+    public function testAFileOverTheBoundIsRefusedAndTheOneAtTheBoundIsKept(): void
+    {
+        $library = $this->bounded(20);
+        $media = $library->upload(Images::file(str_repeat('a', 20)), 'a.txt');
+        self::assertSame(str_repeat('a', 20), $library->original($media));
+
+        foreach ([
+            static fn (): Media => $library->upload(Images::file(str_repeat('a', 21)), 'b.txt'),
+            static function () use ($library, $media): void {
+                $library->replace($media, Images::file(str_repeat('a', 21)), 'b.txt');
+            },
+        ] as $write) {
+            try {
+                $write();
+                self::fail('The file is a byte too large.');
+            } catch (InvalidMedia $invalidMedia) {
+                self::assertSame('The file "b.txt" is larger than 20 bytes, the most a medium holds.', $invalidMedia->getMessage());
+            }
+        }
+
+        self::assertSame(str_repeat('a', 20), $library->original($media));
+        self::assertSame(21, $this->library->upload(Images::file(str_repeat('a', 21)), 'b.txt')->file()->size, 'Without a bound, any file is taken in.');
+    }
+
+    public function testAFileOverTheBoundIsRefusedBeforeItIsRead(): void
+    {
+        $library = $this->bounded(16_777_216);
+        $file = Images::file('a');
+        $stream = fopen($file, 'r+');
+        self::assertIsResource($stream);
+        ftruncate($stream, 16_777_217);
+        fclose($stream);
+        memory_reset_peak_usage();
+        $before = memory_get_peak_usage();
+
+        try {
+            $library->upload($file, 'b.txt');
+            self::fail('The file is a byte too large.');
+        } catch (InvalidMedia) {
+            self::assertLessThan(8_388_608, memory_get_peak_usage() - $before);
+        }
+    }
+
+    #[RunInSeparateProcess]
+    public function testAFileThatGrewSinceItsSizeWasReadIsRefused(): void
+    {
+        Growing::$size = 20;
+        $library = $this->bounded(20);
+        self::assertSame(str_repeat('a', 20), $library->original($library->upload(Images::file(str_repeat('a', 20)), 'a.txt')));
+
+        $this->expectException(InvalidMedia::class);
+        $this->expectExceptionMessageIsOrContains('The file "b.txt" is larger than 20 bytes, the most a medium holds.');
+        $library->upload(Images::file(str_repeat('a', 21)), 'b.txt');
+    }
+
+    /**
+     * @param int<0, max> $bytes
+     */
+    private function bounded(int $bytes): MediaLibrary
+    {
+        return new MediaLibrary($this->repository, $this->storage, new GdImageProcessor(), new NativeClock(), maxBytes: $bytes);
     }
 
     public function testADocumentIsKeptButNotRendered(): void

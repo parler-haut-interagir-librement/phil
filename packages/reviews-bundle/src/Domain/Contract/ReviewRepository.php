@@ -6,6 +6,8 @@ namespace Phil\ReviewsBundle\Domain\Contract;
 
 use DateTimeImmutable;
 use Phil\ReviewsBundle\Domain\Exception\DuplicateReview;
+use Phil\ReviewsBundle\Domain\Exception\InvalidReview;
+use Phil\ReviewsBundle\Domain\Exception\StaleReview;
 use Phil\ReviewsBundle\Domain\Model\Review;
 use Phil\ReviewsBundle\Domain\Status\ReviewOrder;
 use Phil\ReviewsBundle\Domain\ValueObject\MemberId;
@@ -30,15 +32,20 @@ interface ReviewRepository
      */
     public function add(Review $review): void;
 
+    /**
+     * Saves the review only when the store still holds the version it was read at, and gives it the next version; a
+     * review saved is read again before it is saved a second time.
+     *
+     * @throws StaleReview when the review changed or was removed since it was read; nothing is written
+     */
     public function save(Review $review): void;
 
     /**
      * The published reviews of the subject, in the order asked.
      *
-     * @param positive-int $limit
-     * @param int<0, max>  $offset
-     *
      * @return list<Review>
+     *
+     * @throws InvalidReview when the limit is under 1 or the offset under 0
      */
     public function published(SubjectRef $subject, ReviewOrder $order, int $limit, int $offset = 0): array;
 

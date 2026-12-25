@@ -36,9 +36,9 @@ Every public type of the package, with its role. Names are relative to `Phil\Cal
 | `State\Snapshot` | `final readonly class` | `takenAt` and the `versions` by key; `compare()`, `toArray()`, `fromArray()`. |
 | `State\SnapshotDiff` | `final readonly class` | `added`, `changed`, `removed`; `reason()`, `fieldsOf()`, `isEmpty()`. |
 | `State\ChangeReason` | `enum` | `Sequence`, `LastModified`, `Content`. |
-| `State\SourceState` | `final readonly class` | The state of a source between reads; `succeeded()`, `notModified()`, `failed()`, `isFailing()`. |
+| `State\SourceState` | `final readonly class` | The state of a source between reads; `succeeded()`, `notModified()`, `failed()`, `isFailing()`; `version`. |
 | `State\SourceFailure` | `final readonly class` | `kind`, `message`, `at`, `status`. |
-| `State\SourceStateStore` | interface | `load(string $sourceId): ?SourceState`, `save(SourceState $state): void`. |
+| `State\SourceStateStore` | interface | `load(string $sourceId): ?SourceState`, `save(SourceState $state): bool`. |
 | `State\RefreshPolicy` | `final readonly class` | `interval`, `retry`, `backoff`; `nextAt()`, `isDue()`. |
 
 ## Importing
@@ -46,7 +46,7 @@ Every public type of the package, with its role. Names are relative to `Phil\Cal
 | Type | Kind | Role |
 |---|---|---|
 | `CalendarImporter` | `final readonly class` | `refresh(CalendarSource $source): ImportOutcome`, `refreshDue(iterable $sources): list<ImportOutcome>`. |
-| `ImportOutcome` | `final readonly class` | `read`, `state`, `changes`, `drafts`, `rejected`; `isFailure()`, `changesOf()`. |
+| `ImportOutcome` | `final readonly class` | `read`, `state`, `changes`, `drafts`, `rejected`, `superseded`; `isFailure()`, `changesOf()`. |
 | `Change` | `final readonly class` | `kind`, `key`, `draft`, `reason`, `conflicts`. |
 | `ChangeKind` | `enum` | `Added`, `Changed`, `Removed`. |
 | `ImportedDraft` | `final readonly class` | A neutral draft, marked with its source, key and UID; `of()`, `isCancelled()`. |

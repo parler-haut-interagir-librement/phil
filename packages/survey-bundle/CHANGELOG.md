@@ -32,6 +32,7 @@ The next version is 0.4.0-alpha.
 
 ### Security
 
+- Requires `phil/import-wizard` 0.3.2-alpha, its latest security release; earlier versions are no longer accepted.
 - The public form of a questionnaire is limited: anyone could send it without end, and fill the tables, the quotas and
   the results.
 - The names of the columns the repositories write in their statements are checked: anything but a plain name is refused

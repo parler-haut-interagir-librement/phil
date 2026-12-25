@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7210751786063a60c321291fbae86753c18d66e1b63b2a41c07ab368f8e23470 -->
+<!-- phil-dev source-sha256=7f91fb578b183a887838d7a9c2eca6c76e646a0cf9e93235d0e99be77c73e422 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,11 @@ La prochaine version est la 0.3.0-alpha.
   `--phil-space-md`. Une application qui donnait une valeur à `--phil-color-accent-soft`, `--phil-color-border-strong`,
   `--phil-color-surface-muted`, `--phil-color-danger`, `--phil-space-s` ou `--phil-space-m` pour ce tableau la donne à
   ceux-ci.
+
+### Sécurité
+
+- Refuse `phil/data-table-export` avant la 0.2.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.2.1-alpha - 2026-12-22
 

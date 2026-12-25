@@ -65,6 +65,8 @@ return [
     'form.update' => 'Mettre à jour mon avis',
     'error.expired' => 'Ce formulaire a expiré ou ne vient pas de ce site : connectez-vous et réessayez.',
     'error.rejected' => 'Cet envoi n’a pas pu être accepté. Veuillez réessayer.',
+    // The text of the refusal itself, which the page translates.
+    'This review was changed at the same moment: reload the page and try again.' => 'Cet avis a été modifié au même moment : rechargez la page et réessayez.',
     'rules.title' => 'Comment les avis sont modérés',
     'rules.intro' => 'Chaque avis est publié, les négatifs comme les positifs. Un avis n’est retiré que selon l’un de ces critères :',
     'rules.contest' => 'L’auteur d’un avis retiré peut contester le retrait une fois, preuves à l’appui.',

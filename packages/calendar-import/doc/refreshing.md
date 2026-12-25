@@ -53,12 +53,14 @@ An occurrence changed by a `RECURRENCE-ID` has its own key, so it is added, chan
    was read before keeps its last version, so that a broken line in a feed is not read as a removal.
 6. The overrides of the source are applied to the drafts, and a field an editor replaced that the source changed too
    is reported as a conflict of its change.
-7. The state is saved, and an `ImportOutcome` returned.
+7. The state is saved, and an `ImportOutcome` returned. When another refresh of the source saved its state first, this
+   one saves nothing: its outcome is `superseded`, without a change, since the other refresh gave them.
 
 | `ImportOutcome` | Holds |
 |---|---|
 | `read` | whether a calendar was read this time |
-| `state` | the state saved |
+| `superseded` | whether another refresh of the source saved its state first |
+| `state` | the state saved, or the one kept when superseded |
 | `changes` | the `Change`s: kind (`Added`, `Changed`, `Removed`), key, draft (not for a removal), reason, conflicts |
 | `drafts` | the draft of every event read, by key |
 | `rejected` | the events refused, each with its `Rejection` |
@@ -124,7 +126,7 @@ belongs to no calendar library, and an adapter of the application turns it into 
 
 | Port | Keeps | Implemented by |
 |---|---|---|
-| `State\SourceStateStore` | the `SourceState` of each source: snapshot, validators, times, failure | the application or a bundle (a table, a cache) |
+| `State\SourceStateStore` | the `SourceState` of each source: snapshot, validators, times, failure, version | the application or a bundle (a table, a cache) |
 | `Override\OverrideStore` | the `EditorOverride`s of each source | the application or a bundle |
 
 The tests use in-memory stores, under `tests/Double`; they are not part of the library, which keeps nothing from one

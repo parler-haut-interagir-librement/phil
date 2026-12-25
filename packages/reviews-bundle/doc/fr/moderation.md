@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfe5edb413901ce214dac8dcf13d24c2fa1dbcdf05d84d57e2aa608e7323dfcf -->
+<!-- phil-dev source-sha256=4a94bbcbb78bbd4c191af971ff3c6f34bdc39d03ee58915919fd6dcc29770fe7 -->
 # Modération
 
 Chaque avis est publié dès qu'il est écrit, les négatifs comme les positifs. Aucun n'est écarté d'une liste, et aucun
@@ -29,6 +29,9 @@ $reviews->withdraw($review->id, 'off-topic');   // ReviewRefused for a code that
 
 Un avis retiré quitte les listes et les notes, garde son critère et le moment de son retrait, et son auteur le voit
 toujours, avec le critère, sur la page du sujet. `ReviewWithdrawn` est émis.
+
+Un changement fait au même moment ne le republie jamais : une modification, une réponse ou une contestation lue avant le
+retrait est revérifiée sur l'avis retiré, et refusée là où les règles le disent.
 
 ## Les signalements par phil/moderation-bundle
 

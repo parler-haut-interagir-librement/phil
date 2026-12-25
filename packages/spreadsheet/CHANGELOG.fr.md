@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15477891ce0e3d459ba5200db7b6a51d0e779925d61aca4dc74d5a378dc38c00 -->
+<!-- phil-dev source-sha256=b67bf6af7afcd3cbde06dc815975bb2fad9e03df8c06ced5a2cb3fcf0f6b7410 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/spreadsheet` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- La protection des formules garde aussi comme texte une cellule qui commence par un saut de ligne ou par un `＝`, `＋`,
+  `－` ou `＠` pleine largeur, que certains tableurs lisent comme les signes ASCII : elle allait sans apostrophe dans un
+  fichier CSV (OWASP, injection CSV).
 
 ## 0.3.0-alpha - 2026-12-18
 

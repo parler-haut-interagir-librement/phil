@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c24922af249f97a13283e7f10aa3ebfd6663d2b41a5c9db021122ebae8f8105 -->
+<!-- phil-dev source-sha256=080d5adfd3645e19b752651317d86b3c40de25c1f7293011fd5bb2d1a9bdaf24 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.4-alpha.
+
+### Sécurité
+
+- Refuse `phil/media-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
+- `FileInfected` et `FileFlagged` portaient tel quel le nom que l'expéditeur a donné : un saut de ligne forgeait une ligne
+  dans le journal d'un écouteur, et une marque de direction montrait `exe.png` pour un autre fichier. Le nom des
+  événements et de la quarantaine, la vôtre comprise, est maintenant en UTF-8 valide, sans caractère de contrôle ni de
+  formatage, 255 octets au plus. Exige `ext-mbstring`.
 
 ### Modifié
 

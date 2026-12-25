@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b135db5c5234c5dc273cc558f0402de44d5cc5f8690ce00f91e4aad43e593cf4 -->
+<!-- phil-dev source-sha256=163c06a51947fa426267972ef9e0ce126d9b3ebbbb7e8d71fd2ae3a50fca8c63 -->
 # Rafraîchir une source
 
 `CalendarImporter` relit une source et dit ce qui a changé depuis sa dernière lecture. Il ne garde rien lui-même :
@@ -58,12 +58,15 @@ séparément.
    comme une suppression.
 6. Les surcharges de la source sont appliquées aux brouillons, et un champ qu'un éditeur a remplacé et que la source
    a aussi modifié est signalé comme un conflit de son changement.
-7. L'état est enregistré, et un `ImportOutcome` est retourné.
+7. L'état est enregistré, et un `ImportOutcome` est retourné. Quand un autre rafraîchissement de la source a enregistré
+   son état avant, celui-ci n'enregistre rien : son résultat est `superseded`, sans changement, puisque l'autre les a
+   donnés.
 
 | `ImportOutcome` | Contient |
 |---|---|
 | `read` | si un calendrier a été lu cette fois |
-| `state` | l'état enregistré |
+| `superseded` | si un autre rafraîchissement de la source a enregistré son état avant |
+| `state` | l'état enregistré, ou celui qui est gardé quand un autre est passé avant |
 | `changes` | les `Change` : genre (`Added`, `Changed`, `Removed`), clé, brouillon (aucun pour une suppression), raison, conflits |
 | `drafts` | le brouillon de chaque événement lu, par clé |
 | `rejected` | les événements refusés, chacun avec sa `Rejection` |
@@ -131,7 +134,7 @@ propres événements (voir [Points d'extension](extension-points.md)).
 
 | Port | Garde | Implémenté par |
 |---|---|---|
-| `State\SourceStateStore` | le `SourceState` de chaque source : instantané, validateurs, heures, échec | l'application ou un bundle (une table, un cache) |
+| `State\SourceStateStore` | le `SourceState` de chaque source : instantané, validateurs, heures, échec, version | l'application ou un bundle (une table, un cache) |
 | `Override\OverrideStore` | les `EditorOverride` de chaque source | l'application ou un bundle |
 
 Les tests utilisent des magasins en mémoire, sous `tests/Double` ; ils ne font pas partie de la bibliothèque, qui ne

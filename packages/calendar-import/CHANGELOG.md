@@ -8,10 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.4-alpha.
+The next version is 0.3.0-alpha.
+
+**To do when upgrading**: make your `SourceStateStore` keep `SourceState::$version` and return whether it saved, as
+[Extension points](doc/extension-points.md#keeping-the-state-of-a-source) shows; the states already kept are at 0.
 
 ### Security
 
+- **Break.** Of two refreshes of a source at the same moment, the slower one replaced the snapshot of the faster one with
+  an older read, and both announced the same changes, which an application wrote twice. `SourceState` has a `version`,
+  and `SourceStateStore::save()` returns a `bool`: it writes only over the version the state was made from. The refresh
+  that finds another one saved first gives an `ImportOutcome` that is `superseded`, without a change or a draft, with the
+  state kept.
 - Every line of a text was read before a bound on what it holds applied: 1 MB of short lines took 75 MB of memory. Lines
   are now read one at a time, and `ReaderLimits` gains `lines`, 200,000 by default and 5,000,000 at most, named by
   `Limit::Lines`. An application that raised `events` raises `lines` with it. The first error of a text is now the first

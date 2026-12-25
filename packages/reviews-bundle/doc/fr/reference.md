@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22e7f707d15ae38a0fab4b959250f7ad7c7533af9221c8d9de44784c396c0553 -->
+<!-- phil-dev source-sha256=ab8bdc0bb146e2418c0d3cd59b26d85bd211dfee257e44a9d47717ffe2c89f8d -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -31,6 +31,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\InvalidReview` | Une valeur refusée. |
 | `Domain\Exception\ReviewRefused` | Une action que les règles refusent ; son message peut être affiché. |
 | `Domain\Exception\DuplicateReview` | Un second avis que le dépôt a refusé. |
+| `Domain\Exception\StaleReview` | Un avis que le dépôt n'a pas enregistré, parce qu'il a changé depuis sa lecture. |
 
 ## Application
 

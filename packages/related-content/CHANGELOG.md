@@ -10,6 +10,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Security
+
+- A computation reads no pin or typed relation once the list is full, nor past `maxCandidates` of them: every one was
+  read from the source before the list was cut to `limit`, so an item with thousands of relations cost as many reads.
+  What `SimilarItems` and `PairCounts` give past the limit they were asked is left out too.
+- `KeywordIndex` refuses a `broaderFactor` that is not a number, which made every score of the index one.
+
 ### Changed
 
 - The development requirements take `phil/url` 0.2, the minor version published on 2026-12-15, and no earlier one.

@@ -12,8 +12,8 @@ the number of rows: an export of a million answers runs in a background job with
 
 Every cell has a type stated by the code, never guessed from its text: a text, a number, a boolean, a date, a date
 and time, a time of day, or nothing. A postal code or a product code written as text keeps its leading zeros, and
-reads back as text. A text a spreadsheet would run as a formula — `=`, `+`, `-`, `@`, a tab or a carriage return at
-its start — is kept as text by default (OWASP, CSV injection).
+reads back as text. A text a spreadsheet would run as a formula — `=`, `+`, `-`, `@`, also in full width, a tab,
+a carriage return or a line feed at its start — is kept as text by default (OWASP, CSV injection).
 
 The readers take files nobody checked: the size of the file, the entries of an archive, the bytes of each part as
 they are uncompressed, the rows, columns and cells are bounded; an entry outside the archive's root, a document type

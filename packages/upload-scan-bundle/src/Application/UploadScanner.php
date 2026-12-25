@@ -21,6 +21,8 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class UploadScanner
 {
+    private const int MAX_NAME_BYTES = 255;
+
     private const string UNPREPARED = 'The file could not be copied whole for the scan.';
 
     /**
@@ -121,6 +123,7 @@ final readonly class UploadScanner
      */
     private function conclude(ScanResult $result, mixed $source, string $name, string $context): Inspection
     {
+        $name = $this->shown($name);
         $decision = $this->policy->decide($result);
 
         if (null !== $result->signature) {
@@ -135,6 +138,16 @@ final readonly class UploadScanner
         }
 
         return new Inspection($result, $decision);
+    }
+
+    /**
+     * The name the sender gave, as a listener can log or show it: valid UTF-8, without the control and formatting
+     * characters that break a line or turn the text around, 255 bytes at most.
+     */
+    private function shown(string $name): string
+    {
+        // Repaired first: on invalid UTF-8, the expression would give null.
+        return mb_strcut((string) preg_replace('/[\p{Cc}\p{Cf}]+/u', '', mb_scrub($name, 'UTF-8')), 0, self::MAX_NAME_BYTES, 'UTF-8');
     }
 
     /**

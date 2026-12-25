@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2439c6ad666c2ee3c705c23c8e7f831db4812aebaf6fb07232e10bee3578e284 -->
+<!-- phil-dev source-sha256=10ec125b1a996f2bbdc7c812fe0d790f019333e756c8edae29fa79fe19c9a28d -->
 # Quarantaine et événements
 
 ## La quarantaine
@@ -127,7 +127,7 @@ une intégration ou une nouvelle analyse :
 
 | Propriété | Valeur |
 |---|---|
-| `name` | Le nom que l'expéditeur a donné au fichier. Ne vous y fiez jamais comme chemin. |
+| `name` | Le nom que l'expéditeur a donné au fichier, en UTF-8 valide, sans caractère de contrôle ni de formatage, 255 octets au plus ; il peut être vide. Ne vous y fiez jamais comme chemin, et échappez-le dans une page. |
 | `signature` | La signature trouvée par l'antivirus, en ASCII imprimable. |
 | `context` | La provenance : `upload`, le `context` d'une contrainte, `media`, `document_import`, `rescan.<target>`. |
 | `quarantineId` | L'identifiant dans la quarantaine, ou `null`. |

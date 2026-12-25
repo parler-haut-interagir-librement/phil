@@ -28,6 +28,12 @@ final class Sql
      */
     public static function insertUnlessPresent(Connection $connection, string $table, array $row, array $key): bool
     {
+        foreach ([...array_keys($row), ...$key] as $column) {
+            if (1 !== preg_match('/^[a-z_][a-z0-9_]*$/D', $column)) {
+                throw new LogicException(\sprintf('"%s" is not a column of the newsletter.', $column));
+            }
+        }
+
         $platform = $connection->getDatabasePlatform();
         $into = \sprintf('INTO %s (%s) VALUES (%s)', $table, implode(', ', array_keys($row)), implode(', ', array_fill(0, \count($row), '?')));
         $sql = match (true) {

@@ -28,3 +28,10 @@ first bytes, never by a file name or a media type someone gave. `mediaType` says
 | `PngWriter` | PNG, JPEG, WebP | drawn with GD, fitted and centred, transparency blended on the light colour |
 
 Keep a light margin inside the logo itself and a strong contrast around it: the zone's own modules are light.
+
+## An SVG logo
+
+An SVG is kept as it is: `Logo` checks its size and that it is an SVG, never what it holds, and `dataUri()` does not
+purify it. In the `<image>` of `SvgWriter` it runs no script and loads nothing; the same `data:` URI opened as a page, or
+the bytes written inline, would. Take the logo from the configuration of the application, never from a visitor, or
+purify it first, with `phil/svg-sanitizer` for instance.

@@ -73,7 +73,7 @@ final class RenderStash
      */
     public function restore(string $html): string
     {
-        $put = fn (array $match): string => $match[1] === $this->nonce && isset($this->kept[(int) $match[2]]) ? $this->kept[(int) $match[2]] : $match[0];
+        $put = fn (array $match): string => hash_equals($this->nonce, $match[1]) && isset($this->kept[(int) $match[2]]) ? $this->kept[(int) $match[2]] : $match[0];
         $html = preg_replace_callback(self::ALONE, $put, $html) ?? $html;
 
         return preg_replace_callback(self::INLINE, $put, $html) ?? $html;

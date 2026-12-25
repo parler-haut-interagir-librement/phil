@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=958e4953f4169a65e2a3f218de97d377c94626cf0543d4ebf91a34270a663563 -->
+<!-- phil-dev source-sha256=38022bf1c81a4849f7c18c9df8ae081138e9052b274784a63fb1f31e4d42a7ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,11 @@ Développement seulement.
   principale, en plus de la 0.4 et de la 0.5.
 - Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
   plus ancienne.
+
+### Sécurité
+
+- Refuse `phil/media-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-11-18
 

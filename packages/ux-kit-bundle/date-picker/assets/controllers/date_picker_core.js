@@ -8,7 +8,7 @@ const CELLS = 42;
 /** A date as `YYYY-MM-DD`, from a time of day at midnight UTC: no shift of the clock ever moves a day. */
 export const iso = (time) => new Date(time).toISOString().slice(0, 10);
 
-/** The time at midnight UTC of a `YYYY-MM-DD`; null for anything else. */
+/** The time at midnight UTC of a `YYYY-MM-DD`; null for anything else, a day the calendar does not have included. */
 export function parse(text) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(text ?? '')) {
         return null;
@@ -16,7 +16,8 @@ export function parse(text) {
 
     const time = Date.parse(`${text}T00:00:00Z`);
 
-    return Number.isNaN(time) ? null : time;
+    // V8 reads February 30 as March 2: a day that comes back another was never one.
+    return Number.isNaN(time) || iso(time) !== text ? null : time;
 }
 
 /** The six weeks a month is shown on, as times, starting on `firstDay` (0 for Sunday). */

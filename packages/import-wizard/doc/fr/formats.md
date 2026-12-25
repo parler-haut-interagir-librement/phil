@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db7aab89862d022d37eb656b8cf94072602c8ea30a070c65e23914c90f76e081 -->
+<!-- phil-dev source-sha256=79897c9e4e0e5133a0efdb2a721d6f5250dd39caf26d6a66954989220e61b411 -->
 # Formats
 
 ## Le CSV lu
@@ -83,8 +83,8 @@ sont refusés avec `SourceRefused`.
 
 `CsvWriter` écrit de l'UTF-8 avec CRLF, une marque d'ordre des octets en premier pour qu'un tableur lise les accents, et
 met entre guillemets une cellule qui contient le délimiteur, le guillemet, un saut de ligne ou une espace à l'une de ses
-extrémités. Une cellule qu'un tableur exécuterait comme une formule — commençant par `=`, `+`, `-`, `@`, une tabulation
-ou un retour chariot, et qui n'est pas un nombre — est écrite après une apostrophe, et `CsvRowSource` retire cette
+extrémités. Une cellule qu'un tableur exécuterait comme une formule — commençant par `=`, `+`, `-`, `@`, aussi en
+pleine largeur, une tabulation, un retour chariot ou un saut de ligne, et qui n'est pas un nombre — est écrite après une apostrophe, et `CsvRowSource` retire cette
 apostrophe quand le fichier revient. `guardFormulas: false` désactive les deux.
 
 `TemplateFile::csv()` écrit l'en-tête de chaque colonne d'un profil, et `TemplateFile::filename()` le nom sous lequel

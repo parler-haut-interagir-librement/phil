@@ -161,7 +161,7 @@ give the file as it was uploaded, for the application's own use.
 
 ## Photos kept on their side
 
-Before 0.7.2, the orientation of a photo was not read: its width and height were those of the file, and it was rendered
+Before 0.8.0, the orientation of a photo was not read: its width and height were those of the file, and it was rendered
 on its side. After the update, run this command once:
 
 ```bash

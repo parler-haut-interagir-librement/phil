@@ -70,6 +70,7 @@ final class KeywordIndexTest extends TestCase
         yield 'infinite weight' => [\INF, 0.0, 'topics weight is INF'];
         yield 'not a number' => [\NAN, 0.0, 'topics weight is NAN'];
         yield 'negative factor' => [1.0, -0.01, 'topics broaderFactor is -0.01; it must lie between 0 and 1.'];
+        yield 'a factor that is not a number' => [1.0, \NAN, 'topics broaderFactor is NAN; it must lie between 0 and 1.'];
         yield 'factor above one' => [1.0, 1.01, 'topics broaderFactor is 1.01; it must lie between 0 and 1.'];
     }
 

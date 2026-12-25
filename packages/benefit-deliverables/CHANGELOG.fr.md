@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dcc4313e9e64b8f178f5f5df5bf43ddba37267837ec312a70fbf019002b65c29 -->
+<!-- phil-dev source-sha256=7af85ea306556ef86567fe01e8c9a42bd42710917d2d7315171a11826675d6fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/benefit-deliverables` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- Exige `phil/spreadsheet` 0.3.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.1-alpha - 2026-12-22
 

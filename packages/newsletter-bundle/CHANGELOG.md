@@ -134,6 +134,10 @@ campaigns are refused. See [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
   members](doc/campaigns.md#templates-of-administrators-and-members).
 - The address of a subscriber no longer reaches the logs of Messenger when a mail server refuses it: `MailNotSent` names
   the message, the class of the failure and its code.
+- **Break.** The body of a campaign holds 262,144 bytes at most, `Campaign::MAX_BODY_BYTES`, the bound its preview already
+  had: it is laid out again for each recipient. A longer one is refused with `InvalidNewsletterValue`, and one already
+  kept can no longer be read: shorten it before the upgrade.
+- The names of the columns the DBAL stores insert are checked before any query. None came from a request.
 - Whoever typed the address of an active subscriber on the form of a list with a double opt-in subscribed them at once,
   even to a list they had left, and the proof said that they had consented: the confirmation is now sent to them first.
   See [Lists and subscribers](doc/subscriptions.md#lists-and-subscribers).

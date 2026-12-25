@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc81575fefeae466b05f331b668fa74e602170132578c7b1e07f9d676b09d00e -->
+<!-- phil-dev source-sha256=027acf3186b0bed2ebb052aace01414efdccec3ae6a5866b1768c98b91ea6829 -->
 # Points d'extension
 
 La bibliothèque en est à ses versions `0.x` : ses ports, ses objets-valeurs et ses exceptions peuvent changer dans une
@@ -19,6 +19,39 @@ protocole.
 
 Un magasin garde le `Snapshot` tel que `toArray()` l'écrit — des tableaux simples, petits, sans les textes du flux —
 à côté des validateurs, des heures et de l'échec de la source. Il ne garde aucun état en mémoire entre deux requêtes.
+
+### Garder l'état d'une source
+
+Un magasin garde aussi `SourceState::$version`, et `save()` n'écrit un état que si la version gardée est celle d'avant,
+en une seule opération : deux processus peuvent rafraîchir une source au même moment, et le plus lent remplacerait
+l'instantané du plus rapide par une lecture plus ancienne. En SQL, avec une table unique par source :
+
+```php
+public function save(SourceState $state): bool
+{
+    $row = [/* the snapshot, the validators, the times, the failure */ 'version' => $state->version];
+
+    if (0 < $this->connection->update('calendar_source', $row, ['id' => $state->sourceId, 'version' => $state->version - 1])) {
+        return true;
+    }
+
+    if (1 !== $state->version) {
+        return false;
+    }
+
+    try {
+        $this->connection->insert('calendar_source', ['id' => $state->sourceId, ...$row]);
+
+        return true;
+    } catch (UniqueConstraintViolationException) {
+        return false;
+    }
+}
+```
+
+`load()` redonne la version au `SourceState` qu'il construit. Une table faite avant les versions reçoit la colonne avec
+0 par défaut. Une source effacée pendant sa lecture reste effacée, sauf quand son état était à 0 : un magasin ne peut
+pas la distinguer d'une source neuve.
 
 ## Écrire dans un calendrier
 

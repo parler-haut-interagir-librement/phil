@@ -73,6 +73,8 @@ final class ReviewTables
                 ->addColumn(self::column('contest_settled_at', Types::DATETIME_UTC_IMMUTABLE, false))
                 ->addColumn(self::column('helpful_count', Types::INTEGER, true))
                 ->addColumn(self::column('unhelpful_count', Types::INTEGER, true))
+                // A default, so that the migration that adds the column passes over the reviews already there.
+                ->addColumn(self::column('version', Types::INTEGER, true)->edit()->setDefaultValue(0)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName('uniq_phil_review_author')->setUnquotedColumnNames('subject_type', 'subject_id', 'author')->create())
                 ->addIndex(Index::editor()->setUnquotedName('idx_phil_review_subject')->setUnquotedColumnNames('subject_type', 'subject_id', 'status', 'written_at')->create())

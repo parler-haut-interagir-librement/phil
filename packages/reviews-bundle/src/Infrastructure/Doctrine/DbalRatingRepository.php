@@ -9,6 +9,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\ReviewsBundle\Domain\Contract\RatingRepository;
+use Phil\ReviewsBundle\Domain\Exception\InvalidReview;
 use Phil\ReviewsBundle\Domain\Status\Origin;
 use Phil\ReviewsBundle\Domain\Status\ReviewStatus;
 use Phil\ReviewsBundle\Domain\ValueObject\BayesianPrior;
@@ -111,6 +112,10 @@ final readonly class DbalRatingRepository implements RatingRepository
     #[Override]
     public function ranking(string $type, int $limit): array
     {
+        if ($limit < 1) {
+            throw InvalidReview::because('A ranking takes a limit of at least 1.');
+        }
+
         $ranking = [];
 
         foreach ($this->connection->fetchAllAssociative(

@@ -19,6 +19,11 @@ The next version is 0.3.0-alpha.
 - The recipes the templates call are declared in `composer.json`: the kit logs those the application has not installed,
   with the commands that install them.
 
+### Security
+
+- Refuses `phil/media-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.2.0-alpha - 2026-12-22
 
 ### Added

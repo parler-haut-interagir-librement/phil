@@ -24,6 +24,9 @@ use Psr\Clock\ClockInterface;
  * too is reported. A source that fails keeps its last snapshot, and its failure is dated; an event refused this time
  * that was read before keeps its last version, rather than being removed.
  *
+ * Of two refreshes of one source at the same moment, the first to finish saves its state; the other saves nothing and
+ * gives no change, so that no event is announced twice and no newer snapshot is replaced by an older one.
+ *
  * The importer keeps nothing itself: states and overrides are behind their ports.
  */
 final readonly class CalendarImporter
@@ -46,18 +49,16 @@ final readonly class CalendarImporter
             $fetched = $this->source->fetch($source, $state->validators);
         } catch (SourceUnavailable $sourceUnavailable) {
             $state = $state->failed(new SourceFailure($sourceUnavailable->kind, $sourceUnavailable->getMessage(), $now, $sourceUnavailable->status));
-            $this->states->save($state);
 
-            return ImportOutcome::unchanged($state);
+            return $this->saved(ImportOutcome::unchanged($state));
         }
 
         $result = $fetched->result;
 
         if (!$result instanceof ReadResult) {
             $state = $state->notModified($fetched->validators, $now);
-            $this->states->save($state);
 
-            return ImportOutcome::unchanged($state);
+            return $this->saved(ImportOutcome::unchanged($state));
         }
 
         $versions = [];
@@ -107,9 +108,8 @@ final readonly class CalendarImporter
         }
 
         $state = $state->succeeded($snapshot, $fetched->validators, $now);
-        $this->states->save($state);
 
-        return ImportOutcome::imported($state, $changes, $drafts, $result->rejected);
+        return $this->saved(ImportOutcome::imported($state, $changes, $drafts, $result->rejected));
     }
 
     /**
@@ -131,5 +131,14 @@ final readonly class CalendarImporter
         }
 
         return $outcomes;
+    }
+
+    private function saved(ImportOutcome $outcome): ImportOutcome
+    {
+        $id = $outcome->state->sourceId;
+
+        return $this->states->save($outcome->state)
+            ? $outcome
+            : ImportOutcome::superseded($this->states->load($id) ?? new SourceState($id));
     }
 }

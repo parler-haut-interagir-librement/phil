@@ -123,7 +123,7 @@ found it:
 
 | Property | Value |
 |---|---|
-| `name` | The name the sender gave the file. Never trust it as a path. |
+| `name` | The name the sender gave the file, in valid UTF-8, without control or formatting characters, 255 bytes at most; it may be empty. Never trust it as a path, and escape it in a page. |
 | `signature` | The signature the antivirus found, printable ASCII. |
 | `context` | Where it came from: `upload`, a constraint's `context`, `media`, `document_import`, `rescan.<target>`. |
 | `quarantineId` | The identifier in the quarantine, or `null`. |

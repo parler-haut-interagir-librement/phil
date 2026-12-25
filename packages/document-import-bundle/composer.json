@@ -35,9 +35,9 @@
         "symfony/dependency-injection": "^8.2"
     },
     "require-dev": {
-        "phil/media-bundle": "^0.7@dev",
+        "phil/media-bundle": "^0.8@dev",
         "phil/upload-scan": "^0.1@dev",
-        "phil/upload-scan-bundle": "^0.2@dev",
+        "phil/upload-scan-bundle": "^0.2.4@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",
@@ -51,6 +51,8 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/media-bundle": "<0.8",
+        "phil/upload-scan-bundle": "<0.2.4",
         "twig/twig": "<3.32.1"
     },
     "suggest": {

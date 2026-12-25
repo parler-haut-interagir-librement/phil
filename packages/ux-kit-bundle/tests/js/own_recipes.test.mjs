@@ -636,6 +636,11 @@ test('date picker: a date and its time', () => {
     assert.equal(parse('2026-03-15'), Date.UTC(2026, 2, 15));
     assert.equal(parse('15/03/2026'), null);
     assert.equal(parse('2026-13-45'), null);
+    for (const none of ['2026-02-30', '2026-02-29', '2026-04-31', '2026-01-00']) {
+        assert.equal(parse(none), null, `${none} is not a day`);
+    }
+    assert.equal(parse('2028-02-29'), Date.UTC(2028, 1, 29));
+    assert.equal(parse('2026-12-31'), Date.UTC(2026, 11, 31));
     assert.equal(parse(null), null);
 });
 

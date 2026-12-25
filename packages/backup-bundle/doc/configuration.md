@@ -13,6 +13,7 @@ phil_backup:
     key: null                                   # '%env(PHIL_BACKUP_KEY)%'; required unless allow_unencrypted
     allow_unencrypted: false                    # true, backups without a key are written in clear; with a key, older ones in clear are read
     media: {}                                   # { uploads: '%kernel.project_dir%/public/uploads' }
+    max_media_entries: 1000000                  # the most files and directories a media archive holds
     require_media_manifest: false               # true, a media archive without a manifest (phil/backup 0.1) is refused
     require_set_manifest: true                  # false, encrypted backups written before phil/backup 0.3 are read
     rotation: { last: 0, daily: 0, weekly: 0, monthly: 0 }
@@ -40,6 +41,7 @@ phil_backup:
 | `key` | string or null | `null` | The backup key, 32 random bytes in base64; read when a command first needs it, so an environment variable works. Required unless `allow_unencrypted` is true. |
 | `allow_unencrypted` | boolean | `false` | Whether backups may be written in clear when `key` is null. A key, when given, is always used, and a backup in clear is then refused by `phil:backup:restore` and `phil:backup:verify` — anyone able to write to the backup storage could have put it there — unless this is true, for the backups written before the key. |
 | `media` | map of name to directory | `{}` | Media directories backed up beside the database, each by a name of letters, digits, `-` and `_`. |
+| `max_media_entries` | integer, at least 1 | `1000000` | The most files and directories a media archive holds, its manifest aside. Each costs memory to verify, about a hundred bytes; an archive over it is neither written, verified nor restored. |
 | `require_media_manifest` | boolean | `false` | Whether `phil:backup:restore` and `phil:backup:verify` refuse a media archive written before manifests, by phil/backup 0.1: without one, a file replaced or removed since cannot be told. Turn it on once every set kept was written by phil/backup 0.2.0-alpha or later. |
 | `require_set_manifest` | boolean | `true` | Whether `phil:backup:restore` and `phil:backup:verify` refuse an encrypted backup without the manifest of its set, written before phil/backup 0.3: without one, a file of another set renamed beside it cannot be told. Set it to false only while the rotation keeps such backups. |
 | `rotation.last`, `daily`, `weekly`, `monthly` | integers, 0 or more | `0` | How many sets each rule keeps after each `phil:backup:create`; all zero, every set is kept. See phil/backup's rotation (`doc/rotation.md` of that package). |
@@ -57,7 +59,7 @@ phil_backup:
 |---|---|---|---|
 | `Phil\BackupBundle\Infrastructure\Process\ProcessCommandRunner` | — | private | From `binaries`, `timeout`, `warn_after` and `grace_period`, with the `logger` service on the `backup` channel and the `event_dispatcher` service when they exist. |
 | `phil_backup.database_client` | `DatabaseClient` | private | Built by `DatabaseClients::forConnection()` from `connection` and the runner (`PhilBackupBundle::DATABASE_CLIENT`). |
-| `Phil\Backup\Storage\BackupDirectory`, `Phil\Backup\Media\MediaArchive` | — | private | From `directory`, `media` and `require_media_manifest`. |
+| `Phil\Backup\Storage\BackupDirectory`, `Phil\Backup\Media\MediaArchive` | — | private | From `directory`, `media`, `require_media_manifest` and `max_media_entries`. |
 | `Phil\Backup\Encryption\BackupKey`, `BackupCipher` | — | private | Only with a `key`: `BackupKey::fromBase64()` of the key, and the cipher over it. |
 | `Phil\Backup\Rotation\RotationPolicy` | — | private | Only when a rule is above zero. |
 | `Phil\Backup\Restore\RestoreGuard` | — | private | From `%kernel.environment%` and `restore.production_environments`. |

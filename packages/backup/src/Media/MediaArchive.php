@@ -38,11 +38,19 @@ final readonly class MediaArchive
      * @param array<string, string> $directories     each name to its directory
      * @param bool                  $requireManifest whether an archive written before manifests is refused: without
      *                                               one, a file replaced or removed since cannot be told
+     * @param int                   $maxEntries      the most files and directories an archive holds, its manifest aside:
+     *                                               each costs memory to verify, and an archive over it is neither
+     *                                               written nor read
      */
     public function __construct(
         private array $directories,
         private bool $requireManifest = false,
+        private int $maxEntries = 1_000_000,
     ) {
+        if ($maxEntries < 1) {
+            throw InvalidBackupValue::because('The most entries a media archive holds is at least 1.');
+        }
+
         foreach (array_keys($directories) as $name) {
             if (1 !== preg_match('/^[A-Za-z0-9_-]+$/D', $name)) {
                 throw InvalidBackupValue::because(\sprintf('The media name "%s" holds characters other than letters, digits, "-" and "_".', $name));
@@ -80,8 +88,10 @@ final readonly class MediaArchive
     private function archive(TarWriter $writer): MediaInventory
     {
         $manifest = MediaManifest::create();
+        $entries = 0;
 
         foreach ($this->directories as $name => $directory) {
+            $this->count($entries);
             $writer->addDirectory($name, is_dir($directory) ? fileperms($directory) & 0o7777 : 0o755, is_dir($directory) ? (int) filemtime($directory) : 0);
 
             foreach (MediaTree::entries($directory) as $relative => $entry) {
@@ -92,6 +102,8 @@ final readonly class MediaArchive
 
                     continue;
                 }
+
+                $this->count($entries);
 
                 if ($entry->isDir()) {
                     $writer->addDirectory($path, (int) $entry->getPerms(), (int) $entry->getMTime());
@@ -120,12 +132,18 @@ final readonly class MediaArchive
      */
     public function verify(string $file): MediaInventory
     {
+        return $this->check($file, new TarReader($file));
+    }
+
+    private function check(string $file, TarReader $reader): MediaInventory
+    {
         $files = 0;
+        $entries = 0;
         $seen = [];
         $digests = [];
         $compared = null;
 
-        new TarReader($file)->read(function (TarEntry $entry, Closure $copy, Closure $digest) use ($file, &$files, &$seen, &$digests, &$compared): void {
+        $reader->read(function (TarEntry $entry, Closure $copy, Closure $digest) use ($file, &$files, &$entries, &$seen, &$digests, &$compared): void {
             if (null !== $compared) {
                 throw BackupFailed::because(\sprintf('The media archive %s holds %s after its manifest.', $file, rtrim($entry->name, '/')));
             }
@@ -136,6 +154,7 @@ final readonly class MediaArchive
                 return;
             }
 
+            $this->count($entries);
             [$base, $relative] = $this->target($entry->name);
             $key = hash('xxh128', $base."\0".$relative, true);
 
@@ -159,7 +178,7 @@ final readonly class MediaArchive
         $unlisted = array_filter($digests, \is_string(...));
 
         if ([] !== $unlisted) {
-            new TarReader($file)->read(static function (TarEntry $entry) use ($unlisted, &$mismatches): void {
+            $reader->read(static function (TarEntry $entry) use ($unlisted, &$mismatches): void {
                 if (isset($unlisted[MediaManifest::key($entry->name)])) {
                     $mismatches[] = \sprintf('%s is not in the manifest', $entry->name);
                 }
@@ -171,7 +190,8 @@ final readonly class MediaArchive
 
     /**
      * Writes the files of the archive into their directories, over the files of the same path, once the whole archive
-     * is verified; files the archive does not hold are left. Gives the number of files back.
+     * is verified; files the archive does not hold are left. Gives the number of files back. The archive verified is the
+     * one extracted, even when another file takes its place meanwhile.
      *
      * A file is written into a temporary file of its directory, readable by its owner alone, given its mode, which is
      * then checked, and only then its path, in one step: no other user reads it while it is written, even when its
@@ -180,10 +200,11 @@ final readonly class MediaArchive
      */
     public function extract(string $file): int
     {
-        $this->verify($file);
+        $reader = new TarReader($file);
+        $this->check($file, $reader);
         $files = 0;
 
-        new TarReader($file)->read(function (TarEntry $entry, Closure $copy) use (&$files): void {
+        $reader->read(function (TarEntry $entry, Closure $copy) use (&$files): void {
             if (MediaManifest::NAME === $entry->name) {
                 return;
             }
@@ -225,12 +246,14 @@ final readonly class MediaArchive
     public function prune(string $file): int
     {
         $held = [];
+        $entries = 0;
 
-        new TarReader($file)->read(function (TarEntry $entry) use (&$held): void {
+        new TarReader($file)->read(function (TarEntry $entry) use (&$held, &$entries): void {
             if (MediaManifest::NAME === $entry->name) {
                 return;
             }
 
+            $this->count($entries);
             [$base, $relative] = $this->target($entry->name);
             $held[$base][$relative] = true;
         });
@@ -257,6 +280,13 @@ final readonly class MediaArchive
         }
 
         return $removed;
+    }
+
+    private function count(int &$entries): void
+    {
+        if (++$entries > $this->maxEntries) {
+            throw BackupFailed::because(\sprintf('The media archive holds more than %d files and directories, the most the configuration allows.', $this->maxEntries));
+        }
     }
 
     /**

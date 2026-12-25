@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6a80e0f1db320add987817bad762c92783f2c5dda92d9caaa980ebd96f89079 -->
+<!-- phil-dev source-sha256=8401257deea3486ea6e07691d3a6db1a3a4dc2e8f68ef8057669e79ca7398b52 -->
 # La médiathèque
 
 `MediaLibrary` est le service qu'appelle une application ; `MediaRepository` enregistre ce qu'il change.
@@ -164,7 +164,7 @@ donnent toujours le fichier tel qu'il a été téléversé, pour l'usage de l'ap
 
 ## Les photos gardées couchées
 
-Avant 0.7.2, l'orientation d'une photo n'était pas lue : sa largeur et sa hauteur étaient celles du fichier, et elle
+Avant 0.8.0, l'orientation d'une photo n'était pas lue : sa largeur et sa hauteur étaient celles du fichier, et elle
 était rendue couchée. Après la mise à jour, lancez cette commande une fois :
 
 ```bash

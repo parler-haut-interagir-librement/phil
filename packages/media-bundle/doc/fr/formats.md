@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5b89e99debf300b93db92dc8ecc93211f36b6e971a7a20a86576107845c9303 -->
+<!-- phil-dev source-sha256=c849492ed7c4f3f3be782ee53e0f00dd98404452d16956478b25d4a6d4a4f743 -->
 # Formats et URL
 
 ## Formats
@@ -119,7 +119,7 @@ les garde.
 | JPEG, PNG, WebP | l'étiquette `Orientation` de son EXIF, de 1 à 8 ; toute autre valeur vaut une image droite |
 | AVIF | les propriétés `irot` et `imir` de son image principale ; l'orientation de son EXIF n'est pas appliquée, comme le format le demande |
 
-Les photos gardées par une version antérieure à 0.7.2 sont corrigées par une commande : voyez [Les photos gardées
+Les photos gardées par une version antérieure à 0.8.0 sont corrigées par une commande : voyez [Les photos gardées
 couchées](library.md#les-photos-gardées-couchées).
 
 ## Métadonnées des rendus

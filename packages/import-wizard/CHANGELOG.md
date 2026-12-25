@@ -8,6 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.2-alpha.
+
+### Security
+
+- Refuses `phil/spreadsheet` before 0.3.1-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+- `CsvWriter` also puts an apostrophe before a cell that starts with a line feed or with a full-width `＝`, `＋`, `－` or
+  `＠`, which some spreadsheets read as the ASCII signs (OWASP, CSV injection); `CsvReader` drops it when the file comes
+  back.
+- `Importer` compared the references of each row with the whole pending batch: a large `batchSize` made the time of an
+  import grow with the square of its rows. Each reference is now looked up.
+
 ### Changed
 
 - The development requirements take `phil/spreadsheet` 0.3, the minor version published on 2026-12-18, and no earlier

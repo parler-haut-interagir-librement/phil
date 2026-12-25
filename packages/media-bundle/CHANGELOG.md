@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.7.2-alpha.
+The next version is 0.8.0-alpha.
 
 Run `bin/console phil:media:orientation` once after the update: it corrects the photos kept before it.
 
@@ -29,6 +29,15 @@ Run `bin/console phil:media:orientation` once after the update: it corrects the 
 - The original served to the public keeps its orientation, the only EXIF tag written back: without it, a browser showed
   the stripped photo on its side.
 - The `ETag` of the files served changes once, so that a shared cache lets go of the renderings on their side.
+
+### Security
+
+- **Break.** `MediaLibrary` takes in no file larger than `max_file_bytes`, by default `admin.max_upload_bytes`, 32 MiB: only
+  the explorer had a bound, and a file from any other source, such as a book, an imported image or a recording, was read
+  whole in memory whatever its size. Raise `max_file_bytes` for longer recordings. A file that grows while it is read is
+  refused too. Without the bundle, the last argument of `MediaLibrary`, `maxBytes`, is null: no bound.
+- `DoctrineMediaReferences::detach()` refuses a reference that is not a column of a medium, before any query: its names go
+  into the query as they are. The library only gives it those `of()` found.
 
 ## 0.7.1-alpha - 2026-12-22
 

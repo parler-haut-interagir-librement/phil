@@ -77,8 +77,8 @@ columns together than `SourceLimits::$maxColumns` are refused with `SourceRefuse
 
 `CsvWriter` writes UTF-8 with CRLF, a byte order mark first so that a spreadsheet reads the accents, and quotes a cell
 that holds the delimiter, the quote, a line break or a space at either end. A cell that a spreadsheet would run as a
-formula — starting with `=`, `+`, `-`, `@`, a tab or a carriage return, and not a number — is written after an
-apostrophe, and `CsvRowSource` drops that apostrophe when the file comes back. `guardFormulas: false` turns both off.
+formula — starting with `=`, `+`, `-`, `@`, also in full width, a tab, a carriage return or a line feed, and not a
+number — is written after an apostrophe, and `CsvRowSource` drops that apostrophe when the file comes back. `guardFormulas: false` turns both off.
 
 `TemplateFile::csv()` writes the header of each column of a profile, and `TemplateFile::filename()` the name to offer
 it under, `<type>-template.csv`. `RejectedRowsFile` is described in [The dry run](dry-run.md#the-file-of-rejected-rows).

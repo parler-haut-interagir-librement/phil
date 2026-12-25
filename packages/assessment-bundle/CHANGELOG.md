@@ -17,6 +17,10 @@ The next version is 0.1.2-alpha.
 - The notices of the pages are marked `data-slot="alert"`, without the class `isAlert`, which `phil/ux-css` 0.9 no longer
   has. They need `phil/ux-css` 0.8 or later: with an earlier one, they lose their look.
 
+### Security
+
+- Requires `phil/import-wizard` 0.3.2-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Changed

@@ -23,6 +23,11 @@ your own keeps their contracts: a second review of a subject by its author throw
 constraint of the store, a second vote replaces the first, the counts of the votes are written from the votes only,
 and a computation of the ratings is idempotent and serialised on its subject.
 
+`save()` writes a review only while the store still holds the version it was read at, `Review::$version`, and gives it
+the next one, in one statement; otherwise it writes nothing and throws `StaleReview`. `forgetResponses()` gives the next
+version too. Without it, an edit read before a withdrawal publishes the withdrawn review again. `published()` and
+`ranking()` refuse a limit under 1, and `published()` an offset under 0, with `InvalidReview`.
+
 ## Events
 
 | Event | When |

@@ -9,7 +9,9 @@
 | `phil/timed-text` | `^0.1` | The instants of the chapters and cues the player shows |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/messenger` | `^8.2` | The bundle, its configuration and its jobs |
 | `symfony/ux-twig-component` | `^3.7`, optional | The player component |
-| `phil/media-bundle` | `^0.1.1`, optional | Uploads, local copies and storage of the jobs; its `MediaLibrary::readOriginal()` streams the original into the copy |
+| `phil/media-bundle` | `^0.8`, optional | Uploads, local copies and storage of the jobs; its `MediaLibrary::readOriginal()` streams the original into the copy |
+
+The media library takes in no file over `phil_media.max_file_bytes`, 32 MiB by default: raise it for longer recordings.
 
 ## Enabling the bundle
 

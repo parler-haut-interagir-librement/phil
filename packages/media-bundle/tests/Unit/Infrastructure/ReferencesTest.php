@@ -9,6 +9,7 @@ use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Types\Exception\InvalidType;
 use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
 use Doctrine\ORM\EntityManager;
+use InvalidArgumentException;
 use Phil\MediaBundle\Application\DeleteBehaviour;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaReference;
@@ -25,6 +26,7 @@ use Phil\MediaBundle\Tests\Unit\Fixtures\Entity\Page;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Entity\Post;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\Clock\MockClock;
@@ -112,6 +114,31 @@ final class ReferencesTest extends TestCase
         self::assertSame([null, null, null], array_map(fn (int $id): ?MediaId => $this->entityManager->find(Post::class, $id)?->cover, [1, 2, 3]));
         self::assertSame($media->id, $this->entityManager->find(Post::class, 1)?->banner->value);
         self::assertSame(DeleteBehaviour::Restrict, new DoctrineMediaReferences($this->entityManager)->of($id)[0]->behaviour);
+    }
+
+    /**
+     * @param class-string $entity
+     */
+    #[TestWith([Post::class, 'title'])]
+    #[TestWith([Post::class, 'cover = NULL, e.banner'])]
+    #[TestWith([stdClass::class, 'cover'])]
+    #[TestWith([Page::class, 'cover'])]
+    public function testAReferenceToNoColumnOfAMediumIsRefused(string $entity, string $field): void
+    {
+        $id = MediaId::fromString($this->upload()->id);
+        $this->entityManager->persist(new Post(1, $id, $id));
+        $this->entityManager->flush();
+
+        $references = new DoctrineMediaReferences($this->entityManager);
+
+        try {
+            $references->detach($id, new MediaReference($entity, $field, 1, DeleteBehaviour::SetNull));
+            self::fail('The names went into the query.');
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertSame(\sprintf('"%s::$%s" is not a column that refers to a medium.', $entity, $field), $invalidArgumentException->getMessage());
+        }
+
+        self::assertCount(2, $references->of($id));
     }
 
     public function testADeletionRespectsTheRecordsThatShowTheMedium(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8322c21088fc50ef096cf79350b1b619f715f99b82c49af122b65bc17218615 -->
+<!-- phil-dev source-sha256=a5a9eff914a910a5efb2f60e0b546aa680d100b089c0f5108c9140a223833134 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.9-alpha.
 
 ### Sécurité
 
+- Refuse `phil/media-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
 - Exige `phil/social-cards` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées. L'aperçu d'un lien ne meurt plus sur une page de quelques Kio dont l'arbre prendrait des centaines de Mio.
 

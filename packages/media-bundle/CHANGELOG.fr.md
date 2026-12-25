@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62bbe06a3bff014ffd17bf5d1d93194aecd3c60113ced1c856959f4a799bc89e -->
+<!-- phil-dev source-sha256=1c823a21047e48be1d4849c2c82ae9814ca27af6f552da977bdd4587b1fe9f2c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.7.2-alpha.
+La prochaine version est la 0.8.0-alpha.
 
 Lancez `bin/console phil:media:orientation` une fois après la mise à jour : elle corrige les photos gardées avant elle.
 
@@ -31,6 +31,16 @@ Lancez `bin/console phil:media:orientation` une fois après la mise à jour : el
 - L'original servi au public garde son orientation, seule étiquette EXIF réécrite : sans elle, un navigateur montrait
   couchée la photo épurée.
 - L'`ETag` des fichiers servis change une fois, pour qu'un cache partagé laisse tomber les rendus couchés.
+
+### Sécurité
+
+- **Rupture.** `MediaLibrary` ne prend aucun fichier plus gros que `max_file_bytes`, par défaut `admin.max_upload_bytes`,
+  32 Mio : seul l'explorateur avait une borne, et un fichier d'une autre source, comme un livre, une image importée ou un
+  enregistrement, était lu en entier en mémoire quelle que soit sa taille. Relevez `max_file_bytes` pour de plus longs
+  enregistrements. Un fichier qui grossit pendant sa lecture est refusé aussi. Sans le bundle, le dernier argument de
+  `MediaLibrary`, `maxBytes`, est nul : aucune borne.
+- `DoctrineMediaReferences::detach()` refuse une référence qui n'est pas une colonne d'un média, avant toute requête : ses
+  noms vont tels quels dans la requête. La librairie ne lui donne que ceux qu'a trouvés `of()`.
 
 ## 0.7.1-alpha - 2026-12-22
 

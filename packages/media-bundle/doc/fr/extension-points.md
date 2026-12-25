@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20de5ff24a969f73045db9a35a7694c42ee7837f4c99f291207eac6fc8054f48 -->
+<!-- phil-dev source-sha256=18c5c82a96ce31cf09eea3de9195288facd98df7c362930a922efc5975600483 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou redéfinit. Chaque port est un alias que remplace un service
@@ -170,6 +170,7 @@ quel `Transformer`.
 | `formats`, `original` | Les variations des images, leurs transformations, leur qualité et leurs largeurs |
 | `storage_dir`, `filesystem` | L'endroit où les fichiers sont gardés |
 | `secret`, `url_ttl` | Les URL signées |
+| `max_file_bytes` | Le plus gros fichier accepté, `admin.max_upload_bytes` par défaut |
 | `max_pixels` | La plus grande image décodée |
 | `encoders` | Les encodeurs WebP et AVIF |
 | `processor`, `vips_binary` | GD ou libvips |

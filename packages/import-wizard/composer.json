@@ -26,8 +26,11 @@
         "phil/email-address": "^0.1.1@dev"
     },
     "require-dev": {
-        "phil/spreadsheet": "^0.3@dev",
+        "phil/spreadsheet": "^0.3.1@dev",
         "phpunit/phpunit": "^13.4"
+    },
+    "conflict": {
+        "phil/spreadsheet": "<0.3.1"
     },
     "suggest": {
         "phil/spreadsheet": "To read XLSX and ODS sheets with SpreadsheetRowSource"

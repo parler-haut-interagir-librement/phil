@@ -3,7 +3,7 @@
 **Single-use codes in named batches, given once at creation and kept only as keyed hashes, redeemed once.**
 
 phil/access-codes creates batches of codes — download cards sold at a booth, voucher codes printed in a book, keys
-handed to backers — and redeems each code once. A batch has a name, a size up to a million, and an optional expiry.
+handed to backers — and redeems each code once. A batch has a name, a size up to 100,000 by default, and an optional expiry.
 Its codes are drawn by PHP's secure generator from an alphabet without lookalike symbols, Crockford's Base32 by
 default, with a check symbol that catches a mistyped symbol before any lookup: `7KQ2-M9XD-H4TB-H`. The length and the
 entropy are chosen, never below 40 bits.
@@ -29,7 +29,7 @@ show.
 | Part | State |
 |---|---|
 | Alphabets without lookalikes, lookalike letters read as their digit, Luhn mod N check symbol, length and entropy chosen with a floor of 40 bits | Implemented and tested |
-| Named batches of up to a million distinct codes from the secure generator, with an expiry | Implemented and tested |
+| Named batches of up to 100,000 distinct codes, a million on demand, from the secure generator, with an expiry | Implemented and tested |
 | The codes given once: CSV with prefilled links, or a list; never serialized, cloned or dumped | Implemented and tested |
 | HMAC-SHA-256 under an ordered list of up to eight keys: the first hashes, every key finds | Implemented and tested |
 | Redemption in one conditional `UPDATE`, outcomes, attempts bounded by a Symfony rate limiter | Implemented and tested |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c15ae7b2e6619b24054cb496bebf3411be0a9fbd909f4818caec740bc9629975 -->
+<!-- phil-dev source-sha256=e78b00ca8830e9e4d0bcc7b9700c60b042bd10f35f1e92246955a734c399aa1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,17 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Sécurité
 
+- Un fichier de médias restauré est entier, ou celui qui était en place reste. Une copie que le disque ne prenait pas en
+  entier, ou tirée d'une archive tronquée entre-temps, prenait le chemin du fichier avant que l'échec se voie à l'en-tête
+  suivant.
+- `MediaArchive::extract()` extrait l'archive qu'elle a vérifiée, ouverte une seule fois : elle ouvrait le fichier une
+  deuxième fois, si bien qu'une archive mise à sa place entre-temps était écrite sans être vérifiée. `TarReader` ouvre son
+  archive à sa construction, et refuse là celle qui ne peut pas être lue. Un fichier réécrit sur place n'est pas couvert :
+  gardez les sauvegardes là où seule l'application écrit.
+- Une entrée annoncée plus longue que ce qui reste de l'archive est refusée avant que rien n'en soit copié.
+- Une archive de médias contient `maxEntries` fichiers et répertoires, 1 000 000 par défaut, le dernier argument de
+  `MediaArchive` : la vérifier coûte de la mémoire pour chacun, et une archive d'entrées minuscules pouvait l'épuiser.
+  Celle qui le dépasse n'est ni lue ni écrite : relevez-le pour plus de fichiers que cela.
 - **Rupture.** `Backups` prend `requireSetManifest`, vrai par défaut : `restore()` et `verify()` refusent un fichier
   chiffré sans le manifeste de son jeu, écrit avant la 0.3. Deux tels fichiers, renommés à partir de deux jeux,
   étaient restaurés ensemble, ce que rien ne pouvait reconnaître. Passez `requireSetManifest: false` tant que la

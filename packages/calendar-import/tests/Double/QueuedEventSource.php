@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CalendarImport\Tests\Double;
 
+use Closure;
 use LogicException;
 use Override;
 use Phil\CalendarImport\Exception\SourceUnavailable;
@@ -20,6 +21,9 @@ final class QueuedEventSource implements EventSource
     /** @var list<?FetchValidators> */
     public array $asked = [];
 
+    /** What another process does while the source answers. */
+    public ?Closure $meanwhile = null;
+
     /**
      * @param list<Fetched|SourceUnavailable> $answers
      */
@@ -33,6 +37,10 @@ final class QueuedEventSource implements EventSource
     {
         $this->asked[] = $validators;
         $answer = array_shift($this->answers) ?? throw new LogicException('No answer left.');
+
+        if ($this->meanwhile instanceof Closure) {
+            ($this->meanwhile)();
+        }
 
         if ($answer instanceof SourceUnavailable) {
             throw $answer;

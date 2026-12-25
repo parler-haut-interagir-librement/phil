@@ -16,7 +16,7 @@ A separator of another length, a quote or an end of line is refused with `Export
 ## Formula injection
 
 A spreadsheet opening a CSV file runs a field that starts with `=`, `+`, `-` or `@` as a formula, and some run one that
-starts with a tab or a carriage return; a formula can read other cells, open links or start programs. A field typed by
+starts with one of these signs in full width (`＝`), a tab, a carriage return or a line feed; a formula can read other cells, open links or start programs. A field typed by
 someone else — a title, a name, a comment — must not run.
 
 `FormulaGuard::protect()` puts an apostrophe before a text that starts with one of these characters, or with one of them

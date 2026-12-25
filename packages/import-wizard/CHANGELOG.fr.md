@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a7b5e85c3ba3fa087828e40872ec51add3972a5318d8beb608f7215c8ca8fce -->
+<!-- phil-dev source-sha256=237d53b1a0e210ed5d7d7276fd43407e65e311b4ee04e90bd6f0244a9bcbd903 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,18 @@ Tous les changements notables de `phil/import-wizard` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/spreadsheet` avant la 0.3.1-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
+- `CsvWriter` met aussi une apostrophe devant une cellule qui commence par un saut de ligne ou par un `＝`, `＋`, `－` ou
+  `＠` pleine largeur, que certains tableurs lisent comme les signes ASCII (OWASP, injection CSV) ; `CsvReader` la retire
+  quand le fichier revient.
+- `Importer` comparait les références de chaque ligne à tout le lot en attente : avec un grand `batchSize`, la durée d'une
+  importation grandissait comme le carré de ses lignes. Chaque référence est maintenant cherchée directement.
 
 ### Modifié
 

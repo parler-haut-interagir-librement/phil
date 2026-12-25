@@ -22,6 +22,11 @@ Development only.
 - The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
   one.
 
+### Security
+
+- Refuses `phil/media-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
+
 ## 0.1.1-alpha - 2026-11-18
 
 ### Changed

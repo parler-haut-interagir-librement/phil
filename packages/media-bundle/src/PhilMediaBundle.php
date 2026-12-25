@@ -133,6 +133,11 @@ final class PhilMediaBundle extends AbstractBundle
                     ->min(1)
                     ->defaultNull()
                 ->end()
+                ->integerNode('max_file_bytes')
+                    ->info('The largest file the library takes in, from any source: it is read whole in memory. By default, admin.max_upload_bytes.')
+                    ->min(1)
+                    ->defaultNull()
+                ->end()
                 ->integerNode('max_pixels')
                     ->info('The largest image, width times height, rendered to a format; a larger one is refused before it is decoded.')
                     ->min(1)
@@ -301,7 +306,7 @@ final class PhilMediaBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{storage_dir: string, filesystem: ?string, secret: string, url_ttl: ?int, max_pixels: int, formats: array<string, array{width: ?int, height: ?int, mode: string, quality: int, widths: list<int>, transformers: list<array<string, mixed>>}>, original: array{quality: int, widths: list<int>}, delete_behaviour: array{default: string, fields: array<string, string>}, admin: array{layout: string, page_size: int<1, max>, max_upload_bytes: int<1, max>, attribute: string}, processor: string, vips_binary: ?string, placeholder: array{enabled: bool, width: int, quality: int}, svg: array{purify: bool, precision: int<0, 8>}, purge: array{schedule: array{enabled: bool, every: string, time: string}}, encoders: array{webp: string, avif: string}} $config */
+        /** @var array{storage_dir: string, filesystem: ?string, secret: string, url_ttl: ?int, max_file_bytes: ?int, max_pixels: int, formats: array<string, array{width: ?int, height: ?int, mode: string, quality: int, widths: list<int>, transformers: list<array<string, mixed>>}>, original: array{quality: int, widths: list<int>}, delete_behaviour: array{default: string, fields: array<string, string>}, admin: array{layout: string, page_size: int<1, max>, max_upload_bytes: int<1, max>, attribute: string}, processor: string, vips_binary: ?string, placeholder: array{enabled: bool, width: int, quality: int}, svg: array{purify: bool, precision: int<0, 8>}, purge: array{schedule: array{enabled: bool, every: string, time: string}}, encoders: array{webp: string, avif: string}} $config */
         $services = $container->services();
         $clock = new Reference('clock');
 
@@ -375,7 +380,7 @@ final class PhilMediaBundle extends AbstractBundle
 
         // Whether media reserve their mining, written beside it, when the application aliases DeclaredDataMining.
         $services->set(MediaLibrary::class)
-            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes, $logger, new TaggedIteratorArgument(DerivedFiles::TAG), new Reference(DeclaredDataMining::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(DerivedFilesDeletionRepository::class)])
+            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes, $logger, new TaggedIteratorArgument(DerivedFiles::TAG), new Reference(DeclaredDataMining::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(DerivedFilesDeletionRepository::class), $config['max_file_bytes'] ?? $config['admin']['max_upload_bytes']])
             ->public();
         $builder->registerForAutoconfiguration(DerivedFiles::class)->addTag(DerivedFiles::TAG);
         $services->set(MediaPurge::class)

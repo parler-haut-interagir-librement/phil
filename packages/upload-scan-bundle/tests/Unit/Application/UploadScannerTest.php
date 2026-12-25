@@ -22,6 +22,7 @@ use Phil\UploadScanBundle\Tests\Unit\Fixture\ShortBuffer;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\Temporary;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\ThrowingDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -54,6 +55,36 @@ final class UploadScannerTest extends TestCase
         self::assertSame([false, false, true], [$inspection->accepted(), $inspection->flagged(), $inspection->infected()]);
         self::assertEquals([new FileInfected('cover.png', 'Eicar-Test-Signature', 'media', 'q1')], $events->events);
         self::assertEquals(['q1' => [Temporary::eicar(), 'cover.png', ScanResult::infected('Eicar-Test-Signature')]], $quarantine->kept);
+    }
+
+    #[TestWith(["a\r\nb\u{202E}gpj.exe", 'abgpj.exe'])]
+    #[TestWith(["a\0.png", 'a.png'])]
+    #[TestWith(["a\xFF\nb.png", 'a?b.png'])]
+    #[TestWith(["\r\n\u{200B}", ''])]
+    #[TestWith(['Été 2026 (1).png', 'Été 2026 (1).png'])]
+    public function testTheNameIsCleanedOnceForTheEventsAndTheQuarantine(string $sent, string $shown): void
+    {
+        $events = new RecordingDispatcher();
+        $quarantine = new RecordingQuarantine();
+        new UploadScanner(new FakeScanner(), new ScanPolicy(), $quarantine, $events)->inspectContents(Temporary::eicar(), $sent);
+        new UploadScanner(new FakeScanner(error: 'down'), new ScanPolicy(OnScanError::AcceptAndFlag), $quarantine, $events)->inspectContents('x', $sent);
+
+        self::assertEquals([new FileInfected($shown, 'Eicar-Test-Signature', 'upload', 'q1'), new FileFlagged($shown, 'down', 'upload')], $events->events);
+        self::assertSame($shown, $quarantine->kept['q1'][1]);
+    }
+
+    public function testALongNameIsCutBetweenTwoCharacters(): void
+    {
+        $events = new RecordingDispatcher();
+        $scanner = new UploadScanner(new FakeScanner(), new ScanPolicy(), events: $events);
+        $scanner->inspectContents(Temporary::eicar(), str_repeat('a', 255));
+        $scanner->inspectContents(Temporary::eicar(), str_repeat('a', 256));
+        $scanner->inspectContents(Temporary::eicar(), str_repeat('é', 150));
+
+        self::assertEquals(
+            array_map(static fn (string $name): FileInfected => new FileInfected($name, 'Eicar-Test-Signature', 'upload'), [str_repeat('a', 255), str_repeat('a', 255), str_repeat('é', 127)]),
+            $events->events,
+        );
     }
 
     public function testTheFileIsScannedAndQuarantinedWholeWhereverTheStreamStands(): void

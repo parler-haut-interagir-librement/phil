@@ -18,8 +18,6 @@ use Phil\ImportWizard\Source\SourceRow;
  */
 final class CsvReader
 {
-    private const string FORMULA_STARTS = "=+-@\t\r";
-
     private function __construct()
     {
     }
@@ -125,6 +123,6 @@ final class CsvReader
 
     private static function unguard(string $cell): string
     {
-        return "'" === ($cell[0] ?? '') && str_contains(self::FORMULA_STARTS, $cell[1] ?? "'") ? substr($cell, 1) : $cell;
+        return str_starts_with($cell, "'") && FormulaStart::in(substr($cell, 1)) ? substr($cell, 1) : $cell;
     }
 }

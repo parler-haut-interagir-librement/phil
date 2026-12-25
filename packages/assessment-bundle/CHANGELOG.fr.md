@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1bc7ad8a5e14ad621b68b33a66289bf7f2af067fec0daff451a3218edb008854 -->
+<!-- phil-dev source-sha256=f5387555c1648dbe9f4f7b65ac4a72efc0f982d421c3a6ecdeadc20848dcb051 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ La prochaine version est la 0.1.2-alpha.
   leur cadre.
 - Les avis des pages sont marqués `data-slot="alert"`, sans la classe `isAlert`, que `phil/ux-css` 0.9 n'a plus. Il leur
   faut `phil/ux-css` 0.8 ou plus : avec une version antérieure, ils perdent leur allure.
+
+### Sécurité
+
+- Exige `phil/import-wizard` 0.3.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-22
 

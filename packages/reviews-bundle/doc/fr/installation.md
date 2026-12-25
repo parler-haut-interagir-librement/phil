@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9c04685f1de7cf61adf4fe53c5cabaf3ff9b883d743f005436337219868855e -->
+<!-- phil-dev source-sha256=a478d3c55a16ef1eeb5cfc039ba73721af7ae84b1e80e4e71788ab2baf496b54 -->
 # Installation
 
 ```sh
@@ -38,6 +38,9 @@ php bin/console doctrine:migrations:migrate
 | `phil_review_superlative` | Les superlatifs qu'un avis a donnés. |
 | `phil_review_vote` | Les votes d'utilité, uniques par avis et par votant. |
 | `phil_review_subject` | Les notes de chaque sujet, et si ses avis sont suspendus. |
+
+La version 0.2 ajoute à `phil_review` la colonne `version`, un entier qui vaut 0 pour les avis déjà là : écrivez et
+lancez la migration comme ci-dessus avant que le nouveau code serve des requêtes.
 
 ## Les pages
 

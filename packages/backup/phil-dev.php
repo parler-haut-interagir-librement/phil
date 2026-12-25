@@ -62,6 +62,7 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     '\$state = \\\\is_string\(\$pushed\[0\] \?\? null\) \? \$pushed\[0\] : \'\';',
                     '\$size = fstat\(\$in\)\[\'size\'\] \?\? 0;',
+                    '\$length = fstat\(\$stream\)\[\'size\'\] \?\? 0;',
                 ],
             ],
             // See `IncrementInteger`. And count_chars() in mode 0 also gives the byte values that do not occur, with a
@@ -71,13 +72,18 @@ return [
                     'foreach \(count_chars\(substr_replace\(\$header, \'        \', 148, 8\), 1\) as \$byte => \$count\) \{',
                     '\$header = \\\\is_string\(\$pushed\[1\] \?\? null\) \? \$pushed\[1\] : \'\';',
                     '\$size = fstat\(\$in\)\[\'size\'\] \?\? 0;',
+                    '\$length = fstat\(\$stream\)\[\'size\'\] \?\? 0;',
                 ],
             ],
             // Four bytes read as hexadecimal never exceed PHP_INT_MAX: hexdec() gives an integer, and the cast only
             // tells its type to static analysis.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
+                    // ftell() of a file just read gives its position: the cast only tells its type too.
+                    'if \(\$entry->size > \$length - \(int\) ftell\(\$stream\)\) \{',
                     '\$size = \(int\) hexdec\(sodium_bin2hex\(\$this->read\(\$in, 4\)\)\);',
+                    // filemtime() of a directory just found gives its time: the cast only tells its type too.
+                    '\$writer->addDirectory\(\$name, is_dir\(\$directory\) .* \(int\) filemtime\(\$directory\) : 0\);',
                 ],
             ],
             // The stat cache of PHP goes stale only when another process changes the directory: the functions of PHP
@@ -89,6 +95,8 @@ return [
                     'clearstatcache\\(true, \\$this->path\\);',
                     'clearstatcache\\(true, \\$directory\\);',
                     'fclose\\(\\$this->stream\\);',
+                    // chmod() just called on the file cleared it.
+                    'clearstatcache\\(true, \\$temporary\\);',
                 ],
             ],
             // The directory of a target was checked to exist just before and has just been resolved: `realpath()` gives
@@ -98,6 +106,28 @@ return [
                     '\\$real = \\(string\\) realpath\\(\\$directory\\);',
                     // The same for the backup directory, which `create()` has just made or found.
                     '\\$directory = \\(string\\) realpath\\(\\$this->path\\);',
+                    '\\$directory = \\(string\\) realpath\\(.*dirname\\(\\$target\\)\\);',
+                ],
+            ],
+            // The paths an archive holds are the keys of these arrays, read with isset() alone: their value is not.
+            'TrueValue' => [
+                'ignoreSourceCodeByRegex' => [
+                    '\$seen\[\$key\] = true;',
+                    '\$held\[\$base\]\[\$relative\] = true;',
+                ],
+            ],
+            // The media directory itself, when it exists, is its own place by the comparison that follows too; and a
+            // directory inside it is confined only once the media directory exists.
+            'LogicalAnd' => [
+                'ignoreSourceCodeByRegex' => [
+                    'if \(\$directory === \$base && !file_exists\(\$base\)\) \{',
+                ],
+            ],
+            // Both directories exist when they are resolved: `realpath()` gives `false` for one only if it vanished in
+            // between.
+            'LogicalOr' => [
+                'ignoreSourceCodeByRegex' => [
+                    'if \(false === \$real \|\| false === \$root .*',
                 ],
             ],
             // The stream of the target is closed in a `finally` so that a failing writer does not keep it open one

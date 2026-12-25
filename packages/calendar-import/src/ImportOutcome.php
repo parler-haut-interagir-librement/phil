@@ -10,6 +10,9 @@ use Phil\CalendarImport\State\SourceState;
 /**
  * What one refresh of a source did: whether it read a calendar, found nothing changed, or failed; the changes it found,
  * the drafts of every event it read, the events it refused, and the state it saved.
+ *
+ * Superseded, another refresh of the source saved its state first: nothing was saved, no change is given, since the other
+ * refresh gave them, and the state is the one kept.
  */
 final readonly class ImportOutcome
 {
@@ -24,6 +27,7 @@ final readonly class ImportOutcome
         public array $changes = [],
         public array $drafts = [],
         public array $rejected = [],
+        public bool $superseded = false,
     ) {
     }
 
@@ -40,6 +44,11 @@ final readonly class ImportOutcome
     public static function unchanged(SourceState $state): self
     {
         return new self(false, $state);
+    }
+
+    public static function superseded(SourceState $kept): self
+    {
+        return new self(false, $kept, superseded: true);
     }
 
     public function isFailure(): bool

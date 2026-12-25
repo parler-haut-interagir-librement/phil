@@ -55,7 +55,7 @@ final readonly class Importer
         $pending = [];
 
         foreach ($plan->rows as $row) {
-            if ([] !== $pending && ([] !== array_intersect($row->dependsOn, array_keys($pending)) || \count($pending) >= $this->batchSize)) {
+            if ([] !== $pending && (array_any($row->dependsOn, static fn (int $line): bool => isset($pending[$line])) || \count($pending) >= $this->batchSize)) {
                 $this->flush($plan, $target, ++$batches, $pending, $rejections, $counts);
             }
 

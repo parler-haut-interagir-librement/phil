@@ -50,6 +50,7 @@ phil_media:
     filesystem: ~                                   # or the service of a Flysystem filesystem, in place of the directory
     secret: '%kernel.secret%'                       # what URLs are signed with
     url_ttl: ~                                      # seconds a URL stays valid at least; ~, forever
+    max_file_bytes: ~                               # the largest file the library takes in; ~, admin.max_upload_bytes
     max_pixels: 25000000                            # the largest image, width times height, rendered to a format
     formats:
         thumbnail: { width: 320, height: 320 }                  # crop, quality 80
