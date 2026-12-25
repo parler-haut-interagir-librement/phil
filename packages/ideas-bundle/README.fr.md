@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=865b06dae2aa9bcb83fb43dd7efb480868fa0cc567d9698b22943a3b5076d33c -->
+<!-- phil-dev source-sha256=997a6718f2a5944ba2f988399f1137eb9487f8c41586e7e55e2ea0b7de138d69 -->
 # phil/ideas-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ideas-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ideas-bundle)
@@ -41,7 +41,7 @@ Chaque changement est envoyé comme événement PSR-14 qui ne porte que des iden
 | La commande `phil:ideas:maintain` : clés Hot, consultations échues | Implémenté et testé |
 | L'oubli d'un membre effacé | Implémenté et testé |
 | Les gabarits Twig d'un tableau, d'une idée et du bouton d'appui, en anglais et en français | Implémenté et testé |
-| L'effacement d'un membre pour phil/privacy-bundle | Implémenté et testé |
+| L'export et l'effacement d'un membre pour phil/privacy-bundle | Implémenté et testé |
 | Les contrôleurs | Non écrit : l'application affiche les gabarits depuis ses propres contrôleurs |
 | Les abonnés avisés de chaque statut par phil/follow-bundle et phil/notifications-bundle | Non écrit : écoutez les événements |
 | Les doublons proposés par phil/duplicate-detector | Non écrit |

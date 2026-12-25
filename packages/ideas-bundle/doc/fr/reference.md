@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a38b722bd9dafbb969359989aedb9afbdd2967f8f39a4258fef4bd9457c5a1f -->
+<!-- phil-dev source-sha256=3c68ca400dc0fd636e116f077a65321f58f6ddb7581daee7c6ee274e8dfffff6 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les services marqués publics peuvent être pris du conteneur.
@@ -24,7 +24,7 @@ Chaque type public du paquet, avec son rôle. Les services marqués publics peuv
 |---|---|
 | `Application\Contract\IdeasPolicyInterface` | Qui soumet et appuie sur un tableau, et qui le modère. |
 | `Infrastructure\Policy\OpenIdeasPolicy` | La politique par défaut : tout le monde participe, les membres configurés modèrent. |
-| `Integration\Privacy\IdeasPrivacy` | Le module `ideas` de phil/privacy-bundle : l'effacement d'un membre par `IdeasMaintenance::forgetMember()`. Enregistré quand ce bundle est installé. |
+| `Integration\Privacy\IdeasPrivacy` | Le module `ideas` de phil/privacy-bundle : l'export et l'effacement d'un membre par `IdeasMaintenance`. Enregistré quand ce bundle est installé. |
 | `Application\Contract\BoardRulesInterface` | Le budget d'appuis et le seuil de réponse d'un tableau. |
 | `Infrastructure\Defaults\ConfiguredBoardRules` | Par défaut : les nombres de `phil_ideas`, remplacés tableau par tableau. |
 | `Application\Contract\ConsultationPollsInterface` | Les sondages auxquels une consultation est soumise. |

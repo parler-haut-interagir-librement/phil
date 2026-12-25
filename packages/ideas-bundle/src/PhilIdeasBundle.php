@@ -54,7 +54,9 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilIdeasBundle extends AbstractBundle
 {
-    /** The tag phil/privacy-bundle gathers its erasers by. */
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
     public const string ERASER_TAG = 'phil_privacy.eraser';
 
     #[Override]
@@ -220,7 +222,7 @@ final class PhilIdeasBundle extends AbstractBundle
         $services->set(IdeasMaintenance::class)->args([$box, $clock, $events, $config['stand_in']])->public();
 
         if (interface_exists(PersonalDataEraser::class)) {
-            $services->set(IdeasPrivacy::class)->args([new Reference(IdeasMaintenance::class)])->tag(self::ERASER_TAG);
+            $services->set(IdeasPrivacy::class)->args([new Reference(IdeasMaintenance::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);
         }
 
         $consultations = $this->consultations($config['consultations'], $container);

@@ -23,7 +23,7 @@ Every public type of the package, with its role. The services marked public can 
 |---|---|
 | `Application\Contract\IdeasPolicyInterface` | Who submits and supports on a board, and who moderates it. |
 | `Infrastructure\Policy\OpenIdeasPolicy` | The default policy: everyone takes part, the configured members moderate. |
-| `Integration\Privacy\IdeasPrivacy` | The module `ideas` of phil/privacy-bundle: the erasure of a member through `IdeasMaintenance::forgetMember()`. Registered when that bundle is installed. |
+| `Integration\Privacy\IdeasPrivacy` | The module `ideas` of phil/privacy-bundle: the export and the erasure of a member through `IdeasMaintenance`. Registered when that bundle is installed. |
 | `Application\Contract\BoardRulesInterface` | The budget of supports and the response threshold of a board. |
 | `Infrastructure\Defaults\ConfiguredBoardRules` | The default: the numbers of `phil_ideas`, replaced board by board. |
 | `Application\Contract\ConsultationPollsInterface` | The polls a consultation is put to. |

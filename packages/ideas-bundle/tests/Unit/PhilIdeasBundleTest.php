@@ -102,8 +102,7 @@ final class PhilIdeasBundleTest extends TestCase
 
         $eraser = $container->getDefinition(IdeasPrivacy::class);
         self::assertSame([IdeasMaintenance::class], array_map($this->reference(...), $eraser->getArguments()));
-        self::assertSame([[]], $eraser->getTag('phil_privacy.eraser'));
-        self::assertSame(['phil_privacy.eraser'], array_keys($eraser->getTags()));
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $eraser->getTags());
     }
 
     public function testEveryOptionSet(): void

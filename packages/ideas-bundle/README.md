@@ -37,7 +37,7 @@ and runs in a worker.
 | The command `phil:ideas:maintain`: Hot keys, consultations fallen due | Implemented and tested |
 | Forgetting an erased member | Implemented and tested |
 | Twig templates of a board, of an idea and of the support button, in English and French | Implemented and tested |
-| The erasure of a member for phil/privacy-bundle | Implemented and tested |
+| The export and the erasure of a member for phil/privacy-bundle | Implemented and tested |
 | Controllers | Not written: the application renders the templates from its own controllers |
 | Followers told of each status through phil/follow-bundle and phil/notifications-bundle | Not written: listen to the events |
 | Duplicates proposed by phil/duplicate-detector | Not written |

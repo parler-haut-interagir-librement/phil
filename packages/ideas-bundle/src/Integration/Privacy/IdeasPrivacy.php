@@ -12,18 +12,20 @@ use Phil\IdeasBundle\Domain\Model\Idea;
 use Phil\IdeasBundle\Domain\Model\IdeaUpdate;
 use Phil\IdeasBundle\Domain\Model\Support;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Domain\Subject\ErasureReport;
 use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 
 /**
- * The ideas' part of an erasure request, the data subject being the member: their supports are deleted and the counts
+ * The ideas' part of an access or erasure request, the data subject being the member. The export gives the ideas they
+ * wrote and those they support. The erasure: their supports are deleted and the counts
  * read again; their ideas, status changes, responses and consultations stay on the board, given to the stand-in. A
  * subject that cannot be a member — an email address, an empty string — has nothing here. Run twice, it reports the
  * same.
  */
-final readonly class IdeasPrivacy implements PersonalDataEraser
+final readonly class IdeasPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
     public const string MODULE = 'ideas';
 
@@ -36,6 +38,18 @@ final readonly class IdeasPrivacy implements PersonalDataEraser
     public function module(): ModuleName
     {
         return ModuleName::fromString(self::MODULE);
+    }
+
+    #[Override]
+    public function export(DataSubject $subject): array
+    {
+        try {
+            $data = $this->maintenance->export($subject->value);
+        } catch (InvalidIdea) {
+            return [];
+        }
+
+        return array_filter($data, static fn (array $rows): bool => [] !== $rows);
     }
 
     #[Override]

@@ -6,6 +6,19 @@ All notable changes to `phil/ideas-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `IdeasPrivacy` exports as well as it erases: an access request of `phil/privacy-bundle` 0.6.4 or later gives the ideas
+  a member wrote and those they support. `IdeasMaintenance::export()` gives the same data to an application without it.
+
+### Changed
+
+- **Break**: `IdeaRepositoryInterface` gains `ideasBy()` and `supportsAfter()`: a store of your own implements them.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed

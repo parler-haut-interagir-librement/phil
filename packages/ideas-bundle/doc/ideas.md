@@ -156,12 +156,15 @@ Every change dispatches a PSR-14 event carrying identifiers only, after the chan
 
 Without an event dispatcher in the container, the services run the same and dispatch nothing.
 
-## Erasure
+## Export and erasure
 
 `IdeasMaintenance::forgetMember('member-9')` removes the member's supports, 500 at a time, and reads the counts of
 their ideas again; their ideas, the updates and responses they wrote and the consultations they opened or closed go to
 the stand-in, `deleted-member` by default. It returns how many values changed hands.
 
-With phil/privacy-bundle installed, `IdeasPrivacy` does the same for the module `ideas` of an erasure request, the data
-subject being the member, and reports the supports deleted and the authors handed to the stand-in. A subject that
-cannot be a member, such as an email address, has nothing here.
+`IdeasMaintenance::export('member-9')` gives the ideas the member wrote and the ideas they support.
+
+With phil/privacy-bundle installed, `IdeasPrivacy` does both for the module `ideas` of an access or erasure request, the
+data subject being the member, and reports the supports deleted and the authors handed to the stand-in. The export
+leaves out the updates and the responses they wrote for the team of a board. A subject that cannot be a member, such as
+an email address, has nothing here.
