@@ -48,7 +48,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Webhook\SesRequestParser` | Amazon SES through SNS, its signatures checked and its subscriptions confirmed |
 | `Infrastructure\Webhook\KeptEvent` | The remote event of a kept message: its key alone |
 | `Infrastructure\Webhook\InboundMailConsumer` | Processes the messages the parsers kept, by their key |
-| `Infrastructure\Helpdesk\HelpdeskReplies` | Files the mail of a help desk address into the requests of phil/helpdesk-bundle |
+| `Infrastructure\Helpdesk\HelpdeskReplies` | Files the mail of a help desk address into the requests of phil/helpdesk-bundle, once by `Message-ID` |
 | `Infrastructure\Helpdesk\RequesterDirectoryInterface` | The participant of an author's address |
 | `Infrastructure\Helpdesk\RequestFoundBySubject` | A reply was filed by its subject alone |
 

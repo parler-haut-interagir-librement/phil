@@ -31,7 +31,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * request in the queue. A reply to a closed request, or to someone else's, opens a request too.
  *
  * A held message, a message of an author the directory does not know and a message without text are left to the
- * moderation; a message handed twice is filed once, by its `Message-ID`.
+ * moderation; a message handed twice, or again after a failure, is filed once, by its `Message-ID`.
  */
 final readonly class HelpdeskReplies implements InboundMailHandlerInterface
 {
@@ -75,8 +75,7 @@ final readonly class HelpdeskReplies implements InboundMailHandlerInterface
             // Someone else's request, or a closed one: the mail opens its own.
         }
 
-        $ticket = $this->helpdesk->open($requester, $this->queue, $message->subject, $body);
-        $this->note($ticket->conversation, $message);
+        $this->helpdesk->openByMail($requester, $this->queue, $message->subject, $body, $message->messageId);
     }
 
     /**
@@ -88,8 +87,7 @@ final readonly class HelpdeskReplies implements InboundMailHandlerInterface
         $thread = $this->thread($message);
 
         if ($thread instanceof ConversationId) {
-            $this->helpdesk->answer($thread, $requester, $body);
-            $this->note($thread, $message);
+            $this->helpdesk->answerMail($thread, $requester, $body, $message->messageId);
 
             return true;
         }
@@ -104,8 +102,7 @@ final readonly class HelpdeskReplies implements InboundMailHandlerInterface
             return false;
         }
 
-        $this->helpdesk->answer($probable->conversation, $requester, $body);
-        $this->note($probable->conversation, $message);
+        $this->helpdesk->answerMail($probable->conversation, $requester, $body, $message->messageId);
         $this->dispatcher?->dispatch(new RequestFoundBySubject($message->key, $probable->conversation->value));
 
         return true;
@@ -142,12 +139,5 @@ final readonly class HelpdeskReplies implements InboundMailHandlerInterface
         }
 
         return null;
-    }
-
-    private function note(ConversationId $conversation, InboundMessage $message): void
-    {
-        if (null !== $message->messageId) {
-            $this->helpdesk->noteMail($conversation, $message->messageId);
-        }
     }
 }

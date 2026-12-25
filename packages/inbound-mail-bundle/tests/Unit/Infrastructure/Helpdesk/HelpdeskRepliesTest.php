@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Phil\InboundMailBundle\Tests\Unit\Infrastructure\Helpdesk;
 
 use DateInterval;
+use Phil\ConversationBundle\Application\Event\MessageSent;
 use Phil\ConversationBundle\Domain\Model\Message;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
 use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
+use Phil\HelpdeskBundle\Application\Event\TicketOpened;
 use Phil\HelpdeskBundle\Domain\Model\Ticket;
 use Phil\HelpdeskBundle\Domain\Ticket\Status;
 use Phil\HelpdeskBundle\Domain\ValueObject\QueueName;
@@ -26,7 +28,10 @@ use Phil\InboundMailBundle\Tests\Unit\Fixture\Handlers;
 use Phil\InboundMailBundle\Tests\Unit\Fixture\Mail;
 use Phil\MimeReader\MimeReader;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 #[CoversClass(HelpdeskReplies::class)]
 #[CoversClass(RequestFoundBySubject::class)]
@@ -59,6 +64,31 @@ final class HelpdeskRepliesTest extends TestCase
 
         $this->receive(Mail::raw(['Subject' => 'My invoice'], "It is wrong.\r\n"));
         self::assertCount(1, $this->requests('ada'), 'a mail handed twice is filed once');
+    }
+
+    public function testAReplyThatOpenedARequestIsNotTakenForAnAnswerToItself(): void
+    {
+        $mail = Mail::raw(['Subject' => 'Re: My invoice'], "It is wrong.\r\n");
+        $this->receive($mail);
+        $this->store = new InMemoryRawMessageStore();
+
+        $this->receive($mail);
+
+        $requests = $this->requests('ada');
+        self::assertCount(1, $requests);
+        self::assertSame(['It is wrong.'], $this->bodies($requests[0]->conversation));
+        self::assertSame([], $this->dispatcher->events);
+    }
+
+    public function testAMailNotedForSomeoneElsesRequestIsFiledNowhere(): void
+    {
+        $id = $this->open('ada', 'Invoice');
+        $this->desk->helpdesk->noteMail($id, '<m1@example.org>');
+
+        $this->receive(Mail::raw(['From' => 'Bob <bob@example.org>', 'Message-ID' => '<m1@example.org>'], "It is mine.\r\n"));
+
+        self::assertSame(['Please help'], $this->bodies($id));
+        self::assertSame([], $this->requests('bob'));
     }
 
     public function testAReplyFindsItsRequestByItsHeaders(): void
@@ -99,6 +129,24 @@ final class HelpdeskRepliesTest extends TestCase
 
         self::assertSame(['Please help', 'By the token alone.'], $this->bodies($id), 'not by its subject too');
         self::assertSame([], $this->dispatcher->events);
+        self::assertCount(1, $this->requests('ada'));
+    }
+
+    /**
+     * @param array<string, string> $headers
+     */
+    #[TestWith([['Subject' => 'Something else', 'In-Reply-To' => '<sent-1@example.com>']])]
+    #[TestWith([['Subject' => 'Re: Invoice', 'In-Reply-To' => '<sent-1@example.com>']])]
+    #[TestWith([['Subject' => 'Re: Invoice']])]
+    public function testAnAnswerWithoutItsIdentifierIsFiledOnceAndOpensNothing(array $headers): void
+    {
+        $id = $this->open('ada', 'Invoice');
+        $this->desk->helpdesk->noteMail($id, '<sent-1@example.com>');
+
+        $this->receive(Mail::raw(['Message-ID' => ''] + $headers, "Thanks.\r\n"));
+
+        self::assertSame(['Please help', 'Thanks.'], $this->bodies($id));
+        self::assertCount(1, $this->requests('ada'));
     }
 
     public function testAReplyWithoutItsHeadersIsProbablyFiledByItsSubject(): void
@@ -172,6 +220,52 @@ final class HelpdeskRepliesTest extends TestCase
         self::assertSame(['Please help', 'Just in time.'], $this->bodies($id));
     }
 
+    /**
+     * @param array<string, string> $headers what finds the request; the signed address is added for `To`
+     */
+    #[TestWith([['In-Reply-To' => '<sent-1@example.com>', 'Subject' => 'Unrelated']], 'by its headers')]
+    #[TestWith([['To' => '', 'Subject' => 'Unrelated']], 'by its signed address')]
+    #[TestWith([['Subject' => 'Re: Invoice']], 'by its subject')]
+    public function testAReplyThatFailedIsFiledOnceWhenItComesBack(array $headers): void
+    {
+        $dispatcher = new EventDispatcher();
+        $this->desk = new Desk(dispatcher: $dispatcher);
+        $id = $this->open('ada', 'Invoice');
+        $this->desk->helpdesk->noteMail($id, '<sent-1@example.com>');
+
+        if (isset($headers['To'])) {
+            $headers['To'] = new ReplyAddresses(self::SECRET)->for('support@example.com', $id->value);
+        }
+
+        $this->failThenHandAgain($dispatcher, MessageSent::class, Mail::raw($headers + ['Message-ID' => '<r1@example.org>'], "Here it is.\r\n"));
+
+        self::assertSame(['Please help', 'Here it is.'], $this->bodies($id));
+        self::assertCount(1, $this->requests('ada'));
+        self::assertSame($id->value, $this->desk->helpdesk->ofMail('r1@example.org')?->conversation->value);
+    }
+
+    public function testARequestThatFailedToOpenIsOpenedOnceWhenItsMailComesBack(): void
+    {
+        $dispatcher = new EventDispatcher();
+        $this->desk = new Desk(dispatcher: $dispatcher);
+
+        $this->failThenHandAgain($dispatcher, TicketOpened::class, Mail::raw(['Subject' => 'My invoice'], "It is wrong.\r\n"));
+
+        self::assertCount(1, $this->requests('ada'));
+        self::assertCount(1, $this->desk->conversations->inbox(ParticipantId::fromString('ada')));
+    }
+
+    public function testAReplyBringsBackARequesterWhoLeftTheConversation(): void
+    {
+        $id = $this->open('ada', 'Invoice');
+        $this->desk->helpdesk->noteMail($id, '<sent-1@example.com>');
+        $this->desk->conversations->leave($id, ParticipantId::fromString('ada'));
+
+        $this->receive(Mail::raw(['In-Reply-To' => '<sent-1@example.com>'], "Still here.\r\n"));
+
+        self::assertSame(['Please help', 'Still here.'], $this->bodies($id));
+    }
+
     public function testAReplyToAClosedOrAnotherRequestOpensOne(): void
     {
         $closed = $this->open('ada', 'Invoice');
@@ -208,6 +302,28 @@ final class HelpdeskRepliesTest extends TestCase
         self::assertCount(1, $tickets);
         self::assertSame(['> only a quote'], $this->bodies($tickets[0]->conversation));
         self::assertSame('billing', $tickets[0]->queue()->value);
+    }
+
+    /**
+     * @param class-string $event
+     */
+    private function failThenHandAgain(EventDispatcher $dispatcher, string $event, string $mail): void
+    {
+        $failing = static function (): never {
+            throw new RuntimeException('The worker stopped.');
+        };
+        $dispatcher->addListener($event, $failing);
+
+        try {
+            $this->receive($mail);
+            self::fail('The failure was swallowed.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The worker stopped.', $runtimeException->getMessage());
+        }
+
+        $dispatcher->removeListener($event, $failing);
+        $this->store = new InMemoryRawMessageStore();
+        $this->receive($mail);
     }
 
     private function open(string $requester, string $subject): ConversationId

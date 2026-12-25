@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97d50b43a70fadf4768cfb3b91ac937a79d2c3e37cc7458a130ec66368d23048 -->
+<!-- phil-dev source-sha256=6186f3587718f6c5de27afed0e2669e6d4375873a6c247815521db884f3479a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,12 +15,20 @@ La prochaine version est la 0.1.1-alpha.
 
 - Les dépendances de développement prennent `phil/conversation-bundle` 0.3, sa dernière version de sécurité, et aucune
   plus ancienne.
-- Les dépendances de développement prennent `phil/helpdesk-bundle` 0.3, la version mineure qu'ouvre sa branche
+- Les dépendances de développement prennent `phil/helpdesk-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
+
+### Corrigé
+
+- Un courriel au service d'assistance dont le traitement échouait à mi-chemin recevait deux réponses, ou ouvrait deux
+  demandes, à son retour, et deux workers avec le même courriel le rangeaient chacun. `HelpdeskReplies` note le courriel
+  avec sa réponse ou sa demande, les deux ou aucun.
+- La réponse d'un demandeur qui avait quitté la conversation de sa demande échouait à chaque fois. Elle est rangée, et
+  l'y ramène.
 
 ### Sécurité
 
-- Refuse `phil/helpdesk-bundle` avant la 0.3.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+- Refuse `phil/helpdesk-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 - Exige au moins `phil/mime-reader` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées. Un message écrit pour cacher une pièce jointe à l'analyse est maintenant retenu comme `truncated`, ou sa

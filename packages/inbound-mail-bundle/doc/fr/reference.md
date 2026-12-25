@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de73bfa4a1f1f6afb63ef1250816404fb7a5c97d37e2d002995109b2d04c8c89 -->
+<!-- phil-dev source-sha256=099fd62d1bac436de2daeda6eb4476e0561f1699b05a1e367c36b829162d9f7a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -49,7 +49,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Webhook\SesRequestParser` | Amazon SES par SNS, ses signatures vérifiées et ses abonnements confirmés |
 | `Infrastructure\Webhook\KeptEvent` | L'événement distant d'un message gardé : sa seule clé |
 | `Infrastructure\Webhook\InboundMailConsumer` | Traite par leur clé les messages que les analyseurs ont gardés |
-| `Infrastructure\Helpdesk\HelpdeskReplies` | Range le courrier de l'adresse d'un service d'assistance dans les demandes de phil/helpdesk-bundle |
+| `Infrastructure\Helpdesk\HelpdeskReplies` | Range le courrier de l'adresse d'un service d'assistance dans les demandes de phil/helpdesk-bundle, une seule fois par `Message-ID` |
 | `Infrastructure\Helpdesk\RequesterDirectoryInterface` | Le participant de l'adresse d'un auteur |
 | `Infrastructure\Helpdesk\RequestFoundBySubject` | Une réponse a été rangée par son seul objet |
 

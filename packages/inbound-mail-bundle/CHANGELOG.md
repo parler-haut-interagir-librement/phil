@@ -13,12 +13,20 @@ The next version is 0.1.1-alpha.
 ### Changed
 
 - The development requirements take `phil/conversation-bundle` 0.3, its latest security release, and no earlier one.
-- The development requirements take `phil/helpdesk-bundle` 0.3, the minor version its main branch opens, and no earlier
+- The development requirements take `phil/helpdesk-bundle` 0.4, the minor version its main branch opens, and no earlier
   one.
+
+### Fixed
+
+- A mail to a help desk whose handling failed halfway was answered twice, or opened a request twice, when it came back,
+  and two workers with the same mail each filed it. `HelpdeskReplies` notes the mail with its answer or its request,
+  both or neither.
+- A reply of a requester who had left the conversation of their request failed each time. It is filed, and brings them
+  back.
 
 ### Security
 
-- Refuses `phil/helpdesk-bundle` before 0.3.1-alpha, its latest security release, when installed; earlier versions are
+- Refuses `phil/helpdesk-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier versions are
   no longer accepted.
 - Requires `phil/mime-reader` 0.1.1-alpha, its latest security release, at least; earlier versions are no longer
   accepted. A message written to hide an attachment from the scan is now held as `truncated`, or its attachment is found

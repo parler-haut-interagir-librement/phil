@@ -26,13 +26,14 @@ use Phil\HelpdeskBundle\Infrastructure\Doctrine\HelpdeskTables;
 use Phil\InboundMailBundle\Infrastructure\Helpdesk\RequesterDirectoryInterface;
 use Phil\UserBlocks\InMemoryUserBlocksStore;
 use Phil\UserBlocks\UserBlocks;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\KeyManagement\KeyLoader\InMemoryKeyLoader;
 use Symfony\Component\KeyManagement\Local\SodiumKms;
 
 /**
  * phil/helpdesk-bundle over SQLite in memory, with the store of its mails, the queues `support` and `billing`, a mock
- * clock, and a directory of requesters by address.
+ * clock, a directory of requesters by address, and the dispatcher given.
  */
 final readonly class Desk implements RequesterDirectoryInterface
 {
@@ -49,17 +50,18 @@ final readonly class Desk implements RequesterDirectoryInterface
      */
     public function __construct(
         private array $requesters = ['ada@example.org' => 'ada', 'bob@example.org' => 'bob'],
+        ?EventDispatcherInterface $dispatcher = null,
     ) {
         $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
 
-        foreach (HelpdeskTables::configure(ConversationTables::configure(Schema::editor()->create()))->toSql($connection->getDatabasePlatform()) as $sql) {
+        foreach (HelpdeskTables::configure(ConversationTables::configure(Schema::editor()->create()), $connection->getDatabasePlatform())->toSql($connection->getDatabasePlatform()) as $sql) {
             $connection->executeStatement($sql);
         }
 
         $this->clock = new MockClock('2026-12-04 10:00:00 UTC');
         $this->tickets = new DbalTicketRepository($connection);
         $sealer = new KeyManagementMessageSealer(new SodiumKms(new InMemoryKeyLoader(['k1' => str_repeat('k', 32)])), 'k1');
-        $this->conversations = new Conversations(new DbalConversationRepository($connection, $sealer), new Reception(new DbalReceptionRepository($connection), new UserBlocksInteractions(new UserBlocks(new InMemoryUserBlocksStore(), $this->clock))), $this->clock);
+        $this->conversations = new Conversations(new DbalConversationRepository($connection, $sealer), new Reception(new DbalReceptionRepository($connection), new UserBlocksInteractions(new UserBlocks(new InMemoryUserBlocksStore(), $this->clock))), $this->clock, $dispatcher);
         $queues = Queues::fromDeclarations([
             'support' => ['label' => 'queue.support', 'roles' => ['ROLE_SUPPORT']],
             'billing' => ['label' => 'queue.billing', 'roles' => ['ROLE_BILLING']],
@@ -71,7 +73,7 @@ final readonly class Desk implements RequesterDirectoryInterface
                 return true;
             }
         };
-        $this->helpdesk = new Helpdesk($this->tickets, $this->conversations, $queues, $access, $this->clock, new NoCannedReplies(), mails: new DbalMailThreadRepository($connection));
+        $this->helpdesk = new Helpdesk($this->tickets, $this->conversations, $queues, $access, $this->clock, new NoCannedReplies(), $dispatcher, mails: new DbalMailThreadRepository($connection));
     }
 
     #[Override]

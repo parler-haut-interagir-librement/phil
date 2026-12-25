@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70b256df70c742c6350f6de92a91f2780413a805fe3c84be06c3525267e018f6 -->
+<!-- phil-dev source-sha256=5c317b62f1bd9e8506431386f04d344e72bed4f568ab388d0c115ef3eb4e3858 -->
 # Recevoir du courrier
 
 ## Le port
@@ -209,7 +209,8 @@ réponse.
 
 Un message peut être remis deux fois — un worker arrêté, une livraison réessayée — : un traitement crée son contenu une
 fois par clé. Une exception qu'il lève passe et laisse le message dans le magasin ; le tube répond 75 et le serveur de
-courrier réessaie.
+courrier réessaie. Gardez la clé et le contenu dans une seule transaction, les deux ou aucun, sinon un échec entre les
+deux range le message deux fois ou jamais ; `HelpdeskReplies` le fait.
 
 ## Les réponses à une demande du service d'assistance
 

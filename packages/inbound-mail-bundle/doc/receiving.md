@@ -203,7 +203,8 @@ nothing, as in a reply written under the quote, the whole text is the reply.
 
 A message may be handed twice — a worker stopped, a delivery retried —: a handler creates its content once per key. An
 exception it throws goes through and leaves the message in the store; the pipe answers 75 and the mail server tries
-again.
+again. Keep the key and the content in one transaction, both or neither, or a failure between the two files the message
+twice or never; `HelpdeskReplies` does.
 
 ## Replies to a help desk request
 
