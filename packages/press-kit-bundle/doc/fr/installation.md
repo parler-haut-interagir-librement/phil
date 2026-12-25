@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=199e881b60bc65611a903af0f454a8bcd180fc180bc2b78d9c6ccb549a8fc4b1 -->
+<!-- phil-dev source-sha256=7d958ffa3d99c7c1ef82c98d7be53e63afe244ba944ad63172385fad4da0f508 -->
 # Installation
 
 ```sh
@@ -24,6 +24,13 @@ phil_press_kit:
 Le paquet exige PHP 8.5 ou une version plus récente avec les extensions `zip` et `mbstring`, Symfony 8.2 ou une
 version plus récente, Doctrine DBAL 4.6, Twig 3 et `phil/media-bundle`, dont les médias sont les logos, les photos et
 les portraits des trousses.
+
+Il faut aussi à l'application DoctrineBundle, pour la connexion du magasin `doctrine`, TwigBundle, pour les pages, et
+`symfony/translation`, pour leurs textes. Le bundle ne les installe pas :
+
+```sh
+composer require doctrine/doctrine-bundle symfony/twig-bundle symfony/translation
+```
 
 ## La table
 

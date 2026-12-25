@@ -23,6 +23,13 @@ phil_press_kit:
 The package needs PHP 8.5 or later with the `zip` and `mbstring` extensions, Symfony 8.2 or later, Doctrine DBAL 4.6,
 Twig 3 and `phil/media-bundle`, whose media are the logos, photos and portraits of the kits.
 
+An application also has DoctrineBundle, for the connection of the `doctrine` store, TwigBundle, for the pages, and
+`symfony/translation`, for their texts. The bundle does not install them:
+
+```sh
+composer require doctrine/doctrine-bundle symfony/twig-bundle symfony/translation
+```
+
 ## The table
 
 The kits are kept in one table, `phil_press_kit_kit` by default. With Doctrine ORM installed, the bundle adds it to
