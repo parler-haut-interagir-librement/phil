@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06f28ebe37008e1f8610de279331d08a4878dd74883b2fc3c49df681b0133cb1 -->
+<!-- phil-dev source-sha256=1a1bcf8c2c118f1953350cd65700780967988c0535f9fda1c6cc862e6b507317 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.3-alpha.
+
+### Ajouté
+
+- Quand `phil/privacy-bundle` 0.6.4 ou plus récent est installé, `GalleryPrivacy` se joint aux demandes d'une personne :
+  l'export de ses albums et des photos qu'elle a ajoutées, et leur effacement. `GalleryMaintenance::export()` donne les
+  mêmes données à une application qui ne l'a pas.
 
 ### Sécurité
 

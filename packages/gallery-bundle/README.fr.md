@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f90dd5aefcf7872c407d14072811ddfb8d55bea59d63acfe5940258dfa3454f -->
+<!-- phil-dev source-sha256=1964dadda8994742613c97a0742933c7dd90e97409e6f5e0dd2fb7882336f54d -->
 # phil/gallery-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/gallery-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/gallery-bundle)
@@ -34,7 +34,7 @@ d'une photo agrandie à la suivante par les flèches du clavier et par un glisse
 | Les participants d'un événement, tirés des présences de phil/calendar-bundle | Implémenté et testé |
 | Contributions filtrées par phil/moderation-bundle, et les photos dans sa file | Implémenté et testé |
 | `CaptureDate` : l'instant où une photo a été prise, tiré de son EXIF | Implémenté et testé |
-| `GalleryMaintenance` : l'effacement d'un compte | Implémenté et testé |
+| `GalleryMaintenance` : l'export et l'effacement d'un compte, joints aux demandes de `phil/privacy-bundle` | Implémenté et testé |
 | Albums et photos gardés par Doctrine, ou en mémoire | Implémenté et testé |
 | `gallery_images()` et le contrôleur Stimulus de la visionneuse | Implémenté et testé |
 | Les liens de partage de phil/share-links, quand ce paquet sortira de son squelette | Prévu |
