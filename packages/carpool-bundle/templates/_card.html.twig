@@ -1,0 +1,6 @@
+{# A ride in a list: `card`, a RideCard, `event`, and `level`, the level of its heading. #}
+{% trans_default_domain 'phil_carpool' %}
+<article aria-labelledby="ride-{{ card.id }}">
+    <h{{ level|default(2) }} id="ride-{{ card.id }}"><a href="{{ path('phil_carpool_ride', {event: event.id, ride: card.id}) }}">{{ ('ride.title_' ~ card.direction.value)|trans({'%area%': card.area}) }}</a></h{{ level|default(2) }}>
+    {{ include('@PhilCarpool/_facts.html.twig', {card: card, event: event}, with_context: false) }}
+</article>

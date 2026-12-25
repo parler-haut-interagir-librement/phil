@@ -1,0 +1,11 @@
+{# The links to the page before and the one after: `page`, `pages`, `route` and `parameters`. #}
+{% trans_default_domain 'phil_carpool' %}
+{% if pages > 1 %}
+    <nav aria-label="{{ 'pages.label'|trans }}">
+        <p>{{ 'pages.current'|trans({'%page%': page, '%pages%': pages}) }}</p>
+        <ul>
+            {% if page > 1 %}<li><a rel="prev" href="{{ path(route, parameters|merge({page: page - 1})) }}">{{ 'pages.previous'|trans }}</a></li>{% endif %}
+            {% if page < pages %}<li><a rel="next" href="{{ path(route, parameters|merge({page: page + 1})) }}">{{ 'pages.next'|trans }}</a></li>{% endif %}
+        </ul>
+    </nav>
+{% endif %}

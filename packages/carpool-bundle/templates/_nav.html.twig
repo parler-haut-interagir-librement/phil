@@ -1,0 +1,10 @@
+{# The links between the pages of an event: `event`, `team`, and `current`, the route shown. #}
+{% trans_default_domain 'phil_carpool' %}
+{% set routes = ['phil_carpool_board', 'phil_carpool_offer', 'phil_carpool_waiting', 'phil_carpool_mine'] %}
+<nav aria-label="{{ 'nav.label'|trans }}">
+    <ul>
+        {% for route in team ? routes|merge(['phil_carpool_team']) : routes %}
+            <li><a href="{{ path(route, {event: event.id}) }}"{% if route is same as(current) %} aria-current="page"{% endif %}>{{ ('nav.' ~ route)|trans }}</a></li>
+        {% endfor %}
+    </ul>
+</nav>

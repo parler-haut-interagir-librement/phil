@@ -1,0 +1,4 @@
+# The pages of the carpools, behind the application's firewall.
+phil_carpool:
+    resource: '@PhilCarpoolBundle/config/routes.php'
+    prefix: /carpool

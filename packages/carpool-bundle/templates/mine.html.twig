@@ -1,0 +1,62 @@
+{#
+ # What a member has in the carpool of an event.
+ #
+ #   event       the CarpoolEvent
+ #   mine        the MyCarpool
+ #   csrf_token  the CSRF token, posted as `_token`
+ #   saved       what was just done, or null
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_carpool' %}
+
+{% block title %}{{ 'mine.title'|trans({'%event%': event.name}) }}{% endblock %}
+
+{% block content %}
+    {% set token %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endset %}
+    <h1>{{ 'mine.title'|trans({'%event%': event.name}) }}</h1>
+    {{ include('@PhilCarpool/_nav.html.twig', {event: event, team: team, current: 'phil_carpool_mine'}, with_context: false) }}
+    {{ include('@PhilCarpool/_messages.html.twig', {refusal: refusal, saved: saved}, with_context: false) }}
+    <section aria-labelledby="rides">
+        <h2 id="rides">{{ 'mine.rides'|trans }}</h2>
+        {% for card in mine.rides %}
+            {{ include('@PhilCarpool/_card.html.twig', {card: card, event: event, level: 3}, with_context: false) }}
+            {% if mine.toAnswer[card.id] > 0 %}<p>{{ 'mine.to_answer'|trans({'%count%': mine.toAnswer[card.id]}) }}</p>{% endif %}
+        {% else %}
+            <p>{{ 'mine.no_ride'|trans }}</p>
+        {% endfor %}
+    </section>
+    <section aria-labelledby="seats">
+        <h2 id="seats">{{ 'mine.seats'|trans }}</h2>
+        {% for seat in mine.seats %}
+            {{ include('@PhilCarpool/_card.html.twig', {card: seat.ride, event: event, level: 3}, with_context: false) }}
+            <p>{{ 'requests.seats'|trans({'%count%': seat.seats}) }}</p>
+            {% if seat.ride.status.value is not same as('declined') %}
+                <form method="post" action="{{ path('phil_carpool_ride', {event: event.id, ride: seat.ride.id}) }}">
+                    {{ token }}
+                    <input type="hidden" name="request" value="{{ seat.request }}">
+                    <button type="submit" name="action" value="withdraw" aria-describedby="ride-{{ seat.ride.id }}">{{ ('ask.withdraw_' ~ seat.ride.status.value)|trans }}</button>
+                </form>
+            {% endif %}
+        {% else %}
+            <p>{{ 'mine.no_seat'|trans }}</p>
+        {% endfor %}
+    </section>
+    <section aria-labelledby="waiting">
+        <h2 id="waiting">{{ 'mine.waiting'|trans }}</h2>
+        {% for line in mine.waiting %}
+            <article aria-labelledby="waiting-{{ line.id }}">
+                <h3 id="waiting-{{ line.id }}">{{ line.direction.translationKey|trans }}</h3>
+                <p>{{ line.area }} — {{ 'requests.seats'|trans({'%count%': line.seats}) }}</p>
+                <form method="post" action="{{ path('phil_carpool_waiting', {event: event.id}) }}">
+                    {{ token }}
+                    <input type="hidden" name="direction" value="{{ line.direction.value }}">
+                    <button type="submit" name="action" value="leave" aria-describedby="waiting-{{ line.id }}">{{ 'waiting.leave'|trans }}</button>
+                </form>
+            </article>
+        {% else %}
+            <p>{{ 'mine.not_waiting'|trans }}</p>
+        {% endfor %}
+    </section>
+{% endblock %}

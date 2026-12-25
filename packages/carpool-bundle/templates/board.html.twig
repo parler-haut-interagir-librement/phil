@@ -1,0 +1,55 @@
+{#
+ # The rides to an event or from it.
+ #
+ #   event       the CarpoolEvent
+ #   team        whether the reader is of the team of the event
+ #   found       the RidePage
+ #   direction   the Direction shown, among `directions`
+ #   seats       how many seats are searched, `max_seats` at most
+ #   near        the area typed
+ #   refusal     the key and the parameters of a refusal, or null
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_carpool' %}
+
+{% block title %}{{ 'board.title'|trans({'%event%': event.name}) }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'board.title'|trans({'%event%': event.name}) }}</h1>
+    {{ include('@PhilCarpool/_nav.html.twig', {event: event, team: team, current: 'phil_carpool_board'}, with_context: false) }}
+    <p>{{ event.place }} — {{ event.startsAt|format_datetime('long', 'short', timezone: event.timezone.name) }}</p>
+    {{ include('@PhilCarpool/_messages.html.twig', {refusal: refusal}, with_context: false) }}
+    <form method="get" role="search" aria-label="{{ 'search.label'|trans }}">
+        <fieldset>
+            <legend>{{ 'ride.direction'|trans }}</legend>
+            {% for one in directions %}
+                <p>
+                    <input type="radio" id="direction-{{ one.value }}" name="direction" value="{{ one.value }}"{% if one is same as(direction) %} checked{% endif %}>
+                    <label for="direction-{{ one.value }}">{{ one.translationKey|trans }}</label>
+                </p>
+            {% endfor %}
+        </fieldset>
+        <p>
+            <label for="near">{{ 'search.near'|trans }}</label>
+            <input type="text" id="near" name="near" maxlength="120" aria-describedby="near-help" value="{{ near }}">
+            <small id="near-help">{{ 'search.near_help'|trans }}</small>
+        </p>
+        <p>
+            <label for="seats">{{ 'form.seats_needed'|trans }}</label>
+            <input type="number" id="seats" name="seats" min="1" max="{{ max_seats }}" required value="{{ seats }}">
+        </p>
+        <button type="submit">{{ 'search.submit'|trans }}</button>
+    </form>
+    <section aria-labelledby="results">
+        <h2 id="results">{{ 'board.results'|trans({'%count%': found.total}) }}</h2>
+        {% for card in found.rides %}
+            {{ include('@PhilCarpool/_card.html.twig', {card: card, event: event, level: 3}, with_context: false) }}
+        {% else %}
+            <p>{{ 'board.none'|trans }}</p>
+        {% endfor %}
+        {{ include('@PhilCarpool/_pages.html.twig', {page: found.page, pages: found.pages, route: 'phil_carpool_board', parameters: {event: event.id, direction: direction.value, seats: seats, near: near}}, with_context: false) }}
+        <p><a href="{{ path('phil_carpool_waiting', {event: event.id, direction: direction.value, near: near}) }}">{{ 'board.wait'|trans }}</a></p>
+    </section>
+{% endblock %}

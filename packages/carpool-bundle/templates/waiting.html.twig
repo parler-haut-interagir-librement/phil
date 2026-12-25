@@ -1,0 +1,45 @@
+{#
+ # The form that puts a member on the list of those who wait for a ride.
+ #
+ #   event       the CarpoolEvent
+ #   directions  the Direction to choose from
+ #   values      the values of the fields
+ #   max_seats   the most seats asked for
+ #   csrf_token  the CSRF token, posted as `_token`
+ #   refusal     the key and the parameters of a refusal, or null
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_carpool' %}
+
+{% block title %}{{ 'waiting.title'|trans({'%event%': event.name}) }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'waiting.title'|trans({'%event%': event.name}) }}</h1>
+    {{ include('@PhilCarpool/_nav.html.twig', {event: event, team: team, current: 'phil_carpool_waiting'}, with_context: false) }}
+    {{ include('@PhilCarpool/_messages.html.twig', {refusal: refusal}, with_context: false) }}
+    <p id="consent">{{ 'waiting.consent'|trans }}</p>
+    <form method="post" aria-describedby="consent{% if refusal is not null %} refusal{% endif %}">
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+        <fieldset>
+            <legend>{{ 'ride.direction'|trans }}</legend>
+            {% for one in directions %}
+                <p>
+                    <input type="radio" id="direction-{{ one.value }}" name="direction" value="{{ one.value }}" required{% if one.value is same as(values.direction) %} checked{% endif %}>
+                    <label for="direction-{{ one.value }}">{{ one.translationKey|trans }}</label>
+                </p>
+            {% endfor %}
+        </fieldset>
+        <p>
+            <label for="area">{{ 'form.area'|trans }}</label>
+            <input type="text" id="area" name="area" required maxlength="120" aria-describedby="area-help" value="{{ values.area }}">
+            <small id="area-help">{{ 'waiting.area_help'|trans }}</small>
+        </p>
+        <p>
+            <label for="seats">{{ 'form.seats_needed'|trans }}</label>
+            <input type="number" id="seats" name="seats" min="1" max="{{ max_seats }}" required value="{{ values.seats }}">
+        </p>
+        <button type="submit" name="action" value="join">{{ 'waiting.join'|trans }}</button>
+    </form>
+{% endblock %}

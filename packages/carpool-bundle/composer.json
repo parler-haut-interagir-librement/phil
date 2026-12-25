@@ -1,0 +1,116 @@
+{
+    "name": "phil/carpool-bundle",
+    "description": "Participants get to an event together: rides there and back with a ceiling on cost sharing, seats the driver gives, a waiting list, no addresses shown.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "carpool",
+        "ridesharing",
+        "event",
+        "waiting-list"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/geo": "^0.2@dev",
+        "phil/money": "^0.2@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/scheduler": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^3.3",
+        "phil/conversation-bundle": "^0.3@dev",
+        "phil/dev-tools": "^0.9@alpha",
+        "phil/notifications-bundle": "^0.8@dev",
+        "phil/privacy-bundle": "^0.6.4@dev",
+        "phil/user-blocks": "^0.1@dev",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/panther": "^2.4",
+        "symfony/process": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/translation-contracts": "^3.8",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2",
+        "twig/extra-bundle": "^3.30",
+        "twig/intl-extra": "^3.30",
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "phil/conversation-bundle": "<0.3",
+        "phil/notifications-bundle": "<0.8",
+        "phil/privacy-bundle": "<0.6.4",
+        "symfony/routing": "<8.2.2",
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
+    },
+    "suggest": {
+        "phil/conversation-bundle": "For a link to write to the driver or to a passenger in the messages of the site",
+        "phil/notifications-bundle": "To tell the driver and the passengers what happens to a ride",
+        "phil/privacy-bundle": "For the rides, the requests and the waiting list in the export and the erasure of a person's data",
+        "phil/user-blocks-bundle": "To keep apart the members who blocked each other",
+        "symfony/console": "For the command phil:carpool:purge",
+        "symfony/security-bundle": "For the pages: who is signed in, and what the voters of the application let them do",
+        "symfony/security-csrf": "For the pages, whose forms carry a CSRF token",
+        "symfony/twig-bundle": "For the pages, with symfony/translation and symfony/routing",
+        "twig/extra-bundle": "To register twig/intl-extra",
+        "twig/intl-extra": "For the dates and the amounts of the pages, in the language of the reader"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\CarpoolBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\CarpoolBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

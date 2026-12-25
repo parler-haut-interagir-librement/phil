@@ -1,0 +1,7 @@
+{# What was just done, `saved`, or why it was not, `refusal`. #}
+{% trans_default_domain 'phil_carpool' %}
+{% if refusal is not null %}
+    <p id="refusal" role="alert">{{ refusal.key|trans(refusal.parameters) }}</p>
+{% elseif saved|default(null) is not null %}
+    <p role="status">{{ ('saved.' ~ saved)|trans }}</p>
+{% endif %}

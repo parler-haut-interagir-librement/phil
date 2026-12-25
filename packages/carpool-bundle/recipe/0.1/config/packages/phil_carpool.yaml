@@ -1,0 +1,13 @@
+# The carpools of phil/carpool-bundle: see vendor/phil/carpool-bundle/doc/installation.md for the tables, the pages and
+# who gets in, and vendor/phil/carpool-bundle/doc/configuration.md for every option.
+phil_carpool:
+    # The most a ride costs, per kilometre, for the whole car: 0.54 CAD by default. Set it according to the law of the
+    # place.
+    # cost_sharing:
+    #     currency: CAD
+    #     rate_per_km: '0.54'
+    purge:
+        # Everything about an event deleted 14 days after it, each day at 04:00 UTC, by Symfony Scheduler: consume
+        # scheduler_phil_carpool with messenger:consume.
+        schedule:
+            enabled: true
