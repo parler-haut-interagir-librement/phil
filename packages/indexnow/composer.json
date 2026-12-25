@@ -6,7 +6,7 @@
     "keywords": [
         "indexnow",
         "seo",
-        "search engines",
+        "search-engines",
         "publishing",
         "sitemap"
     ],
@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "ext-sodium": "*",
-        "phil/publishing": "^0.1@dev",
+        "phil/publishing": "^0.1.1@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/log": "^3.0",
         "symfony/http-client-contracts": "^3.8"

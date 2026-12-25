@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d80621b175fd54917d7159d78859b48bb1fde020ac3af3fe81aeaa58d87d89f8 -->
+<!-- phil-dev source-sha256=319c38872b4bbe0089c52e6e7a92583d0e1d6f2be1aed4c1c02ffea6154cb18d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/user-blocks-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

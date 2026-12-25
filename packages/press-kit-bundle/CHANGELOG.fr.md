@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=702d6e10e27ad07df0dd586117b716d125a7980b601c93b25dda80de82afeb2a -->
+<!-- phil-dev source-sha256=3efea4cb6fa7c1ca1bce549450924f1a0917db26257e35442608fce9f8f313ea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/press-kit-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

@@ -22,6 +22,8 @@ The next version is 0.4.0-alpha.
 ### Changed
 
 - Requires `phil/content-bundle` 0.5.2-alpha; earlier versions are no longer accepted.
+- The Flex recipe of this version is `recipe/0.4`, with the sender of commercial emails commented; `recipe/0.1` stays as
+  released.
 
 ### Security
 

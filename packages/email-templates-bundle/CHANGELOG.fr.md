@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72b87a9d916e80650e6536009f5b56a05977023da5b1027c653098c6f4632a61 -->
+<!-- phil-dev source-sha256=81de64bea18b845d03730d520ab2e2eaf5c7a3b6566e478ea014e0818407237c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.4.0-alpha.
 ### Modifié
 
 - Exige `phil/content-bundle` 0.5.2-alpha ; les versions antérieures ne sont plus acceptées.
+- La recette Flex de cette version est `recipe/0.4`, avec l'expéditeur des courriels commerciaux en commentaire ;
+  `recipe/0.1` reste telle que publiée.
 
 ### Sécurité
 

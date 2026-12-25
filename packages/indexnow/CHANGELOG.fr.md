@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1fef9691a80d1ce22d87a234b9681d33646de48ecba92625e9e5da1c00a9705 -->
+<!-- phil-dev source-sha256=c2f81e44c3e34a6c74609f689410ba77b38ceaa62bd2e33c410e0255e8aefeb0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/indexnow` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

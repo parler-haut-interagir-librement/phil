@@ -4,9 +4,9 @@
     "license": "MIT",
     "type": "library",
     "keywords": [
-        "release notes",
+        "release-notes",
         "changelog",
-        "whats new",
+        "whats-new",
         "migrations",
         "announcements"
     ],

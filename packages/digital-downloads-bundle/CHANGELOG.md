@@ -30,6 +30,8 @@ The next version is 0.2.0-alpha.
   order; the answer of the two forms invites to ask again when nothing arrives.
 - The development requirements accept `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as
   0.6.
+- The Flex recipe of this version is `recipe/0.2`, with `public_origin` commented among the pages; `recipe/0.1` stays as
+  released.
 
 ### Fixed
 

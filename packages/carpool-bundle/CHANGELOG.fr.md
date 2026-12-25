@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29639455218f80225b7fe3f871a4d5b2b4ae7be0141a3a42ff6c8588a3717a28 -->
+<!-- phil-dev source-sha256=188450f226c70ff007ab9732d5fddfa33b572ef5e9012842968004ab843f294c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/carpool-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
-
-La prochaine version est 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

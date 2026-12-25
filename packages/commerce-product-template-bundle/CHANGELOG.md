@@ -18,6 +18,8 @@ The next version is 0.2.1-alpha.
 ### Changed
 
 - Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- Requires `phil/commerce-catalog-bundle` 0.3.2-alpha, its latest security release, at least; earlier versions, which
+  accept a `phil/redirects-bundle` whose CSV export could run a cell as a formula, are no longer accepted.
 
 ## 0.2.0-alpha - 2026-12-18
 

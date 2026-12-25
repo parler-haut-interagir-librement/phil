@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8af3239d9e4d8cb26707978fcf86c6b6e11d00fe278ac27a54e05c898d2f63b6 -->
+<!-- phil-dev source-sha256=6cada469fe307fcde7a752a10d65d7d46136b7b00191c908b6047c43c74ded7f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-payment-plans-bundle` seront con
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

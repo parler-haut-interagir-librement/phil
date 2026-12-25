@@ -16,6 +16,10 @@ The next version is 0.2.4-alpha.
   spreadsheets read as the ASCII ones, is written after an apostrophe too: it could run as a formula. That apostrophe
   is dropped when the file is read back.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Security

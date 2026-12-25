@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9378b709ac105b31416ae56d67ee76eea358c900c7dab334fb3523f86f9828d5 -->
+<!-- phil-dev source-sha256=15934704f0a8698f565bf9828e3a77197b05c43744fa52748aedfcbdb37220a6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,9 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 - Les exigences de développement acceptent `phil/access-links` 0.3, ainsi que 0.2.
 - Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Exige au moins `phil/commerce-catalog-bundle` 0.3.2-alpha, sa dernière version de sécurité ; les versions antérieures,
+  qui acceptent un `phil/redirects-bundle` dont l'export CSV pouvait exécuter une cellule comme une formule, ne sont
+  plus acceptées.
 
 ### Corrigé
 

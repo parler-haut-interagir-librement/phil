@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d53c2bf84a792d330658a895df7e6e7de86d25ce2ec7a9bceb212e6a35baf7fc -->
+<!-- phil-dev source-sha256=618e46e14c3cde12ed63ac14941a4916db09781d16fa1ef16cd34917609e32d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/dictionary` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

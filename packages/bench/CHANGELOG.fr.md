@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6baaeda1352320fabc222eb188e23b4cc4523f83dee3928f1403dcef3f11a2ce -->
+<!-- phil-dev source-sha256=9ca2f77bf039acf598cd8af5def91ebba79bedaac62e7f5955c9817fd858e7db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/bench` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

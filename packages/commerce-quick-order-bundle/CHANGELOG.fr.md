@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=930c9b361ff47e1b371432f02e859d8a6342c9413758424abe955a8c24881a47 -->
+<!-- phil-dev source-sha256=133b8e34ccdc56df454a808f694679ffe69e9adff17e7a009c115dd77adf3e1d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,9 @@ La prochaine version est la 0.1.1-alpha.
 - Accepte `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.3.
 - Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 - Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+- Exige au moins `phil/commerce-catalog-bundle` 0.3.2-alpha, sa dernière version de sécurité ; les versions antérieures,
+  qui acceptent un `phil/redirects-bundle` dont l'export CSV pouvait exécuter une cellule comme une formule, ne sont
+  plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-22
 
