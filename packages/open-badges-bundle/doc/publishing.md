@@ -36,8 +36,15 @@ A list the application does not have is a `404`. Each answer is built from the c
 The list is secured like the issuer's credentials: a token (`application/vc+jwt`) or a document with its proof
 (`application/vc`).
 
-`StatusListUrls::listOf()` answers which of the application's lists a status entry points to: it reads the entry's
-URL with `phil/url`, as a browser reads it, takes the last segment of its path as the list's name, and keeps that
-name only when the route gives it exactly that URL. Another host, another spelling of the path, a query or a fragment
-is not one of the application's lists. `allow_localhost` lets these URLs name `localhost`, as it does the issuer's
-addresses.
+`StatusListUrls::listOf()` answers which of the application's lists a status entry points to: it reads the entry's URL
+with `phil/url`, as a browser reads it, takes the last segment of its path as the list's name, and keeps that name only
+when the route gives it exactly that URL, on the canonical address or on the one of the request. Another host, another
+spelling of the path, a query or a fragment is not one of the application's lists. `allow_localhost` lets these URLs
+name `localhost`, as it does the issuer's addresses.
+
+### The address of the lists
+
+The URL written in a credential, and the `id` of the list served, name the canonical address of the site:
+`public_origin` or, without it, the origin of `issuer.id`. The host of the request never enters them. A verifier may
+require that the `id` of the list be the URL written in the credential: if credentials were signed on another address of
+the site before 0.2.0, set `public_origin` to that address.

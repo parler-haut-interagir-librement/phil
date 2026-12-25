@@ -13,6 +13,7 @@ use Phil\OpenBadgesBundle\Application\Contract\StatusLists;
 use Phil\OpenBadgesBundle\Application\Securing;
 use Phil\OpenBadgesBundle\Infrastructure\DependencyInjection\OpenBadgesServices;
 use Phil\OpenBadgesBundle\Infrastructure\DependencyInjection\VerificationRateLimitPass;
+use Phil\OpenBadgesBundle\Infrastructure\Routing\PublicOrigin;
 use Phil\SafeHttp\Limits;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
@@ -98,6 +99,10 @@ final class PhilOpenBadgesBundle extends AbstractBundle
                 ->booleanNode('allow_localhost')
                     ->info("Whether the issuer's addresses may name localhost or a host under .localhost, for development and tests.")
                     ->defaultFalse()
+                ->end()
+                ->scalarNode('public_origin')
+                    ->info('The canonical address of the site, such as https://example.org, that the addresses signed in credentials and printed on certificates point to, whatever the host of the request; the origin of issuer.id when null.')
+                    ->defaultNull()
                 ->end()
                 ->scalarNode('clock')
                     ->info('Service id of the PSR-20 clock.')
@@ -197,7 +202,7 @@ final class PhilOpenBadgesBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{issuer: array{id: ?string, name: ?string, url: ?string, email: ?string, image: ?string}, key: array{algorithm: string, secret: ?string, passphrase: ?string}, securing: string, allow_localhost: bool, clock: string, max_age: int, contexts: array<string, string>, trusted_keys: array<string, string>, status_lists: array{service: ?string, size: int, max_age: int}, verification: array{enabled: bool, layout: string, max_upload: int, rate_limit: ?string}, remote_issuers: array{enabled: bool, trusted: list<string>, cache: string, ttl: int, failure_ttl: int, timeout: float, max_duration: float, max_bytes: int, user_agent: string}} $config */
+        /** @var array{issuer: array{id: ?string, name: ?string, url: ?string, email: ?string, image: ?string}, key: array{algorithm: string, secret: ?string, passphrase: ?string}, securing: string, allow_localhost: bool, public_origin: ?string, clock: string, max_age: int, contexts: array<string, string>, trusted_keys: array<string, string>, status_lists: array{service: ?string, size: int, max_age: int}, verification: array{enabled: bool, layout: string, max_upload: int, rate_limit: ?string}, remote_issuers: array{enabled: bool, trusted: list<string>, cache: string, ttl: int, failure_ttl: int, timeout: float, max_duration: float, max_bytes: int, user_agent: string}} $config */
         $id = $config['issuer']['id'];
         $name = $config['issuer']['name'];
         $secret = $config['key']['secret'];
@@ -218,6 +223,14 @@ final class PhilOpenBadgesBundle extends AbstractBundle
             } catch (InvalidUrl $invalidUrl) {
                 throw new InvalidConfigurationException(\sprintf('phil_open_badges.issuer.%s: %s', $address, $invalidUrl->getMessage()), 0, $invalidUrl);
             }
+        }
+
+        // An origin given by an environment variable is known, and read, only when an address is generated.
+        $variables = [];
+        $builder->resolveEnvPlaceholders($config['public_origin'], null, $variables);
+
+        if ([] === $variables) {
+            PublicOrigin::read($config['public_origin'], $config['allow_localhost']);
         }
 
         $this->checkTrustedIssuers($config['remote_issuers']['trusted'], $config['allow_localhost']);

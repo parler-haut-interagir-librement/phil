@@ -15,7 +15,7 @@
         <section class="{{ result.holds ? 'holds' : 'fails' }}" role="status">
             {% if result.credential is null %}
                 <h2>{{ 'verify.refused'|trans }}</h2>
-                <p>{{ result.reason }}</p>
+                <p>{{ result.message is null ? result.reason : result.message|trans(result.parameters) }}</p>
             {% else %}
                 <h2>{{ (result.holds ? 'verify.holds' : 'verify.does_not_hold')|trans }}</h2>
                 <dl>

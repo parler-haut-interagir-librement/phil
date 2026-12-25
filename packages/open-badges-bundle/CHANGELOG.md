@@ -10,13 +10,31 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Added
+
+- The option `public_origin`, the canonical address of the site in the URLs that credentials sign; by default, the
+  origin of `issuer.id`. `Infrastructure\Routing\PublicOrigin` generates them.
+- `CheckResult::$message` and `$parameters`, the translation key of a refusal of the verification page and its
+  parameters. A template that overrides the page and shows `result.reason` keeps the English text.
+
 ### Changed
 
+- `StatusListUrls` and the `id` of the status lists served name the canonical address of the site instead of the host of
+  the request. If credentials were signed on another address of the site, set `public_origin` to it: a verifier may
+  require that the `id` of the list be the URL written in the credential.
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.3.3.
 
+### Fixed
+
+- The verification page says in French, on a French page, that nothing was given, that the image holds no credential, or
+  that a file or a text is too large: these four refusals were always in English.
+
 ### Security
 
+- The address of the status list signed in a credential no longer comes from the `Host` header of the request. On a site
+  that does not set `framework.trusted_hosts`, a forged host was signed in the credential, whose revocation was then
+  read at that address.
 - Requires `phil/open-badges` 0.7.0-alpha, its latest security release; earlier versions are no longer accepted. The
   verification page and the verifier refuse a document secured with a Data Integrity proof whose keys could say
   something else than what its issuer signed: a context written in the document, `@id` beside `id`, or a known property

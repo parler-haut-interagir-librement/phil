@@ -9,20 +9,31 @@ use Phil\OpenBadges\Verification\VerifiedCredential;
 /**
  * What the verification page shows: the verified credential or the reason it was refused, whether its status applies
  * (null when unknown), and whether the identity given is the recipient's (null when none was given).
+ *
+ * A refusal of the page itself also names its message in the translation domain `phil_open_badges`; one of
+ * `phil/open-badges` has its reason alone, in English.
  */
 final readonly class CheckResult
 {
+    /**
+     * @param array<string, int> $parameters the parameters of the message
+     */
     public function __construct(
         public ?VerifiedCredential $credential,
         public ?bool $statusApplies = null,
         public ?bool $recipientMatches = null,
         public ?string $reason = null,
+        public ?string $message = null,
+        public array $parameters = [],
     ) {
     }
 
-    public static function refused(string $reason): self
+    /**
+     * @param array<string, int> $parameters
+     */
+    public static function refused(string $reason, ?string $message = null, array $parameters = []): self
     {
-        return new self(null, reason: $reason);
+        return new self(null, reason: $reason, message: $message, parameters: $parameters);
     }
 
     /**

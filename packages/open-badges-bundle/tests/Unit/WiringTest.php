@@ -29,6 +29,7 @@ use Phil\OpenBadgesBundle\Infrastructure\Http\IssuerController;
 use Phil\OpenBadgesBundle\Infrastructure\Http\StatusListController;
 use Phil\OpenBadgesBundle\Infrastructure\Http\VerificationController;
 use Phil\OpenBadgesBundle\Infrastructure\Http\VerificationRateLimit;
+use Phil\OpenBadgesBundle\Infrastructure\Routing\PublicOrigin;
 use Phil\OpenBadgesBundle\Infrastructure\Routing\StatusListUrls;
 use Phil\OpenBadgesBundle\Infrastructure\Verification\RemoteVerificationMethods;
 use Phil\OpenBadgesBundle\PhilOpenBadgesBundle;
@@ -84,7 +85,8 @@ final class WiringTest extends TestCase
         self::assertSame(OpenBadgesServices::KNOWN_METHODS, (string) $container->getAlias(VerificationMethods::class));
         self::assertFalse($container->hasDefinition(OpenBadgesServices::HTTP_CLIENT));
         self::assertEquals([new Reference(VerificationMethods::class), $method, new Reference(EddsaRdfc2022::class)], $container->getDefinition(CredentialVerifier::class)->getArguments());
-        self::assertEquals([new Reference('router'), false], $container->getDefinition(StatusListUrls::class)->getArguments());
+        self::assertEquals([new Reference('router'), Kit::ISSUER, null, false], $container->getDefinition(PublicOrigin::class)->getArguments());
+        self::assertEquals([new Reference('router'), false, new Reference(PublicOrigin::class)], $container->getDefinition(StatusListUrls::class)->getArguments());
         self::assertSame([Keys::class, 'profile'], $container->getDefinition(OpenBadgesServices::PROFILE)->getFactory());
         self::assertEquals([$issuer, $signer, $method], $container->getDefinition(OpenBadgesServices::PROFILE)->getArguments());
         self::assertSame([Keys::class, 'jwks'], $container->getDefinition(OpenBadgesServices::KEYS)->getFactory());
@@ -100,6 +102,22 @@ final class WiringTest extends TestCase
         self::assertEquals([new Reference(CredentialCheck::class), new Reference('twig'), '@PhilOpenBadges/layout.html.twig', 2_097_152], $container->getDefinition(VerificationController::class)->getArguments());
         self::assertTrue($container->getDefinition(VerificationController::class)->hasTag('controller.service_arguments'));
         self::assertFalse($container->hasDefinition(VerificationRateLimit::class));
+    }
+
+    public function testThePublicOriginIsReadWhenTheContainerIsBuiltUnlessAVariableGivesIt(): void
+    {
+        self::assertSame('https://badges.example.org', $this->load(['public_origin' => 'https://badges.example.org'] + self::CONFIG)->getDefinition(PublicOrigin::class)->getArgument(2));
+        self::assertSame('http://localhost', $this->load(['public_origin' => 'http://localhost', 'allow_localhost' => true] + self::CONFIG)->getDefinition(PublicOrigin::class)->getArgument(2));
+
+        $container = new ContainerBuilder();
+        $variable = $container->getParameterBag()->resolveValue('%env(BADGES_ORIGIN)%');
+        $this->extension()->load([['public_origin' => $variable] + self::CONFIG], $container);
+        self::assertSame($variable, $container->getDefinition(PublicOrigin::class)->getArgument(2));
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil_open_badges.public_origin: an origin is a scheme, a host and a port');
+
+        $this->load(['public_origin' => 'https://example.org/badges'] + self::CONFIG);
     }
 
     public function testTheChecksOfThePageCountAgainstTheLimiterNamed(): void

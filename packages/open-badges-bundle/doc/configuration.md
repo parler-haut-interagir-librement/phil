@@ -14,6 +14,7 @@ phil_open_badges:
         passphrase: null
     securing: jwt                                      # jwt or data_integrity
     allow_localhost: false                             # whether the issuer's and the lists' addresses may name localhost
+    public_origin: null                                # the site's address, as https://example.org; the origin of issuer.id when null
     clock: clock                                       # the PSR-20 clock
     max_age: 3600                                      # seconds the profile and the keys may be cached
     contexts:                                          # JSON-LD context documents the application provides, by URL
@@ -45,6 +46,7 @@ phil_open_badges:
 |---|---|
 | `issuer`, `key` | `issuer.id`, `issuer.name` and `key.secret` are set; without them, the build stops and names those missing. |
 | `issuer` | The identifier, the web site and the image are read by `phil/url` as a browser reads them: `http` or `https`, no user name or password, no IP address, no port 0, and no `localhost` unless `allow_localhost` is true; the name is not empty, the address is an address. |
+| `public_origin` | A scheme, a host and a port, read by `phil/url`, without path, query or fragment; `localhost` only when `allow_localhost` is true. One given by an environment variable is read when the first address is written; empty, it counts as null. |
 | `verification.rate_limit` | A name of 1 to 64 letters, digits, `_`, `.` and `-`; PhilRateLimitBundle is registered; that bundle declares the limiter. |
 | `securing: data_integrity` | The key is an Ed25519 key. |
 | `status_lists.size`, `max_age`, `verification.max_upload` | Their minimums. |
@@ -53,6 +55,10 @@ phil_open_badges:
 
 The issuer's verification method is `<issuer id>#key-1`: the `kid` of its tokens, the `verificationMethod` of its
 proofs, the Multikey of its profile, the key of its JSON Web Key Set.
+
+`public_origin` is the address that the URLs signed in credentials name — those of the status lists, and of the courses
+of `phil/certificates-bundle` —, whatever the `Host` of the request that issues them. Without it, they name the scheme,
+the host and the port of `issuer.id`. Set it when the site serves its lists on another address than its profile.
 
 `contexts` maps a context's URL to the file that holds its document, a JSON object with an `@context`, of at most
 1 MiB. The files are read when the Data Integrity suite is first used, and a file that is missing or not such a

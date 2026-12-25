@@ -5,6 +5,10 @@ declare(strict_types=1);
 return [
     'verify.title' => 'Verify a badge',
     'verify.refused' => 'This credential does not verify.',
+    'verify.refused.empty' => 'Paste a credential or give a baked image.',
+    'verify.refused.not_baked' => 'The image holds no baked credential.',
+    'verify.refused.image_size' => 'An image is at most %limit% bytes.',
+    'verify.refused.credential_size' => 'A credential is at most %limit% bytes.',
     'verify.holds' => 'This credential is valid.',
     'verify.does_not_hold' => 'This credential is not valid.',
     'verify.achievement' => 'Achievement',
