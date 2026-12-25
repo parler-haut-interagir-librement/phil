@@ -8,11 +8,41 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `public_origin`: the address of the site, such as `https://example.com`, that the addresses of the service provider
+  are on. A recipe for 0.3 reads it from `APP_PUBLIC_ORIGIN`.
+- `SamlAttributes::SESSION_END`, the attribute of the token that holds when the session ends at the identity provider,
+  and `SamlSessionExpired`, the reason of a session ended then.
+
+### Changed
+
+- **Breaking**: in the `prod` environment, an application with an identity provider and neither `public_origin` nor
+  `framework.trusted_hosts` no longer boots, a fixed `entity_id` or not. Set one of them before updating.
+- **Breaking**: `SamlLoginSucceeded` is announced once Symfony accepted the sign-in, no longer by `SamlUsers::user()`.
+  A listener that refused a sign-in with an exception moves to a `UserChecker`.
+- A session ends when the one of the identity provider does, at the `SessionNotOnOrAfter` of the assertion plus
+  `clock_skew`, when the identity provider sends one.
+- `SamlLogoutReceived` is announced after the session of the browser ended, no longer before.
+- Without a signing key, the metadata no longer publishes the logout service, which could not answer: ask each
+  identity provider to import it again.
 
 ### Security
 
-- Requires `phil/saml-sp` 0.2.1-alpha, its latest security release; earlier versions are no longer accepted.
+- The audience and the recipient expected of an assertion no longer follow an unchecked `Host` header. With an identity
+  provider that signs for several services with one key, the operator of another of them could sign in as somebody else,
+  with the assertion made for their own service.
+- A logout request of the identity provider ends the session of the browser as soon as it is verified. Without a
+  signing key, without a logout service in the metadata of the identity provider, or when a listener of
+  `SamlLogoutReceived` failed, the session stayed open, and the request sent again was refused as a replay.
+- A response that answers a pending logout request is refused at the sign-in, and with `bind_to_browser` a request
+  bound to no browser too: a member of the organisation could sign another person in to their own account.
+- `SamlLoginSucceeded` is no longer announced for a person whom the `UserChecker` refuses, such as a suspended account.
+- Requires `phil/saml-sp` 0.3, its latest security release; earlier versions are no longer accepted. The reason of
+  `SamlResponseRefused` no longer repeats a status a stranger wrote, and `phil:saml:check` keeps the cached metadata
+  when the new one cannot be fetched.
 
 ## 0.2.0-alpha - 2026-12-22
 

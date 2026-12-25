@@ -10,11 +10,11 @@ enum RefreshStatus: string
     case Refreshed = 'refreshed';
     /** The provider no longer honours the refresh token. */
     case Revoked = 'revoked';
-    /** The provider could not be reached or answered with an error; the tokens stay as they are. */
+    /** The provider surely did not process the refresh token, which can be presented again: the tokens stay as they are. */
     case Unavailable = 'unavailable';
     /**
-     * A request is renewing the tokens, or did and could not share the result: the tokens stay as they are, and the
-     * refresh token is never presented again.
+     * A request is renewing the tokens, or did without learning or sharing the result: while this outcome lasts, the
+     * refresh token is not presented again.
      */
     case Pending = 'pending';
 }

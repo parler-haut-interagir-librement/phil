@@ -6,7 +6,19 @@ composer require phil/saml-sp-bundle
 
 The Flex recipe registers `PhilSamlSpBundle`, writes `config/packages/phil_saml_sp.yaml`, imports the routes under
 `/saml` and adds `SAML_SP_CERTIFICATE` and `SAML_SP_PRIVATE_KEY` to `.env`: the paths of the key pair of the service
-provider. Without Flex, register the bundle in `config/bundles.php` and copy the two files from `recipe/0.1/config`.
+provider. Without Flex, register the bundle in `config/bundles.php` and copy the two files from `recipe/0.3/config`.
+
+## The address of the site
+
+The addresses given to the identity providers, which their assertions must name, are on the origin of the site. Set it
+in `.env.local`, or in the environment of the server:
+
+```sh
+APP_PUBLIC_ORIGIN=https://app.example.org
+```
+
+The recipe reads it into `public_origin`. In the `prod` environment, the bundle refuses to boot with an identity
+provider when neither `public_origin` nor `framework.trusted_hosts` is set (see [Security](security.md#the-host)).
 
 ## The key pair
 

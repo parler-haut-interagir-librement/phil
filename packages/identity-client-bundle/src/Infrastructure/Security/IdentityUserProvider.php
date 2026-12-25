@@ -10,21 +10,26 @@ use Phil\IdentityClientBundle\Application\Identity\VerifiedIdentity;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\AttributesBasedUserProviderInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Contracts\Service\ResetInterface;
+use WeakReference;
 
 /**
  * The user provider of the firewall, over the {@see UserProvisioner} of the application.
  *
  * @implements AttributesBasedUserProviderInterface<UserInterface>
  */
-final readonly class IdentityUserProvider implements AttributesBasedUserProviderInterface
+final class IdentityUserProvider implements AttributesBasedUserProviderInterface, ResetInterface
 {
+    /** @var WeakReference<UserInterface>|null */
+    private ?WeakReference $lastFound = null;
+
     /**
      * @param list<string> $keptClaims
      */
     public function __construct(
-        private UserProvisioner $provisioner,
-        private string $issuer,
-        private array $keptClaims,
+        private readonly UserProvisioner $provisioner,
+        private readonly string $issuer,
+        private readonly array $keptClaims,
     ) {
     }
 
@@ -53,9 +58,24 @@ final readonly class IdentityUserProvider implements AttributesBasedUserProvider
         return true;
     }
 
+    /**
+     * Whether the last look-up of this request found this very user, which spares asking the provisioner twice.
+     */
+    public function justFound(UserInterface $user): bool
+    {
+        return $this->lastFound?->get() === $user;
+    }
+
+    #[Override]
+    public function reset(): void
+    {
+        $this->lastFound = null;
+    }
+
     private function find(string $subject): UserInterface
     {
         $user = $this->provisioner->find($subject);
+        $this->lastFound = $user instanceof UserInterface ? WeakReference::create($user) : null;
         if (!$user instanceof UserInterface) {
             $exception = new UserNotFoundException();
             $exception->setUserIdentifier($subject);

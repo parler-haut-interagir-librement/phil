@@ -204,8 +204,8 @@ final class LogoutProcessorTest extends TestCase
         yield 'no request' => [self::response(), null, InvalidMessage::class, 'The logout response does not answer the logout request of this browser.'];
         yield 'no InResponseTo' => [str_replace(' InResponseTo="_mine"', '', self::response()), '_mine', InvalidMessage::class, 'The logout response does not answer the logout request of this browser.'];
         yield 'partial' => [str_replace('<samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"/>', '<samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Responder"><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:PartialLogout"/></samlp:StatusCode>', self::response()), '_mine', IdentityProviderRefused::class, 'The identity provider answered the status "urn:oasis:names:tc:SAML:2.0:status:Responder" (urn:oasis:names:tc:SAML:2.0:status:PartialLogout).'];
-        yield 'no status' => [str_replace('<samlp:Status><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"/></samlp:Status>', '', self::response()), '_mine', IdentityProviderRefused::class, 'The identity provider answered the status "".'];
-        yield 'no status code' => [str_replace('<samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"/>', '', self::response()), '_mine', IdentityProviderRefused::class, 'The identity provider answered the status "".'];
+        yield 'no status' => [str_replace('<samlp:Status><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"/></samlp:Status>', '', self::response()), '_mine', IdentityProviderRefused::class, 'The identity provider answered an unknown status.'];
+        yield 'no status code' => [str_replace('<samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"/>', '', self::response()), '_mine', IdentityProviderRefused::class, 'The identity provider answered an unknown status.'];
     }
 
     /**

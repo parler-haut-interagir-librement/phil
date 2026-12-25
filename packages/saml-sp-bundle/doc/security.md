@@ -8,12 +8,24 @@ them.
 
 The ID of each request is kept in the cache pool for `request_lifetime`, ten minutes by default, and travels as the
 relay state; the response comes back with it. A response must answer that request — in `InResponseTo`, in the
-confirmation of its assertion — for the identity provider it was sent to, once: a request is forgotten as it is answered.
+confirmation of its assertion — for the identity provider it was sent to, once: a request is forgotten as it is
+answered.
+
+## The host
+
+An assertion names its audience, the entity ID, and its recipient, the assertion consumer service: both are addresses of
+the application. Taken from the `Host` header of the request, they would accept the assertion that an identity provider
+signing for several services with one key made for another of them, posted with the name of that service in `Host`. Set
+`public_origin` to the address of the site; the addresses of the metadata, of the assertion consumer service and of the
+logout service are then on it, whatever the request says. Or list the hosts the application answers in
+`framework.trusted_hosts`. In the `prod` environment, the bundle refuses to boot with an identity provider and neither
+of them; a fixed `entity_id` does not replace them, since the recipient would still follow the host.
 
 ## The browser
 
 With `bind_to_browser` on, the default, the login sets a cookie, `phil_saml_sp_binding`, holding a random token whose
-hash is kept with the request; the response must come back with that cookie. A response captured from another browser,
+hash is kept with the request; the response must come back with that cookie. A request without a token, and
+a logout request, never serve a sign-in. A response captured from another browser,
 or a sign-in started by another site in the person's browser and completed elsewhere, is refused. The cookie is
 `HttpOnly`, `Secure` and `SameSite=None` — the response is posted by the page of the identity provider, a cross-site
 `POST` a `Lax` cookie would not follow —, scoped to `/`, and cleared once the person is signed in. A browser keeps a
@@ -38,6 +50,10 @@ and `max_age` short.
 
 The clock is the `clock` service. `clock_skew`, two minutes by default, widens every time check; `max_age`, ten minutes,
 bounds the age of a response. Keep the servers synchronised: a skew larger than the setting refuses every sign-in.
+
+When the assertion carries a `SessionNotOnOrAfter`, the end of the session at the identity provider, the session of the
+application ends then too, plus `clock_skew`: the next request is anonymous, and a new sign-in asks the identity
+provider again. No logout request is sent. Without it, the session lasts as long as the application lets it.
 
 ## Replay
 

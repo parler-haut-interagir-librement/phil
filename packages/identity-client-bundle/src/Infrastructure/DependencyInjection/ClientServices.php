@@ -11,6 +11,7 @@ use Phil\IdentityClientBundle\Application\Contract\ReturnToPolicy;
 use Phil\IdentityClientBundle\Application\Contract\UserProvisioner;
 use Phil\IdentityClientBundle\Application\Elevation\AssuranceLevel;
 use Phil\IdentityClientBundle\Application\Elevation\AssuranceLevels;
+use Phil\IdentityClientBundle\Infrastructure\Security\AccountCheckListener;
 use Phil\IdentityClientBundle\Infrastructure\Security\AssuranceChallengeListener;
 use Phil\IdentityClientBundle\Infrastructure\Security\AssuranceEvaluator;
 use Phil\IdentityClientBundle\Infrastructure\Security\AssuranceVoter;
@@ -67,7 +68,11 @@ final class ClientServices
         $services->alias(ReturnToPolicy::class, DeclaredOriginsReturnToPolicy::class);
 
         $services->set(FirewallComposer::USER_PROVIDER_SERVICE, IdentityUserProvider::class)
-            ->args([service(UserProvisioner::class), $config['issuer'], $config['claims']]);
+            ->args([service(UserProvisioner::class), $config['issuer'], $config['claims']])
+            ->tag('kernel.reset', ['method' => 'reset']);
+        $services->set(AccountCheckListener::class)
+            ->args([service(UserProvisioner::class), service(FirewallComposer::USER_PROVIDER_SERVICE)])
+            ->tag('kernel.event_listener', ['event' => CheckRefreshedUserEvent::class]);
 
         $services->set(AssuranceLevels::class)->args([self::levels($config), $config['elevation']['required_level']]);
         $services->set(AssuranceEvaluator::class)->args([service(AssuranceLevels::class), service('clock')]);
@@ -86,7 +91,7 @@ final class ClientServices
             ->tag('kernel.event_listener', ['event' => KernelEvents::EXCEPTION, 'priority' => self::BEFORE_FIREWALL_EXCEPTION_LISTENER]);
 
         $services->set(AuthorizationRequestListener::class)
-            ->args([service(ReturnToPolicy::class), service(AssuranceLevels::class), service(ElevationAttempts::class), service('event_dispatcher'), $config['return_to']['parameter']])
+            ->args([service(ReturnToPolicy::class), service(AssuranceLevels::class), service(ElevationAttempts::class), service('event_dispatcher'), $config['return_to']['parameter'], self::asksForAuthTime($config)])
             ->tag('kernel.event_listener', ['event' => OidcAuthorizationRequestEvent::class, 'dispatcher' => $firewallDispatcher]);
 
         $services->set(SignInListener::class)
@@ -150,8 +155,11 @@ final class ClientServices
         if ($config['back_channel_logout']['enabled']) {
             $names[] = 'backchannel_logout.';
             $names[] = 'logout_token.';
-            $names[] = 'discovery.';
             $names[] = 'ended_sessions.';
+        }
+
+        if ($config['back_channel_logout']['enabled'] || $config['refresh']['enabled']) {
+            $names[] = 'discovery.';
         }
 
         if ($config['refresh']['enabled']) {
@@ -211,6 +219,7 @@ final class ClientServices
             ->args([
                 service('security.token_storage'),
                 service(self::NATIVE_AUTHENTICATOR.'token_refresher.'.$firewall),
+                service(self::NATIVE_AUTHENTICATOR.'discovery.'.$firewall),
                 service($config['lock_factory']),
                 service(RefreshOutcomes::class),
                 service('event_dispatcher'),
@@ -219,6 +228,7 @@ final class ClientServices
                 $refresh['leeway'],
                 $refresh['wait_timeout'],
                 $refresh['lock_ttl'],
+                $firewall,
             ]);
     }
 
@@ -235,6 +245,17 @@ final class ClientServices
         }
 
         return $levels;
+    }
+
+    /**
+     * A provider only has to send `auth_time` when it is asked for, which `max_age` does by itself.
+     *
+     * @param Config $config
+     */
+    private static function asksForAuthTime(array $config): bool
+    {
+        return null === $config['elevation']['max_age']
+            && array_any($config['elevation']['levels'], static fn (array $level): bool => null !== $level['max_age']);
     }
 
     /**

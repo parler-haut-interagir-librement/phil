@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89e3d6a538327d6fa678c7457d640189be11b36f21613103d3fdd914985c8bb1 -->
+<!-- phil-dev source-sha256=13d80aff46a68bc9e054d64cc095dd6acd185ae0944a1ba3eef8e4594853cb39 -->
 # Sécurité
 
 Chaque contrôle de phil/saml-sp s'exécute sur chaque réponse : voyez son guide de sécurité pour les attaques XML, les
@@ -8,19 +8,31 @@ une application a besoin autour d'eux.
 ## La requête à laquelle on répond
 
 L'ID de chaque requête est gardé dans la réserve de cache pendant `request_lifetime`, dix minutes par défaut, et voyage
-comme état de relais ; la réponse revient avec lui. Une réponse doit répondre à cette requête — dans `InResponseTo`, dans
-la confirmation de son assertion — pour le fournisseur d'identité à qui elle a été envoyée, une seule fois : une requête
-est oubliée dès qu'on y répond.
+comme état de relais ; la réponse revient avec lui. Une réponse doit répondre à cette requête — dans `InResponseTo`,
+dans la confirmation de son assertion — pour le fournisseur d'identité à qui elle a été envoyée, une seule fois : une
+requête est oubliée dès qu'on y répond.
+
+## L'hôte
+
+Une assertion nomme son audience, l'identifiant d'entité, et son destinataire, le service de consommation d'assertions :
+tous deux sont des adresses de l'application. Tirées de l'en-tête `Host` de la requête, elles accepteraient l'assertion
+qu'un fournisseur d'identité, qui signe pour plusieurs services avec une seule clé, a faite pour un autre de ces
+services, postée avec le nom de ce service dans `Host`. Réglez `public_origin` à l'adresse du site ; les adresses des
+métadonnées, du service de consommation d'assertions et du service de déconnexion sont alors sur elle, quoi que dise la
+requête. Ou énumérez les hôtes auxquels l'application répond dans `framework.trusted_hosts`. Dans l'environnement
+`prod`, le bundle refuse de démarrer avec un fournisseur d'identité et ni l'un ni l'autre ; un `entity_id` fixe ne les
+remplace pas, puisque le destinataire suivrait encore l'hôte.
 
 ## Le navigateur
 
 Avec `bind_to_browser` actif, le choix par défaut, la connexion pose un témoin, `phil_saml_sp_binding`, qui contient un
-jeton aléatoire dont l'empreinte est gardée avec la requête ; la réponse doit revenir avec ce témoin. Une réponse
-capturée depuis un autre navigateur, ou une connexion lancée par un autre site dans le navigateur de la personne et
-terminée ailleurs, est refusée. Le témoin est `HttpOnly`, `Secure` et `SameSite=None` — la réponse est postée par la page
-du fournisseur d'identité, un `POST` intersite qu'un témoin `Lax` ne suivrait pas —, de portée `/`, et effacé une fois la
-personne connectée. Un navigateur ne garde un témoin `SameSite=None` que sur HTTPS : en HTTP simple, en développement, la
-recette définit `secure_cookie: false` et `bind_to_browser: false`, et la connexion n'y est liée à aucun navigateur.
+jeton aléatoire dont l'empreinte est gardée avec la requête ; la réponse doit revenir avec ce témoin. Une requête sans
+jeton, et une requête de déconnexion, ne servent jamais à une connexion. Une réponse capturée depuis un autre
+navigateur, ou une connexion lancée par un autre site dans le navigateur de la personne et terminée ailleurs, est
+refusée. Le témoin est `HttpOnly`, `Secure` et `SameSite=None` — la réponse est postée par la page du fournisseur
+d'identité, un `POST` intersite qu'un témoin `Lax` ne suivrait pas —, de portée `/`, et effacé une fois la personne
+connectée. Un navigateur ne garde un témoin `SameSite=None` que sur HTTPS : en HTTP simple, en développement, la recette
+définit `secure_cookie: false` et `bind_to_browser: false`, et la connexion n'y est liée à aucun navigateur.
 
 ## Où vont les gens
 
@@ -32,15 +44,20 @@ au plus. Tout le reste va à `default_target_path` : aucune redirection vers un 
 
 Une réponse qui ne répond à aucune requête, qu'un fournisseur d'identité envoie quand une personne ouvre l'application
 depuis son portail, est refusée sauf si `allow_unsolicited` est défini pour ce fournisseur d'identité. Une telle réponse
-n'est liée à aucun navigateur : une réponse capturée en transit pourrait connecter son détenteur dans les minutes où elle
-est valide, et une page pourrait faire connecter une personne à un compte de l'attaquant. Ne la permettez que pour une
-organisation dont le portail l'exige, et gardez le décalage d'horloge et `max_age` courts.
+n'est liée à aucun navigateur : une réponse capturée en transit pourrait connecter son détenteur dans les minutes où
+elle est valide, et une page pourrait faire connecter une personne à un compte de l'attaquant. Ne la permettez que pour
+une organisation dont le portail l'exige, et gardez le décalage d'horloge et `max_age` courts.
 
 ## Temps
 
 L'horloge est le service `clock`. `clock_skew`, deux minutes par défaut, élargit chaque contrôle de temps ; `max_age`,
 dix minutes, borne l'âge d'une réponse. Gardez les serveurs synchronisés : un décalage plus grand que le réglage refuse
 chaque connexion.
+
+Quand l'assertion porte un `SessionNotOnOrAfter`, la fin de la session chez le fournisseur d'identité, la session de
+l'application se termine aussi à ce moment, plus `clock_skew` : la requête suivante est anonyme, et une nouvelle
+connexion interroge de nouveau le fournisseur d'identité. Aucune requête de déconnexion n'est envoyée. Sans lui, la
+session dure aussi longtemps que l'application le permet.
 
 ## Rejeu
 
@@ -89,9 +106,9 @@ cache ; les redirections non plus.
 
 ## Clés
 
-Les clés privées sont lues dans l'environnement, en PEM, à la première requête qui en a besoin, et jamais écrites dans le
-cache du conteneur. `phil:saml:check` avertit avant qu'un certificat n'expire. Le fournisseur de service ne signe jamais
-avec SHA-1.
+Les clés privées sont lues dans l'environnement, en PEM, à la première requête qui en a besoin, et jamais écrites dans
+le cache du conteneur. `phil:saml:check` avertit avant qu'un certificat n'expire. Le fournisseur de service ne signe
+jamais avec SHA-1.
 
 ## Workers
 

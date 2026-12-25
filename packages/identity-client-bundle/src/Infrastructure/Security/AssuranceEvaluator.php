@@ -31,8 +31,23 @@ final readonly class AssuranceEvaluator
             return true;
         }
 
+        $authenticatedAt = $this->authenticatedAt($token);
+
+        return null !== $authenticatedAt && $this->clock->now()->getTimestamp() - $authenticatedAt <= $level->maxAge;
+    }
+
+    /**
+     * A session of a provider is judged on the instant the provider states: Symfony dates the proof of a sign-in
+     * without `auth_time` from the sign-in itself, which a provider can answer in silence from an old session.
+     */
+    private function authenticatedAt(TokenInterface $token): ?int
+    {
+        if ($token->hasAttribute(TokenAttribute::SESSION_STARTED_AT) || $token->hasAttribute(TokenAttribute::SAML_SIGNED_IN_AT)) {
+            return TokenAttribute::integer($token, TokenAttribute::AUTHENTICATED_AT);
+        }
+
         $proofs = $token instanceof AbstractToken ? $token->getAuthenticationProofs() : [];
 
-        return [] !== $proofs && $this->clock->now()->getTimestamp() - max($proofs) <= $level->maxAge;
+        return [] === $proofs ? null : max($proofs);
     }
 }

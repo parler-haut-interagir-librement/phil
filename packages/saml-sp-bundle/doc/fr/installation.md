@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d0fbdb586bd69d2727d572292200bec85264e960d3227e83ff90ad164964ac5 -->
+<!-- phil-dev source-sha256=a4120c1ed649712d109532d9693f890b771db8af6eb8e5dc3118a27e41d424bc -->
 # Installation
 
 ```sh
@@ -8,7 +8,19 @@ composer require phil/saml-sp-bundle
 La recette Flex enregistre `PhilSamlSpBundle`, écrit `config/packages/phil_saml_sp.yaml`, importe les routes sous
 `/saml` et ajoute `SAML_SP_CERTIFICATE` et `SAML_SP_PRIVATE_KEY` à `.env` : les chemins de la paire de clés du
 fournisseur de service. Sans Flex, enregistrez le bundle dans `config/bundles.php` et copiez les deux fichiers de
-`recipe/0.1/config`.
+`recipe/0.3/config`.
+
+## L'adresse du site
+
+Les adresses données aux fournisseurs d'identité, que leurs assertions doivent nommer, sont sur l'origine du site.
+Réglez-la dans `.env.local`, ou dans l'environnement du serveur :
+
+```sh
+APP_PUBLIC_ORIGIN=https://app.example.org
+```
+
+La recette la lit dans `public_origin`. Dans l'environnement `prod`, le bundle refuse de démarrer avec un fournisseur
+d'identité quand ni `public_origin` ni `framework.trusted_hosts` n'est réglé (voir [Sécurité](security.md#lhôte)).
 
 ## La paire de clés
 

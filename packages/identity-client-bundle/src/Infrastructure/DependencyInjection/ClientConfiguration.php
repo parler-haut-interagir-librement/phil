@@ -32,7 +32,7 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
  *     paths: array{check: string, start: string, landing: string, failure: string},
  *     return_to: array{parameter: string, origins: list<string>},
  *     session: array{max_lifetime: int, start_claim: string},
- *     back_channel_logout: array{enabled: bool, path: string, replay_ttl: int, cache: string, cold_start_floor: array{enabled: bool, not_before: ?int}},
+ *     back_channel_logout: array{enabled: bool, path: string, replay_ttl: int, ended_session_ttl: ?int, cache: string, cold_start_floor: array{enabled: bool, not_before: ?int}},
  *     end_session: array{enabled: bool, post_logout_path: string},
  *     elevation: array{max_age: ?int, retry_after: int, required_level: ?string, levels: array<string, Level>},
  *     refresh: array{enabled: bool, leeway: int, wait_timeout: float, lock_ttl: float, outcome_ttl: int, cache: string},
@@ -58,6 +58,10 @@ final class ClientConfiguration
             ->validate()
                 ->ifTrue(self::floorWithoutBackChannel(...))
                 ->thenInvalid('phil_identity_client.back_channel_logout.cold_start_floor needs the back-channel logout, whose store it guards: %s')
+            ->end()
+            ->validate()
+                ->ifTrue(self::endedSessionsForgottenBeforeTheCap(...))
+                ->thenInvalid('phil_identity_client.back_channel_logout.ended_session_ttl must be at least session.max_lifetime: a session the provider ended would be accepted again: %s')
             ->end()
             ->children()
                 ->scalarNode('firewall')->info('The firewall of security.firewalls to sign in on; it must be declared there.')->defaultValue('main')->cannotBeEmpty()->end()
@@ -114,6 +118,7 @@ final class ClientConfiguration
                     ->children()
                         ->scalarNode('path')->defaultValue('/oidc/back-channel-logout')->cannotBeEmpty()->end()
                         ->integerNode('replay_ttl')->info('How long an accepted jti is remembered, in seconds.')->min(1)->defaultValue(self::DAY)->end()
+                        ->integerNode('ended_session_ttl')->info('How long a session the provider ended is remembered, in seconds; at least how long a local session can stay idle. By default, the session cap, or 30 days without one.')->min(1)->defaultNull()->end()
                         ->scalarNode('cache')->info('The cache pool, shared by every server.')->defaultValue('cache.security')->cannotBeEmpty()->end()
                         ->arrayNode('cold_start_floor')
                             ->info('Refuses the logout tokens issued, and the local sessions begun, before the pool of the replay store was last found empty.')
@@ -198,6 +203,16 @@ final class ClientConfiguration
     private static function floorWithoutBackChannel(array $config): bool
     {
         return $config['back_channel_logout']['cold_start_floor']['enabled'] && !$config['back_channel_logout']['enabled'];
+    }
+
+    /**
+     * @param array{session: array{max_lifetime: int}, back_channel_logout: array{ended_session_ttl: ?int}} $config
+     */
+    private static function endedSessionsForgottenBeforeTheCap(array $config): bool
+    {
+        $lifetime = $config['back_channel_logout']['ended_session_ttl'];
+
+        return null !== $lifetime && $lifetime < $config['session']['max_lifetime'];
     }
 
     /**

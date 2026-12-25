@@ -114,6 +114,26 @@ final class ElevationTest extends FunctionalTestCase
         self::assertArrayNotHasKey('acr_values', FakeOidcProvider::query($location));
     }
 
+    public function testASignInThatDoesNotSayWhenItHappenedIsNotRecent(): void
+    {
+        $this->boot();
+        $authorization = $this->startSignIn();
+        $this->finishSignIn($authorization, ['auth_time' => null]);
+
+        self::assertSame(Response::HTTP_OK, $this->get('/private')->getStatusCode());
+        self::assertStringStartsWith(FakeOidcProvider::ISSUER.'/authorize', (string) $this->get('/fresh')->headers->get('Location'));
+        self::assertSame('{"id_token":{"auth_time":{"essential":true}}}', FakeOidcProvider::query($authorization)['claims'] ?? null);
+    }
+
+    public function testAuthTimeIsOnlyAskedForWhenALevelNeedsIt(): void
+    {
+        $this->boot(['elevation' => ['max_age' => 3600]]);
+        self::assertArrayNotHasKey('claims', FakeOidcProvider::query($this->startSignIn()));
+
+        $this->boot(['elevation' => ['levels' => ['fresh' => ['acr' => 'urn:example:fresh', 'max_age' => null]]]]);
+        self::assertArrayNotHasKey('claims', FakeOidcProvider::query($this->startSignIn()));
+    }
+
     public function testTheNativeRecentAttributeAsksForAFreshAuthentication(): void
     {
         $this->boot();

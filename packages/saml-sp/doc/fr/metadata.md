@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff861f912e7c1699d8d3b74a61cad79116c2ab5fa43b03b79d20e8515d966553 -->
+<!-- phil-dev source-sha256=42e53cd18e4b24d4636aa1c6d316621e1a25c7bbb5e3daec9b4af5d024cacb4d -->
 # Métadonnées
 
 ## Lire les métadonnées d'un fournisseur d'identité
@@ -26,11 +26,13 @@ Chaque refus est une `InvalidMetadata`.
 ## Les charger à partir de leur adresse
 
 `MetadataLoader` lit des métadonnées à partir du XML, avec `fromXml()`, ou de leur adresse, avec `fromUrl()`, et refuse
-des métadonnées au-delà de leur `validUntil`. Le texte récupéré est gardé dans un cache des contrats de cache de
-Symfony pour une durée de vie, un jour par défaut (de 60 secondes à 30 jours), de sorte qu'une connexion n'attende
-jamais le fournisseur d'identité. Un `cacheDuration` plus court borne cette durée de vie, une minute au moins, pour
-qu'un certificat retiré ne soit plus de confiance. Des métadonnées que le lecteur refuse sont retirées du cache aussitôt.
-`fromUrl(..., refresh: true)` les récupère de nouveau.
+des métadonnées au-delà de leur `validUntil`. Le texte récupéré est gardé dans un cache des contrats de cache de Symfony
+pour une durée de vie, un jour par défaut (de 60 secondes à 30 jours), de sorte qu'une connexion n'attende jamais le
+fournisseur d'identité. Un `cacheDuration` plus court borne cette durée de vie, une minute au moins, pour qu'un
+certificat retiré ne soit plus de confiance. Des métadonnées que le lecteur refuse sont retirées du cache aussitôt.
+`fromUrl(..., refresh: true)` les récupère de nouveau ; en cas d'échec, l'exception est lancée et la copie en cache
+reste, jusqu'à la fin de sa propre durée de vie : un certificat retiré entre-temps par le fournisseur d'identité est de
+confiance jusque-là.
 
 `SafeHttpMetadataFetcher` récupère par phil/safe-http : HTTPS seulement, réseaux privés refusés, redirections vérifiées
 une à une et jamais hors de HTTPS, 5 secondes de silence et 15 en tout, 4 Mio au plus. Chaque échec est une
@@ -44,6 +46,7 @@ fournisseur d'identité importe :
 - `AuthnRequestsSigned` et `WantAssertionsSigned` ;
 - le certificat de signature, et chaque certificat de chiffrement avec les méthodes de chiffrement que le fournisseur de
   service lit : AES-256-GCM, AES-128-GCM, AES-256-CBC, AES-128-CBC ;
-- le service de déconnexion sur HTTP-Redirect et HTTP-POST, quand le fournisseur de service en a un ;
+- le service de déconnexion sur HTTP-Redirect et HTTP-POST, quand le fournisseur de service en a un et une
+  paire de clés de signature, sans laquelle il ne pourrait pas répondre à une requête de déconnexion ;
 - le format de l'identifiant de nom, quand le fournisseur de service en nomme un ;
 - le service de consommation d'assertions sur HTTP-POST.

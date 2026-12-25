@@ -4,6 +4,7 @@
 phil_saml_sp:
     enabled: true
     entity_id: ~                       # the address of the metadata of each identity provider by default
+    public_origin: ~                   # e.g. https://app.example.org; needed in prod without framework.trusted_hosts
     signing:                           # required unless sign_requests is false
         certificate: '%env(file:resolve:SAML_SP_CERTIFICATE)%'
         private_key: '%env(file:resolve:SAML_SP_PRIVATE_KEY)%'
@@ -57,13 +58,18 @@ phil_saml_sp:
 - `entity_id`: the entity ID the identity providers know the application by. By default each identity provider gets
   the address of its metadata route, `https://app.example.org/saml/acme/metadata`, so that each organisation registers
   its own application; set one value to share it.
+- `public_origin`: the address of the site — a scheme, a host and a port, without a path — that every address given to
+  the identity providers is on. Without it, they follow the host of the request, which `framework.trusted_hosts` must
+  then bound: in the `prod` environment, the bundle refuses to boot without either. See
+  [Security](security.md#the-host).
 - `signing`: the key pair of the signatures, in PEM. `%env(file:resolve:…)%` reads it from the file an environment
   variable names. A key with a passphrase gives it in `passphrase`.
 - `encryption`: the key pairs that decrypt encrypted assertions; their certificates are published in the metadata. The
   signing pair may be given again here.
 - `name_id_format`: the format the requests ask for. Microsoft Entra ID and Okta send their own default when none is
   asked.
-- `sign_requests`: whether the requests are signed. Logout messages are always signed.
+- `sign_requests`: whether the requests are signed. Logout messages are always signed: without `signing`,
+  the metadata publishes no logout service.
 
 ### Key rollover
 
@@ -84,7 +90,7 @@ phil_saml_sp:
 ## Where people go
 
 - `default_target_path`: after a sign-in that named no `target`.
-- `logout_target_path`: after the identity provider confirms a logout.
+- `logout_target_path`: after the identity provider confirms a logout, or asks for one that cannot be answered.
 
 ## Services
 

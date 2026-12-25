@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef3156581e1af7e22075af64319a0a28dbfb50045f0659caa8f223c2b9e82ca6 -->
+<!-- phil-dev source-sha256=14914b088ba22f740f5215f5bb73e3567afcad54551f763a44dcf17f410166e0 -->
 # Référence
 
 ## `Phil\SamlSp\Provider`
@@ -20,6 +20,7 @@
 | `LogoutProcessor` | Lit une requête ou une réponse de déconnexion du fournisseur d'identité. |
 | `LogoutRequest` | Une requête de déconnexion vérifiée : ID, émetteur, identifiant de nom, index de session. |
 | `PendingRequest` | Une requête qui attend sa réponse ; `toArray()`, `fromArray()`. |
+| `RequestKind` | Ce qu'une requête en attente demandait : `SignIn` ou `Logout`. |
 | `TimeWindow` | Interne : l'instant d'un contrôle élargi du décalage d'horloge. |
 
 ## `Phil\SamlSp\Binding`
@@ -94,7 +95,7 @@
 | `InvalidMessage` | Un message refusé par un contrôle du profil. |
 | `ReplayedAssertion` | Une assertion déjà acceptée. |
 | `ReplayedLogoutRequest` | Une requête de déconnexion déjà acceptée. |
-| `IdentityProviderRefused` | Un statut autre que le succès ; `status`, `subStatus`. |
+| `IdentityProviderRefused` | Un statut autre que le succès ; `status`, `subStatus`, tels que reçus. |
 | `InvalidMetadata`, `MetadataUnavailable` | Des métadonnées refusées, ou hors d'atteinte. |
 | `InvalidKey` | Un certificat ou une clé qui ne peut être lu, ne correspond pas, ou est trop court. |
 | `DecryptionFailed` | Une assertion chiffrée qui ne peut être déchiffrée. |

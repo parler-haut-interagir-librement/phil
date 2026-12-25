@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a2727f9abeb7364ca9460f4431f7fcfa4dfb9ae53d2c8f915745a9b6fcf34fa -->
+<!-- phil-dev source-sha256=1aa050146176857288197969f3e334350d531e0dfe873f31714ff60faa28bbb2 -->
 # Renouvellement des jetons
 
 `refresh.enabled` renouvelle le jeton d'accès avant son expiration, pour une application qui appelle une API au nom de
@@ -8,8 +8,8 @@ l'utilisateur. Demandez au fournisseur un jeton de renouvellement, d'habitude av
 
 Un fournisseur qui remplace les jetons de renouvellement considère qu'un jeton présenté deux fois a été volé, et révoque
 la famille. Deux requêtes de la même session, envoyées ensemble à l'expiration du jeton d'accès, feraient exactement
-cela. Un gestionnaire de session qui verrouille la session l'empêche, mais tous les gestionnaires ne verrouillent pas, et
-une requête qui a lu la session avant le remplacement détient encore l'ancien jeton.
+cela. Un gestionnaire de session qui verrouille la session l'empêche, mais tous les gestionnaires ne verrouillent pas,
+et une requête qui a lu la session avant le remplacement détient encore l'ancien jeton.
 
 ## Ce que fait le bundle
 
@@ -26,10 +26,18 @@ L'écouteur remplace l'écouteur natif sur le pare-feu. Quand une requête trouv
 |---|---|
 | Remplacé | Les nouveaux jetons sont appliqués à la session |
 | Refusé par le fournisseur (`invalid_grant`) | Toute la session locale est invalidée, et `RefreshTokenRejected` le signale |
-| Fournisseur injoignable | Les jetons restent, et la prochaine tentative vient après 5 secondes |
-| En attente : la réserve a perdu le résultat, ou la requête qui renouvelait est morte | Les jetons restent, et l'ancien jeton de renouvellement n'est jamais présenté de nouveau ; le résultat en attente dure `refresh.outcome_ttl` secondes |
+| Le fournisseur n'a sûrement pas traité l'appel : son document de découverte est illisible, la connexion ne s'est jamais ouverte, ou il a répondu `429` | Les jetons restent, et la prochaine tentative vient après 5 secondes |
+| En attente : une requête renouvelle les jetons, ou le résultat s'est perdu | Les jetons restent, et le jeton de renouvellement n'est pas présenté tant que dure le résultat en attente, `refresh.outcome_ttl` secondes |
 
-Une requête dont l'attente expire garde ses jetons et réessaie à sa requête suivante.
+Tout autre échec est incertain : après un délai dépassé, une erreur du serveur ou un jeton d'identité impossible à
+vérifier, le fournisseur a pu remplacer les jetons. Le résultat reste en attente, et la requête qui a appelé retire de
+sa session le jeton de renouvellement. Le jeton d'accès sert jusqu'à son expiration, puis l'application demande une
+nouvelle connexion : cela coûte moins qu'un jeton présenté deux fois, qui révoque la famille et met fin à la session.
+
+Un cas demeure : quand le processus meurt pendant l'appel, la session garde son jeton de renouvellement, et le présente
+de nouveau une fois le résultat en attente expiré.
+
+Une requête qui renonce à attendre le verrou garde ses jetons et réessaie à sa requête suivante.
 
 `TokensRefreshed` et `RefreshTokenRejected` sont distribués en dernier, une fois le résultat publié, appliqué à la
 session et le verrou libéré. Un abonné qui lève une exception ne peut pas faire perdre des jetons que le fournisseur a

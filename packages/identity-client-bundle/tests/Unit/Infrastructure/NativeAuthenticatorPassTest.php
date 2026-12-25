@@ -42,7 +42,7 @@ final class NativeAuthenticatorPassTest extends TestCase
         $prefix = ClientServices::NATIVE_AUTHENTICATOR;
         self::assertSame('security.authenticator.oidc_login.', $prefix);
         self::assertSame(
-            [$prefix.'shop', $prefix.'id_token.shop', $prefix.'signature_verifier.shop', $prefix.'backchannel_logout.shop', $prefix.'logout_token.shop', $prefix.'discovery.shop', $prefix.'ended_sessions.shop'],
+            [$prefix.'shop', $prefix.'id_token.shop', $prefix.'signature_verifier.shop', $prefix.'backchannel_logout.shop', $prefix.'logout_token.shop', $prefix.'ended_sessions.shop', $prefix.'discovery.shop'],
             ClientServices::nativeServices($this->config(['firewall' => 'shop'])),
         );
         self::assertSame(
@@ -50,7 +50,7 @@ final class NativeAuthenticatorPassTest extends TestCase
             ClientServices::nativeServices($this->config(['back_channel_logout' => false])),
         );
         self::assertSame(
-            [$prefix.'main', $prefix.'id_token.main', $prefix.'signature_verifier.main', $prefix.'token_refresh_listener.main', $prefix.'token_refresher.main'],
+            [$prefix.'main', $prefix.'id_token.main', $prefix.'signature_verifier.main', $prefix.'discovery.main', $prefix.'token_refresh_listener.main', $prefix.'token_refresher.main'],
             ClientServices::nativeServices($this->config(['back_channel_logout' => false, 'refresh' => true])),
         );
     }

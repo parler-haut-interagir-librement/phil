@@ -18,9 +18,15 @@ final class SamlAttributes
 
     public const string SESSION_INDEX = 'phil_saml_sp.session_index';
 
+    /** The timestamp past which the session is over at the identity provider, clock skew included; null when it sets none. */
+    public const string SESSION_END = 'phil_saml_sp.session_end';
+
+    /** The verified identity, on the passport only: it never reaches the session. */
+    public const string IDENTITY = 'phil_saml_sp.identity';
+
     public const string TARGET = 'phil_saml_sp.target';
 
-    public const array ALL = [self::IDENTITY_PROVIDER, self::NAME_ID, self::NAME_ID_FORMAT, self::SESSION_INDEX, self::TARGET];
+    public const array ALL = [self::IDENTITY_PROVIDER, self::NAME_ID, self::NAME_ID_FORMAT, self::SESSION_INDEX, self::SESSION_END, self::TARGET];
 
     private function __construct()
     {

@@ -21,7 +21,7 @@ use Symfony\Component\Yaml\Yaml;
 #[CoversNothing]
 final class RecipeTest extends TestCase
 {
-    private const string RECIPE = __DIR__.'/../../recipe/0.1';
+    private const string RECIPE = __DIR__.'/../../recipe/0.3';
 
     public function testTheRecipeRegistersTheBundleAndCopiesItsFiles(): void
     {
@@ -51,6 +51,7 @@ final class RecipeTest extends TestCase
 
         self::assertIsArray($processed['signing']);
         self::assertSame('%env(file:resolve:SAML_SP_CERTIFICATE)%', $processed['signing']['certificate']);
+        self::assertSame('%env(default::APP_PUBLIC_ORIGIN)%', $processed['public_origin']);
         self::assertSame([], $processed['identity_providers']);
         self::assertTrue($processed['allow_localhost']);
     }

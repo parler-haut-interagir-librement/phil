@@ -28,26 +28,36 @@ use Phil\SamlSpBundle\Application\ServiceProviderSettings;
 use Phil\SamlSpBundle\Infrastructure\Console\CheckCommand;
 use Phil\SamlSpBundle\Infrastructure\Controller\SamlController;
 use Phil\SamlSpBundle\Infrastructure\Routing\RoutedEndpoints;
+use Phil\SamlSpBundle\Infrastructure\Security\LoginSuccessListener;
 use Phil\SamlSpBundle\Infrastructure\Security\SamlAuthenticator;
 use Phil\SamlSpBundle\Infrastructure\Security\SamlUserProvider;
+use Phil\SamlSpBundle\Infrastructure\Security\SessionEndListener;
 use Phil\SamlSpBundle\Infrastructure\Security\SingleLogoutListener;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Security\Http\Event\CheckRefreshedUserEvent;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
+use Symfony\Component\Security\Http\Event\TokenDeauthenticatedEvent;
 
 /**
  * The services of the bundle, from its processed configuration.
  *
  * @phpstan-type KeyPem array{certificate: string, private_key: string, passphrase: string|null}
  * @phpstan-type Provider array{metadata_url: ?string, metadata_file: ?string, metadata_xml: ?string, metadata_certificates: list<string>, entity_id: ?string, preset: string, attributes: array<string, list<string>>, group_roles: array<string, string>, default_roles: list<string>, want_assertions_signed: bool, want_assertions_encrypted: bool, allow_unsolicited: bool, binding: string, single_logout: bool, create_accounts: bool, force_authn: bool}
- * @phpstan-type Config array{entity_id: ?string, signing?: KeyPem, encryption: list<KeyPem>, name_id_format: ?string, sign_requests: bool, clock_skew: int, max_age: int, allow_sha1: bool, min_rsa_bits: int, allow_localhost: bool, bind_to_browser: bool, secure_cookie: bool, default_target_path: string, logout_target_path: string, cache_pool: string, replay_guard: array{store: 'auto'|'doctrine'|'cache', connection: string, table: string}, single_server: bool, shared_pool: bool, metadata_lifetime: int, request_lifetime: int, clock: string, http_client: ?string, accounts: ?string, identity_providers: array<string, Provider>}
+ * @phpstan-type Config array{entity_id: ?string, public_origin: ?string, signing?: KeyPem, encryption: list<KeyPem>, name_id_format: ?string, sign_requests: bool, clock_skew: int, max_age: int, allow_sha1: bool, min_rsa_bits: int, allow_localhost: bool, bind_to_browser: bool, secure_cookie: bool, default_target_path: string, logout_target_path: string, cache_pool: string, replay_guard: array{store: 'auto'|'doctrine'|'cache', connection: string, table: string}, single_server: bool, shared_pool: bool, metadata_lifetime: int, request_lifetime: int, clock: string, http_client: ?string, accounts: ?string, identity_providers: array<string, Provider>}
  */
 final readonly class SamlServices
 {
     public const string ALIAS = 'phil_saml_sp';
+
+    /** The parameter of `public_origin`, read when the kernel boots; set when an identity provider is configured. */
+    public const string PUBLIC_ORIGIN = 'phil_saml_sp.public_origin';
+
+    public const string ALLOW_LOCALHOST = 'phil_saml_sp.allow_localhost';
 
     public const array PRESETS = ['none', 'entra_id', 'okta', 'generic'];
 
@@ -60,6 +70,11 @@ final readonly class SamlServices
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
+        if ([] !== $config['identity_providers']) {
+            $container->setParameter(self::PUBLIC_ORIGIN, $config['public_origin']);
+            $container->setParameter(self::ALLOW_LOCALHOST, $config['allow_localhost']);
+        }
+
         $clock = new Reference($config['clock']);
         $pool = new Reference($config['cache_pool']);
         $events = new Reference('event_dispatcher');
@@ -84,7 +99,7 @@ final readonly class SamlServices
                 $config['allow_localhost'],
             ]),
         ]);
-        $container->register(RoutedEndpoints::class, RoutedEndpoints::class)->setArguments([new Reference('router'), $config['allow_localhost']]);
+        $container->register(RoutedEndpoints::class, RoutedEndpoints::class)->setArguments([new Reference('router'), $config['allow_localhost'], $config['public_origin']]);
         $container->register(IdentityProviders::class, IdentityProviders::class)
             ->setArguments([self::settings($config['identity_providers']), self::serviceProvider($config), new Reference(MetadataLoader::class), new Reference(RoutedEndpoints::class)])
             ->addTag('kernel.reset', ['method' => 'reset']);
@@ -103,7 +118,7 @@ final readonly class SamlServices
         $container->register(LogoutProcessor::class, LogoutProcessor::class)->setArguments([$clock, new Reference(ReplayGuard::class), new Reference(SecurityPolicy::class)]);
 
         $providers = new Reference(IdentityProviders::class);
-        $container->register(SamlLogin::class, SamlLogin::class)->setArguments([$providers, new Reference(MessageFactory::class), new Reference(ResponseProcessor::class), new Reference(CachePendingRequests::class), $clock, $config['default_target_path']]);
+        $container->register(SamlLogin::class, SamlLogin::class)->setArguments([$providers, new Reference(MessageFactory::class), new Reference(ResponseProcessor::class), new Reference(CachePendingRequests::class), $clock, $config['default_target_path'], $config['bind_to_browser']]);
         $container->register(SamlLogout::class, SamlLogout::class)->setArguments([$providers, new Reference(MessageFactory::class), new Reference(LogoutProcessor::class), new Reference(CachePendingRequests::class), $clock, $events, $config['logout_target_path']]);
         $container->register(SamlUsers::class, SamlUsers::class)->setArguments([$providers, $events, null === $config['accounts'] ? null : new Reference($config['accounts'])]);
 
@@ -113,6 +128,13 @@ final readonly class SamlServices
         $container->register(SingleLogoutListener::class, SingleLogoutListener::class)
             ->setArguments([new Reference(SamlLogout::class), $providers, $events])
             ->addTag('kernel.event_listener', ['event' => LogoutEvent::class, 'method' => 'onLogout', 'priority' => 32]);
+        $container->register(LoginSuccessListener::class, LoginSuccessListener::class)
+            ->setArguments([$events])
+            ->addTag('kernel.event_listener', ['event' => LoginSuccessEvent::class]);
+        $container->register(SessionEndListener::class, SessionEndListener::class)
+            ->setArguments([$clock])
+            ->addTag('kernel.event_listener', ['event' => CheckRefreshedUserEvent::class, 'method' => 'onRefresh'])
+            ->addTag('kernel.event_listener', ['event' => TokenDeauthenticatedEvent::class, 'method' => 'onDeauthenticated']);
         $container->register(SamlController::class, SamlController::class)
             ->setArguments([$providers, new Reference(SamlLogin::class), new Reference(SamlLogout::class), $events, new Reference(SecurityPolicy::class), new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE), $config['bind_to_browser'], $config['secure_cookie'], $config['request_lifetime'], $clock])
             ->addTag('controller.service_arguments')

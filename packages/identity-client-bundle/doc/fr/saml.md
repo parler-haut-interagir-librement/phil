@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79c1d340466cffe6770e181be8b55cd1c20846b80946f19ff5d760b8fe935e8f -->
+<!-- phil-dev source-sha256=fd91b610d5dbc4a72382b1ba0fba295228ea5576fc89130666647919361f29cf -->
 # Comptes SAML
 
 Les organisations dont les membres se connectent par un fournisseur d'identité SAML 2.0, comme Microsoft Entra ID ou
@@ -59,8 +59,8 @@ security:
 le met à jour avec les revendications de cette connexion. S'il n'en trouve aucun, `provision()` crée le compte si le
 fournisseur d'identité a `create_accounts: true`, et la personne est refusée sinon.
 
-Les comptes ne sont pas approvisionnés avant la première connexion, ni retirés quand une personne quitte l'organisation :
-il n'y a pas de SCIM. Un compte qui ne sert plus se repère à sa dernière connexion.
+Les comptes ne sont pas approvisionnés avant la première connexion, ni retirés quand une personne quitte
+l'organisation : il n'y a pas de SCIM. Un compte qui ne sert plus se repère à sa dernière connexion.
 
 ## L'identité
 
@@ -89,6 +89,34 @@ celui que lit la table d'attributs du fournisseur d'identité, comme l'identifia
 La liste `claims` s'applique comme pour le fournisseur OpenID Connect : une revendication qu'elle ne nomme pas n'atteint
 jamais l'approvisionneur. Un champ vide est omis.
 
+## Le niveau d'assurance
+
+Avec [`elevation.required_level`](step-up.md#le-niveau-exigé), une connexion SAML doit atteindre le niveau aussi : le
+contexte d'authentification de l'assertion est comparé à l'échelle. Une connexion sous le niveau, ou avec un contexte
+que l'échelle ne liste pas, est refusée avant que quoi que ce soit soit demandé à l'approvisionneur. Placez les
+contextes des fournisseurs d'identité sur l'échelle, à la force que l'application leur accorde :
+
+```yaml
+phil_identity_client:
+    elevation:
+        required_level: two_factor
+        levels:
+            password: { acr: 'urn:example:password' }
+            two_factor: { acr: 'urn:example:two-factor' }
+            saml_two_factor: { acr: 'http://schemas.microsoft.com/claims/multipleauthn' }
+```
+
+Le niveau est vérifié à la connexion. Le relever plus tard laisse les sessions SAML déjà ouvertes jusqu'au plafond,
+contrairement à celles du fournisseur OpenID Connect.
+
+Un niveau avec un `max_age` est jugé sur l'instant de l'authentification que l'assertion énonce. Un niveau avec un `acr`
+n'est jamais atteint par une session SAML : son jeton de sécurité ne porte aucune classe.
+
+## La fin d'une session
+
+Une session SAML prend fin au [plafond de session](logout.md#le-plafond-de-session), à compter de la connexion, et
+`LocalSessionEnded` le signale. Elle prend fin aussi quand `UserProvisioner::find()` répond null pour son sujet.
+
 ## Adresses courriel
 
 SAML n'a aucune déclaration qui atteste qu'une adresse a été vérifiée. Une adresse n'atteint l'approvisionneur que d'un
@@ -100,5 +128,5 @@ sujet, jamais sur l'adresse seule.
 ## Groupes et rôles
 
 `groups` et `roles` sont ce que l'organisation affirme de ses propres membres. Associez-les à des rôles de l'application
-dans l'approvisionneur, ou par `group_roles` de `phil/saml-sp-bundle` ; n'accordez jamais un rôle de l'application d'après
-le nom qu'une organisation envoie.
+dans l'approvisionneur, ou par `group_roles` de `phil/saml-sp-bundle` ; n'accordez jamais un rôle de l'application
+d'après le nom qu'une organisation envoie.

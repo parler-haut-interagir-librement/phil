@@ -91,13 +91,9 @@ final readonly class SamlController
         $this->known($idp);
 
         try {
-            $outcome = $this->logout->receive($idp, $this->received($idp, $request));
+            $outcome = $this->logout->receive($idp, $this->received($idp, $request), fn (LogoutRequest $logout) => $this->endSession($idp, $logout->nameId, $request));
         } catch (SamlException $samlException) {
             return $this->refused($idp, $samlException, Response::HTTP_BAD_REQUEST);
-        }
-
-        if ($outcome->request instanceof LogoutRequest) {
-            $this->endSession($idp, $outcome->request->nameId, $request);
         }
 
         return $outcome->response instanceof Outbound ? OutboundResponder::respond($outcome->response) : new RedirectResponse($outcome->target ?? '/', Response::HTTP_SEE_OTHER);

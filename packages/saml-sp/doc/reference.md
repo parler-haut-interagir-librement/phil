@@ -19,6 +19,7 @@
 | `LogoutProcessor` | Reads a logout request or response of the identity provider. |
 | `LogoutRequest` | A verified logout request: ID, issuer, name identifier, session indexes. |
 | `PendingRequest` | A request waiting for its response; `toArray()`, `fromArray()`. |
+| `RequestKind` | What a pending request asked for: `SignIn` or `Logout`. |
 | `TimeWindow` | Internal: the instant of a check widened by the clock skew. |
 
 ## `Phil\SamlSp\Binding`
@@ -93,7 +94,7 @@
 | `InvalidMessage` | A message refused by a check of the profile. |
 | `ReplayedAssertion` | An assertion already accepted. |
 | `ReplayedLogoutRequest` | A logout request already accepted. |
-| `IdentityProviderRefused` | A status other than success; `status`, `subStatus`. |
+| `IdentityProviderRefused` | A status other than success; `status`, `subStatus`, as received. |
 | `InvalidMetadata`, `MetadataUnavailable` | Metadata refused, or out of reach. |
 | `InvalidKey` | A certificate or key that cannot be read, does not match, or is too short. |
 | `DecryptionFailed` | An encrypted assertion that cannot be decrypted. |

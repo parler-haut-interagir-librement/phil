@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2564fe6fc62ffdf53a703970ca0dc0368d502c56602c8053eeaeb6417596fab2 -->
+<!-- phil-dev source-sha256=fce4759b0eeac1c594730ba7581eb97bfc687e0bd896ca501314079240bf5e38 -->
 # phil/identity-client-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/identity-client-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/identity-client-bundle)
@@ -10,9 +10,9 @@ phil/identity-client-bundle configure l'authentificateur `oidc_login` de Symfony
 configuration. Il écrit le pare-feu, fixe l'algorithme de signature et ajoute ce dont une partie de confiance a besoin
 au-delà de la connexion : un `return_to` validé, une déconnexion par canal arrière qui n'accepte chaque jeton qu'une
 fois, avec un plancher pour une réserve de rejeu qui a été vidée, une durée de session plafonnée, un niveau d'assurance
-exigé et l'authentification renforcée par `acr_values` et `max_age`, et un renouvellement des jetons qui ne présente
-jamais deux fois un jeton de renouvellement déjà remplacé. Avec `phil/saml-sp-bundle`, les connexions des fournisseurs
-d'identité SAML aboutissent aux mêmes comptes.
+exigé et l'authentification renforcée par `acr_values` et `max_age`, et un renouvellement des jetons qui ne présente pas
+de nouveau un jeton de renouvellement quand des requêtes se croisent ou qu'une réponse se perd. Avec
+`phil/saml-sp-bundle`, les connexions des fournisseurs d'identité SAML aboutissent aux mêmes comptes.
 
 Il s'adresse aux applications Symfony qui confient l'authentification à un fournisseur OpenID Connect. Le flux
 lui-même, l'état et le nonce, la découverte, les vérifications de signature et l'authentification du client restent

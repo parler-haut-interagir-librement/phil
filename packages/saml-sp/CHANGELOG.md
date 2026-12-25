@@ -8,10 +8,29 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `PendingRequest::$kind`, a `RequestKind`: whether a request asked for a sign-in, the default, or a logout. An
+  application that keeps its logout requests with `PendingRequests` gives them `RequestKind::Logout`, and checks the
+  kind of the one it takes, so that a request of one never serves the other.
+
+### Changed
+
+- `ServiceProviderMetadata` publishes the logout service only when the service provider has a signing key pair: without
+  one it cannot answer a logout request. Its address is still accepted as the destination of one.
+
+### Fixed
+
+- `MetadataLoader::fromUrl(..., refresh: true)` keeps the cached metadata until the new one is fetched and read: an
+  address that did not answer emptied the cache, and every sign-in then waited on it and failed.
 
 ### Security
 
+- The message of `IdentityProviderRefused` names only the status codes SAML 2.0 defines, and says `an unknown status`
+  for any other: the status is read before the signature, so that a stranger could write any text, a line break
+  included, in the logs of the application. `$status` and `$subStatus` still hold the text received, unverified.
 - The `cacheDuration` of the metadata bounds how long `MetadataLoader` keeps it, a minute at least: it was ignored, so
   that a certificate the identity provider withdrew stayed trusted until the lifetime of the cache, a day by default.
   `IdentityProviderMetadata::$cacheDuration` gives it in seconds; one that is not a duration is refused. The key of the

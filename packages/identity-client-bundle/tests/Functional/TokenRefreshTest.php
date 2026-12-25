@@ -66,6 +66,22 @@ final class TokenRefreshTest extends FunctionalTestCase
         self::assertSame([], $this->events()->of(RefreshTokenRejected::class));
     }
 
+    public function testAFailureThatMayHaveRotatedTheTokensGivesTheRefreshTokenUp(): void
+    {
+        $this->boot(['refresh' => ['enabled' => true]]);
+        $this->signIn();
+        $this->provider()->tokenEndpointDown = true;
+        $this->clock()->modify('+280 seconds');
+        $this->get('/private');
+
+        $this->provider()->tokenEndpointDown = false;
+        $this->clock()->modify('+121 seconds');
+
+        self::assertSame(Response::HTTP_OK, $this->get('/private')->getStatusCode());
+        self::assertFalse($this->securityToken()?->hasAttribute(TokenAttribute::REFRESH_TOKEN));
+        self::assertSame(['authorization_code'], array_column($this->provider()->tokenRequests, 'grant'));
+    }
+
     public function testRefreshIsOffByDefault(): void
     {
         $this->boot();

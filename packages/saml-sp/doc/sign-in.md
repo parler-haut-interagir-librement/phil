@@ -20,6 +20,8 @@ The application keeps the ID of the request until the response comes back, with 
 `CachePendingRequests` keeps it ten minutes in a PSR-6 pool, and `take()` forgets it as it returns it, so that a
 response answers a request once. A `PendingRequest` also holds where the person goes once signed in and, when the
 application binds the request to the browser that sent it, the hash of a token that browser holds.
+Its `kind` says whether it asked for a sign-in, the default, or a logout: the application refuses a response whose
+request is of the other kind.
 
 ## The response
 
@@ -29,7 +31,7 @@ application binds the request to the browser that sent it, the hash of a token t
 2. the root is a SAML 2.0 `Response`, every `ID` of the document is unique, and the document holds exactly one
    assertion — plain or encrypted —, a direct child of the response;
 3. the status is success; anything else throws `IdentityProviderRefused`, which carries the status code and its second
-   level, `AuthnFailed` or `RequestDenied` for instance;
+   level, `AuthnFailed` or `RequestDenied` for instance, both unverified at this point;
 4. the issuer of the response, when present, is the identity provider; its destination is the assertion consumer
    service, and a signed response must have one; its `InResponseTo` is the request of this browser; it was issued
    within the last ten minutes, give or take the clock skew;

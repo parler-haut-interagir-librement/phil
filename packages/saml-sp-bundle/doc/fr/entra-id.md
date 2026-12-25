@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f161d4c475e8c7f251c7e252d2eaddc51f8edf7974cb6c5f46ef456048a3866 -->
+<!-- phil-dev source-sha256=45d66ef1967690065dceed5577ac8a989163655ccd09894e6949a761d2bfc772 -->
 # Microsoft Entra ID
 
 Chaque organisation enregistre l'application dans son propre locataire Microsoft Entra ID ; l'application obtient un
@@ -86,6 +86,6 @@ chacun.
 | Refus (`SamlResponseRefused::$reason`) | Cause |
 |---|---|
 | The service provider is not an audience of the assertion. | L'Identifier (Entity ID) diffère de l'identifiant d'entité des métadonnées. |
-| The destination of the response is not the assertion consumer service. | La Reply URL diffère, ou l'application est derrière un mandataire qui change le schéma ou l'hôte : configurez les mandataires de confiance de Symfony. |
+| The destination of the response is not the assertion consumer service. | La Reply URL diffère, ou l'application est derrière un mandataire qui change le schéma ou l'hôte : réglez `public_origin`, et configurez les mandataires de confiance de Symfony. |
 | The signature does not verify with the certificates of the identity provider. | Les métadonnées sont périmées, ou le certificat a été renouvelé : lancez `phil:saml:check`. |
 | The response does not answer the request of this browser. | La connexion a été lancée depuis un autre navigateur, a pris plus de `request_lifetime`, ou a été lancée depuis le portail My Apps : voir `allow_unsolicited`. |

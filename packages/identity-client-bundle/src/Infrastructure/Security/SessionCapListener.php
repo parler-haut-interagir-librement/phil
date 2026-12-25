@@ -21,7 +21,8 @@ final readonly class SessionCapListener
 
     public function __invoke(CheckRefreshedUserEvent $event): void
     {
-        $startedAt = TokenAttribute::integer($event->getToken(), TokenAttribute::SESSION_STARTED_AT);
+        $token = $event->getToken();
+        $startedAt = TokenAttribute::integer($token, TokenAttribute::SESSION_STARTED_AT) ?? TokenAttribute::integer($token, TokenAttribute::SAML_SIGNED_IN_AT);
         if (null !== $startedAt && $this->clock->now()->getTimestamp() - $startedAt >= $this->maxLifetime) {
             $event->setUserChanged(true, new SessionLifetimeExceededException());
         }

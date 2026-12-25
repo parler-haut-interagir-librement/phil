@@ -6,13 +6,16 @@ namespace Phil\SamlSpBundle\Tests\Unit\Application;
 
 use Phil\SamlSp\Binding\Binding;
 use Phil\SamlSp\Binding\HttpRedirect;
+use Phil\SamlSp\Binding\Outbound;
 use Phil\SamlSp\Exception\IdentityProviderRefused;
 use Phil\SamlSp\Exception\InvalidMessage;
 use Phil\SamlSp\Exception\ReplayedLogoutRequest;
 use Phil\SamlSp\Message\LogoutProcessor;
+use Phil\SamlSp\Message\LogoutRequest;
 use Phil\SamlSp\Message\MessageFactory;
 use Phil\SamlSp\Message\PendingRequest;
 use Phil\SamlSp\Message\ReceivedMessage;
+use Phil\SamlSp\Message\RequestKind;
 use Phil\SamlSp\Metadata\MetadataLoader;
 use Phil\SamlSp\Store\InMemoryPendingRequests;
 use Phil\SamlSp\Store\InMemoryReplayGuard;
@@ -65,6 +68,7 @@ final class SamlLogoutTest extends TestCase
         self::assertNotNull($pending);
         self::assertSame('/bye', $pending->target);
         self::assertSame('acme', $pending->identityProvider);
+        self::assertSame(RequestKind::Logout, $pending->kind);
         $this->requests->save($pending);
 
         $outcome = $logout->receive('acme', new ReceivedMessage(Saml::logoutResponse($this->clock->now(), $id), Binding::Redirect, $id, true));
@@ -89,7 +93,7 @@ final class SamlLogoutTest extends TestCase
     public function testAResponseToAnotherRequestIsRefused(): void
     {
         $logout = $this->logout(Saml::providers($this->clock, [Saml::settings(), Saml::settings('other')]));
-        $this->requests->save(new PendingRequest('_mine', 'other', $this->clock->now(), '/elsewhere'));
+        $this->requests->save(new PendingRequest('_mine', 'other', $this->clock->now(), '/elsewhere', kind: RequestKind::Logout));
 
         try {
             $logout->receive('acme', new ReceivedMessage(Saml::logoutResponse($this->clock->now(), '_mine'), Binding::Redirect, '_mine', true));
@@ -102,10 +106,18 @@ final class SamlLogoutTest extends TestCase
         $logout->receive('acme', new ReceivedMessage(Saml::logoutResponse($this->clock->now(), '_mine'), Binding::Redirect, null, true));
     }
 
+    public function testASignInNeverServesALogout(): void
+    {
+        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now()));
+
+        $this->expectException(InvalidMessage::class);
+        $this->logout(Saml::providers($this->clock))->receive('acme', new ReceivedMessage(Saml::logoutResponse($this->clock->now(), '_mine'), Binding::Redirect, '_mine', true));
+    }
+
     public function testAPartialLogoutIsRefused(): void
     {
         $logout = $this->logout(Saml::providers($this->clock));
-        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now()));
+        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now(), kind: RequestKind::Logout));
 
         $this->expectException(IdentityProviderRefused::class);
         $logout->receive('acme', new ReceivedMessage(Saml::logoutResponse($this->clock->now(), '_mine', 'urn:oasis:names:tc:SAML:2.0:status:Responder'), Binding::Redirect, '_mine', true));
@@ -114,7 +126,7 @@ final class SamlLogoutTest extends TestCase
     public function testTheDefaultTargetOfAResponse(): void
     {
         $logout = $this->logout(Saml::providers($this->clock));
-        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now()));
+        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now(), kind: RequestKind::Logout));
 
         self::assertSame('/bye', $logout->receive('acme', new ReceivedMessage(Saml::logoutResponse($this->clock->now(), '_mine'), Binding::Redirect, '_mine', true))->target);
     }
@@ -122,7 +134,7 @@ final class SamlLogoutTest extends TestCase
     public function testTheTargetOfTheRequestWinsOverTheDefaultOne(): void
     {
         $logout = $this->logout(Saml::providers($this->clock));
-        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now(), '/goodbye'));
+        $this->requests->save(new PendingRequest('_mine', 'acme', $this->clock->now(), '/goodbye', kind: RequestKind::Logout));
 
         self::assertSame('/goodbye', $logout->receive('acme', new ReceivedMessage(Saml::logoutResponse($this->clock->now(), '_mine'), Binding::Redirect, '_mine', true))->target);
     }
@@ -145,6 +157,23 @@ final class SamlLogoutTest extends TestCase
         self::assertInstanceOf(SamlLogoutReceived::class, $event);
         self::assertSame('acme', $event->identityProvider);
         self::assertSame($outcome->request, $event->request);
+    }
+
+    public function testTheSessionEndsWhetherOrNotTheIdentityProviderCanBeAnswered(): void
+    {
+        $withoutKey = new IdentityProviders([Saml::settings()], new ServiceProviderSettings(null, null, [], null, false), new MetadataLoader(new NoFetcher(), $this->clock), new FixedEndpoints());
+        $withoutService = Saml::providers($this->clock, [new IdentityProviderSettings('acme', null, Saml::metadata(false))]);
+
+        foreach ([[Saml::providers($this->clock), null], [$withoutKey, '/bye'], [$withoutService, '/bye']] as [$providers, $target]) {
+            $ended = [];
+            $outcome = $this->logout($providers)->receive('acme', new ReceivedMessage(Saml::logoutRequest($this->clock->now()), Binding::Post, null, false, 'SAMLRequest'), static function (LogoutRequest $request) use (&$ended): void {
+                $ended[] = $request;
+            });
+
+            self::assertSame([$outcome->request], $ended);
+            self::assertSame($target, $outcome->target);
+            self::assertSame(null === $target, $outcome->response instanceof Outbound);
+        }
     }
 
     public function testALogoutRequestSentAgainIsNeitherAnnouncedNorAnswered(): void

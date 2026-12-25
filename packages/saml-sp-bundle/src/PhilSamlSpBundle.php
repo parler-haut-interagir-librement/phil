@@ -9,11 +9,14 @@ use Phil\SamlSp\Attribute\UserField;
 use Phil\SamlSp\Store\DbalReplayGuard;
 use Phil\SamlSpBundle\Infrastructure\DependencyInjection\ReplayGuardPass;
 use Phil\SamlSpBundle\Infrastructure\DependencyInjection\SamlServices;
+use Phil\SamlSpBundle\Infrastructure\Routing\PublicOrigin;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * SAML 2.0 single sign-on in a Symfony application: people sign in through the identity provider of their
@@ -47,6 +50,7 @@ final class PhilSamlSpBundle extends AbstractBundle
             ->children()
                 ->booleanNode('enabled')->info("Registers the bundle's services.")->defaultTrue()->end()
                 ->scalarNode('entity_id')->info('The entity ID of the service provider; the address of the metadata of each identity provider by default.')->defaultNull()->end()
+                ->scalarNode('public_origin')->info('The address of the site, such as https://example.com, that the addresses of the service provider are on; null takes the host of the request, which framework.trusted_hosts must then bound.')->defaultNull()->end()
                 ->append($this->keyPair('signing', 'The key pair the requests and the logout messages are signed with, in PEM.'))
                 ->arrayNode('encryption')
                     ->info('The key pairs the encrypted assertions are decrypted with, in PEM: the current one first, the previous one during a rollover.')
@@ -95,6 +99,26 @@ final class PhilSamlSpBundle extends AbstractBundle
                 ->scalarNode('accounts')->info('A SamlAccounts service that finds and creates the accounts of the application; a SamlUser in the session by default.')->defaultNull()->end()
                 ->append($this->identityProviders())
             ->end();
+    }
+
+    /**
+     * Refuses to boot, in the `prod` environment, with an identity provider but neither `public_origin` nor
+     * `framework.trusted_hosts`. The origin is read here, once its environment variable is known.
+     */
+    #[Override]
+    public function boot(): void
+    {
+        // Unset until the kernel gives the container, which it does before booting a bundle.
+        $container = $this->container ?? null;
+
+        if (!$container instanceof ContainerInterface || !$container->hasParameter(SamlServices::PUBLIC_ORIGIN)) {
+            return;
+        }
+
+        $configured = $container->getParameter(SamlServices::PUBLIC_ORIGIN);
+        $environment = $container->getParameter('kernel.environment');
+        $origin = PublicOrigin::read(\is_string($configured) ? $configured : null, true === $container->getParameter(SamlServices::ALLOW_LOCALHOST));
+        PublicOrigin::assertBound($origin, \is_string($environment) ? $environment : '', Request::getTrustedHosts());
     }
 
     #[Override]

@@ -1,8 +1,8 @@
-<!-- phil-dev source-sha256=72a6333583191b32a98cda6ac4dfab7ef4dc105cb277004d1ccff9795d50faa4 -->
+<!-- phil-dev source-sha256=9b9b51ad6b6963a7431eff676d03b1ad99ae6c7799b1ec76983802d9d7f2e4e3 -->
 # Approvisionnement
 
-Le bundle connecte un utilisateur sur la seule revendication `sub`. L'application décide de ce que cela signifie dans ses
-propres termes, par un seul port :
+Le bundle connecte un utilisateur sur la seule revendication `sub`. L'application décide de ce que cela signifie dans
+ses propres termes, par un seul port :
 
 ```php
 use Phil\IdentityClientBundle\Application\Contract\UserProvisioner;
@@ -30,6 +30,12 @@ services:
 Sans port à elle, l'application reçoit `StatelessUserProvisioner` : un utilisateur connu par son sujet, avec le rôle
 `ROLE_USER`.
 
+`find()` a le dernier mot sur les sessions que ce bundle a ouvertes. Symfony interroge tous les fournisseurs
+d'utilisateurs de l'application, et garde la session dès que l'un d'eux trouve l'utilisateur : un fournisseur `entity`
+sur la même classe garderait donc connecté un compte suspendu. `AccountCheckListener` met fin à la session malgré tout.
+Pour les sessions des autres authentificateurs, activez `user_checker_on_refresh` dans le pare-feu, avec un vérificateur
+d'utilisateurs qui refuse les comptes suspendus.
+
 ## L'identité
 
 `VerifiedIdentity` porte l'émetteur, le sujet et les revendications nommées dans `claims`. Tout le reste de ce
@@ -40,8 +46,8 @@ Un `email` n'apparaît que si `email_verified` vaut exactement `true`, et un `ph
 pas atteindre le code qui la ferait correspondre. Indexez le compte sur l'émetteur et le sujet, pour que deux
 fournisseurs n'en partagent jamais un.
 
-Avec `saml` activé, les connexions des fournisseurs d'identité SAML parviennent au même port, avec l'identifiant d'entité
-du fournisseur d'identité comme émetteur et `<key>|<identifier>` comme sujet ; voir [Comptes SAML](saml.md).
+Avec `saml` activé, les connexions des fournisseurs d'identité SAML parviennent au même port, avec l'identifiant
+d'entité du fournisseur d'identité comme émetteur et `<key>|<identifier>` comme sujet ; voir [Comptes SAML](saml.md).
 
 ## Ce que garde la session
 

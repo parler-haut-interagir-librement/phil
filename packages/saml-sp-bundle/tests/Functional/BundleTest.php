@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SamlSpBundle\Tests\Functional;
 
+use DateInterval;
 use DateTimeImmutable;
 use Override;
 use Phil\SamlSp\Binding\HttpRedirect;
@@ -12,16 +13,21 @@ use Phil\SamlSpBundle\Infrastructure\Security\SamlAuthenticator;
 use Phil\SamlSpBundle\PhilSamlSpBundle;
 use Phil\SamlSpBundle\Tests\Fixtures\Saml;
 use Phil\SamlSpBundle\Tests\Functional\App\Refusals;
+use Phil\SamlSpBundle\Tests\Functional\App\Suspensions;
 use Phil\SamlSpBundle\Tests\Functional\App\TestKernel;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(PhilSamlSpBundle::class)]
 final class BundleTest extends WebTestCase
 {
+    use ClockSensitiveTrait;
+
     #[Override]
     protected static function getKernelClass(): string
     {
@@ -171,6 +177,56 @@ final class BundleTest extends WebTestCase
         $client->request('POST', '/saml/acme/slo', ['SAMLRequest' => base64_encode(Saml::logoutRequest(new DateTimeImmutable(), sign: false))]);
 
         self::assertResponseStatusCodeSame(400);
+    }
+
+    public function testASignInTheUserCheckerRefusesIsNotAnnounced(): void
+    {
+        $client = $this->browser();
+        $suspensions = $client->getContainer()->get(Suspensions::class);
+        self::assertInstanceOf(Suspensions::class, $suspensions);
+
+        $suspensions->suspended = true;
+        $this->signIn($client);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame([], $this->refusals($client)->logins);
+
+        $suspensions->suspended = false;
+        $this->signIn($client);
+        self::assertResponseRedirects('/');
+        self::assertSame(['acme: acme|'.Saml::OBJECT_ID], $this->refusals($client)->logins);
+    }
+
+    public function testTheSessionEndsWithTheOneOfTheIdentityProvider(): void
+    {
+        $clock = self::mockTime(new DateTimeImmutable());
+        $client = $this->browser();
+        $this->signIn($client, $clock->now()->add(new DateInterval('PT1H')));
+
+        $clock->sleep(3600);
+        $client->request('GET', '/dashboard');
+        self::assertResponseIsSuccessful('within the clock skew');
+
+        $clock->sleep(120);
+        $client->request('GET', '/dashboard');
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testASessionWithoutAnEndGoesOn(): void
+    {
+        $clock = self::mockTime(new DateTimeImmutable());
+        $client = $this->browser();
+        $this->signIn($client);
+
+        $clock->sleep(2 * 86400);
+        $client->request('GET', '/dashboard');
+        self::assertResponseIsSuccessful();
+    }
+
+    private function signIn(KernelBrowser $client, ?DateTimeImmutable $sessionEnd = null): void
+    {
+        $client->request('GET', '/saml/acme/login');
+        $id = (string) Saml::query((string) $client->getResponse()->headers->get('Location'), 'RelayState');
+        $client->request('POST', '/saml/acme/acs', ['SAMLResponse' => Saml::response($id, Clock::get()->now(), sessionEnd: $sessionEnd), 'RelayState' => $id]);
     }
 
     private function refusals(KernelBrowser $client): Refusals

@@ -19,6 +19,7 @@ use Phil\IdentityClientBundle\Infrastructure\Security\DeclaredOriginsReturnToPol
 use Phil\IdentityClientBundle\Infrastructure\Security\ElevationAttempts;
 use Phil\IdentityClientBundle\Infrastructure\Security\TokenAttribute;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Clock\MockClock;
@@ -85,6 +86,21 @@ final class ElevationTest extends TestCase
     {
         self::assertTrue($this->evaluator->isSatisfied($this->level('fresh'), $this->token('a', ['pwd' => self::NOW - 500, 'otp' => self::NOW - 100])));
         self::assertFalse($this->evaluator->isSatisfied($this->level('fresh'), $this->token('a', ['pwd' => self::NOW - 101])));
+    }
+
+    public function testASessionOfAProviderIsJudgedOnTheInstantItStates(): void
+    {
+        foreach ([TokenAttribute::SESSION_STARTED_AT, TokenAttribute::SAML_SIGNED_IN_AT] as $marker) {
+            $token = $this->token('a', ['pwd' => self::NOW]);
+            $token->setAttribute($marker, self::NOW);
+            self::assertFalse($this->evaluator->isSatisfied($this->level('fresh'), $token), 'The provider did not say when.');
+
+            $token->setAttribute(TokenAttribute::AUTHENTICATED_AT, self::NOW - 101);
+            self::assertFalse($this->evaluator->isSatisfied($this->level('fresh'), $token));
+
+            $token->setAttribute(TokenAttribute::AUTHENTICATED_AT, self::NOW - 100);
+            self::assertTrue($this->evaluator->isSatisfied($this->level('fresh'), $token));
+        }
     }
 
     public function testNoProofIsNotFresh(): void
@@ -405,6 +421,27 @@ final class ElevationTest extends TestCase
         self::assertSame(['existing' => 'kept'], $this->authorize([])->getParams());
     }
 
+    /**
+     * @return iterable<string, array{?string, ?string}>
+     */
+    public static function claimsParameters(): iterable
+    {
+        yield 'none' => [null, '{"id_token":{"auth_time":{"essential":true}}}'];
+        yield 'claims of the application' => ['{"userinfo":{"email":{}},"id_token":{"acr":null}}', '{"userinfo":{"email":{}},"id_token":{"acr":null,"auth_time":{"essential":true}}}'];
+        yield 'auth_time as a voluntary claim' => ['{"id_token":{"auth_time":null}}', '{"id_token":{"auth_time":{"essential":true}}}'];
+        yield 'not JSON' => ['x', 'x'];
+        yield 'not an object' => ['{"id_token":[]}', '{"id_token":[]}'];
+    }
+
+    #[DataProvider('claimsParameters')]
+    public function testAuthTimeIsAddedToTheClaimsAskedFor(?string $sent, ?string $expected): void
+    {
+        $parameters = null === $sent ? [] : ['claims' => $sent];
+
+        self::assertSame($expected, $this->authorize([], parameters: $parameters, asksForAuthTime: true)->getParams()['claims'] ?? null);
+        self::assertSame($sent, $this->authorize([], parameters: $parameters)->getParams()['claims'] ?? null);
+    }
+
     public function testEverySignInAsksForTheRequiredClasses(): void
     {
         $this->attempts->begin($this->session, 'strong');
@@ -486,14 +523,15 @@ final class ElevationTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $query
+     * @param array<string, mixed>  $query
+     * @param array<string, string> $parameters
      */
-    private function authorize(array $query, ?string $required = null): OidcAuthorizationRequestEvent
+    private function authorize(array $query, ?string $required = null, array $parameters = ['existing' => 'kept'], bool $asksForAuthTime = false): OidcAuthorizationRequestEvent
     {
         $this->request->query->replace($query);
-        $event = new OidcAuthorizationRequestEvent($this->request, 'main', ['existing' => 'kept']);
+        $event = new OidcAuthorizationRequestEvent($this->request, 'main', $parameters);
         $levels = null === $required ? $this->levels : new AssuranceLevels([new AssuranceLevel('basic', 'a'), new AssuranceLevel('strong', 'b'), new AssuranceLevel('fresh', 'a', 100), new AssuranceLevel('recent', null, 100)], $required);
-        new AuthorizationRequestListener(new DeclaredOriginsReturnToPolicy([]), $levels, $this->attempts, $this->dispatcher, 'return_to')($event);
+        new AuthorizationRequestListener(new DeclaredOriginsReturnToPolicy([]), $levels, $this->attempts, $this->dispatcher, 'return_to', $asksForAuthTime)($event);
 
         return $event;
     }

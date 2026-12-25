@@ -15,6 +15,7 @@ use Psr\Log\LoggerInterface;
 use SensitiveParameter;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\SharedLockInterface;
@@ -26,6 +27,9 @@ use Symfony\Component\Security\Http\Authenticator\Oidc\OidcTokenRefresher;
 use Symfony\Component\Security\Http\Exception\OidcInvalidGrantException;
 use Symfony\Component\Security\Http\Firewall\AbstractListener;
 use Symfony\Component\Security\Http\Firewall\ContextListener;
+use Symfony\Component\Security\Http\Oidc\OidcDiscovery;
+use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 /**
  * Renews the tokens of a session one request at a time, whatever the session handler locks.
@@ -38,6 +42,9 @@ use Symfony\Component\Security\Http\Firewall\ContextListener;
  * called and the tokens stay as they are. When the result itself is then lost, the pending outcome stays, and a request
  * holding the same token leaves its tokens as they are instead of presenting the token again.
  *
+ * A provider that surely did not process the call is asked again a little later. In any other failure, such as a lost
+ * answer, it may have rotated the token: the pending outcome stays and the session gives its refresh token up.
+ *
  * The event of a refresh is dispatched last, once the result is published, applied to the session and the lock released:
  * a subscriber that throws cannot lose tokens the provider has already rotated, and its exception reaches the caller as
  * any other subscriber's would.
@@ -47,9 +54,13 @@ final class SerializedTokenRefreshListener extends AbstractListener
 {
     private const float POLL_SECONDS = 0.05;
 
+    /** The messages of cURL and of the PHP streams, the only place where the HTTP client says it. */
+    private const string NEVER_CONNECTED = "/could ?n[o']t resolve host|failed to connect to|connection refused/i";
+
     public function __construct(
         private readonly TokenStorageInterface $tokens,
         private readonly OidcTokenRefresher $refresher,
+        private readonly OidcDiscovery $discovery,
         private readonly LockFactory $locks,
         private readonly RefreshOutcomes $outcomes,
         private readonly EventDispatcherInterface $dispatcher,
@@ -58,6 +69,7 @@ final class SerializedTokenRefreshListener extends AbstractListener
         private readonly int $leeway,
         private readonly float $waitTimeout,
         private readonly float $lockTtl,
+        private readonly string $firewall,
     ) {
     }
 
@@ -74,7 +86,7 @@ final class SerializedTokenRefreshListener extends AbstractListener
     public function authenticate(RequestEvent $event): void
     {
         $token = $this->tokens->getToken();
-        if (!$token instanceof TokenInterface) {
+        if (!$token instanceof TokenInterface || $this->isOfAnotherFirewall($token)) {
             return;
         }
 
@@ -135,7 +147,11 @@ final class SerializedTokenRefreshListener extends AbstractListener
             return [new RefreshOutcome(RefreshStatus::Unavailable), null];
         }
 
-        $event = null;
+        try {
+            $this->discovery->getConfiguration();
+        } catch (AuthenticationException) {
+            return [$this->unavailable($refreshToken), null];
+        }
 
         try {
             $this->refresher->refresh($token);
@@ -144,16 +160,58 @@ final class SerializedTokenRefreshListener extends AbstractListener
         } catch (OidcInvalidGrantException) {
             $outcome = new RefreshOutcome(RefreshStatus::Revoked);
             $event = new RefreshTokenRejected($token->getUserIdentifier());
-        } catch (AuthenticationException) {
-            $outcome = new RefreshOutcome(RefreshStatus::Unavailable);
-            $this->logger->warning('Could not renew the tokens of the session; they stay as they are.');
+        } catch (AuthenticationException $authenticationException) {
+            if ($this->wasSurelyNotProcessed($authenticationException)) {
+                return [$this->unavailable($refreshToken), null];
+            }
+
+            $token->setAttributes(array_diff_key($token->getAttributes(), array_flip([TokenAttribute::REFRESH_TOKEN])));
+            $this->logger->error('The renewal of the session tokens failed without telling whether the provider rotated them; the session gives its refresh token up.');
+
+            return [new RefreshOutcome(RefreshStatus::Pending), null];
         }
 
+        $this->share($refreshToken, $outcome);
+
+        return [$outcome, $event];
+    }
+
+    private function unavailable(#[SensitiveParameter] string $refreshToken): RefreshOutcome
+    {
+        $outcome = new RefreshOutcome(RefreshStatus::Unavailable);
+        $this->logger->warning('Could not renew the tokens of the session; they stay as they are.');
+        $this->share($refreshToken, $outcome);
+
+        return $outcome;
+    }
+
+    private function share(#[SensitiveParameter] string $refreshToken, RefreshOutcome $outcome): void
+    {
         if (!$this->outcomes->publish($refreshToken, $outcome)) {
             $this->logger->error('Could not share the renewal of the session tokens; the requests holding the previous ones keep them until they expire.');
         }
+    }
 
-        return [$outcome, $event];
+    /**
+     * Only a throttled request, or a connection never opened, prove it: a provider can rotate the token, then answer
+     * with a server error.
+     */
+    private function wasSurelyNotProcessed(AuthenticationException $exception): bool
+    {
+        $cause = $exception->getPrevious();
+        if ($cause instanceof HttpExceptionInterface) {
+            return Response::HTTP_TOO_MANY_REQUESTS === $cause->getResponse()->getStatusCode();
+        }
+
+        return $cause instanceof TransportExceptionInterface && 1 === preg_match(self::NEVER_CONNECTED, $cause->getMessage());
+    }
+
+    /**
+     * Firewalls sharing a context share the security token, whose refresh token belongs to one provider only.
+     */
+    private function isOfAnotherFirewall(TokenInterface $token): bool
+    {
+        return method_exists($token, 'getFirewallName') && $this->firewall !== $token->getFirewallName();
     }
 
     /**

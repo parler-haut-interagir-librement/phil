@@ -8,7 +8,7 @@ use Phil\SamlSp\Attribute\SamlIdentity;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * A person signed in through an identity provider: the key of the identity provider, the identity the assertion gave
+ * A person signed in through an identity provider, once Symfony accepted the sign-in, its `UserChecker` included: the key of the identity provider, the identity the assertion gave
  * and the user of the application.
  */
 final readonly class SamlLoginSucceeded

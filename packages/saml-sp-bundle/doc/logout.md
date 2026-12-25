@@ -19,6 +19,12 @@ sends a `LogoutRequest` to `/saml/{idp}/slo`. The bundle verifies its signature,
 carries it when that session is the person's, announces `SamlLogoutReceived`, and answers with a signed
 `LogoutResponse`.
 
+The session ends first, before the event and the answer, so that a failure of either never leaves it open. Without a
+signing key, or when the metadata of the identity provider has no logout service, no answer can be sent: the person goes
+to `logout_target_path`. Without a signing key, the metadata of the application publishes no logout service either. A
+listener that throws makes the logout service answer 500, and the request sent again is refused as a replay: a listener
+that ends the other sessions of the person catches what may fail, or hands it to a queue.
+
 A logout request carried by the browser reaches only that browser's session, and only when the browser sends its
 session cookie: a session cookie `SameSite=Lax`, Symfony's default, follows the redirect of HTTP-Redirect but not the
 cross-site `POST` of HTTP-POST, so give the identity provider the logout service on HTTP-Redirect. To end the other

@@ -35,26 +35,27 @@
         "symfony/dependency-injection": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-client": "^8.2.2",
+        "symfony/http-client-contracts": "^3.8",
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
         "symfony/lock": "^8.2",
         "symfony/security-bundle": "^8.2.2",
         "symfony/security-core": "^8.2.2",
         "symfony/security-http": "^8.2.2",
+        "symfony/service-contracts": "^3.8",
         "web-token/jwt-library": "^4.3.1"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",
-        "phil/saml-sp": "^0.2.1@dev",
-        "phil/saml-sp-bundle": "^0.2.1@dev",
+        "phil/saml-sp": "^0.3@dev",
+        "phil/saml-sp-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "psr/container": "^2.0",
         "symfony/browser-kit": "^8.2.2",
-        "symfony/http-client-contracts": "^3.8",
         "symfony/routing": "^8.2.2"
     },
     "conflict": {
-        "phil/saml-sp-bundle": "<0.2.1",
+        "phil/saml-sp-bundle": "<0.3",
         "spomky-labs/pki-framework": "<1.6.5"
     },
     "suggest": {
@@ -74,7 +75,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.3.x-dev"
+            "dev-main": "0.4.x-dev"
         }
     }
 }

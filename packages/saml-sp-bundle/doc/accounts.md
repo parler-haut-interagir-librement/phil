@@ -55,6 +55,10 @@ identity provider it trusts to verify addresses.
 The accounts are not provisioned ahead of the first sign-in, nor removed when a person leaves the organisation: there is
 no SCIM. An account no longer used can be found by its last sign-in, from `SamlLoginSucceeded`.
 
+A suspended account is refused by the `user_checker` of the firewall, at the sign-in: `SamlLoginSucceeded` does not
+follow. When the identity provider sends the end of its session, the session of the account ends then (see
+[Security](security.md#time)).
+
 ## Roles
 
 A `SamlUser` gets the `default_roles` of its identity provider, `[ROLE_USER]` by default, then the role `group_roles`

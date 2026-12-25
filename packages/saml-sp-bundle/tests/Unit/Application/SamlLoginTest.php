@@ -7,6 +7,7 @@ namespace Phil\SamlSpBundle\Tests\Unit\Application;
 use DateTimeImmutable;
 use Phil\SamlSp\Binding\Binding;
 use Phil\SamlSp\Exception\InvalidMessage;
+use Phil\SamlSp\Message\LogoutProcessor;
 use Phil\SamlSp\Message\MessageFactory;
 use Phil\SamlSp\Message\PendingRequest;
 use Phil\SamlSp\Message\ResponseProcessor;
@@ -16,6 +17,8 @@ use Phil\SamlSpBundle\Application\CompletedLogin;
 use Phil\SamlSpBundle\Application\IdentityProviderSettings;
 use Phil\SamlSpBundle\Application\LoginStart;
 use Phil\SamlSpBundle\Application\SamlLogin;
+use Phil\SamlSpBundle\Application\SamlLogout;
+use Phil\SamlSpBundle\Tests\Fixtures\RecordingDispatcher;
 use Phil\SamlSpBundle\Tests\Fixtures\Saml;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -81,6 +84,33 @@ final class SamlLoginTest extends TestCase
 
         $this->requests->save(new PendingRequest($id, 'post', $this->clock->now()));
         self::assertSame('/home', $this->login->complete('post', Saml::response($id, $this->clock->now(), base: 'https://app.example.com/saml/post'), $id, null)->target);
+    }
+
+    public function testARequiredBindingRefusesARequestWithoutOne(): void
+    {
+        $login = new SamlLogin(Saml::providers($this->clock, [Saml::settings(), Saml::settings('portal', allowUnsolicited: true)]), new MessageFactory($this->clock), new ResponseProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, requireBinding: true);
+
+        $start = $login->start('acme', null, true);
+        $id = (string) Saml::query($start->outbound->url, 'RelayState');
+        self::assertSame('/', $login->complete('acme', Saml::response($id, $this->clock->now()), $id, $start->browserToken)->target);
+        self::assertSame('/', $login->complete('portal', Saml::response(null, $this->clock->now(), base: 'https://app.example.com/saml/portal'), null, null)->target);
+
+        $this->requests->save(new PendingRequest('_a', 'acme', $this->clock->now()));
+        $this->expectException(InvalidMessage::class);
+        $this->expectExceptionMessageIsOrContains('The request of the response is not bound to a browser.');
+        $login->complete('acme', Saml::response('_a', $this->clock->now()), '_a', null);
+    }
+
+    public function testALogoutRequestNeverServesASignIn(): void
+    {
+        $providers = Saml::providers($this->clock);
+        $logout = new SamlLogout($providers, new MessageFactory($this->clock), new LogoutProcessor($this->clock, new InMemoryReplayGuard($this->clock)), $this->requests, $this->clock, new RecordingDispatcher())->start('acme', 'mallory@example.org', null, null);
+        self::assertNotNull($logout);
+        $id = (string) Saml::query($logout->url, 'RelayState');
+
+        $this->expectException(InvalidMessage::class);
+        $this->expectExceptionMessageIsOrContains('The response answers a logout request, not a sign-in.');
+        $this->login->complete('acme', Saml::response($id, $this->clock->now(), 'mallory@example.org'), $id, null);
     }
 
     public function testForcedAuthentication(): void

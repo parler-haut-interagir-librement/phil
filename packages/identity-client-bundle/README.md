@@ -8,8 +8,8 @@ phil/identity-client-bundle configures the `oidc_login` authenticator of Symfony
 writes the firewall, pins the signature algorithm and adds what a relying party needs beyond the sign-in flow: a
 validated `return_to`, a back-channel logout that accepts each token once, with a floor for a replay store that was
 emptied, a session cap, a required assurance level and step-up by `acr_values` and `max_age`, and token refresh that
-never presents a rotated refresh token twice. With `phil/saml-sp-bundle`, the sign-ins of SAML identity providers land
-in the same accounts.
+does not present a refresh token again when requests run together or an answer is lost. With `phil/saml-sp-bundle`, the
+sign-ins of SAML identity providers land in the same accounts.
 
 It is for Symfony applications that delegate authentication to an OpenID Connect provider. The flow itself, the state
 and nonce, discovery, the signature checks and client authentication all stay Symfony's own.

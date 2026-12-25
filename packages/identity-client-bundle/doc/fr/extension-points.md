@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84b8b5f7a0d2d5bd4e1355d0398ccef290df7a35b1ed80d1ffd214a26d632345 -->
+<!-- phil-dev source-sha256=e145baa368d3221eba9f20bab81e99913aeecea3beb6b00c5caa61a6695d9b4f -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise.
@@ -41,8 +41,9 @@ requête.
 | `claims` | Ce qui parvient à l'approvisionneur |
 | `authorization_params` | Les paramètres supplémentaires de chaque requête d'autorisation |
 | `elevation.levels` | L'échelle d'assurance |
-| `elevation.required_level` | Le niveau que toute connexion et toute session doit atteindre |
+| `elevation.required_level` | Le niveau que doivent atteindre toute connexion, SAML comprise, et toute session du fournisseur OpenID Connect |
 | `session.start_claim` | La revendication qui date une session chez le fournisseur |
+| `back_channel_logout.ended_session_ttl` | Combien de temps une session terminée est retenue |
 | `back_channel_logout.cold_start_floor` | Le plancher de la réserve de rejeu, et un instant à lui |
 | `return_to.origins` | Où une connexion peut aboutir |
 | `paths` | Chaque route et page d'arrivée |

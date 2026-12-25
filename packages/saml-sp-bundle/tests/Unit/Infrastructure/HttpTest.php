@@ -12,6 +12,7 @@ use Phil\Url\Exception\InvalidUrl;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
@@ -70,7 +71,30 @@ final class HttpTest extends TestCase
         $local = new RoutedEndpoints(new UrlGenerator($routes, new RequestContext('', 'GET', 'localhost', 'http', 8000)), true);
         self::assertSame('http://localhost:8000/saml/acme/acs', $local->assertionConsumerService('acme')->toString());
 
+        $context = new RequestContext('/app', 'GET', 'evil.example', 'http', 8080, 8443);
+        $generator = new UrlGenerator($routes, $context);
+        self::assertSame('https://app.example.com/app/saml/acme/acs', new RoutedEndpoints($generator, publicOrigin: 'https://app.example.com')->assertionConsumerService('acme')->toString());
+        self::assertSame('https://app.example.com:444/app/saml/acme/acs', new RoutedEndpoints($generator, publicOrigin: 'https://app.example.com:444')->assertionConsumerService('acme')->toString());
+        self::assertSame('http://app.example.com/app/saml/acme/acs', new RoutedEndpoints($generator, publicOrigin: 'http://app.example.com')->assertionConsumerService('acme')->toString());
+        self::assertSame('http://app.example.com:81/app/saml/acme/acs', new RoutedEndpoints($generator, publicOrigin: 'http://app.example.com:81')->assertionConsumerService('acme')->toString());
+        self::assertSame('http://evil.example:8080/app/saml/acme/acs', new RoutedEndpoints($generator, publicOrigin: '')->assertionConsumerService('acme')->toString());
+        self::assertSame($context, $generator->getContext());
+        self::assertSame('evil.example', $context->getHost());
+
         $this->expectException(InvalidUrl::class);
         new RoutedEndpoints(new UrlGenerator($routes, new RequestContext('', 'GET', 'localhost', 'http', 8000)))->metadata('acme');
+    }
+
+    public function testTheHostOfTheRequestComesBackAfterAnAddressThatFails(): void
+    {
+        $context = new RequestContext('', 'GET', 'other.example', 'https');
+        $generator = new UrlGenerator(new RouteCollection(), $context);
+
+        try {
+            new RoutedEndpoints($generator, publicOrigin: 'https://app.example.com')->metadata('acme');
+            self::fail('A route that does not exist has no address.');
+        } catch (RouteNotFoundException) {
+            self::assertSame($context, $generator->getContext());
+        }
     }
 }

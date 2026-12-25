@@ -28,10 +28,11 @@ final class TestKernel extends Kernel
     use MicroKernelTrait;
 
     /**
-     * @param string|null $directory The directory of the cache, the logs, the metadata file and the SQLite file, absolute;
-     *                               one shared by the kernels of this copy of the bundle when null
+     * @param string|null          $directory The directory of the cache, the logs, the metadata file and the SQLite file, absolute;
+     *                                        one shared by the kernels of this copy of the bundle when null
+     * @param array<string, mixed> $saml      More configuration of the bundle; a kernel given some has its own directory
      */
-    public function __construct(string $environment, bool $debug, private readonly ?string $directory = null)
+    public function __construct(string $environment, bool $debug, private readonly ?string $directory = null, private readonly array $saml = [])
     {
         parent::__construct($environment, $debug);
     }
@@ -100,12 +101,14 @@ final class TestKernel extends Kernel
             'firewalls' => ['main' => [
                 'lazy' => true,
                 'provider' => 'saml',
+                'user_checker' => Suspensions::class,
                 'custom_authenticators' => [SamlAuthenticator::class],
                 'logout' => ['path' => '/logout', 'target' => '/'],
             ]],
             'access_control' => [['path' => '^/dashboard', 'roles' => 'ROLE_USER']],
         ]);
         $container->extension('phil_saml_sp', [
+            ...$this->saml,
             'signing' => Saml::pemPair('sp'),
             'identity_providers' => [
                 'acme' => ['metadata_file' => $this->root().'/acme.xml', 'preset' => 'entra_id', 'group_roles' => ['0f5b7f6e-1111-4c2d-9e3f-000000000010' => 'ROLE_TEACHER']],
@@ -121,6 +124,7 @@ final class TestKernel extends Kernel
         }
 
         $container->services()->set('logger', NullLogger::class);
+        $container->services()->set(Suspensions::class)->public();
         $container->services()->set(Refusals::class)->autoconfigure()->public();
         $container->services()->set(self::class.'::dashboard')->synthetic();
     }

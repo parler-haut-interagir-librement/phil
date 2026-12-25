@@ -8,7 +8,6 @@ use Phil\SamlSp\Attribute\SamlIdentity;
 use Phil\SamlSp\Attribute\UserField;
 use Phil\SamlSpBundle\Application\Contract\SamlAccounts;
 use Phil\SamlSpBundle\Application\Event\SamlAccountCreated;
-use Phil\SamlSpBundle\Application\Event\SamlLoginSucceeded;
 use Phil\SamlSpBundle\Application\Exception\AccountRefused;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -16,7 +15,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 /**
  * The user of the application for the identity an assertion gave: through `SamlAccounts` when the application has
  * accounts — found, or created at the first sign-in when the identity provider may create them —, else a `SamlUser`
- * with the roles of the configuration. `SamlAccountCreated` and `SamlLoginSucceeded` follow.
+ * with the roles of the configuration. `SamlAccountCreated` follows a creation.
  */
 final readonly class SamlUsers
 {
@@ -30,11 +29,8 @@ final readonly class SamlUsers
     public function user(string $identityProvider, SamlIdentity $identity): UserInterface
     {
         $settings = $this->providers->settings($identityProvider);
-        $user = $this->accounts instanceof SamlAccounts ? $this->account($this->accounts, $settings, $identity) : SamlUser::fromIdentity($identityProvider, $identity, self::roles($settings, $identity));
 
-        $this->events->dispatch(new SamlLoginSucceeded($identityProvider, $identity, $user));
-
-        return $user;
+        return $this->accounts instanceof SamlAccounts ? $this->account($this->accounts, $settings, $identity) : SamlUser::fromIdentity($identityProvider, $identity, self::roles($settings, $identity));
     }
 
     private function account(SamlAccounts $accounts, IdentityProviderSettings $settings, SamlIdentity $identity): UserInterface

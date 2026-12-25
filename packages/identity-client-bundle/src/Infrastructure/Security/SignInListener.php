@@ -64,7 +64,12 @@ final readonly class SignInListener
 
         $this->floor?->floor();
         $token->setAttribute(TokenAttribute::SIGNED_IN_AT, $this->clock->now()->getTimestamp());
-        $token->setAttribute(TokenAttribute::SESSION_STARTED_AT, $this->sessionStart($this->idToken->decode($idToken), $token));
+        $claims = $this->idToken->decode($idToken);
+        $token->setAttribute(TokenAttribute::SESSION_STARTED_AT, $this->sessionStart($claims, $token));
+        if (is_numeric($claims['auth_time'] ?? null)) {
+            $token->setAttribute(TokenAttribute::AUTHENTICATED_AT, min((int) $claims['auth_time'], $this->clock->now()->getTimestamp()));
+        }
+
         $token->setAttributes(array_diff_key($token->getAttributes(), array_flip($this->discardedAttributes)));
 
         $request = $this->requests->getCurrentRequest();

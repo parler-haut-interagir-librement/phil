@@ -43,6 +43,7 @@ phil_identity_client:
         enabled: true
         path: /oidc/back-channel-logout
         replay_ttl: 86400
+        ended_session_ttl: ~          # how long an ended session is remembered; the cap, or 30 days without one
         cache: cache.security
         cold_start_floor:
             enabled: false            # refuse what predates the last time the pool was found empty
@@ -87,6 +88,7 @@ The values a group of applications signed in by one provider has to agree on com
 | `elevation.required_level` | The level below which no application of the group signs anyone in |
 | `session.start_claim`, `session.max_lifetime` | The claim that dates a session at the provider, and how long a session lives from it |
 | `back_channel_logout.replay_ttl` | How long an accepted `jti` is remembered |
+| `back_channel_logout.ended_session_ttl` | How long an ended session is remembered: at least how long a local session can stay idle; see [Logout](logout.md#how-long-an-end-is-remembered) |
 | `back_channel_logout.cold_start_floor.not_before` | An instant before which nothing is accepted, such as a key rollover |
 
 An environment variable carries an integer with the `int:` processor:

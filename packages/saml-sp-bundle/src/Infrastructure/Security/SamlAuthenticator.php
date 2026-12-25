@@ -71,6 +71,8 @@ final class SamlAuthenticator extends AbstractAuthenticator
         $passport->setAttribute(SamlAttributes::NAME_ID, $completed->identity->nameId);
         $passport->setAttribute(SamlAttributes::NAME_ID_FORMAT, $completed->identity->nameIdFormat);
         $passport->setAttribute(SamlAttributes::SESSION_INDEX, $completed->identity->sessionIndex);
+        $passport->setAttribute(SamlAttributes::SESSION_END, $completed->identity->sessionNotOnOrAfter?->getTimestamp());
+        $passport->setAttribute(SamlAttributes::IDENTITY, $completed->identity);
         $passport->setAttribute(SamlAttributes::TARGET, $completed->target);
 
         return $passport;

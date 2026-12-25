@@ -17,7 +17,8 @@ use Symfony\Contracts\Cache\ItemInterface;
 /**
  * Loads the metadata of an identity provider from XML or from its address, the fetched text kept in a cache for a
  * lifetime (a day by default) so that a sign-in never waits on the identity provider, or for its `cacheDuration` when
- * that is shorter, a minute at least; metadata past its `validUntil` is refused. `refresh` fetches it again, as the check command does.
+ * that is shorter, a minute at least; metadata past its `validUntil` is refused.
+ * `refresh` fetches it again, as the check command does, and keeps the cached copy until the new one is read.
  */
 final readonly class MetadataLoader
 {
@@ -61,17 +62,13 @@ final readonly class MetadataLoader
         // The entities of an aggregate each have their own cacheDuration.
         $key = 'phil_saml_sp.metadata.'.hash('sha256', $url->toString().' '.$entityId);
 
-        if ($refresh) {
-            $this->cache->delete($key);
-        }
-
         $xml = $this->cache->get($key, function (ItemInterface $item) use ($url, $entityId, $trusted): string {
             $xml = $this->fetcher->fetch($url);
             $metadata = $this->fromXml($xml, $entityId, $trusted);
             $item->expiresAfter(min($this->lifetime, max(self::SHORTEST, $metadata->cacheDuration ?? $this->lifetime)));
 
             return $xml;
-        });
+        }, $refresh ? \INF : null);
 
         try {
             return $this->fromXml($xml, $entityId, $trusted);

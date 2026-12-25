@@ -19,7 +19,7 @@ use Phil\Url\Url;
 /**
  * Writes the metadata of the service provider, which the identity provider imports: its entity ID, whether its requests
  * are signed and its assertions must be, its signing and encryption certificates, its logout service on HTTP-Redirect
- * and HTTP-POST, its name identifier format, and its assertion consumer service on HTTP-POST.
+ * and HTTP-POST when it has the key a logout message is signed with, its name identifier format, and its assertion consumer service on HTTP-POST.
  */
 final class ServiceProviderMetadata
 {
@@ -55,7 +55,7 @@ final class ServiceProviderMetadata
             }
         }
 
-        if ($sp->singleLogoutService instanceof Url) {
+        if ($sp->singleLogoutService instanceof Url && $sp->signing instanceof KeyPair) {
             foreach ([Binding::Redirect, Binding::Post] as $binding) {
                 XmlWriter::child($descriptor, Ns::METADATA, 'md:SingleLogoutService', ['Binding' => $binding->value, 'Location' => $sp->singleLogoutService->toString()]);
             }

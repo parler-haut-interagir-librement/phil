@@ -7,7 +7,6 @@ namespace Phil\SamlSpBundle\Tests\Unit\Application;
 use DateTimeImmutable;
 use Phil\SamlSp\Attribute\SamlIdentity;
 use Phil\SamlSpBundle\Application\Event\SamlAccountCreated;
-use Phil\SamlSpBundle\Application\Event\SamlLoginSucceeded;
 use Phil\SamlSpBundle\Application\Exception\AccountRefused;
 use Phil\SamlSpBundle\Application\IdentityProviderSettings;
 use Phil\SamlSpBundle\Application\SamlUser;
@@ -22,7 +21,6 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(SamlUsers::class)]
 #[CoversClass(SamlUser::class)]
 #[CoversClass(AccountRefused::class)]
-#[CoversClass(SamlLoginSucceeded::class)]
 #[CoversClass(SamlAccountCreated::class)]
 final class SamlUsersTest extends TestCase
 {
@@ -37,12 +35,7 @@ final class SamlUsersTest extends TestCase
         self::assertSame('acme', $user->identityProvider);
         self::assertSame('ada@example.org', $user->email);
         self::assertSame('Ada Lovelace', $user->displayName);
-        self::assertSame([SamlLoginSucceeded::class], $events->classes());
-        $event = $events->events[0];
-        self::assertInstanceOf(SamlLoginSucceeded::class, $event);
-        self::assertSame('acme', $event->identityProvider);
-        self::assertSame($user, $event->user);
-        self::assertSame('oid-1', $event->identity->subject());
+        self::assertSame([], $events->classes());
     }
 
     public function testTheDisplayName(): void
@@ -62,14 +55,14 @@ final class SamlUsersTest extends TestCase
 
         $first = $users->user('acme', $this->identity());
         self::assertSame('account-0', $first->getUserIdentifier());
-        self::assertSame([SamlAccountCreated::class, SamlLoginSucceeded::class], $events->classes());
+        self::assertSame([SamlAccountCreated::class], $events->classes());
         $created = $events->events[0];
         self::assertInstanceOf(SamlAccountCreated::class, $created);
         self::assertSame('acme', $created->identityProvider);
         self::assertSame($first, $created->user);
 
         self::assertSame($first, $users->user('acme', $this->identity()));
-        self::assertSame([SamlAccountCreated::class, SamlLoginSucceeded::class, SamlLoginSucceeded::class], $events->classes());
+        self::assertSame([SamlAccountCreated::class], $events->classes());
     }
 
     public function testNoAccountIsCreatedWhenTheIdentityProviderMayNot(): void

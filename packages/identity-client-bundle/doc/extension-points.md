@@ -16,7 +16,8 @@ Each is an alias the application points at a service of its own.
 
 ## Events
 
-Dispatched on the application's event dispatcher. They carry identifiers only: subject, provider session id, level names.
+Dispatched on the application's event dispatcher. They carry identifiers only: subject, provider session id, level
+names.
 
 | Event | When |
 |---|---|
@@ -38,8 +39,9 @@ Symfony's `OidcAuthorizationRequestEvent` remains available to compute other par
 | `claims` | What reaches the provisioner |
 | `authorization_params` | Extra parameters of each authorization request |
 | `elevation.levels` | The assurance scale |
-| `elevation.required_level` | The level every sign-in and session has to reach |
+| `elevation.required_level` | The level every sign-in has to reach, SAML included, and every session of the OpenID Connect provider |
 | `session.start_claim` | The claim that dates a session at the provider |
+| `back_channel_logout.ended_session_ttl` | How long an ended session is remembered |
 | `back_channel_logout.cold_start_floor` | The floor of the replay store, and an instant of its own |
 | `return_to.origins` | Where a sign-in may land |
 | `paths` | Every route and landing page |
