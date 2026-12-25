@@ -79,6 +79,28 @@ abstract class EntitlementStoreContract extends TestCase
         self::assertSame('Zoé', $revoked->buyer);
     }
 
+    public function testARevokedRightIsGivenBack(): void
+    {
+        $store = $this->store();
+        $right = self::right('a', 'zoe@example.org', 'o1', 'guide', ['book', 'map']);
+        $store->add($right);
+        $store->add(self::right('b', 'zoe@example.org', 'o1', 'album'));
+        $store->restore('a');
+        self::assertEquals($right, $store->find('a'), 'A right never revoked stays as it was.');
+
+        $store->revoke('a', new DateTimeImmutable('2026-12-06 08:00:00 UTC'));
+        $store->revoke('b', new DateTimeImmutable('2026-12-06 08:00:00 UTC'));
+        $store->restore('a');
+        $store->restore('missing');
+
+        self::assertEquals($right, $store->find('a'));
+        self::assertTrue($store->find('b')?->isRevoked());
+        self::assertNull($store->find('missing'));
+
+        $store->revoke('a', new DateTimeImmutable('2026-12-08 08:00:00 UTC'));
+        self::assertSame('2026-12-08', $store->find('a')?->revokedAt?->format('Y-m-d'));
+    }
+
     public function testTheOwnersOfAProductAreThoseWithARightNotRevoked(): void
     {
         $store = $this->store();

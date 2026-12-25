@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f5d0845d4042be36fbfa25d52b29a814f4bb35ac3cd3a4aad97eceea23ae89a -->
+<!-- phil-dev source-sha256=0c4a0be824fff0dd4db750c80258b63491c7ad555f3a94bd2a9112ba2ccbc049 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `phil/digital-downloads` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `Downloads::restoreOrder()` : les droits d'une commande redonnés quand le remboursement qui les a révoqués échoue, ou
+  quand la commande est payée de nouveau.
+- `Downloads::drawSecret()` et `openPage()`, les deux moitiés d'`issuePage()` : une application envoie l'adresse de la
+  nouvelle page avant de mettre fin à la précédente.
+- `Downloads::stampedName()` : un nom vérifié avant `grant()`.
+- `Giveaways::withdraw()` : une demande oubliée quand son lien n'a pas pu être envoyé.
+
+### Modifié
+
+- **Rupture.** `Contract\EntitlementStore` a une nouvelle méthode, `restore(string $id): void` : un magasin de votre cru
+  l'ajoute. Les tables ne changent pas.
+- **Rupture.** `grant()` lève `InvalidDownload`, et non plus l'`InvalidMark` de `phil/pdf-watermark`, pour un nom qui ne
+  peut pas être imprimé, et refuse aussi un nom trop long pour la ligne une fois la commande à côté.
+
+### Corrigé
+
+- Un achat dont le nom ou l'adresse dépasse les 200 caractères de la marque n'était jamais livré, chaque téléchargement
+  échouant : son PDF porte la commande seule.
+- `revokeOrder()` rend les droits révoqués, avec la date que garde le magasin ; elle les rendait tels qu'ils étaient
+  avant.
 
 ## 0.2.1-alpha - 2026-12-22
 

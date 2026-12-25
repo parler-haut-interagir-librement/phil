@@ -34,6 +34,15 @@ $downloads->grant($order->number, $order->email, 'field-guide', $order->buyerNam
 $downloads->revokeOrder($order->number);
 ```
 
+`grant()` refuses a name that cannot be stamped beside the order: empty, longer than the 200 characters of the line once
+the order is on it, or holding a control or invisible character. `Downloads::stampedName()` checks one before: grant
+without a name when it throws, so that a payment never stops on a name.
+
+`revokeOrder()` works at once. An application that calls it when the refund is asked, before the processor confirms it,
+takes the files back before the money has left; if the refund then fails, `restoreOrder()` gives the rights back. It
+also serves an order refunded, then paid again: `grant()` of the same order and product returns the right already kept,
+revoked or not.
+
 The right keeps the files the product sells at that moment. Later:
 
 | The catalogue | The buyers who already hold the product |
@@ -70,6 +79,7 @@ $right = $giveaways->confirm($secret, $name);
 - `request()` keeps the SHA-256 of a secret of 256 bits, and returns the secret for the link; it returns `null` when
   the same address asked for the same product less than a minute ago (`RESEND_AFTER`), so that a form sent again does
   not flood a mailbox. A new request ends the link of the previous one.
+- `withdraw()` forgets a request whose link could not be sent, so that the address asks again without waiting a minute.
 - `confirm()` works once, while the link works: a day by default, from 10 minutes to 7 days. It grants the product
   under the order `orderOf($email)` — `free:` and 32 hexadecimal characters of the SHA-256 of the address —, so that
   asking again grants once, and `revokeOrder(Giveaways::orderOf($email))` takes back every free product of the address.
@@ -84,6 +94,9 @@ Subscribing the address to a newsletter is a separate consent, which the applica
 the address of the page it sends by email — `/downloads/{secret}` — and never stores it: the package keeps only its
 SHA-256. A new page ends the previous one, so a buyer who lost the email asks for a new one by their address, and the
 application sends it to that address only.
+
+An application that sends the address by email draws the secret with `Downloads::drawSecret()`, sends it, and only then
+opens the page with `openPage()`: if the mail server refuses the message, the address the buyer already has still works.
 
 An address is the same whatever the case of its domain, but its local part is kept as the shop received it:
 `Zoe@example.org` and `zoe@example.org` may be two mailboxes, and each has its own page.
@@ -110,7 +123,8 @@ A `Delivery` names the format to serve, and the mark to stamp when the product i
 Whether a product is stamped depends on how it is handed out: a free product is stamped by default, so that a copy
 shared further still names who asked for it; a product for sale is not, so that a buyer gets the clean file they paid
 for. `watermark: true` or `false` on the product overrides the default. The mark is the holder's name, or address, and
-the order: `Zoé Côté · A-1042` for a sale, `zoe@example.org · free:…` for a giveaway.
+the order: `Zoé Côté · A-1042` for a sale, `zoe@example.org · free:…` for a giveaway. When that line
+does not hold them, as with a very long address, the order is stamped alone and the file is delivered.
 
 Without a mark, serve the stored file without reading it in PHP. With FrankenPHP, or any server that honours
 `X-Sendfile`, a `BinaryFileResponse` hands the file to the server once the application trusts the header:

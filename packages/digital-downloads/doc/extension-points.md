@@ -22,6 +22,7 @@ value that breaks the package's rules, `DownloadRefused` for a link or a downloa
 - It does not send the emails, nor choose their words: the application sends the address of the page and of the
   confirmation link.
 - It does not subscribe an address to a newsletter: that consent is the application's, asked apart.
-- It does not listen to an order system: the application calls `grant()` and `revokeOrder()`.
+- It does not listen to an order system: the application calls `grant()`, `revokeOrder()` and
+  `restoreOrder()`.
 - It does not count downloads, limit them or tie them to a device.
 - It does not stamp a format other than PDF.

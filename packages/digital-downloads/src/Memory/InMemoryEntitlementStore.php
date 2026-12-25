@@ -78,6 +78,16 @@ final class InMemoryEntitlementStore implements EntitlementStore, ResetInterface
     }
 
     #[Override]
+    public function restore(string $id): void
+    {
+        $kept = $this->entitlements[$id] ?? null;
+
+        if ($kept instanceof Entitlement) {
+            $this->entitlements[$id] = new Entitlement($kept->id, $kept->email, $kept->order, $kept->product, $kept->files, $kept->buyer, $kept->grantedAt);
+        }
+    }
+
+    #[Override]
     public function savePage(string $email, string $hash, DateTimeImmutable $at): void
     {
         $this->pages[$email] = $hash;

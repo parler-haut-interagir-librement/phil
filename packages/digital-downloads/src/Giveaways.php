@@ -93,6 +93,15 @@ final readonly class Giveaways
     }
 
     /**
+     * Forgets the request of this secret, whose confirmation link could not be sent: the address may ask again at once,
+     * without waiting the minute `request()` keeps between two links.
+     */
+    public function withdraw(#[SensitiveParameter] string $secret): void
+    {
+        $this->claims->take(hash('sha256', $secret));
+    }
+
+    /**
      * The request of this secret while its link works, to show what it gives before it is confirmed; `null` for an
      * unknown, used or expired link.
      */

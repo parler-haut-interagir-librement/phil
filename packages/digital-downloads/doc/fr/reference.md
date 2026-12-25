@@ -1,12 +1,12 @@
-<!-- phil-dev source-sha256=50bf00fd4251f0e9b6390fb47ed4dbe6f0fcb72b993107fd8a4690cd863b3f28 -->
+<!-- phil-dev source-sha256=500cc24b6dd5f7d19a5c6f418cc0ffae22c51ed77a89b67f75efeac946c5b92a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
 
 | Type | Rôle |
 |---|---|
-| `Downloads` | Accorde les fichiers d'un produit, révoque les droits d'une commande, émet les pages de téléchargement, signe les liens et vérifie les téléchargements. |
-| `Giveaways` | Donne les produits gratuits contre une adresse confirmée : `request()`, `claim()`, `confirm()`, `purge()` et `orderOf()`. |
+| `Downloads` | Accorde les fichiers d'un produit, révoque les droits d'une commande ou les redonne, émet les pages de téléchargement, signe les liens et vérifie les téléchargements. |
+| `Giveaways` | Donne les produits gratuits contre une adresse confirmée : `request()`, `claim()`, `withdraw()`, `confirm()`, `purge()` et `orderOf()`. |
 | `FileContents` | Les octets que sert une livraison : tels que stockés, ou marqués de sa marque. |
 | `Product` | Ce qu'une vente ou un don accorde : ses fichiers, s'il est gratuit, et si ses PDF sont marqués, par défaut seulement s'il est gratuit ; `file()` et `onSale()`. |
 | `Claim` | Une demande de produit gratuit, en attente de sa confirmation : l'adresse, le produit, le hachage de son secret et sa date. |

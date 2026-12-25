@@ -4,8 +4,8 @@ Every public type of the package, with its role.
 
 | Type | Role |
 |---|---|
-| `Downloads` | Grants the files of a product, revokes the rights of an order, issues the download pages, signs the links and checks the downloads. |
-| `Giveaways` | Gives the free products against a confirmed address: `request()`, `claim()`, `confirm()`, `purge()` and `orderOf()`. |
+| `Downloads` | Grants the files of a product, revokes the rights of an order or gives them back, issues the download pages, signs the links and checks the downloads. |
+| `Giveaways` | Gives the free products against a confirmed address: `request()`, `claim()`, `withdraw()`, `confirm()`, `purge()` and `orderOf()`. |
 | `FileContents` | The bytes a delivery serves: as stored, or stamped with its mark. |
 | `Product` | What a sale or a giveaway grants: its files, whether it is free, and whether its PDF are stamped, by default only when free; `file()` and `onSale()`. |
 | `Claim` | A request for a free product, waiting for its confirmation: the address, the product, the hash of its secret and its date. |

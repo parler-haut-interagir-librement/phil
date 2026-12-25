@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c47186e39860b475001d5d9eaad6c305d41ad96a380dba545c56c19d4f76a592 -->
+<!-- phil-dev source-sha256=44ab003568b40bdedcd91703f03c56dc68f75df25f8b44de2dc1e4ff222937ea -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -23,6 +23,7 @@ pour une valeur qui enfreint les règles du paquet, `DownloadRefused` pour un li
 - Il n'envoie pas les courriels et n'en choisit pas les mots : l'application envoie l'adresse de la page et du lien
   de confirmation.
 - Il n'inscrit pas une adresse à une infolettre : ce consentement est celui de l'application, demandé à part.
-- Il n'écoute aucun système de commandes : l'application appelle `grant()` et `revokeOrder()`.
+- Il n'écoute aucun système de commandes : l'application appelle `grant()`, `revokeOrder()` et
+  `restoreOrder()`.
 - Il ne compte pas les téléchargements, ne les limite pas et ne les lie pas à un appareil.
 - Il ne marque pas d'autre format que le PDF.

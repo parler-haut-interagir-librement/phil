@@ -8,7 +8,8 @@ use DateTimeImmutable;
 use Phil\DigitalDownloads\Entitlement;
 
 /**
- * Where rights and download pages are kept. A right is never deleted: a refund marks it revoked.
+ * Where rights and download pages are kept. A right is never deleted: a refund marks it revoked,
+ * which may be taken back.
  */
 interface EntitlementStore
 {
@@ -45,6 +46,11 @@ interface EntitlementStore
      * Marks the right revoked, unless it is already.
      */
     public function revoke(string $id, DateTimeImmutable $at): void;
+
+    /**
+     * Takes back the revocation of the right, if it has one.
+     */
+    public function restore(string $id): void;
 
     /**
      * Keeps the hash of the secret of the address's download page, in place of the previous one.

@@ -6,6 +6,32 @@ All notable changes to `phil/digital-downloads` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `Downloads::restoreOrder()`: the rights of an order given back when the refund that revoked them fails, or when the
+  order is paid again.
+- `Downloads::drawSecret()` and `openPage()`, the two halves of `issuePage()`: an application sends the address of the
+  new page before it ends the previous one.
+- `Downloads::stampedName()`: a name checked before `grant()`.
+- `Giveaways::withdraw()`: a request forgotten when its link could not be sent.
+
+### Changed
+
+- **Break.** `Contract\EntitlementStore` has a new method, `restore(string $id): void`: a store of your own adds it. The
+  tables do not change.
+- **Break.** `grant()` throws `InvalidDownload`, no longer the `InvalidMark` of `phil/pdf-watermark`, for a name that
+  cannot be stamped, and also refuses a name too long for the line once the order is beside it.
+
+### Fixed
+
+- A purchase whose name or address does not fit the 200 characters of the mark was never delivered, each download
+  failing: its PDF carries the order alone.
+- `revokeOrder()` returns the rights as revoked, with the date the store keeps; it returned them as they were before.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed
