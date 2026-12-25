@@ -28,7 +28,8 @@ Argon2id (`sodium`). Generate the migration of the tables with `bin/console doct
 
 ## Upgrading from 0.8
 
-- `secrets.allow_plaintext_secrets` is gone: remove it, and set `secrets.kms_key` (see [the key](totp.md)), in the test
+- `secrets.allow_plaintext_secrets` is gone: remove it — the recipes before 0.9 wrote it under `when@test` in
+  `config/packages/phil_identity_provider.yaml`, and the test environment does not start with it —, and set `secrets.kms_key` (see [the key](totp.md)), in the test
   environment too when it turns on `totp` or `oidc`. Then run `bin/console phil:identity-provider:seal-signing-keys` once,
   right after the upgrade: a signing key kept in clear signs nothing until then. A key that was in clear is in the
   backups of the database too: renew it, with `phil:identity-provider:rotate-keys --now`.

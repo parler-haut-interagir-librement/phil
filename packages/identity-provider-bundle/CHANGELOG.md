@@ -16,6 +16,9 @@ The next version is 0.9.0-alpha.
   keys an earlier version kept in clear. To run once after the upgrade.
 - `GET /account/identities/link/{provider}`, the page that asks to confirm the link of a federated identity, where the
   person comes back after a recent proof; the page of the linked identities leads to it.
+- The Flex recipe in `recipe/0.9`: the one of 0.3 without `secrets.allow_plaintext_secrets`, which stopped the test
+  environment. A site installed with an earlier recipe removes the line itself: see
+  [upgrading](doc/installation.md#upgrading-from-08).
 - `SignInMethods`, which removes together the passkeys, second factors, linked identities, other addresses and consents
   of an account, and the event `identity.account.unproven_methods_removed`.
 

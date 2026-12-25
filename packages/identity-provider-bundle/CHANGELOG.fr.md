@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12e7c4f87148f57c47837b9c5c61466a323d0338c2b7e7f5958a12a790edb5d3 -->
+<!-- phil-dev source-sha256=815adc699e770f427f13f51383bedb8fb20b5551df33ce5c06c5eae211048de3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.9.0-alpha.
   signature qu'une version antérieure gardait en clair. À lancer une fois après la mise à jour.
 - `GET /account/identities/link/{provider}`, la page qui demande de confirmer la liaison d'une identité fédérée, où la
   personne revient après une preuve récente ; la page des identités liées y mène.
+- La recette Flex dans `recipe/0.9` : celle de la 0.3 sans `secrets.allow_plaintext_secrets`, qui arrêtait
+  l'environnement de test. Un site installé avec une recette d'avant retire lui-même la ligne : voir la
+  [mise à niveau](doc/fr/installation.md#mise-à-niveau-depuis-08).
 - `SignInMethods`, qui retire ensemble les clés d'accès, les seconds facteurs, les identités liées, les autres adresses
   et les consentements d'un compte, et l'événement `identity.account.unproven_methods_removed`.
 
