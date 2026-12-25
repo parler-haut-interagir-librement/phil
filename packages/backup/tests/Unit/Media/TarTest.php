@@ -85,6 +85,24 @@ final class TarTest extends TestCase
         self::assertSame('5', $header[156]);
     }
 
+    public function testAnArchiveIsReadAgainFromItsStart(): void
+    {
+        $writer = TarWriter::create($this->directory.'/archive.tar');
+        $writer->addDirectory('uploads', 0o755, 0);
+        $writer->close();
+
+        $reader = new TarReader($this->directory.'/archive.tar');
+        $names = [];
+
+        foreach (['first', 'second'] as $reading) {
+            $reader->read(static function (TarEntry $entry) use ($reading, &$names): void {
+                $names[] = [$reading, $entry->name];
+            });
+        }
+
+        self::assertSame([['first', 'uploads/'], ['second', 'uploads/']], $names);
+    }
+
     public function testEveryFieldIsReadAtItsPlace(): void
     {
         $hundred = str_repeat('h', 100);

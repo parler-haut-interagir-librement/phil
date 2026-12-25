@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionParameter;
 use SplFileInfo;
 
 require_once __DIR__.'/../Fixture/stat.php';
@@ -77,9 +78,10 @@ final class MediaArchiveTest extends TestCase
 
         $names = [];
         new TarReader($this->directory.'/media.tar')->read(static function (TarEntry $entry) use (&$names): void {
-            $names[] = $entry->name;
+            $names[$entry->name] = [$entry->mode, $entry->modified];
         });
-        self::assertSame(['uploads/', 'uploads/2026/', 'uploads/2026/11/', 'uploads/2026/11/poster.jpg', 'uploads/b.txt', 'documents/', MediaManifest::NAME], $names, 'Sorted, links and other files left out, the manifest last.');
+        self::assertSame(['uploads/', 'uploads/2026/', 'uploads/2026/11/', 'uploads/2026/11/poster.jpg', 'uploads/b.txt', 'documents/', MediaManifest::NAME], array_keys($names), 'Sorted, links and other files left out, the manifest last.');
+        self::assertSame([0o755, 0], $names['documents/'], 'A media directory not created yet has the usual mode.');
 
         $elsewhere = new MediaArchive(['uploads' => $this->directory.'/restored/uploads', 'documents' => $this->directory.'/restored/documents']);
         mkdir($this->directory.'/restored/uploads', 0o755, true);
@@ -267,6 +269,14 @@ final class MediaArchiveTest extends TestCase
         $writer->close();
 
         self::assertEquals(new MediaInventory(4, [], false), $archive->verify($this->directory.'/media.tar'), 'paths alike but apart, and the same path under another directory, without a manifest');
+
+        $writer = TarWriter::create($this->directory.'/media.tar');
+        $writer->addFile('media/b', $this->directory.'/a', 0o644, 0);
+        $writer->addDirectory('sibling', 0o755, 0);
+        $writer->close();
+
+        $siblings = new MediaArchive(['media' => $this->directory.'/target', 'sibling' => $this->directory.'/targetb']);
+        self::assertSame(1, $siblings->verify($this->directory.'/media.tar')->files, 'a directory named as another one followed by a path of it');
     }
 
     public function testARestoredFileIsNeverWritableByOthersNorSetuid(): void
@@ -323,6 +333,17 @@ final class MediaArchiveTest extends TestCase
         chmod($existing.'/shared', 0o700);
         self::assertSame(1, new MediaArchive(['media' => $existing])->extract($this->directory.'/media.tar'));
         self::assertSame([0o750, 0o1700, 0o700], [$this->mode($existing), $this->mode($existing.'/private'), $this->mode($existing.'/shared')], 'An existing directory is narrowed, never widened.');
+
+        chmod($source, 0o700);
+        new MediaArchive(['media' => $source])->write($this->directory.'/closed.tar');
+        chmod($existing, 0o701);
+        new MediaArchive(['media' => $existing])->extract($this->directory.'/closed.tar');
+        self::assertSame(0o700, $this->mode($existing), 'A right to enter it is taken back too.');
+
+        chmod($source, 0o751);
+        new MediaArchive(['media' => $source])->write($this->directory.'/entered.tar');
+        new MediaArchive(['media' => $this->directory.'/entered'])->extract($this->directory.'/entered.tar');
+        self::assertSame(0o751, $this->mode($this->directory.'/entered'));
     }
 
     public function testADirectoryArchivedWithoutItsOwnerRightsIsRestoredWithThem(): void
@@ -434,8 +455,13 @@ final class MediaArchiveTest extends TestCase
         self::assertDirectoryExists($this->directory.'/target/a.txt/in');
     }
 
+    #[RunInSeparateProcess]
     public function testAFileIsNeverWrittenOutsideItsDirectory(): void
     {
+        $written = false;
+        Chmods::$before = static function () use (&$written): void {
+            $written = true;
+        };
         file_put_contents($this->directory.'/a', 'a');
         $writer = TarWriter::create($this->directory.'/media.tar');
         $writer->addFile('media/a.txt', $this->directory.'/a', 0o644, 0);
@@ -453,6 +479,7 @@ final class MediaArchiveTest extends TestCase
             chmod($this->directory.'/target', 0o755);
         }
 
+        self::assertFalse($written, 'Nothing is copied into the temporary file the system gave elsewhere.');
         self::assertSame($before, Files::glob(sys_get_temp_dir().'/.phil-media-*'), 'The temporary file the system gave elsewhere is removed.');
         self::assertSame([], Files::entries($this->directory.'/target'));
     }
@@ -490,6 +517,19 @@ final class MediaArchiveTest extends TestCase
         }
 
         self::assertDirectoryDoesNotExist($this->directory.'/elsewhere/deep', 'Nothing is created before the path is confined.');
+
+        mkdir($this->directory.'/target-private');
+        unlink($target.'/out');
+        symlink($this->directory.'/target-private', $target.'/out');
+
+        try {
+            new MediaArchive(['media' => $target])->extract($this->directory.'/media.tar');
+            self::fail('A directory whose name starts as the media directory is not inside it.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame('The media path media/out/deep/er/a.txt leads out of its directory through a link.', $backupFailed->getMessage());
+        }
+
+        self::assertSame([], Files::entries($this->directory.'/target-private'));
     }
 
     public function testAMissingMediaDirectoryIsCreatedWithItsSubdirectories(): void
@@ -501,6 +541,7 @@ final class MediaArchiveTest extends TestCase
 
         self::assertSame(1, new MediaArchive(['media' => $this->directory.'/new/target'])->extract($this->directory.'/media.tar'));
         self::assertFileExists($this->directory.'/new/target/a/b/c.txt');
+        self::assertSame([0o700, 0o700], [$this->mode($this->directory.'/new/target/a'), $this->mode($this->directory.'/new/target/a/b')], "A directory the archive gives no mode to is its owner's alone.");
     }
 
     public function testAnArchiveCutAfterItsFirstEmptyBlockIsRefused(): void
@@ -863,17 +904,17 @@ final class MediaArchiveTest extends TestCase
 
     public function testNothingFollowsTheManifest(): void
     {
-        foreach (['a file' => 'media/a', 'a second manifest' => MediaManifest::NAME] as $case => $after) {
+        foreach (['a file' => 'media/a', 'a directory' => 'media/a/', 'a second manifest' => MediaManifest::NAME] as $case => $after) {
             $writer = TarWriter::create($this->directory.'/media.tar');
             $writer->addStream(MediaManifest::NAME, $this->stream("phil-media-manifest 1\n"), MediaManifest::NAME, 0o600, 0);
-            $writer->addStream($after, $this->stream(''), $after, 0o600, 0);
+            str_ends_with($after, '/') ? $writer->addDirectory($after, 0o700, 0) : $writer->addStream($after, $this->stream(''), $after, 0o600, 0);
             $writer->close();
 
             try {
                 new MediaArchive(['media' => $this->directory.'/target'])->verify($this->directory.'/media.tar');
                 self::fail($case);
             } catch (BackupFailed $backupFailed) {
-                self::assertSame(\sprintf('The media archive %s/media.tar holds %s after its manifest.', $this->directory, $after), $backupFailed->getMessage(), $case);
+                self::assertSame(\sprintf('The media archive %s/media.tar holds %s after its manifest.', $this->directory, rtrim($after, '/')), $backupFailed->getMessage(), $case);
             }
         }
     }
@@ -937,9 +978,10 @@ final class MediaArchiveTest extends TestCase
         self::assertFileDoesNotExist($this->directory.'/small.tar');
     }
 
-    public function testTheMostEntriesIsAtLeastOne(): void
+    public function testTheMostEntriesIsAMillionByDefaultAndAtLeastOne(): void
     {
         self::assertTrue(new MediaArchive([], maxEntries: 1)->isEmpty());
+        self::assertSame(1_000_000, new ReflectionParameter([MediaArchive::class, '__construct'], 'maxEntries')->getDefaultValue());
 
         $this->expectException(InvalidBackupValue::class);
         $this->expectExceptionMessageIsOrContains('The most entries a media archive holds is at least 1.');
