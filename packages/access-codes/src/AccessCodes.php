@@ -30,8 +30,16 @@ final readonly class AccessCodes
     /** The longest redeemer identifier. */
     public const int MAX_REDEEMER_LENGTH = 191;
 
+    /** The most codes `create()` draws at once, for they are all held in memory. */
+    public const int DEFAULT_MAX_BATCH_SIZE = 100_000;
+
     private Randomizer $randomizer;
 
+    /**
+     * @param int $maxBatchSize the most codes `create()` draws at once, up to `Batch::MAX_SIZE`; batches already kept are read whatever their size
+     *
+     * @throws InvalidConfiguration when the largest batch is out of bounds
+     */
     public function __construct(
         private CodeStore $store,
         private CodeHasher $hasher,
@@ -39,7 +47,12 @@ final readonly class AccessCodes
         private ClockInterface $clock,
         private CodeFormat $format = new CodeFormat(),
         ?Randomizer $randomizer = null,
+        private int $maxBatchSize = self::DEFAULT_MAX_BATCH_SIZE,
     ) {
+        if ($maxBatchSize < 1 || $maxBatchSize > Batch::MAX_SIZE) {
+            throw InvalidConfiguration::because(\sprintf('The largest batch created holds 1 to %d codes.', Batch::MAX_SIZE));
+        }
+
         $this->randomizer = $randomizer ?? new Randomizer(new Secure());
     }
 
@@ -50,6 +63,10 @@ final readonly class AccessCodes
      */
     public function create(string $name, int $size, ?DateTimeImmutable $expiresAt = null): CreatedBatch
     {
+        if ($size > $this->maxBatchSize) {
+            throw InvalidConfiguration::because(\sprintf('A batch is created with %d codes at most.', $this->maxBatchSize));
+        }
+
         $now = $this->clock->now();
         $batch = new Batch($this->randomizer->getBytesFromString('0123456789abcdef', 32), trim($name), $size, $now, $expiresAt);
         $codes = [];

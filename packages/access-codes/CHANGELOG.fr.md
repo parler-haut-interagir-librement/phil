@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1daeeca7fa406476a986d3b8d7eeb2a7d1163ea42061f844c398781b9d9e80e5 -->
+<!-- phil-dev source-sha256=fdb1d8a466ab4cb526d2c47827cb790b7e8f2cb20d28d61c056083b997322f93 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/access-codes` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- **Rupture.** `AccessCodes::create()` tire 100 000 codes au plus, au lieu d'un million : ils sont tous gardés en mémoire,
+  avec leurs empreintes. Le dernier argument d'`AccessCodes`, `maxBatchSize`, relève cette borne jusqu'à `Batch::MAX_SIZE`,
+  un million. Les lots déjà gardés se lisent, s'utilisent et se révoquent quelle que soit leur taille.
 
 ## 0.2.3-alpha - 2026-12-22
 

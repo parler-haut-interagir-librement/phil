@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=1520209aa769ee7d353756b822814472918c668bced8c8c15a5f4c4bae872ec3 -->
+<!-- phil-dev source-sha256=6ca52f2f8867c3400d5bdac71aae063778fcfc7211aa52d6a57aba9e6ed320e4 -->
 # phil/access-codes
 
 **Codes à usage unique en lots nommés, donnés une seule fois à la création et conservés seulement sous forme d'empreintes à clé, échangés une seule fois.**
 
 phil/access-codes crée des lots de codes — cartes de téléchargement vendues à un kiosque, codes de bon imprimés dans un
 livre, clés remises à des contributeurs — et échange chaque code une seule fois. Un lot a un nom, une taille allant
-jusqu'à un million et une expiration facultative. Ses codes sont tirés par le générateur sécurisé de PHP dans un
+jusqu'à 100 000 par défaut et une expiration facultative. Ses codes sont tirés par le générateur sécurisé de PHP dans un
 alphabet sans symboles qui se ressemblent, la Base32 de Crockford par défaut, avec un symbole de contrôle qui repère un
 symbole mal saisi avant toute recherche : `7KQ2-M9XD-H4TB-H`. La longueur et l'entropie se choisissent, jamais sous
 40 bits.
@@ -33,7 +33,7 @@ bibliothèque fournit à la page ses liens préremplis et la réponse à affiche
 | Partie | État |
 |---|---|
 | Alphabets sans symboles qui se ressemblent, lettres semblables lues comme leur chiffre, symbole de contrôle Luhn mod N, longueur et entropie au choix avec un plancher de 40 bits | Implémenté et testé |
-| Lots nommés d'un million de codes distincts au plus, tirés du générateur sécurisé, avec une expiration | Implémenté et testé |
+| Lots nommés de 100 000 codes distincts au plus, un million sur demande, tirés du générateur sécurisé, avec une expiration | Implémenté et testé |
 | Les codes donnés une seule fois : CSV avec liens préremplis, ou liste ; jamais sérialisés, clonés ni affichés | Implémenté et testé |
 | HMAC-SHA-256 sous une liste ordonnée d'au plus huit clés : la première calcule l'empreinte, chaque clé retrouve | Implémenté et testé |
 | Échange par un seul `UPDATE` conditionnel, résultats, tentatives bornées par un limiteur de débit de Symfony | Implémenté et testé |

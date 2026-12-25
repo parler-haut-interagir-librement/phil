@@ -6,6 +6,16 @@ All notable changes to `phil/access-codes` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Security
+
+- **Break.** `AccessCodes::create()` draws 100,000 codes at most, instead of a million: they are all held in memory, with
+  their hashes. The last argument of `AccessCodes`, `maxBatchSize`, raises it up to `Batch::MAX_SIZE`, a million. The
+  batches already kept are read, redeemed and revoked whatever their size.
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Changed
