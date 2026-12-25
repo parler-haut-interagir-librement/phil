@@ -45,13 +45,60 @@ The next version is 0.3.0-alpha.
 - **Break.** The bundle keeps no list of blocks of its own: `Reception::block()`, `Reception::unblock()`,
   `Reception::blockedEitherWay()`, `ReceptionSettings::blocked()`, `hasBlocked()`, `block()`, `unblock()` and
   `MAX_BLOCKS`, the third argument of `ReceptionSettings`, `ConversationTables::BLOCK` and the table
-  `phil_conversation_block` are gone. Copy the blocks to phil/user-blocks before the migration
-  that drops the table, or the members lose them:
+  `phil_conversation_block` are gone. **The migration `doctrine:migrations:diff` writes drops that table: the blocks
+  are lost, and only a backup brings them back.** Before running it, back up the database and put these two queries in its
+  `up()`, after `CREATE TABLE phil_user_blocks_restriction` and right before `DROP TABLE phil_conversation_block`.
+  [Copying the blocks](doc/installation.md#copying-the-blocks-before-their-table-goes) explains each step.
 
-  ```php
-  foreach ($connection->iterateAssociative('SELECT participant, blocked FROM phil_conversation_block') as $row) {
-      $userBlocks->block($row['participant'], $row['blocked']);
-  }
+  ```sql
+  -- MySQL and MariaDB
+  UPDATE phil_user_blocks_restriction SET level = 'block', ends_at = NULL
+  WHERE EXISTS (
+      SELECT 1 FROM phil_conversation_block b
+      WHERE b.participant = phil_user_blocks_restriction.owner
+          AND CONCAT('member:', b.blocked) = phil_user_blocks_restriction.target
+  );
+  INSERT INTO phil_user_blocks_restriction (owner, target, level, since, ends_at)
+  SELECT b.participant, CONCAT('member:', b.blocked), 'block', UTC_TIMESTAMP(), NULL
+  FROM phil_conversation_block b
+  WHERE NOT EXISTS (
+      SELECT 1 FROM phil_user_blocks_restriction r
+      WHERE r.owner = b.participant AND r.target = CONCAT('member:', b.blocked)
+  );
+  ```
+
+  ```sql
+  -- PostgreSQL
+  UPDATE phil_user_blocks_restriction SET level = 'block', ends_at = NULL
+  WHERE EXISTS (
+      SELECT 1 FROM phil_conversation_block b
+      WHERE b.participant = phil_user_blocks_restriction.owner
+          AND 'member:' || b.blocked = phil_user_blocks_restriction.target
+  );
+  INSERT INTO phil_user_blocks_restriction (owner, target, level, since, ends_at)
+  SELECT b.participant, 'member:' || b.blocked, 'block', CURRENT_TIMESTAMP AT TIME ZONE 'UTC', NULL
+  FROM phil_conversation_block b
+  WHERE NOT EXISTS (
+      SELECT 1 FROM phil_user_blocks_restriction r
+      WHERE r.owner = b.participant AND r.target = 'member:' || b.blocked
+  );
+  ```
+
+  ```sql
+  -- SQLite
+  UPDATE phil_user_blocks_restriction SET level = 'block', ends_at = NULL
+  WHERE EXISTS (
+      SELECT 1 FROM phil_conversation_block b
+      WHERE b.participant = phil_user_blocks_restriction.owner
+          AND 'member:' || b.blocked = phil_user_blocks_restriction.target
+  );
+  INSERT INTO phil_user_blocks_restriction (owner, target, level, since, ends_at)
+  SELECT b.participant, 'member:' || b.blocked, 'block', CURRENT_TIMESTAMP, NULL
+  FROM phil_conversation_block b
+  WHERE NOT EXISTS (
+      SELECT 1 FROM phil_user_blocks_restriction r
+      WHERE r.owner = b.participant AND r.target = 'member:' || b.blocked
+  );
   ```
 
 ### Security

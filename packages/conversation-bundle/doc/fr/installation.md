@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a9ea7183bf88d1913a17e75988110446e1319bdc781f7f04202440fbc802b9e -->
+<!-- phil-dev source-sha256=68dd5fd53fae379bcb6feb81e7ed2b29ed350beb0c5b478a6b68f32680564d69 -->
 # Installation
 
 ## Prérequis
@@ -101,6 +101,80 @@ Les blocages entre membres sont obligatoires. Installez phil/user-blocks-bundle,
 [`ParticipantInteractions` et `BlockList`](extension-points.md#participantinteractions-et-blocklist) un alias du service
 de vos propres blocages ; d'ici là, le conteneur s'arrête et le dit. `Reception` prend le `ParticipantInteractions` en
 deuxième argument, sans valeur par défaut, et les contacts après lui.
+
+#### Copier les blocages avant que leur table disparaisse
+
+**La migration supprime `phil_conversation_block`, et avec elle les blocages entre membres : seule une sauvegarde les
+ramène.** Une personne bloquée pourrait alors réécrire au membre qui l'a bloquée. Sauvegardez la base, puis suivez cet
+ordre :
+
+1. Installez phil/user-blocks-bundle, mettez ce bundle à jour et lancez `doctrine:migrations:diff`. N'exécutez pas encore
+   la migration : elle crée `phil_user_blocks_restriction` et supprime `phil_conversation_block` sans rien entre les deux.
+2. Dans son `up()`, placez les deux requêtes de votre base après `CREATE TABLE phil_user_blocks_restriction` et juste
+   avant `DROP TABLE phil_conversation_block`, chacune dans son propre `$this->addSql()`. Si une migration antérieure a
+   créé la première table, seule la deuxième ligne compte.
+3. Lancez `doctrine:migrations:migrate`.
+
+La première requête change en blocage sans fin, comme l'était l'ancien, une sourdine, une mise en ignoré ou un blocage à
+échéance qu'un membre a déjà pris envers la même personne ; la seconde copie les autres. La table ne gardait pas la date
+d'un blocage : ils sont datés de la copie.
+
+```sql
+-- MySQL and MariaDB
+UPDATE phil_user_blocks_restriction SET level = 'block', ends_at = NULL
+WHERE EXISTS (
+    SELECT 1 FROM phil_conversation_block b
+    WHERE b.participant = phil_user_blocks_restriction.owner
+        AND CONCAT('member:', b.blocked) = phil_user_blocks_restriction.target
+);
+INSERT INTO phil_user_blocks_restriction (owner, target, level, since, ends_at)
+SELECT b.participant, CONCAT('member:', b.blocked), 'block', UTC_TIMESTAMP(), NULL
+FROM phil_conversation_block b
+WHERE NOT EXISTS (
+    SELECT 1 FROM phil_user_blocks_restriction r
+    WHERE r.owner = b.participant AND r.target = CONCAT('member:', b.blocked)
+);
+```
+
+```sql
+-- PostgreSQL
+UPDATE phil_user_blocks_restriction SET level = 'block', ends_at = NULL
+WHERE EXISTS (
+    SELECT 1 FROM phil_conversation_block b
+    WHERE b.participant = phil_user_blocks_restriction.owner
+        AND 'member:' || b.blocked = phil_user_blocks_restriction.target
+);
+INSERT INTO phil_user_blocks_restriction (owner, target, level, since, ends_at)
+SELECT b.participant, 'member:' || b.blocked, 'block', CURRENT_TIMESTAMP AT TIME ZONE 'UTC', NULL
+FROM phil_conversation_block b
+WHERE NOT EXISTS (
+    SELECT 1 FROM phil_user_blocks_restriction r
+    WHERE r.owner = b.participant AND r.target = 'member:' || b.blocked
+);
+```
+
+```sql
+-- SQLite
+UPDATE phil_user_blocks_restriction SET level = 'block', ends_at = NULL
+WHERE EXISTS (
+    SELECT 1 FROM phil_conversation_block b
+    WHERE b.participant = phil_user_blocks_restriction.owner
+        AND 'member:' || b.blocked = phil_user_blocks_restriction.target
+);
+INSERT INTO phil_user_blocks_restriction (owner, target, level, since, ends_at)
+SELECT b.participant, 'member:' || b.blocked, 'block', CURRENT_TIMESTAMP, NULL
+FROM phil_conversation_block b
+WHERE NOT EXISTS (
+    SELECT 1 FROM phil_user_blocks_restriction r
+    WHERE r.owner = b.participant AND r.target = 'member:' || b.blocked
+);
+```
+
+Les requêtes nomment les tables par défaut, sur une seule connexion : changez `phil_user_blocks_` si vous avez réglé
+`table_prefix`. Avec les deux bundles sur deux connexions, ou vos propres blocages derrière `ParticipantInteractions`,
+copiez chaque paire `participant`, `blocked` avec votre code, et ne supprimez la table que dans une migration suivante.
+
+#### La collation des participants
 
 Sur MySQL et MariaDB, lancez `doctrine:migrations:diff`, ou changez les trois colonnes vous-même :
 
