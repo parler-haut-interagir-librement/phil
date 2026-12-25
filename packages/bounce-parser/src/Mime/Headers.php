@@ -26,8 +26,15 @@ final readonly class Headers
     {
         $fields = [];
         $current = null;
+        $length = \strlen($text);
 
-        foreach (explode("\n", str_replace("\r\n", "\n", $text)) as $line) {
+        // Line by line, never all of them in an array, which takes many times the memory of the text.
+        for ($at = 0; $at < $length; $at = $end + 1) {
+            $end = strpos($text, "\n", $at);
+            $end = false === $end ? $length : $end;
+            $line = substr($text, $at, $end - $at);
+            $line = $end < $length && str_ends_with($line, "\r") ? substr($line, 0, -1) : $line;
+
             if (null !== $current && ('' !== $line && (' ' === $line[0] || "\t" === $line[0]))) {
                 $current[1] .= ' '.trim($line);
 
@@ -39,9 +46,13 @@ final readonly class Headers
                 $current = null;
             }
 
+            if (\count($fields) >= $limit) {
+                break;
+            }
+
             $colon = strpos($line, ':');
 
-            if (false !== $colon && \count($fields) < $limit && 1 === preg_match('/^[!-9;-~]+$/', substr($line, 0, $colon))) {
+            if (false !== $colon && 1 === preg_match('/^[!-9;-~]+$/', substr($line, 0, $colon))) {
                 $current = [substr($line, 0, $colon), substr($line, $colon + 1)];
             }
         }

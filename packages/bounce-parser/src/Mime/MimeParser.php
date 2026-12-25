@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BounceParser\Mime;
 
+use Generator;
 use Phil\BounceParser\Limits;
 use SodiumException;
 
@@ -43,9 +44,11 @@ final readonly class MimeParser
             $childType = 'multipart/digest' === $type ? 'message/rfc822' : 'text/plain';
 
             foreach ($this->bodies($body, $parameters['boundary']) as $child) {
-                if ($budget->available()) {
-                    $children[] = $this->part($child, $depth + 1, $budget, $childType);
+                if (!$budget->available()) {
+                    break;
                 }
+
+                $children[] = $this->part($child, $depth + 1, $budget, $childType);
             }
 
             return new Part($headers, $type, $parameters, $body, $children);
@@ -157,44 +160,41 @@ final readonly class MimeParser
     }
 
     /**
-     * The bodies between the boundary lines of a multipart, without its preamble and epilogue. A multipart whose
-     * closing line is missing ends with the text.
+     * The bodies between the boundary lines of a multipart, without its preamble and epilogue, each cut when it is
+     * asked for. A multipart whose closing line is missing ends with the text.
      *
-     * @return list<string>
+     * @return Generator<int, string>
      */
-    private function bodies(string $body, string $boundary): array
+    private function bodies(string $body, string $boundary): Generator
     {
-        $lines = preg_split('/\r?\n/', $body);
         $delimiter = '--'.$boundary;
-        $bodies = [];
-        $current = null;
+        $length = \strlen($body);
+        $start = null;
 
-        foreach (false === $lines ? [] : $lines as $line) {
-            $trimmed = rtrim($line, " \t");
+        for ($at = 0; $at < $length && false !== $found = strpos($body, $delimiter, $at); $at = $end + 1) {
+            $end = strpos($body, "\n", $found);
+            $end = false === $end ? $length : $end;
+            $after = substr($body, $found + \strlen($delimiter), $end - $found - \strlen($delimiter));
+            $after = rtrim($end < $length && str_ends_with($after, "\r") ? substr($after, 0, -1) : $after, " \t");
 
-            if ($trimmed === $delimiter.'--') {
-                break;
-            }
-
-            if ($trimmed === $delimiter) {
-                if (null !== $current) {
-                    $bodies[] = implode("\n", $current);
-                }
-
-                $current = [];
-
+            if ((0 !== $found && "\n" !== $body[$found - 1]) || !\in_array($after, ['', '--'], true)) {
                 continue;
             }
 
-            if (null !== $current) {
-                $current[] = $line;
+            if (null !== $start) {
+                // The line break before the boundary belongs to it (RFC 2046, section 5.1.1).
+                yield substr(str_replace("\r\n", "\n", substr($body, $start, $found - $start)), 0, -1);
             }
+
+            if ('--' === $after) {
+                return;
+            }
+
+            $start = $end + 1;
         }
 
-        if (null !== $current) {
-            $bodies[] = implode("\n", $current);
+        if (null !== $start) {
+            yield str_replace("\r\n", "\n", substr($body, $start));
         }
-
-        return $bodies;
     }
 }

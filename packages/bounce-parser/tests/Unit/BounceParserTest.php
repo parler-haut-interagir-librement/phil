@@ -29,6 +29,7 @@ use Phil\BounceParser\Rule\Rules;
 use Phil\BounceParser\Rule\RuleScope;
 use Phil\BounceParser\Verp;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(BounceParser::class)]
@@ -508,5 +509,33 @@ final class BounceParserTest extends TestCase
     private function feedback(string $fields, string $headers): string
     {
         return "From: fbl@example.com\nContent-Type: multipart/report; report-type=feedback-report; boundary=b\n\n--b\nContent-Type: message/feedback-report\n\n".$fields."\n--b\nContent-Type: text/rfc822-headers\n\n".$headers."Message-ID: <x@example.net>\n--b--\n";
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function textsOfManyLines(): iterable
+    {
+        $multipart = "Content-Type: multipart/report; boundary=b\n\n";
+
+        yield 'header lines' => [str_repeat("a\n", 500_000)];
+        yield 'header fields' => [str_repeat("a:b\n", 250_000)];
+        yield 'lines of a part' => [$multipart."--b\n\n".str_repeat("\n", 1_000_000)];
+        yield 'parts' => [$multipart.str_repeat("--b\n", 250_000)];
+        yield 'groups of a delivery status' => [$multipart."--b\nContent-Type: message/delivery-status\n\n".str_repeat("\n\na", 333_333)];
+    }
+
+    #[DataProvider('textsOfManyLines')]
+    public function testTheLinesOfAMessageAreNeverAllHeldAtOnce(string $message): void
+    {
+        $parser = new BounceParser();
+        $parser->parse('a: b');
+
+        $before = memory_get_usage();
+        memory_reset_peak_usage();
+
+        $parser->parse($message);
+
+        self::assertLessThan(8 * 1_048_576, memory_get_peak_usage() - $before);
     }
 }

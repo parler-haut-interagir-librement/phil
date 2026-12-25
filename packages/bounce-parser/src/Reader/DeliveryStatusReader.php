@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BounceParser\Reader;
 
+use Generator;
 use Phil\BounceParser\BounceKind;
 use Phil\BounceParser\DeliveryAction;
 use Phil\BounceParser\Mime\Headers;
@@ -46,9 +47,8 @@ final readonly class DeliveryStatusReader
     private function recipients(string $body): array
     {
         $recipients = [];
-        $groups = preg_split('/\r?\n[ \t]*\r?\n/', $body);
 
-        foreach (false === $groups ? [] : $groups as $group) {
+        foreach ($this->groups($body) as $group) {
             $fields = Headers::parse($group, $this->maxHeaders);
             $address = Addresses::ofTypedField($fields->get('Final-Recipient'))
                 ?? Addresses::ofTypedField($fields->get('Original-Recipient'));
@@ -59,6 +59,23 @@ final readonly class DeliveryStatusReader
         }
 
         return $recipients;
+    }
+
+    /**
+     * The groups of fields that empty lines separate, each cut when it is asked for.
+     *
+     * @return Generator<int, string>
+     */
+    private function groups(string $body): Generator
+    {
+        $start = 0;
+
+        while (1 === preg_match('/\r?\n[ \t]*+\r?\n/', $body, $match, \PREG_OFFSET_CAPTURE, $start)) {
+            yield substr($body, $start, $match[0][1] - $start);
+            $start = $match[0][1] + \strlen($match[0][0]);
+        }
+
+        yield substr($body, $start);
     }
 
     private function recipient(string $address, Headers $fields): Recipient
