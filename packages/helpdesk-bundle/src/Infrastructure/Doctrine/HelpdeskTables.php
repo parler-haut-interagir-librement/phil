@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\HelpdeskBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
@@ -15,8 +17,9 @@ use Phil\HelpdeskBundle\Domain\ValueObject\MessageId;
 
 /**
  * The tables of the help desk: `phil_helpdesk_ticket`, one row per request, named by its conversation, with its queue,
- * status, requester, assignee and moments, in UTC; and `phil_helpdesk_mail`, the request each email belongs to, by
- * Message-ID.
+ * status, requester, assignee and moments, in UTC; `phil_helpdesk_mail`, the request each email belongs to, by
+ * Message-ID; and `phil_helpdesk_agent`, the agents the help desk brought into the conversation of each request, whom it
+ * takes out again.
  */
 final class HelpdeskTables
 {
@@ -24,16 +27,19 @@ final class HelpdeskTables
 
     public const string MAIL = 'phil_helpdesk_mail';
 
+    public const string AGENT = 'phil_helpdesk_agent';
+
     private function __construct()
     {
     }
 
     /**
-     * The schema with the tables added, each left as it is when the schema already has it.
+     * The schema with the tables added, each left as it is when the schema already has it. Give the platform the schema
+     * is for: on MySQL and MariaDB, the agents then compare byte by byte, as the participants of the conversations do.
      */
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
     {
-        if ($schema->hasTable(self::TICKET) && $schema->hasTable(self::MAIL)) {
+        if ($schema->hasTable(self::TICKET) && $schema->hasTable(self::MAIL) && $schema->hasTable(self::AGENT)) {
             return $schema;
         }
 
@@ -45,6 +51,10 @@ final class HelpdeskTables
 
         if (!$schema->hasTable(self::MAIL)) {
             $editor->addTable(self::mail());
+        }
+
+        if (!$schema->hasTable(self::AGENT)) {
+            $editor->addTable(self::agent($platform));
         }
 
         return $editor->create();
@@ -78,6 +88,23 @@ final class HelpdeskTables
             ->addColumn(self::column('noted_at', Types::DATETIME_UTC_IMMUTABLE, true))
             ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('message_id')->create())
             ->addIndex(Index::editor()->setUnquotedName('idx_phil_helpdesk_mail_conversation')->setUnquotedColumnNames('conversation_id')->create())
+            ->create();
+    }
+
+    private static function agent(?AbstractPlatform $platform): Table
+    {
+        $agent = Column::editor()->setUnquotedName('agent')->setTypeName(Types::STRING)->setLength(ParticipantId::MAX_LENGTH);
+
+        if ($platform instanceof AbstractMySQLPlatform) {
+            $agent->setCharset('utf8mb4')->setCollation('utf8mb4_bin');
+        }
+
+        return Table::editor()
+            ->setUnquotedName(self::AGENT)
+            ->addColumn(self::column('conversation_id', Types::STRING, true, 36)->edit()->setFixed(true)->create())
+            ->addColumn($agent->create())
+            ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('conversation_id', 'agent')->create())
+            ->addIndex(Index::editor()->setUnquotedName('idx_phil_helpdesk_agent')->setUnquotedColumnNames('agent')->create())
             ->create();
     }
 

@@ -9,9 +9,9 @@ measure of phil/user-blocks keeps from it, the author as the actor.
 
 The notification carries the conversation and the message identifiers, never the body. When it is shown,
 `ConversationSubjects` names the conversation — its subject, or the names of its active participants — and links to its
-page when the bundle's routes are imported; a conversation erased since has no label. The titles and bodies of the type
-are the application's translations, `phil_conversation.message.title` and `phil_conversation.message.body`, as for any
-type of the notifications bundle.
+page when the bundle's routes are imported; a conversation erased since has no label. The bundle gives the
+title and the body of `phil_conversation.message` in English and French, in the domain `phil_notifications`; a type
+renamed by `notifications.type` asks for its own, `<type>.title` and `<type>.body`, in the application's translations.
 
 ## Real time
 
@@ -65,8 +65,9 @@ The export, in the module `conversations`, gives:
 | `reception` | Whom they let write to them |
 
 The erasure wipes the body and the author of each of their messages — the others keep the conversation, the message
-shown as erased —, removes their participations, their settings and the hash of the pair of each direct conversation of
-theirs, and removes the conversations left without anyone with their messages. Its report says `Redacted` for
-`phil_conversation`, whose direct conversations lose that hash, and for `phil_conversation_message`, and `Deleted` for
+shown as erased — and the subject of each conversation they opened, removes their participations, their settings and the
+hash of the pair of each direct conversation of theirs, and removes the conversations left without anyone with their
+messages. A group therefore loses its subject with the person who opened it. Its report says `Redacted` for
+`phil_conversation`, which loses that hash and that subject, and for `phil_conversation_message`, and `Deleted` for
 the participants and the reception settings. The blocks are read and erased in phil/user-blocks, with
 `UserBlocks::restrictionsOf()` and `forgetMember()`.

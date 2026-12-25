@@ -25,7 +25,7 @@
 | `Domain\Exception\ConversationException` | What every failure of the domain is |
 | `Domain\Exception\InvalidParticipant`, `InvalidConversation` | An identifier, a text or a group refused |
 | `Domain\Exception\NotAParticipant` | A conversation read or written by someone outside it, or that does not exist |
-| `Domain\Exception\WritingRefused` | A message the reception settings or a block refuse |
+| `Domain\Exception\WritingRefused` | A message the reception settings, a block or a `WritingGuard` refuse |
 | `Domain\Exception\DirectConversationExists` | A direct conversation started while its two participants already share one; `Conversations` catches it and writes in that one |
 | `Domain\Exception\UnreadableMessage` | A sealed text that does not open |
 
@@ -43,6 +43,7 @@
 | `Application\Contract\BlockList` | The people a participant blocks, for the pages |
 | `Application\Contract\MessageSealer` | Seals and opens the texts at rest |
 | `Application\Contract\ConversationReader` | The conversations read without the participant check |
+| `Application\Contract\WritingGuard` | Refuses the messages of a conversation that takes no more |
 | `Application\IdentifierDirectory`, `NoContacts` | The defaults of the directory and of the contacts |
 | `Application\Event\ConversationStarted`, `MessageSent` | The events, by identifiers |
 
@@ -80,4 +81,5 @@
 | `templates/_realtime.html.twig` | The attributes of the controller of the real time |
 | `translations/phil_conversation.en.php`, `phil_conversation.fr.php` | The labels |
 | `translations/phil_conversation+intl-icu.en.php`, `phil_conversation+intl-icu.fr.php` | The labels that follow a count, in ICU MessageFormat |
+| `translations/phil_notifications.*.php`, `phil_notifications+intl-icu.*.php` | The title and the body of the notification, in English and French |
 | `assets/src/thread_controller.js` | The Stimulus controller that marks a conversation read, loads the new messages, and those missed when the connection to the hub opens |

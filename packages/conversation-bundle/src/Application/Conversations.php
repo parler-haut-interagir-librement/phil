@@ -6,6 +6,7 @@ namespace Phil\ConversationBundle\Application;
 
 use Override;
 use Phil\ConversationBundle\Application\Contract\ConversationReader;
+use Phil\ConversationBundle\Application\Contract\WritingGuard;
 use Phil\ConversationBundle\Application\Event\ConversationStarted;
 use Phil\ConversationBundle\Application\Event\MessageSent;
 use Phil\ConversationBundle\Domain\Conversation\Kind;
@@ -27,17 +28,22 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 /**
  * The entry point of the conversations: starting one, direct or in a group, writing in it, reading it, the inbox and
  * its unread count, the muting and leaving. Every call that reads or writes for a participant checks that they take
- * part in the conversation; the reception settings of the recipients decide who may start one. Each message kept is
- * followed by `MessageSent`, each conversation started by `ConversationStarted`, both by identifiers only.
+ * part in the conversation; the reception settings of the recipients decide who may start one. The bytes of a subject or
+ * a body that are not UTF-8 are replaced before anything else is checked. Each message kept is followed by
+ * `MessageSent`, each conversation started by `ConversationStarted`, both by identifiers only.
  */
 final readonly class Conversations implements ConversationReader
 {
+    /**
+     * @param iterable<WritingGuard> $guards
+     */
     public function __construct(
         private ConversationRepository $repository,
         private Reception $reception,
         private ClockInterface $clock,
         private ?EventDispatcherInterface $events = null,
         private ConversationLimits $limits = new ConversationLimits(),
+        private iterable $guards = [],
     ) {
     }
 
@@ -47,7 +53,7 @@ final readonly class Conversations implements ConversationReader
      * other started.
      *
      * @throws InvalidConversation when writing to oneself or the body is refused
-     * @throws WritingRefused      when the recipient does not receive messages from the author
+     * @throws WritingRefused      when the recipient does not receive messages from the author, or a guard refuses
      */
     public function startDirect(ParticipantId $from, ParticipantId $to, string $body): Conversation
     {
@@ -109,11 +115,13 @@ final readonly class Conversations implements ConversationReader
      * Starts a group conversation with its author alone, that a package built on the bundle brings others into with
      * `join()`: a request to a help desk, a chat with a visitor.
      *
+     * @param ?ConversationId $id the identifier the caller noted beforehand; a new one without it
+     *
      * @throws InvalidConversation when the subject or body is refused
      */
-    public function startOpen(ParticipantId $from, ?string $subject, string $body): Conversation
+    public function startOpen(ParticipantId $from, ?string $subject, string $body, ?ConversationId $id = null): Conversation
     {
-        return $this->start(Kind::Group, $from, [], $this->subject($subject), $this->body($body));
+        return $this->start(Kind::Group, $from, [], $this->subject($subject), $this->body($body), $id);
     }
 
     /**
@@ -122,11 +130,13 @@ final readonly class Conversations implements ConversationReader
      *
      * @throws NotAParticipant     when the author is not an active participant
      * @throws InvalidConversation when the body is refused
-     * @throws WritingRefused      when the other participant of a direct conversation blocked the author, or the reverse
+     * @throws WritingRefused      when the other participant of a direct conversation blocked the author, or the reverse, or a
+     *                             guard refuses
      */
     public function reply(ConversationId $id, ParticipantId $author, string $body): Message
     {
         $conversation = $this->open($id, $author);
+        $this->guard($id, $author);
         $body = $this->body($body);
         $participations = $this->repository->participations($id);
 
@@ -142,7 +152,7 @@ final readonly class Conversations implements ConversationReader
 
                 if (!$participation->isActive()) {
                     $participation->rejoin();
-                    $this->repository->saveParticipation($participation);
+                    $this->repository->rejoin($id, $participation->participant);
                 }
             }
         }
@@ -188,13 +198,12 @@ final readonly class Conversations implements ConversationReader
         }
 
         if ($existing instanceof Participation) {
-            $existing->rejoin();
-            $this->repository->saveParticipation($existing);
+            $this->repository->rejoin($id, $who);
 
             return;
         }
 
-        $this->repository->saveParticipation(new Participation($id, $who, $this->clock->now()));
+        $this->repository->join(new Participation($id, $who, $this->clock->now()));
     }
 
     /**
@@ -238,10 +247,8 @@ final readonly class Conversations implements ConversationReader
     public function markRead(ConversationId $id, ParticipantId $reader, ?int $upTo = null): void
     {
         $conversation = $this->open($id, $reader);
-        $participation = $this->participation($id, $reader);
-        $participation->read(min($upTo ?? \PHP_INT_MAX, $conversation->lastSequence()));
 
-        $this->repository->saveParticipation($participation);
+        $this->repository->read($id, $reader, min($upTo ?? \PHP_INT_MAX, $conversation->lastSequence()));
     }
 
     /**
@@ -252,10 +259,8 @@ final readonly class Conversations implements ConversationReader
     public function mute(ConversationId $id, ParticipantId $participant, bool $muted = true): void
     {
         $this->open($id, $participant);
-        $participation = $this->participation($id, $participant);
-        $participation->mute($muted);
 
-        $this->repository->saveParticipation($participation);
+        $this->repository->mute($id, $participant, $muted);
     }
 
     /**
@@ -267,10 +272,8 @@ final readonly class Conversations implements ConversationReader
     public function leave(ConversationId $id, ParticipantId $participant): void
     {
         $this->open($id, $participant);
-        $participation = $this->participation($id, $participant);
-        $participation->leave($this->clock->now());
 
-        $this->repository->saveParticipation($participation);
+        $this->repository->leave($id, $participant, $this->clock->now());
     }
 
     /**
@@ -310,16 +313,27 @@ final readonly class Conversations implements ConversationReader
     }
 
     /**
+     * @throws WritingRefused
+     */
+    private function guard(ConversationId $id, ParticipantId $author): void
+    {
+        foreach ($this->guards as $guard) {
+            $guard->check($id, $author);
+        }
+    }
+
+    /**
      * Writes in the direct conversation two participants share, bringing back the one who left it.
      */
     private function takeUp(Conversation $conversation, ParticipantId $from, string $body): Conversation
     {
+        $this->guard($conversation->id, $from);
         $participations = $this->repository->participations($conversation->id);
 
         foreach ($participations as $participation) {
             if (!$participation->isActive()) {
                 $participation->rejoin();
-                $this->repository->saveParticipation($participation);
+                $this->repository->rejoin($conversation->id, $participation->participant);
             }
         }
 
@@ -331,26 +345,21 @@ final readonly class Conversations implements ConversationReader
     /**
      * @param list<ParticipantId> $others
      */
-    private function start(Kind $kind, ParticipantId $from, array $others, ?string $subject, string $body): Conversation
+    private function start(Kind $kind, ParticipantId $from, array $others, ?string $subject, string $body, ?ConversationId $id = null): Conversation
     {
         $now = $this->clock->now();
-        $conversation = new Conversation(ConversationId::generate(), $kind, $subject, $now);
-        $this->repository->save($conversation);
-
-        $participations = [];
-
-        foreach ([$from, ...$others] as $participant) {
-            $participation = new Participation($conversation->id, $participant, $now);
-            $this->repository->saveParticipation($participation);
-            $participations[] = $participation;
-        }
+        $conversation = new Conversation($id ?? ConversationId::generate(), $kind, $subject, $now);
+        $participations = array_map(static fn (ParticipantId $participant): Participation => new Participation($conversation->id, $participant, $now), [$from, ...$others]);
+        $message = new Message(MessageId::generate(), $conversation->id, $from, $body, $now);
+        $this->repository->start($conversation, $participations, $message);
+        $conversation->received($message);
 
         $this->events?->dispatch(new ConversationStarted(
             $conversation->id->value,
             $from->value,
             array_map(static fn (ParticipantId $other): string => $other->value, $others),
         ));
-        $this->post($conversation, $from, $body, $participations);
+        $this->sent($message, $from, $body, $participations);
 
         return $conversation;
     }
@@ -361,22 +370,23 @@ final readonly class Conversations implements ConversationReader
     private function post(Conversation $conversation, ParticipantId $author, string $body, array $participations): Message
     {
         $message = new Message(MessageId::generate(), $conversation->id, $author, $body, $this->clock->now());
-        $this->repository->add($message);
+        $this->repository->append($message);
         $conversation->received($message);
-        $this->repository->save($conversation);
+        $this->sent($message, $author, $body, $participations);
 
+        return $message;
+    }
+
+    /**
+     * @param list<Participation> $participations
+     */
+    private function sent(Message $message, ParticipantId $author, string $body, array $participations): void
+    {
         $recipients = [];
         $unmuted = [];
 
         foreach ($participations as $participation) {
-            if ($participation->participant->equals($author)) {
-                $participation->read($message->sequence());
-                $this->repository->saveParticipation($participation);
-
-                continue;
-            }
-
-            if (!$participation->isActive()) {
+            if (!$participation->isActive() || $participation->participant->equals($author)) {
                 continue;
             }
 
@@ -389,14 +399,7 @@ final readonly class Conversations implements ConversationReader
 
         $notified = array_map(static fn (ParticipantId $recipient): string => $recipient->value, $this->reception->toNotify($author, $unmuted, $body));
 
-        $this->events?->dispatch(new MessageSent($conversation->id->value, $message->id->value, $message->sequence(), $author->value, $recipients, $notified));
-
-        return $message;
-    }
-
-    private function participation(ConversationId $id, ParticipantId $participant): Participation
-    {
-        return $this->repository->participation($id, $participant) ?? throw NotAParticipant::of($id->value);
+        $this->events?->dispatch(new MessageSent($message->conversation->value, $message->id->value, $message->sequence(), $author->value, $recipients, $notified));
     }
 
     /**
@@ -419,7 +422,7 @@ final readonly class Conversations implements ConversationReader
 
     private function body(string $body): string
     {
-        $body = trim($body);
+        $body = trim(mb_scrub($body, 'UTF-8'));
 
         if ('' === $body) {
             throw InvalidConversation::emptyBody();
@@ -434,7 +437,7 @@ final readonly class Conversations implements ConversationReader
 
     private function subject(?string $subject): ?string
     {
-        $subject = trim($subject ?? '');
+        $subject = trim(mb_scrub($subject ?? '', 'UTF-8'));
 
         if (mb_strlen($subject) > $this->limits->subjectLength) {
             throw InvalidConversation::subjectTooLong($this->limits->subjectLength);

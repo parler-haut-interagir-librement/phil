@@ -6,6 +6,8 @@ namespace Phil\HelpdeskBundle\Tests\Integration;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\DriverException;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
 use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
@@ -32,15 +34,9 @@ abstract class ServerTestCase extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $url = getenv($this->variable());
+        $this->connection = $this->connect();
 
-        if (!\is_string($url) || '' === $url) {
-            self::markTestSkipped(\sprintf('Set %s to run this test against a real server.', $this->variable()));
-        }
-
-        $this->connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
-
-        foreach ([HelpdeskTables::MAIL, HelpdeskTables::TICKET, ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
+        foreach ([HelpdeskTables::AGENT, HelpdeskTables::MAIL, HelpdeskTables::TICKET, ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
             $this->connection->executeStatement('DROP TABLE IF EXISTS '.$table);
         }
 
@@ -95,5 +91,121 @@ abstract class ServerTestCase extends TestCase
         self::assertCount(3, $desk->conversations->messages($chat->id, 10));
         self::assertSame($chat->id->value, $desk->helpdesk->ofMail('answer-1@mail.example')?->conversation->value);
         self::assertCount(2, $this->connection->fetchFirstColumn('SELECT message_id FROM '.HelpdeskTables::MAIL));
+    }
+
+    public function testAChangeWaitsForTheOneBeforeItAndKeepsWhatItWrote(): void
+    {
+        $desk = new Desk(['billing', 'tech'], connection: $this->connection);
+        $id = $desk->open();
+        $other = $this->impatient();
+        $second = new Desk(['billing', 'tech'], connection: $other);
+
+        $this->connection->beginTransaction();
+        $desk->helpdesk->move($id, Desk::queue('tech'));
+
+        try {
+            $second->tickets->change($id, static fn (Ticket $ticket) => $ticket->assign(Desk::id('agent-1')));
+            self::fail('A change did not wait for the one before it.');
+        } catch (DriverException $driverException) {
+            self::assertContains($driverException->getSQLState(), ['55P03', 'HY000'], $driverException->getMessage());
+        }
+
+        $this->connection->commit();
+        $second->helpdesk->apply($id, 'resolve');
+        $other->close();
+
+        $ticket = $desk->tickets->find($id);
+        self::assertSame(['tech', Status::Resolved], [$ticket?->queue()->value, $ticket?->status()]);
+    }
+
+    public function testTwoWorkersWithTheSameMailAnswerOnce(): void
+    {
+        $desk = new Desk(['billing'], connection: $this->connection);
+        $id = $desk->open();
+        $other = $this->impatient();
+        $second = new Desk(['billing'], connection: $other);
+
+        $this->connection->beginTransaction();
+        $desk->helpdesk->answerMail($id, Desk::id('ada'), 'Here it is.', 'answer-1@mail.example');
+
+        try {
+            $second->helpdesk->answerMail($id, Desk::id('ada'), 'Here it is.', 'answer-1@mail.example');
+            self::fail('The second worker did not wait for the first.');
+        } catch (DriverException $driverException) {
+            self::assertContains($driverException->getSQLState(), ['55P03', 'HY000'], $driverException->getMessage());
+        }
+
+        $this->connection->commit();
+        self::assertSame($id->value, $second->helpdesk->answerMail($id, Desk::id('ada'), 'Here it is.', 'answer-1@mail.example')->conversation->value);
+        $other->close();
+        self::assertCount(2, $desk->conversations->messages($id, 5));
+    }
+
+    public function testAMailNotedAlreadyLeavesTheTransactionOfTheApplicationUsable(): void
+    {
+        $desk = new Desk(['billing'], connection: $this->connection);
+        $first = $desk->open();
+        $second = $desk->open('bob');
+        $desk->helpdesk->noteMail($first, 'sent-1@desk.example');
+
+        $this->connection->transactional(static function () use ($desk, $second): void {
+            $desk->helpdesk->noteMail($second, 'sent-1@desk.example');
+            $desk->tickets->enter($second, Desk::id('agent-1'));
+            $desk->tickets->enter($second, Desk::id('agent-1'));
+            $desk->helpdesk->noteMail($second, 'sent-2@desk.example');
+        });
+
+        self::assertSame($first->value, $desk->helpdesk->ofMail('sent-1@desk.example')?->conversation->value);
+        self::assertSame($second->value, $desk->helpdesk->ofMail('sent-2@desk.example')?->conversation->value);
+        self::assertEquals([Desk::id('agent-1')], $desk->tickets->agents($second));
+    }
+
+    public function testTheAgentsAreNotedByTheirExactIdentifier(): void
+    {
+        $desk = new Desk(['billing', 'tech'], connection: $this->connection);
+        $id = $desk->open();
+        $desk->helpdesk->reply($id, Desk::id('aB3x'), 'Hi');
+        $desk->helpdesk->reply($id, Desk::id('Ab3X'), 'Hi');
+        self::assertCount(2, $desk->tickets->agents($id));
+
+        self::assertSame(1, $desk->helpdesk->releaseAgent(Desk::id('Ab3X')));
+        self::assertSame(['aB3x', 'ada'], $this->sorted($desk->participants($id)));
+
+        $desk->helpdesk->move($id, Desk::queue('tech'));
+        self::assertSame(['ada'], $desk->participants($id));
+    }
+
+    /**
+     * A second connection, which gives up quickly on a lock.
+     */
+    private function impatient(): Connection
+    {
+        $connection = $this->connect();
+        $connection->executeStatement($connection->getDatabasePlatform() instanceof PostgreSQLPlatform ? "SET lock_timeout = '300ms'" : 'SET innodb_lock_wait_timeout = 1');
+
+        return $connection;
+    }
+
+    private function connect(): Connection
+    {
+        $url = getenv($this->variable());
+
+        if (!\is_string($url) || '' === $url) {
+            self::markTestSkipped(\sprintf('Set %s to run this test against a real server.', $this->variable()));
+        }
+
+        return DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
+    }
+
+    /**
+     * @param list<string> $names
+     *
+     * @return list<string>
+     */
+    private function sorted(array $names): array
+    {
+        sort($names, \SORT_STRING);
+
+        return $names;
     }
 }

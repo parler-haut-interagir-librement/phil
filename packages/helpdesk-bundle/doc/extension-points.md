@@ -36,6 +36,9 @@ interface CannedReplies
 Who is signed in, `CurrentParticipant`, and the names of the participants, `ParticipantDirectory`, are those of
 phil/conversation-bundle: the requesters and the agents are participants of the conversations.
 
+`ClosedRequestGuard` is a `WritingGuard` of phil/conversation-bundle: it closes the conversation of a closed request.
+`FollowMessages` listens to its `MessageSent` and calls `Helpdesk::follow()`.
+
 ## The workflow
 
 `phil_helpdesk_ticket`, built by `TicketWorkflow`, dispatches the events of Symfony's Workflow component through the
@@ -46,8 +49,12 @@ application's event dispatcher: `workflow.phil_helpdesk_ticket.guard.<transition
 
 The stores of the requests and of their mails, in `Phil\HelpdeskBundle\Domain\Repository`, each with its DBAL
 implementation. Another store implements one and is aliased to it. The store of the requests keeps the moments in UTC
-and reads the queues latest change first; the store of the mails keeps the first request of a mail noted twice, and
-gives back the request of the first identifier it knows, in the order asked.
+and reads the queues latest change first; `add()` keeps a new request, and `change()` gives the callable the request
+read under a lock, then writes its queue, status, assignee and moments, never its requester. `enter()`, `exit()`,
+`agents()` and `conversationsOfAgent()` note the agents the help desk brought into the conversations. The store of the
+mails keeps the first request of a mail noted twice, and gives back the request of the first identifier it knows, in
+the order asked; `claim()` notes a mail and does the work it asks for in one transaction, or neither, and
+`ofRequests()` and `forgetRequests()` serve the export and the erasure.
 
 ## Events
 
@@ -58,4 +65,4 @@ gives back the request of the first identifier it knows, in the order asked.
 The pages are the templates `@PhilHelpdesk/requests.html.twig`, `new.html.twig`, `request.html.twig`,
 `desk.html.twig`, `ticket.html.twig` and `_status.html.twig`, which an application overrides in
 `templates/bundles/PhilHelpdeskBundle/`, and the layouts the configuration names. Their labels, and those of the queues,
-are in the translation domain `phil_helpdesk`.
+are in the translation domain `phil_helpdesk`; the texts of the notification are in `phil_notifications`.

@@ -7,6 +7,9 @@ namespace Phil\HelpdeskBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Phil\ConversationBundle\Application\IdentifierDirectory;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
+use Phil\ConversationBundle\Infrastructure\Doctrine\DbalReceptionRepository;
+use Phil\ConversationBundle\Infrastructure\Notifications\ConversationSubjects;
+use Phil\ConversationBundle\Infrastructure\Privacy\ConversationPrivacy;
 use Phil\HelpdeskBundle\Application\CannedReply;
 use Phil\HelpdeskBundle\Application\Event\TicketAssigned;
 use Phil\HelpdeskBundle\Application\Queue;
@@ -24,15 +27,22 @@ use Phil\HelpdeskBundle\Infrastructure\Twig\KitComponents;
 use Phil\HelpdeskBundle\Infrastructure\Twig\TwigCannedReplies;
 use Phil\HelpdeskBundle\Tests\Unit\Fixture\Desk;
 use Phil\HelpdeskBundle\Tests\Unit\Fixture\RecordingBus;
+use Phil\NotificationsBundle\Application\Contract\RecipientDirectory;
 use Phil\NotificationsBundle\Application\Handler\SendNotificationHandler;
+use Phil\NotificationsBundle\Application\NotificationRenderer;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\NotificationTypes;
+use Phil\NotificationsBundle\Domain\Model\Notification;
+use Phil\NotificationsBundle\Domain\Status\NotificationState;
+use Phil\NotificationsBundle\Domain\ValueObject\NotificationData;
+use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
 use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\Config\FileLocator;
@@ -43,6 +53,8 @@ use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationCredentialsNotFoundException;
+use Symfony\Component\Translation\Loader\PhpFileLoader as TranslationLoader;
+use Symfony\Component\Translation\Translator;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -105,43 +117,109 @@ final class IntegrationsTest extends TestCase
         $desk = new Desk(['billing']);
         $asked = $desk->open('ada');
         $handled = $desk->open('bob');
+        $helped = $desk->open('cy');
         $desk->helpdesk->assign($handled, Desk::id('ada'), Desk::id('lead'));
-        $privacy = new HelpdeskPrivacy($desk->tickets);
+        $desk->helpdesk->reply($helped, Desk::id('agent-1'), 'Hi');
+        $desk->helpdesk->reply($helped, Desk::id('ada'), 'Me too');
+        $desk->helpdesk->noteMail($asked, 'asked-1@mail.example');
+        $desk->helpdesk->noteMail($handled, 'handled-1@mail.example');
+
+        $privacy = new HelpdeskPrivacy($desk->tickets, $desk->mails);
+        $now = '2026-11-13T10:00:00+00:00';
 
         self::assertSame('helpdesk', $privacy->module()->value);
-        self::assertSame(['requests' => [
-            ['conversation' => $asked->value, 'role' => 'requester', 'queue' => 'billing', 'status' => 'new', 'opened_at' => '2026-11-13T10:00:00+00:00', 'updated_at' => '2026-11-13T10:00:00+00:00', 'closed_at' => null],
-            ['conversation' => $handled->value, 'role' => 'assignee', 'queue' => 'billing', 'status' => 'open', 'opened_at' => '2026-11-13T10:00:00+00:00', 'updated_at' => '2026-11-13T10:00:00+00:00', 'closed_at' => null],
-        ]], $privacy->export(DataSubject::fromString('ada')));
+        self::assertSame([
+            'requests' => [
+                ['conversation' => $asked->value, 'role' => 'requester', 'queue' => 'billing', 'status' => 'new', 'opened_at' => $now, 'updated_at' => $now, 'closed_at' => null],
+                ['conversation' => $handled->value, 'role' => 'assignee', 'queue' => 'billing', 'status' => 'open', 'opened_at' => $now, 'updated_at' => $now, 'closed_at' => null],
+                ['conversation' => $helped->value, 'role' => 'agent', 'queue' => 'billing', 'status' => 'waiting', 'opened_at' => $now, 'updated_at' => $now, 'closed_at' => null],
+            ],
+            'mails' => [['message_id' => 'asked-1@mail.example', 'conversation' => $asked->value, 'noted_at' => $now]],
+        ], $privacy->export(DataSubject::fromString('ada')));
         self::assertSame([], $privacy->export(DataSubject::fromString('nobody')));
         self::assertSame([], $privacy->export(DataSubject::fromString('ada@example.org')));
 
         $report = $privacy->erase(DataSubject::fromString('ada'));
-        self::assertSame(['helpdesk', ['phil_helpdesk_ticket' => ErasureEffect::Redacted]], [$report->module->value, $report->effects]);
+        self::assertSame(['helpdesk', [
+            'phil_helpdesk_ticket' => ErasureEffect::Redacted,
+            'phil_helpdesk_mail' => ErasureEffect::Deleted,
+            'phil_helpdesk_agent' => ErasureEffect::Deleted,
+        ]], [$report->module->value, $report->effects]);
         self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
         self::assertNull($desk->tickets->find($asked)?->requester());
+        self::assertSame(['handled-1@mail.example'], $desk->connection->fetchFirstColumn('SELECT message_id FROM phil_helpdesk_mail'), 'the mails of a request that was only assigned to them stay');
         self::assertSame('helpdesk', $privacy->erase(DataSubject::fromString('ada@example.org'))->module->value);
     }
 
     /**
-     * Read in the raw rows: the person is neither the requester nor the assignee of any request left.
+     * Read in the raw rows: the person is neither the requester, the assignee nor an agent of any request left.
      */
     public function testTheErasureLeavesTheRequestsWithoutThePersonInTheRawRows(): void
     {
         $desk = new Desk(['billing']);
-        $desk->open('ada');
+        $asked = $desk->open('ada');
+        $desk->helpdesk->noteMail($asked, 'ada-1@mail.example');
+        $desk->helpdesk->noteMail($desk->open('ada'), 'ada-2@mail.example');
 
         $handled = $desk->open('bob');
         $desk->helpdesk->assign($handled, Desk::id('ada'), Desk::id('lead'));
 
         self::assertErasureLeavesNoPersonalValue(
             $desk->connection,
-            new HelpdeskPrivacy($desk->tickets),
+            new HelpdeskPrivacy($desk->tickets, $desk->mails),
             DataSubject::fromString('ada'),
             PersonalColumns::named(HelpdeskTables::TICKET, HelpdeskTables::TICKET, ['requester'], ['requester' => 'ada']),
             PersonalColumns::named(HelpdeskTables::TICKET, HelpdeskTables::TICKET, ['assignee'], ['assignee' => 'ada']),
+            PersonalColumns::named(HelpdeskTables::MAIL, HelpdeskTables::MAIL, ['message_id'], ['message_id' => 'ada-1@mail.example']),
+            PersonalColumns::named(HelpdeskTables::AGENT, HelpdeskTables::AGENT, ['agent'], ['agent' => 'ada']),
         );
         self::assertSame(['bob'], $desk->connection->fetchFirstColumn('SELECT requester FROM '.HelpdeskTables::TICKET.' WHERE requester IS NOT NULL'));
+        self::assertSame([], $desk->connection->fetchFirstColumn('SELECT message_id FROM '.HelpdeskTables::MAIL), 'the mails of each of their requests');
+    }
+
+    /**
+     * The subject is what the requester wrote: phil/conversation-bundle wipes it with them, whichever eraser runs first.
+     */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testTheSubjectOfAnErasedRequesterIsGoneWhicheverEraserRunsFirst(bool $helpdeskFirst): void
+    {
+        $desk = new Desk();
+        $id = $desk->open('ada');
+        $desk->helpdesk->reply($id, Desk::id('agent-1'), 'Looking into it.');
+        $erasers = [new HelpdeskPrivacy($desk->tickets, $desk->mails), new ConversationPrivacy($desk->conversationStore, new DbalReceptionRepository($desk->connection))];
+
+        foreach ($helpdeskFirst ? $erasers : array_reverse($erasers) as $eraser) {
+            $eraser->erase(DataSubject::fromString('ada'));
+        }
+
+        self::assertSame([['subject' => null, 'subject_key' => null]], $desk->connection->fetchAllAssociative('SELECT subject, subject_key FROM phil_conversation'));
+        self::assertNull($desk->tickets->find($id)?->requester());
+    }
+
+    public function testTheNotificationOfAnAssignmentSaysSomethingInBothLanguages(): void
+    {
+        $desk = new Desk();
+        $id = $desk->open('ada');
+        $translator = new Translator('en');
+        $translator->addLoader('php', new TranslationLoader());
+
+        foreach (['en', 'fr'] as $locale) {
+            $translator->addResource('php', __DIR__.'/../../../translations/phil_notifications.'.$locale.'.php', $locale, 'phil_notifications');
+        }
+
+        $renderer = new NotificationRenderer($translator, new NotificationTypes(new NotificationType(NotifyAssignee::TYPE)), self::createStub(RecipientDirectory::class), [new ConversationSubjects($desk->conversations, new IdentifierDirectory())]);
+        $said = [];
+
+        foreach (['en', 'fr'] as $locale) {
+            $rendered = $renderer->render($this->notification($id), $locale);
+            $said[] = [$rendered->title, $rendered->body];
+        }
+
+        self::assertSame([
+            ['A request is assigned to you: Invoice', 'Open it to read the conversation and answer.'],
+            ['Une demande vous est assignée : Invoice', 'Ouvrez-la pour lire la conversation et y répondre.'],
+        ], $said);
     }
 
     public function testAnAgentIsNotifiedOfARequestAssignedToThemBySomeoneElse(): void
@@ -184,6 +262,13 @@ final class IntegrationsTest extends TestCase
         self::assertSame('https://desk.example/help/'.$id, $links->for($ticket, Desk::id('ada')), "the requester's page, absolute");
         self::assertSame('https://desk.example/admin/helpdesk/'.$id, $links->for($ticket, Desk::id('agent-1')), "the agents' page for anyone else");
         self::assertSame('https://desk.example/admin/helpdesk/'.$id, $links->for($forgotten, Desk::id('ada')), "a requester forgotten is nobody's");
+    }
+
+    private function notification(ConversationId $id): Notification
+    {
+        $moment = new DateTimeImmutable('2026-11-13 10:00:00 UTC');
+
+        return Notification::restore('n1', NotifyAssignee::TYPE, 'agent-1', new SubjectReference(NotifyAssignee::SUBJECT, $id->value), $moment, 'lead', NotificationData::none(), null, NotificationState::Unread, 1, $moment, null);
     }
 
     private function urls(): UrlGenerator

@@ -3,7 +3,7 @@
 ```yaml
 # config/packages/phil_helpdesk.yaml
 phil_helpdesk:
-    # The DBAL connection of the table.
+    # The DBAL connection of the tables, that of the conversations.
     connection: default
 
     # The queues, by name: 1 to 64 lowercase letters, digits, dashes and underscores. Required, at least one.
@@ -66,7 +66,9 @@ renders in the dashboard's layout. The default is a bare HTML page.
 ## `notifications`
 
 With phil/notifications-bundle registered, the type is declared to it with the channels `site` and `email`, and an agent
-is notified when someone else assigns them a request. `enabled: false` turns it off. The messages of the conversation
+is notified when someone else assigns them a request. The bundle brings its title and body in English and French, in the
+translation domain `phil_notifications`; a type of another name asks for its own, `<type>.title` and `<type>.body`.
+`enabled: false` turns it off. The messages of the conversation
 are notified by phil/conversation-bundle, as for any conversation.
 
 ## `workflow_announce`

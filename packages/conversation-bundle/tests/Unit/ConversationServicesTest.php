@@ -11,6 +11,7 @@ use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Contract\MessageSealer;
 use Phil\ConversationBundle\Application\Contract\ParticipantDirectory;
 use Phil\ConversationBundle\Application\Contract\ParticipantInteractions;
+use Phil\ConversationBundle\Application\Contract\WritingGuard;
 use Phil\ConversationBundle\Application\ConversationLimits;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Application\IdentifierDirectory;
@@ -43,6 +44,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -85,8 +87,10 @@ final class ConversationServicesTest extends TestCase
             new Reference('clock'),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference(ConversationLimits::class),
+            new TaggedIteratorArgument('phil_conversation.writing_guard'),
         ], $conversations->getArguments());
         self::assertTrue($conversations->isPublic());
+        self::assertSame(['phil_conversation.writing_guard' => [[]]], $container->getAutoconfiguredInstanceof()[WritingGuard::class]->getTags());
         self::assertSame(Conversations::class, (string) $container->getAlias(ConversationReader::class));
         self::assertTrue($container->getAlias(ConversationReader::class)->isPublic());
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Tests\Unit\Fixture;
 
+use Closure;
+use DateTimeImmutable;
 use Override;
 use Phil\ConversationBundle\Domain\Model\Conversation;
 use Phil\ConversationBundle\Domain\Model\Message;
@@ -13,15 +15,18 @@ use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
 use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 
 /**
- * A repository that gives everything to another and keeps the identifier of each conversation it is asked to save.
+ * A repository that gives everything to another, keeps the identifier of each conversation it is asked to start, and
+ * lets another request run to its end right before the next write.
  */
 final class SavingRepository implements ConversationRepository
 {
     /** @var list<string> */
-    public array $saved = [];
+    public array $started = [];
 
-    public function __construct(private readonly ConversationRepository $inner)
-    {
+    public function __construct(
+        private readonly ConversationRepository $inner,
+        private ?Closure $other = null,
+    ) {
     }
 
     #[Override]
@@ -31,10 +36,11 @@ final class SavingRepository implements ConversationRepository
     }
 
     #[Override]
-    public function save(Conversation $conversation): void
+    public function start(Conversation $conversation, array $participations, Message $message): void
     {
-        $this->saved[] = $conversation->id->value;
-        $this->inner->save($conversation);
+        $this->started[] = $conversation->id->value;
+        $this->overtaken();
+        $this->inner->start($conversation, $participations, $message);
     }
 
     #[Override]
@@ -56,15 +62,45 @@ final class SavingRepository implements ConversationRepository
     }
 
     #[Override]
-    public function saveParticipation(Participation $participation): void
+    public function append(Message $message): void
     {
-        $this->inner->saveParticipation($participation);
+        $this->overtaken();
+        $this->inner->append($message);
     }
 
     #[Override]
-    public function add(Message $message): void
+    public function join(Participation $participation): void
     {
-        $this->inner->add($message);
+        $this->overtaken();
+        $this->inner->join($participation);
+    }
+
+    #[Override]
+    public function rejoin(ConversationId $id, ParticipantId $participant): void
+    {
+        $this->overtaken();
+        $this->inner->rejoin($id, $participant);
+    }
+
+    #[Override]
+    public function read(ConversationId $id, ParticipantId $participant, int $upTo): void
+    {
+        $this->overtaken();
+        $this->inner->read($id, $participant, $upTo);
+    }
+
+    #[Override]
+    public function mute(ConversationId $id, ParticipantId $participant, bool $muted): void
+    {
+        $this->overtaken();
+        $this->inner->mute($id, $participant, $muted);
+    }
+
+    #[Override]
+    public function leave(ConversationId $id, ParticipantId $participant, DateTimeImmutable $at): void
+    {
+        $this->overtaken();
+        $this->inner->leave($id, $participant, $at);
     }
 
     #[Override]
@@ -101,5 +137,15 @@ final class SavingRepository implements ConversationRepository
     public function forget(ParticipantId $participant): array
     {
         return $this->inner->forget($participant);
+    }
+
+    private function overtaken(): void
+    {
+        $other = $this->other;
+        $this->other = null;
+
+        if ($other instanceof Closure) {
+            $other();
+        }
     }
 }

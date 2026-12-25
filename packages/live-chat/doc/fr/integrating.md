@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a79dbbe4c94d95de7f86a93c7a8448ecf52c47ef1345be91c4d63d137d5144be -->
+<!-- phil-dev source-sha256=57a86311a5e3d7b6309d7ebbeae0d59d29be2c64b5d2fcc7d63a6ff607c0cb71 -->
 # Intégrer une fonctionnalité
 
 ## Le widget
@@ -56,8 +56,10 @@ $chat = new LiveChat($conversations, $store, $clock, $openingHours, new Helpdesk
 ```
 
 Le clavardage reste dans la file quoi que fasse le relais : un agent qui arrive avant la réponse du service
-d'assistance le prend comme d'habitude. Le clavardage et la demande sont deux vues d'une même conversation, chacune
-fermée de son côté. Sans le service d'assistance, implémentez `Contract\OfflineHandoffInterface` pour prévenir
+d'assistance le prend comme d'habitude. Le clavardage et la demande sont deux vues d'une même conversation. Ce que le
+visiteur répond dans le clavardage ramène la demande aux agents du service d'assistance ; une fois la demande fermée, le
+clavardage ne prend plus de messages non plus et lève `ChatNotOpen`, alors qu'un clavardage fermé laisse la demande
+ouverte. Sans le service d'assistance, implémentez `Contract\OfflineHandoffInterface` pour prévenir
 l'équipe — une notification, un message dans une boîte partagée — avec l'identifiant du clavardage.
 
 ## Le courriel de transcription

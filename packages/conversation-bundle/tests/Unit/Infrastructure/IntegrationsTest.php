@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\ConversationBundle\Tests\Unit\Infrastructure;
 
+use DateTimeImmutable;
 use Phil\ConversationBundle\Application\Event\MessageSent;
 use Phil\ConversationBundle\Application\IdentifierDirectory;
 use Phil\ConversationBundle\Domain\Conversation\Kind;
 use Phil\ConversationBundle\Domain\Exception\InvalidParticipant;
 use Phil\ConversationBundle\Domain\Model\Conversation;
 use Phil\ConversationBundle\Domain\Model\Message;
-use Phil\ConversationBundle\Domain\Model\Participation;
 use Phil\ConversationBundle\Domain\Reception\WhoCanWrite;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
 use Phil\ConversationBundle\Domain\ValueObject\MessageId;
@@ -30,10 +30,15 @@ use Phil\ConversationBundle\Tests\Unit\Fixture\RecordingBus;
 use Phil\ConversationBundle\Tests\Unit\Fixture\RecordingHub;
 use Phil\ConversationBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\ConversationBundle\Tests\Unit\Fixture\Store;
+use Phil\NotificationsBundle\Application\Contract\RecipientDirectory;
 use Phil\NotificationsBundle\Application\Handler\SendNotificationHandler;
+use Phil\NotificationsBundle\Application\NotificationRenderer;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\NotificationTypes;
+use Phil\NotificationsBundle\Domain\Model\Notification;
+use Phil\NotificationsBundle\Domain\Status\NotificationState;
+use Phil\NotificationsBundle\Domain\ValueObject\NotificationData;
 use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
@@ -48,6 +53,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Component\Translation\Loader\PhpFileLoader;
+use Symfony\Component\Translation\Translator;
 
 #[CoversClass(NotifyParticipants::class)]
 #[CoversClass(ConversationSubjects::class)]
@@ -101,6 +108,38 @@ final class IntegrationsTest extends TestCase
         self::assertNull($subjects->resolve(new SubjectReference('comment', $group->id->value), null));
         self::assertNull($subjects->resolve(new SubjectReference(NotifyParticipants::SUBJECT, 'not-a-uuid'), null));
         self::assertNull($subjects->resolve(new SubjectReference(NotifyParticipants::SUBJECT, '0192f0c1-5c5e-7a3b-9e1d-0123456789ab'), null));
+    }
+
+    public function testTheNotificationOfAMessageSaysSomethingInBothLanguages(): void
+    {
+        $store = new Store();
+        $group = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'Club', 'Hi');
+        $translator = new Translator('en');
+        $translator->addLoader('php', new PhpFileLoader());
+
+        foreach (['en', 'fr'] as $locale) {
+            foreach (['', '+intl-icu'] as $format) {
+                $translator->addResource('php', __DIR__.'/../../../translations/phil_notifications'.$format.'.'.$locale.'.php', $locale, 'phil_notifications'.$format);
+            }
+        }
+
+        $directory = self::createStub(RecipientDirectory::class);
+        $renderer = new NotificationRenderer($translator, new NotificationTypes(new NotificationType(NotifyParticipants::TYPE)), $directory, [new ConversationSubjects($store->conversations, new IdentifierDirectory())]);
+        $said = [];
+
+        foreach (['en', 'fr'] as $locale) {
+            foreach ([1, 3] as $count) {
+                $rendered = $renderer->render($this->notification($group->id, $count), $locale);
+                $said[] = [$rendered->title, $rendered->body];
+            }
+        }
+
+        self::assertSame([
+            ['New message: Club', 'You have a new message.'],
+            ['New message: Club', 'You have 3 new messages.'],
+            ['Nouveau message : Club', 'Vous avez un nouveau message.'],
+            ['Nouveau message : Club', 'Vous avez 3 nouveaux messages.'],
+        ], $said);
     }
 
     public function testTheOpenPagesAreToldAMessageCame(): void
@@ -168,21 +207,39 @@ final class IntegrationsTest extends TestCase
 
         // A message whose author belongs to no conversation of the participations.
         $thread = ConversationId::generate();
-        $store->repository->save(new Conversation($thread, Kind::Group, null, $store->clock->now()));
-        $store->repository->add(new Message(MessageId::generate(), $thread, Store::id('ada'), 'Alone', $store->clock->now()));
+        $now = $store->clock->now();
+        $store->repository->start(new Conversation($thread, Kind::Group, null, $now), [], new Message(MessageId::generate(), $thread, Store::id('ada'), 'Alone', $now));
 
         $export = $privacy->export(DataSubject::fromString('ada'));
         self::assertIsArray($export['messages'] ?? null);
         self::assertSame(['Alone'], array_column($export['messages'], 'body'));
 
-        // A conversation of the participations that holds no message.
-        $empty = ConversationId::generate();
-        $store->repository->save(new Conversation($empty, Kind::Group, 'Quiet', $store->clock->now()));
-        $store->repository->saveParticipation(new Participation($empty, Store::id('bob'), $store->clock->now()));
+        // A conversation of the participations that holds no message of the person.
+        $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'Quiet', 'Hi');
 
         $export = $privacy->export(DataSubject::fromString('bob'));
         self::assertIsArray($export['conversations'] ?? null);
         self::assertSame(['Quiet'], array_column($export['conversations'], 'subject'));
+        self::assertSame([], $export['messages'] ?? null);
+    }
+
+    /**
+     * Rows of an earlier version, which kept the bytes as they came.
+     */
+    public function testATextKeptWithBytesThatAreNotUtf8IsExported(): void
+    {
+        $store = new Store();
+        $group = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'Club', 'Hi');
+        $message = $store->repository->messages($group->id, 1)[0];
+        $store->connection->update(ConversationTables::CONVERSATION, ['subject' => $store->sealer->seal("C\xFFb", DbalConversationRepository::subjectContext($group->id))], ['id' => $group->id->value]);
+        $store->connection->update(ConversationTables::MESSAGE, ['body' => $store->sealer->seal("a\xFFb", DbalConversationRepository::messageContext($message->id))], ['id' => $message->id->value]);
+
+        $privacy = new ConversationPrivacy($store->repository, $store->receptions);
+
+        $ada = json_encode($privacy->export(DataSubject::fromString('ada')), \JSON_THROW_ON_ERROR);
+        self::assertStringContainsString('"subject":"C?b"', $ada);
+        self::assertStringContainsString('"body":"a?b"', $ada);
+        self::assertStringContainsString('"subject":"C?b"', json_encode($privacy->export(DataSubject::fromString('bob')), \JSON_THROW_ON_ERROR));
     }
 
     public function testAMembersConversationsAreErased(): void
@@ -203,6 +260,7 @@ final class IntegrationsTest extends TestCase
         ], $report->effects);
         self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
         self::assertTrue($store->repository->messages($group->id, 5)[0]->isErased());
+        self::assertNull($store->repository->find($group->id)?->subject());
         self::assertSame('conversations', $privacy->erase(DataSubject::fromString('ada@example.org'))->module->value);
     }
 
@@ -213,7 +271,7 @@ final class IntegrationsTest extends TestCase
     public function testTheErasureLeavesNoValueOfTheMemberInTheRawRows(): void
     {
         $store = new Store();
-        $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'Club', 'From ada');
+        $group = $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'Club', 'From ada');
 
         $direct = $store->conversations->startDirect(Store::id('ada'), Store::id('bob'), 'Hello bob');
         $store->reception->allow(Store::id('ada'), WhoCanWrite::Contacts);
@@ -226,6 +284,7 @@ final class IntegrationsTest extends TestCase
             PersonalColumns::named(ConversationTables::PARTICIPANT, ConversationTables::PARTICIPANT, ['participant'], ['participant' => 'ada']),
             PersonalColumns::named(ConversationTables::RECEPTION, ConversationTables::RECEPTION, ['participant'], ['participant' => 'ada']),
             PersonalColumns::named(ConversationTables::CONVERSATION, ConversationTables::CONVERSATION, ['direct_key'], ['id' => $direct->id->value]),
+            PersonalColumns::named(ConversationTables::CONVERSATION, ConversationTables::CONVERSATION, ['subject', 'subject_key'], ['id' => $group->id->value]),
         );
 
         self::assertSame(ErasureEffect::Redacted, $report->effects[ConversationTables::CONVERSATION]);
@@ -260,6 +319,13 @@ final class IntegrationsTest extends TestCase
         self::assertSame('Badge', new KitComponents('/')->name('Badge'));
         self::assertSame('member-7', $extension->name(Store::id('member-7')));
         self::assertNull($extension->name(null));
+    }
+
+    private function notification(ConversationId $id, int $count): Notification
+    {
+        $moment = new DateTimeImmutable('2026-11-13 10:00:00 UTC');
+
+        return Notification::restore('n1', NotifyParticipants::TYPE, 'bob', new SubjectReference(NotifyParticipants::SUBJECT, $id->value), $moment, 'ada', NotificationData::none(), null, NotificationState::Unread, $count, $moment, null);
     }
 
     private function notifications(RecordingBus $bus, string $type): Notifications

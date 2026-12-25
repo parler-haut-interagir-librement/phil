@@ -10,6 +10,8 @@ use Phil\ConversationBundle\Application\Contract\ConversationReader;
 use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Contract\ParticipantDirectory;
 use Phil\ConversationBundle\Application\Conversations;
+use Phil\ConversationBundle\Application\Event\MessageSent;
+use Phil\ConversationBundle\Infrastructure\DependencyInjection\ConversationServices;
 use Phil\HelpdeskBundle\Application\Contract\CannedReplies;
 use Phil\HelpdeskBundle\Application\Contract\QueueAccess;
 use Phil\HelpdeskBundle\Application\Event\TicketAssigned;
@@ -18,6 +20,8 @@ use Phil\HelpdeskBundle\Application\NoCannedReplies;
 use Phil\HelpdeskBundle\Application\Queues;
 use Phil\HelpdeskBundle\Domain\Repository\MailThreadRepository;
 use Phil\HelpdeskBundle\Domain\Repository\TicketRepository;
+use Phil\HelpdeskBundle\Infrastructure\Conversation\ClosedRequestGuard;
+use Phil\HelpdeskBundle\Infrastructure\Conversation\FollowMessages;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalMailThreadRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalTicketRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\SchemaListener;
@@ -41,8 +45,9 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Twig\Environment;
 
 /**
- * The bundle's services: the DBAL stores of the requests and of their mails, the queues, who works them, the canned replies, the entry point, the pages of
- * the requesters and of the agents — grafted on the dashboards of EasyAdmin when it is registered —, the privacy part
+ * The bundle's services: the DBAL stores of the requests and of their mails, the queues, who works them, the canned
+ * replies, the entry point, the guard and the follower of the messages written in the conversations, the pages of the
+ * requesters and of the agents — grafted on the dashboards of EasyAdmin when it is registered —, the privacy part
  * when phil/privacy-bundle is installed and the notification of an assignment when phil/notifications-bundle is.
  *
  * @phpstan-import-type Declaration from TwigCannedReplies
@@ -95,6 +100,12 @@ final class HelpdeskServices
                 new Reference(MailThreadRepository::class),
             ])
             ->setPublic(true);
+        $container->register(ClosedRequestGuard::class, ClosedRequestGuard::class)
+            ->setArguments([new Reference(TicketRepository::class)])
+            ->addTag(ConversationServices::WRITING_GUARD_TAG);
+        $container->register(FollowMessages::class, FollowMessages::class)
+            ->setArguments([new Reference(Helpdesk::class)])
+            ->addTag('kernel.event_listener', ['event' => MessageSent::class]);
 
         if (class_exists(GenerateSchemaEventArgs::class)) {
             $container->register(SchemaListener::class, SchemaListener::class)
@@ -104,7 +115,7 @@ final class HelpdeskServices
 
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(HelpdeskPrivacy::class, HelpdeskPrivacy::class)
-                ->setArguments([new Reference(TicketRepository::class)])
+                ->setArguments([new Reference(TicketRepository::class), new Reference(MailThreadRepository::class)])
                 ->addTag(self::EXPORTER_TAG)
                 ->addTag(self::ERASER_TAG);
         }

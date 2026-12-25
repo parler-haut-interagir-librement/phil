@@ -185,6 +185,24 @@ ALTER TABLE phil_conversation_reception
 Until then, `Conversations` gives a participant nothing of another spelling, but erasing `Ada` still erases the messages
 and the participations of `ada`: migrate before the next erasure.
 
+#### The subjects of the people already erased
+
+An erasure of an earlier version left the subject the person had written. This query, the same on MySQL, MariaDB,
+PostgreSQL and SQLite, wipes the subject of each conversation whose first message has no author any more; add it to the
+migration:
+
+```sql
+UPDATE phil_conversation SET subject = NULL, subject_key = NULL
+WHERE EXISTS (
+    SELECT 1 FROM phil_conversation_message m
+    WHERE m.conversation_id = phil_conversation.id AND m.author IS NULL
+        AND NOT EXISTS (
+            SELECT 1 FROM phil_conversation_message e
+            WHERE e.conversation_id = m.conversation_id AND e.seq < m.seq
+        )
+);
+```
+
 ## The routes
 
 ```yaml

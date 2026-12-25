@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a32e8295fb00414b7e6144843799fe47e478e4b229e66a20f99c3cdb14539b8 -->
+<!-- phil-dev source-sha256=cb1f5b5bc99da075c10923ab511e4ea2fb654d3b5891a1a747283f878a54113a -->
 # Notifications, temps réel et vie privée
 
 ## Notifications
@@ -10,9 +10,10 @@ conversation en sourdine, moins ceux qu'une mesure de phil/user-blocks en écart
 
 La notification porte les identifiants de la conversation et du message, jamais le corps. Quand elle est montrée,
 `ConversationSubjects` nomme la conversation — son sujet, ou les noms de ses participants actifs — et renvoie à sa page
-quand les routes du bundle sont importées ; une conversation effacée depuis n'a pas de libellé. Les titres et les corps
-du type sont les traductions de l'application, `phil_conversation.message.title` et `phil_conversation.message.body`,
-comme pour tout type du bundle de notifications.
+quand les routes du bundle sont importées ; une conversation effacée depuis n'a pas de libellé. Le bundle donne
+le titre et le corps de `phil_conversation.message` en anglais et en français, dans le domaine `phil_notifications` ; un
+type renommé par `notifications.type` demande les siens, `<type>.title` et `<type>.body`, dans les traductions de
+l'application.
 
 ## Temps réel
 
@@ -67,8 +68,9 @@ L'exportation, dans le module `conversations`, donne :
 | `reception` | Qui elle laisse lui écrire |
 
 L'effacement vide le corps et l'auteur de chacun de ses messages — les autres gardent la conversation, le message étant
-montré comme effacé —, supprime ses participations, ses réglages et l'empreinte de la paire de chacune de ses
-conversations directes, et supprime les conversations restées sans personne avec leurs messages. Son rapport dit
-`Redacted` pour `phil_conversation`, dont les conversations directes perdent cette empreinte, et pour
+montré comme effacé — et le sujet de chaque conversation qu'elle a ouverte, supprime ses participations, ses réglages et
+l'empreinte de la paire de chacune de ses conversations directes, et supprime les conversations restées sans personne
+avec leurs messages. Un groupe perd donc son sujet avec la personne qui l'a ouvert. Son rapport dit `Redacted` pour
+`phil_conversation`, qui perd cette empreinte et ce sujet, et pour
 `phil_conversation_message`, et `Deleted` pour les participants et les réglages de réception. Les blocages se lisent et
 s'effacent dans phil/user-blocks, par `UserBlocks::restrictionsOf()` et `forgetMember()`.

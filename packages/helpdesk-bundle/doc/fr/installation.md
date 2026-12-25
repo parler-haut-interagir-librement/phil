@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=699970f64e409125dbee17fef1be58fd82322bb7063e254142f00de5f6b8ce3d -->
+<!-- phil-dev source-sha256=f4ede005435bd3a9ce63b7b8a42c4cf15578acfaa26fe89c7c121a136a4edf21 -->
 # Installation
 
 ## Prérequis
@@ -35,9 +35,9 @@ enregistrez le bundle et écrivez la configuration à la main.
 
 ## Les tables
 
-Le bundle garde deux tables par DBAL, `phil_helpdesk_ticket` et `phil_helpdesk_mail`, sur la connexion que nomme
-`phil_helpdesk.connection`. Avec l'ORM Doctrine, elles sont ajoutées au schéma qu'il génère pour cette connexion, de
-sorte que les migrations de l'application les créent, à côté des tables des conversations :
+Le bundle garde trois tables par DBAL, `phil_helpdesk_ticket`, `phil_helpdesk_mail` et `phil_helpdesk_agent`, sur la
+connexion que nomme `phil_helpdesk.connection`. Avec l'ORM Doctrine, elles sont ajoutées au schéma qu'il génère pour
+cette connexion, de sorte que les migrations de l'application les créent, à côté des tables des conversations :
 
 ```sh
 bin/console doctrine:migrations:diff
@@ -45,7 +45,12 @@ bin/console doctrine:migrations:migrate
 ```
 
 Sans l'ORM, `HelpdeskTables::configure()` les ajoute à un `Schema`, chacune qui lui manque, comme
-`ConversationTables::configure()` le fait pour les conversations.
+`ConversationTables::configure()` le fait pour les conversations. Donnez-lui la plateforme en second argument : sous
+MySQL et MariaDB, les agents se comparent alors octet par octet, comme les participants des conversations.
+
+Gardez les tables sur la connexion des conversations, `phil_conversation.connection`. Sur deux connexions, un courriel
+et sa réponse, ou un déplacement et le départ des agents, ne sont plus gardés ensemble : un échec entre les deux laisse
+l'un sans l'autre.
 
 | Colonne | Contenu |
 |---|---|
@@ -63,6 +68,35 @@ Sans l'ORM, `HelpdeskTables::configure()` les ajoute à un `Schema`, chacune qui
 | `message_id` | Le `Message-ID` du courriel, sans chevrons et en minuscules, sa clé primaire |
 | `conversation_id` | La demande à laquelle il appartient |
 | `noted_at` | Quand il a été noté, en UTC |
+
+`phil_helpdesk_agent`, les agents que le service d'assistance a fait entrer dans la conversation de chaque demande, et
+qu'il en fait sortir :
+
+| Colonne | Contenu |
+|---|---|
+| `conversation_id` | La demande ; avec `agent`, la clé primaire |
+| `agent` | L'identifiant de l'agent |
+
+## Mettre à niveau depuis la 0.3
+
+La migration crée `phil_helpdesk_agent`, vide. Remplissez-la dans la même migration avec les agents des demandes déjà
+répondues, sinon ils restent dans les conversations quand leur demande est déplacée :
+
+```sql
+INSERT INTO phil_helpdesk_agent (conversation_id, agent)
+SELECT t.conversation_id, p.participant
+FROM phil_helpdesk_ticket t
+INNER JOIN phil_conversation_participant p ON p.conversation_id = t.conversation_id
+WHERE p.left_at IS NULL AND (t.requester IS NULL OR p.participant <> t.requester);
+```
+
+Chaque participant autre que le demandeur est pris pour un agent. Quand des conversations commencées ailleurs ont été
+adoptées comme demandes, un groupe ou un clavardage, relisez les lignes de leurs autres participants, qui partiraient
+avec les agents.
+
+La requête ne fait sortir personne : une demande déplacée avant la mise à niveau garde les agents de son ancienne file
+jusqu'à son prochain déplacement. Appelez `releaseAgent()` une fois pour chacun d'eux, et pour chaque agent qui a perdu
+un rôle — voyez [Demandes](requests.md#les-agents).
 
 ## Les routes
 

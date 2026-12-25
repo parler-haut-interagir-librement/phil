@@ -10,6 +10,7 @@ use Phil\ConversationBundle\Application\ConversationLimits;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Domain\Exception\InvalidConversation;
 use Phil\ConversationBundle\Domain\Exception\InvalidParticipant;
+use Phil\ConversationBundle\Domain\Exception\WritingRefused;
 use Phil\ConversationBundle\Domain\Model\Message;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
 use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
@@ -139,7 +140,7 @@ final readonly class LiveChat
      * Writes the visitor's message in their open chat.
      *
      * @throws ChatNotFound        when the token does not open the chat
-     * @throws ChatNotOpen         when the chat is closed
+     * @throws ChatNotOpen         when the chat is closed, or the request it became
      * @throws InvalidConversation when the conversation bundle refuses the message
      */
     public function visitorSay(string $chat, #[SensitiveParameter] string $token, string $body): Message
@@ -150,7 +151,7 @@ final readonly class LiveChat
             throw ChatNotOpen::closed($found->id->value);
         }
 
-        $message = $this->conversations->reply($found->id, $found->visitor, $body);
+        $message = $this->write($found, $found->visitor, $body);
         $this->touch($found->id);
 
         return $message;
@@ -298,7 +299,7 @@ final readonly class LiveChat
      * Writes the agent's message in a chat they hold.
      *
      * @throws ChatNotFound        when no chat has this identifier
-     * @throws ChatNotOpen         when the chat is closed, or waits for an agent
+     * @throws ChatNotOpen         when the chat is closed, or the request it became, or waits for an agent
      * @throws NotAssigned         when another agent holds it
      * @throws InvalidConversation when the conversation bundle refuses the message
      */
@@ -306,7 +307,7 @@ final readonly class LiveChat
     {
         $agent = $this->agent($agent);
         $found = $this->held($chat, $agent);
-        $message = $this->conversations->reply($found->id, $agent, $body);
+        $message = $this->write($found, $agent, $body);
         $this->touch($found->id);
 
         return $message;
@@ -451,6 +452,19 @@ final readonly class LiveChat
     {
         if (\count($this->store->activeOf($agent)) >= $this->limits->agentChats) {
             throw AgentAtCapacity::of($this->limits->agentChats);
+        }
+    }
+
+    /**
+     * @throws ChatNotOpen when a guard of the conversations refuses the message: phil/helpdesk-bundle closes that of a
+     *                     closed request
+     */
+    private function write(Chat $chat, ParticipantId $author, string $body): Message
+    {
+        try {
+            return $this->conversations->reply($chat->id, $author, $body);
+        } catch (WritingRefused) {
+            throw ChatNotOpen::closed($chat->id->value);
         }
     }
 

@@ -16,6 +16,7 @@
 | `Domain\Model\Ticket` | A request: its conversation, queue, status, requester, assignee and moments |
 | `Domain\ValueObject\QueueName` | The name of a queue |
 | `Domain\ValueObject\MessageId` | The identifier of an email, from its headers |
+| `Domain\ValueObject\NotedMail` | An email noted for a request, and when |
 | `Domain\Ticket\Status` | `New`, `Open`, `Waiting`, `Resolved` or `Closed` |
 | `Domain\Repository\TicketRepository` | The store of the requests |
 | `Domain\Repository\MailThreadRepository` | The store of the request each email belongs to |
@@ -29,7 +30,7 @@
 
 | Class | Role |
 |---|---|
-| `Application\Helpdesk` | The entry point: open, adopt, answer, withdraw, the desk, reply, canned replies, assign, move, transitions, the mails of a request |
+| `Application\Helpdesk` | The entry point: open, adopt, answer, withdraw, the desk, reply, canned replies, assign, move, release an agent, transitions, follow a message, the mails of a request |
 | `Application\TicketWorkflow` | The state machine `phil_helpdesk_ticket` and its marking store |
 | `Application\Queues`, `Queue` | The queues of the configuration |
 | `Application\CannedReply` | A canned reply offered: its identifier and label |
@@ -42,6 +43,8 @@
 
 | Class | Role |
 |---|---|
+| `Infrastructure\Conversation\ClosedRequestGuard` | Closes the conversation of a closed request |
+| `Infrastructure\Conversation\FollowMessages` | Has the help desk follow the messages written elsewhere |
 | `Infrastructure\Doctrine\HelpdeskTables` | The tables, added to a `Schema` |
 | `Infrastructure\Doctrine\DbalTicketRepository` | The DBAL store of the requests |
 | `Infrastructure\Doctrine\DbalMailThreadRepository` | The DBAL store of the mails |
@@ -71,3 +74,4 @@
 | `templates/desk.html.twig`, `ticket.html.twig` | The agents' desk |
 | `templates/_status.html.twig` | The status of a request, the recipe `Badge` |
 | `translations/phil_helpdesk.en.php`, `phil_helpdesk.fr.php` | The labels |
+| `translations/phil_notifications.en.php`, `phil_notifications.fr.php` | The texts of the notification |

@@ -8,6 +8,7 @@ use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Domain\Exception\ConversationException;
 use Phil\ConversationBundle\Domain\Exception\InvalidConversation;
+use Phil\ConversationBundle\Domain\Exception\NotAParticipant;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
 use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 use Phil\HelpdeskBundle\Application\Helpdesk;
@@ -114,7 +115,12 @@ final readonly class RequesterController
         $requester = $this->participant();
         $ticket = $this->ticket($id, $requester);
         $this->trust($request);
-        $this->conversations->markRead($ticket->conversation, $requester, $request->request->getInt('up_to'));
+
+        try {
+            $this->conversations->markRead($ticket->conversation, $requester, $request->request->getInt('up_to'));
+        } catch (NotAParticipant) {
+            // A requester who left the conversation has no read state to keep.
+        }
 
         if (\in_array('text/html', $request->getAcceptableContentTypes(), true)) {
             return new RedirectResponse($this->urls->generate(self::REQUEST_ROUTE, ['id' => $ticket->conversation->value]), Response::HTTP_SEE_OTHER);
@@ -155,10 +161,11 @@ final readonly class RequesterController
 
     private function page(Ticket $ticket, ParticipantId $requester, ?string $error, int $status = Response::HTTP_OK): Response
     {
+        // The request is theirs: they read it even after they left its conversation.
         return $this->render('@PhilHelpdesk/request.html.twig', [
             'ticket' => $ticket,
-            'conversation' => $this->conversations->open($ticket->conversation, $requester),
-            'messages' => $this->conversations->thread($ticket->conversation, $requester),
+            'conversation' => $this->conversations->conversation($ticket->conversation) ?? throw new NotFoundHttpException('No such request.'),
+            'messages' => $this->conversations->messages($ticket->conversation, Helpdesk::PAGE_SIZE),
             'participations' => $this->conversations->participants($ticket->conversation),
             'me' => $requester,
             'queue' => $this->queues->get($ticket->queue()),

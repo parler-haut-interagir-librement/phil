@@ -31,13 +31,13 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
-        "phil/helpdesk-bundle": "^0.3.1@dev",
+        "phil/helpdesk-bundle": "^0.4@dev",
         "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2"
     },
     "conflict": {
-        "phil/helpdesk-bundle": "<0.3.1"
+        "phil/helpdesk-bundle": "<0.4"
     },
     "suggest": {
         "phil/helpdesk-bundle": "To hand an offline chat to the help desk as a request, nothing copied"

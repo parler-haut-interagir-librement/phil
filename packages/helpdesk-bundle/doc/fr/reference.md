@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a84b76dbb0521137c4fd88778540fdaf1950981dea1e08028d545bfac036f283 -->
+<!-- phil-dev source-sha256=933492e67e3f73b0cf12df0db21bd90c60c48e59318ffaabf6b262f3ad1dcabb -->
 # Référence
 
 ## Bundle
@@ -17,6 +17,7 @@
 | `Domain\Model\Ticket` | Une demande : sa conversation, sa file, son statut, son demandeur, son responsable et ses instants |
 | `Domain\ValueObject\QueueName` | Le nom d'une file |
 | `Domain\ValueObject\MessageId` | L'identifiant d'un courriel, tiré de ses en-têtes |
+| `Domain\ValueObject\NotedMail` | Un courriel noté pour une demande, et quand |
 | `Domain\Ticket\Status` | `New`, `Open`, `Waiting`, `Resolved` ou `Closed` |
 | `Domain\Repository\TicketRepository` | Le dépôt des demandes |
 | `Domain\Repository\MailThreadRepository` | Le dépôt de la demande à laquelle appartient chaque courriel |
@@ -30,7 +31,7 @@
 
 | Classe | Rôle |
 |---|---|
-| `Application\Helpdesk` | Le point d'entrée : ouvrir, adopter, répondre, retirer, le bureau, répondre en tant qu'agent, réponses types, assigner, déplacer, transitions, les courriels d'une demande |
+| `Application\Helpdesk` | Le point d'entrée : ouvrir, adopter, répondre, retirer, le bureau, répondre en tant qu'agent, réponses types, assigner, déplacer, libérer un agent, transitions, suivre un message, les courriels d'une demande |
 | `Application\TicketWorkflow` | La machine à états `phil_helpdesk_ticket` et son magasin de marquage |
 | `Application\Queues`, `Queue` | Les files de la configuration |
 | `Application\CannedReply` | Une réponse type proposée : son identifiant et son libellé |
@@ -43,6 +44,8 @@
 
 | Classe | Rôle |
 |---|---|
+| `Infrastructure\Conversation\ClosedRequestGuard` | Ferme la conversation d'une demande fermée |
+| `Infrastructure\Conversation\FollowMessages` | Fait suivre au service d'assistance les messages écrits ailleurs |
 | `Infrastructure\Doctrine\HelpdeskTables` | Les tables, ajoutées à un `Schema` |
 | `Infrastructure\Doctrine\DbalTicketRepository` | Le dépôt DBAL des demandes |
 | `Infrastructure\Doctrine\DbalMailThreadRepository` | Le dépôt DBAL des courriels |
@@ -72,3 +75,4 @@
 | `templates/desk.html.twig`, `ticket.html.twig` | Le bureau des agents |
 | `templates/_status.html.twig` | Le statut d'une demande, la recette `Badge` |
 | `translations/phil_helpdesk.en.php`, `phil_helpdesk.fr.php` | Les libellés |
+| `translations/phil_notifications.en.php`, `phil_notifications.fr.php` | Les textes de la notification |

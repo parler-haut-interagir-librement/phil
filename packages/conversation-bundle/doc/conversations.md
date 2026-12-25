@@ -26,12 +26,13 @@ $group = $conversations->startGroup($ada, [$bob, ParticipantId::fromString('memb
 
 A direct conversation between two participants is unique: whoever writes first starts it, and a later
 `startDirect()`, either way, writes in it and brings back a participant who left. When both write their first message
-at once, the store refuses the second conversation, removes it and `startDirect()` writes in the one the other started;
-one `ConversationStarted` is dispatched. A group conversation holds 2 to
+at once, the store refuses the second conversation, keeps nothing of it and `startDirect()` writes in the one the other
+started; one `ConversationStarted` is dispatched. A group conversation holds 2 to
 `limits.group_size` participants, its author included; the others are given once each, the author left out.
 
 A body is trimmed and may not be empty nor longer than `limits.body_length` characters; a subject is trimmed, empty
-means none, and may not be longer than `limits.subject_length`. Each refusal throws `InvalidConversation`.
+means none, and may not be longer than `limits.subject_length`. Bytes that are not UTF-8 are replaced first, as
+`mb_scrub()` does. Each refusal throws `InvalidConversation`.
 
 ## Who may write to whom
 
@@ -73,9 +74,13 @@ $conversations->markRead($direct->id, $ada, end($page)->sequence()); // read up 
 
 Only the active participants of a conversation read and write it; anyone else, and a conversation that does not exist,
 meet `NotAParticipant`, the same for both. Each message has a sequence, given when it is kept, which orders the
-conversation and serves as the cursor of the pages. A message whose author's data was erased keeps its place with a
-null author and body. `markRead()` reads up to the sequence given, never past the last message, or up to the last
-message without one: a message that came after the page shown stays unread.
+conversation and serves as the cursor of the pages. A message whose author's data was erased keeps its place with a null
+author and body, and the conversation they opened loses its subject. `markRead()` reads up to the sequence given, never
+past the last message, or up to the last message without one: a message that came after the page shown stays unread.
+
+Reading, muting, leaving and writing each change only their own part of a participation: a page that marks a
+conversation read at the moment its reader leaves it does not bring them back. A message and an erasure of its author
+come one after the other: the erasure wipes the message, or the message is refused with `NotAParticipant`.
 
 ## The inbox
 

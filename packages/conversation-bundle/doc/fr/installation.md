@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68dd5fd53fae379bcb6feb81e7ed2b29ed350beb0c5b478a6b68f32680564d69 -->
+<!-- phil-dev source-sha256=dc6ec779c145f4890948bfebb726983cc8855c6b5072495271126ef3b564fb3d -->
 # Installation
 
 ## Prérequis
@@ -189,6 +189,24 @@ ALTER TABLE phil_conversation_reception
 
 D'ici là, `Conversations` ne donne à un participant rien d'une autre graphie, mais effacer `Ada` efface encore les
 messages et les participations de `ada` : migrez avant le prochain effacement.
+
+#### Les sujets des personnes déjà effacées
+
+Un effacement d'une version antérieure laissait le sujet que la personne avait écrit. Cette requête, la même sur MySQL,
+MariaDB, PostgreSQL et SQLite, vide le sujet de chaque conversation dont le premier message n'a plus d'auteur ;
+ajoutez-la à la migration :
+
+```sql
+UPDATE phil_conversation SET subject = NULL, subject_key = NULL
+WHERE EXISTS (
+    SELECT 1 FROM phil_conversation_message m
+    WHERE m.conversation_id = phil_conversation.id AND m.author IS NULL
+        AND NOT EXISTS (
+            SELECT 1 FROM phil_conversation_message e
+            WHERE e.conversation_id = m.conversation_id AND e.seq < m.seq
+        )
+);
+```
 
 ## Les routes
 

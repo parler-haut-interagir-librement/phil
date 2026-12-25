@@ -37,17 +37,43 @@ The help desk notes which request each email belongs to, by its `Message-ID`, so
 `In-Reply-To` or `References` (RFC 5322, section 3.6.4) even when its subject is that of another:
 
 ```php
-$helpdesk->noteMail($id, $sent->getHeaders()->get('Message-ID')->getBodyAsString()); // a mail sent about the request
+$helpdesk->noteMail($id, $messageId);               // a mail about the request
 $helpdesk->ofMail($inReplyTo, $references);         // the request a mail replies to, or null
 $helpdesk->answerByMail($requester, $reply, $messageId, $inReplyTo, $references);
+$helpdesk->answerMail($id, $requester, $reply, $messageId); // a request the application found by itself
+$helpdesk->openByMail($requester, QueueName::fromString('support'), $subject, $body, $messageId);
 ```
+
+A mail sent about a request takes an identifier the application writes, noted before the mail leaves, so that a reply
+finds its request even when the worker stops between the two:
+
+```php
+// One identifier for each mail, the same when it is sent again: the request and the message it tells about.
+$messageId = \sprintf('%s.%d@desk.example.org', $id->value, $message->sequence());
+
+$helpdesk->noteMail($id, $messageId);
+$email->getHeaders()->addIdHeader('Message-ID', $messageId);
+$mailer->send($email);
+```
+
+A mail sent again after a failure keeps its identifier and its request; the requester may still receive it twice. Some
+providers write an identifier of their own over it: note that one too, `SentMessage::getMessageId()`, in a listener of
+the `SentMessageEvent` of Symfony Mailer.
 
 `ofMail()` looks up `In-Reply-To`, then the latest hundred `References` from the latest; identifiers are compared
 without angle brackets and in lowercase, and one no server could have written is passed over. A mail noted already keeps
-its first request: a forged identifier never moves a thread. `answerByMail()` adds the reply as the requester's answer
-— the request must be theirs and not closed, as on its page — and notes the reply's own `Message-ID`, so that a mail
-handed twice is answered once; it gives back null when the mail replies to no request, for the application to open one.
-phil/inbound-mail-bundle gives a handler these headers already read.
+its first request: a forged identifier never moves a thread. `answerByMail()` adds the reply as the requester's answer —
+the request must be theirs and not closed, as on its page —; it gives back null when the mail replies to no request, for
+the application to open one with `openByMail()`. phil/inbound-mail-bundle gives a handler these headers already read.
+
+These three methods note the mail's own `Message-ID` and do their work in one transaction, both or neither: a mail
+handed twice, even to two workers at once, is answered or opens a request once, and a mail handed again after a failure
+is not lost. The listeners of `MessageSent`, of `TicketOpened` and of the workflow then run inside that transaction: a
+mail one of them sends right away is not called back when the transaction is, so send it through Messenger. A mail
+without a readable identifier is answered each time it comes.
+
+The notes live as long as their request, and go when its requester's data is erased: a late reply then opens a new
+request.
 
 ## The requester
 
@@ -57,6 +83,12 @@ $helpdesk->ofRequester($id, $requester);            // one of them; someone else
 $helpdesk->answer($id, $requester, 'Any news?');
 $helpdesk->withdraw($id, $requester);               // closes it
 ```
+
+A requester who left the conversation still reads their request, and answering brings them back into it.
+
+What the requester writes in the conversation itself, on the pages of phil/conversation-bundle or in a live chat,
+counts as an answer: the request comes back to the agents. A message of anyone else there only notes that the request
+changed.
 
 ## The agents
 
@@ -71,13 +103,31 @@ $ticket = $helpdesk->forAgent($id);                 // a request of another queu
 $helpdesk->reply($id, $agent, 'We are on it.');     // joins the conversation, assigns it to them if it was to nobody
 $helpdesk->replyWith($id, $agent, 'thanks', 'fr');  // a canned reply, written for the request
 $helpdesk->assign($id, $colleague, $agent);         // the colleague joins the conversation; null unassigns
-$helpdesk->move($id, QueueName::fromString('tech')); // to another queue they work
+$helpdesk->move($id, QueueName::fromString('tech'), $agent); // to another queue they work, assigned to nobody
 $helpdesk->apply($id, 'resolve');                   // take, resolve, reopen or close
 $helpdesk->transitions($ticket);                    // those they may apply now
 ```
 
 An agent who answers or is assigned joins the conversation: they receive its next messages, and the requester sees
 them as a participant. A request of a queue the agent does not work throws `TicketNotFound`, as one that does not exist.
+
+The agents the help desk brought into the conversation leave it, and read it no more, when the request leaves them:
+
+- moved to another queue, it loses its assignee and all of them leave;
+- assigned to someone else, or to nobody, the assignee it had leaves.
+
+Someone who took part in the conversation before it became a request stays, as the requester does. The help desk does
+not see a role withdrawn: the application says it.
+
+```php
+$helpdesk->releaseAgent($agent, [QueueName::fromString('billing')]); // the queues they work no more, or every queue without them
+```
+
+## Two people at once
+
+Each change is made on the request as it is kept at that moment, under a lock: a request withdrawn while an agent
+answers stays closed, one moved stays in its new queue, and a requester erased stays erased. An agent who assigns, moves
+or changes a request that left their queues meanwhile is told it does not exist.
 
 ## The workflow
 
@@ -93,8 +143,9 @@ The status moves through the Symfony Workflow state machine `phil_helpdesk_ticke
 | `close` | new, open, waiting, resolved | closed | by an agent, or the requester |
 
 A closed request takes no more messages: an answer or a reply throws `TransitionRefused`, as a transition the workflow
-does not allow from where the request stands. The workflow dispatches the events of the component through the
-application's event dispatcher, so a guard holds a transition and a listener follows it:
+does not allow from where the request stands. Its conversation is closed too: a message written there without the help
+desk throws the `WritingRefused` of phil/conversation-bundle. The workflow dispatches the events of the component
+through the application's event dispatcher, so a guard holds a transition and a listener follows it:
 
 ```php
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -110,13 +161,17 @@ final class CloseAfterTheSurvey
 }
 ```
 
+The guards and the listeners run while the request is locked, inside the transaction that changes it: keep them short,
+and leave slow work to Messenger. A listener that fails undoes the change.
+
 `workflow.announce` is not dispatched unless `workflow_announce` is true
 ([Configuration](configuration.md#workflow_announce)): after each transition, it would ask every guard of the
 transitions then enabled.
 
 ## Events
 
-`TicketOpened` follows each request opened, `TicketAssigned` each assignment, both by identifiers only; the messages
+`TicketOpened` follows each request opened, `TicketAssigned` each assignment, and each move that takes the request from
+its assignee when `move()` is told who moves it, both by identifiers only; the messages
 of a request are the `MessageSent` of phil/conversation-bundle, and its changes of status the events of the workflow.
 
 ## The link to a request in a mail

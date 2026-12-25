@@ -37,6 +37,7 @@ return [
     'desk.erased' => 'Erased',
     'desk.next' => 'Next page',
     'ticket.requester' => 'Requester',
+    'ticket.untitled' => 'Request without a subject',
     'ticket.reply' => 'Answer',
     'ticket.canned' => 'Or a canned reply',
     'ticket.own_words' => 'My own words',

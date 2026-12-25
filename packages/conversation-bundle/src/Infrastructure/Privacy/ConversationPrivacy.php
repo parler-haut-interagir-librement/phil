@@ -27,9 +27,9 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * The conversations' part of an access or erasure request, the data subject being the participant's identifier. The
  * export gives the conversations the person took part in, the messages they wrote, opened, and their reception
  * settings. The erasure wipes the body and author of their messages — the others keep the conversation, a message
- * shown as erased —, removes their participations and settings, the hash of the pair of each direct
- * conversation of theirs, and the conversations left without anyone. A data subject that cannot be a participant holds
- * nothing here.
+ * shown as erased — and the subject of the conversations they opened, removes their participations and settings, the
+ * hash of the pair of each direct conversation of theirs, and the conversations left without anyone. A data subject
+ * that cannot be a participant holds nothing here.
  */
 final readonly class ConversationPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -111,7 +111,7 @@ final readonly class ConversationPrivacy implements PersonalDataExporter, Person
         return [
             'id' => $entry->conversation->id->value,
             'kind' => $entry->conversation->kind->value,
-            'subject' => $entry->conversation->subject(),
+            'subject' => $this->text($entry->conversation->subject()),
             'joined_at' => $this->moment($entry->participation->joinedAt),
             'left_at' => $this->moment($entry->participation->leftAt()),
             'muted' => $entry->participation->isMuted(),
@@ -127,8 +127,16 @@ final readonly class ConversationPrivacy implements PersonalDataExporter, Person
             'conversation' => $message->conversation->value,
             'id' => $message->id->value,
             'sent_at' => $this->moment($message->sentAt),
-            'body' => $message->body,
+            'body' => $this->text($message->body),
         ];
+    }
+
+    /**
+     * A text kept before the bytes that are not UTF-8 were replaced on writing would make the export fail.
+     */
+    private function text(?string $text): ?string
+    {
+        return null === $text ? null : mb_scrub($text, 'UTF-8');
     }
 
     private function moment(?DateTimeImmutable $moment): ?string

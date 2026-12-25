@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62ef877adcd922fc14db8581e4fd80bddf24ca65deb251db705e050fb7e608ff -->
+<!-- phil-dev source-sha256=4fc1426142f8efe2fc858b0d86574ce6c0af2416d36a718f524b291d7f8a433f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,31 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `Helpdesk::releaseAgent()` fait sortir un agent qui a perdu un rôle des demandes de ses files.
+- `Helpdesk::answerMail()` et `openByMail()` répondent à une demande et en ouvrent une par courriel, une seule fois par
+  `Message-ID` ; `follow()` suit un message écrit hors du service d'assistance.
+- Le titre et le corps de la notification d'une assignation, en anglais et en français : le bundle en déclarait le type
+  sans eux, et l'agent lisait `phil_helpdesk.assigned.title`.
 
 ### Modifié
 
+- **Migration.** La nouvelle table `phil_helpdesk_agent` note les agents que le service d'assistance fait entrer dans
+  les conversations. Remplissez-la pour les demandes déjà répondues. `HelpdeskTables::configure()` prend la plateforme
+  en second argument facultatif ; une application qui l'appelle la lui donne. Voir
+  [Mettre à niveau depuis la 0.3](doc/fr/installation.md#mettre-à-niveau-depuis-la-03).
+- **Rupture.** `TicketRepository` a `add()` et `change()` à la place de `save()`, ainsi que `enter()`, `exit()`,
+  `agents()` et `conversationsOfAgent()` ; `MailThreadRepository` a `claim()`, `ofRequests()` et `forgetRequests()`.
+  `HelpdeskPrivacy` prend le dépôt des courriels en second argument.
+- **Rupture.** Une demande déplacée vers une autre file n'est assignée à personne. `move()` prend la personne qui la
+  déplace en troisième argument facultatif, et diffuse `TicketAssigned` avec elle quand la demande avait un responsable.
+- Les gardes et les écouteurs du workflow s'exécutent dans la transaction qui change la demande, et un écouteur qui
+  échoue annule le changement. Voir [le workflow](doc/fr/requests.md#le-workflow).
+- L'exportation des données d'une personne a la clé `mails`, les courriels notés pour les demandes qu'elle a ouvertes,
+  et donne les demandes auxquelles elle a répondu comme agent sous le rôle `agent`.
 - `phil/conversation-bundle` 0.3 demande les blocages entre membres : installez `phil/user-blocks-bundle`, ou nommez votre
   propre service. Voir
   [sa configuration](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/fr/configuration.md#user_blocks).
@@ -21,8 +42,33 @@ La prochaine version est la 0.3.1-alpha.
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
   aucune plus ancienne.
 
+### Corrigé
+
+- Deux changements à la fois se défaisaient : une demande retirée pendant qu'un agent répondait se rouvrait, une demande
+  déplacée revenait à son ancienne file, et un demandeur effacé entre-temps revenait dans la ligne. Chaque changement se
+  fait sur la demande lue sous un verrou.
+- Un courriel dont le traitement échouait à mi-chemin recevait deux réponses, ou ouvrait deux demandes, à son retour, et
+  deux workers avec le même courriel répondaient chacun. Le courriel est noté avec sa réponse ou sa demande, les deux ou
+  aucun.
+- Un demandeur qui avait quitté la conversation de sa demande tombait sur une erreur en ouvrant sa page et en répondant,
+  par courriel aussi. Il la lit, et sa réponse l'y ramène.
+- Ce que le demandeur écrivait dans la conversation même, sur les pages de `phil/conversation-bundle` ou dans un
+  clavardage, laissait la demande en attente. Son message ramène la demande aux agents.
+- La page d'une demande sans objet avait pour titre « Demandeur », ou rien. C'est « Demande sans objet ».
+- L'exemple qui note les courriels envoyés appelait une méthode que le `SentMessage` de Symfony n'a pas. Voir
+  [Les réponses par courriel](doc/fr/requests.md#les-réponses-par-courriel), où le courriel est noté avant son envoi.
+
 ### Sécurité
 
+- Un agent continuait de lire une demande, et d'en recevoir les messages, après son déplacement vers une file qu'il ne
+  travaille pas ou son assignation à une autre personne. Les agents que le service d'assistance a fait entrer dans la
+  conversation la quittent maintenant. Une demande déplacée avant la mise à niveau garde ses anciens agents tant que
+  `releaseAgent()` n'est pas appelée pour eux.
+- Un agent pouvait changer une demande qui venait de quitter ses files. La file est vérifiée de nouveau sur la demande
+  lue sous le verrou.
+- Une demande fermée prenait des messages écrits hors du service d'assistance. Sa conversation est fermée aussi.
+- L'effacement d'une personne laissait les courriels notés pour ses demandes, dont les identifiants peuvent contenir un
+  nom ou une adresse. Ils sont supprimés, et exportés.
 - Refuse `phil/notifications-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 - Afficher une demande ne marque plus sa conversation lue : `RequesterController::show()` écrivait l'état de lecture
@@ -31,7 +77,7 @@ La prochaine version est la 0.3.1-alpha.
   `phil/conversation-bundle` soumet le formulaire à l'ouverture de la page ; sans lui, le demandeur emploie le bouton
   « Marquer comme lue ». Une application qui surcharge `request.html.twig` y ajoute ce formulaire.
 - Exige `phil/conversation-bundle` 0.3.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
-  acceptées.
+  acceptées. Elle efface l'objet d'une demande avec son demandeur : les agents le lisaient encore après l'effacement.
 
 ## 0.3.0-alpha - 2026-12-22
 

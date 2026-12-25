@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4abaac5462981a337296cb61228992c6685d22904517ea713fdd691af6c5f9b1 -->
+<!-- phil-dev source-sha256=a79553f77e35446f6e87c575cbb47e61c206a066221fd2f8fe7ca5c41fbf597a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,10 @@ La prochaine version est la 0.3.0-alpha.
   ou un filtre de mots-clés fait taire la notification. La page d'une conversation et les réglages de réception y
   bloquent et y débloquent. Voyez [qui peut écrire à qui](doc/fr/conversations.md#qui-peut-écrire-à-qui).
 - Les ports `ParticipantInteractions` et `BlockList`, pour une application qui garde ses blocages ailleurs.
+- `WritingGuard`, consultée avant chaque message conservé dans une conversation qui existe : un paquet bâti sur le
+  bundle ferme par elle ses conversations, y compris sur les pages du bundle. `Conversations` prend les gardes en
+  sixième argument. Voyez [Fermer une conversation](doc/fr/building-on.md#fermer-une-conversation).
+- `startOpen()` accepte l'identifiant de la conversation en quatrième argument.
 
 ### Modifié
 
@@ -37,9 +41,21 @@ La prochaine version est la 0.3.0-alpha.
   [Mettre à niveau depuis la 0.2](doc/fr/installation.md#mettre-à-niveau-depuis-la-02).
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+- **Rupture.** `ConversationRepository` a une méthode par action : `start()`, `append()`, `join()`, `rejoin()`,
+  `read()`, `mute()` et `leave()` remplacent `save()`, `saveParticipation()` et `add()`. `ConversationStarted` est émis
+  une fois le premier message conservé, juste avant son `MessageSent`. Voyez
+  [les dépôts](doc/fr/extension-points.md#conversationrepository-et-receptionrepository).
 
 ### Corrigé
 
+- Un sujet ou un corps avec des octets qui ne sont pas de l'UTF-8 était gardé tel quel, et faisait échouer l'exportation
+  des données du membre et la suppression de son compte. Les octets sont remplacés à l'écriture, et dans l'exportation
+  des textes déjà gardés.
+- Deux écritures simultanées se défaisaient l'une l'autre : une page qui marquait une conversation comme lue, ou la
+  mettait en sourdine, y ramenait un participant en train de la quitter. Chaque écriture ne change que sa part de la
+  participation.
+- La notification d'un nouveau message montrait les clés `phil_conversation.message.title` et `.body` tant que
+  l'application ne les traduisait pas. Le bundle les donne en anglais et en français.
 - Une conversation ouverte charge les derniers messages chaque fois que sa connexion au hub Mercure s'ouvre : ceux qui
   avaient été envoyés pendant une coupure manquaient jusqu'au suivant quand le hub ne les avait plus à rejouer. Un hub
   qui répondait par une erreur laissait la page sans temps réel ; la connexion est rouverte. Voyez
@@ -109,6 +125,11 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Sécurité
 
+- L'effacement d'un membre laissait le sujet des conversations qu'il avait ouvertes, lisible par les autres. Il est vidé
+  avec ses messages ; un groupe perd son sujet avec la personne qui l'a ouvert. Pour les personnes déjà effacées,
+  ajoutez [cette requête](doc/fr/installation.md#les-sujets-des-personnes-déjà-effacées) à la migration.
+- Un message, une lecture ou une sourdine au moment de l'effacement de son auteur réécrivait le participant effacé.
+  L'effacement attend le message et le vide, ou le message est refusé.
 - Refuse `phil/notifications-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 - Sur MySQL et MariaDB, deux participants dont les identifiants ne diffèrent que par la casse ou les accents n'en

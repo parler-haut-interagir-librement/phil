@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Logging\Middleware as LoggingMiddleware;
+use Phil\ConversationBundle\Application\Event\MessageSent;
 use Phil\ConversationBundle\Domain\Exception\NotAParticipant;
 use Phil\ConversationBundle\Domain\Model\Message;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
@@ -16,13 +17,16 @@ use Phil\HelpdeskBundle\Application\Helpdesk;
 use Phil\HelpdeskBundle\Domain\Exception\InvalidQueue;
 use Phil\HelpdeskBundle\Domain\Exception\TicketNotFound;
 use Phil\HelpdeskBundle\Domain\Exception\TransitionRefused;
+use Phil\HelpdeskBundle\Domain\Model\Ticket;
 use Phil\HelpdeskBundle\Domain\Ticket\Status;
 use Phil\HelpdeskBundle\Domain\ValueObject\MessageId;
+use Phil\HelpdeskBundle\Domain\ValueObject\NotedMail;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalMailThreadRepository;
 use Phil\HelpdeskBundle\Tests\Unit\Fixture\Desk;
 use Phil\HelpdeskBundle\Tests\Unit\Fixture\RecordingSql;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * A conversation started elsewhere taken as a request, and the emails of a request found by `In-Reply-To` or
@@ -226,7 +230,7 @@ final class AdoptionAndMailTest extends TestCase
         self::assertSame([], $desk->connection->fetchAllNumeric('SELECT message_id FROM phil_helpdesk_mail'));
     }
 
-    public function testAMailNotedAlreadyAndAnEmptyLookupWriteAndAskNothing(): void
+    public function testAMailNotedAlreadyKeepsItsRequestAndAnEmptyLookupAsksNothing(): void
     {
         $sql = new RecordingSql();
         $configuration = new Configuration();
@@ -244,8 +248,133 @@ final class AdoptionAndMailTest extends TestCase
         $mails->note($mail, ConversationId::generate(), new DateTimeImmutable('2026-11-13 10:01:00 UTC'));
         self::assertNull($mails->find([]));
 
-        self::assertSame(['SELECT 1 FROM phil_helpdesk_mail WHERE message_id = ?'], $sql->statements, 'one read, no insert the key would refuse, no lookup of nothing');
+        self::assertSame(['INSERT INTO phil_helpdesk_mail (message_id, conversation_id, noted_at) VALUES (?, ?, ?)'], $sql->statements, 'one insert the key refuses, no lookup of nothing');
         self::assertSame($request->value, $mails->find([$mail])?->value);
+    }
+
+    public function testAnAnswerThatFailedIsKeptOnceWhenItsMailComesBack(): void
+    {
+        $desk = new Desk();
+        $request = $desk->open('ada');
+        $desk->helpdesk->reply($request, Desk::id('agent-1'), 'Which invoice?');
+        $desk->helpdesk->noteMail($request, 'reply-1@desk.example');
+        $this->failOnce($desk, MessageSent::class);
+
+        try {
+            $desk->helpdesk->answerByMail(Desk::id('ada'), 'The one of March.', 'answer-1@mail.example', 'reply-1@desk.example');
+            self::fail('The failure was swallowed.');
+        } catch (RuntimeException) {
+        }
+
+        self::assertCount(2, $this->bodies($desk, $request));
+        self::assertNull($desk->helpdesk->ofMail('answer-1@mail.example'));
+
+        foreach ([1, 2] as $time) {
+            $answered = $desk->helpdesk->answerByMail(Desk::id('ada'), 'The one of March.', 'answer-1@mail.example', 'reply-1@desk.example');
+            self::assertSame([$request->value, Status::Open], [$answered?->conversation->value, $answered?->status()], 'time '.$time);
+        }
+
+        self::assertSame(['My invoice is wrong', 'Which invoice?', 'The one of March.'], $this->bodies($desk, $request));
+    }
+
+    public function testARequestThatFailedToOpenOpensOnceWhenItsMailComesBack(): void
+    {
+        $desk = new Desk();
+        $this->failOnce($desk, TicketOpened::class);
+        $open = static fn (string $who = 'ada', ?string $mail = '<new-1@mail.example>'): Ticket => $desk->helpdesk->openByMail(Desk::id($who), Desk::queue('billing'), 'Invoice', 'It is wrong.', $mail);
+
+        try {
+            $open();
+            self::fail('The failure was swallowed.');
+        } catch (RuntimeException) {
+        }
+
+        self::assertSame([], $desk->tickets->concerning(Desk::id('ada')));
+        self::assertSame([], $desk->conversations->inbox(Desk::id('ada')));
+
+        $opened = $open();
+        self::assertSame(['billing', 'ada', Status::New], [$opened->queue()->value, $opened->requester()?->value, $opened->status()]);
+        self::assertSame('Invoice', $desk->conversations->conversation($opened->conversation)?->subject());
+        self::assertSame(['It is wrong.'], $this->bodies($desk, $opened->conversation));
+        self::assertEquals($opened, $open());
+        self::assertEquals([$opened], $desk->helpdesk->requests(Desk::id('ada')));
+
+        $open('ada', null);
+        $open('ada', 'no identifier');
+        self::assertCount(3, $desk->helpdesk->requests(Desk::id('ada')), 'without an identifier, nothing tells two mails apart');
+
+        $this->expectException(TicketNotFound::class);
+
+        $open('mallory');
+    }
+
+    public function testAMailNotedElsewhereAnswersNoOneElsesRequest(): void
+    {
+        $desk = new Desk();
+        $mine = $desk->open('ada');
+        $bobs = $desk->open('bob');
+        $desk->helpdesk->noteMail($bobs, 'answer-1@mail.example');
+
+        try {
+            $desk->helpdesk->answerMail($mine, Desk::id('ada'), 'Hi', 'answer-1@mail.example');
+            self::fail("A mail noted for someone else's request was answered.");
+        } catch (TicketNotFound $ticketNotFound) {
+            self::assertStringContainsString($bobs->value, $ticketNotFound->getMessage());
+        }
+
+        self::assertCount(1, $this->bodies($desk, $mine));
+    }
+
+    public function testWithoutTheStoreOfTheMailsAMailIsAnsweredAndOpensEachTime(): void
+    {
+        $desk = new Desk();
+        $helpdesk = new Helpdesk($desk->tickets, $desk->conversations, $desk->queues, $desk->access, $desk->clock);
+        $opened = $helpdesk->openByMail(Desk::id('ada'), Desk::queue('billing'), 'Invoice', 'It is wrong.', 'new-1@mail.example');
+
+        $helpdesk->answerMail($opened->conversation, Desk::id('ada'), 'Again', 'answer-1@mail.example');
+        $helpdesk->answerMail($opened->conversation, Desk::id('ada'), 'Again', 'answer-1@mail.example');
+
+        self::assertCount(3, $this->bodies($desk, $opened->conversation));
+    }
+
+    public function testTheMailsOfTheRequestsAreListedAndForgotten(): void
+    {
+        $desk = new Desk();
+        $first = $desk->open('ada');
+        $second = $desk->open('bob');
+        $desk->helpdesk->noteMail($first, 'b@desk.example');
+        $desk->helpdesk->noteMail($first, 'a@desk.example');
+        $desk->clock->modify('-1 minute');
+        $desk->helpdesk->noteMail($first, 'c@desk.example');
+        $desk->helpdesk->noteMail($second, 'd@desk.example');
+        $desk->connection->insert('phil_helpdesk_mail', ['message_id' => 'not a mail', 'conversation_id' => $first->value, 'noted_at' => '2026-11-13 10:00:00']);
+
+        $names = static fn (array $conversations): array => array_map(static fn (NotedMail $noted): string => $noted->mail->value.' '.$noted->notedAt->format('H:i e'), $desk->mails->ofRequests($conversations));
+
+        self::assertSame(['c@desk.example 09:59 UTC', 'a@desk.example 10:00 UTC', 'b@desk.example 10:00 UTC'], $names([$first]));
+        self::assertSame($first->value, $desk->mails->ofRequests([$first])[0]->conversation->value);
+        self::assertCount(4, $names([$second, $first]));
+        self::assertSame([], $names([]));
+
+        $desk->mails->forgetRequests([]);
+        $desk->mails->forgetRequests([$first]);
+        self::assertSame(['d@desk.example 09:59 UTC'], $names([$second, $first]));
+    }
+
+    public function testAMailIsClaimedOnceWithItsWork(): void
+    {
+        $desk = new Desk();
+        $id = $desk->open();
+        $mail = MessageId::fromHeader('m1@desk.example');
+        self::assertInstanceOf(MessageId::class, $mail);
+        $done = 0;
+        $work = static function () use (&$done): void {
+            ++$done;
+        };
+
+        self::assertTrue($desk->mails->claim($mail, $id, $desk->clock->now(), $work));
+        self::assertFalse($desk->mails->claim($mail, $id, $desk->clock->now(), $work));
+        self::assertSame(1, $done);
     }
 
     public function testNothingNeedsADispatcherToAdopt(): void
@@ -255,6 +384,21 @@ final class AdoptionAndMailTest extends TestCase
         $chat = $desk->conversations->startOpen(Desk::id('visitor-1'), null, 'Hello');
 
         self::assertSame('visitor-1', $helpdesk->adopt($chat->id, Desk::id('visitor-1'), Desk::queue('billing'))->requester()?->value);
+    }
+
+    /**
+     * @param class-string $event
+     */
+    private function failOnce(Desk $desk, string $event): void
+    {
+        $failed = false;
+        $desk->dispatcher->addListener($event, static function () use (&$failed): void {
+            if (!$failed) {
+                $failed = true;
+
+                throw new RuntimeException('The worker stopped.');
+            }
+        });
     }
 
     /**

@@ -8,6 +8,7 @@ use Phil\ConversationBundle\Application\Contract\ConversationReader;
 use Phil\ConversationBundle\Application\Contract\CurrentParticipant;
 use Phil\ConversationBundle\Application\Contract\ParticipantDirectory;
 use Phil\ConversationBundle\Application\Conversations;
+use Phil\ConversationBundle\Application\Event\MessageSent;
 use Phil\HelpdeskBundle\Application\Contract\CannedReplies;
 use Phil\HelpdeskBundle\Application\Contract\QueueAccess;
 use Phil\HelpdeskBundle\Application\Helpdesk;
@@ -15,6 +16,8 @@ use Phil\HelpdeskBundle\Application\NoCannedReplies;
 use Phil\HelpdeskBundle\Application\Queues;
 use Phil\HelpdeskBundle\Domain\Repository\MailThreadRepository;
 use Phil\HelpdeskBundle\Domain\Repository\TicketRepository;
+use Phil\HelpdeskBundle\Infrastructure\Conversation\ClosedRequestGuard;
+use Phil\HelpdeskBundle\Infrastructure\Conversation\FollowMessages;
 use Phil\HelpdeskBundle\Infrastructure\DependencyInjection\HelpdeskServices;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalMailThreadRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalTicketRepository;
@@ -78,9 +81,22 @@ final class HelpdeskServicesTest extends TestCase
         self::assertEquals([$connection], $container->getDefinition(SchemaListener::class)->getArguments());
 
         $privacy = $container->getDefinition(HelpdeskPrivacy::class);
-        self::assertEquals([new Reference(TicketRepository::class)], $privacy->getArguments());
+        self::assertEquals([new Reference(TicketRepository::class), new Reference(MailThreadRepository::class)], $privacy->getArguments());
         self::assertSame([[]], $privacy->getTag(HelpdeskServices::EXPORTER_TAG));
         self::assertSame([[]], $privacy->getTag(HelpdeskServices::ERASER_TAG));
+    }
+
+    public function testTheMessagesOfTheRequestsAreGuardedAndFollowed(): void
+    {
+        $container = $this->load([self::CONFIG]);
+
+        $guard = $container->getDefinition(ClosedRequestGuard::class);
+        self::assertEquals([new Reference(TicketRepository::class)], $guard->getArguments());
+        self::assertSame([[]], $guard->getTag('phil_conversation.writing_guard'));
+
+        $follower = $container->getDefinition(FollowMessages::class);
+        self::assertEquals([new Reference(Helpdesk::class)], $follower->getArguments());
+        self::assertSame([['event' => MessageSent::class]], $follower->getTag('kernel.event_listener'));
     }
 
     public function testThePagesAreWired(): void

@@ -366,7 +366,7 @@ final class HelpdeskTest extends TestCase
 
     public function testNothingNeedsADispatcher(): void
     {
-        $desk = new Desk(['billing']);
+        $desk = new Desk(['billing', 'tech']);
         $helpdesk = new Helpdesk($desk->tickets, $desk->conversations, $desk->queues, $desk->access, $desk->clock, new NoCannedReplies());
 
         $ticket = $helpdesk->open(Desk::id('ada'), Desk::queue('billing'), 'Invoice', 'Wrong');
@@ -374,6 +374,10 @@ final class HelpdeskTest extends TestCase
         $helpdesk->assign($ticket->conversation, Desk::id('agent-2'), Desk::id('agent-1'));
 
         self::assertSame('agent-2', $desk->tickets->find($ticket->conversation)?->assignee()?->value);
+
+        $helpdesk->move($ticket->conversation, Desk::queue('tech'), Desk::id('lead'));
+
+        self::assertSame('tech', $desk->tickets->find($ticket->conversation)?->queue()->value);
     }
 
     public function testTheQueuesOfAnAgentFormAList(): void
@@ -390,11 +394,7 @@ final class HelpdeskTest extends TestCase
         $id = $desk->open('ada');
         $desk->tickets->forget(Desk::id('ada'));
 
-        $ticket = $desk->tickets->find($id);
-        self::assertInstanceOf(Ticket::class, $ticket);
-        self::assertNull($ticket->requester());
-
-        $desk->tickets->save($ticket);
+        self::assertNull($desk->tickets->change($id, static fn (Ticket $ticket) => $ticket->assign(Desk::id('agent-1')))?->requester());
 
         self::assertNull($desk->tickets->find($id)?->requester());
     }

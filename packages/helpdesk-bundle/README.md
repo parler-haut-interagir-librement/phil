@@ -21,10 +21,10 @@ volunteers of an association. The requesters' pages and the agents' desk work wi
 buttons, statuses, fields and text areas with the recipes of the kit, installed by the Symfony UX Toolkit; with
 EasyAdminBundle, the desk is also grafted on every dashboard, in its layout, through the same services.
 
-The bundle keeps its table through DBAL, without the ORM, so that a long queue is read by page. phil/notifications-bundle
-and phil/privacy-bundle are optional: with the first, an agent is notified of a request someone else assigned to them;
-with the last, the requests take part in the export and the erasure of a member's data. The services keep no state
-between requests and are safe in a long-running worker.
+The bundle keeps its tables through DBAL, without the ORM, so that a long queue is read by page.
+phil/notifications-bundle and phil/privacy-bundle are optional: with the first, an agent is notified of a request
+someone else assigned to them; with the last, the requests take part in the export and the erasure of a member's data.
+The services keep no state between requests and are safe in a long-running worker.
 
 ## Status
 
@@ -49,7 +49,7 @@ between requests and are safe in a long-running worker.
 
 | Document | What it covers |
 |---|---|
-| [Installation](doc/installation.md) | Requirements, the table, the routes, the recipes of the kit, EasyAdmin, the recipe. |
+| [Installation](doc/installation.md) | Requirements, the tables, the routes, the recipes of the kit, EasyAdmin, the recipe. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Requests](doc/requests.md) | Opening, answering, the desk, assigning, moving, the workflow and its events, the pages. |
 | [Canned replies](doc/canned-replies.md) | The templates of the configuration, and the port that replaces them. |

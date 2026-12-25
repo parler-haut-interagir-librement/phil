@@ -9,11 +9,13 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\ConversationBundle\Application\Contract\MessageSealer;
 use Phil\ConversationBundle\Domain\Conversation\Kind;
 use Phil\ConversationBundle\Domain\Exception\DirectConversationExists;
+use Phil\ConversationBundle\Domain\Exception\NotAParticipant;
 use Phil\ConversationBundle\Domain\Model\Conversation;
 use Phil\ConversationBundle\Domain\Model\Message;
 use Phil\ConversationBundle\Domain\Model\Participation;
@@ -28,7 +30,11 @@ use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
  * subjects and bodies sealed by the `MessageSealer`, each bound to its row, the name of its master key kept beside it;
  * moments in UTC. A direct conversation carries a key made of the hash of its two participants, unique, so that two
  * participants share a single direct conversation. When two requests start it at once, the later one finds the key
- * taken: it removes the conversation it was writing and says so, under a savepoint when a transaction is open.
+ * taken: nothing of the conversation it was writing is kept, and it says so, under a savepoint when a transaction is
+ * open.
+ *
+ * Each write changes only what its action changes, so that two of them at once never undo each other. `append()` and
+ * `forget()` lock the participation first, then the conversation.
  *
  * A row read for a participant is kept only when it names exactly that one: tables created before they compared
  * participants byte by byte also answer for `Ada` when asked for `ada`.
@@ -54,32 +60,34 @@ final readonly class DbalConversationRepository implements ConversationRepositor
     }
 
     #[Override]
-    public function save(Conversation $conversation): void
+    public function start(Conversation $conversation, array $participations, Message $message): void
     {
         $subject = $conversation->subject();
         $values = [
+            'id' => $conversation->id->value,
+            'kind' => $conversation->kind->value,
+            'direct_key' => $conversation->isGroup() ? null : self::directKey(...array_map(static fn (Participation $participation): ParticipantId => $participation->participant, $participations)),
             'subject' => null === $subject ? null : $this->sealer->seal($subject, self::subjectContext($conversation->id)),
             'subject_key' => null === $subject ? null : $this->sealer->currentKey(),
+            'started_at' => $conversation->startedAt,
+            'last_message_at' => $conversation->lastMessageAt(),
+            'last_sequence' => $conversation->lastSequence(),
         ];
+        $sealed = $this->sealed($message);
 
-        if (!$this->exists($conversation->id)) {
-            $this->connection->insert(ConversationTables::CONVERSATION, $values + [
-                'id' => $conversation->id->value,
-                'kind' => $conversation->kind->value,
-                'direct_key' => null,
-                'started_at' => $conversation->startedAt,
-                'last_message_at' => $conversation->lastMessageAt(),
-                'last_sequence' => $conversation->lastSequence(),
-            ], ['started_at' => Types::DATETIME_UTC_IMMUTABLE, 'last_message_at' => Types::DATETIME_UTC_IMMUTABLE]);
-        } else {
-            $this->connection->update(ConversationTables::CONVERSATION, $values, ['id' => $conversation->id->value]);
-            // Two messages written at once: the later sequence stays the last, whichever request saves first.
-            $this->connection->executeStatement(
-                'UPDATE '.ConversationTables::CONVERSATION.' SET last_sequence = ?, last_message_at = ? WHERE id = ? AND last_sequence < ?',
-                [$conversation->lastSequence(), $conversation->lastMessageAt(), $conversation->id->value, $conversation->lastSequence()],
-                [ParameterType::INTEGER, Types::DATETIME_UTC_IMMUTABLE, ParameterType::STRING, ParameterType::INTEGER],
-            );
-        }
+        $this->connection->transactional(function (Connection $connection) use ($values, $participations, $message, $sealed): void {
+            try {
+                $connection->insert(ConversationTables::CONVERSATION, $values, ['started_at' => Types::DATETIME_UTC_IMMUTABLE, 'last_message_at' => Types::DATETIME_UTC_IMMUTABLE]);
+            } catch (UniqueConstraintViolationException) {
+                throw DirectConversationExists::create();
+            }
+
+            foreach ($participations as $participation) {
+                $this->join($participation);
+            }
+
+            $this->insert($message, $sealed);
+        });
     }
 
     #[Override]
@@ -109,31 +117,69 @@ final readonly class DbalConversationRepository implements ConversationRepositor
     }
 
     #[Override]
-    public function saveParticipation(Participation $participation): void
+    public function append(Message $message): void
     {
-        $key = ['conversation_id' => $participation->conversation->value, 'participant' => $participation->participant->value];
-        $values = ['read_up_to' => $participation->readUpTo(), 'muted' => $participation->isMuted(), 'left_at' => $participation->leftAt()];
-        $types = ['muted' => Types::BOOLEAN, 'left_at' => Types::DATETIME_UTC_IMMUTABLE, 'joined_at' => Types::DATETIME_UTC_IMMUTABLE];
+        // Sealed before the transaction: a key management service may take its time, and the rows stay locked meanwhile.
+        $sealed = $this->sealed($message);
 
-        if (0 === $this->connection->update(ConversationTables::PARTICIPANT, $values, $key, $types) && !$this->participation($participation->conversation, $participation->participant) instanceof Participation) {
-            $this->connection->insert(ConversationTables::PARTICIPANT, $key + $values + ['joined_at' => $participation->joinedAt], $types);
-            $this->direct($participation->conversation);
-        }
+        $this->connection->transactional(function (Connection $connection) use ($message, $sealed): void {
+            $author = $message->author?->value;
+            $active = $connection->fetchOne(
+                'SELECT participant FROM '.ConversationTables::PARTICIPANT.' WHERE conversation_id = ? AND participant = ? AND left_at IS NULL'.$this->locking(),
+                [$message->conversation->value, $author],
+            );
+
+            if ($active !== $author) {
+                throw NotAParticipant::of($message->conversation->value);
+            }
+
+            $this->insert($message, $sealed);
+        });
     }
 
     #[Override]
-    public function add(Message $message): void
+    public function join(Participation $participation): void
     {
-        $this->connection->insert(ConversationTables::MESSAGE, [
-            'id' => $message->id->value,
-            'conversation_id' => $message->conversation->value,
-            'author' => $message->author?->value,
-            'body' => null === $message->body ? null : $this->sealer->seal($message->body, self::messageContext($message->id)),
-            'body_key' => null === $message->body ? null : $this->sealer->currentKey(),
-            'sent_at' => $message->sentAt,
-        ], ['sent_at' => Types::DATETIME_UTC_IMMUTABLE]);
+        $this->connection->insert(ConversationTables::PARTICIPANT, [
+            'conversation_id' => $participation->conversation->value,
+            'participant' => $participation->participant->value,
+            'joined_at' => $participation->joinedAt,
+            'read_up_to' => $participation->readUpTo(),
+            'muted' => $participation->isMuted(),
+            'left_at' => $participation->leftAt(),
+        ], ['muted' => Types::BOOLEAN, 'left_at' => Types::DATETIME_UTC_IMMUTABLE, 'joined_at' => Types::DATETIME_UTC_IMMUTABLE]);
+    }
 
-        $message->numbered(self::integer($this->connection->lastInsertId()));
+    #[Override]
+    public function rejoin(ConversationId $id, ParticipantId $participant): void
+    {
+        $this->connection->update(ConversationTables::PARTICIPANT, ['left_at' => null], $this->place($id, $participant));
+    }
+
+    #[Override]
+    public function read(ConversationId $id, ParticipantId $participant, int $upTo): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE '.ConversationTables::PARTICIPANT.' SET read_up_to = ? WHERE conversation_id = ? AND participant = ? AND read_up_to < ?',
+            [$upTo, $id->value, $participant->value, $upTo],
+            [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER],
+        );
+    }
+
+    #[Override]
+    public function mute(ConversationId $id, ParticipantId $participant, bool $muted): void
+    {
+        $this->connection->update(ConversationTables::PARTICIPANT, ['muted' => $muted], $this->place($id, $participant), ['muted' => Types::BOOLEAN]);
+    }
+
+    #[Override]
+    public function leave(ConversationId $id, ParticipantId $participant, DateTimeImmutable $at): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE '.ConversationTables::PARTICIPANT.' SET left_at = ? WHERE conversation_id = ? AND participant = ? AND left_at IS NULL',
+            [$at, $id->value, $participant->value],
+            [Types::DATETIME_UTC_IMMUTABLE, ParameterType::STRING, ParameterType::STRING],
+        );
     }
 
     #[Override]
@@ -172,13 +218,13 @@ final readonly class DbalConversationRepository implements ConversationRepositor
 
         $rows = $this->connection->fetchAllAssociative($this->connection->getDatabasePlatform()->modifyLimitQuery($sql.' ORDER BY c.last_sequence DESC', $limit), $parameters, $types);
 
-        return array_map(fn (array $row): InboxEntry => new InboxEntry($this->conversation($row), $this->participationOf($row), self::integer($row['unread'])), $this->naming($participant, 'participant', $rows));
+        return array_map(fn (array $row): InboxEntry => new InboxEntry($this->conversation($row), $this->participationOf($row), $this->integer($row['unread'])), $this->naming($participant, 'participant', $rows));
     }
 
     #[Override]
     public function unreadConversations(ParticipantId $participant): int
     {
-        return self::integer($this->connection->fetchOne(
+        return $this->integer($this->connection->fetchOne(
             'SELECT COUNT(*) FROM '.ConversationTables::PARTICIPANT.' p JOIN '.ConversationTables::CONVERSATION.' c ON c.id = p.conversation_id'
             .' WHERE p.participant = ? AND p.left_at IS NULL AND c.last_sequence > p.read_up_to',
             [$participant->value],
@@ -208,15 +254,17 @@ final readonly class DbalConversationRepository implements ConversationRepositor
     #[Override]
     public function forget(ParticipantId $participant): array
     {
-        return $this->connection->transactional(static function (Connection $connection) use ($participant): array {
-            $conversations = array_map(self::text(...), $connection->fetchFirstColumn('SELECT conversation_id FROM '.ConversationTables::PARTICIPANT.' WHERE participant = ?', [$participant->value]));
+        return $this->connection->transactional(function (Connection $connection) use ($participant): array {
+            // Locked first, as in `append()`: a message being kept ends before the erasure, which then wipes it.
+            $conversations = array_map($this->text(...), $connection->fetchFirstColumn('SELECT conversation_id FROM '.ConversationTables::PARTICIPANT.' WHERE participant = ?'.$this->locking(), [$participant->value]));
+            $this->forgetSubjects($connection, $participant, $conversations);
             $messages = $connection->executeStatement('UPDATE '.ConversationTables::MESSAGE.' SET author = NULL, body = NULL, body_key = NULL WHERE author = ?', [$participant->value]);
             $participations = $connection->executeStatement('DELETE FROM '.ConversationTables::PARTICIPANT.' WHERE participant = ?', [$participant->value]);
             $removed = 0;
 
             if ([] !== $conversations) {
                 $connection->executeStatement('UPDATE '.ConversationTables::CONVERSATION.' SET direct_key = NULL WHERE id IN (?)', [$conversations], [ArrayParameterType::STRING]);
-                $empty = array_map(self::text(...), $connection->fetchFirstColumn(
+                $empty = array_map($this->text(...), $connection->fetchFirstColumn(
                     'SELECT c.id FROM '.ConversationTables::CONVERSATION.' c WHERE c.id IN (?) AND NOT EXISTS (SELECT 1 FROM '.ConversationTables::PARTICIPANT.' p WHERE p.conversation_id = c.id)',
                     [$conversations],
                     [ArrayParameterType::STRING],
@@ -228,7 +276,7 @@ final readonly class DbalConversationRepository implements ConversationRepositor
                 }
             }
 
-            return ['messages' => self::integer($messages), 'participations' => self::integer($participations), 'conversations' => self::integer($removed)];
+            return ['messages' => $this->integer($messages), 'participations' => $this->integer($participations), 'conversations' => $this->integer($removed)];
         });
     }
 
@@ -260,38 +308,78 @@ final readonly class DbalConversationRepository implements ConversationRepositor
     }
 
     /**
-     * Gives a direct conversation its key once its two participants are in. A key another conversation holds already
-     * removes this one, which has no message yet, and throws.
+     * Wipes the subjects the participant wrote: those of the conversations whose first message is theirs, and of the
+     * conversations of theirs that hold no message, whose author nothing tells.
      *
-     * @throws DirectConversationExists when the two participants already share another direct conversation
+     * @param list<string> $conversations those the participant took part in
      */
-    private function direct(ConversationId $id): void
+    private function forgetSubjects(Connection $connection, ParticipantId $participant, array $conversations): void
     {
-        if (Kind::Direct->value !== $this->connection->fetchOne('SELECT kind FROM '.ConversationTables::CONVERSATION.' WHERE id = ? AND direct_key IS NULL', [$id->value])) {
-            return;
+        $opened = $connection->fetchFirstColumn(
+            'SELECT m.conversation_id FROM '.ConversationTables::MESSAGE.' m WHERE m.author = ? AND NOT EXISTS (SELECT 1 FROM '.ConversationTables::MESSAGE.' e WHERE e.conversation_id = m.conversation_id AND e.seq < m.seq)',
+            [$participant->value],
+        );
+        $silent = $connection->fetchFirstColumn(
+            'SELECT c.id FROM '.ConversationTables::CONVERSATION.' c WHERE c.id IN (?) AND NOT EXISTS (SELECT 1 FROM '.ConversationTables::MESSAGE.' m WHERE m.conversation_id = c.id)',
+            [$conversations],
+            [ArrayParameterType::STRING],
+        );
+
+        $connection->executeStatement('UPDATE '.ConversationTables::CONVERSATION.' SET subject = NULL, subject_key = NULL WHERE id IN (?)', [[...$opened, ...$silent]], [ArrayParameterType::STRING]);
+    }
+
+    /**
+     * @return array{body?: string, body_key?: string}
+     */
+    private function sealed(Message $message): array
+    {
+        return null === $message->body
+            ? []
+            : ['body' => $this->sealer->seal($message->body, self::messageContext($message->id)), 'body_key' => $this->sealer->currentKey()];
+    }
+
+    /**
+     * Inserts the message, numbers it, and moves the marks of its conversation and of its author up to it.
+     *
+     * @param array{body?: string, body_key?: string} $sealed
+     */
+    private function insert(Message $message, array $sealed): void
+    {
+        $this->connection->insert(ConversationTables::MESSAGE, $sealed + [
+            'id' => $message->id->value,
+            'conversation_id' => $message->conversation->value,
+            'author' => $message->author?->value,
+            'sent_at' => $message->sentAt,
+        ], ['sent_at' => Types::DATETIME_UTC_IMMUTABLE]);
+        $message->numbered($this->integer($this->connection->lastInsertId()));
+
+        // Two messages written at once: the later sequence stays the last, whichever request saves first.
+        $this->connection->executeStatement(
+            'UPDATE '.ConversationTables::CONVERSATION.' SET last_sequence = ?, last_message_at = ? WHERE id = ? AND last_sequence < ?',
+            [$message->sequence(), $message->sentAt, $message->conversation->value, $message->sequence()],
+            [ParameterType::INTEGER, Types::DATETIME_UTC_IMMUTABLE, ParameterType::STRING, ParameterType::INTEGER],
+        );
+
+        if ($message->author instanceof ParticipantId) {
+            $this->read($message->conversation, $message->author, $message->sequence());
         }
+    }
 
-        $participants = array_map(self::text(...), $this->connection->fetchFirstColumn('SELECT participant FROM '.ConversationTables::PARTICIPANT.' WHERE conversation_id = ?', [$id->value]));
+    /**
+     * What ends a query whose rows stay locked until the transaction ends; SQLite, which knows no such lock, writes
+     * one transaction at a time.
+     */
+    private function locking(): string
+    {
+        return $this->connection->getDatabasePlatform() instanceof SQLitePlatform ? '' : ' FOR UPDATE';
+    }
 
-        if (2 !== \count($participants)) {
-            return;
-        }
-
-        $key = self::directKey(ParticipantId::fromString($participants[0]), ParticipantId::fromString($participants[1]));
-
-        try {
-            // A transaction of its own, or a savepoint in the caller's: the refused update leaves the caller's open.
-            $this->connection->transactional(static function (Connection $connection) use ($key, $id): void {
-                $connection->update(ConversationTables::CONVERSATION, ['direct_key' => $key], ['id' => $id->value]);
-            });
-        } catch (UniqueConstraintViolationException) {
-            $this->connection->transactional(static function (Connection $connection) use ($id): void {
-                $connection->delete(ConversationTables::PARTICIPANT, ['conversation_id' => $id->value]);
-                $connection->delete(ConversationTables::CONVERSATION, ['id' => $id->value]);
-            });
-
-            throw DirectConversationExists::create();
-        }
+    /**
+     * @return array{conversation_id: string, participant: string}
+     */
+    private function place(ConversationId $id, ParticipantId $participant): array
+    {
+        return ['conversation_id' => $id->value, 'participant' => $participant->value];
     }
 
     /**
@@ -304,26 +392,21 @@ final readonly class DbalConversationRepository implements ConversationRepositor
         return array_values(array_filter($rows, static fn (array $row): bool => $row[$column] === $participant->value));
     }
 
-    private function exists(ConversationId $id): bool
-    {
-        return false !== $this->connection->fetchOne('SELECT 1 FROM '.ConversationTables::CONVERSATION.' WHERE id = ?', [$id->value]);
-    }
-
     /**
      * @param array<string, mixed> $row
      */
     private function conversation(array $row): Conversation
     {
-        $id = ConversationId::fromString(self::text($row['id']));
-        $subject = null === $row['subject'] ? null : $this->sealer->open(self::text($row['subject']), self::subjectContext($id));
+        $id = ConversationId::fromString($this->text($row['id']));
+        $subject = null === $row['subject'] ? null : $this->sealer->open($this->text($row['subject']), self::subjectContext($id));
 
         return new Conversation(
             $id,
-            Kind::from(self::text($row['kind'])),
+            Kind::from($this->text($row['kind'])),
             $subject,
             $this->instant($row['started_at']),
             $this->instant($row['last_message_at']),
-            self::integer($row['last_sequence']),
+            $this->integer($row['last_sequence']),
         );
     }
 
@@ -333,10 +416,10 @@ final readonly class DbalConversationRepository implements ConversationRepositor
     private function participationOf(array $row): Participation
     {
         return new Participation(
-            ConversationId::fromString(self::text($row['conversation_id'])),
-            ParticipantId::fromString(self::text($row['participant'])),
+            ConversationId::fromString($this->text($row['conversation_id'])),
+            ParticipantId::fromString($this->text($row['participant'])),
             $this->instant($row['joined_at']),
-            self::integer($row['read_up_to']),
+            $this->integer($row['read_up_to']),
             (bool) $this->connection->convertToPHPValue($row['muted'], Types::BOOLEAN),
             null === $row['left_at'] ? null : $this->instant($row['left_at']),
         );
@@ -347,15 +430,15 @@ final readonly class DbalConversationRepository implements ConversationRepositor
      */
     private function message(array $row): Message
     {
-        $id = MessageId::fromString(self::text($row['id']));
+        $id = MessageId::fromString($this->text($row['id']));
 
         return new Message(
             $id,
-            ConversationId::fromString(self::text($row['conversation_id'])),
-            null === $row['author'] ? null : ParticipantId::fromString(self::text($row['author'])),
-            null === $row['body'] ? null : $this->sealer->open(self::text($row['body']), self::messageContext($id)),
+            ConversationId::fromString($this->text($row['conversation_id'])),
+            null === $row['author'] ? null : ParticipantId::fromString($this->text($row['author'])),
+            null === $row['body'] ? null : $this->sealer->open($this->text($row['body']), self::messageContext($id)),
             $this->instant($row['sent_at']),
-            self::integer($row['seq']),
+            $this->integer($row['seq']),
         );
     }
 
@@ -367,12 +450,12 @@ final readonly class DbalConversationRepository implements ConversationRepositor
         return $instant;
     }
 
-    private static function integer(mixed $value): int
+    private function integer(mixed $value): int
     {
         return is_numeric($value) ? (int) $value : 0;
     }
 
-    private static function text(mixed $value): string
+    private function text(mixed $value): string
     {
         return \is_scalar($value) ? (string) $value : '';
     }
