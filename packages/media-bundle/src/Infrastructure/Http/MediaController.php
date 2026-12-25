@@ -62,6 +62,9 @@ final readonly class MediaController
 
     private const int YEAR = 31_536_000;
 
+    /** Raised when the same file is rendered otherwise, for the caches to let go of what they kept: 2, upright. */
+    private const int RENDERING = 2;
+
     public function __construct(
         private MediaRepository $media,
         private MediaLibrary $library,
@@ -189,8 +192,8 @@ final readonly class MediaController
         // too; s-maxage implies proxy-revalidate (RFC 9111, 5.2.2.10).
         $response->setSharedMaxAge(0);
         $response->headers->addCacheControlDirective('immutable');
-        // The version is in the path; the focal point and the declared source type change a rendering without it.
-        $response->setEtag(hash('xxh128', json_encode([$request->getPathInfo(), $media->focalPoint(), $media->digitalSourceType(), $media->aiDisclosure()->value], \JSON_THROW_ON_ERROR)));
+        // The version is in the path; the focal point, the declared source type and the rendering itself change without it.
+        $response->setEtag(hash('xxh128', json_encode([self::RENDERING, $request->getPathInfo(), $media->focalPoint(), $media->digitalSourceType(), $media->aiDisclosure()->value], \JSON_THROW_ON_ERROR)));
 
         if (null !== $expires) {
             // Without it, a cache may serve a stale copy past the expiry, on an error of the origin (RFC 9111, 4.2.4).

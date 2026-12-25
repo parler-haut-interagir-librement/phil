@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=330330f4f8d80426eda3c802bd99bd4c6bf050d41113a061306febad5c4ae66b -->
+<!-- phil-dev source-sha256=c420441478485541853cd1b4b30ec9abe24d440a8934841cb7b82b3995cb4735 -->
 # phil/media-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/media-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/media-bundle)
@@ -70,6 +70,7 @@ quand on l'ouvre directement.
 | Comment un média a été fait, par un type de source numérique de l'IPTC de `phil/creation-disclosure` | Implémenté et testé |
 | La réserve de la fouille de données d'un média, `plus:DataMining`, par `DeclaredDataMining` | Implémenté et testé |
 | Ce type dans le XMP de chaque rendu, et aucune autre métadonnée : JPEG, PNG, WebP, AVIF | Implémenté et testé ; relu par ImageMagick et libheif |
+| Les photos rendues droites d'après leur orientation : JPEG, PNG, WebP, AVIF ; `phil:media:orientation` pour celles gardées avant | Implémenté et testé ; libvips par une doublure de ses outils |
 | L'original servi épuré de son EXIF, de sa position GPS, de ses miniatures, de son XMP et de son IPTC, sans être décodé de nouveau : JPEG, PNG, WebP, AVIF, GIF | Implémenté et testé |
 | Les fichiers qu'un PDF porte en lui, listés avant sa publication, doublons de nom marqués | Implémenté et testé |
 

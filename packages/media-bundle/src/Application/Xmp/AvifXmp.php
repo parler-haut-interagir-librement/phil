@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\MediaBundle\Application\Xmp;
 
+use Phil\MediaBundle\Domain\Media\Orientation;
+
 /**
  * An XMP packet in an AVIF image, as HEIF carries metadata: an item of type `mime` and content type
  * `application/rdf+xml` that describes the primary image (`cdsc`), its bytes in an `mdat` box appended to the file. The
@@ -116,6 +118,86 @@ final class AvifXmp
         }
 
         return $image;
+    }
+
+    /**
+     * The orientation of the primary item: its rotation, `irot`, counter-clockwise, then its mirror, `imir`. HEIC images
+     * are read too. Upright when the reader cannot follow the structure.
+     */
+    public static function orientation(string $image): Orientation
+    {
+        $children = self::meta($image)[3] ?? [];
+
+        if (!isset($children['pitm'], $children['iprp'])) {
+            return Orientation::Upright;
+        }
+
+        $boxes = IsoBoxes::read($image, $children['iprp'][2], $children['iprp'][3]) ?? [];
+        $primary = self::primary($image, $children['pitm']);
+        $properties = [];
+        $turns = 0;
+        $mirror = null;
+
+        foreach ($boxes as [$type, , $payload, $end]) {
+            if ('ipco' === $type) {
+                $properties = IsoBoxes::read($image, $payload, $end) ?? [];
+            }
+        }
+
+        foreach ($boxes as [$type, , $payload, $end]) {
+            foreach ('ipma' === $type ? self::associated(substr($image, $payload, $end - $payload), $primary) : [] as $index) {
+                $property = $properties[$index - 1] ?? null;
+
+                if ('irot' === ($property[0] ?? null)) {
+                    $turns = Bytes::bigEndian($image, $property[2], 1) & 3;
+                } elseif ('imir' === ($property[0] ?? null)) {
+                    $mirror = Bytes::bigEndian($image, $property[2], 1) & 1;
+                }
+            }
+        }
+
+        // By quarter turn: without a mirror, top for bottom (axis 0), left for right (axis 1).
+        [$plain, $topForBottom, $leftForRight] = [
+            [Orientation::Upright, Orientation::MirroredHalfTurn, Orientation::Mirrored],
+            [Orientation::CounterClockwise, Orientation::MirroredCounterClockwise, Orientation::MirroredClockwise],
+            [Orientation::HalfTurn, Orientation::Mirrored, Orientation::MirroredHalfTurn],
+            [Orientation::Clockwise, Orientation::MirroredClockwise, Orientation::MirroredCounterClockwise],
+        ][$turns];
+
+        return match ($mirror) {
+            null => $plain,
+            0 => $topForBottom,
+            default => $leftForRight,
+        };
+    }
+
+    /**
+     * The properties an `ipma` box gives an item, by their position in `ipco`, from 1.
+     *
+     * @return list<int>
+     */
+    private static function associated(string $box, ?int $item): array
+    {
+        $idSize = 0 === Bytes::bigEndian($box, 0, 1) ? 2 : 4;
+        // Bit 0 of the flags: an index of 15 bits, not 7, after the bit that says the property is essential.
+        [$indexSize, $mask] = 0 === (Bytes::bigEndian($box, 3, 1) & 1) ? [1, 0x7F] : [2, 0x7FFF];
+        $offset = 8;
+
+        while (isset($box[$offset])) {
+            $id = Bytes::bigEndian($box, $offset, $idSize);
+            $count = Bytes::bigEndian($box, $offset + $idSize, 1);
+            $offset += $idSize + 1;
+
+            if ($id === $item) {
+                $indexes = '' === ($bytes = substr($box, $offset, $count * $indexSize)) ? [] : str_split($bytes, $indexSize);
+
+                return array_map(static fn (string $index): int => Bytes::bigEndian($index, 0, $indexSize) & $mask, $indexes);
+            }
+
+            $offset += $count * $indexSize;
+        }
+
+        return [];
     }
 
     /**

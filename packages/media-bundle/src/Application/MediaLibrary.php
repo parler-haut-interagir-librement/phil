@@ -11,10 +11,12 @@ use Phil\MediaBundle\Application\Contract\DerivedFiles;
 use Phil\MediaBundle\Application\Contract\NamedMediaStorage;
 use Phil\MediaBundle\Application\Contract\SvgPurifier;
 use Phil\MediaBundle\Application\Pdf\PdfAttachments;
+use Phil\MediaBundle\Application\Xmp\ImageOrientation;
 use Phil\MediaBundle\Application\Xmp\PublicOriginal;
 use Phil\MediaBundle\Application\Xmp\SourceTypeXmp;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Exception\MediaInUse;
+use Phil\MediaBundle\Domain\Media\Orientation;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Model\MediaCollection;
 use Phil\MediaBundle\Domain\Repository\DerivedFilesDeletionRepository;
@@ -186,6 +188,50 @@ final readonly class MediaLibrary
     }
 
     /**
+     * The orientation the medium's file declares; upright for a file that is not an image of known size.
+     *
+     * @throws InvalidMedia when the file is missing
+     */
+    public function orientation(Media $media): Orientation
+    {
+        return null === $media->file()->width ? Orientation::Upright : ImageOrientation::read($this->original($media));
+    }
+
+    /**
+     * Corrects a medium kept before its orientation was read: its width and height, its tiny preview and, for a photo
+     * on its side, its focal point, chosen on that picture; everything rendered from its current version is deleted, to
+     * be rendered upright. Nothing is changed for an upright file.
+     *
+     * @return bool whether its focal point is to be looked at: it was moved, and nothing recorded tells whether that
+     *              was before the correction — a half-turn or a mirror keeps the width and the height, as a square does
+     *
+     * @throws InvalidMedia when the file is missing
+     */
+    public function straighten(Media $media): bool
+    {
+        $orientation = $this->orientation($media);
+
+        if (Orientation::Upright === $orientation) {
+            return false;
+        }
+
+        $file = $media->file();
+        $stored = @getimagesizefromstring($this->original($media));
+        $turned = false !== $stored && [$file->width, $file->height] === [$stored[0], $stored[1]] && $orientation->size($stored[0], $stored[1]) !== [$stored[0], $stored[1]];
+
+        if ($turned) {
+            $media->turn($orientation);
+        }
+
+        $media->forgetPreview();
+        $this->media->save($media);
+        $this->storage->deletePrefix(\sprintf('formats/%s/%d/', $media->id, $media->version()));
+        $this->placeholder($media);
+
+        return [0.5, 0.5] !== $media->focalPoint() && (!$orientation->swapsSides() || $file->width === $file->height);
+    }
+
+    /**
      * Deletes the medium, its versions, everything rendered from it, its record, then the files other packages derive
      * from it (`DerivedFiles`). A record that still shows it decides first: a column that restricts refuses the deletion
      * with `MediaInUse`, one set to `set_null` is emptied, one that keeps is left alone.
@@ -271,7 +317,8 @@ final readonly class MediaLibrary
     /**
      * The current version's file as the public is served it: an image stripped of its metadata — EXIF with its GPS
      * position and its thumbnail, XMP, IPTC, comments — without being decoded again, and marked with its declared
-     * digital source type and its data mining reservation when it declares them, the only metadata it keeps. Stripped the first time it is asked for, then
+     * digital source type and its data mining reservation when it declares them. With its orientation, without which a
+     * browser would show a photo on its side, they are the only metadata it keeps. Stripped the first time it is asked for, then
      * kept beside the formats of its version. An image the stripper cannot read is converted whole by the format
      * `original` instead, which keeps nothing either; a GIF image it cannot read is refused. Any other file is the file.
      *
@@ -295,8 +342,11 @@ final readonly class MediaLibrary
             $this->storage->deletePrefix(\sprintf('formats/%s/%d/original-public%s', $media->id, $media->version(), $variant));
             $original = $this->original($media);
             $type = array_search($mimeType, self::TYPES, true);
-            $served = PublicOriginal::strip($original, $mimeType) ?? $this->converted($media, $original, $type);
+            $stripped = PublicOriginal::strip($original, $mimeType);
+            $served = $stripped ?? $this->converted($media, $original, $type);
             $served = null === $packet || false === $type ? $served : SourceTypeXmp::embed($served, $type, $packet);
+            // Written last, for the packet replaces any EXIF; a converted image is upright already.
+            $served = null === $stripped ? $served : ImageOrientation::write($served, $mimeType, ImageOrientation::read($original));
             $this->storage->write($key, $served);
         }
 
@@ -506,8 +556,9 @@ final readonly class MediaLibrary
         }
 
         $dimensions = @getimagesize($path);
+        [$width, $height] = false === $dimensions ? [null, null] : ImageOrientation::read($contents)->size($dimensions[0], $dimensions[1]);
 
-        return [FileInfo::of($filename, $mimeType, $size, false === $dimensions ? null : $dimensions[0], false === $dimensions ? null : $dimensions[1]), $contents];
+        return [FileInfo::of($filename, $mimeType, $size, $width, $height), $contents];
     }
 
     /**

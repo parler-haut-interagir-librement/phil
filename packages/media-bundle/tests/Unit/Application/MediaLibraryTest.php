@@ -13,8 +13,10 @@ use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaReference;
 use Phil\MediaBundle\Application\MediaReferences;
 use Phil\MediaBundle\Application\NoMediaReferences;
+use Phil\MediaBundle\Application\Xmp\ImageOrientation;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Exception\MediaInUse;
+use Phil\MediaBundle\Domain\Media\Orientation;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Model\MediaCollection;
 use Phil\MediaBundle\Domain\Model\MediaVersion;
@@ -24,6 +26,7 @@ use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Oriented;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
@@ -339,6 +342,39 @@ final class MediaLibraryTest extends TestCase
 
         self::assertEqualsWithDelta(time(), $media->updatedAt()->getTimestamp(), 5);
         self::assertSame(['image/webp', 'image/avif', 'image/jpeg', 'image/png'], array_values(MediaLibrary::TYPES));
+    }
+
+    public function testAPhotoIsRecordedAsItIsSeen(): void
+    {
+        foreach (Orientation::cases() as $orientation) {
+            foreach (['jpg' => Oriented::jpeg($orientation), 'avif' => Oriented::avif($orientation)] as $extension => $photo) {
+                $file = $this->library->upload(Images::file($photo), 'photo.'.$extension)->file();
+                self::assertSame([96, 48], [$file->width, $file->height], $orientation->name);
+            }
+        }
+
+        $heic = $this->library->upload(Images::file(Oriented::heic()), 'photo.heic')->file();
+        self::assertSame(['image/heic', 96, 48], [$heic->mimeType, $heic->width, $heic->height]);
+    }
+
+    public function testThePublicOriginalKeepsItsOrientationAlone(): void
+    {
+        foreach (Orientation::cases() as $orientation) {
+            $served = $this->library->publicOriginal($this->library->upload(Images::file(Oriented::jpeg($orientation)), 'photo.jpg'));
+
+            self::assertSame($orientation, ImageOrientation::read($served));
+            self::assertStringNotContainsString('hil', $served);
+        }
+    }
+
+    public function testAPublicOriginalConvertedWholeIsUprightAlready(): void
+    {
+        // Without its end, the stripper refuses the file and GD still reads it.
+        $media = $this->library->upload(Images::file(substr(Oriented::jpeg(Orientation::Clockwise), 0, -2)), 'photo.jpg');
+        $served = $this->library->publicOriginal($media);
+
+        self::assertSame(Orientation::Upright, ImageOrientation::read($served));
+        self::assertSame([96, 48, Oriented::QUARTERS], Oriented::seen($served));
     }
 
     /**

@@ -11,10 +11,12 @@ use Phil\MediaBundle\Application\Transform\Resize;
 use Phil\MediaBundle\Application\Transform\Thumbnail;
 use Phil\MediaBundle\Application\Transform\Widen;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Media\Orientation;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Image\ImageProcessors;
 use Phil\MediaBundle\Infrastructure\Image\VipsImageProcessor;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Oriented;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -311,6 +313,33 @@ final class VipsImageProcessorTest extends TestCase
             self::assertIsArray($size, $type);
             self::assertSame([320, 220, 'image/'.$type], [$size[0], $size[1], $size['mime']], $type);
         }
+    }
+
+    public function testAPhotoIsTurnedUprightBeforeItsSteps(): void
+    {
+        $processor = VipsImageProcessor::of($this->bin.'/vips');
+        $turns = [];
+
+        foreach ([Orientation::HalfTurn, Orientation::MirroredCounterClockwise, Orientation::Clockwise] as $orientation) {
+            $processor->render(Oriented::jpeg($orientation), ImageFormat::transforming('half', [Widen::of(48)]), [0.5, 0.5], 'png');
+            $log = $this->log();
+            unlink($this->bin.'/log');
+            self::assertStringEndsWith(' 0.5 --vscale 0.5', $log[\count($log) - 2]);
+            $turns[$orientation->value] = \array_slice($log, 1, -2);
+        }
+
+        self::assertSame([
+            3 => ['rot colourspace.v rot.v d180'],
+            5 => ['flip colourspace.v flip.v horizontal', 'rot flip.v rot.v d270'],
+            6 => ['rot colourspace.v rot.v d90'],
+        ], $turns);
+    }
+
+    public function testAnAvifImageIsTurnedByLibvipsItself(): void
+    {
+        VipsImageProcessor::of($this->bin.'/vips')->render(Oriented::avif(Orientation::Clockwise), ImageFormat::transforming('half', [Widen::of(48)]), [0.5, 0.5], 'png');
+
+        self::assertSame(['colourspace source colourspace.v srgb', 'resize colourspace.v resize.v 0.5 --vscale 0.5', 'copy resize.v rendered.png[strip]'], $this->log());
     }
 
     /**

@@ -161,7 +161,7 @@ final class TrashTest extends TestCase
         self::assertStringContainsString('valid', (string) $served->headers->get('X-Symfony-Cache'), 'asked again with its ETag');
         self::assertSame([true, true, '0'], [$served->headers->hasCacheControlDirective('immutable'), $served->headers->hasCacheControlDirective('max-age'), $served->headers->getCacheControlDirective('s-maxage')]);
         self::assertIsString($etag);
-        self::assertSame('"'.hash('xxh128', json_encode([explode('?', $url)[0], [0.5, 0.5], null, 'none'], \JSON_THROW_ON_ERROR)).'"', $etag, 'the path, the focal point, the declared source type and the AI disclosure');
+        self::assertSame('"'.hash('xxh128', json_encode([2, explode('?', $url)[0], [0.5, 0.5], null, 'none'], \JSON_THROW_ON_ERROR)).'"', $etag, 'the path, the focal point, the declared source type and the AI disclosure');
         $this->library->focus($media, 0.1, 0.9);
         $moved = $this->get($url);
         self::assertNotSame($etag, $moved->getEtag(), 'another focal point is another rendering at the same path');

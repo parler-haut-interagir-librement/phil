@@ -10,12 +10,14 @@ use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\ImageProcessor;
 use Phil\MediaBundle\Application\Transform\Geometry;
 use Phil\MediaBundle\Application\Transform\Step;
+use Phil\MediaBundle\Application\Xmp\ImageOrientation;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Media\Orientation;
 
 /**
  * Renders images with GD through the transformations of a format, transparency kept, as WebP, AVIF, JPEG or PNG;
  * the quality of the format is that of the three lossy types. With a `BinaryEncoder` for WebP or AVIF, GD draws a
- * lossless PNG that the encoder compresses.
+ * lossless PNG that the encoder compresses. The picture is rendered upright, as its file declares it (`Orientation`).
  *
  * An image larger than the pixel limit is refused before GD decodes it: a few hundred kilobytes of PNG can hold an
  * image whose decoding takes gigabytes. So is a format whose steps would draw a canvas larger than the limit.
@@ -52,19 +54,24 @@ final readonly class GdImageProcessor implements ImageProcessor
         }
 
         // Every canvas is checked against the limit before the image is decoded.
-        $steps = $format->steps(Geometry::of($size[0], $size[1], $focalPoint[0], $focalPoint[1]), $this->maxPixels);
+        $orientation = ImageOrientation::read($image);
+        [$width, $height] = $orientation->size($size[0], $size[1]);
+        $steps = $format->steps(Geometry::of($width, $height, $focalPoint[0], $focalPoint[1]), $this->maxPixels);
         $source = @imagecreatefromstring($image);
 
         if (!$source instanceof GdImage) {
             throw InvalidMedia::because('The file cannot be read as an image.');
         }
 
+        foreach ($steps as [$step, $picture]) {
+            // Turned once drawn, at the size of the first step: a second canvas of the size of a photo may not fit in memory.
+            $source = $this->turn($this->draw($source, $step, $picture, $orientation), $orientation);
+            $orientation = Orientation::Upright;
+        }
+
+        $source = $this->turn($source, $orientation);
         // An image no transformation redraws is encoded as decoded, transparency included.
         imagesavealpha($source, true);
-
-        foreach ($steps as [$step]) {
-            $source = $this->draw($source, $step);
-        }
 
         $encoder = $this->encoders[$type] ?? null;
 
@@ -75,14 +82,36 @@ final readonly class GdImageProcessor implements ImageProcessor
         return $this->encoded($source, $type, $format->quality);
     }
 
-    private function draw(GdImage $source, Step $step): GdImage
+    /**
+     * The step drawn as the file is oriented, still to be turned upright.
+     */
+    private function draw(GdImage $source, Step $step, Geometry $picture, Orientation $orientation): GdImage
     {
-        $target = $this->canvas($step->canvasWidth, $step->canvasHeight);
+        [$width, $height] = $orientation->size($step->canvasWidth, $step->canvasHeight);
+        [$targetLeft, $targetTop, $targetWidth, $targetHeight] = $orientation->storedArea($step->targetLeft, $step->targetTop, $step->targetWidth, $step->targetHeight, $step->canvasWidth, $step->canvasHeight);
+        [$sourceLeft, $sourceTop, $sourceWidth, $sourceHeight] = $orientation->storedArea($step->sourceLeft, $step->sourceTop, $step->sourceWidth, $step->sourceHeight, $picture->width, $picture->height);
+        $target = $this->canvas($width, $height);
         // A true-colour pixel is 0xAARRGGBB, its alpha from 0, opaque, to 127, transparent.
-        imagefilledrectangle($target, 0, 0, $step->canvasWidth - 1, $step->canvasHeight - 1, $step->background ?? 0x7F000000);
-        imagecopyresampled($target, $source, $step->targetLeft, $step->targetTop, $step->sourceLeft, $step->sourceTop, $step->targetWidth, $step->targetHeight, $step->sourceWidth, $step->sourceHeight);
+        imagefilledrectangle($target, 0, 0, $width - 1, $height - 1, $step->background ?? 0x7F000000);
+        imagecopyresampled($target, $source, $targetLeft, $targetTop, $sourceLeft, $sourceTop, $targetWidth, $targetHeight, $sourceWidth, $sourceHeight);
 
         return $target;
+    }
+
+    private function turn(GdImage $image, Orientation $orientation): GdImage
+    {
+        if ($orientation->mirrors()) {
+            imageflip($image, \IMG_FLIP_HORIZONTAL);
+        }
+
+        // GD turns counter-clockwise.
+        $turned = 0 === $orientation->degrees() ? $image : imagerotate($image, 360 - $orientation->degrees(), 0);
+
+        if (!$turned instanceof GdImage) {
+            throw InvalidMedia::because('There is not enough memory to render this image.');
+        }
+
+        return $turned;
     }
 
     private function encoded(GdImage $image, string $type, int $quality): string
@@ -113,7 +142,6 @@ final readonly class GdImageProcessor implements ImageProcessor
 
         // The original's pixels are copied as they are, transparency included.
         imagealphablending($canvas, false);
-        imagesavealpha($canvas, true);
 
         return $canvas;
     }

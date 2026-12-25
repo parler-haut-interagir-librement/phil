@@ -146,6 +146,9 @@ not one pixel changes:
 | AVIF | the bytes of the `Exif` and `mime` items, XMP among them, overwritten with zeros in place | every box and every offset, the picture |
 | GIF | comments, every application extension but the loop of an animation (`NETSCAPE2.0`, `ANIMEXTS1.0`), anything after the trailer | the frames, the loop, plain text |
 
+A JPEG, PNG or WebP photo that is not kept upright is given back one EXIF tag, its orientation, without which a browser
+would show it on its side.
+
 A medium that declares how it was made keeps that one property, its digital source type, written back as in its
 renderings (see [Images](images.md)). The stripped file is kept beside the formats of its version and read back; it is
 deleted with them. What a version before 0.7 kept, under the key `original-public`, is deleted unread: it could hold the
@@ -155,6 +158,30 @@ format `original` to its own type, which keeps nothing either; a GIF image it ca
 answers `404`. Any other file, a PDF among them, is served as it is: see its attachments in the [file
 explorer](admin.md#the-attachments-of-a-pdf). `MediaLibrary::original()`, `readOriginal()` and `copyOriginalTo()` still
 give the file as it was uploaded, for the application's own use.
+
+## Photos kept on their side
+
+Before 0.7.2, the orientation of a photo was not read: its width and height were those of the file, and it was rendered
+on its side. After the update, run this command once:
+
+```bash
+bin/console phil:media:orientation --dry-run  # how many photos are to be turned
+bin/console phil:media:orientation            # corrects them
+```
+
+It reads the original of every image, and for each one that is not kept upright:
+
+- corrects the width and height recorded, and renders its tiny preview again;
+- moves the focal point to the same place on the picture upright, when the photo was turned by a quarter;
+- deletes the renderings and the public original of its current version, rendered again on their next request.
+
+The originals are not changed. A half-turn, a mirror or a square photo keeps its width and height, and nothing recorded
+tells whether its focal point was chosen before the correction: the command leaves it and names the medium, for you to
+look at. Run again, the command turns nothing twice, and renders the same photos anew.
+
+The URLs do not change. A shared cache asks the application again and gets the photo upright, but a browser that already
+holds a rendering keeps it for up to a year: `MediaLibrary::replace()` with the same file gives a medium new URLs, when
+that matters.
 
 ## Deleting
 

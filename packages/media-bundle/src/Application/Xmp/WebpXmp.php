@@ -93,6 +93,40 @@ final class WebpXmp
     }
 
     /**
+     * The TIFF structure of the `EXIF` chunk, without the `Exif` header some writers put before it; empty without one.
+     */
+    public static function exif(string $image): string
+    {
+        foreach (self::chunks($image) ?? [] as [$type, $data]) {
+            if ('EXIF' === $type) {
+                return str_starts_with($data, "Exif\0\0") ? substr($data, 6) : $data;
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * An image without EXIF, given this one before its XMP. A simple image, without `VP8X`, has no room for EXIF and is
+     * returned as it is.
+     */
+    public static function withExif(string $image, string $exif): string
+    {
+        $chunks = self::chunks($image) ?? [];
+
+        if ('VP8X' !== ($chunks[0][0] ?? null)) {
+            return $image;
+        }
+
+        $chunks[0][1] = \chr(\ord($chunks[0][1][0]) | self::EXIF).substr($chunks[0][1], 1);
+        $xmp = array_search('XMP ', array_column($chunks, 0), true);
+        array_splice($chunks, false === $xmp ? \count($chunks) : $xmp, 0, [['EXIF', $exif]]);
+        $body = implode('', array_map(static fn (array $chunk): string => self::chunk(...$chunk), $chunks));
+
+        return 'RIFF'.pack('V', 4 + \strlen($body)).'WEBP'.$body;
+    }
+
+    /**
      * @return list<array{string, string}>|null each chunk's type and data, or `null` when the file is not a WebP image
      */
     private static function chunks(string $image): ?array
