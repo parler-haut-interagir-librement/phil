@@ -13,6 +13,8 @@ phil_tenancy_database:
     availability: dbal                  # dbal for the table, cache for the pool, or a TenantDatabaseAvailability service
     store_connection: null              # a connection on the shared database for the dbal stores
     retry_after: 120                    # the Retry-After of a 503, in seconds
+    move:
+        drain: 30                       # seconds a move waits, once the tenant is suspended
     migrations:
         console: '%kernel.project_dir%/bin/console'
         command: ['doctrine:migrations:migrate', '--no-interaction', '--allow-no-migration']
@@ -31,6 +33,7 @@ phil_tenancy_database:
 | `availability` | `dbal` | Where the suspensions are kept. `dbal`: `DbalTenantDatabaseAvailability`, in the table `phil_tenancy_suspension` of the shared database. `cache`: `CacheTenantDatabaseAvailability`, in the `phil_tenancy_database.availability` pool, which an eviction or a cleared cache empties. Any other value is the id of a `TenantDatabaseAvailability` service. |
 | `store_connection` | `null` | The Doctrine connection on the shared database that the `dbal` stores use; it must not follow the tenant, so `connection` is refused. Without it, the stores share `phil_tenancy_database.store_connection`, a connection of their own pinned to the shared database of `connection`. |
 | `retry_after` | `120` | The seconds of the `Retry-After` header of the `503` a suspended tenant is answered with; at least 1. |
+| `move.drain` | `30` | The seconds a move waits, once the tenant is suspended, for the requests and the messages already started to finish: the longest one that writes. `0` for no wait. See [Before a move](moving-tenants.md#before-a-move). |
 | `migrations.console` | `%kernel.project_dir%/bin/console` | The console each migration runs. |
 | `migrations.command` | `doctrine:migrations:migrate --no-interaction --allow-no-migration` | The command, and its arguments, that migrates the database the connection is in; `--tenant=` is added for a dedicated database. Any command works: `doctrine:schema:update --force` for a prototype. |
 | `migrations.concurrency` | `4` | The migrations that run at a time, from 1 to 32; `--concurrency` overrides it for one run. |
@@ -56,7 +59,7 @@ phil_tenancy_database:
 | `RefuseUnavailableTenantMiddleware` | when Messenger is installed; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, after the tenant middleware |
 | `RollBackOpenTransactionsMiddleware` | when Messenger is installed; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, after the tenant middleware. Rolls back what a message a worker consumed left open, in the process that handled it. See [`--concurrency`](connection.md#messengerconsume---concurrency) |
 | `RefuseTenantConnectionTransport` | when DoctrineBundle declares the Doctrine transport of Messenger; decorates `messenger.transport.doctrine.factory` and refuses a transport on `connection`. See [Messenger](connection.md#the-queue-stays-off-the-connection-that-follows-the-tenant) |
-| `TenantDatabaseCreator`, `TenantMover` | always |
+| `TenantDatabaseCreator`, `TenantMover`, `MoveLocks` | always |
 | `MigrationRunner`, `MigrationTargets` and the three commands | when the Console and Process components are installed |
 
 With FrameworkBundle and `availability: cache`, the bundle declares the cache pool `phil_tenancy_database.availability`

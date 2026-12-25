@@ -16,8 +16,8 @@ use WeakMap;
  * connection as it opens, then on every open one each time a tenant is entered or left. The policies of row-level
  * security compare each row to that variable.
  *
- * **Fail closed.** A connection opens with the variable unset, and leaving a tenant empties it: the policies then
- * match no row. The variable is set for the session, with `set_config(…, false)`: a connection pooler in
+ * **Fail closed.** The variable is emptied on a connection that opens in no tenant, and when a tenant is left: the
+ * policies then match no row. The variable is set for the session, with `set_config(…, false)`: a connection pooler in
  * transaction mode would hand it to another client, so the connection goes straight to PostgreSQL, or through a pooler
  * in session mode.
  *
@@ -38,15 +38,14 @@ final class TenantSession implements TenantActivation
     }
 
     /**
-     * A connection that has just opened: it takes the active tenant, if there is one.
+     * A connection that has just opened: it takes the active tenant, or none.
      */
     public function attach(Connection $connection): void
     {
         $this->connections[$connection] = true;
 
-        if ($this->tenant instanceof TenantId) {
-            $this->apply($connection, $this->tenant->value);
-        }
+        // Written even in no tenant: a persistent connection keeps the variable of the request that used it before.
+        $this->apply($connection, $this->tenant->value ?? '');
     }
 
     #[Override]

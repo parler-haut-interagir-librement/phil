@@ -23,6 +23,16 @@ The next version is 0.4.0-alpha.
 - **Break.** The tenant of a login is remembered for each firewall context: `RememberSignInTenant::SESSION_KEY` gives
   way to `SESSION_KEY_PREFIX`, followed by the context, and the open sessions ask for a new login.
 - **Break.** Scoping needs `symfony/security-bundle`, suggested in place of `symfony/security-http`.
+- **Break.** The "remember me" cookies of the scoped firewalls given before this version are refused: these accounts sign
+  in again. The secret of these firewalls cannot be empty. Requires `ext-sodium`.
+- **Break.** Entering another tenant throws `UnwrittenTenantWork` when a collection of tenant-scoped entities on a shared
+  entity has changed since the last flush, or when an insertion waits behind the `cascade` of a tenant-scoped entity:
+  flush first ([upgrading](doc/upgrading.md#a-change-of-tenant-can-be-refused)).
+- **Break.** A tenant-scoped entity in Doctrine's second-level cache throws `MisconfiguredTenantScope`.
+- A tenant refused by a `GuardedActivation`, a new port, leaves the unit of work in the tenant before, with its entities
+  and its transaction; `enter()` left it in none.
+- **Break.** `TenantScopedUserProvider` takes a `SignInReach` in place of the context, the sharing and the flag;
+  `DoctrineTenantActivation` takes an optional logger.
 
 ### Security
 
@@ -33,6 +43,13 @@ The next version is 0.4.0-alpha.
   the firewall kept the service behind it.
 - Signing in on one firewall no longer moves the session of another to the tenant of that login: an administrator of one
   tenant, signed in as a customer on a second one, opened the administration of the second.
+- The "remember me" cookie of a scoped firewall names the tenant it was given on, signed: copied to the host of another
+  tenant, it signed in there the account of the same identifier.
+- A collection of tenant-scoped entities loaded on a shared entity is unloaded when the tenant changes: the next tenant
+  read the entities of the one before in it, and a flush could write or delete them there.
+- The second-level cache of Doctrine is refused to tenant-scoped entities: `find()` returned the entity of another tenant.
+- With row-level security, a persistent PostgreSQL connection that opens in no tenant has its variable emptied: it kept
+  the tenant of the request before.
 
 ## 0.3.1-alpha - 2026-12-22
 

@@ -15,9 +15,9 @@ after it.
 |---|---|
 | `current(): ?TenantId` | The active tenant, or `null` |
 | `require(): TenantId` | The active tenant; throws `NoActiveTenant` when there is none |
-| `enter(TenantId $tenant): void` | Makes the tenant active and calls `activate()` on every activation; when one fails, every activation is deactivated, no tenant is active, and the failure is thrown again |
+| `enter(TenantId $tenant): void` | Makes the tenant active and calls `activate()` on every activation; when a guarded one refuses, nothing changes and the refusal is thrown; when one fails, every activation is deactivated, no tenant is active, and the failure is thrown again |
 | `leave(): void` | Makes no tenant active and calls `deactivate()` on every activation, all of them even when one fails; the first failure is thrown once they are all reached |
-| `within(TenantId $tenant, callable $work): mixed` | Runs the work in the tenant, then returns to the tenant active before, or to none, even when the work throws or the tenant cannot be entered |
+| `within(TenantId $tenant, callable $work): mixed` | Runs the work in the tenant, then returns to the tenant active before, or to none, even when the work throws or the tenant cannot be entered; a refused tenant changes nothing, and a refused return ends in no tenant |
 
 The context is left between requests (`kernel.reset`), so a long-running server never carries a tenant from one
 request to the next.
@@ -43,6 +43,12 @@ final readonly class TenantLogContext implements TenantActivation
     public function deactivate(): void { $this->processor->tenant = null; }
 }
 ```
+
+An activation that cannot follow every change implements `Application\Contract\GuardedActivation`, which adds
+`assertCanActivate(TenantId)`. The context asks every guarded activation before it changes any: an exception thrown there
+leaves the tenant before active, with its entities, its connection and its transaction. `DoctrineTenantActivation` refuses
+[work not written yet](doctrine-filter.md#work-not-written-yet) that way. Leaving a tenant is never asked: `deactivate()`
+must always succeed.
 
 ## The request listener
 

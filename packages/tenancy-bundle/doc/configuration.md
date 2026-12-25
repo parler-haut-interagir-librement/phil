@@ -86,7 +86,7 @@ phil_tenancy:
 | `host_aliases` | `{}` | The canonical host of each alias, one of `hosts`; an alias serves the tenant of its host. An alias that is a host, listed twice or of no host stops the compilation |
 | `redirect_host_aliases` | `true` | Registers `RedirectHostAlias`, which sends a request for an alias to its canonical host, permanently, before any tenant is entered |
 | `shops.<shop>.includes` | `[]` | The shops whose catalogues the shop includes and takes payment for; a malformed network stops the compilation |
-| `authentication.enabled` | `false` | Scopes the sessions of `user_providers` and of the providers of `tenant_user_providers`, when `symfony/security-bundle` is installed ([authentication.md](authentication.md)) |
+| `authentication.enabled` | `false` | Scopes the sessions and the "remember me" cookies of `user_providers` and of the providers of `tenant_user_providers`, when `symfony/security-bundle` is installed ([authentication.md](authentication.md)) |
 | `authentication.user_providers` | `[]` | The service ids of the user providers to scope, besides those of `tenant_user_providers` |
 | `authentication.account_sharing` | `null` | The id of the application's `AccountSharing`; by default `ConfiguredAccountSharing` |
 | `authentication.shared_sessions` | `false` | Whether a session opened in no tenant, as on a central back office, is signed in on every tenant; read by `ConfiguredAccountSharing` |
@@ -111,7 +111,7 @@ phil_tenancy:
 | Service | When | Role |
 |---|---|---|
 | `Application\TenantContext` | always; public | The tenant of the current request, message or command; reset between requests (`kernel.reset`) |
-| `Infrastructure\Doctrine\DoctrineTenantActivation` | always; does nothing without Doctrine | Sets the context's tenant on the filter of every entity manager that has it enabled |
+| `Infrastructure\Doctrine\DoctrineTenantActivation` | always; does nothing without Doctrine | Sets the context's tenant on the filter of every entity manager that has it enabled; refuses a change that would lose work not flushed |
 | `Infrastructure\Http\CurrentTenantValueResolver` | always | The `#[CurrentTenant]` controller argument |
 | `Infrastructure\Session\SessionActiveTenantStore` | `store: session` | The remembered choice, in the session |
 | `Infrastructure\Messenger\TenantStampMiddleware` | `symfony/messenger` installed | The middleware that stamps a message with the tenant it is dispatched in; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, before `dispatch_after_current_bus` |
@@ -123,6 +123,7 @@ phil_tenancy:
 | `Infrastructure\Http\RedirectHostAlias` | `host_aliases` set, `redirect_host_aliases` | Each alias sent to its canonical host, before `ResolveHostTenant` and the firewall |
 | `Infrastructure\Security\ConfiguredAccountSharing`, `RememberSignInTenant` | `authentication.enabled`, `symfony/security-bundle` installed | The shared accounts; the tenant of each login, in the session |
 | `phil_tenancy.scoped_user_provider.<provider>` | `authentication.enabled`, one per user provider of `user_providers` and `tenant_user_providers` | `TenantScopedUserProvider`, decorating the provider |
+| `security.authenticator.remember_me_handler.<firewall>` | `authentication.enabled`, one per firewall with `remember_me` whose accounts are scoped | `TenantRememberMeHandler`, over the handler of the firewall |
 | `phil_tenancy.request_matcher.<name>` | `authentication.enabled`, one per tenant firewall | `TenantRequestMatcher` |
 | `phil_tenancy.user_provider.<name>` | `authentication.enabled`, one per entry of `tenant_user_providers` | `TenantUserProviders`; each tenant's provider built only when asked for |
 | `Infrastructure\Mailer\ConfiguredTenantMailSettings` | `mailer.tenants` set | The mail settings of each tenant |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a2da5d2d7170fde99ac680c66d0f1cdc528f5681b3c80282222664acbd50c12 -->
+<!-- phil-dev source-sha256=0846e930543e3dde4e20238b7d78c0cae20e9e0b2a7bbbcc32523bb9129bbcbc -->
 # Référence
 
 Chaque type public du bundle, par couche.
@@ -28,6 +28,7 @@ Chaque type public du bundle, par couche.
 | `Contract\ActiveTenantStore` | port | L'endroit où le locataire choisi est mémorisé | `SessionActiveTenantStore` dans le bundle, ou celui de l'application |
 | `Contract\ReachableTenantsProvider` | port | L'origine de l'ensemble atteignable ; échoue en mode fermé | L'application l'implémente |
 | `Contract\TenantActivation` | port | Ce qui suit le locataire actif | `DoctrineTenantActivation` dans le bundle, et celles de l'application |
+| `Contract\GuardedActivation` | port, étend `TenantActivation` | Refuse un locataire avant que rien ne change | `DoctrineTenantActivation` dans le bundle, et celles de l'application |
 | `Contract\HostTenants` | port | Le locataire qu'un hôte sert | `ConfiguredHostTenants` dans le bundle, ou celui de l'application |
 | `Contract\HostAliases` | port | L'hôte canonique qu'un alias représente | `ConfiguredHostTenants` dans le bundle, ou celui de l'application |
 | `Contract\AccountSharing` | port | Si un compte connecté sur un locataire l'est sur un autre | `ConfiguredAccountSharing` dans le bundle, ou celui de l'application |
@@ -40,14 +41,16 @@ Chaque type public du bundle, par couche.
 | Type | Sorte | Rôle | État |
 |---|---|---|---|
 | `Doctrine\ActiveTenantFilter` | `final class`, `SQLFilter` de l'ORM | Restreint les entités `#[TenantScoped]` au locataire actif ; échoue en mode fermé | Implémenté et testé ; enregistré activé par le bundle |
-| `Exception\MisconfiguredTenantScope` | `final class`, `LogicException` | Une portée que le filtre ne peut pas appliquer, ou une clé de chiffrement nommée par une entité limitée au locataire et par une entité partagée | Implémenté et testé |
-| `Doctrine\DoctrineTenantActivation` | `final readonly class`, `TenantActivation` | Règle le locataire du contexte sur chaque filtre activé ; détache de la table d'identité les entités liées à un locataire quand le locataire change ; un filtre neuf à la sortie | Implémenté et testé |
+| `Exception\MisconfiguredTenantScope` | `final class`, `LogicException` | Une portée que le filtre ne peut pas appliquer, une entité liée à un locataire dans le cache de second niveau, ou une clé de chiffrement nommée par une entité limitée au locataire et par une entité partagée | Implémenté et testé |
+| `Exception\UnwrittenTenantWork` | `final class`, `LogicException` | Un changement de locataire refusé parce qu'il perdrait un travail pas encore vidé, ou l'écrirait dans le locataire suivant | Implémenté et testé |
+| `Doctrine\DoctrineTenantActivation` | `final readonly class`, `GuardedActivation` | Règle le locataire du contexte sur chaque filtre activé ; détache de la table d'identité les entités liées à un locataire, et décharge leurs collections sur les entités partagées, quand le locataire change ; un filtre neuf à la sortie | Implémenté et testé |
+| `Doctrine\TenantSecondLevelCachePass` | `final class`, passe de compilation | Refuse le cache de second niveau aux entités liées à un locataire de chaque gestionnaire d'entités | Implémenté et testé |
 | `Doctrine\TenantColumn` | `final class` | `of()` : la colonne du locataire d'une entité, comme la lisent le filtre et les politiques ; `field()` : le champ ou l'association qui la contient | Implémenté et testé |
 | `Doctrine\EntityTenant` | `final class` | `of()` : la référence du locataire que détient une entité, par un champ ou par l'identifiant d'une entité locataire associée | Implémenté et testé |
 | `Doctrine\TenantWriteGuard` | `final class`, écouteur `onFlush` | Refuse un vidage qui écrit une entité liée à un locataire autre que le locataire actif | Implémenté et testé ; enregistré avec `doctrine_filter` |
 | `Exception\CrossTenantWrite` | `final class`, `RuntimeException` | Le vidage que la garde d'écriture a refusé | Implémenté et testé |
 | `Doctrine\RowLevelSecurity\RowLevelSecurityConfig` | `final readonly class` | La variable de session et le nom de la politique, vérifiés | Implémenté et testé |
-| `Doctrine\RowLevelSecurity\TenantSession` | `final class`, `TenantActivation` | Pose le locataire actif sur chaque connexion PostgreSQL ouverte ; le vide à la sortie | Implémenté et testé sur PostgreSQL |
+| `Doctrine\RowLevelSecurity\TenantSession` | `final class`, `TenantActivation` | Pose le locataire actif sur chaque connexion PostgreSQL ouverte, ou le vide sur celle qui s'ouvre sans locataire ; le vide à la sortie | Implémenté et testé sur PostgreSQL |
 | `Doctrine\RowLevelSecurity\TenantSessionMiddleware`, `TenantSessionDriver` | intergiciel et pilote DBAL | Remettent chaque nouvelle connexion à `TenantSession` | Implémenté et testé sur PostgreSQL |
 | `Doctrine\RowLevelSecurity\RowLevelSecurityPolicies`, `TenantTable` | `final readonly class` | Les tables par locataire et les instructions qui activent ou retirent leur politique | Implémenté et testé sur PostgreSQL |
 | `Console\RowLevelSecurityPoliciesCommand` | commande console | `phil:tenancy:rls:policies` : les instructions, pour une migration | Implémenté et testé |
@@ -62,6 +65,7 @@ Chaque type public du bundle, par couche.
 | `Http\ResolveHostTenant` | `final class`, écouteur de requêtes | Entre le locataire de l'hôte avant le pare-feu ; avertit une fois par processus sans hôtes de confiance | Implémenté et testé |
 | `Security\TenantScopedUserProvider` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | Refuse le compte d'une session sur un autre locataire que le sien | Implémenté et testé |
 | `Security\RememberSignInTenant` | `final readonly class`, écouteur de sécurité | Le locataire de chaque connexion, dans la session, par contexte de pare-feu | Implémenté et testé |
+| `Security\TenantRememberMePass` | `final class`, passe de compilation | Lie le témoin « se souvenir de moi » de chaque pare-feu dont les comptes sont limités au locataire où il a été donné | Implémenté et testé |
 | `Security\ScopedUserProvidersPass` | `final class`, passe de compilation | Dirige les pare-feux vers les fournisseurs limités | Implémenté et testé |
 | `Security\TenantRequestMatcher` | `final readonly class`, `RequestMatcherInterface` | Retient les requêtes de ses locataires, pour un pare-feu de chaque locataire | Implémenté et testé |
 | `Security\TenantUserProviders` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | Le fournisseur d'utilisateurs du locataire de la requête, ou celui par défaut ; aucun compte sans l'un ni l'autre | Implémenté et testé |

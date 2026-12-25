@@ -11,7 +11,8 @@ Every public type of the package, by layer.
 | `Exception\TenantSwitchInTransaction` | `LogicException`, `DomainError` | A tenant of another database entered inside an open transaction |
 | `Exception\TenantDatabaseUnavailable` | `RuntimeException`, `DomainError` | A tenant being moved, or whose database failed its last migration |
 | `Exception\TenantNotMoved` | `RuntimeException`, `DomainError` | A move that did not happen and was rolled back, or a placement that cannot change |
-| `Exception\TenantNotCopyable` | `RuntimeException`, `DomainError` | A mapping a move cannot copy table by table |
+| `Exception\TenantNotCopyable` | `RuntimeException`, `DomainError` | A mapping a move cannot copy table by table, or tables outside the tenant that would lose rows |
+| `Exception\TenantNotPurged` | `RuntimeException`, `DomainError` | The rows left in a former database, not deleted |
 
 ## `Phil\TenancyDatabaseBundle\Application`
 
@@ -28,7 +29,7 @@ Every public type of the package, by layer.
 |---|---|---|
 | `Doctrine\TenantDatabaseRouter` | `final class`, `ResetInterface` | The database the managed connection opens on; `parameters()`, `pinned()`, `route()`, `current()` |
 | `Doctrine\TenantDatabaseMiddleware`, `TenantDatabaseDriver` | DBAL middleware and driver | Open each connection with the router's parameters |
-| `Doctrine\TenantConnectionSwitch` | `final class`, `TenantActivation`, `ResetInterface` | Moves the connection with the tenant; refuses inside a transaction; clears the entity managers |
+| `Doctrine\TenantConnectionSwitch` | `final class`, `GuardedActivation`, `ResetInterface` | Moves the connection with the tenant; refuses inside a transaction; clears the entity managers |
 | `Doctrine\RollBackOpenTransactions` | `final readonly class`, event listener | Rolls back the transactions left open at the end of a request or a command, then leaves the tenant; `rollBack()` alone for a message |
 | `Doctrine\PinnedConnection` | `final class`, static | `open()` and `shared()`: a connection of its own, with the parameters and configuration of the managed one, pinned to one database |
 | `Doctrine\StoreTables` | `final class`, static | The tables `phil_tenancy_placement` and `phil_tenancy_suspension`: `configure()`, and `upsert()` for MySQL, MariaDB, PostgreSQL and SQLite, internal to the stores, which refuses a table or column name that is not a plain identifier |
@@ -51,8 +52,10 @@ Every public type of the package, by layer.
 | `Console\MoveTenantCommand` | console command | `phil:tenancy:database:move` |
 | `Database\TenantDatabaseCreator` | `final readonly class` | Creates a dedicated database on the server of the shared connection |
 | `Move\CopyPlan`, `CopyTable` | `final class`, `final readonly class` | The tables of a tenant, in the order their rows can be inserted |
-| `Move\TenantMover` | `final readonly class` | Moves a tenant, verified, or rolled back |
-| `Move\MoveReport` | `final readonly class` | The rows copied to each table, and whether the source was emptied |
+| `Move\TenantMover` | `final readonly class` | `move()`: moves a tenant, verified, or rolled back; `purge()`: deletes the rows left in a former database |
+| `Move\MoveLocks` | `final readonly class` | The lock of the move of each tenant, held by the server of the shared database |
+| `Move\MoveStop` | `final class` | Asks a move to stop, from a signal handler |
+| `Move\MoveReport` | `final readonly class` | The rows copied to each table, whether the source was emptied, the rows found there afterwards, and whether a suspended tenant was resumed |
 | `Credentials\CredentialSeal` | `final readonly class` | Seals and opens credentials: `ptdb.v1.xchacha20poly1305.` |
 
 ## The bundle

@@ -25,11 +25,14 @@ final class TenantSessionTest extends TestCase
     /** @var list<array{string, list<array{int|string, mixed, ParameterType}>}> */
     private array $statements = [];
 
-    public function testAConnectionOpenedOutsideATenantIsLeftUnset(): void
+    /**
+     * A persistent connection comes back with the variable of the request that used it before.
+     */
+    public function testAConnectionOpenedOutsideATenantIsEmptied(): void
     {
         new TenantSession(new RowLevelSecurityConfig())->attach($this->connection('a'));
 
-        self::assertSame([], $this->statements);
+        self::assertSame([['a', [[1, 'phil.tenant_id', ParameterType::STRING], [2, '', ParameterType::STRING]]]], $this->statements);
     }
 
     public function testEveryOpenConnectionFollowsTheTenantInAndOut(): void
@@ -39,6 +42,8 @@ final class TenantSessionTest extends TestCase
         $second = $this->connection('second');
         $session->attach($first);
         $session->attach($second);
+
+        $this->statements = [];
 
         $session->activate(TenantId::fromString("retail' --"));
         $session->deactivate();
@@ -66,6 +71,7 @@ final class TenantSessionTest extends TestCase
         $session = new TenantSession(new RowLevelSecurityConfig());
         $session->attach($this->connection('dropped'));
         gc_collect_cycles();
+        $this->statements = [];
 
         $session->activate(TenantId::fromString('retail'));
 

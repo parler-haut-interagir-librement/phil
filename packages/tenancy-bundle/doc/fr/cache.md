@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3026bcca390f26a3bb508bf113dfbee471291c81657bf369a975ed9007e445a -->
+<!-- phil-dev source-sha256=247500606e0b42cd0de95716f2f099e331ce507628d4d75bcad6dbb45a24e1f4 -->
 # Cache par locataire
 
 `cache.app`, et chaque pool de cache construit dessus, est limité au locataire actif : chaque locataire lit et écrit
@@ -72,6 +72,9 @@ Les pools de Symfony construits sur `cache.app` sont partagés par tous les loca
 Un pool construit sur `cache.app` par un autre bundle est limité : un pool que tous les locataires doivent partager est
 énuméré dans `global_pools`. `bin/console debug:container --tag=cache.pool` énumère les pools; un pool limité apparaît
 comme `TenantScopedPool` ou `TenantScopedTagAwarePool`.
+
+Le cache de second niveau de Doctrine est refusé aux entités liées à un locataire, même sur un pool limité
+([doctrine-filter.md](doctrine-filter.md#le-cache-de-second-niveau)).
 
 ## Configuration
 

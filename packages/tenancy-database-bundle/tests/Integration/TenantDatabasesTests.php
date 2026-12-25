@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\TenancyDatabaseBundle\Tests\Integration;
 
+use Closure;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\DriverException;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Phil\TenancyBundle\Domain\Placement\Placement;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\Messenger\TenantStamp;
@@ -11,7 +15,10 @@ use Phil\TenancyDatabaseBundle\Application\Contract\TenantDatabaseAvailability;
 use Phil\TenancyDatabaseBundle\Domain\Exception\QueueFollowsTenant;
 use Phil\TenancyDatabaseBundle\Domain\Exception\TenantNotMoved;
 use Phil\TenancyDatabaseBundle\Domain\Exception\TenantSwitchInTransaction;
+use Phil\TenancyDatabaseBundle\Infrastructure\Console\MoveTenantCommand;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseRouter;
+use Phil\TenancyDatabaseBundle\Infrastructure\Move\MoveLocks;
+use Phil\TenancyDatabaseBundle\Infrastructure\Move\MoveStop;
 use Phil\TenancyDatabaseBundle\Infrastructure\Move\TenantMover;
 use Phil\TenancyDatabaseBundle\Tests\Integration\App\ClearRecorder;
 use Phil\TenancyDatabaseBundle\Tests\Integration\App\Entity\Invoice;
@@ -19,12 +26,16 @@ use Phil\TenancyDatabaseBundle\Tests\Integration\App\Entity\Party;
 use Phil\TenancyDatabaseBundle\Tests\Integration\App\MemoryPlacements;
 use Phil\TenancyDatabaseBundle\Tests\Integration\App\Ping;
 use Phil\TenancyDatabaseBundle\Tests\Integration\App\TestKernel;
+use Phil\TenancyDatabaseBundle\Tests\Unit\Fixture\RecordingLogger;
+use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\TerminableInterface;
+use Symfony\Component\Lock\PersistingStoreInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Transport\TransportInterface;
@@ -96,6 +107,29 @@ trait TenantDatabasesTests
             self::assertSame(['R-1', 'R-2'], $connection->fetchFirstColumn("SELECT label FROM invoice WHERE tenant_ref = 'retail' ORDER BY label"), 'The connection stayed in the shared database.');
             $connection->rollBack();
         });
+    }
+
+    public function testARefusedTenantLeavesTheTransactionOfTheOneBeforeOpen(): void
+    {
+        $this->seed();
+        $connection = $this->entityManager()->getConnection();
+
+        $this->in('wholesale', function () use ($connection): void {
+            $connection->beginTransaction();
+            $connection->executeStatement("UPDATE invoice SET label = 'W-9' WHERE tenant_ref = 'wholesale'");
+
+            try {
+                $this->in('retail', static fn (): never => self::fail('The work of the refused tenant ran.'));
+            } catch (TenantSwitchInTransaction) {
+                self::assertTrue($connection->isTransactionActive(), 'The transaction is still open.');
+            }
+
+            self::assertSame('wholesale', $this->context()->current()?->value);
+            self::assertSame(['W-9'], $connection->fetchFirstColumn("SELECT label FROM invoice WHERE tenant_ref = 'wholesale'"), 'In the same transaction of the same database.');
+            $connection->rollBack();
+        });
+
+        self::assertSame(['W-1'], $this->labelsIn('phil_tdb_wholesale', 'wholesale'));
     }
 
     public function testAKernelResetReturnsTheConnectionToTheSharedDatabase(): void
@@ -282,6 +316,264 @@ trait TenantDatabasesTests
     }
 
     /**
+     * The rows are locked from their comparison to their deletion: a write that comes in between waits for the end of the
+     * move, here until its timeout, instead of being deleted with the source.
+     */
+    public function testAWriteThatComesInDuringTheMoveIsNotLost(): void
+    {
+        $this->seed();
+        $blocked = [];
+        $this->placements()->onNextPlace(function () use (&$blocked): void {
+            $connection = $this->impatient(TestKernel::SHARED);
+
+            foreach (["INSERT INTO invoice (tenant_ref, label, party_id, paid) SELECT 'retail', 'R-3', id, paid FROM party JOIN (SELECT paid FROM invoice WHERE label = 'R-1') p ON TRUE WHERE tenant_ref = 'retail'", "UPDATE invoice SET label = 'R-9' WHERE label = 'R-1'"] as $statement) {
+                try {
+                    $connection->executeStatement($statement);
+                } catch (DriverException $refusal) {
+                    $blocked[] = $refusal->getMessage();
+                }
+            }
+
+            $connection->close();
+        });
+
+        $report = $this->mover()->move(TenantId::fromString('retail'), Placement::dedicated(self::MOVED));
+
+        self::assertCount(2, $blocked);
+        self::assertStringContainsStringIgnoringCase('lock', $blocked[0]);
+        self::assertStringContainsStringIgnoringCase('lock', $blocked[1]);
+        self::assertTrue($report->sourcePurged);
+        self::assertSame([], $report->leftovers);
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(self::MOVED, 'retail'));
+        self::assertSame([], $this->labelsIn(TestKernel::SHARED, 'retail'));
+    }
+
+    public function testTheRowsWrittenOnceTheSourceIsEmptiedAreReported(): void
+    {
+        $this->seed();
+        $logger = $this->loggerThatWrites(function (): void {
+            $connection = $this->onDatabase(TestKernel::SHARED);
+            $connection->insert('party', ['tenant_ref' => 'retail', 'name' => 'late customer']);
+            $connection->close();
+        });
+
+        $report = $this->mover(logger: $logger)->move(TenantId::fromString('retail'), Placement::dedicated(self::MOVED));
+
+        self::assertTrue($report->sourcePurged);
+        self::assertSame(['party' => 1], $report->leftovers);
+        self::assertSame(1, $this->countIn(TestKernel::SHARED, 'party', 'retail'), 'Left there, for someone to look at.');
+        self::assertSame([LogLevel::WARNING, 'Rows of the tenant "{tenant}" were written to "{from}" as it was emptied.', ['tenant' => 'retail', 'from' => 'shared', 'rows' => ['party' => 1]]], $logger->records[1]);
+    }
+
+    public function testATenantIsMovedByOneProcessAtATime(): void
+    {
+        $this->seed();
+        $retail = TenantId::fromString('retail');
+        $wholesale = TenantId::fromString('wholesale');
+        $refused = null;
+        $this->placements()->onNextPlace(function () use ($retail, $wholesale, &$refused): void {
+            try {
+                $this->mover()->move($retail, Placement::dedicated('phil_tdb_wholesale'));
+            } catch (TenantNotMoved $tenantNotMoved) {
+                $refused = $tenantNotMoved->getMessage();
+            }
+
+            $lock = $this->locks()->of($wholesale);
+            self::assertTrue($lock->acquire(), 'The move of another tenant is not held.');
+            $lock->release();
+        });
+
+        self::assertTrue($this->mover()->move($retail, Placement::dedicated(self::MOVED))->moved());
+
+        self::assertSame('The tenant "retail" is being moved already, by another process.', $refused);
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(self::MOVED, 'retail'));
+        self::assertSame([], $this->labelsIn('phil_tdb_wholesale', 'retail'));
+        self::assertTrue($this->mover()->move($retail, Placement::shared())->moved(), 'The lock was released with the move.');
+    }
+
+    public function testAMoveInterruptedOnceTheTenantWasPlacedIsFinishedByTheSameCommand(): void
+    {
+        $retail = TenantId::fromString('retail');
+        $availability = $this->service(TenantDatabaseAvailability::class, TenantDatabaseAvailability::class);
+        $availability->suspendTenant($retail);
+        $this->placements()->place($retail, Placement::dedicated(self::MOVED));
+
+        $tester = $this->command('phil:tenancy:database:move');
+
+        self::assertSame(0, $tester->execute(['tenant' => 'retail', 'target' => self::MOVED]));
+        self::assertFalse($availability->isTenantSuspended($retail));
+        self::assertStringContainsString('A move that was interrupted had left it suspended: it is resumed.', $tester->getDisplay());
+    }
+
+    public function testATenantWithRowsThatOtherTablesReferenceIsNotEmptied(): void
+    {
+        $this->seed();
+        $retail = TenantId::fromString('retail');
+        $this->notesOnInvoices(TestKernel::SHARED);
+        $suspended = false;
+        $this->placements()->onRead(2, function () use ($retail, &$suspended): void {
+            $suspended = $this->service(TenantDatabaseAvailability::class, TenantDatabaseAvailability::class)->isTenantSuspended($retail);
+        });
+
+        $refused = $this->command('phil:tenancy:database:move');
+        self::assertSame(1, $refused->execute(['tenant' => 'retail', 'target' => self::MOVED]));
+        self::assertStringContainsString('The tables invoice_note are not tenant-scoped, but their rows reference rows of the tenant', $refused->getDisplay());
+        self::assertFalse($suspended);
+        self::assertSame(2, $this->notesIn(TestKernel::SHARED));
+        self::assertTrue($this->placements()->placementOf($retail)->isShared());
+
+        $kept = $this->command('phil:tenancy:database:move');
+        self::assertSame(0, $kept->execute(['tenant' => 'retail', 'target' => self::MOVED, '--keep-source' => true]), $kept->getDisplay());
+
+        // The way back replaces the rows of the tenant in the shared database, which the notes reference.
+        foreach ([['target' => 'shared'], ['target' => 'shared', '--keep-source' => true], ['target' => self::MOVED, '--purge' => 'shared']] as $arguments) {
+            $back = $this->command('phil:tenancy:database:move');
+            self::assertSame(1, $back->execute(['tenant' => 'retail', ...$arguments]));
+            self::assertStringContainsString('the database holds rows of the tenant already', $back->getDisplay());
+        }
+
+        self::assertSame(2, $this->notesIn(TestKernel::SHARED));
+    }
+
+    public function testTheRowsLeftInAFormerDatabaseArePurged(): void
+    {
+        $this->seed();
+        $move = $this->command('phil:tenancy:database:move');
+        self::assertSame(0, $move->execute(['tenant' => 'retail', 'target' => self::MOVED, '--keep-source' => true]));
+
+        $purge = $this->command('phil:tenancy:database:move');
+        self::assertSame(0, $purge->execute(['tenant' => 'retail', 'target' => self::MOVED, '--purge' => 'shared'], ['interactive' => false]), $purge->getDisplay());
+        self::assertStringContainsString('invoice: 2 rows', $purge->getDisplay());
+        self::assertStringContainsString('The rows of the tenant "retail" were deleted from shared.', $purge->getDisplay());
+        self::assertSame(0, $this->countIn(TestKernel::SHARED, 'party', 'retail'));
+        self::assertSame([], $this->labelsIn(TestKernel::SHARED, 'retail'));
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(self::MOVED, 'retail'));
+    }
+
+    public function testTheRowsMissingFromTheCurrentDatabaseArePurgedOnlyWhenConfirmed(): void
+    {
+        $this->seed();
+        $move = $this->command('phil:tenancy:database:move');
+        self::assertSame(0, $move->execute(['tenant' => 'retail', 'target' => self::MOVED, '--keep-source' => true]));
+        $connection = $this->onDatabase(self::MOVED);
+        $connection->executeStatement("DELETE FROM invoice_label WHERE invoice_id IN (SELECT id FROM invoice WHERE label = 'R-2')");
+        $connection->executeStatement("DELETE FROM invoice WHERE label = 'R-2'");
+        $connection->close();
+
+        $purge = $this->command('phil:tenancy:database:move');
+        self::assertSame(1, $purge->execute(['tenant' => 'retail', 'target' => self::MOVED, '--purge' => 'shared'], ['interactive' => false]));
+        self::assertStringContainsString('These rows of shared are not in phil_tdb_moved', $purge->getDisplay());
+        self::assertStringContainsString('Rows of the tenant "retail" in "shared" are missing from "phil_tdb_moved" (invoice: 1, invoice_label: 1): nothing was deleted.', $purge->getDisplay());
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(TestKernel::SHARED, 'retail'));
+
+        $confirmed = $this->command('phil:tenancy:database:move');
+        $confirmed->setInputs(['yes']);
+        self::assertSame(0, $confirmed->execute(['tenant' => 'retail', 'target' => self::MOVED, '--purge' => 'shared']));
+        self::assertSame([], $this->labelsIn(TestKernel::SHARED, 'retail'));
+        self::assertSame(['R-1'], $this->labelsIn(self::MOVED, 'retail'));
+    }
+
+    public function testASignalBeforeTheTenantIsPlacedRollsTheMoveBack(): void
+    {
+        $this->seed();
+        $tester = $this->command('phil:tenancy:database:move');
+        $command = $this->moveCommand();
+        // The move reads the placement again once the rows are compared.
+        $this->placements()->onRead(3, static function () use ($command): void {
+            self::assertFalse($command->handleSignal(15));
+        });
+
+        self::assertSame(143, $tester->execute(['tenant' => 'retail', 'target' => self::MOVED]), $tester->getDisplay());
+        self::assertStringContainsString('The tenant "retail" was not moved to "phil_tdb_moved": the move was stopped by signal 15.', $tester->getDisplay());
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(TestKernel::SHARED, 'retail'));
+        self::assertSame(0, $this->countIn(self::MOVED, 'party', 'retail'));
+        self::assertTrue($this->placements()->placementOf(TenantId::fromString('retail'))->isShared());
+        self::assertFalse($this->service(TenantDatabaseAvailability::class, TenantDatabaseAvailability::class)->isTenantSuspended(TenantId::fromString('retail')));
+        self::assertSame(143, $command->handleSignal(15, 143), 'Without a move, the console decides.');
+    }
+
+    public function testASignalOnceTheTenantIsPlacedLetsTheMoveFinish(): void
+    {
+        $this->seed();
+        $tester = $this->command('phil:tenancy:database:move');
+        $command = $this->moveCommand();
+        $this->placements()->onNextPlace(static function () use ($command): void {
+            self::assertFalse($command->handleSignal(2));
+        });
+
+        self::assertSame(130, $tester->execute(['tenant' => 'retail', 'target' => self::MOVED]));
+        self::assertStringContainsString('The tenant "retail" moved from shared to phil_tdb_moved.', $tester->getDisplay());
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(self::MOVED, 'retail'));
+        self::assertSame([], $this->labelsIn(TestKernel::SHARED, 'retail'));
+    }
+
+    public function testAStopEndsTheWaitForTheRequestsAlreadyStarted(): void
+    {
+        $this->seed();
+        $stop = new MoveStop();
+        $stop->request(15);
+
+        $start = hrtime(true);
+
+        try {
+            $this->mover(drain: 20)->move(TenantId::fromString('retail'), Placement::dedicated(self::MOVED), stop: $stop);
+            self::fail('The move was not stopped.');
+        } catch (TenantNotMoved $tenantNotMoved) {
+            self::assertStringEndsWith('the move was stopped by signal 15.', $tenantNotMoved->getMessage());
+        }
+
+        self::assertLessThan(10_000_000_000, hrtime(true) - $start);
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(TestKernel::SHARED, 'retail'));
+    }
+
+    public function testTheMoveWaitsForTheRequestsAlreadyStarted(): void
+    {
+        $this->seed();
+        $start = hrtime(true);
+
+        self::assertTrue($this->mover(drain: 1)->move(TenantId::fromString('retail'), Placement::dedicated(self::MOVED))->moved());
+        self::assertGreaterThan(1_000_000_000, hrtime(true) - $start);
+    }
+
+    public function testAMoveThatLostItsLockTouchesNothingMore(): void
+    {
+        $this->seed();
+        $retail = TenantId::fromString('retail');
+        $store = self::createStub(PersistingStoreInterface::class);
+        $store->method('exists')->willReturn(false);
+        $logger = new RecordingLogger();
+
+        try {
+            $this->mover(new MoveLocks($this->entityManager()->getConnection(), $this->router(), $store), $logger)->move($retail, Placement::dedicated(self::MOVED));
+            self::fail('The move was not refused.');
+        } catch (TenantNotMoved $tenantNotMoved) {
+            self::assertStringEndsWith('the lock of the move was lost with its connection.', $tenantNotMoved->getMessage());
+        }
+
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(TestKernel::SHARED, 'retail'));
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(self::MOVED, 'retail'), 'They may be those of another move.');
+        self::assertStringEndsWith('the rows copied were left there.', $logger->records[0][1]);
+        self::assertTrue($this->mover()->move($retail, Placement::dedicated(self::MOVED))->moved(), 'The next move replaces them.');
+    }
+
+    public function testATenantPlacedElsewhereDuringTheMoveIsLeftThere(): void
+    {
+        $this->seed();
+        $retail = TenantId::fromString('retail');
+        $this->placements()->onRead(3, fn () => $this->placements()->place($retail, Placement::dedicated('phil_tdb_wholesale')));
+
+        try {
+            $this->mover()->move($retail, Placement::dedicated(self::MOVED));
+            self::fail('The move was not refused.');
+        } catch (TenantNotMoved $tenantNotMoved) {
+            self::assertStringEndsWith('its placement changed while its rows were copied.', $tenantNotMoved->getMessage());
+        }
+
+        self::assertSame('phil_tdb_wholesale', $this->placements()->placementOf($retail)->database);
+        self::assertSame(['R-1', 'R-2'], $this->labelsIn(TestKernel::SHARED, 'retail'));
+    }
+
+    /**
      * The queue on the connection that follows the tenant would be written to the database of each dedicated tenant,
      * where the worker, on the shared database, never reads it: the transport is refused before anything is written.
      */
@@ -390,6 +682,74 @@ trait TenantDatabasesTests
         } finally {
             $connection->close();
         }
+    }
+
+    private function router(): TenantDatabaseRouter
+    {
+        return $this->service(TenantDatabaseRouter::class, TenantDatabaseRouter::class);
+    }
+
+    /**
+     * As in another process: a lock of a connection of its own.
+     */
+    private function locks(): MoveLocks
+    {
+        return new MoveLocks($this->entityManager()->getConnection(), $this->router());
+    }
+
+    private function mover(?MoveLocks $locks = null, ?LoggerInterface $logger = null, int $drain = 0): TenantMover
+    {
+        return new TenantMover($this->entityManager()->getConnection(), $this->router(), $this->entityManager(), $this->placements(), $this->service(TenantDatabaseAvailability::class, TenantDatabaseAvailability::class), $this->context(), $locks ?? $this->locks(), $drain, $logger);
+    }
+
+    private function moveCommand(): MoveTenantCommand
+    {
+        return $this->service(MoveTenantCommand::class, MoveTenantCommand::class);
+    }
+
+    /**
+     * A connection that waits one second for a lock, not more.
+     */
+    private function impatient(string $database): Connection
+    {
+        $connection = $this->onDatabase($database);
+        $connection->executeStatement($connection->getDatabasePlatform() instanceof PostgreSQLPlatform ? "SET lock_timeout = '1s'" : 'SET SESSION innodb_lock_wait_timeout = 1');
+
+        return $connection;
+    }
+
+    /**
+     * A table no entity maps, whose rows are deleted with the invoices they are about.
+     */
+    private function notesOnInvoices(string $database): void
+    {
+        $connection = $this->onDatabase($database);
+        $connection->executeStatement('CREATE TABLE invoice_note (invoice_id INT NOT NULL PRIMARY KEY, FOREIGN KEY (invoice_id) REFERENCES invoice (id) ON DELETE CASCADE)');
+        $connection->executeStatement("INSERT INTO invoice_note (invoice_id) SELECT id FROM invoice WHERE tenant_ref = 'retail'");
+        $connection->close();
+    }
+
+    private function notesIn(string $database): int
+    {
+        $connection = $this->onDatabase($database);
+
+        try {
+            $count = $connection->fetchOne('SELECT COUNT(*) FROM invoice_note');
+
+            return is_numeric($count) ? (int) $count : -1;
+        } finally {
+            $connection->close();
+        }
+    }
+
+    /**
+     * Runs work at the first line logged: the one that tells the tenant moved.
+     *
+     * @param Closure(): void $work
+     */
+    private function loggerThatWrites(Closure $work): RecordingLogger
+    {
+        return new RecordingLogger($work);
     }
 
     private function command(string $name): CommandTester

@@ -9,6 +9,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
 use Override;
+use Phil\TenancyBundle\Application\Contract\TenantPlacement;
 use Phil\TenancyBundle\Domain\Placement\Placement;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyDatabaseBundle\Domain\Exception\TenantSwitchInTransaction;
@@ -121,6 +122,34 @@ final class TenantConnectionSwitchTest extends TestCase
         $this->switch->activate(TenantId::fromString('outlet'));
         self::assertTrue($connection->isTransactionActive(), 'A tenant of the same database is entered inside the transaction.');
         $connection->rollBack();
+    }
+
+    public function testTheRefusalIsKnownBeforeAnythingChanges(): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
+
+        $note = $this->managed($this->entityManager);
+        $this->switch->assertCanActivate(TenantId::fromString('outlet'));
+
+        try {
+            $this->switch->assertCanActivate(TenantId::fromString('wholesale'));
+            self::fail('The switch was not refused.');
+        } catch (TenantSwitchInTransaction $tenantSwitchInTransaction) {
+            self::assertSame('The tenant "wholesale" lives in the database "tenant_wholesale", but a transaction is open in "shared": commit or roll it back before entering the tenant.', $tenantSwitchInTransaction->getMessage());
+        }
+
+        self::assertTrue($connection->isTransactionActive());
+        self::assertTrue($this->entityManager->contains($note));
+        $connection->rollBack();
+    }
+
+    public function testNothingIsRefusedNorReadWithoutATransaction(): void
+    {
+        $placement = $this->createMock(TenantPlacement::class);
+        $placement->expects(self::never())->method('placementOf');
+
+        new TenantConnectionSwitch($this->entityManager->getConnection(), $this->router, $placement)->assertCanActivate(TenantId::fromString('wholesale'));
     }
 
     public function testLeavingADedicatedTenantReturnsToTheSharedDatabase(): void

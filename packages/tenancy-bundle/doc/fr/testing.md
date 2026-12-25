@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=df625e96325616e1a84b90fa4c9055af3658f7277f9dd19ac9952a6ce71628bc -->
+<!-- phil-dev source-sha256=bdf5f1a2e0c1995a66d90d264f37669f7571e70b75563a7916cf71696c3a3ff3 -->
 # Tests
 
 ## Comment le bundle est testé
 
-Les tests unitaires se trouvent dans `tests/Unit`. Aucun ne démarre de noyau ni n'ouvre de connexion à une base de
-données.
+Les tests unitaires se trouvent dans `tests/Unit`. Aucun ne démarre de noyau ; ceux de
+`TenantScopedState` ouvrent une base SQLite en mémoire.
 
 | Domaine | Ce qui est couvert |
 |---|---|
@@ -14,8 +14,10 @@ données.
 | `ActiveTenant` | Un choix atteignable conservé, un choix périmé oublié, un changement mémorisé, un changement refusé qui laisse le choix intact, `leave()` |
 | `TenantScoped` | Le champ par défaut, le champ vide refusé |
 | `ActiveTenantFilter` | Les entités non marquées laissées tranquilles ; les colonnes de champ et d'association ; la mise entre guillemets par la connexion ; `1 = 0` sans locataire ; les deux erreurs d'association |
-| `TenantContext` | L'entrée et la sortie atteignent chaque activation ; `require()` ; `within()` revient au locataire précédent, ou à aucun, même quand le travail lance une exception ou que le locataire ne peut être atteint ; une activation qui échoue après une autre ne laisse aucun locataire et aucune activation active ; la sortie atteint chaque activation quand l'une échoue |
+| `TenantContext` | L'entrée et la sortie atteignent chaque activation ; `require()` ; `within()` revient au locataire précédent, ou à aucun, même quand le travail lance une exception ou que le locataire ne peut être atteint ; une activation qui échoue après une autre ne laisse aucun locataire et aucune activation active ; la sortie atteint chaque activation quand l'une échoue ; un locataire qu'une activation gardée refuse ne change rien, et un retour refusé se termine sans locataire |
 | `DoctrineTenantActivation` | Le locataire réglé sur chaque filtre activé, les filtres désactivés laissés tranquilles, un filtre neuf à la sortie, rien sans Doctrine ; les entités de la table d'identité liées à un locataire détachées lors d'un changement de locataire, les entités partagées et les insertions et suppressions en attente conservées, rien de détaché pour le même locataire ou sans locataire |
+| `TenantScopedState` | Les collections d'entités liées à un locataire sur des entités partagées, déchargées puis rechargées dans le locataire suivant ; une collection modifiée ou remplacée et une insertion en cascade refusées, et signalées à la sortie du locataire |
+| `TenantSecondLevelCacheFactory` | Une entité liée à un locataire, ses sous-classes et leurs collections refusées ; tout le reste transmis |
 | `EntityTenant` | Le locataire d'un champ associé — une référence, un entier, un objet-valeur, aucun — et d'une association, par l'identifiant de l'entité locataire |
 | `SessionActiveTenantStore` | La session de la requête principale, rien de lu sans témoin de session, une valeur mal formée abandonnée, aucune session où mémoriser |
 | `ResolveActiveTenant` | Chaque issue, le `target` sur les requêtes sûres seulement, les routes non résolues, une requête déjà dans un locataire, les sous-requêtes ; après un pare-feu de remplacement enregistré bien plus bas que sa place habituelle |
@@ -26,6 +28,7 @@ données.
 | `TenantCachePass` | `cache.app`, `cache.app.taggable`, les pools construits dessus, un pool à étiquettes de l'application, un `cache.app` nativement à étiquettes ; les pools partagés de Symfony, les pools globaux et les pools sur d'autres adaptateurs laissés tels quels ; les boucles de parenté ; un pool qui ne peut pas recevoir de sous-espace de noms, un pool global qui n'est pas un pool |
 | `ShopNetwork`, `OrderOrigin`, `ShopContext` | Les catalogues de chaque boutique, ce qu'elle vend, les boutiques qui en incluent une autre, les comptes partagés, chaque réseau refusé ; les catalogues distincts d'une commande, un catalogue que la boutique ne vend pas ; rien de vendu hors d'une boutique |
 | `ConfiguredAccountSharing`, `RememberSignInTenant`, `TenantScopedUserProvider` | Les groupes et les liens entre boutiques, jamais une requête hors de tout locataire, les sessions partagées ; le locataire mémorisé à la connexion et oublié à la déconnexion ; un compte rafraîchi sur son locataire, refusé sur un autre, sur aucun et avec une valeur mémorisée mal formée, partagé ; une session ouverte hors de tout locataire refusée sur un locataire, acceptée avec les sessions partagées ou quand les locataires atteignables décident |
+| `TenantRememberMeHandler`, `TenantRememberMePass` | Le locataire et la signature ajoutés au témoin, un témoin altéré ou sans locataire refusé avant qu'aucun compte ne soit chargé, un secret renouvelé, l'origine gardée par un témoin renouvelé ; les pare-feu dont le gestionnaire est enveloppé, à travers les chaînes et les décorateurs |
 | `ConfiguredTenantMailSettings`, `TenantTransports` | L'expéditeur de chaque sorte de locataire, chaque adresse refusée ; les en-têtes ajoutés, ceux que porte le message conservés, les messages bruts et les messages hors de tout locataire laissés tels quels |
 | `TenantStamp` | La référence seulement, une référence qui ne peut pas être un locataire refusée |
 | `SwitchActiveTenant` | Un locataire atteignable mémorisé, les cibles jamais suivies hors du site, les locataires inatteignables et mal formés refusés, la vérification de même origine |
@@ -63,11 +66,13 @@ Le test d'intégration de la sécurité de ligne, dans `tests/Integration`, dema
 même noyau avec `row_level_security` activé, crée le schéma, applique les instructions qu'affiche
 `phil:tenancy:rls:policies`, et fait passer la connexion à un rôle ordinaire, puisqu'aucune politique ne retient un
 superutilisateur. Il prouve que le SQL natif ne voit aucune ligne sans locataire et seulement celles du locataire actif
-avec lui, même filtre désactivé ; qu'une connexion rouverte reprend le locataire actif ; qu'une ligne d'un autre
-locataire ne peut pas être écrite ; et que `phil:tenancy:rls:check` réussit, puis échoue pour un superutilisateur,
-une table sortie de sa politique, une politique dont le prédicat laisse passer toutes les lignes, une autre politique
-permissive du rôle et une table absente, tandis qu'une politique restrictive ou d'un autre rôle la laisse réussir. Il lit le serveur dans `PHIL_TENANCY_TEST_POSTGRESQL_URL`,
-sinon dans `PHIL_TEST_POSTGRESQL_URL`, qu'affiche `phil-dev services env`, et il est ignoré sans l'une ni l'autre :
+avec lui, même filtre désactivé ; qu'une connexion rouverte reprend le locataire actif, et qu'une connexion
+persistante, ouverte hors de tout locataire, n'en reprend aucun ; qu'une ligne d'un autre locataire ne peut pas être
+écrite ; et que `phil:tenancy:rls:check` réussit, puis échoue pour un superutilisateur, une table sortie de sa
+politique, une politique dont le prédicat laisse passer toutes les lignes, une autre politique permissive du rôle et
+une table absente, tandis qu'une politique restrictive ou d'un autre rôle la laisse réussir. Il lit le serveur dans
+`PHIL_TENANCY_TEST_POSTGRESQL_URL`, sinon dans `PHIL_TEST_POSTGRESQL_URL`, qu'affiche `phil-dev services env`, et il
+est ignoré sans l'une ni l'autre :
 
 ```bash
 PHIL_TEST_POSTGRESQL_URL='postgresql://phil:phil@127.0.0.1:15432/phil_test?serverVersion=17' vendor/bin/phpunit packages/tenancy-bundle/tests/Integration

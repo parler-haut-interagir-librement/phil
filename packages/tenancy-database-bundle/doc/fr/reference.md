@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f333f6973a07985532192cb12321b459224186d85fa1a16e3702337f1f54456 -->
+<!-- phil-dev source-sha256=381621b195eac1ef95c85ba4d9bd162bdafd5fe678c9f3571a3a578751d76b93 -->
 # Référence
 
 Chaque type public du paquet, par couche.
@@ -12,7 +12,8 @@ Chaque type public du paquet, par couche.
 | `Exception\TenantSwitchInTransaction` | `LogicException`, `DomainError` | Un locataire d'une autre base entré dans une transaction ouverte |
 | `Exception\TenantDatabaseUnavailable` | `RuntimeException`, `DomainError` | Un locataire en cours de déplacement, ou dont la base a échoué à sa dernière migration |
 | `Exception\TenantNotMoved` | `RuntimeException`, `DomainError` | Un déplacement qui n'a pas eu lieu et a été annulé, ou un emplacement qui ne peut pas changer |
-| `Exception\TenantNotCopyable` | `RuntimeException`, `DomainError` | Un mappage qu'un déplacement ne peut pas copier table par table |
+| `Exception\TenantNotCopyable` | `RuntimeException`, `DomainError` | Un mappage qu'un déplacement ne peut pas copier table par table, ou des tables hors du locataire qui perdraient des lignes |
+| `Exception\TenantNotPurged` | `RuntimeException`, `DomainError` | Les lignes laissées dans une ancienne base, non supprimées |
 
 ## `Phil\TenancyDatabaseBundle\Application`
 
@@ -29,7 +30,7 @@ Chaque type public du paquet, par couche.
 |---|---|---|
 | `Doctrine\TenantDatabaseRouter` | `final class`, `ResetInterface` | La base sur laquelle la connexion gérée s'ouvre ; `parameters()`, `pinned()`, `route()`, `current()` |
 | `Doctrine\TenantDatabaseMiddleware`, `TenantDatabaseDriver` | middleware et pilote DBAL | Ouvrent chaque connexion avec les paramètres du routeur |
-| `Doctrine\TenantConnectionSwitch` | `final class`, `TenantActivation`, `ResetInterface` | Déplace la connexion avec le locataire ; refuse dans une transaction ; vide les gestionnaires d'entités |
+| `Doctrine\TenantConnectionSwitch` | `final class`, `GuardedActivation`, `ResetInterface` | Déplace la connexion avec le locataire ; refuse dans une transaction ; vide les gestionnaires d'entités |
 | `Doctrine\RollBackOpenTransactions` | `final readonly class`, écouteur d'événements | Annule les transactions restées ouvertes à la fin d'une requête ou d'une commande, puis quitte le locataire ; `rollBack()` seul pour un message |
 | `Doctrine\PinnedConnection` | `final class`, statique | `open()` et `shared()` : une connexion à elle, avec les paramètres et la configuration de la connexion gérée, fixée sur une base |
 | `Doctrine\StoreTables` | `final class`, statique | Les tables `phil_tenancy_placement` et `phil_tenancy_suspension` : `configure()`, et `upsert()` pour MySQL, MariaDB, PostgreSQL et SQLite, interne aux magasins, qui refuse un nom de table ou de colonne qui n'est pas un identifiant simple |
@@ -52,8 +53,10 @@ Chaque type public du paquet, par couche.
 | `Console\MoveTenantCommand` | commande de console | `phil:tenancy:database:move` |
 | `Database\TenantDatabaseCreator` | `final readonly class` | Crée une base dédiée sur le serveur de la connexion partagée |
 | `Move\CopyPlan`, `CopyTable` | `final class`, `final readonly class` | Les tables d'un locataire, dans l'ordre où leurs lignes peuvent être insérées |
-| `Move\TenantMover` | `final readonly class` | Déplace un locataire, vérifié, ou annulé |
-| `Move\MoveReport` | `final readonly class` | Les lignes copiées dans chaque table, et si la source a été vidée |
+| `Move\TenantMover` | `final readonly class` | `move()` : déplace un locataire, vérifié, ou annulé ; `purge()` : supprime les lignes laissées dans une ancienne base |
+| `Move\MoveLocks` | `final readonly class` | Le verrou du déplacement de chaque locataire, tenu par le serveur de la base partagée |
+| `Move\MoveStop` | `final class` | Demande à un déplacement de s'arrêter, depuis un gestionnaire de signal |
+| `Move\MoveReport` | `final readonly class` | Les lignes copiées dans chaque table, si la source a été vidée, les lignes qui s'y trouvent ensuite, et si un locataire suspendu a été repris |
 | `Credentials\CredentialSeal` | `final readonly class` | Scelle et ouvre les identifiants : `ptdb.v1.xchacha20poly1305.` |
 
 ## Le bundle

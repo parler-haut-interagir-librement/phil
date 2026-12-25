@@ -32,6 +32,7 @@ use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseTenantConnectionTr
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseUnavailableTenantMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RollBackOpenTransactionsMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationRunner;
+use Phil\TenancyDatabaseBundle\Infrastructure\Move\MoveLocks;
 use Phil\TenancyDatabaseBundle\Infrastructure\Move\TenantMover;
 use Phil\TenancyDatabaseBundle\Infrastructure\Placement\ConfiguredPlacements;
 use Phil\TenancyDatabaseBundle\Infrastructure\Placement\DbalPlacementStore;
@@ -139,6 +140,16 @@ final class PhilTenancyDatabaseBundle extends AbstractBundle
                     ->defaultValue(120)
                     ->min(1)
                 ->end()
+                ->arrayNode('move')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('drain')
+                            ->info('The seconds a move waits, once the tenant is suspended, for the requests and the messages already started to finish: the longest one that writes.')
+                            ->defaultValue(30)
+                            ->min(0)
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('migrations')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -211,7 +222,7 @@ final class PhilTenancyDatabaseBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{connection: string, entity_manager: string, placement: ?string, dedicated: array<string, string>, credentials: ?string, availability: string, store_connection: ?string, retry_after: int, migrations: array{console: string, command: list<string>, concurrency: int, timeout: int, grace_period: int}} $config */
+        /** @var array{connection: string, entity_manager: string, placement: ?string, dedicated: array<string, string>, credentials: ?string, availability: string, store_connection: ?string, retry_after: int, move: array{drain: int}, migrations: array{console: string, command: list<string>, concurrency: int, timeout: int, grace_period: int}} $config */
         $services = $container->services();
         $connection = service(\sprintf('doctrine.dbal.%s_connection', $config['connection']));
 
@@ -247,6 +258,7 @@ final class PhilTenancyDatabaseBundle extends AbstractBundle
         }
 
         $services->set(TenantDatabaseCreator::class)->args([$connection, service(TenantDatabaseRouter::class)]);
+        $services->set(MoveLocks::class)->args([$connection, service(TenantDatabaseRouter::class)]);
         $services->set(TenantMover::class)
             ->args([
                 $connection,
@@ -255,6 +267,8 @@ final class PhilTenancyDatabaseBundle extends AbstractBundle
                 service(TenantPlacement::class),
                 service(TenantDatabaseAvailability::class),
                 service(TenantContext::class),
+                service(MoveLocks::class),
+                $config['move']['drain'],
                 service('logger')->nullOnInvalid(),
             ]);
 

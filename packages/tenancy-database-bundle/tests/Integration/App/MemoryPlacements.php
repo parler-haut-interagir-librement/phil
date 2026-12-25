@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyDatabaseBundle\Tests\Integration\App;
 
+use Closure;
 use Override;
 use Phil\TenancyBundle\Domain\Placement\Placement;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
@@ -22,6 +23,14 @@ final class MemoryPlacements implements PlacementStore, PlacedTenants
 
     private bool $failNext = false;
 
+    private int $reads = 0;
+
+    /** @var array<int, Closure(): void> */
+    private array $onRead = [];
+
+    /** @var ?Closure(): void */
+    private ?Closure $onPlace = null;
+
     /**
      * @param array<string, string> $dedicated
      */
@@ -37,9 +46,37 @@ final class MemoryPlacements implements PlacementStore, PlacedTenants
         $this->failNext = true;
     }
 
+    /**
+     * Runs work once, as the next placement is about to be recorded.
+     *
+     * @param Closure(): void $work
+     */
+    public function onNextPlace(Closure $work): void
+    {
+        $this->onPlace = $work;
+    }
+
+    /**
+     * Runs work once, before the nth placement read from now.
+     *
+     * @param Closure(): void $work
+     */
+    public function onRead(int $read, Closure $work): void
+    {
+        $this->reads = 0;
+        $this->onRead = [$read => $work];
+    }
+
     #[Override]
     public function placementOf(TenantId $tenant): Placement
     {
+        $work = $this->onRead[++$this->reads] ?? null;
+
+        if ($work instanceof Closure) {
+            $this->onRead = [];
+            $work();
+        }
+
         return $this->placements[$tenant->value] ?? Placement::shared();
     }
 
@@ -51,6 +88,10 @@ final class MemoryPlacements implements PlacementStore, PlacedTenants
 
             throw new RuntimeException('The placement store is down.');
         }
+
+        $work = $this->onPlace;
+        $this->onPlace = null;
+        $work?->__invoke();
 
         $this->placements[$tenant->value] = $placement;
     }

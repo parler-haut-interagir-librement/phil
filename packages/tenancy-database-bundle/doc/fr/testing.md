@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1498e2cffe47ed8f6da434a6c605365619cc0c084873343d87457716afacb949 -->
+<!-- phil-dev source-sha256=2cf02388194b5225ce9d86fa0255ca78a23b5643e69449a7bcd784a976e62be2 -->
 # Tests
 
 ## Les tests du paquet
@@ -60,15 +60,17 @@ test est ignoré, avec la raison, là où PHP ne peut pas démarrer un processus
 
 Chaque serveur exécute deux suites. `MySqlTenantDatabasesTest` et `PostgreSqlTenantDatabasesTest` gardent les
 emplacements en mémoire ; ils couvrent deux locataires de chaque sorte lus l'un après l'autre dans une requête, sans
-qu'aucune ligne de l'un soit vue par l'autre — par le gestionnaire d'entités, le SQL natif et `find()` sur la même
-clé —, le refus dans une transaction, la réinitialisation d'un *worker*, deux locataires qui se relaient dans un *worker*, la création d'une base, une
-migration qui échoue pour une base pendant que les autres réussissent et sont servies, et des déplacements qui
-réussissent, entrent en collision sur une clé ou perdent leur stockage d'emplacements, chacun annulé jusqu'à la
-source.
-`MySqlStoredPlacementsTest` et `PostgreSqlStoredPlacementsTest` gardent les emplacements et les suspensions dans les
-tables de la base partagée : les tables créées avec le schéma, les emplacements lus dans la base partagée pendant qu'un
-locataire dédié est entré, un déplacement enregistré dans la table puis annulé, et des suspensions qui survivent à un
-cache vidé et à la fin de l'unité de travail, qui ferme la connexion du stockage.
+qu'aucune ligne de l'un soit vue par l'autre — par le gestionnaire d'entités, le SQL natif et `find()` sur la même clé
+—, le refus dans une transaction, la réinitialisation d'un *worker*, deux locataires qui se relaient dans un *worker*,
+la création d'une base, une migration qui échoue pour une base pendant que les autres réussissent et sont servies, et
+des déplacements qui réussissent, entrent en collision sur une clé ou perdent leur stockage d'emplacements, chacun
+annulé jusqu'à la source. Ils couvrent aussi une écriture qui arrive pendant qu'un déplacement vide sa source, deux
+déplacements simultanés d'un même locataire, un déplacement interrompu ou arrêté par un signal, un verrou perdu, des
+tables qui référencent les lignes du locataire, et la purge d'une ancienne base. `MySqlStoredPlacementsTest` et
+`PostgreSqlStoredPlacementsTest` gardent les emplacements et les suspensions dans les tables de la base partagée : les
+tables créées avec le schéma, les emplacements lus dans la base partagée pendant qu'un locataire dédié est entré, un
+déplacement enregistré dans la table puis annulé, et des suspensions qui survivent à un cache vidé et à la fin de
+l'unité de travail, qui ferme la connexion du stockage.
 
 `MySqlPlacementKeysTest` et `PostgreSqlPlacementKeysTest` ne créent aucune base de données : dans la base de données
 d'essai de `PHIL_TEST_MYSQL_URL` et de `PHIL_TEST_POSTGRESQL_URL`, ils placent les locataires `Rose`, `rose`, `ROSE` et

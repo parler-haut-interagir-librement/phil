@@ -128,6 +128,33 @@ guard below refuses to flush it under another tenant, and it is written once its
 to a loaded entity is not scheduled before the flush: **flush before switching tenants**, and load an entity again
 after `TenantContext::within()` rather than keep the instance loaded before.
 
+### Collections of tenant-scoped entities on a shared entity
+
+A shared entity stays in the identity map, and with it a collection already loaded, `$category->products` for instance.
+The change of tenant unloads each collection of tenant-scoped entities on a shared entity: it is loaded again, through
+the filter, at its next use in the tenant that is active by then. An association from a shared entity to a single
+tenant-scoped one is not covered: Doctrine has no way to unload it. Do not map one.
+
+### Work not written yet
+
+Two kinds of pending work cannot survive a change of tenant, and refuse it with `UnwrittenTenantWork`:
+
+- a collection of tenant-scoped entities on a shared entity, changed since the last flush: flushed in the next tenant, it
+  would write there the rows of this one;
+- an insertion reached by a `cascade` from a tenant-scoped entity about to be detached: Doctrine would forget it.
+
+The refusal comes before anything changes: the tenant before is still active, with its entities. Flush, then change
+tenants. Leaving the tenant cannot be refused, since it happens in a `finally` or at the end of a request: the work is
+dropped, and a warning names it.
+
+## The second-level cache
+
+The key of an entity in Doctrine's second-level cache is its class and its identifier. `find()` returns it before any
+query, so the filter never sees it. A tenant-scoped entity marked `#[Cache]`, or an association to one, is therefore
+refused with `MisconfiguredTenantScope` at its first use, whatever the pool of the region: a pool scoped to the tenant
+does not make up for it, since work with the filter suspended stores the entities of every tenant under the active one.
+Shared entities use that cache freely.
+
 ## The write guard
 
 The filter restricts reads. `TenantWriteGuard`, which the bundle registers on `onFlush` while `doctrine_filter` is on,
@@ -181,6 +208,7 @@ error, not a runtime condition to catch.
 |---|---|
 | `forField(string $entity, string $field)` | The tenant-scoped entity names a field that is neither a mapped field nor a single-column association |
 | `onSubclass(string $root, string $subclass)` | The entity is tenant-scoped but its inheritance root is not; the scope belongs on the root |
+| `secondLevelCache(string $entity)` | The tenant-scoped entity is mapped to the second-level cache |
 
 ## Limits
 

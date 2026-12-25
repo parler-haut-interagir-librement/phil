@@ -2,8 +2,10 @@
 
 ## From 0.3 to 0.4
 
-0.4 closes two paths between tenants in the scoped sessions ([authentication.md](authentication.md)). Every session
-opened on a tenant before the upgrade asks for a new login.
+0.4 closes paths between tenants in the scoped sessions and the "remember me" cookies
+([authentication.md](authentication.md)), and in Doctrine's collections and second-level cache
+([doctrine-filter.md](doctrine-filter.md)). Every session opened on a tenant before the upgrade asks for a new login, and
+so does every "remember me" cookie of a scoped firewall.
 
 ### The providers of the tenants are scoped
 
@@ -24,6 +26,26 @@ no longer under `_phil_tenancy.signed_in_on` for all of them. Code that read `Re
 `RememberSignInTenant` and `TenantScopedUserProvider` take new arguments, for an application that builds them itself.
 
 Scoping now needs `symfony/security-bundle`: with `symfony/security-http` alone, nothing is registered.
+
+### A change of tenant can be refused
+
+`TenantContext::enter()` and `within()` throw `UnwrittenTenantWork` when a collection of tenant-scoped entities on a
+shared entity has changed since the last flush, or when a new entity waits behind the `cascade` of a tenant-scoped one.
+Before, the first was written in the next tenant and the second was lost. Flush each tenant's work before leaving it.
+
+```php
+$category->products->add($product);
+$entityManager->flush();                 // needed since 0.4
+$context->within($wholesale, $work);
+```
+
+A refused `enter()` leaves the tenant before active, where a failure still leaves none. An activation of the application
+that can refuse a tenant implements `GuardedActivation`, and throws from `assertCanActivate()`.
+
+### The second-level cache
+
+A tenant-scoped entity marked `#[ORM\Cache]`, or an association to one, throws `MisconfiguredTenantScope` at its first
+use. Remove the attribute, and empty the regions that held these entities.
 
 ## From 0.2 to 0.3
 

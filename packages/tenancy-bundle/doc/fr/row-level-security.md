@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=17b52df80cc1ab21715135922ab75f91ddb82ded45cf291a69f29348cdae5d30 -->
+<!-- phil-dev source-sha256=8371fa78b798076c7e08c613504a184ca6dabb2e9574eb8d18620e5e4673f0fd -->
 # Sécurité de ligne
 
 Le filtre Doctrine restreint chaque requête que construit l'ORM. Il ne voit ni le SQL natif, ni une requête lancée
@@ -29,8 +29,10 @@ SELECT set_config('phil.tenant_id', 'retail', false)
 - **Chaque connexion, à son ouverture.** Un intergiciel DBAL, `TenantSessionMiddleware`, remet chaque nouvelle
   connexion à la session, qui y pose le locataire actif. Une connexion qui se rouvre dans un processus de longue
   durée reprend le locataire.
-- **Échec en mode fermé.** Une connexion s'ouvre sans la variable, et quitter le locataire la vide : aucune
-  politique ne correspond. `TenantContext::leave()` s'exécute à chaque réinitialisation du noyau.
+- **Échec en mode fermé.** La variable est vidée sur une connexion qui s'ouvre hors de tout locataire, et quand on quitte
+  le locataire : aucune politique ne correspond. Une connexion persistante (`PDO::ATTR_PERSISTENT`), que PHP remet d'une
+  requête à la suivante avec ses variables, ne ramène jamais le locataire de la requête d'avant.
+  `TenantContext::leave()` s'exécute à chaque réinitialisation du noyau.
 - **Liée, jamais interpolée.** La référence du locataire est un paramètre de `set_config()` : une référence qui
   ressemble à du SQL n'est qu'un locataire inconnu.
 - **Pour la session.** La variable survit aux transactions : un regroupeur de connexions doit remettre la même

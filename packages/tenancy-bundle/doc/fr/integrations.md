@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a48b8ff85425e104dc7def3efb7070998286069f4e833b68247acb004eda29d -->
+<!-- phil-dev source-sha256=ec8034924b8bb024c75d6209105dd9f7b97547afda55b98ebf3f4bb9a7954d2f -->
 # Intégrations
 
 Ce que le bundle branche autour d'`ActiveTenant` : le contexte du locataire, l'écouteur de requêtes, le changement,
@@ -16,9 +16,9 @@ pour le code qui s'exécute ensuite.
 |---|---|
 | `current(): ?TenantId` | Le locataire actif, ou `null` |
 | `require(): TenantId` | Le locataire actif ; lance `NoActiveTenant` quand il n'y en a pas |
-| `enter(TenantId $tenant): void` | Rend le locataire actif et appelle `activate()` sur chaque activation ; quand l'une échoue, chaque activation est désactivée, aucun locataire n'est actif, et l'échec est lancé de nouveau |
+| `enter(TenantId $tenant): void` | Rend le locataire actif et appelle `activate()` sur chaque activation ; quand une activation gardée refuse, rien ne change et le refus est lancé ; quand l'une échoue, chaque activation est désactivée, aucun locataire n'est actif, et l'échec est lancé de nouveau |
 | `leave(): void` | Ne rend aucun locataire actif et appelle `deactivate()` sur chaque activation, toutes même quand l'une échoue ; le premier échec est lancé une fois qu'elles sont toutes atteintes |
-| `within(TenantId $tenant, callable $work): mixed` | Exécute le travail dans le locataire, puis revient au locataire actif auparavant, ou à aucun, même quand le travail lance une exception ou que le locataire ne peut être atteint |
+| `within(TenantId $tenant, callable $work): mixed` | Exécute le travail dans le locataire, puis revient au locataire actif auparavant, ou à aucun, même quand le travail lance une exception ou que le locataire ne peut être atteint ; un locataire refusé ne change rien, et un retour refusé se termine sans locataire |
 
 On quitte le contexte entre les requêtes (`kernel.reset`) : un serveur de longue durée ne transporte donc jamais un
 locataire d'une requête à la suivante.
@@ -45,6 +45,12 @@ final readonly class TenantLogContext implements TenantActivation
     public function deactivate(): void { $this->processor->tenant = null; }
 }
 ```
+
+Une activation qui ne peut pas suivre tous les changements implémente `Application\Contract\GuardedActivation`, qui
+ajoute `assertCanActivate(TenantId)`. Le contexte interroge chaque activation gardée avant d'en changer aucune : une
+exception lancée là laisse actif le locataire d'avant, avec ses entités, sa connexion et sa transaction.
+`DoctrineTenantActivation` refuse ainsi [le travail pas encore écrit](doctrine-filter.md#le-travail-pas-encore-écrit). La
+sortie d'un locataire n'est jamais soumise à cette question : `deactivate()` doit toujours réussir.
 
 ## L'écouteur de requêtes
 

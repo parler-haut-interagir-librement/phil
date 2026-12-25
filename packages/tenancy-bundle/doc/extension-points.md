@@ -8,6 +8,7 @@ activations.
 | `Application\Contract\ReachableTenantsProvider` | port | the application | its service id in `phil_tenancy.reachable_tenants` |
 | `Application\Contract\ActiveTenantStore` | port | the bundle (`SessionActiveTenantStore`), or the application | `phil_tenancy.store`: `session`, or the adapter's service id |
 | `Application\Contract\TenantActivation` | port | the bundle (`DoctrineTenantActivation`), and the application for anything else that follows the tenant | autoconfiguration, or the tag `phil_tenancy.activation` |
+| `Application\Contract\GuardedActivation` | port | an activation that can refuse a tenant, asked before anything changes: the bundle (`DoctrineTenantActivation`), a database bundle, or the application | as `TenantActivation`, which it extends |
 | `Application\Contract\HostTenants` | port | the bundle (`ConfiguredHostTenants`), or the application | `phil_tenancy.hosts`, or an alias of the port to the adapter |
 | `Application\Contract\HostAliases` | port | the bundle (`ConfiguredHostTenants`), or the application | `phil_tenancy.host_aliases`, or an alias of the port to the adapter |
 | `Application\Contract\AccountSharing` | port | the bundle (`ConfiguredAccountSharing`), or the application | `phil_tenancy.authentication.account_sharing` |
@@ -18,9 +19,9 @@ activations.
 | `Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted` | property attribute | the encrypted columns of a tenant-scoped entity | none; read by `TenantEncryptedColumns`, which gives each tenant its data keys ([tenant-keys.md](tenant-keys.md)) |
 | `Infrastructure\Doctrine\ActiveTenantFilter` | ORM filter | the bundle | registered enabled by the bundle (`doctrine_filter`), or by the application under `ActiveTenantFilter::NAME` |
 
-`TenantActivation` is described in [integrations.md](integrations.md), `HostTenants` and the shop network in
-[hosts-and-shops.md](hosts-and-shops.md), `AccountSharing` in [authentication.md](authentication.md), and
-`TenantMailSettings` in [mail.md](mail.md).
+`TenantActivation` and `GuardedActivation` are described in [integrations.md](integrations.md), `HostTenants` and the
+shop network in [hosts-and-shops.md](hosts-and-shops.md), `AccountSharing` in [authentication.md](authentication.md),
+and `TenantMailSettings` in [mail.md](mail.md).
 
 ## `HostTenants`
 

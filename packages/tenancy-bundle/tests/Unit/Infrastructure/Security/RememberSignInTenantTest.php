@@ -8,6 +8,7 @@ use Closure;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Infrastructure\Security\RememberSignInTenant;
+use Phil\TenancyBundle\Infrastructure\Security\TenantRememberMeHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -17,6 +18,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
+use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
@@ -49,6 +52,29 @@ final class RememberSignInTenantTest extends TestCase
         $this->listener(null, 'main')->onLoginSuccess($this->login($request, 'main'));
 
         self::assertFalse($request->getSession()->get(RememberSignInTenant::SESSION_KEY_PREFIX.'main'));
+    }
+
+    /**
+     * An account a cookie brought back signed in where the cookie was given, not on the shop it is taken on.
+     */
+    public function testALoginByACookieIsRememberedOnTheTenantOfTheCookie(): void
+    {
+        $user = new InMemoryUser('ana', null);
+
+        foreach (['rose', false] as $origin) {
+            $request = $this->requestWithSession();
+            $request->attributes->set(TenantRememberMeHandler::ORIGIN_ATTRIBUTE_PREFIX.'main', $origin);
+            $listener = $this->listener('general', 'main');
+
+            $listener->onLoginSuccess($this->login($request, 'main', new RememberMeToken($user, 'main')));
+            self::assertSame($origin, $request->getSession()->get(RememberSignInTenant::SESSION_KEY_PREFIX.'main'));
+
+            $listener->onLoginSuccess($this->login($request, 'admin', new RememberMeToken($user, 'admin')));
+            self::assertSame('general', $request->getSession()->get(RememberSignInTenant::SESSION_KEY_PREFIX.'back_office'), 'the cookie of another firewall says nothing of this one');
+
+            $listener->onLoginSuccess($this->login($request, 'main'));
+            self::assertSame('general', $request->getSession()->get(RememberSignInTenant::SESSION_KEY_PREFIX.'main'), 'another login of the same request is its own');
+        }
     }
 
     public function testAStatelessOrUnknownFirewallRemembersAndForgetsNothing(): void
@@ -117,11 +143,11 @@ final class RememberSignInTenantTest extends TestCase
         return $request;
     }
 
-    private function login(Request $request, string $firewall): LoginSuccessEvent
+    private function login(Request $request, string $firewall, TokenInterface $token = new NullToken()): LoginSuccessEvent
     {
         $user = new InMemoryUser('ana', null);
         $passport = new SelfValidatingPassport(new UserBadge('ana', static fn (): InMemoryUser => $user));
 
-        return new LoginSuccessEvent(self::createStub(AuthenticatorInterface::class), $passport, new NullToken(), $request, null, $firewall);
+        return new LoginSuccessEvent(self::createStub(AuthenticatorInterface::class), $passport, $token, $request, null, $firewall);
     }
 }

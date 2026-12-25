@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Phil\TenancyBundle\Tests\Integration;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
@@ -144,6 +146,26 @@ final class PostgreSqlRowLevelSecurityTest extends KernelTestCase
 
         self::assertSame('retail', $connection->fetchOne("SELECT current_setting('phil.tenant_id', true)"));
         self::assertSame(['R-1', 'R-2'], $this->labels());
+    }
+
+    public function testAPersistentConnectionDoesNotBringBackTheTenantOfTheRequestBefore(): void
+    {
+        $configuration = $this->connection()->getConfiguration();
+        $parameters = new DsnParser(['postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse((string) self::url());
+        $open = static fn (): Connection => DriverManager::getConnection([...$parameters, 'persistent' => true], $configuration);
+
+        $this->context()->enter(TenantId::fromString('retail'));
+        $first = $open();
+        $session = $first->fetchOne('SELECT pg_backend_pid()');
+        self::assertSame('retail', $first->fetchOne("SELECT current_setting('phil.tenant_id', true)"));
+        // The process ends its request without leaving the tenant on this connection: PHP keeps the session open.
+        $first->close();
+        $this->context()->leave();
+
+        $second = $open();
+        self::assertSame($session, $second->fetchOne('SELECT pg_backend_pid()'), 'The same session of the server.');
+        self::assertSame('', $second->fetchOne("SELECT current_setting('phil.tenant_id', true)"));
+        $second->close();
     }
 
     public function testARowOfAnotherTenantCannotBeWritten(): void

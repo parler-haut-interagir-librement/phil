@@ -11,16 +11,22 @@ use Phil\TenancyBundle\Infrastructure\Http\ConfiguredHostTenants;
 use Phil\TenancyBundle\Infrastructure\Http\ResolveHostTenant;
 use Phil\TenancyBundle\Infrastructure\Mailer\TenantTransports;
 use Phil\TenancyBundle\Infrastructure\Security\RememberSignInTenant;
+use Phil\TenancyBundle\Infrastructure\Security\TenantRememberMeHandler;
+use Phil\TenancyBundle\Infrastructure\Security\TenantRememberMePass;
 use Phil\TenancyBundle\Infrastructure\Security\TenantScopedUserProvider;
 use Phil\TenancyBundle\Tests\Functional\Sites\SitesKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Security\Core\Authentication\RememberMe\InMemoryTokenProvider;
+use Symfony\Component\Security\Core\Exception\TokenNotFoundException;
 
 /**
  * Shops by domain in one application, through a browser that keeps the session cookie the shops share: each host
@@ -31,6 +37,8 @@ use Symfony\Component\Mime\Email;
 #[CoversClass(ConfiguredHostTenants::class)]
 #[CoversClass(TenantScopedUserProvider::class)]
 #[CoversClass(RememberSignInTenant::class)]
+#[CoversClass(TenantRememberMeHandler::class)]
+#[CoversClass(TenantRememberMePass::class)]
 #[CoversClass(TenantTransports::class)]
 #[CoversClass(ShopContext::class)]
 final class SitesTest extends WebTestCase
@@ -108,6 +116,79 @@ final class SitesTest extends WebTestCase
         self::assertSame(['account' => 'ana', 'shop' => null], $this->json($browser, 'elsewhere', '/whoami', ['HTTP_X_LOGIN' => 'ana']));
         self::assertSame(['account' => 'ana', 'shop' => null], $this->json($browser, 'elsewhere'));
         self::assertSame(['account' => null, 'shop' => 'rose'], $this->json($browser, 'rose'));
+    }
+
+    /**
+     * The cookie alone, without the session: signed, stored or of the application, it signs in on the shop it was given
+     * on and not on another one, whose account of the same identifier may be somebody else.
+     */
+    #[TestWith(['/whoami', 'REMEMBERME', 'ana'])]
+    #[TestWith(['/staff/whoami', 'STAFF', 'bob'])]
+    #[TestWith(['/desk/whoami', 'DESK', 'ana'])]
+    public function testARememberedAccountIsNotSignedInOnAnotherShop(string $path, string $cookie, string $account): void
+    {
+        $browser = self::createClient();
+        // The stored tokens live in the container.
+        $browser->disableReboot();
+        $this->json($browser, 'rose', $path, ['HTTP_X_LOGIN' => $account, 'HTTP_X_REMEMBER' => '1']);
+        $remembered = $this->onlyCookie($browser, $cookie);
+
+        self::assertSame(['account' => $account, 'shop' => 'rose'], $this->json($browser, 'rose', $path));
+
+        $browser->getCookieJar()->clear();
+        $browser->getCookieJar()->set($remembered);
+        self::assertSame(['account' => null, 'shop' => 'tavern'], $this->json($browser, 'tavern', $path));
+        self::assertNull($browser->getCookieJar()->get($cookie, '/', 'tavern.shop.test'), 'a refused cookie is cleared');
+    }
+
+    /**
+     * A shop linked to the one the cookie was given on takes it, renews it and opens a session, both still those of the
+     * first shop.
+     */
+    public function testARememberedAccountKeepsTheShopItSignedInOn(): void
+    {
+        $browser = self::createClient();
+        $this->json($browser, 'rose', '/whoami', ['HTTP_X_LOGIN' => 'ana', 'HTTP_X_REMEMBER' => '1']);
+        $given = $this->onlyCookie($browser, 'REMEMBERME');
+
+        self::assertSame(['account' => 'ana', 'shop' => 'general'], $this->json($browser, 'general'));
+        $session = $browser->getRequest()->getSession();
+        self::assertSame('rose', $session->get(RememberSignInTenant::SESSION_KEY_PREFIX.'main'));
+
+        $renewed = $this->onlyCookie($browser, 'REMEMBERME');
+        $tenant = static fn (Cookie $cookie): string => explode(':', $cookie->getValue())[4] ?? '';
+        self::assertSame('cm9zZQ', $tenant($given));
+        self::assertSame('cm9zZQ', $tenant($renewed));
+        self::assertSame(['account' => 'ana', 'shop' => 'rose'], $this->json($browser, 'rose'));
+    }
+
+    public function testLoggingOutForgetsTheStoredTokenOfTheCookie(): void
+    {
+        $browser = self::createClient();
+        $browser->disableReboot();
+        $this->json($browser, 'rose', '/staff/whoami', ['HTTP_X_LOGIN' => 'bob', 'HTTP_X_REMEMBER' => '1']);
+        $series = explode(':', $this->onlyCookie($browser, 'STAFF')->getValue())[3] ?? '';
+        $tokens = self::getContainer()->get('app.remember_me_tokens');
+        self::assertInstanceOf(InMemoryTokenProvider::class, $tokens);
+        self::assertSame('bob', $tokens->loadTokenBySeries($series)->getUserIdentifier());
+
+        $browser->request('GET', 'http://rose.shop.test/staff/logout');
+
+        $this->expectException(TokenNotFoundException::class);
+        $tokens->loadTokenBySeries($series);
+    }
+
+    /**
+     * Takes the session away: only the cookie that remembers the account is left.
+     */
+    private function onlyCookie(KernelBrowser $browser, string $name): Cookie
+    {
+        $cookie = $browser->getCookieJar()->get($name, '/', 'rose.shop.test');
+        self::assertInstanceOf(Cookie::class, $cookie);
+        $browser->getCookieJar()->clear();
+        $browser->getCookieJar()->set($cookie);
+
+        return $cookie;
     }
 
     public function testEachShopsMailLeavesItsOwnWayFromTheQueue(): void

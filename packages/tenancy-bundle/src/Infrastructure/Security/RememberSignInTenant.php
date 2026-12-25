@@ -8,12 +8,13 @@ use Phil\TenancyBundle\Application\TenantContext;
 use Psr\Container\ContainerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
+use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 
 /**
  * Remembers, in the application's session, the tenant an account signed in on — the tenant the login request acted
- * in, or none — and forgets it on logout, so that {@see TenantScopedUserProvider} can tell the tenant of the session
+ * in, or none; for a "remember me" cookie, the tenant the cookie was given on — and forgets it on logout, so that {@see TenantScopedUserProvider} can tell the tenant of the session
  * from the tenant of a later request.
  *
  * Each firewall context keeps its own, as it keeps its own token: one session can hold an account of the
@@ -43,7 +44,7 @@ final readonly class RememberSignInTenant
         $context = $firewall instanceof FirewallConfig ? $this->sessionContext($firewall) : null;
 
         if (null !== $context && $event->getRequest()->hasSession()) {
-            $event->getRequest()->getSession()->set(self::SESSION_KEY_PREFIX.$context, $this->context->current()->value ?? false);
+            $event->getRequest()->getSession()->set(self::SESSION_KEY_PREFIX.$context, $this->signedInOn($event));
         }
     }
 
@@ -56,6 +57,17 @@ final readonly class RememberSignInTenant
         if (null !== $context && $request->hasSession()) {
             $request->getSession()->remove(self::SESSION_KEY_PREFIX.$context);
         }
+    }
+
+    /**
+     * The tenant of the login or, for a login by a "remember me" cookie, the one the cookie was given on: the tenant
+     * visited may share its accounts with others, which the first login does not reach.
+     */
+    private function signedInOn(LoginSuccessEvent $event): string|false
+    {
+        $origin = $event->getAuthenticatedToken() instanceof RememberMeToken ? $event->getRequest()->attributes->get(TenantRememberMeHandler::ORIGIN_ATTRIBUTE_PREFIX.$event->getFirewallName()) : null;
+
+        return \is_string($origin) || false === $origin ? $origin : $this->context->current()->value ?? false;
     }
 
     private function sessionContext(FirewallConfig $firewall): ?string

@@ -177,6 +177,8 @@ final class TestKernel extends Kernel
         $container->extension('phil_tenancy_database', [
             'placement' => $this->storedPlacements ? 'dbal' : MemoryPlacements::class,
             'retry_after' => 30,
+            // No other request runs during a test: nothing to wait for.
+            'move' => ['drain' => 0],
             'migrations' => [
                 'console' => __DIR__.'/console.php',
                 'command' => ['doctrine:schema:update', '--force'],

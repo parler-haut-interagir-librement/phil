@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc3fd928193b47daa40ba267880bdcd17cf7b918458016dc9cb90d6c52ad70b4 -->
+<!-- phil-dev source-sha256=c40abfa91e4ceb921e89bfb82c8ac0dc3eaabcb6a8591e7427fb73e495e3a491 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,13 +9,34 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 
 - Une requête dont l'hôte sert un locataire est vérifiée une fois au lieu de deux, tant qu'elle reste dans ce
   locataire : trois requêtes SQL au lieu de six avec les placements et les suspensions dans la base. Une requête qui
   continue dans un autre locataire, celui de son compte, est toujours vérifiée pour celui-là.
+- **Rupture.** Un déplacement est refusé avec `TenantNotCopyable`, avant que le locataire ne soit suspendu, quand des
+  tables qui ne sont pas limitées au locataire référencent les lignes qu'il supprimerait
+  ([limites](doc/fr/moving-tenants.md#limites)).
+- **Rupture.** Un déplacement attend `move.drain` secondes, 30 par défaut, une fois le locataire suspendu, et demande
+  MySQL, MariaDB ou PostgreSQL. `TenantMover` reçoit `MoveLocks`, un nouveau service, et l'attente. Exige `symfony/lock`.
+- `phil:tenancy:database:move` reprend un locataire qu'un déplacement interrompu a laissé suspendu dans la cible, et
+  s'arrête sur SIGINT et SIGTERM : annulé, ou terminé une fois le locataire placé.
+
+### Ajouté
+
+- `phil:tenancy:database:move --purge=<base>` supprime les lignes qu'un locataire a laissées dans une ancienne base.
+
+### Corrigé
+
+- Un locataire refusé avec `TenantSwitchInTransaction` laisse actif le locataire d'avant, avec sa connexion et sa
+  transaction : la connexion était fermée, et le travail non validé perdu.
+- Une écriture arrivée pendant que la source d'un déplacement était vidée était supprimée avec elle. Les lignes sont
+  verrouillées dès leur comparaison, et celles qui se trouvent ensuite dans la source sont énumérées.
+- Deux déplacements simultanés d'un même locataire sont refusés : chacun pouvait supprimer les lignes de l'autre.
+- Vider la source d'un déplacement supprimait en cascade les lignes qui référencent celles du locataire depuis une table
+  hors du plan.
 
 ### Sécurité
 

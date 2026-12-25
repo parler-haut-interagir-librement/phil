@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\TenancyDatabaseBundle\Infrastructure\Move;
 
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Schema\Name\OptionallyQualifiedName;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\JoinColumnMapping;
@@ -20,7 +22,8 @@ use Phil\TenancyDatabaseBundle\Domain\Exception\TenantNotCopyable;
  * 3. the join table of each many-to-many association owned by a tenant-scoped entity.
  *
  * Deleting goes the other way. A table that is not tenant-scoped — reference data, such as currencies — is not part
- * of a tenant: each database holds its own, from its migrations.
+ * of a tenant: each database holds its own, from its migrations. One whose rows reference the tenant's is not reached
+ * either: {@see self::unreached()} names it, for the move to refuse.
  */
 final class CopyPlan
 {
@@ -58,7 +61,7 @@ final class CopyPlan
         foreach (self::ordered($roots, $entityManager) as [$root, $column]) {
             $table = $quotes->getTableName($root, $platform);
             $keys = $quotes->getIdentifierColumnNames($root, $platform);
-            $tables[] = new CopyTable($table, \sprintf('%s = ?', $column), $keys, ...self::sequenced($root, $keys));
+            $tables[] = new CopyTable($table, \sprintf('%s = ?', $column), $keys, ...self::sequenced($root, $keys), name: self::name($root->getTableName(), $root->getSchemaName()));
 
             $classes = [$root];
 
@@ -70,7 +73,7 @@ final class CopyPlan
                 if ($class !== $root && $root->isInheritanceTypeJoined()) {
                     $childTable = $quotes->getTableName($class, $platform);
                     $childKeys = $quotes->getIdentifierColumnNames($class, $platform);
-                    $children[\count($class->parentClasses)][$childTable] = new CopyTable($childTable, self::through($childKeys, $childTable, $table, $keys, $column), $childKeys);
+                    $children[\count($class->parentClasses)][$childTable] = new CopyTable($childTable, self::through($childKeys, $childTable, $table, $keys, $column), $childKeys, name: self::name($class->getTableName(), $class->getSchemaName()));
                 }
 
                 foreach ($class->associationMappings as $association) {
@@ -81,7 +84,7 @@ final class CopyPlan
                     $joinTable = $quotes->getJoinTableName($association, $class, $platform);
                     $owner = array_map(static fn (JoinColumnMapping $joinColumn): string => $quotes->getJoinColumnName($joinColumn, $class, $platform), $association->joinTable->joinColumns);
                     $inverse = array_map(static fn (JoinColumnMapping $joinColumn): string => $quotes->getJoinColumnName($joinColumn, $class, $platform), $association->joinTable->inverseJoinColumns);
-                    $joinTables[$joinTable] = new CopyTable($joinTable, self::through($owner, $joinTable, $table, $keys, $column), array_merge($owner, $inverse));
+                    $joinTables[$joinTable] = new CopyTable($joinTable, self::through($owner, $joinTable, $table, $keys, $column), array_merge($owner, $inverse), name: self::name($association->joinTable->name, $association->joinTable->schema));
                 }
             }
         }
@@ -96,6 +99,87 @@ final class CopyPlan
         ksort($joinTables);
 
         return [...$tables, ...array_values($joinTables)];
+    }
+
+    /**
+     * The tables outside the plan whose rows reference rows of the plan: those of the mapping, and those of the foreign
+     * keys of a database, whatever their `ON DELETE` does. The move does not copy them, and deleting the tenant's rows
+     * would delete them in cascade, change them, or fail.
+     *
+     * @param list<CopyTable> $plan
+     *
+     * @return list<string> the names of the tables, sorted
+     */
+    public static function unreached(EntityManagerInterface $entityManager, array $plan, Connection $database): array
+    {
+        $planned = array_fill_keys(array_map(static fn (CopyTable $table): string => strtolower($table->name), $plan), true);
+        $unreached = [];
+
+        foreach ([...self::mappedReferences($entityManager), ...self::foreignKeys($database)] as [$from, $to]) {
+            if (isset($planned[strtolower($to)]) && !isset($planned[strtolower($from)])) {
+                $unreached[strtolower($from)] = $from;
+            }
+        }
+
+        ksort($unreached);
+
+        return array_values($unreached);
+    }
+
+    /**
+     * @return iterable<array{string, string}> each table that references another through an association, and that other
+     */
+    private static function mappedReferences(EntityManagerInterface $entityManager): iterable
+    {
+        $factory = $entityManager->getMetadataFactory();
+
+        foreach ($factory->getAllMetadata() as $metadata) {
+            if ($metadata->isMappedSuperclass || $metadata->isEmbeddedClass) {
+                continue;
+            }
+
+            $table = self::name($metadata->getTableName(), $metadata->getSchemaName());
+
+            foreach ($metadata->associationMappings as $association) {
+                if (null !== $association->inherited) {
+                    // Its column is in the table of the parent class, which declares it.
+                    continue;
+                }
+
+                $target = $factory->getMetadataFor($association->targetEntity);
+                $referenced = self::name($target->getTableName(), $target->getSchemaName());
+
+                if ($association->isToOneOwningSide()) {
+                    yield [$table, $referenced];
+                } elseif ($association instanceof ManyToManyOwningSideMapping) {
+                    $joinTable = self::name($association->joinTable->name, $association->joinTable->schema);
+
+                    yield [$joinTable, $table];
+                    yield [$joinTable, $referenced];
+                }
+            }
+        }
+    }
+
+    /**
+     * @return iterable<array{string, string}> each table of the database with a foreign key, and the table it references
+     */
+    private static function foreignKeys(Connection $database): iterable
+    {
+        $schema = $database->createSchemaManager();
+        // DBAL leaves out the current schema, as a mapping does.
+        $name = static fn (OptionallyQualifiedName $table): string => self::name($table->getUnqualifiedName()->getValue(), $table->getQualifier()?->getValue());
+
+        foreach ($schema->introspectTableNames() as $table) {
+            foreach ($schema->introspectTableForeignKeyConstraints($table) as $constraint) {
+                yield [$name($table), $name($constraint->getReferencedTableName())];
+            }
+        }
+    }
+
+    private static function name(string $table, ?string $schema): string
+    {
+        return null === $schema ? $table : $schema.'.'.$table;
     }
 
     /**
