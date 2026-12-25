@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b7fa218b83bbef22160a1e1324efab32e86b56debb5f03328ca926bd26e25be -->
+<!-- phil-dev source-sha256=7329f09b18bb47b2d1d6dbd900ef98235378505ab8a84f5ac813439a147a5985 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/digital-signage` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Corrigé
+
+- `MercureScreenUpdates::subscribeUrl()` s'abonne par `match` à un hub Mercure 1.0, le réglage par défaut de
+  symfony/mercure 0.10, et par `topic` à un hub 0.x seulement. Elle écrivait toujours `topic`, qu'un hub 1.0 ne prend
+  pas : les écrans n'apprenaient un changement qu'à leur prochain
+  rechargement.
 
 ## 0.1.2-alpha - 2026-12-22
 

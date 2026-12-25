@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mercure\Jwt\StaticTokenProvider;
 use Symfony\Component\Mercure\MockHub;
+use Symfony\Component\Mercure\ProtocolVersion;
 use Symfony\Component\Mercure\Update;
 
 #[CoversClass(ScreenPrecache::class)]
@@ -68,7 +69,7 @@ final class AdaptersTest extends TestCase
         self::assertSame(['phil-digital-signage/screens/hall'], $published[0]->getTopics());
         self::assertSame('{"version":"'.$snapshot->version.'","refreshAt":"2026-07-04T10:05:00+00:00"}', $published[0]->getData());
         self::assertFalse($published[0]->isPrivate());
-        self::assertSame('https://hub.test/.well-known/mercure?topic=phil-digital-signage%2Fscreens%2Fhall', $updates->subscribeUrl($screen));
+        self::assertSame('https://hub.test/.well-known/mercure?match=phil-digital-signage%2Fscreens%2Fhall', $updates->subscribeUrl($screen));
         self::assertSame('https://signage.test/hall', new MercureScreenUpdates($hub, 'https://signage.test/{id}')->topic($screen));
     }
 
@@ -76,7 +77,14 @@ final class AdaptersTest extends TestCase
     {
         $hub = new MockHub('https://hub.test/mercure', new StaticTokenProvider('t'), static fn (Update $update): string => 'id', publicUrl: 'https://public.test/mercure?a=1');
 
-        self::assertSame('https://public.test/mercure?a=1&topic=screens%2Fhall', new MercureScreenUpdates($hub, 'screens/{id}')->subscribeUrl(new Screen('hall', 'Hall', [Zone::Clock])));
+        self::assertSame('https://public.test/mercure?a=1&match=screens%2Fhall', new MercureScreenUpdates($hub, 'screens/{id}')->subscribeUrl(new Screen('hall', 'Hall', [Zone::Clock])));
+    }
+
+    public function testAHubOfTheFormerProtocolIsGivenTheTopicParameter(): void
+    {
+        $hub = new MockHub('https://hub.test/mercure', new StaticTokenProvider('t'), static fn (Update $update): string => 'id', protocolVersion: ProtocolVersion::Legacy);
+
+        self::assertSame('https://hub.test/mercure?topic=screens%2Fhall', new MercureScreenUpdates($hub, 'screens/{id}')->subscribeUrl(new Screen('hall', 'Hall', [Zone::Clock])));
     }
 
     public function testATopicHoldsTheIdentifier(): void

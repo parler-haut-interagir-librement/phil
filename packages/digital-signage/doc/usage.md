@@ -134,4 +134,5 @@ $broadcaster->broadcast($screens);   // every minute from the scheduler, and aft
 
 `ScreenBroadcaster` composes each screen and tells it only when its version changed since it last told it. The
 update is public and carries the version and the refresh time only: the screen reloads its page over HTTP, where the
-application's access rules apply.
+application's access rules apply. `subscribeUrl()` gives the address in the version of the protocol set for the hub:
+`match` for Mercure 1.0, `topic` for a 0.x hub.

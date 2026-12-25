@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e09e93e190d8124f45eeb7c04e3fa4c5991312a40e0ed05aa618e6a5e42f89b -->
+<!-- phil-dev source-sha256=c0c5a1bb0f3048ac6981725b10929ec04236a5d242929fc6b71e0ec1f6fe9a0e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/collab-whiteboard` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Corrigé
+
+- `MercureWhiteboardUpdates::subscribeUrl()` s'abonne par `match` à un hub Mercure 1.0, le réglage par défaut de
+  symfony/mercure 0.10, et par `topic` à un hub 0.x seulement. Elle écrivait toujours `topic`, qu'un hub 1.0 ne prend
+  pas : aucun changement, pointeur laser ni vue du présentateur
+  n'arrivait aux participants.
 
 ## 0.1.1-alpha - 2026-12-22
 

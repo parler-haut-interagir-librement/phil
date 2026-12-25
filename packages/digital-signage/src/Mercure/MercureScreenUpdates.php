@@ -9,6 +9,7 @@ use Phil\DigitalSignage\Screen\Screen;
 use Phil\DigitalSignage\Screen\ScreenUpdates;
 use Phil\DigitalSignage\Screen\Snapshot;
 use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\ProtocolVersion;
 use Symfony\Component\Mercure\Update;
 
 /**
@@ -42,9 +43,10 @@ final readonly class MercureScreenUpdates implements ScreenUpdates
      */
     public function subscribeUrl(Screen $screen): string
     {
-        $hub = $this->hub->getPublicUrl();
+        $url = $this->hub->getPublicUrl();
+        $parameter = ProtocolVersion::Legacy === $this->hub->getProtocolVersion() ? 'topic' : 'match';
 
-        return $hub.(str_contains($hub, '?') ? '&' : '?').'topic='.rawurlencode($this->topic($screen));
+        return $url.(str_contains($url, '?') ? '&' : '?').$parameter.'='.rawurlencode($this->topic($screen));
     }
 
     public function publish(Snapshot $snapshot): void

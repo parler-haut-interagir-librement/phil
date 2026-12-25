@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8495ec6cc9ec61e93e8d24fc8883ce0da34576522900935f20e1faec4bc7039a -->
+<!-- phil-dev source-sha256=9ef480c0cb60e46f578f23811a4b4d32018b76f2d643f106a3374f9c6b234f94 -->
 # Utilisation
 
 ## Le programme depuis un horaire frab
@@ -141,4 +141,5 @@ $broadcaster->broadcast($screens);   // every minute from the scheduler, and aft
 
 `ScreenBroadcaster` compose chaque écran et ne le prévient que quand sa version a changé depuis son dernier avis. La
 mise à jour est publique et ne porte que la version et l'heure de rafraîchissement : l'écran recharge sa page par HTTP,
-où s'appliquent les règles d'accès de l'application.
+où s'appliquent les règles d'accès de l'application. `subscribeUrl()` donne l'adresse dans la version du protocole
+réglée pour le hub : `match` pour Mercure 1.0, `topic` pour un hub 0.x.

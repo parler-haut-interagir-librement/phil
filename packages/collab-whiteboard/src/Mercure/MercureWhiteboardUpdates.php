@@ -10,6 +10,7 @@ use Phil\CollabWhiteboard\Collaboration\PresenterView;
 use Phil\CollabWhiteboard\Collaboration\WhiteboardUpdates;
 use Phil\CollabWhiteboard\Exception\InvalidWhiteboard;
 use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\ProtocolVersion;
 use Symfony\Component\Mercure\Update;
 
 /**
@@ -45,9 +46,10 @@ final readonly class MercureWhiteboardUpdates implements WhiteboardUpdates
      */
     public function subscribeUrl(string $boardId): string
     {
-        $hub = $this->hub->getPublicUrl();
+        $url = $this->hub->getPublicUrl();
+        $parameter = ProtocolVersion::Legacy === $this->hub->getProtocolVersion() ? 'topic' : 'match';
 
-        return $hub.(str_contains($hub, '?') ? '&' : '?').'topic='.rawurlencode($this->topic($boardId));
+        return $url.(str_contains($url, '?') ? '&' : '?').$parameter.'='.rawurlencode($this->topic($boardId));
     }
 
     public function changed(Change $change): void

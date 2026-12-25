@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3719606135f52740ddfc7ec15772d7496aa1d112913a509dc125087e3a1f9811 -->
+<!-- phil-dev source-sha256=e40022f4b0134ebc4072633a087825c87e4607bfc480c5fec3554174eb97558e -->
 # Utilisation
 
 ## Le tableau
@@ -96,7 +96,8 @@ par défaut, l'identifiant du tableau encodé :
 
 Les mises à jour sont privées : elles portent le contenu du tableau, alors l'application autorise chaque participant
 à s'abonner au sujet de son tableau, par le témoin d'autorisation ou un jeton du hub, et `subscribeUrl()` donne
-l'adresse à laquelle son navigateur s'abonne. Le hub donne à chaque mise à jour son propre identifiant.
+l'adresse à laquelle son navigateur s'abonne, dans la version du protocole réglée pour le hub : `match` pour
+Mercure 1.0, `topic` pour un hub 0.x. Le hub donne à chaque mise à jour son propre identifiant.
 
 Un autre transport implémente `WhiteboardUpdates`.
 
