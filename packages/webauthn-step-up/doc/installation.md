@@ -17,7 +17,7 @@ it requires. `Symfony\LockedStore` needs `symfony/lock`, and `Cache\CacheStore` 
 |---|---|
 | `RelyingParty` | The relying party identifier the passkeys were registered under, the origins of the site's pages, and the seconds a person has to answer (300 by default). |
 | `Contract\CredentialSource` | The application's passkeys: a small class over its own table. |
-| `Contract\ChallengeStore` | Where a challenge waits for its answer: `Symfony\SessionStore` in a Symfony application; `Cache\CacheStore` under `Symfony\LockedStore` when the sessions are shared between servers, as [Symfony's sudo mode](symfony.md) shows. |
+| `Contract\ChallengeStore` | Where a challenge waits for its answer: `Symfony\SessionStore` in a Symfony application; `Cache\CacheStore` under `Symfony\LockedStore` for an API without session, or when servers share the sessions without locking them, with a `Contract\StoreScope`, as [Symfony's sudo mode](symfony.md) shows. |
 | `Contract\ConfirmationStore` | Where confirmations are kept: the same `SessionStore`. |
 | `Psr\Clock\ClockInterface` | The clock. |
 

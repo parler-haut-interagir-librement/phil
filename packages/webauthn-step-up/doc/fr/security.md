@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d2a9ff4867dd71b92443d47c89741646f83c0e31a1c73e3239bb9e8c1bdb621 -->
+<!-- phil-dev source-sha256=85b97df45ec91b8ce1091de0de67e0a9f465a92e388bf02a517eb467a3011927 -->
 # Sécurité
 
 ## Ce que `confirm()` vérifie
@@ -55,6 +55,9 @@ donnent les bornes.
   le gestionnaire ne la verrouille pas, comme `RedisSessionHandler`. Un magasin partagé par tous les serveurs, comme
   `Cache\CacheStore`, sous `Symfony\LockedStore`, ou un magasin avec son propre `consume()` atomique, ne la donne qu'à
   l'une d'elles.
+- Un magasin partagé par toutes les sessions doit les séparer : `Cache\CacheStore` le fait par son
+  `Contract\StoreScope`. Un magasin à vous, dans une base de données par exemple, met aussi dans sa clé ce qui identifie
+  la connexion ; sinon une confirmation sert à toutes les sessions de la personne, et survit à sa déconnexion.
 - Le paquet ne tient aucune limite de débit : une personne qui échoue à confirmer peut redemander, comme elle pourrait
   se reconnecter. Un site qui en veut une met un limiteur de débit de Symfony devant sa route de confirmation.
 - L'application lit le corps de la requête avec une borne à elle ; le paquet refuse une réponse de plus de 16 Kio,

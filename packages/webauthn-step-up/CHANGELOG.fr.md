@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7d88d3349bcac6600719b8f832f245a940c68762d01786df07baab4f5183c7f -->
+<!-- phil-dev source-sha256=92dec6ec48cb16055da8b668149994272fa689cd648a7013b4a14825ef75a77c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `phil/webauthn-step-up` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est 0.3.0-alpha.
+
+### Ajouté
+
+- `Contract\StoreScope`, ce qui sépare, dans un magasin partagé par toutes les sessions, les défis et les confirmations
+  d'une connexion de ceux d'une autre ; `Symfony\SessionScope` l'implémente par un secret aléatoire gardé dans la
+  session de Symfony.
+
+### Modifié
+
+- **Rupture.** `Cache\CacheStore` prend un `StoreScope` après son pool : voir
+  [le magasin en cache](doc/fr/symfony.md#le-magasin-en-cache). Les confirmations et les défis gardés avant la mise à
+  jour sont redemandés.
+
+### Sécurité
+
+- Une confirmation gardée par `Cache\CacheStore` ne sert qu'à la connexion où elle a été donnée. Quelqu'un qui tenait
+  une autre session de la même personne pouvait s'en servir, jusqu'à un jour et même après sa déconnexion, et pouvait
+  remplacer le défi auquel elle répondait.
+- `Cache\CacheStore` ne garde plus dans le pool l'identifiant de la personne ni le condensé de l'action, comme le disait
+  sa documentation ; l'identifiant de la clé d'accès et l'heure y restent.
 
 ## 0.2.0-alpha - 2026-12-18
 

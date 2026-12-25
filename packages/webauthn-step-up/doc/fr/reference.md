@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce90d6493f8f46b532e1b7eef7bdcced5b0404bf0f6e60597951b14d40d2229b -->
+<!-- phil-dev source-sha256=a49e079eb3e674a8827ca5cd507776f7e78791e5f04aa3fd714a019000165407 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -13,8 +13,10 @@ Chaque type public du paquet, avec son rôle.
 | `Contract\CredentialSource` | Les clés d'accès de l'application, lues et informées de chaque usage. |
 | `Contract\ChallengeStore` | Où un défi attend sa réponse, pris une seule fois. |
 | `Contract\ConfirmationStore` | Où les confirmations sont gardées, une par personne et par action, et consommées d'un seul coup. |
+| `Contract\StoreScope` | Ce qui sépare les connexions d'une personne dans un magasin que toutes les sessions partagent. |
 | `Memory\InMemoryStore` | Les deux magasins en mémoire, pour les tests et les processus d'une seule personne. |
 | `Symfony\SessionStore` | Les deux magasins dans la session de Symfony. |
+| `Symfony\SessionScope` | Un `StoreScope` fait d'un secret aléatoire gardé dans la session de Symfony. |
 | `Symfony\LockedStore` | Un magasin partagé placé sous un verrou symfony/lock par personne et par action. |
 | `Cache\CacheStore` | Les deux magasins dans un pool de cache PSR-6 partagé par tous les serveurs. |
 | `Symfony\PasskeyConfirmationVoter` | `PASSKEY_CONFIRMED` sur une `SensitiveAction`, avec une demande de nouvelle authentification au refus. |

@@ -91,10 +91,17 @@ files handler and `PdoSessionHandler`, by default, do; `RedisSessionHandler` and
 ## The cache store
 
 `Cache\CacheStore` keeps the challenges and the confirmations in a PSR-6 cache pool, such as a symfony/cache pool over
-Redis or the database, for sessions shared between servers or an API without session. Its keys are digests of 64
-characters that every pool accepts, so the pool holds neither a person's identifier nor an action in clear. A
+Redis or the database, for an API without session, or for sessions shared between servers when two requests at once must
+not spend one confirmation. Its keys are digests of 64 characters that every pool accepts, so the pool holds neither a
+person's identifier nor an action in clear; it holds the identifier of the passkey and the time of the confirmation. A
 challenge expires after 600 seconds, the longest timeout, and a confirmation after a day, the longest freshness;
 `StepUp` checks their real age.
+
+Every session of a person shares the pool. The store takes a `Contract\StoreScope`, asked at each use, which keeps
+them apart: without it, a confirmation given in one session would serve whoever holds another. An empty scope is refused.
+`Symfony\SessionScope` keeps a random secret in the Symfony session, which signing out forgets. An API without session
+gives the stable identifier of the sign-in, such as the `sid` of its token; the digest of an access token works too, but
+the confirmation is lost each time the token is renewed. Never give the person's identifier, which every session shares.
 
 A PSR-6 pool reads then deletes in two steps: put the cache store under the locked store as soon as more than one
 process serves the site. When the pool reports a delete as failed, the store gives nothing back, so that a
@@ -114,6 +121,10 @@ services:
     Phil\WebauthnStepUp\Cache\CacheStore:
         arguments:
             $pool: '@cache.step_up'
+            $scope: '@Phil\WebauthnStepUp\Symfony\SessionScope'
+    Phil\WebauthnStepUp\Symfony\SessionScope:
+        arguments:
+            $requests: '@request_stack'
     Phil\WebauthnStepUp\Symfony\LockedStore:
         arguments:
             $challenges: '@Phil\WebauthnStepUp\Cache\CacheStore'
