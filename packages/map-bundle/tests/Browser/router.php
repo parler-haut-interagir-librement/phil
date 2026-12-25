@@ -22,6 +22,7 @@ $assets = [
     '/assets/leaflet.css' => __DIR__.'/node_modules/leaflet/dist/leaflet.css',
     '/assets/ux-leaflet-map.js' => $vendor.'/symfony/ux-leaflet-map/assets/dist/map_controller.js',
     '/assets/map_controller.js' => $package.'/assets/src/map_controller.js',
+    '/assets/lib/legend.js' => $package.'/assets/src/lib/legend.js',
     '/assets/lib/plan.js' => $package.'/assets/src/lib/plan.js',
     '/assets/map.css' => $package.'/assets/styles/map.css',
 ];

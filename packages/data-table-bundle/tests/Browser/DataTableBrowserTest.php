@@ -141,7 +141,9 @@ final class DataTableBrowserTest extends TestCase
             self::markTestSkipped('phil/ux-css is not next to this bundle.');
         }
 
-        $this->emulate([['name' => 'prefers-color-scheme', 'value' => $scheme]]);
+        // Panther asks for reduced motion, under which ux-css makes each change a very short transition: a measure would
+        // read its start.
+        $this->emulate([['name' => 'prefers-color-scheme', 'value' => $scheme], ['name' => 'prefers-reduced-motion', 'value' => 'no-preference']]);
 
         try {
             if ($withPhilUx) {
@@ -169,12 +171,13 @@ final class DataTableBrowserTest extends TestCase
                 SCRIPT, [$withPhilUx]);
 
             foreach (['', '30rem'] as $width) {
-                $this->browser()->executeScript('window.row.classList.remove("is-selected"); document.querySelector(".phil-data-table").style.width = arguments[0]; window.before = window.boxes(); window.plain = window.look.outlineStyle; window.row.classList.add("is-selected");', [$width]);
+                // Measured in one script: a cover that finishes loading between two would move the cells.
+                $this->browser()->executeScript('window.row.classList.remove("is-selected"); document.querySelector(".phil-data-table").style.width = arguments[0]; window.before = window.boxes(); window.plain = window.look.outlineStyle; window.row.classList.add("is-selected"); window.still = window.boxes() === window.before;', [$width]);
 
                 self::assertSame(['none', 'solid', '2px', '-2px'], $this->read('[plain, look.outlineStyle, look.outlineWidth, look.outlineOffset]'));
                 self::assertTrue($this->read('ratio(look.outlineColor, surface) >= 3 && ratio(look.outlineColor, look.backgroundColor) >= 3'), 'the edge');
                 self::assertTrue($this->read('ratio(look.color, look.backgroundColor) >= 4.5'), 'the text');
-                self::assertTrue($this->read('boxes() === before'), 'nothing moves');
+                self::assertTrue($this->read('still'), 'nothing moves');
             }
         } finally {
             $this->emulate([]);

@@ -35,6 +35,8 @@ La prochaine version est la 0.3.0-alpha.
   `--phil-space-md`. Une application qui donnait une valeur à `--phil-color-accent-soft`, `--phil-color-border-strong`,
   `--phil-color-surface-muted`, `--phil-color-danger`, `--phil-space-s` ou `--phil-space-m` pour ce tableau la donne à
   ceux-ci.
+- Le test navigateur mesure la ligne sélectionnée dans un seul script : les couvertures de sa page, encore en chargement
+  entre deux, déplaçaient les cellules et le faisaient échouer par moments.
 
 ### Sécurité
 

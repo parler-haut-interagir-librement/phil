@@ -17,6 +17,11 @@ The next version is 0.1.2-alpha.
 - The notices of the pages are marked `data-slot="alert"`, without the class `isAlert`, which `phil/ux-css` 0.9 no longer
   has. They need `phil/ux-css` 0.8 or later: with an earlier one, they lose their look.
 
+### Fixed
+
+- The browser test dresses the pages with the stylesheet of `phil/ux-css`. It loaded that of the kit's own test page, which
+  dresses nothing, and found the links of a table too small for a finger.
+
 ### Security
 
 - Requires `phil/import-wizard` 0.3.2-alpha, its latest security release; earlier versions are no longer accepted.
