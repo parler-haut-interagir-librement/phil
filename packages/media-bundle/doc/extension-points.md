@@ -164,6 +164,7 @@ image copied, scaled, into a part of a new canvas. The configuration names the s
 | `formats`, `original` | The variations of images, their transformations, quality and widths |
 | `storage_dir`, `filesystem` | Where files are kept |
 | `secret`, `url_ttl` | Signed URLs |
+| `max_file_bytes` | The largest file taken in, `admin.max_upload_bytes` by default |
 | `max_pixels` | The largest image decoded |
 | `encoders` | The WebP and AVIF encoders |
 | `processor`, `vips_binary` | GD or libvips |

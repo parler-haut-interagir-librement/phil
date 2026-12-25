@@ -69,6 +69,7 @@ final readonly class MediaLibrary
      * @param iterable<DerivedFiles>              $derivedFiles     what other packages derive from a medium, deleted with it; nothing by default
      * @param DeclaredDataMining|null             $dataMining       whether the mining of media is reserved, written into their renderings; nothing written by default
      * @param DerivedFilesDeletionRepository|null $derivedDeletions where the deletions of derived files are noted until done, for the purge to retry; a failure is thrown by default
+     * @param int<0, max>|null                    $maxBytes         the most bytes a file brought in holds, for it is read whole in memory; no bound by default
      */
     public function __construct(
         private MediaRepository $media,
@@ -85,6 +86,7 @@ final readonly class MediaLibrary
         private iterable $derivedFiles = [],
         private ?DeclaredDataMining $dataMining = null,
         private ?DerivedFilesDeletionRepository $derivedDeletions = null,
+        private ?int $maxBytes = null,
     ) {
     }
 
@@ -543,11 +545,20 @@ final readonly class MediaLibrary
             throw InvalidMedia::because(\sprintf('The file "%s" cannot be read.', $filename));
         }
 
+        if (null !== $this->maxBytes && $size > $this->maxBytes) {
+            throw $this->tooLarge($filename, $this->maxBytes);
+        }
+
         // Found in the bytes by finfo alone: the name the file was sent under is never trusted, and the other guesser of
         // symfony/mime runs the `file` command.
         $mimeType = new FileinfoMimeTypeGuesser()->guessMimeType($path) ?? 'application/octet-stream';
 
-        $contents = (string) file_get_contents($path);
+        // One byte past the bound tells a file that grew since its size was read.
+        $contents = (string) file_get_contents($path, length: null === $this->maxBytes ? null : $this->maxBytes + 1);
+
+        if (null !== $this->maxBytes && \strlen($contents) > $this->maxBytes) {
+            throw $this->tooLarge($filename, $this->maxBytes);
+        }
 
         if ($this->svg instanceof SvgPurifier && self::SVG === $mimeType) {
             $contents = $this->svg->purify($contents);
@@ -559,6 +570,11 @@ final readonly class MediaLibrary
         [$width, $height] = false === $dimensions ? [null, null] : ImageOrientation::read($contents)->size($dimensions[0], $dimensions[1]);
 
         return [FileInfo::of($filename, $mimeType, $size, $width, $height), $contents];
+    }
+
+    private function tooLarge(string $filename, int $maxBytes): InvalidMedia
+    {
+        return InvalidMedia::because(\sprintf('The file "%s" is larger than %d bytes, the most a medium holds.', $filename, $maxBytes));
     }
 
     /**

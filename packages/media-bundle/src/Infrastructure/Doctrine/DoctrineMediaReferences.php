@@ -6,6 +6,7 @@ namespace Phil\MediaBundle\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use InvalidArgumentException;
 use Override;
 use Phil\MediaBundle\Application\DeleteBehaviour;
 use Phil\MediaBundle\Application\MediaReference;
@@ -50,6 +51,11 @@ final readonly class DoctrineMediaReferences implements MediaReferences
     #[Override]
     public function detach(MediaId $id, MediaReference $reference): void
     {
+        // The names go into the query as they are: only those of the mapping do.
+        if (!array_any($this->columns(), static fn (array $column): bool => $column[0] === $reference->entity && $column[1] === $reference->field)) {
+            throw new InvalidArgumentException(\sprintf('"%s::$%s" is not a column that refers to a medium.', $reference->entity, $reference->field));
+        }
+
         $this->entityManager->createQuery(\sprintf('UPDATE %s e SET e.%s = NULL WHERE e.%s = :id', $reference->entity, $reference->field, $reference->field))
             ->setParameter('id', $id, MediaType::NAME)
             ->execute();

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38031dff7b1c52c00a412660661f51a8f5dbc65a61f0a62b6470bbe63428cfb4 -->
+<!-- phil-dev source-sha256=72f1dc8813b15f7acd16f76495f31dcee3b668ac3edaa82ed56a747766d8cfd8 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -51,6 +51,7 @@ phil_media:
     filesystem: ~                                   # or the service of a Flysystem filesystem, in place of the directory
     secret: '%kernel.secret%'                       # what URLs are signed with
     url_ttl: ~                                      # seconds a URL stays valid at least; ~, forever
+    max_file_bytes: ~                               # the largest file the library takes in; ~, admin.max_upload_bytes
     max_pixels: 25000000                            # the largest image, width times height, rendered to a format
     formats:
         thumbnail: { width: 320, height: 320 }                  # crop, quality 80
