@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=045a8cdbac1b8ee317fb8230b60424b6281767afe5ea35c6af6238498aa0b681 -->
+<!-- phil-dev source-sha256=464a6e79c70214ccfe38721db5fc304de5056cdf5e27c40fd0658f21c31110d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.7-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À faire en mettant à niveau** : lancez la migration qui ajoute la colonne `version` à `phil_review`, avant que le
+nouveau code serve des requêtes ; les avis déjà là prennent 0.
+
+### Sécurité
+
+- **Rupture.** Un avis n'est enregistré que par-dessus la version où il a été lu. `Reviews` lisait un avis, le changeait
+  et le réécrivait en entier : une modification, une réponse ou une contestation qui croisait un retrait republiait
+  l'avis retiré, celle qui croisait un effacement ramenait son auteur et son texte, et celle qui croisait une
+  suppression laissait des notes sans avis. `ReviewRepository::save()` lance maintenant `StaleReview` et n'écrit rien ;
+  `Reviews` relit l'avis et revérifie ses règles, trois fois au plus, puis refuse avec une `ReviewRefused` que la page
+  traduit. L'effacement d'une personne fait de même, et échoue plutôt que d'annoncer parti un auteur qui ne l'est pas.
+  Un dépôt de votre cru conserve la version (`Review::$version`), et un avis enregistré se relit avant d'être enregistré
+  une deuxième fois.
+- `ReviewRepository::published()` et `RatingRepository::ranking()` refusent une limite sous 1 et un décalage sous 0 avec
+  `InvalidReview`, avant toute requête : SQLite lit toutes les lignes pour une limite négative.
 
 ### Modifié
 

@@ -8,11 +8,14 @@ use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Logging\Middleware;
 use Phil\ReviewsBundle\Application\Reviews;
+use Phil\ReviewsBundle\Domain\Exception\InvalidReview;
 use Phil\ReviewsBundle\Domain\Status\ReviewOrder;
 use Phil\ReviewsBundle\Infrastructure\Doctrine\DbalReviewRepository;
 use Phil\ReviewsBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\ReviewsBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Reviews::class)]
@@ -59,6 +62,54 @@ final class QueriesTest extends TestCase
 
         self::assertCount(1, $this->queries('FROM phil_review_score WHERE review_id IN ('));
         self::assertCount(1, $this->queries('FROM phil_review_superlative WHERE review_id IN ('));
+    }
+
+    #[DataProvider('pagesRefused')]
+    public function testAPageOutsideItsBoundsIsRefusedBeforeAnyQuery(int $limit, int $offset): void
+    {
+        $this->logger->records = [];
+
+        try {
+            $this->store->repository->published(Store::game(), ReviewOrder::Newest, $limit, $offset);
+            self::fail('The page was read.');
+        } catch (InvalidReview $invalidReview) {
+            self::assertSame('A page of reviews takes a limit of at least 1 and an offset of at least 0.', $invalidReview->getMessage());
+        }
+
+        self::assertSame([], $this->logger->records);
+    }
+
+    /**
+     * @return iterable<string, array{int, int}>
+     */
+    public static function pagesRefused(): iterable
+    {
+        yield 'no review' => [0, 0];
+        yield 'every review, for SQLite' => [-1, 0];
+        yield 'before the first' => [1, -1];
+    }
+
+    #[TestWith([0])]
+    #[TestWith([-1])]
+    public function testARankingWithoutALimitIsRefusedBeforeAnyQuery(int $limit): void
+    {
+        $this->logger->records = [];
+
+        try {
+            $this->store->ratingRepository->ranking('game', $limit);
+            self::fail('The ranking was read.');
+        } catch (InvalidReview $invalidReview) {
+            self::assertSame('A ranking takes a limit of at least 1.', $invalidReview->getMessage());
+        }
+
+        self::assertSame([], $this->logger->records);
+    }
+
+    public function testAPageOfOneIsRead(): void
+    {
+        $this->store->reviews->write(Store::game(), Store::member('ada'), Store::content(4));
+
+        self::assertCount(1, $this->store->repository->published(Store::game(), ReviewOrder::Newest, 1));
     }
 
     /**

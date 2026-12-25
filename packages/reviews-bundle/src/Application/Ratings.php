@@ -69,7 +69,7 @@ final readonly class Ratings
      *
      * @return list<RatingSummary>
      *
-     * @throws InvalidReview when the type is not declared
+     * @throws InvalidReview when the type is not declared, or the limit is under 1
      */
     public function ranking(string $type, int $limit): array
     {

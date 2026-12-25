@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=552e98be0a820221993a8456468a3cfc8cb575770c220d6d8dd4f5f0cf35c0bf -->
+<!-- phil-dev source-sha256=bdfe6bbe2e8969465e9b7921629e73d8e1183f38164c31ded4ec1c9e3483acf4 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -23,6 +23,11 @@ ou faites-lui pointer l'interface par un alias dans `config/services.yaml`.
 votre cru garde leurs contrats : un second avis d'un sujet par son auteur lance `DuplicateReview` depuis une contrainte
 d'unicité du dépôt, un second vote remplace le premier, les décomptes des votes s'écrivent à partir des votes seuls, et
 un calcul des notes est idempotent et sérialisé sur son sujet.
+
+`save()` n'écrit un avis que tant que le dépôt conserve la version où il a été lu, `Review::$version`, et lui donne la
+suivante, en une seule requête ; sinon, il n'écrit rien et lance `StaleReview`. `forgetResponses()` donne aussi la
+version suivante. Sans cela, une modification lue avant un retrait republie l'avis retiré. `published()` et `ranking()`
+refusent une limite sous 1, et `published()` un décalage sous 0, avec `InvalidReview`.
 
 ## Les événements
 

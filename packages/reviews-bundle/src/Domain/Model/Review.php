@@ -46,6 +46,7 @@ final class Review
         private ?Contest $contest = null,
         private readonly int $helpful = 0,
         private readonly int $unhelpful = 0,
+        public readonly int $version = 0,
     ) {
     }
 
@@ -66,7 +67,8 @@ final class Review
     }
 
     /**
-     * A review as its store keeps it.
+     * A review as its store keeps it. The version is the one the store read: it saves the review only while the version
+     * it holds is still that one.
      */
     public static function reconstitute(
         ReviewId $id,
@@ -85,6 +87,7 @@ final class Review
         ?Contest $contest,
         int $helpful,
         int $unhelpful,
+        int $version = 0,
     ): self {
         return new self(
             $id,
@@ -103,6 +106,7 @@ final class Review
             $contest,
             max(0, $helpful),
             max(0, $unhelpful),
+            $version,
         );
     }
 

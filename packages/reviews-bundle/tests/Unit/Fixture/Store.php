@@ -37,6 +37,9 @@ final readonly class Store
 
     public DbalReviewRepository $repository;
 
+    /** The store the entry points use: the one given, or the DBAL one. */
+    public ReviewRepository $used;
+
     public DbalRatingRepository $ratingRepository;
 
     public SubjectTypes $types;
@@ -55,13 +58,14 @@ final readonly class Store
         $this->clock = $clock ?? new MockClock('2026-11-21 10:00:00 UTC');
         $this->events = new RecordingEvents();
         $this->repository = new DbalReviewRepository($this->connection);
+        $this->used = $repository ?? $this->repository;
         $this->ratingRepository = new DbalRatingRepository($this->connection);
         $this->types = self::types();
         $this->ratings = new Ratings($this->ratingRepository, $this->types);
         $this->participations = new FixedParticipations();
         $this->responders = new FixedResponders();
         $this->reviews = new Reviews(
-            $repository ?? $this->repository,
+            $this->used,
             $this->ratings,
             $this->types,
             new RemovalCriteria(),

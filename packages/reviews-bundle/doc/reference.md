@@ -30,6 +30,7 @@ Every public type of the package, with its role.
 | `Domain\Exception\InvalidReview` | A value refused. |
 | `Domain\Exception\ReviewRefused` | An action the rules refuse; its message can be shown. |
 | `Domain\Exception\DuplicateReview` | A second review the store refused. |
+| `Domain\Exception\StaleReview` | A review the store did not save, because it changed since it was read. |
 
 ## Application
 

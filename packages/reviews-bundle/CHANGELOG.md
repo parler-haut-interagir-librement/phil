@@ -8,7 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.7-alpha.
+The next version is 0.2.0-alpha.
+
+**To do when upgrading**: run the migration that adds the column `version` to `phil_review`, before the new code serves
+requests; the reviews already there take 0.
+
+### Security
+
+- **Break.** A review is saved only over the version it was read at. `Reviews` read a review, changed it and wrote all
+  of it again: an edit, a response or a contest that crossed a withdrawal published the withdrawn review again, one that
+  crossed an erasure brought its author and text back, and one that crossed a removal left scores without a review.
+  `ReviewRepository::save()` now throws `StaleReview` and writes nothing; `Reviews` reads the review again and checks its
+  rules again, three times at most, then refuses with a `ReviewRefused` that the page translates. The erasure of a
+  person does the same, and fails rather than report an author gone who is not. A store of your own keeps the version
+  (`Review::$version`), and a review saved is read again before it is saved a second time.
+- `ReviewRepository::published()` and `RatingRepository::ranking()` refuse a limit under 1 and an offset under 0 with
+  `InvalidReview`, before any query: SQLite reads every row for a negative limit.
 
 ### Changed
 

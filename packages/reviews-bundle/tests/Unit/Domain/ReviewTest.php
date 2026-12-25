@@ -51,6 +51,7 @@ final class ReviewTest extends TestCase
         self::assertNull($review->contest());
         self::assertSame(0, $review->helpful());
         self::assertSame(0, $review->unhelpful());
+        self::assertSame(0, $review->version);
         self::assertSame($this->at, $review->writtenAt);
     }
 
@@ -85,6 +86,7 @@ final class ReviewTest extends TestCase
         self::assertSame($response, $review->response());
         self::assertSame(0, $review->helpful());
         self::assertSame(7, $review->unhelpful());
+        self::assertSame(0, $review->version);
         self::assertSame(Origin::Transferred, $review->origin);
         self::assertFalse($review->isBy(MemberId::fromString('ada')));
 

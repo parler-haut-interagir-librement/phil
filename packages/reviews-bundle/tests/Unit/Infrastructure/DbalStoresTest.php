@@ -62,6 +62,7 @@ final class DbalStoresTest extends TestCase
         self::assertSame($this->tables($schema), $this->tables(ReviewTables::configure($schema)));
         self::assertSame(Types::DATETIME_UTC_IMMUTABLE, $schema->getTable(ReviewTables::REVIEW)->getColumn('written_at')->getTypeName());
         self::assertFalse($schema->getTable(ReviewTables::REVIEW)->getColumn('author')->getNotnull());
+        self::assertSame(0, $schema->getTable(ReviewTables::REVIEW)->getColumn('version')->getDefault());
         self::assertTrue($schema->getTable(ReviewTables::REVIEW)->getColumn('overall')->getNotnull());
         self::assertSame(36, $schema->getTable(ReviewTables::REVIEW)->getColumn('id')->getLength());
         self::assertTrue($schema->getTable(ReviewTables::REVIEW)->getColumn('id')->getFixed());
@@ -373,6 +374,7 @@ final class DbalStoresTest extends TestCase
             'phil_review.contest_settled_at datetime_utc_immutable nn=false len=NULL fx=false',
             'phil_review.helpful_count integer nn=true len=NULL fx=false',
             'phil_review.unhelpful_count integer nn=true len=NULL fx=false',
+            'phil_review.version integer nn=true len=NULL fx=false',
             'phil_review_score primary review_id,criterion',
             'phil_review_score.review_id string nn=true len=36 fx=true',
             'phil_review_score.criterion string nn=true len=64 fx=false',

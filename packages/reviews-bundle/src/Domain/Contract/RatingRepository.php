@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReviewsBundle\Domain\Contract;
 
+use Phil\ReviewsBundle\Domain\Exception\InvalidReview;
 use Phil\ReviewsBundle\Domain\ValueObject\BayesianPrior;
 use Phil\ReviewsBundle\Domain\ValueObject\RatingSummary;
 use Phil\ReviewsBundle\Domain\ValueObject\SubjectRef;
@@ -34,9 +35,9 @@ interface RatingRepository
     /**
      * The subjects of the type that have reviews, by decreasing weighted average.
      *
-     * @param positive-int $limit
-     *
      * @return list<RatingSummary>
+     *
+     * @throws InvalidReview when the limit is under 1
      */
     public function ranking(string $type, int $limit): array;
 

@@ -29,6 +29,9 @@ $reviews->withdraw($review->id, 'off-topic');   // ReviewRefused for a code that
 A withdrawn review leaves the lists and the ratings, keeps its criterion and the moment of its withdrawal, and its
 author still sees it, with the criterion, on the page of the subject. `ReviewWithdrawn` is dispatched.
 
+A change made at the same moment never publishes it again: an edit, a response or a contest read before the withdrawal
+is checked again on the review withdrawn, and refused where the rules say so.
+
 ## Reports through phil/moderation-bundle
 
 With `phil/moderation-bundle` registered, the reviews are a target of its one queue, of type `review`: a member reports

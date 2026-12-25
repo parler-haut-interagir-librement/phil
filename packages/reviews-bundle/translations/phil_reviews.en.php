@@ -65,6 +65,8 @@ return [
     'form.update' => 'Update my review',
     'error.expired' => 'This form expired or did not come from this site: sign in and try again.',
     'error.rejected' => 'This submission could not be accepted. Please try again.',
+    // The text of the refusal itself, which the page translates.
+    'This review was changed at the same moment: reload the page and try again.' => 'This review was changed at the same moment: reload the page and try again.',
     'rules.title' => 'How reviews are moderated',
     'rules.intro' => 'Every review is published, the negative ones as the positive ones. A review is withdrawn only under one of these criteria:',
     'rules.contest' => 'The author of a withdrawn review may contest the withdrawal once, with their evidence.',

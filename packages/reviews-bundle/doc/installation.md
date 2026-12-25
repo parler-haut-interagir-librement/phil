@@ -38,6 +38,9 @@ php bin/console doctrine:migrations:migrate
 | `phil_review_vote` | The votes of helpfulness, unique by review and voter. |
 | `phil_review_subject` | The ratings of each subject, and whether its reviews are suspended. |
 
+Version 0.2 adds the column `version` to `phil_review`, an integer that is 0 for the reviews already there: write and
+run the migration as above before the new code serves requests.
+
 ## The pages
 
 The pages need Twig, Symfony Routing and Symfony's CSRF protection, and draw the recipes `Rating`, `Button`, `Badge`,
