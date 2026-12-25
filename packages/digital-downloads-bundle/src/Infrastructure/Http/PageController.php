@@ -9,7 +9,9 @@ use Phil\DigitalDownloads\Downloads;
 use Phil\DigitalDownloads\Email;
 use Phil\DigitalDownloads\Entitlement;
 use Phil\DigitalDownloads\Exception\InvalidDownload;
+use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\DownloadMail;
 use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\DownloadPages;
+use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\MailAttempt;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,7 +19,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The download page of an address, at its secret address, and the form that sends that address again to whoever
- * lost it. The form answers the same whether the address holds purchases or not, so that it tells nobody who bought.
+ * lost it. The form answers the same, and does the same work before it answers, whether the address holds purchases or
+ * not, so that it tells nobody who bought: the purchases are read, and the email sent, once the response is gone.
  */
 final readonly class PageController
 {
@@ -31,6 +34,8 @@ final readonly class PageController
         private DownloadPages $mail,
         private Pages $pages,
         private DownloadsGuard $guard,
+        private AfterResponse $afterResponse,
+        private MailAttempt $attempt,
     ) {
     }
 
@@ -75,13 +80,19 @@ final readonly class PageController
 
         try {
             $email = Email::normalize($request->request->getString('email'));
+            DownloadMail::check($email);
         } catch (InvalidDownload) {
             return $this->form('downloads.refused.email', Response::HTTP_UNPROCESSABLE_ENTITY, $request->request->getString('email'));
         }
 
-        if (array_find($this->store->forEmail($email), static fn (Entitlement $right): bool => !$right->isRevoked()) instanceof Entitlement) {
-            $this->mail->send($email, $request->getLocale());
-        }
+        $secret = Downloads::drawSecret();
+        $link = $this->mail->link($secret);
+        $locale = $request->getLocale();
+        $this->afterResponse->defer(function () use ($email, $secret, $link, $locale): void {
+            if (array_find($this->store->forEmail($email), static fn (Entitlement $right): bool => !$right->isRevoked()) instanceof Entitlement) {
+                $this->attempt->send(fn () => $this->mail->sendDrawn($email, $secret, $link, $locale), 'A download page asked for again');
+            }
+        });
 
         return $this->pages->render('sent.html.twig', ['email' => $email]);
     }

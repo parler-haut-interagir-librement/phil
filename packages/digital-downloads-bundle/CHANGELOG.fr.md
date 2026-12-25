@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa2cb3ce390da919f2ca9c84568210b40b0c68727d75830ccf48ba24c7b1c8b1 -->
+<!-- phil-dev source-sha256=b459f919f94598d98eae510506d72225f049f4ea42626f17b66916a689636c42 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,40 @@
 Tous les changements notables de `phil/digital-downloads-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- `pages.public_origin` : les liens secrets des courriels sont générés sur l'adresse canonique du site, quel que soit
+  l'en-tête `Host` de la requête. Un `Host` falsifié pouvait envoyer le secret d'une page de téléchargement à un autre
+  site.
+- Le formulaire qui renvoie la page ne dit plus, par son temps de réponse, si une adresse a des achats : les droits sont
+  lus et le courriel envoyé après la réponse.
+- Un courriel refusé est journalisé sans son message, qui répète souvent l'adresse de l'acheteur.
+- `pages.stamp_ttl`, un jour par défaut : les PDF marqués, qui nomment leur acheteur, quittent le cache. Ils y restaient
+  pour de bon.
+
+### Modifié
+
+- **Rupture.** Avec `pages`, le bundle refuse de démarrer dans l'environnement `prod` quand ni `pages.public_origin` ni
+  `framework.trusted_hosts` n'est réglé.
+- Exige `phil/digital-downloads` 0.4, et `phil/url`.
+- Les PDF marqués sont mis en cache sous une autre clé. Ceux de la 0.1 n'expirent jamais : videz une fois le pool de
+  `pages.stamp_cache`.
+- Le refus d'un nom dans le formulaire d'un produit gratuit annonce 160 caractères, le plus que la marque contient à
+  côté de la commande ; la réponse des deux formulaires invite à refaire la demande quand rien n'arrive.
+
+### Corrigé
+
+- Une nouvelle page de téléchargement s'ouvre une fois son courriel accepté : un courriel refusé laissait l'acheteur
+  sans aucun lien valide.
+- Un courriel refusé par le serveur ne fait plus répondre 500 aux formulaires, et un lien de confirmation refusé ne fait
+  plus attendre une minute.
+- Un paiement n'échoue plus sur un nom d'acheteur qui ne peut pas être marqué, ni sur une adresse à laquelle aucun
+  courriel ne peut être écrit ; les deux formulaires refusent une telle adresse avec leur erreur.
 
 ## 0.1.1-alpha - 2026-12-22
 

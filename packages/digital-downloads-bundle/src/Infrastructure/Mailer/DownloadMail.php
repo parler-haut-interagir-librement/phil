@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\DigitalDownloadsBundle\Infrastructure\Mailer;
 
+use Phil\DigitalDownloads\Exception\InvalidDownload;
 use SensitiveParameter;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
@@ -27,6 +29,21 @@ final readonly class DownloadMail
         private TranslatorInterface $translator,
         private string $from,
     ) {
+    }
+
+    /**
+     * Refuses an address no email can be written to, which `Email::normalize()` of phil/digital-downloads lets through:
+     * it checks the shape alone.
+     *
+     * @throws InvalidDownload
+     */
+    public static function check(string $email): void
+    {
+        try {
+            new Address($email);
+        } catch (MimeException) {
+            throw InvalidDownload::because('No email can be sent to the address.');
+        }
     }
 
     /**

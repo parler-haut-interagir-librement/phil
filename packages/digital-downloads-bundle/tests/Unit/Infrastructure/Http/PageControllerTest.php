@@ -17,6 +17,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Routing\RequestContext;
 
 #[CoversClass(PageController::class)]
 #[CoversClass(Pages::class)]
@@ -33,7 +35,7 @@ final class PageControllerTest extends TestCase
     protected function setUp(): void
     {
         $this->web = new Web();
-        $this->controller = new PageController($this->web->downloads, $this->web->store, $this->web->downloadPages, $this->web->pages, $this->web->guard);
+        $this->controller = $this->controller();
     }
 
     public function testThePageListsEachFormatWithALinkSignedForTheDownloadRoute(): void
@@ -79,7 +81,7 @@ final class PageControllerTest extends TestCase
         $this->web->downloads->grant('A-1', 'zoe@example.org', 'guide');
         $old = $this->web->downloads->issuePage('zoe@example.org');
 
-        $response = $this->controller->resend($this->post(['email' => ' zoe@Example.org'], 'fr'));
+        $response = $this->resent($this->post(['email' => ' zoe@Example.org'], 'fr'));
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertStringContainsString('Check your email', (string) $response->getContent());
@@ -100,7 +102,7 @@ final class PageControllerTest extends TestCase
         // RFC 5321, section 2.4: only the domain is case-insensitive.
         $this->web->downloads->grant('A-1', 'zoe@example.org', 'guide');
 
-        $response = $this->controller->resend($this->post(['email' => 'Zoe@example.org']));
+        $response = $this->resent($this->post(['email' => 'Zoe@example.org']));
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertSame([], $this->web->transport->sent);
@@ -111,7 +113,7 @@ final class PageControllerTest extends TestCase
         $this->web->downloads->revokeOrder($this->web->downloads->grant('A-1', 'ada@example.org', 'guide')->order);
 
         foreach (['nobody@example.org', 'ada@example.org'] as $address) {
-            $response = $this->controller->resend($this->post(['email' => $address]));
+            $response = $this->resent($this->post(['email' => $address]));
 
             self::assertSame(Response::HTTP_OK, $response->getStatusCode());
             self::assertStringContainsString('Check your email', (string) $response->getContent());
@@ -137,7 +139,7 @@ final class PageControllerTest extends TestCase
     {
         $this->web->downloads->grant('A-1', 'zoe@example.org', 'guide');
 
-        $response = $this->controller->resend($this->post(['email' => 'zoe@example.org', '_token' => $token]));
+        $response = $this->resent($this->post(['email' => 'zoe@example.org', '_token' => $token]));
 
         self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
         self::assertStringContainsString('The page was out of date.', (string) $response->getContent());
@@ -146,13 +148,88 @@ final class PageControllerTest extends TestCase
 
     public function testAMalformedAddressIsShownBackWithItsError(): void
     {
-        $response = $this->controller->resend($this->post(['email' => 'zoe<b>']));
+        $response = $this->resent($this->post(['email' => 'zoe<b>']));
         $html = (string) $response->getContent();
 
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
         self::assertStringContainsString('Give an email address of the form name@domain.', $html);
         self::assertStringContainsString('value="zoe&lt;b&gt;"', $html);
         self::assertStringContainsString('aria-invalid="true" aria-describedby="phil-downloads-error"', $html);
+    }
+
+    public function testNothingIsReadNorSentBeforeTheResponseIsGone(): void
+    {
+        $this->web->downloads->grant('A-1', 'zoe@example.org', 'guide');
+        $old = $this->web->downloads->issuePage('zoe@example.org');
+
+        $known = $this->controller->resend($this->post(['email' => 'zoe@example.org']));
+        $unknown = $this->controller->resend($this->post(['email' => 'ada@example.org']));
+
+        self::assertSame(Response::HTTP_OK, $known->getStatusCode());
+        self::assertSame(str_replace('zoe@', 'ada@', (string) $known->getContent()), $unknown->getContent());
+        self::assertSame(0, $this->web->transport->count());
+        self::assertNotNull($this->web->downloads->shelf($old));
+
+        $this->web->afterResponse->run();
+
+        self::assertSame(1, $this->web->transport->count());
+        self::assertNull($this->web->downloads->shelf($old));
+    }
+
+    public function testAnEmailRefusedKeepsThePreviousPageAndAnswersTheSame(): void
+    {
+        $this->web->downloads->grant('A-1', 'zoe@example.org', 'guide');
+        $old = $this->web->downloads->issuePage('zoe@example.org');
+        $this->web->transport->refuses = true;
+
+        $response = $this->resent($this->post(['email' => 'zoe@example.org']));
+
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        self::assertNotNull($this->web->downloads->shelf($old), 'The link the buyer already has still works.');
+        self::assertSame([['error', '{what} was not sent: {error}, code {code}.', ['what' => 'A download page asked for again', 'error' => TransportException::class, 'code' => 550]]], $this->web->logger->records);
+    }
+
+    public function testTheLinkOfTheEmailIsOnTheCanonicalAddressWhateverTheHostOfTheRequest(): void
+    {
+        $this->web = new Web('https://canonical.example');
+        $this->web->urls->setContext(new RequestContext(host: 'attacker.example', scheme: 'https'));
+
+        $this->controller = $this->controller();
+        $this->web->downloads->grant('A-1', 'zoe@example.org', 'guide');
+
+        $this->resent($this->post(['email' => 'zoe@example.org']));
+
+        $body = (string) $this->web->transport->sent[0]->getTextBody();
+        self::assertStringContainsString('https://canonical.example/downloads/page/', $body);
+        self::assertStringNotContainsString('attacker.example', $body.$this->web->transport->sent[0]->getHtmlBody());
+        self::assertStringContainsString('https://attacker.example/downloads/file?', html_entity_decode((string) $this->controller->show($this->web->lastSecret())->getContent()), 'A file is signed on the address its request comes to.');
+    }
+
+    #[TestWith(['jean..doux@example.org'])]
+    #[TestWith(['a,b@example.org'])]
+    public function testAnAddressNoEmailCanBeWrittenToIsRefusedWithTheForm(string $email): void
+    {
+        $response = $this->resent($this->post(['email' => $email]));
+
+        self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+        self::assertStringContainsString('Give an email address of the form name@domain.', (string) $response->getContent());
+        self::assertSame([], $this->web->logger->records);
+    }
+
+    private function controller(): PageController
+    {
+        return new PageController($this->web->downloads, $this->web->store, $this->web->downloadPages, $this->web->pages, $this->web->guard, $this->web->afterResponse, $this->web->attempt);
+    }
+
+    /**
+     * The answer of the form, once the request has ended.
+     */
+    private function resent(Request $request): Response
+    {
+        $response = $this->controller->resend($request);
+        $this->web->afterResponse->run();
+
+        return $response;
     }
 
     /**

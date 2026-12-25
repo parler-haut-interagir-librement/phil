@@ -13,10 +13,13 @@ use Phil\DigitalDownloads\Memory\InMemoryCatalog;
 use Phil\DigitalDownloads\Memory\InMemoryClaimStore;
 use Phil\DigitalDownloads\Memory\InMemoryEntitlementStore;
 use Phil\DigitalDownloads\Product;
+use Phil\DigitalDownloadsBundle\Infrastructure\Http\AfterResponse;
 use Phil\DigitalDownloadsBundle\Infrastructure\Http\DownloadsGuard;
 use Phil\DigitalDownloadsBundle\Infrastructure\Http\Pages;
 use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\DownloadMail;
 use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\DownloadPages;
+use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\MailAttempt;
+use Phil\DigitalDownloadsBundle\Infrastructure\Routing\PublicOrigin;
 use Phil\DigitalDownloadsBundle\Infrastructure\Storage\DirectoryFiles;
 use Symfony\Bridge\Twig\Extension\RoutingExtension;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
@@ -68,7 +71,16 @@ final readonly class Web
 
     public DownloadPages $downloadPages;
 
-    public function __construct()
+    public AfterResponse $afterResponse;
+
+    public RecordingLogger $logger;
+
+    public MailAttempt $attempt;
+
+    /**
+     * @param string|null $origin the canonical address of the site, `pages.public_origin`
+     */
+    public function __construct(?string $origin = null)
     {
         $this->clock = new MockClock('2026-12-11 10:00:00', 'UTC');
         $this->catalog = new InMemoryCatalog([self::book(), self::sample()]);
@@ -97,9 +109,13 @@ final readonly class Web
 
         $this->transport = new RecordingTransport();
         $this->guard = new DownloadsGuard(new FixedTokens());
-        $this->pages = new Pages($this->twig, $this->urls, $this->guard);
+        $publicOrigin = null === $origin ? null : new PublicOrigin($this->urls, $origin);
+        $this->pages = new Pages($this->twig, $this->urls, $this->guard, origin: $publicOrigin);
         $this->mail = new DownloadMail($this->transport, $this->twig, $this->translator, 'shop@example.org');
-        $this->downloadPages = new DownloadPages($this->downloads, $this->urls, $this->mail);
+        $this->downloadPages = new DownloadPages($this->downloads, $this->urls, $this->mail, $publicOrigin);
+        $this->afterResponse = new AfterResponse();
+        $this->logger = new RecordingLogger();
+        $this->attempt = new MailAttempt($this->logger);
     }
 
     public static function book(): Product

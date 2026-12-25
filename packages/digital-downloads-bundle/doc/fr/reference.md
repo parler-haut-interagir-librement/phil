@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9c2f9372c6f979e1ec9a0102607571f04c8d8db45ab6b96ca6c1d98a709827b -->
+<!-- phil-dev source-sha256=d280806b2614bbb56868535e3e07d31776201978db6617737b3aebc4058f0cfc -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -15,8 +15,11 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Http\GiveawayController` | Le formulaire d'un produit gratuit et la page de son lien de confirmation. |
 | `Infrastructure\Http\Pages` | Rend les gabarits, privés et jamais mis en cache, avec le jeton CSRF et la mise en page. |
 | `Infrastructure\Http\DownloadsGuard` | La vérification CSRF sans état des formulaires, jeton `phil_digital_downloads`. |
+| `Infrastructure\Http\AfterResponse` | Le travail des formulaires gardé jusqu'à l'envoi de la réponse : `defer()`, exécuté à `kernel.terminate`. |
 | `Infrastructure\Mailer\DownloadMail` | Les courriels de confirmation et de la page, en texte brut, par les transports de Mailer. |
-| `Infrastructure\Mailer\DownloadPages` | Émet une nouvelle page de téléchargement pour une adresse et la lui envoie par courriel. |
+| `Infrastructure\Mailer\DownloadPages` | Envoie à une adresse sa nouvelle page de téléchargement, puis l'ouvre. |
+| `Infrastructure\Mailer\MailAttempt` | Envoie un courriel dont le refus est journalisé, sans aucune adresse, plutôt que lancé. |
+| `Infrastructure\Routing\PublicOrigin` | Les liens des courriels sur `pages.public_origin`, et le refus de démarrer en `prod` quand rien ne borne leur hôte. |
 | `Infrastructure\Storage\DirectoryFiles` | Les fichiers d'un répertoire, par clé de stockage ; une clé qui sort du répertoire ne nomme rien. |
 | `Infrastructure\Console\PurgeCommand` | `phil:digital-downloads:purge` : retire les demandes de produits gratuits jamais confirmées. |
 | `Infrastructure\Console\MigrateKeysCommand` | `phil:digital-downloads:migrate-keys` : déplace les droits de `phil/digital-downloads` 0.1 vers l'adresse de leur commande, avec `commerce` et le magasin `doctrine`. |

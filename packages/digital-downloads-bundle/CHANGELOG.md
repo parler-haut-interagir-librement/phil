@@ -6,6 +6,37 @@ All notable changes to `phil/digital-downloads-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Security
+
+- `pages.public_origin`: the secret links of the emails are generated on the canonical address of the site, whatever
+  `Host` the request carried. A forged `Host` could send the secret of a download page to another site.
+- The form that sends the page again no longer tells, by the time of its answer, whether an address holds purchases: the
+  rights are read and the email sent after the response.
+- An email refused is logged without its message, which often repeats the buyer's address.
+- `pages.stamp_ttl`, a day by default: the stamped PDF, which name their buyer, leave the cache. They stayed there for
+  good.
+
+### Changed
+
+- **Break.** With `pages`, the bundle refuses to boot in the `prod` environment when neither `pages.public_origin` nor
+  `framework.trusted_hosts` is set.
+- Requires `phil/digital-downloads` 0.4, and `phil/url`.
+- The stamped PDF are cached under another key. Those of 0.1 never expire: clear the pool of `pages.stamp_cache` once.
+- The refusal of a name in the form of a free product announces 160 characters, the most the mark holds beside the
+  order; the answer of the two forms invites to ask again when nothing arrives.
+
+### Fixed
+
+- A new download page opens once its email is accepted: an email refused left the buyer without any working link.
+- An email refused by the mail server no longer answers 500 to the forms, and a confirmation link refused no longer
+  makes the address wait a minute.
+- A payment no longer fails on a buyer's name that cannot be stamped, nor on an address no email can be written to; both
+  forms refuse such an address with their error.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Security

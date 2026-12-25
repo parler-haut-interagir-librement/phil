@@ -19,9 +19,9 @@ use Phil\DigitalDownloads\Exception\InvalidDownload;
 use Phil\DigitalDownloadsBundle\Application\Port\Recipients;
 use Phil\DigitalDownloadsBundle\Application\Recipient;
 use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\DownloadPages;
+use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\MailAttempt;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * The bridge with phil/commerce-bundle: the files of the lines of a paid order are granted to its buyer, and every
@@ -33,8 +33,12 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  *   they still paid for. The application that wants otherwise calls `Downloads::revokeOrder()` itself.
  * - **A line that cannot be granted is logged, never thrown**: the listener runs while the payment is applied, which a
  *   product missing from the catalogue must not undo. The other lines are granted all the same.
+ * - **A name that cannot be stamped is left out**, and logged without being written: the PDF carries the address.
  * - **The buyer gets their download page by email** once a line is granted, when the bundle's pages are enabled; an
- *   email the transport refuses is logged, never thrown, and the buyer asks for their page again.
+ *   email the transport refuses, or an address no email can be written to, is logged, never thrown, and the buyer asks
+ *   for their page again.
+ * - **The rights go when the refund is made**, before the processor confirms it; `Downloads::restoreOrder()` gives them
+ *   back when it fails.
  */
 final readonly class CommercePurchases
 {
@@ -78,22 +82,19 @@ final readonly class CommercePurchases
             return [];
         }
 
+        $name = $this->stampedName($recipient->name, $event->orderNumber);
         $granted = [];
 
         foreach ($products as $product) {
             try {
-                $granted[] = $this->downloads->grant($event->orderNumber, $recipient->email, $product, $recipient->name);
+                $granted[] = $this->downloads->grant($event->orderNumber, $recipient->email, $product, $name);
             } catch (InvalidDownload $refused) {
                 $this->logger->error('The product {product} of the order {order} was not granted: {reason}', ['product' => $product, 'order' => $event->orderNumber, 'reason' => $refused->getMessage(), 'exception' => $refused]);
             }
         }
 
         if ([] !== $granted && $this->pages instanceof DownloadPages) {
-            try {
-                $this->pages->send($recipient->email, $recipient->locale);
-            } catch (TransportExceptionInterface $failed) {
-                $this->logger->error('The download page of the order {order} was not sent: {reason}', ['order' => $event->orderNumber, 'reason' => $failed->getMessage(), 'exception' => $failed]);
-            }
+            new MailAttempt($this->logger)->send(fn (): string => $this->pages->send($recipient->email, $recipient->locale), 'The download page of the order '.$event->orderNumber, ['order' => $event->orderNumber]);
         }
 
         return $granted;
@@ -117,6 +118,21 @@ final readonly class CommercePurchases
     public function cancelled(OrderCancelled $event): array
     {
         return $this->downloads->revokeOrder($event->orderNumber);
+    }
+
+    private function stampedName(?string $name, string $order): ?string
+    {
+        if (null === $name) {
+            return null;
+        }
+
+        try {
+            return Downloads::stampedName($name, $order);
+        } catch (InvalidDownload) {
+            $this->logger->warning('The name of the buyer of the order {order} cannot be stamped: the PDF carry the address instead.', ['order' => $order]);
+
+            return null;
+        }
     }
 
     /**

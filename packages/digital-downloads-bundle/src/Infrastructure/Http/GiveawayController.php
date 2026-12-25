@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\DigitalDownloadsBundle\Infrastructure\Http;
 
 use Phil\DigitalDownloads\Claim;
+use Phil\DigitalDownloads\Downloads;
 use Phil\DigitalDownloads\Email;
 use Phil\DigitalDownloads\Entitlement;
 use Phil\DigitalDownloads\Exception\InvalidDownload;
@@ -12,8 +13,7 @@ use Phil\DigitalDownloads\Giveaways;
 use Phil\DigitalDownloads\Product;
 use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\DownloadMail;
 use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\DownloadPages;
-use Phil\PdfWatermark\Exception\InvalidMark;
-use Phil\PdfWatermark\Mark;
+use Phil\DigitalDownloadsBundle\Infrastructure\Mailer\MailAttempt;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,7 +24,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * page of that link grants the product with a button, never on its GET, which mail scanners open before people. Once
  * confirmed, the address gets its download page, by email and at once.
  *
- * The form answers the same whether a link was sent or not, so that it tells nobody which addresses asked.
+ * The form answers the same whether a link was sent or not, so that it tells nobody which addresses asked. The emails
+ * leave once the response is gone; a confirmation link the mail server refuses is forgotten, so that the address asks
+ * again at once.
  */
 final readonly class GiveawayController
 {
@@ -34,10 +36,13 @@ final readonly class GiveawayController
 
     public function __construct(
         private Giveaways $giveaways,
+        private Downloads $downloads,
         private DownloadMail $mail,
         private DownloadPages $downloadPages,
         private Pages $pages,
         private DownloadsGuard $guard,
+        private AfterResponse $afterResponse,
+        private MailAttempt $attempt,
     ) {
     }
 
@@ -55,6 +60,7 @@ final readonly class GiveawayController
 
         try {
             $email = Email::normalize($request->request->getString('email'));
+            DownloadMail::check($email);
         } catch (InvalidDownload) {
             return $this->form($given, 'downloads.refused.email', Response::HTTP_UNPROCESSABLE_ENTITY, $request->request->getString('email'));
         }
@@ -62,7 +68,14 @@ final readonly class GiveawayController
         $secret = $this->giveaways->request($email, $given->id);
 
         if (null !== $secret) {
-            $this->mail->confirmation($email, $this->pages->absoluteUrl(self::CONFIRM, ['secret' => $secret]), $this->titles($given), $request->getLocale());
+            $link = $this->pages->emailedUrl(self::CONFIRM, ['secret' => $secret]);
+            $titles = $this->titles($given);
+            $locale = $request->getLocale();
+            $this->afterResponse->defer(function () use ($email, $secret, $link, $titles, $locale): void {
+                if (!$this->attempt->send(fn () => $this->mail->confirmation($email, $link, $titles, $locale), 'The confirmation link of a free product')) {
+                    $this->giveaways->withdraw($secret);
+                }
+            });
         }
 
         return $this->pages->render('sent.html.twig', ['email' => $email]);
@@ -88,8 +101,8 @@ final readonly class GiveawayController
         $name = trim($request->request->getString('name'));
 
         try {
-            $name = '' === $name ? null : Mark::of($name)->text;
-        } catch (InvalidMark) {
+            $name = '' === $name ? null : Downloads::stampedName($name, Giveaways::orderOf($claim->email));
+        } catch (InvalidDownload) {
             return $this->confirmation($secret, $product, 'downloads.refused.name', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
@@ -97,7 +110,18 @@ final readonly class GiveawayController
             return $this->pages->render('refused.html.twig', ['message' => 'downloads.refused.confirmation'], Response::HTTP_NOT_FOUND);
         }
 
-        return $this->pages->redirect(PageController::SHOW, ['secret' => $this->downloadPages->send($claim->email, $request->getLocale())]);
+        // The redirection needs the new page, and the link just used proved the address: the page is opened at once, and
+        // its email, should it be refused, is only a copy of it.
+        $email = $claim->email;
+        $page = Downloads::drawSecret();
+        $link = $this->downloadPages->link($page);
+        $locale = $request->getLocale();
+        $this->downloads->openPage($email, $page);
+        $this->afterResponse->defer(function () use ($email, $link, $locale): void {
+            $this->attempt->send(fn () => $this->mail->page($email, $link, $locale), 'The download page of a free product');
+        });
+
+        return $this->pages->redirect(PageController::SHOW, ['secret' => $page]);
     }
 
     private function form(Product $product, ?string $error = null, int $status = Response::HTTP_OK, string $email = ''): Response

@@ -23,6 +23,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Routing\RequestContext;
 
 #[CoversClass(GiveawayController::class)]
 #[CoversClass(Pages::class)]
@@ -39,7 +41,7 @@ final class GiveawayControllerTest extends TestCase
     protected function setUp(): void
     {
         $this->web = new Web();
-        $this->controller = new GiveawayController($this->web->giveaways, $this->web->mail, $this->web->downloadPages, $this->web->pages, $this->web->guard);
+        $this->controller = $this->controller();
     }
 
     public function testTheFormNamesTheFilesOnOffer(): void
@@ -67,7 +69,7 @@ final class GiveawayControllerTest extends TestCase
 
     public function testTheRequestSendsAConfirmationLinkAndGrantsNothingYet(): void
     {
-        $response = $this->controller->request($this->post('/downloads/free/sample', ['email' => 'Zoe@Example.org'], 'fr'), 'sample');
+        $response = $this->asked($this->post('/downloads/free/sample', ['email' => 'Zoe@Example.org'], 'fr'), 'sample');
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertStringContainsString('Check your email', (string) $response->getContent());
@@ -86,8 +88,8 @@ final class GiveawayControllerTest extends TestCase
 
     public function testTheSameRequestWithinAMinuteGetsTheSameAnswerAndNoEmail(): void
     {
-        $this->controller->request($this->post('/downloads/free/sample', ['email' => 'zoe@example.org']), 'sample');
-        $response = $this->controller->request($this->post('/downloads/free/sample', ['email' => 'zoe@example.org']), 'sample');
+        $this->asked($this->post('/downloads/free/sample', ['email' => 'zoe@example.org']), 'sample');
+        $response = $this->asked($this->post('/downloads/free/sample', ['email' => 'zoe@example.org']), 'sample');
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertStringContainsString('Check your email', (string) $response->getContent());
@@ -98,7 +100,7 @@ final class GiveawayControllerTest extends TestCase
     #[TestWith([''])]
     public function testARequestWithoutItsTokenIsRefused(string $token): void
     {
-        $response = $this->controller->request($this->post('/downloads/free/sample', ['email' => 'zoe@example.org', '_token' => $token]), 'sample');
+        $response = $this->asked($this->post('/downloads/free/sample', ['email' => 'zoe@example.org', '_token' => $token]), 'sample');
 
         self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
         self::assertStringContainsString('The page was out of date.', (string) $response->getContent());
@@ -107,7 +109,7 @@ final class GiveawayControllerTest extends TestCase
 
     public function testAMalformedAddressIsShownBackWithItsError(): void
     {
-        $response = $this->controller->request($this->post('/downloads/free/sample', ['email' => 'zoe']), 'sample');
+        $response = $this->asked($this->post('/downloads/free/sample', ['email' => 'zoe']), 'sample');
         $html = (string) $response->getContent();
 
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
@@ -135,7 +137,7 @@ final class GiveawayControllerTest extends TestCase
     {
         $secret = $this->requested();
 
-        $response = $this->controller->confirm($this->post('/downloads/confirm/'.$secret, ['name' => '  Zoé   Côté '], 'fr'), $secret);
+        $response = $this->confirmed($this->post('/downloads/confirm/'.$secret, ['name' => '  Zoé   Côté '], 'fr'), $secret);
 
         self::assertInstanceOf(RedirectResponse::class, $response);
         self::assertSame(Response::HTTP_SEE_OTHER, $response->getStatusCode());
@@ -152,7 +154,7 @@ final class GiveawayControllerTest extends TestCase
     {
         $secret = $this->requested();
 
-        $response = $this->controller->confirm($this->post('/downloads/confirm/'.$secret, ['name' => " \t "]), $secret);
+        $response = $this->confirmed($this->post('/downloads/confirm/'.$secret, ['name' => " \t "]), $secret);
 
         self::assertSame(Response::HTTP_SEE_OTHER, $response->getStatusCode());
         self::assertNull($this->web->store->forEmail('zoe@example.org')[0]->buyer);
@@ -162,7 +164,7 @@ final class GiveawayControllerTest extends TestCase
     {
         $secret = $this->requested();
 
-        $response = $this->controller->confirm($this->post('/downloads/confirm/'.$secret, ['_token' => 'wrong']), $secret);
+        $response = $this->confirmed($this->post('/downloads/confirm/'.$secret, ['_token' => 'wrong']), $secret);
 
         self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
         self::assertStringContainsString('The page was out of date.', (string) $response->getContent());
@@ -174,11 +176,11 @@ final class GiveawayControllerTest extends TestCase
     {
         $secret = $this->requested();
 
-        $response = $this->controller->confirm($this->post('/downloads/confirm/'.$secret, ['name' => str_repeat('a', 201)]), $secret);
+        $response = $this->confirmed($this->post('/downloads/confirm/'.$secret, ['name' => str_repeat('é', 161)]), $secret);
         $html = (string) $response->getContent();
 
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
-        self::assertStringContainsString('Give a name of 1 to 200 characters', $html);
+        self::assertStringContainsString('Give a name of 160 characters at most', $html);
         self::assertStringContainsString('aria-describedby="phil-downloads-name-help phil-downloads-error" aria-invalid="true"', $html);
         self::assertNotNull($this->web->giveaways->claim($secret));
     }
@@ -247,7 +249,7 @@ final class GiveawayControllerTest extends TestCase
                 return 0;
             }
         };
-        $controller = new GiveawayController(new Giveaways($this->web->downloads, $this->web->catalog, $taken, $this->web->clock), $this->web->mail, $this->web->downloadPages, $this->web->pages, $this->web->guard);
+        $controller = $this->controller(new Giveaways($this->web->downloads, $this->web->catalog, $taken, $this->web->clock));
 
         $response = $controller->confirm($this->post('/downloads/confirm/'.$secret), $secret);
 
@@ -256,9 +258,112 @@ final class GiveawayControllerTest extends TestCase
         self::assertCount(1, $this->web->transport->sent);
     }
 
-    private function requested(): string
+    public function testTheEmailsLeaveOnceTheResponseIsGone(): void
     {
         $this->controller->request($this->post('/downloads/free/sample', ['email' => 'zoe@example.org']), 'sample');
+        self::assertSame(0, $this->web->transport->count());
+        $this->web->afterResponse->run();
+        self::assertSame(1, $this->web->transport->count());
+
+        $secret = $this->web->lastSecret();
+        $this->controller->confirm($this->post('/downloads/confirm/'.$secret), $secret);
+        self::assertSame(1, $this->web->transport->count());
+        $this->web->afterResponse->run();
+        self::assertSame(2, $this->web->transport->count());
+    }
+
+    public function testAConfirmationLinkRefusedIsForgottenSoThatTheAddressAsksAgainAtOnce(): void
+    {
+        $this->web->transport->refuses = true;
+        $refused = $this->asked($this->post('/downloads/free/sample', ['email' => 'zoe@example.org']), 'sample');
+
+        self::assertSame(Response::HTTP_OK, $refused->getStatusCode());
+        self::assertNull($this->web->claims->pending('zoe@example.org', 'sample'));
+        self::assertSame([['error', '{what} was not sent: {error}, code {code}.', ['what' => 'The confirmation link of a free product', 'error' => TransportException::class, 'code' => 550]]], $this->web->logger->records);
+
+        $this->web->transport->refuses = false;
+        $this->asked($this->post('/downloads/free/sample', ['email' => 'zoe@example.org']), 'sample');
+        self::assertCount(1, $this->web->transport->sent);
+    }
+
+    public function testAPageWhoseEmailIsRefusedOpensAllTheSame(): void
+    {
+        $secret = $this->requested();
+        $this->web->transport->refuses = true;
+
+        $response = $this->confirmed($this->post('/downloads/confirm/'.$secret), $secret);
+
+        self::assertInstanceOf(RedirectResponse::class, $response);
+        self::assertCount(1, $this->web->downloads->shelf(basename($response->getTargetUrl()))->holdings ?? []);
+        self::assertSame([['error', '{what} was not sent: {error}, code {code}.', ['what' => 'The download page of a free product', 'error' => TransportException::class, 'code' => 550]]], $this->web->logger->records);
+    }
+
+    public function testTheLinksOfTheEmailsAreOnTheCanonicalAddressWhateverTheHostOfTheRequest(): void
+    {
+        $this->web = new Web('https://canonical.example');
+        $this->web->urls->setContext(new RequestContext(host: 'attacker.example', scheme: 'https'));
+
+        $this->controller = $this->controller();
+        $secret = $this->requested();
+        $this->confirmed($this->post('/downloads/confirm/'.$secret), $secret);
+
+        foreach (['/downloads/confirm/', '/downloads/page/'] as $sent => $path) {
+            $email = $this->web->transport->sent[$sent];
+            self::assertStringContainsString('https://canonical.example'.$path, (string) $email->getTextBody());
+            self::assertStringNotContainsString('attacker.example', $email->getTextBody().$email->getHtmlBody());
+        }
+    }
+
+    public function testAnAddressNoEmailCanBeWrittenToIsRefusedWithTheForm(): void
+    {
+        $response = $this->asked($this->post('/downloads/free/sample', ['email' => 'jean..doux@example.org']), 'sample');
+
+        self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+        self::assertNull($this->web->claims->pending('jean..doux@example.org', 'sample'));
+    }
+
+    public function testTheLongestNameTheFormAcceptsIsStampedAndDelivered(): void
+    {
+        $secret = $this->requested();
+        $name = str_repeat('é', 160);
+
+        $this->confirmed($this->post('/downloads/confirm/'.$secret, ['name' => $name]), $secret);
+
+        $right = $this->web->store->forEmail('zoe@example.org')[0];
+        $link = $this->web->downloads->link($this->web->lastSecret(), $right->id, 'chapter', 'pdf', 'https://shop.example/downloads/file');
+        self::assertSame($name.' · '.$right->order, $this->web->downloads->deliver(Request::create($link))->mark?->text);
+    }
+
+    private function controller(?Giveaways $giveaways = null): GiveawayController
+    {
+        return new GiveawayController($giveaways ?? $this->web->giveaways, $this->web->downloads, $this->web->mail, $this->web->downloadPages, $this->web->pages, $this->web->guard, $this->web->afterResponse, $this->web->attempt);
+    }
+
+    /**
+     * The answer of the form, once the request has ended.
+     */
+    private function asked(Request $request, string $product): Response
+    {
+        $response = $this->controller->request($request, $product);
+        $this->web->afterResponse->run();
+
+        return $response;
+    }
+
+    /**
+     * The answer of the button, once the request has ended.
+     */
+    private function confirmed(Request $request, string $secret): Response
+    {
+        $response = $this->controller->confirm($request, $secret);
+        $this->web->afterResponse->run();
+
+        return $response;
+    }
+
+    private function requested(): string
+    {
+        $this->asked($this->post('/downloads/free/sample', ['email' => 'zoe@example.org']), 'sample');
 
         return $this->web->lastSecret();
     }

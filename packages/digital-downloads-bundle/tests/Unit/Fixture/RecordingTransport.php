@@ -23,11 +23,14 @@ final class RecordingTransport implements TransportInterface, Stringable
 
     public bool $refuses = false;
 
+    /** What the server answers when it refuses, which often repeats the address. */
+    public string $refusal = 'The server refused the message.';
+
     #[Override]
     public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
     {
         if ($this->refuses) {
-            throw new TransportException('The server refused the message.');
+            throw new TransportException($this->refusal, 550);
         }
 
         if ($message instanceof Email) {
@@ -41,5 +44,11 @@ final class RecordingTransport implements TransportInterface, Stringable
     public function __toString(): string
     {
         return 'recording://';
+    }
+
+    /** @phpstan-impure */
+    public function count(): int
+    {
+        return \count($this->sent);
     }
 }

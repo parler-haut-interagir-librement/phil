@@ -77,9 +77,9 @@ final class FileControllerTest extends TestCase
     public function testAStampedPdfIsKeptInTheCache(): void
     {
         $right = $this->confirmed();
-        $cache = new ArrayAdapter();
+        $cache = new ArrayAdapter(clock: $this->web->clock);
         $controller = $this->controller(null, $cache);
-        $key = 'phil_digital_downloads.'.$this->web->downloads->deliver($this->request($right, 'chapter', 'pdf'))->cacheKey();
+        $key = 'phil_digital_downloads.stamp.'.$this->web->downloads->deliver($this->request($right, 'chapter', 'pdf'))->cacheKey();
 
         $stamped = (string) $controller($this->request($right, 'chapter', 'pdf'))->getContent();
 
@@ -90,6 +90,24 @@ final class FileControllerTest extends TestCase
         $cache->save($item);
 
         self::assertSame('cached bytes', $controller($this->request($right, 'chapter', 'pdf'))->getContent());
+    }
+
+    public function testAStampedPdfLeavesTheCacheAfterItsTime(): void
+    {
+        $right = $this->confirmed();
+        $cache = new ArrayAdapter(clock: $this->web->clock);
+        $request = fn (): Request => $this->request($right, 'chapter', 'pdf');
+        $key = 'phil_digital_downloads.stamp.'.$this->web->downloads->deliver($request())->cacheKey();
+
+        $this->controller(null, $cache)($request());
+        $this->web->clock->sleep(FileController::STAMP_TTL - 1);
+        self::assertTrue($cache->hasItem($key));
+        $this->web->clock->sleep(2);
+        self::assertFalse($cache->hasItem($key));
+
+        new FileController($this->web->downloads, $this->web->contents(self::FILES), $this->web->pages, null, $cache, 60)($request());
+        $this->web->clock->sleep(61);
+        self::assertFalse($cache->hasItem($key));
     }
 
     public function testAnUnmarkedFileIsNotCached(): void
