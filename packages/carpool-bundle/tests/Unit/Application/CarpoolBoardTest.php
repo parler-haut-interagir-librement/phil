@@ -13,6 +13,7 @@ use Phil\CarpoolBundle\Application\View\RequestLine;
 use Phil\CarpoolBundle\Application\View\RideCard;
 use Phil\CarpoolBundle\Application\View\RidePage;
 use Phil\CarpoolBundle\Application\View\RideView;
+use Phil\CarpoolBundle\Application\View\TeamView;
 use Phil\CarpoolBundle\Application\View\WaitingLine;
 use Phil\CarpoolBundle\Domain\Enum\Direction;
 use Phil\CarpoolBundle\Domain\Enum\RequestStatus;
@@ -294,14 +295,14 @@ final class CarpoolBoardTest extends TestCase
             $this->world->waiting->join(World::EVENT, Direction::ToEvent, 'member-'.$i, new Area('Verdun'));
         }
 
-        $page = fn (int $number): array => (static fn ($team): array => [$team->page, $team->pages, $team->total, \count($team->waiting), $team->waiting[0]->member])($this->world->board->team($this->event, 'organiser', $number));
+        $page = fn (int $number): array => (static fn (TeamView $team): array => [$team->page, $team->pages, $team->total, \count($team->waiting), $team->waiting[0]->member])($this->world->board->team($this->event, 'organiser', $number));
         $all = array_map(static fn (WaitingPassenger $one): string => 'Name of '.$one->member, $this->world->repository->waiting(World::EVENT));
 
         self::assertSame([1, 3, 51, 25, $all[0]], $page(0));
         self::assertSame([2, 3, 51, 25, $all[25]], $page(2));
         self::assertSame([3, 3, 51, 1, $all[50]], $page(9));
         self::assertCount(20, $this->world->board->team($this->event, 'organiser')->waiting[0]->rides);
-        self::assertSame([1, 0, []], (static fn ($team): array => [$team->pages, $team->total, $team->waiting])($this->world->board->team($this->world->event('autumn'), 'organiser')));
+        self::assertSame([1, 0, []], (static fn (TeamView $team): array => [$team->pages, $team->total, $team->waiting])($this->world->board->team($this->world->event('autumn'), 'organiser')));
     }
 
     public function testWithoutNamesNorBlocksNorMessages(): void
