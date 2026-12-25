@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdca63396221cd6417bae986eeee8a89d73a45a0ce315c944c23ee4f4435a0ee -->
+<!-- phil-dev source-sha256=81fdab396940f007a06ac8c412faa3a2523ffe1890cc28325ae56acf685b7e8e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,15 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.6-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
-- La liste des liens écrit un simple tableau, marqué `data-slot="table"`, sans les classes `isTable…` que `phil/ux-css`
-  0.9 n'a plus.
-- Les champs, l'avis et la pagination de l'administration sont marqués par les `data-slot` du kit, `field`, `alert`,
-  `pagination` et leurs parties, sans les classes `isField…`, `isAlert…` et `isPagination…`, que `phil/ux-css` 0.9 n'a
-  plus. Il leur faut `phil/ux-css` 0.9 : avec une version antérieure, ils perdent leur allure.
+- **Rupture.** La liste des liens écrit un simple tableau, marqué `data-slot="table"`, sans les classes `isTable…` que
+  `phil/ux-css` 0.9 n'a plus.
+- **Rupture.** Les champs, l'avis et la pagination de l'administration sont marqués par les `data-slot` du kit,
+  `field`, `alert`, `pagination` et leurs parties, sans les classes `isField…`, `isAlert…` et `isPagination…`, que
+  `phil/ux-css` 0.9 n'a plus. Les styles d'un site qui lisent une de ces classes lisent plutôt le `data-slot`.
+- Suggère `phil/ux-css`, et le refuse avant la 0.9 quand il est installé.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a43c4b400cd200c1e295b6c52f670743e23d3d8be2003de27e63b761ef544f6e -->
+<!-- phil-dev source-sha256=52e82a566661cb815139b785ca2ad836581c912c71d7cdee1d8501c73de91a98 -->
 # Administration
 
 L'administration liste les liens ; elle les crée, les modifie, les active, les désactive et les supprime, et elle
@@ -39,10 +39,10 @@ l'application.
 ## Les pages
 
 Les pages étendent `admin.layout`, dont le bloc `content` les contient. Elles emploient les noms de classes du kit PHIL
-UX — `isButton`, `isBadge`… — et ses `data-slot`, `field`, `alert`, `pagination`, `table`…, que sa feuille de style
-dessine, sans exiger les composants du kit. Leurs mots sont les messages du domaine `phil_short_link`, en anglais et en
-français. Les gabarits sous `@PhilShortLink/admin/` peuvent être remplacés dans
-`templates/bundles/PhilShortLinkBundle/admin/`.
+UX — `isButton`, `isBadge`… — et ses `data-slot`, `field`, `alert`, `pagination`, `table`…, que dessine la
+feuille de style de `phil/ux-css` depuis sa version 0.9, sans exiger les composants du kit. Leurs mots sont les messages
+du domaine `phil_short_link`, en anglais et en français. Les gabarits sous `@PhilShortLink/admin/` peuvent être
+remplacés dans `templates/bundles/PhilShortLinkBundle/admin/`.
 
 ## Les codes QR
 
