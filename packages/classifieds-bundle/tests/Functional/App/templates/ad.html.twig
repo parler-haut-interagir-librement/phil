@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="{{ classified_locale() }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ ad.title }}</title>
+        <style>img { max-width: 100%; height: auto } body { overflow-wrap: anywhere }</style>
+    </head>
+    <body>
+        <main>
+            {{ include('@PhilClassifieds/_ad.html.twig', {ad: ad, location: location}, with_context: false) }}
+            {{ include('@PhilClassifieds/_fraud.html.twig', with_context: false) }}
+        </main>
+    </body>
+</html>

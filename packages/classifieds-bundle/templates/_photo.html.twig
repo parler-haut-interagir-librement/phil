@@ -1,0 +1,6 @@
+{#
+    A photo of an ad:
+      photo   its image and its alt, from classified_photos()
+      lazy    whether the browser may wait before it loads it
+#}
+<img src="{{ photo.image.url }}" alt="{{ photo.alt }}"{% if photo.image.width and photo.image.height %} width="{{ photo.image.width }}" height="{{ photo.image.height }}"{% endif %}{% if lazy %} loading="lazy"{% endif %} decoding="async">

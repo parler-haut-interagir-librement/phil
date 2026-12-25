@@ -1,0 +1,13 @@
+# The classified ads of phil/classifieds-bundle: see vendor/phil/classifieds-bundle/doc/installation.md for the tables and
+# the two services to give, and vendor/phil/classifieds-bundle/doc/configuration.md for every option.
+phil_classifieds:
+    # Turned off until the application aliases Phil\Listings\Contract\BlockList, who blocked whom, and
+    # Phil\Listings\Contract\MemberAges, the age of a member, to its own services: the container does not build without
+    # them. Then remove this line.
+    enabled: false
+    # The categories of the ads, by their key.
+    # categories:
+    #     games:
+    #         label: 'Board games'
+    #         fields:
+    #             condition: { type: choice, label: 'Condition', required: true, choices: { new: 'New', used: 'Used' } }

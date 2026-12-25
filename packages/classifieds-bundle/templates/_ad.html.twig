@@ -1,0 +1,45 @@
+{#
+    An ad, for the main part of its page:
+      ad         the Ad, from AdBoard::show()
+      location   where it is, as the visitor may see it: AdBoard::location(ad, viewer)
+#}
+{% trans_default_domain 'phil_classifieds' %}
+{% set details = ad.details %}
+{% set category = classified_category(ad) %}
+<article aria-labelledby="classified-title">
+    <h1 id="classified-title">{{ ad.title }}</h1>
+    {% if ad.outcome %}<p><strong>{{ ('outcome.' ~ ad.outcome.value)|trans }}</strong></p>{% endif %}
+
+    {{ include('@PhilClassifieds/_notice.html.twig', {category: category}, with_context: false) }}
+
+    {% for photo in classified_photos(ad) %}
+        {% if loop.first %}<ul aria-label="{{ 'ad.photos'|trans }}">{% endif %}
+        <li>{{ include('@PhilClassifieds/_photo.html.twig', {photo: photo, lazy: not loop.first}, with_context: false) }}</li>
+        {% if loop.last %}</ul>{% endif %}
+    {% endfor %}
+
+    <dl>
+        <dt>{{ 'ad.price'|trans }}</dt>
+        <dd>{{ details.price|classified_price }}</dd>
+        {% if category %}
+            <dt>{{ 'ad.category'|trans }}</dt>
+            <dd>{{ category.label|trans({}, 'messages') }}</dd>
+        {% endif %}
+        {% for field in classified_fields(ad) %}
+            <dt>{{ field.label }}</dt>
+            <dd>{{ field.value }}</dd>
+        {% endfor %}
+        <dt>{{ 'ad.place'|trans }}</dt>
+        <dd>
+            {%- if location.isOnline %}{{ 'ad.by_mail'|trans }}{% else %}{{ location.area }}{% if location.exact %}<br>{{ location.exact }}{% endif %}{% endif -%}
+        </dd>
+    </dl>
+
+    <p>{{ details.description.value|nl2br }}</p>
+
+    {% if details.handover %}
+        {{ include('@PhilClassifieds/_handover.html.twig', {handover: details.handover}, with_context: false) }}
+    {% endif %}
+
+    {{ include('@PhilClassifieds/_places.html.twig', {places: classified_places(ad)}, with_context: false) }}
+</article>

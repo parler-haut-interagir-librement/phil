@@ -1,0 +1,36 @@
+<!-- phil-dev source-sha256=4031c739f1d75b7d3d93713817b5b203fa6c0cf4b098b7234c3ed764311b14ec -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/classifieds-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.0-alpha.
+
+### Ajouté
+
+- Les petites annonces sur `phil/listings` : brouillons, publication pendant 30 jours, modification pendant 24 heures,
+  prolongation, relance et fermeture comme vendue, donnée, échangée ou retirée.
+- Les catégories dans la configuration, chacune avec ses propres champs, un âge minimum et un avertissement qui mène à la
+  liste officielle des rappels.
+- Les prix : un montant de `phil/money`, à donner, à échanger ou à convenir.
+- Les photos gardées par `phil/media-bundle`, chacune avec un texte qui dit ce qu'elle montre, servies sans les
+  métadonnées du fichier.
+- La remise pendant un événement de `phil/calendar-bundle`, avec les heures où l'auteur y est.
+- Les lieux publics que le site propose pour la remise, zones de rencontre neutres comprises ; une annonce en nomme
+  jusqu'à cinq.
+- Les réponses que l'auteur accepte ou refuse ; le lieu exact montré seulement aux membres acceptés.
+- Une recherche par catégorie, champ, prix, secteur, événement et mots, sans les annonces des membres bloqués ou suspendus.
+- La modération avant ou après la publication, et les signalements qui cachent une annonce.
+- Les commandes `phil:classifieds:sweep` et `phil:classifieds:purge`.
+- Le `Product` et l'`Offer` schema.org d'une annonce.
+- Les demandes d'accès et d'effacement de `phil/privacy-bundle`.
+- Des gabarits accessibles et des messages en anglais et en français, avec un rappel des fraudes courantes ;
+  `classified_covers()` lit les photos d'une liste entière d'un coup.
+- Un événement pour chaque message que l'application envoie aux membres.
+- Une recette Flex, qui laisse le bundle éteint tant que l'application n'a pas donné les blocages et les âges de ses
+  membres.

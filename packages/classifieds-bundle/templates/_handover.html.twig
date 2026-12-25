@@ -1,0 +1,13 @@
+{#
+    The event where an ad changes hands, and when its author is there:
+      handover   the EventHandover
+#}
+{% trans_default_domain 'phil_classifieds' %}
+<h2 id="classified-handover">{{ 'handover.title'|trans }}</h2>
+<p>{{ 'handover.at'|trans({event: handover.eventName}) }}</p>
+<ul aria-labelledby="classified-handover">
+    {% for hours in handover|classified_hours %}
+        <li><time datetime="{{ hours.from_iso }}">{{ hours.from }}</time> – <time datetime="{{ hours.to_iso }}">{{ hours.to }}</time></li>
+    {% endfor %}
+</ul>
+<p>{{ 'handover.zone'|trans({zone: handover.timeZone.name}) }}</p>

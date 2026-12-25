@@ -1,0 +1,17 @@
+{#
+    An ad in a list, inside its <li>:
+      ad      the Ad
+      url     the address of its page
+      cover   its first photo or null, from classified_covers(ads), which reads those of the whole list at once; without
+              it, the card reads its own
+#}
+{% trans_default_domain 'phil_classifieds' %}
+{% set details = ad.details %}
+{% set area = ad.listing.location.area %}
+{# The title is the link: the photo says nothing more, and is left out of the reading. #}
+{% set photo = cover is defined ? cover : classified_photos(ad, 1)|first %}
+{% if photo %}{{ include('@PhilClassifieds/_photo.html.twig', {photo: photo|merge({alt: ''}), lazy: true}, with_context: false) }}{% endif %}
+<p><a href="{{ url }}">{{ ad.title }}</a></p>
+<p>{{ details.price|classified_price }} – {{ area is null ? 'ad.by_mail'|trans : area }}</p>
+{% if details.handover %}<p>{{ 'handover.at'|trans({event: details.handover.eventName}) }}</p>{% endif %}
+{% if ad.outcome %}<p><strong>{{ ('outcome.' ~ ad.outcome.value)|trans }}</strong></p>{% endif %}

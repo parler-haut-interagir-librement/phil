@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9add14ca05633ac26ecc8fb28b9dca6fef00eff10f22f5a8166a364a2c5184a5 -->
+<!-- phil-dev source-sha256=bc841e279de01c4413445e5d7136328aad3922319b446e158541df535d2b5de6 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -219,6 +219,7 @@ règles que suit un changement.
 | [`phil/reservation`](https://github.com/parler-haut-interagir-librement/reservation) | Le cœur des réservations : une ressource, ses créneaux, ses règles, ses conflits et ses rappels. |
 | [`phil/calendar-bundle`](https://github.com/parler-haut-interagir-librement/calendar-bundle) | Des événements avec récurrence, lieux et hôtes dans Symfony : occurrences développées dans un budget, vues du mois à l'affiche dans un composant Live, iCalendar, flux privés. |
 | [`phil/carpool-bundle`](https://github.com/parler-haut-interagir-librement/carpool-bundle) | Les participants vont ensemble à un événement : trajets aller et retour au partage des frais plafonné, places données par la personne au volant, liste d'attente, aucune adresse affichée. |
+| [`phil/classifieds-bundle`](https://github.com/parler-haut-interagir-librement/classifieds-bundle) | Des petites annonces entre membres : vendre, donner ou échanger, avec des catégories, des photos, des réponses que l'auteur accepte, une modération, et aucun paiement pris par le site. |
 | [`phil/convention-bundle`](https://github.com/parler-haut-interagir-librement/convention-bundle) | La programmation d'une convention sur le bundle de calendrier : salles et tables, séances avec places par table, inscriptions et listes d'attente, places payantes, imports, export frab. |
 | [`phil/reservation-bundle`](https://github.com/parler-haut-interagir-librement/reservation-bundle) | Des ressources réservables dans Symfony : réservations retenues, confirmées, déplacées et annulées sans double réservation, plages libres, retenues qui expirent et rappels par Messenger. |
 | [`phil/lodging-bundle`](https://github.com/parler-haut-interagir-librement/lodging-bundle) | L'hébergement d'un événement dans Symfony : chambres et lits comme ressources de réservation, colocataires mutuels, blocs de chambres libérés à leur date, une liste d'hébergement réduite, séjours purgés après. |
