@@ -17,6 +17,8 @@ The next version is 0.5.0-alpha.
   The statuses are the same, and a `409` still holds `revision`; the controller of the page reads nothing else.
 - Requires `phil/api-contract` 0.2 and `phil/api-contract-bundle` 0.3. The class of the answers works without
   registering the bundle.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+- Requires `phil/api-contract-bundle` 0.3.10-alpha; earlier versions are no longer accepted.
 
 ### Fixed
 

@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.5-alpha.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - Requires `phil/email-templates-bundle` 0.4.0-alpha, its latest security release; earlier versions are no longer

@@ -30,7 +30,7 @@
         "phil/svg-blocks": "^0.1.5@dev",
         "phil/svg-chart": "^0.1@dev",
         "phil/svg-sanitizer": "^0.2@dev",
-        "phil/ujo": "^0.3@dev",
+        "phil/ujo": "^0.3@dev || ^0.4@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2"
     },

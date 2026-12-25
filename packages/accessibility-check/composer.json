@@ -32,7 +32,7 @@
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",
-        "phil/ujo": "^0.3@dev",
+        "phil/ujo": "^0.3@dev || ^0.4@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher-contracts": "^3.8",

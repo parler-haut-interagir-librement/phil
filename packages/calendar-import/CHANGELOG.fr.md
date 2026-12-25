@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cdbd9b207b0665f8be6a22e0c76e8fdcd3b9ecf6fc8d983595f109e5485d74ee -->
+<!-- phil-dev source-sha256=7bd42bbd1e730e4be7eacfa52502616a84e3a6f9ec97ddda0c60c1a85e66b510 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,11 @@ La prochaine version est la 0.3.0-alpha.
 **À faire en mettant à niveau** : faites garder `SourceState::$version` à votre `SourceStateStore` et faites-lui dire
 s'il a enregistré, comme le montrent les [Points d'extension](doc/fr/extension-points.md#garder-létat-dune-source) ; les
 états déjà gardés sont à 0.
+
+### Modifié
+
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

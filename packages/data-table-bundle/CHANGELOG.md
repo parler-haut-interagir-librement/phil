@@ -18,6 +18,7 @@ The next version is 0.3.0-alpha.
   `phil_ux_kit()` in place of `phil_data_table_kit()` in a template that replaces one of the bundle.
 - The recipes the templates call are declared in `composer.json`: the kit logs those the application has not installed,
   with the commands that install them.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

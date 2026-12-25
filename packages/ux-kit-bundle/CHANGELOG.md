@@ -63,6 +63,7 @@ The next version is 0.11.0-alpha.
 - **Break.** The controller of `DatePicker` gives the cells it creates the `data-slot` `date-picker-day` and
   `date-picker-weekday`, and that of `FileInput` gives each file of its list `file-input-item`: the attributes
   `data-date-picker-day-class`, `data-date-picker-weekday-class` and `data-file-input-item-class` are gone.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Added
 

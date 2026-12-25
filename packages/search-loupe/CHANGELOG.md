@@ -13,6 +13,7 @@ The next version is 0.2.2-alpha.
 ### Changed
 
 - Accepts `phil/search-bundle` 0.6, whose break concerns its Twig component only.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.2.1-alpha - 2026-12-22
 

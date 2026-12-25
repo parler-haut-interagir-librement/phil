@@ -16,6 +16,11 @@ The next version is 0.2.4-alpha.
   0.3.3.
 - The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
   one.
+- Accepts `phil/rate-limit` 0.2, the minor version its main branch opens, as well as 0.1.3.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- The development requirements accept `phil/monitoring-bundle` 0.6, the minor version its main branch opens, as well as
+  0.5.
 
 ### Security
 

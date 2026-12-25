@@ -24,6 +24,7 @@ The next version is 0.2.0-alpha.
 - **Breaking:** `PartnerListings` and `ContactExchanges` gain `add()`, as `ResponseStore` of `phil/listings` does: it
   writes a new entry unless its identifier is taken, in one step, and answers whether it did. Add it to your stores when
   `store` is `service`; the `doctrine` and `memory` stores have it, and no table changes.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

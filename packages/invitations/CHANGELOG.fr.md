@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d34603ccbaf3be5e35dae99b43842e379c096bb4d508ea3a95298c746c764e44 -->
+<!-- phil-dev source-sha256=0d5846c45792da5118d5337eb181ea563cbf0a9030576ad698ed62529cd1d428 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.2.2-alpha.
 ### Modifié
 
 - Accepte `phil/access-links` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.2.1-alpha - 2026-12-18
 

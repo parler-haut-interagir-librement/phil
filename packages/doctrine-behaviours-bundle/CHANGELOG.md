@@ -13,6 +13,8 @@ The next version is 0.3.4-alpha.
 ### Changed
 
 - The development requirements take `phil/search-bundle` 0.6, the minor version released with it, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ## 0.3.3-alpha - 2026-12-18
 

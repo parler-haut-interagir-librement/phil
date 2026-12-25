@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a927b28258c2a0070b4fa42cccbb9caeb72a41be646012abbfde1cc6796ba655 -->
+<!-- phil-dev source-sha256=a3b87cf0f6619ed8bdb75d96b376bac22ecfdfe3669446de9912e8f7e0f2e62e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -66,6 +66,7 @@ La prochaine version est la 0.11.0-alpha.
 - **Rupture.** Le contrôleur de `DatePicker` donne aux cellules qu'il crée le `data-slot` `date-picker-day` et
   `date-picker-weekday`, et celui de `FileInput` donne à chaque fichier de sa liste `file-input-item` : les attributs
   `data-date-picker-day-class`, `data-date-picker-weekday-class` et `data-file-input-item-class` disparaissent.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Ajouté
 

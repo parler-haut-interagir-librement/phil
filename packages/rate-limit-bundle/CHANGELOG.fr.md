@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6c15c196a55cda1b3b62406307487b3604012aa0eac87d24ea18d4ee3265ac4 -->
+<!-- phil-dev source-sha256=80059c2212049619bac0dff0802effef9dd0836f325c5c29b7aff6c43e69be63 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,7 +26,8 @@ La prochaine version est la 0.4.0-alpha.
   de pénalité, là où l'exception atteignait le visiteur. `BanList` lève une `RuntimeException` quand elle ne peut pas
   lire ou garder un bannissement.
 - La page d'un refus reçoit aussi `status`, 429 ou 503.
-- Demande `phil/rate-limit` 0.1.4-alpha.
+- Demande `phil/rate-limit` 0.2.0-alpha.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

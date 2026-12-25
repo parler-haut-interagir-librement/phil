@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfa36f4c1cc13b6baa4366c2ae7da1a11bf39fda7e0a29993b9603795e9ae957 -->
+<!-- phil-dev source-sha256=d348f4d909d90eaee274b0b93fa0dce50199767c6ea9dd01f3504bc199ee89a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.3.4-alpha.
 
 - Les dépendances de développement prennent `phil/search-bundle` 0.6, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.3.3-alpha - 2026-12-18
 

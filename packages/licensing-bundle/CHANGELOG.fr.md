@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95e3ee791765f526d40fd9b03f7274abef66ce7c9562b5d1465b17aec5702539 -->
+<!-- phil-dev source-sha256=ee833c8b1dc0176c98a0b8518ba6753e78acb552b8fdb887ee91a9fc50aac3b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/licensing-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi
+  que 0.3.
 
 ## 0.2.2-alpha - 2026-12-22
 

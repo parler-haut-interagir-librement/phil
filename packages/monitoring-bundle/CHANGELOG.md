@@ -18,6 +18,10 @@ The next version is 0.6.0-alpha.
 - `queue_wait.<transport>.redeliver_timeout`, 3600 seconds by default as in Messenger: give it the value of the
   transport when that one is changed. `DoctrineQueueWaitReader` takes it as its fifth argument.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Fixed
 
 - A message left by a worker that stopped is counted again in the wait of its transport once `redeliver_timeout` has

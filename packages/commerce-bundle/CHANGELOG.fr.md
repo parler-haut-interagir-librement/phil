@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6a6a8847f916902b028be55b5caa31de415f02180536fa46b76fbe1b6131ac0 -->
+<!-- phil-dev source-sha256=c8708e43c19bb08159161b69072d34abdde694d49e8895c250b495f0e97a9016 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.6.2-alpha.
+La prochaine version est la 0.7.0-alpha.
 
 ### Ajouté
 
@@ -28,6 +28,10 @@ La prochaine version est la 0.6.2-alpha.
   un commit raté : chaque appel crée un autre paiement, et l'acheteur peut être débité deux fois. Elle dit quoi vérifier
   d'abord chez le processeur.
 - Les dépendances de développement nomment `ext-posix`, qu'emploient les tests du logo du reçu.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.4.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.6.1-alpha - 2026-12-22
 

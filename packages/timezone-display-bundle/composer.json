@@ -37,7 +37,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phil/privacy-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",

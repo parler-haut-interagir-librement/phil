@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Changed
+
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+
 ### Security
 
 - The words of an image were read again for each candidate of its `srcset`, and those of links nested in one another for

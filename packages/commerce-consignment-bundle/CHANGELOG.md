@@ -21,6 +21,9 @@ The next version is 0.4.0-alpha.
 - **Break.** The port `LedgerRepository` gains `hasReceipt()` and `addReceipt()`, and `ConsignorRepository` gains
   `lockPayouts()`. An application with its own adapter keeps the key of a receipt unique at its location, and refuses
   the second commit of two that took the lock of the same consignor and currency.
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- The development requirements take `phil/commerce-returns-bundle` 0.5, the minor version its main branch opens, and no
+  earlier one.
 
 ### Security
 

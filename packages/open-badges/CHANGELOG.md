@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.7.0-alpha.
 
+### Changed
+
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+
 ### Security
 
 - Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have

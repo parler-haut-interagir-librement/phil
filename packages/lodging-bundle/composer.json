@@ -32,7 +32,7 @@
     },
     "require-dev": {
         "doctrine/orm": "^3.8",
-        "phil/privacy-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
         "symfony/console": "^8.2",

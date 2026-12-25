@@ -21,6 +21,8 @@ The next version is 0.4.0-alpha.
 - On MySQL and MariaDB, `BinaryKeysListener` maps `owner` and `name` in `utf8mb4_0900_bin`, which needs MySQL 8.0.17, and
   in `utf8mb4_nopad_bin` on MariaDB, no longer in `utf8mb4_bin`, as the family's other keys. Run
   `doctrine:migrations:diff`; no key changes, since neither column ever held a space.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ## 0.3.0-alpha - 2026-12-15
 

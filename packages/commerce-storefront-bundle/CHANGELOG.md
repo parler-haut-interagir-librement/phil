@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
+The next version is 0.3.0-alpha.
+
+The [upgrade notes](UPGRADE.md) give the steps.
 
 ### Changed
 
@@ -23,6 +25,7 @@ The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 - **Migration.** `phil_storefront_checkout` has two more columns, `claim_link` and `claim_sent_at`.
 
 - The development requirements accept `phil/access-links` 0.3, as well as 0.2.
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
 
 ### Fixed
 

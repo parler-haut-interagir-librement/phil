@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Changed
+
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+
 ### Security
 
 - `GiftCards::issueFor()` issues the cards of an order only once its money came in. It read what a new payment may still

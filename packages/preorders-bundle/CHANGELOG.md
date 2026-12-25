@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.0-alpha. [Upgrade](UPGRADE.md) says what an application changes.
+The next version is 0.4.0-alpha.
+
+[Upgrade](UPGRADE.md) says what an application changes.
 
 ### Added
 
@@ -26,6 +28,7 @@ The next version is 0.4.0-alpha. [Upgrade](UPGRADE.md) says what an application 
   (`doctrine:migrations:diff`).
 - **Break.** `Preorders` takes a `UnitOfWork` as its third argument, and `PreorderStore::unnoticedPreorders()` the time
   of the last request as its second.
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
 
 ### Security
 

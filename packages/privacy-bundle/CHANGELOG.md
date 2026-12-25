@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.6.5-alpha.
+The next version is 0.7.0-alpha.
 
 ### Added
 
@@ -24,6 +24,7 @@ The next version is 0.6.5-alpha.
 - The export written before an account is erased goes to the archive as each module answers: it takes the memory of the
   largest module, not that of every module and of the archive together.
 - The `README.txt` of an export archive is its last file: it counts what the others hold.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

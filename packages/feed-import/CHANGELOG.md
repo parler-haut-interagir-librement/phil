@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Changed
+
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - Requires `phil/markup` 0.6.0-alpha, its latest security release; earlier versions are no longer accepted.

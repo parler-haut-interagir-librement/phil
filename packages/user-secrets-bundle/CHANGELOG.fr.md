@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d11b74009adcee91dde132cc2074d526e06338eeff73b2c3efeb978c493bb52 -->
+<!-- phil-dev source-sha256=0c752f2c6462cd278eb5b21c023ae15f1378125ae6f20dd5b852d66554916687 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.4.0-alpha.
   8.0.17, et en `utf8mb4_nopad_bin` sur MariaDB, et non plus en `utf8mb4_bin`, comme les autres clés de la famille.
   Lancez `doctrine:migrations:diff` ; aucune clé ne change, puisqu'aucune des deux colonnes n'a jamais contenu
   d'espace.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.3.0-alpha - 2026-12-15
 

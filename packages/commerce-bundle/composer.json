@@ -24,7 +24,7 @@
         "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.1@dev || ^0.2@dev",
         "phil/paged-media": "^0.2@dev",
-        "phil/safe-http": "^0.5.1@dev",
+        "phil/safe-http": "^0.5.1@dev || ^0.6@dev",
         "phil/tax": "^0.1.1@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
@@ -42,7 +42,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
         "phil/bench": "^0.1@dev",
-        "phil/privacy-bundle": "^0.6.4@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
@@ -70,7 +70,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.6.x-dev"
+            "dev-main": "0.7.x-dev"
         }
     }
 }

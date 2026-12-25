@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a1af971e6e98106098e1f01f4179259f6086a552c5f3b020ec3a0c761c6e59a -->
+<!-- phil-dev source-sha256=6ccaa51234f0ffcc13e27531d7b4eccc424a312573b1dd96909318749e4b5f43 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,7 @@ La prochaine version est la 0.3.0-alpha.
 - `ServiceProviderMetadata` ne publie le service de déconnexion que si le fournisseur de service a une paire de clés de
   signature : sans elle, il ne peut pas répondre à une requête de déconnexion. Son adresse reste acceptée comme
   destination d'une telle requête.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
 
 ### Corrigé
 

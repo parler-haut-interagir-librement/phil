@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0e54adacdb7945760cab5b7a95528ba1bc510c7f3e66cd1a83f1ad6d7ed37f7 -->
+<!-- phil-dev source-sha256=0a98c89e3640fea19424e9fa380dcce8df6fbc9f1c7e0afd84c3cbe68be0ab22 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,7 @@ La prochaine version est la 0.2.0-alpha.
 - **Rupture :** `PartnerListings` et `ContactExchanges` gagnent `add()`, comme `ResponseStore` de `phil/listings` : il
   écrit une nouvelle entrée sauf si son identifiant est pris, en une seule étape, et dit s'il l'a fait. Ajoutez-le à vos
   magasins quand `store` vaut `service` ; les magasins `doctrine` et `memory` l'ont, et aucune table ne change.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

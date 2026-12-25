@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa004f5fc2446a2d1444112606124b33fefd148434278365673d60347ca4531c -->
+<!-- phil-dev source-sha256=efe12aa4ffb848d45a4dd0f20ccdc0e6fdd867698bbd7d6a3cf80ec4c3aea52e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,10 @@ La prochaine version est la 0.6.0-alpha.
   en quatrième argument. Voir [Files Messenger](doc/fr/queues.md#lattente).
 - `queue_wait.<transport>.redeliver_timeout`, 3600 secondes par défaut comme dans Messenger : donnez-lui la valeur du
   transport quand celle-ci est changée. `DoctrineQueueWaitReader` le reçoit en cinquième argument.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

@@ -6,6 +6,14 @@ All notable changes to `phil/commerce-syndication-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Fixed

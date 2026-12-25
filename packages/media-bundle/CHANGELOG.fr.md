@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c823a21047e48be1d4849c2c82ae9814ca27af6f552da977bdd4587b1fe9f2c -->
+<!-- phil-dev source-sha256=a6e870d1604783ffaa5ab3936aac02cf6aa1bb8ab4dbff3c3b0962aac8d0ffdf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,10 @@ Lancez `bin/console phil:media:orientation` une fois après la mise à jour : el
   rendus supprimés, pour être rendus droits. La commande nomme les médias dont le point focal est à regarder ;
   `--dry-run` ne fait que compter les photos. `Domain\Media\Orientation`, `Media::turn()` et
   `Media::forgetPreview()` viennent avec elle.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

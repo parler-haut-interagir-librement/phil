@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.0-alpha.
+The next version is 0.3.0-alpha.
 
 ### Added
 
@@ -34,17 +34,15 @@ The next version is 0.4.0-alpha.
 
 ## 0.2.1-alpha - 2026-12-22
 
-### Changed
-
-- Requires `phil/pdf-watermark` 0.2, the minor version published on 2026-12-18, and no earlier one.
-
-## 0.3.0-alpha - 2026-12-18
-
 ### Added
 
 - `Doctrine\KeyMigration` and `Doctrine\KeyPlan`: the rights that 0.1 kept under the address wholly in lowercase
   moved to the address the shop received for their order, in one transaction; a key whose orders give two addresses is
   shared by two mailboxes, refused and listed; a right whose order gives no address of its key stays.
+
+### Changed
+
+- Requires `phil/pdf-watermark` 0.2, the minor version published on 2026-12-18, and no earlier one.
 
 ## 0.2.0-alpha - 2026-12-16
 

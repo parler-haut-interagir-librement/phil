@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=556e1db3ba19e008cfa90012603e8006df53dd25967ce55e74e30f6a908d449e -->
+<!-- phil-dev source-sha256=49bd929b2375b37a155354478f64ae6ff5ce1fe5170608985c5f98b59e9c93b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/lodging-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.1.0-alpha - 2026-12-16
 

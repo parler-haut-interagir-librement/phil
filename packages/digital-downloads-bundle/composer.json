@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/digital-downloads": "^0.4@dev",
+        "phil/digital-downloads": "^0.3@dev",
         "phil/pdf-watermark": "^0.2@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/log": "^3.0",
@@ -43,7 +43,7 @@
         "twig/twig": "^3.32.1"
     },
     "require-dev": {
-        "phil/commerce-bundle": "^0.6@dev",
+        "phil/commerce-bundle": "^0.6@dev || ^0.7@dev",
         "phil/money": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",

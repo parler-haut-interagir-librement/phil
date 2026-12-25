@@ -19,6 +19,7 @@ The next version is 0.3.1-alpha.
 
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.2 and 0.3.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
 
 ## 0.3.0-alpha - 2026-12-22
 

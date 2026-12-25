@@ -34,7 +34,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/privacy-bundle": "^0.6.4@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",

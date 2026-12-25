@@ -8,12 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.3-alpha.
+The next version is 0.3.0-alpha.
+
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.4.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 
 - The `rel="me"` links of a page whose tree would take too much memory or time are not read, as `HtmlGuard` of
-  `phil/safe-http` 0.5.3-alpha, now required, tells before the page is parsed: such a page does not link back. A page of
+  `phil/safe-http` 0.6.0-alpha, now required, tells before the page is parsed: such a page does not link back. A page of
   9 KiB, 250 formatting elements left open before 1,700 paragraphs, took 180 MiB and killed the process that verified
   the links of a member, which no `catch` sees; nested elements or attributes held it for minutes.
 

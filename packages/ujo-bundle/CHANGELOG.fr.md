@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=185d5216e9ca60b23c5631cac767842bc8b2307ccca91363eb0412be57162196 -->
+<!-- phil-dev source-sha256=28cd7832c58a5198b34905bd869758377fea9c02421888b5da878ff84885bcce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/ujo-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.1 et 0.3.
 
 ## 0.1.5-alpha - 2026-12-22
 

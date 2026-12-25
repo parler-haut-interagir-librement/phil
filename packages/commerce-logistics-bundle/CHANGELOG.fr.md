@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cabb804d2b55e46bf7b7d4a59b3bc7803ff989e6fd1dd46ad12a654598639811 -->
+<!-- phil-dev source-sha256=c563071fb6360d94894b61878403f5706468c313d7f16d6b183facdb4fed5ea5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.6.2-alpha.
+
+### Modifié
+
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

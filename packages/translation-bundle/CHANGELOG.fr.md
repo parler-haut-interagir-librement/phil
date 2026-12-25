@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=151a2379df236e8c6d1d6168ed8c22dfedf2c17d116fdcc1eff23a1fd5c07187 -->
+<!-- phil-dev source-sha256=28f914177e91cb5a37441f9b0a7d5242afaefe5eafe7d51a9e70bb0d139ebaca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha. Le [guide de mise à niveau](UPGRADE.fr.md) dit ce qu'une application en fait.
+La prochaine version est la 0.3.0-alpha.
+
+Le [guide de mise à niveau](UPGRADE.fr.md) dit ce qu'une application en fait.
 
 ### Ajouté
 
@@ -23,6 +25,7 @@ La prochaine version est la 0.3.0-alpha. Le [guide de mise à niveau](UPGRADE.fr
 
 - Les formulaires des segments portent `shown_source` et `shown_target`, que « Review » et « Still right » exigent. Une
   application qui remplace `translate.html.twig` les ajoute.
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ### Corrigé
 

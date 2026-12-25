@@ -35,7 +35,7 @@
     "require-dev": {
         "doctrine/orm": "^3.8",
         "phil/bench": "^0.1@dev",
-        "phil/privacy-bundle": "^0.6.4@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4"
     },
     "conflict": {
@@ -59,7 +59,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

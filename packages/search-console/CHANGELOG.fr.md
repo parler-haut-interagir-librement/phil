@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3764e460e2aafdfb0dbae25c77b347e11e55cccd0bac42b30f25c94863914a70 -->
+<!-- phil-dev source-sha256=9e15fdf2368df99fc7a394cf3272bafb22e0cb9e6aa49326d2250135f3fd1da5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/search-console` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
 
 ## 0.1.0-alpha - 2026-12-18
 

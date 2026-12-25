@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95d108eb051fc7de0a15c445dc401f302cdddbe6b1456c9a54191faf7bce30e0 -->
+<!-- phil-dev source-sha256=930c9b361ff47e1b371432f02e859d8a6342c9413758424abe955a8c24881a47 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,8 @@ La prochaine version est la 0.1.1-alpha.
 ### Modifié
 
 - Accepte `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.3.
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.0-alpha - 2026-12-22
 

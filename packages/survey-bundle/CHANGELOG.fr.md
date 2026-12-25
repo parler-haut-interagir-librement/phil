@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5e14ac4bdf3ca65b8a8f81a1618d149a51c2ac0fd7d99f9c77103c8150f7707 -->
+<!-- phil-dev source-sha256=28eaa48b03df37aed5886428fcbceb147972b8298dd6d45ddf8dd954a84b3b01 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,9 @@ La prochaine version est la 0.4.0-alpha.
 - `questionnaire.html.twig` reçoit `limited`, vrai quand la limite a refusé la réponse. Votre propre version du gabarit
   s'en sert pour afficher `survey.limited`, sinon la page revient sans explication.
 - Accepte `phil/forms-bundle` 0.5, la version mineure qu'ouvre sa branche principale, ainsi que la 0.4 dès la 0.4.4.
+- Exige `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

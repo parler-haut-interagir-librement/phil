@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acc5568083f71d1d52b3edc689e6366ed5ce91c4e3582a14fa4e83dfe6dc9c58 -->
+<!-- phil-dev source-sha256=787ff2a348c0098675c60bb1644c278644223818562f3774c3336cf54dac82de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.3.2-alpha.
 
 - Refuse `phil/redirects-bundle` avant la 0.2.4-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.3.1-alpha - 2026-12-22
 

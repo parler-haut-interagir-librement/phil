@@ -23,6 +23,8 @@ The next version is 0.3.0-alpha.
 
 - Takes `phil/privacy-bundle` 0.6.4, its latest security fix, in development, and refuses the earlier versions when
   installed.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.4.
 
 ### Fixed
 

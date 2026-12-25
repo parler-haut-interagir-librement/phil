@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
 
 ### Security
 
@@ -39,6 +39,7 @@ The next version is 0.1.1-alpha.
 
 - `HeaderValue::$value` no longer holds the quotes around it nor its comments. The values of `filename` and `name` keep
   their parentheses, since mailers write `filename=report (1).pdf` without quotes.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.1.0-alpha - 2026-11-20
 

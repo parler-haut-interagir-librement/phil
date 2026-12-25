@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b0e3cf7b667274ce0e56a6846e492d42d50f6a188426448985ded445a73b523 -->
+<!-- phil-dev source-sha256=d213a58a8719bef6e27dece7ac7cd8e95f2c80ea629e1fd9aefd36a5825aa9f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/content-transfer-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
 
 ## 0.1.0-alpha - 2026-12-18
 

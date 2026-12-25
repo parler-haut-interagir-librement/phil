@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64ef973728efe0d006ba68bbecd2b78dcf431d387dfe87601385e0074bd64771 -->
+<!-- phil-dev source-sha256=c3ebecc58ae5ecc94a887511f912b4a19e5b2c4080e51597abd3b71d0199f04b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.4.2-alpha.
+
+### Modifié
+
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

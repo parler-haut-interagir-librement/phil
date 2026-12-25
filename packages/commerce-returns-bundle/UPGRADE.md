@@ -5,7 +5,7 @@
 What changes from one version of `phil/commerce-returns-bundle` to the next, and what an application does about it. The
 [changelog](CHANGELOG.md) lists every change.
 
-## From 0.4.0 to 0.4.1
+## From 0.4.0 to 0.5.0
 
 ### Two columns for the taxes of the delivery
 

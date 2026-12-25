@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba44e60b83b0cd0fb647f6461580f34b64b7f0590afc287171dad7d005664e39 -->
+<!-- phil-dev source-sha256=051cd46e8e2d654d0b0bc8606104cc5e6c1e382d11f340611215cf4187fa7707 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.2.0-alpha.
 
 - **Rupture.** `AppleRedirect` porte le `state` de la connexion, et `AppleProvider::start()` rend un `ExternalStart`,
   comme `phil/identity-provider-bundle` 0.9 le demande.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
 
 ### Sécurité
 

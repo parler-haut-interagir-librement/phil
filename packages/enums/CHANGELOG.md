@@ -14,10 +14,8 @@ The next version is 0.4.1.
 
 - `parse()`, `tryParse()` and `Reflection::parse()` take a third to two thirds of the time they took: some 3.5 µs instead
   of 9.3 µs for the last value of an enum of sixty cases. They read the same inputs, in the same order.
-
-### Added
-
 - Benchmarks of the sets, of `parse()`, of a case found by its metadata, and of a random draw.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.4.0 - 2026-12-18
 

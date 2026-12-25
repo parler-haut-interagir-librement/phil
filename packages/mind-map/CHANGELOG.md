@@ -15,6 +15,10 @@ The next version is 0.1.3-alpha.
 - The document type of an OPML or FreeMind file written in UTF-16 or UTF-32 is refused too: it escaped the check,
   which looks for `<!DOCTYPE` in the bytes, and an entity of 100 KB named 5,000 times gave 500 MB of text.
 
+### Changed
+
+- Accepts `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed

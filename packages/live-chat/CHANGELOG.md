@@ -14,6 +14,7 @@ The next version is 0.1.2-alpha.
 
 - `phil/conversation-bundle` 0.3 asks for the blocks between members: install `phil/user-blocks-bundle`, or name your own
   service. See [its configuration](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/configuration.md#user_blocks).
+- The development requirements name `phil/user-blocks` 0.1.
 
 ### Fixed
 

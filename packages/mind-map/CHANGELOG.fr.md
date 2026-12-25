@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5049f208588f3d49ef60af58b9f2485ac63deb980edc4595343a5fc97e09f4d -->
+<!-- phil-dev source-sha256=40434e6fd39fb11d028dd7c3c6aa5f25f37461757ef125fe6660126f1eb4d29f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.1.3-alpha.
 - Le type de document d'un fichier OPML ou FreeMind écrit en UTF-16 ou en UTF-32 est refusé aussi : il échappait au
   contrôle, qui cherche `<!DOCTYPE` dans les octets, et une entité de 100 ko nommée 5 000 fois donnait 500 Mo de
   texte.
+
+### Modifié
+
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ## 0.1.2-alpha - 2026-12-22
 

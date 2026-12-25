@@ -21,7 +21,7 @@ The next version is 0.1.1-alpha.
 
 ### Security
 
-- Refuses `phil/commerce-subscription-bundle` before 0.4.1-alpha when installed: the earlier versions moved a gift of
+- Refuses `phil/commerce-subscription-bundle` before 0.5.0-alpha when installed: the earlier versions moved a gift of
   several periods to a higher tier for the price of one.
 
 ## 0.1.0-alpha - 2026-11-20

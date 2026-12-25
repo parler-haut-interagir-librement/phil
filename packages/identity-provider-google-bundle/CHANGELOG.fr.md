@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=290a151c889eff06a1d1589fb5dc406e141ea508439e4e05d36ef8dfc100913a -->
+<!-- phil-dev source-sha256=3010191fe3f7d8130461b97588e7dd1404a5ec7b5afc5db1a31c0091e5d8daf1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.3.0-alpha.
 
 - **Rupture.** `GoogleSignIn::start()` rend un `GoogleRedirect`, l'adresse et son `state`, et `GoogleProvider::start()`
   un `ExternalStart`, comme `phil/identity-provider-bundle` 0.9 le demande.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
 
 ### Sécurité
 

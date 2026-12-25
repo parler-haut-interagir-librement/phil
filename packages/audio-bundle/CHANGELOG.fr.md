@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=905fb6d3b8ef854c5879d86031e198a86bd069e14cb2be6f23bdcbf87e6eb579 -->
+<!-- phil-dev source-sha256=e0f586490a90f5d5f135fb7f48906b8fe039d195bdc2f0998ba2e39fd3770ab3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Exige `phil/audio` 0.2.2-alpha ; les versions antérieures ne sont plus acceptées.
 
 ### Sécurité
 

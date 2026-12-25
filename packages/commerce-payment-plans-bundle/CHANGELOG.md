@@ -36,7 +36,7 @@ The next version is 0.1.0-alpha.
 - A write asks for a transaction, so that a plan and its deferred sale are kept together or not at all.
 - `open()` takes the amounts the buyer accepted, and refuses a schedule that changed since; a total too small to put a cent
   in each instalment is not offered the plan.
-- `PaymentPlans` implements the port `FrozenOrders` of `phil/commerce-bundle` 0.6.2, now required: from the opening of a
+- `PaymentPlans` implements the port `FrozenOrders` of `phil/commerce-bundle` 0.7.0, now required: from the opening of a
   plan until it completes, defaults or is cancelled, the core refuses every change of its order.
 - `amountToCharge()` leaves out the payments under way, and `lapse()` waits for their outcome.
 - An instalment a refund or a lost dispute makes due again has a whole correction period from then.

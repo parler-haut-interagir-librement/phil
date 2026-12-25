@@ -42,7 +42,7 @@
         "phil/backup": "^0.4@dev",
         "phil/backup-bundle": "^0.3@dev",
         "phil/markup": "^0.6@dev",
-        "phil/privacy-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/sitemap": "^0.2@dev",
         "phil/sitemap-bundle": "^0.2@dev",
         "phil/structured-data": "^0.2@dev",

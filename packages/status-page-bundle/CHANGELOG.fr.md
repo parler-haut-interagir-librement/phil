@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5a7e6e9f33cd27c2629a5c7e0a8d2a349b59249c2dcd1eb9f9cdee62d5d1974 -->
+<!-- phil-dev source-sha256=8a69d49560edbe249d67de471788a27cfe7f2bdb2d111ed1fadeed3f0a80f9e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.3.0-alpha.
   l'application n'a pas installées, avec les commandes qui les installent.
 - Les styles d'un instantané enregistré sans feuille de style trouvent les cartes par leur `data-slot`, que toute
   version de la recette Card écrit : `phil/ux-kit-bundle` 0.11 n'écrit plus `isCard` ni `isCardTitle`.
+- Les dépendances de développement acceptent `phil/monitoring-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ## 0.2.0-alpha - 2026-12-22
 

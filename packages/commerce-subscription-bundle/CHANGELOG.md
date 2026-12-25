@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
 
 ### Added
 
@@ -16,6 +16,13 @@ The next version is 0.4.1-alpha.
   exports of the benefits read the address each member's subscription ships to, through its port
   `DeliveryAddressProvider`. Of several subscriptions with an address, the newest that grants access answers, or the
   newest when none does. An application's own `DeliveryAddressProvider` service replaces it.
+
+### Changed
+
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 

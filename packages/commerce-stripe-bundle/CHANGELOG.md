@@ -17,6 +17,8 @@ The next version is 0.4.1-alpha.
   key, and the card may be charged twice. It says what to look for in Stripe first. A refund or a capture keeps its key.
 - The development requirements take `phil/commerce-pos-bundle` 0.5, the minor version its main branch opens, and no
   earlier one.
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
 
 ## 0.4.0-alpha - 2026-12-18
 

@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.2-alpha.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - An anchor that cannot be read is said: `JsonLinesAnchorStore::anchors()` throws `UnreadableAnchors`, with the file

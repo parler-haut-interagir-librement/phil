@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=967411ecd338fd4bde4b0dd63461fbe3ef5f2c302ed2c559973e5a8491a295d3 -->
+<!-- phil-dev source-sha256=ebdcfb2b33ca0ac3831b402e8690892ea5e6cf6856a8e006ec62d57d0a1e4765 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -51,6 +51,12 @@ La prochaine version est la 0.8.0-alpha.
 - Les notifications de deux sites au même sujet ne se regroupent plus en une seule, ni ne se remplacent dans le
   navigateur : celle qui restait portait le nom du premier site et les données du second.
 - Les dépendances de développement nomment `symfony/dom-crawler`, que les tests fonctionnels emploient.
+- Accepte `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.3.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.4.
+- Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.8, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.7.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb0e107c2b8883aa15d8e2039b881821590d138cea522c7113922303b5773655 -->
+<!-- phil-dev source-sha256=5647fc9fd080436379d40adb09f715f2753af35e5c8d7b5bf7aa633a1fc18752 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,8 @@ La prochaine version est la 0.3.0-alpha.
 ### Modifié
 
 - **Rupture** : `IdeaRepositoryInterface` gagne `ideasBy()` et `supportsAfter()` : votre propre stockage les réalise.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.2.1-alpha - 2026-12-22
 

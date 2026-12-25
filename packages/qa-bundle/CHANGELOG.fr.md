@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28789df774a8528acb0327e83d64356feeb2337220f5eae976a8326b371eb58d -->
+<!-- phil-dev source-sha256=c8ecbd17b8639cf5545d4683f69083de7404f509e71b67e1f54c30044031391a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.3.0-alpha.
 - `phil_qa.user_blocks` nomme le service de `phil/user-blocks` dont les blocages refusent les réponses et les votes
   entre deux membres. Voyez [Les blocages](doc/fr/questions-and-answers.md#les-blocages).
 - Le port `InteractionsInterface`, pour une application qui garde ses blocages ailleurs.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.2.1-alpha - 2026-12-22
 

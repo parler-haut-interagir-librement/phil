@@ -24,6 +24,9 @@ The next version is 0.4.0-alpha.
 - `questionnaire.html.twig` receives `limited`, true when the limit refused the response. Your own version of the template
   shows `survey.limited` with it, or the page is shown again without a reason.
 - Accepts `phil/forms-bundle` 0.5, the minor version its main branch opens, as well as 0.4.4 and later 0.4.
+- Requires `phil/rate-limit` 0.2, the minor version its main branch opens, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Fixed
 

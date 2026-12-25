@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b763fbf3584af676614b4b64a21a32e9bd269f8402b5e193de07465fa5c277c4 -->
+<!-- phil-dev source-sha256=a1ed496731a81fa7ac9865bb8f7677ad3da8cd87c2419c5375c19a8eb0fb1fc0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/footnotes-sidenotes` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.1-alpha - 2026-12-22
 

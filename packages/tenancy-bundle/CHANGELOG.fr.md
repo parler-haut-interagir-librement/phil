@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a757e0a33ada9cf6922606420962f556874aef4135b5363fa6f2d742e9e5ba2 -->
+<!-- phil-dev source-sha256=07bde3a7ce5cad90dc900b07d8d9f789281de06b63eb0b1c1df3cd0022d60d68 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,6 +38,7 @@ La prochaine version est la 0.4.0-alpha.
   avec ses entités et sa transaction ; `enter()` la laissait dans aucun.
 - **Rupture.** `TenantScopedUserProvider` reçoit un `SignInReach` à la place du contexte, du partage et de
   l'indicateur ; `DoctrineTenantActivation` reçoit un journal facultatif.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

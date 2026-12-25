@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49b614bbf14f9a81695967a85707fb04755b9449307c1c5719fb440513b6500d -->
+<!-- phil-dev source-sha256=90cedbb85f92e1cb410c99b171de6794f57788b9e35599927b57350d7165655b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.5.2-alpha.
 
 - Les dépendances de développement prennent `phil/search-bundle` 0.6, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=782f00e4ed8503bd536d68f1acaeee19010db855891d65edb4e348c420b35d8b -->
+<!-- phil-dev source-sha256=d5799589841e8e0383d79d3f8fdf078941f534e5481961b86f348f1a9887e9e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
 
 ### Sécurité
 

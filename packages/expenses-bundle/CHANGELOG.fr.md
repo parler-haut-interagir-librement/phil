@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9dc250f6bc266b43a0a079cf7bb1fab954d4a54a329767e07899d617d1a293ef -->
+<!-- phil-dev source-sha256=98dbdd50e3e90fad40b0775fa2fd85adcc29dbf862c05187e270fd87b742d19c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/expenses-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.1.0-alpha - 2026-12-18
 

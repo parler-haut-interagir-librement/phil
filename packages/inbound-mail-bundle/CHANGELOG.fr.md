@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6186f3587718f6c5de27afed0e2669e6d4375873a6c247815521db884f3479a8 -->
+<!-- phil-dev source-sha256=4ffcbb41cafe56b396b6cf998f25843c2bffc7c78518d16d2cfd52ff0190ecfc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.1.1-alpha.
   plus ancienne.
 - Les dépendances de développement prennent `phil/helpdesk-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale,
+  ainsi que 0.5.
+- Les dépendances de développement nomment `phil/user-blocks` 0.1.
 
 ### Corrigé
 
@@ -30,7 +33,7 @@ La prochaine version est la 0.1.1-alpha.
 
 - Refuse `phil/helpdesk-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
-- Exige au moins `phil/mime-reader` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+- Exige au moins `phil/mime-reader` 0.2.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées. Un message écrit pour cacher une pièce jointe à l'analyse est maintenant retenu comme `truncated`, ou sa
   pièce jointe est trouvée et analysée.
 

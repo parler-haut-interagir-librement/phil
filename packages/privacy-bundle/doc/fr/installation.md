@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6bdc3a87bad8b0ee79283c2b70a7e69ee017a97968203ac0200bed902d06252 -->
+<!-- phil-dev source-sha256=35423c0d37ceefe1e70544c69c4bc70c82352bb9750596e0d69e3a9d235b7c05 -->
 # Installation
 
 ## Prérequis
@@ -78,7 +78,7 @@ consentement et le registre des incidents ; une application sans `symfony/securi
 registre. Sans Doctrine DBAL, aucune : les preuves de consentement deviennent des lignes de journal, et les autres
 fonctionnalités demandent un stockage de l'application.
 
-## Passer à la version 0.6.5
+## Passer à la version 0.7
 
 **Les suppressions de compte.** Lancez la migration qu'écrit `doctrine:migrations:diff` : elle élargit
 `export_reference` de `phil_privacy_account_deletion` à 36 caractères et `idempotency_key` de

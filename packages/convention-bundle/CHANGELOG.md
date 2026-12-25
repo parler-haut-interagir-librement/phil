@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Changed
+
+- The development requirements accept `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+
 ### Security
 
 - **Break.** The sign-ups always run under locks: `lock_factory: null` is refused, and the container does not build

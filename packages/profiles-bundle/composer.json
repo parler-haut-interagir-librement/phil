@@ -28,7 +28,7 @@
         "ext-uri": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/safe-http": "^0.5.3@dev",
+        "phil/safe-http": "^0.6@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "phil/user-blocks": "^0.1@dev",
         "psr/clock": "^1.0",
@@ -43,7 +43,7 @@
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",
-        "phil/privacy-bundle": "^0.6.4@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
         "symfony/translation": "^8.2",
@@ -72,7 +72,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

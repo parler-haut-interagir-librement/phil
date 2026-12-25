@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3374f2854f53eb2cc9d8d66ba4c1408c0983310e40dcdda2b526a1de6e6d4d65 -->
+<!-- phil-dev source-sha256=f2f81c97e4e343dad05bea9ca7ab96b8519b973e3e8cb495de3529337c4da4aa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.8-alpha.
+
+### Modifié
+
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

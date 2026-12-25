@@ -24,10 +24,12 @@ The next version is 0.2.0-alpha.
 
 - **Break.** With `pages`, the bundle refuses to boot in the `prod` environment when neither `pages.public_origin` nor
   `framework.trusted_hosts` is set.
-- Requires `phil/digital-downloads` 0.4, and `phil/url`.
+- Requires `phil/digital-downloads` 0.3, and `phil/url`.
 - The stamped PDF are cached under another key. Those of 0.1 never expire: clear the pool of `pages.stamp_cache` once.
 - The refusal of a name in the form of a free product announces 160 characters, the most the mark holds beside the
   order; the answer of the two forms invites to ask again when nothing arrives.
+- The development requirements accept `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Fixed
 

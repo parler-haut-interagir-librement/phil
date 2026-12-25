@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c93e7b0d6a3fcb9ffb54260750a86a2527e1d2cb3972add4ff6e6180f6092adf -->
+<!-- phil-dev source-sha256=6d522380897fb6c599b453d28e2fd49afc83510065f848dcce71b86b7a4b3787 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,10 +11,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.4-alpha.
 
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+
 ### Sécurité
 
 - `TagReader` donne des balises vides pour une page dont l'arbre prendrait trop de mémoire ou de temps, comme `HtmlGuard`
-  de `phil/safe-http` 0.5.3-alpha, maintenant exigé, le dit avant l'analyse. Une page de 9 Kio sans `</head>`, 250
+  de `phil/safe-http` 0.6.0-alpha, maintenant exigé, le dit avant l'analyse. Une page de 9 Kio sans `</head>`, 250
   éléments de mise en forme laissés ouverts avant 1 700 paragraphes, prenait 180 Mio et tuait le processus qui faisait
   l'aperçu d'un lien, ce qu'aucun `catch` ne voit ; des éléments imbriqués ou des attributs le retenaient des minutes.
   Une page en UTF-16 ou en ISO-2022-JP, dont les balises ne se comptent pas, donne aussi des balises vides.

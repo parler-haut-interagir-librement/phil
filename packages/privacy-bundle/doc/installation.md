@@ -75,7 +75,7 @@ An application with a firewall and the defaults thus gets the account deletions,
 register of incidents; one without `symfony/security-bundle` gets the proofs and the register. Without Doctrine DBAL,
 none: the proofs of consent become log lines, and the other features need a store of the application.
 
-## Upgrading to 0.6.5
+## Upgrading to 0.7
 
 **The account deletions.** Run the migration `doctrine:migrations:diff` writes: it widens `export_reference` of
 `phil_privacy_account_deletion` to 36 characters and `idempotency_key` of `phil_privacy_erasure_step` to 101. Since 0.5,

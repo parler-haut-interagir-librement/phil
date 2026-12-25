@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f11086df130c76db039fe42e06e97a17aab0340a5d39e6f936c63a7695eecdc -->
+<!-- phil-dev source-sha256=c978fdc48e021ad8df12a0a81a1849e4be1213883c70f5ad80cc88cbc799a52b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/invoicing-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 
 ## 0.2.0-alpha - 2026-12-18
 

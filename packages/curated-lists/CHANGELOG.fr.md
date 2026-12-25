@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe2774d9a79445bba53313ba2a57387b9dff715ade5416142156c8e2d39043ab -->
+<!-- phil-dev source-sha256=b6b9985f70a70f35320a8964e505d0ed35e57196b11e28f6184a1e9a228e0399 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,7 @@ La prochaine version est 0.2.0-alpha.
 - `DbalCuratedListsStore` garde l'auteur d'une note dans une nouvelle colonne, `note_by`, de
   `phil_curated_list_entry` ; `configureSchema()` l'ajoute à une table qui ne l'a pas.
 - `forgetMember()` vide aussi les notes que le membre a écrites sur les entrées des autres.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

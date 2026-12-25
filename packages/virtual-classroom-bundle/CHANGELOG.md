@@ -16,6 +16,9 @@ The next version is 0.1.8-alpha.
   and says that those versions no longer send the attendance nor the recordings ready to an internal address.
 - The development requirements take `phil/courses-bundle` 0.9, the minor version its main branch opens, and no earlier
   one.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Security
 

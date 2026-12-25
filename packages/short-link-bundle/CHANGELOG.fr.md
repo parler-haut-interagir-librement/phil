@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=369593288bafd947ea5c62cde62bd83b00f622b3d542a5af348d13c005221f26 -->
+<!-- phil-dev source-sha256=a978930dc9f127a273bb55cd1fad9ffbef43dffd249201a41be14358f5c03c43 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,10 @@ La prochaine version est la 0.2.0-alpha.
   `field`, `alert`, `pagination` et leurs parties, sans les classes `isField…`, `isAlert…` et `isPagination…`, que
   `phil/ux-css` 0.9 n'a plus. Les styles d'un site qui lisent une de ces classes lisent plutôt le `data-slot`.
 - Suggère `phil/ux-css`, et le refuse avant la 0.9 quand il est installé.
+- Accepte `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.3.
+- Les dépendances de développement acceptent `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale,
+  ainsi que 0.5.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

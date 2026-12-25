@@ -32,7 +32,7 @@
         "ext-xmlreader": "*",
         "phil/fonts": "^0.1@dev",
         "phil/text-diff": "^0.3@dev",
-        "phil/ujo": "^0.3@dev",
+        "phil/ujo": "^0.3@dev || ^0.4@dev",
         "symfony/string": "^8.2"
     },
     "require-dev": {

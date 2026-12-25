@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Changed
+
+- The development requirements accept `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+
 ### Security
 
 - Refuses `phil/email-templates-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier

@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.0-alpha. The [upgrade guide](UPGRADE.md) says what an application does about it.
+The next version is 0.3.0-alpha.
+
+The [upgrade guide](UPGRADE.md) says what an application does about it.
 
 ### Added
 
@@ -22,6 +24,7 @@ The next version is 0.3.0-alpha. The [upgrade guide](UPGRADE.md) says what an ap
 
 - The forms of the segments carry `shown_source` and `shown_target`, which "Review" and "Still right" require. An
   application that overrides `translate.html.twig` adds them.
+- Accepts `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d794e9e246ce9251a1b6f13a3329653a41ce7524bc5e8256e95296f8be69b584 -->
+<!-- phil-dev source-sha256=b419c60f6cccf6e1ebc80aa36c2575098b2f9b23f930ae5ae2fc9c2792e799f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.1.1-alpha.
   temps : une rangée lue d'une colonne UUID native, un paramètre de route ou un identifiant du corps d'une requête
   coûte d'autant moins. Ce qu'elle accepte, ce qu'elle refuse et ses messages ne changent pas ; un refus prend environ
   1 µs de plus.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.0-alpha - 2026-12-18
 

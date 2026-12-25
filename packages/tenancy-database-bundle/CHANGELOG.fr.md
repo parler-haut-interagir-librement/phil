@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c40abfa91e4ceb921e89bfb82c8ac0dc3eaabcb6a8591e7427fb73e495e3a491 -->
+<!-- phil-dev source-sha256=921e4088ad9f2f625fc70d72c4ac32cfc1b96638316d4a1de798c71c11b3dbb7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,6 +37,7 @@ La prochaine version est la 0.3.0-alpha.
 - Deux déplacements simultanés d'un même locataire sont refusés : chacun pouvait supprimer les lignes de l'autre.
 - Vider la source d'un déplacement supprimait en cascade les lignes qui référencent celles du locataire depuis une table
   hors du plan.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

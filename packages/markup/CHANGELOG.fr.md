@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47e82db874e11ae0da9a5c6ff3b725bfa4f2559089529a5dc77dfed30a0b33a0 -->
+<!-- phil-dev source-sha256=48c1a913802835bbef50953a1be0dfdc12c5d3bfe95d2eaeb23d83a7cb9dca25 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,7 +19,8 @@ La prochaine version est la 0.6.0-alpha.
   l'`InputTooComplex` de `phil/ujo`, dont aucune n'est une `MarkupException` : un long texte envoyé à un formulaire
   finissait en erreur 500. L'exception de `phil/ujo` est la précédente. Un document refusé pour toute autre raison est
   une faute du lecteur, et reste une `InvalidDocument`.
-- Exige `phil/ujo` 0.3.1-alpha.
+- Exige `phil/ujo` 0.4.0-alpha.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

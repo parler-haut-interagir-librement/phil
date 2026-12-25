@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9162197bc974210e116f490a328df7385d657616eaddcf94d939210f0ab8f28f -->
+<!-- phil-dev source-sha256=cd332bed073e338fc544769959e7213686afa111eb7ca5caa80113836de6c2c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,11 @@ La prochaine version est la 0.9.0-alpha.
 - Refuse `phil/certificates-bundle` avant la 0.4, sa version de sécurité, par un `conflict`.
 
 - `NotificationsTrainingNotifier` et `TrainingController` prennent le fuseau horaire du site comme dernier argument.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+- Les dépendances de développement acceptent `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

@@ -89,6 +89,12 @@ campaigns are refused. See [Upgrading to 0.9](doc/campaigns.md#upgrading-to-09).
 - Requires `phil/mail-auth-check` and `symfony/translation-contracts`.
 - `SendRuns::resume()` checks the SPF, DKIM and DMARC of the profile again, and throws `SendingBlocked` when one fails.
 - `SendRunRepository` declares `totalOfProfile()`: a repository of the application's own implements it.
+- Requires `phil/mail-auth-check` 0.2, the minor version its main branch opens, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- The development requirements accept `phil/standard-webhooks-bundle` 0.8, the minor version its main branch opens, as
+  well as 0.7.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
 
 It adds two columns: the [upgrade notes](UPGRADE.md) give the migration.
 
@@ -16,6 +16,11 @@ It adds two columns: the [upgrade notes](UPGRADE.md) give the migration.
 
 - `deliveryTaxes()` on `ReturnRequest` and `ReturnCreditNote`: the taxes of the delivery charge given back, apart from
   it. `ReturnRequest::request()` takes them last, zero by default.
+
+### Changed
+
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

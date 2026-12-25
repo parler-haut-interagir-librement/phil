@@ -27,13 +27,13 @@
     "require-dev": {
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/commerce-subscription-bundle": "^0.4.1@dev",
+        "phil/commerce-subscription-bundle": "^0.5@dev",
         "phil/money": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2"
     },
     "conflict": {
-        "phil/commerce-subscription-bundle": "<0.4.1"
+        "phil/commerce-subscription-bundle": "<0.5"
     },
     "suggest": {
         "doctrine/dbal": "To keep the counters in a database with DbalUsageStore",

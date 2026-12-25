@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=130cb636157f9cde7186dc2f8b4f9309acc40b85c03fe61aed5988df5b76235f -->
+<!-- phil-dev source-sha256=72b87a9d916e80650e6536009f5b56a05977023da5b1027c653098c6f4632a61 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,10 @@ La prochaine version est la 0.4.0-alpha.
   page par défaut les montre ; un site sans le sien n'envoie rien : `render()` lance `SenderNotIdentified`.
   `commercial.sender` avec plusieurs sites est refusé. Voir [Les courriels commerciaux](doc/fr/rendering.md#les-courriels-commerciaux).
 - Les mises en page reçoivent `sender`, nul pour un courriel qui n'est pas commercial.
+
+### Modifié
+
+- Exige `phil/content-bundle` 0.5.2-alpha ; les versions antérieures ne sont plus acceptées.
 
 ### Sécurité
 

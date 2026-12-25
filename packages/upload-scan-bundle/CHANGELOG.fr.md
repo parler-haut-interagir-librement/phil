@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=080d5adfd3645e19b752651317d86b3c40de25c1f7293011fd5bb2d1a9bdaf24 -->
+<!-- phil-dev source-sha256=8753a83829e413e60f40cbd06c62d15b1ab69f9d2e2f46421130e394543e8d89 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.2.4-alpha.
 
 - La documentation demande ClamAV 1.5.5, ou 1.4.7 sur la ligne 1.4, les versions de sécurité du 2026-11-18, et dit
   comment mettre à jour une image déjà téléchargée.
+- Les dépendances de développement acceptent `phil/monitoring-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ## 0.2.3-alpha - 2026-12-22
 

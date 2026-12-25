@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/ujo": "^0.3@dev"
+        "phil/ujo": "^0.3@dev || ^0.4@dev"
     },
     "require-dev": {
         "ext-ctype": "*",

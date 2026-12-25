@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c4a0be824fff0dd4db750c80258b63491c7ad555f3a94bd2a9112ba2ccbc049 -->
+<!-- phil-dev source-sha256=b161be536e8802ba6bdb3e964dec09f2bfa1c5f9287ab5985a1babc9f43840ac -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 
@@ -36,18 +36,16 @@ La prochaine version est la 0.4.0-alpha.
 
 ## 0.2.1-alpha - 2026-12-22
 
-### Modifié
-
-- Exige `phil/pdf-watermark` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
-
-## 0.3.0-alpha - 2026-12-18
-
 ### Ajouté
 
 - `Doctrine\KeyMigration` et `Doctrine\KeyPlan` : les droits que la 0.1 gardait sous l'adresse entièrement en
   minuscules déplacés vers l'adresse que la boutique a reçue pour leur commande, en une transaction ; une clé dont les
   commandes donnent deux adresses est partagée par deux boîtes, refusée et listée ; un droit dont la commande ne donne
   aucune adresse de sa clé reste où il est.
+
+### Modifié
+
+- Exige `phil/pdf-watermark` 0.2, la version mineure publiée le 2026-12-18, et aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-16
 

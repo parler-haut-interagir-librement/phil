@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4939dacc84cbb1f21f43cabaabbeeb1265bccea54fccc345daf6f0e99084342c -->
+<!-- phil-dev source-sha256=2ab12a55dd9bd97c4fb6b7b2acb100086a7d11c2f377cffa14bf9352ded3e2a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,10 @@ La prochaine version est la 0.2.0-alpha.
 - Les lignes d'en-tête d'un message, les lignes et les parties d'un multipart et les groupes d'un état de livraison
   sont lus un à la fois, jusqu'à leurs limites : ils étaient d'abord tous mis dans un tableau, et un message de 1 Mo
   prenait 50 Mo de mémoire.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.0-alpha - 2026-11-11
 

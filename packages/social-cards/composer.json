@@ -30,7 +30,7 @@
         "ext-mbstring": "*",
         "ext-uri": "*",
         "phil/fonts": "^0.1@dev",
-        "phil/safe-http": "^0.5.3@dev",
+        "phil/safe-http": "^0.6@dev",
         "phil/url": "^0.2@dev || ^0.3@dev"
     },
     "require-dev": {

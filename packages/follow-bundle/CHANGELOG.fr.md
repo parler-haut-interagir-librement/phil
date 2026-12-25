@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f92e4b9889230ea81cff9cdcb4a2d4780b03b94fd41a3bdcb7231beb2d561621 -->
+<!-- phil-dev source-sha256=ac698058712d1037e177d5de8906bc8f559b4cff94f6fc06be3b5d487ee901d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,8 @@ La prochaine version est la 0.3.0-alpha.
 
 - Prend `phil/privacy-bundle` 0.6.4, son dernier correctif de sécurité, en développement, et refuse les versions
   antérieures quand il est installé.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.4.
 
 ### Corrigé
 

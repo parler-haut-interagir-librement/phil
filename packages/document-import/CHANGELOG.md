@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Changed
+
+- Accepts `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ### Security
 
 - Requires `phil/markup` 0.6.0-alpha, its latest security release; earlier versions are no longer accepted.

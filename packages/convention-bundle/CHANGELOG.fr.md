@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc3af5dce99d836ee37f1e70912cc4dc6a8f6cd9004ba795565b5537a9b93e14 -->
+<!-- phil-dev source-sha256=5cfd0f0f03be3cd3c3deb987de366fa627818d67c4bde62225e2a4da3f5d9d0a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5de41d9a08f3eaee3d5bf45c12ccb35839fd315534544c19c4f5687acb45c741 -->
+<!-- phil-dev source-sha256=e9d1c964fe095b20e37e546b8dd6ac229edf1d12f6d2ea318dcd1290200a34e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,7 @@ La prochaine version est la 0.2.0-alpha.
   vérificateur peut exiger que l'`id` de la liste soit l'URL écrite dans l'attestation.
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.3.3.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
 
 ### Corrigé
 

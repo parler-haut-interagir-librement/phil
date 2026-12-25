@@ -18,6 +18,7 @@ The next version is 0.1.2-alpha.
   domain the root zone does not delegate is now refused, those of `.test`, `.example`, `.invalid`, `.localhost`, `.local`
   and `.internal` included. An application that writes to an internal domain gives its own list through
   `TopLevelDomains::of()`, or sets `knownTopLevelDomain: false`. See [Domains](doc/domains.md#top-level-domains).
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

@@ -16,6 +16,10 @@ The next version is 0.3.0-alpha.
   members. See [Blocks](doc/questions-and-answers.md#blocks).
 - The port `InteractionsInterface`, for an application that keeps its blocks elsewhere.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Security

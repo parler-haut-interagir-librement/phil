@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e4eb60430555c0ee6dc4f36a272410d1fd0888a708e42c5022aea4a332aca2e -->
+<!-- phil-dev source-sha256=d089ca02d4eabfacb567c9efce97fdc4f74a81634e0d56136d901d5c00e75e4c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,7 @@ La prochaine version est la 0.3.0-alpha.
 - `SamlLogoutReceived` est annoncé après la fin de la session du navigateur, et non plus avant.
 - Sans clé de signature, les métadonnées ne publient plus le service de déconnexion, qui ne pouvait pas répondre :
   demandez à chaque fournisseur d'identité de les importer de nouveau.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
 
 ### Sécurité
 

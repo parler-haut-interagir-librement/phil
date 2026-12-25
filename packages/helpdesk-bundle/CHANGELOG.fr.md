@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fc1426142f8efe2fc858b0d86574ce6c0af2416d36a718f524b291d7f8a433f -->
+<!-- phil-dev source-sha256=a66987acb39b174ee1e161e3075cc832377dda109e51cdf38c54ddb11432e61b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -41,6 +41,9 @@ La prochaine version est la 0.4.0-alpha.
   plus ancienne.
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/user-blocks` 0.1.
 
 ### Corrigé
 

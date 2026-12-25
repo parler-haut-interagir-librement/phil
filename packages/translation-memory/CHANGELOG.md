@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha. The [upgrade guide](UPGRADE.md) says what an application does about it.
+The next version is 0.2.0-alpha.
+
+The [upgrade guide](UPGRADE.md) says what an application does about it.
 
 ### Added
 
@@ -23,6 +25,8 @@ The next version is 0.2.0-alpha. The [upgrade guide](UPGRADE.md) says what an ap
 - A key repeated in a file is a conflict when its second unit brings another text; the last one was applied.
 - A target that differs from the segment's only by the way its characters are written — `'` and `&apos;` — is the same
   text: brought back in the same state, it is skipped as `unchanged`.
+- Accepts `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

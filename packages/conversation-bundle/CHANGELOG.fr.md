@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a79553f77e35446f6e87c575cbb47e61c206a066221fd2f8fe7ca5c41fbf597a -->
+<!-- phil-dev source-sha256=2b78eb171a9eac56893068766698ba343c09eab989c36af0ae58266ac406c7c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -45,6 +45,8 @@ La prochaine version est la 0.3.0-alpha.
   `read()`, `mute()` et `leave()` remplacent `save()`, `saveParticipation()` et `add()`. `ConversationStarted` est émis
   une fois le premier message conservé, juste avant son `MessageSent`. Voyez
   [les dépôts](doc/fr/extension-points.md#conversationrepository-et-receptionrepository).
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

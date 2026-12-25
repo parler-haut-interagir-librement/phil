@@ -6,6 +6,12 @@ All notable changes to `phil/block-editor-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Accepts `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.2.1 and 0.3.
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Security

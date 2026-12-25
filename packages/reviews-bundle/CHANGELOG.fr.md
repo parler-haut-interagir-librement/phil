@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=464a6e79c70214ccfe38721db5fc304de5056cdf5e27c40fd0658f21c31110d7 -->
+<!-- phil-dev source-sha256=3b8f9c3c5cf88f11d8e09160b781bf225a352aac697517268d379e5680e16cfc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,8 @@ nouveau code serve des requêtes ; les avis déjà là prennent 0.
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
   plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.1.6-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=199f339369c1223aa1025430534da53fae19209939e7d42bdea7cd483e0fccd0 -->
+<!-- phil-dev source-sha256=bfac2013afb4630bf71fc3f627ed1ad9e12658576663120b8bb493ea1580f1f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha. La [mise à niveau](UPGRADE.fr.md) dit ce qu'une application change.
+La prochaine version est la 0.4.0-alpha.
+
+La [mise à niveau](UPGRADE.fr.md) dit ce qu'une application change.
 
 ### Ajouté
 
@@ -27,6 +29,7 @@ La prochaine version est la 0.4.0-alpha. La [mise à niveau](UPGRADE.fr.md) dit 
   (`doctrine:migrations:diff`).
 - **Rupture.** `Preorders` prend un `UnitOfWork` comme troisième argument, et `PreorderStore::unnoticedPreorders()`
   l'heure de la dernière demande comme deuxième.
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 
 ### Sécurité
 

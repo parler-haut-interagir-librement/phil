@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8924f923b3f0773085bc2eb0ba7f40873f338d2711093a5f0a5183bd8c7b858f -->
+<!-- phil-dev source-sha256=9602719e7715a57b0721dddc4408e5e2b5b77883f2329f7d3f622a8944242a97 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,7 @@ La prochaine version est la 0.6.0-alpha.
   `phil_ux_kit()` à la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
 - Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
   l'application n'a pas installées, avec les commandes qui les installent.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.5.1-alpha - 2026-12-22
 
