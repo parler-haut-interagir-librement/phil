@@ -77,6 +77,27 @@ final class StrengthEstimatorTest extends TestCase
         self::assertNotSame(Dictionary::USER_INPUTS, $estimator->estimate('zzqx', [...$inputs, 'zzqx'])->sequence[0]->dictionary);
     }
 
+    public function testAVeryLongPasswordIsNotSplitWhole(): void
+    {
+        $estimator = new StrengthEstimator(referenceYear: 2026);
+        $password = str_repeat('a', 1_000_000);
+        $before = memory_get_usage();
+        memory_reset_peak_usage();
+        $strength = $estimator->estimate($password);
+
+        self::assertLessThan(10_000_000, memory_get_peak_usage() - $before);
+        self::assertSame(1_000_000, $strength->length);
+        self::assertSame(128, $strength->analysedLength);
+    }
+
+    public function testTheLongestCharactersAreAllAnalysed(): void
+    {
+        $strength = new StrengthEstimator(referenceYear: 2026)->estimate(str_repeat('😀', 200));
+
+        self::assertSame(200, $strength->length);
+        self::assertSame(128, $strength->analysedLength);
+    }
+
     public function testOnlyTheFirstCharactersAreAnalysed(): void
     {
         $strength = new StrengthEstimator(referenceYear: 2026)->estimate(str_repeat('ab', 70));

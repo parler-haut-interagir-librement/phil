@@ -6,6 +6,17 @@ All notable changes to `phil/passwords` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+### Security
+
+- `StrengthEstimator` splits only the start of a password into characters: a field of a few megabytes, posted to a form
+  validated by `MinimumStrength`, exhausted the memory of the process.
+- An input of the person that contains `İ`, which becomes two characters in lower case, no longer raises
+  `InvalidDictionary`: a name of 33 of them kept its account from changing or resetting its password.
+
 ## 0.4.1-alpha - 2026-12-18
 
 ### Security
