@@ -70,6 +70,8 @@ stay merged; values written from the migration on are kept apart. On PostgreSQL 
 
 ## Upgrading from 0.7
 
+- With `phil/privacy-bundle`, remove your own exporter and eraser of notifications, which `NotificationsPrivacy`
+  replaces: one named `notifications` too stops every access and erasure request with `MisconfiguredPrivacy`.
 - **A migration is required** with `store: dbal`: `doctrine:migrations:diff` writes the one that creates
   `phil_notification_digest_run`. Run it before the next digest, which fails without the table.
 - A digest no longer holds the types without the `email` channel, nor those the recipient turned email off for. A type
