@@ -113,6 +113,13 @@ final class FiltersAndCsvTest extends TestCase
         self::assertSame(3, AuditCsv::write($all, [$first, $second, $changed], 3));
         self::assertStringEndsWith("'-1,".$second->hash.','.str_repeat('0', 64).",no\r\n", $this->contents($all));
 
+        $rows = static function () use ($first, $second): iterable {
+            yield $first;
+            yield $second;
+            self::fail('A row is read after the writing stopped.');
+        };
+        self::assertSame(1, AuditCsv::write($this->memory(), $rows(), 1));
+
         $none = $this->memory();
         self::assertSame(0, AuditCsv::write($none, [], 5));
         self::assertSame(implode(',', AuditCsv::HEADER)."\r\n", $this->contents($none));
@@ -129,6 +136,11 @@ final class FiltersAndCsvTest extends TestCase
             stream_set_write_buffer($short, 0);
             self::assertSame(1, AuditCsv::write($short, [$first, $second, $changed], 5), 'The writing stops where the stream does.');
             self::assertCount(2, TwoLineStream::$taken);
+
+            $short = fopen('two-lines://export', 'w');
+            self::assertNotFalse($short);
+            stream_set_write_buffer($short, 0);
+            self::assertSame(1, AuditCsv::write($short, $rows(), 5), 'No row is read once the stream refused one.');
 
             TwoLineStream::$refuse = 1;
             $refused = fopen('two-lines://export', 'w');

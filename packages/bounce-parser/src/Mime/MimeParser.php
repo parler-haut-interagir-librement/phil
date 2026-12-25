@@ -45,7 +45,7 @@ final readonly class MimeParser
 
             foreach ($this->bodies($body, $parameters['boundary']) as $child) {
                 if (!$budget->available()) {
-                    break;
+                    return new Part($headers, $type, $parameters, $body, $children);
                 }
 
                 $children[] = $this->part($child, $depth + 1, $budget, $childType);
@@ -168,33 +168,34 @@ final readonly class MimeParser
     private function bodies(string $body, string $boundary): Generator
     {
         $delimiter = '--'.$boundary;
-        $length = \strlen($body);
-        $start = null;
+        $current = null;
 
-        for ($at = 0; $at < $length && false !== $found = strpos($body, $delimiter, $at); $at = $end + 1) {
-            $end = strpos($body, "\n", $found);
-            $end = false === $end ? $length : $end;
-            $after = substr($body, $found + \strlen($delimiter), $end - $found - \strlen($delimiter));
-            $after = rtrim($end < $length && str_ends_with($after, "\r") ? substr($after, 0, -1) : $after, " \t");
+        foreach (Lines::of($body) as $line) {
+            $trimmed = rtrim($line, " \t");
+            $closing = $trimmed === $delimiter.'--';
 
-            if ((0 !== $found && "\n" !== $body[$found - 1]) || !\in_array($after, ['', '--'], true)) {
+            if (!$closing && $trimmed !== $delimiter) {
+                if (null !== $current) {
+                    // In place: a copy at each line would take a time that grows with the square of their number.
+                    $current .= $line."\n";
+                }
+
                 continue;
             }
 
-            if (null !== $start) {
-                // The line break before the boundary belongs to it (RFC 2046, section 5.1.1).
-                yield substr(str_replace("\r\n", "\n", substr($body, $start, $found - $start)), 0, -1);
+            if (null !== $current) {
+                yield substr($current, 0, -1);
             }
 
-            if ('--' === $after) {
+            if ($closing) {
                 return;
             }
 
-            $start = $end + 1;
+            $current = '';
         }
 
-        if (null !== $start) {
-            yield str_replace("\r\n", "\n", substr($body, $start));
+        if (null !== $current) {
+            yield substr($current, 0, -1);
         }
     }
 }

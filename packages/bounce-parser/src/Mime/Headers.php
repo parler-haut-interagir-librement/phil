@@ -26,15 +26,8 @@ final readonly class Headers
     {
         $fields = [];
         $current = null;
-        $length = \strlen($text);
 
-        // Line by line, never all of them in an array, which takes many times the memory of the text.
-        for ($at = 0; $at < $length; $at = $end + 1) {
-            $end = strpos($text, "\n", $at);
-            $end = false === $end ? $length : $end;
-            $line = substr($text, $at, $end - $at);
-            $line = $end < $length && str_ends_with($line, "\r") ? substr($line, 0, -1) : $line;
-
+        foreach (Lines::of($text) as $line) {
             if (null !== $current && ('' !== $line && (' ' === $line[0] || "\t" === $line[0]))) {
                 $current[1] .= ' '.trim($line);
 
@@ -47,7 +40,7 @@ final readonly class Headers
             }
 
             if (\count($fields) >= $limit) {
-                break;
+                return new self($fields);
             }
 
             $colon = strpos($line, ':');
