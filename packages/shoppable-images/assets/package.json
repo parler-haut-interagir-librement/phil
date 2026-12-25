@@ -1,0 +1,36 @@
+{
+    "name": "@phil/shoppable-images",
+    "description": "The hotspots controller places the buttons of a shoppable image and each product card beside its button; the editor controller places the hotspots by pointer or keyboard",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/hotspots_controller.js",
+    "symfony": {
+        "controllers": {
+            "hotspots": {
+                "main": "src/hotspots_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true,
+                "autoimport": {
+                    "@phil/shoppable-images/styles/shoppable-image.css": true
+                }
+            },
+            "editor": {
+                "main": "src/editor_controller.js",
+                "webpackMode": "lazy",
+                "fetch": "lazy",
+                "enabled": true,
+                "autoimport": {
+                    "@phil/shoppable-images/styles/shoppable-editor.css": true
+                }
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

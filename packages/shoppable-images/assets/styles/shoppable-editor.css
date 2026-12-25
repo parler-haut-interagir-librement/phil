@@ -1,0 +1,41 @@
+/* The least the hotspot editor needs; an application writes its own look over it. */
+
+.shoppable-editor__frame {
+    position: relative;
+    max-inline-size: max-content;
+}
+
+.shoppable-editor__frame img {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    cursor: crosshair;
+}
+
+/* Physical sides: an image is not mirrored in a page written from right to left. */
+.shoppable-editor__marker {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -50%;
+    min-inline-size: 28px;
+    min-block-size: 28px;
+    padding: 0;
+    border: 2px solid #000;
+    border-radius: 50%;
+    background: #fff;
+    color: #000;
+    box-shadow: 0 0 0 2px #fff;
+    cursor: grab;
+    /* Without it, a finger scrolls the page instead of dragging the marker. */
+    touch-action: none;
+}
+
+.shoppable-editor__marker:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+}
+
+.shoppable-editor__row :is(label, button) {
+    margin-inline-end: 0.75rem;
+}

@@ -1,0 +1,21 @@
+{
+    "controllers": {
+        "@phil/shoppable-images": {
+            "hotspots": {
+                "enabled": true,
+                "fetch": "eager",
+                "autoimport": {
+                    "@phil/shoppable-images/styles/shoppable-image.css": true
+                }
+            },
+            "editor": {
+                "enabled": true,
+                "fetch": "lazy",
+                "autoimport": {
+                    "@phil/shoppable-images/styles/shoppable-editor.css": true
+                }
+            }
+        }
+    },
+    "entrypoints": []
+}
