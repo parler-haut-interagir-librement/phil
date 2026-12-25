@@ -156,7 +156,7 @@ final readonly class AgentController
         $this->trust($request);
 
         try {
-            $this->helpdesk->move($ticket->conversation, QueueName::fromString($request->request->getString('queue')));
+            $this->helpdesk->move($ticket->conversation, QueueName::fromString($request->request->getString('queue')), $agent);
         } catch (InvalidQueue|TicketNotFound $exception) {
             return $this->page($request, $ticket, $agent, $exception->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
         }

@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=a698309ea36269bee45ff1a4919360f0e9f898b6c1501d7687c25c5aa7d00325 -->
+<!-- phil-dev source-sha256=f5c01d4064f583db84e36ab38cca3dfb583869f4feb53788b0bce59ceacb521d -->
 # Configuration
 
 ```yaml
 # config/packages/phil_helpdesk.yaml
 phil_helpdesk:
-    # The DBAL connection of the table.
+    # The DBAL connection of the tables, that of the conversations.
     connection: default
 
     # The queues, by name: 1 to 64 lowercase letters, digits, dashes and underscores. Required, at least one.
@@ -68,7 +68,9 @@ HTML nue.
 ## `notifications`
 
 Avec phil/notifications-bundle enregistré, le type lui est déclaré avec les canaux `site` et `email`, et un agent est
-averti quand quelqu'un d'autre lui assigne une demande. `enabled: false` le désactive. Les messages de la conversation
+averti quand quelqu'un d'autre lui assigne une demande. Le bundle fournit son titre et son corps en anglais et en
+français, dans le domaine de traduction `phil_notifications` ; un type d'un autre nom demande les siens, `<type>.title`
+et `<type>.body`. `enabled: false` le désactive. Les messages de la conversation
 sont notifiés par phil/conversation-bundle, comme pour toute conversation.
 
 ## `workflow_announce`

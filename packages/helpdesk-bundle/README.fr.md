@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53c0a5a24233e9fc3ca3ffbe4e5a9cbc3813bf80bd4dfdc6205e09d82cb7b51d -->
+<!-- phil-dev source-sha256=0f76ba179d2386cedcde71f0af6c32d8a9476bf4d0a1e9adba3e659a85cf4d36 -->
 # phil/helpdesk-bundle
 
 **Un service d'assistance pour Symfony : des demandes qui sont des conversations, avec des files, des statuts et des réponses types.**
@@ -24,7 +24,7 @@ JavaScript et dessinent leurs boutons, leurs statuts, leurs champs et leurs zone
 installées par le Symfony UX Toolkit ; avec EasyAdminBundle, le bureau est aussi greffé sur chaque tableau de bord, dans
 sa mise en page, par les mêmes services.
 
-Le bundle garde sa table par DBAL, sans l'ORM, afin qu'une longue file se lise par page. phil/notifications-bundle et
+Le bundle garde ses tables par DBAL, sans l'ORM, afin qu'une longue file se lise par page. phil/notifications-bundle et
 phil/privacy-bundle sont facultatifs : avec le premier, un agent est averti d'une demande que quelqu'un d'autre lui a
 assignée ; avec le dernier, les demandes participent à l'exportation et à l'effacement des données d'un membre. Les
 services ne gardent aucun état entre les requêtes et s'emploient sans risque dans un *worker* de longue durée.
@@ -52,7 +52,7 @@ services ne gardent aucun état entre les requêtes et s'emploient sans risque d
 
 | Document | Contenu |
 |---|---|
-| [Installation](doc/fr/installation.md) | Les prérequis, la table, les routes, les recettes du kit, EasyAdmin, la recette. |
+| [Installation](doc/fr/installation.md) | Les prérequis, les tables, les routes, les recettes du kit, EasyAdmin, la recette. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Demandes](doc/fr/requests.md) | Ouvrir, répondre, le bureau, assigner, déplacer, le workflow et ses événements, les pages. |
 | [Réponses types](doc/fr/canned-replies.md) | Les gabarits de la configuration, et le port qui les remplace. |

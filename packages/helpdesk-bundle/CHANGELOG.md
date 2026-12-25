@@ -8,18 +8,61 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `Helpdesk::releaseAgent()` takes an agent who lost a role out of the requests of their queues.
+- `Helpdesk::answerMail()` and `openByMail()` answer and open a request by email, once by `Message-ID`; `follow()`
+  follows a message written outside the help desk.
+- The title and body of the notification of an assignment, in English and French: the bundle declared its type without
+  them, and the agent read `phil_helpdesk.assigned.title`.
 
 ### Changed
 
+- **Migration.** The new table `phil_helpdesk_agent` notes the agents the help desk brings into the conversations. Fill
+  it for the requests answered already. `HelpdeskTables::configure()` takes the platform as an optional second argument;
+  an application that calls it gives it. See [Upgrading from 0.3](doc/installation.md#upgrading-from-03).
+- **Break.** `TicketRepository` has `add()` and `change()` in place of `save()`, and `enter()`, `exit()`, `agents()` and
+  `conversationsOfAgent()`; `MailThreadRepository` has `claim()`, `ofRequests()` and `forgetRequests()`.
+  `HelpdeskPrivacy` takes the store of the mails as its second argument.
+- **Break.** A request moved to another queue is assigned to nobody. `move()` takes who moves it as an optional third
+  argument, and dispatches `TicketAssigned` with it when the request had an assignee.
+- The guards and the listeners of the workflow run inside the transaction that changes the request, and a listener that
+  fails undoes the change. See [the workflow](doc/requests.md#the-workflow).
+- The export of a person's data has the key `mails`, the emails noted for the requests they opened, and gives the
+  requests they answered as an agent under the role `agent`.
 - `phil/conversation-bundle` 0.3 asks for the blocks between members: install `phil/user-blocks-bundle`, or name your own
   service. See [its configuration](https://github.com/parler-haut-interagir-librement/conversation-bundle/blob/main/doc/configuration.md#user_blocks).
 - The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
 - The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
   one.
 
+### Fixed
+
+- Two changes at once undid each other: a request withdrawn while an agent answered was open again, one moved came back
+  to its former queue, and a requester erased meanwhile came back into the row. Each change is made on the request read
+  under a lock.
+- An email whose handling failed halfway was answered twice, or opened a request twice, when it came back, and two
+  workers with the same mail each answered. The mail is noted with its answer or its request, both or neither.
+- A requester who left the conversation of their request met an error on its page and when answering, by email too. They
+  read it, and answering brings them back.
+- What the requester wrote in the conversation itself, on the pages of `phil/conversation-bundle` or in a live chat,
+  left the request waiting. It brings the request back to the agents.
+- The page of a request without a subject was titled "Requester", or nothing. It is "Request without a subject".
+- The example that notes the mails sent called a method Symfony's `SentMessage` does not have. See
+  [Replies by email](doc/requests.md#replies-by-email), which notes the mail before it is sent.
+
 ### Security
 
+- An agent kept reading a request, and receiving its messages, after it moved to a queue they do not work or was given
+  to someone else. The agents the help desk brought into the conversation now leave it. A request moved before the
+  upgrade keeps its former agents until `releaseAgent()` is called for them.
+- An agent could change a request that left their queues meanwhile. The queue is checked again on the request read under
+  the lock.
+- A closed request took messages written outside the help desk. Its conversation is closed too.
+- The erasure of a person left the emails noted for their requests, whose identifiers may hold a name or an address.
+  They are deleted, and exported.
 - Refuses `phil/notifications-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions
   are no longer accepted.
 - Showing a request no longer marks its conversation read: `RequesterController::show()` wrote the read state on a GET,
@@ -28,6 +71,7 @@ The next version is 0.3.1-alpha.
   posts the form as the page opens; without it, the requester uses the button "Mark as read". An application that
   overrides `request.html.twig` adds this form.
 - Requires `phil/conversation-bundle` 0.3.0-alpha, its latest security release; earlier versions are no longer accepted.
+  It erases the subject of a request with its requester: the agents still read it after the erasure.
 
 ## 0.3.0-alpha - 2026-12-22
 

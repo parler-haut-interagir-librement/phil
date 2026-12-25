@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae4f34d99cde02c59e6b1a876239d44faa3b01d6894a317267d0ac472dd0d2d5 -->
+<!-- phil-dev source-sha256=1b84182b180c306611bc117dc310e584e52f375a69ed0a7d98130a97e92282fa -->
 # Demandes
 
 ## Une demande est une conversation
@@ -39,18 +39,45 @@ trouve sa demande par `In-Reply-To` ou `References` (RFC 5322, section 3.6.4) m�
 autre :
 
 ```php
-$helpdesk->noteMail($id, $sent->getHeaders()->get('Message-ID')->getBodyAsString()); // a mail sent about the request
+$helpdesk->noteMail($id, $messageId);               // a mail about the request
 $helpdesk->ofMail($inReplyTo, $references);         // the request a mail replies to, or null
 $helpdesk->answerByMail($requester, $reply, $messageId, $inReplyTo, $references);
+$helpdesk->answerMail($id, $requester, $reply, $messageId); // a request the application found by itself
+$helpdesk->openByMail($requester, QueueName::fromString('support'), $subject, $body, $messageId);
 ```
+
+Un courriel envoyé au sujet d'une demande prend un identifiant que l'application écrit, noté avant le départ du
+courriel, pour qu'une réponse trouve sa demande même quand le worker s'arrête entre les deux :
+
+```php
+// One identifier for each mail, the same when it is sent again: the request and the message it tells about.
+$messageId = \sprintf('%s.%d@desk.example.org', $id->value, $message->sequence());
+
+$helpdesk->noteMail($id, $messageId);
+$email->getHeaders()->addIdHeader('Message-ID', $messageId);
+$mailer->send($email);
+```
+
+Un courriel renvoyé après un échec garde son identifiant et sa demande ; le demandeur peut quand même le recevoir deux
+fois. Certains fournisseurs écrivent leur propre identifiant par-dessus : notez-le aussi, `SentMessage::getMessageId()`,
+dans un écouteur du `SentMessageEvent` de Symfony Mailer.
 
 `ofMail()` cherche `In-Reply-To`, puis les cent dernières `References` en commençant par la plus récente ; les
 identifiants sont comparés sans chevrons et en minuscules, et celui qu'aucun serveur n'aurait pu écrire est laissé de
 côté. Un courriel déjà noté garde sa première demande : un identifiant contrefait ne déplace jamais un fil.
 `answerByMail()` ajoute la réponse comme celle du demandeur — la demande doit être la sienne et ne pas être fermée,
-comme sur sa page — et note le `Message-ID` de la réponse, si bien qu'un courriel remis deux fois reçoit une seule
-réponse ; il rend null quand le courriel ne répond à aucune demande, pour que l'application en ouvre une.
-phil/inbound-mail-bundle donne à un traitement ces en-têtes déjà lus.
+comme sur sa page — ; il rend null quand le courriel ne répond à aucune demande, pour que l'application en ouvre une
+avec `openByMail()`. phil/inbound-mail-bundle donne à un traitement ces en-têtes déjà lus.
+
+Ces trois méthodes notent le `Message-ID` du courriel et font leur travail dans une seule transaction, les deux ou
+aucun : un courriel remis deux fois, même à deux workers en même temps, reçoit une seule réponse ou ouvre une seule
+demande, et un courriel remis après un échec n'est pas perdu. Les écouteurs de `MessageSent`, de `TicketOpened` et du
+workflow s'exécutent alors dans cette transaction : un courriel que l'un d'eux envoie tout de suite n'est pas rappelé
+quand elle est annulée, envoyez-le donc par Messenger. Un courriel sans identifiant lisible est traité chaque fois qu'il
+arrive.
+
+Les notes vivent autant que leur demande, et partent quand les données de son demandeur sont effacées : une réponse
+tardive ouvre alors une nouvelle demande.
 
 ## Le demandeur
 
@@ -60,6 +87,12 @@ $helpdesk->ofRequester($id, $requester);            // one of them; someone else
 $helpdesk->answer($id, $requester, 'Any news?');
 $helpdesk->withdraw($id, $requester);               // closes it
 ```
+
+Un demandeur qui a quitté la conversation lit encore sa demande, et sa réponse l'y ramène.
+
+Ce que le demandeur écrit dans la conversation même, sur les pages de phil/conversation-bundle ou dans un clavardage,
+compte comme une réponse : la demande revient aux agents. Un message de toute autre personne y note seulement que la
+demande a changé.
 
 ## Les agents
 
@@ -74,7 +107,7 @@ $ticket = $helpdesk->forAgent($id);                 // a request of another queu
 $helpdesk->reply($id, $agent, 'We are on it.');     // joins the conversation, assigns it to them if it was to nobody
 $helpdesk->replyWith($id, $agent, 'thanks', 'fr');  // a canned reply, written for the request
 $helpdesk->assign($id, $colleague, $agent);         // the colleague joins the conversation; null unassigns
-$helpdesk->move($id, QueueName::fromString('tech')); // to another queue they work
+$helpdesk->move($id, QueueName::fromString('tech'), $agent); // to another queue they work, assigned to nobody
 $helpdesk->apply($id, 'resolve');                   // take, resolve, reopen or close
 $helpdesk->transitions($ticket);                    // those they may apply now
 ```
@@ -82,6 +115,25 @@ $helpdesk->transitions($ticket);                    // those they may apply now
 Un agent qui répond ou à qui une demande est assignée rejoint la conversation : il reçoit ses prochains messages, et le
 demandeur le voit comme un participant. Une demande d'une file que l'agent ne travaille pas lève `TicketNotFound`,
 comme une demande qui n'existe pas.
+
+Les agents que le service d'assistance a fait entrer dans la conversation la quittent, et ne la lisent plus, quand la
+demande les quitte :
+
+- déplacée vers une autre file, elle perd son responsable et tous partent ;
+- assignée à une autre personne, ou à personne, le responsable qu'elle avait part.
+
+Une personne qui prenait part à la conversation avant qu'elle devienne une demande reste, comme le demandeur. Le service
+d'assistance ne voit pas un rôle retiré : l'application le lui dit.
+
+```php
+$helpdesk->releaseAgent($agent, [QueueName::fromString('billing')]); // the queues they work no more, or every queue without them
+```
+
+## Deux personnes à la fois
+
+Chaque changement se fait sur la demande telle qu'elle est gardée à ce moment, sous un verrou : une demande retirée
+pendant qu'un agent répond reste fermée, une demande déplacée reste dans sa nouvelle file, et un demandeur effacé reste
+effacé. Un agent qui assigne, déplace ou change une demande qui vient de quitter ses files apprend qu'elle n'existe pas.
 
 ## Le workflow
 
@@ -96,9 +148,11 @@ Le statut passe par la machine à états de Symfony Workflow `phil_helpdesk_tick
 | `reopen` | résolue | ouverte | par un agent |
 | `close` | nouvelle, ouverte, en attente, résolue | fermée | par un agent, ou le demandeur |
 
-Une demande fermée ne prend plus de messages : une réponse, du demandeur ou d'un agent, lève `TransitionRefused`, comme une transition que le
-workflow n'autorise pas depuis l'état où se trouve la demande. Le workflow émet les événements du composant par le
-répartiteur d'événements de l'application : une garde retient une transition et un écouteur la suit :
+Une demande fermée ne prend plus de messages : une réponse, du demandeur ou d'un agent, lève `TransitionRefused`, comme
+une transition que le workflow n'autorise pas depuis l'état où se trouve la demande. Sa conversation est fermée aussi :
+un message écrit là sans le service d'assistance lève le `WritingRefused` de phil/conversation-bundle. Le workflow émet
+les événements du composant par le répartiteur d'événements de l'application : une garde retient une transition et un
+écouteur la suit :
 
 ```php
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -114,13 +168,17 @@ final class CloseAfterTheSurvey
 }
 ```
 
+Les gardes et les écouteurs s'exécutent pendant que la demande est verrouillée, dans la transaction qui la change :
+gardez-les courts, et laissez le travail lent à Messenger. Un écouteur qui échoue annule le changement.
+
 `workflow.announce` n'est pas répartie sauf si `workflow_announce` est vrai
 ([Configuration](configuration.md#workflow_announce)) : après chaque transition, elle demanderait à chaque garde des
 transitions alors permises.
 
 ## Événements
 
-`TicketOpened` suit chaque demande ouverte, `TicketAssigned` chaque assignation, les deux par identifiants seulement ;
+`TicketOpened` suit chaque demande ouverte, `TicketAssigned` chaque assignation, et chaque déplacement qui retire la
+demande à son responsable quand `move()` sait qui la déplace, les deux par identifiants seulement ;
 les messages d'une demande sont les `MessageSent` de phil/conversation-bundle, et ses changements de statut les
 événements du workflow.
 

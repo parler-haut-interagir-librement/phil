@@ -70,6 +70,8 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     // A queue name is stringable: the driver binds it as the string the map gives.
                     '.*\\$parameters = \\[array_map\\(static fn \\(QueueName \\$queue\\): string => \\$queue->value, \\$queues\\)\\];.*',
+                    // The identifier of a conversation is stringable too.
+                    '.*array_map\\(static fn \\(ConversationId \\$conversation\\): string => \\$conversation->value, \\$conversations\\).*',
                     // The names of the registered bundles are strings, except those a PHP array turns into integers, which
                     // `in_array()` of a name never matches.
                     '.*array_map\\(strval\\(\\.\\.\\.\\), array_keys\\(\\$bundles\\)\\).*',

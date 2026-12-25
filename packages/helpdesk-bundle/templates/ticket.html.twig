@@ -8,7 +8,7 @@
  #}
 {% extends layout %}
 
-{% block title %}{{ conversation.subject ?? ('desk.request'|trans({}, 'phil_helpdesk')) }}{% endblock %}
+{% block title %}{{ conversation.subject ?? ('ticket.untitled'|trans({}, 'phil_helpdesk')) }}{% endblock %}
 
 {% block main %}
 {%- set url = {id: ticket.conversation.value} -%}

@@ -7,7 +7,9 @@ namespace Phil\HelpdeskBundle\Application;
 use Phil\ConversationBundle\Application\Conversations;
 use Phil\ConversationBundle\Domain\Exception\InvalidConversation;
 use Phil\ConversationBundle\Domain\Exception\NotAParticipant;
+use Phil\ConversationBundle\Domain\Exception\WritingRefused;
 use Phil\ConversationBundle\Domain\Model\Message;
+use Phil\ConversationBundle\Domain\Model\Participation;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
 use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 use Phil\HelpdeskBundle\Application\Contract\CannedReplies;
@@ -31,11 +33,13 @@ use Symfony\Component\Workflow\StateMachine;
 use Symfony\Component\Workflow\WorkflowEvents;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface as SymfonyDispatcher;
+use Throwable;
 
 /**
  * The entry point of the help desk. A request is a conversation of phil/conversation-bundle, opened by its requester
  * alone, with a queue, a status and an assignee: the requester answers in it; an agent of its queue reads it, answers —
- * joining the conversation —, takes it, assigns it, moves it to another queue and changes its status. Who works a queue
+ * joining the conversation —, takes it, assigns it, moves it to another queue and changes its status. The agents brought
+ * in this way leave the conversation when the request leaves their queue or their hands. Who works a queue
  * is the `QueueAccess` of the person signed in. The status moves through the workflow `phil_helpdesk_ticket`: an agent's
  * answer makes the request wait for the requester, the requester's answer brings it back to the agents.
  *
@@ -82,13 +86,27 @@ final readonly class Helpdesk
      */
     public function open(ParticipantId $requester, QueueName $queue, string $subject, string $body): Ticket
     {
-        $this->queues->get($queue);
-        $conversation = $this->conversations->startOpen($requester, $subject, $body);
-        $ticket = new Ticket($conversation->id, $queue, $requester, $this->clock->now());
-        $this->tickets->save($ticket);
-        $this->events?->dispatch(new TicketOpened($conversation->id->value, $queue->value, $requester->value));
+        return $this->start(ConversationId::generate(), $requester, $queue, $subject, $body);
+    }
 
-        return $ticket;
+    /**
+     * Opens a request an email asks for, and notes the mail: both or neither, so that a mail handed again after a
+     * failure opens its request, and a mail handed twice opens one. An identifier no server could have written, or no
+     * store of the mails, opens a request each time.
+     *
+     * @return Ticket the request opened, or the one the mail was noted for already
+     *
+     * @throws InvalidQueue        when the queue is not declared
+     * @throws InvalidConversation when the subject or the body is refused
+     * @throws TicketNotFound      when the mail is noted for someone else's request
+     */
+    public function openByMail(ParticipantId $requester, QueueName $queue, string $subject, string $body, ?string $messageId): Ticket
+    {
+        $id = ConversationId::generate();
+
+        return $this->ofRequester($this->once($messageId, $id, function () use ($id, $requester, $queue, $subject, $body): void {
+            $this->start($id, $requester, $queue, $subject, $body);
+        }), $requester);
     }
 
     /**
@@ -108,11 +126,7 @@ final readonly class Helpdesk
             return $ticket;
         }
 
-        $ticket = new Ticket($id, $queue, $requester, $this->clock->now());
-        $this->tickets->save($ticket);
-        $this->events?->dispatch(new TicketOpened($id->value, $queue->value, $requester->value));
-
-        return $ticket;
+        return $this->add($id, $requester, $queue);
     }
 
     /**
@@ -183,13 +197,25 @@ final readonly class Helpdesk
             return null;
         }
 
-        $this->answer($ticket->conversation, $requester, $body);
+        return $this->answerMail($ticket->conversation, $requester, $body, $messageId);
+    }
 
-        if (null !== $messageId) {
-            $this->noteMail($ticket->conversation, $messageId);
-        }
-
-        return $this->ofRequester($ticket->conversation, $requester);
+    /**
+     * The requester answers by email a request the application found by itself: the answer is kept and the mail noted,
+     * both or neither, so that a mail handed again after a failure is answered, and a mail handed twice is answered
+     * once. An identifier no server could have written, or no store of the mails, answers each time.
+     *
+     * @return Ticket the request answered, or the one the mail was noted for already
+     *
+     * @throws TicketNotFound      when the request, or the one the mail was noted for, is not the requester's
+     * @throws InvalidConversation when the body is refused
+     * @throws TransitionRefused   when the request is closed
+     */
+    public function answerMail(ConversationId $id, ParticipantId $requester, string $body, ?string $messageId): Ticket
+    {
+        return $this->ofRequester($this->once($messageId, $id, function () use ($id, $requester, $body): void {
+            $this->answer($id, $requester, $body);
+        }), $requester);
     }
 
     /**
@@ -219,7 +245,8 @@ final readonly class Helpdesk
     }
 
     /**
-     * The requester answers: the request comes back to the agents when it waited for them or was resolved.
+     * The requester answers: the request comes back to the agents when it waited for them or was resolved. A requester
+     * who left the conversation comes back into it.
      *
      * @throws TicketNotFound      when the request is not theirs
      * @throws InvalidConversation when the body is refused
@@ -229,13 +256,13 @@ final readonly class Helpdesk
     {
         $ticket = $this->ofRequester($id, $requester);
         $this->refuseClosed($ticket, TicketWorkflow::ANSWER);
-        $message = $this->conversations->reply($id, $requester, $body);
 
-        if ($this->workflow->can($ticket, TicketWorkflow::ANSWER)) {
-            $this->workflow->apply($ticket, TicketWorkflow::ANSWER);
+        if (array_any($this->conversations->participants($id), static fn (Participation $participation): bool => !$participation->isActive() && $participation->participant->equals($requester))) {
+            $this->conversations->join($id, $requester);
         }
 
-        $this->save($ticket);
+        $message = $this->write($ticket, $requester, $body, TicketWorkflow::ANSWER);
+        $this->tickets->change($id, fn (Ticket $ticket) => $this->advance($ticket, TicketWorkflow::ANSWER));
 
         return $message;
     }
@@ -248,7 +275,38 @@ final readonly class Helpdesk
      */
     public function withdraw(ConversationId $id, ParticipantId $requester): void
     {
-        $this->transit($this->ofRequester($id, $requester), TicketWorkflow::CLOSE);
+        $this->tickets->change($id, function (Ticket $ticket) use ($requester): void {
+            if (!$ticket->isRequestedBy($requester)) {
+                throw TicketNotFound::of($ticket->conversation->value);
+            }
+
+            $this->transit($ticket, TicketWorkflow::CLOSE);
+        }) ?? throw TicketNotFound::of($id->value);
+    }
+
+    /**
+     * Follows a message kept in a conversation, wherever it was written: the requester's brings the request back to the
+     * agents as `answer()` does, anyone else's notes that the request changed. A conversation that is no request, or
+     * whose request is closed, is left as it is.
+     */
+    public function follow(ConversationId $id, ParticipantId $author): void
+    {
+        // Read without a lock first: MySQL would lock the gap of a conversation that is no request.
+        if (!$this->tickets->find($id) instanceof Ticket) {
+            return;
+        }
+
+        $this->tickets->change($id, function (Ticket $ticket) use ($author): void {
+            if ($ticket->status()->isClosed()) {
+                return;
+            }
+
+            if ($ticket->isRequestedBy($author)) {
+                $this->advance($ticket, TicketWorkflow::ANSWER);
+            } else {
+                $ticket->touch($this->clock->now());
+            }
+        });
     }
 
     /**
@@ -292,7 +350,7 @@ final readonly class Helpdesk
 
     /**
      * An agent answers: they join the conversation, the request is assigned to them when it was to nobody, and it waits
-     * for the requester.
+     * for the requester. When the request was moved out of their queues meanwhile, their answer stays and they leave.
      *
      * @throws TicketNotFound      when the request's queue is not the agent's
      * @throws InvalidConversation when the body is refused
@@ -302,19 +360,26 @@ final readonly class Helpdesk
     {
         $ticket = $this->forAgent($id);
         $this->refuseClosed($ticket, TicketWorkflow::WAIT);
-        $this->conversations->join($id, $agent);
-        $message = $this->conversations->reply($id, $agent, $body);
+        $this->bring($ticket, $agent);
+        $message = $this->write($ticket, $agent, $body, TicketWorkflow::WAIT);
+        $queue = $ticket->queue()->value;
+        $taken = false;
+        $changed = $this->tickets->change($id, function (Ticket $ticket) use ($agent, $queue, &$taken): void {
+            if (!$ticket->assignee() instanceof ParticipantId && $ticket->queue()->value === $queue) {
+                $ticket->assign($agent);
+                $taken = true;
+            }
 
-        if (!$ticket->assignee() instanceof ParticipantId) {
-            $ticket->assign($agent);
+            $this->advance($ticket, TicketWorkflow::WAIT);
+        });
+
+        if ($taken) {
             $this->events?->dispatch(new TicketAssigned($id->value, $agent->value, $agent->value));
         }
 
-        if ($this->workflow->can($ticket, TicketWorkflow::WAIT)) {
-            $this->workflow->apply($ticket, TicketWorkflow::WAIT);
+        if ($changed instanceof Ticket && !$this->works($changed->queue())) {
+            $this->takeOutBrought($id, $agent);
         }
-
-        $this->save($ticket);
 
         return $message;
     }
@@ -340,44 +405,122 @@ final readonly class Helpdesk
     }
 
     /**
-     * Assigns the request to an agent, who joins its conversation, or to nobody; a new request is taken.
+     * Assigns the request to an agent, who joins its conversation, or to nobody; a new request is taken. The agent it
+     * was assigned to leaves the conversation when the help desk brought them into it.
      *
      * @throws TicketNotFound when the request's queue is not the agent's
      */
     public function assign(ConversationId $id, ?ParticipantId $assignee, ParticipantId $by): void
     {
         $ticket = $this->forAgent($id);
+        $brought = $assignee instanceof ParticipantId && $this->bring($ticket, $assignee);
+        $previous = null;
 
-        if ($assignee instanceof ParticipantId) {
-            $this->conversations->join($id, $assignee);
+        try {
+            $this->changeAsAgent($id, function (Ticket $ticket) use ($assignee, &$previous): void {
+                $previous = $ticket->assignee();
+                $ticket->assign($assignee);
+
+                if ($assignee instanceof ParticipantId) {
+                    $this->advance($ticket, TicketWorkflow::TAKE);
+                } else {
+                    $ticket->touch($this->clock->now());
+                }
+            });
+        } catch (Throwable $throwable) {
+            if ($brought) {
+                $this->takeOut($id, $assignee);
+            }
+
+            throw $throwable;
         }
 
-        $ticket->assign($assignee);
-
-        if ($assignee instanceof ParticipantId && $this->workflow->can($ticket, TicketWorkflow::TAKE)) {
-            $this->workflow->apply($ticket, TicketWorkflow::TAKE);
+        if ($previous instanceof ParticipantId && $previous->value !== $assignee?->value) {
+            $this->takeOutBrought($id, $previous);
         }
 
-        $this->save($ticket);
         $this->events?->dispatch(new TicketAssigned($id->value, $assignee?->value, $by->value));
     }
 
     /**
-     * Moves the request to another queue the agent works.
+     * Moves the request to another queue the agent works: it is assigned to nobody there, and the agents the help desk
+     * brought into the conversation leave it. In its queue already, the request stays as it is.
+     *
+     * @param ?ParticipantId $by who moves it, named by the `TicketAssigned` that says it lost its assignee; without
+     *                           one, no such event leaves
      *
      * @throws TicketNotFound when the request's queue, or the other, is not the agent's
      * @throws InvalidQueue   when the other queue is not declared
      */
-    public function move(ConversationId $id, QueueName $queue): void
+    public function move(ConversationId $id, QueueName $queue, ?ParticipantId $by = null): void
     {
-        $ticket = $this->forAgent($id);
+        $previous = null;
+        $this->changeAsAgent($id, function (Ticket $ticket) use ($id, $queue, &$previous): void {
+            if (!$this->works($queue)) {
+                throw TicketNotFound::of($id->value);
+            }
 
-        if (!$this->works($queue)) {
-            throw TicketNotFound::of($id->value);
+            if ($ticket->queue()->value === $queue->value) {
+                return;
+            }
+
+            foreach ($this->tickets->agents($id) as $agent) {
+                $this->takeOut($id, $agent);
+            }
+
+            $previous = $ticket->assignee();
+            $ticket->assign(null);
+            $ticket->move($queue);
+            $ticket->touch($this->clock->now());
+        });
+
+        if ($by instanceof ParticipantId && $previous instanceof ParticipantId) {
+            $this->events?->dispatch(new TicketAssigned($id->value, null, $by->value));
+        }
+    }
+
+    /**
+     * Takes an agent out of the requests of the queues they no longer work, or of every queue: they leave the
+     * conversations the help desk brought them into or whose request is assigned to them, and are its assignee no
+     * longer. The application calls it when it withdraws a role; no `QueueAccess` is asked.
+     *
+     * @param list<QueueName>|null $queues
+     *
+     * @return int how many requests they were taken out of
+     */
+    public function releaseAgent(ParticipantId $agent, ?array $queues = null): int
+    {
+        $names = null === $queues ? null : array_map(static fn (QueueName $queue): string => $queue->value, $queues);
+        $requests = $this->tickets->conversationsOfAgent($agent);
+
+        foreach ($this->tickets->concerning($agent) as $ticket) {
+            if ($ticket->assignee()?->value === $agent->value) {
+                $requests[] = $ticket->conversation;
+            }
         }
 
-        $ticket->move($queue);
-        $this->save($ticket);
+        $released = 0;
+
+        foreach (array_unique($requests, \SORT_REGULAR) as $id) {
+            $this->tickets->change($id, function (Ticket $ticket) use ($id, $agent, $names, &$released): void {
+                if (null !== $names && !\in_array($ticket->queue()->value, $names, true)) {
+                    return;
+                }
+
+                if ($ticket->assignee()?->value === $agent->value) {
+                    $ticket->assign(null);
+                    $ticket->touch($this->clock->now());
+                }
+
+                if (!$ticket->isRequestedBy($agent)) {
+                    $this->takeOut($id, $agent);
+                }
+
+                ++$released;
+            });
+        }
+
+        return $released;
     }
 
     /**
@@ -388,13 +531,13 @@ final readonly class Helpdesk
      */
     public function apply(ConversationId $id, string $transition): void
     {
-        $ticket = $this->forAgent($id);
+        $this->changeAsAgent($id, function (Ticket $ticket) use ($transition): void {
+            if (!\in_array($transition, TicketWorkflow::MANUAL, true)) {
+                throw TransitionRefused::of($transition, $ticket->status()->value);
+            }
 
-        if (!\in_array($transition, TicketWorkflow::MANUAL, true)) {
-            throw TransitionRefused::of($transition, $ticket->status()->value);
-        }
-
-        $this->transit($ticket, $transition);
+            $this->transit($ticket, $transition);
+        });
     }
 
     /**
@@ -407,6 +550,156 @@ final readonly class Helpdesk
         return array_values(array_filter(TicketWorkflow::MANUAL, fn (string $transition): bool => $this->workflow->can($ticket, $transition)));
     }
 
+    /**
+     * @throws InvalidQueue
+     * @throws InvalidConversation
+     */
+    private function start(ConversationId $id, ParticipantId $requester, QueueName $queue, string $subject, string $body): Ticket
+    {
+        $this->queues->get($queue);
+        $this->conversations->startOpen($requester, $subject, $body, $id);
+
+        return $this->add($id, $requester, $queue);
+    }
+
+    private function add(ConversationId $id, ParticipantId $requester, QueueName $queue): Ticket
+    {
+        $ticket = new Ticket($id, $queue, $requester, $this->clock->now());
+        $this->tickets->add($ticket);
+        $this->events?->dispatch(new TicketOpened($id->value, $queue->value, $requester->value));
+
+        return $ticket;
+    }
+
+    /**
+     * Does the work an email asks for, once by identifier.
+     *
+     * @param callable(): void $work
+     *
+     * @return ConversationId the conversation of the work, or the one the mail was noted for already
+     */
+    private function once(?string $messageId, ConversationId $id, callable $work): ConversationId
+    {
+        $mail = MessageId::fromHeader($messageId ?? '');
+
+        if (!$mail instanceof MessageId || !$this->mails instanceof MailThreadRepository) {
+            $work();
+
+            return $id;
+        }
+
+        return $this->mails->claim($mail, $id, $this->clock->now(), $work) ? $id : ($this->mails->find([$mail]) ?? $id);
+    }
+
+    /**
+     * @throws TransitionRefused when a guard of the conversations refuses the message: the request was closed meanwhile
+     */
+    private function write(Ticket $ticket, ParticipantId $author, string $body, string $transition): Message
+    {
+        try {
+            return $this->conversations->reply($ticket->conversation, $author, $body);
+        } catch (WritingRefused $writingRefused) {
+            $ticket = $this->tickets->find($ticket->conversation) ?? $ticket;
+
+            throw TransitionRefused::of($transition, $ticket->status()->value, $writingRefused);
+        }
+    }
+
+    /**
+     * Brings an agent into the conversation, noted as such unless they are the requester or take part in it already.
+     *
+     * @return bool whether they were brought in
+     *
+     * @throws InvalidConversation when the conversation is full
+     */
+    private function bring(Ticket $ticket, ParticipantId $agent): bool
+    {
+        $id = $ticket->conversation;
+
+        if (true === $this->participation($id, $agent)?->isActive()) {
+            return false;
+        }
+
+        if ($ticket->isRequestedBy($agent)) {
+            $this->conversations->join($id, $agent);
+
+            return false;
+        }
+
+        // Noted first: an agent who joined without a note would never be taken out.
+        $this->tickets->enter($id, $agent);
+
+        try {
+            $this->conversations->join($id, $agent);
+        } catch (Throwable $throwable) {
+            $this->tickets->exit($id, $agent);
+
+            throw $throwable;
+        }
+
+        return true;
+    }
+
+    private function takeOut(ConversationId $id, ParticipantId $agent): void
+    {
+        try {
+            $this->conversations->leave($id, $agent);
+        } catch (NotAParticipant) {
+            // They left by themselves.
+        }
+
+        $this->tickets->exit($id, $agent);
+    }
+
+    /**
+     * Takes the agent out unless they took part in the conversation before the help desk: a chat adopted as a request.
+     */
+    private function takeOutBrought(ConversationId $id, ParticipantId $agent): void
+    {
+        if (array_any($this->tickets->agents($id), static fn (ParticipantId $brought): bool => $brought->equals($agent))) {
+            $this->takeOut($id, $agent);
+        }
+    }
+
+    private function participation(ConversationId $id, ParticipantId $who): ?Participation
+    {
+        return array_find($this->conversations->participants($id), static fn (Participation $participation): bool => $participation->participant->equals($who));
+    }
+
+    /**
+     * Changes the request as it is kept now, when its queue still is the agent's.
+     *
+     * @param callable(Ticket): void $change
+     *
+     * @throws TicketNotFound
+     * @throws TransitionRefused when the change refuses
+     */
+    private function changeAsAgent(ConversationId $id, callable $change): void
+    {
+        $this->tickets->change($id, function (Ticket $ticket) use ($change): void {
+            if (!$this->works($ticket->queue())) {
+                throw TicketNotFound::of($ticket->conversation->value);
+            }
+
+            $change($ticket);
+        }) ?? throw TicketNotFound::of($id->value);
+    }
+
+    /**
+     * Applies the transition when it is enabled, and notes that the request changed either way.
+     */
+    private function advance(Ticket $ticket, string $transition): void
+    {
+        if ($this->workflow->can($ticket, $transition)) {
+            $this->workflow->apply($ticket, $transition);
+        }
+
+        $ticket->touch($this->clock->now());
+    }
+
+    /**
+     * @throws TransitionRefused
+     */
     private function transit(Ticket $ticket, string $transition): void
     {
         try {
@@ -415,7 +708,7 @@ final readonly class Helpdesk
             throw TransitionRefused::of($transition, $ticket->status()->value, $workflowException);
         }
 
-        $this->save($ticket);
+        $ticket->touch($this->clock->now());
     }
 
     private function refuseClosed(Ticket $ticket, string $transition): void
@@ -423,12 +716,6 @@ final readonly class Helpdesk
         if ($ticket->status()->isClosed()) {
             throw TransitionRefused::of($transition, $ticket->status()->value);
         }
-    }
-
-    private function save(Ticket $ticket): void
-    {
-        $ticket->touch($this->clock->now());
-        $this->tickets->save($ticket);
     }
 
     private function works(QueueName $queue): bool

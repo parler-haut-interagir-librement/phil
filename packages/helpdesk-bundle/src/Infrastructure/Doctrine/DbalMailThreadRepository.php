@@ -13,6 +13,7 @@ use Override;
 use Phil\ConversationBundle\Domain\ValueObject\ConversationId;
 use Phil\HelpdeskBundle\Domain\Repository\MailThreadRepository;
 use Phil\HelpdeskBundle\Domain\ValueObject\MessageId;
+use Phil\HelpdeskBundle\Domain\ValueObject\NotedMail;
 
 /**
  * The mails of the requests kept through DBAL, one row per Message-ID.
@@ -27,21 +28,22 @@ final readonly class DbalMailThreadRepository implements MailThreadRepository
     #[Override]
     public function note(MessageId $mail, ConversationId $conversation, DateTimeImmutable $at): void
     {
-        // Read first rather than let the key refuse the insert: on PostgreSQL, a refused insert aborts the transaction
-        // the application may hold.
-        if (false !== $this->connection->fetchOne('SELECT 1 FROM '.HelpdeskTables::MAIL.' WHERE message_id = ?', [$mail->value])) {
-            return;
-        }
+        $this->insert($mail, $conversation, $at);
+    }
 
-        try {
-            $this->connection->insert(
-                HelpdeskTables::MAIL,
-                ['message_id' => $mail->value, 'conversation_id' => $conversation->value, 'noted_at' => $at],
-                ['noted_at' => Types::DATETIME_UTC_IMMUTABLE],
-            );
-        } catch (UniqueConstraintViolationException) {
-            // Noted by another worker between the read and the insert: its request is the first.
-        }
+    #[Override]
+    public function claim(MessageId $mail, ConversationId $conversation, DateTimeImmutable $at, callable $work): bool
+    {
+        // Noted first: another worker with the same mail waits on the key until this transaction ends.
+        return $this->connection->transactional(function () use ($mail, $conversation, $at, $work): bool {
+            if (!$this->insert($mail, $conversation, $at)) {
+                return false;
+            }
+
+            $work();
+
+            return true;
+        });
     }
 
     #[Override]
@@ -65,5 +67,76 @@ final readonly class DbalMailThreadRepository implements MailThreadRepository
         }
 
         return null;
+    }
+
+    #[Override]
+    public function ofRequests(array $conversations): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT message_id, conversation_id, noted_at FROM '.HelpdeskTables::MAIL.' WHERE conversation_id IN (?) ORDER BY noted_at, message_id',
+            [$this->identifiers($conversations)],
+            [ArrayParameterType::STRING],
+        );
+        $noted = [];
+
+        foreach ($rows as $row) {
+            $mail = MessageId::fromHeader($this->text($row['message_id']));
+
+            if ($mail instanceof MessageId) {
+                $noted[] = new NotedMail($mail, ConversationId::fromString($this->text($row['conversation_id'])), $this->instant($row['noted_at']));
+            }
+        }
+
+        return $noted;
+    }
+
+    #[Override]
+    public function forgetRequests(array $conversations): void
+    {
+        $this->connection->executeStatement('DELETE FROM '.HelpdeskTables::MAIL.' WHERE conversation_id IN (?)', [$this->identifiers($conversations)], [ArrayParameterType::STRING]);
+    }
+
+    /**
+     * @return bool false when the mail is noted already: its first request keeps it
+     */
+    private function insert(MessageId $mail, ConversationId $conversation, DateTimeImmutable $at): bool
+    {
+        try {
+            // A transaction of its own, or a savepoint in the caller's: a key refused leaves the caller's open.
+            $this->connection->transactional(static function (Connection $connection) use ($mail, $conversation, $at): void {
+                $connection->insert(
+                    HelpdeskTables::MAIL,
+                    ['message_id' => $mail->value, 'conversation_id' => $conversation->value, 'noted_at' => $at],
+                    ['noted_at' => Types::DATETIME_UTC_IMMUTABLE],
+                );
+            });
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function instant(mixed $value): DateTimeImmutable
+    {
+        $instant = $this->connection->convertToPHPValue($value, Types::DATETIME_UTC_IMMUTABLE);
+        \assert($instant instanceof DateTimeImmutable);
+
+        return $instant;
+    }
+
+    private function text(mixed $value): string
+    {
+        return \is_scalar($value) ? (string) $value : '';
+    }
+
+    /**
+     * @param list<ConversationId> $conversations
+     *
+     * @return list<string>
+     */
+    private function identifiers(array $conversations): array
+    {
+        return array_map(static fn (ConversationId $conversation): string => $conversation->value, $conversations);
     }
 }
