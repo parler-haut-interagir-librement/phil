@@ -9,15 +9,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la .
-
-### Sécurité
-
-- Exige `phil/tenancy-bundle` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
-  acceptées.
-
-## Unreleased
-
 La prochaine version est la 0.2.2-alpha.
 
 ### Modifié
@@ -25,6 +16,11 @@ La prochaine version est la 0.2.2-alpha.
 - Une requête dont l'hôte sert un locataire est vérifiée une fois au lieu de deux, tant qu'elle reste dans ce
   locataire : trois requêtes SQL au lieu de six avec les placements et les suspensions dans la base. Une requête qui
   continue dans un autre locataire, celui de son compte, est toujours vérifiée pour celui-là.
+
+### Sécurité
+
+- Exige `phil/tenancy-bundle` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.1-alpha - 2026-12-22
 
