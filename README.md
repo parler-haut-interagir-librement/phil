@@ -399,6 +399,7 @@ rules a change follows.
 | [`phil/accessibility-statement`](https://github.com/parler-haut-interagir-librement/accessibility-statement) | An accessibility statement written from the report of a check, in English and in French. |
 | [`phil/accessibility-info`](https://github.com/parler-haut-interagir-librement/accessibility-info) | Publish what a venue or event offers for accessibility: measured entrances, toilets, supports, emergency exits, contacts and disruptions, per CAN-ASC-5.2.1. |
 | [`phil/creation-disclosure`](https://github.com/parler-haut-interagir-librement/creation-disclosure) | Say how a work was made, generative AI included, in the Digital Source Type vocabulary of the IPTC. |
+| [`phil/credits`](https://github.com/parler-haut-interagir-librement/credits) | The credits page of a work: contributors, MARC roles, order, works used and rights, as accessible HTML, EPUB, PDF and schema.org metadata. |
 | [`phil/indexing-consent`](https://github.com/parler-haut-interagir-librement/indexing-consent) | Whether a member's page may be indexed: listed, unlisted or private, read by the sitemap and the structured data. |
 | [`phil/ip-anonymizer`](https://github.com/parler-haut-interagir-librement/ip-anonymizer) | IP addresses truncated, hashed under a key, or forgotten with their salt, before anything keeps them. |
 | [`phil/analytics-bundle`](https://github.com/parler-haut-interagir-librement/analytics-bundle) | Analytics without a visitor identifier: counters per day, small numbers suppressed, reports and alerts. |

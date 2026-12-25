@@ -1,0 +1,65 @@
+{
+    "name": "phil/credits",
+    "description": "The credits page of a work: contributors, MARC roles, order, works used and rights, as accessible HTML, EPUB, PDF and schema.org metadata.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "attribution",
+        "colophon",
+        "contributors",
+        "credits",
+        "epub",
+        "json-ld",
+        "marc-relators"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-uri": "*",
+        "phil/creation-disclosure": "^0.1.1@dev",
+        "symfony/polyfill-intl-normalizer": "^1.43"
+    },
+    "require-dev": {
+        "ext-dom": "*",
+        "phil/bench": "^0.1@dev",
+        "phil/epub": "^0.1@dev",
+        "phil/paged-media": "^0.2@dev",
+        "phil/structured-data": "^0.2@dev",
+        "phil/translation-bundle": "^0.3@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/process": "^8.2"
+    },
+    "suggest": {
+        "phil/epub": "To write the credits in the metadata of an EPUB 3 book",
+        "phil/paged-media": "To write the authors in the information of a PDF",
+        "phil/structured-data": "To write the credits in the JSON-LD of the page of the work",
+        "phil/translation-bundle": "To credit the translators of a document"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\Credits\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\Credits\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
