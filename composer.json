@@ -38,6 +38,7 @@
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/migrations": "^3.9",
         "doctrine/orm": "^3.8",
+        "doctrine/orm-plugin-second-level-cache": "^1.0",
         "doctrine/persistence": "^4.2",
         "easycorp/easyadmin-bundle": "^5.11.2",
         "ergebnis/phpunit-slow-test-detector": "^2.28",

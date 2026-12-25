@@ -8,6 +8,7 @@ use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\Exception\NoActiveTenant;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Phil\TenancyBundle\Tests\Unit\Application\Fixture\FailingActivation;
+use Phil\TenancyBundle\Tests\Unit\Application\Fixture\GuardingActivation;
 use Phil\TenancyBundle\Tests\Unit\Application\Fixture\RecordingActivation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -133,5 +134,75 @@ final class TenantContextTest extends TestCase
         self::assertSame(['retail', '-'], $first->calls);
         self::assertSame(['retail', '-'], $second->calls);
         self::assertSame(['retail', '-'], $last->calls);
+    }
+
+    /**
+     * Every guard is asked before the first activation: a refusal changes nothing, in a tenant or in none.
+     */
+    public function testARefusedTenantLeavesTheUnitOfWorkWhereItWas(): void
+    {
+        [$recording, $willing, $refusing] = [new RecordingActivation(), new GuardingActivation(), new GuardingActivation(['wholesale'])];
+        $context = new TenantContext([$recording, $willing, $refusing]);
+
+        $this->assertRefused('wholesale', static fn () => $context->enter(TenantId::fromString('wholesale')));
+        self::assertNull($context->current());
+
+        $context->enter(TenantId::fromString('retail'));
+        $this->assertRefused('wholesale', static fn () => $context->enter(TenantId::fromString('wholesale')));
+        $this->assertRefused('wholesale', static fn (): mixed => $context->within(TenantId::fromString('wholesale'), static fn (): never => self::fail('The work must not run.')));
+
+        self::assertSame('retail', $context->current()?->value);
+        self::assertSame(['retail'], $recording->calls);
+        self::assertSame(['?wholesale', '?retail', 'retail', '?wholesale', '?wholesale'], $willing->calls);
+    }
+
+    /**
+     * The tenant before can refuse to be entered again: the unit of work then ends in no tenant, not in the one it was
+     * leaving.
+     */
+    public function testARefusedReturnEndsInNoTenant(): void
+    {
+        [$recording, $guard] = [new RecordingActivation(), new GuardingActivation()];
+        $context = new TenantContext([$recording, $guard]);
+        $context->enter(TenantId::fromString('retail'));
+
+        $this->assertRefused('retail', static fn () => $context->within(TenantId::fromString('wholesale'), static function () use ($guard): void {
+            $guard->refused = ['retail'];
+        }));
+
+        self::assertNull($context->current());
+        self::assertSame(['retail', 'wholesale', '-'], $recording->calls);
+    }
+
+    public function testARefusedReturnKeepsTheFailureOfTheWork(): void
+    {
+        $guard = new GuardingActivation();
+        $context = new TenantContext([$guard]);
+        $context->enter(TenantId::fromString('retail'));
+
+        $refusal = $this->assertRefused('retail', static fn (): mixed => $context->within(TenantId::fromString('wholesale'), static function () use ($guard): never {
+            $guard->refused = ['retail'];
+
+            throw new RuntimeException('the work failed');
+        }));
+
+        self::assertSame('the work failed', $refusal->getPrevious()?->getMessage());
+        self::assertNull($context->current());
+    }
+
+    /**
+     * @param callable(): mixed $enter
+     */
+    private function assertRefused(string $tenant, callable $enter): RuntimeException
+    {
+        try {
+            $enter();
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('refuses '.$tenant, $runtimeException->getMessage());
+
+            return $runtimeException;
+        }
+
+        self::fail('The tenant must be refused.');
     }
 }

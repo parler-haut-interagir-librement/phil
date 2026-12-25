@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1369b3ff3109d0f54e3088eb8e4a05bc0c1fae036040335620475b47ed28b464 -->
+<!-- phil-dev source-sha256=b805cab8e03e0d64377b6e051b859e513b783b0eea84a687955c061d84e7ba3c -->
 # Le filtre Doctrine
 
 `Phil\TenancyBundle\Infrastructure\Doctrine\ActiveTenantFilter` est un `SQLFilter` de Doctrine ORM qui restreint au
@@ -131,6 +131,36 @@ dès que son propre locataire est de nouveau actif. Une modification d'une entit
 vidage : **videz avant de changer de locataire**, et rechargez une entité après `TenantContext::within()` plutôt que de
 garder l'instance chargée auparavant.
 
+### Les collections d'entités liées à un locataire sur une entité partagée
+
+Une entité partagée reste dans la table d'identité, et avec elle une collection déjà chargée, comme
+`$category->products`. Le changement de locataire décharge chaque collection d'entités liées à un locataire sur une
+entité partagée : elle est rechargée, à travers le filtre, à son prochain usage, dans le locataire alors actif. Une
+association d'une entité partagée vers une seule entité liée à un locataire n'est pas couverte : Doctrine n'offre aucun
+moyen de la décharger. N'en associez pas.
+
+### Le travail pas encore écrit
+
+Deux sortes de travail en attente ne peuvent pas survivre à un changement de locataire, et le refusent par
+`UnwrittenTenantWork` :
+
+- une collection d'entités liées à un locataire sur une entité partagée, modifiée depuis le dernier vidage : vidée dans
+  le locataire suivant, elle y écrirait les lignes de celui-ci ;
+- une insertion qu'atteint une `cascade` depuis une entité liée à un locataire sur le point d'être détachée : Doctrine
+  l'oublierait.
+
+Le refus vient avant que rien ne change : le locataire d'avant est encore actif, avec ses entités. Videz, puis changez de
+locataire. Quitter le locataire ne peut pas être refusé, puisque cela se produit dans un `finally` ou à la fin d'une
+requête : le travail est abandonné, et un avertissement le nomme.
+
+## Le cache de second niveau
+
+La clé d'une entité dans le cache de second niveau de Doctrine est sa classe et son identifiant. `find()` la retourne
+avant toute requête : le filtre ne la voit donc jamais. Une entité liée à un locataire marquée `#[Cache]`, ou une
+association vers elle, est refusée par `MisconfiguredTenantScope` à son premier usage, quel que soit le pool de la
+région : un pool limité au locataire n'y suffit pas, puisqu'un travail au filtre suspendu range les entités de tous les
+locataires sous le locataire actif. Les entités partagées utilisent ce cache librement.
+
 ## La garde d'écriture
 
 Le filtre restreint les lectures. `TenantWriteGuard`, que le bundle enregistre sur `onFlush` tant que `doctrine_filter`
@@ -187,6 +217,7 @@ programmation, pas une condition d'exécution à attraper.
 |---|---|
 | `forField(string $entity, string $field)` | L'entité liée à un locataire nomme un champ qui n'est ni un champ associé ni une association sur une seule colonne |
 | `onSubclass(string $root, string $subclass)` | L'entité est liée à un locataire, mais pas sa racine d'héritage ; la portée va sur la racine |
+| `secondLevelCache(string $entity)` | L'entité liée à un locataire est associée au cache de second niveau |
 
 ## Limites
 

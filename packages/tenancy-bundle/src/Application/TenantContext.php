@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\TenancyBundle\Application;
 
+use Phil\TenancyBundle\Application\Contract\GuardedActivation;
 use Phil\TenancyBundle\Application\Contract\TenantActivation;
 use Phil\TenancyBundle\Domain\Exception\NoActiveTenant;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
@@ -43,24 +44,15 @@ final class TenantContext
     }
 
     /**
-     * Enters a tenant on every activation. An activation that fails leaves the unit of work in no tenant: every
+     * Enters a tenant on every activation. A {@see GuardedActivation} that refuses the tenant leaves everything as it
+     * was, the tenant before included. An activation that fails leaves the unit of work in no tenant: every
      * activation is deactivated, the one that failed and those before it included, and the failure is thrown again.
      * Half an activation — the Doctrine filter on the new tenant, the cache still on the old one — never stands.
      */
     public function enter(TenantId $tenant): void
     {
-        $this->current = $tenant;
-
-        try {
-            foreach ($this->activations as $activation) {
-                $activation->activate($tenant);
-            }
-        } catch (Throwable $throwable) {
-            $this->current = null;
-            $this->deactivateAll();
-
-            throw $throwable;
-        }
+        $this->assertCanEnter($tenant);
+        $this->activateAll($tenant);
     }
 
     /**
@@ -79,7 +71,9 @@ final class TenantContext
 
     /**
      * Runs work in a tenant, then returns to the tenant that was active before, or to none: after the work, after a
-     * failure of the work, and after a failure to enter the tenant.
+     * failure of the work, and after a failure to enter the tenant. A tenant that a {@see GuardedActivation} refuses was
+     * never entered: nothing changes. When the return itself is refused — the work left a transaction open in the
+     * database of its tenant — the unit of work ends in no tenant, never in the tenant of the work.
      *
      * @template T
      *
@@ -90,14 +84,54 @@ final class TenantContext
     public function within(TenantId $tenant, callable $work): mixed
     {
         $previous = $this->current;
+        $this->assertCanEnter($tenant);
 
         try {
-            $this->enter($tenant);
+            $this->activateAll($tenant);
 
             return $work();
         } finally {
-            $previous instanceof TenantId ? $this->enter($previous) : $this->leave();
+            $previous instanceof TenantId ? $this->returnTo($previous) : $this->leave();
         }
+    }
+
+    private function assertCanEnter(TenantId $tenant): void
+    {
+        foreach ($this->activations as $activation) {
+            if ($activation instanceof GuardedActivation) {
+                $activation->assertCanActivate($tenant);
+            }
+        }
+    }
+
+    private function activateAll(TenantId $tenant): void
+    {
+        $this->current = $tenant;
+
+        try {
+            foreach ($this->activations as $activation) {
+                $activation->activate($tenant);
+            }
+        } catch (Throwable $throwable) {
+            $this->current = null;
+            $this->deactivateAll();
+
+            throw $throwable;
+        }
+    }
+
+    private function returnTo(TenantId $previous): void
+    {
+        try {
+            $this->assertCanEnter($previous);
+        } catch (Throwable $throwable) {
+            $this->current = null;
+            $this->deactivateAll();
+
+            throw $throwable;
+        }
+
+        $this->activateAll($previous);
     }
 
     /**

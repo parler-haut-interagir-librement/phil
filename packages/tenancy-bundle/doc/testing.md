@@ -2,7 +2,7 @@
 
 ## How the bundle is tested
 
-The unit tests are in `tests/Unit`. None boots a kernel or opens a database connection.
+The unit tests are in `tests/Unit`. None boots a kernel; those of `TenantScopedState` open an in-memory SQLite.
 
 | Area | What is covered |
 |---|---|
@@ -12,8 +12,10 @@ The unit tests are in `tests/Unit`. None boots a kernel or opens a database conn
 | `ActiveTenant` | A reachable choice kept, a stale choice forgotten, a switch remembered, a refused switch leaving the choice untouched, `leave()` |
 | `TenantScoped` | Default field, empty field refused |
 | `ActiveTenantFilter` | Unmarked entities left alone; field and association columns; quoting through the connection; `1 = 0` without a tenant; the two mapping errors |
-| `TenantContext` | Entering and leaving reach every activation; `require()`; `within()` returns to the tenant before, or to none, even when the work throws or the tenant cannot be entered; an activation that fails after another leaves no tenant and every activation left; leaving reaches every activation when one fails |
+| `TenantContext` | Entering and leaving reach every activation; `require()`; `within()` returns to the tenant before, or to none, even when the work throws or the tenant cannot be entered; an activation that fails after another leaves no tenant and every activation left; leaving reaches every activation when one fails; a tenant a guarded activation refuses changes nothing, and a refused return ends in no tenant |
 | `DoctrineTenantActivation` | The tenant set on every enabled filter, disabled filters left alone, a fresh filter on leaving, nothing without Doctrine; the tenant-scoped entities of the identity map detached on a change of tenant, shared entities and pending insertions and deletions kept, nothing detached on the same tenant or without one |
+| `TenantScopedState` | The collections of tenant-scoped entities on shared ones unloaded and loaded again in the next tenant; a changed or replaced collection and a cascaded insertion refused, and reported when the tenant is left |
+| `TenantSecondLevelCacheFactory` | A tenant-scoped entity, its subclasses and the collections of them refused; everything else handed over |
 | `EntityTenant` | The tenant of a mapped field — a reference, an integer, a value object, none — and of an association, through the identifier of the tenant entity |
 | `SessionActiveTenantStore` | The main request's session, nothing read without a session cookie, a malformed value dropped, no session to remember in |
 | `ResolveActiveTenant` | Each outcome, the `target` on safe requests only, the unresolved routes, a request already in a tenant, sub-requests; after a stand-in firewall registered far below the usual place |
@@ -24,6 +26,7 @@ The unit tests are in `tests/Unit`. None boots a kernel or opens a database conn
 | `TenantCachePass` | `cache.app`, `cache.app.taggable`, the pools built on them, a tag-aware pool of the application, a natively tag-aware `cache.app`; Symfony's shared pools, the global pools and the pools on other adapters left alone; parent loops; a pool that cannot take a sub-namespace, a global pool that is no pool |
 | `ShopNetwork`, `OrderOrigin`, `ShopContext` | The catalogues of each shop, what it sells, the shops that include another, shared accounts, every refused network; an order's distinct catalogues, a catalogue the shop does not sell; nothing sold outside a shop |
 | `ConfiguredAccountSharing`, `RememberSignInTenant`, `TenantScopedUserProvider` | Groups and shop links, never a request in no tenant, shared sessions; the tenant remembered at login and forgotten at logout; an account refreshed on its tenant, refused on another, on none and with a malformed remembered value, shared; a session opened in no tenant refused on a tenant, accepted with shared sessions or when the reachable tenants decide |
+| `TenantRememberMeHandler`, `TenantRememberMePass` | The tenant and the signature added to the cookie, an altered or unbound cookie refused before any account is loaded, a rotated secret, the origin kept by a renewed cookie; the firewalls whose handler is wrapped, through chains and decorators |
 | `ConfiguredTenantMailSettings`, `TenantTransports` | The sender of each kind of tenant, every refused address; the headers added, those the message carries kept, raw messages and messages in no tenant left alone |
 | `TenantStamp` | The reference only, a reference that cannot be a tenant refused |
 | `SwitchActiveTenant` | A reachable tenant remembered, the targets never followed off the site, unreachable and malformed tenants refused, the same-origin check |
@@ -59,12 +62,11 @@ The integration test of row-level security, in `tests/Integration`, needs a real
 with `row_level_security` enabled, creates the schema, applies the statements `phil:tenancy:rls:policies` prints, and
 switches the connection to a plain role, since no policy holds a superuser. It proves that native SQL sees no row
 without a tenant and only the active tenant's rows with one, even with the filter disabled; that a connection opened
-again takes the active tenant; that a row of another tenant cannot be written; and that `phil:tenancy:rls:check`
-passes, then fails for a superuser, a table left out of its policy, a policy whose predicate lets every row through,
-another permissive policy of the role and a missing table, while a restrictive policy or one of another role leaves it
-passing. It reads the server from
-`PHIL_TENANCY_TEST_POSTGRESQL_URL`, else from `PHIL_TEST_POSTGRESQL_URL`, which `phil-dev services env` prints, and
-is skipped without either:
+again takes the active tenant, and a persistent one, opened in no tenant, none; that a row of another tenant cannot be
+written; and that `phil:tenancy:rls:check` passes, then fails for a superuser, a table left out of its policy, a policy
+whose predicate lets every row through, another permissive policy of the role and a missing table, while a restrictive
+policy or one of another role leaves it passing. It reads the server from `PHIL_TENANCY_TEST_POSTGRESQL_URL`, else from
+`PHIL_TEST_POSTGRESQL_URL`, which `phil-dev services env` prints, and is skipped without either:
 
 ```bash
 PHIL_TEST_POSTGRESQL_URL='postgresql://phil:phil@127.0.0.1:15432/phil_test?serverVersion=17' vendor/bin/phpunit packages/tenancy-bundle/tests/Integration

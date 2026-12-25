@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6131a3fb4bbf48d8a0d169debc13a72464230bb3056f81042d44932182a51fd -->
+<!-- phil-dev source-sha256=865b51c40b4958b8186eecbdf1e10af6c9825b20c413f605a800fec6557a814f -->
 # Points d'extension
 
 L'application implémente les locataires atteignables et marque ses entités ; elle peut remplacer le stockage et
@@ -9,6 +9,7 @@ ajouter des activations.
 | `Application\Contract\ReachableTenantsProvider` | port | l'application | son identifiant de service dans `phil_tenancy.reachable_tenants` |
 | `Application\Contract\ActiveTenantStore` | port | le bundle (`SessionActiveTenantStore`), ou l'application | `phil_tenancy.store` : `session`, ou l'identifiant de service de l'adaptateur |
 | `Application\Contract\TenantActivation` | port | le bundle (`DoctrineTenantActivation`), et l'application pour tout ce qui suit aussi le locataire | configuration automatique, ou l'étiquette `phil_tenancy.activation` |
+| `Application\Contract\GuardedActivation` | port | une activation qui peut refuser un locataire, interrogée avant que rien ne change : le bundle (`DoctrineTenantActivation`), un bundle de base de données, ou l'application | comme `TenantActivation`, qu'elle étend |
 | `Application\Contract\HostTenants` | port | le bundle (`ConfiguredHostTenants`), ou l'application | `phil_tenancy.hosts`, ou un alias du port vers l'adaptateur |
 | `Application\Contract\HostAliases` | port | le bundle (`ConfiguredHostTenants`), ou l'application | `phil_tenancy.host_aliases`, ou un alias du port vers l'adaptateur |
 | `Application\Contract\AccountSharing` | port | le bundle (`ConfiguredAccountSharing`), ou l'application | `phil_tenancy.authentication.account_sharing` |
@@ -19,9 +20,9 @@ ajouter des activations.
 | `Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted` | attribut de propriété | les colonnes chiffrées d'une entité limitée au locataire | aucun ; lu par `TenantEncryptedColumns`, qui donne à chaque locataire ses clés de données ([tenant-keys.md](tenant-keys.md)) |
 | `Infrastructure\Doctrine\ActiveTenantFilter` | filtre de l'ORM | le bundle | enregistré activé par le bundle (`doctrine_filter`), ou par l'application sous `ActiveTenantFilter::NAME` |
 
-`TenantActivation` est décrit dans [integrations.md](integrations.md), `HostTenants` et le réseau de boutiques dans
-[hosts-and-shops.md](hosts-and-shops.md), `AccountSharing` dans [authentication.md](authentication.md), et
-`TenantMailSettings` dans [mail.md](mail.md).
+`TenantActivation` et `GuardedActivation` sont décrits dans [integrations.md](integrations.md), `HostTenants` et le
+réseau de boutiques dans [hosts-and-shops.md](hosts-and-shops.md), `AccountSharing` dans
+[authentication.md](authentication.md), et `TenantMailSettings` dans [mail.md](mail.md).
 
 ## `HostTenants`
 

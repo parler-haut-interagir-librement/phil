@@ -27,6 +27,7 @@ Every public type of the bundle, by layer.
 | `Contract\ActiveTenantStore` | port | Where the chosen tenant is remembered | `SessionActiveTenantStore` in the bundle, or the application's |
 | `Contract\ReachableTenantsProvider` | port | Where the reachable set comes from; fails closed | The application implements it |
 | `Contract\TenantActivation` | port | What follows the active tenant | `DoctrineTenantActivation` in the bundle, and the application's |
+| `Contract\GuardedActivation` | port, extends `TenantActivation` | Refuses a tenant before anything changes | `DoctrineTenantActivation` in the bundle, and the application's |
 | `Contract\HostTenants` | port | The tenant a host serves | `ConfiguredHostTenants` in the bundle, or the application's |
 | `Contract\HostAliases` | port | The canonical host an alias stands for | `ConfiguredHostTenants` in the bundle, or the application's |
 | `Contract\AccountSharing` | port | Whether an account signed in on one tenant is signed in on another | `ConfiguredAccountSharing` in the bundle, or the application's |
@@ -39,14 +40,16 @@ Every public type of the bundle, by layer.
 | Type | Kind | Role | State |
 |---|---|---|---|
 | `Doctrine\ActiveTenantFilter` | `final class`, ORM `SQLFilter` | Restricts `#[TenantScoped]` entities to the active tenant; fails closed | Implemented and tested; registered enabled by the bundle |
-| `Exception\MisconfiguredTenantScope` | `final class`, `LogicException` | A scope the filter cannot apply, or an encryption key named by a tenant-scoped entity and a shared one | Implemented and tested |
-| `Doctrine\DoctrineTenantActivation` | `final readonly class`, `TenantActivation` | Sets the context's tenant on every enabled filter; detaches the tenant-scoped entities of the identity map when the tenant changes; a fresh filter on leaving | Implemented and tested |
+| `Exception\MisconfiguredTenantScope` | `final class`, `LogicException` | A scope the filter cannot apply, a tenant-scoped entity in the second-level cache, or an encryption key named by a tenant-scoped entity and a shared one | Implemented and tested |
+| `Exception\UnwrittenTenantWork` | `final class`, `LogicException` | A change of tenant refused because it would lose work not flushed, or write it in the next tenant | Implemented and tested |
+| `Doctrine\DoctrineTenantActivation` | `final readonly class`, `GuardedActivation` | Sets the context's tenant on every enabled filter; detaches the tenant-scoped entities of the identity map, and unloads their collections on shared entities, when the tenant changes; a fresh filter on leaving | Implemented and tested |
+| `Doctrine\TenantSecondLevelCachePass` | `final class`, compiler pass | Refuses the second-level cache to the tenant-scoped entities of every entity manager | Implemented and tested |
 | `Doctrine\TenantColumn` | `final class` | `of()`: the tenant column of an entity, as the filter and the policies read it; `field()`: the field or association that holds it | Implemented and tested |
 | `Doctrine\EntityTenant` | `final class` | `of()`: the tenant reference an entity holds, through a field or the identifier of an associated tenant entity | Implemented and tested |
 | `Doctrine\TenantWriteGuard` | `final class`, `onFlush` listener | Refuses a flush that writes a tenant-scoped entity of another tenant than the active one | Implemented and tested; registered with `doctrine_filter` |
 | `Exception\CrossTenantWrite` | `final class`, `RuntimeException` | The flush the write guard refused | Implemented and tested |
 | `Doctrine\RowLevelSecurity\RowLevelSecurityConfig` | `final readonly class` | The session variable and the policy name, checked | Implemented and tested |
-| `Doctrine\RowLevelSecurity\TenantSession` | `final class`, `TenantActivation` | Sets the active tenant on every open PostgreSQL connection; empties it on leaving | Implemented and tested on PostgreSQL |
+| `Doctrine\RowLevelSecurity\TenantSession` | `final class`, `TenantActivation` | Sets the active tenant on every open PostgreSQL connection, or empties it on one that opens in none; empties it on leaving | Implemented and tested on PostgreSQL |
 | `Doctrine\RowLevelSecurity\TenantSessionMiddleware`, `TenantSessionDriver` | DBAL middleware and driver | Hand each new connection to `TenantSession` | Implemented and tested on PostgreSQL |
 | `Doctrine\RowLevelSecurity\RowLevelSecurityPolicies`, `TenantTable` | `final readonly class` | The tenant-scoped tables and the statements that enable or disable their policy | Implemented and tested on PostgreSQL |
 | `Console\RowLevelSecurityPoliciesCommand` | console command | `phil:tenancy:rls:policies`: the statements, for a migration | Implemented and tested |
@@ -61,6 +64,7 @@ Every public type of the bundle, by layer.
 | `Http\ResolveHostTenant` | `final class`, request listener | Enters the host's tenant before the firewall; warns once per process without trusted hosts | Implemented and tested |
 | `Security\TenantScopedUserProvider` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | Refuses a session's account on another tenant than its own | Implemented and tested |
 | `Security\RememberSignInTenant` | `final readonly class`, security listener | The tenant of each login, in the session, by firewall context | Implemented and tested |
+| `Security\TenantRememberMePass` | `final class`, compiler pass | Binds the "remember me" cookie of each firewall whose accounts are scoped to the tenant it was given on | Implemented and tested |
 | `Security\ScopedUserProvidersPass` | `final class`, compiler pass | Points the firewalls at the scoped providers | Implemented and tested |
 | `Security\TenantRequestMatcher` | `final readonly class`, `RequestMatcherInterface` | Matches the requests in its tenants, for a firewall of each tenant | Implemented and tested |
 | `Security\TenantUserProviders` | `final readonly class`, `UserProviderInterface`, `PasswordUpgraderInterface` | The user provider of the request's tenant, or the default; no account without either | Implemented and tested |

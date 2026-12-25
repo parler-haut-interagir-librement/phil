@@ -27,8 +27,9 @@ SELECT set_config('phil.tenant_id', 'retail', false)
 - **Each connection, as it opens.** A DBAL middleware, `TenantSessionMiddleware`, hands every new connection to the
   session, which sets the active tenant on it. A connection that reconnects in a long-running worker takes the
   tenant again.
-- **Fail closed.** A connection opens with the variable unset, and leaving the tenant empties it: no policy matches.
-  `TenantContext::leave()` runs at each kernel reset.
+- **Fail closed.** The variable is emptied on a connection that opens in no tenant, and when the tenant is left: no
+  policy matches. A persistent connection (`PDO::ATTR_PERSISTENT`), which PHP hands from one request to the next with
+  its variables, never brings back the tenant of the request before. `TenantContext::leave()` runs at each kernel reset.
 - **Bound, never interpolated.** The tenant reference is a parameter of `set_config()`: a reference shaped like SQL is
   only an unknown tenant.
 - **For the session.** The variable outlives transactions, so a connection pooler must hand the same connection to

@@ -113,6 +113,27 @@ final readonly class StaffAccountsEverywhere implements AccountSharing
 }
 ```
 
+### "Remember me" cookies
+
+A firewall whose provider is scoped binds its "remember me" cookie to the tenant it was given on, with nothing to
+configure. Symfony signs the identifier of the account and the class of its provider only: copied to the host of
+another tenant, the cookie would sign in there the account of the same identifier.
+
+`TenantRememberMeHandler` wraps the handler of the firewall, signature-based or persistent, or the one
+`remember_me.service` names, and adds the tenant and a signature of the whole cookie to its value. The tenant is checked
+before any account is loaded: a cookie given on another tenant, unless the account is shared by the rules above, or a
+cookie without a tenant is refused like an invalid one, and cleared. A cookie renewed on a tenant that shares the account
+keeps the tenant it was first given on, and so does the session it opens.
+
+The key comes from the `secret` of the firewall's `remember_me`, `kernel.secret` by default: it cannot be empty.
+
+### Login links
+
+A login link of Symfony (`login_link`) is not bound to a tenant: its signature covers the identifier of the account and
+the values of `signature_properties`. Where two tenants can hold the same identifier, add a property that differs from
+one tenant to the other, such as the tenant's reference on the account; otherwise a link sent by one tenant signs in on
+the other.
+
 ## A firewall for each tenant
 
 A tenant, or a group of tenants, can sign its accounts in with a firewall of its own: its own authenticators, its own

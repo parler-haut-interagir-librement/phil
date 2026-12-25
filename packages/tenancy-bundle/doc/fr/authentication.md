@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f7b12b9369a3ab50100817daf17c4fbbaa21992683a2cf17991f23ae4637433 -->
+<!-- phil-dev source-sha256=6aebfb0657eadb01c1319e23c6ff9f44d0b93cec8c640610d7fcc6dc47fef19c -->
 # Authentification par locataire
 
 Trois choses peuvent différer d'un locataire à l'autre : une session ouverte sur un locataire est-elle ouverte sur un
@@ -121,6 +121,28 @@ final readonly class StaffAccountsEverywhere implements AccountSharing
     }
 }
 ```
+
+### Les témoins « se souvenir de moi »
+
+Un pare-feu dont le fournisseur est limité lie son témoin « se souvenir de moi » au locataire où il a été donné, sans
+rien à configurer. Symfony signe seulement l'identifiant du compte et la classe de son fournisseur : recopié sur l'hôte
+d'un autre locataire, le témoin y connecterait le compte du même identifiant.
+
+`TenantRememberMeHandler` enveloppe le gestionnaire du pare-feu, à signature ou persistant, ou celui que nomme
+`remember_me.service`, et ajoute à sa valeur le locataire et une signature du témoin entier. Le locataire est vérifié
+avant qu'aucun compte ne soit chargé : un témoin donné sur un autre locataire, à moins que le compte ne soit partagé
+selon les règles ci-dessus, ou un témoin sans locataire est refusé comme un témoin invalide, et effacé. Un témoin
+renouvelé sur un locataire qui partage le compte garde le locataire où il a d'abord été donné, et la session qu'il ouvre
+aussi.
+
+La clé vient du `secret` de `remember_me` du pare-feu, `kernel.secret` par défaut : il ne peut pas être vide.
+
+### Les liens de connexion
+
+Un lien de connexion de Symfony (`login_link`) n'est pas lié à un locataire : sa signature couvre l'identifiant du compte
+et les valeurs de `signature_properties`. Là où deux locataires peuvent avoir le même identifiant, ajoutez une propriété
+qui diffère d'un locataire à l'autre, comme la référence du locataire sur le compte ; sinon, un lien envoyé par un
+locataire connecte aussi sur l'autre.
 
 ## Un pare-feu pour chaque locataire
 

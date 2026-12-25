@@ -7,7 +7,6 @@ namespace Phil\TenancyBundle\Infrastructure\Security;
 use Override;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\TenancyBundle\Application\Contract\AccountSharing;
-use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,11 +41,9 @@ final readonly class TenantScopedUserProvider implements UserProviderInterface, 
      */
     public function __construct(
         private UserProviderInterface $inner,
-        private TenantContext $context,
+        private SignInReach $reach,
         private RequestStack $requests,
-        private AccountSharing $sharing,
         private Security $security,
-        private bool $reachableTenantsDecide = false,
     ) {
     }
 
@@ -69,12 +66,9 @@ final readonly class TenantScopedUserProvider implements UserProviderInterface, 
         $session = $request->getSession();
         $remembered = $session->get(RememberSignInTenant::SESSION_KEY_PREFIX.$firewall?->getContext()) ?? ($session->has(self::FORMER_SESSION_KEY) ? '' : false);
         $account = $refreshed->getUserIdentifier();
-        $visited = $this->context->current();
-
         $signedInOn = false === $remembered ? null : $this->signedInOn($remembered, $account);
-        $home = $signedInOn instanceof TenantId ? $visited instanceof TenantId && $visited->equals($signedInOn) : !$visited instanceof TenantId;
 
-        if ($home || (!$signedInOn instanceof TenantId && $this->reachableTenantsDecide) || $this->sharing->isShared($account, $signedInOn, $visited)) {
+        if ($this->reach->includesVisited($account, $signedInOn)) {
             return $refreshed;
         }
 
