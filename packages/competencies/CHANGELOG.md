@@ -6,6 +6,14 @@ All notable changes to `phil/competencies` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Security
+
+- Requires `phil/import-wizard` 0.3.2-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.1.4-alpha - 2026-12-18
 
 ### Changed

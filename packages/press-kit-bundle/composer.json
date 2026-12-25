@@ -25,7 +25,7 @@
         "ext-mbstring": "*",
         "ext-zip": "*",
         "doctrine/dbal": "^4.6",
-        "phil/media-bundle": "^0.7@dev",
+        "phil/media-bundle": "^0.8@dev",
         "psr/clock": "^1.0",
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",

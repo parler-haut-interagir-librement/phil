@@ -46,7 +46,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/bench": "^0.1@dev",
-        "phil/data-table-export": "^0.2@dev",
+        "phil/data-table-export": "^0.2.1@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/settings-bundle": "^0.4@dev",
         "php-webdriver/webdriver": "^1.16",
@@ -66,6 +66,7 @@
         "symfony/yaml": "^8.2"
     },
     "conflict": {
+        "phil/data-table-export": "<0.2.1",
         "symfony/security-core": "<8.2.2"
     },
     "suggest": {

@@ -29,7 +29,7 @@
     },
     "require-dev": {
         "ext-mbstring": "*",
-        "phil/media-bundle": "^0.7@dev",
+        "phil/media-bundle": "^0.8@dev",
         "phil/paged-media": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/clock": "^1.0",
@@ -40,6 +40,7 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/media-bundle": "<0.8",
         "twig/twig": "<3.32.1"
     },
     "suggest": {

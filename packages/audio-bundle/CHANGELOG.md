@@ -12,6 +12,8 @@ The next version is 0.3.1-alpha.
 
 ### Security
 
+- Refuses `phil/media-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 - Requires `phil/timed-text` 0.1.4-alpha, its latest security release, at least; earlier versions are no longer
   accepted.
 

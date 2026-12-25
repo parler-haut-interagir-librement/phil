@@ -12,6 +12,8 @@ The next version is 0.1.9-alpha.
 
 ### Security
 
+- Refuses `phil/media-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 - Requires `phil/social-cards` 0.1.4-alpha, its latest security release; earlier versions are no longer accepted. The
   preview of a link no longer dies on a page of a few KiB whose tree would take hundreds of MiB.
 

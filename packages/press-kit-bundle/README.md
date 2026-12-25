@@ -77,7 +77,7 @@ $store->save(new PressKit('lantern', 'Lantern', published: true, facts: [new Fac
 ## Requirements
 
 PHP 8.5 or later with the `zip` and `mbstring` extensions, Symfony 8.2 or later, Doctrine DBAL 4.6, Twig 3 and
-`phil/media-bundle` 0.7.
+`phil/media-bundle` 0.8.
 
 ## Contributing
 

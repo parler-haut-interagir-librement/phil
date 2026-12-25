@@ -6,6 +6,14 @@ All notable changes to `phil/benefit-deliverables` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Security
+
+- Requires `phil/spreadsheet` 0.3.1-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Fixed

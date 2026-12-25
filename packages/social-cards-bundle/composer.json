@@ -35,7 +35,7 @@
     },
     "require-dev": {
         "phil/http-cache-tags-bundle": "^0.2@dev",
-        "phil/media-bundle": "^0.7@dev",
+        "phil/media-bundle": "^0.8@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",
@@ -54,6 +54,7 @@
         "symfony/ux-twig-component": "^3.9.1"
     },
     "conflict": {
+        "phil/media-bundle": "<0.8",
         "symfony/security-core": "<8.2.2"
     },
     "suggest": {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7f855f580c8af0d7e454e34f76dae7707692722f9390882743cb236df29f2ef -->
+<!-- phil-dev source-sha256=fd2439713a1cf63d7b1c81b2b042f68099b5ed92cd0f467245849f563e62caaf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,11 @@ La prochaine version est la 0.1.9-alpha.
 ### Modifié
 
 - Accepte `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.3.
+
+### Sécurité
+
+- Exige `phil/upload-scan-bundle` 0.2.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.8-alpha - 2026-12-22
 

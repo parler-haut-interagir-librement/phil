@@ -47,7 +47,7 @@
         "ext-dom": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/bench": "^0.1@dev",
-        "phil/media-bundle": "^0.7@dev",
+        "phil/media-bundle": "^0.8@dev",
         "phil/privacy-bundle": "^0.6@dev",
         "phil/settings-bundle": "^0.4@dev",
         "phil/user-blocks": "^0.1@dev",
@@ -71,6 +71,7 @@
         "twig/extra-bundle": "^3.31"
     },
     "conflict": {
+        "phil/media-bundle": "<0.8",
         "symfony/security-core": "<8.2.2"
     },
     "suggest": {

@@ -28,7 +28,7 @@
         "phil/rate-limit-bundle": "^0.3.3 || ^0.4",
         "phil/safe-http": "^0.5.1",
         "phil/spam-protection-bundle": "^0.4.3",
-        "phil/upload-scan-bundle": "^0.2.3",
+        "phil/upload-scan-bundle": "^0.2.4",
         "phil/url-bundle": "^0.4"
     },
     "require-dev": {

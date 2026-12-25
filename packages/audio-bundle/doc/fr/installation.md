@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a78568fba6984c06c6a15bf6232ad3b9200ce42cad374118b57a42de7ea861b -->
+<!-- phil-dev source-sha256=dc0285d58a1a058da3174760c6e0accfa6b6f05677ba74086f6e99b5232e3271 -->
 # Installation
 
 ## Prérequis
@@ -10,7 +10,10 @@
 | `phil/timed-text` | `^0.1` | Les instants des chapitres et des repères que montre le lecteur |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/messenger` | `^8.2` | Le bundle, sa configuration et ses tâches |
 | `symfony/ux-twig-component` | `^3.7`, facultatif | Le composant du lecteur |
-| `phil/media-bundle` | `^0.1.1`, facultatif | Les téléversements, les copies locales et le stockage des tâches ; son `MediaLibrary::readOriginal()` lit l'original en flux vers la copie |
+| `phil/media-bundle` | `^0.8`, facultatif | Les téléversements, les copies locales et le stockage des tâches ; son `MediaLibrary::readOriginal()` lit l'original en flux vers la copie |
+
+La médiathèque n'accepte aucun fichier au-delà de `phil_media.max_file_bytes`, 32 Mio par défaut : relevez cette borne
+pour de plus longs enregistrements.
 
 ## Activer le bundle
 

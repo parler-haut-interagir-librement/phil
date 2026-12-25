@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbfa82327d671c94ac581f01133d50cfc9fa417464a073d2d2f4c146ecf1f022 -->
+<!-- phil-dev source-sha256=905fb6d3b8ef854c5879d86031e198a86bd069e14cb2be6f23bdcbf87e6eb579 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.3.1-alpha.
 
 ### Sécurité
 
+- Refuse `phil/media-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
 - Exige au moins `phil/timed-text` 0.1.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
 

@@ -12,6 +12,8 @@ The next version is 0.3.2-alpha.
 
 ### Security
 
+- Refuses `phil/spreadsheet` before 0.3.1-alpha, its latest security release, when installed; earlier versions are no
+  longer accepted.
 - `CsvWriter` also puts an apostrophe before a cell that starts with a line feed or with a full-width `＝`, `＋`, `－` or
   `＠`, which some spreadsheets read as the ASCII signs (OWASP, CSV injection); `CsvReader` drops it when the file comes
   back.

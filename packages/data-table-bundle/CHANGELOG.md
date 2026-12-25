@@ -30,6 +30,11 @@ The next version is 0.3.0-alpha.
   `--phil-color-accent-soft`, `--phil-color-border-strong`, `--phil-color-surface-muted`, `--phil-color-danger`,
   `--phil-space-s` or `--phil-space-m` for this table gives it to these.
 
+### Security
+
+- Refuses `phil/data-table-export` before 0.2.1-alpha, its latest security release, when installed; earlier versions are
+  no longer accepted.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed

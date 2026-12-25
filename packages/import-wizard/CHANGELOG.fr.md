@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19592f3997dc8c58230b0d72d76f42ed1cdcaa3b76496f7b3023f8e0fec9fb90 -->
+<!-- phil-dev source-sha256=237d53b1a0e210ed5d7d7276fd43407e65e311b4ee04e90bd6f0244a9bcbd903 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.3.2-alpha.
 
 ### Sécurité
 
+- Refuse `phil/spreadsheet` avant la 0.3.1-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
 - `CsvWriter` met aussi une apostrophe devant une cellule qui commence par un saut de ligne ou par un `＝`, `＋`, `－` ou
   `＠` pleine largeur, que certains tableurs lisent comme les signes ASCII (OWASP, injection CSV) ; `CsvReader` la retire
   quand le fichier revient.

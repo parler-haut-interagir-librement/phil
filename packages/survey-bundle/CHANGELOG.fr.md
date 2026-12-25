@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3491af0436e8e57180d6f5ba3798a2d134cc6e2fca8ff6498452b3e7950e370 -->
+<!-- phil-dev source-sha256=c5e14ac4bdf3ca65b8a8f81a1618d149a51c2ac0fd7d99f9c77103c8150f7707 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,8 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Sécurité
 
+- Exige `phil/import-wizard` 0.3.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 - Le formulaire public d'un questionnaire est limité : n'importe qui pouvait l'envoyer sans fin, et remplir les tables,
   les quotas et les résultats.
 - Les noms des colonnes que les dépôts écrivent dans leurs requêtes sont vérifiés : tout ce qui n'est pas un simple nom

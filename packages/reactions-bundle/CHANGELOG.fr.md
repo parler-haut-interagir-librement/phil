@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62729d8ab6c88441e77657c5d22e1956e2ad03f1cfb0064f4a9c93fb37723aff -->
+<!-- phil-dev source-sha256=360efc9c8fad67d15d875ea3cbfe4062c099c12370639c3226c22d1745946538 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,11 @@ La prochaine version est la 0.3.0-alpha.
   `phil_ux_kit()` à la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
 - Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
   l'application n'a pas installées, avec les commandes qui les installent.
+
+### Sécurité
+
+- Refuse `phil/media-bundle` avant la 0.8.0-alpha, sa dernière version de sécurité, quand il est installé ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-22
 
