@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7903fdbc366f354c6c0266311b903374048f20410788a459c1512e0ac1cdb4c6 -->
+<!-- phil-dev source-sha256=967411ecd338fd4bde4b0dd63461fbe3ef5f2c302ed2c559973e5a8491a295d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -50,6 +50,7 @@ La prochaine version est la 0.8.0-alpha.
 - `Digests::sweep()`, sans bus, compte les résumés envoyés, et non plus les destinataires sans contact.
 - Les notifications de deux sites au même sujet ne se regroupent plus en une seule, ni ne se remplacent dans le
   navigateur : celle qui restait portait le nom du premier site et les données du second.
+- Les dépendances de développement nomment `symfony/dom-crawler`, que les tests fonctionnels emploient.
 
 ### Corrigé
 
