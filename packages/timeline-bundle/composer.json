@@ -39,11 +39,13 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/ux-css": "<0.9",
         "twig/twig": "<3.32.1"
     },
     "suggest": {
         "doctrine/dbal": "For the store \"doctrine\", which keeps the entries written by hand",
         "doctrine/orm": "To add the table of the entries to the schema the ORM generates, so that a migration creates it",
+        "phil/ux-css": "For the look of the timelines",
         "symfony/translation": "To translate the texts and the dates of the templates",
         "twig/twig": "For the functions timeline(), timeline_chronicle() and the filter timeline_date"
     },
@@ -61,7 +63,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

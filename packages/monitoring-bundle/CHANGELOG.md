@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.6.0-alpha.
+
 ### Added
 
 - `queue_wait.<transport>.max_age`: the check `messenger_wait.<transport>` is also degraded when its oldest due message

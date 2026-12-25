@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0895556bfb85c179f06a5c4c9d830f5846bc49a0b6535ced556aec9348f1dec -->
+<!-- phil-dev source-sha256=76ed417c36e3898ad2b9b1c2078a5a85daa87d17b9d38d7e66950dc0916ef76f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/guardian-consent` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.4-alpha.
 
 ### Modifié
 

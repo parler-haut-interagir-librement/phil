@@ -37,6 +37,7 @@
         "symfony/workflow": "^8.2.2"
     },
     "require-dev": {
+        "ext-posix": "*",
         "ext-zlib": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",

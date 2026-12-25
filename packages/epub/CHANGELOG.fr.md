@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8520e14d0b79508bd9b98cab6e8b332e6c697eda8f5fea748000788e42bbd00 -->
+<!-- phil-dev source-sha256=4dcf2eaf2859cb3f8b56c856db0484bb214d0da8cd9147f4a632b1c0806b71b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.1-alpha.
+
 ### Modifié
 
-- Les dépendances de développement prennent `phil/ujo` 0.2, la version mineure publiée le 2026-12-15, et aucune plus
+- Les dépendances de développement prennent `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
   ancienne.
 
 ## 0.1.0-alpha - 2026-11-13

@@ -26,6 +26,7 @@ The next version is 0.6.2-alpha.
 - The documentation warns that `Payments::chargeOffSession()` is not to be called again on its own after an exception or
   a failed commit: each call creates another payment, and the buyer may be charged twice. It says what to check at the
   processor first.
+- The development requirements name `ext-posix`, which the tests of the receipt's logo use.
 
 ## 0.6.1-alpha - 2026-12-22
 

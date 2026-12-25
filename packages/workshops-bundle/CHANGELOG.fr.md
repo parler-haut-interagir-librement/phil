@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8762cf460fc48308690358f69754a0ead439170223427921ec71b96e4b6ad444 -->
+<!-- phil-dev source-sha256=6869d877a81f2cf5fb6cead48082abf4565b6203535d5904b9bae7769ea7a372 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/workshops-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.1-alpha.
 
 ### Modifié
 
