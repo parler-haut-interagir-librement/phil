@@ -75,17 +75,22 @@ return [
         ],
     ],
     'infection' => [
+        // `VipsImageProcessor` is tested on stand-ins of `vips`, a process for each operation: at 10 seconds, a busy
+        // machine skips its mutants.
+        'timeout' => 30,
         'mutators' => [
             // `GdImageProcessor`: GD clips a rectangle to the canvas, so filling from -1 or up to the width or height
             // itself paints the same pixels. Filling one pixel short stays mutated.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    // `GdImageProcessor::turn()`: an image turned by 360 degrees is the same; not turning it only saves the copy.
+                    '\\$turned = 0 === \\$orientation->degrees\\(\\) \\? \\$image : imagerotate\\(\\$image, 360 - \\$orientation->degrees\\(\\), 0\\);',
                     // The page query: `max(1, …)` brings a page below the first back to it, so a default of 0 or of 1 reads the same page.
                     '.*public function __construct\\(int \\$page = 1\\).*',
                     // `JpegXmp::markerAfterScan()`: the byte after a stuffed or restart `0xFF` is never `0xFF`, so the
                     // search goes on from it or from the byte after it alike.
                     '\\$offset = \\$marker \\+ 2;',
-                    'imagefilledrectangle\\(\\$target, 0, 0, \\$step->canvasWidth - 1, \\$step->canvasHeight - 1, .*',
+                    'imagefilledrectangle\\(\\$target, 0, 0, \\$width - 1, \\$height - 1, .*',
                     // `VipsImageProcessor`: the random part only makes the working directory's name unguessable; seven
                     // or nine bytes do it as well as eight, and the tests never read the name.
                     '\\$directory = sys_get_temp_dir\\(\\)\\.\'/phil-media-vips-\'\\.sodium_bin2hex\\(random_bytes\\(8\\)\\);',
@@ -108,6 +113,9 @@ return [
             // `PdfAttachments`.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    // `GdImageProcessor::turn()`: a rotation by right angles uncovers nothing, so its background never shows,
+                    // and one by 360 degrees gives the same image.
+                    '\\$turned = 0 === \\$orientation->degrees\\(\\) \\? \\$image : imagerotate\\(\\$image, 360 - \\$orientation->degrees\\(\\), 0\\);',
                     '\\$directory = sys_get_temp_dir\\(\\)\\.\'/phil-media-vips-\'\\.sodium_bin2hex\\(random_bytes\\(8\\)\\);',
                     // `AvifXmp::write()` measures the new `iloc` box before it knows where the data lies: only the length of
                     // the box matters there, and the length of a field does not depend on its value.
@@ -171,7 +179,7 @@ return [
             // entry in `AvifXmp`, where the four bytes of its type lie inside the entry.
             'Minus' => [
                 'ignoreSourceCodeByRegex' => [
-                    'imagefilledrectangle\\(\\$target, 0, 0, \\$step->canvasWidth - 1, \\$step->canvasHeight - 1, .*',
+                    'imagefilledrectangle\\(\\$target, 0, 0, \\$width - 1, \\$height - 1, .*',
                     '\\$data = substr\\(\\$pdf, \\$start, \\$length \\?\\? \\(false === \\$end \\? 0 : \\$end - \\$start\\)\\);',
                     '\\$types\\[\\$id\\] = substr\\(substr\\(\\$image, \\$content, \\$stop - \\$content\\), 6 \\+ \\$wide, 4\\);',
                 ],

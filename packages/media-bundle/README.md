@@ -63,6 +63,7 @@ downloaded rather than shown; a purified SVG image shows in an `<img>`, and is s
 | How a medium was made, as an IPTC digital source type of `phil/creation-disclosure` | Implemented and tested |
 | The reservation of the data mining of a medium, `plus:DataMining`, through `DeclaredDataMining` | Implemented and tested |
 | That type in the XMP of every rendering, and no other metadata: JPEG, PNG, WebP, AVIF | Implemented and tested; read back by ImageMagick and libheif |
+| Photos rendered upright from their orientation: JPEG, PNG, WebP, AVIF; `phil:media:orientation` for those kept before | Implemented and tested; libvips through a stand-in of its tools |
 | The original served stripped of its EXIF, GPS position, thumbnails, XMP and IPTC, without decoding it again: JPEG, PNG, WebP, AVIF, GIF | Implemented and tested |
 | The files a PDF carries inside it, listed before it is published, duplicates of a name marked | Implemented and tested |
 

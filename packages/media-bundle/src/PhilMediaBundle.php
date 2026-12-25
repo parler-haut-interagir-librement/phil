@@ -31,6 +31,7 @@ use Phil\MediaBundle\Domain\Repository\DerivedFilesDeletionRepository;
 use Phil\MediaBundle\Domain\ValueObject\MediaId;
 use Phil\MediaBundle\Infrastructure\Admin\ExplorerAccess;
 use Phil\MediaBundle\Infrastructure\Admin\MediaAdminController;
+use Phil\MediaBundle\Infrastructure\Console\OrientationCommand;
 use Phil\MediaBundle\Infrastructure\Console\PlaceholdersCommand;
 use Phil\MediaBundle\Infrastructure\Console\PurgeCommand;
 use Phil\MediaBundle\Infrastructure\CreationDisclosure\CreationDisclosureSourceType;
@@ -388,6 +389,7 @@ final class PhilMediaBundle extends AbstractBundle
             ->public();
 
         $services->set(PlaceholdersCommand::class)->args([new Reference($port), new Reference(MediaLibrary::class)])->tag('console.command');
+        $services->set(OrientationCommand::class)->args([new Reference($port), new Reference(MediaLibrary::class)])->tag('console.command');
         $services->set(PurgeCommand::class)->args([new Reference(MediaPurge::class)])->tag('console.command');
 
         if (class_exists(ConstraintValidator::class)) {

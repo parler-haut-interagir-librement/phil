@@ -25,6 +25,7 @@ use Phil\MediaBundle\Domain\Repository\DerivedFilesDeletionRepository;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use Phil\MediaBundle\Infrastructure\Admin\ExplorerAccess;
 use Phil\MediaBundle\Infrastructure\Admin\MediaAdminController;
+use Phil\MediaBundle\Infrastructure\Console\OrientationCommand;
 use Phil\MediaBundle\Infrastructure\Console\PlaceholdersCommand;
 use Phil\MediaBundle\Infrastructure\Console\PurgeCommand;
 use Phil\MediaBundle\Infrastructure\CreationDisclosure\CreationDisclosureSourceType;
@@ -80,7 +81,7 @@ final class PhilMediaBundleTest extends TestCase
         $repository = new Reference(MediaRepository::class);
 
         self::assertSame('phil_media', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineMediaRepository::class, BinaryKeysListener::class, FilesystemStorage::class, GdImageProcessor::class, UrlSigner::class, DoctrineMediaReferences::class, SvgMinifier::class, SanitizingSvgPurifier::class, CreationDisclosureSourceType::class, DoctrineDerivedFilesDeletionRepository::class, MediaLibrary::class, MediaPurge::class, PurgeMediaHandler::class, MediaSchedule::class, MediaController::class, PlaceholdersCommand::class, PurgeCommand::class, MediaFileValidator::class, MediaPickerType::class, MediaExtension::class, ExplorerAccess::class, MediaAdminController::class, ResponsiveImages::class, MediaImageProviderFactory::class, MediaFieldConfigurator::class, Img::class, Picture::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineMediaRepository::class, BinaryKeysListener::class, FilesystemStorage::class, GdImageProcessor::class, UrlSigner::class, DoctrineMediaReferences::class, SvgMinifier::class, SanitizingSvgPurifier::class, CreationDisclosureSourceType::class, DoctrineDerivedFilesDeletionRepository::class, MediaLibrary::class, MediaPurge::class, PurgeMediaHandler::class, MediaSchedule::class, MediaController::class, PlaceholdersCommand::class, OrientationCommand::class, PurgeCommand::class, MediaFileValidator::class, MediaPickerType::class, MediaExtension::class, ExplorerAccess::class, MediaAdminController::class, ResponsiveImages::class, MediaImageProviderFactory::class, MediaFieldConfigurator::class, Img::class, Picture::class], array_keys($container->getDefinitions()));
         self::assertEquals([new Reference(MediaLibrary::class), new Reference(MediaExtension::class)], $container->getDefinition(MediaImageProviderFactory::class)->getArguments());
         self::assertSame(['ux_image.provider_factory' => [['provider' => 'phil-media']]], $container->getDefinition(MediaImageProviderFactory::class)->getTags());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
@@ -151,6 +152,8 @@ final class PhilMediaBundleTest extends TestCase
         self::assertEquals([new Reference(MediaLibrary::class), new Reference(MediaExtension::class), $repository, new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(ResponsiveImages::class)->getArguments());
         self::assertEquals([$repository, new Reference(MediaLibrary::class)], $container->getDefinition(PlaceholdersCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(PlaceholdersCommand::class)->hasTag('console.command'));
+        self::assertEquals([$repository, new Reference(MediaLibrary::class)], $container->getDefinition(OrientationCommand::class)->getArguments());
+        self::assertTrue($container->getDefinition(OrientationCommand::class)->hasTag('console.command'));
 
         foreach (['Img' => Img::class, 'Picture' => Picture::class] as $name => $component) {
             self::assertEquals([new Reference(ResponsiveImages::class)], $container->getDefinition($component)->getArguments());

@@ -104,6 +104,34 @@ final class PngXmp
         }
     }
 
+    /**
+     * The TIFF structure of the `eXIf` chunk, wherever it is; empty without one.
+     */
+    public static function exif(string $image): string
+    {
+        $offset = 8;
+
+        while ('' !== ($type = substr($image, $offset + 4, 4)) && 'IEND' !== $type) {
+            $length = Bytes::bigEndian($image, $offset, 4);
+
+            if ('eXIf' === $type) {
+                return substr($image, $offset + 8, $length);
+            }
+
+            $offset += 12 + $length;
+        }
+
+        return '';
+    }
+
+    /**
+     * An image without EXIF, given this one after its header, `IHDR`, always 13 bytes long.
+     */
+    public static function withExif(string $image, string $exif): string
+    {
+        return substr($image, 0, 33).self::chunk('eXIf', $exif).substr($image, 33);
+    }
+
     private static function chunk(string $type, string $data): string
     {
         return pack('N', \strlen($data)).$type.$data.pack('N', crc32($type.$data));

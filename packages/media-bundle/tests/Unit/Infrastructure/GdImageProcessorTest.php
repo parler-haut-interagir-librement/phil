@@ -12,9 +12,11 @@ use Phil\MediaBundle\Application\Transform\Heighten;
 use Phil\MediaBundle\Application\Transform\Resize;
 use Phil\MediaBundle\Application\Transform\Widen;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Media\Orientation;
 use Phil\MediaBundle\Infrastructure\Image\BinaryEncoder;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Oriented;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -283,6 +285,50 @@ final class GdImageProcessorTest extends TestCase
                 self::assertStringContainsString($message, $invalidMedia->getMessage());
             }
         }
+    }
+
+    public function testAPhotoIsRenderedUprightWhateverItsOrientation(): void
+    {
+        $processor = new GdImageProcessor();
+
+        foreach (Orientation::cases() as $orientation) {
+            foreach ([Oriented::jpeg($orientation), Oriented::avif($orientation)] as $photo) {
+                self::assertSame([96, 48, Oriented::QUARTERS], Oriented::seen($processor->render($photo, ImageFormat::original(), [0.5, 0.5], 'png')), $orientation->name);
+                self::assertSame([48, 24, Oriented::QUARTERS], Oriented::seen($processor->render($photo, ImageFormat::transforming('half', [Widen::of(48)]), [0.5, 0.5], 'png')), $orientation->name);
+                // Around a focal point of the upright picture: its green quarter alone.
+                self::assertSame([20, 20, ['green', 'green', 'green', 'green']], Oriented::seen($processor->render($photo, ImageFormat::transforming('corner', [Crop::of(20, 20)]), [1.0, 0.0], 'png')), $orientation->name);
+            }
+        }
+    }
+
+    public function testEveryPixelAndItsTransparencyIsTurned(): void
+    {
+        $processor = new GdImageProcessor();
+        $formats = [
+            ImageFormat::original(),
+            ImageFormat::transforming('part', [Crop::of(4, 2)]),
+            ImageFormat::transforming('steps', [Crop::of(5, 4), Crop::of(2, 3)]),
+            ImageFormat::transforming('wide', [Expand::of(12, 8)]),
+        ];
+
+        foreach ($formats as $format) {
+            $expected = $this->pixels($processor->render(Oriented::png(Orientation::Upright, false), $format, [0.1, 0.8], 'png'));
+
+            foreach (Orientation::cases() as $orientation) {
+                self::assertSame($expected, $this->pixels($processor->render(Oriented::png($orientation), $format, [0.1, 0.8], 'png')), $format->name.' '.$orientation->name);
+            }
+        }
+    }
+
+    /**
+     * @return list<list<int>> by row
+     */
+    private function pixels(string $image): array
+    {
+        $decoded = imagecreatefromstring($image);
+        self::assertInstanceOf(GdImage::class, $decoded);
+
+        return array_map(static fn (int $y): array => array_map(static fn (int $x): int => (int) imagecolorat($decoded, $x, $y), range(0, imagesx($decoded) - 1)), range(0, imagesy($decoded) - 1));
     }
 
     /**

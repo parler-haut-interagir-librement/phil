@@ -9,7 +9,9 @@ use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\ImageProcessor;
 use Phil\MediaBundle\Application\Transform\Geometry;
 use Phil\MediaBundle\Application\Transform\Step;
+use Phil\MediaBundle\Application\Xmp\ImageOrientation;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Phil\MediaBundle\Domain\Media\Orientation;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
@@ -93,13 +95,17 @@ final readonly class VipsImageProcessor implements ImageProcessor
             throw InvalidMedia::because(\sprintf('An image of %d × %d pixels is larger than the %d pixels rendered at most.', $size[0], $size[1], $this->maxPixels));
         }
 
-        $steps = $format->steps(Geometry::of($size[0], $size[1], $focalPoint[0], $focalPoint[1]), $this->maxPixels);
+        $orientation = ImageOrientation::read($image);
+        [$width, $height] = $orientation->size($size[0], $size[1]);
+        $steps = $format->steps(Geometry::of($width, $height, $focalPoint[0], $focalPoint[1]), $this->maxPixels);
         $directory = sys_get_temp_dir().'/phil-media-vips-'.sodium_bin2hex(random_bytes(8));
         mkdir($directory, 0o700);
 
         try {
             file_put_contents($directory.'/source', $image);
             $file = $this->run($directory, 'colourspace', $directory.'/source', ['srgb']);
+            // libvips turns an AVIF image as it loads it, and no other.
+            $file = \IMAGETYPE_AVIF === $size[2] ? $file : $this->turn($directory, $file, $orientation);
             $bands = (int) $this->tool([$this->header, '-f', 'bands', $file]);
 
             foreach ($steps as [$step, $geometry]) {
@@ -127,6 +133,15 @@ final readonly class VipsImageProcessor implements ImageProcessor
         } finally {
             new Filesystem()->remove($directory);
         }
+    }
+
+    private function turn(string $directory, string $file, Orientation $orientation): string
+    {
+        if ($orientation->mirrors()) {
+            $file = $this->run($directory, 'flip', $file, ['horizontal']);
+        }
+
+        return 0 === $orientation->degrees() ? $file : $this->run($directory, 'rot', $file, ['d'.$orientation->degrees()]);
     }
 
     /**

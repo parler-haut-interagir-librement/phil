@@ -11,6 +11,7 @@ use Phil\CreationDisclosure\DigitalSourceType;
 use Phil\CreationDisclosure\GenerativeAi;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Media\AiDisclosure;
+use Phil\MediaBundle\Domain\Media\Orientation;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Symfony\Component\Uid\Uuid;
 
@@ -211,6 +212,24 @@ final class Media
     public function aiDisclosure(): AiDisclosure
     {
         return $this->aiDisclosure;
+    }
+
+    /**
+     * Leaves the medium without its tiny preview, to be rendered again.
+     */
+    public function forgetPreview(): void
+    {
+        $this->placeholder = null;
+    }
+
+    /**
+     * Corrects what was recorded from the file as its pixels are kept to the picture upright: its width, its height and
+     * its focal point.
+     */
+    public function turn(Orientation $orientation): void
+    {
+        [$this->width, $this->height] = $orientation->size($this->width, $this->height);
+        [$this->focalX, $this->focalY] = $orientation->point($this->focalX, $this->focalY);
     }
 
     /**

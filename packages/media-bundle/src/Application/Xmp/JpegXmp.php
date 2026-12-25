@@ -16,6 +16,8 @@ final class JpegXmp
     /** What opens the `APP1` segment of an XMP packet. */
     private const string HEADER = "http://ns.adobe.com/xap/1.0/\0";
 
+    private const string EXIF = "Exif\0\0";
+
     /** The segments dropped: `APP1` (EXIF, XMP), `APP13` (IPTC) and `COM`. */
     private const array DROPPED = [0xE1, 0xED, 0xFE];
 
@@ -117,6 +119,49 @@ final class JpegXmp
         }
 
         return null;
+    }
+
+    /**
+     * The TIFF structure of the first EXIF segment before the image data; empty without one.
+     */
+    public static function exif(string $image): string
+    {
+        $offset = 2;
+
+        while ("\xFF" === ($image[$offset] ?? null)) {
+            $marker = Bytes::bigEndian($image, $offset + 1, 1);
+
+            if (0xFF === $marker) {
+                // A fill byte before a marker.
+                ++$offset;
+
+                continue;
+            }
+
+            if (0xDA === $marker) {
+                return '';
+            }
+
+            $size = Bytes::bigEndian($image, $offset + 2, 2);
+
+            if (0xE1 === $marker && self::EXIF === substr($image, $offset + 4, 6)) {
+                return substr($image, $offset + 10, $size - 8);
+            }
+
+            $offset += 2 + $size;
+        }
+
+        return '';
+    }
+
+    /**
+     * An image without EXIF, given this one after its `JFIF` header.
+     */
+    public static function withExif(string $image, string $exif): string
+    {
+        $at = "\xFF\xE0" === substr($image, 2, 2) ? 4 + Bytes::bigEndian($image, 4, 2) : 2;
+
+        return substr($image, 0, $at)."\xFF\xE1".pack('n', \strlen($exif) + 8).self::EXIF.$exif.substr($image, $at);
     }
 
     /**

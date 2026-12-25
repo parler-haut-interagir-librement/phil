@@ -106,6 +106,19 @@ passes `max_pixels`, itself and every canvas its format draws, reaches libvips, 
 with `VIPS_BLOCK_UNTRUSTED` set, for a minute at most. With `processor: vips` and no `vips` found, the processor fails
 on its first use with `InvalidMedia`.
 
+## Orientation
+
+A phone keeps a photo as its sensor read it and notes how it was held. A rendering is the picture upright: its format,
+its crop and the focal point all count from that picture, never from the pixels as the file keeps them.
+
+| Type | Where the orientation is read |
+|---|---|
+| JPEG, PNG, WebP | the `Orientation` tag of its EXIF, 1 to 8; any other value is upright |
+| AVIF | the `irot` and `imir` properties of its main image; its EXIF orientation is not applied, as the format asks |
+
+The photos kept by a version before 0.7.2 are corrected by a command: see [Photos kept on their
+side](library.md#photos-kept-on-their-side).
+
 ## Metadata of the renderings
 
 A rendering carries no metadata of the original: EXIF, its GPS position and camera serial number, the original's XMP

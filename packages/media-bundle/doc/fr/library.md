@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b000265e95c5365a09cec2756e9473e3a2f261bbb7efcc6a9b03fb579b5ed959 -->
+<!-- phil-dev source-sha256=a6a80e0f1db320add987817bad762c92783f2c5dda92d9caaa980ebd96f89079 -->
 # La médiathèque
 
 `MediaLibrary` est le service qu'appelle une application ; `MediaRepository` enregistre ce qu'il change.
@@ -148,6 +148,9 @@ nouveau, si bien que pas un pixel ne change :
 | AVIF | les octets des éléments `Exif` et `mime`, XMP compris, remplacés par des zéros sur place | chaque boîte et chaque décalage, l'image |
 | GIF | les commentaires, toute extension d'application sauf la boucle d'une animation (`NETSCAPE2.0`, `ANIMEXTS1.0`), tout ce qui suit la fin | les images, la boucle, le texte simple |
 
+Une photo JPEG, PNG ou WebP qui n'est pas gardée droite reçoit de nouveau une étiquette EXIF, son orientation, sans
+laquelle un navigateur la montrerait couchée.
+
 Un média qui déclare comment il a été fait garde cette seule propriété, son type de source numérique, réécrite comme
 dans ses rendus (voir [Images](images.md)). Le fichier épuré est gardé à côté des formats de sa version et relu ; il est
 supprimé avec eux. Ce qu'une version antérieure à 0.7 gardait, sous la clé `original-public`, est supprimé sans être lu
@@ -158,6 +161,30 @@ rien non plus ; une image GIF qu'il ne sait pas suivre est refusée, et son adre
 PDF compris, est servi tel quel : voyez ses pièces jointes dans l'[explorateur de
 fichiers](admin.md#les-pièces-jointes-dun-pdf). `MediaLibrary::original()`, `readOriginal()` et `copyOriginalTo()`
 donnent toujours le fichier tel qu'il a été téléversé, pour l'usage de l'application.
+
+## Les photos gardées couchées
+
+Avant 0.7.2, l'orientation d'une photo n'était pas lue : sa largeur et sa hauteur étaient celles du fichier, et elle
+était rendue couchée. Après la mise à jour, lancez cette commande une fois :
+
+```bash
+bin/console phil:media:orientation --dry-run  # how many photos are to be turned
+bin/console phil:media:orientation            # corrects them
+```
+
+Elle lit l'original de chaque image et, pour chacune qui n'est pas gardée droite :
+
+- corrige la largeur et la hauteur notées, et rend de nouveau son aperçu minuscule ;
+- déplace le point focal au même endroit de l'image droite, quand la photo était tournée d'un quart de tour ;
+- supprime les rendus et l'original public de sa version actuelle, refaits à leur prochaine demande.
+
+Les originaux ne changent pas. Un demi-tour, un miroir ou une photo carrée garde sa largeur et sa hauteur, et rien de
+noté ne dit si son point focal a été choisi avant la correction : la commande le laisse et nomme le média, pour que vous
+le regardiez. Lancée de nouveau, elle ne tourne rien deux fois et refait les rendus des mêmes photos.
+
+Les adresses ne changent pas. Un cache partagé redemande à l'application et reçoit la photo droite, mais un navigateur
+qui a déjà un rendu le garde jusqu'à un an : `MediaLibrary::replace()` avec le même fichier donne de nouvelles adresses à
+un média, quand cela compte.
 
 ## Supprimer
 

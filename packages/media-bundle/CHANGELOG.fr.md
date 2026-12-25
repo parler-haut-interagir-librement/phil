@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a38b9bd5080b915981300f51aab9296920859e3e3c8c11070b31cdb38939ea44 -->
+<!-- phil-dev source-sha256=62bbe06a3bff014ffd17bf5d1d93194aecd3c60113ced1c856959f4a799bc89e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/media-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.2-alpha.
+
+Lancez `bin/console phil:media:orientation` une fois après la mise à jour : elle corrige les photos gardées avant elle.
+
+### Ajouté
+
+- `phil:media:orientation` (`OrientationCommand`), `MediaLibrary::orientation()` et `MediaLibrary::straighten()` : les
+  photos gardées couchées voient leur largeur, leur hauteur, leur aperçu minuscule et leur point focal corrigés, et leurs
+  rendus supprimés, pour être rendus droits. La commande nomme les médias dont le point focal est à regarder ;
+  `--dry-run` ne fait que compter les photos. `Domain\Media\Orientation`, `Media::turn()` et
+  `Media::forgetPreview()` viennent avec elle.
+
+### Corrigé
+
+- Une photo est rendue droite : l'orientation qu'un téléphone écrit dans l'EXIF d'une image JPEG, PNG ou WebP, et dans
+  les propriétés `irot` et `imir` d'une image AVIF, était ignorée par GD, et par libvips sauf pour l'AVIF. Une photo
+  prise le téléphone debout était donc rendue couchée, comme ses recadrages et son point focal.
+- La largeur et la hauteur notées au téléversement sont celles de l'image droite, pour les images HEIC et TIFF aussi :
+  elles étaient échangées pour une photo tournée d'un quart de tour.
+- L'original servi au public garde son orientation, seule étiquette EXIF réécrite : sans elle, un navigateur montrait
+  couchée la photo épurée.
+- L'`ETag` des fichiers servis change une fois, pour qu'un cache partagé laisse tomber les rendus couchés.
 
 ## 0.7.1-alpha - 2026-12-22
 

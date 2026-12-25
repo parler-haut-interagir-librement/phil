@@ -6,6 +6,30 @@ All notable changes to `phil/media-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.2-alpha.
+
+Run `bin/console phil:media:orientation` once after the update: it corrects the photos kept before it.
+
+### Added
+
+- `phil:media:orientation` (`OrientationCommand`), `MediaLibrary::orientation()` and `MediaLibrary::straighten()`: the
+  photos kept on their side get their width, height, tiny preview and focal point corrected, and their renderings
+  deleted, to be rendered upright. The command names the media whose focal point is to be looked at; `--dry-run` only
+  counts the photos. `Domain\Media\Orientation`, `Media::turn()` and `Media::forgetPreview()` come with it.
+
+### Fixed
+
+- A photo is rendered upright: the orientation a phone writes in the EXIF of a JPEG, PNG or WebP image, and in the
+  `irot` and `imir` properties of an AVIF image, was ignored by GD, and by libvips but for AVIF, so that a photo taken
+  with the phone upright was rendered on its side, and its crops and focal point with it.
+- The width and height recorded at upload are those of the picture upright, for HEIC and TIFF images too: they were
+  exchanged for a photo turned by a quarter.
+- The original served to the public keeps its orientation, the only EXIF tag written back: without it, a browser showed
+  the stripped photo on its side.
+- The `ETag` of the files served changes once, so that a shared cache lets go of the renderings on their side.
+
 ## 0.7.1-alpha - 2026-12-22
 
 ### Changed
