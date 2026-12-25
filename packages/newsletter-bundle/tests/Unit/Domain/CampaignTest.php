@@ -66,6 +66,15 @@ final class CampaignTest extends TestCase
         self::assertSame([CampaignStatus::Sent, $at, $at], [$restored->status, $restored->scheduledAt, $restored->sentAt]);
     }
 
+    public function testTheApprovalOfADraftIsWithdrawn(): void
+    {
+        $campaign = new Campaign('c', Site::default(), 'l', 'S', 'B');
+        $campaign->approve('bob', new DateTimeImmutable('@1800000000'), false);
+        $campaign->withdrawApproval();
+
+        self::assertNull($campaign->approval);
+    }
+
     public function testABodyIsBoundedInBytes(): void
     {
         // Two bytes a character: the bound is one of bytes.
