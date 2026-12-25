@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8617f79c5c0d8beaa3b157783b9224f0483bad2b6cc9667b8bd258d306c3c44 -->
+<!-- phil-dev source-sha256=2507c4813727840e81b3ba72a1bffb7026b35938198e10c3dfb078e9af50454a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/roadmap-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

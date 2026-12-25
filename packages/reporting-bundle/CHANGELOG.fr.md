@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=984da259ed132066dfb51ab460f296bddd0df435cce3fdfb61662ac63916e1d6 -->
+<!-- phil-dev source-sha256=e9e85d795328a6d55de035554525ba80ee9517e698a0b7d42d26bebc07b4b3f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.4.5-alpha.
 - Une cellule CSV ou TSV qui commence par un saut de ligne, ou par l'un des signes `=`, `+`, `-` et `@` en pleine
   largeur, que certains tableurs lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi : elle
   pouvait s'exécuter comme une formule.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.4.4-alpha - 2026-12-22
 

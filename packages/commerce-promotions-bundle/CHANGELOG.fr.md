@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e499de47e382550cd510fedb1bc16ff0fef34aefc45c4a8894d98da35a5ec31a -->
+<!-- phil-dev source-sha256=8c86865838c6e8979116fe76430925589f3f27ab0fd4f4ca857262709b1b49d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 - Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+- Exige au moins `phil/commerce-catalog-bundle` 0.3.2-alpha, sa dernière version de sécurité ; les versions antérieures,
+  qui acceptent un `phil/redirects-bundle` dont l'export CSV pouvait exécuter une cellule comme une formule, ne sont
+  plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-18
 

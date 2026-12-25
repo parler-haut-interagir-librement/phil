@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=572b9ad8bac5bc7d9890684d1eb57151210b6bf8408047aace660a822bc02e99 -->
+<!-- phil-dev source-sha256=ffe1da0548a5c39d446576dc6e0fa548dff6823e8015e24704029da27ac415d2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,9 @@ La prochaine version est la 0.2.1-alpha.
 ### Modifié
 
 - Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Exige au moins `phil/commerce-catalog-bundle` 0.3.2-alpha, sa dernière version de sécurité ; les versions antérieures,
+  qui acceptent un `phil/redirects-bundle` dont l'export CSV pouvait exécuter une cellule comme une formule, ne sont
+  plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-18
 

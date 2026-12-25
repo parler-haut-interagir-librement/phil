@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc8b434d9a5fab581bece087fc1359e7fe6d0c251939976cb66d71d03cf5874c -->
+<!-- phil-dev source-sha256=c1bc30414c308d8b4fd62c15cc682d599af46a56d6570bf6f3edbee669d87a59 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,8 @@ La prochaine version est la 0.2.0-alpha.
   côté de la commande ; la réponse des deux formulaires invite à refaire la demande quand rien n'arrive.
 - Les dépendances de développement acceptent `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+- La recette Flex de cette version est `recipe/0.2`, avec `public_origin` en commentaire parmi les pages ; `recipe/0.1`
+  reste telle que publiée.
 
 ### Corrigé
 

@@ -6,9 +6,6 @@ phil_email_templates:
     # from: 'Shop <shop@example.com>'
     # brand: { name: 'Shop', logo: 'https://example.com/logo.png' }
     # embeds: { directory: '%kernel.project_dir%/email_templates/images' }
-    # commercial:
-    #     templates: [promotion]
-    #     sender: { name: '', mailing_address: '', contact: '' } # one site; with several: sites: { <site>: { … } }
     admin:
         enabled: false
         role: ROLE_ADMIN

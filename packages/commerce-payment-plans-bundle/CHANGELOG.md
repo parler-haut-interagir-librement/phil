@@ -6,9 +6,7 @@ All notable changes to `phil/commerce-payment-plans-bundle` will be documented i
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Added
 

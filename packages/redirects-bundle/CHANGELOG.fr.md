@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64ad38654f4592b65545e3310de03e8890fa074ffcd572dbcefbb79d6ea81c3e -->
+<!-- phil-dev source-sha256=0aab18a30f43e44a13587592958aa0dd17f1d1356c979db6361844e3938e8b25 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.2.4-alpha.
 - Une cellule CSV qui commence par une tabulation, un retour à la ligne, ou l'un des signes `=`, `+`, `-` et `@` en
   pleine largeur, que certains tableurs lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi :
   elle pouvait s'exécuter comme une formule. Cette apostrophe est retirée quand le fichier est relu.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.2.3-alpha - 2026-12-22
 

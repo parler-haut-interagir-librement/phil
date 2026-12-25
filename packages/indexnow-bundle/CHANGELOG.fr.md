@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4eac38f0339ce46bc3a49243c46b9cb771b8a41ed78c58f7868892525a69ebf3 -->
+<!-- phil-dev source-sha256=d7d547eb4f2061973e23bca96be5ea6a19908dfef321a352d2ee9d2833d2ed62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/indexnow-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

@@ -4,10 +4,9 @@ phil_digital_downloads:
     # Write this class, a Phil\DigitalDownloads\Contract\Catalog of the products on sale: the container does not build
     # until it exists.
     catalog: App\Shop\DownloadCatalog
-    # The download pages and their emails, with the address they are sent from, the canonical address of the site that
-    # their links point to and the directory of the files; then import '@PhilDigitalDownloadsBundle/config/routes.php' in config/routes.
+    # The download pages and their emails, with the address they are sent from and the directory of the files; then
+    # import '@PhilDigitalDownloadsBundle/config/routes.php' in config/routes.
     # pages:
     #     enabled: true
     #     from: shop@example.org
-    #     public_origin: https://shop.example.org
     #     directory: '%kernel.project_dir%/var/downloads'

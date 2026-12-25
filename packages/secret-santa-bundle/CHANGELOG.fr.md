@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b4cd18755801753056b97bf363d4814bfe4f50406136843df717096e15d3ffa -->
+<!-- phil-dev source-sha256=6bc52cebc262693ac05e11e09b0f3e1b3316231de5fb9a1c50b46f511863c5c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/secret-santa-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 
