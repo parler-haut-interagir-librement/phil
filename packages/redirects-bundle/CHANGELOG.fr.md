@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e3d886244742b0075c863d17de7a07e561454886be6a671e64702b580545fd8 -->
+<!-- phil-dev source-sha256=64ad38654f4592b65545e3310de03e8890fa074ffcd572dbcefbb79d6ea81c3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/redirects-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Sécurité
+
+- Une cellule CSV qui commence par une tabulation, un retour à la ligne, ou l'un des signes `=`, `+`, `-` et `@` en
+  pleine largeur, que certains tableurs lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi :
+  elle pouvait s'exécuter comme une formule. Cette apostrophe est retirée quand le fichier est relu.
 
 ## 0.2.3-alpha - 2026-12-22
 

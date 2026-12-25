@@ -108,6 +108,7 @@ final class EuropeanCentralBankRateSourceTest extends TestCase
         yield 'empty' => [new MockResponse(''), 'the answer is not well-formed XML.'];
         yield 'a DTD' => [new MockResponse('<!DOCTYPE x [<!ENTITY a "b">]><x>&a;</x>'), 'the answer declares a DTD.'];
         yield 'a DTD in lower case' => [new MockResponse('<!doctype x><x/>'), 'the answer declares a DTD.'];
+        yield 'a DTD in UTF-16' => [new MockResponse("\xFF\xFE".implode("\0", str_split('<!DOCTYPE x [<!ENTITY a "b">]><x>&a;</x>'))."\0"), 'the answer declares a DTD.'];
         yield 'too large' => [new MockResponse(self::HEAD.str_repeat(' ', 2_097_152).self::TAIL), 'the answer is larger than 2 MiB.'];
     }
 

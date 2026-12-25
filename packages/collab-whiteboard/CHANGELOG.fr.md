@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0c5a1bb0f3048ac6981725b10929ec04236a5d242929fc6b71e0ec1f6fe9a0e -->
+<!-- phil-dev source-sha256=011f63fb395145cca9ffd9e6991888b1e1bdda65577f33236d89c92ab917e5a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.1.2-alpha.
   symfony/mercure 0.10, et par `topic` à un hub 0.x seulement. Elle écrivait toujours `topic`, qu'un hub 1.0 ne prend
   pas : aucun changement, pointeur laser ni vue du présentateur
   n'arrivait aux participants.
+
+### Sécurité
+
+- Le type de document d'un export SVG écrit en UTF-16 ou en UTF-32 est refusé aussi : il échappait au contrôle, qui
+  cherche `<!DOCTYPE` dans les octets, et une entité de 100 ko nommée 5 000 fois donnait 500 Mo de texte.
 
 ## 0.1.1-alpha - 2026-12-22
 

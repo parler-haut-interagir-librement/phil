@@ -27,7 +27,7 @@ final readonly class Headers
         $fields = [];
         $current = null;
 
-        foreach (explode("\n", str_replace("\r\n", "\n", $text)) as $line) {
+        foreach (Lines::of($text) as $line) {
             if (null !== $current && ('' !== $line && (' ' === $line[0] || "\t" === $line[0]))) {
                 $current[1] .= ' '.trim($line);
 
@@ -39,9 +39,13 @@ final readonly class Headers
                 $current = null;
             }
 
+            if (\count($fields) >= $limit) {
+                return new self($fields);
+            }
+
             $colon = strpos($line, ':');
 
-            if (false !== $colon && \count($fields) < $limit && 1 === preg_match('/^[!-9;-~]+$/', substr($line, 0, $colon))) {
+            if (false !== $colon && 1 === preg_match('/^[!-9;-~]+$/', substr($line, 0, $colon))) {
                 $current = [substr($line, 0, $colon), substr($line, $colon + 1)];
             }
         }

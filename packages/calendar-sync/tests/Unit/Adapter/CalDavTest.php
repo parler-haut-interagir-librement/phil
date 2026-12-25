@@ -83,6 +83,7 @@ final class CalDavTest extends TestCase
         yield 'not xml' => ['<multistatus'];
         yield 'doctype' => ['<?xml version="1.0"?><!DOCTYPE d [<!ENTITY x "y">]><d:multistatus xmlns:d="DAV:"/>'];
         yield 'doctype in any case' => ['<?xml version="1.0"?><!doctype d><d:multistatus xmlns:d="DAV:"/>'];
+        yield 'doctype in UTF-16' => ["\xFF\xFE".implode("\0", str_split('<!DOCTYPE d [<!ENTITY x "y">]><d:multistatus xmlns:d="DAV:"/>'))."\0"];
     }
 
     #[DataProvider('badMultistatus')]

@@ -113,6 +113,13 @@ final class FiltersAndCsvTest extends TestCase
         self::assertSame(3, AuditCsv::write($all, [$first, $second, $changed], 3));
         self::assertStringEndsWith("'-1,".$second->hash.','.str_repeat('0', 64).",no\r\n", $this->contents($all));
 
+        $rows = static function () use ($first, $second): iterable {
+            yield $first;
+            yield $second;
+            self::fail('A row is read after the writing stopped.');
+        };
+        self::assertSame(1, AuditCsv::write($this->memory(), $rows(), 1));
+
         $none = $this->memory();
         self::assertSame(0, AuditCsv::write($none, [], 5));
         self::assertSame(implode(',', AuditCsv::HEADER)."\r\n", $this->contents($none));
@@ -130,6 +137,11 @@ final class FiltersAndCsvTest extends TestCase
             self::assertSame(1, AuditCsv::write($short, [$first, $second, $changed], 5), 'The writing stops where the stream does.');
             self::assertCount(2, TwoLineStream::$taken);
 
+            $short = fopen('two-lines://export', 'w');
+            self::assertNotFalse($short);
+            stream_set_write_buffer($short, 0);
+            self::assertSame(1, AuditCsv::write($short, $rows(), 5), 'No row is read once the stream refused one.');
+
             TwoLineStream::$refuse = 1;
             $refused = fopen('two-lines://export', 'w');
             self::assertNotFalse($refused);
@@ -141,11 +153,11 @@ final class FiltersAndCsvTest extends TestCase
             stream_wrapper_unregister('two-lines');
         }
 
-        foreach (['=1+1', '+1', '-1', '@SUM(A1)', "\tx", "\rx", "\nx"] as $formula) {
+        foreach (['=1+1', '+1', '-1', '@SUM(A1)', "\tx", "\rx", "\nx", "\u{FF1D}1", "\u{FF0B}1", "\u{FF0D}1", "\u{FF20}A1"] as $formula) {
             self::assertSame("'".$formula, AuditCsv::cell($formula));
         }
 
-        foreach (['', 'acct-7', 'a=b', '1-2', ' =1'] as $plain) {
+        foreach (['', 'acct-7', 'a=b', '1-2', ' =1', "\u{FF1C}1", "a\u{FF1D}1"] as $plain) {
             self::assertSame($plain, AuditCsv::cell($plain));
         }
     }

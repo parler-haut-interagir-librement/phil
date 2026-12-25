@@ -6,6 +6,15 @@ All notable changes to `phil/currency-display` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- The document type of the file of the European Central Bank written in UTF-16 or UTF-32 is refused too: it escaped
+  the check, which looks for `<!DOCTYPE` in the bytes, and an entity of 100 KB named 5,000 times gave 500 MB of text.
+
 ## 0.1.3-alpha - 2026-12-22
 
 ### Security

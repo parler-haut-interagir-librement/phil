@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CalendarSync\Adapter;
 
 use DOMDocument;
+use DOMDocumentType;
 use DOMNode;
 use DOMXPath;
 use Override;
@@ -136,6 +137,11 @@ final readonly class CalDav implements BusySource, CalendarDestination
 
         // A document type is refused before the text is parsed, so that no entity it declares is ever expanded.
         if ('' === $body || false !== stripos($body, '<!DOCTYPE') || !$document->loadXML($body, \LIBXML_NONET | \LIBXML_NOERROR | \LIBXML_NOWARNING)) {
+            throw InvalidCalendarData::because('A CalDAV answer is an XML multistatus without a document type.');
+        }
+
+        // Checked again on the tree: a document in UTF-16 or UTF-32 hides its declaration from the search above.
+        if ($document->doctype instanceof DOMDocumentType) {
             throw InvalidCalendarData::because('A CalDAV answer is an XML multistatus without a document type.');
         }
 

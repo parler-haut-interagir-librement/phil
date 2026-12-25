@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=405e8b0bd66f7d53795afeccc1479629202d66fbb2d25fb4a0387adf8453480e -->
+<!-- phil-dev source-sha256=0e3182edc3e41ceb03931508c027950942ea1599a36c1763bdcc60fa2cda4629 -->
 <!-- phil-dev source-sha256=0 -->
 # Utilisation
 
@@ -71,8 +71,8 @@ Le jour est celui de l'instantané : jamais dans l'avenir, toujours après la de
 réécrite ; une correction est une version plus récente, et la précédente reste disponible telle quelle.
 
 Le fichier CSV suit la RFC 4180 : UTF-8 sans indicateur d'ordre des octets, une ligne d'en-tête des noms de champs,
-des fins de ligne CRLF. Une cellule texte qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot est
-précédée d'une apostrophe, pour qu'un tableur l'affiche plutôt que de l'exécuter.
+des fins de ligne CRLF. Une cellule texte qui commence par `=`, `+`, `-`, `@`, l'un de ces signes en pleine largeur, une
+tabulation ou un retour à la ligne est précédée d'une apostrophe, pour qu'un tableur l'affiche plutôt que de l'exécuter.
 
 ## Agrégats de renseignements personnels
 

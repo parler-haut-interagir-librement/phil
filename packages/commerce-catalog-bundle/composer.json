@@ -50,7 +50,7 @@
         "phil/custom-fields-bundle": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/product-feeds": "^0.1@dev",
-        "phil/redirects-bundle": "^0.1.4@dev || ^0.2@dev",
+        "phil/redirects-bundle": "^0.2.4@dev",
         "phil/resource": "^0.1@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
@@ -67,6 +67,7 @@
     },
     "conflict": {
         "phil/commerce-logistics-bundle": "<0.1.1",
+        "phil/redirects-bundle": "<0.2.4",
         "symfony/http-foundation": "<8.2.2",
         "symfony/http-kernel": "<8.2.2",
         "symfony/routing": "<8.2.2"

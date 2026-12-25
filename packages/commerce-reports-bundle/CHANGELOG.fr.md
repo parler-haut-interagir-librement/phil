@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cffc2fcdc9a56bb55e913b28278d1002ca6a0fb110104491f4a252dcfaf04b2f -->
+<!-- phil-dev source-sha256=5798f39fabba733b1afcafdbcaf2a57432280e59aac0ddd78df90ad23764db7c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.2.4-alpha.
 
 - Les dépendances de développement prennent `phil/commerce-pos-bundle` 0.5, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/reporting-bundle` 0.4.5-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.2.3-alpha - 2026-12-22
 

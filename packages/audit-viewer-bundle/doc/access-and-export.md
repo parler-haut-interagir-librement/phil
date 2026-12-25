@@ -45,8 +45,8 @@ access policy refuses is not written, so an export may hold fewer rows than were
 `intact` is `yes` or `no`, whether the row matches its hash. The response is an attachment named after the instant
 (`audit-20261108-110200.csv`), `text/csv` in UTF-8, `nosniff`, private and not stored.
 
-A cell that starts with `=`, `+`, `-`, `@`, a tab, a carriage return or a line feed is written after a `'`: a
-spreadsheet would read it as a formula, and a payload written by anyone must not run when the file is opened.
+A cell that starts with `=`, `+`, `-`, `@`, one of these signs in full width, a tab, a carriage return or a line feed
+is written after a `'`: a spreadsheet would read it as a formula, and a payload written by anyone must not run when the file is opened.
 
 ## Reads recorded
 

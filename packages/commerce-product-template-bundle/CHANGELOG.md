@@ -6,6 +6,15 @@ All notable changes to `phil/commerce-product-template-bundle` will be documente
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- A CSV cell that starts with a line feed, or with one of the signs `=`, `+`, `-` and `@` in full width, which some
+  spreadsheets read as the ASCII ones, is written after an apostrophe too: it could run as a formula.
+
 ## 0.2.0-alpha - 2026-12-18
 
 ### Changed

@@ -18,6 +18,11 @@ The next version is 0.2.0-alpha.
 - `Webhook\ProviderBounce::wasSuppressed()` says that the provider kept the message because the address had bounced
   before and is on its own suppression list.
 
+### Security
+
+- The header lines of a message, the lines and parts of a multipart and the groups of a delivery status are read one
+  at a time, up to their limits: they were all put in an array first, and a message of 1 MB took 50 MB of memory.
+
 ## 0.1.0-alpha - 2026-11-11
 
 ### Added

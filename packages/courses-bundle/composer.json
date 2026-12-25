@@ -63,7 +63,7 @@
         "phil/notifications-bundle": "^0.8@dev",
         "phil/organizations-bundle": "^0.5@dev",
         "phil/privacy-bundle": "^0.6@dev",
-        "phil/reporting-bundle": "^0.4@dev",
+        "phil/reporting-bundle": "^0.4.5@dev",
         "phil/slug": "^0.1@dev",
         "phil/ux-kit-bundle": "^0.11@dev",
         "phpunit/phpunit": "^13.4",
@@ -92,6 +92,7 @@
         "phil/audit-bundle": "<0.4.2",
         "phil/certificates-bundle": "<0.4",
         "phil/notifications-bundle": "<0.8",
+        "phil/reporting-bundle": "<0.4.5",
         "symfony/security-core": "<8.2.2",
         "twig/twig": "<3.32.1"
     },

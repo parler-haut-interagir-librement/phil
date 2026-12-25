@@ -262,6 +262,7 @@ final class SvgExportTest extends TestCase
     {
         yield 'not XML' => ['<svg', 'An export of a board is an SVG image.'];
         yield 'a document type' => ['<!DOCTYPE svg><svg/>', 'An export of a board declares no document type.'];
+        yield 'a document type in UTF-16' => ["\xFF\xFE".implode("\0", str_split('<!DOCTYPE svg [<!ENTITY a "b">]><svg/>'))."\0", 'An export of a board declares no document type.'];
         yield 'an entity' => ['<svg><!entity x "y"></svg>', 'An export of a board declares no document type.'];
         yield 'no metadata' => ['<svg xmlns="http://www.w3.org/2000/svg"/>', 'The image carries no board.'];
         yield 'metadata of another namespace' => ['<svg><metadata>{}</metadata></svg>', 'The image carries no board.'];

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d729d03a5828ebfa3a4f4f43aef3a887ec61ec593eb29be027b630088849249b -->
+<!-- phil-dev source-sha256=b09abf7ceecc346ed0a59864f103c2f207d406f6dc23919c847667f9b208fea3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,9 @@ La prochaine version est la 0.4.0-alpha.
   recommencez avec un gestionnaire d'entités neuf.
 - Une réception envoyée deux fois n'ouvre plus ses couches de nouveau et n'ajoute plus ses unités au stock une seconde
   fois, même par deux requêtes en même temps.
+- Une cellule CSV qui commence par l'un des signes `=`, `+`, `-` et `@` en pleine largeur, que certains tableurs
+  lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi : elle pouvait s'exécuter comme une
+  formule.
 
 ## 0.3.1-alpha - 2026-12-22
 

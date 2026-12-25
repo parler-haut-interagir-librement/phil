@@ -23,6 +23,7 @@ The next version is 0.2.0-alpha.
 
 - Refuses `phil/analytics-bundle` before 0.4.1-alpha when installed, its latest security release; earlier versions are no
   longer accepted.
+- Requires `phil/redirects-bundle` 0.2.4-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.5-alpha - 2026-12-22
 

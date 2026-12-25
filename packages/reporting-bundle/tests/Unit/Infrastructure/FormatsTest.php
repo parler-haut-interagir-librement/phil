@@ -74,6 +74,16 @@ final class FormatsTest extends TestCase
         self::assertSame("[\n{\"a/b\":\"c/d\"}\n]\n", $this->write($format, [['c/d']], ['a/b']));
     }
 
+    public function testEveryFormulaStartIsNeutralInCsv(): void
+    {
+        foreach (["\n", "\u{FF1D}", "\u{FF0B}", "\u{FF0D}", "\u{FF20}"] as $start) {
+            self::assertStringContainsString("'".$start.'1', $this->write(new CsvFormat(), [[$start.'1']], ['a']));
+        }
+
+        self::assertSame("a\r\n\u{FF1C}1\r\n", $this->write(new CsvFormat(), [["\u{FF1C}1"]], ['a']));
+        self::assertSame("a\r\na\u{FF1D}1\r\n", $this->write(new CsvFormat(), [["a\u{FF1D}1"]], ['a']));
+    }
+
     public function testJsonGathersTheRowsInWritesOfEightKibibytes(): void
     {
         $rows = [];

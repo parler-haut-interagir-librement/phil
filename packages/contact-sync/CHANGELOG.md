@@ -17,6 +17,8 @@ The next version is 0.1.3-alpha.
   64 MiB by default. A page past them is left to the next pull, `complete` being false; a first page past them, or cards
   past them, throw `CardDavError`. A book whose cards hold more, large photos for example, needs a higher `maxBytes`
   (audit P-48).
+- The document type of a CardDAV answer written in UTF-16 or UTF-32 is refused too: it escaped the check, which looks
+  for `<!DOCTYPE` in the bytes, and an entity of 100 KB named 5,000 times gave 500 MB of text.
 
 ### Fixed
 

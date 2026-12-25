@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b39372a5a806aa6583a17f744e7ee3d83917fb27697e617a3a39fbb33ce78d6a -->
+<!-- phil-dev source-sha256=6aa4bc1e5056d10cbfbb973ae930fba48140e6c6406140df6735aee383d597e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,8 @@ La prochaine version est la 0.1.8-alpha.
 - Les 10 000 plages occupées qu'un calendrier donne au plus étaient comptées pour chaque `calendar-data` d'une réponse
   CalDAV : une réponse qui en avait beaucoup remplissait la mémoire avant que le tout soit refusé. Elles partagent
   maintenant un seul budget, comme les événements répétés (audit P-50).
+- Le type de document d'une réponse CalDAV écrit en UTF-16 ou en UTF-32 est refusé aussi : il échappait au contrôle,
+  qui cherche `<!DOCTYPE` dans les octets, et une entité de 100 ko nommée 5 000 fois donnait 500 Mo de texte.
 
 ### Corrigé
 

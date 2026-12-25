@@ -69,8 +69,8 @@ The day is the one of the snapshot: never in the future, always after the latest
 rewritten; a correction is a later version, and the earlier one stays available as it was.
 
 The CSV file follows RFC 4180: UTF-8 without a byte order mark, a header line of the field names, CRLF line endings.
-A text cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with an apostrophe, so that a
-spreadsheet shows it rather than runs it.
+A text cell that starts with `=`, `+`, `-`, `@`, one of these signs in full width, a tab or a line break is prefixed
+with an apostrophe, so that a spreadsheet shows it rather than runs it.
 
 ## Aggregates of personal information
 

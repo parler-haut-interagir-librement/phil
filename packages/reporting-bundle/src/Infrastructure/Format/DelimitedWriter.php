@@ -51,8 +51,11 @@ final readonly class DelimitedWriter
         $stream->writeFields($fields, $this->delimiter);
     }
 
+    /**
+     * The bytes are those of the full-width signs, which some spreadsheets read as the ASCII ones.
+     */
     private function neutral(string $cell): string
     {
-        return '' !== $cell && str_contains("=+-@\t\r", $cell[0]) ? "'".$cell : $cell;
+        return 1 === preg_match('/^(?:[=+\-@\t\r\n]|\xEF\xBC[\x9D\x8B\x8D\xA0])/', $cell) ? "'".$cell : $cell;
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81fdab396940f007a06ac8c412faa3a2523ffe1890cc28325ae56acf685b7e8e -->
+<!-- phil-dev source-sha256=369593288bafd947ea5c62cde62bd83b00f622b3d542a5af348d13c005221f26 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.2.0-alpha.
 
 - Refuse `phil/analytics-bundle` avant la 0.4.1-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
+- Exige `phil/redirects-bundle` 0.2.4-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.5-alpha - 2026-12-22
 

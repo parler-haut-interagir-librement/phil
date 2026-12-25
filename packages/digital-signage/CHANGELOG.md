@@ -16,6 +16,11 @@ The next version is 0.1.3-alpha.
   symfony/mercure 0.10, and with `topic` on a 0.x hub only. It always wrote `topic`, which a 1.0 hub does not take:
   the screens heard of a change only at their next reload.
 
+### Security
+
+- The document type of a Frab schedule written in UTF-16 or UTF-32 is refused too: it escaped the check, which looks
+  for `<!DOCTYPE` in the bytes, and an entity of 100 KB named 5,000 times gave 500 MB of text.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed

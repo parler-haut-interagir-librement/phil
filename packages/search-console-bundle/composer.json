@@ -35,12 +35,15 @@
     "require-dev": {
         "ext-openssl": "*",
         "doctrine/orm": "^3.8",
-        "phil/reporting-bundle": "^0.4@dev",
+        "phil/reporting-bundle": "^0.4.5@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/console": "^8.2",
         "symfony/http-client": "^8.2.2",
         "symfony/messenger": "^8.2",
         "symfony/scheduler": "^8.2"
+    },
+    "conflict": {
+        "phil/reporting-bundle": "<0.4.5"
     },
     "suggest": {
         "doctrine/orm": "To add the tables to the schema the ORM generates, and to its migrations",

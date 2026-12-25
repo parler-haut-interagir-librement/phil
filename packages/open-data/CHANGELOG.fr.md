@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a3a7bd4d4ef7bb81695ccf7311d5d369302f36b09b98284790d96b8d42e3ce5 -->
+<!-- phil-dev source-sha256=c51cd6f7b1eebeafa7784625da564f9a9513aeb13e855be3b9de3da2b1904623 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/open-data` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Une cellule CSV qui commence par un saut de ligne, ou par l'un des signes `=`, `+`, `-` et `@` en pleine largeur,
+  que certains tableurs lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi : elle pouvait
+  s'exécuter comme une formule.
 
 ## 0.1.0-alpha - 2026-12-18
 

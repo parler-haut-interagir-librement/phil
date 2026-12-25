@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d508631a5c1cb68de63ef2f24d3d39d3bed2fac33c003310972210da09bfe54e -->
+<!-- phil-dev source-sha256=f7399f89151b6c06e3ca81c8e911198d615184a50966979ef9aefa3e598e4b0a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.1.3-alpha.
   défaut, et `maxBytes`, 64 Mio par défaut. Une page qui les dépasse est laissée au tirage suivant, `complete` valant
   false ; une première page ou des fiches qui les dépassent lèvent `CardDavError`. Un carnet dont les fiches contiennent
   davantage, de grandes photos par exemple, demande un `maxBytes` plus haut (audit P-48).
+- Le type de document d'une réponse CardDAV écrit en UTF-16 ou en UTF-32 est refusé aussi : il échappait au contrôle,
+  qui cherche `<!DOCTYPE` dans les octets, et une entité de 100 ko nommée 5 000 fois donnait 500 Mo de texte.
 
 ### Corrigé
 

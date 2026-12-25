@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca231fbbaae4cd94ef80aa4ac557cd1e52a2670fc00c85984d872f3c7e87fe89 -->
+<!-- phil-dev source-sha256=0d86e5089e251ff4cfcab2ec35260af1358adcd000b07fcbf2a4d98bd6f7c736 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,11 @@ La prochaine version est la 0.5.0-alpha.
   organisation n'avaient aucune relation sur elle. Les organisations déjà là demandent un script : voir
   [Mise à niveau](doc/upgrading.md#de-la-04-à-la-05).
 - `access.enabled: true` sans `phil/access-bundle` arrête le conteneur avec un message qui nomme l'option.
+
+### Sécurité
+
+- Refuse `phil/reporting-bundle` avant la 0.4.5-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.4.0-alpha - 2026-12-22
 

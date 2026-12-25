@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e94b98659ea372672d5b70b3ce183de66aee78210db210ba5831c6a090b10fcf -->
+<!-- phil-dev source-sha256=4939dacc84cbb1f21f43cabaabbeeb1265bccea54fccc345daf6f0e99084342c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,12 @@ La prochaine version est la 0.2.0-alpha.
   rebonds.
 - `Webhook\ProviderBounce::wasSuppressed()` dit que le fournisseur a gardé le message parce que l'adresse avait rebondi
   auparavant et figure sur sa propre liste.
+
+### Sécurité
+
+- Les lignes d'en-tête d'un message, les lignes et les parties d'un multipart et les groupes d'un état de livraison
+  sont lus un à la fois, jusqu'à leurs limites : ils étaient d'abord tous mis dans un tableau, et un message de 1 Mo
+  prenait 50 Mo de mémoire.
 
 ## 0.1.0-alpha - 2026-11-11
 

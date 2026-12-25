@@ -47,6 +47,10 @@ The next version is 0.9.0-alpha.
   reads by `import.limits.reference_bytes`, 16 MiB by default (audit P-87).
 - Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
   longer accepted.
+- A CSV cell that starts with a line feed, or with one of the signs `=`, `+`, `-` and `@` in full width, which some
+  spreadsheets read as the ASCII ones, is written after an apostrophe too: it could run as a formula.
+- Refuses `phil/reporting-bundle` before 0.4.5-alpha, its latest security release, when installed; earlier versions
+  are no longer accepted.
 
 ## 0.8.0-alpha - 2026-12-22
 

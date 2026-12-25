@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BounceParser\Mime;
 
+use Generator;
 use Phil\BounceParser\Limits;
 use SodiumException;
 
@@ -43,9 +44,11 @@ final readonly class MimeParser
             $childType = 'multipart/digest' === $type ? 'message/rfc822' : 'text/plain';
 
             foreach ($this->bodies($body, $parameters['boundary']) as $child) {
-                if ($budget->available()) {
-                    $children[] = $this->part($child, $depth + 1, $budget, $childType);
+                if (!$budget->available()) {
+                    return new Part($headers, $type, $parameters, $body, $children);
                 }
+
+                $children[] = $this->part($child, $depth + 1, $budget, $childType);
             }
 
             return new Part($headers, $type, $parameters, $body, $children);
@@ -157,44 +160,42 @@ final readonly class MimeParser
     }
 
     /**
-     * The bodies between the boundary lines of a multipart, without its preamble and epilogue. A multipart whose
-     * closing line is missing ends with the text.
+     * The bodies between the boundary lines of a multipart, without its preamble and epilogue, each cut when it is
+     * asked for. A multipart whose closing line is missing ends with the text.
      *
-     * @return list<string>
+     * @return Generator<int, string>
      */
-    private function bodies(string $body, string $boundary): array
+    private function bodies(string $body, string $boundary): Generator
     {
-        $lines = preg_split('/\r?\n/', $body);
         $delimiter = '--'.$boundary;
-        $bodies = [];
         $current = null;
 
-        foreach (false === $lines ? [] : $lines as $line) {
+        foreach (Lines::of($body) as $line) {
             $trimmed = rtrim($line, " \t");
+            $closing = $trimmed === $delimiter.'--';
 
-            if ($trimmed === $delimiter.'--') {
-                break;
-            }
-
-            if ($trimmed === $delimiter) {
+            if (!$closing && $trimmed !== $delimiter) {
                 if (null !== $current) {
-                    $bodies[] = implode("\n", $current);
+                    // In place: a copy at each line would take a time that grows with the square of their number.
+                    $current .= $line."\n";
                 }
-
-                $current = [];
 
                 continue;
             }
 
             if (null !== $current) {
-                $current[] = $line;
+                yield substr($current, 0, -1);
             }
+
+            if ($closing) {
+                return;
+            }
+
+            $current = '';
         }
 
         if (null !== $current) {
-            $bodies[] = implode("\n", $current);
+            yield substr($current, 0, -1);
         }
-
-        return $bodies;
     }
 }

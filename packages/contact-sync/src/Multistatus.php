@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContactSync;
 
+use Dom\DocumentType;
 use Dom\Element;
 use Dom\Node;
 use Dom\XMLDocument;
@@ -48,6 +49,11 @@ final readonly class Multistatus
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($errors);
+        }
+
+        // Checked again on the tree: a document in UTF-16 or UTF-32 hides its declaration from the search above.
+        if ($document->doctype instanceof DocumentType) {
+            throw new UnexpectedValueException('the answer declares a DTD.');
         }
 
         $element = $document->documentElement;

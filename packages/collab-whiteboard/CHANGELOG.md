@@ -16,6 +16,11 @@ The next version is 0.1.2-alpha.
   symfony/mercure 0.10, and with `topic` on a 0.x hub only. It always wrote `topic`, which a 1.0 hub does not take:
   no change, laser pointer or presenter's view reached the participants.
 
+### Security
+
+- The document type of an SVG export written in UTF-16 or UTF-32 is refused too: it escaped the check, which looks for
+  `<!DOCTYPE` in the bytes, and an entity of 100 KB named 5,000 times gave 500 MB of text.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Changed

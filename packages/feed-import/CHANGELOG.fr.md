@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b2b58c9fadf19f246b22cb9449f81d5d2dee687ef80dd4d3c201e764571b094 -->
+<!-- phil-dev source-sha256=1082dbe8ff90f69a65104abf34909810bfb1878b1a8326154d732535550c66f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,9 @@ La prochaine version est la 0.1.2-alpha.
 ### Sécurité
 
 - Exige `phil/markup` 0.6.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- Les entités d'un fil écrit en UTF-16 ou en UTF-32 sont refusées aussi : elles échappaient au contrôle, qui cherche
+  `<!ENTITY` dans les octets, et une entité de 100 ko nommée 5 000 fois donnait 500 Mo de texte. Un fil en UTF-16 sans
+  type de document interne est toujours lu.
 
 ## 0.1.1-alpha - 2026-12-22
 

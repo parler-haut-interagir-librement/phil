@@ -40,6 +40,12 @@ final class CsvTest extends TestCase
         yield 'at' => ['@cmd', "'@cmd"];
         yield 'tab' => ["\tx", "'\tx"];
         yield 'carriage return' => ["\rx", "'\rx"];
+        yield 'line feed' => ["\nx", "'\nx"];
+        yield 'full-width equals' => ["\u{FF1D}1", "'\u{FF1D}1"];
+        yield 'full-width plus' => ["\u{FF0B}1", "'\u{FF0B}1"];
+        yield 'full-width minus' => ["\u{FF0D}1", "'\u{FF0D}1"];
+        yield 'full-width at' => ["\u{FF20}A1", "'\u{FF20}A1"];
+        yield 'another full-width sign' => ["\u{FF1C}1", "\u{FF1C}1"];
         yield 'inside' => ['a=b', 'a=b'];
         yield 'plain' => ['Rimouski', 'Rimouski'];
         yield 'empty' => ['', ''];

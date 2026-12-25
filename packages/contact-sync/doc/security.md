@@ -19,7 +19,7 @@ message of the package holds a credential, an address or a card.
 ## The XML of the answers
 
 Answers are read with `Dom\XMLDocument`, without network access. One that declares a DTD or an entity is refused before
-it is parsed, so that no entity is ever defined, expanded or fetched.
+its text is read, whatever its encoding, so that no entity is ever expanded or fetched.
 
 ## Limits
 

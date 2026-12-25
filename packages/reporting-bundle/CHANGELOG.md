@@ -6,6 +6,15 @@ All notable changes to `phil/reporting-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.5-alpha.
+
+### Security
+
+- A CSV or TSV cell that starts with a line feed, or with one of the signs `=`, `+`, `-` and `@` in full width, which
+  some spreadsheets read as the ASCII ones, is written after an apostrophe too: it could run as a formula.
+
 ## 0.4.4-alpha - 2026-12-22
 
 ### Fixed

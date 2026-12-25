@@ -166,6 +166,24 @@ final class TrainingDomainTest extends TestCase
         }
     }
 
+    public function testATitleASpreadsheetWouldRunIsExportedAsText(): void
+    {
+        foreach (['=1', '+1', '-1', '@A1', "\t1", "\u{FF1D}1", "\u{FF0B}1", "\u{FF0D}1", "\u{FF20}A1"] as $title) {
+            self::assertStringContainsString(",'".$title.',', $this->exported($title));
+        }
+
+        self::assertStringContainsString(",\"'\r1\",", $this->exported("\r1"));
+        self::assertStringContainsString(",\"'\n1\",", $this->exported("\n1"));
+        self::assertStringContainsString(",a\u{FF1D}1,", $this->exported("a\u{FF1D}1"));
+    }
+
+    private function exported(string $title): string
+    {
+        $learner = LearnerId::of('ada');
+
+        return new Transcript($learner, [new TranscriptEntry(TranscriptEntryId::of('e1'), $learner, CourseId::generate(), $title, new DateTimeImmutable('2026-11-20 12:00:00 UTC'))])->csv();
+    }
+
     public function testATranscriptAddsUpItsCreditsAndIsExported(): void
     {
         $learner = LearnerId::of('ada');

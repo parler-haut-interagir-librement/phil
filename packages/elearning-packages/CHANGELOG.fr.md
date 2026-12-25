@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60f292d6330beb9b4e56d08f8847b564148316bd797cdb95b9ed60450168b2c4 -->
+<!-- phil-dev source-sha256=f16b817e11c0cd80ea0a545a7257361b1e3606e518b921f5d9a888e302be066d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.3.0-alpha.
 - Les fichiers et les dépendances d'un manifeste SCORM n'étaient pas comptés, et son `xml:base` était relu à chaque
   fichier : un manifeste de 108 Ko prenait plus de quatre secondes. `PackageLimits` gagne `references`, 50 000 par
   défaut, et `referenceBytes`, 16 Mio par défaut, comptés avant la résolution de chaque référence (audit P-87).
+- Le type de document d'un manifeste écrit en UTF-16 ou en UTF-32 est refusé aussi : il échappait au contrôle, qui
+  cherche `<!DOCTYPE` dans les octets, et une entité de 100 ko nommée 5 000 fois donnait 500 Mo de texte.
 
 ## 0.2.3-alpha - 2026-12-22
 

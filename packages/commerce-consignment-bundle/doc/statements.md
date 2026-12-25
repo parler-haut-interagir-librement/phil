@@ -79,7 +79,8 @@ statements, the last issued first.
 ## CSV
 
 `StatementCsv::write()` gives a statement as CSV: a header, one row per line, then a row of totals, amounts in decimal.
-A text cell a spreadsheet would read as a formula — starting with `=`, `+`, `-` or `@` — starts with an apostrophe.
+A text cell a spreadsheet would read as a formula — starting with `=`, `+`, `-` or `@`, in ASCII or full
+width — starts with an apostrophe.
 
 ```php
 return new Response($statementCsv->write($statement), headers: [

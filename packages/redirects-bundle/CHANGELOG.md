@@ -6,6 +6,16 @@ All notable changes to `phil/redirects-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.4-alpha.
+
+### Security
+
+- A CSV cell that starts with a tab, a line break, or one of the signs `=`, `+`, `-` and `@` in full width, which some
+  spreadsheets read as the ASCII ones, is written after an apostrophe too: it could run as a formula. That apostrophe
+  is dropped when the file is read back.
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Security

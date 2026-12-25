@@ -6,6 +6,15 @@ All notable changes to `phil/commerce-catalog-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Security
+
+- Refuses `phil/redirects-bundle` before 0.2.4-alpha, its latest security release, when installed; earlier versions
+  are no longer accepted.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Changed

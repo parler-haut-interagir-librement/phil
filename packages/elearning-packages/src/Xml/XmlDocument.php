@@ -38,7 +38,7 @@ final class XmlDocument
         }
 
         if (1 === preg_match('/<!DOCTYPE|<!ENTITY/i', $xml)) {
-            throw PackageRefused::because(\sprintf('%s declares a document type or an entity, which the reader refuses.', $what));
+            throw self::declaration($what);
         }
 
         $previous = libxml_use_internal_errors(true);
@@ -69,7 +69,8 @@ final class XmlDocument
      * tree: a document is refused at the node past its budget, before anything of it is built. The pass stops at the
      * first error of a document that is not well formed, where the parser that builds the tree then stops too.
      *
-     * @throws PackageRefused when the document holds more nodes or nests its elements deeper than the limits allow
+     * @throws PackageRefused when the document declares a document type, or holds more nodes or nests its elements
+     *                        deeper than the limits allow
      */
     private static function measure(string $xml, PackageLimits $limits, string $what): void
     {
@@ -81,6 +82,11 @@ final class XmlDocument
 
             if (XMLReader::END_ELEMENT === $type) {
                 continue;
+            }
+
+            // A document in UTF-16 or UTF-32 hides its declaration from the search of `root()`.
+            if (XMLReader::DOC_TYPE === $type) {
+                throw self::declaration($what);
             }
 
             if (XMLReader::ELEMENT === $type) {
@@ -95,6 +101,11 @@ final class XmlDocument
                 throw PackageRefused::because(\sprintf('%s holds more than %d XML nodes.', $what, $limits->manifestNodes));
             }
         }
+    }
+
+    private static function declaration(string $what): PackageRefused
+    {
+        return PackageRefused::because(\sprintf('%s declares a document type or an entity, which the reader refuses.', $what));
     }
 
     /**

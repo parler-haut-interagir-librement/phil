@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0bc401e65d3a1bd89e63474ce9fbd8c94a14614a4ba7cee99d3d4ebff007c8b -->
+<!-- phil-dev source-sha256=e38c78ff16bace5632d359ee88bcab155dcfd723bc92ae1870af46d5d919acbf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,9 @@ La prochaine version est la 0.2.3-alpha.
   fichier du serveur, est laissée à `phil:audit:verify`.
 - Exige `phil/audit-bundle` 0.4.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
   acceptées.
+- Une cellule CSV qui commence par l'un des signes `=`, `+`, `-` et `@` en pleine largeur, que certains tableurs
+  lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi : elle pouvait s'exécuter comme une
+  formule.
 
 ## 0.2.2-alpha - 2026-12-22
 

@@ -47,6 +47,13 @@ final class FormatsTest extends TestCase
     #[TestWith(['@SUM', "'@SUM"])]
     #[TestWith(["\tx", "'\tx"])]
     #[TestWith(["\rx", "'\rx"])]
+    #[TestWith(["\nx", "'\nx"])]
+    #[TestWith(["\u{FF1D}1", "'\u{FF1D}1"])]
+    #[TestWith(["\u{FF0B}1", "'\u{FF0B}1"])]
+    #[TestWith(["\u{FF0D}1", "'\u{FF0D}1"])]
+    #[TestWith(["\u{FF20}A1", "'\u{FF20}A1"])]
+    #[TestWith(["\u{FF1C}1", "\u{FF1C}1"])]
+    #[TestWith(["a\u{FF1D}1", "a\u{FF1D}1"])]
     #[TestWith(['a=1', 'a=1'])]
     #[TestWith(['', ''])]
     public function testACellIsDefusedAgainstFormulas(string $value, string $cell): void
