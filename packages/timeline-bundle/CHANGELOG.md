@@ -8,13 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
 
 ### Changed
 
-- A timeline is marked `data-slot="timeline"`, `timeline-item`, `timeline-date` and `timeline-content`, without the
-  classes `isTimeline…`, which `phil/ux-css` 0.9 no longer has. It needs `phil/ux-css` 0.9: with an earlier one, it is an
-  ordered list without its look. The styles of a site that read these classes read the `data-slot` instead.
+- **Break.** A timeline is marked `data-slot="timeline"`, `timeline-item`, `timeline-date` and `timeline-content`,
+  without the classes `isTimeline…`, which `phil/ux-css` 0.9 no longer has. The styles of a site that read these classes
+  read the `data-slot` instead.
+- Suggests `phil/ux-css`, and refuses it before 0.9 when installed.
 
 ## 0.1.1-alpha - 2026-12-22
 
