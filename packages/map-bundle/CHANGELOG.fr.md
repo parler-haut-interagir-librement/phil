@@ -20,6 +20,10 @@ La prochaine version est la 0.4.0-alpha.
 - Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
   l'application n'a pas installées, avec les commandes qui les installent.
 
+### Corrigé
+
+- Le test navigateur sert `lib/legend.js`, que le contrôleur importe depuis la 0.3.0-alpha : sa page ne démarrait pas.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Modifié

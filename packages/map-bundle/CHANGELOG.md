@@ -19,6 +19,10 @@ The next version is 0.4.0-alpha.
 - The recipes the templates call are declared in `composer.json`: the kit logs those the application has not installed,
   with the commands that install them.
 
+### Fixed
+
+- The browser test serves `lib/legend.js`, which the controller imports since 0.3.0-alpha: its page did not start.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Changed
