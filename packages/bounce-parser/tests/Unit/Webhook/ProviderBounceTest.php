@@ -27,6 +27,43 @@ final class ProviderBounceTest extends TestCase
     }
 
     /**
+     * A provider that sent nothing repeats a refusal of the past: the address may work again since.
+     *
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('suppressions')]
+    public function testWhetherTheProviderKeptTheMessage(bool $expected, array $payload): void
+    {
+        self::assertSame($expected, ProviderBounce::wasSuppressed($payload));
+    }
+
+    /**
+     * @return iterable<string, array{bool, array<string, mixed>}>
+     */
+    public static function suppressions(): iterable
+    {
+        foreach ([
+            'Postmark' => [['RecordType' => 'Bounce'], ['Type' => 'ManuallyDeactivated'], ['Type' => 'HardBounce']],
+            'Mailgun, by its code' => [['event' => 'failed'], ['delivery-status' => ['code' => 605]], ['delivery-status' => ['code' => 550]]],
+            'Mailgun, by its reason' => [['delivery-status' => ['code' => 0]], ['reason' => 'suppress-bounce'], ['reason' => 'bounce']],
+            'SendGrid' => [['sg_message_id' => 'm', 'event' => 'dropped'], ['reason' => 'Bounced Address'], ['reason' => 'Invalid']],
+            'SendGrid, without its message' => [['sg_event_id' => 'e', 'event' => 'dropped'], ['reason' => 'Bounced Address'], ['reason' => '550 no']],
+            'Mailjet, on its list' => [['MessageID' => 1, 'event' => 'bounce'], ['error' => 'preblocked'], ['error' => 'user unknown']],
+            'Mailjet, blacklisted' => [['MessageID' => 1, 'event' => 'blocked'], ['error' => 'blacklisted'], ['error' => 'invalid domain']],
+            'Mailtrap' => [['message_id' => 'm', 'event' => 'reject'], ['reason' => 'Recipient in suppression list. Reason: hard bounce'], ['reason' => 'Domain not verified']],
+            'Azure' => [['deliveryAttemptTimeStamp' => 't'], ['status' => 'Suppressed'], ['status' => 'Bounced']],
+            'Resend' => [[], ['type' => 'email.suppressed'], ['type' => 'email.failed']],
+            'Resend, as a bounce' => [['type' => 'email.bounced'], ['data' => ['bounce' => ['subType' => 'Suppressed']]], ['data' => ['bounce' => ['subType' => 'General']]]],
+            'AhaSend' => [[], ['type' => 'message.suppressed'], ['type' => 'message.bounced']],
+            'Scaleway' => [[], ['type' => 'email_blocklisted'], ['type' => 'email_mailbox_not_found']],
+            'an unknown provider' => [[], ['type' => 'email.suppressed', 'other' => true], ['suppressed' => true]],
+        ] as $provider => [$common, $kept, $sent]) {
+            yield $provider.', kept' => [true, $kept + $common];
+            yield $provider.', sent' => [false, $sent + $common];
+        }
+    }
+
+    /**
      * @return iterable<string, array{0: ProviderVerdict, 1: array<string, mixed>, 2?: string}>
      */
     public static function payloads(): iterable

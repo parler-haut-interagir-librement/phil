@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b18626eb26bafa96b1751c118bab1e44fa1730f12dd2a73cdb46e379cf4e912d -->
+<!-- phil-dev source-sha256=e94b98659ea372672d5b70b3ce183de66aee78210db210ba5831c6a090b10fcf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.2.0-alpha.
   l'adresse est mauvaise : `ProviderVerdict` distingue un échec définitif d'un échec qui peut passer, d'une réponse
   automatique, d'une plainte et d'un désabonnement. Il connaît les quinze ponts Mailer de Symfony qui rapportent des
   rebonds.
+- `Webhook\ProviderBounce::wasSuppressed()` dit que le fournisseur a gardé le message parce que l'adresse avait rebondi
+  auparavant et figure sur sa propre liste.
 
 ## 0.1.0-alpha - 2026-11-11
 

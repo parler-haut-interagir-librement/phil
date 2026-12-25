@@ -15,6 +15,8 @@ The next version is 0.2.0-alpha.
 - `Webhook\ProviderBounce` reads, in the payload of a provider's webhook, whether a bounced or dropped message says the
   address is bad: `ProviderVerdict` tells a permanent failure from one that may pass, an automatic reply, a complaint
   and an unsubscription. It knows the fifteen Mailer bridges of Symfony that report bounces.
+- `Webhook\ProviderBounce::wasSuppressed()` says that the provider kept the message because the address had bounced
+  before and is on its own suppression list.
 
 ## 0.1.0-alpha - 2026-11-11
 

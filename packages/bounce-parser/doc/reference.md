@@ -3,7 +3,7 @@
 | Type | Role |
 |---|---|
 | `BounceParser` | Reads a message of the bounce mailbox and returns a `BounceReport` |
-| `Webhook\ProviderBounce` | Reads why a provider's webhook says a message failed: `of($payload, $reason)` |
+| `Webhook\ProviderBounce` | Reads why a provider's webhook says a message failed, `of($payload, $reason)`, and whether it kept the message for an earlier failure, `wasSuppressed($payload)` |
 | `Webhook\ProviderVerdict` | What that failure says of the address |
 | `BounceReport` | What one message says: format, kind, action, recipients, feedback, original message, VERP tag, rule |
 | `ReportFormat` | How the message was recognised |

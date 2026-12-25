@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=b598da5c6bde8715689f9ce7317c44158a8f8356bc22fc8c5c0db953ae1286ec -->
+<!-- phil-dev source-sha256=3abdd491c62366200ca9e174ce57ccc876fa00994ff029bd3803fa1f55084946 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `BounceParser` | Lit un message de la boîte de rebonds et retourne un `BounceReport` |
-| `Webhook\ProviderBounce` | Lit pourquoi le webhook d'un fournisseur dit qu'un message a échoué : `of($payload, $reason)` |
+| `Webhook\ProviderBounce` | Lit pourquoi le webhook d'un fournisseur dit qu'un message a échoué, `of($payload, $reason)`, et s'il a gardé le message pour un échec antérieur, `wasSuppressed($payload)` |
 | `Webhook\ProviderVerdict` | Ce que cet échec dit de l'adresse |
 | `BounceReport` | Ce que dit un message : format, genre, action, destinataires, rapport de plainte, message original, étiquette VERP, règle |
 | `ReportFormat` | Comment le message a été reconnu |
