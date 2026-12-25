@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51f84ef1b430d4b8660e78feae7e5d9a60bd56ebaa0ce589c4e134fb65be58c3 -->
+<!-- phil-dev source-sha256=a6a6a8847f916902b028be55b5caa31de415f02180536fa46b76fbe1b6131ac0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,7 @@ La prochaine version est la 0.6.2-alpha.
 - La documentation avertit que `Payments::chargeOffSession()` ne se rappelle pas automatiquement après une exception ou
   un commit raté : chaque appel crée un autre paiement, et l'acheteur peut être débité deux fois. Elle dit quoi vérifier
   d'abord chez le processeur.
+- Les dépendances de développement nomment `ext-posix`, qu'emploient les tests du logo du reçu.
 
 ## 0.6.1-alpha - 2026-12-22
 
