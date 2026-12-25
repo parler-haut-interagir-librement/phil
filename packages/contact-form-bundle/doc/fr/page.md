@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9e1c834ba788ad62d36339eae61b77fdb85f325a04ccd486a2331b3214ceb27 -->
+<!-- phil-dev source-sha256=b48af66acbfac4e659a8f8c26cef913e5f38f1e9dc3bdca021c6a054fa2151ea -->
 # La page
 
 `ContactFormController` affiche le formulaire et, une fois qu'un message est valide et envoyé, redirige vers la même
@@ -72,8 +72,12 @@ le domaine de traduction `phil_contact_form`.
 
 Quand l'application protège ses formulaires contre le CSRF, le jeton de celui-ci est **sans état** : le bundle lui donne
 un identifiant à lui, `phil_contact_form`, et l'ajoute à `framework.csrf_protection.stateless_token_ids`. La page
-n'ouvre aucune session, ne dépose aucun témoin, et un cache HTTP peut la garder. Le `token_id` que l'application fixe
-pour ses formulaires n'atteint pas les types de formulaire d'un bundle : c'est pourquoi le bundle nomme le sien.
+n'ouvre aucune session et ne dépose aucun témoin. Le `token_id` que l'application fixe pour ses formulaires n'atteint
+pas les types de formulaire d'un bundle : c'est pourquoi le bundle nomme le sien.
+
+Gardez quand même la page hors de tout cache HTTP : elle porte le jeton de `phil/spam-protection-bundle`, accepté une
+seule fois. Servie par un cache, elle donne à tout le monde le même jeton, et seule la première personne qui envoie le
+formulaire passe. Symfony répond `Cache-Control: no-cache, private` tant que l'application ne règle rien d'autre.
 
 Symfony accepte alors un envoi selon sa provenance : `Sec-Fetch-Site: same-origin`, sinon un `Origin` ou un `Referer` du
 site ; le contrôleur Stimulus `csrf-protection` de sa recette ajoute un jeton aléatoire envoyé deux fois, pour les

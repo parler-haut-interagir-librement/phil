@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8baa8197ba6a653881ff51aad411bff7222ff58ed3a7921740309d06021b9503 -->
+<!-- phil-dev source-sha256=0735d74aa11081c379d6ead7e5b08ac5c4c4b88437f153b1f6bd8412220c4099 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,8 +24,8 @@ La prochaine version est la 0.3.0-alpha.
 ### Corrigé
 
 - Le jeton CSRF du formulaire est sans état, sous son propre identifiant `phil_contact_form` : il retombait sur la
-  session, quelle que soit la configuration de l'application, si bien que la page ouvrait une session et ne pouvait être
-  mise en cache. La documentation énumère les pièges de cette protection.
+  session, quelle que soit la configuration de l'application, si bien que la page ouvrait une session. La
+  documentation énumère les pièges de cette protection, et dit pourquoi la page reste hors des caches HTTP.
 
 ## 0.2.4-alpha - 2026-12-22
 
