@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=915987700d8ffd8741abf59f160900ca6349f91f23e4fd08628a24af18ae4d0f -->
+<!-- phil-dev source-sha256=f721e46c79918179fa2a0efa4db542437f25c0ad236306c91eccddefa2885e4b -->
 # Intégrations
 
 Ce que le bundle branche autour d'`ActiveTenant` : le contexte du locataire, l'écouteur de requêtes, le changement,
@@ -70,6 +70,12 @@ lire le compte authentifié. Un écouteur de l'application qui doit s'exécuter 
 Les sous-requêtes partagent le locataire de la requête principale. La route du sélecteur, `phil_tenancy_switch` et
 `request.ignored_routes` ne sont pas résolues, pour qu'un compte qui doit choisir puisse les atteindre ; elles
 s'exécutent hors de tout locataire.
+
+Les étapes que `phil/identity-provider-bundle` et `phil/terms-bundle` exigent d'un compte — le deuxième facteur, les
+conditions à accepter et la déconnexion d'OpenID Connect — sont résolues, mais ne redirigent jamais vers le sélecteur
+(`ResolveActiveTenant::REQUIRED_STEPS`) : le compte les termine d'abord, puis choisit son locataire. Une étape de
+l'application par laquelle chaque compte doit passer, et vers laquelle le sélecteur lui-même est redirigé, s'inscrit dans
+`request.ignored_routes` ; sinon, les deux se renvoient le compte sans fin.
 
 Une requête déjà dans un locataire, celle dont l'hôte le sert, n'est pas résolue de nouveau, mais un compte connecté
 doit pouvoir atteindre ce locataire (`ActiveTenant::canReach()`), quelle que soit la route : sinon l'écouteur lance une

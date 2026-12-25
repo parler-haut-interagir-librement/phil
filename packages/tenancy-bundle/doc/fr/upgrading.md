@@ -1,5 +1,11 @@
-<!-- phil-dev source-sha256=8e048e541490da2f657dcdf837bfdae4393362489ff25667495d1fdeb0c185fd -->
+<!-- phil-dev source-sha256=48f7ae528d885037c1241ff679113426c389155f7a9fac6e9678f99172bb3e25 -->
 # Mise à niveau
+
+## De la 0.4.0 à la 0.4.1
+
+Retirez de `request.ignored_routes` les routes de `phil/identity-provider-bundle` et de `phil/terms-bundle` inscrites pour
+sortir d'une redirection sans fin entre le sélecteur et le deuxième facteur ou les conditions : `ResolveActiveTenant` les
+connaît, et y entre dans le locataire quand aucun choix n'est nécessaire ([integrations.md](integrations.md)).
 
 ## De la 0.3 à la 0.4
 

@@ -12,6 +12,10 @@ The next version is 0.4.1-alpha.
 
 ### Fixed
 
+- An account that must choose its tenant and give a second factor of `phil/identity-provider-bundle`, or accept the terms
+  of `phil/terms-bundle`, signs in again: the selector and that step sent it to each other for ever. The routes of these
+  steps, `ResolveActiveTenant::REQUIRED_STEPS`, no longer wait for the choice, which comes next. See
+  [upgrading](doc/upgrading.md#from-040-to-041).
 - Requires `psr/container`, whose `ContainerInterface` the listener that remembers the tenant of a login takes: it was
   installed only because Symfony requires it.
 
