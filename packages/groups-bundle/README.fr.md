@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9084a111ba84dbe354e281ebd5e6a6587b8e61bedb9f5e2c5974c05573527322 -->
+<!-- phil-dev source-sha256=c8a9145039cb349bb1a875c4617f2f57aa877edfd3f2b5d9e04332c068ad13a1 -->
 # phil/groups-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/groups-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/groups-bundle)
@@ -30,7 +30,8 @@ registre des espaces de l'application.
 - **Des présences pour les organisateurs seulement** : consignées une fois l'occurrence commencée, pour les membres
   actifs, et lues seulement avec la permission `meetings.attendance`, que les organisateurs détiennent par défaut.
 - **Oublier une personne** : `forgetMember()` retire chaque adhésion et chaque ligne de présence d'une personne et
-  nomme les groupes restés sans organisateur.
+  nomme les groupes restés sans organisateur ; `phil/privacy-bundle` le joint, avec un export, aux demandes d'une
+  personne.
 - **Des événements qui ne portent que des identifiants**, PSR-14, et des services qui ne gardent rien entre les
   requêtes.
 

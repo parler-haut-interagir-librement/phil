@@ -24,3 +24,4 @@ Every public type of the package, with its role.
 | `Domain\Contract\*RepositoryInterface` | The ports where the entities are kept. |
 | `Domain\Event\*` | The events: `MentorshipProposed`, `MentorshipStarted`, `MentorshipDeclined`, `GoalReached`, `MeetingRecorded`, `SharedNoteAdded`, `MentorshipCompleted`, `MentorshipWithdrawn`. |
 | `Infrastructure\Doctrine\Doctrine*Repository` | The Doctrine adapters of the ports. |
+| `Infrastructure\Privacy\MentoringPrivacy` | With `phil/privacy-bundle`: the export and the erasure of a participant, module `mentoring`. |

@@ -8,10 +8,24 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later installed, `ElectionsPrivacy` joins the requests of a person: the export of
+  the elections they created, their candidacies and their decisions, and their erasure. `ElectionMaintenance::export()`
+  gives the same data to an application without it.
+
+### Changed
+
+- **Break**: `ElectionRepository` lists what a member did, by `createdBy()`, `candidaciesOf()` and `decidedBy()`: a
+  store of your own implements the three.
 
 ### Fixed
 
+- Several candidates of one election can be forgotten: each candidacy is given to a stand-in of its own, the stand-in
+  followed by the identifier of the candidacy. The second erasure failed on the unique key of the candidacies, every
+  time it was tried again.
 - A member who sends their ballot twice is always told that they voted, by `AlreadyVoted`: `Ballots::vote()` said the
   ballot was closed when the second click came after the close, or that the choices were wrong when they were.
 

@@ -37,6 +37,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
+        "phil/privacy-bundle": "^0.6.4@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
@@ -53,10 +54,12 @@
         "symfony/yaml": "^8.2"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "symfony/security-core": "<8.2.2"
     },
     "suggest": {
         "doctrine/orm": "For the \"doctrine\" store, the information and the sealed needs kept in tables",
+        "phil/privacy-bundle": "For the access needs a participant declared in the export and the erasure of their data",
         "symfony/key-management": "For the access needs, sealed by envelope encryption",
         "symfony/security-bundle": "For the page of the organisers, behind a role or a voter",
         "symfony/translation": "For the pages in English and French"
@@ -82,7 +85,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

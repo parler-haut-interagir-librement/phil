@@ -22,6 +22,13 @@ interface NoteRepositoryInterface
     public function readBy(Mentorship $mentorship, string $participant, int $limit): array;
 
     /**
+     * The notes a participant wrote, shared or private, by identifier, from the one after `$after`.
+     *
+     * @return list<Note>
+     */
+    public function writtenBy(string $author, int $limit, ?string $after = null): array;
+
+    /**
      * Removes every note a participant wrote.
      *
      * @return int how many were removed

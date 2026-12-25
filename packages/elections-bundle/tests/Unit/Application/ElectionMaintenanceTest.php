@@ -29,7 +29,7 @@ final class ElectionMaintenanceTest extends TestCase
 
         $forgotten = $world->store->candidacy($candidacy->id());
 
-        self::assertSame('deleted-member', $forgotten?->member());
+        self::assertSame('deleted-member-'.$candidacy->id(), $forgotten?->member());
         self::assertSame('Former member', $forgotten->name());
         self::assertNull($forgotten->statement());
         self::assertSame([], $forgotten->answers());
@@ -46,7 +46,7 @@ final class ElectionMaintenanceTest extends TestCase
 
         $forgotten = $world->store->candidacy($candidacy->id());
 
-        self::assertSame('ghost', $forgotten?->member());
+        self::assertSame('ghost-'.$candidacy->id(), $forgotten?->member());
         self::assertSame('A ghost', $forgotten->name());
         self::assertThrown(InvalidElection::class, null, static fn (): int => new ElectionMaintenance($world->desk, 'a@b')->forget('ann'));
         self::assertThrown(InvalidElection::class, null, static fn (): int => new ElectionMaintenance($world->desk, 'ghost', '')->forget('ann'));

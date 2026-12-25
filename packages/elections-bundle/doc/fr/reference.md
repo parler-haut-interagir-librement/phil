@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fee3970f5ba395b9ede23678e1800ba90a2fc84058b4ab8a7d74d1d9ff1087e -->
+<!-- phil-dev source-sha256=334112488459c2b734f0eb9b5e1b1ea33a82701fe4e5577bc2e7f54d954e3e3b -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -11,7 +11,7 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Candidacies` | Se porter candidat, réviser, répondre au questionnaire, se retirer ; disqualifier. |
 | `Application\Ballots` | Déposer, modifier, retirer un bulletin de la primaire ou du scrutin ; `hasVoted()`, `turnout()`. |
 | `Application\ElectionPages` | Ce que lisent les pages : les élections d'une portée, une élection, ses candidatures, sa primaire ou son bulletin, le dépouillement de sa primaire, son dépouillement, son résultat, son journal. |
-| `Application\ElectionMaintenance` | Oublie un membre effacé. |
+| `Application\ElectionMaintenance` | Exporte ce qu'un membre a fait, et oublie un membre effacé. |
 | `Application\ElectionPolls` | Comment une élection se nomme auprès de phil/poll-bundle : `phil_election:<identifiant>`. |
 | `Application\ElectionDesk` | Interne : le stockage, la politique et les vérifications que partagent les services. |
 | `Application\Contract\ElectionPolicyInterface` | Qui gère, se porte candidat, vote et scrute. |
@@ -35,6 +35,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Doctrine\ElectionTables` | Les trois tables. |
 | `Infrastructure\Console\AdvanceCommand` | `phil:elections:advance` : applique le calendrier. |
 | `Infrastructure\Doctrine\ElectionSchemaListener` | Ajoute les tables au schéma que génère l'ORM. |
+| `Infrastructure\Privacy\ElectionsPrivacy` | Avec `phil/privacy-bundle` : l'export et l'effacement d'un membre, module `elections`. |
 | `Infrastructure\Memory\InMemoryElectionRepository` | Le stockage en mémoire, pour les tests. |
 | `Infrastructure\Policy\ConfiguredElectionPolicy` | La politique des gestionnaires et scrutateurs configurés. |
 | `Infrastructure\Poll\ElectionPollPolicy` | Le décorateur de la politique de phil/poll-bundle. |

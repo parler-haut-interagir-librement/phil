@@ -38,6 +38,7 @@
         "ext-gd": "*",
         "phil/calendar-bundle": "^0.4@dev",
         "phil/moderation-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.6.4@dev",
         "phil/resource": "^0.1@dev",
         "phil/slug": "^0.1@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
@@ -46,12 +47,14 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "twig/twig": "<3.32.1"
     },
     "suggest": {
         "ext-exif": "For the instant a photo was taken, read from its EXIF",
         "phil/calendar-bundle": "For the contributions of the participants of an event",
         "phil/moderation-bundle": "For contributions screened by the moderation queue",
+        "phil/privacy-bundle": "For a member's albums and contributed photos in the export and the erasure of their data",
         "phil/taxonomy-bundle": "For smart albums by tag and category",
         "twig/twig": "For gallery_images(), the images of the Gallery recipe of phil/ux-kit-bundle"
     },

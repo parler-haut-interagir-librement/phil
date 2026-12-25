@@ -118,6 +118,21 @@ interface IdeaRepositoryInterface
     public function supportsBy(string $member, int $limit): array;
 
     /**
+     * The ideas of an author, merged or not, by identifier, from the one after `$after`.
+     *
+     * @return list<Idea>
+     */
+    public function ideasBy(string $author, int $limit, ?string $after = null): array;
+
+    /**
+     * The supports of a member, active or not, by idea, from the one after `$after`: a listing that ends, whereas
+     * `supportsBy()` starts again from the oldest.
+     *
+     * @return list<Support>
+     */
+    public function supportsAfter(string $member, int $limit, ?string $after = null): array;
+
+    /**
      * @param list<Support> $supports
      */
     public function removeSupports(array $supports): void;

@@ -17,6 +17,7 @@ use Phil\AccessibilityInfoBundle\Infrastructure\Http\PageController;
 use Phil\AccessibilityInfoBundle\Infrastructure\KeyManagement\KeyManagementSealer;
 use Phil\AccessibilityInfoBundle\Infrastructure\Memory\InMemoryAccessNeedsStore;
 use Phil\AccessibilityInfoBundle\Infrastructure\Memory\InMemoryInfoStore;
+use Phil\AccessibilityInfoBundle\Infrastructure\Privacy\AccessNeedsPrivacy;
 use Phil\AccessibilityInfoBundle\PhilAccessibilityInfoBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -96,6 +97,15 @@ final class PhilAccessibilityInfoBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.dbal.events_connection')], $container->getDefinition(DbalAccessNeedsStore::class)->getArguments());
         self::assertTrue($container->getDefinition(AccessNeedsVault::class)->isPublic());
         self::assertEquals([new Reference(AccessNeedsStore::class), new Reference(AccessNeedsSealer::class)], $container->getDefinition(AccessNeedsVault::class)->getArguments());
+    }
+
+    public function testThePrivacyPartFollowsTheAccessNeeds(): void
+    {
+        $privacy = $this->load([['access_needs' => ['sealer' => 'app.sealer', 'enabled' => true]]])->getDefinition(AccessNeedsPrivacy::class);
+
+        self::assertEquals([new Reference(AccessNeedsVault::class)], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
+        self::assertFalse($this->load([[]])->hasDefinition(AccessNeedsPrivacy::class));
     }
 
     public function testTheMemoryStoreKeepsNoTable(): void

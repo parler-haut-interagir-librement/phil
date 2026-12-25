@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b310209c64eedf7af6fbd03968acd85d92a4c7180ee3054bd390791582aaf5c -->
+<!-- phil-dev source-sha256=d459270d2d7e2628c19beb89eb5395b30c4ca35cad72ec28f97fd7d36f41a4cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,26 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- Quand `phil/privacy-bundle` 0.6.4 ou plus récent est installé, `GroupsPrivacy` se joint aux demandes d'une personne :
+  l'export de ses adhésions et de ses présences, et leur effacement. `Groups::export()` donne les mêmes données à une
+  application qui ne l'a pas.
+
+### Modifié
+
+- **Rupture** : `MeetingRepositoryInterface` gagne `attendanceOfMember()`, et `GroupRepositoryInterface::membershipsOf()`
+  prend le groupe après lequel commencer et liste par groupe.
+- **Rupture** : `GroupRepositoryInterface` et `MeetingRepositoryInterface` gagnent `replaceMember()` : votre propre
+  stockage la réalise.
+
+### Corrigé
+
+- `Groups::forgetMember()` ne laisse la personne nulle part : les groupes et les rencontres qu'elle a créés, les
+  invitations qu'elle a envoyées et les présences qu'elle a notées gardaient son identifiant ; chacun nomme maintenant
+  `deleted-member`. Les adhésions au-delà des 1 000 premières sont retirées aussi.
 
 ### Sécurité
 

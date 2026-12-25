@@ -96,6 +96,10 @@ final class StoresTest extends TestCase
         self::assertSame(['10', '9', 'ada', 'zoe'], array_map(strval(...), array_keys($needs->all($salon))));
         self::assertSame(['sealed-10', 'sealed-9', 'sealed-ada-2', 'sealed-zoe'], array_values($needs->all($salon)));
 
+        self::assertSame(['other' => 'sealed-other', 'salon' => 'sealed-ada-2'], $needs->ofParticipant('ada'));
+        self::assertSame(['salon' => 'sealed-9'], $needs->ofParticipant('9'));
+        self::assertSame([], $needs->ofParticipant('grace'));
+
         $needs->remove($salon, 'ada');
         self::assertNull($needs->get($salon, 'ada'));
         self::assertSame('sealed-other', $needs->get(InfoKey::of('other'), 'ada'));
@@ -122,5 +126,17 @@ final class StoresTest extends TestCase
         }
 
         return $connection;
+    }
+
+    public function testACollationThatIgnoresTheCaseNeverMixesTwoParticipants(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $connection->executeStatement('CREATE TABLE '.AccessibilityInfoTables::ACCESS_NEEDS.' (info_key TEXT, participant TEXT COLLATE NOCASE, sealed TEXT)');
+
+        $needs = new DbalAccessNeedsStore($connection);
+        $needs->put(InfoKey::of('salon'), 'Ann', 'sealed-Ann');
+        $needs->put(InfoKey::of('gala'), 'ann', 'sealed-ann');
+
+        self::assertSame(['gala' => 'sealed-ann'], $needs->ofParticipant('ann'));
     }
 }

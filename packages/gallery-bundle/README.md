@@ -32,7 +32,7 @@ one enlarged photo to the next by the arrow keys and by a swipe, and says which 
 | The participants of an event from the attendances of phil/calendar-bundle | Implemented and tested |
 | Contributions screened by phil/moderation-bundle, and the photos in its queue | Implemented and tested |
 | `CaptureDate`: the instant a photo was taken, from its EXIF | Implemented and tested |
-| `GalleryMaintenance`: the erasure of an account | Implemented and tested |
+| `GalleryMaintenance`: the export and the erasure of an account, joined to the requests of `phil/privacy-bundle` | Implemented and tested |
 | Albums and photos kept by Doctrine, or in memory | Implemented and tested |
 | `gallery_images()` and the Stimulus controller of the viewer | Implemented and tested |
 | Share links of phil/share-links, once that package leaves its skeleton | Planned |

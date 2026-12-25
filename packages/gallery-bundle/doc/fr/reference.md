@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a61ffdfe53128569f15d95d970f03bdf2c9e0e7ee72104c2c8da74ce8ce0825a -->
+<!-- phil-dev source-sha256=0f8ce153e994a54a36b134297cb100980085612d7a8a8576797ad55eb9584a29 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -39,6 +39,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\GalleryBundle\Infrastructure\Taxonomy\TaxonomyPhotoTerms` | Les photos étiquetées et classées par phil/taxonomy-bundle. |
 | `Phil\GalleryBundle\Infrastructure\Moderation\ModeratedContributions` | Les contributions filtrées par phil/moderation-bundle. |
 | `Phil\GalleryBundle\Infrastructure\Moderation\GalleryModerationTarget` | Les photos dans la file de modération, comme `gallery.photo`. |
+| `Phil\GalleryBundle\Infrastructure\Privacy\GalleryPrivacy` | Avec `phil/privacy-bundle` : l'export et l'effacement d'un membre, module `gallery`. |
 | `Phil\GalleryBundle\Infrastructure\Twig\GalleryExtension` | `gallery_images()`, les images de la recette `Gallery` de phil/ux-kit-bundle. |
 | `Phil\GalleryBundle\Infrastructure\DependencyInjection\OptionalIntegrationsPass` | Retire chaque intégration dont le bundle n'est pas activé. |
 

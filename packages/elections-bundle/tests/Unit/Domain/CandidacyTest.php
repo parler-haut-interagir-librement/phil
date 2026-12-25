@@ -111,12 +111,12 @@ final class CandidacyTest extends TestCase
         self::assertFalse($candidacy->forget('bob', 'ghost', 'Ghost'));
         self::assertSame('ann', $candidacy->member());
         self::assertTrue($candidacy->forget('ann', 'ghost', 'Ghost'));
-        self::assertSame('ghost', $candidacy->member());
+        self::assertSame('ghost-'.$candidacy->id(), $candidacy->member());
         self::assertSame('Ghost', $candidacy->name());
         self::assertNull($candidacy->statement());
         self::assertSame([], $candidacy->answers());
-        self::assertThrown(InvalidElection::class, null, static fn (): bool => $candidacy->forget('ghost', 'g@st', 'Ghost'));
-        self::assertThrown(InvalidElection::class, null, static fn (): bool => $candidacy->forget('ghost', 'ghost', ''));
+        self::assertThrown(InvalidElection::class, null, static fn (): bool => $candidacy->forget($candidacy->member(), 'g@st', 'Ghost'));
+        self::assertThrown(InvalidElection::class, null, static fn (): bool => $candidacy->forget($candidacy->member(), 'ghost', ''));
     }
 
     public function testACandidacyIsRestoredAsKept(): void

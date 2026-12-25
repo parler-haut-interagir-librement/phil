@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab273c1c4b2ebb6b3ea30141200cceaa62fb5e7d08e50e597c6bf5677817d6b6 -->
+<!-- phil-dev source-sha256=a9ea704afc1f69ac3a69f2c661777ca2b4a26a32829cbf0e10fc49cebdd91dc3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,24 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Quand `phil/privacy-bundle` 0.6.4 ou plus récent est installé, `ElectionsPrivacy` se joint aux demandes d'une
+  personne : l'export des élections qu'elle a créées, de ses candidatures et de ses décisions, et leur effacement.
+  `ElectionMaintenance::export()` donne les mêmes données à une application qui ne l'a pas.
+
+### Modifié
+
+- **Rupture** : `ElectionRepository` liste ce qu'un membre a fait, par `createdBy()`, `candidaciesOf()` et
+  `decidedBy()` : votre propre stockage réalise les trois.
 
 ### Corrigé
 
+- Plusieurs candidats d'une même élection peuvent être oubliés : chaque candidature passe à un remplaçant à elle, le
+  remplaçant suivi de l'identifiant de la candidature. Le deuxième effacement échouait sur la clé unique des
+  candidatures, à chaque nouvel essai.
 - Un membre qui envoie son bulletin deux fois apprend toujours qu'il a voté, par `AlreadyVoted` : `Ballots::vote()`
   disait le scrutin fermé quand le deuxième clic arrivait après la fermeture, ou les choix invalides quand ils l'étaient.
 

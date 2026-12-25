@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6de2f829412070a0c5a8282a2808c323b242ad7b7141fd78653a8682c71b5195 -->
+<!-- phil-dev source-sha256=c426cc125acad822cc1eec63d044396ba365f4b01d8fb066243078bf2fe0a12e -->
 # phil/elections-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/elections-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/elections-bundle)
@@ -58,7 +58,7 @@ d'état entre deux requêtes, et chacun s'exécute dans un worker.
 | Le dépouillement vu par les scrutateurs une fois le scrutin fermé, publié avec chaque tour | Implémenté et testé |
 | La politique de phil/poll-bundle décorée pour les sondages des élections | Implémenté et testé |
 | Le stockage Doctrine DBAL, et un stockage en mémoire pour les tests | Implémenté et testé |
-| L'oubli d'un membre effacé | Implémenté et testé |
+| L'export et l'oubli d'un membre, joints aux demandes de `phil/privacy-bundle` | Implémenté et testé |
 | Gabarits Twig du kit PHIL UX et contrôleurs d'exemple | Non écrit : l'application rend les pages |
 
 ## Documentation

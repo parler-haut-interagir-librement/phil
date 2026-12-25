@@ -394,13 +394,65 @@ abstract class RepositoryContract extends TestCase
 
         $forgotten = $store->candidacy(self::C1);
 
-        self::assertSame('deleted-member', $forgotten?->member());
+        self::assertSame('deleted-member-'.self::C1, $forgotten?->member());
         self::assertSame('Former member', $forgotten->name());
         self::assertNull($forgotten->statement());
         self::assertSame([], $forgotten->answers());
         self::assertSame(CandidacyState::Standing, $forgotten->state());
         self::assertSame('bob', $store->candidacy(self::C2)?->member());
         self::assertSame('Bob', $store->candidacy(self::C2)->name());
+    }
+
+    public function testSeveralCandidatesOfOneElectionAreForgotten(): void
+    {
+        $store = $this->store();
+        $election = $this->election(self::E1, '2026-12-04 10:00:00', creator: 'ann');
+        $store->insert($election);
+        $store->addCandidacy($election, $this->candidacy(self::C1, self::E1, 'ann', '2026-12-05 10:00:00'));
+        $store->addCandidacy($election, $this->candidacy(self::C2, self::E1, 'bob', '2026-12-05 11:00:00'));
+
+        $longest = str_repeat('é', 95);
+
+        self::assertSame(2, $store->forget('ann', $longest, 'Former member'));
+        self::assertSame(1, $store->forget('bob', $longest, 'Former member'));
+
+        $this->refresh();
+
+        self::assertSame($longest, $store->find(self::E1)?->createdBy());
+        self::assertSame([str_repeat('é', 82).'-'.self::C1, str_repeat('é', 82).'-'.self::C2], array_map(static fn (Candidacy $candidacy): string => $candidacy->member(), $store->candidacies(self::E1)));
+    }
+
+    public function testWhatAMemberDidIsListedByPages(): void
+    {
+        $store = $this->store();
+
+        foreach ([[self::E3, 'ann', self::C2], [self::E1, 'ann', self::C3], [self::E2, 'bob', self::C1]] as [$id, $creator, $candidacy]) {
+            $election = $this->election($id, '2026-12-04 10:00:00', creator: $creator);
+            $election->record(Decision::byManager(DecisionKind::Created, $creator, new DateTimeImmutable('2026-12-04 10:00:00 UTC')));
+            $election->record(Decision::byManager(DecisionKind::Announced, $creator, new DateTimeImmutable('2026-12-04 10:00:00 UTC')));
+            $store->insert($election);
+            $store->addCandidacy($election, $this->candidacy($candidacy, $id, 'ann' === $creator ? 'cat' : 'dan', '2026-12-05 10:00:00'));
+        }
+
+        $this->refresh();
+
+        self::assertSame([self::E1, self::E3], self::ids($store->createdBy('ann', 2)));
+        self::assertSame([self::E1], self::ids($store->createdBy('ann', 1)));
+        self::assertSame([self::E3], self::ids($store->createdBy('ann', 2, self::E1)));
+        self::assertSame([], $store->createdBy('ann', 2, self::E3));
+        self::assertSame([self::C2, self::C3], self::ids($store->candidaciesOf('cat', 2)));
+        self::assertSame([self::C2], self::ids($store->candidaciesOf('cat', 1)));
+        self::assertSame([self::C3], self::ids($store->candidaciesOf('cat', 2, self::C2)));
+        self::assertSame([self::E1, self::E3], $store->decidedBy('ann', 2));
+        self::assertSame([self::E1], $store->decidedBy('ann', 1));
+        self::assertSame([self::E3], $store->decidedBy('ann', 2, self::E1));
+        self::assertSame([], $store->decidedBy('cat', 2));
+
+        $store->createdBy('ann', 1)[0]->reassign('ann', 'zoe');
+        $store->candidaciesOf('cat', 1)[0]->withdraw(new DateTimeImmutable('2026-12-06 10:00:00 UTC'));
+
+        self::assertSame('ann', $store->find(self::E1)?->createdBy());
+        self::assertTrue($store->candidacy(self::C2)?->isStanding());
     }
 
     public function testAPrimaryIsReadBackAsItWas(): void

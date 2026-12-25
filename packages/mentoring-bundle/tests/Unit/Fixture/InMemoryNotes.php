@@ -33,6 +33,15 @@ final class InMemoryNotes implements NoteRepositoryInterface
     }
 
     #[Override]
+    public function writtenBy(string $author, int $limit, ?string $after = null): array
+    {
+        $notes = array_filter($this->notes, static fn (Note $note): bool => $note->author() === $author && $note->id > ($after ?? ''));
+        usort($notes, static fn (Note $one, Note $other): int => $one->id <=> $other->id);
+
+        return \array_slice($notes, 0, $limit);
+    }
+
+    #[Override]
     public function removeByAuthor(string $author): int
     {
         $before = \count($this->notes);

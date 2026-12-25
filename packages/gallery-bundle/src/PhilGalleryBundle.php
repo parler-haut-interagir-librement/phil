@@ -20,12 +20,14 @@ use Phil\GalleryBundle\Infrastructure\Memory\InMemoryGalleryRepository;
 use Phil\GalleryBundle\Infrastructure\Moderation\GalleryModerationTarget;
 use Phil\GalleryBundle\Infrastructure\Moderation\ModeratedContributions;
 use Phil\GalleryBundle\Infrastructure\Policy\ConfiguredGalleryPolicy;
+use Phil\GalleryBundle\Infrastructure\Privacy\GalleryPrivacy;
 use Phil\GalleryBundle\Infrastructure\Taxonomy\TaxonomyPhotoTerms;
 use Phil\GalleryBundle\Infrastructure\Twig\GalleryExtension;
 use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\ModerationBundle\Application\Submissions;
 use Phil\ModerationBundle\Infrastructure\DependencyInjection\ModerationServices;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\TaxonomyBundle\Domain\Repository\TaxonomyRepository;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -48,6 +50,11 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilGalleryBundle extends AbstractBundle
 {
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string ERASER_TAG = 'phil_privacy.eraser';
+
     /** The integration each service of another bundle brings, removed when that service is missing. */
     public const array INTEGRATIONS = [
         AttendanceRepository::class => CalendarEventParticipants::class,
@@ -210,6 +217,10 @@ final class PhilGalleryBundle extends AbstractBundle
             $screen,
             $config['max_pending'],
         ])->public();
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(GalleryPrivacy::class)->args([new Reference(GalleryMaintenance::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);
+        }
+
         $services->set(GalleryMaintenance::class)->args([$desk, $config['stand_in']])->public();
 
         $services->set(GalleryExtension::class)

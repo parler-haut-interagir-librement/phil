@@ -35,10 +35,15 @@
     "require-dev": {
         "doctrine/orm": "^3.8",
         "phil/bench": "^0.1@dev",
+        "phil/privacy-bundle": "^0.6.4@dev",
         "phpunit/phpunit": "^13.4"
     },
+    "conflict": {
+        "phil/privacy-bundle": "<0.6.4"
+    },
     "suggest": {
-        "doctrine/orm": "Adds the tables to the schema the ORM generates, so that doctrine:migrations:diff writes their migration."
+        "doctrine/orm": "Adds the tables to the schema the ORM generates, so that doctrine:migrations:diff writes their migration.",
+        "phil/privacy-bundle": "For a member's boards, tasks and assignments in the export and the erasure of their data"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

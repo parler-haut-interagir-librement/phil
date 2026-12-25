@@ -147,14 +147,16 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
     }
 
     #[Override]
-    public function membershipsOf(string $member, int $limit): array
+    public function membershipsOf(string $member, int $limit, ?string $after = null): array
     {
         /** @var list<Membership> */
         return $this->entityManager->createQueryBuilder()
             ->select('m')
             ->from(Membership::class, 'm')
             ->where('m.member = :member')
+            ->andWhere('m.groupId > :after')
             ->setParameter('member', $member)
+            ->setParameter('after', $after ?? '')
             ->orderBy('m.groupId')
             ->setMaxResults($limit)
             ->getQuery()
@@ -176,5 +178,32 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
         }
 
         return (int) $query->getQuery()->getSingleScalarResult();
+    }
+
+    #[Override]
+    public function replaceMember(string $member, string $replacement): int
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($member, $replacement): int {
+            $changed = $this->replace(Group::class, 'createdBy', $member, $replacement) + $this->replace(Membership::class, 'invitedBy', $member, $replacement);
+            $this->entityManager->clear();
+
+            return $changed;
+        });
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function replace(string $class, string $property, string $member, string $replacement): int
+    {
+        /** @var int */
+        return $this->entityManager->createQueryBuilder()
+            ->update($class, 'r')
+            ->set('r.'.$property, ':replacement')
+            ->where(\sprintf('r.%s = :member', $property))
+            ->setParameter('replacement', $replacement)
+            ->setParameter('member', $member)
+            ->getQuery()
+            ->execute();
     }
 }

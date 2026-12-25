@@ -110,17 +110,19 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
     }
 
     #[Override]
-    public function membershipsOf(string $member, int $limit): array
+    public function membershipsOf(string $member, int $limit, ?string $after = null): array
     {
         $memberships = [];
 
-        foreach ($this->memberships as $members) {
-            if (isset($members[$member])) {
-                $memberships[] = $members[$member];
+        foreach ($this->memberships as $groupId => $members) {
+            if ($groupId > ($after ?? '') && isset($members[$member])) {
+                $memberships[$groupId] = $members[$member];
             }
         }
 
-        return \array_slice($memberships, 0, $limit);
+        ksort($memberships, \SORT_STRING);
+
+        return \array_slice(array_values($memberships), 0, $limit);
     }
 
     /**
@@ -138,5 +140,21 @@ final class InMemoryGroupRepository implements GroupRepositoryInterface
             GroupRole::CoOrganizer => 1,
             GroupRole::Member => 2,
         };
+    }
+
+    #[Override]
+    public function replaceMember(string $member, string $replacement): int
+    {
+        $changed = 0;
+
+        foreach ([$this->groups, ...$this->memberships] as $rows) {
+            foreach ($rows as $row) {
+                if ($row->replaceMember($member, $replacement)) {
+                    ++$changed;
+                }
+            }
+        }
+
+        return $changed;
     }
 }

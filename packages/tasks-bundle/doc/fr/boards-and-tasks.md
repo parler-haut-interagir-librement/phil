@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=940d5fe960cd58cd2828ec9ae67e4dd18cb4efcace0331288c358afb6b0cdada -->
+<!-- phil-dev source-sha256=b5b4d20ecd54abc26f6e87c2d0ca36c32ff4ca4fdd920e6e5b31c99d7e927bef -->
 # Tableaux et tâches
 
 ## Les tableaux et leurs colonnes
@@ -112,3 +112,13 @@ changement d'un autre membre est passé avant, l'écriture lance `ConcurrentChan
 réessayez. Les changements qui touchent les places des tâches d'un tableau — créer, déplacer, terminer, rouvrir,
 retirer — écrivent d'abord le tableau dans la même transaction, pour que deux d'entre eux ne s'entremêlent jamais et
 qu'une limite ne soit jamais dépassée par deux déplacements à la fois.
+
+## L'export et l'effacement
+
+`TaskMaintenance::export($member)` donne les tableaux qu'un membre a créés et les tâches qu'il a créées ou qui lui sont
+confiées ; `forget($member)` le retire de chaque tâche et de chaque tableau, qui restent à leur équipe, sans créateur.
+
+Quand phil/privacy-bundle est installé, `TasksPrivacy` fait les deux dans les demandes d'accès et d'effacement d'une
+personne, comme module `tasks`, sans rien configurer. Son export ne nomme aucun autre assigné. Ce que quelqu'un a écrit
+d'une personne dans un titre, une description ou une liste à cocher est un texte de l'équipe : c'est elle qui le
+corrige.

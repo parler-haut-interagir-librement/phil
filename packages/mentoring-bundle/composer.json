@@ -34,12 +34,19 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
+        "phil/privacy-bundle": "^0.6.4@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/event-dispatcher-contracts": "^3.8",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2.2"
+    },
+    "conflict": {
+        "phil/privacy-bundle": "<0.6.4"
+    },
+    "suggest": {
+        "phil/privacy-bundle": "For a participant's profiles, mentorships and notes in the export and the erasure of their data"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -55,7 +62,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

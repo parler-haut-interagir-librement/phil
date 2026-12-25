@@ -298,6 +298,40 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
     }
 
     #[Override]
+    public function ideasBy(string $author, int $limit, ?string $after = null): array
+    {
+        /** @var list<Idea> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('i')
+            ->from(Idea::class, 'i')
+            ->where('i.author = :member')
+            ->andWhere('i.id > :after')
+            ->setParameter('member', $author)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('i.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function supportsAfter(string $member, int $limit, ?string $after = null): array
+    {
+        /** @var list<Support> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('s')
+            ->from(Support::class, 's')
+            ->where('s.member = :member')
+            ->andWhere('s.ideaId > :after')
+            ->setParameter('member', $member)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('s.ideaId')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
     public function removeSupports(array $supports): void
     {
         foreach ($supports as $support) {

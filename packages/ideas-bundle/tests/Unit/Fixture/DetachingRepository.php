@@ -193,6 +193,22 @@ final class DetachingRepository implements IdeaRepositoryInterface
     }
 
     #[Override]
+    public function ideasBy(string $author, int $limit, ?string $after = null): array
+    {
+        $this->calls[] = __FUNCTION__;
+
+        return $this->many($this->inner->ideasBy($author, $limit, $after));
+    }
+
+    #[Override]
+    public function supportsAfter(string $member, int $limit, ?string $after = null): array
+    {
+        $this->calls[] = __FUNCTION__;
+
+        return $this->many($this->inner->supportsAfter($member, $limit, $after));
+    }
+
+    #[Override]
     public function removeSupports(array $supports): void
     {
         $this->calls[] = __FUNCTION__;

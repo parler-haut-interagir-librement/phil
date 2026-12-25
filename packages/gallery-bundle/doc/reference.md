@@ -38,6 +38,7 @@ Every public type of the package, with its role.
 | `Phil\GalleryBundle\Infrastructure\Taxonomy\TaxonomyPhotoTerms` | The photos tagged and filed by phil/taxonomy-bundle. |
 | `Phil\GalleryBundle\Infrastructure\Moderation\ModeratedContributions` | Contributions screened by phil/moderation-bundle. |
 | `Phil\GalleryBundle\Infrastructure\Moderation\GalleryModerationTarget` | The photos in the moderation queue, as `gallery.photo`. |
+| `Phil\GalleryBundle\Infrastructure\Privacy\GalleryPrivacy` | With `phil/privacy-bundle`: the export and the erasure of a member, module `gallery`. |
 | `Phil\GalleryBundle\Infrastructure\Twig\GalleryExtension` | `gallery_images()`, the images of the `Gallery` recipe of phil/ux-kit-bundle. |
 | `Phil\GalleryBundle\Infrastructure\DependencyInjection\OptionalIntegrationsPass` | Removes each integration whose bundle is not enabled. |
 

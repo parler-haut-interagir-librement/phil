@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7609a558aa09e4a83e3551f4ac6f83b8e8ff2c43cc64253669da35ff4698d3b -->
+<!-- phil-dev source-sha256=f03b948aaa66ea5e747d68891d4d058bbf87be41f3cb1df69047c35ec517048d -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -18,3 +18,4 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Http\PageController` | La page publique, route `phil_accessibility_info`. |
 | `Infrastructure\Http\OrganizerController` | La page des organisateurs, route `phil_accessibility_info_organizer`. |
 | `Infrastructure\Doctrine\AccessibilityInfoTables` | Les tables `phil_accessibility_info` et `phil_accessibility_info_access_need`, ajoutées au schéma de la connexion. |
+| `Infrastructure\Privacy\AccessNeedsPrivacy` | Avec `phil/privacy-bundle` et `access_needs.enabled` : l'export et l'effacement des besoins d'un participant, module `accessibility_info`. |

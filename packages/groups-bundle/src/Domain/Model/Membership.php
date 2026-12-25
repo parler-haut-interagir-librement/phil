@@ -108,4 +108,18 @@ final class Membership
     {
         return $this->changedAt;
     }
+
+    /**
+     * Names someone else as the one who invited, when this member did.
+     */
+    public function replaceMember(string $member, string $replacement): bool
+    {
+        if ($member !== $this->invitedBy) {
+            return false;
+        }
+
+        $this->invitedBy = Identifier::member($replacement);
+
+        return true;
+    }
 }

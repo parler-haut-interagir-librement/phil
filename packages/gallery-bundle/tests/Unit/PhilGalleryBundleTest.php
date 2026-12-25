@@ -19,6 +19,7 @@ use Phil\GalleryBundle\Infrastructure\Memory\InMemoryGalleryRepository;
 use Phil\GalleryBundle\Infrastructure\Moderation\GalleryModerationTarget;
 use Phil\GalleryBundle\Infrastructure\Moderation\ModeratedContributions;
 use Phil\GalleryBundle\Infrastructure\Policy\ConfiguredGalleryPolicy;
+use Phil\GalleryBundle\Infrastructure\Privacy\GalleryPrivacy;
 use Phil\GalleryBundle\Infrastructure\Taxonomy\TaxonomyPhotoTerms;
 use Phil\GalleryBundle\Infrastructure\Twig\GalleryExtension;
 use Phil\GalleryBundle\PhilGalleryBundle;
@@ -45,6 +46,14 @@ final class PhilGalleryBundleTest extends TestCase
     public function testTheConfigurationIsEnabledByDefault(): void
     {
         self::assertTrue($this->load([])->getParameter('phil_gallery.enabled'));
+    }
+
+    public function testThePrivacyPartIsRegisteredWithItsTags(): void
+    {
+        $privacy = $this->load([])->getDefinition(GalleryPrivacy::class);
+
+        self::assertEquals([new Reference(GalleryMaintenance::class)], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
     }
 
     public function testTheConfigurationCanBeDisabled(): void

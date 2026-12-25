@@ -18,9 +18,9 @@ return [
     ],
     'infection' => [
         'mutators' => [
-            // DBAL's drivers count the rows an UPDATE changed as an int, so casting the two counts changes nothing; a
+            // DBAL's drivers count the rows an UPDATE changed as an int, so casting the count changes nothing; a
             // JSON object read back keys its numeric positions as ints already.
-            'CastInt' => ['ignoreSourceCodeByRegex' => ['.*\\(int\\) \\$elections \\+ \\(int\\) \\$candidacies.*', '.*\\$answers\\[\\(int\\) \\$position\\].*']],
+            'CastInt' => ['ignoreSourceCodeByRegex' => ['.*\\(int\\) \\$elections \\+ \\\\count\\(\\$candidacies\\).*', '.*\\$answers\\[\\(int\\) \\$position\\].*']],
             // The instants read are NOT NULL columns, which the type of DBAL turns into an instant or refuses itself.
             'Throw_' => ['ignoreSourceCodeByRegex' => ['.*A stored instant is not one.*']],
         ],

@@ -49,7 +49,7 @@ and runs in a worker.
 | The count seen by the scrutineers once the ballot closes, published with every round | Implemented and tested |
 | The policy of phil/poll-bundle decorated for the polls of the elections | Implemented and tested |
 | The Doctrine DBAL store, and a memory store for tests | Implemented and tested |
-| Forgetting an erased member | Implemented and tested |
+| Exporting and forgetting a member, joined to the requests of `phil/privacy-bundle` | Implemented and tested |
 | Twig templates of the PHIL UX kit and sample controllers | Not written: the application renders the pages |
 
 ## Documentation

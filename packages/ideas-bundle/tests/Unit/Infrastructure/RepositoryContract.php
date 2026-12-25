@@ -388,10 +388,28 @@ abstract class RepositoryContract extends TestCase
         self::assertSame([self::I2, self::I3, self::I1], array_map(static fn (Support $support): string => $support->ideaId(), $this->store()->supportsBy('bob', 10)));
         self::assertCount(2, $this->store()->supportsBy('bob', 2));
 
+        $ideas = static fn (array $supports): array => array_map(static fn (Support $support): string => $support->ideaId(), $supports);
+        self::assertSame([self::I1, self::I2], $ideas($this->store()->supportsAfter('bob', 2)));
+        self::assertSame([self::I3], $ideas($this->store()->supportsAfter('bob', 2, self::I2)));
+        self::assertSame([], $this->store()->supportsAfter('bob', 2, self::I3));
+
         $this->store()->removeSupports($this->store()->supportsBy('bob', 2));
         $this->refresh();
         self::assertSame([self::I1], array_map(static fn (Support $support): string => $support->ideaId(), $this->store()->supportsBy('bob', 10)));
         self::assertSame(1, $this->store()->countSupports(self::I2));
+    }
+
+    public function testTheIdeasOfAnAuthor(): void
+    {
+        $this->idea(self::I3, '2026-12-03 10:00');
+        $this->idea(self::I1, '2026-12-03 11:00', 'website');
+        $this->idea(self::I2, '2026-12-03 10:00', author: 'bob');
+        $this->refresh();
+
+        $ids = static fn (array $ideas): array => array_map(static fn (Idea $idea): string => $idea->id(), $ideas);
+        self::assertSame([self::I1, self::I3], $ids($this->store()->ideasBy('ana', 2)));
+        self::assertSame([self::I1], $ids($this->store()->ideasBy('ana', 1)));
+        self::assertSame([self::I3], $ids($this->store()->ideasBy('ana', 2, self::I1)));
     }
 
     public function testTheHistoryOfAnIdea(): void

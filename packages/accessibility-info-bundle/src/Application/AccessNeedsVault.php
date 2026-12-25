@@ -82,6 +82,47 @@ final readonly class AccessNeedsVault
         return $needs;
     }
 
+    /**
+     * Everything one participant declared, for every venue and event, for an access request. Null stands for needs that
+     * no longer open, as when their key is gone: they are there, unreadable.
+     *
+     * @return array<array-key, ?AccessNeeds> by key, a numeric key as an integer
+     *
+     * @throws InvalidAccessNeeds when the participant identifier is empty or longer than 191 characters
+     */
+    public function everythingOf(string $participant): array
+    {
+        $this->check($participant);
+        $needs = [];
+
+        foreach ($this->store->ofParticipant($participant) as $key => $sealed) {
+            try {
+                $needs[$key] = $this->open(InfoKey::of((string) $key), $participant, $sealed);
+            } catch (UnreadableAccessNeeds) {
+                $needs[$key] = null;
+            }
+        }
+
+        return $needs;
+    }
+
+    /**
+     * Withdraws everything one participant declared, without opening it; returns how many declarations went.
+     *
+     * @throws InvalidAccessNeeds when the participant identifier is empty or longer than 191 characters
+     */
+    public function forget(string $participant): int
+    {
+        $this->check($participant);
+        $keys = array_keys($this->store->ofParticipant($participant));
+
+        foreach ($keys as $key) {
+            $this->store->remove(InfoKey::of((string) $key), $participant);
+        }
+
+        return \count($keys);
+    }
+
     private function open(InfoKey $key, string $participant, string $sealed): AccessNeeds
     {
         $plaintext = $this->sealer->open($sealed, $this->context($key, $participant));

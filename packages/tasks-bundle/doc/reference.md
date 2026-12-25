@@ -43,3 +43,4 @@ Every public type of the package, with its role.
 | `Phil\TasksBundle\Infrastructure\Doctrine\TaskSchemaListener` | Adds the tables to the schema the ORM generates. |
 | `Phil\TasksBundle\Infrastructure\Memory\InMemoryTaskRepository` | The store in memory, for tests. |
 | `Phil\TasksBundle\Infrastructure\Policy\OpenTeamPolicy` | The default policy: every member belongs to every team and manages it. |
+| `Phil\TasksBundle\Infrastructure\Privacy\TasksPrivacy` | With `phil/privacy-bundle`: the export and the erasure of a member, module `tasks`. |

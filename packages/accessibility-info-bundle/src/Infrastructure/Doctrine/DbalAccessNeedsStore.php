@@ -63,4 +63,23 @@ final readonly class DbalAccessNeedsStore implements AccessNeedsStore
 
         return $sealed;
     }
+
+    #[Override]
+    public function ofParticipant(string $participant): array
+    {
+        $sealed = [];
+
+        foreach ($this->connection->iterateAssociative(
+            'SELECT info_key, participant, sealed FROM '.AccessibilityInfoTables::ACCESS_NEEDS.' WHERE participant = ? ORDER BY info_key',
+            [$participant],
+        ) as $row) {
+            /** @var array{info_key: string, participant: string, sealed: string} $row */
+            // MySQL's default collations take "Ann" for "ann": two people, whose needs are never mixed.
+            if ($participant === $row['participant']) {
+                $sealed[$row['info_key']] = $row['sealed'];
+            }
+        }
+
+        return $sealed;
+    }
 }

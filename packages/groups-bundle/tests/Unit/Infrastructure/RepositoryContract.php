@@ -111,6 +111,7 @@ abstract class RepositoryContract extends TestCase
         self::assertSame(0, $this->groupStore()->countMembers('01JKGRP0000000000000000009'));
         self::assertSame([self::CHESS, self::GO], array_map(static fn (Membership $row): string => $row->groupId(), $this->groupStore()->membershipsOf('bo', 10)));
         self::assertCount(1, $this->groupStore()->membershipsOf('bo', 1));
+        self::assertSame([self::GO], array_map(static fn (Membership $row): string => $row->groupId(), $this->groupStore()->membershipsOf('bo', 10, self::CHESS)));
 
         $found = $this->groupStore()->membership(self::CHESS, 'dee');
         self::assertNotNull($found);
@@ -165,6 +166,10 @@ abstract class RepositoryContract extends TestCase
         $members = static fn (array $rows): array => array_map(static fn (Attendance $row): string => $row->member(), $rows);
         self::assertSame(['bo', 'cy'], $members($this->meetingStore()->attendance(self::MEETING, '2026-11-04T00:00:00Z', 10, 0)));
         self::assertSame(['cy'], $members($this->meetingStore()->attendance(self::MEETING, '2026-11-04T00:00:00Z', 1, 1)));
+        $kept = static fn (array $rows): array => array_map(static fn (Attendance $row): string => $row->meetingId().' '.$row->occurrence(), $rows);
+        $this->meetingStore()->saveAttendance(new Attendance('01JKMEET000000000000000000', '2026-11-20T00:00:00Z', 'bo', true, 'ana', $this->at('2026-11-20 01:00')));
+        self::assertSame(['01JKMEET000000000000000000 2026-11-20T00:00:00Z', self::MEETING.' 2026-11-04T00:00:00Z', self::MEETING.' 2026-11-11T00:00:00Z'], $kept($this->meetingStore()->attendanceOfMember('bo', 10, 0)));
+        self::assertSame([self::MEETING.' 2026-11-04T00:00:00Z'], $kept($this->meetingStore()->attendanceOfMember('bo', 1, 1)));
         $row = $this->meetingStore()->attendanceOf(self::MEETING, '2026-11-04T00:00:00Z', 'cy');
         self::assertNotNull($row);
         self::assertFalse($row->isPresent());
@@ -185,5 +190,40 @@ abstract class RepositoryContract extends TestCase
         self::assertNull($this->meetingStore()->find(self::MEETING));
         self::assertSame([], $this->meetingStore()->attendance(self::MEETING, '2026-11-04T00:00:00Z', 10, 0));
         self::assertNotNull($this->meetingStore()->find('01JKMEET000000000000000002'));
+    }
+
+    public function testAPersonIsReplacedWhereTheyActedOnly(): void
+    {
+        $start = new DateTimeImmutable('2026-11-03 19:00', new DateTimeZone('America/Toronto'));
+        $this->groupNamed(self::CHESS, 'chess', 'Chess', Visibility::Public);
+        $this->groupStore()->save(new Group(self::GO, 'go', 'Go', '', Visibility::Public, JoinPolicy::Open, 'bo', $this->at('2026-12-01 10:00:00')));
+        $this->groupStore()->saveMembership(new Membership(self::GO, 'cy', GroupRole::Member, MembershipStatus::Invited, $this->at('2026-12-01 10:00'), 'bo'));
+        $this->groupStore()->saveMembership(new Membership(self::CHESS, 'ana', GroupRole::Organizer, MembershipStatus::Active, $this->at('2026-12-01 10:00')));
+        $this->groupStore()->saveMembership(new Membership(self::CHESS, 'cy', GroupRole::Member, MembershipStatus::Invited, $this->at('2026-12-01 10:00'), 'ana'));
+        self::assertSame([self::CHESS, self::GO], array_map(static fn (Membership $row): string => $row->groupId(), $this->groupStore()->membershipsOf('cy', 10)));
+        $this->meetingStore()->save(new Meeting(self::MEETING, self::CHESS, 'Weekly', $start, null, 90, null, 'ana'));
+        $this->meetingStore()->save(new Meeting('01JKMEET000000000000000002', self::GO, 'Other', $start, null, 60, null, 'bo'));
+        $this->meetingStore()->saveAttendance(new Attendance(self::MEETING, '2026-11-04T00:00:00Z', 'ana', true, 'bo', $this->at('2026-11-04 01:00')));
+        $this->meetingStore()->saveAttendance(new Attendance(self::MEETING, '2026-11-04T00:00:00Z', 'cy', true, 'ana', $this->at('2026-11-04 01:00')));
+
+        $this->meetingStore()->saveAttendance(new Attendance('01JKMEET000000000000000002', '2026-11-04T00:00:00Z', 'cy', true, 'ana', $this->at('2026-11-04 01:00')));
+
+        self::assertSame(2, $this->groupStore()->replaceMember('ana', 'ghost'));
+        self::assertSame(0, $this->groupStore()->replaceMember('ana', 'ghost'));
+        self::assertSame('ghost', $this->groupStore()->find(self::CHESS)?->createdBy());
+        self::assertSame('bo', $this->groupStore()->find(self::GO)?->createdBy());
+        self::assertNull($this->groupStore()->membership(self::CHESS, 'ana')?->invitedBy());
+        self::assertSame('ghost', $this->groupStore()->membership(self::CHESS, 'cy')?->invitedBy());
+        self::assertSame('bo', $this->groupStore()->membership(self::GO, 'cy')?->invitedBy());
+
+        // What was read before the change is read again after it.
+        self::assertSame('ana', $this->meetingStore()->find(self::MEETING)?->createdBy());
+        self::assertSame(3, $this->meetingStore()->replaceMember('ana', 'ghost'));
+        self::assertSame(0, $this->meetingStore()->replaceMember('ana', 'ghost'));
+        self::assertSame('ghost', $this->meetingStore()->find(self::MEETING)?->createdBy());
+        self::assertSame('bo', $this->meetingStore()->find('01JKMEET000000000000000002')?->createdBy());
+        self::assertSame('bo', $this->meetingStore()->attendanceOf(self::MEETING, '2026-11-04T00:00:00Z', 'ana')?->recordedBy());
+        self::assertSame('ghost', $this->meetingStore()->attendanceOf(self::MEETING, '2026-11-04T00:00:00Z', 'cy')?->recordedBy());
+        self::assertSame('ghost', $this->meetingStore()->attendanceOf('01JKMEET000000000000000002', '2026-11-04T00:00:00Z', 'cy')?->recordedBy());
     }
 }

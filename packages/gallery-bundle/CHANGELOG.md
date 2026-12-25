@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later installed, `GalleryPrivacy` joins the requests of a person: the export of
+  their albums and of the photos they contributed, and their erasure. `GalleryMaintenance::export()` gives the same data
+  to an application without it.
+
 ### Security
 
 - Requires `phil/media-bundle` 0.8.0-alpha, its latest security release; earlier versions are no longer accepted.

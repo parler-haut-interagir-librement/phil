@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0904e059a563c257166843d99e7c2be3bd18caad2c92a2317a5989306168171d -->
+<!-- phil-dev source-sha256=48b87f38370f23ccb823ad79981ef636bf071f793acf632eb1f9c2f9a10d8246 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/mentoring-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Quand `phil/privacy-bundle` 0.6.4 ou plus récent est installé, `MentoringPrivacy` se joint aux demandes d'une personne
+  : l'export de ses profils, de ses mentorats sans le nom de l'autre personne et des notes qu'elle a écrites, et leur
+  effacement, qui rapporte que les mentorats clos restent. `Mentoring::export()` donne les mêmes données à une
+  application qui ne l'a pas.
+
+### Modifié
+
+- **Rupture** : `NoteRepositoryInterface` gagne `writtenBy()` : votre propre stockage la réalise.
 
 ## 0.1.0-alpha - 2026-11-29
 

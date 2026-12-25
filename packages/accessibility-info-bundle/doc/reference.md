@@ -17,3 +17,4 @@ Every public type of the package, with its role.
 | `Infrastructure\Http\PageController` | The public page, route `phil_accessibility_info`. |
 | `Infrastructure\Http\OrganizerController` | The organiser page, route `phil_accessibility_info_organizer`. |
 | `Infrastructure\Doctrine\AccessibilityInfoTables` | The tables `phil_accessibility_info` and `phil_accessibility_info_access_need`, added to the schema of the connection. |
+| `Infrastructure\Privacy\AccessNeedsPrivacy` | With `phil/privacy-bundle` and `access_needs.enabled`: the export and the erasure of a participant's needs, module `accessibility_info`. |

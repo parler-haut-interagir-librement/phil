@@ -67,9 +67,14 @@ member holds none.
 
 ## Forgetting a person
 
-`forgetMember($member)` removes every membership of the person — up to 1,000 — and every attendance row, and returns
-the identifiers of the groups left without an organizer. Each of those also dispatches `GroupOrphaned`, for the
-administration to name a new organizer.
+`forgetMember($member)` removes every membership of the person and every attendance row, and returns the identifiers of
+the groups left without an organizer. Each of those also dispatches `GroupOrphaned`, for the administration to name a
+new organizer. The groups and the meetings the person created, the invitations they sent and the attendance they
+recorded stay, and name `deleted-member` instead.
+
+`export($member)` gives the memberships of a person — group, role, status, date — and the attendance recorded for them,
+without who invited them or who recorded it. With phil/privacy-bundle installed, `GroupsPrivacy` does both in a person's
+access and erasure requests, as the module `groups`, with nothing to configure.
 
 ## The page and the directory
 

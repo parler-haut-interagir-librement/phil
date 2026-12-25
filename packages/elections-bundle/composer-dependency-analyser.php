@@ -10,8 +10,10 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  *
  * The ORM is used by the production code but only required in development and suggested: the bundle registers the
  * schema listener only when it is installed.
+ *
+ * phil/privacy-bundle is only suggested: the export and the erasure are registered when it is installed.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['doctrine/orm'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['doctrine/orm', 'phil/privacy-bundle'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

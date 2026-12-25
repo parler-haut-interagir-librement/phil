@@ -203,6 +203,24 @@ final class InMemoryIdeaRepository implements IdeaRepositoryInterface
     }
 
     #[Override]
+    public function ideasBy(string $author, int $limit, ?string $after = null): array
+    {
+        $ideas = array_filter($this->ideas, static fn (Idea $idea): bool => $idea->author() === $author && $idea->id() > ($after ?? ''));
+        usort($ideas, static fn (Idea $a, Idea $b): int => $a->id() <=> $b->id());
+
+        return \array_slice($ideas, 0, $limit);
+    }
+
+    #[Override]
+    public function supportsAfter(string $member, int $limit, ?string $after = null): array
+    {
+        $supports = array_filter($this->supports, static fn (Support $support): bool => $support->member() === $member && $support->ideaId() > ($after ?? ''));
+        usort($supports, static fn (Support $a, Support $b): int => $a->ideaId() <=> $b->ideaId());
+
+        return \array_slice($supports, 0, $limit);
+    }
+
+    #[Override]
     public function removeSupports(array $supports): void
     {
         foreach ($supports as $support) {

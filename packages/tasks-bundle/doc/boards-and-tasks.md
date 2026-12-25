@@ -105,3 +105,12 @@ Each change reads the board or the task, changes it and writes it conditionally 
 member's change went first, the write throws `ConcurrentChange` and nothing is written: read again and retry. The
 changes that touch the places of a board's tasks — create, move, complete, reopen, remove — first write the board in
 the same transaction, so that two of them never interleave and a limit is never passed by two moves at once.
+
+## Export and erasure
+
+`TaskMaintenance::export($member)` gives the boards a member created and the tasks they created or are assigned to;
+`forget($member)` takes them off every task and every board, which stay with their team without a creator.
+
+With phil/privacy-bundle installed, `TasksPrivacy` does both in a person's access and erasure requests, as the module
+`tasks`, with nothing to configure. Its export names no other assignee. What someone wrote about a person in a title, a
+description or a checklist is text of the team: the team corrects it.

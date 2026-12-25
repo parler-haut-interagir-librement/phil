@@ -60,6 +60,50 @@ final readonly class IdeasMaintenance
     }
 
     /**
+     * What the ideas hold about a member, for an access request: the ideas they wrote and the ideas they support.
+     *
+     * @return array{ideas: list<array<string, mixed>>, supports: list<array<string, mixed>>}
+     */
+    public function export(string $member): array
+    {
+        $member = Identifier::member($member);
+        $repository = $this->box->repository;
+        $ideas = [];
+        $supports = [];
+        $after = null;
+
+        while ([] !== $page = $repository->ideasBy($member, self::MAX_BATCH, $after)) {
+            foreach ($page as $idea) {
+                $after = $idea->id();
+                $ideas[] = [
+                    'board' => $idea->board(),
+                    'title' => $idea->title(),
+                    'body' => $idea->body(),
+                    'status' => $idea->status()->value,
+                    'created_at' => $idea->createdAt()->format(\DATE_ATOM),
+                    'edited_at' => $idea->editedAt()?->format(\DATE_ATOM),
+                ];
+            }
+        }
+
+        $after = null;
+
+        while ([] !== $page = $repository->supportsAfter($member, self::MAX_BATCH, $after)) {
+            foreach ($page as $support) {
+                $after = $support->ideaId();
+                $supports[] = [
+                    'board' => $support->board(),
+                    'idea' => $repository->find($after)?->title(),
+                    'active' => $support->isActive(),
+                    'created_at' => $support->createdAt()->format(\DATE_ATOM),
+                ];
+            }
+        }
+
+        return ['ideas' => $ideas, 'supports' => $supports];
+    }
+
+    /**
      * Forgets an erased member: their supports go, by batches, and the counts of the ideas are read again; their ideas,
      * updates, responses and consultations, open or closed, are given to the stand-in. Returns how many values changed
      * hands.

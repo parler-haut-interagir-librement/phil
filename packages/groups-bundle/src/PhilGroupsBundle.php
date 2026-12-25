@@ -18,6 +18,8 @@ use Phil\GroupsBundle\Infrastructure\Memory\InMemoryGroupRepository;
 use Phil\GroupsBundle\Infrastructure\Memory\InMemoryMeetingRepository;
 use Phil\GroupsBundle\Infrastructure\Policy\OpenCreationPolicy;
 use Phil\GroupsBundle\Infrastructure\Policy\TrustLevelCreationPolicy;
+use Phil\GroupsBundle\Infrastructure\Privacy\GroupsPrivacy;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\Spaces\Spaces;
 use Phil\TrustLevels\Privilege;
 use Phil\TrustLevels\TrustLevels;
@@ -43,6 +45,11 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilGroupsBundle extends AbstractBundle
 {
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string ERASER_TAG = 'phil_privacy.eraser';
+
     public const string DEFAULT_LAYOUT = '@PhilGroups/layout.html.twig';
 
     private const string NAME = '/^[a-z][a-z0-9_]{0,63}$/D';
@@ -180,6 +187,10 @@ final class PhilGroupsBundle extends AbstractBundle
                 $config['default_modules'],
             ])
             ->public();
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(GroupsPrivacy::class)->args([new Reference(Groups::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);
+        }
+
         $services->set(Meetings::class)
             ->args([
                 new Reference(MeetingRepositoryInterface::class),

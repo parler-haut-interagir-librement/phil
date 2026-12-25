@@ -24,4 +24,9 @@ interface AccessNeedsStore
      * @return array<array-key, string> the sealed needs by participant, a numeric identifier as an integer key as PHP keeps it
      */
     public function all(InfoKey $key): array;
+
+    /**
+     * @return array<array-key, string> the sealed needs of one participant by key, a numeric key as an integer
+     */
+    public function ofParticipant(string $participant): array;
 }

@@ -93,11 +93,55 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
     }
 
     #[Override]
+    public function attendanceOfMember(string $member, int $limit, int $offset): array
+    {
+        /** @var list<Attendance> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('a')
+            ->from(Attendance::class, 'a')
+            ->where('a.member = :member')
+            ->setParameter('member', $member)
+            ->orderBy('a.meetingId')
+            ->addOrderBy('a.occurrence')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
     public function forgetMember(string $member): void
     {
         $this->entityManager->createQueryBuilder()
             ->delete(Attendance::class, 'a')
             ->where('a.member = :member')
+            ->setParameter('member', $member)
+            ->getQuery()
+            ->execute();
+    }
+
+    #[Override]
+    public function replaceMember(string $member, string $replacement): int
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($member, $replacement): int {
+            $changed = $this->replace(Meeting::class, 'createdBy', $member, $replacement) + $this->replace(Attendance::class, 'recordedBy', $member, $replacement);
+            $this->entityManager->clear();
+
+            return $changed;
+        });
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function replace(string $class, string $property, string $member, string $replacement): int
+    {
+        /** @var int */
+        return $this->entityManager->createQueryBuilder()
+            ->update($class, 'r')
+            ->set('r.'.$property, ':replacement')
+            ->where(\sprintf('r.%s = :member', $property))
+            ->setParameter('replacement', $replacement)
             ->setParameter('member', $member)
             ->getQuery()
             ->execute();

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=639b0b543f8cc7d05835702f3cd2c6521b6163c883348604d89558ec0b847081 -->
+<!-- phil-dev source-sha256=6cc4b6a3b8da46039af6d1968c5c4e6307ac8acdb5d05e4f75ad1163c6b19643 -->
 # Utiliser les idées
 
 Chaque partie de la boîte à idées a son propre service, public dans le conteneur. Les services prennent des
@@ -164,12 +164,15 @@ Chaque changement envoie un événement PSR-14 qui ne porte que des identifiants
 
 Sans répartiteur d'événements dans le conteneur, les services tournent de la même façon et n'envoient rien.
 
-## L'effacement
+## L'export et l'effacement
 
 `IdeasMaintenance::forgetMember('member-9')` retire les appuis du membre, 500 à la fois, et relit les comptes de ses
 idées ; ses idées, les mises à jour et réponses qu'il a écrites et les consultations qu'il a ouvertes ou fermées vont
 au remplaçant, `deleted-member` par défaut. Elle rend le nombre de valeurs qui ont changé de mains.
 
-Avec phil/privacy-bundle installé, `IdeasPrivacy` fait de même pour le module `ideas` d'une demande d'effacement, la
-personne concernée étant le membre, et rapporte les appuis retirés et les auteurs donnés au remplaçant. Une personne qui
-ne peut pas être un membre, une adresse courriel par exemple, n'a rien ici.
+`IdeasMaintenance::export('member-9')` donne les idées que le membre a écrites et celles qu'il appuie.
+
+Avec phil/privacy-bundle installé, `IdeasPrivacy` fait les deux pour le module `ideas` d'une demande d'accès ou
+d'effacement, la personne concernée étant le membre, et rapporte les appuis retirés et les auteurs donnés au remplaçant.
+L'export laisse de côté les mises à jour et les réponses écrites pour l'équipe d'un tableau. Une personne qui ne peut
+pas être un membre, une adresse courriel par exemple, n'a rien ici.

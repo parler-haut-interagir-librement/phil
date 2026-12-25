@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d199a0d65ac18bf705fdbe91a4e988d3c41fc9ad2a6f592568392afd0a78a7f -->
+<!-- phil-dev source-sha256=edaeaeca7f64fb67a668fa7165a11c475f9cff7f046898c481baba7972422a27 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/tasks-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Ajouté
+
+- Quand `phil/privacy-bundle` 0.6.4 ou plus récent est installé, `TasksPrivacy` se joint aux demandes d'une personne :
+  l'export des tableaux qu'elle a créés et des tâches qu'elle a créées ou qui lui sont confiées, sans les autres
+  assignés, et leur effacement.
 
 ## 0.1.0-alpha - 2026-12-11
 

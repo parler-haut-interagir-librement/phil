@@ -86,4 +86,18 @@ final class Attendance
     {
         return $this->recordedAt;
     }
+
+    /**
+     * Names someone else as the one who recorded it, when this member did.
+     */
+    public function replaceMember(string $member, string $replacement): bool
+    {
+        if ($member !== $this->recordedBy) {
+            return false;
+        }
+
+        $this->recordedBy = Identifier::member($replacement);
+
+        return true;
+    }
 }

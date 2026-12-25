@@ -119,11 +119,16 @@ reversed in a right-to-left page —, Home and End, or a swipe across it, stops 
 `Photo {position} of {total}`. Escape and the close button still close the dialog, and the focus goes back to the
 thumbnail of the photo last shown.
 
-## Erasure
+## Export and erasure
 
 ```php
+$maintenance->export($member); // their albums and the photos they contributed
 $maintenance->forgetMember($member);
 ```
 
 The member's contributions still waiting are removed, those shown or hidden forget who added them, and their albums go
 to the `stand_in`.
+
+With phil/privacy-bundle installed, `GalleryPrivacy` does both in a person's access and erasure requests, as the module
+`gallery`, with nothing to configure. The image itself belongs to phil/media-bundle: the export names it by its
+identifier, and removing a photo leaves its file in the library.

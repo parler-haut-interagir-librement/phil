@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dad20ca53ae558e15f1ec6d344f4c09cc1ce66649583c28f85a1a2a6a0db2b10 -->
+<!-- phil-dev source-sha256=74afe538239b3b603506cebe1be3ebc6026ea3873791c0c4c59678406d41141c -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -44,3 +44,4 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\TasksBundle\Infrastructure\Doctrine\TaskSchemaListener` | Ajoute les tables au schéma que génère l'ORM. |
 | `Phil\TasksBundle\Infrastructure\Memory\InMemoryTaskRepository` | Le magasin en mémoire, pour les tests. |
 | `Phil\TasksBundle\Infrastructure\Policy\OpenTeamPolicy` | La politique par défaut : chaque membre fait partie de chaque équipe et la gère. |
+| `Phil\TasksBundle\Infrastructure\Privacy\TasksPrivacy` | Avec `phil/privacy-bundle` : l'export et l'effacement d'un membre, module `tasks`. |

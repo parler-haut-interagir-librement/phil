@@ -39,10 +39,15 @@
     },
     "require-dev": {
         "doctrine/orm": "^3.8",
+        "phil/privacy-bundle": "^0.6.4@dev",
         "phpunit/phpunit": "^13.4"
     },
+    "conflict": {
+        "phil/privacy-bundle": "<0.6.4"
+    },
     "suggest": {
-        "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff"
+        "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",
+        "phil/privacy-bundle": "For a member's elections, candidacies and decisions in the export and the erasure of their data"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -58,7 +63,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

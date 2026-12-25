@@ -27,7 +27,7 @@ page, its members and their roles, its meetings, and the modules it chooses from
 - **Attendance for organizers only**: recorded once an occurrence has started, for active members, and read only with
   the permission `meetings.attendance`, held by organizers by default.
 - **Forgetting a person**: `forgetMember()` removes every membership and attendance row of a person and names the
-  groups left without an organizer.
+  groups left without an organizer; `phil/privacy-bundle` joins it, with an export, to a person's requests.
 - **Events with identifiers only**, PSR-14, and services that keep nothing between requests.
 
 ## Status
