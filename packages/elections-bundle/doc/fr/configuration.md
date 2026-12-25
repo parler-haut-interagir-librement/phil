@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13a68beb1f3569f4868c6969eb2afb49813d37aa048c2ca8dc0fb4e707b696b0 -->
+<!-- phil-dev source-sha256=452a75deb451276761a4c13dd39a242ba54f1e9b15666ee9b46889c198630455 -->
 # Configuration
 
 ```yaml
@@ -31,7 +31,7 @@ phil_elections:
 | `member_kind` | `member` | Le type de ressource d'un membre, tel que phil/poll-bundle nomme un électeur : `member:<identifiant>`. |
 | `max_candidacies` | `100` | Les candidatures qu'une élection garde au plus, en lice ou non, de 2 à 100 : un bulletin nomme au plus 100 options. |
 | `decorate_poll_policy` | `true` | Décore la politique de phil/poll-bundle, pour que les sondages des élections ne soient gérés que par leur élection et qu'on y vote selon la politique des élections. |
-| `stand_in` | `deleted-member` | Le membre à qui passent les élections et les candidatures d'un compte effacé. |
+| `stand_in` | `deleted-member` | Le membre à qui passent les élections et les candidatures d'un compte effacé ; une candidature y ajoute son propre identifiant. |
 | `stand_in_name` | `Former member` | Le nom sous lequel un candidat effacé est montré. |
 
 Sans politique, chaque membre peut se porter candidat et voter : une application avec des seuils — une réputation, une

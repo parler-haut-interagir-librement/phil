@@ -77,8 +77,8 @@ interface ElectionRepository
     public function decisions(string $electionId): array;
 
     /**
-     * Gives the elections an erased member created to the stand-in, forgets the member in the candidacies, under the
-     * stand-in's name, and in the journals; returns how many elections and candidacies changed.
+     * Gives the elections an erased member created to the stand-in, forgets the member in the candidacies, each
+     * given to a stand-in of its own by `Identifier::candidateStandIn()` under the stand-in's name, and in the journals; returns how many elections and candidacies changed.
      */
     public function forget(string $member, string $standIn, string $standInName): int;
 }

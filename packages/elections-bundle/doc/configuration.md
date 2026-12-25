@@ -30,7 +30,7 @@ phil_elections:
 | `member_kind` | `member` | The kind of resource of a member, as phil/poll-bundle names a voter: `member:<identifier>`. |
 | `max_candidacies` | `100` | The candidacies an election holds at most, standing or not, from 2 to 100: a ballot names at most 100 options. |
 | `decorate_poll_policy` | `true` | Decorates the policy of phil/poll-bundle, so that the polls of the elections are managed by their election alone and voted in under the election policy. |
-| `stand_in` | `deleted-member` | The member the elections and candidacies of an erased account are given to. |
+| `stand_in` | `deleted-member` | The member the elections and candidacies of an erased account are given to; a candidacy adds its own identifier to it. |
 | `stand_in_name` | `Former member` | The name an erased candidate is shown under. |
 
 Without a policy, every member may stand and vote: an application with thresholds — a reputation, a seniority, a

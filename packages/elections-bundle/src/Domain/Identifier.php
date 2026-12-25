@@ -58,6 +58,17 @@ final class Identifier
     }
 
     /**
+     * The stand-in of one erased candidate: the stand-in and the identifier of the candidacy, since an election holds
+     * one candidacy per member. A long stand-in is cut, never the identifier.
+     */
+    public static function candidateStandIn(string $standIn, string $candidacyId): string
+    {
+        $suffix = '-'.$candidacyId;
+
+        return mb_strcut(self::member($standIn), 0, self::MAX_MEMBER_LENGTH - \strlen($suffix), 'UTF-8').$suffix;
+    }
+
+    /**
      * The identifier of an election or of a candidacy: a ULID in Crockford base 32.
      */
     public static function id(string $id, string $what): string

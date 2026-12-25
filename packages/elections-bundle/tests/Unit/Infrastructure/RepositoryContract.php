@@ -394,13 +394,32 @@ abstract class RepositoryContract extends TestCase
 
         $forgotten = $store->candidacy(self::C1);
 
-        self::assertSame('deleted-member', $forgotten?->member());
+        self::assertSame('deleted-member-'.self::C1, $forgotten?->member());
         self::assertSame('Former member', $forgotten->name());
         self::assertNull($forgotten->statement());
         self::assertSame([], $forgotten->answers());
         self::assertSame(CandidacyState::Standing, $forgotten->state());
         self::assertSame('bob', $store->candidacy(self::C2)?->member());
         self::assertSame('Bob', $store->candidacy(self::C2)->name());
+    }
+
+    public function testSeveralCandidatesOfOneElectionAreForgotten(): void
+    {
+        $store = $this->store();
+        $election = $this->election(self::E1, '2026-12-04 10:00:00', creator: 'ann');
+        $store->insert($election);
+        $store->addCandidacy($election, $this->candidacy(self::C1, self::E1, 'ann', '2026-12-05 10:00:00'));
+        $store->addCandidacy($election, $this->candidacy(self::C2, self::E1, 'bob', '2026-12-05 11:00:00'));
+
+        $longest = str_repeat('é', 95);
+
+        self::assertSame(2, $store->forget('ann', $longest, 'Former member'));
+        self::assertSame(1, $store->forget('bob', $longest, 'Former member'));
+
+        $this->refresh();
+
+        self::assertSame($longest, $store->find(self::E1)?->createdBy());
+        self::assertSame([str_repeat('é', 82).'-'.self::C1, str_repeat('é', 82).'-'.self::C2], array_map(static fn (Candidacy $candidacy): string => $candidacy->member(), $store->candidacies(self::E1)));
     }
 
     public function testAPrimaryIsReadBackAsItWas(): void

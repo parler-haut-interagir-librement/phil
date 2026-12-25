@@ -157,6 +157,8 @@ Every change dispatches an event carrying identifiers only; see [Extension point
 
 `ElectionMaintenance::forget()` forgets an erased member: the elections they created pass to the stand-in; their
 candidacies pass to it too, under its name, without their statements or their answers, keeping their state, so that a
-published result still adds up; the decisions they made name the stand-in in the journals. The ballots stay in
-phil/poll-bundle: an anonymous ballot names no voter, and a named one is erased by the application through the poll
-bundle. The name a candidate stood under stays as the label of the poll's option.
+published result still adds up. An election holds one candidacy per member: each erased candidate is named by the
+stand-in followed by the identifier of the candidacy, `deleted-member-01JDRZ0000000000000000001A`. The decisions they
+made name the stand-in in the journals. The ballots stay in phil/poll-bundle: an anonymous ballot names no voter, and a
+named one is erased by the application through the poll bundle. The name a candidate stood under stays as the label of
+the poll's option.

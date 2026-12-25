@@ -211,7 +211,7 @@ final class Candidacy
     }
 
     /**
-     * Forgets the erased member of the candidacy: it passes to the stand-in, under the stand-in's name, without its
+     * Forgets the erased member of the candidacy: it passes to a stand-in of its own, under the stand-in's name, without its
      * statement or its answers; its state stays, so that a published result keeps its count.
      */
     public function forget(string $member, string $standIn, string $standInName): bool
@@ -220,7 +220,7 @@ final class Candidacy
             return false;
         }
 
-        [$this->member, $this->name] = [Identifier::member($standIn), Identifier::name($standInName)];
+        [$this->member, $this->name] = [Identifier::candidateStandIn($standIn, $this->id), Identifier::name($standInName)];
         $this->statement = null;
         $this->answers = [];
 

@@ -15,6 +15,7 @@ use Phil\ElectionsBundle\Domain\Enum\DecisionKind;
 use Phil\ElectionsBundle\Domain\Enum\DecisionRole;
 use Phil\ElectionsBundle\Domain\Enum\ElectionPhase;
 use Phil\ElectionsBundle\Domain\Exception\InvalidElection;
+use Phil\ElectionsBundle\Domain\Identifier;
 use Phil\ElectionsBundle\Domain\Model\Candidacy;
 use Phil\ElectionsBundle\Domain\Model\Election;
 use Phil\ElectionsBundle\Domain\Repository\ElectionRepository;
@@ -200,7 +201,7 @@ final readonly class DbalElectionRepository implements ElectionRepository
     #[Override]
     public function forget(string $member, string $standIn, string $standInName): int
     {
-        return $this->connection->transactional(static function (Connection $connection) use ($member, $standIn, $standInName): int {
+        return $this->connection->transactional(function (Connection $connection) use ($member, $standIn, $standInName): int {
             $connection->executeStatement(
                 'UPDATE '.ElectionTables::ELECTIONS.' SET revision = revision + 1 WHERE id IN (SELECT election_id FROM '.ElectionTables::CANDIDACIES.' WHERE member = ?)',
                 [$member],
@@ -209,13 +210,19 @@ final readonly class DbalElectionRepository implements ElectionRepository
                 'UPDATE '.ElectionTables::ELECTIONS.' SET created_by = ?, revision = revision + 1 WHERE created_by = ?',
                 [$standIn, $member],
             );
-            $candidacies = $connection->executeStatement(
-                'UPDATE '.ElectionTables::CANDIDACIES.' SET member = ?, name = ?, statement = NULL, answers = ? WHERE member = ?',
-                [$standIn, $standInName, '{}', $member],
-            );
+            $candidacies = $connection->fetchFirstColumn('SELECT id FROM '.ElectionTables::CANDIDACIES.' WHERE member = ?', [$member]);
+
+            foreach ($candidacies as $id) {
+                $connection->update(
+                    ElectionTables::CANDIDACIES,
+                    ['member' => Identifier::candidateStandIn($standIn, $this->string($id)), 'name' => $standInName, 'statement' => null, 'answers' => '{}'],
+                    ['id' => $id],
+                );
+            }
+
             $connection->executeStatement('UPDATE '.ElectionTables::DECISIONS.' SET actor = ? WHERE actor = ?', [$standIn, $member]);
 
-            return (int) $elections + (int) $candidacies;
+            return (int) $elections + \count($candidacies);
         });
     }
 

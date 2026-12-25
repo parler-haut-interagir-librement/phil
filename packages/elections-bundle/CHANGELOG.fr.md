@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab273c1c4b2ebb6b3ea30141200cceaa62fb5e7d08e50e597c6bf5677817d6b6 -->
+<!-- phil-dev source-sha256=6a8b878686450e34651d4aa4dab758043bc47d1f80263ef37ebda84d3cc4367c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ La prochaine version est la 0.1.2-alpha.
 
 ### Corrigé
 
+- Plusieurs candidats d'une même élection peuvent être oubliés : chaque candidature passe à un remplaçant à elle, le
+  remplaçant suivi de l'identifiant de la candidature. Le deuxième effacement échouait sur la clé unique des
+  candidatures, à chaque nouvel essai.
 - Un membre qui envoie son bulletin deux fois apprend toujours qu'il a voté, par `AlreadyVoted` : `Ballots::vote()`
   disait le scrutin fermé quand le deuxième clic arrivait après la fermeture, ou les choix invalides quand ils l'étaient.
 

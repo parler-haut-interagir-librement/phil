@@ -12,6 +12,9 @@ The next version is 0.1.2-alpha.
 
 ### Fixed
 
+- Several candidates of one election can be forgotten: each candidacy is given to a stand-in of its own, the stand-in
+  followed by the identifier of the candidacy. The second erasure failed on the unique key of the candidacies, every
+  time it was tried again.
 - A member who sends their ballot twice is always told that they voted, by `AlreadyVoted`: `Ballots::vote()` said the
   ballot was closed when the second click came after the close, or that the choices were wrong when they were.
 
