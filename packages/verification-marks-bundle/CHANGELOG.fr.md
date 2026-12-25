@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8708ab7920a1dbff93d9f9a26261e29d34d708f871322e20495684dd73dc9de -->
+<!-- phil-dev source-sha256=c60c70ed6f8ef7862ddbabb7a2e8929f74e1883ce22605a01124807f831624a3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.1.2-alpha.
   aucune plus ancienne.
 - Les avis des pages sont marqués `data-slot="alert"`, sans la classe `isAlert`, que `phil/ux-css` 0.9 n'a plus. Il leur
   faut `phil/ux-css` 0.8 ou plus : avec une version antérieure, ils perdent leur allure.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.1.1-alpha - 2026-12-22
 

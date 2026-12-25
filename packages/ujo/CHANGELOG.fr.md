@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80005d7fbadc961663f0fee15214d1e50f3a592e229c62927cb57b0dc2a6a48c -->
+<!-- phil-dev source-sha256=9afa5ea4642478babff1c0934dcb94e9204bffa99f1f901f1cdea246421d241c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,13 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
 - `InvalidDocument::$limit`, la limite que dépasse un document qui contient trop de quelque chose (blocs, niveaux,
   éléments, entrées, caractères), null pour tout autre refus, et `InvalidDocument::exceeding()` : un lecteur distingue
   une source trop grosse d'une faute à lui.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.3.0-alpha - 2026-12-18
 

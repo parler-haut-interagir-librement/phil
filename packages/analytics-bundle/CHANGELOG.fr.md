@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a4e1ce1c2ec14fd2d3d2c379d639f697c9009a7f6a797242f6939045b0c6560 -->
+<!-- phil-dev source-sha256=4ead40c3a98a967b4a930194de1f5a5b72b4e6991b8f4e764c7d692166aa5958 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Accepte `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.3.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

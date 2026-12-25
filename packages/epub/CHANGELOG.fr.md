@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4dcf2eaf2859cb3f8b56c856db0484bb214d0da8cd9147f4a632b1c0806b71b1 -->
+<!-- phil-dev source-sha256=4eb6fd374df3f19d12775089d0221f6174019200aa845810e0c7e444d46d0051 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.1-alpha.
 
 - Les dépendances de développement prennent `phil/ujo` 0.3, la version mineure publiée le 2026-12-18, et aucune plus
   ancienne.
+- Les dépendances de développement acceptent `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi
+  que 0.3.
 
 ## 0.1.0-alpha - 2026-11-13
 

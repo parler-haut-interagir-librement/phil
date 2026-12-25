@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef9f5722cf8d19c322554458541b1c1e5b4f25a213ec838ac5613004c2456c51 -->
+<!-- phil-dev source-sha256=ef9bf55d7494160ac318e42c1d5336062fbb79ba26b767dcf2bf8ce956bd1c5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 
@@ -21,6 +21,12 @@ La prochaine version est la 0.2.2-alpha.
   contient sans leur rappel ; `@PhilBookmarks/export.html.twig` les montre avant le téléchargement. L'export les
   laissait de côté sans le dire. Voir [Fichiers de signets](doc/fr/bookmark-files.md#lexport).
 - `Bookmarks::add()` prend `note` et `listId`, écrits avec le signet.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.4.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

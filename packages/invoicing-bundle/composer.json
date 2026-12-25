@@ -27,7 +27,7 @@
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/commerce-bundle": "^0.6@dev",
+        "phil/commerce-bundle": "^0.6@dev || ^0.7@dev",
         "phil/money": "^0.2@dev",
         "phil/tax": "^0.1@dev",
         "psr/clock": "^1.0",

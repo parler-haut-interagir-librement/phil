@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61d89b32c761c6214192be8db3d4609495c47a9d6cbd407ff055efa020256d01 -->
+<!-- phil-dev source-sha256=a2a714ba3d8f064b350f8b0d9dced0af91202dc9fa619c9d0c2afafb8ac2f384 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 ### Ajouté
 
@@ -17,6 +17,13 @@ La prochaine version est la 0.4.1-alpha.
   d'envoi des avantages lisent l'adresse où expédie l'abonnement de chaque membre, par son port
   `DeliveryAddressProvider`. De plusieurs abonnements avec une adresse, le plus récent qui donne accès répond, ou le plus
   récent quand aucun ne donne accès. Le service `DeliveryAddressProvider` de l'application le remplace.
+
+### Modifié
+
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

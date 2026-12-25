@@ -27,7 +27,7 @@
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "ext-uri": "*",
-        "phil/rate-limit": "^0.1.3@dev",
+        "phil/rate-limit": "^0.1.3@dev || ^0.2@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

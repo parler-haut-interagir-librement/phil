@@ -13,6 +13,8 @@ The next version is 0.1.1-alpha.
 ### Changed
 
 - Accepts `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as 0.3.3.
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.1.0-alpha - 2026-12-22
 

@@ -20,6 +20,8 @@ The next version is 0.2.0-alpha.
 
 - **Break**: `ElectionRepository` lists what a member did, by `createdBy()`, `candidaciesOf()` and `decidedBy()`: a
   store of your own implements the three.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Fixed
 

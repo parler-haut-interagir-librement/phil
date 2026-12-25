@@ -24,6 +24,7 @@ The next version is 0.2.0-alpha.
   require that the `id` of the list be the URL written in the credential.
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.3.3.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
 
 ### Fixed
 

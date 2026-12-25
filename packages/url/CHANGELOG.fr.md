@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d3f731e15398260cb34e7e43896d19d6bd4244de973c8a2cf97f8ff525b347b -->
+<!-- phil-dev source-sha256=0c120ff5444fdf901b8ef7280d22bdd71ee3498f3eebbb570e7eb4a2e3c2caa5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,11 +15,9 @@ La prochaine version est la 0.3.1-alpha.
 
 - `PublicSuffixList` lit sa liste presque trois fois plus vite — environ 2,6 ms au lieu de 7,4 ms pour 10 000 règles — :
   une règle déjà sous sa forme ASCII, comme la plupart, ne passe plus par IDNA. Les règles lues sont les mêmes.
-
-### Ajouté
-
 - Des bancs d'essai de la liste des suffixes publics, de la détection d'un genre, et des liens qu'une page résout,
   compare, marque pour une campagne ou vérifie avant une redirection.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.3.0-alpha - 2026-12-18
 

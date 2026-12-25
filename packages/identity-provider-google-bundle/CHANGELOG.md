@@ -14,6 +14,7 @@ The next version is 0.3.0-alpha.
 
 - **Break.** `GoogleSignIn::start()` returns a `GoogleRedirect`, the address and its state, and
   `GoogleProvider::start()` an `ExternalStart`, as `phil/identity-provider-bundle` 0.9 asks.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
 
 ### Security
 

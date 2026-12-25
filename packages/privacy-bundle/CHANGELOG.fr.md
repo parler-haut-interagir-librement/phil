@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92d6316c7cd0207b9346d89c064beef69dda7d8993a2be6650439be01c9e4b90 -->
+<!-- phil-dev source-sha256=e4357ee20730d40fc4a0c7c89e8673587f7603d68e063c4dfe4d2a0fe6586aa4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.6.5-alpha.
+La prochaine version est la 0.7.0-alpha.
 
 ### Ajouté
 
@@ -26,6 +26,7 @@ La prochaine version est la 0.6.5-alpha.
 - L'export écrit avant l'effacement d'un compte va à l'archive à mesure que chaque module répond : il prend la mémoire
   du plus gros module, et non celle de tous les modules et de l'archive ensemble.
 - Le `README.txt` d'une archive d'export en est le dernier fichier : il compte ce que contiennent les autres.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

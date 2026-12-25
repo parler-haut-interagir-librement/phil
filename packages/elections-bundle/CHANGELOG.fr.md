@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9ea704afc1f69ac3a69f2c661777ca2b4a26a32829cbf0e10fc49cebdd91dc3 -->
+<!-- phil-dev source-sha256=ccacd60d0ebabfa6c7098ab2de6fc02eb9c74d582f3a982d0e008693a7f8b0d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.2.0-alpha.
 
 - **Rupture** : `ElectionRepository` liste ce qu'un membre a fait, par `createdBy()`, `candidaciesOf()` et
   `decidedBy()` : votre propre stockage réalise les trois.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

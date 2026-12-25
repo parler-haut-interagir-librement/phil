@@ -46,6 +46,12 @@ The next version is 0.8.0-alpha.
 - The notifications of two sites about the same subject no longer collapse into one, nor replace each other in the
   browser: the one kept had the name of the first site and the data of the second.
 - The development requirements name `symfony/dom-crawler`, which the functional tests use.
+- Accepts `phil/rate-limit` 0.2, the minor version its main branch opens, as well as 0.1.3.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.4.
+- The development requirements accept `phil/standard-webhooks-bundle` 0.8, the minor version its main branch opens, as
+  well as 0.7.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

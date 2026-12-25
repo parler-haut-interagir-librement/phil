@@ -27,6 +27,12 @@ The next version is 0.5.0-alpha.
   about the visitor.
 - The `<title>` of a refused form starts with the number of errors.
 
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Fixed
 
 - The form's CSRF token is stateless, under its own identifier `phil_forms_entry`: it fell back to the session, whatever

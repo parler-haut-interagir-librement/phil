@@ -27,7 +27,7 @@
         "ext-mbstring": "*",
         "phil/markup": "^0.6@dev",
         "phil/paged-media": "^0.2@dev",
-        "phil/ujo": "^0.3@dev",
+        "phil/ujo": "^0.3@dev || ^0.4@dev",
         "phil/ujo-bundle": "^0.1.5@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",

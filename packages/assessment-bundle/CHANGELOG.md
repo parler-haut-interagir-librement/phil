@@ -16,6 +16,9 @@ The next version is 0.1.2-alpha.
   the class `isCard`. They need `phil/ux-css` 0.9: with an earlier one, they lose their frame.
 - The notices of the pages are marked `data-slot="alert"`, without the class `isAlert`, which `phil/ux-css` 0.9 no longer
   has. They need `phil/ux-css` 0.8 or later: with an earlier one, they lose their look.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- Requires `phil/assessment` 0.1.2-alpha; earlier versions are no longer accepted.
 
 ### Fixed
 

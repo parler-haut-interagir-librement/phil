@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a803d2616c7ef33eb6cbd6f2caf6f32eccc90e24fbc58f1b1249df5fc2277df6 -->
+<!-- phil-dev source-sha256=bec88e9bc138e44caf3df2ec51232b43a629b3c2fc10fbea53c53be0b1e9ae6a -->
 # Mise à niveau
 
 [English](UPGRADE.md)
@@ -6,7 +6,7 @@
 Ce qui change d'une version de `phil/commerce-returns-bundle` à la suivante, et ce qu'une application doit faire. Le
 [journal des modifications](CHANGELOG.fr.md) liste tous les changements.
 
-## De la 0.4.0 à la 0.4.1
+## De la 0.4.0 à la 0.5.0
 
 ### Deux colonnes pour les taxes de la livraison
 

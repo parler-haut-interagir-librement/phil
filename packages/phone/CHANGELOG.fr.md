@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a9bfe3e25589f02fc450e0144c651a6cb7c253e6a650b7fc094faa335dc7381 -->
+<!-- phil-dev source-sha256=55993ea0e49cd66430a9598211d4b9dc213974c851efbd91fc58f82ad763f4a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est 0.1.3-alpha.
 
 - Les plans de numérotation sont ceux de libphonenumber v9.0.44 : 22 pays changent, dont le Bénin, dont les numéros à
   huit chiffres ne sont plus valides, et l'Équateur, dont les numéros mobiles en 930 à 932 le sont maintenant.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

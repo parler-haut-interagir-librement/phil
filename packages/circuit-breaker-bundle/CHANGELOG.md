@@ -6,6 +6,15 @@ All notable changes to `phil/circuit-breaker-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Accepts `phil/rate-limit` 0.2, the minor version its main branch opens, as well as 0.1.3.
+- The development requirements accept `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+- The development requirements accept `phil/monitoring-bundle` 0.6, the minor version its main branch opens, as well as
+  0.5.
+
 ## 0.3.3-alpha - 2026-12-22
 
 ### Changed

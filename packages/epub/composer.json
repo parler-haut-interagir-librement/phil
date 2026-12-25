@@ -25,7 +25,7 @@
         "ext-zip": "*"
     },
     "require-dev": {
-        "phil/ujo": "^0.3@dev",
+        "phil/ujo": "^0.3@dev || ^0.4@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/process": "^8.2"
     },

@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - **Break.** `AccessCodes::create()` draws 100,000 codes at most, instead of a million: they are all held in memory, with

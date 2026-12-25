@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd2e6e1f6e941f3d3ad97bdc54501653f0fb5a92737ab82df5f9cb5b5b72bf26 -->
+<!-- phil-dev source-sha256=9efacea53c96c278060db7d85665bf3132bc05de9ccdb7db153c8c7e1b54001c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,7 @@ La prochaine version est la 0.1.2-alpha.
 - **Rupture** : un jeton qui atteint les trois expositions perd les outils d'envoi quand son client ne garde pas de
   session. Donnez à l'agent un jeton aux portées plus étroites, ou un client qui garde une session ;
   `allow_lethal_trifecta: true` permet encore tout. `Refusal` a un cas de plus, qu'un `match` doit traiter.
+- Exige `phil/api-keys-bundle` 0.3.1-alpha ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-22
 

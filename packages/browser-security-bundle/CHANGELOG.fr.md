@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff3fc5ef3e3951fd2321821489fe73faaf24c8fd6339830cb2ed995933e5f2b0 -->
+<!-- phil-dev source-sha256=6ea3267e51690613b88e65661ad7ece8e6c6443eb3c2545fadc5e3f4b1ab7386 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.3.4-alpha.
 
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.3.3.
+- Accepte `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.3.
 
 ## 0.3.3-alpha - 2026-12-22
 

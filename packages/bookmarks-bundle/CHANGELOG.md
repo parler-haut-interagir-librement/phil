@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.2-alpha.
+The next version is 0.3.0-alpha.
 
 ### Added
 
@@ -20,6 +20,12 @@ The next version is 0.2.2-alpha.
   holds without their reminder; `@PhilBookmarks/export.html.twig` shows them before the download. The export left them
   out without a word. See [Bookmark files](doc/bookmark-files.md#exporting).
 - `Bookmarks::add()` takes `note` and `listId`, written with the bookmark.
+
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.4.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

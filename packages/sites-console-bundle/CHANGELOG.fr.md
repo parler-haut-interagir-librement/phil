@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=485a789f7bb91f688d3b9e25ed22d107e42efa8bbd018efeb24c1fe45148f813 -->
+<!-- phil-dev source-sha256=a148b6c1ee85c2757ad5d09a68c24db03774d1c99552ae2dc37020cbe5b57277 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.6-alpha.
 
 - Les tableaux de la console écrivent de simples rangées et cellules, sans les classes `isTable…` que `phil/ux-css` 0.9
   n'a plus.
+- Les dépendances de développement acceptent `phil/monitoring-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ## 0.1.5-alpha - 2026-12-22
 

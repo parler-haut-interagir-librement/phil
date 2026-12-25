@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afcdc81aabbd3ba9a86087adda8bfe807544a8825375811c3eab6f2b92a01f8b -->
+<!-- phil-dev source-sha256=d6d9fe580a93fbc66b2d69449422ec07b71b7c0bde290ccc135a4876d9c585b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,12 @@ entrée et `phil:forms:purge`.
 - `abandonment: true` compte, par champ, les formulaires quittés sans être envoyés : un total, sans date, ni valeur, ni
   rien sur le visiteur.
 - Le `<title>` d'un formulaire refusé commence par le nombre d'erreurs.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

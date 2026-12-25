@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d92dfae4d4cd2f9c3eaa579668e60007b678a8e4c7a7279aa8f4e4e48ab836bf -->
+<!-- phil-dev source-sha256=c57263479247414c174b343683642ab6f832ddd8ba8487a1d543d30a32c09a6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/comments-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.4.0-alpha - 2026-12-22
 

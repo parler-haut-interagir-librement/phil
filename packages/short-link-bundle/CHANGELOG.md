@@ -18,6 +18,9 @@ The next version is 0.2.0-alpha.
   `field`, `alert`, `pagination` and their parts, without the classes `isField…`, `isAlert…` and `isPagination…`, which
   `phil/ux-css` 0.9 no longer has. The styles of a site that read any of these classes read the `data-slot` instead.
 - Suggests `phil/ux-css`, and refuses it before 0.9 when installed.
+- Accepts `phil/rate-limit` 0.2, the minor version its main branch opens, as well as 0.1.3.
+- The development requirements accept `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 

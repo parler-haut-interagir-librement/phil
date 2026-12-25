@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - `FormulaGuard` also puts an apostrophe before a text that starts with a line feed or with a full-width `＝`, `＋`, `－`

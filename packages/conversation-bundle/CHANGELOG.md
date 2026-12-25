@@ -41,6 +41,8 @@ The next version is 0.3.0-alpha.
   `read()`, `mute()` and `leave()` replace `save()`, `saveParticipation()` and `add()`. `ConversationStarted` is
   dispatched once the first message is kept, right before its `MessageSent`. See
   [the stores](doc/extension-points.md#conversationrepository-and-receptionrepository).
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Fixed
 

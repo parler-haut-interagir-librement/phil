@@ -32,7 +32,7 @@
         "doctrine/orm": "^3.8",
         "phil/creation-disclosure": "^0.1@dev",
         "phil/url": "^0.1.6@dev || ^0.2@dev || ^0.3@dev",
-        "phil/usage-meter": "^0.1@dev",
+        "phil/usage-meter": "^0.1.1@dev",
         "psr/clock": "^1.0",
         "symfony/ai-platform": "^0.15",
         "symfony/config": "^8.2",
@@ -43,7 +43,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/privacy-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/user-secrets-bundle": "^0.4@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",

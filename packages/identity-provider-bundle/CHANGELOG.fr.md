@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91be2b8c415b7f00993712f5fbf66bd83d0d10e62364e6dccdcc910f00d33e1a -->
+<!-- phil-dev source-sha256=a7359cb6ba6782bd289cb225f80f339a8f14c105d987230c806899f84b52e6bc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,6 +37,11 @@ La prochaine version est la 0.9.0-alpha.
   adresses et les consentements ajoutés avant ; la page le dit. Un compte dont l'adresse était déjà vérifiée les garde.
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.3.3.
+- Accepte `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.3.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

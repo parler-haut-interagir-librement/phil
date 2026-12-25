@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48b87f38370f23ccb823ad79981ef636bf071f793acf632eb1f9c2f9a10d8246 -->
+<!-- phil-dev source-sha256=1b023016f108c4e76a6f2c772041c70d0bd18da28cbc330b8bfd15f995280a67 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.2.0-alpha.
 ### Modifié
 
 - **Rupture** : `NoteRepositoryInterface` gagne `writtenBy()` : votre propre stockage la réalise.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.1.0-alpha - 2026-11-29
 

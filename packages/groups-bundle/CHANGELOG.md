@@ -22,6 +22,9 @@ The next version is 0.4.0-alpha.
   takes the group to start after and lists by group.
 - **Break**: `GroupRepositoryInterface` and `MeetingRepositoryInterface` gain `replaceMember()`: a store of your own
   implements it.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Fixed
 

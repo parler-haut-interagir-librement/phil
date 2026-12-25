@@ -24,6 +24,8 @@ The next version is 0.5.0-alpha.
 - Accepts `phil/access-links` 0.3, the minor version its main branch opens, as well as 0.2.
 - **Break.** `UnitStore` gains `activeChildNamed()`, which a store of the application implements.
 - The development requirements take `phil/access-bundle` 0.4, the minor version released with it, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Fixed
 

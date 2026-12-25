@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
+The next version is 0.2.0-alpha.
+
+The [upgrade notes](UPGRADE.md) give the steps.
 
 ### Changed
 
@@ -19,7 +21,7 @@ The next version is 0.2.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 ### Security
 
 - A page whose tree would take too much memory or time is no longer parsed, as `HtmlGuard` of `phil/safe-http`
-  0.5.3-alpha, now required, tells before: a source is then one that does not answer, a target names no endpoint by its
+  0.6.0-alpha, now required, tells before: a source is then one that does not answer, a target names no endpoint by its
   elements, a content names no target. Anyone could send one mention from a page of 9 KiB, 250 formatting elements left
   open before 1,700 paragraphs, that took 180 MiB: `phil:webmention:verify` died on it at each run, no later mention was
   verified, and the endpoint answered `429` to everyone once the queue was full.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d86e5089e251ff4cfcab2ec35260af1358adcd000b07fcbf2a4d98bd6f7c736 -->
+<!-- phil-dev source-sha256=5962100243f5decf480a4b379d77e070f98b860622dfb2262c864d2a1e418643 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,8 @@ La prochaine version est la 0.5.0-alpha.
 - **Rupture.** `UnitStore` gagne `activeChildNamed()`, qu'un stockage de l'application implémente.
 - Les dépendances de développement prennent `phil/access-bundle` 0.4, la version mineure qui sort avec lui, et aucune
   plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

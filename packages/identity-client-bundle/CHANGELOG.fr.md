@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d1184b734c451c556bb1259df7b651cc6ece0c9653b4e210c52fa016170c038 -->
+<!-- phil-dev source-sha256=3977f6b9805b5433e0c7acc5cec296402c7de3498231c4a94aa1e8cf06bfa80a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.4.0-alpha.
 - Avec `saml`, le plafond de session met fin aux sessions SAML aussi.
 - Après un renouvellement des jetons dont la réponse s'est perdue, la session abandonne son jeton de renouvellement : il
   faut une nouvelle connexion une fois le jeton d'accès expiré, au lieu d'un nouvel essai.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+- Les dépendances de développement prennent `phil/saml-sp` 0.3, et aucune version plus ancienne.
 
 ### Ajouté
 

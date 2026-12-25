@@ -19,6 +19,10 @@ Run `bin/console phil:media:orientation` once after the update: it corrects the 
   deleted, to be rendered upright. The command names the media whose focal point is to be looked at; `--dry-run` only
   counts the photos. `Domain\Media\Orientation`, `Media::turn()` and `Media::forgetPreview()` come with it.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Fixed
 
 - A photo is rendered upright: the orientation a phone writes in the EXIF of a JPEG, PNG or WebP image, and in the

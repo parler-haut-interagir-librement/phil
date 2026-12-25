@@ -20,6 +20,8 @@ The next version is 0.4.0-alpha.
 - With `saml`, the session cap ends the SAML sessions too.
 - After a token refresh whose answer was lost, the session gives its refresh token up: a new sign-in is needed once the
   access token expired, instead of another try.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+- The development requirements take `phil/saml-sp` 0.3, and no earlier version.
 
 ### Added
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7190101fcfc42de2fb5f2ac24e3f15b9a76bb470a838d77159dc1896c875f6d -->
+<!-- phil-dev source-sha256=6f5ed5824ea5b02ec9180899dac8cfd833f295ad31dda3aedc32e98c30674415 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/text-diff` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.3.1-alpha - 2026-12-22
 

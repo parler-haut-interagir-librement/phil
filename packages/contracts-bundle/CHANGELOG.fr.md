@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79cc3a9e45d3729409f6e042a531d7e83e859d6412230446cd8d09def20a882d -->
+<!-- phil-dev source-sha256=7fa342e64c539adb3554909bcb29e953ff747b80e81bad15d670ca49e6de4935 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/contracts-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.1.0-alpha - 2026-12-18
 

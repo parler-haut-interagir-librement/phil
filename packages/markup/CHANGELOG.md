@@ -17,7 +17,8 @@ The next version is 0.6.0-alpha.
   HTML and plain text. They let the `InvalidDocument` or the `InputTooComplex` of `phil/ujo` out, neither of them a
   `MarkupException`, so that a long text sent to a form ended in an error 500. The exception of `phil/ujo` is the
   previous one. A document refused for any other reason is a fault of the reader, and stays an `InvalidDocument`.
-- Requires `phil/ujo` 0.3.1-alpha.
+- Requires `phil/ujo` 0.4.0-alpha.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 

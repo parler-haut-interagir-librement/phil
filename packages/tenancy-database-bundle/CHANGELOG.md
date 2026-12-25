@@ -34,6 +34,7 @@ The next version is 0.3.0-alpha.
   comparison on, and those found in the source afterwards are listed.
 - Two moves of one tenant at once are refused: each could delete the rows of the other.
 - Emptying the source of a move deleted in cascade the rows that reference the tenant's from a table outside the plan.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 

@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.2-alpha.
 
+### Changed
+
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Fixed
 
 - An order is no longer placed by a delivery method that stopped serving it: withdrawn since it was chosen, of another

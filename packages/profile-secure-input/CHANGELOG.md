@@ -13,6 +13,7 @@ The next version is 0.1.9-alpha.
 ### Changed
 
 - Accepts `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as 0.3.3.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
 
 ### Security
 

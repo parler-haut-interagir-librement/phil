@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b674c3fd66c3a0de64e4ed3cc087d9b26f661d0ff586653d27f7a7c4ba031ca8 -->
+<!-- phil-dev source-sha256=8305b08f2966e25cabaeae2228be2ac16be2a290549af823a3fd157df8390a20 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ La prochaine version est la 0.1.8-alpha.
   salles, et dit que ces versions n'envoient plus l'assiduité ni les enregistrements prêts à une adresse interne.
 - Les dépendances de développement prennent `phil/courses-bundle` 0.9, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Sécurité
 

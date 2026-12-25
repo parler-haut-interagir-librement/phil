@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01937ae18c499fe5092ff1432fdd276850950b57a212e060330f17ec357e35fd -->
+<!-- phil-dev source-sha256=4ff27a46ade13d05223f12a6c89be6908018afafc7524f77d43c0f19bea72ed9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
@@ -43,6 +43,7 @@ La prochaine version est la 0.1.1-alpha.
 
 - `HeaderValue::$value` ne contient plus les guillemets qui l'entourent ni ses commentaires. Les valeurs de `filename` et
   de `name` gardent leurs parenthèses, puisque des logiciels écrivent `filename=report (1).pdf` sans guillemets.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.0-alpha - 2026-11-20
 

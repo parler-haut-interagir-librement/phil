@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f29bcc74735c773ac1f44c9b32075ca91adf53fdd104d64fb8e6a489742a72d -->
+<!-- phil-dev source-sha256=11ceb393da4596805f350a73b0a4d1247b2329079e40f128d9f7f6720e6d4517 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,7 @@ La prochaine version est 0.1.2-alpha.
   `.test`, `.example`, `.invalid`, `.localhost`, `.local` et `.internal` comprises. Une application qui écrit à un
   domaine interne donne sa propre liste par `TopLevelDomains::of()`, ou règle `knownTopLevelDomain: false`. Voir
   [Domaines](doc/fr/domains.md#domaines-de-premier-niveau).
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

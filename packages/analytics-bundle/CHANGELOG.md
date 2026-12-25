@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.1-alpha.
 
+### Changed
+
+- Accepts `phil/rate-limit` 0.2, the minor version its main branch opens, as well as 0.1.3.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - The limit of the collection endpoint no longer lets everything through when the cache of the salt is down.

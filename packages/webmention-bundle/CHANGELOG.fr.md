@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a0cd6cdee34ba1bac8f7ad7d61eae52d2b3ff8642024239edc016697b9c15f3 -->
+<!-- phil-dev source-sha256=23247a9ee31fe75bb75f821bc0f0fe6651e6a6657818ce3fdb0f2e2635211850 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha. Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
+La prochaine version est la 0.2.0-alpha.
+
+Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 ### Modifié
 
@@ -20,7 +22,7 @@ La prochaine version est la 0.2.0-alpha. Les [notes de mise à niveau](UPGRADE.f
 ### Sécurité
 
 - Une page dont l'arbre prendrait trop de mémoire ou de temps n'est plus analysée, comme `HtmlGuard` de `phil/safe-http`
-  0.5.3-alpha, maintenant exigé, le dit avant : une source est alors une source qui ne répond pas, une cible ne nomme
+  0.6.0-alpha, maintenant exigé, le dit avant : une source est alors une source qui ne répond pas, une cible ne nomme
   aucun point de réception par ses éléments, un contenu ne nomme aucune cible. N'importe qui pouvait envoyer une seule
   mention depuis une page de 9 Kio, 250 éléments de mise en forme laissés ouverts avant 1 700 paragraphes, qui prenait
   180 Mio : `phil:webmention:verify` en mourait à chaque passage, aucune mention suivante n'était vérifiée, et le point

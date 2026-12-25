@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ebf9ce173f303ce6a2c195eb2c58789c66263420258981272896ba99e77b6ad2 -->
+<!-- phil-dev source-sha256=f4d2543c79399ac44ae465069b9b101c677beac92b270b204b021cd41fcb54a5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,9 @@ La prochaine version est la 0.1.5-alpha.
 ### Modifié
 
 - Les dépendances de développement prennent `phil/user-secrets-bundle` 0.4, et aucune version antérieure.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Exige `phil/usage-meter` 0.1.1-alpha ; les versions antérieures ne sont plus acceptées.
 
 ### Sécurité
 

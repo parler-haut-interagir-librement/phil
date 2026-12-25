@@ -28,6 +28,7 @@ The next version is 0.3.0-alpha.
 - `SamlLogoutReceived` is announced after the session of the browser ended, no longer before.
 - Without a signing key, the metadata no longer publishes the logout service, which could not answer: ask each
   identity provider to import it again.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
 
 ### Security
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29dc4437481687ff5c34056a429361714a3042fbdf25ff4150aa01a79ba5581f -->
+<!-- phil-dev source-sha256=c319eb6255367cf07330b3f9ecc54e5ef55447b7d6e0eccfb66b9ac52c648f97 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,8 @@ La prochaine version est la 0.2.0-alpha.
 ### Modifié
 
 - **Rupture** : `AccessNeedsStore` gagne `ofParticipant()` : votre propre stockage la réalise.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.1.0-alpha - 2026-12-22
 

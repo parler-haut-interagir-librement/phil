@@ -20,6 +20,8 @@ The next version is 0.2.0-alpha.
 ### Changed
 
 - **Break**: `NoteRepositoryInterface` gains `writtenBy()`: a store of your own implements it.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ## 0.1.0-alpha - 2026-11-29
 

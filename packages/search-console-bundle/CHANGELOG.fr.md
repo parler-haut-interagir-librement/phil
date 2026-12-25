@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b35bc092a8defa917d5ca6c3da7e113a3cee2c97c5e9b00189fc8ae826955c49 -->
+<!-- phil-dev source-sha256=7c0a861ad6554da34f4c54f630ee355c19cd7305f0efb795e8c24853e9ffbfba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,10 @@ La prochaine version est la 0.1.2-alpha.
 
 - Refuse `phil/reporting-bundle` avant la 0.4.5-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
 
 ## 0.1.1-alpha - 2026-12-22
 

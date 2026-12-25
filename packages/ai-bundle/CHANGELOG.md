@@ -13,6 +13,9 @@ The next version is 0.1.5-alpha.
 ### Changed
 
 - The development requirements take `phil/user-secrets-bundle` 0.4, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- Requires `phil/usage-meter` 0.1.1-alpha; earlier versions are no longer accepted.
 
 ### Security
 

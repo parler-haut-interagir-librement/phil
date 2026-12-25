@@ -47,7 +47,7 @@
         "phil/access-links": "^0.3@dev",
         "phil/bench": "^0.1@dev",
         "phil/form-logic": "^0.1@dev",
-        "phil/privacy-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/spam-protection": "^0.2@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",

@@ -23,7 +23,7 @@
     "require": {
         "php": ">=8.5",
         "phil/text-diff": "^0.3@dev",
-        "phil/ujo": "^0.3@dev",
+        "phil/ujo": "^0.3@dev || ^0.4@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2"
     },

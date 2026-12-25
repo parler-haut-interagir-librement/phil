@@ -20,6 +20,8 @@ The next version is 0.3.0-alpha.
   with the commands that install them.
 - The styles of a snapshot saved without a stylesheet find the cards by their `data-slot`, which every version of the
   Card recipe writes: `phil/ux-kit-bundle` 0.11 no longer writes `isCard` nor `isCardTitle`.
+- The development requirements accept `phil/monitoring-bundle` 0.6, the minor version its main branch opens, as well as
+  0.5.
 
 ## 0.2.0-alpha - 2026-12-22
 

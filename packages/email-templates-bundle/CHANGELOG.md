@@ -19,6 +19,10 @@ The next version is 0.4.0-alpha.
   [Commercial emails](doc/rendering.md#commercial-emails).
 - The layouts receive `sender`, null for an email that is not commercial.
 
+### Changed
+
+- Requires `phil/content-bundle` 0.5.2-alpha; earlier versions are no longer accepted.
+
 ### Security
 
 - The placeholder of a component is recognised by a comparison of its nonce in constant time.

@@ -53,7 +53,7 @@
         "phil/bench": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/paged-media": "^0.2@dev",
-        "phil/privacy-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/resource": "^0.1@dev",
         "phil/structured-data": "^0.2@dev",
         "phil/taxonomy-bundle": "^0.2@dev",

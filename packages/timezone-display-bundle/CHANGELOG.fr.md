@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a211e19aff41681a96fbfe5bf1324b9478d5c49c0d1681ec0d0aa4c175b46fc7 -->
+<!-- phil-dev source-sha256=7aa64c5372c3bc650364af9fcd1654c713eae9cdcff1547b44a11d9cf350b272 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/timezone-display-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.1.1-alpha - 2026-12-22
 

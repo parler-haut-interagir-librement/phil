@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1c6432f3733a792eb1810eea5e15fffc0fde47481a4580972c579e06c3dfeb2 -->
+<!-- phil-dev source-sha256=45c6e074b8edefce4b8780a47b05efc09c92edb4d07743c5b0dbdf85506bfc13 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/highlight-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi
+  que 0.3.
 
 ## 0.1.2-alpha - 2026-12-22
 

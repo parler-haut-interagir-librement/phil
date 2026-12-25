@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ad9df4d5ed0ceb34df72dca44932b15dfb357314c3904155b51c4d8c2d653cd -->
+<!-- phil-dev source-sha256=852fd2b8f4e7dc6dff3f8801b0aec39f20e2b22c99b0abb9d0146f10f04641d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,10 @@ La prochaine version est la 0.5.0-alpha.
   contrôleur prend un `LoggerInterface` facultatif, en dernier.
 - Exige `phil/api-contract` 0.2, `phil/api-contract-bundle` 0.3 et `psr/log`. La classe des réponses fonctionne sans
   enregistrer le bundle.
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+- Exige `phil/api-contract-bundle` 0.3.10-alpha ; les versions antérieures ne sont plus acceptées.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.4.0-alpha - 2026-12-18
 

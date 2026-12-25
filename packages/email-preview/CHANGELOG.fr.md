@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e8dec3d4f519b18b4db62cc44633e7fad62f514df52a11cf26520709c65bed4 -->
+<!-- phil-dev source-sha256=8e54db028cc04d221ce0cc743270edd6b1ea0a4d34a3e745a53c0457a40b3c08 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.5-alpha.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

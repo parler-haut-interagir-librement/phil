@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23abb63d6015ba754e1981862fe9cdabda4d78016be1c74743d0d27a9125ee0b -->
+<!-- phil-dev source-sha256=9378b709ac105b31416ae56d67ee76eea358c900c7dab334fb3523f86f9828d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
+La prochaine version est la 0.3.0-alpha.
+
+Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 ### Modifié
 
@@ -24,6 +26,7 @@ La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.f
 - **Migration.** `phil_storefront_checkout` a deux colonnes de plus, `claim_link` et `claim_sent_at`.
 
 - Les exigences de développement acceptent `phil/access-links` 0.3, ainsi que 0.2.
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 
 ### Corrigé
 

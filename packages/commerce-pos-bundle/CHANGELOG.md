@@ -19,6 +19,10 @@ The next version is 0.5.0-alpha.
   an optional `LoggerInterface`, last.
 - Requires `phil/api-contract` 0.2, `phil/api-contract-bundle` 0.3 and `psr/log`. The class of the answers works
   without registering the bundle.
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+- Requires `phil/api-contract-bundle` 0.3.10-alpha; earlier versions are no longer accepted.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.4.0-alpha - 2026-12-18
 

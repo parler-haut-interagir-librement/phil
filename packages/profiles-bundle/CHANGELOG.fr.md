@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b94b1bedbce01be0a5c450a867fc58e375433240ed75986633d7387f58ff9fc4 -->
+<!-- phil-dev source-sha256=53982402e0303ed1e33fbbd395c8d4fc00d07bc42f40d57063a7df5373fdd079 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,18 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.3-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.4.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 
 - Les liens `rel="me"` d'une page dont l'arbre prendrait trop de mémoire ou de temps ne sont pas lus, comme `HtmlGuard`
-  de `phil/safe-http` 0.5.3-alpha, maintenant exigé, le dit avant l'analyse : une telle page ne renvoie pas. Une page de
+  de `phil/safe-http` 0.6.0-alpha, maintenant exigé, le dit avant l'analyse : une telle page ne renvoie pas. Une page de
   9 Kio, 250 éléments de mise en forme laissés ouverts avant 1 700 paragraphes, prenait 180 Mio et tuait le processus
   qui vérifiait les liens d'un membre, ce qu'aucun `catch` ne voit ; des éléments imbriqués ou des attributs le
   retenaient des minutes.

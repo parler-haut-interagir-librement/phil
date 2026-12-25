@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b09abf7ceecc346ed0a59864f103c2f207d406f6dc23919c847667f9b208fea3 -->
+<!-- phil-dev source-sha256=725842a33c25fb45bbcffa2beacc472e4cccc5c5c6abce900bc9aee2725991ed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,9 @@ La prochaine version est la 0.4.0-alpha.
 - **Rupture.** Le port `LedgerRepository` gagne `hasReceipt()` et `addReceipt()`, et `ConsignorRepository` gagne
   `lockPayouts()`. Une application qui a son propre adaptateur garde unique la clé d'une réception à son emplacement, et
   refuse la seconde validation de deux qui ont pris le verrou du même consignataire et de la même devise.
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Les dépendances de développement prennent `phil/commerce-returns-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ### Sécurité
 

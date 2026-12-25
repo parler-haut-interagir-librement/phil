@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60e08d936bcdd5a6293f9fe7ca9329c3c8954f8dacb8769f641ac13b833db8fe -->
+<!-- phil-dev source-sha256=97810e3be9945a61be41f5009810edc32136aeec6bbdbbb3bda6f3b8c22526bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,9 @@ La prochaine version est la 0.4.1-alpha.
 
 - Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
   plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

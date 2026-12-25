@@ -13,6 +13,11 @@ The next version is 0.3.0-alpha.
 **To do when upgrading**: make your `SourceStateStore` keep `SourceState::$version` and return whether it saved, as
 [Extension points](doc/extension-points.md#keeping-the-state-of-a-source) shows; the states already kept are at 0.
 
+### Changed
+
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - **Break.** Of two refreshes of a source at the same moment, the slower one replaced the snapshot of the faster one with

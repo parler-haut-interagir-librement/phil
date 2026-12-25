@@ -17,6 +17,7 @@ The next version is 0.2.0-alpha.
 - `DbalCuratedListsStore` keeps the author of a note in a new column, `note_by`, of `phil_curated_list_entry`;
   `configureSchema()` adds it to a table that lacks it.
 - `forgetMember()` also empties the notes the member wrote on the entries of others.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

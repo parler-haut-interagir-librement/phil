@@ -23,7 +23,8 @@ The next version is 0.4.0-alpha.
   that cannot be read refuses the request or lets it through as the penalty limiter's `on_store_failure` says, where the
   exception reached the visitor. `BanList` throws a `RuntimeException` when it cannot read or keep a ban.
 - The page of a refusal also receives `status`, 429 or 503.
-- Requires `phil/rate-limit` 0.1.4-alpha.
+- Requires `phil/rate-limit` 0.2.0-alpha.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

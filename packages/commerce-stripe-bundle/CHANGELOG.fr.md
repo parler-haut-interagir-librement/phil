@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd5b94bb89ce00094d9ea97beb500b95d5d65cf827dc4a9f54fc762cd8a512d4 -->
+<!-- phil-dev source-sha256=25c013f4ca88280e15fdc0aee886d5449f3fa01b97925ec8c9e5feae25e199ef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.4.1-alpha.
   peut être débitée deux fois. Elle dit quoi chercher d'abord dans Stripe. Un remboursement ou une capture garde sa clé.
 - Les dépendances de développement prennent `phil/commerce-pos-bundle` 0.5, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
 
 ## 0.4.0-alpha - 2026-12-18
 

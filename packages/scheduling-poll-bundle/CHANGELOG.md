@@ -25,6 +25,9 @@ The next version is 0.4.0-alpha.
 - **Break.** In the `prod` environment, the container of an application that serves the pages does not build while the
   limit counts in a cache pool local to each server, which `cache.app` is by default. Name a pool on a shared store in
   `rate_limit.cache_pool`, or set `rate_limit.single_server: true` when the application runs on one server.
+- Requires `phil/rate-limit` 0.2, the minor version its main branch opens, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ### Security
 

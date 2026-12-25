@@ -23,6 +23,8 @@ The next version is 0.2.4-alpha.
 
 - The documentation asks for ClamAV 1.5.5, or 1.4.7 on the 1.4 line, the security releases of 2026-11-18, and says how
   to update an image already downloaded.
+- The development requirements accept `phil/monitoring-bundle` 0.6, the minor version its main branch opens, as well as
+  0.5.
 
 ## 0.2.3-alpha - 2026-12-22
 

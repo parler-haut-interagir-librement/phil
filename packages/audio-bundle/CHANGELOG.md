@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Changed
+
+- Requires `phil/audio` 0.2.2-alpha; earlier versions are no longer accepted.
+
 ### Security
 
 - Refuses `phil/media-bundle` before 0.8.0-alpha, its latest security release, when installed; earlier versions are no

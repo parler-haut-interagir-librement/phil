@@ -24,6 +24,7 @@ The next version is 0.1.2-alpha.
 - **Breaking**: a token that reaches the three exposures loses the tools that send data out when its client keeps no
   session. Give the agent a token with narrower scopes, or a client that keeps a session; `allow_lethal_trifecta: true`
   still allows everything. `Refusal` has one more case, which a `match` over it must handle.
+- Requires `phil/api-keys-bundle` 0.3.1-alpha; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-22
 

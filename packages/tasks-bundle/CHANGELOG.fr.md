@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=edaeaeca7f64fb67a668fa7165a11c475f9cff7f046898c481baba7972422a27 -->
+<!-- phil-dev source-sha256=867f8260bcea35c333482d35d516c34891d9c41e1f55877fe16a5c45d059a142 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,13 +9,19 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 
 - Quand `phil/privacy-bundle` 0.6.4 ou plus récent est installé, `TasksPrivacy` se joint aux demandes d'une personne :
   l'export des tableaux qu'elle a créés et des tâches qu'elle a créées ou qui lui sont confiées, sans les autres
   assignés, et leur effacement.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.0-alpha - 2026-12-11
 

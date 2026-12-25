@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.6.2-alpha.
+The next version is 0.7.0-alpha.
 
 ### Added
 
@@ -27,6 +27,10 @@ The next version is 0.6.2-alpha.
   a failed commit: each call creates another payment, and the buyer may be charged twice. It says what to check at the
   processor first.
 - The development requirements name `ext-posix`, which the tests of the receipt's logo use.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.4.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.6.1-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78c49286a70a12c71e6821635df068443a0792ce9ebf8c97ba23ab7ab681d2a1 -->
+<!-- phil-dev source-sha256=572b9ad8bac5bc7d9890684d1eb57151210b6bf8408047aace660a822bc02e99 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.2.1-alpha.
 - Une cellule CSV qui commence par un saut de ligne, ou par l'un des signes `=`, `+`, `-` et `@` en pleine largeur,
   que certains tableurs lisent comme ceux de l'ASCII, est écrite après une apostrophe elle aussi : elle pouvait
   s'exécuter comme une formule.
+
+### Modifié
+
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 
 ## 0.2.0-alpha - 2026-12-18
 

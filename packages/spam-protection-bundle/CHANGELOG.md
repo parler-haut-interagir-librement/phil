@@ -14,6 +14,7 @@ The next version is 0.4.4-alpha.
 
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.3.3.
+- Accepts `phil/rate-limit` 0.2, the minor version its main branch opens, as well as 0.1.3.
 
 ## 0.4.3-alpha - 2026-12-22
 

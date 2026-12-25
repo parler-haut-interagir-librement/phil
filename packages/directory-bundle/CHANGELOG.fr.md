@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24dcd4c93238f0a99e73831dd0ee7aee39b57b75b21ae0072e96b75d33808341 -->
+<!-- phil-dev source-sha256=089de572ad12bc8379defc876e367794e48b05d1dfae29443e8430a1f268af7e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/directory-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.4.1-alpha - 2026-12-22
 

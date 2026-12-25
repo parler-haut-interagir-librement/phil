@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d459270d2d7e2628c19beb89eb5395b30c4ca35cad72ec28f97fd7d36f41a4cb -->
+<!-- phil-dev source-sha256=f5c19e00839190312139ff55d7c9f94f6ab0e665959dd34517bd4074108318c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,9 @@ La prochaine version est la 0.4.0-alpha.
   prend le groupe après lequel commencer et liste par groupe.
 - **Rupture** : `GroupRepositoryInterface` et `MeetingRepositoryInterface` gagnent `replaceMember()` : votre propre
   stockage la réalise.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

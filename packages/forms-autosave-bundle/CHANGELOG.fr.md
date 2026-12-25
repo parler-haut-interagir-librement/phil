@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69a266530dabab3fefa02dd968467f48a5e10e47cd91d9996be3e420d7cbd2b5 -->
+<!-- phil-dev source-sha256=f927eaeebd38c1f636bacd4d049860ca09a1f8ce1d4349ac41a6f656bfb98bb6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ La prochaine version est la 0.5.0-alpha.
   page ne lit rien d'autre.
 - Exige `phil/api-contract` 0.2 et `phil/api-contract-bundle` 0.3. La classe des réponses fonctionne sans enregistrer
   le bundle.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+- Exige `phil/api-contract-bundle` 0.3.10-alpha ; les versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 

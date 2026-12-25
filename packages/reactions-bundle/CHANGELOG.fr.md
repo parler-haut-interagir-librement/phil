@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ba1a9d6c7c9b0c44cc98000d4365f50b6221ef6935657596e90d51c90850a24 -->
+<!-- phil-dev source-sha256=f57f9bd7ff8bc798b168d3a06e2d3a2f7a971970c61d8cb9a93fd5a72c350a0a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,9 @@ La prochaine version est la 0.3.0-alpha.
   `phil_ux_kit()` à la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
 - Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
   l'application n'a pas installées, avec les commandes qui les installent.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

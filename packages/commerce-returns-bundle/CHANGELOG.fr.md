@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b4c6fa48451e9f349b6d77b12ec704df8030d3b0e2129f99918c58889790127 -->
+<!-- phil-dev source-sha256=c272ee71fc750a701c4037595c182585100c04b2eb4d7e21e43ab928f7a167c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 Elle ajoute deux colonnes : les [notes de mise à niveau](UPGRADE.fr.md) donnent la migration.
 
@@ -17,6 +17,11 @@ Elle ajoute deux colonnes : les [notes de mise à niveau](UPGRADE.fr.md) donnent
 
 - `deliveryTaxes()` sur `ReturnRequest` et `ReturnCreditNote` : les taxes des frais de livraison rendus, à part.
   `ReturnRequest::request()` les reçoit en dernier, zéro par défaut.
+
+### Modifié
+
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

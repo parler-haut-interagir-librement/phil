@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ffff2835a5140857c67c1a588830a1622263d8f754235bb57208c089b365e823 -->
+<!-- phil-dev source-sha256=d5f0e7916b40e8094860fbddc0b53a6a5228dceb84670343d7fda8db9f9808a7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,7 +24,7 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
-- Refuse `phil/commerce-subscription-bundle` avant la 0.4.1-alpha quand il est installé : les versions antérieures
+- Refuse `phil/commerce-subscription-bundle` avant la 0.5.0-alpha quand il est installé : les versions antérieures
   passaient un cadeau de plusieurs périodes à un palier supérieur pour le prix d'une seule.
 
 ## 0.1.0-alpha - 2026-11-20

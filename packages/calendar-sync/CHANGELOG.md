@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.8-alpha.
 
+### Changed
+
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - The 10,000 busy periods a calendar gives at most were counted for each `calendar-data` of a CalDAV answer, so an answer

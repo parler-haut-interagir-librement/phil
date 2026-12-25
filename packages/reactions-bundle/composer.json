@@ -48,7 +48,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "phil/bench": "^0.1@dev",
         "phil/media-bundle": "^0.8@dev",
-        "phil/privacy-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/settings-bundle": "^0.4@dev",
         "phil/user-blocks": "^0.1@dev",
         "php-webdriver/webdriver": "^1.16",

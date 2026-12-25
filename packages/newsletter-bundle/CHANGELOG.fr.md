@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91e35ba0c2d87ec7431a2edd25ed25a25544851d26f804d5b1319c149b3e1f06 -->
+<!-- phil-dev source-sha256=96a169e07b1621be38cb7244f8d2917cb5ae9383361126f301b4e5be16976878 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -95,6 +95,12 @@ qui a une liste : sans elle, ses listes et ses campagnes sont refusées. Voir
 - `SendRuns::resume()` vérifie de nouveau le SPF, le DKIM et le DMARC du profil, et lance `SendingBlocked` quand l'un
   d'eux échoue.
 - `SendRunRepository` déclare `totalOfProfile()` : un dépôt propre à l'application l'implémente.
+- Exige `phil/mail-auth-check` 0.2, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.8, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.7.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0fba537530d7f4eae65fe45479ff3b87a4231d9352afcbf994e606e1b3a9f42e -->
+<!-- phil-dev source-sha256=33be3e4e49d6a5d160c0d6aac01282ce77806b0d3a281238bd6d9c1a38d7780d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/block-editor-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.1 et 0.3.
 
 ## 0.1.4-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6ac9f8d4c8cec6720ac6d3dcd8ed010a005457c025d6033c16d7945fb5103a8 -->
+<!-- phil-dev source-sha256=f65f200669a74a5fb3e23f14c44b1abebc0f76cad0fb8baa26773df3c23081d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,9 @@ La prochaine version est la 0.4.0-alpha.
   la limite compte dans une réserve de cache propre à chaque serveur, ce qu'est `cache.app` par défaut. Nommez une réserve
   sur un stockage partagé dans `rate_limit.cache_pool`, ou réglez `rate_limit.single_server: true` quand l'application
   tourne sur un seul serveur.
+- Exige `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Sécurité
 

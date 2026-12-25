@@ -13,6 +13,8 @@ The next version is 0.5.2-alpha.
 ### Changed
 
 - The development requirements take `phil/search-bundle` 0.6, the minor version released with it, and no earlier one.
+- Accepts `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 

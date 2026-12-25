@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bcc6f7886155962a0a427c653f33aae930bf06929b0dd04d5bd762982f372a94 -->
+<!-- phil-dev source-sha256=c996abda4d697d7586f8c5ccf8e50b041c71a20d2ac49cda5bdb80c5a513ebc1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha. Le [guide de mise à niveau](UPGRADE.fr.md) dit ce qu'une application en fait.
+La prochaine version est la 0.2.0-alpha.
+
+Le [guide de mise à niveau](UPGRADE.fr.md) dit ce qu'une application en fait.
 
 ### Ajouté
 
@@ -26,6 +28,8 @@ La prochaine version est la 0.2.0-alpha. Le [guide de mise à niveau](UPGRADE.fr
   appliquée.
 - Une cible qui ne diffère de celle du segment que par l'écriture de ses caractères (`'` et `&apos;`) est le même
   texte : rapportée dans le même état, elle est ignorée comme `unchanged`.
+- Accepte `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi que 0.3.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

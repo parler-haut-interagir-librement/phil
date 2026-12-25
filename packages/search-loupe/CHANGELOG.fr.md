@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d95a46146c3bdc3e4c2ba012fac2d52b2a7f8d5182183c72ecbc40e4ea1a50a -->
+<!-- phil-dev source-sha256=89a63ff6d66896868da76f161e2045f6e3c0de95ebdeaeb74e3cfe6423b8cb3a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.2.2-alpha.
 ### Modifié
 
 - Accepte `phil/search-bundle` 0.6, dont la rupture ne touche que son composant Twig.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.2.1-alpha - 2026-12-22
 

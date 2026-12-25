@@ -10,9 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+
 ### Security
 
-- Requires `phil/commerce-subscription-bundle` 0.4.1-alpha, its latest security release; earlier versions, which moved a
+- Requires `phil/commerce-subscription-bundle` 0.5.0-alpha, its latest security release; earlier versions, which moved a
   gift of several periods to a higher tier for the price of one, are no longer accepted.
 
 ## 0.1.0-alpha - 2026-12-18

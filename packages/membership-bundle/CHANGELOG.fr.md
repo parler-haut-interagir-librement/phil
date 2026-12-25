@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3bc36774c7b9e6bad86f2172477795b467d56d24001f79d08cabd9cd0c508d7 -->
+<!-- phil-dev source-sha256=3b81616994bbed184659314cbcdc3701d3a0dc1f769f72af4006507be0775433 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,14 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.1.1-alpha.
 
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+
 ### Sécurité
 
-- Exige `phil/commerce-subscription-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions antérieures, qui
+- Exige `phil/commerce-subscription-bundle` 0.5.0-alpha, sa dernière version de sécurité ; les versions antérieures, qui
   passaient un cadeau de plusieurs périodes à un palier supérieur pour le prix d'une seule, ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-18

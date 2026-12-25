@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8ad3a41f4f83cc3fd5a149d431adef5647ad9ce485f0fcf35bf138ad72448c1 -->
+<!-- phil-dev source-sha256=029855e6acbf160caa91875d9f7724df8d918a4176f153ef5aed6c8c2b8ccf52 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/library-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ## 0.2.0-alpha - 2026-12-22
 

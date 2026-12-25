@@ -20,6 +20,7 @@ The next version is 0.3.0-alpha.
 
 - `ServiceProviderMetadata` publishes the logout service only when the service provider has a signing key pair: without
   one it cannot answer a logout request. Its address is still accepted as the destination of one.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
 
 ### Fixed
 

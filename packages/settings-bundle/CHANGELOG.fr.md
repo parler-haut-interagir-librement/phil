@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fbeebe8a0aa98322afcb42dd2c276f0ffbbfbadb86388635146e1cb78a7ee39 -->
+<!-- phil-dev source-sha256=652eabe6891e593f4f77d607e1d92fb71bd5e90deec1409cef1afbaec0de2a58 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,9 @@ La prochaine version est la 0.4.2-alpha.
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

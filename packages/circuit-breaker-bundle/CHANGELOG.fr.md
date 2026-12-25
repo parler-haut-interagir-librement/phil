@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96f93845695d55ae2e09ad6564029af73e7358736cf64afa769af90cc0dedbd3 -->
+<!-- phil-dev source-sha256=adfdaae966deade7958c25bdca91927005fc7baa24192bbe7a2c85f09441c9b0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/circuit-breaker-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.3.
+- Les dépendances de développement acceptent `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale,
+  ainsi que 0.5.1.
+- Les dépendances de développement acceptent `phil/monitoring-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ## 0.3.3-alpha - 2026-12-22
 

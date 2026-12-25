@@ -8,13 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
 
 ### Added
 
 - `InvalidDocument::$limit`, the limit a document passes when it holds too much — blocks, levels, items, entries,
   characters —, null for any other refusal, and `InvalidDocument::exceeding()`: a reader tells a source that is too
   large from a fault of its own.
+
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.3.0-alpha - 2026-12-18
 

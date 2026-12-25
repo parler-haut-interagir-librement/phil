@@ -33,6 +33,7 @@ The next version is 0.4.0-alpha.
   and its transaction; `enter()` left it in none.
 - **Break.** `TenantScopedUserProvider` takes a `SignInReach` in place of the context, the sharing and the flag;
   `DoctrineTenantActivation` takes an optional logger.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 
