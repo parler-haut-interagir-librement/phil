@@ -25,6 +25,8 @@ The next version is 0.8.0-alpha.
 - Requires `psr/log`, which `symfony/http-kernel` already brings, and `ext-ctype`, which PHP enables by default.
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.3.3.
+- The development requirements take `phil/secrets-rotation` 0.2, the minor version its main branch opens, and no earlier
+  one.
 
 ### Fixed
 

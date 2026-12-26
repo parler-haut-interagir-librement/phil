@@ -126,7 +126,7 @@ final class AssessmentPagesTest extends WebTestCase
         self::assertStringNotContainsString('3.14159', $html);
         self::assertStringNotContainsString('azurine', $html);
         self::assertStringNotContainsString('Rayleigh', $html);
-        self::assertStringNotContainsString('987', $html);
+        self::assertStringNotContainsString('987', $this->withoutRandomValues($crawler, $html));
         self::assertStringNotContainsString('"correct"', $html);
         self::assertSame('The solar system', $crawler->filter('aside h2')->text());
         self::assertCount(1, $crawler->filter('aside'));
@@ -462,6 +462,19 @@ final class AssessmentPagesTest extends WebTestCase
         self::assertResponseRedirects();
 
         return $this->client->followRedirect();
+    }
+
+    /** The identifier of the attempt and the token are random: either may hold the digits of an answer. */
+    private function withoutRandomValues(Crawler $crawler, string $html): string
+    {
+        $action = (string) $crawler->filter('#phil-assessment-form')->attr('action');
+        self::assertSame(1, preg_match('/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/', $action, $id));
+        $token = $this->token($crawler);
+        self::assertNotSame('', $token);
+        $stripped = str_replace([$id[0], $token], ['{id}', '{token}'], $html, $count);
+        self::assertGreaterThanOrEqual(2, $count);
+
+        return $stripped;
     }
 
     private function token(Crawler $crawler): string

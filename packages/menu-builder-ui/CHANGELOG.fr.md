@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=374de011d2879c329da5ab4bcddab942cd88181af8137d91158dc4cdb4a514cf -->
+<!-- phil-dev source-sha256=d15f6ebf61ccb06b59f15948c0e0f4020ca36e307531fe2ee0db493f93b876c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/menu-builder-ui` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 

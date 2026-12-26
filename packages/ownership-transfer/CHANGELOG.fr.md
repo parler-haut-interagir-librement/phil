@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5079e8e5bc48704d44cdf49e25bb7d80c5de0af47dba778626e1aba40414ca4 -->
+<!-- phil-dev source-sha256=4d01e6396731db70f60290df227fbe84b6032961ba72db490e237dd058fac1cf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,7 @@ La prochaine version est la 0.2.0-alpha.
 
 - **Rupture.** Un transfert imposé envoie `OwnershipTransferred` avant l'événement de l'offre qu'il termine, et non
   après.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

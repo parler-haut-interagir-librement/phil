@@ -20,6 +20,7 @@ The next version is 0.2.0-alpha.
 ### Changed
 
 - **Break.** A forced transfer sends `OwnershipTransferred` before the event of the offer it ended, not after.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

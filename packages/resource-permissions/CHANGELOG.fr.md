@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=925ad2f0bf1920e7acd53d1a3b845d024231b819cbf77a75084d133646aebf71 -->
+<!-- phil-dev source-sha256=03398e73bf8338253631f126a4a92ebed24b68b1a6a6376b0254d8ec97aa701d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,7 @@ La prochaine version est la 0.3.0-alpha.
 
 - **Rupture.** `Contract\TupleStore` gagne `replace()`, qu'implémente un magasin de l'application. La table ne change
   pas. Voir [Mise à niveau vers 0.3](doc/fr/storage.md#mise-à-niveau-vers-03).
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fb4236d5c5739654301ac8e6734683a24db0f91e2fd50db841b54b3aec09a1b -->
+<!-- phil-dev source-sha256=5e601f64ef8dab0475f2d803645fdd36fc769fc2b19777e27431e003eb25caae -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -437,7 +437,7 @@ règles que suit un changement.
 | [`phil/accessibility-statement-bundle`](https://github.com/parler-haut-interagir-librement/accessibility-statement-bundle) | La déclaration d'accessibilité d'une application : versionnée, publiée à /accessibilite en français et en anglais avec le libellé des WCAG, d'EN 301 549 ou de la Loi canadienne sur l'accessibilité. |
 | [`phil/resource-permissions`](https://github.com/parler-haut-interagir-librement/resource-permissions) | Permissions par ressource sur un seul modèle sujet-relation-objet : relations déclarées, droits hérités dans un arbre, vérifications et listes bornées. |
 | [`phil/access-bundle`](https://github.com/parler-haut-interagir-librement/access-bundle) | Visibilité par élément, niveaux de partage qui expirent seuls, groupes d'accès et « voir comme ce membre » journalisé, décidés par des voteurs Symfony. |
-| [`phil/organizations-bundle`](https://github.com/parler-haut-interagir-librement/organizations-bundle) | Les organisations dans Symfony : des membres désignés par un sujet opaque, des rôles et des équipes, des invitations limitées dans le temps et en usages, l'adhésion par un domaine de courriel vérifié, et l'action au nom d'une organisation avec l'auteur réel consigné. |
+| [`phil/organizations-bundle`](https://github.com/parler-haut-interagir-librement/organizations-bundle) | Les organisations dans Symfony : des membres désignés par un sujet opaque, des rôles et des équipes, des unités en arbre dont les rôles valent en dessous d'elles, des invitations limitées dans le temps et en usages, l'adhésion par un domaine de courriel vérifié, et l'action au nom d'une organisation avec l'auteur réel consigné. |
 | [`phil/access-codes`](https://github.com/parler-haut-interagir-librement/access-codes) | Codes à usage unique par lots nommés, remis une seule fois et gardés en empreintes à clé, rachetés de façon atomique, essais bornés par un limiteur. |
 | [`phil/access-links`](https://github.com/parler-haut-interagir-librement/access-links) | Invitations par lien personnel : jeton gardé en empreinte à clé, réponse modifiable jusqu'à la clôture, rappels aux seuls non-répondants. |
 | [`phil/share-links`](https://github.com/parler-haut-interagir-librement/share-links) | Liens nommés et révocables vers une ressource ou sa branche, avant ou après sa mise en ligne : jetons à clé dans le chemin, mot de passe facultatif, expiration par défaut, visites comptées sans garder d'adresse, et alerte passé un seuil. |
@@ -467,7 +467,7 @@ règles que suit un changement.
 | Paquet | Description |
 |---|---|
 | [`phil/ux-css`](https://github.com/parler-haut-interagir-librement/ux-css) | phil-ux, un cadre CSS presque sans classes sur des jetons `--phil-*`, clair et sombre, aux thèmes vérifiés pour le contraste. |
-| [`phil/theme-builder`](https://github.com/parler-haut-interagir-librement/theme-builder) | Un thème sur les jetons de conception de PHIL UX : une couleur de marque saisie par une personne, son texte qui se replie sur ce que donne contrast-color(), chaque paire vérifiée avant l'écriture de la feuille de style. |
+| [`phil/theme-builder`](https://github.com/parler-haut-interagir-librement/theme-builder) | Des thèmes PHIL UX à partir d'une ou deux couleurs de marque : une palette générée au contraste vérifié, des fichiers de jetons de conception (DTCG, shadcn/ui) et un aperçu en direct. |
 | [`phil/ux-kit-bundle`](https://github.com/parler-haut-interagir-librement/ux-kit-bundle) | Le kit PHIL UX du Symfony UX Toolkit : des recettes habillées par phil-ux, avec leurs propres contrôleurs Stimulus, copiées par `ux:install`. |
 | [`phil/ux-bundle`](https://github.com/parler-haut-interagir-librement/ux-bundle) | Le thème de formulaire PHIL UX sur chaque formulaire d'une application Symfony, et la feuille de `phil/ux-css` dans AssetMapper. |
 | [`phil/ux-easyadmin-bundle`](https://github.com/parler-haut-interagir-librement/ux-easyadmin-bundle) | L'administration EasyAdmin aux couleurs, coins et polices des jetons de phil-ux, en clair et en sombre. |
@@ -547,6 +547,10 @@ envoient, `phil/profile-editorial` pour le contenu éditorial.
 
 Le README et le dossier `doc/` de chaque paquet disent ce qu'il exige, comment le configurer et ce qu'il laisse à
 l'application.
+
+Les exigences de l'ASVS 5.0 de l'OWASP que les paquets remplissent, et celles qui restent à une application bâtie sur
+eux, sont réunies dans [ASVS 5.0 : ce qui reste à l'application](ASVS.fr.md) ; les menaces auxquelles répond chaque
+paquet qui lit des entrées non fiables sont dans le [modèle de menaces](THREAT_MODEL.fr.md).
 
 ## Organisation
 

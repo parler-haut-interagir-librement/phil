@@ -1,7 +1,7 @@
 # phil/theme-builder
 
-**A theme on PHIL UX design tokens: a brand colour typed by a person, its text falling back to what contrast-color()
-gives, every pair checked by the contrast rule before the stylesheet is written.**
+**PHIL UX themes from one or two brand colours: a generated palette checked for contrast, design token files (DTCG,
+shadcn/ui) and a live preview.**
 
 phil/theme-builder composes a theme on the token sheets of
 [phil/ux-css](https://github.com/parler-haut-interagir-librement/ux-css), from one colour or two, and gives back the

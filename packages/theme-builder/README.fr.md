@@ -1,9 +1,8 @@
-<!-- phil-dev source-sha256=0dfa1bcc7ef162ac15a94c18b021d3488cdc1968c6e54e392fdb85182cbd97b4 -->
+<!-- phil-dev source-sha256=b2f19b16feeeaf56e64ca7e398e6c9228a89cd0ec9313657e0167331bcfe4c03 -->
 # phil/theme-builder
 
-**Un thème sur les jetons de conception de PHIL UX : une couleur de marque saisie par une personne, son texte qui se
-replie sur ce que donne contrast-color(), chaque paire vérifiée par la règle de contraste avant l'écriture de la feuille
-de style.**
+**Des thèmes PHIL UX à partir d'une ou deux couleurs de marque : une palette générée au contraste vérifié, des fichiers
+de jetons de conception (DTCG, shadcn/ui) et un aperçu en direct.**
 
 phil/theme-builder compose un thème sur les feuilles de jetons de
 [phil/ux-css](https://github.com/parler-haut-interagir-librement/ux-css), à partir d'une ou deux couleurs, et rend les
