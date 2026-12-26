@@ -9,6 +9,7 @@ use Phil\DelegatedAccounts\Delegation;
 
 /**
  * Where the delegations are kept, ended and revoked ones included: they are the history of who acted for whom.
+ * Identifiers compare byte by byte, whatever the collation of the database: `Ab12` and `aB12` are two accounts.
  */
 interface DelegationStore
 {

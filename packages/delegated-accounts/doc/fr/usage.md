@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=705ab94acd8e8130d97ae89d53e2e5160882cfc18a0cbcf5a3f3a1b1627e4b9e -->
+<!-- phil-dev source-sha256=06de3b4b18e746cbed1776b985ecbc7d543b083cd0b4c241f5d84968575d195b -->
 # Utilisation
 
 ## Accorder une délégation
@@ -24,9 +24,16 @@ $accounts->grant($delegation, grantorRights: $rightsOfTheManagerOverTheDesk);
 ```
 
 `grant()` refuse avec `DelegationRefused` quand il manque un droit à qui accorde ; `missingRights` les liste, pour les
-montrer avant l'envoi d'une invitation. `defaultRights()` donne ce que transmet qui accorde sans rien choisir : ses
-propres droits, moins `payment` et `account.erase`. Ces deux-là ne sont accordés qu'avec `allowWithheldRights: true` ;
-une application change la liste par l'argument `withheldRights` du constructeur.
+montrer avant l'envoi d'une invitation. Il refuse aussi une délégation qui ne nomme aucun droit : une délégation, quels
+que soient ses droits, suffit pour changer de compte dans une session. Il ne connaît qui accorde que par les droits
+qu'on lui donne : l'application vérifie elle-même qui peut accorder sur quel compte, avant de les calculer.
+
+`defaultRights()` donne ce que transmet qui accorde sans rien choisir : ses propres droits, moins `payment`,
+`account.erase` et `identity.sign-in`. Ces trois-là ne sont accordés qu'avec `allowWithheldRights: true` ; une
+application change la liste par l'argument `withheldRights` du constructeur.
+
+`revoke()` met fin à une délégation au moment donné, maintenant ou plus tard. De deux révocations, la plus proche
+l'emporte : un accès qui devait finir vendredi est coupé mardi par un second `revoke()`.
 
 Les droits sont des noms en minuscules reliés par des points, des soulignés ou des tirets. `may()` vérifie un droit
 exact ; `Rights::matching()` lit un motif avec `*`, pour lister les actions qu'une page affiche, jamais pour en
@@ -58,6 +65,11 @@ cache du compte quitté : un droit retiré pendant que la personne était ailleu
 
 ## La revendication `act`
 
+Un jeton nomme le compte représenté dans `sub` et qui agit dans `act` ; il ne porte ni les droits exacts de la
+délégation, ni son contexte. Le client qui le reçoit ouvre une session ordinaire du compte représenté, avec tout ce que
+ce compte peut y faire. Se connecter ailleurs est donc un droit à part, `identity.sign-in`
+(`DelegatedAccounts::SIGN_IN_RIGHT`), retenu par défaut, et une délégation qui nomme un contexte ne le donne jamais.
+
 phil/identity-provider-bundle pose deux questions à son port `Delegations` ; `DelegatedAccounts` répond aux deux.
 `phil/delegated-accounts-bundle` branche cet adaptateur ; sans le bundle, écrivez-le dans l'application :
 
@@ -78,7 +90,7 @@ final readonly class AccountDelegations implements Delegations
 
     public function allows(string $actorId, string $subjectId, DateTimeImmutable $at): bool
     {
-        return $this->accounts->allows($actorId, $subjectId, $at);
+        return $this->accounts->may($actorId, $subjectId, DelegatedAccounts::SIGN_IN_RIGHT, $at);
     }
 }
 ```

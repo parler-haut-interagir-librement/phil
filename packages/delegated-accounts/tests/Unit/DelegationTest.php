@@ -104,6 +104,13 @@ final class DelegationTest extends TestCase
         self::assertSame(DelegationStatus::Revoked, $revoked->status(self::at('11:00')));
     }
 
+    public function testOfTwoRevocationsAtTheSameInstantTheFirstRecordedStays(): void
+    {
+        $revoked = self::shift('16:00', '20:00')->revoked('first', self::at('17:00'));
+
+        self::assertSame('first', $revoked->revoked('second', self::at('17:00'))->revokedBy);
+    }
+
     public function testTheEffectiveEndIsTheEarlierOfTheEndAndTheRevocation(): void
     {
         self::assertEquals(self::at('18:00'), self::shift('16:00', '18:00')->revoked('m', self::at('19:00'))->effectiveEnd());

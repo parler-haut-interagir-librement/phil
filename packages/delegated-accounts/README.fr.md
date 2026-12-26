@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3025b3927d2e62c635c8735d64be4fbfea1094e11442857272f14d5dcc9acf4d -->
+<!-- phil-dev source-sha256=9c5c10c3d19b36e59e9d9ffc02defa573ba5d5d9646ac1f7a6de67d4d80dbc5a -->
 # phil/delegated-accounts
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/delegated-accounts/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/delegated-accounts)
@@ -52,6 +52,7 @@ moment.
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
+| [Mise à niveau](doc/fr/upgrading.md) | D'une version à la suivante. |
 
 ## Démarrage rapide
 

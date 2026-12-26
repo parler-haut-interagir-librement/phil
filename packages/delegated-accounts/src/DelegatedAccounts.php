@@ -25,8 +25,11 @@ final readonly class DelegatedAccounts
     /** The limit of the `act` claim chain of phil/identity-provider-bundle. */
     public const int MAX_CHAIN_LIMIT = 5;
 
-    /** Rights a delegate holds only when the grant names them, never by default: paying, erasing the account. */
-    public const array WITHHELD_RIGHTS = ['account.erase', 'payment'];
+    /** The right to sign in as the subject elsewhere, through an identity provider whose tokens carry no other right. */
+    public const string SIGN_IN_RIGHT = 'identity.sign-in';
+
+    /** Rights a delegate holds only when the grant names them, never by default: paying, erasing the account, signing in as its holder. */
+    public const array WITHHELD_RIGHTS = ['account.erase', self::SIGN_IN_RIGHT, 'payment'];
 
     /** @var list<string> */
     private array $withheldRights;
@@ -65,18 +68,23 @@ final readonly class DelegatedAccounts
     }
 
     /**
-     * Grants a delegation and keeps it.
+     * Grants a delegation and keeps it. The application checks first that the grantor may decide over the subject's
+     * account: only the rights given here tell the two apart.
      *
      * @param list<string> $grantorRights the rights the grantor holds over the subject's account, from the application
      *
-     * @throws DelegationRefused when the grantor lacks a right of the delegation, a withheld right is not allowed, or a
-     *                           guardian's subject is not known to be a minor at the start
+     * @throws DelegationRefused when the delegation names no right, the grantor lacks one of its rights, a withheld
+     *                           right is not allowed, or a guardian's subject is not known to be a minor at the start
      * @throws InvalidDelegation when the id is taken, or the delegation breaks a rule of its form
      */
     public function grant(Delegation $delegation, array $grantorRights, bool $allowWithheldRights = false): Delegation
     {
         if ($this->delegations->get($delegation->id) instanceof Delegation) {
             throw InvalidDelegation::because(\sprintf('the id "%s" is taken', $delegation->id));
+        }
+
+        if ([] === $delegation->rights) {
+            throw DelegationRefused::because('it names no right');
         }
 
         $missing = Rights::missing($delegation->rights, Rights::normalize($grantorRights));
@@ -99,7 +107,9 @@ final readonly class DelegatedAccounts
     }
 
     /**
-     * Revokes a delegation; one already revoked stays as it was. Sessions acting through it fall back on the next call.
+     * Revokes a delegation; the earlier of two revocations wins, so that one planned for later can be brought forward.
+     * The library reads no clock: a moment before a past revocation replaces it too. Sessions acting through the
+     * delegation fall back on the next call.
      *
      * @throws InvalidDelegation when no delegation has that id
      */
@@ -127,7 +137,7 @@ final readonly class DelegatedAccounts
         $ended = [];
 
         foreach ($this->delegations->ofSubject($subjectId) as $delegation) {
-            $running = !$delegation->revokedAt instanceof DateTimeImmutable && DelegationStatus::Expired !== $delegation->status($at);
+            $running = !\in_array($delegation->status($at), [DelegationStatus::Expired, DelegationStatus::Revoked], true);
 
             if (DelegationKind::Guardian === $delegation->kind && $running) {
                 $ended[] = $this->revoke($delegation->id, $subjectId, $at);
@@ -138,7 +148,8 @@ final readonly class DelegatedAccounts
     }
 
     /**
-     * Whether the actor may act for the subject at that moment, whatever the right: the question of the `act` claim.
+     * Whether the actor may act for the subject at that moment, whatever the right and the context: enough to switch a
+     * session here, where `may()` checks each action. An identity provider asks `may()` with `SIGN_IN_RIGHT` instead.
      */
     public function allows(string $actorId, string $subjectId, DateTimeImmutable $at): bool
     {
@@ -295,13 +306,17 @@ final readonly class DelegatedAccounts
     }
 
     /**
+     * The accounts are compared again: a database may match names that differ only by case or accent.
+     *
      * @return array<int, Delegation>
      */
     private function holding(string $actorId, string $subjectId, DateTimeImmutable $at): array
     {
         return array_filter(
             $this->delegations->ofActor($actorId),
-            fn (Delegation $delegation): bool => $delegation->subjectId === $subjectId
+            fn (Delegation $delegation): bool => $delegation->actorId === $actorId
+                && $delegation->subjectId === $subjectId
+                && [] !== $delegation->rights
                 && $delegation->holdsAt($at)
                 && (DelegationKind::Guardian !== $delegation->kind || true === $this->minors->isMinor($subjectId, $at)),
         );

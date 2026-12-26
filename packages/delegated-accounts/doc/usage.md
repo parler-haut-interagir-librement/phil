@@ -23,9 +23,16 @@ $accounts->grant($delegation, grantorRights: $rightsOfTheManagerOverTheDesk);
 ```
 
 `grant()` refuses with `DelegationRefused` when the grantor lacks a right; `missingRights` lists them, to show before
-an invitation is sent. `defaultRights()` gives what a grantor hands over when they choose nothing: their own rights,
-minus `payment` and `account.erase`. Those two are granted only with `allowWithheldRights: true`; an application
+an invitation is sent. It refuses a delegation that names no right too: a delegation, whatever its rights, is enough to
+switch a session. It knows the grantor only by the rights given to it: the application checks itself who may grant over
+which account, before it computes them.
+
+`defaultRights()` gives what a grantor hands over when they choose nothing: their own rights, minus `payment`,
+`account.erase` and `identity.sign-in`. Those three are granted only with `allowWithheldRights: true`; an application
 changes the list with the `withheldRights` argument of the constructor.
+
+`revoke()` ends a delegation at the moment given, now or later. Of two revocations, the earlier wins: access that was to
+end on Friday is cut on Tuesday by a second `revoke()`.
 
 Rights are lowercase names joined by dots, underscores or dashes. `may()` checks an exact right; `Rights::matching()`
 reads a pattern with `*`, to list the actions a page shows, never to decide one.
@@ -55,6 +62,11 @@ left: a right withdrawn while the person was elsewhere is gone when they come ba
 
 ## The `act` claim
 
+A token names the account acted for in `sub` and who acts in `act`; it does not carry the exact rights of the
+delegation, nor its context. The client that receives it opens an ordinary session of the account acted for, with all
+that account may do there. So signing in elsewhere is a right of its own, `identity.sign-in`
+(`DelegatedAccounts::SIGN_IN_RIGHT`), withheld by default, and a delegation that names a context never gives it.
+
 phil/identity-provider-bundle asks its `Delegations` port two questions; `DelegatedAccounts` answers both.
 `phil/delegated-accounts-bundle` wires this adapter; without the bundle, write it in the application:
 
@@ -75,7 +87,7 @@ final readonly class AccountDelegations implements Delegations
 
     public function allows(string $actorId, string $subjectId, DateTimeImmutable $at): bool
     {
-        return $this->accounts->allows($actorId, $subjectId, $at);
+        return $this->accounts->may($actorId, $subjectId, DelegatedAccounts::SIGN_IN_RIGHT, $at);
     }
 }
 ```
