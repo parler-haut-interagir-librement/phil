@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b716f241cf0b94e8a1c3ba8795faba093c600a115f15ea5486a41c92219a7a9 -->
+<!-- phil-dev source-sha256=cf365036afa7f17e6243b200bed49b4b54a612cbf86d40aa861be292b978e639 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,11 +13,11 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Modifié
 
-- Une requête refusée parce que le stockage de son limiteur est tombé reçoit la réponse `503 Service Unavailable` avec
-  `Retry-After: 60`, et non plus 429 : le client n'a rien fait de mal. `RateLimitEnforcer` lève alors
-  `RateLimitUnavailable`, une `ServiceUnavailableHttpException`, au lieu de `TooManyRequests` : du code qui attrape
-  celle-ci pour traiter une panne attrape les deux. Un formulaire reçoit sa propre erreur, « Ce formulaire ne peut pas
-  être reçu pour le moment. »
+- **Rupture** : une requête refusée parce que le stockage de son limiteur est tombé reçoit la réponse `503 Service
+  Unavailable` avec `Retry-After: 60`, et non plus 429 : le client n'a rien fait de mal. `RateLimitEnforcer` lève
+  alors `RateLimitUnavailable`, une `ServiceUnavailableHttpException`, au lieu de `TooManyRequests` : du code qui
+  attrape celle-ci pour traiter une panne attrape les deux. Un formulaire reçoit sa propre erreur, « Ce formulaire ne
+  peut pas être reçu pour le moment. »
 - Un pool de cache qui tombe est un stockage qui tombe : les limiteurs comptent dans le `StrictCacheStorage` de
   `phil/rate-limit`, pour que `on_store_failure` s'applique quand le serveur d'un pool de `symfony/cache` est en panne,
   là où toutes les requêtes passaient. Les décomptes repartent de zéro une fois, à la mise à jour.

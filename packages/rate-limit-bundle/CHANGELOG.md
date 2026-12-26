@@ -12,7 +12,7 @@ The next version is 0.4.0-alpha.
 
 ### Changed
 
-- A request refused because the storage of its limiter failed is answered `503 Service Unavailable` with
+- **Breaking**: a request refused because the storage of its limiter failed is answered `503 Service Unavailable` with
   `Retry-After: 60`, where it was answered 429: the client did nothing wrong. `RateLimitEnforcer` then throws
   `RateLimitUnavailable`, a `ServiceUnavailableHttpException`, instead of `TooManyRequests`: code that catches the latter
   to handle an outage catches both. A form gets an error of its own, `This form cannot be received for now.`
