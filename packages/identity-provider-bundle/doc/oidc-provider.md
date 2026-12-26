@@ -252,6 +252,20 @@ A person may act for another account — a parent for a child — when the appli
 questions. `actingFor()` names the accounts the signed-in person acts for in the session; `allows()` says whether one
 account may act for another at a moment. Without such a service, nobody acts for anybody.
 
+A token names who acts, never what they may do: the client opens an ordinary session of the account acted for. So
+`allows()` answers yes only when the person may do there all that the account may. The adapter of
+`phil/delegated-accounts-bundle`, from 0.2, asks for a right of its own, `identity.sign-in`:
+
+- The delegation names `identity.sign-in`, and no context: one limited to a context never signs in elsewhere.
+- That right is withheld by default: grant it with `allowWithheldRights: true`.
+- Without it, the client gets `access_denied`, even when the person may switch to that account on your site.
+- The delegations granted before 0.2, those of guardians included, do not name it: grant again those that must sign in
+  elsewhere.
+- `sign_in_right`, in the configuration of `phil/delegated-accounts-bundle`, gives the right another name.
+
+A `Delegations` service of your own makes the same check: a delegation that only lets someone read invoices must not
+sign them in.
+
 The code is then about the account acted for, and its tokens name the actors in the `act` claim (RFC 8693, section
 4.1) of the access token, of the ID token and of introspection: the account acting for it, and, nested in it, the one
 acting through that actor, each by its `sub` for the client.
